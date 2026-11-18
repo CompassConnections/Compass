@@ -30,7 +30,7 @@ export function useAudienceText() {
     connected: t('profile.audience.connected_desc', 'Only members you added to your circle'),
     // Kept short on purpose. Compass administrators can still read these fields to moderate; that
     // is spelled out in the privacy policy ("Who sees your profile") rather than here.
-    only_me: t('profile.audience.only_me_desc', 'Nobody else.'),
+    only_me: t('profile.audience.only_me_desc', 'Nobody else'),
   }
   return {labels, descriptions}
 }

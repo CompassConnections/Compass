@@ -16,6 +16,7 @@ import {
 } from 'common/choices'
 import {DemographicField, Distribution} from 'common/stats'
 import {ComponentType, SVGProps} from 'react'
+import {StatBaseNote} from 'web/components/widgets/stat-base-note'
 import {surface} from 'web/components/widgets/surface'
 
 /**
@@ -161,14 +162,8 @@ export function DistributionCard({
         <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary-100 ring-1 ring-primary-200">
           <Icon className="h-[18px] w-[18px] text-primary-700" strokeWidth={1.8} />
         </div>
-        <div className="min-w-0">
-          <h3 className="text-sm font-bold leading-tight text-ink-900">{title}</h3>
-          <p className="text-xs text-ink-700">
-            {dist.multi
-              ? `of ${dist.base.toLocaleString()} who shared`
-              : `${dist.base.toLocaleString()} shared`}
-          </p>
-        </div>
+        {/* The base (how many answered) is a footnote now — see `StatBaseNote` at the foot of the card. */}
+        <h3 className="min-w-0 text-sm font-bold leading-tight text-ink-900">{title}</h3>
       </div>
 
       <div className="flex flex-col gap-2.5">
@@ -182,6 +177,8 @@ export function DistributionCard({
           />
         ))}
       </div>
+
+      <StatBaseNote count={dist.base} />
     </div>
   )
 }

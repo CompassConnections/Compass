@@ -1920,6 +1920,7 @@
   "star_button.save": "Enregistrer le profil",
   "star_button.unsave": "Ne plus enregistrer le profil",
   "stats.active_members": "Membres actifs (le mois dernier)",
+  "stats.based_on": "Sur la base de {count} membres",
   "stats.chart.subtitle": "Profils partiels et complétés au fil du temps",
   "stats.chart.title": "Croissance des membres",
   "stats.compatibility_prompts": "Questions de compatibilité",

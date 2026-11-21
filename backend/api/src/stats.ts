@@ -150,6 +150,7 @@ export const stats: APIHandler<'stats'> = async (_, _auth) => {
     memberGrowthRows,
     activeMembersCount,
     voteCounts,
+    compatibilityCounts,
     demographicResults,
     groupShareResults,
   ] = await Promise.all([
@@ -199,6 +200,14 @@ export const stats: APIHandler<'stats'> = async (_, _auth) => {
     pg.one(
       `select (select count(*)::int from votes) as proposals,
               (select count(*)::int from vote_results) as ballots`,
+    ),
+    // Prompt and answer counts for the compatibility panel. The answers table is not readable by the
+    // client roles (select is revoked), so the browser's own PostgREST count was refused and the row
+    // dropped off /stats. Only the totals leave here, never an answer. Prompts are still client-readable,
+    // but are counted alongside so the page makes one request for the panel instead of two.
+    pg.one(
+      `select (select count(*)::int from compatibility_prompts) as prompts,
+              (select count(*)::int from compatibility_answers) as answers`,
     ),
     Promise.all(
       demographicFields.map(([field, {multi}]) =>
@@ -255,6 +264,8 @@ export const stats: APIHandler<'stats'> = async (_, _auth) => {
     conversations: conversationCount.count,
     proposals: voteCounts.proposals,
     ballots: voteCounts.ballots,
+    compatibilityPrompts: compatibilityCounts.prompts,
+    compatibilityAnswers: compatibilityCounts.answers,
     genderRatio: genderPercentage,
     genderCounts: genderRatio,
     // The full ranked list, not a top-N: the /stats world map colours every country with members, and

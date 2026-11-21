@@ -27,11 +27,15 @@ import ChartMembers from 'web/components/widgets/charts'
 import {MIN_COUNTRIES} from 'web/components/widgets/country-spread'
 import {Reveal} from 'web/components/widgets/reveal'
 import {DistributionCard} from 'web/components/widgets/stat-distribution'
-import {DonutSegment, StatDonut} from 'web/components/widgets/stat-donut'
+import {
+  SplitSegment,
+  StatColumn,
+  StatColumns,
+  StatSplitBar,
+} from 'web/components/widgets/stat-split'
 import {eyebrow, Section, surface} from 'web/components/widgets/surface'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
-import {getCount} from 'web/lib/supabase/users'
 
 // The map pulls in the world-atlas geometry (~100KB) plus d3-geo; code-split it so it never weighs on the
 // initial load, and never runs on the server — it's a client-only visual on an already client-fetched page.
@@ -82,7 +86,9 @@ function HeroBand({
 }) {
   const t = useT()
   const items = [
-    {value: members, label: t('stats.highlight.members', 'Members')},
+    // The headline is shown to the last member: "1.1K" hides every signup between 1,050 and 1,149, and
+    // this is the one number people come back to watch move. The rest stay abbreviated.
+    {value: members, label: t('stats.highlight.members', 'Members'), exact: true},
     {value: active, label: t('stats.highlight.active', 'Active this month')},
     {
       value: countries && countries > 1 ? countries : undefined,
@@ -118,7 +124,11 @@ function HeroBand({
                 i === 0 ? 'text-5xl sm:text-6xl' : 'text-3xl sm:text-4xl',
               )}
             >
-              {typeof item.value === 'number' ? formatNumber(item.value) : item.value}
+              {typeof item.value !== 'number'
+                ? item.value
+                : 'exact' in item
+                  ? item.value.toLocaleString()
+                  : formatNumber(item.value)}
             </div>
             <div className={clsx(eyebrow, 'mt-2.5 text-white/55')}>{item.label}</div>
           </div>
@@ -200,13 +210,15 @@ function ActivityPanel({
  * cells — a young platform may have votes but no messages yet, and a hole in the row reads as a bug.
  */
 function ActivitySection({
-  data,
+  prompts,
+  answers,
   discussions,
   messages,
   proposals,
   ballots,
 }: {
-  data: Record<string, number | null>
+  prompts: number | null | undefined
+  answers: number | null | undefined
   discussions: number | null | undefined
   messages: number | null | undefined
   proposals: number | null | undefined
@@ -228,9 +240,9 @@ function ActivitySection({
       rows: [
         {
           label: t('stats.compatibility_prompts', 'Prompts created'),
-          value: data.compatibility_prompts,
+          value: prompts,
         },
-        {label: t('stats.prompts_answered', 'Prompts answered'), value: data.compatibility_answers},
+        {label: t('stats.prompts_answered', 'Prompts answered'), value: answers},
       ],
     },
     {
@@ -270,8 +282,8 @@ function ActivitySection({
  * The bar-list breakdowns, in a masonry rather than a fixed grid. Their natural heights differ (education
  * has five rows, languages seven, "looking for" three), so a rigid grid would pad them all to the tallest
  * in the row — the exact uniformity that made the section read as wallpaper. CSS columns let each card
- * keep its own height and pack organically. Gender, age and countries are pulled out above as a donut /
- * donut / map trio, so the wall is broken before the bar lists even begin.
+ * keep its own height and pack organically. Gender, age and countries are pulled out above as a split bar /
+ * columns / map trio, so the wall is broken before the bar lists even begin.
  */
 const BAR_CARDS: {field: DemographicField; title: string; icon: IconType}[] = [
   {field: 'education_level', title: 'Education', icon: AcademicCapIcon},
@@ -286,40 +298,47 @@ const BAR_CARDS: {field: DemographicField; title: string; icon: IconType}[] = [
   {field: 'languages', title: 'Languages spoken', icon: LanguageIcon},
 ]
 
-// Gender is folded to man / woman / other for the donut: three slices read at a glance where the full
+// Gender is folded to man / woman / other for the split bar: three parts read at a glance where the full
 // gender vocabulary would not, and "other" is exact (base − men − women) regardless of how the tail was
 // truncated. Colour follows the entity, on the brand's warm ramp; the legend carries identity.
 function genderSegments(
   dist: Distribution | undefined,
   t: ReturnType<typeof useT>,
-): DonutSegment[] {
+): SplitSegment[] {
   if (!dist) return []
   const male = dist.items.find((i) => i.value === 'male')?.count ?? 0
   const female = dist.items.find((i) => i.value === 'female')?.count ?? 0
   const other = Math.max(0, dist.base - male - female)
   return [
-    {label: t('stats.gender.women', 'Women'), value: female, colorVar: '--color-primary-500'},
-    {label: t('stats.gender.men', 'Men'), value: male, colorVar: '--color-primary-300'},
-    {label: t('stats.gender.other', 'Other'), value: other, colorVar: '--color-ink-500'},
+    // Fill and the figure printed on it travel together, so each pair is known to hold contrast. The
+    // `cta` tokens are identical in both themes (white on them is 4.5:1 and ~9:1); the neutral flips with
+    // the theme, so its figure takes the surface colour rather than white.
+    {
+      label: t('stats.gender.women', 'Women'),
+      value: female,
+      fillClass: 'bg-cta',
+      textClass: 'text-white',
+    },
+    {
+      label: t('stats.gender.men', 'Men'),
+      value: male,
+      fillClass: 'bg-cta-deep',
+      textClass: 'text-white',
+    },
+    {
+      label: t('stats.gender.other', 'Other'),
+      value: other,
+      fillClass: 'bg-ink-500',
+      textClass: 'text-canvas-50',
+    },
   ].sort((a, b) => b.value - a.value)
 }
 
-// Age keeps its buckets in age order (not by size) and rides a light→dark amber ramp — an ordinal ramp
-// for an ordinal field, so "older" reads as "deeper" without a legend having to say so.
-const AGE_RAMP = [
-  '--color-primary-200',
-  '--color-primary-300',
-  '--color-primary-400',
-  '--color-primary-600',
-]
-
-function ageSegments(dist: Distribution | undefined): DonutSegment[] {
+// Age keeps its buckets in age order (not by size): the columns are read as a shape along an age axis,
+// so position carries "older" and no colour ramp is needed to say it.
+function ageSegments(dist: Distribution | undefined): StatColumn[] {
   if (!dist) return []
-  return dist.items.map((it, i) => ({
-    label: it.value,
-    value: it.count,
-    colorVar: AGE_RAMP[Math.min(i, AGE_RAMP.length - 1)],
-  }))
+  return dist.items.map((it) => ({label: it.value, value: it.count}))
 }
 
 function Demographics({stats}: {stats: Stats}) {
@@ -342,8 +361,9 @@ function Demographics({stats}: {stats: Stats}) {
         )}
       </p>
 
-      {/* Feature block: a full-width map, then the two donuts side by side — three different marks
-          before the bar lists, so the section never opens on a grid of identical cards. */}
+      {/* Feature block: a full-width map, then the gender split bar and the age columns side by side —
+          three different marks before the bar lists, so the section never opens on a grid of identical
+          cards. */}
       {hasCountries && (
         <Reveal>
           <WorldHeatmap countries={countries} countryCount={countryCount} />
@@ -352,11 +372,9 @@ function Demographics({stats}: {stats: Stats}) {
       <div className={clsx('grid gap-3 sm:grid-cols-2 sm:gap-4', hasCountries && 'mt-3 sm:mt-4')}>
         {!!gender.length && (
           <Reveal delay={80}>
-            <StatDonut
+            <StatSplitBar
               title={t('stats.demographics.field.gender', 'Gender')}
-              subtitle={t('stats.donut.shared', '{count} shared', {
-                count: demographics.gender?.base ?? 0,
-              })}
+              base={demographics.gender?.base ?? 0}
               icon={UserGroupIcon}
               segments={gender}
             />
@@ -364,13 +382,11 @@ function Demographics({stats}: {stats: Stats}) {
         )}
         {!!age.length && (
           <Reveal delay={140}>
-            <StatDonut
+            <StatColumns
               title={t('stats.demographics.field.age', 'Age')}
-              subtitle={t('stats.donut.shared', '{count} shared', {
-                count: demographics.age?.base ?? 0,
-              })}
+              base={demographics.age?.base ?? 0}
               icon={CalendarDaysIcon}
-              segments={age}
+              columns={age}
             />
           </Reveal>
         )}
@@ -399,7 +415,6 @@ function Demographics({stats}: {stats: Stats}) {
 
 export default function Stats() {
   const t = useT()
-  const [data, setData] = useState<Record<string, number | null>>({})
   const [statsData, setStatsData] = useState<Stats | undefined>(undefined)
   const [loading, setLoading] = useState(true)
 
@@ -414,23 +429,14 @@ export default function Stats() {
       // counted channels created but never written in, which read higher than the about page.
       // No 'votes' or 'vote_results' either: neither is readable by the client roles (ballots and
       // anonymous authors are private), so both counts come from /stats.
-      const tables = ['compatibility_prompts', 'compatibility_answers'] as const
-
-      const [settled, statsResult] = await Promise.allSettled([
-        Promise.allSettled(tables.map((tbl) => getCount(tbl))),
-        api('stats', {}),
-      ])
-
-      const result: Record<string, number | null> = {}
-      if (settled.status === 'fulfilled') {
-        settled.value.forEach((res, i) => {
-          result[tables[i]] = res.status === 'fulfilled' ? res.value : null
-        })
-      }
+      // No 'compatibility_answers' either, for the same reason: SELECT on it is revoked from the client
+      // roles, so the count was refused and "Prompts answered" silently dropped out of its panel. With
+      // that, nothing on this page is counted through PostgREST any more — every number is one cached
+      // /stats call, which is also the only shape that keeps working as table grants are tightened.
+      const [statsResult] = await Promise.allSettled([api('stats', {})])
 
       if (statsResult.status === 'fulfilled') setStatsData(statsResult.value)
 
-      setData(result)
       setLoading(false)
     }
 
@@ -451,17 +457,11 @@ export default function Stats() {
       <div className="mx-auto max-w-6xl px-5 pb-24 pt-12 sm:px-8">
         {/* ── Page header ── */}
         <div className="mb-10">
-          <p className={clsx(eyebrow, 'mb-4 text-primary-700')}>
-            {t('stats.eyebrow', 'Transparency')}
-          </p>
           <h1 className="mb-4 text-[clamp(30px,5vw,48px)] font-black leading-[1.08] tracking-tight text-ink-900">
             {t('stats.title', 'Growth & Stats')}
           </h1>
           <p className="max-w-2xl text-lg leading-relaxed text-ink-600">
-            {t(
-              'stats.subtitle',
-              "Real numbers. No spin. Compass is built in the open — here's exactly who we are and how we're growing.",
-            )}
+            {t('stats.subtitle', "Here's exactly who we are and how we're growing.")}
           </p>
         </div>
 
@@ -490,7 +490,7 @@ export default function Stats() {
               messages={statsData?.messages}
             />
 
-            {/* ── Who's on Compass (map, donuts + demographic breakdowns) ── */}
+            {/* ── Who's on Compass (map, gender bar, age columns + demographic breakdowns) ── */}
             {statsData && <Demographics stats={statsData} />}
 
             {/* ── Growth over time ── */}
@@ -501,7 +501,8 @@ export default function Stats() {
 
             {/* ── Activity & participation ── */}
             <ActivitySection
-              data={data}
+              prompts={statsData?.compatibilityPrompts}
+              answers={statsData?.compatibilityAnswers}
               discussions={statsData?.conversations}
               messages={statsData?.messages}
               proposals={statsData?.proposals}

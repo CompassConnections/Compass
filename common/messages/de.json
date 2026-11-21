@@ -1921,6 +1921,7 @@
   "star_button.save": "Profil speichern",
   "star_button.unsave": "Profil nicht mehr speichern",
   "stats.active_members": "Aktive Mitglieder (letzter Monat)",
+  "stats.based_on": "Basierend auf {count} Mitgliedern",
   "stats.chart.subtitle": "Gesamt- und vollständige Profile im Zeitverlauf",
   "stats.chart.title": "Mitgliederwachstum",
   "stats.compatibility_prompts": "Kompatibilitätsfragen",

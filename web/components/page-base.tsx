@@ -92,7 +92,9 @@ export function PageBase(props: {
   // same span: a `col-span-8` page starts at column 3, leaving one empty column on each side. Spelt
   // out as literals so Tailwind sees the class names. Odd spans can't centre on the grid and keep the
   // default (left-aligned) placement.
-  const colStart = COL_STARTS[colSpan] ?? ''
+  // Always pinned to a page column: when the rail is collapsed it floats out of the grid, and an
+  // auto-placed `main` would otherwise drop into the empty sidebar column.
+  const colStart = COL_STARTS[colSpan] ?? 'lg:col-start-2'
 
   return (
     <>

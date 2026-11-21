@@ -78,6 +78,12 @@ export type Stats = {
   /** Ballots cast across all proposals. Counted server-side: `vote_results` is not readable by the
    *  client roles. */
   ballots: number
+  /** Compatibility prompts in the pool (core and member-written). */
+  compatibilityPrompts: number
+  /** Answers given to compatibility prompts, across all members. Counted server-side: SELECT on
+   *  `compatibility_answers` is revoked from the client roles (answers are private to their author and
+   *  whoever they are shown to), so a PostgREST count from the browser is refused. */
+  compatibilityAnswers: number
   genderRatio: Record<string, number>
   genderCounts: Record<string, number>
   /** Every country with at least one member, by profile count descending. Profiles with no country set

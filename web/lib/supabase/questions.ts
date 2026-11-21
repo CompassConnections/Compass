@@ -13,4 +13,3 @@ export const getAllQuestions = async () => {
   const res = await run(db.from('compatibility_prompts').select('*').order('created_time'))
   return res.data
 }
-

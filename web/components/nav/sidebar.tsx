@@ -71,23 +71,30 @@ export default function Sidebar(props: {
       }
       aria-expanded={!collapsed}
       aria-controls="main-navigation"
-      className={
-        'sidebar-text shrink-0 rounded-lg p-2 opacity-70 transition hover:bg-canvas-900 hover:opacity-100'
-      }
+      className={clsx(
+        'shrink-0 rounded-lg p-2 opacity-70 transition hover:opacity-100',
+        // Collapsed, it floats bare over the page, so it takes the page's ink rather than the
+        // always-light rail text.
+        collapsed ? 'text-ink-1000 hover:bg-canvas-200' : 'sidebar-text hover:bg-canvas-900',
+      )}
     >
       <LuPanelLeft className="h-5 w-5" aria-hidden="true" />
     </button>
   )
 
   if (collapsed) {
+    // Floats over the top-left corner instead of sitting in the grid, so the sidebar's `auto`
+    // column shrinks to nothing and the page gets the full screen width. The `!` overrides beat the
+    // rail's own `sticky` / padding / background passed in from page-base.
     return (
       <nav
         id="main-navigation"
         aria-label="Sidebar"
         data-testid="sidebar"
         className={clsx(
-          'flex flex-col h-[calc(100dvh-var(--hloss))] mb-[calc(var(--bnh))] mt-[calc(var(--tnh))] pt-2 sm:pt-6',
+          'flex flex-col',
           className,
+          '!fixed left-2 top-[calc(var(--tnh)+0.5rem)] sm:top-[calc(var(--tnh)+1.5rem)] z-40 !p-0 !bg-transparent',
         )}
         style={style}
       >

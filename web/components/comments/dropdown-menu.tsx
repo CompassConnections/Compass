@@ -25,7 +25,13 @@ export type DropdownItem = {
   subItems?: DropdownItem[]
 }
 
-const ITEM_CLASS = 'text-fg flex w-full gap-2 px-4 py-2 text-left text-small rounded-control'
+// `px-3`, not `px-4`: the panel's own `p-1.5` insets the row, so the label still starts 18px from the
+// panel's edge.
+const ITEM_CLASS = 'text-fg flex w-full gap-2 px-3 py-2 text-left text-small rounded-control'
+// Padding on all four sides, so a highlighted row is a pill floating inside the panel. With only
+// vertical padding the highlight ran flush to the panel's sides and its corners poked out past the
+// panel's rounded ones. 6px makes the row's radius concentric with the panel's 24px.
+const PANEL_PADDING_CLASS = 'p-1.5'
 const ITEM_HOVER_CLASS = 'hover:bg-surface-sunken'
 
 export default function DropdownMenu(props: {
@@ -92,7 +98,7 @@ export default function DropdownMenu(props: {
                 'z-30 mt-2 focus:outline-hidden',
                 menuWidth ?? 'w-34',
                 menuItemsClass,
-                'py-1',
+                PANEL_PADDING_CLASS,
               )}
             >
               {items.map((item) =>
@@ -168,7 +174,7 @@ function SubMenu(props: {item: DropdownItem; closeParent: () => void}) {
           <PopoverPanel
             ref={refs.setFloating}
             style={floatingStyles}
-            className={cn(overlay, 'z-40 w-56 py-1 focus:outline-hidden')}
+            className={cn(overlay, PANEL_PADDING_CLASS, 'z-40 w-56 focus:outline-hidden')}
           >
             {item.subItems!.map((sub) => (
               <button

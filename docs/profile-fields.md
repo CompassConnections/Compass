@@ -35,7 +35,7 @@ export type MyChoiceTuple = {
 }[keyof typeof MY_CHOICES]
 ```
 
-**"Show more" pattern** — when the list is long and a few choices cover most cases (such as man/woman for gender),
+**"Show more" pattern** — when the list is long and a few choices cover most cases (such as the common orientations),
 export defaults and extras so the UI can collapse the uncommon ones:
 
 ```ts
@@ -45,7 +45,13 @@ export const EXTRA_MY_CHOICES = Object.values(MY_CHOICES).filter(
 )
 ```
 
-For gender, the defaults live in `common/src/gender.ts` (`DEFAULT_GENDERS`, `EXTRA_GENDERS`).
+Gender is a variation on it. Five values are stored: `female`, `male`, `non-binary`, `trans-woman`, `trans-man`.
+The profile form shows the first three plus a "Trans" checkbox next to Woman / Man (`splitGender` / `joinGender`
+in `common/src/gender.ts`). Wherever someone picks who they are looking for, in the form and in the search filter,
+the trans pair sits behind "Show trans genders" (`DEFAULT_GENDERS`, `TRANS_GENDERS`). Anything more specific is the
+member's own word in the free-text `gender_details`, shown on the profile but ignored by filters and matching.
+Values from the older twenty-option list are folded onto the five by `normalizeGender` (the same table as the
+`simplify_genders` migration).
 
 ### 2. `common/src/supabase/schema.ts`
 

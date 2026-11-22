@@ -18,6 +18,7 @@ import {
   LAST_ONLINE_CHOICES,
 } from 'common/choices'
 import {FilterFields, initialFilters} from 'common/filters'
+import {collapseTransGenders, INCLUDING_TRANS_FALLBACK} from 'common/gender'
 import {hasKidsNames} from 'common/has-kids'
 import {milesToKm} from 'common/measurement-utils'
 import {
@@ -211,10 +212,17 @@ export function formatFilters(
         )
       } else if (key === 'languages') {
         value = value.map((s) => translate(`profile.language.${s}`, INVERTED_LANGUAGE_CHOICES[s]))
-      } else if (key === 'pref_gender') {
-        value = value.map((s) => translate(`profile.gender.${s}`, INVERTED_GENDERS[s]))
-      } else if (key === 'genders') {
-        value = value.map((s) => translate(`profile.gender.${s}`, INVERTED_GENDERS[s]))
+      } else if (key === 'pref_gender' || key === 'genders') {
+        // "Woman" picked together with "Woman (trans)" reads as one entry, "Woman (including trans)".
+        value = collapseTransGenders(value).map(({gender, includingTrans}) => {
+          const label = translate(`profile.gender.${gender}`, INVERTED_GENDERS[gender] ?? gender)
+          return includingTrans
+            ? translate('profile.gender.including_trans', INCLUDING_TRANS_FALLBACK).replace(
+                '{gender}',
+                label,
+              )
+            : label
+        })
       } else if (key === 'exercise') {
         value = value.map((s) =>
           translate(`profile.exercise.${s}`, INVERTED_EXERCISE_CHOICES[s] ?? s),

@@ -1,6 +1,8 @@
 import {type JSONContent} from '@tiptap/core'
 import {FEED_VISIBILITY_LEVELS} from 'common/feed/feed'
+import {normalizeGender, normalizeGenders} from 'common/gender'
 import {MAX_PREF_MAX_DISTANCE, MIN_PREF_MAX_DISTANCE} from 'common/max-distance'
+import {normalizeOrientations} from 'common/orientation'
 import {MAX_PROFILE_AGE, MIN_PROFILE_AGE, STORED_BIRTH_DATE_REGEX} from 'common/profiles/birth-date'
 import {AUDIENCES, PROFILE_FIELD_KEYS, type ProfileFieldKey} from 'common/profiles/visibility'
 import {arrify} from 'common/util/array'
@@ -43,7 +45,9 @@ export const contentSchema: z.ZodType<JSONContent> = z.lazy(() =>
 
 export const dateSchema = z.union([z.string(), z.date(), z.number()]).pipe(z.coerce.date())
 
-const genderType = z.string()
+// Old values still arrive for a while after the list was cut down (a tab on the previous release),
+// so they are folded here rather than rejected — see `normalizeGender`.
+const genderType = z.string().transform(normalizeGender)
 // z.union([
 //   z.literal('male'),
 //   z.literal('female'),
@@ -51,7 +55,7 @@ const genderType = z.string()
 //   z.literal('trans-man'),
 //   z.literal('non-binary'),
 // ])
-const genderTypes = z.array(genderType)
+const genderTypes = z.array(z.string()).transform(normalizeGenders)
 
 export const zBoolean = z
   .union([z.boolean(), z.string()])
@@ -171,7 +175,8 @@ export const profileSchema = z.object({
   // See `common/donations.ts`.
   donor_badge_hidden: zBoolean.optional(),
   gender_details: z.string().optional().nullable(),
-  orientation: z.array(z.string()).optional().nullable(),
+  // Folded like gender: the list was cut down, and a tab on the previous release still sends old values.
+  orientation: z.array(z.string()).transform(normalizeOrientations).optional().nullable(),
   orientation_details: z.string().optional().nullable(),
   neurotype: z.array(z.string()).optional().nullable(),
   neurotype_details: z.string().optional().nullable(),

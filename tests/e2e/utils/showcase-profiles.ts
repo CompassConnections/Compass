@@ -454,7 +454,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
       agreeableness: 64,
       neuroticism: 44,
     },
-    relationship_status: ['open'],
+    relationship_status: ['long_term'],
     pref_relation_styles: ['collaboration', 'friendship', 'relationship'],
     pref_romantic_styles: ['poly'],
     pref_gender: ['female', 'male', 'non-binary'],

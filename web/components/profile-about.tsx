@@ -17,7 +17,13 @@ import {
   SUBSTANCE_PREFERENCE_ABOUT,
 } from 'common/choices'
 import {MAX_INT, MIN_INT} from 'common/constants'
-import {convertGender, convertGenderPlural, Gender} from 'common/gender'
+import {
+  collapseTransGenders,
+  convertGender,
+  convertGenderPlural,
+  Gender,
+  INCLUDING_TRANS_FALLBACK,
+} from 'common/gender'
 import {getGoogleMapsUrl, getLocationText} from 'common/geodb'
 import {formatDistance, formatHeight, MeasurementSystem} from 'common/measurement-utils'
 import {Profile} from 'common/profiles/profile'
@@ -334,6 +340,19 @@ function SeekingAndRelationship(props: {profile: Profile}) {
   )
 }
 
+/**
+ * The genders someone is looking for, as plural labels. A gender chosen together with its trans
+ * counterpart is one label, "women (including trans)", rather than "women, women (trans)".
+ */
+function seekingGenderLabels(prefGender: string[], t: any): string[] {
+  return collapseTransGenders(prefGender).map(({gender, includingTrans}) => {
+    const label = t(`profile.gender.plural.${gender}`, convertGenderPlural(gender as Gender))
+    return includingTrans
+      ? t('profile.gender.including_trans', INCLUDING_TRANS_FALLBACK, {gender: label})
+      : label
+  })
+}
+
 export function getSeekingText(profile: Profile, t: any, short?: boolean | undefined) {
   const prefGender = profile.pref_gender
   const min = profile.pref_age_min
@@ -342,12 +361,7 @@ export function getSeekingText(profile: Profile, t: any, short?: boolean | undef
     text:
       !prefGender?.length || (prefGender?.includes('male') && prefGender?.includes('female'))
         ? [t('profile.gender.plural.people', 'people')]
-        : prefGender?.map((gender) =>
-            t(
-              `profile.gender.plural.${gender}`,
-              convertGenderPlural(gender as Gender),
-            ).toLowerCase(),
-          ),
+        : seekingGenderLabels(prefGender, t).map((label) => label.toLowerCase()),
     preText: t('common.with', 'with'),
     asSentence: true,
     capitalizeFirstLetterOption: false,
@@ -402,13 +416,7 @@ export function getCompactSeekingText(
 
   const genderText = anyGender
     ? null
-    : prefGender
-        .map((gender) =>
-          capitalizeFirst(
-            t(`profile.gender.plural.${gender}`, convertGenderPlural(gender as Gender)),
-          ),
-        )
-        .join(', ')
+    : seekingGenderLabels(prefGender, t).map(capitalizeFirst).join(', ')
 
   const noMin = (min ?? MIN_INT) <= 18
   const noMax = (max ?? MAX_INT) >= 99

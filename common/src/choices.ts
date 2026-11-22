@@ -18,10 +18,10 @@ export const VISIBILITY_CHOICES = {
 
 export const RELATIONSHIP_STATUS_CHOICES = {
   Single: 'single',
+  // Stored as `long_term` from when the list also had a casual and an open relationship; it now
+  // stands for any relationship short of marriage. Open-ness is `pref_romantic_styles`' to say.
+  'In a relationship': 'long_term',
   Married: 'married',
-  'In casual relationship': 'casual',
-  'In long-term relationship': 'long_term',
-  'In open relationship': 'open',
 } as const
 
 export const ROMANTIC_CHOICES = {
@@ -253,79 +253,44 @@ export const MBTI_TYPE_NAMES: Record<string, string> = {
   ESFP: 'Entertainer',
 }
 
+// Five stored values, three of them shown up front. The trans pair is the same woman / man split with
+// "trans" said out loud: a member sets it with a checkbox next to the three options, and it sits behind
+// "Show trans genders" wherever someone picks who they are looking for (see `common/gender`).
+// Anything more specific is the member's own word for it and goes in the free-text `gender_details`,
+// which is shown on the profile but takes no part in filters or matching. Older values (agender,
+// transfeminine, ...) are folded onto these by `normalizeGender` in common/gender.
 export const GENDERS = {
   Woman: 'female',
   Man: 'male',
-  Agender: 'agender',
-  Androgynous: 'androgynous',
-  Bigender: 'bigender',
-  Genderfluid: 'genderfluid',
-  Genderqueer: 'genderqueer',
-  'Gender Nonconforming': 'gender-nonconforming',
-  Hijra: 'hijra',
-  Intersex: 'intersex',
   'Non-binary': 'non-binary',
-  'Other gender': 'other',
-  Pangender: 'pangender',
-  Transfeminine: 'transfeminine',
-  Transgender: 'transgender',
-  'Trans Man': 'trans-man',
-  Transmasculine: 'transmasculine',
-  Transsexual: 'transsexual',
-  'Trans Woman': 'trans-woman',
-  'Two Spirit': 'two-spirit',
+  'Woman (trans)': 'trans-woman',
+  'Man (trans)': 'trans-man',
 } as const
 
 export const GENDERS_PLURAL = {
   Women: 'female',
   Men: 'male',
-  Agender: 'agender',
-  Androgynous: 'androgynous',
-  Bigender: 'bigender',
-  Genderfluid: 'genderfluid',
-  Genderqueer: 'genderqueer',
-  'Gender Nonconforming': 'gender-nonconforming',
-  Hijra: 'hijra',
-  Intersex: 'intersex',
   'Non-binary': 'non-binary',
-  'Other gender': 'other',
-  Pangender: 'pangender',
-  Transfeminine: 'transfeminine',
-  Transgender: 'transgender',
-  'Trans Men': 'trans-man',
-  Transmasculine: 'transmasculine',
-  Transsexual: 'transsexual',
-  'Trans Women': 'trans-woman',
-  'Two Spirit': 'two-spirit',
+  'Women (trans)': 'trans-woman',
+  'Men (trans)': 'trans-man',
 } as const
 
+// Seven options, the first three shown up front and the rest behind "Show more". Anything more specific is the member's own word and goes in the
+// free-text `orientation_details`. Older values (pansexual, gray-asexual, the romantic orientations,
+// ...) are folded onto these or dropped by `normalizeOrientations` in common/orientation.
 export const ORIENTATION_CHOICES = {
   Straight: 'straight',
-  Lesbian: 'lesbian',
   Gay: 'gay',
+  Lesbian: 'lesbian',
   Bisexual: 'bisexual',
-  Queer: 'queer',
-  Pansexual: 'pansexual',
-  Questioning: 'questioning',
-  Heteroflexible: 'heteroflexible',
-  Homoflexible: 'homoflexible',
   Asexual: 'asexual',
-  'Gray-asexual': 'gray-asexual',
   Demisexual: 'demisexual',
-  Reciprosexual: 'reciprosexual',
-  Akiosexual: 'akiosexual',
-  Aceflux: 'aceflux',
-  Grayromantic: 'grayromantic',
-  Demiromantic: 'demiromantic',
-  Recipromantic: 'recipromantic',
-  Akioromantic: 'akioromantic',
-  Aroflux: 'aroflux',
+  Queer: 'queer',
 } as const
-
 export const DEFAULT_ORIENTATIONS = [
   ORIENTATION_CHOICES.Straight,
-  ORIENTATION_CHOICES.Lesbian,
   ORIENTATION_CHOICES.Gay,
+  ORIENTATION_CHOICES.Lesbian,
 ]
 export const EXTRA_ORIENTATIONS = Object.values(ORIENTATION_CHOICES).filter(
   (v) => !DEFAULT_ORIENTATIONS.includes(v as any),

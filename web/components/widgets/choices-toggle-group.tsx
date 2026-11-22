@@ -74,7 +74,10 @@ export function ChoicesToggleGroup<T extends Record<string, string | number | bo
         'flex flex-row flex-wrap gap-2',
         disabled && '!cursor-not-allowed',
       )}
-      value={currentChoice ?? undefined}
+      // `null`, not `undefined`, for "nothing selected". `undefined` hands the group back to Headless
+      // UI's own internal state, and that state remembers any pick made while the field started out
+      // empty — so on a blank form, clicking the selected pill cleared the value but left the pill lit.
+      value={currentChoice ?? null}
       onChange={setChoice}
       disabled={disabled}
     >

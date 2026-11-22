@@ -1,4 +1,4 @@
-import {CameraIcon, InformationCircleIcon} from '@heroicons/react/24/outline'
+import {CameraIcon, CheckIcon, InformationCircleIcon} from '@heroicons/react/24/outline'
 import * as Sentry from '@sentry/node'
 import {JSONContent} from '@tiptap/core'
 import {Editor} from '@tiptap/react'
@@ -28,7 +28,7 @@ import {
   SUBSTANCE_INTENTION_CHOICES,
   SUBSTANCE_PREFERENCE_CHOICES,
 } from 'common/choices'
-import {DEFAULT_GENDERS, EXTRA_GENDERS} from 'common/gender'
+import {canBeTrans, DEFAULT_GENDERS, joinGender, splitGender, TRANS_GENDERS} from 'common/gender'
 import {debug} from 'common/logger'
 import {NO_MAX_DISTANCE, PREF_MAX_DISTANCE_CHOICES} from 'common/max-distance'
 import {formatDistance} from 'common/measurement-utils'
@@ -59,7 +59,7 @@ import {City, CityRow, profileToCity, useCitySearch} from 'web/components/search
 import {SocialLinksSection} from 'web/components/social-links-section'
 import {VoiceAutofillSection} from 'web/components/voice-autofill-section'
 import {Carousel} from 'web/components/widgets/carousel'
-import {ChoicesToggleGroup} from 'web/components/widgets/choices-toggle-group'
+import {ChoicesToggleGroup, pillBase, pillColors} from 'web/components/widgets/choices-toggle-group'
 import {Input} from 'web/components/widgets/input'
 import {Select} from 'web/components/widgets/select'
 import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
@@ -83,8 +83,6 @@ import {
 import {ProfileAccessManager} from './profile/profile-access'
 import {AddPhotosWidget} from './widgets/add-photos'
 
-const DEFAULT_PREF_GENDER_VALUES = ['female', 'male']
-
 const BIG5_KEYS = [
   'big5_openness',
   'big5_conscientiousness',
@@ -100,12 +98,13 @@ function PrefGenderCheckbox(props: {
 }) {
   const {profile, setProfile, t} = props
   const selected = profile['pref_gender'] || []
-  const hasExtended = selected.some((v) => !DEFAULT_PREF_GENDER_VALUES.includes(v))
-  const [showAll, setShowAll] = useState(hasExtended)
+  // Trans women and trans men stay behind a link unless one is already selected — see `GenderFilter`.
+  const hasTransSelected = selected.some((v) => TRANS_GENDERS.includes(v))
+  const [showAll, setShowAll] = useState(hasTransSelected)
 
   const visibleChoices = Object.fromEntries(
     Object.entries(GENDERS_PLURAL as Record<string, string>).filter(
-      ([, v]) => showAll || DEFAULT_PREF_GENDER_VALUES.includes(v) || selected.includes(v),
+      ([, v]) => showAll || DEFAULT_GENDERS.includes(v) || selected.includes(v),
     ),
   )
 
@@ -118,7 +117,7 @@ function PrefGenderCheckbox(props: {
       trailing={
         !showAll && (
           <ShowMoreOptions
-            label={t('profile.gender.show_more', 'Show more options')}
+            label={t('profile.gender.show_trans', 'Show trans genders')}
             onClick={() => setShowAll(true)}
           />
         )
@@ -205,10 +204,20 @@ export const OptionalProfileUserForm = (props: {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [uploadingImages, setUploadingImages] = useState(false)
   const [ageError, setAgeError] = useState<string | null>(null)
-  const [showAllGenders, setShowAllGenders] = useState(
-    () => !!profile.gender && EXTRA_GENDERS.includes(profile.gender as any),
+  // The free-text line under the three gender options. Open from the start for whoever has something in
+  // it or picked non-binary (where it is the only place to say which word is theirs), one click away
+  // for everyone else.
+  const [showGenderDetails, setShowGenderDetails] = useState(
+    () => !!(profile as any).gender_details?.trim(),
   )
-  const [showAllOrientations, setShowAllOrientations] = useState(false)
+  const genderDetailsVisible = showGenderDetails || profile.gender === GENDERS['Non-binary']
+  // Stored as one of five values, edited as one of three options plus a "trans" checkbox.
+  const {base: genderBase, trans: genderIsTrans} = splitGender(profile.gender)
+  // "Show more" reveals the rest of the options and the free-text line under them. Open from the start
+  // for whoever already wrote something there, so their own text is never hidden from them.
+  const [showAllOrientations, setShowAllOrientations] = useState(
+    () => !!(profile as any).orientation_details?.trim(),
+  )
   const [showAllNeurotypes, setShowAllNeurotypes] = useState(
     () =>
       !!(profile as any).neurotype &&
@@ -712,29 +721,50 @@ export const OptionalProfileUserForm = (props: {
           <Col className={'w-full gap-1'}>
             <FieldLabel field="gender">{t('profile.optional.gender', 'Gender')}</FieldLabel>
             <ChoicesToggleGroup
-              currentChoice={profile['gender']}
+              currentChoice={genderBase}
               choicesMap={
                 Object.fromEntries(
                   Object.entries(GENDERS)
-                    .filter(
-                      ([, v]) =>
-                        showAllGenders ||
-                        DEFAULT_GENDERS.includes(v as any) ||
-                        profile['gender'] === v,
-                    )
+                    .filter(([, v]) => DEFAULT_GENDERS.includes(v))
                     .map(([k, v]) => [t(`profile.gender.${v}`, k), v]),
                 ) as any
               }
-              setChoice={(c) => setProfile('gender', c)}
+              // Keeps the box ticked when switching between Woman and Man; it drops for non-binary.
+              setChoice={(c) => setProfile('gender', joinGender(c, genderIsTrans))}
             >
-              {!showAllGenders && (
+              {/* "Trans" qualifies the answer rather than being a fourth one, so it sits in the same row
+                  as a pill of its own kind: past a hairline, dashed until it is on, and in the tinted
+                  selected state rather than the filled one the three options use. A checkbox on a line
+                  of its own underneath read as a separate, heavier question. */}
+              {canBeTrans(genderBase) && (
+                <>
+                  <span aria-hidden className="bg-canvas-300 mx-0.5 h-5 w-px self-center" />
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={genderIsTrans}
+                    onClick={() =>
+                      setProfile('gender', joinGender(genderBase ?? null, !genderIsTrans))
+                    }
+                    className={clsx(
+                      pillBase,
+                      pillColors.indigo,
+                      'gap-1 aria-[checked=false]:border-dashed',
+                    )}
+                  >
+                    {genderIsTrans && <CheckIcon aria-hidden className="h-3.5 w-3.5" />}
+                    {t('profile.gender.trans', 'Trans')}
+                  </button>
+                </>
+              )}
+              {!genderDetailsVisible && (
                 <ShowMoreOptions
-                  label={t('profile.gender.show_more', 'Show more options')}
-                  onClick={() => setShowAllGenders(true)}
+                  label={t('profile.gender.add_details', 'Add details')}
+                  onClick={() => setShowGenderDetails(true)}
                 />
               )}
             </ChoicesToggleGroup>
-            {showAllGenders && (
+            {genderDetailsVisible && (
               <>
                 <p className={clsx(labelClassName, 'mt-1')}>
                   {t('profile.optional.details', 'Details')}
@@ -1070,8 +1100,10 @@ export const OptionalProfileUserForm = (props: {
 
         {lookingRelationship && (
           <>
-            <Row className={'items-center gap-2'}>
-              <Col className={'gap-1'}>
+            {/* Full width, as for gender, so the audience chip on the label sits at the column's right edge
+                whatever the width of the chips underneath. */}
+            <Row className={'w-full items-center gap-2'}>
+              <Col className={'w-full gap-1'}>
                 <FieldLabel field="orientation">
                   {t('profile.optional.orientation', 'Orientation')}
                 </FieldLabel>

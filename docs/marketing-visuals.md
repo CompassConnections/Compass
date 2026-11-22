@@ -135,10 +135,10 @@ both arrive selected and this same tap _deselected_ women — the clip's payoff 
 found", and nothing failed. The script now asserts the resulting selection (each chip is a real hidden
 checkbox underneath) and warns rather than passing quietly.
 
-`GenderFilter` auto-expands its full ~20-option list when an extended gender is _selected_, or when the
-signed-in viewer's own gender is one (`gender-filter.tsx`). The reset closes the first route and the
-viewer persona's `gender: 'female'` closes the second, so the beat shows Woman, Man and a "Show more
-genders" link rather than a wall of chips. Nothing in the capture clicks that link.
+`GenderFilter` opens its two trans options when one of them is _selected_, or when the signed-in viewer's
+own gender is one (`gender-filter.tsx`). The reset closes the first route and the viewer persona's
+`gender: 'female'` closes the second, so the beat shows Woman, Man, Non-binary and a "Show trans genders"
+link. Nothing in the capture clicks that link.
 
 **Query** — `meditation`, matching the home-page copy. Two results, matching for different reasons: Priya
 on her visible _Meditation_ keyword chip, Sofia only through her bio prose. That shows the search reads

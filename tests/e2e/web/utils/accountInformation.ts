@@ -202,7 +202,7 @@ export const testAccounts: AccountConfig = {
         max: '30',
       },
       connection_type: ['Relationship', 'relationship'],
-      relationship_status: ['In open relationship', 'open'],
+      relationship_status: ['In a relationship', 'long_term'],
       relationship_style: ['Open Relationship', 'open'],
       number_of_kids: '2',
       children_expectation: ['Neutral', 2],

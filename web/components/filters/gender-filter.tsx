@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import {GENDERS} from 'common/choices'
 import {FilterFields} from 'common/filters'
-import {EXTRA_GENDERS, Gender} from 'common/gender'
+import {DEFAULT_GENDERS, Gender, TRANS_GENDERS} from 'common/gender'
 import {Profile} from 'common/profiles/profile'
 import {useState} from 'react'
 import {Row} from 'web/components/layout/row'
@@ -10,8 +10,6 @@ import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {useT} from 'web/lib/locale'
 
 import GenderIcon from '../gender-icon'
-
-const DEFAULT_GENDER_VALUES = ['female', 'male']
 
 export function GenderFilterText(props: {gender: Gender[] | undefined; highlightedClass?: string}) {
   const {gender, highlightedClass} = props
@@ -46,14 +44,17 @@ export function GenderFilter(props: {
   const {filters, updateFilter, profile} = props
   const t = useT()
   const selected = filters.genders ?? []
-  const hasExtendedSelected =
-    selected.some((v) => !DEFAULT_GENDER_VALUES.includes(v)) ||
-    (profile?.gender && EXTRA_GENDERS.includes(profile.gender as any))
-  const [showAll, setShowAll] = useState(hasExtendedSelected)
+  // Trans women and trans men are their own options, kept behind a link so the row reads Women / Men /
+  // Non-binary for everyone who is not looking for them. Open from the start when one is already
+  // selected (there has to be a checkbox to untick) or when the viewer is trans themselves.
+  const hasTransSelected =
+    selected.some((v) => TRANS_GENDERS.includes(v)) ||
+    (!!profile?.gender && TRANS_GENDERS.includes(profile.gender))
+  const [showAll, setShowAll] = useState(hasTransSelected)
 
   const visibleChoices = Object.fromEntries(
     Object.entries(GENDERS).filter(
-      ([, v]) => showAll || DEFAULT_GENDER_VALUES.includes(v) || selected.includes(v),
+      ([, v]) => showAll || DEFAULT_GENDERS.includes(v) || selected.includes(v),
     ),
   )
 
@@ -68,7 +69,7 @@ export function GenderFilter(props: {
       trailing={
         !showAll && (
           <ShowMoreOptions
-            label={t('filter.gender.show_more', 'Show more genders')}
+            label={t('profile.gender.show_trans', 'Show trans genders')}
             onClick={() => setShowAll(true)}
           />
         )

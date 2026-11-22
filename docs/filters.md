@@ -3,8 +3,8 @@
   `profiles.pref_max_distance` offers), plus a country dropdown (the countries members actually live
   in, from `get-countries`) for searches no circle round a single city can express.
 - Age — age range.
-- Gender — gender identity (multi-select with extended list hidden behind "Show more").
-- Orientation — sexual orientation (multi-select with extended list hidden behind "Show more").
+- Gender — woman, man or non-binary, with trans women and trans men behind "Show trans genders" (multi-select).
+- Orientation — sexual orientation (multi-select of seven, with all but the first three hidden behind "Show more").
 - Status — current relationship status (e.g., single, in a relationship).
 - Style — preferred romantic relationship structure (e.g., monogamous, polyamorous).
 - Has Kids — whether someone currently has children.

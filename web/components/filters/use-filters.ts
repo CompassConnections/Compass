@@ -1,12 +1,14 @@
 import {LOCALE_TO_LANGUAGE} from 'common/choices'
 import {MAX_INT, MIN_INT} from 'common/constants'
 import {FilterFields, initialFilters, OriginLocation, pickKnownFilters} from 'common/filters'
+import {normalizeGenders} from 'common/gender'
 import {debug} from 'common/logger'
 import {kmToMiles} from 'common/measurement-utils'
+import {normalizeOrientations} from 'common/orientation'
 import {Profile, ProfileRow} from 'common/profiles/profile'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {getWantsKidsRange} from 'common/wants-kids'
-import {debounce, isEqual, mapValues, omit, omitBy} from 'lodash'
+import {debounce, isEqual, mapValues, omit, omitBy, uniq} from 'lodash'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useIsLooking} from 'web/hooks/use-is-looking'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
@@ -126,7 +128,34 @@ export const useFilters = (you: Profile | undefined) => {
   // that has since been removed from the app (the old single-value `wants_kids_strength`, say) would
   // fail every search outright instead of being ignored. Memoized because this object is a `useEffect`
   // dependency in the grid.
-  const filters = useMemo(() => pickKnownFilters(storedFilters), [storedFilters])
+  //
+  // Gender values get the same treatment: the list was cut down, and an old one (`agender`,
+  // `genderfluid`, ...) would otherwise be a filter with no checkbox to untick it.
+  const filters = useMemo(() => {
+    const known = pickKnownFilters(storedFilters)
+    for (const key of ['genders', 'pref_gender'] as const) {
+      const value = known[key]
+      if (!value?.length) continue
+      const normalized = normalizeGenders(value)
+      if (!isEqual(normalized, value)) known[key] = normalized.length ? normalized : undefined
+    }
+    // And for orientation, cut from twenty options to seven.
+    if (known.orientation?.length) {
+      const normalized = normalizeOrientations(known.orientation)
+      if (!isEqual(normalized, known.orientation))
+        known.orientation = normalized.length ? normalized : undefined
+    }
+    // Likewise for relationship status, cut from five options to three: 'open' became 'long_term'
+    // ("In a relationship") and 'casual' is gone.
+    const statuses = known.relationship_status
+    if (statuses?.some((s) => s === 'open' || s === 'casual')) {
+      const normalized = uniq(
+        statuses.filter((s) => s !== 'casual').map((s) => (s === 'open' ? 'long_term' : s)),
+      )
+      known.relationship_status = normalized.length ? normalized : undefined
+    }
+    return known
+  }, [storedFilters])
 
   // logger.log('filters', filters)
 

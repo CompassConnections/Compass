@@ -10,6 +10,68 @@ Stack: React + Tailwind. Motion: noticeable, but orchestrated, not scattered.
 
 ## 1. Design tokens
 
+### Direction
+
+The app is being redesigned. The full plan, with phases and open decisions, is in
+[`ui-redesign-plan.md`](ui-redesign-plan.md). Until it lands, the code still carries the old warm palette, so this
+section describes both: where the design is going, and which classes to write today.
+
+The target look:
+
+- **Navy does the work.** Text, primary actions and control outlines are navy (`#001026`).
+- **Gold is the accent** (`#BE995B`), used sparingly: one highlighted element per view, not a tint on everything.
+- **Neutral surfaces.** Light grey page (`#F5F5F5`), white cards. No cream, no tan.
+- **Pill controls.** Buttons, chips, toggles and single-line inputs are fully rounded. Filled navy for the primary
+  action, a 1px navy outline for the secondary one, bare text for the third.
+- **Selection is shown by an outline and a check icon**, not by a colour fill.
+- **Hairlines, not shadows.** Surfaces separate by contrast and a 1px border. Only floating things (menus, modals)
+  cast a shadow.
+- **Navy bands** (sidebar, footer, one feature section) are the only dramatic surface.
+- **Dark mode is built from those bands**: navy page, off-white text, gold primary button with a navy label.
+
+Two contrast facts drive the rules below. Gold on white is 2.7:1, so gold is never text on a light surface. Navy on
+gold is 7.2:1, so a gold button takes a navy label, never a white one.
+
+### Roles
+
+Think in roles, not in ramp steps. A role says what a value is for, so it can change in one place. The role utilities
+(`bg-surface`, `text-fg`, …) do not exist yet: they arrive in phase 2 of the plan. Until then, write the class in the
+right-hand column, and only that one for the role, so the later rename is mechanical.
+
+| Role              | Use                                                 | Class to write today                            |
+| ----------------- | --------------------------------------------------- | ----------------------------------------------- |
+| `page`            | Page background                                     | `bg-canvas-100`                                 |
+| `surface`         | Cards, sheets, inputs                               | `bg-canvas-50`                                  |
+| `surface-sunken`  | Tiles, wells, skeletons                             | `bg-canvas-200`                                 |
+| `surface-inverse` | Sidebar, footer, feature bands                      | `bg-canvas-950`                                 |
+| `fg`              | Text                                                | `text-ink-900` (`text-ink-800` in running text) |
+| `fg-muted`        | Secondary text                                      | `text-ink-600`                                  |
+| `fg-subtle`       | Placeholders, disabled. Never text a user must read | `text-ink-500`                                  |
+| `primary`         | Main action fill                                    | `bg-cta hover:bg-cta-hover text-white`          |
+| `accent`          | Highlight fill, border or icon                      | `bg-primary-500`, `border-primary-500`          |
+| `accent-fg`       | Accent used as text on a light surface              | `text-primary-700`                              |
+| `line`            | Hairline borders, dividers                          | `border-canvas-200`                             |
+| `line-strong`     | Control outlines, selected state                    | `border-ink-900`                                |
+| `danger`          | Destructive fill and text                           | `red-500`                                       |
+| `success`         | Positive state (icons, dots, borders only)          | `green-500`                                     |
+| `focus`           | Focus ring                                          | `ring-primary-500`                              |
+
+Rules that apply now, before any token changes:
+
+- **Go through the shared components** (`Button`, `Card`, `Surface`, `Input`, `Select`, the toggle groups). The new
+  shapes and colours will be switched there, once. A hand-rolled button or card is one more thing to find later.
+- **Don't restyle an existing control to the target look on its own.** A single pill button beside square ones is
+  worse than either. Shape and colour flip together, in phase 4.
+- **No new `dark:` overrides for colour.** Pick the token that already flips with the theme.
+- **No new colours.** For buttons, use the `cta`, `gray-outline`, `red` and `none` variants. The colourful ones
+  (`blue`, `sky-outline`, `gradient-pink`, …) are being removed.
+- **No arbitrary values** for colour, font size or radius (`text-[13px]`, `rounded-[10px]`, `#C17F3E`), and no inline
+  `style` for anything a class can express.
+- **No component-local copies of the palette.** A local custom property is fine for a value that is local
+  (`--heart-drift`); a colour must reference the global variable.
+
+### Legacy palette (what the code uses today)
+
 Colors are CSS custom properties (RGB triplets) defined in [`web/styles/globals.css`](../web/styles/globals.css), once
 in `:root` and again in `.dark`, and exposed as Tailwind colors in [`web/tailwind.config.js`](../web/tailwind.config.js)
 (`theme.extend.colors`). Use the tokens (`bg-canvas-50`, `text-ink-900`, `bg-cta`) — never hardcode hex values, and
@@ -17,10 +79,11 @@ never use raw Tailwind defaults (`slate-900`, `red-600`, etc.) for brand-relevan
 `.dark` class, so each token resolves to a different value per theme. The `ink`, `primary`, `green`, `yellow` and `red`
 ramps **invert** in dark mode: a higher number always means "more contrast with the page", not "darker".
 
-### Current palette
+#### Values
 
-The palette is warm and earthy on purpose: cream and tan surfaces, amber brand accent, sage green, deep warm-black
-text, espresso-brown sidebar. Keep to it. Don't swap in cooler or "cleaner" colors.
+The palette in the code is still the warm one: cream and tan surfaces, amber brand accent, sage green, deep warm-black
+text, espresso-brown sidebar. It is being replaced (see Direction above), but as a whole and in one step. Until then
+keep to it: don't swap individual screens to navy, and don't invent in-between colours.
 
 🚩 = flagged: poor contrast (below WCAG AA, or below the 7:1 body-text target) or a broken/inconsistent value. The
 usage limit in the Status column is a rule, not a suggestion. Light-mode values are shown; dark-mode values live under
@@ -62,6 +125,8 @@ Contrast requirements:
 
 - Body text on `canvas-50` / `canvas-100`: minimum 7:1 contrast ratio. In light mode today only `ink-800` (≈ 9.7–10.8:1)
   and `ink-900` (≈ 14–16:1) meet it; `ink-600` (4.88:1) does not. Don't lighten muted text further.
+- Secondary text and control labels: minimum 4.5:1. Icons, borders and focus rings that carry meaning: minimum 3:1.
+- Every colour pair is checked in both themes, not just light.
 - Every interactive element needs a visible focus state, not the browser default outline and not `outline: none`.
 
 ## 2. Typography
@@ -69,7 +134,13 @@ Contrast requirements:
 Do not default to Inter, Helvetica, Arial, or system-ui for headlines — these are the single most common AI-generated
 tell.
 
-- Set a real type scale (e.g. a 1.25–1.333 ratio), not arbitrary `text-xl`/`text-2xl` guesses.
+- The faces stay: Newsreader for headings (`font-heading`), Atkinson Hyperlegible Next for everything else.
+- Use the named scale in `web/tailwind.config.js`, a 1.25 ratio on a 16px base: `text-caption`, `text-body`,
+  `text-lead`, `text-title`, `text-headline`, `text-display`. Not arbitrary `text-xl`/`text-2xl` guesses, and never
+  `text-[Npx]`. `text-sm` remains acceptable for dense interface text until the scale gains a step for it.
+- Weight with restraint: 400 for text and headings, 500 for controls and labels, 600 only for emphasis that carries
+  meaning. Bold everywhere reads as generated.
+- Sentence case on buttons and labels. No uppercase labels: they run long in German and French.
 - Line length under ~80 characters for body copy.
 - Do not accent a single word in a headline with italics/color/bold — that's a generic tell, not an emphasis technique.
 - No tracked-out ALL-CAPS eyebrow labels above headings.
@@ -77,10 +148,26 @@ tell.
 
 ## 3. Layout & components
 
-- Vary border-radius intentionally by role (e.g. sharp corners on structural containers, soft radius on interactive
-  controls) rather than one `rounded-xl` applied to everything.
-- Don't put the same soft grey drop-shadow under every card. If you need elevation, use the `canvas`/`surface` contrast
-  and a hairline border instead of a shadow-heavy "SaaS card kit" look.
+- Radius follows the role of the element, not taste. The target set is five values:
+
+  | Role      | Radius   | Use                                                                |
+  | --------- | -------- | ------------------------------------------------------------------ |
+  | control   | full     | Buttons, chips, toggles, single-line inputs, selects               |
+  | field     | `1rem`   | Multi-line controls (textarea, editor, chat bubble): a pill breaks |
+  | card      | `1.5rem` | Cards, sheets, popovers, modals                                    |
+  | media     | `2rem`   | Photos and image tiles                                             |
+  | structure | none     | Page sections, sidebar, table rows, dividers                       |
+
+  `rounded-full` also stays for avatars and dots. Existing components keep their current radius until the redesign
+  switches them together (section 1). In new code, never add a tenth radius: pick the closest of these.
+
+- Don't put the same soft grey drop-shadow under every card. Cards have no shadow: separate them with the
+  page/surface contrast and a hairline border. Shadows are for things that float above the page (menus, modals,
+  toasts), and there is one shadow for that, not a scale.
+- Control heights come in three sizes (about 36, 44 and 52px). The reference design uses much larger controls, but it
+  is a product showcase. Compass has dense screens (filters, chat, settings), so take its language, not its
+  dimensions.
+- A pill must hold one line. Check every pill-shaped control with its German and French label before calling it done.
 - No numbered markers (01 / 02 / 03) unless the content is genuinely sequential (steps, timeline).
 - No middle-dot-joined meta strings ("A · B · C") or em-dash labels ("WORD — fragment") as default chrome.
 - No arrow (→) appended to every button/link by habit — only where it signals actual navigation to a new context.
@@ -100,6 +187,8 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
 - Motion should communicate cause and effect: it responds to what the user just did, or draws attention to something
   that actually changed.
 - Define a custom easing curve/duration token instead of relying on Tailwind's default `transition` / `ease-in-out`.
+  Two durations cover almost everything: about 150ms for small state changes (hover, press, toggle) and about 300ms
+  for things that move or appear.
 - Always respect `prefers-reduced-motion`.
 
 ## 5. Copy & microcopy
@@ -117,9 +206,9 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
 
 ## 6. Process (do this before writing component code)
 
-1. Before building any new screen, write a short token/layout plan: which of the palette above is background vs. surface
-   vs. accent on this specific screen, what the type scale looks like here, and a one-paragraph layout concept (ASCII
-   wireframe is fine).
+1. Before building any new screen, write a short token/layout plan: which role from section 1 each area takes (page,
+   surface, inverse band, the one accent), what the type scale looks like here, and a one-paragraph layout concept
+   (ASCII wireframe is fine).
 2. Check that plan against Section 7 below — if it matches a generic default, revise it and note what changed.
 3. Then build.
 4. Before calling a screen done, check: focus states visible? Responsive at mobile width? Reduced-motion respected? Does
@@ -129,8 +218,12 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
 
 Reject any of these unless there's a specific reason for this exact screen:
 
-- Warm cream background + serif display + terracotta/clay accent (Compass's own palette, section 1, is an accepted
-  exception: don't flag it or "fix" it, but don't stack more of these tells on top of it)
+- Warm cream background + serif display + terracotta/clay accent. This is Compass's current palette and the reason it
+  is being replaced (section 1). Existing screens keep it until the switch, so don't "fix" one screen on its own, but
+  don't build anything new that leans on it
+- Gold or navy used as a tint on everything. The accent works because it is rare
+- Pill buttons with a drop shadow, a gradient fill or an icon in a circle beside the label. The pill is the whole
+  statement
 - Near-black background + single bright acid-green or vermilion accent
 - Every card: same radius, same soft grey shadow, same padding, arranged in a uniform grid
 - Gradient washes used as decoration rather than meaning something
@@ -141,3 +234,4 @@ Reject any of these unless there's a specific reason for this exact screen:
 - Fade-slide-up entrance on every section, hover-lift on every card
 - Texts that are slight repetitions / variations
 - Emojis (if really necessary, use React icons)
+- No —

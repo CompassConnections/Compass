@@ -121,13 +121,20 @@ export function PageBase(props: {
         )}
         {/* `lg:row-span-2` so the rail's grid area runs down past the footer row: a sticky element
             can't leave its own area, so without it the rail would slide up out of view just as the
-            footer scrolled in. */}
+            footer scrolled in.
+            Only when there is a footer row to run past. Spanning two rows creates the second one
+            whether or not anything sits in it, and the grid then hands an empty row its share of the
+            viewport: a `hideFooter` page whose content has no height of its own (the constellation is
+            absolutely positioned) was left with a sliver at the top. */}
         {hideSidebar ? (
-          <div className="lg:flex lg:row-span-2" />
+          <div className={cn('lg:flex', !hideFooter && 'lg:row-span-2')} />
         ) : (
           <Sidebar
             navigationOptions={desktopSidebarOptions}
-            className="sticky top-0 hidden self-start px-2 lg:flex lg:row-span-2 sidebar-nav bg-surface-inverse"
+            className={cn(
+              'sticky top-0 hidden self-start px-2 lg:flex sidebar-nav bg-surface-inverse',
+              !hideFooter && 'lg:row-span-2',
+            )}
           />
         )}
         <main

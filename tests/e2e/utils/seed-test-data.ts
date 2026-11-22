@@ -1,8 +1,6 @@
-import {tryCatch} from 'common/util/try-catch'
 import {createSomeNotifications} from 'shared/create-notification'
-import {createSupabaseDirectClient} from 'shared/supabase/init'
-import {insert} from 'shared/supabase/utils'
 
+import {seedShowcaseContent} from './seed-content'
 import {seedShowcaseUsers} from './seed-showcase'
 import {
   seedUser,
@@ -12,42 +10,29 @@ import {
   TEST_USER_USERNAME,
 } from './seedDatabase'
 
-async function seedCompatibilityPrompts(userId: string | null = null) {
-  // Need some prompts to prevent the onboarding from stopping once it reaches them (just after profile creation)
-  const compatibilityPrompts = [
-    {
-      question: 'What is your favorite color?',
-      options: {Blue: 0, Green: 1, Red: 2},
-    },
-    {
-      question: 'What is your favorite animal?',
-      options: {Dog: 0, Cat: 1, Bird: 2},
-    },
-    {
-      question: 'What is your preferred time of day?',
-      options: {Morning: 0, Afternoon: 1, Night: 2},
-    },
-    {
-      question: 'What type of movies do you enjoy most?',
-      options: {Action: 0, Comedy: 1, Drama: 2},
-    },
-  ]
-  const pg = createSupabaseDirectClient()
-  for (let i = 0; i < compatibilityPrompts.length; i++) {
-    const {data, error} = await tryCatch(
-      insert(pg, 'compatibility_prompts', {
-        creator_id: userId,
-        question: compatibilityPrompts[i].question,
-        answer_type: 'compatibility_multiple_choice',
-        multiple_choice_options: compatibilityPrompts[i].options,
-        // Descending and non-zero, mirroring production: `get-compatibility-questions` orders by
-        // this DESC, so the highest is asked first. Left at the default 0 these are all non-core,
-        // and onboarding drops into the "no core questions" fallback — a path real members never
-        // take, which made the E2E green while testing the wrong flow.
-        importance_score: compatibilityPrompts.length - i,
-      }),
-    )
-    console.log('Compatibility prompts created', {data, error})
+/**
+ * Seeds a database with people and with what they have done.
+ *
+ * The people are the hand-authored showcase personas (`showcase-profiles.ts`): real prose, real
+ * portraits, spread across the filter surface. There used to be 24 faker-generated accounts here as
+ * well, with lorem-ipsum bios and the default avatar; they made every screen look like a test
+ * fixture, and the tests that need a throwaway member create their own through `seedUser()`.
+ *
+ * The activity is in `seed-content.ts`: real compatibility prompts and everyone's answers,
+ * conversations, proposals with votes and arguments, endorsements, events and testimonials.
+ *
+ * Used for both the local test stack (`yarn test:db:seed`) and the remote dev database
+ * (`./scripts/dev_db_seed.sh`). The difference between them is Firebase: locally there is an Auth
+ * emulator, remotely there is not.
+ */
+
+/** The Firebase Auth emulator, if one is running. Pinned to this port by tests/e2e/web/SPEC_CONFIG.ts. */
+async function emulatorIsUp() {
+  try {
+    await fetch('http://localhost:9099/', {signal: AbortSignal.timeout(2000)})
+    return true
+  } catch {
+    return false
   }
 }
 
@@ -56,27 +41,19 @@ async function seedNotifications() {
   console.log('Notifications created', {})
 }
 
-type ProfileType = 'basic' | 'medium' | 'full'
 ;(async () => {
-  if (process.env.SHOWCASE === '1') {
-    // Hand-authored personas with real prose and portraits, for marketing captures.
-    // Needs no Firebase emulator, so it works against the remote dev DB on its own.
-    await seedShowcaseUsers()
-  } else {
-    //Edit the count seedConfig to specify the amount of each profiles to create
-    const seedConfig = [
-      {count: 8, profileType: 'basic' as ProfileType},
-      {count: 8, profileType: 'medium' as ProfileType},
-      {count: 8, profileType: 'full' as ProfileType},
-    ]
+  // Personas first: everything else refers to them. Includes the viewer account, Alex Morel, which
+  // is the one persona with a login (see `seedShowcaseViewer`).
+  await seedShowcaseUsers()
 
-    for (const {count, profileType} of seedConfig) {
-      for (let i = 0; i < count; i++) {
-        await seedUser(undefined, undefined, profileType)
-      }
-    }
+  // Prompts, answers, conversations, proposals and the rest. Before the test user below, so that
+  // user is created into a database that already has prompts, as a real sign-up would be.
+  await seedShowcaseContent()
 
-    // Used in some tests that require interaction with a permanent user
+  // Used in some tests that require interaction with a permanent user. It signs in through the Auth
+  // emulator, so without one there is nothing to create: against the remote dev database this would
+  // only leave a faker-generated profile that nobody can log in to.
+  if (await emulatorIsUp()) {
     await seedUser(
       TEST_USER_EMAIL,
       TEST_USER_PASSWORD,
@@ -84,9 +61,12 @@ type ProfileType = 'basic' | 'medium' | 'full'
       TEST_USER_DISPLAY_NAME,
       TEST_USER_USERNAME,
     )
+  } else {
+    console.log(
+      `No Firebase emulator on localhost:9099: skipping the e2e test user ${TEST_USER_EMAIL}`,
+    )
   }
 
-  await seedCompatibilityPrompts()
   await seedNotifications()
 
   process.exit(0)

@@ -705,7 +705,7 @@ filters, or a profile page looks like a real product with real people in it.
 
 - Data lives in `tests/e2e/utils/showcase-profiles.ts` — plain data, no faker.
 - Seeded by `seedShowcaseUsers()` in `tests/e2e/utils/seed-showcase.ts`, called from `seed-test-data.ts`
-  under `SHOWCASE=1` (which seeds the personas _instead of_ the faker profiles).
+  by the seed (the personas are the only people seeded now; `SHOWCASE=1` is no longer needed and is ignored).
 - **No Firebase auth accounts.** `seedUser()` creates them because e2e tests sign in as those users; nobody
   signs in as a showcase persona. `SPEC_CONFIG` hardcodes the Firebase emulator at `localhost:9099`, so
   requiring auth would make this fail with ECONNREFUSED whenever it runs against the remote dev DB without

@@ -3,9 +3,12 @@ import {tryCatch} from 'common/util/try-catch'
 import {PrivateUser} from 'common/user'
 import {getDefaultNotificationPreferences} from 'common/user-notification-preferences'
 import {randomString} from 'common/util/random'
+import {isProd} from 'common/envs/is-prod'
 import {createHash} from 'crypto'
+import * as admin from 'firebase-admin'
 import {existsSync} from 'fs'
 import {join} from 'path'
+import {initAdmin} from 'shared/init-admin'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 import {insert} from 'shared/supabase/utils'
 import {getUser} from 'shared/utils'
@@ -37,7 +40,7 @@ import {
  * Deterministic stand-in for a Firebase uid: 28 chars, same shape as the real thing, stable across runs
  * so re-seeding updates nothing and capture scripts can rely on the id.
  */
-function showcaseUserId(slug: string) {
+export function showcaseUserId(slug: string) {
   return 'showcase' + createHash('sha256').update(slug).digest('hex').slice(0, 20)
 }
 
@@ -47,6 +50,9 @@ function showcaseUserId(slug: string) {
  */
 const EMULATOR_PROJECT_URL =
   'http://localhost:9099/identitytoolkit.googleapis.com/v1/projects/compass-57c3c'
+
+/** The dev Firebase project. The only real project a showcase login may be created in. */
+const DEV_FIREBASE_PROJECT_ID = 'compass-57c3c'
 
 /** Portraits live in the web app's public dir so dev captures can load them same-origin. */
 const PHOTO_PUBLIC_DIR = join(__dirname, '../../../web/public/images/showcase')
@@ -241,8 +247,11 @@ async function seedShowcaseProfile(profile: ShowcaseProfile, userId: string) {
  *
  * `users` cascades to `profiles`, `private_users` and the join tables, so removal is clean.
  *
- *   SHOWCASE_SKIP=juliensarr SHOWCASE=1 ./scripts/dev_db_seed.sh   # remove, then seed the rest
- *   SHOWCASE=1 ./scripts/dev_db_seed.sh                            # put them back, fresh
+ *   SHOWCASE_SKIP=juliensarr ./scripts/dev_db_seed.sh   # remove, then seed the rest
+ *   ./scripts/dev_db_seed.sh                            # put them back, fresh
+ *
+ * (`SHOWCASE=1` used to be needed to seed the personas at all. They are the only people seeded now,
+ * so the flag does nothing; commands that still pass it keep working.)
  */
 const SKIPPED = (process.env.SHOWCASE_SKIP ?? '')
   .split(',')
@@ -291,34 +300,85 @@ export async function seedShowcaseUsers() {
  * A stale row under a different id is deleted first; `users` cascades to `profiles` and `private_users`,
  * and the viewer is disposable infrastructure, so replacing it wholesale is safe.
  *
- * Non-fatal if the emulator is down — the personas still seed and are still viewable logged-out; only
- * the signed-in captures (search, filters, grid) would be blocked.
+ * Non-fatal if no login can be made — the personas still seed and are still viewable logged-out; only
+ * signing in as the viewer would be blocked.
  */
 export async function seedShowcaseViewer() {
   const uid = showcaseUserId(SHOWCASE_VIEWER.slug)
 
-  const {error} = await tryCatch(
+  // The login. Against a local stack that is the Auth emulator; against the remote dev database
+  // there is no emulator, so the account is created in the dev Firebase project instead. Either way
+  // the profile row below is written: conversations, endorsements and votes all refer to the viewer,
+  // and a persona that cannot sign in is still better than content pointing at nobody.
+  let login: 'emulator' | 'dev project' | null = null
+  const viaEmulator = await tryCatch(
     createEmulatorUser(uid, SHOWCASE_VIEWER.email, SHOWCASE_VIEWER_PASSWORD),
   )
-  if (error) {
-    console.warn(
-      `[showcase] could not create the viewer account ${SHOWCASE_VIEWER.email} (${error.message}). ` +
-        `Is the Firebase emulator running on localhost:9099 ('yarn dev:isolated')? Personas are ` +
-        `seeded; signed-in captures will not work until this succeeds.`,
+  if (!viaEmulator.error) login = 'emulator'
+  else if (process.env.ENVIRONMENT?.toLowerCase() === 'dev') {
+    const viaAdmin = await tryCatch(
+      createDevProjectUser(uid, SHOWCASE_VIEWER.email, SHOWCASE_VIEWER_PASSWORD),
     )
-    return false
+    if (!viaAdmin.error) login = 'dev project'
+    else
+      console.warn(
+        `[showcase] could not create a login for ${SHOWCASE_VIEWER.email} in the dev Firebase ` +
+          `project (${viaAdmin.error.message}).`,
+      )
+  }
+  if (!login) {
+    console.warn(
+      `[showcase] ${SHOWCASE_VIEWER.email} has no login: the Firebase emulator is not on ` +
+        `localhost:9099 ('yarn dev:isolated') and no dev-project account could be made. The ` +
+        `persona and everything written around it are seeded; nobody can sign in as it yet.`,
+    )
   }
 
   // Rebuild the row from scratch every run. It clears anything left under a server-assigned uid from
   // before this was deterministic (which would otherwise trip the username unique index), and it means
   // edits to the SHOWCASE_VIEWER persona actually take effect on re-seed instead of being skipped as
   // "already exists". Safe because the viewer is disposable infrastructure, and `users` cascades.
+  // Skipped when the row is already there under the right id, so that a second seed does not cascade
+  // away the conversations and votes `seed-content.ts` hung on it.
   const pg = createSupabaseDirectClient()
-  await pg.none(`delete from users where username = $1`, [SHOWCASE_VIEWER.slug])
+  const stale = await pg.oneOrNone<{id: string}>(`select id from users where username = $1`, [
+    SHOWCASE_VIEWER.slug,
+  ])
+  if (stale && stale.id !== uid) {
+    await pg.none(`delete from users where username = $1`, [SHOWCASE_VIEWER.slug])
+  }
 
   const created = await seedShowcaseProfile(SHOWCASE_VIEWER, uid)
-  console.log(`[showcase] viewer account ready: ${SHOWCASE_VIEWER.email} (${uid})`)
+  console.log(
+    `[showcase] viewer account ${created ? 'created' : 'already present'}: ${SHOWCASE_VIEWER.email} ` +
+      `(${uid}), login: ${login ?? 'none'}`,
+  )
   return created
+}
+
+/**
+ * Creates the account in the real dev Firebase project, with the same exact uid and a verified
+ * email. Used only when ENVIRONMENT is dev and there is no emulator, which is the remote dev
+ * database (`./scripts/dev_db_seed.sh`). Refuses any other project, as `clear_firebase.ts` does.
+ */
+async function createDevProjectUser(uid: string, email: string, password: string) {
+  if (isProd()) throw new Error('refusing to create a showcase login: isProd() is true')
+  if (!admin.apps.length) initAdmin()
+  const projectId = admin.app().options.projectId
+  if (projectId !== DEV_FIREBASE_PROJECT_ID)
+    throw new Error(`refusing to create a showcase login in Firebase project "${projectId}"`)
+
+  const auth = admin.app().auth()
+  try {
+    await auth.createUser({uid, email, password, emailVerified: true})
+  } catch (err: any) {
+    // Already there from an earlier seed: bring it back to the known state rather than failing.
+    if (err?.code === 'auth/uid-already-exists' || err?.code === 'auth/email-already-exists') {
+      await auth.updateUser(uid, {email, password, emailVerified: true})
+      return
+    }
+    throw err
+  }
 }
 
 /**

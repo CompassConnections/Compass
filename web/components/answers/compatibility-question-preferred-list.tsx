@@ -103,19 +103,44 @@ export function AnswerComparison(props: {
                       <XMarkIcon className="size-icon-xs shrink-0" strokeWidth={2.5} />
                     )}
                     <span className="min-w-0">
+                      {/* Says whose answer it is. "This answer" under your own column read as a
+                          statement about the column, and the two lines looked like the same claim
+                          made twice. "This answer" survives only when neither side is you. */}
                       {accepted
                         ? other.isYou
-                          ? t('answers.comparison.you_accept', 'You accept this answer')
-                          : t('answers.comparison.user_accepts', '{name} accepts this answer', {
-                              name: other.name,
-                            })
+                          ? t(
+                              'answers.comparison.you_accept_theirs',
+                              "You accept {name}'s answer",
+                              {
+                                name: side.name,
+                              },
+                            )
+                          : side.isYou
+                            ? t(
+                                'answers.comparison.user_accepts_yours',
+                                '{name} accepts your answer',
+                                {name: other.name},
+                              )
+                            : t('answers.comparison.user_accepts', '{name} accepts this answer', {
+                                name: other.name,
+                              })
                         : other.isYou
-                          ? t('answers.comparison.you_reject', "You don't accept this answer")
-                          : t(
-                              'answers.comparison.user_rejects',
-                              "{name} doesn't accept this answer",
-                              {name: other.name},
-                            )}
+                          ? t(
+                              'answers.comparison.you_reject_theirs',
+                              "You don't accept {name}'s answer",
+                              {name: side.name},
+                            )
+                          : side.isYou
+                            ? t(
+                                'answers.comparison.user_rejects_yours',
+                                "{name} doesn't accept your answer",
+                                {name: other.name},
+                              )
+                            : t(
+                                'answers.comparison.user_rejects',
+                                "{name} doesn't accept this answer",
+                                {name: other.name},
+                              )}
                     </span>
                   </Row>
                 )}

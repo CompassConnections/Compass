@@ -90,7 +90,9 @@ export function Tooltip(props: {
         style={{position: strategy, top: y ?? 0, left: x ?? 0}}
         // Inverse of the page, in both themes: a tooltip is a label, and the strongest contrast available
         // keeps it from being read as part of the surface it floats over.
-        className="bg-surface-inverse text-fg-inverse z-20 w-max max-w-xs whitespace-normal rounded-control px-2 py-1 text-center text-small font-medium shadow-overlay ring-1 ring-line"
+        // `rounded-field`, not the pill: a tooltip can run to several lines, and a pill's ends cut the
+        // corners off the first and last line.
+        className="bg-surface-inverse text-fg-inverse z-20 w-max max-w-xs whitespace-normal rounded-field px-3 py-2 text-center text-small font-medium shadow-overlay ring-1 ring-line"
         suppressHydrationWarning={suppressHydrationWarning}
         {...getFloatingProps()}
       >

@@ -654,7 +654,9 @@ async function seedProposals(pg: SupabaseDirectClient) {
           id(slug),
           vote.id,
           choice,
-          pick(4, slug, proposal.title),
+          // Only a vote in favour carries a priority, as in the app: the proposal's priority is the
+          // sum over everyone divided by the votes for, so a priority on an abstention pushes it past 100%.
+          choice === 1 ? pick(4, slug, proposal.title) : 0,
           new Date(created.getTime() + (2 + pick(40, slug, proposal.title)) * HOUR),
         ],
       )

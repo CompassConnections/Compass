@@ -37,10 +37,15 @@ export const choiceFromNumber = (choice: number | null | undefined): VoteChoice 
 // Hover moves one further step up the same ramp, as another identical-rgb pair, rather than
 // darkening: below these fills the ramp drops off fast, and the step under the red — `red-500` — is
 // 5.58:1, which would take the hover state back out of AAA.
+//
+// Since the move to role tokens the paragraphs above describe the old ramps. What holds now: all
+// three are the same kind of pill, a status tint with that status's text colour, and each pair is
+// AA in both themes by construction of the tokens. Before this they had drifted apart: a pale
+// green beside a solid amber and a solid red, with black text on the red at 3.1:1.
 const CHOICE_COLOR: Record<VoteChoice, string> = {
-  for: 'bg-success-soft dark:bg-success hover:bg-success-soft dark:hover:bg-success text-black',
-  abstain: 'bg-warning dark:bg-warning hover:bg-warning dark:hover:bg-warning text-black',
-  against: 'bg-danger dark:bg-danger hover:bg-danger dark:hover:bg-danger text-black',
+  for: 'bg-success-soft text-success-fg hover:bg-success/25',
+  abstain: 'bg-warning-soft text-warning-fg hover:bg-warning/30',
+  against: 'bg-danger/12 text-danger-fg hover:bg-danger/20',
 }
 
 // The three pills are already saturated, so "this one is yours" can't be another fill — it has to sit

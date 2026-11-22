@@ -154,6 +154,9 @@ async function seedShowcaseProfile(profile: ShowcaseProfile, userId: string) {
       id: userId,
       name: profile.name,
       username: profile.slug,
+      // The face shown wherever the member appears outside their profile: message lists, proposal
+      // bylines, the sidebar. Without it those fall back to a grey initial.
+      avatar_url: pinned_url,
       data: {},
     })
 

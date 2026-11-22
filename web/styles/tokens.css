@@ -188,8 +188,8 @@
 
   /* Radius by role (docs/ui-guidelines.md §3): controls are pills, cards and media are generously
      round, structure is square (`rounded-none`). */
-  --radius-control: 9999px; /* buttons, chips, single-line inputs, selects, tooltips */
-  --radius-field: 1rem; /* multi-line controls and small boxes: a pill would break */
+  --radius-control: 9999px; /* buttons, chips, single-line inputs, selects */
+  --radius-field: 1rem; /* multi-line controls, small boxes, tooltips: a pill would break */
   --radius-card: 1.5rem; /* cards, sheets, popovers, modals */
   --radius-media: 2rem; /* photos, image tiles, the largest panels */
   --radius-detail: 0.25rem; /* checkboxes, tags, focus outlines, inline code */

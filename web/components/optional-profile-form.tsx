@@ -264,7 +264,6 @@ export const OptionalProfileUserForm = (props: {
   const [isExtracting, setIsExtracting] = useState(false)
   const [autofillMode, setAutofillMode] = useState<'voice' | 'link'>('voice')
   const [parsingEditor, setParsingEditor] = useState<any>(null)
-  const [extractionProgress, setExtractionProgress] = useState(0)
   const [extractionError, setExtractionError] = useState<string | null>(null)
   // Auto-fill can populate every field on the page, which makes the profile *look* finished — and a
   // source page without images leaves it without a photo (one with images donates its first as the
@@ -281,20 +280,10 @@ export const OptionalProfileUserForm = (props: {
     source: 'text' | 'url' | 'voice'
   }): Promise<Partial<ProfileWithoutUser>> => {
     setIsExtracting(true)
-    setExtractionProgress(0)
     setExtractionError(null)
     const startTime = Date.now()
-    // Was leaking: the interval was never cleared, so every extraction left another timer behind
-    // driving the progress bar. Now that a user can extract several times in a row (record, review,
-    // fill, record again) that compounds, so it is cleared in `finally`.
-    const progressInterval = setInterval(() => {
-      const elapsed = (Date.now() - startTime) / 1000
-      if (elapsed < 20) {
-        setExtractionProgress((elapsed / 30) * 100)
-      } else if (elapsed < 60) {
-        setExtractionProgress((2 / 3) * 100 + ((elapsed - 20) / 150) * 100)
-      }
-    }, 100)
+    // The progress bar times itself (see `ExtractionProgressBar`): it is mounted while
+    // `isExtracting` is true, so there is no timer to start or clear here.
     const payload = {locale, username: user.username, ...input}
     try {
       let extractedProfile: Partial<ProfileWithoutUser> = {}
@@ -372,7 +361,6 @@ export const OptionalProfileUserForm = (props: {
       )
 
       setRemindAboutPhotos(true)
-      setExtractionProgress(100)
 
       return extractedProfile
     } catch (error) {
@@ -393,7 +381,6 @@ export const OptionalProfileUserForm = (props: {
         extra: {payload}, // for the rest (nested, etc.)
       })
     } finally {
-      clearInterval(progressInterval)
       setIsExtracting(false)
     }
     return {}
@@ -654,7 +641,6 @@ export const OptionalProfileUserForm = (props: {
             }}
             isExtracting={isExtracting}
             isSubmitting={isSubmitting}
-            progress={extractionProgress}
           />
         </div>
         <div className={cn(autofillMode !== 'link' && 'hidden')}>
@@ -664,7 +650,6 @@ export const OptionalProfileUserForm = (props: {
             isExtracting={isExtracting}
             isSubmitting={isSubmitting}
             onExtract={handleLLMExtract}
-            progress={extractionProgress}
           />
         </div>
         {extractionError && (

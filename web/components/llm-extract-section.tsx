@@ -5,6 +5,7 @@ import {useT} from 'web/lib/locale'
 import {BaseTextEditor} from './bio/editable-bio'
 import {Button} from './buttons/button'
 import {Col} from './layout/col'
+import {ExtractionProgressBar} from './widgets/extraction-progress-bar'
 
 interface LLMExtractSectionProps {
   parsingEditor: any
@@ -12,7 +13,6 @@ interface LLMExtractSectionProps {
   isExtracting: boolean
   isSubmitting: boolean
   onExtract: () => void
-  progress: number
 }
 
 export function LLMExtractSection({
@@ -21,7 +21,6 @@ export function LLMExtractSection({
   isExtracting,
   isSubmitting,
   onExtract,
-  progress,
 }: LLMExtractSectionProps) {
   const t = useT()
   // Subscribe to just the editor's text so only this small section re-renders per keystroke — enough
@@ -57,14 +56,7 @@ export function LLMExtractSection({
           'Insert a URL or paste your profile content here.',
         )}
       />
-      {isExtracting && (
-        <div className="w-full h-2 bg-surface-sunken rounded-full overflow-hidden">
-          <div
-            className="h-full bg-accent transition-all duration-100 ease-linear rounded-full"
-            style={{width: `${Math.min(progress, 100)}%`}}
-          />
-        </div>
-      )}
+      {isExtracting && <ExtractionProgressBar />}
       <Button
         color="primary"
         onClick={onExtract}

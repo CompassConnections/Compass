@@ -11,6 +11,7 @@ import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {AudioPlayer} from 'web/components/widgets/audio-player'
+import {ExtractionProgressBar} from 'web/components/widgets/extraction-progress-bar'
 import {useAudioRecorder} from 'web/hooks/use-audio-recorder'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -50,9 +51,8 @@ export function VoiceAutofillSection(props: {
   onExtract: (transcript: string) => Promise<void>
   isExtracting: boolean
   isSubmitting: boolean
-  progress: number
 }) {
-  const {onTranscribe, onExtract, isExtracting, isSubmitting, progress} = props
+  const {onTranscribe, onExtract, isExtracting, isSubmitting} = props
   const t = useT()
   const talkingPoints = useTalkingPoints()
   const recorder = useAudioRecorder({
@@ -322,14 +322,7 @@ export function VoiceAutofillSection(props: {
             disabled={busy}
             className="border-line bg-surface text-fg focus:border-accent w-full resize-none rounded-field border p-3 text-small leading-relaxed focus:outline-hidden"
           />
-          {isExtracting && (
-            <div className="w-full h-2 bg-surface-sunken rounded-full overflow-hidden">
-              <div
-                className="h-full bg-accent transition-all duration-100 ease-linear rounded-full"
-                style={{width: `${Math.min(progress, 100)}%`}}
-              />
-            </div>
-          )}
+          {isExtracting && <ExtractionProgressBar />}
           <Row className="flex-wrap gap-2">
             <Button
               color="primary"

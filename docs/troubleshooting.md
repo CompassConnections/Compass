@@ -389,7 +389,8 @@ yarn dev
 
 **Solution**:
 
-1. Check Tailwind configuration in `tailwind.config.js`
+1. Check the Tailwind setup at the top of `web/styles/globals.css` and the tokens in `web/styles/tokens.css`
+   (there is no `tailwind.config.js`)
 2. Verify CSS imports in `_app.tsx`:
 
 ```typescript

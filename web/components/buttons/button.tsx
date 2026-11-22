@@ -50,7 +50,7 @@ export function buttonClass(size: SizeType, color: ColorType) {
     color === 'green' && [solid, 'bg-teal-500 hover:bg-teal-600'],
     color === 'green-outline' && [outline, 'text-teal-500 hover:bg-teal-500'],
     color === 'red' && [solid, 'bg-red-500 hover:bg-red-600'],
-    // `scarlet` is this theme's *grey* "no" token (`--color-no-500` is 140 140 140), so the red
+    // `scarlet` is this theme's *grey* "no" token (`--color-scarlet-500` is 140 140 140), so the red
     // outline button rendered as a grey one — indistinguishable from `gray-outline` beside it. The
     // red ramp is the actual red. Hover also flips the label to white, or red-on-red was unreadable.
     color === 'red-outline' && [
@@ -73,7 +73,7 @@ export function buttonClass(size: SizeType, color: ColorType) {
       'rounded-lg! bg-cta hover:bg-cta-hover',
     ],
     // The sign-up button only. Dark ink on light amber in the dark theme, so "Join us" does not look
-    // like every other filled button; white on deep amber in light. See `--color-cta-soft` in globals.css.
+    // like every other filled button; white on deep amber in light. See `--color-cta-soft` in tokens.css.
     color === 'signup' && [
       'disabled:bg-canvas-200 rounded-lg! bg-cta-soft hover:bg-cta-soft-hover text-cta-soft-ink',
     ],

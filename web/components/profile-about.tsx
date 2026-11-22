@@ -1143,7 +1143,8 @@ function Big5Traits(props: {profile: Profile}) {
                   className="h-full rounded-full transition-all duration-600"
                   style={{
                     width: `${trait.value}%`,
-                    backgroundColor: 'rgb(var(--color-primary-500) / 0.55)',
+                    backgroundColor:
+                      'color-mix(in srgb, var(--color-primary-500) 55%, transparent)',
                   }}
                 />
               </div>

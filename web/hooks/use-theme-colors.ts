@@ -5,7 +5,7 @@ import {useEffect, useState} from 'react'
  * and re-resolves when the theme flips — the app stamps `data-theme` / a class on `<html>`.
  *
  * Why it exists: recharts writes fills as SVG *presentation attributes*, which do not evaluate `var()`.
- * So a chart can't just reference `rgb(var(--color-primary-500))` the way normal CSS can; it needs the
+ * So a chart can't just reference `var(--color-primary-500)` the way normal CSS can; it needs the
  * value read out of the cascade. Raw SVG we render ourselves can use `var()` inline and doesn't need this.
  *
  * Runs entirely in an effect (no `getComputedStyle` on the server); components that use it for chart
@@ -22,7 +22,8 @@ export function useThemeColors(varNames: string[]): (string | null)[] {
       setColors(
         names.map((n) => {
           const v = styles.getPropertyValue(n).trim()
-          return v ? `rgb(${v})` : null
+          // The variables hold whole colours (`rgb(193 127 62)`), not bare channel triplets.
+          return v || null
         }),
       )
     }

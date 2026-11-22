@@ -397,8 +397,9 @@ White, `padding: 1.25rem 2.5rem`, absolutely positioned. It slides up by the ban
 
 ## 6. Mapping onto Compass (for the implementing agent)
 
-Compass colors are RGB-triplet CSS variables in `web/styles/globals.css` (`:root` and `.dark`), exposed via
-`web/tailwind.config.js`. The existing `ink`/`primary` ramps invert in dark mode. Suggested mapping for the
+Compass colors are CSS variables in `web/styles/tokens.css` (an `@theme` block for light, `.dark` for dark); each
+`--color-*` variable is a Tailwind color automatically, and the role tokens there (`surface`, `fg`, `primary`, …)
+point at the ramp steps below. The existing `ink`/`primary` ramps invert in dark mode. Suggested mapping for the
 **light** theme. Only the values in the right column come from the site; ramp steps not listed have no site
 equivalent and are left to the implementer:
 

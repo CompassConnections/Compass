@@ -19,7 +19,8 @@
     "start": "next start",
     "test": "jest --config jest.config.js --passWithNoTests",
     "ts-watch": "tsc --watch --noEmit --incremental --preserveWatchOutput --pretty",
-    "typecheck": "npx tsc --noEmit && npx tsc -p tsconfig.test.json --noEmit"
+    "typecheck": "npx tsc --noEmit && npx tsc -p tsconfig.test.json --noEmit",
+    "ui-screenshots": "node scripts/ui-screenshots.mjs"
   },
   "dependencies": {
     "@capacitor-community/in-app-review": "7.1.0",
@@ -84,7 +85,6 @@
     "@capacitor/cli": "7.4.4",
     "@capacitor/ios": "7.4.4",
     "@svgr/webpack": "8.1.0",
-    "@tailwindcss/container-queries": "0.1.1",
     "@tailwindcss/forms": "0.4.0",
     "@tailwindcss/typography": "^0.5.13",
     "@types/d3": "7.4.0",

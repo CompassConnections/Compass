@@ -368,7 +368,7 @@ export function WorldHeatmap({
           </span>
           <div className="flex overflow-hidden rounded-full ring-1 ring-canvas-200">
             {RAMP.map((v) => (
-              <span key={v} className="h-2.5 w-4" style={{background: `rgb(var(${v}))`}} />
+              <span key={v} className="h-2.5 w-4" style={{background: `var(${v})`}} />
             ))}
           </div>
           <span className="text-[10px] font-medium uppercase tracking-wide text-ink-500">More</span>
@@ -396,7 +396,7 @@ export function WorldHeatmap({
                 key={s.name}
                 d={s.d}
                 style={{
-                  fill: `rgb(var(${blank ? EMPTY_VAR : rampVar(count, max)}))`,
+                  fill: `var(${blank ? EMPTY_VAR : rampVar(count, max)})`,
                   fillOpacity: dimmed ? 0.45 : 1,
                   // The fill transition exists only while the entrance plays; the dim always eases.
                   transition: [
@@ -408,7 +408,7 @@ export function WorldHeatmap({
                     .filter(Boolean)
                     .join(', '),
                 }}
-                stroke="rgb(var(--color-canvas-50))"
+                stroke="var(--color-canvas-50)"
                 strokeWidth={0.5}
                 className={clsx(populated && 'cursor-default', 'motion-reduce:transition-none!')}
                 onPointerEnter={
@@ -434,7 +434,7 @@ export function WorldHeatmap({
             <path
               d={activeShape.d}
               fill="none"
-              stroke="rgb(var(--color-ink-900))"
+              stroke="var(--color-ink-900)"
               strokeWidth={1.5}
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
@@ -510,7 +510,7 @@ export function WorldHeatmap({
               <>
                 <span
                   className="h-2.5 w-2.5 rounded-[3px] ring-1 ring-inset ring-black/5"
-                  style={{background: `rgb(var(${fillVar}))`}}
+                  style={{background: `var(${fillVar})`}}
                 />
                 <span className="text-ink-700">{r.country}</span>
                 <span className="font-bold tabular-nums text-ink-900">

@@ -64,7 +64,7 @@ if (Capacitor.isNativePlatform()) {
 }
 
 // See https://nextjs.org/docs/basic-features/font-optimization#google-fonts
-// and if you add a font, you must add it to tailwind config as well for it to work.
+// and if you add a font, you must add it to styles/tokens.css (`--font-*`) as well for it to work.
 
 function firstLine(msg: string) {
   return msg.replace(/\r?\n[\s\S]*/, '')

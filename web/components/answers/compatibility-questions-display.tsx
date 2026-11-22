@@ -1050,23 +1050,23 @@ function ImportanceButton(props: {importance: number; onClick: () => void; class
   const importanceColors = {
     3: {
       // Very Important — full primary amber
-      color: 'rgb(var(--color-primary-700))',
-      border: 'rgb(var(--color-primary-400))',
+      color: 'var(--color-primary-700)',
+      border: 'var(--color-primary-400)',
     },
     2: {
       // Important — softer amber, slightly stepped back
-      color: 'rgb(var(--color-primary-600))',
-      border: 'rgb(var(--color-primary-200))',
+      color: 'var(--color-primary-600)',
+      border: 'var(--color-primary-200)',
     },
     1: {
       // Somewhat Important — warm neutral
-      color: 'rgb(var(--color-ink-500))',
-      border: 'rgb(var(--color-canvas-300))',
+      color: 'var(--color-ink-500)',
+      border: 'var(--color-canvas-300)',
     },
     0: {
       // Not Important — near-invisible
-      color: 'rgb(var(--color-ink-300))',
-      border: 'rgb(var(--color-canvas-200))',
+      color: 'var(--color-ink-300)',
+      border: 'var(--color-canvas-200)',
     },
   }
 

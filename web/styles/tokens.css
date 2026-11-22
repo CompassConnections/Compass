@@ -1,0 +1,414 @@
+/*
+  Design tokens: the one place visual values are defined. See docs/ui-redesign-plan.md.
+
+  Three layers, in this order:
+    1. Primitives: raw ramps (`canvas-50`, `primary-500`). No meaning of their own.
+    2. Roles: what a value is for (`surface`, `fg-muted`, `line`). Components should use these.
+    3. Scales: breakpoints, fonts, type sizes, radii, shadows, motion.
+
+  Every `--color-*`, `--text-*`, `--radius-*`, `--shadow-*` variable declared in an `@theme` block
+  becomes a Tailwind utility automatically (`--color-surface` gives `bg-surface`, `text-surface`,
+  `border-surface`, ...). There is no tailwind.config.js any more.
+
+  The dark theme is the `.dark` block further down: it redefines primitives, and the roles follow
+  because they point at primitives.
+*/
+
+/* ─── 1. Primitives ─────────────────────────────────────────────────────────────────────────────
+   `static` so every variable is emitted even when no utility uses it: globals.css and a few
+   components read them directly with `var(--color-...)`. */
+@theme static {
+  /* Canvas - Backgrounds & Surfaces */
+  --color-canvas-0: rgb(255 255 255); /* white */
+  --color-canvas-25: rgb(242 240 232);
+  --color-canvas-50: rgb(247 244 239); /* Cards - Cream White (#F7F4EF) */
+  --color-canvas-100: rgb(237 232 224); /* Main Page Background - Warm Beige (#EDE8E0) */
+  --color-canvas-200: rgb(232 213 188); /* Tags - Light Tan (#E8D5BC) */
+  --color-canvas-300: rgb(222 203 178);
+  --color-canvas-900: rgb(68 52 34); /* Sidebar pressed */
+  --color-canvas-950: rgb(44 36 22); /* Sidebar - Dark Espresso (#2C2416) */
+  --color-canvas-1000: rgb(44 36 22); /* black */
+
+  /* Primary - Warm Amber */
+  --color-primary-50: rgb(250 243 233); /* #FAF3E9 */
+  --color-primary-100: rgb(243 228 206); /* #F3E4CE */
+  --color-primary-200: rgb(232 201 157); /* #E8C99D */
+  --color-primary-300: rgb(220 171 113); /* #DCAB71 */
+  --color-primary-400: rgb(208 147 82); /* #D09352 */
+  --color-primary-500: rgb(193 127 62); /* #C17F3E - Base */
+  --color-primary-600: rgb(166 104 46); /* #A6682E */
+  --color-primary-700: rgb(133 80 34); /* #855022 */
+  --color-primary-800: rgb(101 58 24); /* #653A18 */
+  --color-primary-900: rgb(71 39 16); /* #472710 */
+  --color-primary-950: rgb(43 21 8); /* #2B1508 */
+
+  /* Filled-button background — the amber a *white label* is allowed to sit on.
+     The brand base (primary-500, #C17F3E) carries white at only 3.30:1, below the 4.5:1 AA needs
+     for normal-size text, and it is the background of every primary CTA in the app. This is one
+     ramp step down (#A6682E) at 4.52:1.
+     It is a token of its own rather than "just use primary-600" because the primary ramp *inverts*
+     between themes — in dark mode 600 is a step *lighter*, so `bg-primary-600` would clear AA in
+     light and drop dark to 2.64:1. Both themes therefore pin the same value here: a solid brand
+     block does not need to shift with the theme, and white has to stay legible on it either way.
+     Hover goes darker (not lighter) in both themes for the same reason. */
+  --color-cta: rgb(166 104 46); /* #A6682E — white on this: 4.52:1 */
+  --color-cta-hover: rgb(133 80 34); /* #855022 — white on this: 6.29:1 */
+  --color-cta-deep: rgb(101 58 24); /* #653A18 — the far stop of the gradient CTA, ~9:1 */
+
+  /* The sign-up button. Unlike `--color-cta` this one is per theme: white on a deep amber here,
+     dark ink on a light amber in the dark theme. Light amber on this beige canvas was only 1.75:1
+     against the page and read as a pale patch, not a button. #A8641F rather than `--color-cta`
+     (#A6682E) because it is more saturated, and further from the #855022 headline amber.
+     Hover goes one step darker. */
+  --color-cta-soft: rgb(168 100 31); /* #A8641F — white on this: 4.66:1, 3.8:1 against the page */
+  --color-cta-soft-hover: rgb(143 82 24); /* #8F5218 — white on this: 6.2:1 */
+  --color-cta-soft-ink: rgb(255 255 255);
+
+  --color-ink-0: rgb(255 255 255); /* white */
+  --color-ink-50: rgb(255 255 255);
+  --color-ink-100: rgb(255 255 255);
+  --color-ink-200: rgb(255 255 255);
+  --color-ink-300: rgb(160 160 160);
+  --color-ink-400: rgb(160 160 160);
+  --color-ink-500: rgb(140 128 112); /* Muted Warm Gray (#8C8070) */
+  --color-ink-600: rgb(
+    110 98 82
+  ); /* body text — 4.88:1 on canvas-100; 120/108/92 sat at 4.21:1, under AA */
+  --color-ink-700: rgb(100 88 72);
+  /* A real step between 700 and 900, in both themes. This used to be pinned to the extreme — pure
+     black here, pure white in `.dark` — which broke the ramp's only promise: that a higher number is
+     stronger. `text-ink-800` was *stronger* than `text-ink-900`, so anything reaching for "one step
+     below the strongest" (a sub-heading under an `ink-900` heading, say) came out louder than the
+     thing it sat under, in both themes. The pure extremes are still available as 950/1000. */
+  --color-ink-800: rgb(62 54 44); /* #3E362C — 10.8:1 on cards, between 700 (6.3) and 900 (15.8) */
+  --color-ink-900: rgb(30 26 20); /* Deep Warm Black (#1E1A14) */
+  --color-ink-950: rgb(0 0 0);
+  --color-ink-1000: rgb(0 0 0); /* black */
+
+  --color-teal-0: rgb(255 255 255);
+  --color-teal-50: rgb(249 249 249);
+  --color-teal-100: rgb(242 242 242);
+  --color-teal-200: rgb(217 217 217);
+  --color-teal-300: rgb(191 191 191);
+  --color-teal-400: rgb(166 166 166);
+  --color-teal-500: rgb(140 140 140);
+  --color-teal-600: rgb(115 115 115);
+  --color-teal-700: rgb(89 89 89);
+  --color-teal-800: rgb(64 64 64);
+  --color-teal-900: rgb(34 34 34);
+  --color-teal-950: rgb(17 17 17);
+  --color-teal-1000: rgb(0 0 0);
+
+  --color-scarlet-0: rgb(255 255 255);
+  --color-scarlet-50: rgb(249 249 249);
+  --color-scarlet-100: rgb(242 242 242);
+  --color-scarlet-200: rgb(217 217 217);
+  --color-scarlet-300: rgb(191 191 191);
+  --color-scarlet-400: rgb(166 166 166);
+  --color-scarlet-500: rgb(140 140 140);
+  --color-scarlet-600: rgb(115 115 115);
+  --color-scarlet-700: rgb(89 89 89);
+  --color-scarlet-800: rgb(64 64 64);
+  --color-scarlet-900: rgb(34 34 34);
+  --color-scarlet-950: rgb(17 17 17);
+  --color-scarlet-1000: rgb(0 0 0);
+
+  --color-green-950: rgb(5 46 22); /* darkest green */
+  --color-green-900: rgb(20 83 45);
+  --color-green-800: rgb(22 101 52);
+  --color-green-700: rgb(21 128 61);
+  --color-green-600: rgb(22 163 74);
+  --color-green-500: rgb(107 143 113); /* Accent - Sage Green (#6B8F71) */
+  --color-green-400: rgb(74 222 128);
+  --color-green-300: rgb(110 231 183); /* vibrant but not neon */
+  --color-green-200: #f0faf3;
+  --color-green-100: rgb(209 260 229); /* soft and airy */
+  --color-green-50: rgb(240 263 245); /* subtle, barely tinted background */
+
+  --color-yellow-950: rgb(66 50 3); /* darkest yellow */
+  --color-yellow-900: rgb(113 63 18);
+  --color-yellow-800: rgb(146 64 14);
+  --color-yellow-700: rgb(180 83 9);
+  --color-yellow-600: rgb(217 119 6);
+  --color-yellow-500: rgb(245 158 11); /* standard yellow */
+  --color-yellow-400: rgb(251 191 36);
+  --color-yellow-300: rgb(252 211 77);
+  --color-yellow-200: rgb(253 230 138);
+  --color-yellow-100: rgb(254 243 199);
+  --color-yellow-50: rgb(255 251 235); /* lightest yellow */
+
+  --color-red-950: rgb(69 10 10); /* darkest red */
+  --color-red-900: rgb(127 29 29);
+  --color-red-800: rgb(153 27 27);
+  --color-red-700: rgb(185 28 28);
+  --color-red-600: rgb(220 38 38);
+  --color-red-500: rgb(239 68 68); /* standard red */
+  --color-red-400: rgb(248 113 113);
+  --color-red-300: rgb(252 165 165);
+  --color-red-200: rgb(254 202 202);
+  --color-red-100: rgb(254 226 226);
+  --color-red-50: rgb(254 242 242); /* lightest red */
+
+  /* Legacy neutral ramp. Cool grey, the same in both themes; clashes with the warm `ink`/`canvas`
+     ramps. Use those instead. */
+  --color-gray-50: hsl(0, 0%, 95%);
+  --color-gray-100: hsl(0, 0%, 90%);
+  --color-gray-200: hsl(0, 0%, 80%);
+  --color-gray-300: hsl(0, 0%, 70%);
+  --color-gray-400: hsl(0, 0%, 60%);
+  --color-gray-500: hsl(0, 0%, 50%);
+  --color-gray-600: hsl(0, 0%, 40%);
+  --color-gray-700: hsl(0, 0%, 30%);
+  --color-gray-800: hsl(0, 0%, 20%);
+  --color-gray-900: hsl(0, 0%, 10%);
+  --color-gray-950: hsl(0, 0%, 5%);
+
+  /* One-off status colours, the same in both themes. They duplicate `yellow` / `red`. */
+  --color-warning: #f0d630;
+  --color-error: #e70d3d;
+}
+
+/* ─── 2. Roles ──────────────────────────────────────────────────────────────────────────────────
+   Each role points at today's value, so adopting one changes nothing on screen. The redesign then
+   changes what a role points at, here, instead of touching components.
+
+   They need no `.dark` counterpart: the primitives they point at already flip with the theme. */
+@theme static {
+  /* Surfaces */
+  --color-page: var(--color-canvas-100); /* page background */
+  --color-surface: var(--color-canvas-50); /* cards, sheets, inputs */
+  --color-surface-sunken: var(--color-canvas-200); /* tiles, wells, skeletons */
+  --color-surface-inverse: var(--color-canvas-950); /* sidebar, footer, feature bands */
+
+  /* Text */
+  --color-fg: var(--color-ink-900);
+  --color-fg-muted: var(--color-ink-600); /* secondary text */
+  --color-fg-subtle: var(--color-ink-500); /* placeholders, disabled: never text a user must read */
+  --color-fg-inverse: rgb(255 255 255); /* text on `primary` and on `surface-inverse` */
+
+  /* Actions and emphasis. `primary` (no number) is the role; `primary-50`…`950` above is the amber
+     ramp, which goes away once components stop naming its steps. */
+  --color-primary: var(--color-cta); /* main action fill */
+  --color-primary-hover: var(--color-cta-hover);
+  --color-accent: var(--color-primary-500); /* highlight fill, border or icon. Not for text */
+  --color-accent-soft: var(--color-primary-50); /* tinted background */
+  --color-accent-fg: var(--color-primary-700); /* the accent as text on a light surface */
+
+  /* Borders */
+  --color-line: var(--color-canvas-200); /* hairlines, dividers */
+  --color-line-strong: var(--color-ink-900); /* control outlines, selected state */
+
+  /* Status. `warning` and `error` above already act as roles. */
+  --color-danger: var(--color-red-500);
+  --color-success: var(--color-green-500); /* icons, dots, borders only: 3.3:1 as text */
+  --color-focus: var(--color-primary-500); /* focus ring */
+
+  /* Motion. Used as `duration-(--duration-fast)`. */
+  --duration-fast: 150ms; /* small state changes: hover, press, toggle */
+  --duration-base: 300ms; /* things that move or appear */
+}
+
+/* ─── 3. Scales ─────────────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Breakpoints. `initial` drops Tailwind's defaults so this list is the whole set. */
+  --breakpoint-*: initial;
+  --breakpoint-xxs: 320px;
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+  --breakpoint-3xl: 1800px;
+
+  /* Font families (`font-heading`, `font-figtree`, ...). Tailwind's own `font-sans`, `font-serif`
+     and `font-mono` stay available. `--font-main`, `--font-logo` and `--font-match-cards` are set in
+     globals.css and _app.tsx; if you add a font there, add its family here as well. */
+  --font-major-mono: var(--font-logo), monospace;
+  --font-figtree: icomoon, var(--font-main), emoji, sans-serif;
+  --font-grenze-gotisch: var(--font-match-cards), cursive; /* just for match card game */
+  --font-heading: 'Newsreader', Georgia, serif;
+  --font-dm-sans: 'DM Sans', sans-serif;
+  --font-mana: icomoon;
+
+  /* The type scale (docs/ui-guidelines.md §2): a 1.25 ratio on a 16px base, so every size is a
+     step of the same scale rather than a one-off `text-[17px]`. The two heading sizes and the
+     display size are fluid between two steps of the scale. Named rather than numbered so they
+     can't be confused with Tailwind's own `text-sm` / `text-xl` ramp, which is still available
+     to pages that haven't moved over. */
+  --text-caption: 0.8rem; /* 12.8px — labels, tags, metadata */
+  --text-caption--line-height: 1.45;
+  /* Not a step of the 1.25 scale: identical to Tailwind's `text-sm`, which dense interface text
+     uses 558 times. It exists so that text can move onto the named scale without changing size. */
+  --text-small: 0.875rem; /* 14px — dense interface text */
+  --text-small--line-height: calc(1.25 / 0.875);
+  --text-body: 1rem; /* 16px — paragraphs, links, buttons */
+  --text-body--line-height: 1.6;
+  --text-lead: 1.25rem; /* 20px — intro paragraphs, pull quotes */
+  --text-lead--line-height: 1.5;
+  --text-title: clamp(1.25rem, 1rem + 1vw, 1.5625rem); /* 20→25px — h3 */
+  --text-title--line-height: 1.25;
+  --text-headline: clamp(1.5625rem, 1rem + 2vw, 2.4414rem); /* 25→39px — h2 */
+  --text-headline--line-height: 1.15;
+  --text-display: clamp(3.052rem, 1.5rem + 5vw, 4.768rem); /* 49→76px — h1 */
+  --text-display--line-height: 1;
+
+  /* Radius by role (docs/ui-guidelines.md §3). Today's most common values for each role, so
+     adopting `rounded-control` etc. changes nothing; the redesign sets the real ones. */
+  --radius-control: 0.375rem; /* buttons, chips, toggles, single-line inputs. Today: rounded-md */
+  --radius-field: 0.375rem; /* multi-line controls: textarea, editor. Today: rounded-md */
+  --radius-card: 0.75rem; /* cards, sheets, popovers, modals. Today: rounded-xl */
+  --radius-media: 0.75rem; /* photos and image tiles. Today: rounded-xl */
+
+  /* The one shadow, for things that float above the page (menus, modals, toasts). Today's
+     `shadow-lg`. Cards do not get a shadow. */
+  --shadow-overlay: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* A `ring-*` width with no colour class was blue-500 at 50% in Tailwind 3 and is `currentcolor` in 4. */
+  --default-ring-color: rgb(59 130 246 / 0.5);
+
+  /* Role names considered before the roles above, kept from the old tailwind.config.js: */
+  /* brand: { */
+  /*   primary: 'rgb(var(--color-primary-500) / <alpha-value>)', // Amber */
+  /*   secondary: 'rgb(var(--color-primary-700) / <alpha-value>)', // Terracotta */
+  /*   accent: 'rgb(var(--color-green-500) / <alpha-value>)', // Sage */
+  /* }, */
+  /* background: { */
+  /*   clear: 'rgb(var(--color-canvas-50) / <alpha-value>)', */
+  /*   deep: 'rgb(var(--color-canvas-100) / <alpha-value>)', */
+  /*   tag: 'rgb(var(--color-canvas-200) / <alpha-value>)', */
+  /*   sidebar: 'rgb(var(--color-canvas-950) / <alpha-value>)', */
+  /* }, */
+  /* action: { */
+  /*   cta: 'rgb(var(--color-primary-500) / <alpha-value>)', */
+  /*   disabled: 'rgb(var(--color-ink-500) / <alpha-value>)', */
+  /* }, */
+}
+
+/* ─── Dark theme ────────────────────────────────────────────────────────────────────────────────
+   Redefines primitives only. `ink`, `primary`, `green`, `yellow` and `red` invert: a higher number
+   always means "more contrast with the page", not "darker". */
+@layer base {
+  .dark {
+    /* High Contrast */
+    --color-ink-1000: rgb(255 255 255); /* white */
+    --color-ink-950: rgb(255 255 255); /* Purest highlight */
+    --color-ink-900: rgb(247 244 239); /* Main Body Text (Old Card color) */
+    --color-ink-800: rgb(227 217 205); /* #E3D9CD — see the light ramp: a step, not the extreme */
+    --color-ink-700: rgb(206 190 170);
+    --color-ink-600: rgb(186 170 150);
+    --color-ink-500: rgb(176 160 140); /* Muted Text - shifted to warm tan */
+    --color-ink-400: rgb(100 100 100);
+    --color-ink-300: rgb(100 100 100);
+    --color-ink-200: rgb(0 0 0);
+    --color-ink-100: rgb(0 0 0);
+    --color-ink-50: rgb(0 0 0);
+    --color-ink-0: rgb(0 0 0); /* black */
+
+    /* Canvas - Backgrounds become dark */
+    --color-canvas-0: rgb(0 0 0);
+    --color-canvas-25: rgb(20 20 20);
+    --color-canvas-50: rgb(35 31 26); /* Elevated surfaces (Cards) */
+    --color-canvas-100: rgb(26 22 18); /* Main Page Background (#2C2416) */
+    --color-canvas-200: rgb(68 52 34); /* UI Elements/Tags */
+    --color-canvas-300: rgb(78 62 44);
+    --color-canvas-900: rgb(25 23 20); /* Sidebar pressed */
+    --color-canvas-950: rgb(15 13 10); /* Deepest depth (Sidebar/Bottom) */
+    --color-canvas-1000: rgb(247 244 239); /* Deepest depth (Sidebar/Bottom) */
+
+    /* Dark Mode Primary - Luminous Amber */
+    --color-primary-50: rgb(43 21 8); /* Deepest Shadow (Old 950) */
+    --color-primary-100: rgb(71 39 16); /* Deep Bronze */
+    --color-primary-200: rgb(101 58 24); /* Muted Gold */
+    --color-primary-300: rgb(133 80 34); /* Antique Brass */
+    --color-primary-400: rgb(166 104 46); /* Warm Gold */
+    --color-primary-500: rgb(193 127 62); /* YOUR BASE (#C17F3E) */
+    --color-primary-600: rgb(208 147 82); /* Lighter (Hover State in Dark) */
+    --color-primary-700: rgb(220 171 113); /* Bright (Active State in Dark) */
+    --color-primary-800: rgb(232 201 157); /* Highlight Tint */
+    --color-primary-900: rgb(243 228 206); /* Near-Cream Tint */
+    --color-primary-950: rgb(250 243 233); /* Glow Tint */
+
+    /* Same values as the light theme — see the note there. The ramp inverts in dark mode, so the
+       token cannot be expressed as a ramp step that works in both; white legibility is the
+       constraint, and it does not care which theme is active. */
+    --color-cta: rgb(166 104 46); /* = primary-400 in this (dark) ramp */
+    --color-cta-hover: rgb(133 80 34); /* = primary-300 in this (dark) ramp */
+    --color-cta-deep: rgb(
+      101 58 24
+    ); /* pinned dark: the gradient's far stop used to be primary-800,
+                                    which in this ramp is near-cream (232 201 157) — white text ran
+                                    off the end of it at about 1.3:1. */
+    /* Dark ink on a light amber: white-on-amber is the stock look for this palette, and flipping it
+       makes "Join us" the one button that reads differently. More saturated than this ramp's
+       `primary-700` (#DCAB71) on purpose: that step read as sand on the dark canvas, and it is also
+       the headline amber here, so the button blended into it. Hover goes one step darker. */
+    --color-cta-soft: rgb(226 166 90); /* #E2A65A — ink on this: 8.1:1 */
+    --color-cta-soft-hover: rgb(212 145 74); /* #D4914A — ink on this: 6.5:1 */
+    --color-cta-soft-ink: rgb(43 21 8); /* #2B1508 */
+
+    --color-scarlet-950: rgb(255 255 255); /* white */
+    --color-scarlet-900: rgb(242 242 242);
+    --color-scarlet-800: rgb(217 217 217);
+    --color-scarlet-700: rgb(191 191 191);
+    --color-scarlet-600: rgb(166 166 166);
+    --color-scarlet-500: rgb(140 140 140);
+    --color-scarlet-400: rgb(115 115 115);
+    --color-scarlet-300: rgb(89 89 89);
+    --color-scarlet-200: rgb(64 64 64);
+    --color-scarlet-100: rgb(34 34 34);
+    --color-scarlet-50: rgb(17 17 17);
+    --color-scarlet-0: rgb(0 0 0); /* black */
+
+    --color-teal-950: rgb(255 255 255); /* white */
+    --color-teal-900: rgb(242 242 242);
+    --color-teal-800: rgb(217 217 217);
+    --color-teal-700: rgb(191 191 191);
+    --color-teal-600: rgb(166 166 166);
+    --color-teal-500: rgb(140 140 140);
+    --color-teal-400: rgb(115 115 115);
+    --color-teal-300: rgb(89 89 89);
+    --color-teal-200: rgb(64 64 64);
+    --color-teal-100: rgb(34 34 34);
+    --color-teal-50: rgb(17 17 17);
+    --color-teal-0: rgb(0 0 0); /* black */
+
+    --color-green-950: rgb(240 253 244); /* lightest green */
+    --color-green-900: rgb(220 252 231);
+    --color-green-800: rgb(187 247 208);
+    --color-green-700: rgb(134 239 172);
+    --color-green-600: rgb(74 222 128);
+    --color-green-500: rgb(125 160 131); /* Icon, dot, text — readable sage on that dark surface */
+    --color-green-400: rgb(22 163 74);
+    --color-green-300: rgb(21 128 61);
+    --color-green-200: rgb(32 54 38); /* Button background — barely-there dark green surface */
+    --color-green-100: rgb(20 83 45);
+    --color-green-50: rgb(5 46 22); /* darkest green */
+
+    --color-yellow-950: rgb(255 251 235); /* lightest yellow */
+    --color-yellow-900: rgb(254 243 199);
+    --color-yellow-800: rgb(253 230 138);
+    --color-yellow-700: rgb(252 211 77);
+    --color-yellow-600: rgb(251 191 36);
+    --color-yellow-500: rgb(245 158 11); /* standard yellow */
+    --color-yellow-400: rgb(217 119 6);
+    --color-yellow-300: rgb(180 83 9);
+    --color-yellow-200: rgb(146 64 14);
+    --color-yellow-100: rgb(113 63 18);
+    --color-yellow-50: rgb(66 50 3); /* darkest yellow */
+
+    --color-red-950: rgb(254 242 242); /* lightest red */
+    --color-red-900: rgb(254 226 226);
+    --color-red-800: rgb(254 202 202);
+    --color-red-700: rgb(252 165 165);
+    --color-red-600: rgb(248 113 113);
+    --color-red-500: rgb(239 68 68); /* standard red */
+    --color-red-400: rgb(220 38 38);
+    --color-red-300: rgb(185 28 28);
+    --color-red-200: rgb(153 27 27);
+    --color-red-100: rgb(127 29 29);
+    --color-red-50: rgb(69 10 10); /* darkest red */
+  }
+}

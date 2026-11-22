@@ -39,7 +39,7 @@
  *
  * ── Fonts ─────────────────────────────────────────────────────────────────────
  * Newsreader for headlines and DM Sans for everything else: the same two faces the product uses
- * (web/tailwind.config.js `heading` / `dm-sans`), loaded from public/fonts/ so the render is offline and
+ * (web/styles/tokens.css `heading` / `dm-sans`), loaded from public/fonts/ so the render is offline and
  * deterministic. `npm run fonts` fetches them; render-store runs that check itself and says so if they
  * are missing rather than silently falling back to a system serif.
  *

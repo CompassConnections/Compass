@@ -482,7 +482,7 @@ export const Divider = ({style}: {style?: CSSProperties}) => (
 /**
  * The filled amber button. `--color-cta` (#a6682e), not the brand base — white on primary-500 is 3.30:1
  * and fails AA, which is the same reason the site's buttons use the cta token. See the note in
- * `web/tailwind.config.js`.
+ * `web/styles/tokens.css`.
  */
 export const button: CSSProperties = {
   backgroundColor: palette.primary600,

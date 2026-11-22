@@ -18,15 +18,15 @@ values. That keeps every step reviewable: until phase 4, any pixel that moves is
 
 Edit the answers in place. My recommendation is first in each row.
 
-| #   | Question                                   | Recommendation                                                                                                                                                                                                                                                                                                |
-| --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Upgrade to Tailwind 4, and when?           | **Yes, first, as its own PR** (section 2). It depends on D2.                                                                                                                                                                                                                                                  |
-| D2  | Drop browsers older than Safari 16.4?      | Tailwind 4 needs Safari 16.4+, Chrome 111+, Firefox 128+. Older browsers get a broken page, not a degraded one. The iOS app targets **iOS 15.0** today (`ios/App/Podfile`), so the target must rise to 16.4. Check analytics for the share of iOS 15–16.3 users first. If that share matters, stay on 3.4.    |
-| D3  | What does "besides text" cover?            | I read it as: keep Compass's **copy and typefaces** (Atkinson Hyperlegible Next body, Newsreader headings), and take colour, shape, borders and spacing from the reference. The reference's display faces (Castellar, Velour Raw, Arno Pro, Millionaire) are commercial anyway. Say so if you want new fonts. |
-| D4  | Uppercase button labels, as the reference? | **No.** German and French labels get long, and uppercase hurts legibility at Atkinson's size. Keep sentence case, weight 500.                                                                                                                                                                                 |
-| D5  | Primary button in dark mode                | **Gold fill, navy label** (7.2:1). Navy on a navy page would vanish. Alternative: white fill.                                                                                                                                                                                                                 |
-| D6  | Keep the warm cream surfaces anywhere?     | **No.** The reference uses neutral `#F5F5F5` and white. Mixing cream with navy and gold reads muddy. Its parchment sections are illustration backdrops, not UI surfaces.                                                                                                                                      |
-| D7  | Ship the new look all at once, or by page? | **All at once**, behind a `data-theme` attribute while it is being built (phase 4), then flipped. A half-navy, half-amber app is worse than either.                                                                                                                                                           |
+| #   | Question                                   | Recommendation                                                                                                                                                                                                                                                                                                  |
+| --- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Upgrade to Tailwind 4, and when?           | **Yes, first, as its own PR** (section 2).                                                                                                                                                                                                                                                                      |
+| D2  | Drop browsers older than Safari 16.4?      | Yes. Tailwind 4 needs Safari 16.4+, Chrome 111+, Firefox 128+. Older browsers get a broken page, not a degraded one. The iOS app targets **iOS 15.0** today (`ios/App/Podfile`), so the target must rise to 16.4. Check analytics for the share of iOS 15–16.3 users first. If that share matters, stay on 3.4. |
+| D3  | What does "besides text" cover?            | Keep Compass's **copy and typefaces** (Atkinson Hyperlegible Next body, Newsreader headings), and take colour, shape, borders and spacing from the reference. The reference's display faces (Castellar, Velour Raw, Arno Pro, Millionaire) are commercial anyway.                                               |
+| D4  | Uppercase button labels, as the reference? | **No.** German and French labels get long, and uppercase hurts legibility at Atkinson's size. Keep sentence case, weight 500.                                                                                                                                                                                   |
+| D5  | Primary button in dark mode                | **White fill, navy label** (7.2:1).                                                                                                                                                                                                                                                                             |
+| D6  | Keep the warm cream surfaces anywhere?     | **No.** The reference uses neutral `#F5F5F5` and white.                                                                                                                                                                                                                                                         |
+| D7  | Ship the new look all at once, or by page? | **All at once**, behind a `data-theme` attribute while it is being built (phase 4), then flipped.                                                                                                                                                                                                               |
 
 ---
 
@@ -114,8 +114,8 @@ Utility names are chosen so they read naturally: `bg-surface`, `text-fg-muted`, 
 | `fg-muted`        | Secondary text (must hold 4.5:1)             | navy at ~65%      | off-white at ~70%       |
 | `fg-subtle`       | Placeholders, disabled. Never readable text  | navy at ~45%      | off-white at ~45%       |
 | `fg-inverse`      | Text on `surface-inverse` and `primary`      | `#FFFFFF`         | `#001026`               |
-| `primary`         | Main action fill                             | `#001026`         | gold `#BE995B` (D5)     |
-| `primary-hover`   |                                              | navy, lighter     | gold, lighter           |
+| `primary`         | Main action fill                             | `#001026`         | white (D5)              |
+| `primary-hover`   |                                              | navy, lighter     | off-white               |
 | `accent`          | Highlights, badges, the one emphasised thing | gold `#BE995B`    | gold `#BE995B`          |
 | `accent-soft`     | Tinted background                            | gold at 8%        | gold at 12%             |
 | `accent-fg`       | Gold used _as text_ on a light surface       | bronze ~`#7D5F2B` | gold `#C5AD81`          |
@@ -228,6 +228,17 @@ Each phase is one or more PRs. Phases 1–3 must produce **no visual change**.
   error state.
 - Record the baseline on `main`.
 
+**Status: partly done.** `web/scripts/ui-screenshots.mjs` captures 40 signed-out pages in light and dark, at desktop
+and phone widths, and compares two sets:
+
+```bash
+yarn --cwd=web ui-screenshots capture before
+yarn --cwd=web ui-screenshots capture after
+yarn --cwd=web ui-screenshots compare before after
+```
+
+Signed-in screens (chat, filters, settings, profile editing) are not covered and still need a look by hand.
+
 ### Phase 1: Tailwind 4 (if D1 and D2 are yes)
 
 Section 2. Exit test: screenshot diff is empty, `yarn --cwd=web build`, `lint`, `typecheck` and `test` pass, the
@@ -264,6 +275,22 @@ What the upgrade tool did not handle, and will bite again in later phases:
 - Point `--cl-*` and `--cn-*` at the global tokens.
 
 Exit test: screenshot diff is empty.
+
+**Status: done.** Verified by compiling the stylesheet before and after and comparing every rule, not by
+screenshots: the same selectors come out with the same declarations, apart from how colours are written.
+
+Notes for the later phases:
+
+- Colour variables hold whole colours now (`rgb(247 244 239)`), not channel triplets. `rgb(var(--color-x))` is
+  wrong; write `var(--color-x)`, and `color-mix(in srgb, var(--color-x) 50%, transparent)` for transparency.
+- The role is `primary`; the amber ramp is still `primary-50`…`950`. Both exist until phase 3 removes the ramp.
+- `--color-yes-*` and `--color-no-*` are renamed `--color-teal-*` and `--color-scarlet-*`, after their utilities.
+- `bg-green-200` renders in the light theme for the first time (4 usages). Its value was a hex in a slot that
+  expected a triplet, so it produced nothing; it is now the pale green that was intended.
+- Dropped from the old config because nothing used them: 20 keyframe animations, `ease-bouncy`, `grid-cols-15/16`,
+  and the `h-screen` overrides (their value was invalid CSS, so they already fell back to Tailwind's `100vh`).
+- Not created yet: spacing roles and z-index layers. Nothing uses them, and their values are better chosen when
+  phase 3 reaches the components that need them.
 
 ### Phase 3: move components onto roles
 

@@ -344,7 +344,7 @@ export function AnswerCompatibilityQuestionContent(props: {
  *
  * Colors come from the theme ramps, not from raw Tailwind palettes, because two of those lie in
  * this app: `ink-200` is *black* in dark mode (a border drawn in it vanishes), and `teal-*` is
- * remapped to the greyscale `--color-yes-*` ramp, so a "teal" accent renders grey and `text-teal-900`
+ * remapped to the greyscale `--color-teal-*` ramp, so a "teal" accent renders grey and `text-teal-900`
  * lands as near-black on a near-black cell. `primary` (amber, "you") and `green` (sage, "them") both
  * invert with the theme, so one class works in light and dark.
  *
@@ -440,7 +440,7 @@ export const AnswerMatrix = (props: {
                   cellClass,
                   'ring-primary-500 col-start-1',
                   isMine
-                    ? 'border-primary-500 bg-primary-100 text-primary-900 shadow-[0_2px_14px_-6px_rgb(var(--color-primary-500)/0.8)] font-medium'
+                    ? 'border-primary-500 bg-primary-100 text-primary-900 shadow-[0_2px_14px_-6px_color-mix(in_srgb,var(--color-primary-500)_80%,transparent)] font-medium'
                     : 'border-canvas-200 bg-canvas-50 text-ink-700 hover:border-primary-400 hover:text-ink-900',
                 )}
               >
@@ -472,7 +472,7 @@ export const AnswerMatrix = (props: {
                   cellClass,
                   'col-start-2 ring-green-500',
                   isAccepted
-                    ? 'bg-green-200 font-medium text-green-800 shadow-[0_2px_14px_-6px_rgb(var(--color-green-500)/0.9)] border-green-500'
+                    ? 'bg-green-200 font-medium text-green-800 shadow-[0_2px_14px_-6px_color-mix(in_srgb,var(--color-green-500)_90%,transparent)] border-green-500'
                     : 'border-canvas-200 bg-canvas-50 text-ink-700 hover:text-ink-900 hover:border-green-500/60',
                   // Faint tie-back to the row you picked for yourself, so the "do I accept my own
                   // answer?" question reads straight across instead of by counting rows.
@@ -504,7 +504,7 @@ export const AnswerMatrix = (props: {
  * How much the question matters, as a rising meter rather than four identical dots.
  *
  * The dots it replaces were drawn from `teal-700..950`, which in this app's config is the greyscale
- * `--color-yes-*` ramp — four grey circles that neither read as a scale nor said which end was which
+ * `--color-teal-*` ramp — four grey circles that neither read as a scale nor said which end was which
  * until you found the labels on either side. Height plus an amber ramp says "more" without reading
  * anything, and the selected level is named in the chip.
  */

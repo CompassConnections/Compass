@@ -18,7 +18,7 @@ export const choiceFromNumber = (choice: number | null | undefined): VoteChoice 
 // label, which is easy to misclick. Filling them lets a voter recognize "for" vs "against" by color
 // alone, the same way the priority menu below relies on shape rather than reading text under time
 // pressure.
-// `teal` is remapped in tailwind.config.js to the "yes" ramp, which is greyscale, not a color — using
+// `teal` is defined in styles/tokens.css as the "yes" ramp, which is greyscale, not a color — using
 // it here would render "for" as a grey button indistinguishable from a disabled one. `green` is the
 // real green ramp.
 //

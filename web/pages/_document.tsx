@@ -29,7 +29,7 @@ export default function Document() {
           rel="stylesheet"
         />
         {/* Newsreader is the heading face (see the h1–h6 rule in globals.css and the `heading` family
-            in tailwind.config.js). Cormorant Garamond above is kept only for the wordmark `.logo`,
+            in styles/tokens.css). Cormorant Garamond above is kept only for the wordmark `.logo`,
             which is brand identity rather than a heading. */}
         <link
           href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;0,6..72,800;1,6..72,400&display=swap"

@@ -490,8 +490,8 @@ export function ReferralConstellation(props: {
         >
           <defs>
             <radialGradient id="cn-core">
-              <stop offset="0%" stopColor="rgb(var(--cn-warm))" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="rgb(var(--cn-warm))" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--cn-warm)" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="var(--cn-warm)" stopOpacity="0" />
             </radialGradient>
             {all.map((n) =>
               withAvatar.has(n.node.id) ? (
@@ -734,33 +734,36 @@ const constellationStyles = `
 .cn-wrap{
   /* light — the sky as dusk over cream, so it still sits inside a warm page */
   --cn-sky1:#efe7db; --cn-sky2:#e2d6c4;
-  --cn-line:133 80 34;   /* primary-700 */
-  --cn-warm:193 127 62;  /* primary-500 */
-  --cn-star:255 255 255;
-  --cn-dot:166 104 46;   /* primary-600 */
-  --cn-ring:133 80 34;
+  /* Palette values point at the token (styles/tokens.css) instead of repeating its number. */
+  --cn-line:var(--color-primary-700);   /* primary-700 */
+  --cn-warm:var(--color-primary-500);  /* primary-500 */
+  --cn-star:rgb(255 255 255);
+  --cn-dot:var(--color-primary-600);   /* primary-600 */
+  --cn-ring:var(--color-primary-700);
 }
 .dark .cn-wrap{
   --cn-sky1:#241E15; --cn-sky2:#14110c;
-  --cn-line:220 171 113; /* primary-300 */
-  --cn-warm:220 171 113;
-  --cn-star:247 244 239;
-  --cn-dot:232 201 157;  /* primary-200 */
-  --cn-ring:232 201 157;
+  /* The primary ramp inverts in dark mode, so the light tints are the high steps here: 700 is the
+     light theme's primary-300 and 800 its primary-200. --cn-line is primary-700 in both themes and
+     needs no dark value. */
+  --cn-warm:var(--color-primary-700);
+  --cn-star:rgb(247 244 239);
+  --cn-dot:var(--color-primary-800);  /* primary-200 */
+  --cn-ring:var(--color-primary-800);
 }
 .cn-sky{background:radial-gradient(120% 100% at 50% 45%,var(--cn-sky1) 0%,var(--cn-sky2) 72%)}
-.cn-stars circle{fill:rgb(var(--cn-star))}
-.cn-rings circle{fill:none;stroke:rgb(var(--cn-ring)/.13);stroke-width:1}
-.cn-ghost-ring{stroke-dasharray:5 9;stroke:rgb(var(--cn-ring)/.22)!important}
-.cn-edges path{fill:none;stroke:rgb(var(--cn-line));stroke-linecap:round}
-.cn-flows path{fill:none;stroke:rgb(var(--cn-warm)/.85);stroke-width:1.7;stroke-linecap:round;
+.cn-stars circle{fill:var(--cn-star)}
+.cn-rings circle{fill:none;stroke:color-mix(in srgb,var(--cn-ring) 13%,transparent);stroke-width:1}
+.cn-ghost-ring{stroke-dasharray:5 9;stroke:color-mix(in srgb,var(--cn-ring) 22%,transparent)!important}
+.cn-edges path{fill:none;stroke:var(--cn-line);stroke-linecap:round}
+.cn-flows path{fill:none;stroke:color-mix(in srgb,var(--cn-warm) 85%,transparent);stroke-width:1.7;stroke-linecap:round;
   stroke-dasharray:5 460;animation:cn-travel 5.5s linear infinite}
-.cn-star{fill:rgb(var(--cn-warm)/.30)}
-.cn-star-root{fill:rgb(var(--cn-warm)/.55)}
-.cn-dot{fill:rgb(var(--cn-dot))}
+.cn-star{fill:color-mix(in srgb,var(--cn-warm) 30%,transparent)}
+.cn-star-root{fill:color-mix(in srgb,var(--cn-warm) 55%,transparent)}
+.cn-dot{fill:var(--cn-dot)}
 .cn-hit{fill:transparent;cursor:pointer}
-.cn-nodes g:hover .cn-star{fill:rgb(var(--cn-warm)/.85)}
-.cn-pulse{fill:none;stroke:rgb(var(--cn-warm)/.5);stroke-width:1.5;
+.cn-nodes g:hover .cn-star{fill:color-mix(in srgb,var(--cn-warm) 85%,transparent)}
+.cn-pulse{fill:none;stroke:color-mix(in srgb,var(--cn-warm) 50%,transparent);stroke-width:1.5;
   transform-origin:0 0;animation:cn-pulse 3.8s ease-out infinite}
 @keyframes cn-travel{to{stroke-dashoffset:-465}}
 @keyframes cn-pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.1);opacity:0}}

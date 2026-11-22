@@ -35,7 +35,8 @@ web/
 - **State that should survive navigation**: use `usePersistentInMemoryState` /
   `usePersistentLocalState` instead of `useState`. localStorage stores strings — convert back to `Date` on
   load.
-- **Styling**: Tailwind utilities. Use the design tokens (`bg-canvas-50`, `text-ink-900`, ...) — don't hardcode
+- **Styling**: Tailwind utilities. Tokens live in `styles/tokens.css` (no `tailwind.config.js`). Prefer the role
+  tokens (`bg-surface`, `text-fg`, `border-line`, ...) over ramp steps (`bg-canvas-50`, `text-ink-900`) — don't hardcode
   colors. Read [`../docs/ui-guidelines.md`](../docs/ui-guidelines.md) before building or restyling UI: it lists the
   palette, which tokens are low-contrast or broken and how to use them, and the "looks AI-generated" anti-patterns.
 - **i18n**: `const t = useT()` from `web/lib/locale`, then `t('key', 'English fallback')`. Translation JSON

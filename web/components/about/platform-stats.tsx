@@ -236,7 +236,7 @@ const styles = `
 
 .sb-zero-glow{position:absolute;left:50%;top:50%;width:150%;padding-bottom:150%;transform:translate(-50%,-50%);
   border-radius:9999px;pointer-events:none;
-  background:radial-gradient(circle,rgb(var(--color-primary-500)/.30),rgb(var(--color-primary-500)/0) 68%);
+  background:radial-gradient(circle,color-mix(in srgb,var(--color-primary-500) 30%,transparent),color-mix(in srgb,var(--color-primary-500) 0%,transparent) 68%);
   animation:sb-zero-glow 1.5s ease-out both}
 @keyframes sb-zero-glow{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
 

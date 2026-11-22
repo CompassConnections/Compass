@@ -139,7 +139,6 @@ export default tseslint.config(
       'out/*',
       'coverage/*',
       'pages_unused/*',
-      'tailwind.config.js',
     ],
   },
   eslintConfigPrettier,

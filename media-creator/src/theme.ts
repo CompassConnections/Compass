@@ -32,7 +32,7 @@ export const fonts = {
   display: '"Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif',
   serif: 'Georgia, "Times New Roman", serif',
 
-  // The real web faces (see web/pages/_document.tsx and tailwind.config.js). Only usable in a
+  // The real web faces (see web/pages/_document.tsx and web/styles/tokens.css). Only usable in a
   // scene that imports ./components/BrandFonts — that module loads the woff2 files from
   // public/fonts (`npm run fonts`) and blocks the render until they are ready.
   heading: '"Newsreader", Georgia, serif', // h1–h6 on the site

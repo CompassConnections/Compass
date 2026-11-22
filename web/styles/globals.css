@@ -1,6 +1,15 @@
 @import 'tailwindcss';
 
-@config '../tailwind.config.js';
+/* Colours, type sizes, radii, shadows, breakpoints: all defined in tokens.css. */
+@import './tokens.css';
+
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+/* Class-based dark mode: `dark:` applies under `<html class="dark">` (see hooks/use-theme.ts). Written
+   with `:is()` rather than `:where()` so a `dark:` utility keeps the extra specificity it had under
+   Tailwind 3 and still beats a `hover:` on the same property. */
+@custom-variant dark (&:is(.dark *));
 
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
@@ -26,9 +35,55 @@
   }
 }
 
-/* A `ring-*` width with no colour class was blue-500 at 50% in Tailwind 3 and is `currentcolor` in 4. */
-@theme {
-  --default-ring-color: rgb(59 130 246 / 0.5);
+@utility break-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word; /* for Safari */
+}
+
+@utility date-range-input-white {
+  &::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+}
+
+@utility hide-video-cast-overlay {
+  &::-internal-media-controls-overlay-cast-button {
+    display: none;
+  }
+}
+
+/* Typography plugin (`prose`) overrides. They sit in the utilities layer after the plugin's own
+   rules, so at equal specificity these win. */
+@layer utilities {
+  .prose {
+    --tw-prose-body: var(--color-ink-900);
+    --tw-prose-headings: var(--color-ink-900);
+    --tw-prose-links: var(--color-primary-500);
+    --tw-prose-bold: inherit;
+    /* The plugin defaults bullets to gray-300 light / #4b5563 inverted — cool greys picked
+       for a white page. On the warm `primary-200` chat bubble the inverted one reads as a
+       washed-out blue and all but disappears. `ink` already flips with the theme, so one
+       value covers both, and the invert var must be set too or `dark:prose-invert` puts the
+       gray straight back. */
+    --tw-prose-bullets: var(--color-ink-600);
+    --tw-prose-invert-bullets: var(--color-ink-600);
+    --tw-prose-quote-borders: var(--color-green-500);
+    --tw-prose-invert-quote-borders: var(--color-green-300);
+  }
+
+  /* No decorative quote marks around blockquotes, no backticks around inline code. */
+  .prose
+    :where(blockquote p:first-of-type):not(
+      :where([class~='not-prose'], [class~='not-prose'] *)
+    )::before,
+  .prose
+    :where(blockquote p:last-of-type):not(
+      :where([class~='not-prose'], [class~='not-prose'] *)
+    )::after,
+  .prose :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *))::before,
+  .prose :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *))::after {
+    content: none;
+  }
 }
 
 @layer utilities {
@@ -208,261 +263,12 @@
   /*Tags:          #E8D5BC  (light tan)*/
   :root {
     touch-action: pan-y;
-
     --grid-stroke: rgb(232 213 188); /* canvas-200 */
-
-    /* Canvas - Backgrounds & Surfaces */
-    --color-canvas-0: 255 255 255; /* white */
-    --color-canvas-25: 242 240 232;
-    --color-canvas-50: 247 244 239; /* Cards - Cream White (#F7F4EF) */
-    --color-canvas-100: 237 232 224; /* Main Page Background - Warm Beige (#EDE8E0) */
-    --color-canvas-200: 232 213 188; /* Tags - Light Tan (#E8D5BC) */
-    --color-canvas-300: 222 203 178;
-    --color-canvas-900: 68 52 34; /* Sidebar pressed */
-    --color-canvas-950: 44 36 22; /* Sidebar - Dark Espresso (#2C2416) */
-    --color-canvas-1000: 44 36 22; /* black */
-
-    /* Primary - Warm Amber */
-    --color-primary-50: 250 243 233; /* #FAF3E9 */
-    --color-primary-100: 243 228 206; /* #F3E4CE */
-    --color-primary-200: 232 201 157; /* #E8C99D */
-    --color-primary-300: 220 171 113; /* #DCAB71 */
-    --color-primary-400: 208 147 82; /* #D09352 */
-    --color-primary-500: 193 127 62; /* #C17F3E - Base */
-    --color-primary-600: 166 104 46; /* #A6682E */
-    --color-primary-700: 133 80 34; /* #855022 */
-    --color-primary-800: 101 58 24; /* #653A18 */
-    --color-primary-900: 71 39 16; /* #472710 */
-    --color-primary-950: 43 21 8; /* #2B1508 */
-
-    /* Filled-button background — the amber a *white label* is allowed to sit on.
-       The brand base (primary-500, #C17F3E) carries white at only 3.30:1, below the 4.5:1 AA needs
-       for normal-size text, and it is the background of every primary CTA in the app. This is one
-       ramp step down (#A6682E) at 4.52:1.
-       It is a token of its own rather than "just use primary-600" because the primary ramp *inverts*
-       between themes — in dark mode 600 is a step *lighter*, so `bg-primary-600` would clear AA in
-       light and drop dark to 2.64:1. Both themes therefore pin the same value here: a solid brand
-       block does not need to shift with the theme, and white has to stay legible on it either way.
-       Hover goes darker (not lighter) in both themes for the same reason. */
-    --color-cta: 166 104 46; /* #A6682E — white on this: 4.52:1 */
-    --color-cta-hover: 133 80 34; /* #855022 — white on this: 6.29:1 */
-    --color-cta-deep: 101 58 24; /* #653A18 — the far stop of the gradient CTA, ~9:1 */
-
-    /* The sign-up button. Unlike `--color-cta` this one is per theme: white on a deep amber here,
-       dark ink on a light amber in the dark theme. Light amber on this beige canvas was only 1.75:1
-       against the page and read as a pale patch, not a button. #A8641F rather than `--color-cta`
-       (#A6682E) because it is more saturated, and further from the #855022 headline amber.
-       Hover goes one step darker. */
-    --color-cta-soft: 168 100 31; /* #A8641F — white on this: 4.66:1, 3.8:1 against the page */
-    --color-cta-soft-hover: 143 82 24; /* #8F5218 — white on this: 6.2:1 */
-    --color-cta-soft-ink: 255 255 255;
-
-    --color-ink-0: 255 255 255; /* white */
-    --color-ink-50: 255 255 255;
-    --color-ink-100: 255 255 255;
-    --color-ink-200: 255 255 255;
-    --color-ink-300: 160 160 160;
-    --color-ink-400: 160 160 160;
-    --color-ink-500: 140 128 112; /* Muted Warm Gray (#8C8070) */
-    --color-ink-600: 110 98 82; /* body text — 4.88:1 on canvas-100; 120/108/92 sat at 4.21:1, under AA */
-    --color-ink-700: 100 88 72;
-    /* A real step between 700 and 900, in both themes. This used to be pinned to the extreme — pure
-       black here, pure white in `.dark` — which broke the ramp's only promise: that a higher number is
-       stronger. `text-ink-800` was *stronger* than `text-ink-900`, so anything reaching for "one step
-       below the strongest" (a sub-heading under an `ink-900` heading, say) came out louder than the
-       thing it sat under, in both themes. The pure extremes are still available as 950/1000. */
-    --color-ink-800: 62 54 44; /* #3E362C — 10.8:1 on cards, between 700 (6.3) and 900 (15.8) */
-    --color-ink-900: 30 26 20; /* Deep Warm Black (#1E1A14) */
-    --color-ink-950: 0 0 0;
-    --color-ink-1000: 0 0 0; /* black */
-
-    --color-yes-0: 255 255 255;
-    --color-yes-50: 249 249 249;
-    --color-yes-100: 242 242 242;
-    --color-yes-200: 217 217 217;
-    --color-yes-300: 191 191 191;
-    --color-yes-400: 166 166 166;
-    --color-yes-500: 140 140 140;
-    --color-yes-600: 115 115 115;
-    --color-yes-700: 89 89 89;
-    --color-yes-800: 64 64 64;
-    --color-yes-900: 34 34 34;
-    --color-yes-950: 17 17 17;
-    --color-yes-1000: 0 0 0;
-
-    --color-no-0: 255 255 255;
-    --color-no-50: 249 249 249;
-    --color-no-100: 242 242 242;
-    --color-no-200: 217 217 217;
-    --color-no-300: 191 191 191;
-    --color-no-400: 166 166 166;
-    --color-no-500: 140 140 140;
-    --color-no-600: 115 115 115;
-    --color-no-700: 89 89 89;
-    --color-no-800: 64 64 64;
-    --color-no-900: 34 34 34;
-    --color-no-950: 17 17 17;
-    --color-no-1000: 0 0 0;
-
-    --color-green-950: 5 46 22; /* darkest green */
-    --color-green-900: 20 83 45;
-    --color-green-800: 22 101 52;
-    --color-green-700: 21 128 61;
-    --color-green-600: 22 163 74;
-    --color-green-500: 107 143 113; /* Accent - Sage Green (#6B8F71) */
-    --color-green-400: 74 222 128;
-    --color-green-300: 110 231 183; /* vibrant but not neon */
-    --color-green-200: #f0faf3;
-    --color-green-100: 209 260 229; /* soft and airy */
-    --color-green-50: 240 263 245; /* subtle, barely tinted background */
-
-    --color-yellow-950: 66 50 3; /* darkest yellow */
-    --color-yellow-900: 113 63 18;
-    --color-yellow-800: 146 64 14;
-    --color-yellow-700: 180 83 9;
-    --color-yellow-600: 217 119 6;
-    --color-yellow-500: 245 158 11; /* standard yellow */
-    --color-yellow-400: 251 191 36;
-    --color-yellow-300: 252 211 77;
-    --color-yellow-200: 253 230 138;
-    --color-yellow-100: 254 243 199;
-    --color-yellow-50: 255 251 235; /* lightest yellow */
-
-    --color-red-950: 69 10 10; /* darkest red */
-    --color-red-900: 127 29 29;
-    --color-red-800: 153 27 27;
-    --color-red-700: 185 28 28;
-    --color-red-600: 220 38 38;
-    --color-red-500: 239 68 68; /* standard red */
-    --color-red-400: 248 113 113;
-    --color-red-300: 252 165 165;
-    --color-red-200: 254 202 202;
-    --color-red-100: 254 226 226;
-    --color-red-50: 254 242 242; /* lightest red */
   }
 
   .dark {
     color-scheme: dark;
-
     --grid-stroke: rgb(68 52 34); /* canvas-900 */
-
-    /* High Contrast */
-    --color-ink-1000: 255 255 255; /* white */
-    --color-ink-950: 255 255 255; /* Purest highlight */
-    --color-ink-900: 247 244 239; /* Main Body Text (Old Card color) */
-    --color-ink-800: 227 217 205; /* #E3D9CD — see the light ramp: a step, not the extreme */
-    --color-ink-700: 206 190 170;
-    --color-ink-600: 186 170 150;
-    --color-ink-500: 176 160 140; /* Muted Text - shifted to warm tan */
-    --color-ink-400: 100 100 100;
-    --color-ink-300: 100 100 100;
-    --color-ink-200: 0 0 0;
-    --color-ink-100: 0 0 0;
-    --color-ink-50: 0 0 0;
-    --color-ink-0: 0 0 0; /* black */
-
-    /* Canvas - Backgrounds become dark */
-    --color-canvas-0: 0 0 0;
-    --color-canvas-25: 20 20 20;
-    --color-canvas-50: 35 31 26; /* Elevated surfaces (Cards) */
-    --color-canvas-100: 26 22 18; /* Main Page Background (#2C2416) */
-    --color-canvas-200: 68 52 34; /* UI Elements/Tags */
-    --color-canvas-300: 78 62 44;
-    --color-canvas-900: 25 23 20; /* Sidebar pressed */
-    --color-canvas-950: 15 13 10; /* Deepest depth (Sidebar/Bottom) */
-    --color-canvas-1000: 247 244 239; /* Deepest depth (Sidebar/Bottom) */
-
-    /* Dark Mode Primary - Luminous Amber */
-    --color-primary-50: 43 21 8; /* Deepest Shadow (Old 950) */
-    --color-primary-100: 71 39 16; /* Deep Bronze */
-    --color-primary-200: 101 58 24; /* Muted Gold */
-    --color-primary-300: 133 80 34; /* Antique Brass */
-    --color-primary-400: 166 104 46; /* Warm Gold */
-    --color-primary-500: 193 127 62; /* YOUR BASE (#C17F3E) */
-    --color-primary-600: 208 147 82; /* Lighter (Hover State in Dark) */
-    --color-primary-700: 220 171 113; /* Bright (Active State in Dark) */
-    --color-primary-800: 232 201 157; /* Highlight Tint */
-    --color-primary-900: 243 228 206; /* Near-Cream Tint */
-    --color-primary-950: 250 243 233; /* Glow Tint */
-
-    /* Same values as the light theme — see the note there. The ramp inverts in dark mode, so the
-       token cannot be expressed as a ramp step that works in both; white legibility is the
-       constraint, and it does not care which theme is active. */
-    --color-cta: 166 104 46; /* = primary-400 in this (dark) ramp */
-    --color-cta-hover: 133 80 34; /* = primary-300 in this (dark) ramp */
-    --color-cta-deep: 101 58 24; /* pinned dark: the gradient's far stop used to be primary-800,
-                                    which in this ramp is near-cream (232 201 157) — white text ran
-                                    off the end of it at about 1.3:1. */
-    /* Dark ink on a light amber: white-on-amber is the stock look for this palette, and flipping it
-       makes "Join us" the one button that reads differently. More saturated than this ramp's
-       `primary-700` (#DCAB71) on purpose: that step read as sand on the dark canvas, and it is also
-       the headline amber here, so the button blended into it. Hover goes one step darker. */
-    --color-cta-soft: 226 166 90; /* #E2A65A — ink on this: 8.1:1 */
-    --color-cta-soft-hover: 212 145 74; /* #D4914A — ink on this: 6.5:1 */
-    --color-cta-soft-ink: 43 21 8; /* #2B1508 */
-
-    --color-no-950: 255 255 255; /* white */
-    --color-no-900: 242 242 242;
-    --color-no-800: 217 217 217;
-    --color-no-700: 191 191 191;
-    --color-no-600: 166 166 166;
-    --color-no-500: 140 140 140;
-    --color-no-400: 115 115 115;
-    --color-no-300: 89 89 89;
-    --color-no-200: 64 64 64;
-    --color-no-100: 34 34 34;
-    --color-no-50: 17 17 17;
-    --color-no-0: 0 0 0; /* black */
-
-    --color-yes-950: 255 255 255; /* white */
-    --color-yes-900: 242 242 242;
-    --color-yes-800: 217 217 217;
-    --color-yes-700: 191 191 191;
-    --color-yes-600: 166 166 166;
-    --color-yes-500: 140 140 140;
-    --color-yes-400: 115 115 115;
-    --color-yes-300: 89 89 89;
-    --color-yes-200: 64 64 64;
-    --color-yes-100: 34 34 34;
-    --color-yes-50: 17 17 17;
-    --color-yes-0: 0 0 0; /* black */
-
-    --color-green-950: 240 253 244; /* lightest green */
-    --color-green-900: 220 252 231;
-    --color-green-800: 187 247 208;
-    --color-green-700: 134 239 172;
-    --color-green-600: 74 222 128;
-    --color-green-500: 125 160 131; /* Icon, dot, text — readable sage on that dark surface */
-    --color-green-400: 22 163 74;
-    --color-green-300: 21 128 61;
-    --color-green-200: 32 54 38; /* Button background — barely-there dark green surface */
-    --color-green-100: 20 83 45;
-    --color-green-50: 5 46 22; /* darkest green */
-
-    --color-yellow-950: 255 251 235; /* lightest yellow */
-    --color-yellow-900: 254 243 199;
-    --color-yellow-800: 253 230 138;
-    --color-yellow-700: 252 211 77;
-    --color-yellow-600: 251 191 36;
-    --color-yellow-500: 245 158 11; /* standard yellow */
-    --color-yellow-400: 217 119 6;
-    --color-yellow-300: 180 83 9;
-    --color-yellow-200: 146 64 14;
-    --color-yellow-100: 113 63 18;
-    --color-yellow-50: 66 50 3; /* darkest yellow */
-
-    --color-red-950: 254 242 242; /* lightest red */
-    --color-red-900: 254 226 226;
-    --color-red-800: 254 202 202;
-    --color-red-700: 252 165 165;
-    --color-red-600: 248 113 113;
-    --color-red-500: 239 68 68; /* standard red */
-    --color-red-400: 220 38 38;
-    --color-red-300: 185 28 28;
-    --color-red-200: 153 27 27;
-    --color-red-100: 127 29 29;
-    --color-red-50: 69 10 10; /* darkest red */
-
     touch-action: pan-y;
   }
 }
@@ -550,7 +356,8 @@
    out. Used by ScrollPanel, where the whole point is that the region reads as scrollable at a glance. */
   .scrollbar-visible {
     scrollbar-width: thin; /* Firefox */
-    scrollbar-color: rgb(var(--color-primary-400) / 0.55) rgb(var(--color-canvas-200));
+    scrollbar-color: color-mix(in srgb, var(--color-primary-400) 55%, transparent)
+      var(--color-canvas-200);
     overscroll-behavior: contain;
   }
 
@@ -559,25 +366,25 @@
   }
 
   .scrollbar-visible::-webkit-scrollbar-track {
-    background: rgb(var(--color-canvas-200));
+    background: var(--color-canvas-200);
     border-radius: 100px;
     margin: 10px 0;
   }
 
   .scrollbar-visible::-webkit-scrollbar-thumb {
-    background: rgb(var(--color-primary-400) / 0.55);
+    background: color-mix(in srgb, var(--color-primary-400) 55%, transparent);
     border-radius: 100px;
   }
 
   .scrollbar-visible::-webkit-scrollbar-thumb:hover {
-    background: rgb(var(--color-primary-500) / 0.8);
+    background: color-mix(in srgb, var(--color-primary-500) 80%, transparent);
   }
 
   /* A quieter cousin of .scrollbar-visible for dense panels such as the compatibility breakdown: a hair
    of primary on a transparent track, so the bar reads as a hint rather than a control. */
   .scrollbar-subtle {
     scrollbar-width: thin; /* Firefox */
-    scrollbar-color: rgb(var(--color-primary-400) / 0.35) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-primary-400) 35%, transparent) transparent;
   }
 
   .scrollbar-subtle::-webkit-scrollbar {
@@ -590,12 +397,12 @@
   }
 
   .scrollbar-subtle::-webkit-scrollbar-thumb {
-    background: rgb(var(--color-primary-400) / 0.35);
+    background: color-mix(in srgb, var(--color-primary-400) 35%, transparent);
     border-radius: 100px;
   }
 
   .scrollbar-subtle::-webkit-scrollbar-thumb:hover {
-    background: rgb(var(--color-primary-500) / 0.6);
+    background: color-mix(in srgb, var(--color-primary-500) 60%, transparent);
   }
 
   text {
@@ -659,14 +466,14 @@
    duplicated into the .dark block below. */
   .custom-link a,
   .custom-link button {
-    color: rgb(var(--color-primary-700));
+    color: var(--color-primary-700);
     text-decoration: none;
     font-family: var(--font-main), serif;
   }
 
   .dark .custom-link a,
   .dark .custom-link button {
-    color: rgb(var(--color-primary-700));
+    color: var(--color-primary-700);
     text-decoration: none;
     font-family: var(--font-main), serif;
   }
@@ -686,7 +493,7 @@
   }
 
   .body-bg {
-    background-color: rgb(var(--color-canvas-100));
+    background-color: var(--color-canvas-100);
   }
 
   /* Restore normal ol numbers and ensure they are visible */
@@ -800,7 +607,7 @@
    inside it along with the text. A real colour token hits the same "secondary" register while
    staying legible, and leaves nested links at their own contrast. */
   .guidance {
-    color: rgb(var(--color-ink-700));
+    color: var(--color-ink-700);
     font-size: 14px;
   }
 

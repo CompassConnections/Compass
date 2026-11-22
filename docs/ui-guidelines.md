@@ -27,18 +27,21 @@ The target look:
 - **Hairlines, not shadows.** Surfaces separate by contrast and a 1px border. Only floating things (menus, modals)
   cast a shadow.
 - **Navy bands** (sidebar, footer, one feature section) are the only dramatic surface.
-- **Dark mode is built from those bands**: navy page, off-white text, gold primary button with a navy label.
+- **Dark mode is built from those bands**: navy page, off-white text, white primary button with a navy label.
 
 Two contrast facts drive the rules below. Gold on white is 2.7:1, so gold is never text on a light surface. Navy on
 gold is 7.2:1, so a gold button takes a navy label, never a white one.
 
 ### Roles
 
-Think in roles, not in ramp steps. A role says what a value is for, so it can change in one place. The role utilities
-(`bg-surface`, `text-fg`, …) do not exist yet: they arrive in phase 2 of the plan. Until then, write the class in the
-right-hand column, and only that one for the role, so the later rename is mechanical.
+Think in roles, not in ramp steps. A role says what a value is for, so it can change in one place. The colour roles
+exist as utilities (`bg-surface`, `text-fg`, `border-line`, …), defined in
+[`web/styles/tokens.css`](../web/styles/tokens.css). Each one currently points at the legacy class in the right-hand
+column, so the two render identically. **Use the role in new code.** Existing code still uses the legacy classes and
+moves over in phase 3 of the plan. `primary` (no number) is the role; `primary-500` and its siblings are the old amber
+ramp.
 
-| Role              | Use                                                 | Class to write today                            |
+| Role              | Use                                                 | Legacy equivalent                               |
 | ----------------- | --------------------------------------------------- | ----------------------------------------------- |
 | `page`            | Page background                                     | `bg-canvas-100`                                 |
 | `surface`         | Cards, sheets, inputs                               | `bg-canvas-50`                                  |
@@ -72,9 +75,11 @@ Rules that apply now, before any token changes:
 
 ### Legacy palette (what the code uses today)
 
-Colors are CSS custom properties (RGB triplets) defined in [`web/styles/globals.css`](../web/styles/globals.css), once
-in `:root` and again in `.dark`, and exposed as Tailwind colors in [`web/tailwind.config.js`](../web/tailwind.config.js)
-(`theme.extend.colors`). Use the tokens (`bg-canvas-50`, `text-ink-900`, `bg-cta`) — never hardcode hex values, and
+Colors are CSS custom properties holding whole colours (`rgb(247 244 239)`), defined in
+[`web/styles/tokens.css`](../web/styles/tokens.css): once in an `@theme` block for the light theme and again under
+`.dark`. Every `--color-*` variable there is a Tailwind color automatically; there is no `tailwind.config.js`. In
+custom CSS read them as `var(--color-canvas-50)`, and for transparency use
+`color-mix(in srgb, var(--color-canvas-50) 50%, transparent)`. Use the tokens (`bg-canvas-50`, `text-ink-900`, `bg-cta`) — never hardcode hex values, and
 never use raw Tailwind defaults (`slate-900`, `red-600`, etc.) for brand-relevant elements. The theme switches with the
 `.dark` class, so each token resolves to a different value per theme. The `ink`, `primary`, `green`, `yellow` and `red`
 ramps **invert** in dark mode: a higher number always means "more contrast with the page", not "darker".
@@ -117,7 +122,7 @@ new purely decorative ones (section 7).
 
 ### Changing a palette value
 
-Change the values in `globals.css` (both `:root` and `.dark`), keep the token **names** so components don't change,
+Change the values in `tokens.css` (both the `@theme` block and `.dark`), keep the token **names** so components don't change,
 re-check every contrast ratio noted in the comments there (especially `cta` with a white label, in both themes), and
 update the table above.
 
@@ -135,9 +140,9 @@ Do not default to Inter, Helvetica, Arial, or system-ui for headlines — these 
 tell.
 
 - The faces stay: Newsreader for headings (`font-heading`), Atkinson Hyperlegible Next for everything else.
-- Use the named scale in `web/tailwind.config.js`, a 1.25 ratio on a 16px base: `text-caption`, `text-body`,
+- Use the named scale in `web/styles/tokens.css`, a 1.25 ratio on a 16px base: `text-caption`, `text-body`,
   `text-lead`, `text-title`, `text-headline`, `text-display`. Not arbitrary `text-xl`/`text-2xl` guesses, and never
-  `text-[Npx]`. `text-sm` remains acceptable for dense interface text until the scale gains a step for it.
+  `text-[Npx]`. For dense interface text use `text-small` (14px, identical to the old `text-sm`).
 - Weight with restraint: 400 for text and headings, 500 for controls and labels, 600 only for emphasis that carries
   meaning. Bold everywhere reads as generated.
 - Sentence case on buttons and labels. No uppercase labels: they run long in German and French.

@@ -1,6 +1,6 @@
 require_relative '../../node_modules/@capacitor/ios/scripts/pods_helpers'
 
-platform :ios, '15.0'
+platform :ios, '16.4'
 use_frameworks!
 
 # workaround to avoid Xcode caching of Pods that requires
@@ -28,6 +28,8 @@ target 'App' do
   # Push goes through FCM on both platforms so the backend has one kind of token to address
   # (see AppDelegate.swift). Pinned to the 11.x line, which still supports iOS 14 — 12.x raises the
   # floor to iOS 15. Bump both together if we ever drop iOS 14.
+  # The platform above is 16.4 now (Tailwind CSS 4 needs Safari 16.4, see docs/ios.md), so the 11.x
+  # pin no longer buys anything and can move to 12.x whenever that is convenient.
   pod 'FirebaseMessaging', '~> 11.15'
 end
 

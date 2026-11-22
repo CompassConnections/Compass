@@ -45,9 +45,12 @@ Operational detail for all of it is in [`../ios/README.md`](../ios/README.md).
 - [x] `App.entitlements`: `aps-environment`, `applinks:` for both hosts, Sign in with Apple.
 - [x] `AppDelegate.swift`: Firebase init + the APNs→FCM token bridge (see §6 — this is required, not
       optional, and the earlier draft of this doc was wrong to imply otherwise).
-- [x] `FirebaseMessaging` pod; iOS deployment target **15.0** (Capacitor 7 needs 14.0, but Apple's
-      ITMS-90068 warning requires 15.0+ for uploads from spring 2027, and iOS 15 reaches back to the
-      iPhone 6s, so the dropped-device cost is negligible).
+- [x] `FirebaseMessaging` pod; iOS deployment target **16.4**. Capacitor 7 needs 14.0 and Apple's
+      ITMS-90068 warning requires 15.0+ for uploads from spring 2027, but the floor is set by the web
+      build: Tailwind CSS 4 needs Safari 16.4 (`@property`, `color-mix()`, cascade layers), and the
+      WKWebView is the system Safari engine, so on anything older the app renders unstyled in places
+      rather than degrading. The cost is the devices that stop at iOS 15: iPhone 6s, 6s Plus, 7, 7 Plus
+      and the first SE. The same floor applies to the website in Safari.
 - [x] Sign in with Apple end to end on the web side: `appleNativeLogin()` in
       `web/lib/firebase/users.ts`, `AppleButton`, wired into `/signin` and `/register`, gated on
       `isIosApp()`. Handles the nonce and the name-only-on-first-authorization quirk.

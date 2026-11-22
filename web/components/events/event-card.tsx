@@ -238,7 +238,7 @@ export function EventCard(props: {
               {!isMaybe && (
                 <button
                   onClick={() => onRsvp?.(event.id, 'maybe')}
-                  className="bg-page hover:bg-surface-sunken text-fg-muted rounded-field px-3 py-1.5 text-small font-medium"
+                  className={buttonClass('xs', 'secondary')}
                 >
                   {t('events.maybe', 'Maybe')}
                 </button>

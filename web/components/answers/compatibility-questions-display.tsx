@@ -1043,8 +1043,9 @@ function ImportanceButton(props: {importance: number; onClick: () => void; class
       border: 'var(--color-accent)',
     },
     2: {
-      // Important — softer amber, slightly stepped back
-      color: 'var(--color-accent)',
+      // Important: the same text colour as "very", stepped back by the neutral border. The raw
+      // `accent` gold was used here and is 2:1 as text on the page.
+      color: 'var(--color-accent-fg)',
       border: 'var(--color-line)',
     },
     1: {

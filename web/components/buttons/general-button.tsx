@@ -1,19 +1,17 @@
 import Link from 'next/link'
 import {cn} from 'web/lib/util/cn'
 
-export const GeneralButton = (props: {url: string; content: string; color?: string}) => {
-  const {url, content, color} = props
+import {buttonClass} from './button'
+
+/** A link that looks like a button: `primary` for the one main action in a group, outline otherwise. */
+export const GeneralButton = (props: {url: string; content: string; primary?: boolean}) => {
+  const {url, content, primary} = props
 
   return (
-    <div className="rounded-card p-3 flex flex-col  group">
+    <div className="flex flex-col">
       <Link
         href={url}
-        className={cn(
-          'w-fit px-6 py-3 rounded-card border-2 font-medium text-md',
-          'hover:-translate-y-0.5 transition-transform duration-200 ease-in-out',
-          color ??
-            'bg-surface hover:bg-page dark:hover:bg-surface-inverse/50 border-accent/30 dark:border-line-strong text-fg dark:text-fg-inverse',
-        )}
+        className={cn(buttonClass('md', primary ? 'primary' : 'secondary'), 'w-fit')}
         target={url.startsWith('http') ? '_blank' : undefined}
         rel={url.startsWith('http') ? 'noopener noreferrer' : undefined}
       >

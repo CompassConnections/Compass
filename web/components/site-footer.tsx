@@ -116,11 +116,11 @@ export const FOOTER_SOCIALS: {
   // `me` is what lets Mastodon verify that this site and the account belong to the same owner.
   rel?: string
 }[] = [
-  {key: 'social.discord', name: 'Discord', href: discordLink, icon: FaDiscord},
   {key: 'social.github', name: 'GitHub', href: githubRepo, icon: FaGithub},
+  {key: 'social.discord', name: 'Discord', href: discordLink, icon: FaDiscord},
   {key: 'social.x', name: 'X / Twitter', href: xLink, icon: FaXTwitter},
-  {key: 'social.mastodon', name: 'Mastodon', href: mastodonLink, icon: FaMastodon, rel: 'me'},
   {key: 'social.instagram', name: 'Instagram', href: instagramLink, icon: FaInstagram},
+  {key: 'social.mastodon', name: 'Mastodon', href: mastodonLink, icon: FaMastodon, rel: 'me'},
 ]
 
 export const isExternalHref = (href: string) =>
@@ -268,14 +268,16 @@ export function SiteFooter(props: {className?: string}) {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <label htmlFor="footer-locale-picker" className="text-caption text-fg-inverse/60">
+            {/* A caption tied to the picker with `aria-labelledby`, not a `<label for>`: a real label
+                passes its hover on to the control, so pointing at the word lit the picker's border.
+                Screen readers still announce "Language". */}
+            <span id="footer-locale-label" className="text-caption text-fg-inverse/60">
               {t('footer.language', 'Language')}
-            </label>
+            </span>
             <LanguagePicker
               id="footer-locale-picker"
-              className={
-                'bg-transparent border-fg-inverse/20 pr-9 text-fg-inverse hover:text-accent focus:border-focus'
-              }
+              labelledBy="footer-locale-label"
+              className={'bg-transparent border-fg-inverse/20 pr-9 text-fg-inverse'}
             />
           </div>
         </div>

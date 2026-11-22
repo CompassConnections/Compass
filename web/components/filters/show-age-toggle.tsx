@@ -15,7 +15,7 @@ export function ShowAgeToggle(props: {
   const on = displayOptions.showAge ?? true
 
   return (
-    <Row className={cn('mr-2 items-center hover-bold', on && 'font-semibold')}>
+    <Row className={cn('mr-2 cursor-pointer items-center', on && 'font-semibold')}>
       <input
         id={label}
         type="checkbox"

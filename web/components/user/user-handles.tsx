@@ -7,6 +7,7 @@ import {
   Socials,
 } from 'common/socials'
 import {sortBy} from 'lodash'
+import {pillBase, pillUnselected} from 'web/components/widgets/pill'
 import {cn} from 'web/lib/util/cn'
 
 import {Row} from '../layout/row'
@@ -54,12 +55,7 @@ export function UserHandles(props: {links: Socials; className?: string}) {
       data-testid="profile-social-media-accounts"
     >
       {display.map(({platform, label, url, key}) => (
-        <a
-          key={key}
-          target="_blank"
-          href={url}
-          className="border-line bg-surface flex items-center gap-1.5 rounded-field border px-3 py-1.5 text-small text-fg-subtle transition-colors hover:border-accent hover:text-accent-fg"
-        >
+        <a key={key} target="_blank" href={url} className={cn(pillBase, pillUnselected)}>
           <SocialIcon site={platform as any} className="text-fg-subtle size-icon-sm" />
           <span>{label}</span>
         </a>

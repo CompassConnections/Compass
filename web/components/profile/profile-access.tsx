@@ -201,7 +201,7 @@ export function ViewAsBar(props: {
             type="button"
             onClick={() => onChange(undefined)}
             className={cn(
-              'bg-primary hover:bg-primary-hover inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-small font-medium text-fg-on-primary',
+              'bg-primary hover:bg-primary-hover hover:text-fg-on-primary-hover inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-small font-medium text-fg-on-primary transition-colors duration-(--duration-slow)',
               'focus-visible:ring-focus focus:outline-hidden focus-visible:ring-2',
             )}
           >

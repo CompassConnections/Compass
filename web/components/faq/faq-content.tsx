@@ -9,6 +9,7 @@ import {
 import {discordLink} from 'common/constants'
 import Link from 'next/link'
 import {useEffect, useMemo, useRef, useState} from 'react'
+import {buttonClass} from 'web/components/buttons/button'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {eyebrow, surface} from 'web/components/widgets/surface'
 import {FaqDoc, FaqQuestion, normalizeForSearch, toPlainText} from 'web/lib/faq'
@@ -292,10 +293,7 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
                   'Try a broader word — or ask us directly, we answer every message.',
                 )}
               </p>
-              <Link
-                href="/contact"
-                className="mt-5 inline-flex items-center gap-2 rounded-card border border-primary bg-primary px-5 py-2.5 text-small font-semibold text-fg-on-primary transition-colors hover:bg-primary-hover"
-              >
+              <Link href="/contact" className={cn(buttonClass('md', 'primary'), 'mt-5 gap-2')}>
                 {t('faq.empty.cta', 'Ask a question →')}
               </Link>
             </div>
@@ -349,17 +347,14 @@ function StillStuck() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 rounded-card border border-primary bg-primary px-5 py-2.5 text-small font-semibold text-fg-on-primary transition-colors hover:bg-primary-hover"
-          >
+          <Link href="/contact" className={buttonClass('md', 'primary')}>
             {t('faq.stuck.contact', 'Contact us')}
           </Link>
           <a
             href={discordLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-card border border-fg-inverse/20 px-5 py-2.5 text-small font-semibold text-fg-inverse transition-colors hover:bg-fg-inverse/10"
+            className={cn(buttonClass('md', 'secondary'), 'gap-2')}
           >
             <ChatBubbleLeftRightIcon className="size-icon-sm" strokeWidth={2} />
             {t('faq.stuck.discord', 'Ask on Discord')}

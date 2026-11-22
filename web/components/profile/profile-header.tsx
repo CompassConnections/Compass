@@ -3,6 +3,7 @@ import {Profile} from 'common/profiles/profile'
 import {User} from 'common/user'
 import Router from 'next/router'
 import React from 'react'
+import {buttonClass} from 'web/components/buttons/button'
 import {MoreOptionsUserButton} from 'web/components/buttons/more-options-user-button'
 import DropdownMenu from 'web/components/comments/dropdown-menu'
 import {Row} from 'web/components/layout/row'
@@ -20,6 +21,7 @@ import {useAdmin} from 'web/hooks/use-admin'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 import {ShareProfileButton} from '../widgets/share-profile-button'
 
@@ -91,7 +93,7 @@ export function ProfileHeaderActions(props: {
             // from `sm` up. On a phone three short words fit where three icons plus three words do
             // not, and the words are the unambiguous half — a pencil is guessable, a "card" icon is
             // not.
-            className="border-line text-fg-subtle flex items-center gap-1.5 rounded-field border px-3 py-2 text-small transition-colors hover:border-accent hover:bg-accent-soft"
+            className={cn(buttonClass('sm', 'quiet'), 'gap-1.5')}
           >
             <PencilIcon className="hidden size-icon-xs sm:block" aria-hidden="true" />
             {t('profile.header.edit', 'Edit')}
@@ -106,7 +108,7 @@ export function ProfileHeaderActions(props: {
           <DropdownMenu
             menuWidth={'w-52'}
             icon={
-              <button className="border-line flex items-center gap-1.5 rounded-field border px-2 py-2 text-small text-accent-fg transition-colors hover:border-accent hover:bg-accent-soft">
+              <button className={cn(buttonClass('sm', 'quiet'), 'px-2')}>
                 <EllipsisHorizontalIcon
                   className="size-icon-sm text-fg-subtle"
                   aria-hidden="true"

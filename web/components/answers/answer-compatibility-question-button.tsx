@@ -7,7 +7,7 @@ import Link from 'next/link'
 import router from 'next/router'
 import {useEffect, useMemo, useState} from 'react'
 import toast from 'react-hot-toast'
-import {Button} from 'web/components/buttons/button'
+import {Button, buttonClass} from 'web/components/buttons/button'
 import {compareBySort, CompatibilitySort} from 'web/components/compatibility/sort-widget'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/modal'
@@ -75,11 +75,12 @@ export function AnswerCompatibilityQuestionButton(props: {
           // The filled one of the pair: "View All Questions" beside it stays outlined, so this reads
           // as the thing to do.
           color="primary"
+          className="whitespace-nowrap"
         >
           {t('answers.answer.cta', 'Answer{core} Questions', {
             core: isCore ? ' Core' : '',
           })}{' '}
-          <span className="ml-2 text-fg-inverse/80">+{questionsToAnswer.length}</span>
+          <span className="ml-2 opacity-75">+{questionsToAnswer.length}</span>
         </Button>
       ) : (
         <button
@@ -114,7 +115,9 @@ export function CompatibilityPageButton() {
   return (
     <Link
       href="/compatibility"
-      className="px-3 py-2 rounded-field border border-accent text-accent-fg hover:bg-accent-soft flex items-center justify-center text-center text-small"
+      // A link that looks like a button takes the button's classes, so it has the same shape, outline
+      // and hover as the real one beside it. It was hand-rolled, with its own radius and a gold border.
+      className={cn(buttonClass('md', 'secondary'), 'whitespace-nowrap')}
     >
       {t('answers.answer.view_list', 'View All Questions')}
     </Link>
@@ -163,7 +166,7 @@ function CompatibilityOnboardingScreen({onNext, onSkip}: {onNext: () => void; on
         <p>
           {t(
             'compatibility.onboarding.body1',
-            'Answer a few short questions to calculate compatibility based on values and preferences.',
+            'Answer a few questions to calculate compatibility based on values and preferences. The more you progress, the deeper the questions.',
           )}
         </p>
         {/*<p>*/}

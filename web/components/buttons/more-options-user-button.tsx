@@ -57,8 +57,9 @@ export function MoreOptionsUserButton(props: {user: User}) {
       <Tooltip text={t('more_options_user.more_options', 'More Options')} noTap>
         <Button
           data-testid="more-options-user"
-          color={'ghost'}
-          className="border-line items-center gap-1.5 border px-2 py-2 text-small text-accent-fg transition-colors hover:border-accent hover:bg-accent-soft"
+          color="quiet"
+          size="sm"
+          className="px-2"
           onClick={() => setIsModalOpen(true)}
         >
           <EllipsisHorizontalIcon className={cn('size-icon shrink-0')} aria-hidden="true" />

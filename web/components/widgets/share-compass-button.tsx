@@ -1,5 +1,9 @@
 import {ShareIcon} from '@heroicons/react/24/outline'
-import {getLinkedInShareCompassUrl, getXShareCompassUrl} from 'common/socials'
+import {
+  getFacebookShareCompassUrl,
+  getLinkedInShareCompassUrl,
+  getXShareCompassUrl,
+} from 'common/socials'
 import {SHARE_CTA_BUTTON_CLASS} from 'web/components/widgets/share-cta-button'
 import {SharePanel} from 'web/components/widgets/share-panel'
 import {useT} from 'web/lib/locale'
@@ -11,7 +15,7 @@ import {useT} from 'web/lib/locale'
  * It used to go straight to the OS share sheet and fall back to copying the bare link — which meant
  * desktop, where most of these shares are actually written, got a naked URL and none of the message
  * the sheet would have carried. The panel gives every route its own row: the link alone for a chat
- * that's already happening, the ready-made blurb for an email or DM, and the two networks where a
+ * that's already happening, the ready-made blurb for an email or DM, and the networks where a
  * post about Compass has somewhere to land.
  *
  * The copy is held here rather than at each call site because both pages want the identical message —
@@ -45,6 +49,7 @@ export function ShareCompassButton(props: {
       copyMessage={getShareCompassText(t)}
       xShareUrl={getXShareCompassUrl(t, url)}
       linkedinUrl={getLinkedInShareCompassUrl(t, url)}
+      facebookUrl={getFacebookShareCompassUrl(url)}
       eventTrackingName="sharecompass"
       trackingProps={trackingProps}
       mobileSheet={mobileSheet}

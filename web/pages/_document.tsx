@@ -37,8 +37,8 @@ export default function Document() {
         />
 
         {/* PWA primary color */}
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1117" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f5" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c" />
 
         {/*/!* Link to your manifest *!/*/}
         <link rel="manifest" href="/manifest.json" />

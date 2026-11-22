@@ -16,6 +16,7 @@ import {PinIcon} from 'lucide-react'
 import {RefObject, useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
 import {AddCompatibilityQuestionButton} from 'web/components/answers/add-compatibility-question-button'
+import {buttonClass} from 'web/components/buttons/button'
 import DropdownMenu from 'web/components/comments/dropdown-menu'
 import {
   CompatibilityCategoryFilter,
@@ -465,7 +466,9 @@ export function CompatibilityQuestionsDisplay(props: {
         </span>
       )}
       {isCurrentUser && (
-        <Row className={'w-full justify-center gap-8'}>
+        // Left-aligned like the text above, and wrapping as whole buttons: side by side at 390px each
+        // label broke onto two lines inside its pill.
+        <Row className={'w-full flex-wrap gap-3'}>
           {(fromSignup || (otherQuestions.length >= 1 && !fromProfilePage)) && (
             <AnswerCompatibilityQuestionButton
               user={user}
@@ -790,7 +793,7 @@ export function CompatibilityAnswerBlock(props: {
                   setNewAnswer(_answer)
                   setEditOpen(true)
                 }}
-                className="border-line text-fg-muted hover:border-accent hover:bg-accent-soft w-fit gap-1 rounded-full border px-3 py-1 text-small transition-colors"
+                className={cn(buttonClass('2xs', 'quiet'), 'w-fit gap-1 text-small')}
               >
                 {label}
               </button>

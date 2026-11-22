@@ -121,7 +121,7 @@ export function AuthSubmitButton({
       type="submit"
       disabled={isLoading}
       className={cn(
-        'group relative w-full flex items-center justify-center h-12 px-4 text-body font-bold rounded-card text-fg-on-primary bg-primary transition-all duration-150 hover:bg-primary-hover hover:-translate-y-0.5 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-focus',
+        'group relative w-full flex items-center justify-center h-12 px-4 text-body font-bold rounded-control text-fg-on-primary bg-primary transition-all duration-(--duration-slow) hover:bg-primary-hover hover:text-fg-on-primary-hover hover:-translate-y-0.5 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-focus',
         isLoading && 'opacity-70 cursor-not-allowed hover:translate-y-0',
       )}
     >
@@ -137,7 +137,12 @@ export function AuthSubmitButton({
  */
 export function LastUsedBadge({label}: {label: string}) {
   return (
-    <span className="absolute -top-2.5 right-3 px-2 py-1 rounded-full text-caption leading-none font-semibold bg-accent-soft text-accent-fg border border-accent/30 pointer-events-none">
+    <span
+      // Solid, not a tint: the badge straddles the button's top edge, so half of it sits on the button
+      // and half on the page. A translucent fill took a different colour on each half, and in dark mode
+      // put gold text on a white button. The page-coloured ring cuts it out from whatever is behind.
+      className="absolute -top-2.5 right-4 px-2.5 py-1 rounded-full text-caption leading-none font-semibold bg-accent text-fg-on-accent ring-2 ring-page pointer-events-none"
+    >
       {label}
     </span>
   )

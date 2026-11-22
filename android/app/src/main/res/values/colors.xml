@@ -2,5 +2,5 @@
 <resources>
     <!-- Accent the system applies to the notification small icon in the shade (the status-bar copy is
          always tinted white). Compass brand amber. -->
-    <color name="ic_notification_color">#C17F3E</color>
+    <color name="ic_notification_color">#001026</color>
 </resources>

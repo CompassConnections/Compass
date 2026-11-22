@@ -40,7 +40,7 @@ export function FieldToggles(props: {
         return (
           <Row
             key={field.key}
-            className={cn('mr-2 items-center hover-bold', value && 'font-semibold')}
+            className={cn('mr-2 cursor-pointer items-center', value && 'font-semibold')}
           >
             <input
               id={field.key}

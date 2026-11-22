@@ -82,7 +82,7 @@ export const ProfileCommentSection = (props: {
                   {!isCurrentUser && (
                     <button
                       onClick={() => setShowCommentInput(true)}
-                      className="border-line text-fg-subtle hover:border-line hover:text-fg-muted w-fit shrink-0 rounded-field border border-dashed px-5 py-2.5 text-small transition-colors"
+                      className="border-line text-fg-subtle hover:border-line hover:text-fg-muted w-fit shrink-0 rounded-control border border-dashed px-5 py-2.5 text-small transition-colors"
                     >
                       {t('profile.comments.write_button', 'Write public endorsement')}
                     </button>

@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import {useEffect, useState} from 'react'
+import {buttonClass} from 'web/components/buttons/button'
 import {Consent, getConsent, recordConsent} from 'web/lib/consent'
 import {useT} from 'web/lib/locale'
 import {consentRequired, startConsentedTracking} from 'web/lib/service/analytics'
@@ -83,7 +84,7 @@ export function ConsentBanner() {
         <button
           type="button"
           onClick={() => choose('granted')}
-          className="min-w-0 flex-1 rounded-card border border-primary bg-primary px-4 py-2.5 text-small font-semibold text-fg-on-primary transition-colors hover:bg-primary-hover"
+          className={cn(buttonClass('md', 'primary'), 'min-w-0 flex-1')}
         >
           {t('consent.accept', 'Allow')}
         </button>
@@ -91,7 +92,7 @@ export function ConsentBanner() {
         <button
           type="button"
           onClick={() => choose('denied')}
-          className="shrink-0 rounded-card px-4 py-2.5 text-small font-medium text-fg-muted border border-line transition-colors hover:bg-page hover:text-fg"
+          className={cn(buttonClass('md', 'secondary'), 'shrink-0')}
         >
           {t('consent.no_thanks', 'No thanks')}
         </button>

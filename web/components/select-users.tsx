@@ -189,7 +189,7 @@ export function SelectUsers(props: {
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={t('select_users.placeholder', 'Search users...')}
-            // Same field as the conversation search on /messages: tall pill, canvas-50 fill,
+            // Same field as the conversation search on /messages: tall pill, surface fill,
             // shadow. One search affordance across the page and the picker it opens.
             className={'w-full rounded-full! px-5! text-body shadow-md h-14!'}
             searchIcon

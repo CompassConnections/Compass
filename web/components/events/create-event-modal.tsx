@@ -5,6 +5,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import {APIError} from 'common/api/utils'
 import {useEffect, useState} from 'react'
 import DatePicker from 'react-datepicker'
+import {buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/modal'
 import {Event} from 'web/hooks/use-events'
@@ -316,18 +317,10 @@ export function CreateEventModal(props: {
           {error && <div className="text-danger-fg rounded-field p-3 text-small">{error}</div>}
 
           <div className="flex justify-end gap-3 pt-4 pb-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-fg-muted bg-page hover:bg-surface-sunken rounded-field px-4 py-2 text-small font-medium"
-            >
+            <button type="button" onClick={onClose} className={buttonClass('md', 'ghost')}>
               {t('events.cancel', 'Cancel')}
             </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-primary hover:bg-primary-hover text-fg-on-primary rounded-field px-4 py-2 text-small font-medium disabled:opacity-50"
-            >
+            <button type="submit" disabled={loading} className={buttonClass('md', 'primary')}>
               {loading
                 ? isEditing
                   ? t('events.updating', 'Updating...')

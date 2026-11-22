@@ -247,7 +247,7 @@ export default function Sidebar(props: {
         {user === null && (
           <LanguagePicker
             className={
-              'w-fit mx-3 mt-2 pr-12 mb-2 bg-transparent border-fg-inverse/20 text-fg-inverse hover:text-accent'
+              'w-fit mx-3 mt-2 pr-12 mb-2 bg-transparent border-fg-inverse/20 text-fg-inverse'
             }
           />
         )}

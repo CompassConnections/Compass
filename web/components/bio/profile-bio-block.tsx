@@ -53,7 +53,7 @@ export function BioBlock(props: {
           >
             <button
               type="button"
-              className="text-fg-subtle hover-bold flex items-center"
+              className="text-fg-subtle hover:text-fg flex cursor-pointer items-center transition-colors"
               aria-label={t('more_options_user.edit_bio', 'Edit bio')}
               onClick={() => setEdit(true)}
             >

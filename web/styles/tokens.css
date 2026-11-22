@@ -1,241 +1,146 @@
 /*
-  Design tokens: the one place visual values are defined. See docs/ui-redesign-plan.md.
+  Design tokens: the one place visual values are defined. See docs/ui-redesign-plan.md and
+  docs/design/hungry-minds-style.md (where the colours come from).
 
-  Three layers, in this order:
-    1. Primitives: raw ramps (`canvas-50`, `primary-500`). No meaning of their own.
-    2. Roles: what a value is for (`surface`, `fg-muted`, `line`). Components should use these.
-    3. Scales: breakpoints, fonts, type sizes, radii, shadows, motion.
+  Three layers:
+    0. Primitives: the raw values (`--navy`, `--gold`, ...), each written once. Private to this file.
+    1. Roles: what a colour is for (`surface`, `fg-muted`, `line`, `primary`). Components use these.
+    2. Scales: breakpoints, fonts, type sizes, radii, the shadow, icon sizes.
+
+  The primitives generate no utilities, so there is nothing for a component to reach past the roles
+  for, and lint rejects a class that tries (`text-ink-600`, `bg-red-500`).
 
   Every `--color-*`, `--text-*`, `--radius-*`, `--shadow-*` variable declared in an `@theme` block
   becomes a Tailwind utility automatically (`--color-surface` gives `bg-surface`, `text-surface`,
-  `border-surface`, ...). There is no tailwind.config.js any more.
-
-  The dark theme is the `.dark` block further down: it redefines primitives, and the roles follow
-  because they point at primitives.
+  `border-surface`, ...). There is no tailwind.config.js.
 */
 
-/* ─── 1. Primitives ─────────────────────────────────────────────────────────────────────────────
-   `static` so every variable is emitted even when no utility uses it: globals.css and a few
-   components read them directly with `var(--color-...)`. */
-@theme static {
-  /* Canvas - Backgrounds & Surfaces */
-  --color-canvas-0: rgb(255 255 255); /* white */
-  --color-canvas-25: rgb(242 240 232);
-  --color-canvas-50: rgb(247 244 239); /* Cards - Cream White (#F7F4EF) */
-  --color-canvas-100: rgb(237 232 224); /* Main Page Background - Warm Beige (#EDE8E0) */
-  --color-canvas-200: rgb(232 213 188); /* Tags - Light Tan (#E8D5BC) */
-  --color-canvas-300: rgb(222 203 178);
-  --color-canvas-900: rgb(68 52 34); /* Sidebar pressed */
-  --color-canvas-950: rgb(44 36 22); /* Sidebar - Dark Espresso (#2C2416) */
-  --color-canvas-1000: rgb(44 36 22); /* black */
+/* ─── 0. Primitives ─────────────────────────────────────────────────────────────────────────────
+   The raw values, each written once. The roles below point at these, so changing the navy is one
+   edit here rather than a hunt for every role that happens to be navy.
 
-  /* Primary - Warm Amber */
-  --color-primary-50: rgb(250 243 233); /* #FAF3E9 */
-  --color-primary-100: rgb(243 228 206); /* #F3E4CE */
-  --color-primary-200: rgb(232 201 157); /* #E8C99D */
-  --color-primary-300: rgb(220 171 113); /* #DCAB71 */
-  --color-primary-400: rgb(208 147 82); /* #D09352 */
-  --color-primary-500: rgb(193 127 62); /* #C17F3E - Base */
-  --color-primary-600: rgb(166 104 46); /* #A6682E */
-  --color-primary-700: rgb(133 80 34); /* #855022 */
-  --color-primary-800: rgb(101 58 24); /* #653A18 */
-  --color-primary-900: rgb(71 39 16); /* #472710 */
-  --color-primary-950: rgb(43 21 8); /* #2B1508 */
+   Plain variables on :root, deliberately outside `@theme`: Tailwind turns every `--color-*` in a
+   theme block into utilities, and these must not have any. There is no `bg-navy`; a component says
+   what a colour is for (`bg-primary`, `text-fg`) and the role decides which of these that is.
 
-  /* Filled-button background — the amber a *white label* is allowed to sit on.
-     The brand base (primary-500, #C17F3E) carries white at only 3.30:1, below the 4.5:1 AA needs
-     for normal-size text, and it is the background of every primary CTA in the app. This is one
-     ramp step down (#A6682E) at 4.52:1.
-     It is a token of its own rather than "just use primary-600" because the primary ramp *inverts*
-     between themes — in dark mode 600 is a step *lighter*, so `bg-primary-600` would clear AA in
-     light and drop dark to 2.64:1. Both themes therefore pin the same value here: a solid brand
-     block does not need to shift with the theme, and white has to stay legible on it either way.
-     Hover goes darker (not lighter) in both themes for the same reason. */
-  --color-cta: rgb(166 104 46); /* #A6682E — white on this: 4.52:1 */
-  --color-cta-hover: rgb(133 80 34); /* #855022 — white on this: 6.29:1 */
-  --color-cta-deep: rgb(101 58 24); /* #653A18 — the far stop of the gradient CTA, ~9:1 */
+   A value used by a single role stays written in that role. A tint is the primitive at an opacity:
+   `color-mix(in srgb, var(--navy) 12%, transparent)`. */
+:root {
+  /* Brand: docs/design/hungry-minds-style.md */
+  --navy: #001026;
+  --gold: #c5ad81;
+  --gold-mid: #a88e5e;
+  --gold-deep: #715b37; /* gold as text on a light surface */
 
-  /* The sign-up button. Unlike `--color-cta` this one is per theme: white on a deep amber here,
-     dark ink on a light amber in the dark theme. Light amber on this beige canvas was only 1.75:1
-     against the page and read as a pale patch, not a button. #A8641F rather than `--color-cta`
-     (#A6682E) because it is more saturated, and further from the #855022 headline amber.
-     Hover goes one step darker. */
-  --color-cta-soft: rgb(168 100 31); /* #A8641F — white on this: 4.66:1, 3.8:1 against the page */
-  --color-cta-soft-hover: rgb(143 82 24); /* #8F5218 — white on this: 6.2:1 */
-  --color-cta-soft-ink: rgb(255 255 255);
+  /* Neutrals */
+  --white: #ffffff;
+  --black: rgb(10 10 12); /* the dark page: almost black, a trace of blue */
+  --grey-100: #f4f4f5;
+  --grey-200: #ececec;
+  --grey-500: #667079;
+  --grey-600: #59616a;
 
-  --color-ink-0: rgb(255 255 255); /* white */
-  --color-ink-50: rgb(255 255 255);
-  --color-ink-100: rgb(255 255 255);
-  --color-ink-200: rgb(255 255 255);
-  --color-ink-300: rgb(160 160 160);
-  --color-ink-400: rgb(160 160 160);
-  --color-ink-500: rgb(140 128 112); /* Muted Warm Gray (#8C8070) */
-  --color-ink-600: rgb(
-    110 98 82
-  ); /* body text — 4.88:1 on canvas-100; 120/108/92 sat at 4.21:1, under AA */
-  --color-ink-700: rgb(100 88 72);
-  /* A real step between 700 and 900, in both themes. This used to be pinned to the extreme — pure
-     black here, pure white in `.dark` — which broke the ramp's only promise: that a higher number is
-     stronger. `text-ink-800` was *stronger* than `text-ink-900`, so anything reaching for "one step
-     below the strongest" (a sub-heading under an `ink-900` heading, say) came out louder than the
-     thing it sat under, in both themes. The pure extremes are still available as 950/1000. */
-  --color-ink-800: rgb(62 54 44); /* #3E362C — 10.8:1 on cards, between 700 (6.3) and 900 (15.8) */
-  --color-ink-900: rgb(30 26 20); /* Deep Warm Black (#1E1A14) */
-  --color-ink-950: rgb(0 0 0);
-  --color-ink-1000: rgb(0 0 0); /* black */
-
-  --color-teal-0: rgb(255 255 255);
-  --color-teal-50: rgb(249 249 249);
-  --color-teal-100: rgb(242 242 242);
-  --color-teal-200: rgb(217 217 217);
-  --color-teal-300: rgb(191 191 191);
-  --color-teal-400: rgb(166 166 166);
-  --color-teal-500: rgb(140 140 140);
-  --color-teal-600: rgb(115 115 115);
-  --color-teal-700: rgb(89 89 89);
-  --color-teal-800: rgb(64 64 64);
-  --color-teal-900: rgb(34 34 34);
-  --color-teal-950: rgb(17 17 17);
-  --color-teal-1000: rgb(0 0 0);
-
-  --color-scarlet-0: rgb(255 255 255);
-  --color-scarlet-50: rgb(249 249 249);
-  --color-scarlet-100: rgb(242 242 242);
-  --color-scarlet-200: rgb(217 217 217);
-  --color-scarlet-300: rgb(191 191 191);
-  --color-scarlet-400: rgb(166 166 166);
-  --color-scarlet-500: rgb(140 140 140);
-  --color-scarlet-600: rgb(115 115 115);
-  --color-scarlet-700: rgb(89 89 89);
-  --color-scarlet-800: rgb(64 64 64);
-  --color-scarlet-900: rgb(34 34 34);
-  --color-scarlet-950: rgb(17 17 17);
-  --color-scarlet-1000: rgb(0 0 0);
-
-  --color-green-950: rgb(5 46 22); /* darkest green */
-  --color-green-900: rgb(20 83 45);
-  --color-green-800: rgb(22 101 52);
-  --color-green-700: rgb(21 128 61);
-  --color-green-600: rgb(22 163 74);
-  --color-green-500: rgb(107 143 113); /* Accent - Sage Green (#6B8F71) */
-  --color-green-400: rgb(74 222 128);
-  --color-green-300: rgb(110 231 183); /* vibrant but not neon */
-  --color-green-200: #f0faf3;
-  --color-green-100: rgb(209 260 229); /* soft and airy */
-  --color-green-50: rgb(240 263 245); /* subtle, barely tinted background */
-
-  --color-yellow-950: rgb(66 50 3); /* darkest yellow */
-  --color-yellow-900: rgb(113 63 18);
-  --color-yellow-800: rgb(146 64 14);
-  --color-yellow-700: rgb(180 83 9);
-  --color-yellow-600: rgb(217 119 6);
-  --color-yellow-500: rgb(245 158 11); /* standard yellow */
-  --color-yellow-400: rgb(251 191 36);
-  --color-yellow-300: rgb(252 211 77);
-  --color-yellow-200: rgb(253 230 138);
-  --color-yellow-100: rgb(254 243 199);
-  --color-yellow-50: rgb(255 251 235); /* lightest yellow */
-
-  --color-red-950: rgb(69 10 10); /* darkest red */
-  --color-red-900: rgb(127 29 29);
-  --color-red-800: rgb(153 27 27);
-  --color-red-700: rgb(185 28 28);
-  --color-red-600: rgb(220 38 38);
-  --color-red-500: rgb(239 68 68); /* standard red */
-  --color-red-400: rgb(248 113 113);
-  --color-red-300: rgb(252 165 165);
-  --color-red-200: rgb(254 202 202);
-  --color-red-100: rgb(254 226 226);
-  --color-red-50: rgb(254 242 242); /* lightest red */
-
-  /* Legacy neutral ramp. Cool grey, the same in both themes; clashes with the warm `ink`/`canvas`
-     ramps. Use those instead. */
-  --color-gray-50: hsl(0, 0%, 95%);
-  --color-gray-100: hsl(0, 0%, 90%);
-  --color-gray-200: hsl(0, 0%, 80%);
-  --color-gray-300: hsl(0, 0%, 70%);
-  --color-gray-400: hsl(0, 0%, 60%);
-  --color-gray-500: hsl(0, 0%, 50%);
-  --color-gray-600: hsl(0, 0%, 40%);
-  --color-gray-700: hsl(0, 0%, 30%);
-  --color-gray-800: hsl(0, 0%, 20%);
-  --color-gray-900: hsl(0, 0%, 10%);
-  --color-gray-950: hsl(0, 0%, 5%);
-
-  /* One-off status colours, the same in both themes. They duplicate `yellow` / `red`. */
-  --color-warning: #f0d630;
-  --color-error: #e70d3d;
+  /* Status. `-deep` reads as text on a light surface, `-light` on a dark one. */
+  --red: #b41d1c;
+  --red-light: #f08a85;
+  --green: #3f7d5e;
+  --green-deep: #2c6349;
+  --green-light: #8fd0ae;
+  --yellow: #e8b33d;
+  --yellow-deep: #7a5200;
+  --yellow-light: #f3d58a;
 }
 
-/* ─── 2. Roles ──────────────────────────────────────────────────────────────────────────────────
-   Each role points at today's value, so adopting one changes nothing on screen. The redesign then
-   changes what a role points at, here, instead of touching components.
+/* ─── 1. Roles, light theme ─────────────────────────────────────────────────────────────────────
+   Navy does the work (text, primary actions, control outlines), gold is the accent, surfaces are
+   neutral.
 
-   They need no `.dark` counterpart: the primitives they point at already flip with the theme. */
+   `static` so every variable is emitted even when no utility uses it: globals.css, charts and a
+   few components read them directly with `var(--color-...)`.
+
+   Contrast (on white / on the #F5F5F5 page): fg 19.1 / 17.5, fg-muted 6.3 / 5.8, fg-subtle
+   5.1 / 4.6, accent-fg 6.5 / 5.9, danger-fg 6.7 / 6.2. Navy on gold is 8.8; gold on white is 2.2,
+   which is why `accent` is never text on a light surface. */
 @theme static {
   /* Surfaces */
-  --color-page: var(--color-canvas-100); /* page background */
-  --color-surface: var(--color-canvas-50); /* cards, sheets, inputs */
-  --color-surface-sunken: var(--color-canvas-200); /* tiles, wells, skeletons */
-  --color-surface-inverse: var(--color-canvas-950); /* sidebar, footer, feature bands */
+  --color-page: #f5f5f5; /* page background */
+  --color-surface: var(--white); /* cards, sheets, inputs */
+  --color-surface-sunken: var(--grey-200); /* hover rows, loading bars, tracks, neutral chips */
+  --color-surface-inverse: #272e3a; /* sidebar, footer, dark bands: the reference's footer slate */
 
-  /* Text */
-  --color-fg: var(--color-ink-900);
-  /* All three text levels clear WCAG AA (4.5:1) on the page and on a card, in both themes. The old
-     habit of muted text at `ink-500` (3.2:1) is why so much secondary text failed contrast. */
-  --color-fg-muted: var(--color-ink-700); /* secondary text: 6.3:1 on a card */
-  --color-fg-subtle: var(
-    --color-ink-600
-  ); /* the quietest readable step: 4.9:1 on the page. Captions, placeholders */
-  --color-fg-inverse: rgb(
-    255 255 255
+  /* Text. All three levels clear WCAG AA (4.5:1) on the page and on a card, in both themes. */
+  --color-fg: var(--navy);
+  --color-fg-muted: var(--grey-600); /* secondary text */
+  --color-fg-subtle: var(--grey-500); /* the quietest readable step: captions, placeholders */
+  --color-fg-inverse: var(
+    --white
   ); /* text on `surface-inverse` and on dark fills (danger, tooltips) */
-  /* Separate from `fg-inverse` because the two part ways in the redesign's dark theme, where the
-     primary button is white with a navy label while the navy bands keep light text. */
-  --color-fg-on-primary: rgb(255 255 255); /* the label on a `primary` fill */
+  /* Separate from `fg-inverse` because the two part ways in dark mode, where the primary button is
+     white with a dark label while the dark bands keep light text. */
+  --color-fg-on-primary: var(--white); /* the label on a `primary` fill */
+  /* The label while the button is hovered. Its own role because the hover fill is a different kind
+     of colour from the resting one (navy to gold) and needs a different label. */
+  --color-fg-on-primary-hover: var(--navy);
 
-  /* Actions and emphasis. `primary` (no number) is the role; `primary-50`…`950` above is the amber
-     ramp, which goes away once components stop naming its steps. */
-  --color-primary: var(--color-cta); /* main action fill */
-  --color-primary-hover: var(--color-cta-hover);
-  --color-accent: var(--color-primary-500); /* highlight fill, border or icon. Not for text */
-  --color-accent-soft: var(--color-primary-50); /* tinted background */
-  --color-accent-fg: var(--color-primary-700); /* the accent as text on a light surface */
+  /* Actions and emphasis */
+  --color-primary: var(--navy); /* main action fill */
+  /* Hover turns the navy button gold, as on the reference, but with a navy label: the reference
+     keeps its white label there, which is 2.2:1. Navy on this gold is 8.8:1. */
+  --color-primary-hover: var(--gold);
+  --color-accent: var(--gold); /* highlight fill, border or icon. Not for text on a light surface */
+  --color-accent-soft: color-mix(in srgb, var(--gold) 16%, transparent); /* tinted background */
+  --color-accent-fg: var(--gold-deep); /* the accent as text on a light surface */
+  /* The label on an `accent` fill: navy in both themes, since the gold does not change. 8.8:1. */
+  --color-fg-on-accent: var(--navy);
 
   /* Borders */
-  --color-line: var(--color-canvas-200); /* hairlines, dividers */
-  --color-line-strong: var(--color-ink-900); /* control outlines, selected state */
+  --color-line: color-mix(
+    in srgb,
+    var(--navy) 12%,
+    transparent
+  ); /* hairlines, dividers, control borders */
+  --color-line-strong: var(--navy); /* control outlines, selected state */
 
-  /* Status. `warning` and `error` above already act as roles. */
   /* Status: each has a fill (also for borders and icons), a text colour that clears AA on a light
-     or tinted surface, and a tint for backgrounds. The tints are the fill at low strength, so they
-     sit on any surface in either theme. */
-  --color-danger: var(--color-red-500);
-  --color-danger-fg: var(--color-red-700);
-  --color-danger-soft: color-mix(in srgb, var(--color-red-500) 10%, transparent);
-  --color-success: var(--color-green-500); /* sage. 3.3:1 as text: use `success-fg` for words */
-  --color-success-fg: var(--color-green-800);
-  --color-success-soft: color-mix(in srgb, var(--color-green-500) 14%, transparent);
-  /* `--color-warning` itself is declared with the primitives above. */
-  --color-warning-fg: var(--color-yellow-800);
-  --color-warning-soft: color-mix(in srgb, var(--color-warning) 18%, transparent);
-  --color-focus: var(--color-primary-500); /* focus ring */
+     or tinted surface, and a tint for backgrounds. */
+  --color-danger: var(--red);
+  --color-danger-fg: var(--red);
+  --color-danger-soft: color-mix(in srgb, var(--red) 7%, transparent);
+  --color-success: var(--green);
+  --color-success-fg: var(--green-deep);
+  --color-success-soft: color-mix(in srgb, var(--green) 12%, transparent);
+  --color-warning: var(--yellow);
+  --color-warning-fg: var(--yellow-deep);
+  --color-warning-soft: color-mix(in srgb, var(--yellow) 18%, transparent);
+  --color-error: var(--red); /* same as `danger`; kept for the few places that still say `error` */
 
-  /* Sequential ramp for data (the member heatmap): five steps of the accent, weakest to strongest.
-     Charts are the one place that needs steps of a colour rather than a role. */
-  --color-ramp-1: var(--color-primary-300);
-  --color-ramp-2: var(--color-primary-400);
-  --color-ramp-3: var(--color-primary-500);
-  --color-ramp-4: var(--color-primary-600);
-  --color-ramp-5: var(--color-primary-700);
+  /* Navy, not gold: a gold ring on white is 2.2:1. The ring is offset from the control, so it
+     shows around a navy button too. */
+  --color-focus: var(--navy);
+
+  /* Sequential ramp for data (the member heatmap): gold deepening to brown. Charts are the one
+     place that needs steps of a colour rather than a role. */
+  --color-ramp-1: #e9dec6;
+  --color-ramp-2: #d9c7a2;
+  --color-ramp-3: var(--gold);
+  --color-ramp-4: var(--gold-mid);
+  --color-ramp-5: var(--gold-deep);
+
+  /* The sign-up button: the one gold fill at rest, with a navy label. A component token: it has
+     these three and nothing else uses them. */
+  --color-cta-soft: var(--gold);
+  --color-cta-soft-hover: #b89f6f;
+  --color-cta-soft-ink: var(--navy);
 
   /* Motion. Used as `duration-(--duration-fast)`. */
-  --duration-fast: 150ms; /* small state changes: hover, press, toggle */
+  --duration-fast: 150ms; /* small state changes: hover on a row, press, toggle */
   --duration-base: 300ms; /* things that move or appear */
+  /* A button changing colour on hover. The primary goes from navy to gold, a large change that
+     reads as a flash when it is quick; the reference takes 600ms over it. */
+  --duration-slow: 500ms;
 }
 
-/* ─── 3. Scales ─────────────────────────────────────────────────────────────────────────────────── */
+/* ─── 2. Scales ─────────────────────────────────────────────────────────────────────────────────── */
 @theme {
   /* Breakpoints. `initial` drops Tailwind's defaults so this list is the whole set. */
   --breakpoint-*: initial;
@@ -259,14 +164,12 @@
   --font-mana: icomoon;
 
   /* The type scale (docs/ui-guidelines.md §2): a 1.25 ratio on a 16px base, so every size is a
-     step of the same scale rather than a one-off `text-[17px]`. The two heading sizes and the
-     display size are fluid between two steps of the scale. Named rather than numbered so they
-     can't be confused with Tailwind's own `text-sm` / `text-xl` ramp, which is still available
-     to pages that haven't moved over. */
+     step of the same scale rather than a one-off `text-[17px]`. The heading sizes and the display
+     size are fluid between two steps of the scale. Named rather than numbered so they can't be
+     confused with Tailwind's own `text-sm` / `text-xl` ramp, which lint rejects. */
   --text-caption: 0.8rem; /* 12.8px — labels, tags, metadata */
   --text-caption--line-height: 1.45;
-  /* Not a step of the 1.25 scale: identical to Tailwind's `text-sm`, which dense interface text
-     uses 558 times. It exists so that text can move onto the named scale without changing size. */
+  /* Not a step of the 1.25 scale: the size dense interface text needs, between caption and body. */
   --text-small: 0.875rem; /* 14px — dense interface text */
   --text-small--line-height: calc(1.25 / 0.875);
   --text-body: 1rem; /* 16px — paragraphs, links, buttons */
@@ -277,23 +180,23 @@
   --text-title--line-height: 1.25;
   --text-headline: clamp(1.5625rem, 1rem + 2vw, 2.4414rem); /* 25→39px — h2 */
   --text-headline--line-height: 1.15;
+  /* Between `headline` and `display`: the h1 of a content page. `display` is a hero size. */
+  --text-page-title: clamp(1.953rem, 1rem + 3.2vw, 3.052rem); /* 31→49px */
+  --text-page-title--line-height: 1.1;
   --text-display: clamp(3.052rem, 1.5rem + 5vw, 4.768rem); /* 49→76px — h1 */
   --text-display--line-height: 1;
 
-  /* Radius by role (docs/ui-guidelines.md §3). Today's most common values for each role, so
-     adopting `rounded-control` etc. changes nothing; the redesign sets the real ones. */
-  /* Buttons were 6px and inputs 12px; one value for both. Chips and toggles are still written
-     `rounded-full` and move onto this token when the redesign makes it fully round. */
-  --radius-control: 0.5rem; /* buttons, single-line inputs, selects, tooltips */
-  --radius-field: 0.5rem; /* multi-line controls: textarea, editor. Stays modest when `control` goes fully round */
-  --radius-card: 0.75rem; /* cards, sheets, popovers, modals. Today: rounded-xl */
-  --radius-media: 1.5rem; /* photos, image tiles, the largest panels */
-  /* Not in the redesign's original five: small things a bigger radius would turn into a blob. */
+  /* Radius by role (docs/ui-guidelines.md §3): controls are pills, cards and media are generously
+     round, structure is square (`rounded-none`). */
+  --radius-control: 9999px; /* buttons, chips, single-line inputs, selects, tooltips */
+  --radius-field: 1rem; /* multi-line controls and small boxes: a pill would break */
+  --radius-card: 1.5rem; /* cards, sheets, popovers, modals */
+  --radius-media: 2rem; /* photos, image tiles, the largest panels */
   --radius-detail: 0.25rem; /* checkboxes, tags, focus outlines, inline code */
 
-  /* The one shadow, for things that float above the page (menus, modals, toasts). Today's
-     `shadow-lg`. Cards do not get a shadow. */
-  --shadow-overlay: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  /* The one shadow, for things that float above the page (menus, modals, toasts). Cards do not
+     get a shadow. */
+  --shadow-overlay: 0 4px 32px color-mix(in srgb, var(--navy) 12%, transparent);
 
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -304,13 +207,9 @@
   --spacing-icon: 1.25rem; /* 20px: the default, in navigation and toolbars */
   --spacing-icon-lg: 1.5rem; /* 24px: a standalone icon button */
 
-  /* Between `headline` and `display`: the h1 of a content page. `display` is a hero size. */
-  --text-page-title: clamp(1.953rem, 1rem + 3.2vw, 3.052rem); /* 31→49px */
-  --text-page-title--line-height: 1.1;
-
-  /* The colour of a `ring-*` that names a width but no colour. Tailwind 3 used blue-500 at 50% here,
-     and the upgrade kept that so nothing moved; a stray blue ring has no place in this palette, so
-     it is the focus colour now. A ring should still name its colour (`ring-line`, `ring-focus`). */
+  /* The colour of a `ring-*` that names a width but no colour. Tailwind 3 used blue-500 at 50% here;
+     a stray blue ring has no place in this palette, so it is the focus colour. A ring should still
+     name its colour (`ring-line`, `ring-focus`). */
   --default-ring-color: var(--color-focus);
 
   /* Role names considered before the roles above, kept from the old tailwind.config.js: */
@@ -331,128 +230,103 @@
   /* }, */
 }
 
-/* ─── Dark theme ────────────────────────────────────────────────────────────────────────────────
-   Redefines primitives only. `ink`, `primary`, `green`, `yellow` and `red` invert: a higher number
-   always means "more contrast with the page", not "darker". */
+/* ─── 3. Roles, dark theme ──────────────────────────────────────────────────────────────────────
+   Almost black, with only a trace of the navy in it, so the page reads as dark rather than blue.
+   Surfaces step lighter, the primary button turns white with a near-black label, and gold is
+   legible as text. The greys are neutral, not blue-tinted, to match the page.
+
+   In the base layer so it outranks the theme layer above; `.dark` is set on <html> by
+   public/init-theme.js and hooks/use-theme.ts. */
 @layer base {
   .dark {
-    /* High Contrast */
-    --color-ink-1000: rgb(255 255 255); /* white */
-    --color-ink-950: rgb(255 255 255); /* Purest highlight */
-    --color-ink-900: rgb(247 244 239); /* Main Body Text (Old Card color) */
-    --color-ink-800: rgb(227 217 205); /* #E3D9CD — see the light ramp: a step, not the extreme */
-    --color-ink-700: rgb(206 190 170);
-    --color-ink-600: rgb(186 170 150);
-    --color-ink-500: rgb(176 160 140); /* Muted Text - shifted to warm tan */
-    --color-ink-400: rgb(100 100 100);
-    --color-ink-300: rgb(100 100 100);
-    --color-ink-200: rgb(0 0 0);
-    --color-ink-100: rgb(0 0 0);
-    --color-ink-50: rgb(0 0 0);
-    --color-ink-0: rgb(0 0 0); /* black */
+    color-scheme: dark;
 
-    /* Canvas - Backgrounds become dark */
-    --color-canvas-0: rgb(0 0 0);
-    --color-canvas-25: rgb(20 20 20);
-    --color-canvas-50: rgb(35 31 26); /* Elevated surfaces (Cards) */
-    --color-canvas-100: rgb(26 22 18); /* Main Page Background (#2C2416) */
-    --color-canvas-200: rgb(68 52 34); /* UI Elements/Tags */
-    --color-canvas-300: rgb(78 62 44);
-    --color-canvas-900: rgb(25 23 20); /* Sidebar pressed */
-    --color-canvas-950: rgb(15 13 10); /* Deepest depth (Sidebar/Bottom) */
-    --color-canvas-1000: rgb(247 244 239); /* Deepest depth (Sidebar/Bottom) */
+    --color-page: var(--black);
+    --color-surface: #15161a;
+    /* Lighter than a card, not darker: this role is mostly hover rows, loading bars, tracks and
+       neutral chips, which have to show up on a card. A darker value is invisible on a near-black page. */
+    --color-surface-sunken: #23242a;
+    --color-surface-inverse: #1b1c21;
 
-    /* Dark Mode Primary - Luminous Amber */
-    --color-primary-50: rgb(43 21 8); /* Deepest Shadow (Old 950) */
-    --color-primary-100: rgb(71 39 16); /* Deep Bronze */
-    --color-primary-200: rgb(101 58 24); /* Muted Gold */
-    --color-primary-300: rgb(133 80 34); /* Antique Brass */
-    --color-primary-400: rgb(166 104 46); /* Warm Gold */
-    --color-primary-500: rgb(193 127 62); /* YOUR BASE (#C17F3E) */
-    --color-primary-600: rgb(208 147 82); /* Lighter (Hover State in Dark) */
-    --color-primary-700: rgb(220 171 113); /* Bright (Active State in Dark) */
-    --color-primary-800: rgb(232 201 157); /* Highlight Tint */
-    --color-primary-900: rgb(243 228 206); /* Near-Cream Tint */
-    --color-primary-950: rgb(250 243 233); /* Glow Tint */
+    --color-fg: var(--grey-100);
+    --color-fg-muted: #b4b4b9;
+    --color-fg-subtle: #8f9096;
+    --color-fg-inverse: var(--white);
+    --color-fg-on-primary: var(--black);
+    --color-fg-on-primary-hover: var(--black);
 
-    /* Same values as the light theme — see the note there. The ramp inverts in dark mode, so the
-       token cannot be expressed as a ramp step that works in both; white legibility is the
-       constraint, and it does not care which theme is active. */
-    --color-cta: rgb(166 104 46); /* = primary-400 in this (dark) ramp */
-    --color-cta-hover: rgb(133 80 34); /* = primary-300 in this (dark) ramp */
-    --color-cta-deep: rgb(
-      101 58 24
-    ); /* pinned dark: the gradient's far stop used to be primary-800,
-                                    which in this ramp is near-cream (232 201 157) — white text ran
-                                    off the end of it at about 1.3:1. */
-    /* Dark ink on a light amber: white-on-amber is the stock look for this palette, and flipping it
-       makes "Join us" the one button that reads differently. More saturated than this ramp's
-       `primary-700` (#DCAB71) on purpose: that step read as sand on the dark canvas, and it is also
-       the headline amber here, so the button blended into it. Hover goes one step darker. */
-    --color-cta-soft: rgb(226 166 90); /* #E2A65A — ink on this: 8.1:1 */
-    --color-cta-soft-hover: rgb(212 145 74); /* #D4914A — ink on this: 6.5:1 */
-    --color-cta-soft-ink: rgb(43 21 8); /* #2B1508 */
+    --color-primary: var(--white);
+    --color-primary-hover: var(--gold); /* white to gold, the same move as in light */
+    --color-accent: var(--gold);
+    --color-accent-soft: color-mix(in srgb, var(--gold) 14%, transparent);
+    --color-accent-fg: var(--gold);
 
-    --color-scarlet-950: rgb(255 255 255); /* white */
-    --color-scarlet-900: rgb(242 242 242);
-    --color-scarlet-800: rgb(217 217 217);
-    --color-scarlet-700: rgb(191 191 191);
-    --color-scarlet-600: rgb(166 166 166);
-    --color-scarlet-500: rgb(140 140 140);
-    --color-scarlet-400: rgb(115 115 115);
-    --color-scarlet-300: rgb(89 89 89);
-    --color-scarlet-200: rgb(64 64 64);
-    --color-scarlet-100: rgb(34 34 34);
-    --color-scarlet-50: rgb(17 17 17);
-    --color-scarlet-0: rgb(0 0 0); /* black */
+    --color-line: rgb(255 255 255 / 0.14);
+    --color-line-strong: var(--grey-100);
 
-    --color-teal-950: rgb(255 255 255); /* white */
-    --color-teal-900: rgb(242 242 242);
-    --color-teal-800: rgb(217 217 217);
-    --color-teal-700: rgb(191 191 191);
-    --color-teal-600: rgb(166 166 166);
-    --color-teal-500: rgb(140 140 140);
-    --color-teal-400: rgb(115 115 115);
-    --color-teal-300: rgb(89 89 89);
-    --color-teal-200: rgb(64 64 64);
-    --color-teal-100: rgb(34 34 34);
-    --color-teal-50: rgb(17 17 17);
-    --color-teal-0: rgb(0 0 0); /* black */
+    --color-danger: var(--red);
+    --color-danger-fg: var(--red-light);
+    --color-danger-soft: color-mix(in srgb, var(--red-light) 12%, transparent);
+    --color-success: var(--green);
+    --color-success-fg: var(--green-light);
+    --color-success-soft: color-mix(in srgb, var(--green-light) 12%, transparent);
+    --color-warning: var(--yellow);
+    --color-warning-fg: var(--yellow-light);
+    --color-warning-soft: color-mix(in srgb, var(--yellow) 14%, transparent);
+    --color-error: var(--red-light);
 
-    --color-green-950: rgb(240 253 244); /* lightest green */
-    --color-green-900: rgb(220 252 231);
-    --color-green-800: rgb(187 247 208);
-    --color-green-700: rgb(134 239 172);
-    --color-green-600: rgb(74 222 128);
-    --color-green-500: rgb(125 160 131); /* Icon, dot, text — readable sage on that dark surface */
-    --color-green-400: rgb(22 163 74);
-    --color-green-300: rgb(21 128 61);
-    --color-green-200: rgb(32 54 38); /* Button background — barely-there dark green surface */
-    --color-green-100: rgb(20 83 45);
-    --color-green-50: rgb(5 46 22); /* darkest green */
+    --color-focus: var(--gold);
 
-    --color-yellow-950: rgb(255 251 235); /* lightest yellow */
-    --color-yellow-900: rgb(254 243 199);
-    --color-yellow-800: rgb(253 230 138);
-    --color-yellow-700: rgb(252 211 77);
-    --color-yellow-600: rgb(251 191 36);
-    --color-yellow-500: rgb(245 158 11); /* standard yellow */
-    --color-yellow-400: rgb(217 119 6);
-    --color-yellow-300: rgb(180 83 9);
-    --color-yellow-200: rgb(146 64 14);
-    --color-yellow-100: rgb(113 63 18);
-    --color-yellow-50: rgb(66 50 3); /* darkest yellow */
+    --color-ramp-1: #5a4c2e;
+    --color-ramp-2: #7d6a42;
+    --color-ramp-3: var(--gold-mid);
+    --color-ramp-4: var(--gold);
+    --color-ramp-5: #e3d3b0;
 
-    --color-red-950: rgb(254 242 242); /* lightest red */
-    --color-red-900: rgb(254 226 226);
-    --color-red-800: rgb(254 202 202);
-    --color-red-700: rgb(252 165 165);
-    --color-red-600: rgb(248 113 113);
-    --color-red-500: rgb(239 68 68); /* standard red */
-    --color-red-400: rgb(220 38 38);
-    --color-red-300: rgb(185 28 28);
-    --color-red-200: rgb(153 27 27);
-    --color-red-100: rgb(127 29 29);
-    --color-red-50: rgb(69 10 10); /* darkest red */
+    --shadow-overlay: 0 4px 32px rgb(0 0 0 / 0.5);
   }
+}
+
+/* ─── 4. Dark bands ─────────────────────────────────────────────────────────────────────────────
+   A dark band (sidebar, footer, feature sections) is a small dark theme of its own. Anything placed
+   inside it keeps using the ordinary roles (`text-fg-muted`, `border-line`, a `primary` button) and
+   they resolve to values that work on the band, instead of every component needing an "on dark"
+   variant. Without this, a `text-accent-fg` link in the footer is brown on slate, 2.1:1.
+
+   Set on the element that carries the inverse background, so everything inside inherits it. */
+.bg-surface-inverse {
+  --color-fg: var(--white);
+  --color-fg-muted: rgb(255 255 255 / 0.72);
+  --color-fg-subtle: rgb(255 255 255 / 0.6);
+  --color-accent-fg: var(--gold);
+  --color-line: rgb(255 255 255 / 0.14);
+  --color-line-strong: var(--white);
+  --color-surface-sunken: rgb(255 255 255 / 0.1);
+  --color-primary: var(--white);
+  --color-fg-on-primary: var(--navy);
+  --color-danger-fg: var(--red-light);
+  --color-success-fg: var(--green-light);
+  --color-warning-fg: var(--yellow-light);
+  /* The light theme's navy ring would disappear against the band. */
+  --color-focus: var(--gold);
+}
+
+/* ...and a light surface inside a dark band (the menu that opens from the sidebar, a card set in
+   the footer) is the ordinary light theme again. Light mode only: in dark mode the band's values
+   already suit a dark card. */
+:root:not(.dark) .bg-surface-inverse :is(.bg-surface, .bg-page) {
+  --color-fg: var(--navy);
+  --color-fg-muted: var(--grey-600);
+  --color-fg-subtle: var(--grey-500);
+  --color-accent-fg: var(--gold-deep);
+  --color-line: color-mix(in srgb, var(--navy) 12%, transparent);
+  --color-line-strong: var(--navy);
+  --color-surface-sunken: var(--grey-200);
+  --color-primary: var(--navy);
+  --color-fg-on-primary: var(--white);
+  --color-danger-fg: var(--red);
+  --color-success-fg: var(--green-deep);
+  --color-warning-fg: var(--yellow-deep);
+  --color-focus: var(--navy);
+  color: var(--color-fg);
 }

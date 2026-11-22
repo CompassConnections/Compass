@@ -10,6 +10,7 @@ import {DEPLOYED_WEB_URL} from 'common/envs/constants'
 import Link from 'next/link'
 import {ComponentType, SVGProps} from 'react'
 import {FaApple, FaGooglePlay} from 'react-icons/fa'
+import {buttonClass} from 'web/components/buttons/button'
 import {StoreBadge} from 'web/components/download/store-badge'
 import {Col} from 'web/components/layout/col'
 import {PageBase} from 'web/components/page-base'
@@ -405,10 +406,7 @@ function NoPhone() {
                 )}
               </p>
             </div>
-            <Link
-              href="/"
-              className="bg-primary hover:bg-primary-hover mt-6 inline-flex shrink-0 items-center justify-center rounded-card px-7 py-3 text-body font-bold text-fg-on-primary transition-all duration-150 hover:-translate-y-0.5 lg:mt-0"
-            >
+            <Link href="/" className={cn(buttonClass('xl', 'primary'), 'mt-6 shrink-0 lg:mt-0')}>
               {t('download.closing.cta', 'Browse members')}
             </Link>
           </div>

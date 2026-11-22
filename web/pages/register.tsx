@@ -19,12 +19,14 @@ import {
   AuthSubmitButton,
   LastUsedBadge,
 } from 'web/components/auth/auth-form'
+import {buttonClass} from 'web/components/buttons/button'
 import {AppleButton, GoogleButton} from 'web/components/buttons/sign-up-button'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {NewTabLink} from 'web/components/widgets/new-tab-link'
 import {auth, canAppleLogin} from 'web/lib/firebase/users'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {
   appleSigninSignup,
   getLastSignInMethod,
@@ -251,10 +253,7 @@ function RegisterComponent() {
               {t('register.check_email.help_suffix', '.')}
             </p>
             <div className="mt-6">
-              <Link
-                href="/signin"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-field shadow-xs text-small font-medium  bg-accent hover:bg-accent focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-focus"
-              >
+              <Link href="/signin" className={cn(buttonClass('md', 'primary'), 'w-full')}>
                 {t('register.back_to_login', 'Back to Login')}
               </Link>
             </div>

@@ -72,7 +72,10 @@ export default function DropdownMenu(props: {
           <PopoverButton
             data-testid={testId ?? 'profile-compatibility-dropdown'}
             ref={refs.setReference}
-            className={cn('text-fg-subtle hover-bold flex items-center', buttonClass)}
+            className={cn(
+              'text-fg-subtle hover:text-fg flex cursor-pointer items-center transition-colors',
+              buttonClass,
+            )}
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()}
             disabled={buttonDisabled}
           >

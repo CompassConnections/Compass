@@ -144,7 +144,7 @@ export function DeleteAccountSurveyModal() {
   return (
     <ConfirmationButton
       openModalBtn={{
-        className: 'p-2 w-full sm:w-fit',
+        className: 'w-full sm:w-fit',
         label: t('delete_yourself.open_label', 'Delete account'),
         // Outline, not solid. On the settings page this was the only coloured button among a dozen
         // grey ones, which made the irreversible action the most prominent thing on the page. The

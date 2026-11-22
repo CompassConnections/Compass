@@ -1,6 +1,7 @@
 import {DisplayOptions, GridLayout} from 'common/profiles-rendering'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {pillBase, pillSelectedSoft, pillUnselected} from 'web/components/widgets/pill'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -27,10 +28,8 @@ export function GridLayoutSelector(props: {
           return (
             <button
               key={layout.value}
-              className={cn(
-                'rounded-card text-caption border-line flex items-center gap-1.5 border px-3 py-2 text-fg-subtle transition-colors hover:border-accent',
-                isSelected ? 'bg-accent-soft' : 'bg-page',
-              )}
+              aria-pressed={isSelected}
+              className={cn(pillBase, isSelected ? pillSelectedSoft : pillUnselected)}
               onClick={() => updateDisplayOptions({gridLayout: layout.value})}
             >
               {t(layout.labelKey, layout.fallbackLabel)}

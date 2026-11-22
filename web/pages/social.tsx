@@ -10,9 +10,11 @@ import {
 import {ComponentType, ReactNode, SVGProps} from 'react'
 import {FaDiscord, FaGithub, FaInstagram, FaMastodon} from 'react-icons/fa'
 import {FaXTwitter} from 'react-icons/fa6'
+import {buttonClass} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 // ─── Types ────────────── ──────────────────────────────────────────────────────
 
@@ -43,17 +45,7 @@ function SocialLinkButton({url, label, icon, primary, rel}: SocialLink) {
       href={url}
       target="_blank"
       rel={rel ? `${rel} noopener noreferrer` : 'noopener noreferrer'}
-      className={`
-        inline-flex items-center gap-2.5 px-4 py-2.5 rounded-card
-        border-[1.5px] text-small font-semibold
-        transition-all duration-120 ease-in
-        hover:-translate-y-0.5
-        ${
-          primary
-            ? 'bg-primary border-primary text-fg-on-primary hover:bg-primary-hover'
-            : 'bg-page border-line text-fg hover:border-accent hover:text-accent-fg'
-        }
-      `}
+      className={cn(buttonClass('md', primary ? 'primary' : 'secondary'), 'gap-2.5')}
     >
       {icon && <span className="flex items-center text-body leading-none">{icon}</span>}
       {label}

@@ -8,6 +8,7 @@ import {
 import {discordLink, githubIssues, supportEmail} from 'common/constants'
 import Link from 'next/link'
 import {ComponentType, SVGProps, useEffect, useRef, useState} from 'react'
+import {buttonClass} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
@@ -474,17 +475,14 @@ function StillNeedHelp() {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 rounded-card border border-primary bg-primary px-5 py-2.5 text-small font-semibold text-fg-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
-            >
+            <Link href="/contact" className={buttonClass('md', 'primary')}>
               {t('help.contact.form', 'Contact us')}
             </Link>
             <a
               href={discordLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-card border border-fg-inverse/20 px-5 py-2.5 text-small font-semibold text-fg-inverse transition-colors hover:bg-fg-inverse/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
+              className={cn(buttonClass('md', 'secondary'), 'gap-2')}
             >
               <ChatBubbleLeftRightIcon className="size-icon-sm" strokeWidth={2} />
               {t('help.contact.discord', 'Ask on Discord')}

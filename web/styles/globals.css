@@ -25,7 +25,55 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--color-line, currentcolor);
+  }
+
+  /* @tailwindcss/forms gives every focused input, select, textarea, checkbox and radio a blue-600
+     border and ring, and ticks checkboxes in the same blue. These take the theme's roles instead.
+     The plugin's rules are emitted after this file's in the same layer, so `html` is here to
+     outrank them; any utility class still wins over both. */
+  html
+    :is(
+      [type='text'],
+      input:where(:not([type])),
+      [type='email'],
+      [type='url'],
+      [type='password'],
+      [type='number'],
+      [type='date'],
+      [type='datetime-local'],
+      [type='month'],
+      [type='search'],
+      [type='tel'],
+      [type='time'],
+      [type='week'],
+      [multiple],
+      textarea
+    ):focus {
+    --tw-ring-color: var(--color-focus);
+    border-color: var(--color-focus);
+  }
+
+  /* A select is different from a text field: it stays focused after an option is picked with the
+     mouse, so a focus border there lingers for no reason. It shows for keyboard focus only. */
+  /* `:root`, not `html`: the plugin nests `&:focus` under a selector list, which gives even a bare
+     `select` the specificity of an attribute selector. */
+  :root select:focus {
+    --tw-ring-color: transparent;
+    border-color: var(--color-line);
+  }
+
+  :root select:focus-visible {
+    --tw-ring-color: var(--color-focus);
+    border-color: var(--color-focus);
+  }
+
+  html :is([type='checkbox'], [type='radio']) {
+    color: var(--color-primary);
+  }
+
+  html :is([type='checkbox'], [type='radio']):focus {
+    --tw-ring-color: var(--color-focus);
   }
 
   /* Tailwind 3 gave buttons a pointer cursor; Tailwind 4 leaves the browser default. */
@@ -61,8 +109,8 @@
     --tw-prose-links: var(--color-accent-fg);
     --tw-prose-bold: inherit;
     /* The plugin defaults bullets to gray-300 light / #4b5563 inverted — cool greys picked
-       for a white page. On the warm `primary-200` chat bubble the inverted one reads as a
-       washed-out blue and all but disappears. `ink` already flips with the theme, so one
+       for a white page. On a tinted chat bubble the inverted one reads as a
+       washed-out blue and all but disappears. `fg-subtle` already flips with the theme, so one
        value covers both, and the invert var must be set too or `dark:prose-invert` puts the
        gray straight back. */
     --tw-prose-bullets: var(--color-fg-subtle);
@@ -249,6 +297,7 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* The palette before the navy and gold one, kept for reference. Nothing reads these. */
   /*Background:    #EDE8E0  (current - warm beige)*/
   /*Sidebar:       #2C2416  (dark espresso brown)*/
   /*Cards:         #F7F4EF  (cream white)*/
@@ -260,12 +309,11 @@
   /*Tags:          #E8D5BC  (light tan)*/
   :root {
     touch-action: pan-y;
-    --grid-stroke: rgb(232 213 188); /* canvas-200 */
+    --grid-stroke: var(--color-line);
   }
 
   .dark {
     color-scheme: dark;
-    --grid-stroke: rgb(68 52 34); /* canvas-900 */
     touch-action: pan-y;
   }
 }
@@ -457,7 +505,7 @@
     margin-top: 0.5rem;
   }
 
-  /* `primary-700`, not the raw #c17f3e brand base: that hex is 3.30:1 on the canvas and this rule
+  /* `accent-fg`, not the raw `accent` gold: gold is under 3:1 as text on the page, and this rule
    beats any `text-*` utility on the anchor (0,2,0 vs 0,1,0 specificity), so call sites could not
    opt out of it. As a var it also flips with the theme instead of being a light-mode literal
    duplicated into the .dark block below. */
@@ -622,12 +670,9 @@
     transition: background-color 0.2s ease-in-out;
   }
 
-  .hover-bold {
-    transition: text-shadow 0.2s ease;
-    cursor: pointer;
-  }
-
-  .hover-bold:hover,
+  /* `.hover-bold` lived here: a `text-shadow` faux bold on hover. Removed everywhere. It thickened
+     the label at a different moment from the colour change beside it, and a weight change on hover
+     is not something any other control does. Hover is a colour change, or nothing. */
   .force-bold {
     text-shadow:
       0.01em 0 currentColor,
@@ -636,18 +681,10 @@
       0 -0.01em currentColor;
   }
 
+  /* A select used to thicken its text on hover (a `text-shadow` faux bold). Its border already
+     changes on hover, and one signal is enough: two that start at different moments read as a glitch. */
   select {
-    /* Same declarations as `.hover-bold` above, written out: Tailwind 4 cannot `@apply` a plain class. */
-    transition: text-shadow 0.2s ease;
     cursor: pointer;
-  }
-
-  select:hover {
-    text-shadow:
-      0.01em 0 currentColor,
-      -0.01em 0 currentColor,
-      0 0.01em currentColor,
-      0 -0.01em currentColor;
   }
 
   /* "… is typing" dots in a chat. Each dot hops in turn, so the three read as one wave travelling

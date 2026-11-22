@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import {buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {PageBase} from 'web/components/page-base'
@@ -121,16 +122,10 @@ export default function SecurityPage() {
         <section className="space-y-2">
           <h2 className="text-lead font-semibold">{t('security.contact.title', 'Get in touch')}</h2>
           <Row className="flex-wrap gap-3">
-            <Link
-              href="/contact"
-              className="px-3 py-2 rounded-field border border-accent text-fg-muted hover:bg-accent-soft"
-            >
+            <Link href="/contact" className={buttonClass('md', 'secondary')}>
               {t('security.contact.form', 'Contact form')}
             </Link>
-            <a
-              href={mailto}
-              className="px-3 py-2 rounded-field border border-accent text-fg-muted hover:bg-accent-soft"
-            >
+            <a href={mailto} className={buttonClass('md', 'secondary')}>
               {t('security.contact.email_button', 'Email')} {email}
             </a>
           </Row>

@@ -220,9 +220,8 @@ export function VoiceAutofillSection(props: {
                     }
                     className={cn(
                       'relative flex size-20 items-center justify-center rounded-full text-fg-inverse shadow-lg transition-transform active:scale-95 disabled:opacity-50',
-                      // `bg-cta`, not `bg-primary-500`: the design system reserves this token for
-                      // solid brand-coloured controls because white on primary-500 is only 3.30:1.
-                      'bg-primary hover:bg-primary-hover',
+                      // The same fill and hover as a primary button: this is the one action here.
+                      'bg-primary hover:bg-primary-hover hover:text-fg-on-primary-hover transition-colors duration-(--duration-slow)',
                     )}
                   >
                     {isRecording ? (

@@ -316,19 +316,20 @@ function genderSegments(
       label: t('stats.gender.women', 'Women'),
       value: female,
       fillClass: 'bg-primary',
-      textClass: 'text-fg-inverse',
+      textClass: 'text-fg-on-primary',
     },
     {
       label: t('stats.gender.men', 'Men'),
       value: male,
+      // The gold, with the label colour that goes on it (the same pair as a hovered primary button).
       fillClass: 'bg-primary-hover',
-      textClass: 'text-fg-inverse',
+      textClass: 'text-fg-on-primary-hover',
     },
     {
       label: t('stats.gender.other', 'Other'),
       value: other,
       fillClass: 'bg-surface-sunken',
-      textClass: 'text-fg-inverse',
+      textClass: 'text-fg',
     },
   ].sort((a, b) => b.value - a.value)
 }

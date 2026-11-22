@@ -12,6 +12,7 @@ import {defaultLocale, githubRepo, supportEmail} from 'common/constants'
 import Link from 'next/link'
 import {ComponentType, ReactNode, SVGProps, useMemo, useState} from 'react'
 import {SectionLabel} from 'web/components/about/section'
+import {buttonClass} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
 import {OutletId, OutletLogo, OUTLETS, PressLogos} from 'web/components/press/press-logos'
 import {SEO} from 'web/components/SEO'
@@ -429,7 +430,7 @@ function Boilerplate() {
           <button
             type="button"
             onClick={onCopy}
-            className="mt-6 inline-flex items-center gap-2 rounded-card border-2 border-line bg-transparent px-5 py-2.5 text-small font-semibold text-fg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-accent hover:text-accent-fg"
+            className={cn(buttonClass('md', 'secondary'), 'mt-6 gap-2')}
           >
             {copied ? (
               <CheckIcon className="size-icon-sm" strokeWidth={2.5} aria-hidden />
@@ -548,12 +549,7 @@ function KitCard({
         href={buttonUrl}
         target={buttonUrl.startsWith('http') ? '_blank' : undefined}
         rel={buttonUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-        className={cn(
-          'mt-auto inline-flex w-fit items-center rounded-card px-5 py-2.5 text-small font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5',
-          primary
-            ? 'bg-primary text-fg-on-primary hover:bg-primary-hover'
-            : 'border-2 border-line text-fg hover:border-accent hover:text-accent-fg',
-        )}
+        className={cn(buttonClass('md', primary ? 'primary' : 'secondary'), 'mt-auto w-fit')}
       >
         {buttonLabel}
       </Link>

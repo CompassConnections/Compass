@@ -261,7 +261,7 @@ export function AnswerCompatibilityQuestionContent(props: {
               the answer cells above it use. */}
           <ExpandingInput
             className={
-              'text-fg placeholder:text-fg-subtle border-line! focus:border-accent! focus:ring-focus/25! w-full rounded-card! py-2.5 leading-relaxed! focus:ring-2!'
+              'text-fg placeholder:text-fg-subtle border-line! focus:border-accent! focus:ring-accent/25! w-full rounded-card! py-2.5 leading-relaxed! focus:ring-2!'
             }
             data-testid="compatibility-question-thoughts"
             rows={2}
@@ -451,7 +451,7 @@ export const AnswerMatrix = (props: {
                   className={cn(
                     'rounded-full',
                     isMine
-                      ? 'border-accent bg-accent ring-focus/30 ring-4'
+                      ? 'border-accent bg-accent ring-accent/30 ring-4'
                       : 'border-line group-hover:border-accent',
                     markerClass,
                   )}
@@ -531,7 +531,9 @@ export const ImportanceScale = (props: {value: number; setValue: (value: number)
 
   return (
     <Col className="gap-2">
-      <Row className="items-center gap-2">
+      {/* The chip is taller than the label (about 22.5px against 20px), so the row reserves its height
+          up front — otherwise everything below shifts down when a level is first picked or hovered. */}
+      <Row className="min-h-6 items-center gap-2">
         <span className="text-fg-subtle text-small">
           {t('answers.content.importance', 'Importance')}
         </span>

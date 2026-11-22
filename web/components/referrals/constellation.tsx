@@ -705,7 +705,7 @@ export function ReferralConstellation(props: {
         {(view.scale !== 1 || view.tx !== 0 || view.ty !== 0) && (
           <button
             type="button"
-            className="bg-surface/80 text-fg-muted hover:text-fg absolute bottom-3 right-3 rounded-field px-2 py-1 text-caption backdrop-blur-sm"
+            className="bg-surface/80 text-fg-muted hover:text-fg absolute bottom-3 right-3 rounded-control px-2 py-1 text-caption backdrop-blur-sm"
             onClick={() => setView(IDENTITY)}
           >
             {t('referrals.constellation.reset', 'Reset view')}

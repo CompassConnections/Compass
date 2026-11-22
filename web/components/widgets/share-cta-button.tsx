@@ -10,9 +10,11 @@ import {nativeShare} from 'web/lib/util/share'
  * the same element.
  */
 export const SHARE_CTA_BUTTON_CLASS = cn(
-  'inline-flex items-center gap-2 rounded-card border px-5 py-2.5 text-small font-semibold',
+  // No border: on hover the fill turns gold, and a navy ring left around it would stop the button
+  // reading as fully gold.
+  'inline-flex items-center gap-2 rounded-card px-5 py-2.5 text-small font-semibold',
   'transition-all duration-200 ease-out',
-  'bg-primary text-fg-on-primary border-primary hover:bg-primary-hover',
+  'bg-primary text-fg-on-primary hover:bg-primary-hover hover:text-fg-on-primary-hover transition-colors duration-(--duration-slow)',
   '',
 )
 

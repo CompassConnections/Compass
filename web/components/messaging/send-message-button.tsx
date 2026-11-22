@@ -559,7 +559,7 @@ export const SendMessageButton = (props: {
                 onClick={sendMessage}
                 disabled={!isReady || submitting}
                 className={cn(
-                  'w-full rounded-card px-5 py-4 text-body font-semibold transition-colors duration-150',
+                  'w-full rounded-control px-5 py-4 text-body font-semibold transition-colors duration-150',
                   isReady
                     ? 'bg-accent text-fg-inverse hover:bg-accent cursor-pointer'
                     : 'bg-surface-sunken text-fg-subtle cursor-not-allowed',

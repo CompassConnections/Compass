@@ -2,6 +2,7 @@ import {CardSize, DisplayOptions} from 'common/profiles-rendering'
 import {capitalize} from 'lodash'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {pillBase, pillSelectedSoft, pillUnselected} from 'web/components/widgets/pill'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -25,10 +26,8 @@ export function CardSizeSelector(props: {
           return (
             <button
               key={size}
-              className={cn(
-                'rounded-card text-caption border-line flex items-center gap-1.5 border px-3 py-2 text-fg-subtle transition-colors hover:border-accent',
-                isSelected ? 'bg-accent-soft' : 'bg-page',
-              )}
+              aria-pressed={isSelected}
+              className={cn(pillBase, isSelected ? pillSelectedSoft : pillUnselected)}
               onClick={() => updateDisplayOptions({cardSize: size})}
             >
               {t(`filter.card_size.${size}`, capitalize(size))}

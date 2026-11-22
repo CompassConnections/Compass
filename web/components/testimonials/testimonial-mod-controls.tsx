@@ -59,7 +59,7 @@ function ModAction({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-field px-2.5 py-1.5 text-caption font-medium',
+        'inline-flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-caption font-medium',
         'transition-colors disabled:cursor-not-allowed disabled:opacity-50',
         tone === 'go' && 'bg-success text-fg-inverse hover:bg-success',
         tone === 'stop' && 'text-fg-muted hover:bg-page ring-line ring-1',

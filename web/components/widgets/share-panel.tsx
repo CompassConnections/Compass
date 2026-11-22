@@ -2,8 +2,13 @@ import {Popover, PopoverButton, PopoverPanel, Portal, Transition} from '@headles
 import {ArrowUpTrayIcon, ChatBubbleLeftRightIcon} from '@heroicons/react/24/outline'
 import {ComponentType, Fragment, ReactNode, SVGProps} from 'react'
 import toast from 'react-hot-toast'
-import {TbBrandLinkedin, TbBrandX} from 'react-icons/tb'
-import {CopyLinkRow, shareOnLinkedIn, shareOnX} from 'web/components/buttons/copy-link-button'
+import {TbBrandFacebook, TbBrandLinkedin, TbBrandX} from 'react-icons/tb'
+import {
+  CopyLinkRow,
+  shareOnFacebook,
+  shareOnLinkedIn,
+  shareOnX,
+} from 'web/components/buttons/copy-link-button'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useCanNativeShare} from 'web/hooks/use-native-share'
 import {useT} from 'web/lib/locale'
@@ -27,7 +32,7 @@ import {nativeShare} from 'web/lib/util/share'
  * DM on a machine that has no share sheet to open.
  *
  * The two lower blocks are alternatives, never both: where an OS share sheet exists it already lists
- * X, LinkedIn and everything else the phone has installed, so repeating two of them below it would be
+ * X, LinkedIn, Facebook and everything else the phone has installed, so repeating two of them below it would be
  * a worse-looking subset of the row above. The named social rows are therefore the *fallback* — what
  * desktop gets in place of the sheet it cannot open.
  *
@@ -57,6 +62,8 @@ export function SharePanel(props: {
   xShareUrl?: string
   /** LinkedIn intent URL (it carries its own text too). Same fallback-only rule. */
   linkedinUrl?: string
+  /** Facebook share-dialog URL (link only — Facebook takes no pre-filled text). Same fallback-only rule. */
+  facebookUrl?: string
   eventTrackingName?: string
   trackingProps?: Record<string, string>
   className?: string
@@ -76,6 +83,7 @@ export function SharePanel(props: {
     copyMessage,
     xShareUrl,
     linkedinUrl,
+    facebookUrl,
     eventTrackingName,
     trackingProps,
     className,
@@ -165,7 +173,7 @@ export function SharePanel(props: {
                   }}
                 />
 
-                {(copyMessage || canNativeShare || xShareUrl || linkedinUrl) && (
+                {(copyMessage || canNativeShare || xShareUrl || linkedinUrl || facebookUrl) && (
                   <div className="mt-2 flex flex-col">
                     {copyMessage && (
                       <ShareRow
@@ -210,6 +218,17 @@ export function SharePanel(props: {
                               close()
                               trackShare('linkedin')
                               shareOnLinkedIn(linkedinUrl)
+                            }}
+                          />
+                        )}
+                        {facebookUrl && (
+                          <ShareRow
+                            icon={TbBrandFacebook}
+                            label={t('share_profile.on_facebook', 'Share on Facebook')}
+                            onClick={() => {
+                              close()
+                              trackShare('facebook')
+                              shareOnFacebook(facebookUrl)
                             }}
                           />
                         )}

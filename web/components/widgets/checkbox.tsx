@@ -13,7 +13,7 @@ export function Checkbox(props: {
     <div className={cn('space-y-5 px-2 py-1 text-small', className)}>
       <label
         className={cn(
-          'relative flex items-center cursor-pointer select-none hover-bold',
+          'relative flex items-center cursor-pointer select-none',
           disabled && 'cursor-not-allowed',
         )}
       >

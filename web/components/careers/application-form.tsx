@@ -10,7 +10,7 @@ import {debug} from 'common/logger'
 import Link from 'next/link'
 import {FormEvent, useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
-import {Button} from 'web/components/buttons/button'
+import {Button, buttonClass} from 'web/components/buttons/button'
 import {ExpandingInput} from 'web/components/widgets/expanding-input'
 import {surface} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
@@ -153,10 +153,7 @@ export function ApplicationForm(props: {position: PositionId; positionTitle: str
           )}
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link
-            href="/register"
-            className="inline-flex items-center justify-center rounded-field bg-primary px-4 py-2 font-semibold text-fg-on-primary transition-colors hover:bg-primary-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-          >
+          <Link href="/register" className={buttonClass('lg', 'primary')}>
             {t('careers.form.create_account', 'Create an account')}
           </Link>
           <Button color="secondary" size="lg" onClick={() => promptSignIn()}>

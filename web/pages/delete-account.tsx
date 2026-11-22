@@ -9,6 +9,7 @@ import {
 import {supportEmail} from 'common/constants'
 import Link from 'next/link'
 import {ComponentType, SVGProps} from 'react'
+import {buttonClass} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
@@ -136,7 +137,7 @@ function SignedInPath() {
       <div className="mt-7 flex flex-wrap items-center gap-3">
         <Link
           href={signedIn ? '/settings#settings-danger' : '/signin'}
-          className="inline-flex items-center gap-2 rounded-card border border-primary bg-primary px-5 py-2.5 text-small font-semibold text-fg-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+          className={cn(buttonClass('md', 'primary'), 'gap-2')}
         >
           {signedIn
             ? t('delete.app.open_settings', 'Open Settings')
@@ -201,10 +202,7 @@ function EmailPath() {
           </li>
         ))}
       </ul>
-      <a
-        href={mailto}
-        className="mt-7 inline-flex items-center gap-2 rounded-card border border-line px-5 py-2.5 text-small font-semibold text-fg transition-colors hover:bg-page focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
-      >
+      <a href={mailto} className={cn(buttonClass('md', 'secondary'), 'mt-7 gap-2')}>
         <EnvelopeIcon className="size-icon-sm" strokeWidth={2} aria-hidden />
         {t('delete.email.button', 'Email a deletion request')}
       </a>

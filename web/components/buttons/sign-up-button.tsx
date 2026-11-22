@@ -32,7 +32,7 @@ const SOCIAL_BUTTON_CLASSES = cn(
   // `rounded-xl`, matching `AuthSubmitButton` — the email button directly above these two. Apple
   // permits any radius from square to fully rounded, so the constraint here is ours: three sign-up
   // buttons stacked in a column look like three unrelated controls if only one of them is a pill.
-  // 15px bold, the same as the amber `AuthSubmitButton` ("Sign in with Email") above the pair, so the
+  // 15px bold, the same as the filled `AuthSubmitButton` ("Sign in with Email") above the pair, so the
   // three ways in read as one set. Earlier it was sized from the proportions of Apple's own rendered
   // button (19px, then 17px), which made the pair louder than the page's primary action. Equal size
   // still meets the guideline: the Apple button may not be *less* prominent than any other option.

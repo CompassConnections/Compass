@@ -1,11 +1,13 @@
 import {Profile} from 'common/profiles/profile'
 import {User} from 'common/user'
 import {useState} from 'react'
+import {buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Modal} from 'web/components/layout/modal'
 import {ShareCTAButton} from 'web/components/widgets/share-cta-button'
 import {useProfileShareUrl} from 'web/components/widgets/share-profile-button'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {ProfileCardViewer} from './profile-card-viewer'
 
@@ -76,10 +78,7 @@ export const ViewProfileCardButton = (props: {
   if (!user || !profile) return
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        className="text-small border-line flex items-center gap-1.5 rounded-field border px-3 py-2 text-small text-fg-subtle transition-colors hover:border-accent hover:bg-accent-soft"
-      >
+      <button onClick={() => setOpen(true)} className={cn(buttonClass('sm', 'quiet'), 'gap-1.5')}>
         <svg
           viewBox="0 0 20 20"
           fill="none"

@@ -8,7 +8,7 @@ import {Users} from 'lucide-react'
 import Link from 'next/link'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
-import {Button} from 'web/components/buttons/button'
+import {Button, buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
@@ -56,9 +56,7 @@ export function BookmarkSearchButton(props: {
         onClick={() => setOpen(true)}
         // color="gray-outline"
         // size={'xs'}
-        className={
-          'rounded-card bg-surface text-caption border-line flex items-center gap-1.5 border px-3 py-2 text-fg-subtle transition-colors hover:border-accent hover:bg-accent-soft'
-        }
+        className={buttonClass('sm', 'quiet')}
       >
         <BookmarkIcon className="size-icon-sm mr-1 hidden sm:flex" />{' '}
         {t('saved_searches.button', 'Saved Searches')}
@@ -337,9 +335,7 @@ export function BookmarkStarButton(props: {
         onClick={() => setOpen(true)}
         color="gray-outline"
         // size={'xs'}
-        className={
-          'rounded-card bg-surface text-caption border-line flex items-center gap-1.5 border px-3 py-2 text-fg-subtle transition-colors hover:border-accent hover:bg-accent-soft'
-        }
+        className={buttonClass('sm', 'quiet')}
       >
         <Users className="size-icon-sm mr-1 hidden sm:flex" />{' '}
         {t('saved_people.button', 'Saved People')}

@@ -120,7 +120,7 @@ export const CopyLinkRow = (props: {
   return (
     <button
       className={cn(
-        'border-line flex select-none items-center justify-between rounded-detail border px-4 py-2 text-small transition-colors duration-700',
+        'border-line flex select-none items-center justify-between rounded-control border px-4 py-2 text-small transition-colors duration-700',
         bgPressed ? 'bg-accent-soft text-accent-fg transition-none' : 'bg-surface text-fg-subtle',
         'disabled:h-9 disabled:animate-pulse',
         linkBoxClassName,
@@ -191,6 +191,9 @@ export const shareOnX = (shareUrl: string) => {
 // Takes a finished intent URL, same as shareOnX — building it lives in common/socials next to the
 // copy it carries, so the message and the endpoint that can actually carry it stay together.
 export const shareOnLinkedIn = (shareUrl: string) => {
+  window.open(shareUrl, '_blank', 'noopener,noreferrer')
+}
+export const shareOnFacebook = (shareUrl: string) => {
   window.open(shareUrl, '_blank', 'noopener,noreferrer')
 }
 

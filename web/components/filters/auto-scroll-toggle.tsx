@@ -15,7 +15,7 @@ export function AutoScrollToggle(props: {
   const on = displayOptions.autoScroll ?? false
 
   return (
-    <Row className={cn('mr-2 items-center hover-bold', on && 'font-semibold')}>
+    <Row className={cn('mr-2 cursor-pointer items-center', on && 'font-semibold')}>
       <input
         id="autoScroll"
         type="checkbox"

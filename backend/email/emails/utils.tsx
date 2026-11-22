@@ -38,32 +38,32 @@ import {createT} from 'shared/locale'
 // ─── Tokens ───────────────────────────────────────────────────────────────────
 
 /**
- * Light-theme values from `web/styles/globals.css`. Names match the Tailwind tokens one-for-one so a
- * change on the site can be mirrored here by search rather than by eye.
+ * Light-theme values of the site's palette (`web/styles/tokens.css`, the navy and gold theme),
+ * mirrored here because mail cannot read CSS variables. The keys keep the names of the old ramps,
+ * which the templates use throughout; the comment on each says which role it stands for.
  */
 export const palette = {
   canvas0: '#ffffff',
-  canvas50: '#f7f4ef', // cards / the email sheet
-  canvas100: '#ede8e0', // page background
-  canvas200: '#e8d5bc', // tags, borders
-  canvas300: '#decbb2',
-  canvas950: '#2c2416', // espresso
-  ink500: '#8c8070', // muted
-  ink600: '#6e6252', // body
-  ink800: '#3e362c', // running text on an unpainted ground; the only step besides 900 that clears 7:1
-  ink900: '#1e1a14', // headings
-  primary50: '#faf3e9',
-  primary100: '#f3e4ce',
-  primary200: '#e8c99d',
-  primary300: '#dcab71',
-  primary500: '#c17f3e', // brand base
-  primary600: '#a6682e', // = --color-cta; white on this is 4.52:1
-  primary700: '#855022', // = --color-cta-hover; the eyebrow colour
-  /** canvas-200 at ~60% over the sheet, precomputed because mail has no alpha ring. For rules drawn
-   *  *on* the sheet — the sheet's own border uses canvas-200 undiluted, see `content`. */
-  hairline: '#e6d9c4',
+  canvas50: '#ffffff', // surface: cards / the email sheet
+  canvas100: '#f5f5f5', // page background
+  canvas200: '#e3e5e8', // line: tags, borders (navy at 12% over white, precomputed)
+  canvas300: '#d6d9dd',
+  canvas950: '#272e3a', // surface-inverse: the slate band
+  ink500: '#667079', // fg-subtle
+  ink600: '#59616a', // fg-muted: body
+  ink800: '#1c2632', // running text on an unpainted ground
+  ink900: '#001026', // fg: headings
+  primary50: '#f8f5ee', // accent-soft, precomputed over white
+  primary100: '#f1ead9',
+  primary200: '#e3d6bb',
+  primary300: '#c5ad81',
+  primary500: '#c5ad81', // accent: the gold. Never text on a light ground (2.2:1)
+  primary600: '#001026', // = --color-primary, the button fill; white on this is 19:1
+  primary700: '#715b37', // = --color-accent-fg; the eyebrow and link colour, 6.5:1 on white
+  /** `line` over the sheet, precomputed because mail has no alpha. For rules drawn *on* the sheet. */
+  hairline: '#e3e5e8',
   /** The lighter divider used inside a card. */
-  rule: '#ece7de',
+  rule: '#eeeeee',
 } as const
 
 /**
@@ -480,13 +480,12 @@ export const Divider = ({style}: {style?: CSSProperties}) => (
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
 /**
- * The filled amber button. `--color-cta` (#a6682e), not the brand base — white on primary-500 is 3.30:1
- * and fails AA, which is the same reason the site's buttons use the cta token. See the note in
- * `web/styles/tokens.css`.
+ * The filled button: navy with a white label, a pill, as on the site (`primary` in
+ * `web/styles/tokens.css`). In a dark-mode client it turns white with a dark label: see DARK_MODE_CSS.
  */
 export const button: CSSProperties = {
   backgroundColor: palette.primary600,
-  borderRadius: '12px',
+  borderRadius: '999px',
   color: '#ffffff',
   fontFamily: fonts.body,
   fontSize: '15px',
@@ -752,40 +751,41 @@ export const RESPONSIVE_CSS = `
  * styles beat a stylesheet — hence `!important` throughout. The hooks are the `cm-*` class names on
  * the handful of surfaces that actually carry colour; everything else inherits.
  *
- * Values are the `.dark` block of `web/styles/globals.css`, so the two themes stay one design rather
+ * Values are the dark theme of `web/styles/tokens.css`, so the two themes stay one design rather
  * than two. Clients that ignore the media query keep the light email exactly as before.
  */
 export const DARK_MODE_CSS = `
   @media (prefers-color-scheme: dark) {
     /* Nothing paints the page in either theme — see the note on the light-mode body style. The
        client's own ground surrounds the sheet, which is the only surface this has to darken. */
-    .cm-sheet { background-color: #231f1a !important; border-color: #3a332b !important; }
+    .cm-sheet { background-color: #15161a !important; border-color: #2a2b31 !important; }
     /* Catch-all so any element that forgot its hook is still legible, then the hooks below override it.
        They are written doubled (\`.cm-heading.cm-heading\`) purely for specificity: a bare \`.cm-heading\`
        is 0-1-0 and would lose to the 0-1-1 of \`.cm-sheet p\`, which is how the previous version of this
        stylesheet ended up painting every heading in the body colour. */
-    .cm-sheet p, .cm-sheet div, .cm-sheet td, .cm-sheet span { color: #baaa96 !important; }
+    .cm-sheet p, .cm-sheet div, .cm-sheet td, .cm-sheet span { color: #b4b4b9 !important; }
     .cm-heading.cm-heading, .cm-heading.cm-heading p, .cm-heading.cm-heading span,
-    .cm-lead.cm-lead, .cm-name.cm-name, .cm-wordmark.cm-wordmark { color: #f7f4ef !important; }
-    .cm-text.cm-text { color: #baaa96 !important; }
-    .cm-muted.cm-muted, .cm-muted.cm-muted span { color: #b0a08c !important; }
+    .cm-lead.cm-lead, .cm-name.cm-name, .cm-wordmark.cm-wordmark { color: #f4f4f5 !important; }
+    .cm-text.cm-text { color: #b4b4b9 !important; }
+    .cm-muted.cm-muted, .cm-muted.cm-muted span { color: #8f9096 !important; }
     /* The plain shell has no sheet, so its text sits on the client's dark ground directly: ink-800's
-       dark value for the copy, and a light amber for links, since primary-700 is a light-ground colour. */
-    .cm-letter.cm-letter { color: #d9cdbd !important; }
-    .cm-link.cm-link { color: #dcab71 !important; }
+       dark value for the copy, and the gold for links, since primary-700 is a light-ground colour. */
+    .cm-letter.cm-letter { color: #dcdce0 !important; }
+    .cm-link.cm-link { color: #c5ad81 !important; }
     .cm-chip.cm-chip, .cm-chip.cm-chip span {
-      background-color: #443422 !important;
-      border-color: #855022 !important;
-      color: #dcab71 !important;
+      background-color: #23242a !important;
+      border-color: #3a3b42 !important;
+      color: #c5ad81 !important;
     }
-    .cm-quote.cm-quote { border-color: #855022 !important; }
-    /* The amber accent and the primary button already read correctly on a dark ground; leaving them
-       alone keeps the brand colour identical in both modes. */
-    .cm-accent.cm-accent { color: #d09352 !important; }
+    .cm-quote.cm-quote { border-color: #5a4c2e !important; }
+    /* The gold accent reads correctly on a dark ground as it is. */
+    .cm-accent.cm-accent { color: #c5ad81 !important; }
     /* Buttons wrap their label in a <span> for the Outlook padding hack, so the label needs naming
        explicitly or the catch-all above repaints it in the body colour. */
-    .cm-outline.cm-outline, .cm-outline.cm-outline span { color: #f7f4ef !important; border-color: #443422 !important; }
-    .cm-cta.cm-cta, .cm-cta.cm-cta span { color: #ffffff !important; }
-    hr { border-color: #3a332b !important; }
+    .cm-outline.cm-outline, .cm-outline.cm-outline span { color: #f4f4f5 !important; border-color: #3a3b42 !important; }
+    /* The navy button would vanish on a dark sheet, so it inverts, as it does on the site. */
+    .cm-cta.cm-cta { background-color: #ffffff !important; }
+    .cm-cta.cm-cta, .cm-cta.cm-cta span { color: #0a0a0c !important; }
+    hr { border-color: #2a2b31 !important; }
   }
 `

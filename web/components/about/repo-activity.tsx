@@ -1,6 +1,7 @@
 import {CodeBracketIcon, StarIcon, UserGroupIcon} from '@heroicons/react/24/outline'
 import {githubRepo} from 'common/constants'
 import {ComponentType, ReactNode, SVGProps} from 'react'
+import {buttonClass} from 'web/components/buttons/button'
 import {Reveal} from 'web/components/widgets/reveal'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useT} from 'web/lib/locale'
@@ -152,7 +153,7 @@ export function RepoActivity({className}: {className?: string}) {
           href={githubRepo}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-card border border-line bg-page px-4 py-2 text-small font-medium text-accent-fg transition-colors hover:bg-surface-sunken/60"
+          className={buttonClass('sm', 'secondary')}
         >
           {t('about.repo.link', 'Read the source →')}
         </a>

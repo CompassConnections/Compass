@@ -36,7 +36,7 @@ export function StoreBadge(props: {store: AppStore; large?: boolean; className?:
       rel="noopener noreferrer"
       onClick={() => track('download: store badge', {store})}
       className={cn(
-        'group inline-flex items-center gap-3 rounded-card bg-surface-inverse text-fg-inverse',
+        'group inline-flex items-center gap-3 rounded-control bg-surface-inverse text-fg-inverse',
         'ring-1 ring-line dark:ring-surface/20',
         'transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5',
         '',

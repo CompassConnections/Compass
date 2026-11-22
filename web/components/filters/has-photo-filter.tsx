@@ -14,7 +14,7 @@ export function HasPhotoFilter(props: {
   const on = filters.hasPhoto ?? false
 
   return (
-    <Row className={cn('mx-2 items-center hover-bold', on && 'font-semibold')}>
+    <Row className={cn('mx-2 cursor-pointer items-center', on && 'font-semibold')}>
       <input
         id={label}
         type="checkbox"

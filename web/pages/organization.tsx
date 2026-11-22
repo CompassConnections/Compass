@@ -52,16 +52,7 @@ function SectionCard({icon: Icon, title, description, links}: SectionCardProps) 
       {/* Links */}
       <div className="flex flex-wrap gap-2">
         {links.map(({url, label, primary}) => (
-          <GeneralButton
-            key={url}
-            url={url}
-            content={label}
-            color={
-              primary
-                ? 'bg-primary hover:bg-primary-hover text-fg-on-primary border-primary text-small'
-                : 'bg-page border-line text-fg hover:border-accent hover:text-accent-fg text-small'
-            }
-          />
+          <GeneralButton key={url} url={url} content={label} primary={primary} />
         ))}
       </div>
     </div>

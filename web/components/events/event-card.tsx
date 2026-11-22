@@ -1,6 +1,7 @@
 import {HOUR_MS} from 'common/util/time'
 import dayjs from 'dayjs'
 import Link from 'next/link'
+import {buttonClass} from 'web/components/buttons/button'
 import {Event} from 'web/hooks/use-events'
 import {useUser} from 'web/hooks/use-user'
 import {useLocale, useT} from 'web/lib/locale'
@@ -229,7 +230,7 @@ export function EventCard(props: {
               {!isRsvped && (
                 <button
                   onClick={() => onRsvp?.(event.id, 'going')}
-                  className="bg-primary hover:bg-primary-hover text-fg-on-primary rounded-field px-3 py-1.5 text-small font-medium"
+                  className={buttonClass('xs', 'primary')}
                 >
                   {t('events.going', 'Going')}
                 </button>

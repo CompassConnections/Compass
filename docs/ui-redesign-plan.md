@@ -532,13 +532,35 @@ can replace them freely.
 
 ### Phase 4: the new look
 
-- Add the new values as a second theme under `[data-theme='navy']` in `tokens.css`, with a dev-only switch. Both
-  themes run side by side on the same build.
-- Tune in the browser: navy and gold values, the status colours, both dark and light, every contrast pair.
-- Change the shapes: pill controls, card and media radii, hairlines for shadows.
-- Fix what tokens cannot express: layouts that assumed a square button, chips that wrap, inputs with icons inside a
-  pill, focus rings on pills.
-- When it holds across the phase 0 screens, make it the default and delete the old theme. New baseline.
+**Status: done.** The new theme is the only one. `web/styles/tokens.css` holds roles and scales and nothing else:
+about 45 values for light and 35 for dark. The warm palette, its ramps and the `?ui-theme` switch are deleted.
+
+Decided:
+
+- **Light**: `#F5F5F5` page, white cards, navy text and primary buttons. The sidebar, footer and dark bands are the
+  reference's footer slate, `#272E3A` (Martin).
+- **Dark**: page `rgb(10 10 12)`, near-black rather than navy, with neutral greys (Martin). Cards `#15161A`. The
+  sunken role is _lighter_ than a card (`#23242A`), because it is mostly hover rows, loading bars and chips.
+- **Primary button**: navy with a white label; white with a near-black label in dark. On hover it turns gold with a
+  dark label in both themes (8.8:1), over 300ms. The reference keeps a white label on gold, which is 2.2:1.
+  `fg-on-primary-hover` is the role for that label.
+- **Sign-up button**: the one gold fill at rest.
+- **Shape**: controls are pills, fields 16px, cards 24px, media 32px.
+- **Focus**: navy in light, gold in dark and on any dark band.
+- **A dark band is a small dark theme.** Inside `.bg-surface-inverse` the ordinary roles (`fg-muted`, `line`,
+  `accent-fg`, `primary`…) resolve to values that work on the band, and a light surface nested inside one (the menu
+  that opens from the sidebar) gets the light values back. Components need no "on dark" variants.
+- `success` and `warning` have no counterpart on the reference and are my picks.
+
+Checked with an audit that visits 37 pages (8 signed in, 29 public) at desktop and phone width in each mode and
+flags text below WCAG AA against its real background, and pill-shaped elements whose label wraps. Light: one real
+contrast failure (accent links in the footer, fixed by the dark-band rule), one stat bar whose labels assumed a dark
+fill (fixed), two buttons wrapping at phone width (fixed). Dark: the same stat bar, nothing else.
+
+Outside `web/`, done: the email palette and its dark-mode overrides (navy pill button, white in dark clients), the
+native status bar, the `theme-color` tags, the manifest, the Android notification colour, the profile share image.
+Not done: the app icon, the splash images and the favicons are image assets; they contain no brand colour I could
+find in the SVGs, but the PNGs were not inspected.
 
 ### Phase 5: page by page
 

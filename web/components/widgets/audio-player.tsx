@@ -205,7 +205,7 @@ export function AudioPlayer(props: {src: string; className?: string}) {
         disabled={!ready}
         aria-label={playing ? t('audio.pause', 'Pause') : t('audio.play', 'Play')}
         // `bg-cta` is the design system's solid brand fill; white on `primary-500` is only 3.30:1.
-        className="bg-primary hover:bg-primary-hover flex size-10 shrink-0 items-center justify-center rounded-full text-fg-on-primary transition-colors active:scale-95 disabled:opacity-50"
+        className="bg-primary hover:bg-primary-hover hover:text-fg-on-primary-hover flex size-10 shrink-0 items-center justify-center rounded-full text-fg-on-primary transition-colors active:scale-95 disabled:opacity-50 duration-(--duration-slow)"
       >
         {playing ? <PauseIcon className="size-icon" /> : <PlayIcon className="size-icon pl-0.5" />}
       </button>

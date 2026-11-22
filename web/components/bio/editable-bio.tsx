@@ -115,14 +115,17 @@ export function EditableBio(props: {profile: Profile; onSave: () => void; onCanc
         }}
       />
       {!hideButtons && (
-        <Row className="absolute bottom-1 right-1 justify-between gap-2">
+        // Sits on the editor's format bar (`h-9` in sticky-format-menu.tsx), so it takes the same height
+        // and centres in it; `right-3` clears the editor's rounded corner. The buttons are the
+        // smallest size: at `xs` they are 32px in a 36px bar and touch its top border.
+        <Row className="absolute bottom-0 right-3 h-9 items-center gap-2">
           {onCancel && (
-            <Button size="xs" color="secondary" onClick={onCancel}>
+            <Button size="2xs" color="secondary" onClick={onCancel}>
               {t('profile.bio.cancel', 'Cancel')}
             </Button>
           )}
           <Button
-            size="xs"
+            size="2xs"
             color="primary"
             onClick={async () => {
               await saveBio()

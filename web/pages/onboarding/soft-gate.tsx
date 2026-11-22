@@ -1,10 +1,13 @@
 import {ArrowRightIcon} from '@heroicons/react/24/outline'
+import {DEPLOYED_WEB_URL} from 'common/envs/constants'
+import Link from 'next/link'
 import Router from 'next/router'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {PageBase} from 'web/components/page-base'
 import {ProfileCardViewer} from 'web/components/profile-card-viewer'
 import {SEO} from 'web/components/SEO'
+import {ShareCompassButton} from 'web/components/widgets/share-compass-button'
 import {SHARE_CTA_BUTTON_CLASS} from 'web/components/widgets/share-cta-button'
 import {ShareProfileButton} from 'web/components/widgets/share-profile-button'
 import {surface} from 'web/components/widgets/surface'
@@ -45,6 +48,13 @@ export default function SoftGatePage() {
     Router.push(`/${user?.username ?? ''}`)
   }
 
+  // Members-only is the default, so this is the common case. A link to such a profile shows an
+  // outsider a name and a sign-up wall, and its preview on a social network is built from public
+  // fields only — so "share your profile to be found" would be a promise the link cannot keep. These
+  // members are asked to share Compass itself instead. Keyed on the profile-wide default alone: a
+  // members-only profile with a few fields opened up still reads as members-only here.
+  const membersOnly = profile?.visibility !== 'public'
+
   return (
     <PageBase trackPageView={'soft gate'}>
       <SEO
@@ -64,12 +74,39 @@ export default function SoftGatePage() {
             <Col className="gap-4 items-center mb-7">
               <ProfileCardViewer user={user} profile={profile} />
               <p className="text-body text-fg-muted leading-relaxed">
-                {t(
-                  'onboarding.soft-gate.profile_card',
-                  'This is your profile card. Sharing it is the quickest way to be found by the people you are looking for.',
-                )}
+                {membersOnly
+                  ? t(
+                      'onboarding.soft-gate.profile_card_members_only',
+                      "This is your profile card. Rest assured that only signed-in members can see it. We recommend you invite the people you'd like to find here.",
+                    )
+                  : t(
+                      'onboarding.soft-gate.profile_card',
+                      'This is your profile card. Sharing it online is the quickest way to be found by the people you are looking for.',
+                    )}
               </p>
-              {user?.username && (
+              {user?.username && membersOnly && (
+                <>
+                  {/* Referrer-tagged like /about and /referrals, so the invite is still credited. */}
+                  <ShareCompassButton
+                    url={`${DEPLOYED_WEB_URL}/?referrer=${user.username}`}
+                    trackingProps={{source: 'soft gate'}}
+                    mobileSheet="bottom"
+                  />
+                  {/* Kept small on purpose: most of these members never chose members-only, it is the
+                      default, so the way out should be findable — but pushing it would undercut that
+                      default. The visibility choice is the first section of the profile form. */}
+                  <Link
+                    href="/profile"
+                    className="text-small text-fg-muted hover:text-fg underline underline-offset-4 transition-colors"
+                  >
+                    {t(
+                      'onboarding.soft-gate.make_public',
+                      'Want to be found from outside Compass? Make your profile public',
+                    )}
+                  </Link>
+                </>
+              )}
+              {user?.username && !membersOnly && (
                 // The same panel the profile header's share button opens (copy the link, OS sheet or
                 // X/LinkedIn), wearing the CTA look. Sheet rises from the bottom: the button sits low
                 // on the screen, under the card.

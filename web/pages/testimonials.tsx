@@ -195,7 +195,7 @@ function FilterTabs({
           aria-selected={value === tab.key}
           onClick={() => onChange(tab.key)}
           className={cn(
-            'rounded-field px-3.5 py-1.5 text-small font-medium transition-colors',
+            'rounded-control px-3.5 py-1.5 text-small font-medium transition-colors',
             value === tab.key ? 'bg-surface text-fg shadow-xs' : 'text-fg-subtle hover:text-fg',
           )}
         >

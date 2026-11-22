@@ -1,6 +1,11 @@
 import {ShareIcon} from '@heroicons/react/24/outline'
 import {ENV_CONFIG} from 'common/envs/constants'
-import {getLinkedInShareProfileUrl, getXShareProfileUrl} from 'common/socials'
+import {
+  getFacebookShareProfileUrl,
+  getLinkedInShareProfileUrl,
+  getXShareProfileUrl,
+} from 'common/socials'
+import {buttonClass} from 'web/components/buttons/button'
 import {
   ShareProfileOnLinkedinButton,
   ShareProfileOnXButton,
@@ -43,17 +48,12 @@ export const ShareProfileButton = (props: {
 
   return (
     <SharePanel
-      triggerClassName={
-        triggerClassName ??
-        cn(
-          'border-line text-fg-subtle hover:border-accent hover:bg-accent-soft flex items-center gap-1.5 rounded-field border px-3 py-2 text-small transition-colors',
-          className,
-        )
-      }
+      triggerClassName={triggerClassName ?? cn(buttonClass('sm', 'quiet'), 'gap-1.5', className)}
       mobileSheet={mobileSheet}
       url={shareUrl}
       xShareUrl={showSocials ? getXShareProfileUrl(t, username, shareUrl) : undefined}
       linkedinUrl={showSocials ? getLinkedInShareProfileUrl(t, username, shareUrl) : undefined}
+      facebookUrl={showSocials ? getFacebookShareProfileUrl(username, shareUrl) : undefined}
       eventTrackingName="shareprofile"
       trackingProps={{username}}
       // Same three-beat framing as the /about "Share Compass" message, trimmed to one line for a

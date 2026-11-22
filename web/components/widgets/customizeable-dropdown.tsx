@@ -43,7 +43,7 @@ export function CustomizeableDropdown(props: {
         <>
           <PopoverButton
             ref={refs.setReference}
-            className={cn('flex items-center relative hover-bold', buttonClass)}
+            className={cn('relative flex cursor-pointer items-center', buttonClass)}
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()}
             disabled={buttonDisabled}
           >

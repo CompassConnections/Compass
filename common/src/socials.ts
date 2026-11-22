@@ -217,6 +217,24 @@ const getLinkedInShareUrl = (text: string, url: string) =>
   )}&shareUrl=${encodeURIComponent(url)}`
 
 /**
+ * Facebook's share dialog for a profile.
+ *
+ * Carries the link and nothing else, unlike X and LinkedIn: Facebook's platform policy forbids
+ * pre-filling a post's text, and the `quote` param that once did it is ignored. What the post shows is
+ * the link preview built from the profile page's OG tags, so that is where the pitch has to live.
+ */
+export function getFacebookShareProfileUrl(
+  username?: string,
+  /** Overrides the bare profile URL — pass the referrer-tagged link so the share is credited. */
+  url?: string,
+) {
+  return getFacebookShareUrl(url ?? `${DEPLOYED_WEB_URL}/${username || ''}`)
+}
+
+const getFacebookShareUrl = (url: string) =>
+  `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
+
+/**
  * The blurb a public post about *Compass itself* carries — the /about and /referrals "Share Compass"
  * shares, as opposed to a share of one profile.
  *
@@ -241,4 +259,9 @@ export function getXShareCompassUrl(
 
 export function getLinkedInShareCompassUrl(t: Translate, url?: string) {
   return getLinkedInShareUrl(getShareCompassPostText(t), url ?? DEPLOYED_WEB_URL)
+}
+
+/** Link only, like the profile one — see `getFacebookShareProfileUrl` on why it carries no text. */
+export function getFacebookShareCompassUrl(url?: string) {
+  return getFacebookShareUrl(url ?? DEPLOYED_WEB_URL)
 }

@@ -19,26 +19,26 @@ function capitalize(str: string) {
 
 // Palette
 const C = {
-  ink900: '#1E1A14',
-  ink700: '#574E42',
-  ink600: '#786C5C',
-  ink500: '#8C8070',
-  ink300: '#BEB2A2',
-  canvas50: '#F7F4EF',
-  canvas100: '#EDE8E0',
-  canvas200: '#E8D5BC',
-  canvas300: '#DECBB2',
-  canvas950: '#2C2416',
-  canvas990: '#171208',
-  primary50: '#FAF3E9',
-  primary100: '#F3E4CE',
-  primary200: '#E8C99D',
-  primary300: '#DCAB71',
-  primary400: '#D09352',
-  primary500: '#C17F3E',
-  primary600: '#A6682E',
-  primary700: '#855022',
-  primary800: '#653A18',
+  ink900: '#001026',
+  ink700: '#3B4450',
+  ink600: '#59616A',
+  ink500: '#667079',
+  ink300: '#B4B9C0',
+  canvas50: '#FFFFFF',
+  canvas100: '#F5F5F5',
+  canvas200: '#E3E5E8',
+  canvas300: '#D6D9DD',
+  canvas950: '#272E3A',
+  canvas990: '#000A1A',
+  primary50: '#F8F5EE',
+  primary100: '#F1EAD9',
+  primary200: '#E3D6BB',
+  primary300: '#C5AD81',
+  primary400: '#C5AD81',
+  primary500: '#C5AD81',
+  primary600: '#715B37',
+  primary700: '#715B37',
+  primary800: '#4F3F26',
 }
 
 // Card geometry. The content column is what's left of the 1200px card after the
@@ -151,7 +151,7 @@ function OgProfile(props: ogProps) {
         display: 'flex',
         backgroundColor: C.canvas50,
         // Warm glow anchored near the avatar, fading across the card
-        backgroundImage: `radial-gradient(900px 700px at 26% 8%, ${C.primary100} 0%, rgba(243,228,206,0) 62%), radial-gradient(700px 600px at 100% 100%, ${C.canvas100} 0%, rgba(237,232,224,0) 70%)`,
+        backgroundImage: `radial-gradient(900px 700px at 26% 8%, ${C.primary100} 0%, rgba(241,234,217,0) 62%), radial-gradient(700px 600px at 100% 100%, ${C.canvas100} 0%, rgba(245,245,245,0) 70%)`,
         position: 'relative',
         overflow: 'hidden',
       }}
@@ -165,7 +165,7 @@ function OgProfile(props: ogProps) {
           width: '480px',
           height: '480px',
           borderRadius: '50%',
-          border: `2px solid rgba(193,127,62,0.20)`,
+          border: `2px solid rgba(197,173,129,0.20)`,
           display: 'flex',
         }}
       />
@@ -177,7 +177,7 @@ function OgProfile(props: ogProps) {
           width: '400px',
           height: '400px',
           borderRadius: '50%',
-          border: `2px solid rgba(193,127,62,0.14)`,
+          border: `2px solid rgba(197,173,129,0.14)`,
           display: 'flex',
         }}
       />
@@ -206,7 +206,7 @@ function OgProfile(props: ogProps) {
             width: '360px',
             height: '360px',
             borderRadius: '50%',
-            backgroundImage: `radial-gradient(closest-side, rgba(208,147,82,0.34) 0%, rgba(208,147,82,0) 100%)`,
+            backgroundImage: `radial-gradient(closest-side, rgba(197,173,129,0.34) 0%, rgba(197,173,129,0) 100%)`,
             display: 'flex',
           }}
         />
@@ -255,8 +255,8 @@ function OgProfile(props: ogProps) {
             marginTop: '44px',
             padding: '12px 26px',
             borderRadius: '100px',
-            border: `1px solid rgba(220,171,113,0.35)`,
-            backgroundColor: 'rgba(220,171,113,0.10)',
+            border: `1px solid rgba(197,173,129,0.35)`,
+            backgroundColor: 'rgba(197,173,129,0.10)',
           }}
         >
           <div
@@ -397,7 +397,7 @@ function OgProfile(props: ogProps) {
                   color: C.primary700,
                   borderRadius: '100px',
                   fontSize: '22px',
-                  boxShadow: '0 2px 8px rgba(30,26,20,0.07)',
+                  boxShadow: '0 2px 8px rgba(0,16,38,0.07)',
                   display: 'flex',
                 }}
               >
@@ -414,7 +414,7 @@ function OgProfile(props: ogProps) {
               display: 'flex',
               backgroundColor: 'rgba(255,255,255,0.72)',
               borderRadius: '20px',
-              boxShadow: '0 8px 30px rgba(30,26,20,0.08)',
+              boxShadow: '0 8px 30px rgba(0,16,38,0.08)',
               padding: '26px 30px',
               position: 'relative',
               overflow: 'hidden',
@@ -457,7 +457,7 @@ function OgProfile(props: ogProps) {
               padding: '16px 34px',
               borderRadius: '100px',
               backgroundImage: `linear-gradient(120deg, ${C.primary500} 0%, ${C.primary700} 100%)`,
-              boxShadow: '0 10px 26px rgba(133,80,34,0.28)',
+              boxShadow: '0 10px 26px rgba(113,91,55,0.28)',
             }}
           >
             <span style={{fontSize: '27px', color: C.primary50, display: 'flex'}}>

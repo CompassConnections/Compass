@@ -8,6 +8,7 @@ export type SizeType = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
  *
  *   primary         the main action on a view: solid fill
  *   secondary       everything else: outline (the default)
+ *   quiet           a toolbar control: hairline outline, muted label (Edit, Share, Saved searches)
  *   ghost           low emphasis, no chrome: icon buttons, "Cancel"
  *   danger          destructive, solid
  *   danger-outline  destructive, outline
@@ -18,6 +19,7 @@ export type SizeType = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
 export type ColorType =
   | 'primary'
   | 'secondary'
+  | 'quiet'
   | 'ghost'
   | 'danger'
   | 'danger-outline'
@@ -25,18 +27,23 @@ export type ColorType =
   | 'signup'
   | 'none'
 
+// Side padding is about half the button's height or a little more. A pill's ends are semicircles,
+// so the label needs more room there than in a rectangle or it crowds the curve: at the old 16px a
+// 36px-tall pill left the first letter almost touching it.
 const sizeClasses = {
-  '2xs': 'px-2 py-1 text-caption',
-  xs: 'px-2.5 py-1.5 text-small',
-  sm: 'px-3 py-2 text-small',
-  md: 'px-4 py-2 text-small',
-  lg: 'px-4 py-2 text-body',
-  xl: 'px-6 py-2.5 text-body font-semibold',
-  '2xl': 'px-6 py-3 text-lead font-semibold',
+  '2xs': 'px-3 py-1 text-caption',
+  xs: 'px-3.5 py-1.5 text-small',
+  sm: 'px-4 py-2 text-small',
+  md: 'px-5 py-2 text-small',
+  lg: 'px-6 py-2 text-body',
+  xl: 'px-7 py-2.5 text-body font-semibold',
+  '2xl': 'px-8 py-3 text-lead font-semibold',
 }
 
 export const baseButtonClasses =
-  'font-md inline-flex items-center justify-center rounded-control ring-inset transition-colors disabled:cursor-not-allowed text-center'
+  // 500ms (`--duration-slow`), not Tailwind's 150ms: the primary button changes from navy to gold on
+  // hover, and a change that large reads as a flash rather than a response when it is quick.
+  'font-md inline-flex items-center justify-center rounded-control ring-inset transition-colors duration-(--duration-slow) ease-standard disabled:cursor-not-allowed text-center'
 
 const solid = 'disabled:bg-surface-sunken'
 export const outline =
@@ -47,29 +54,35 @@ export function buttonClass(size: SizeType, color: ColorType) {
     baseButtonClasses,
     sizeClasses[size],
     // The conversion CTA (sign-up) and every other main action. Distinct from 'accent', which is the
-    // *tinted* secondary (amber-on-tan) — the sign-up button was once borrowing that one and so
-    // rendered as a low-emphasis pill. Its amber tint is `accent-soft`.
-    // No amber glow under it: coloured drop shadows are on the ui-guidelines anti-pattern list, and
+    // *tinted* secondary (gold on its own soft tint) — the sign-up button was once borrowing that one
+    // and so rendered as a low-emphasis pill. Its tint is `accent-soft`.
+    // No coloured glow under it: coloured drop shadows are on the ui-guidelines anti-pattern list, and
     // the home page's own buttons dropped theirs. The fill carries the emphasis on its own.
-    color === 'primary' && [solid, 'bg-primary hover:bg-primary-hover text-fg-on-primary'],
+    color === 'primary' && [
+      solid,
+      'bg-primary hover:bg-primary-hover hover:text-fg-on-primary-hover text-fg-on-primary',
+    ],
     // `fg`, not `fg-muted`: the muted step on the page canvas is 4.2:1 at 14px, just under AA.
     color === 'secondary' && [outline, 'text-fg hover:bg-surface-sunken'],
+    // The control that sits in a row of its peers above content (profile header, search toolbar).
+    // A hairline instead of `secondary`'s ink outline, so four of them in a row do not outweigh the
+    // page they act on; gold arrives on hover. It was written out by hand in a dozen places, each
+    // with a slightly different border, padding and label colour.
+    color === 'quiet' &&
+      'ring-1 ring-line bg-surface text-fg-muted hover:ring-accent hover:bg-accent-soft hover:text-accent-fg disabled:text-fg-subtle disabled:bg-surface-sunken',
     color === 'ghost' && 'text-fg-subtle hover:text-fg disabled:opacity-50 disabled:bg-transparent',
     color === 'danger' && [solid, 'bg-danger hover:bg-danger/85 text-fg-inverse'],
-    // `scarlet` is this theme's *grey* "no" token (`--color-scarlet-500` is 140 140 140), so the red
-    // outline button rendered as a grey one — indistinguishable from `secondary` beside it. The
-    // red ramp is the actual red. Hover also flips the label to white, or red-on-red was unreadable.
-    color === 'danger-outline' && [
-      outline,
-      'text-danger ring-danger/40! hover:bg-danger hover:text-fg-inverse',
-    ],
+    // The `secondary` button in the danger colour, and nothing else: same outline, same quiet tint
+    // on hover, same transition. It used to flip to a solid red fill with a white label on hover,
+    // which made it behave unlike every outline button beside it.
+    color === 'danger-outline' && [outline, 'text-danger-fg hover:bg-danger-soft'],
     // It hardcodes `px-4 py-2 text-small`, which silently fights the `size` its callers pass.
     color === 'accent' &&
       'w-fit border-line text-accent-fg bg-accent-soft hover:border-accent mb-4 rounded-full! border px-4 py-2 text-small transition-colors',
-    // The sign-up button only. Dark ink on light amber in the dark theme, so "Join us" does not look
-    // like every other filled button; white on deep amber in light. See `--color-cta-soft` in tokens.css.
+    // The sign-up button only, so "Join us" does not look like every other filled button.
+    // See `--color-cta-soft` in tokens.css for its fill and label in each theme.
     color === 'signup' && [
-      'disabled:bg-surface-sunken rounded-field! bg-cta-soft hover:bg-cta-soft-hover text-cta-soft-ink',
+      'disabled:bg-surface-sunken bg-cta-soft hover:bg-cta-soft-hover text-cta-soft-ink',
     ],
   )
 }

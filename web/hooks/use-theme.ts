@@ -77,11 +77,11 @@ export const updateStatusBar = async () => {
     if (isDark(theme)) {
       // Dark theme: light text on dark background
       await StatusBar.setStyle({style: Style.Dark})
-      await StatusBar.setBackgroundColor({color: '#141414'}) // dark bg color (canvas-0)
+      await StatusBar.setBackgroundColor({color: '#0a0a0c'}) // the dark `page` colour (styles/tokens.css)
     } else {
       // Light theme: dark text on light background
       await StatusBar.setStyle({style: Style.Light})
-      await StatusBar.setBackgroundColor({color: '#ffffff'}) // light bg color (canvas-0)
+      await StatusBar.setBackgroundColor({color: '#f5f5f5'}) // the light `page` colour (styles/tokens.css)
     }
   } catch (error) {
     console.error('Failed to update status bar:', error)

@@ -39,6 +39,7 @@ import {RepoActivity} from 'web/components/about/repo-activity'
 import {AlertDemo} from 'web/components/about/search-alert-demo'
 import {SectionLabel} from 'web/components/about/section'
 import {VoteEvidence} from 'web/components/about/vote-evidence'
+import {buttonClass} from 'web/components/buttons/button'
 import {HouseRulesList} from 'web/components/house-rules'
 import {PageBase} from 'web/components/page-base'
 import {PressLogos} from 'web/components/press/press-logos'
@@ -803,13 +804,12 @@ function FeaturedHelpCard({icon, title, text, buttonLabel, buttonUrl, id}: HelpC
       </div>
       {/* Same outline treatment as the home hero's "Learn how it works" secondary CTA, so the one
           outlined button on each marketing page reads as the same control: ink label on a neutral
-          border, with the accent held back for hover. Written out rather than routed through
-          `GeneralButton`, whose wrapper adds padding this card's flex row doesn't want. */}
+          outline. Both now come from the shared `buttonClass`. */}
       <Link
         href={buttonUrl}
         target={buttonUrl.startsWith('http') ? '_blank' : undefined}
         rel={buttonUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-        className="inline-flex w-fit shrink-0 px-7 py-3.5 rounded-card bg-transparent text-fg font-semibold text-body border-2 border-line hover:border-accent hover:text-accent-fg hover:-translate-y-0.5 transition-all duration-200 ease-out"
+        className={cn(buttonClass('xl', 'secondary'), 'w-fit shrink-0')}
       >
         {buttonLabel}
       </Link>

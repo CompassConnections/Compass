@@ -330,8 +330,7 @@ export function ProfilesHome() {
             <Row className="flex-wrap gap-2">
               <Button
                 size="sm"
-                color="ghost"
-                className="border border-line bg-surface text-fg-muted! rounded-full! transition-colors hover:border-accent! hover:bg-accent-soft! hover:text-accent-fg! dark:bg-page"
+                color="quiet"
                 onClick={() => {
                   searchInputRef.current?.focus()
                 }}
@@ -340,8 +339,7 @@ export function ProfilesHome() {
               </Button>
               <Button
                 size="sm"
-                color={'ghost'}
-                className="border border-line bg-surface text-fg-muted! rounded-full! transition-colors hover:border-accent! hover:bg-accent-soft! hover:text-accent-fg! dark:bg-page"
+                color="quiet"
                 onClick={() => {
                   setHighlightFilters(true)
                   setTimeout(() => {
@@ -354,8 +352,7 @@ export function ProfilesHome() {
               </Button>
               <Button
                 size="sm"
-                color={'ghost'}
-                className="border border-line bg-surface text-fg-muted! rounded-full! transition-colors hover:border-accent! hover:bg-accent-soft! hover:text-accent-fg! dark:bg-page"
+                color="quiet"
                 onClick={() => {
                   setHighlightSort(true)
                   setTimeout(() => {

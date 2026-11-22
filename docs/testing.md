@@ -1120,6 +1120,25 @@ yarn emulate
 
 ---
 
+## Visual check for styling changes
+
+Not a test suite, and not run in CI: a script for checking by eye that a styling change (a Tailwind upgrade, a token
+change, a refactor of shared components) moved nothing. It takes full-page screenshots of the signed-out pages in
+light and dark, at a desktop and a phone width, and compares two sets pixel by pixel.
+
+```bash
+yarn dev                                        # in another terminal
+yarn --cwd=web ui-screenshots capture before
+# make the change
+yarn --cwd=web ui-screenshots capture after
+yarn --cwd=web ui-screenshots compare before after
+```
+
+Sets are written to `web/.ui-screenshots/` (git-ignored). `--only about,faq` limits a capture to some pages, and
+`--base` points it at another server. Pages with live data differ slightly between runs, so capture `before` twice
+and compare those first to learn which pages are noisy. Screens behind sign-in are not covered. The page list and the
+notes on reading the output are at the top of [`web/scripts/ui-screenshots.mjs`](../web/scripts/ui-screenshots.mjs).
+
 ## CI
 
 E2E tests run automatically on every PR and push to `main` via `.github/workflows/e2e-tests.yml`.

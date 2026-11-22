@@ -72,6 +72,7 @@ email-preview
 
 *lock.hcl
 /web/pages/_test.tsx
+/web/.ui-screenshots/
 
 *.png
 *.jpg

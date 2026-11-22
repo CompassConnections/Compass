@@ -7,13 +7,13 @@ import {SEO} from 'web/components/SEO'
 import {useT} from 'web/lib/locale'
 
 const linkClass =
-  'text-primary-700 underline underline-offset-2 hover:text-primary-800 rounded-xs focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500'
+  'text-accent-fg underline underline-offset-2 hover:text-accent-fg rounded-detail focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus'
 
 function Fact(props: {term: string; children: ReactNode}) {
   return (
-    <div className="border-t border-canvas-300 py-3 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-4">
-      <dt className="font-semibold text-ink-900">{props.term}</dt>
-      <dd className="m-0 text-ink-800">{props.children}</dd>
+    <div className="border-t border-line py-3 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-4">
+      <dt className="font-semibold text-fg">{props.term}</dt>
+      <dd className="m-0 text-fg">{props.children}</dd>
     </div>
   )
 }
@@ -21,15 +21,15 @@ function Fact(props: {term: string; children: ReactNode}) {
 function Block(props: {title: string; children: ReactNode}) {
   return (
     <section className="mt-10">
-      <h3 className="text-title text-ink-900">{props.title}</h3>
-      <div className="mt-3 max-w-prose text-ink-800">{props.children}</div>
+      <h3 className="text-title text-fg">{props.title}</h3>
+      <div className="mt-3 max-w-prose text-fg">{props.children}</div>
     </section>
   )
 }
 
 function Bullets(props: {items: ReactNode[]}) {
   return (
-    <ul className="m-0 flex list-disc flex-col gap-2 pl-5 marker:text-primary-700">
+    <ul className="m-0 flex list-disc flex-col gap-2 pl-5 marker:text-accent-fg">
       {props.items.map((item, i) => (
         <li key={i}>{item}</li>
       ))}
@@ -48,9 +48,9 @@ function CommunityGrowthLead() {
 
   return (
     <article>
-      <h2 className="text-headline text-ink-900">{title}</h2>
+      <h2 className="text-headline text-fg">{title}</h2>
 
-      <dl className="mb-0 mt-6 border-b border-canvas-300">
+      <dl className="mb-0 mt-6 border-b border-line">
         <Fact term={t('careers.fact.time', 'Time')}>
           {t('careers.growth.time', 'A few hours a week, at the times you choose')}
         </Fact>
@@ -131,7 +131,7 @@ function CommunityGrowthLead() {
 
       <div className="mt-12">
         <ApplicationForm position={position} positionTitle={title} />
-        <p className="mt-4 max-w-prose text-sm text-ink-800">
+        <p className="mt-4 max-w-prose text-small text-fg">
           {t('careers.growth.after', 'Not sure you are a good fit? Apply anyway.')}
         </p>
       </div>
@@ -153,10 +153,10 @@ export default function CareersPage() {
       />
       <div className="mx-auto max-w-3xl px-5 pb-24 pt-12 sm:px-8">
         <header className="mb-14">
-          <h1 className="mb-5 text-[clamp(34px,5vw,56px)] leading-[1.08] tracking-tight text-ink-900 text-balance">
+          <h1 className="mb-5 text-page-title leading-[1.08] tracking-tight text-fg text-balance">
             {t('careers.headline', 'Work on Compass')}
           </h1>
-          <p className="max-w-prose text-lead text-ink-800">
+          <p className="max-w-prose text-lead text-fg">
             {t(
               'careers.intro',
               'Compass is built by volunteers and runs on donations. However, the founder will pay for the positions below as they are critical to fulfilling our mission.',

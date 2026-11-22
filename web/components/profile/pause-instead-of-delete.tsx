@@ -20,18 +20,18 @@ export function PauseInsteadOfDelete() {
 
   return (
     <Col
-      className="border-canvas-300 bg-canvas-50 gap-3 rounded-lg border p-4"
+      className="border-line bg-surface gap-3 rounded-field border p-4"
       data-testid="pause-instead-of-delete"
     >
       <Row className="gap-3">
-        <PauseCircleIcon className="text-primary-700 mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-        <div className="text-sm">
+        <PauseCircleIcon className="text-accent-fg mt-0.5 size-icon shrink-0" aria-hidden />
+        <div className="text-small">
           <span className="font-medium">
             {paused
               ? t('delete_survey.pause.done_title', 'Your profile is paused.')
               : t('delete_survey.pause.title', 'Need a break rather than an exit?')}
           </span>{' '}
-          <span className="text-ink-800">
+          <span className="text-fg">
             {paused
               ? t(
                   'delete_survey.pause.done_body',
@@ -46,7 +46,7 @@ export function PauseInsteadOfDelete() {
       </Row>
       {!paused && (
         <Button
-          color="gray-outline"
+          color="secondary"
           size="sm"
           className="w-full sm:w-fit"
           disabled={busy || !ready}

@@ -1,10 +1,10 @@
-import clsx from 'clsx'
 import {HOUR_MS} from 'common/util/time'
 import dayjs from 'dayjs'
 import Link from 'next/link'
 import {Event} from 'web/hooks/use-events'
 import {useUser} from 'web/hooks/use-user'
 import {useLocale, useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {capitalizePure, formatTimeShort, fromNow} from 'web/lib/util/time'
 
 import {UserLink, UserLinkFromId} from './user-link'
@@ -56,14 +56,12 @@ export function EventCard(props: {
     timeAgo = t('events.started', 'Started {time}', {time: timeAgo})
 
   return (
-    <div
-      className={clsx('bg-canvas-50 border-canvas-200 rounded-lg border p-4 shadow-xs', className)}
-    >
+    <div className={cn('bg-surface border-line rounded-field border p-4 shadow-xs', className)}>
       {/* Header */}
       <div className="mb-3">
-        <h3 className="text-lg font-semibold mt-0">{event.title}</h3>
+        <h3 className="text-lead font-semibold mt-0">{event.title}</h3>
         {event.creator && (
-          <div className="text-ink-500 mt-1 flex items-center gap-2 text-sm">
+          <div className="text-fg-subtle mt-1 flex items-center gap-2 text-small">
             <span>{t('events.organized_by', 'Organized by')}</span>
             <UserLink user={event.creator} />
           </div>
@@ -72,17 +70,17 @@ export function EventCard(props: {
 
       {/* Date & Time */}
       <div className="mb-3">
-        <p className="text-ink-700 font-medium">
+        <p className="text-fg-muted font-medium">
           {capitalizePure(formattedDate)} {formattedEnd && '- '}
           {formattedEnd}
         </p>
-        <p className="text-ink-500 text-sm">{capitalizePure(timezone)}</p>
-        <p className="text-ink-500 text-sm">{capitalizePure(timeAgo)}</p>
+        <p className="text-fg-subtle text-small">{capitalizePure(timezone)}</p>
+        <p className="text-fg-subtle text-small">{capitalizePure(timeAgo)}</p>
       </div>
 
       {/* Description */}
       {event.description && (
-        <div className="text-ink-600 mb-3">
+        <div className="text-fg-muted mb-3">
           {event.description.split('\n').map((line, index) => (
             <p key={index} className={index > 0 ? 'mt-2' : ''}>
               {line}
@@ -94,9 +92,9 @@ export function EventCard(props: {
       {/* Location */}
       <div className="mb-3">
         {event.location_type === 'in_person' && event.location_address ? (
-          <div className="text-ink-600 flex items-start gap-2">
+          <div className="text-fg-muted flex items-start gap-2">
             <svg
-              className="mt-0.5 h-5 w-5 shrink-0"
+              className="mt-0.5 size-icon shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -121,9 +119,9 @@ export function EventCard(props: {
             href={event.location_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary-700 hover:text-primary-800 flex items-center gap-2"
+            className="text-accent-fg hover:text-accent-fg flex items-center gap-2"
           >
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="size-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -138,7 +136,7 @@ export function EventCard(props: {
 
       {/* Participants */}
       <div className="mb-3">
-        <p className="text-ink-500 text-sm">
+        <p className="text-fg-subtle text-small">
           {t('events.participants_count', '{count} going', {
             count: event.participantsCount,
           })}
@@ -156,7 +154,7 @@ export function EventCard(props: {
             {event.participants.map((participantId: string) => (
               <span
                 key={participantId}
-                className="bg-canvas-100 text-ink-700 px-2 py-1 rounded-sm text-xs"
+                className="bg-page text-fg-muted px-2 py-1 rounded-detail text-caption"
               >
                 <UserLinkFromId userId={participantId} />
               </span>
@@ -169,11 +167,11 @@ export function EventCard(props: {
       {event.status !== 'active' && (
         <div className="mb-3">
           <span
-            className={clsx(
-              'inline-flex items-center rounded-full px-2 py-1 text-xs font-medium',
+            className={cn(
+              'inline-flex items-center rounded-full px-2 py-1 text-caption font-medium',
               event.status === 'cancelled'
-                ? 'bg-red-100 text-red-800'
-                : 'bg-gray-100 text-gray-800',
+                ? 'bg-danger-soft text-danger-fg'
+                : 'bg-surface-sunken text-fg',
             )}
           >
             {event.status === 'cancelled'
@@ -188,8 +186,8 @@ export function EventCard(props: {
         <div className="flex items-center gap-2">
           {isRsvped && (
             <>
-              <span className="text-green-600 flex items-center gap-1 text-sm font-medium">
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+              <span className="text-success-fg flex items-center gap-1 text-small font-medium">
+                <svg className="size-icon-sm" fill="currentColor" viewBox="0 0 20 20">
                   <path
                     fillRule="evenodd"
                     d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -200,7 +198,7 @@ export function EventCard(props: {
               </span>
               <button
                 onClick={() => onCancelRsvp?.(event.id)}
-                className="text-ink-500 hover:text-ink-700 text-sm"
+                className="text-fg-subtle hover:text-fg-muted text-small"
               >
                 {t('events.cancel_rsvp', 'Cancel RSVP')}
               </button>
@@ -208,8 +206,8 @@ export function EventCard(props: {
           )}
           {isMaybe && (
             <>
-              <span className="text-yellow-600 flex items-center gap-1 text-sm font-medium">
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+              <span className="text-warning-fg flex items-center gap-1 text-small font-medium">
+                <svg className="size-icon-sm" fill="currentColor" viewBox="0 0 20 20">
                   <path
                     fillRule="evenodd"
                     d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
@@ -220,7 +218,7 @@ export function EventCard(props: {
               </span>
               <button
                 onClick={() => onCancelRsvp?.(event.id)}
-                className="text-ink-500 hover:text-ink-700 text-sm"
+                className="text-fg-subtle hover:text-fg-muted text-small"
               >
                 {t('events.not_going', 'Not going')}
               </button>
@@ -231,7 +229,7 @@ export function EventCard(props: {
               {!isRsvped && (
                 <button
                   onClick={() => onRsvp?.(event.id, 'going')}
-                  className="bg-cta hover:bg-cta-hover text-white rounded-md px-3 py-1.5 text-sm font-medium"
+                  className="bg-primary hover:bg-primary-hover text-fg-on-primary rounded-field px-3 py-1.5 text-small font-medium"
                 >
                   {t('events.going', 'Going')}
                 </button>
@@ -239,7 +237,7 @@ export function EventCard(props: {
               {!isMaybe && (
                 <button
                   onClick={() => onRsvp?.(event.id, 'maybe')}
-                  className="bg-canvas-100 hover:bg-canvas-200 text-ink-700 rounded-md px-3 py-1.5 text-sm font-medium"
+                  className="bg-page hover:bg-surface-sunken text-fg-muted rounded-field px-3 py-1.5 text-small font-medium"
                 >
                   {t('events.maybe', 'Maybe')}
                 </button>
@@ -251,7 +249,7 @@ export function EventCard(props: {
 
       {/* Cancel Event Button for Creators */}
       {user && isCreator && event.status === 'active' && (
-        <div className="mt-3 pt-3 border-t border-canvas-200 flex gap-2">
+        <div className="mt-3 pt-3 border-t border-line flex gap-2">
           <button
             onClick={() => {
               if (
@@ -265,13 +263,13 @@ export function EventCard(props: {
                 onCancelEvent?.(event.id)
               }
             }}
-            className="text-red-600 hover:text-red-700 text-sm font-medium"
+            className="text-danger-fg hover:text-danger-fg text-small font-medium"
           >
             {t('events.cancel_event', 'Cancel Event')}
           </button>
           <button
             onClick={() => onEdit?.(event)}
-            className="text-ink-500 hover:text-ink-700 text-sm"
+            className="text-fg-subtle hover:text-fg-muted text-small"
           >
             {t('events.edit_event', 'Edit Event')}
           </button>
@@ -280,10 +278,7 @@ export function EventCard(props: {
 
       {/* Login prompt for non-users */}
       {!user && !isPast && event.status === 'active' && (
-        <Link
-          href="/signin"
-          className="text-primary-700 hover:text-primary-800 text-sm font-medium"
-        >
+        <Link href="/signin" className="text-accent-fg hover:text-accent-fg text-small font-medium">
           {t('events.login_to_rsvp', 'Log in to RSVP')}
         </Link>
       )}

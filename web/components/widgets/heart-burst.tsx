@@ -52,7 +52,9 @@ export function HeartBurst() {
       {hearts.map((h) => (
         <HeartIcon
           key={h.id}
-          className={h.strong ? 'heart-burst-heart text-primary-700' : 'heart-burst-heart text-cta'}
+          className={
+            h.strong ? 'heart-burst-heart text-accent-fg' : 'heart-burst-heart text-accent-fg'
+          }
           style={
             {
               left: `${h.left}%`,

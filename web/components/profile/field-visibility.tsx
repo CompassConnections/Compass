@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {type ProfileWithoutUser} from 'common/profiles/profile'
 import {
   type Audience,
@@ -15,8 +14,9 @@ import {uniq} from 'lodash'
 import {createContext, type ReactNode, useContext} from 'react'
 import {Row} from 'web/components/layout/row'
 import {AudienceChip} from 'web/components/profile/audience-chip'
+import {fieldLabel} from 'web/components/widgets/form-field'
 import {useT} from 'web/lib/locale'
-import {labelClassName} from 'web/pages/signup'
+import {cn} from 'web/lib/util/cn'
 
 type FieldVisibilityState = {
   profile: Pick<ProfileWithoutUser, 'visibility'> & {field_visibility?: unknown}
@@ -100,8 +100,8 @@ export function FieldLabel(props: {
   const {field, children, subject, className} = props
   const alone = fieldsOfSection(PROFILE_FIELDS[field].section).length === 1
   return (
-    <Row className={clsx('w-full items-center justify-between gap-3', className)}>
-      <label className={clsx(labelClassName, 'min-w-0')}>{children}</label>
+    <Row className={cn('w-full items-center justify-between gap-3', className)}>
+      <label className={cn(fieldLabel, 'min-w-0')}>{children}</label>
       {!alone && (
         <FieldAudienceChip
           field={field}

@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import Image from 'next/image'
 import {useEffect, useState} from 'react'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The saved-search alert clip on the about page (A4 in docs/marketing-visuals.md).
@@ -96,7 +96,7 @@ function Poster({src, alt, className}: {src: string; alt: string; className: str
       // Not `priority`: this sits well below the fold on the about page, unlike the home hero where
       // the equivalent poster *is* the LCP element.
       sizes="280px"
-      className={clsx('absolute inset-0 w-full h-full object-cover', className)}
+      className={cn('absolute inset-0 w-full h-full object-cover', className)}
     />
   )
 }
@@ -121,20 +121,22 @@ export function AlertDemo({
   const {poster, video} = ASSETS[isDark ? 'dark' : 'light']
 
   return (
-    <div className={clsx('flex-1 flex items-center justify-center', className)}>
+    <div className={cn('flex-1 flex items-center justify-center', className)}>
       {/* Deeper, more offset shadow than the surrounding cards on purpose: this is a physical object
           sitting on the panel, not another panel. It is the one place on the page where a heavy shadow
           is doing representational work rather than signalling elevation. */}
       <div
+        // eslint-disable-next-line no-restricted-syntax -- a drawing of a phone: the bezel and the screen need two concentric radii that are not part of the UI's scale
         className="
             relative rounded-[2.25rem] p-2
-            bg-canvas-100 ring-1 ring-canvas-200
+            bg-page ring-1 ring-line
             shadow-[0_8px_16px_-8px_rgb(44_36_22/0.25),0_40px_80px_-32px_rgb(44_36_22/0.45)]
           "
         style={{width}}
       >
         <div
-          className="relative overflow-hidden rounded-[1.75rem] bg-canvas-50"
+          // eslint-disable-next-line no-restricted-syntax -- a drawing of a phone: the bezel and the screen need two concentric radii that are not part of the UI's scale
+          className="relative overflow-hidden rounded-[1.75rem] bg-surface"
           style={{aspectRatio: `${WIDTH} / ${HEIGHT}`}}
         >
           {/* Both posters ship and CSS picks one — `init-theme.js` sets the `dark` class before
@@ -169,10 +171,10 @@ export function SearchAlertDemo() {
     <figure
       className="
         h-full flex flex-col
-        bg-canvas-50 border-[1.5px] border-canvas-200 rounded-2xl p-5 sm:p-7
+        bg-surface border-[1.5px] border-line rounded-card p-5 sm:p-7
       "
     >
-      <h3 className="font-bold text-ink-900 mb-2.5">
+      <h3 className="font-bold text-fg mb-2.5">
         {t('about.alert.title', 'What happens after you search')}
       </h3>
       {/*<p className="text-sm text-ink-500 leading-relaxed mb-5">*/}

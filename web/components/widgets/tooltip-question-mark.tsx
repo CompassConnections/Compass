@@ -1,6 +1,8 @@
 import {flip, offset, shift, useFloating} from '@floating-ui/react-dom'
 import {QuestionMarkCircleIcon} from '@heroicons/react/24/outline'
 import {useState} from 'react'
+import {overlay} from 'web/components/widgets/surface'
+import {cn} from 'web/lib/util/cn'
 
 export function QuestionMarkTooltip(props: {text: string | any}) {
   // Work like Tooltip but also gets triggered upon click and not just highlight (which is necessary for mobile)
@@ -26,7 +28,7 @@ export function QuestionMarkTooltip(props: {text: string | any}) {
         onMouseLeave={() => setOpen(false)}
         ref={refs.setReference}
       >
-        <QuestionMarkCircleIcon className="w-5 h-5 inline-flex align-middle" />
+        <QuestionMarkCircleIcon className="size-icon inline-flex align-middle" />
       </span>
 
       {open && (
@@ -38,9 +40,12 @@ export function QuestionMarkTooltip(props: {text: string | any}) {
             left: '50%',
             transform: `translateX(-50%)`,
           }}
-          className="p-3 bg-canvas-50 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50 transition-opacity w-72 max-w-[calc(100vw-1rem)] whitespace-normal wrap-break-word"
+          className={cn(
+            overlay,
+            'p-3 z-50 transition-opacity w-72 max-w-[calc(100vw-1rem)] whitespace-normal wrap-break-word',
+          )}
         >
-          <p className="text-sm text-gray-800 dark:text-gray-100">{text}</p>
+          <p className="text-small text-fg">{text}</p>
         </div>
       )}
     </>

@@ -1,9 +1,9 @@
 import {flip, offset, shift, useFloating} from '@floating-ui/react'
 import {Popover, PopoverButton, PopoverPanel} from '@headlessui/react'
 import {ChevronDownIcon, XMarkIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {ReactNode, useState} from 'react'
 import {Row} from 'web/components/layout/row'
+import {cn} from 'web/lib/util/cn'
 
 import {Input} from './input'
 
@@ -18,8 +18,8 @@ export type Suggestion = {
 // *replace* these rather than append to them — tailwind resolves a `rounded-md` vs `rounded-xl` clash by
 // stylesheet order, not by which class came last, so appending could never reliably override.
 const DEFAULT_TRIGGER_CLASSNAME =
-  'bg-canvas-50 border-ink-300 w-32 rounded-md border px-3 py-2 text-sm shadow-xs'
-const DEFAULT_PANEL_CLASSNAME = 'bg-canvas-50 ring-ink-1000/5 w-48 rounded-md shadow-lg ring-1'
+  'bg-surface border-line w-32 rounded-field border px-3 py-2 text-small shadow-xs'
+const DEFAULT_PANEL_CLASSNAME = 'bg-surface ring-line w-48 rounded-field shadow-lg ring-1'
 
 export function SearchableSelect(props: {
   value: string
@@ -80,12 +80,12 @@ export function SearchableSelect(props: {
   const hasSelection = !!(currentSuggestion?.label || value)
 
   return (
-    <Popover className={clsx('relative', parentClassName)}>
+    <Popover className={cn('relative', parentClassName)}>
       {({close}) => (
         <>
           <PopoverButton
             ref={refs.setReference}
-            className={clsx(
+            className={cn(
               'flex items-center justify-between gap-2 text-left focus:outline-hidden',
               triggerClassName ?? DEFAULT_TRIGGER_CLASSNAME,
               className,
@@ -93,17 +93,17 @@ export function SearchableSelect(props: {
           >
             <Row className="min-w-0 items-center gap-2">
               {icon}
-              <span className={clsx('truncate', !hasSelection && 'text-ink-500')}>
+              <span className={cn('truncate', !hasSelection && 'text-fg-subtle')}>
                 {currentSuggestion?.label || value || placeholder || 'Select...'}
               </span>
             </Row>
-            <ChevronDownIcon className="h-4 w-4 shrink-0 text-ink-500" />
+            <ChevronDownIcon className="size-icon-sm shrink-0 text-fg-subtle" />
           </PopoverButton>
 
           <PopoverPanel
             ref={refs.setFloating}
             style={floatingStyles}
-            className={clsx(
+            className={cn(
               'z-30 mt-1 focus:outline-hidden',
               panelClassName ?? DEFAULT_PANEL_CLASSNAME,
             )}
@@ -123,19 +123,19 @@ export function SearchableSelect(props: {
               <div className="max-h-48 space-y-1 overflow-auto">
                 {showClear && (
                   <button
-                    className="hover:bg-primary-100 flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm"
+                    className="hover:bg-accent-soft flex w-full items-center gap-2 rounded-detail px-2 py-1.5 text-left text-small"
                     onClick={() => pick('', close)}
                   >
-                    <XMarkIcon className="h-4 w-4 text-ink-400" />
+                    <XMarkIcon className="size-icon-sm text-fg-subtle" />
                     <span>{clearLabel}</span>
                   </button>
                 )}
                 {filteredSuggestions.map((suggestion) => (
                   <button
                     key={suggestion.id}
-                    className={clsx(
-                      'hover:bg-primary-100 flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm',
-                      value === suggestion.id && 'bg-primary-50',
+                    className={cn(
+                      'hover:bg-accent-soft flex w-full items-center gap-2 rounded-detail px-2 py-1.5 text-left text-small',
+                      value === suggestion.id && 'bg-accent-soft',
                     )}
                     onClick={() => pick(suggestion.id, close)}
                   >
@@ -145,7 +145,7 @@ export function SearchableSelect(props: {
                 ))}
                 {showCustom && (
                   <button
-                    className="hover:bg-primary-100 flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm"
+                    className="hover:bg-accent-soft flex w-full items-center gap-2 rounded-detail px-2 py-1.5 text-left text-small"
                     onClick={() => pick(query, close)}
                   >
                     Add custom: "{query}"

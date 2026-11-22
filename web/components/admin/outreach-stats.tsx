@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {
   outcomeRate,
   OUTREACH_SEND_KIND_LABELS,
@@ -9,6 +8,7 @@ import {
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The columns, in the order the funnel runs: they wrote back, then they used it, then someone used it
@@ -64,16 +64,16 @@ export function OutreachStats() {
   return (
     <Col className={'gap-2'}>
       <Row className={'items-baseline gap-3'}>
-        <div className={'text-ink-800 text-lg'}>How it turns out</div>
-        <div className={'text-ink-500 text-sm'}>
+        <div className={'text-fg text-lead'}>How it turns out</div>
+        <div className={'text-fg-subtle text-small'}>
           {written.members} of {total.members} members written to
           {excluded?.members ? ` · ${excluded.members} excluded` : ''}
         </div>
       </Row>
 
       <div className={'overflow-x-auto'}>
-        <table className={'w-full min-w-176 text-sm'}>
-          <thead className={'text-ink-400 text-left text-xs uppercase'}>
+        <table className={'w-full min-w-176 text-small'}>
+          <thead className={'text-fg-subtle text-left text-caption uppercase'}>
             <tr>
               <th className={'py-1 pr-3 font-normal'}>Stage</th>
               <th className={'py-1 pr-3 font-normal'}>Members</th>
@@ -112,7 +112,7 @@ export function OutreachStats() {
             <tbody>
               <tr>
                 <td
-                  className={'text-ink-400 pt-4 pb-1 text-xs uppercase'}
+                  className={'text-fg-subtle pt-4 pb-1 text-caption uppercase'}
                   colSpan={COLUMNS.length + 2}
                 >
                   Automated sends
@@ -130,7 +130,7 @@ export function OutreachStats() {
         </table>
       </div>
 
-      <div className={'text-ink-400 text-xs'}>
+      <div className={'text-fg-subtle text-caption'}>
         Every rate is lifetime behaviour, not behaviour since the stage was set — a stage carries no
         timestamp of when it began. Percentages are of that row’s members; hover a heading for what
         it counts.
@@ -149,12 +149,12 @@ function OutcomeRow(props: {
   const {label, note, outcomes, bold, dim} = props
 
   return (
-    <tr className={clsx('border-canvas-100 border-t', dim && 'text-ink-400')}>
-      <td className={clsx('py-1.5 pr-3 whitespace-nowrap', bold && 'text-ink-900 font-medium')}>
+    <tr className={cn('border-line border-t', dim && 'text-fg-subtle')}>
+      <td className={cn('py-1.5 pr-3 whitespace-nowrap', bold && 'text-fg font-medium')}>
         {label}
-        {note && <span className={'text-ink-400 ml-2 text-xs normal-case'}>{note}</span>}
+        {note && <span className={'text-fg-subtle ml-2 text-caption normal-case'}>{note}</span>}
       </td>
-      <td className={clsx('py-1.5 pr-3', bold && 'font-medium')}>{outcomes.members}</td>
+      <td className={cn('py-1.5 pr-3', bold && 'font-medium')}>{outcomes.members}</td>
       {COLUMNS.map((c) => (
         <RateCell key={c.key} n={outcomes[c.key]} total={outcomes.members} />
       ))}
@@ -168,10 +168,8 @@ function RateCell(props: {n: number; total: number}) {
 
   return (
     <td className={'py-1.5 pr-3 whitespace-nowrap'} title={`${n} of ${total}`}>
-      <span className={clsx(n === 0 ? 'text-ink-300' : 'text-ink-900')}>
-        {outcomeRate(n, total)}%
-      </span>
-      <span className={'text-ink-400 ml-1 text-xs'}>{n}</span>
+      <span className={cn(n === 0 ? 'text-fg-subtle' : 'text-fg')}>{outcomeRate(n, total)}%</span>
+      <span className={'text-fg-subtle ml-1 text-caption'}>{n}</span>
     </td>
   )
 }

@@ -1,9 +1,9 @@
 import {StarIcon as StarOutline} from '@heroicons/react/24/outline'
 import {StarIcon as StarSolid} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {useState} from 'react'
+import {cn} from 'web/lib/util/cn'
 
-const SIZES = {sm: 'h-3.5 w-3.5', md: 'h-5 w-5', lg: 'h-7 w-7'} as const
+const SIZES = {sm: 'size-icon-xs', md: 'size-icon', lg: 'size-icon-lg'} as const
 
 /** Read-only rating on a published testimonial. */
 export function RatingStars({
@@ -17,12 +17,12 @@ export function RatingStars({
 }) {
   return (
     // One label for the group rather than five icons the screen reader has to count.
-    <div className={clsx('flex gap-0.5', className)} role="img" aria-label={`${rating} out of 5`}>
+    <div className={cn('flex gap-0.5', className)} role="img" aria-label={`${rating} out of 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <StarSolid
           key={n}
           aria-hidden
-          className={clsx(SIZES[size], n <= rating ? 'text-primary-700' : 'text-canvas-300')}
+          className={cn(SIZES[size], n <= rating ? 'text-accent-fg' : 'text-fg-inverse')}
         />
       ))}
     </div>
@@ -67,14 +67,14 @@ export function RatingStarsInput({
             onFocus={() => setHovered(n)}
             onBlur={() => setHovered(null)}
             onClick={() => onChange(value === n ? null : n)}
-            className={clsx(
-              'rounded-md p-0.5 transition-transform duration-100',
-              'focus-visible:ring-primary-500 focus-visible:outline-hidden focus-visible:ring-2',
+            className={cn(
+              'rounded-field p-0.5 transition-transform duration-100',
+              'focus-visible:ring-focus focus-visible:outline-hidden focus-visible:ring-2',
               filled ? 'scale-105' : 'hover:scale-105',
             )}
           >
             <Icon
-              className={clsx(SIZES[size], filled ? 'text-primary-700' : 'text-canvas-400')}
+              className={cn(SIZES[size], filled ? 'text-accent-fg' : 'text-fg-inverse')}
               aria-hidden
             />
           </button>

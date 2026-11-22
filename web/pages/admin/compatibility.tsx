@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {CompatibilityRankingEntry} from 'common/api/types'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {Profile} from 'common/profiles/profile'
@@ -18,6 +17,7 @@ import {Title} from 'web/components/widgets/title'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {api} from 'web/lib/api'
+import {cn} from 'web/lib/util/cn'
 
 type PickedUser = {id: string; name: string; username: string; avatarUrl?: string | null}
 
@@ -38,7 +38,7 @@ export default function AdminCompatibilityPage() {
     <PageBase trackPageView={false} className="p-4 sm:p-6">
       <NoSEO />
       <Title>Compatibility ranking</Title>
-      <p className="text-ink-600 -mt-2 mb-4 text-sm">
+      <p className="text-fg-muted -mt-2 mb-4 text-small">
         The {LIMIT} people the Compatible sort would show this member first, in that order: by the
         low end of the likely range, the point estimate breaking ties. Every stored pair counts,
         including members not currently looking for matches.
@@ -61,7 +61,7 @@ function UserPicker(props: {picked: PickedUser | null; setPicked: (u: PickedUser
   )
 
   return (
-    <Col className="border-canvas-200 gap-3 rounded-lg border p-4">
+    <Col className="border-line gap-3 rounded-field border p-4">
       {picked ? (
         <Row className="items-center gap-3">
           <Avatar username={picked.username} avatarUrl={picked.avatarUrl} size="sm" noLink />
@@ -69,13 +69,13 @@ function UserPicker(props: {picked: PickedUser | null; setPicked: (u: PickedUser
             <Link
               href={`/${picked.username}`}
               target="_blank"
-              className={clsx(linkClass, 'truncate font-medium')}
+              className={cn('truncate font-medium', linkClass)}
             >
               {picked.name}
             </Link>
-            <div className="text-ink-500 truncate text-sm">@{picked.username}</div>
+            <div className="text-fg-subtle truncate text-small">@{picked.username}</div>
           </div>
-          <Button color="gray-outline" size="xs" onClick={() => setPicked(null)}>
+          <Button color="secondary" size="xs" onClick={() => setPicked(null)}>
             Change
           </Button>
         </Row>
@@ -91,19 +91,19 @@ function UserPicker(props: {picked: PickedUser | null; setPicked: (u: PickedUser
           {query.length >= 2 && (
             <Col className="gap-1">
               {(matches ?? []).length === 0 ? (
-                <div className="text-ink-500 text-sm">
+                <div className="text-fg-subtle text-small">
                   {matches ? 'Nobody by that name.' : 'Searching…'}
                 </div>
               ) : (
                 (matches ?? []).map((u) => (
                   <button
                     key={u.id}
-                    className="hover:bg-canvas-100 flex items-center gap-3 rounded-sm p-2 text-left"
+                    className="hover:bg-page flex items-center gap-3 rounded-detail p-2 text-left"
                     onClick={() => setPicked(u)}
                   >
                     <Avatar username={u.username} avatarUrl={u.avatarUrl} size="xs" noLink />
                     <span className="font-medium">{u.name}</span>
-                    <span className="text-ink-500 text-sm">@{u.username}</span>
+                    <span className="text-fg-subtle text-small">@{u.username}</span>
                   </button>
                 ))
               )}
@@ -155,10 +155,10 @@ function Ranking(props: {picked: PickedUser}) {
     setOpenFor(entry)
   }
 
-  if (!entries) return <p className="text-ink-500 text-sm">Loading…</p>
+  if (!entries) return <p className="text-fg-subtle text-small">Loading…</p>
   if (entries.length === 0) {
     return (
-      <p className="text-ink-500 text-sm">
+      <p className="text-fg-subtle text-small">
         No stored pairs for {picked.name}. Either every pair hits a dealbreaker, or the cache has
         not been rebuilt since they joined.
       </p>
@@ -169,7 +169,7 @@ function Ranking(props: {picked: PickedUser}) {
 
   return (
     <Col className="gap-1">
-      <div className="text-ink-400 font-dm-sans grid grid-cols-[2rem_1fr_7rem_7rem_5rem_6rem] items-center gap-3 px-2 text-[11px] uppercase tracking-wider">
+      <div className="text-fg-subtle font-dm-sans grid grid-cols-[2rem_1fr_7rem_7rem_5rem_6rem] items-center gap-3 px-2 text-caption uppercase tracking-wider">
         <span>#</span>
         <span>Member</span>
         <span className="text-right">Overall</span>
@@ -180,16 +180,16 @@ function Ranking(props: {picked: PickedUser}) {
       {entries.map((entry, i) => (
         <div
           key={entry.userId}
-          className="border-canvas-200 grid grid-cols-[2rem_1fr_7rem_7rem_5rem_6rem] items-center gap-3 rounded-sm border px-2 py-1.5"
+          className="border-line grid grid-cols-[2rem_1fr_7rem_7rem_5rem_6rem] items-center gap-3 rounded-detail border px-2 py-1.5"
           data-testid="compatibility-ranking-row"
         >
-          <span className="text-ink-400 tabular-nums">{i + 1}</span>
+          <span className="text-fg-subtle tabular-nums">{i + 1}</span>
           <Row className="min-w-0 items-center gap-2">
             <Avatar username={entry.username} avatarUrl={entry.avatarUrl} size="xs" noLink />
             <Link
               href={`/${entry.username}`}
               target="_blank"
-              className={clsx(linkClass, 'truncate font-medium')}
+              className={cn('truncate font-medium', linkClass)}
             >
               {entry.name}
             </Link>
@@ -198,13 +198,13 @@ function Ranking(props: {picked: PickedUser}) {
           {entry.prompt ? (
             <ScoreCell score={entry.prompt.score} low={entry.prompt.low} high={entry.prompt.high} />
           ) : (
-            <span className="text-ink-400 text-right text-sm">—</span>
+            <span className="text-fg-subtle text-right text-small">—</span>
           )}
-          <span className="text-ink-600 text-right text-sm tabular-nums">
+          <span className="text-fg-muted text-right text-small tabular-nums">
             {entry.sharedAnswers ?? 0}
           </span>
           <Button
-            color="gray-outline"
+            color="secondary"
             size="2xs"
             loading={loading === entry.userId}
             disabled={!viewerProfile}
@@ -231,10 +231,10 @@ function ScoreCell(props: {score: number; low?: number; high?: number}) {
   const {score, low, high} = props
   const pct = (v: number) => Math.round(v * 100)
   return (
-    <span className="text-right text-sm tabular-nums">
-      <span className="text-ink-900 font-medium">{pct(score)}%</span>
+    <span className="text-right text-small tabular-nums">
+      <span className="text-fg font-medium">{pct(score)}%</span>
       {low != null && high != null && (
-        <span className="text-ink-400 text-xs">
+        <span className="text-fg-subtle text-caption">
           {' '}
           {pct(low)}–{pct(high)}
         </span>

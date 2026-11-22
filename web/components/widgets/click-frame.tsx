@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {forwardRef, MouseEventHandler} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 /**
  *  A clickable container that can include buttons and links that work like you want.
@@ -18,7 +18,7 @@ export const ClickFrame = forwardRef(
 
     return (
       <div
-        className={clsx('stop-prop cursor-pointer', className)}
+        className={cn('stop-prop cursor-pointer', className)}
         tabIndex={-1}
         onClick={onClick}
         ref={ref}

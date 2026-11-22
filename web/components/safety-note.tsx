@@ -1,10 +1,10 @@
 import {ShieldCheckIcon, XMarkIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {defaultLocale} from 'common/constants'
 import Link from 'next/link'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {useLocale, useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The in-product pointers to `/safety`.
@@ -66,8 +66,8 @@ export function SafetyLink({
     <Link
       href={href}
       onClick={() => track('click safety link', {source})}
-      className={clsx(
-        'text-primary-700 hover:text-primary-800 hover:underline underline-offset-4',
+      className={cn(
+        'text-accent-fg hover:text-accent-fg hover:underline underline-offset-4',
         className,
       )}
     >
@@ -92,9 +92,9 @@ export function ConversationSafetyTip({className}: {className?: string}) {
 
   return (
     <div
-      className={clsx(
-        'relative rounded-xl border border-primary-200/60 bg-primary-50/60 px-3.5 py-3 pr-9',
-        'dark:border-primary-800/30 dark:bg-primary-950/20',
+      className={cn(
+        'relative rounded-card border border-accent/60 bg-accent-soft/60 px-3.5 py-3 pr-9',
+        'dark:border-accent/30 dark:bg-surface-inverse/20',
         className,
       )}
     >
@@ -104,13 +104,13 @@ export function ConversationSafetyTip({className}: {className?: string}) {
           track('dismiss safety tip')
         }}
         aria-label={t('common.dismiss', 'Dismiss')}
-        className="absolute right-1.5 top-1.5 rounded-full p-1.5 text-ink-400 transition-colors hover:bg-canvas-100 hover:text-ink-700"
+        className="absolute right-1.5 top-1.5 rounded-full p-1.5 text-fg-subtle transition-colors hover:bg-page hover:text-fg-muted"
       >
-        <XMarkIcon className="h-4 w-4" />
+        <XMarkIcon className="size-icon-sm" />
       </button>
       <div className="flex items-start gap-2.5">
-        <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-700" />
-        <p className="text-xs leading-relaxed text-ink-700">
+        <ShieldCheckIcon className="mt-0.5 size-icon-sm shrink-0 text-accent-fg" />
+        <p className="text-caption leading-relaxed text-fg-muted">
           {t(
             'safety.tip.new_conversation',
             'New conversation? Keep it on Compass until you trust them, get on a video call before you meet, and never send money — however good the reason sounds.',

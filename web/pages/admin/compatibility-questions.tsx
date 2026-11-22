@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {PromptDegeneracy} from 'common/api/types'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {presentCompatibilityCategories} from 'common/profiles/compatibility-categories'
@@ -21,6 +20,7 @@ import {Title} from 'web/components/widgets/title'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {api} from 'web/lib/api'
+import {cn} from 'web/lib/util/cn'
 
 /** Below this many answers a share is noise — 1 answer is always 100% — so it is shown greyed. */
 const MIN_MEANINGFUL_ANSWERS = 20
@@ -142,9 +142,9 @@ export default function AdminCompatibilityQuestions() {
   return (
     <PageBase className="p-2 sm:pt-0">
       <NoSEO />
-      <Col className="text-ink-900 mx-4 my-4 gap-4">
+      <Col className="text-fg mx-4 my-4 gap-4">
         <Title>Compatibility question degeneration</Title>
-        <p className="text-ink-600 max-w-3xl text-sm">
+        <p className="text-fg-muted max-w-3xl text-small">
           A prompt only contributes to a compatibility score when two people answer it differently.
           These are the two independent ways that stops happening: everyone describing themselves
           the same way, and everyone accepting the same set in a partner. They fail separately — a
@@ -167,7 +167,7 @@ export default function AdminCompatibilityQuestions() {
             value={query}
             placeholder="Search questions and options"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
-            className="h-10 w-64"
+            className="w-64"
             searchIcon
           />
           <CompatibilityCategoryFilter
@@ -175,31 +175,25 @@ export default function AdminCompatibilityQuestions() {
             setCategory={setCategory}
             categories={categories}
           />
-          <span className="text-ink-500 text-sm">
+          <span className="text-fg-subtle text-small">
             {visible.length} of {questions.length}
           </span>
-          <Button
-            size="xs"
-            color="gray-outline"
-            disabled={busy}
-            onClick={rebuild}
-            className="ml-auto"
-          >
+          <Button size="xs" color="secondary" disabled={busy} onClick={rebuild} className="ml-auto">
             Rebuild all pair scores
           </Button>
         </Row>
 
         {deletedSinceRebuild && (
-          <div className="border-amber-400 bg-amber-50 rounded-lg border px-3 py-2 text-sm text-amber-900">
+          <div className="border-warning bg-warning-soft rounded-field border px-3 py-2 text-small text-warning-fg">
             Questions were deleted this session. Cached pair scores still include the answers that
             went with them — rebuild when you are done making changes.
           </div>
         )}
 
-        {message && <div className="text-sm text-teal-600">{message}</div>}
-        {error && <div className="text-error text-sm">{error}</div>}
+        {message && <div className="text-small text-success-fg">{message}</div>}
+        {error && <div className="text-danger-fg text-small">{error}</div>}
 
-        {!data && <div className="text-ink-500 text-sm">Loading…</div>}
+        {!data && <div className="text-fg-subtle text-small">Loading…</div>}
 
         <Col className="gap-1">
           {visible.map((prompt) => (
@@ -233,16 +227,16 @@ function PromptRow(props: {prompt: PromptDegeneracy; busy: boolean; onDelete: ()
           : topPrefs.map((i) => options[i] ?? `#${i}`).join(' · ')
 
   return (
-    <Col className="border-canvas-300 gap-1.5 rounded-lg border px-3 py-2">
+    <Col className="border-line gap-1.5 rounded-field border px-3 py-2">
       <Row className="items-baseline gap-2">
         {/* The stored id, because every other artefact refers to a prompt by it — the candidate
             sheet's `source_ids`, the delete endpoint, a hand-written SQL check. Selectable and in
             tabular numerals so a column of them can be scanned and copied. */}
-        <span className="text-ink-400 shrink-0 select-all font-mono text-xs tabular-nums">
+        <span className="text-fg-subtle shrink-0 select-all font-mono text-caption tabular-nums">
           #{prompt.id}
         </span>
         <span className="font-medium">{prompt.question}</span>
-        <span className="text-ink-500 shrink-0 text-xs">
+        <span className="text-fg-subtle shrink-0 text-caption">
           {answerCount} {answerCount === 1 ? 'answer' : 'answers'}
         </span>
         {/* The same pill members see, rather than the raw stored value: a category that reads
@@ -250,7 +244,7 @@ function PromptRow(props: {prompt: PromptDegeneracy; busy: boolean; onDelete: ()
         {prompt.category && <CompatibilityCategoryTag category={prompt.category} />}
         <Button
           size="2xs"
-          color="red-outline"
+          color="danger-outline"
           disabled={busy}
           onClick={onDelete}
           className="ml-auto shrink-0"
@@ -278,7 +272,7 @@ function PromptRow(props: {prompt: PromptDegeneracy; busy: boolean; onDelete: ()
 
 function Metric(props: {label: string; value: string | null; count: number; total: number}) {
   const {label, value, count, total} = props
-  if (value == null) return <span className="text-ink-400 text-sm">{label}: no answers</span>
+  if (value == null) return <span className="text-fg-subtle text-small">{label}: no answers</span>
 
   const fraction = share(count, total)
   // Greyed rather than hidden below the threshold: a 100% share off four answers is still the only
@@ -286,26 +280,26 @@ function Metric(props: {label: string; value: string | null; count: number; tota
   const provisional = total < MIN_MEANINGFUL_ANSWERS
 
   return (
-    <Row className="items-baseline gap-1.5 text-sm">
-      <span className="text-ink-500">{label}:</span>
+    <Row className="items-baseline gap-1.5 text-small">
+      <span className="text-fg-subtle">{label}:</span>
       <span
-        className={clsx(
+        className={cn(
           'font-medium tabular-nums',
           provisional
-            ? 'text-ink-400'
+            ? 'text-fg-subtle'
             : fraction >= DEGENERATE
-              ? 'text-scarlet-600'
+              ? 'text-danger-fg'
               : fraction >= CONCERNING
-                ? 'text-amber-600'
-                : 'text-ink-700',
+                ? 'text-warning-fg'
+                : 'text-fg-muted',
         )}
       >
         {formatPercent(fraction)}
       </span>
-      <span className="text-ink-500">
+      <span className="text-fg-subtle">
         ({count}/{total})
       </span>
-      <span className="text-ink-700">{value}</span>
+      <span className="text-fg-muted">{value}</span>
     </Row>
   )
 }

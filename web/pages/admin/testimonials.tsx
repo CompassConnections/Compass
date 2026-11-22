@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {
   MAX_MODERATOR_NOTE_LENGTH,
@@ -21,6 +20,7 @@ import {Input} from 'web/components/widgets/input'
 import {useAdminOrMod} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {api} from 'web/lib/api'
+import {cn} from 'web/lib/util/cn'
 
 // Pending first: it is the only group that represents work owed. Rejected last, because it is an
 // archive rather than a queue.
@@ -63,25 +63,27 @@ export default function AdminTestimonials() {
   return (
     <PageBase className="col-span-10 p-2 sm:pt-0">
       <NoSEO />
-      <Col className="text-ink-900 mx-4 my-4 gap-8">
+      <Col className="text-fg mx-4 my-4 gap-8">
         <Col className="gap-1">
           <Row className="items-baseline gap-3">
-            <div className="text-primary-700 text-2xl">Testimonials</div>
-            <div className="text-ink-500 text-sm">{rows.length} total</div>
-            <button className="text-ink-500 text-xs underline" onClick={refresh}>
+            <div className="text-accent-fg text-title">Testimonials</div>
+            <div className="text-fg-subtle text-small">{rows.length} total</div>
+            <button className="text-fg-subtle text-caption underline" onClick={refresh}>
               refresh
             </button>
           </Row>
-          <div className="text-ink-500 text-sm">
+          <div className="text-fg-subtle text-small">
             Everything ever submitted. The same approve and reject buttons also sit on{' '}
-            <a className="text-primary-700 underline" href="/testimonials">
+            <a className="text-accent-fg underline" href="/testimonials">
               /testimonials
             </a>
             , which is usually the faster place to clear the queue.
           </div>
         </Col>
 
-        {rows.length === 0 && <div className="text-ink-400 text-sm">Nothing submitted yet.</div>}
+        {rows.length === 0 && (
+          <div className="text-fg-subtle text-small">Nothing submitted yet.</div>
+        )}
 
         {STATUS_ORDER.map((status) => {
           const group = byStatus[status] ?? []
@@ -91,10 +93,10 @@ export default function AdminTestimonials() {
             <Col key={status} className="gap-3">
               <Col className="gap-0.5">
                 <Row className="items-baseline gap-2">
-                  <div className="text-ink-800 text-lg">{TESTIMONIAL_STATUS_LABELS[status]}</div>
-                  <div className="text-ink-400 text-sm tabular-nums">{group.length}</div>
+                  <div className="text-fg text-lead">{TESTIMONIAL_STATUS_LABELS[status]}</div>
+                  <div className="text-fg-subtle text-small tabular-nums">{group.length}</div>
                 </Row>
-                <div className="text-ink-400 text-xs">{GROUP_NOTE[status]}</div>
+                <div className="text-fg-subtle text-caption">{GROUP_NOTE[status]}</div>
               </Col>
 
               <div className="columns-1 gap-5 lg:columns-2 xl:columns-3">
@@ -103,7 +105,7 @@ export default function AdminTestimonials() {
                     <TestimonialCard
                       testimonial={row}
                       // A rejected or taken-down card should not look publishable at a glance.
-                      className={clsx(
+                      className={cn(
                         (row.status === 'rejected' || row.status === 'hidden') && 'opacity-60',
                       )}
                     >
@@ -143,8 +145,8 @@ function ModeratorNotes({
   const [rank, setRank] = useState(row.featuredRank === null ? '' : String(row.featuredRank))
 
   return (
-    <Col className="border-canvas-200/70 mt-3 gap-2 border-t border-dashed pt-3">
-      <div className="text-ink-400 text-[11px]">
+    <Col className="border-line/70 mt-3 gap-2 border-t border-dashed pt-3">
+      <div className="text-fg-subtle text-caption">
         {row.showAuthor ? 'Public' : 'Anonymous — written by'} {row.authorSnapshot.name}
         {row.authorSnapshot.username ? ` (@${row.authorSnapshot.username})` : ''}
         {row.authorId === null && ' · account deleted'}
@@ -152,7 +154,7 @@ function ModeratorNotes({
 
       <Row className="gap-2">
         <Input
-          className="h-8! flex-1 text-xs!"
+          className="h-8! flex-1 text-caption!"
           maxLength={MAX_MODERATOR_NOTE_LENGTH}
           placeholder="internal note"
           value={note}
@@ -162,7 +164,7 @@ function ModeratorNotes({
           }}
         />
         <Input
-          className="h-8! w-24 text-xs!"
+          className="h-8! text-caption!"
           type="number"
           min={0}
           max={1000}

@@ -1,6 +1,5 @@
 import {CheckIcon, XMarkIcon} from '@heroicons/react/24/outline'
 import {UserIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {QuestionWithStats} from 'common/api/types'
 import {Row as rowFor} from 'common/supabase/utils'
 import {Fragment} from 'react'
@@ -8,6 +7,7 @@ import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {Linkify} from 'web/components/widgets/linkify'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {IMPORTANCE_CHOICES} from './answer-compatibility-question-content'
 
@@ -21,25 +21,25 @@ export type ComparedSide = {
 }
 
 const headerClass = 'items-start gap-1.5 row-start-1 min-w-0 self-end pb-2 border-b'
-const labelClass = 'font-dm-sans text-[10px] uppercase tracking-[0.14em] sm:text-[11px] truncate'
+const labelClass = 'font-dm-sans text-caption uppercase tracking-[0.14em] sm:text-caption truncate'
 const cellClass =
-  'flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2.5 text-left text-[13px] sm:text-sm'
-const markerClass = 'flex h-4 w-4 shrink-0 items-center justify-center border-2'
+  'flex min-w-0 items-center gap-2 rounded-card border px-2.5 py-2.5 text-left text-small sm:text-small'
+const markerClass = 'flex size-icon-sm shrink-0 items-center justify-center border-2'
 
 // Amber is you, sage is them — the same pairing as "Your answer" / "Accept from them" on the answer
 // screen. Both ramps invert with the theme, so one set of classes works in light and dark.
 const TONES = {
   mine: {
-    text: 'text-primary-700',
-    rule: 'border-primary-500/40',
-    cell: 'border-primary-500 bg-primary-100 text-primary-900',
-    marker: 'border-primary-500 bg-primary-500 text-white',
+    text: 'text-accent-fg',
+    rule: 'border-accent/40',
+    cell: 'border-accent bg-accent-soft text-fg',
+    marker: 'border-accent bg-accent text-fg-inverse',
   },
   theirs: {
-    text: 'text-green-500',
-    rule: 'border-green-500/40',
-    cell: 'border-green-500 bg-green-200 text-green-800',
-    marker: 'border-green-500 bg-green-500 text-white',
+    text: 'text-success-fg',
+    rule: 'border-success/40',
+    cell: 'border-success bg-success-soft text-success-fg',
+    marker: 'border-success bg-success text-fg-inverse',
   },
 }
 type Tone = (typeof TONES)[keyof typeof TONES]
@@ -68,9 +68,9 @@ export function AnswerComparison(props: {
   return (
     <Col className="gap-2">
       <Legend compared={compared} />
-      <div className="border-canvas-200 bg-canvas-100 rounded-2xl border p-2 sm:p-3">
+      <div className="border-line bg-page rounded-card border p-2 sm:p-3">
         <div
-          className={clsx(
+          className={cn(
             'grid items-stretch gap-x-2 gap-y-2 sm:gap-x-3',
             compared ? 'grid-cols-2' : 'grid-cols-1',
           )}
@@ -80,27 +80,27 @@ export function AnswerComparison(props: {
             const other = compared ? sides[1 - col] : undefined
             const accepted = other?.answer.pref_choices?.includes(side.answer.multiple_choice)
             return (
-              <Col key={col} style={{gridColumn: col + 1}} className={clsx(headerClass, tone.rule)}>
+              <Col key={col} style={{gridColumn: col + 1}} className={cn(tone.rule, headerClass)}>
                 <Row className="min-w-0 items-center gap-1.5">
-                  <UserIcon className={clsx('h-3.5 w-3.5 shrink-0', tone.text)} />
-                  <span className={clsx(labelClass, tone.text)}>
+                  <UserIcon className={cn('size-icon-xs shrink-0', tone.text)} />
+                  <span className={cn(tone.text, labelClass)}>
                     {side.isYou ? t('answers.comparison.you', 'You') : side.name}
                   </span>
                 </Row>
-                <span className="text-ink-500 text-xs">
+                <span className="text-fg-subtle text-caption">
                   <ImportanceLabel importance={side.answer.importance} />
                 </span>
                 {other && (
                   <Row
-                    className={clsx(
-                      'items-center gap-1 text-xs',
-                      accepted ? 'text-ink-600' : 'text-red-700',
+                    className={cn(
+                      'items-center gap-1 text-caption',
+                      accepted ? 'text-fg-muted' : 'text-danger-fg',
                     )}
                   >
                     {accepted ? (
-                      <CheckIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+                      <CheckIcon className="size-icon-xs shrink-0" strokeWidth={2.5} />
                     ) : (
-                      <XMarkIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+                      <XMarkIcon className="size-icon-xs shrink-0" strokeWidth={2.5} />
                     )}
                     <span className="min-w-0">
                       {accepted
@@ -136,37 +136,37 @@ export function AnswerComparison(props: {
                   <div
                     key={col}
                     style={{gridRow: row + 2, gridColumn: col + 1}}
-                    className={clsx(
-                      cellClass,
+                    className={cn(
                       isAnswer
-                        ? clsx(tone.cell, 'font-medium')
+                        ? cn(tone.cell, 'font-medium')
                         : isAccepted
-                          ? 'border-canvas-200 bg-canvas-50 text-ink-800'
-                          : 'border-canvas-200/60 text-ink-400',
+                          ? 'border-line bg-surface text-fg'
+                          : 'border-line/60 text-fg-subtle',
                       compared &&
                         isAnswer &&
                         !isAccepted &&
-                        'border-dashed border-red-500/70! ring-1 ring-red-500/40',
+                        'border-dashed border-danger/70! ring-1 ring-danger/40',
+                      cellClass,
                     )}
                   >
                     <span
-                      className={clsx(
-                        markerClass,
+                      className={cn(
                         'rounded-full',
-                        isAnswer ? tone.marker : 'border-ink-300',
+                        isAnswer ? tone.marker : 'border-line',
+                        markerClass,
                       )}
                     >
-                      {isAnswer && <span className="bg-canvas-50 h-1.5 w-1.5 rounded-full" />}
+                      {isAnswer && <span className="bg-surface size-1.5 rounded-full" />}
                     </span>
                     <span className="min-w-0 flex-1 wrap-break-word">{label}</span>
                     <span
-                      className={clsx(
+                      className={cn(
+                        'rounded-detail',
+                        isAccepted ? judgeTone.marker : 'border-line',
                         markerClass,
-                        'rounded-[3px]',
-                        isAccepted ? judgeTone.marker : 'border-ink-300',
                       )}
                     >
-                      {isAccepted && <CheckIcon className="h-2.5 w-2.5" strokeWidth={3.5} />}
+                      {isAccepted && <CheckIcon className="size-2.5" strokeWidth={3.5} />}
                     </span>
                   </div>
                 )
@@ -192,18 +192,21 @@ function Legend(props: {compared: boolean}) {
   const {compared} = props
   const t = useT()
   return (
-    <Row className="text-ink-500 flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+    <Row className="text-fg-subtle flex-wrap items-center gap-x-4 gap-y-1 text-caption">
       <Row className="items-center gap-1.5">
-        <span className={clsx(markerClass, 'border-ink-500 bg-ink-500 rounded-full')}>
-          <span className="bg-canvas-50 h-1.5 w-1.5 rounded-full" />
+        <span className={cn('border-line-strong bg-surface-sunken rounded-full', markerClass)}>
+          <span className="bg-surface size-1.5 rounded-full" />
         </span>
         {t('answers.comparison.legend_answer', 'Answer')}
       </Row>
       <Row className="items-center gap-1.5">
         <span
-          className={clsx(markerClass, 'border-ink-500 bg-ink-500 text-canvas-50 rounded-[3px]')}
+          className={cn(
+            'border-line-strong bg-surface-sunken text-fg-inverse rounded-detail',
+            markerClass,
+          )}
         >
-          <CheckIcon className="h-2.5 w-2.5" strokeWidth={3.5} />
+          <CheckIcon className="size-2.5" strokeWidth={3.5} />
         </span>
         {compared
           ? t('answers.comparison.legend_accepted_by_other', 'Accepted by the other person')
@@ -230,24 +233,18 @@ function ComparisonNotes(props: {sides: ComparedSide[]; tones: Tone[]}) {
 
   return (
     <Col className="mt-3 gap-3">
-      <span className={clsx(labelClass, 'text-ink-500')}>
+      <span className={cn('text-fg-subtle', labelClass)}>
         {t('answers.comparison.notes', 'Thoughts')}
       </span>
       {withNotes.map(({side, tone}, i) => (
-        <Col
-          key={i}
-          className="border-canvas-200 bg-canvas-100 gap-1 rounded-xl border px-3 py-2.5"
-        >
+        <Col key={i} className="border-line bg-page gap-1 rounded-card border px-3 py-2.5">
           <Row className="items-center gap-1.5">
-            <UserIcon className={clsx('h-3 w-3 shrink-0', tone.text)} />
-            <span className={clsx(labelClass, tone.text)}>
+            <UserIcon className={cn('size-icon-xs shrink-0', tone.text)} />
+            <span className={cn(tone.text, labelClass)}>
               {side.isYou ? t('answers.comparison.you', 'You') : side.name}
             </span>
           </Row>
-          <div
-            className="font-heading text-ink-700 whitespace-pre-line italic"
-            style={{fontSize: '15px', lineHeight: '1.55'}}
-          >
+          <div className="text-body font-heading text-fg-muted whitespace-pre-line italic">
             <Linkify text={`“${side.answer.explanation!.trim()}”`} />
           </div>
         </Col>

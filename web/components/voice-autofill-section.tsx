@@ -5,7 +5,6 @@ import {
   PlayIcon,
   StopIcon,
 } from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {useEffect, useState} from 'react'
 import Textarea from 'react-expanding-textarea'
 import {Button} from 'web/components/buttons/button'
@@ -14,6 +13,7 @@ import {Row} from 'web/components/layout/row'
 import {AudioPlayer} from 'web/components/widgets/audio-player'
 import {useAudioRecorder} from 'web/hooks/use-audio-recorder'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {
   clearPendingRecording,
   loadPendingRecording,
@@ -163,21 +163,21 @@ export function VoiceAutofillSection(props: {
           <Col className="gap-4 sm:flex-row sm:items-center">
             {/* A keyline, not a ringed card. These are talking points beside the mic, not a panel of
                 their own — and the page has no other boxes left to be consistent with. */}
-            <div className="border-canvas-300 flex-1 border-l pl-4">
-              <p className="text-ink-800 text-sm">
+            <div className="border-line flex-1 border-l pl-4">
+              <p className="text-fg text-small">
                 {t('profile.voice.prompts.title', 'Talk freely, or use these as a starting point:')}
               </p>
-              <ul className="mt-2 space-y-1 text-sm text-ink-700">
+              <ul className="mt-2 space-y-1 text-small text-fg-muted">
                 {talkingPoints.map((point) => (
                   <li key={point} className="flex gap-2">
-                    <span aria-hidden className="text-primary-700">
+                    <span aria-hidden className="text-accent-fg">
                       •
                     </span>
                     <span>{point}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-xs text-ink-600">
+              <p className="mt-3 text-caption text-fg-muted">
                 {t(
                   'profile.voice.prompts.footer',
                   'No need to be polished — we clean up the ums and false starts. Skip anything you would rather not share.',
@@ -187,12 +187,12 @@ export function VoiceAutofillSection(props: {
 
             {!blob && (
               <Col className="shrink-0 items-center gap-2 sm:w-48">
-                <div className="relative flex h-28 w-28 items-center justify-center">
+                <div className="relative flex size-28 items-center justify-center">
                   {isRecording && !isPaused && (
                     <>
                       <span
                         aria-hidden
-                        className="absolute h-20 w-20 rounded-full bg-primary-500/15 will-change-transform"
+                        className="absolute size-20 rounded-full bg-accent/15 will-change-transform"
                         style={{
                           transform: `scale(${1 + level * 1.6})`,
                           opacity: Math.max(0.05, 0.4 - level * 0.25),
@@ -201,7 +201,7 @@ export function VoiceAutofillSection(props: {
                       />
                       <span
                         aria-hidden
-                        className="absolute h-20 w-20 rounded-full bg-primary-500/25 will-change-transform"
+                        className="absolute size-20 rounded-full bg-accent/25 will-change-transform"
                         style={{
                           transform: `scale(${1 + level * 0.85})`,
                           transition: 'transform 140ms ease-out',
@@ -218,30 +218,30 @@ export function VoiceAutofillSection(props: {
                         ? t('profile.voice.stop', 'Stop recording')
                         : t('profile.voice.start', 'Start recording')
                     }
-                    className={clsx(
-                      'relative flex h-20 w-20 items-center justify-center rounded-full text-white shadow-lg transition-transform active:scale-95 disabled:opacity-50',
+                    className={cn(
+                      'relative flex size-20 items-center justify-center rounded-full text-fg-inverse shadow-lg transition-transform active:scale-95 disabled:opacity-50',
                       // `bg-cta`, not `bg-primary-500`: the design system reserves this token for
                       // solid brand-coloured controls because white on primary-500 is only 3.30:1.
-                      'bg-cta hover:bg-cta-hover',
+                      'bg-primary hover:bg-primary-hover',
                     )}
                   >
                     {isRecording ? (
-                      <StopIcon className="h-8 w-8" />
+                      <StopIcon className="size-8" />
                     ) : (
-                      <MicrophoneIcon className="h-9 w-9" />
+                      <MicrophoneIcon className="size-9" />
                     )}
                   </button>
                 </div>
 
                 {isRecording ? (
                   <>
-                    <span className="font-mono text-lg tabular-nums text-ink-900">
+                    <span className="font-mono text-body tabular-nums text-fg">
                       {formatTime(seconds)}
                     </span>
                     <span
-                      className={clsx(
-                        'text-sm',
-                        isPaused ? 'text-ink-600' : 'animate-pulse font-medium text-primary-700',
+                      className={cn(
+                        'text-small',
+                        isPaused ? 'text-fg-muted' : 'animate-pulse font-medium text-accent-fg',
                       )}
                     >
                       {isPaused
@@ -251,26 +251,26 @@ export function VoiceAutofillSection(props: {
                     {/* Wraps rather than overflowing the narrow right-hand column. */}
                     <Row className="flex-wrap justify-center gap-2">
                       <Button
-                        color="gray-outline"
+                        color="secondary"
                         size="sm"
                         onClick={isPaused ? recorder.resume : recorder.pause}
                       >
                         {isPaused ? (
-                          <PlayIcon className="mr-1.5 h-4 w-4" />
+                          <PlayIcon className="mr-1.5 size-icon-sm" />
                         ) : (
-                          <PauseIcon className="mr-1.5 h-4 w-4" />
+                          <PauseIcon className="mr-1.5 size-icon-sm" />
                         )}
                         {isPaused
                           ? t('profile.voice.resume', 'Resume')
                           : t('profile.voice.pause', 'Pause')}
                       </Button>
-                      <Button color="indigo" size="sm" onClick={recorder.stop}>
+                      <Button color="primary" size="sm" onClick={recorder.stop}>
                         {t('profile.voice.done_talking', 'I am done')}
                       </Button>
                     </Row>
                   </>
                 ) : (
-                  <span className="text-center text-sm text-ink-600">
+                  <span className="text-center text-small text-fg-muted">
                     {t('profile.voice.tap_to_record', 'Tap to start recording')}
                   </span>
                 )}
@@ -280,7 +280,7 @@ export function VoiceAutofillSection(props: {
 
           {blob && !isRecording && (
             <Col className="gap-3">
-              <p className="text-sm text-ink-700">
+              <p className="text-small text-fg-muted">
                 {t(
                   'profile.voice.review_recording',
                   'Feel free to listen before we transcribe it — {duration} recorded.',
@@ -289,7 +289,7 @@ export function VoiceAutofillSection(props: {
               {previewUrl && <AudioPlayer key={previewUrl} src={previewUrl} />}
               <Row className="flex-wrap gap-2">
                 <Button
-                  color="indigo"
+                  color="primary"
                   onClick={handleTranscribe}
                   loading={isTranscribing}
                   disabled={busy}
@@ -298,8 +298,8 @@ export function VoiceAutofillSection(props: {
                     ? t('profile.voice.transcribing', 'Transcribing…')
                     : t('profile.voice.transcribe', 'Transcribe my recording')}
                 </Button>
-                <Button color="gray-outline" onClick={startOver} disabled={busy}>
-                  <ArrowPathIcon className="mr-1.5 h-4 w-4" />
+                <Button color="secondary" onClick={startOver} disabled={busy}>
+                  <ArrowPathIcon className="mr-1.5 size-icon-sm" />
                   {t('profile.voice.record_again', 'Record again')}
                 </Button>
               </Row>
@@ -308,7 +308,7 @@ export function VoiceAutofillSection(props: {
         </>
       ) : (
         <Col className="gap-3">
-          <p className="text-sm text-ink-700">
+          <p className="text-small text-fg-muted">
             {t(
               'profile.voice.review_transcript',
               'Here is what we heard. No need to tidy it up — the ums, the false starts, the times you changed your mind mid-sentence are all handled for you, and none of it ends up on your profile. Only worth fixing is what we misheard: names and places are the usual suspects.',
@@ -321,19 +321,19 @@ export function VoiceAutofillSection(props: {
             // the name or city the user just fixed by hand.
             onBlur={() => void savePendingTranscript(transcript)}
             disabled={busy}
-            className="border-canvas-200 bg-canvas-0 text-ink-900 focus:border-primary-500 w-full resize-none rounded-lg border p-3 text-sm leading-relaxed focus:outline-hidden"
+            className="border-line bg-surface text-fg focus:border-accent w-full resize-none rounded-field border p-3 text-small leading-relaxed focus:outline-hidden"
           />
           {isExtracting && (
-            <div className="w-full h-2 bg-canvas-200 rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-surface-sunken rounded-full overflow-hidden">
               <div
-                className="h-full bg-primary-500 transition-all duration-100 ease-linear rounded-full"
+                className="h-full bg-accent transition-all duration-100 ease-linear rounded-full"
                 style={{width: `${Math.min(progress, 100)}%`}}
               />
             </div>
           )}
           <Row className="flex-wrap gap-2">
             <Button
-              color="indigo"
+              color="primary"
               onClick={handleExtract}
               loading={isExtracting}
               disabled={busy || !transcript.trim()}
@@ -342,8 +342,8 @@ export function VoiceAutofillSection(props: {
                 ? t('profile.llm.extract.button_extracting', 'Extracting Profile Data')
                 : t('profile.voice.fill_profile', 'Fill in my profile')}
             </Button>
-            <Button color="gray-outline" onClick={startOver} disabled={busy}>
-              <ArrowPathIcon className="mr-1.5 h-4 w-4" />
+            <Button color="secondary" onClick={startOver} disabled={busy}>
+              <ArrowPathIcon className="mr-1.5 size-icon-sm" />
               {t('profile.voice.record_again', 'Record again')}
             </Button>
           </Row>
@@ -351,7 +351,9 @@ export function VoiceAutofillSection(props: {
       )}
 
       {errorMessage && (
-        <p className="border rounded-xl border-red-900 text-red-600 text-sm p-2">{errorMessage}</p>
+        <p className="border rounded-card border-danger text-danger-fg text-small p-2">
+          {errorMessage}
+        </p>
       )}
     </Col>
   )

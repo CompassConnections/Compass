@@ -1,18 +1,18 @@
-import clsx from 'clsx'
 import {useEffect, useRef} from 'react'
 import FavIconBlack from 'web/components/FavIcon'
+import {cn} from 'web/lib/util/cn'
 
 export type SpinnerSize = 'sm' | 'md' | 'lg'
 
 function getSizeClass(size: SpinnerSize) {
   switch (size) {
     case 'sm':
-      return 'h-4 w-4 border-2'
+      return 'size-icon-sm border-2'
     case 'md':
-      return 'h-6 w-6 border-4'
+      return 'size-icon-lg border-4'
     case 'lg':
     default:
-      return 'h-8 w-8 border-4'
+      return 'size-8 border-4'
   }
 }
 
@@ -23,10 +23,10 @@ export function LoadingIndicator(props: {
 }) {
   const {className, spinnerClassName, size = 'lg'} = props
   return (
-    <div className={clsx('flex items-center justify-center', className)}>
+    <div className={cn('flex items-center justify-center', className)}>
       <div
-        className={clsx(
-          'border-primary-500 inline-block animate-spin rounded-full border-solid border-r-transparent',
+        className={cn(
+          'border-accent inline-block animate-spin rounded-full border-solid border-r-transparent',
           getSizeClass(size),
           spinnerClassName,
         )}
@@ -69,17 +69,17 @@ export function CompassLoadingIndicator(props: {
   }, [])
 
   return (
-    <div className={clsx('flex items-center justify-center mt-8', className)}>
+    <div className={cn('flex items-center justify-center mt-8', className)}>
       <div
         ref={compassRef}
-        className={clsx(
+        className={cn(
           'inline-block transition-transform duration-700 ease-in-out',
           // getSizeClass(size),
           spinnerClassName,
         )}
         role="status"
       >
-        <FavIconBlack className="dark:invert w-20 h-20" />
+        <FavIconBlack className="dark:invert size-20" />
       </div>
     </div>
   )

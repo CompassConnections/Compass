@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {CardSize, DisplayOptions} from 'common/profiles-rendering'
 import {capitalize} from 'lodash'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function CardSizeSelector(props: {
   displayOptions: Partial<DisplayOptions>
@@ -17,7 +17,7 @@ export function CardSizeSelector(props: {
   return (
     <Col className="gap-2">
       <Row className="items-center">
-        <span className="text-ink-600 text-sm">{t('filter.card_size', 'Card size')}</span>
+        <span className="text-fg-muted text-small">{t('filter.card_size', 'Card size')}</span>
       </Row>
       <Row className="gap-2 flex-wrap">
         {sizes.map((size) => {
@@ -25,9 +25,9 @@ export function CardSizeSelector(props: {
           return (
             <button
               key={size}
-              className={clsx(
-                'rounded-xl text-xs border-canvas-300 flex items-center gap-1.5 border px-3 py-2 text-ink-500 transition-colors hover:border-primary-400',
-                isSelected ? 'bg-primary-200' : 'bg-canvas-100',
+              className={cn(
+                'rounded-card text-caption border-line flex items-center gap-1.5 border px-3 py-2 text-fg-subtle transition-colors hover:border-accent',
+                isSelected ? 'bg-accent-soft' : 'bg-page',
               )}
               onClick={() => updateDisplayOptions({cardSize: size})}
             >

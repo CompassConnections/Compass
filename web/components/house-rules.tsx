@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export type HouseRule = {title: string; text: string}
 
@@ -55,23 +55,23 @@ export function useHouseRules(): HouseRule[] {
 export function HouseRulesList({className, dense}: {className?: string; dense?: boolean}) {
   const rules = useHouseRules()
   return (
-    <ol className={clsx(dense ? 'space-y-3' : 'space-y-5', className)}>
+    <ol className={cn(dense ? 'space-y-3' : 'space-y-5', className)}>
       {rules.map((rule, i) => (
         <li key={rule.title} className="flex items-start gap-3">
           <span
-            className={clsx(
-              'flex shrink-0 items-center justify-center rounded-full bg-primary-100 font-semibold tabular-nums text-primary-700 ring-1 ring-primary-200',
-              dense ? 'mt-0.5 h-6 w-6 text-xs' : 'h-8 w-8 text-sm',
+            className={cn(
+              'flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold tabular-nums text-accent-fg ring-1 ring-accent/30',
+              dense ? 'mt-0.5 size-icon-lg text-caption' : 'size-8 text-small',
             )}
           >
             {i + 1}
           </span>
           <div className="min-w-0">
-            <div className="font-semibold leading-snug text-ink-900">{rule.title}</div>
+            <div className="font-semibold leading-snug text-fg">{rule.title}</div>
             <div
-              className={clsx(
-                'text-ink-600 leading-relaxed',
-                dense ? 'mt-0.5 text-sm' : 'mt-1 text-sm',
+              className={cn(
+                'text-fg-muted leading-relaxed',
+                dense ? 'mt-0.5 text-small' : 'mt-1 text-small',
               )}
             >
               {rule.text}

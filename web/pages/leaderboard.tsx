@@ -1,6 +1,5 @@
 import {ArrowRightIcon} from '@heroicons/react/24/outline'
 import {TrophyIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {ReferralLeaderboardEntry} from 'common/referrals'
 import Link from 'next/link'
 import {ReactNode} from 'react'
@@ -16,6 +15,7 @@ import {eyebrow} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Who has brought the most people to Compass.
@@ -73,10 +73,10 @@ export default function LeaderboardPage() {
 
       <Col className="mx-auto w-full max-w-4xl px-4 pb-24 sm:px-6">
         <header className="relative pt-8">
-          <p className={clsx(eyebrow, 'text-primary-700')}>
+          <p className={cn(eyebrow, 'text-accent-fg')}>
             {t('leaderboard.label', 'Referral leaderboard')}
           </p>
-          <h1 className="font-heading text-ink-900 mt-3 max-w-3xl text-[clamp(30px,5.2vw,52px)] leading-[1.06] tracking-tight text-balance">
+          <h1 className="font-heading text-fg mt-3 max-w-3xl text-page-title leading-[1.06] tracking-tight text-balance">
             {title}
           </h1>
           {/*<p className="text-ink-600 mt-4 max-w-xl text-base leading-relaxed">*/}
@@ -84,7 +84,7 @@ export default function LeaderboardPage() {
           {/*</p>*/}
 
           {!!data?.totalReferrers && (
-            <p className="text-ink-500 mt-3 text-sm">
+            <p className="text-fg-subtle mt-3 text-small">
               {t(
                 'leaderboard.total_referrers',
                 '{count} members have brought at least one person.',
@@ -107,7 +107,7 @@ export default function LeaderboardPage() {
             <Podium entries={podium} youId={user?.id} />
 
             {!!rest.length && (
-              <ol className="border-canvas-200/70 mt-10 list-none border-t pl-0">
+              <ol className="border-line/70 mt-10 list-none border-t pl-0">
                 {rest.map((entry) => (
                   <BoardRow
                     key={entry.userId}
@@ -123,10 +123,10 @@ export default function LeaderboardPage() {
                 unreachable: the gap between the last listed rank and this one is the whole message. */}
             {data.you && !youInList && (
               <div className="mt-8">
-                <p className={clsx(eyebrow, 'text-ink-700')}>
+                <p className={cn(eyebrow, 'text-fg-muted')}>
                   {t('leaderboard.your_place', 'Your place')}
                 </p>
-                <ol className="border-canvas-200/70 mt-2 list-none border-t pl-0">
+                <ol className="border-line/70 mt-2 list-none border-t pl-0">
                   <BoardRow entry={data.you} topCount={topCount} isYou />
                 </ol>
               </div>
@@ -139,23 +139,23 @@ export default function LeaderboardPage() {
         )}
 
         {authResolved && (
-          <div className="border-canvas-200/70 mt-14 flex flex-wrap items-center gap-4 border-t pt-10">
+          <div className="border-line/70 mt-14 flex flex-wrap items-center gap-4 border-t pt-10">
             {/* A signed-out reader has no invite link to get — sending them to `/referrals` would
                 hand them the logged-out share URL, which credits nobody. Signing up is the step that
                 actually puts them on this board. */}
             <Link
               href={signedOut ? '/signup' : '/referrals'}
-              className={clsx(buttonClass('xl', 'cta'), 'group gap-2')}
+              className={cn(buttonClass('xl', 'primary'), 'group gap-2')}
             >
               {signedOut
                 ? t('leaderboard.cta_join', 'Join Compass')
                 : t('leaderboard.cta', 'Get your invite link')}
-              <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+              <ArrowRightIcon className="size-icon-sm transition-transform duration-200 ease-out group-hover:translate-x-1" />
             </Link>
             {!signedOut && (
               <Link
                 href="/constellation"
-                className="text-ink-500 hover:text-ink-800 text-sm underline underline-offset-4"
+                className="text-fg-subtle hover:text-fg text-small underline underline-offset-4"
               >
                 {t('leaderboard.constellation_link', 'See your own constellation')}
               </Link>
@@ -177,22 +177,22 @@ export default function LeaderboardPage() {
  */
 const RANK_ACCENT: Record<number, {ring: string; badge: string; bar: string; glow: string}> = {
   1: {
-    ring: 'ring-amber-400/70',
-    badge: 'bg-linear-to-br from-amber-300 to-amber-500 text-amber-950',
-    bar: 'bg-linear-to-r from-amber-400 to-amber-500',
-    glow: 'shadow-[0_0_38px_-4px_rgb(251_191_36/0.55)]',
+    ring: 'ring-warning/70',
+    badge: 'bg-linear-to-br from-accent to-accent text-warning-fg',
+    bar: 'bg-linear-to-r from-accent to-accent',
+    glow: '',
   },
   2: {
-    ring: 'ring-stone-300/80',
-    badge: 'bg-linear-to-br from-stone-200 to-stone-400 text-stone-900',
-    bar: 'bg-linear-to-r from-stone-300 to-stone-400',
-    glow: 'shadow-[0_0_32px_-6px_rgb(168_162_158/0.40)]',
+    ring: 'ring-line/80',
+    badge: 'bg-linear-to-br from-surface-sunken to-surface-sunken text-fg',
+    bar: 'bg-linear-to-r from-surface-sunken to-surface-sunken',
+    glow: '',
   },
   3: {
-    ring: 'ring-orange-400/60',
-    badge: 'bg-linear-to-br from-orange-300 to-orange-600 text-orange-950',
-    bar: 'bg-linear-to-r from-orange-400 to-orange-600',
-    glow: 'shadow-[0_0_32px_-6px_rgb(234_88_12/0.40)]',
+    ring: 'ring-warning/60',
+    badge: 'bg-linear-to-br from-accent to-accent text-warning-fg',
+    bar: 'bg-linear-to-r from-accent to-accent',
+    glow: '',
   },
 }
 
@@ -211,7 +211,7 @@ function Podium({entries, youId}: {entries: ReferralLeaderboardEntry[]; youId?: 
   return (
     <ol className="mt-10 flex list-none flex-col gap-4 pl-0 sm:flex-row sm:items-end sm:gap-5">
       {entries.map((entry, i) => (
-        <li key={entry.userId} className={clsx('min-w-0 flex-1', orders[i], lifts[i])}>
+        <li key={entry.userId} className={cn('min-w-0 flex-1', orders[i], lifts[i])}>
           <Reveal delay={i * 60}>
             <PodiumCard entry={entry} place={i + 1} isYou={entry.userId === youId} />
           </Reveal>
@@ -230,11 +230,11 @@ function PodiumCard(props: {entry: ReferralLeaderboardEntry; place: number; isYo
   return (
     <Link
       href={`/${entry.username}`}
-      className={clsx(
+      className={cn(
         // No `overflow-hidden`: the halo is now the avatar's own shadow, and the card would clip its
         // top third against the padding above the avatar. There is nothing else here to contain.
-        'relative flex flex-col items-center gap-3 rounded-2xl px-4 text-center',
-        'bg-canvas-50 ring-1 transition-transform duration-200 ease-out hover:-translate-y-1',
+        'relative flex flex-col items-center gap-3 rounded-card px-4 text-center',
+        'bg-surface ring-1 transition-transform duration-200 ease-out hover:-translate-y-1',
         accent.ring,
         first ? 'py-7' : 'py-6',
         isYou && 'ring-2',
@@ -246,45 +246,45 @@ function PodiumCard(props: {entry: ReferralLeaderboardEntry; place: number; isYo
           showing, and against a 48px one it was a smear the avatar sat off-centre inside. A shadow on
           a `rounded-full` wrapper is by construction concentric with the circle it belongs to and
           scales with it, so #1 and #3 get the same halo at their own sizes. */}
-      <div className={clsx('relative inline-block rounded-full', accent.glow)}>
+      <div className={cn('relative inline-block rounded-full', accent.glow)}>
         <Avatar
           username={entry.username}
           avatarUrl={entry.avatarUrl}
           size={first ? 'xl' : 'lg'}
           noLink
-          className={clsx('ring-2 ring-offset-2 ring-offset-canvas-50', accent.ring)}
+          className={cn('ring-2 ring-offset-2 ring-offset-surface', accent.ring)}
         />
         <span
-          className={clsx(
-            'absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold shadow-xs tabular-nums',
+          className={cn(
+            'absolute -bottom-1 -right-1 flex size-icon-lg items-center justify-center rounded-full text-small font-bold shadow-xs tabular-nums',
             accent.badge,
           )}
         >
-          {first ? <TrophyIcon className="h-4 w-4" /> : place}
+          {first ? <TrophyIcon className="size-icon-sm" /> : place}
         </span>
       </div>
 
       <div className="relative min-w-0 w-full">
-        <p className="text-ink-900 truncate font-medium">{entry.name}</p>
-        <p className="text-ink-500 truncate text-xs">@{entry.username}</p>
+        <p className="text-fg truncate font-medium">{entry.name}</p>
+        <p className="text-fg-subtle truncate text-caption">@{entry.username}</p>
       </div>
 
       <div className="relative">
         <span
-          className={clsx(
-            'font-heading text-ink-900 tabular-nums leading-none',
-            first ? 'text-4xl' : 'text-3xl',
+          className={cn(
+            'font-heading text-fg tabular-nums leading-none',
+            first ? 'text-headline' : 'text-headline',
           )}
         >
           {entry.direct.toLocaleString()}
         </span>
-        <span className="text-ink-500 mt-1 block text-xs">
+        <span className="text-fg-subtle mt-1 block text-caption">
           {t('leaderboard.invited', 'invited')}
         </span>
         {/* The date of the most recent of them, which is the one thing the count cannot say: whether
             this is someone still bringing people or a standing record from two years ago. Podium
             only — on a fifty-row list it would be a column of dates nobody reads. */}
-        <span className="text-ink-400 mt-1 block text-[11px]">
+        <span className="text-fg-subtle mt-1 block text-caption">
           {t('leaderboard.latest', 'latest {date}', {
             date: new Date(entry.latestReferralTime).toLocaleDateString(undefined, {
               month: 'short',
@@ -295,7 +295,7 @@ function PodiumCard(props: {entry: ReferralLeaderboardEntry; place: number; isYo
       </div>
 
       {isYou && (
-        <span className="bg-primary-100 text-primary-800 relative rounded-full px-2 py-0.5 text-[11px] font-semibold">
+        <span className="bg-accent-soft text-accent-fg relative rounded-full px-2 py-0.5 text-caption font-semibold">
           {t('leaderboard.you', 'You')}
         </span>
       )}
@@ -317,9 +317,9 @@ function BoardRow(props: {entry: ReferralLeaderboardEntry; topCount: number; isY
 
   return (
     <li
-      className={clsx(
-        'border-canvas-200/70 border-b transition-colors',
-        isYou ? 'bg-primary-50/70' : 'hover:bg-canvas-50',
+      className={cn(
+        'border-line/70 border-b transition-colors',
+        isYou ? 'bg-accent-soft/70' : 'hover:bg-surface',
       )}
     >
       <Link
@@ -327,9 +327,9 @@ function BoardRow(props: {entry: ReferralLeaderboardEntry; topCount: number; isY
         className="flex items-center gap-3 px-2 py-3 sm:gap-4 sm:px-3"
       >
         <span
-          className={clsx(
-            'w-8 shrink-0 text-right text-sm tabular-nums sm:w-10',
-            isYou ? 'text-primary-700 font-semibold' : 'text-ink-400',
+          className={cn(
+            'w-8 shrink-0 text-right text-small tabular-nums sm:w-10',
+            isYou ? 'text-accent-fg font-semibold' : 'text-fg-subtle',
           )}
         >
           {entry.rank}
@@ -339,27 +339,24 @@ function BoardRow(props: {entry: ReferralLeaderboardEntry; topCount: number; isY
 
         <div className="min-w-0 flex-1">
           <Row className="items-baseline gap-2">
-            <span className="text-ink-900 truncate text-sm font-medium">{entry.name}</span>
+            <span className="text-fg truncate text-small font-medium">{entry.name}</span>
             {isYou && (
-              <span className="text-primary-700 shrink-0 text-[11px] font-semibold uppercase tracking-wide">
+              <span className="text-accent-fg shrink-0 text-caption font-semibold uppercase tracking-wide">
                 {t('leaderboard.you', 'You')}
               </span>
             )}
           </Row>
           {/* The bar lives under the name rather than in its own column so it can have the full width
               of the row on a phone, where a fourth column would be about twelve pixels wide. */}
-          <div className="bg-canvas-200/60 mt-1.5 h-1.5 w-full overflow-hidden rounded-full">
+          <div className="bg-surface-sunken/60 mt-1.5 h-1.5 w-full overflow-hidden rounded-full">
             <div
-              className={clsx(
-                'h-full rounded-full',
-                RANK_ACCENT[entry.rank]?.bar ?? 'bg-primary-400',
-              )}
+              className={cn('h-full rounded-full', RANK_ACCENT[entry.rank]?.bar ?? 'bg-accent')}
               style={{width: `${pct}%`}}
             />
           </div>
         </div>
 
-        <span className="text-ink-900 shrink-0 text-sm font-semibold tabular-nums">
+        <span className="text-fg shrink-0 text-small font-semibold tabular-nums">
           {entry.direct.toLocaleString()}
         </span>
       </Link>
@@ -372,12 +369,12 @@ function EmptyBoard({signedOut}: {signedOut: boolean}) {
   const t = useT()
   return (
     <Panel>
-      <p className="text-ink-900 font-medium">
+      <p className="text-fg font-medium">
         {signedOut
           ? t('leaderboard.signed_out.title', 'Anyone here can be on this board')
           : t('leaderboard.empty.title', 'You are not on the board yet')}
       </p>
-      <p className="text-ink-600 mt-2 max-w-lg text-sm leading-relaxed">
+      <p className="text-fg-muted mt-2 max-w-lg text-small leading-relaxed">
         {signedOut
           ? t(
               'leaderboard.signed_out.body',
@@ -394,7 +391,7 @@ function EmptyBoard({signedOut}: {signedOut: boolean}) {
 
 function Panel({children}: {children: ReactNode}) {
   return (
-    <div className="border-canvas-200/70 bg-canvas-50/60 mt-10 rounded-2xl border border-dashed px-5 py-6">
+    <div className="border-line/70 bg-surface/60 mt-10 rounded-card border border-dashed px-5 py-6">
       {children}
     </div>
   )

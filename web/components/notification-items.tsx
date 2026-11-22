@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {ENV_CONFIG} from 'common/envs/constants'
 import {Notification} from 'common/notifications'
 import {sortBy} from 'lodash'
@@ -6,6 +5,7 @@ import Link from 'next/link'
 import {ReactNode, useState} from 'react'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {Col} from './layout/col'
 import {Row} from './layout/row'
@@ -424,7 +424,7 @@ export function NotificationUserLink(props: {
   return (
     <UserLink
       user={{id: userId || '', name: name || '', username: username || ''}}
-      className={clsx(className ?? 'hover:text-primary-700 relative shrink-0')}
+      className={cn(className ?? 'hover:text-accent-fg relative shrink-0')}
       hideBadge={hideBadge}
     />
   )
@@ -451,7 +451,7 @@ export function AvatarNotificationIcon(props: {
           noLink={true}
         />
         {symbol && (
-          <div className="bg-canvas-50 ring-canvas-300 absolute -bottom-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[11px] leading-none ring-1">
+          <div className="bg-surface ring-line absolute -bottom-1.5 -right-1.5 flex size-icon items-center justify-center rounded-full text-caption leading-none ring-1">
             {symbol}
           </div>
         )}
@@ -522,7 +522,7 @@ export function PrimaryNotificationLink(props: {text: string | undefined}) {
   if (!text) {
     return <></>
   }
-  return <span className="hover:text-primary-700 font-semibold transition-colors">{text}</span>
+  return <span className="hover:text-accent-fg font-semibold transition-colors">{text}</span>
 }
 
 // the primary skeleton for notifications
@@ -552,12 +552,12 @@ export function NotificationFrame(props: {
   const isMobile = useIsMobile()
 
   const frameObject = (
-    <Row className="w-full cursor-pointer items-start gap-3 py-3 pl-3 pr-3 text-sm sm:pl-4 md:text-base">
+    <Row className="w-full cursor-pointer items-start gap-3 py-3 pl-3 pr-3 text-small sm:pl-4 md:text-body">
       <Col className="relative w-10 flex-none items-center pt-0.5">{icon}</Col>
       <Col className="min-w-0 flex-1">
-        <span className="text-ink-900 wrap-anywhere">{children}</span>
+        <span className="text-fg wrap-anywhere">{children}</span>
         {/* empty:hidden keeps the spacing tight for notifications that pass no subtitle */}
-        <div className="text-ink-600 mt-1 line-clamp-3 text-xs empty:hidden md:text-sm">
+        <div className="text-fg-muted mt-1 line-clamp-3 text-caption empty:hidden md:text-small">
           {subtitle}
         </div>
       </Col>
@@ -566,14 +566,14 @@ export function NotificationFrame(props: {
         <RelativeTimestampNoTooltip
           time={notification.createdTime}
           shortened={isMobile}
-          className={clsx(
-            'whitespace-nowrap text-xs',
-            highlighted ? 'text-primary-700 font-medium' : 'text-ink-500',
+          className={cn(
+            'whitespace-nowrap text-caption',
+            highlighted ? 'text-accent-fg font-medium' : 'text-fg-subtle',
           )}
         />
         {/* unread dot — the only unread cue that survives on mobile, so it is not hidden there */}
         {highlighted && (
-          <span className="bg-primary-500 h-2 w-2 flex-none rounded-full" aria-hidden="true" />
+          <span className="bg-accent size-2 flex-none rounded-full" aria-hidden="true" />
         )}
       </Row>
     </Row>
@@ -581,19 +581,19 @@ export function NotificationFrame(props: {
 
   return (
     <div
-      className={clsx(
+      className={cn(
         'group relative transition-colors',
-        highlighted ? 'bg-primary-50 hover:bg-primary-100' : 'hover:bg-canvas-100',
+        highlighted ? 'bg-accent-soft hover:bg-accent-soft' : 'hover:bg-page',
       )}
     >
       {customBackground}
       {highlighted && (
-        <span className="bg-primary-500 absolute inset-y-0 left-0 w-[3px]" aria-hidden="true" />
+        <span className="bg-accent absolute inset-y-0 left-0 w-1" aria-hidden="true" />
       )}
       {link && (
         <Link
           href={link}
-          className={clsx('flex w-full flex-col')}
+          className={cn('flex w-full flex-col')}
           onClick={() => {
             if (highlighted) {
               setHighlighted(false)

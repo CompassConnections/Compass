@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {type Audience, AUDIENCES} from 'common/profiles/visibility'
 import {Check, ChevronDown, Globe, Lock, type LucideIcon, UserCheck, Users} from 'lucide-react'
 import {useState} from 'react'
@@ -7,6 +6,7 @@ import {Modal} from 'web/components/layout/modal'
 import {CustomizeableDropdown} from 'web/components/widgets/customizeable-dropdown'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export const AUDIENCE_ICONS: Record<Audience, LucideIcon> = {
   public: Globe,
@@ -75,24 +75,24 @@ export function AudienceChip(props: {
 
   const face = (
     <span
-      className={clsx(
-        'inline-flex min-h-[44px] items-center sm:min-h-0',
+      className={cn(
+        'inline-flex min-h-11 items-center sm:min-h-0',
         // The visible pill is smaller than the tap target around it.
       )}
     >
       <span
-        className={clsx(
-          'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs',
+        className={cn(
+          'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-caption',
           quiet
-            ? 'text-ink-600 hover:text-ink-900 border-transparent hover:border-canvas-300'
-            : 'bg-primary-50 text-primary-800 border-primary-200',
+            ? 'text-fg-muted hover:text-fg border-transparent hover:border-line'
+            : 'bg-accent-soft text-accent-fg border-accent/30',
         )}
       >
         {prefix && <span className="hidden sm:inline">{prefix}:</span>}
         {shortPrefix && <span className="sm:hidden">{shortPrefix}</span>}
-        {Icon && <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden strokeWidth={2} />}
-        <span className={clsx(Icon && 'hidden sm:inline')}>{valueLabel}</span>
-        <ChevronDown className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
+        {Icon && <Icon className="size-icon-xs shrink-0" aria-hidden strokeWidth={2} />}
+        <span className={cn(Icon && 'hidden sm:inline')}>{valueLabel}</span>
+        <ChevronDown className="size-icon-xs shrink-0 opacity-70" aria-hidden />
       </span>
     </span>
   )
@@ -115,16 +115,16 @@ export function AudienceChip(props: {
           aria-label={accessibleName}
           aria-haspopup="dialog"
           onClick={() => setSheetOpen(true)}
-          className={clsx(
-            'focus-visible:ring-primary-500 shrink-0 rounded-full focus:outline-hidden focus-visible:ring-2',
+          className={cn(
+            'focus-visible:ring-focus shrink-0 rounded-full focus:outline-hidden focus-visible:ring-2',
             className,
           )}
         >
           {face}
         </button>
         <Modal open={sheetOpen} setOpen={setSheetOpen} className="min-h-0!">
-          <Col className="bg-canvas-50 gap-3 rounded-t-xl px-4 pb-6 pt-5">
-            <h2 className="text-ink-900 m-0! text-base font-semibold">
+          <Col className="bg-surface gap-3 rounded-t-card px-4 pb-6 pt-5">
+            <h2 className="text-fg m-0! text-body font-semibold">
               {t('profile.audience.sheet_title', 'Who can see {subject}?', {subject})}
             </h2>
             {options(() => setSheetOpen(false))}
@@ -136,8 +136,8 @@ export function AudienceChip(props: {
 
   return (
     <CustomizeableDropdown
-      className={clsx('shrink-0', className)}
-      buttonClass="focus-visible:ring-primary-500 rounded-full focus:outline-hidden focus-visible:ring-2"
+      className={cn('shrink-0', className)}
+      buttonClass="focus-visible:ring-focus rounded-full focus:outline-hidden focus-visible:ring-2"
       menuWidth="w-72"
       buttonContent={() => (
         <>
@@ -171,10 +171,7 @@ export function AudienceOptions(props: {
 
   return (
     <div
-      className={clsx(
-        cards ? 'grid w-full gap-2 sm:grid-cols-2' : 'flex flex-col gap-1',
-        className,
-      )}
+      className={cn(cards ? 'grid w-full gap-2 sm:grid-cols-2' : 'flex flex-col gap-1', className)}
       role="radiogroup"
     >
       {audiences.map((audience) => {
@@ -187,25 +184,25 @@ export function AudienceOptions(props: {
             role="radio"
             aria-checked={selected}
             onClick={() => onPick(audience)}
-            className={clsx(
+            className={cn(
               'flex w-full items-start gap-3 text-left',
-              'focus-visible:ring-primary-500 focus:outline-hidden focus-visible:ring-2',
+              'focus-visible:ring-focus focus:outline-hidden focus-visible:ring-2',
               cards
-                ? clsx(
-                    'rounded-lg border px-3 py-2.5',
-                    selected
-                      ? 'border-primary-500 bg-primary-50'
-                      : 'border-canvas-300 hover:border-primary-400',
+                ? cn(
+                    'rounded-field border px-3 py-2.5',
+                    selected ? 'border-accent bg-accent-soft' : 'border-line hover:border-accent',
                   )
-                : clsx('hover:bg-canvas-100 rounded-md px-2 py-2', selected && 'bg-canvas-100'),
+                : cn('hover:bg-page rounded-field px-2 py-2', selected && 'bg-page'),
             )}
           >
-            <Icon className="text-ink-800 mt-0.5 h-4 w-4 shrink-0" aria-hidden strokeWidth={2} />
+            <Icon className="text-fg mt-0.5 size-icon-sm shrink-0" aria-hidden strokeWidth={2} />
             <span className="min-w-0 flex-1">
-              <span className="text-ink-900 block text-sm font-medium">{labels[audience]}</span>
-              <span className="text-ink-800 block text-xs">{descriptions[audience]}</span>
+              <span className="text-fg block text-small font-medium">{labels[audience]}</span>
+              <span className="text-fg block text-caption">{descriptions[audience]}</span>
             </span>
-            {selected && <Check className="text-primary-700 mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
+            {selected && (
+              <Check className="text-accent-fg mt-0.5 size-icon-sm shrink-0" aria-hidden />
+            )}
           </button>
         )
       })}

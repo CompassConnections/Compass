@@ -58,34 +58,36 @@ export function VoteEditedMarker(props: {voteId: number; editedTime: string | nu
           e.stopPropagation()
           setOpen(true)
         }}
-        className="text-ink-400 hover:text-primary-700 whitespace-nowrap text-xs italic"
+        className="text-fg-subtle hover:text-accent-fg whitespace-nowrap text-caption italic"
       >
         {t('vote.edited', '(edited)')}
       </button>
       <Modal size="md" open={open} setOpen={setOpen}>
-        <Col className="bg-canvas-0 gap-3 rounded-2xl p-4">
-          <h3 className="font-heading text-lg text-ink-900">
+        <Col className="bg-surface gap-3 rounded-card p-4">
+          <h3 className="font-heading text-lead text-fg">
             {t('vote.edit_history', 'Previous versions')}
           </h3>
-          <p className="text-xs text-ink-500">
+          <p className="text-caption text-fg-subtle">
             {t(
               'vote.edit_history.hint',
               'Each version is shown as it stood until the time below, newest first.',
             )}
           </p>
           {!edits ? (
-            <span className="text-sm text-ink-500">{t('vote.comments.loading', 'Loading...')}</span>
+            <span className="text-small text-fg-subtle">
+              {t('vote.comments.loading', 'Loading...')}
+            </span>
           ) : edits.length === 0 ? (
-            <span className="text-sm text-ink-500">
+            <span className="text-small text-fg-subtle">
               {t('vote.edit_history.empty', 'No earlier version recorded.')}
             </span>
           ) : (
             edits.map((edit) => (
-              <Col key={edit.id} className="bg-canvas-100 gap-1 rounded-xl p-3">
-                <span className="text-xs text-ink-500">
+              <Col key={edit.id} className="bg-page gap-1 rounded-card p-3">
+                <span className="text-caption text-fg-subtle">
                   {new Date(edit.createdTime).toLocaleString()}
                 </span>
-                <span className="font-heading font-medium text-ink-900">{edit.title}</span>
+                <span className="font-heading font-medium text-fg">{edit.title}</span>
                 {edit.description && <Content size="sm" content={edit.description} />}
               </Col>
             ))

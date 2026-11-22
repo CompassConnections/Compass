@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {ReferralTree, ReferralTreeNode} from 'common/referrals'
 import Link from 'next/link'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {optimizedImageUrl} from 'web/lib/image-url'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {
   buildConstellation,
@@ -436,26 +436,26 @@ export function ReferralConstellation(props: {
     // flex item whose height is `auto` until flex layout gives it one. On the desktop grid path it
     // happens to resolve; on the mobile flex path it collapses to zero and the sky disappears
     // entirely. Absolute positioning asks the parent for its edges instead, which it always has.
-    <div className={clsx('cn-wrap', fill && 'absolute inset-0', className)}>
+    <div className={cn('cn-wrap', fill && 'absolute inset-0', className)}>
       <style>{constellationStyles}</style>
 
       {trail.length > 1 && (
         <div
-          className={clsx(
-            'text-ink-500 flex flex-wrap items-center gap-1 text-sm',
+          className={cn(
+            'text-fg-subtle flex flex-wrap items-center gap-1 text-small',
             fill ? 'absolute bottom-3 left-3 z-20 max-w-[60%]' : 'mb-2',
           )}
         >
           {trail.map((n, i) => (
             <span key={n.node.id} className="flex items-center gap-1">
-              {i > 0 && <span className="text-ink-300">›</span>}
+              {i > 0 && <span className="text-fg-subtle">›</span>}
               <button
                 type="button"
-                className={clsx(
-                  'rounded-sm px-1',
+                className={cn(
+                  'rounded-detail px-1',
                   i === trail.length - 1
-                    ? 'text-ink-900 font-medium'
-                    : 'hover:text-ink-800 underline underline-offset-2',
+                    ? 'text-fg font-medium'
+                    : 'hover:text-fg underline underline-offset-2',
                 )}
                 onClick={() => setFocusId(n.node.id)}
               >
@@ -468,9 +468,9 @@ export function ReferralConstellation(props: {
 
       <div
         ref={skyRef}
-        className={clsx(
+        className={cn(
           'cn-sky overflow-hidden',
-          fill ? 'absolute inset-0' : 'relative aspect-square w-full rounded-2xl',
+          fill ? 'absolute inset-0' : 'relative aspect-square w-full rounded-card',
         )}
       >
         <svg
@@ -588,7 +588,7 @@ export function ReferralConstellation(props: {
                     transform={`translate(${n.x.toFixed(2)} ${n.y.toFixed(2)}) rotate(${(-spinDeg).toFixed(3)})`}
                   >
                     <g
-                      className={clsx(showDrift && !isRoot && 'cn-drift')}
+                      className={cn(showDrift && !isRoot && 'cn-drift')}
                       style={
                         showDrift && !isRoot
                           ? {
@@ -599,7 +599,7 @@ export function ReferralConstellation(props: {
                       }
                     >
                       <circle
-                        className={clsx('cn-star', isRoot && 'cn-star-root')}
+                        className={cn('cn-star', isRoot && 'cn-star-root')}
                         r={r + (isRoot ? 4.5 : 2.6)}
                         opacity={isSelected ? 1 : undefined}
                       />
@@ -652,7 +652,7 @@ export function ReferralConstellation(props: {
             style={{...anchor(selectedNode), marginTop: '-8px'}}
           >
             <div
-              className="bg-canvas-0 border-ink-200 pointer-events-auto w-52 -translate-y-full rounded-xl border p-3 shadow-lg"
+              className="bg-surface border-line pointer-events-auto w-52 -translate-y-full rounded-card border p-3 shadow-lg"
               // Taking the pointer cancels the pending close, which is what makes the links inside
               // reachable; giving it back starts the close again unless the card was pinned open.
               onPointerEnter={keepOpen}
@@ -660,33 +660,35 @@ export function ReferralConstellation(props: {
               onPointerDown={(e) => e.stopPropagation()}
               onPointerUp={(e) => e.stopPropagation()}
             >
-              <div className="text-ink-900 truncate text-sm font-medium">
+              <div className="text-fg truncate text-small font-medium">
                 {selectedNode.node.name}
               </div>
-              <div className="text-ink-500 truncate text-xs">@{selectedNode.node.username}</div>
-              <div className="text-ink-400 mt-1 text-xs">
+              <div className="text-fg-subtle truncate text-caption">
+                @{selectedNode.node.username}
+              </div>
+              <div className="text-fg-subtle mt-1 text-caption">
                 {t('referrals.constellation.joined', 'Joined {date}', {
                   date: new Date(selectedNode.node.joinedTime).toLocaleDateString(),
                 })}
               </div>
               {selectedNode.descendants > 0 && (
-                <div className="text-ink-600 mt-1 text-xs">
+                <div className="text-fg-muted mt-1 text-caption">
                   {t('referrals.constellation.brought', 'Brought {count} people', {
                     count: String(selectedNode.descendants),
                   })}
                 </div>
               )}
-              <div className="mt-2 flex gap-3 text-xs">
+              <div className="mt-2 flex gap-3 text-caption">
                 <Link
                   href={`/${selectedNode.node.username}`}
-                  className="text-primary-700 hover:text-primary-800 underline underline-offset-2"
+                  className="text-accent-fg hover:text-accent-fg underline underline-offset-2"
                 >
                   {t('referrals.constellation.view_profile', 'Profile')}
                 </Link>
                 {selectedNode.descendants > 0 && (
                   <button
                     type="button"
-                    className="text-primary-700 hover:text-primary-800 underline underline-offset-2"
+                    className="text-accent-fg hover:text-accent-fg underline underline-offset-2"
                     onClick={() => {
                       keepOpen()
                       setFocusId(selectedNode.node.id)
@@ -703,7 +705,7 @@ export function ReferralConstellation(props: {
         {(view.scale !== 1 || view.tx !== 0 || view.ty !== 0) && (
           <button
             type="button"
-            className="bg-canvas-0/80 text-ink-600 hover:text-ink-900 absolute bottom-3 right-3 rounded-lg px-2 py-1 text-xs backdrop-blur-sm"
+            className="bg-surface/80 text-fg-muted hover:text-fg absolute bottom-3 right-3 rounded-field px-2 py-1 text-caption backdrop-blur-sm"
             onClick={() => setView(IDENTITY)}
           >
             {t('referrals.constellation.reset', 'Reset view')}
@@ -735,21 +737,21 @@ const constellationStyles = `
   /* light — the sky as dusk over cream, so it still sits inside a warm page */
   --cn-sky1:#efe7db; --cn-sky2:#e2d6c4;
   /* Palette values point at the token (styles/tokens.css) instead of repeating its number. */
-  --cn-line:var(--color-primary-700);   /* primary-700 */
-  --cn-warm:var(--color-primary-500);  /* primary-500 */
+  --cn-line:var(--color-accent-fg);   /* primary-700 */
+  --cn-warm:var(--color-accent);  /* primary-500 */
   --cn-star:rgb(255 255 255);
-  --cn-dot:var(--color-primary-600);   /* primary-600 */
-  --cn-ring:var(--color-primary-700);
+  --cn-dot:var(--color-accent);   /* primary-600 */
+  --cn-ring:var(--color-accent-fg);
 }
 .dark .cn-wrap{
   --cn-sky1:#241E15; --cn-sky2:#14110c;
   /* The primary ramp inverts in dark mode, so the light tints are the high steps here: 700 is the
      light theme's primary-300 and 800 its primary-200. --cn-line is primary-700 in both themes and
      needs no dark value. */
-  --cn-warm:var(--color-primary-700);
+  --cn-warm:var(--color-accent-fg);
   --cn-star:rgb(247 244 239);
-  --cn-dot:var(--color-primary-800);  /* primary-200 */
-  --cn-ring:var(--color-primary-800);
+  --cn-dot:var(--color-accent-fg);  /* primary-200 */
+  --cn-ring:var(--color-accent-fg);
 }
 .cn-sky{background:radial-gradient(120% 100% at 50% 45%,var(--cn-sky1) 0%,var(--cn-sky2) 72%)}
 .cn-stars circle{fill:var(--cn-star)}

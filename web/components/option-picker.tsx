@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {OptionTableKey} from 'common/profiles/constants'
 import {MAX_OPTION_NAME_LENGTH, normalizeOptionName} from 'common/profiles/option-name'
 import {OptionNameVerdict, OPTIONS_PAGE_SIZE, OptionSummary} from 'common/profiles/options'
@@ -11,6 +10,7 @@ import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {useChoicesContext} from 'web/hooks/use-choices'
 import {api} from 'web/lib/api'
 import {useLocale, useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The picker for the three user-creatable taxonomies (`interests`, `causes`, `work`).
@@ -216,13 +216,15 @@ function VerdictPanel(props: {
   const t = useT()
 
   if (searching) {
-    return <div className="px-2 text-sm text-ink-500">{t('common.searching', 'Searching…')}</div>
+    return (
+      <div className="px-2 text-small text-fg-muted">{t('common.searching', 'Searching…')}</div>
+    )
   }
 
   if (!verdict) {
     if (hasQuery && resultCount === 0) {
       return (
-        <div className="px-2 text-sm text-ink-500">
+        <div className="px-2 text-small text-fg-muted">
           {allowCreate
             ? t('multi-checkbox.no_matching_options', 'No matching options, feel free to add it.')
             : t('option-picker.no_matches', 'No matching options.')}
@@ -234,17 +236,12 @@ function VerdictPanel(props: {
 
   if (verdict.status === 'invalid') {
     return (
-      <div className="rounded-lg border border-canvas-300 bg-canvas-50 px-3 py-2 text-sm">
-        <span className="text-error">{invalidMessage(verdict, t)}</span>
+      <div className="rounded-control border border-line bg-surface px-3 py-2 text-small">
+        <span className="text-danger">{invalidMessage(verdict, t)}</span>
         {verdict.parts && verdict.parts.length > 1 && (
           <Row className="mt-2 flex-wrap gap-2">
             {verdict.parts.map((part) => (
-              <Button
-                key={part}
-                size="2xs"
-                color="gray-outline"
-                onClick={() => onCreateAnyway(part)}
-              >
+              <Button key={part} size="2xs" color="secondary" onClick={() => onCreateAnyway(part)}>
                 {t('option-picker.add_part', 'Add "{part}"').replace('{part}', part)}
               </Button>
             ))}
@@ -257,8 +254,8 @@ function VerdictPanel(props: {
   if (verdict.status !== 'suggestion') return null
 
   return (
-    <div className="rounded-lg border border-canvas-300 bg-canvas-50 px-3 py-2">
-      <div className="text-sm text-ink-700">
+    <div className="rounded-control border border-line bg-surface px-3 py-2">
+      <div className="text-small text-fg-muted">
         {t('option-picker.did_you_mean', 'Did you mean one of these?')}
       </div>
       <Row className="mt-2 flex-wrap gap-2">
@@ -266,9 +263,9 @@ function VerdictPanel(props: {
           <Button
             key={candidate.id}
             size="xs"
-            color="primary"
+            color="accent"
             onClick={() => onPick(candidate.id)}
-            className={clsx('whitespace-nowrap')}
+            className={cn('whitespace-nowrap')}
           >
             {candidate.name}
             {candidate.usageCount > 0 && (
@@ -285,7 +282,7 @@ function VerdictPanel(props: {
       {allowCreate && (
         <button
           type="button"
-          className="mt-2 text-xs text-ink-500 underline-offset-2 hover:text-ink-700 hover:underline"
+          className="mt-2 text-caption text-fg-muted underline-offset-2 hover:text-fg hover:underline"
           onClick={() => onCreateAnyway(verdict.name)}
         >
           {t('option-picker.add_anyway', 'No, add "{name}" as a new option').replace(

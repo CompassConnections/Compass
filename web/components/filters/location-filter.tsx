@@ -1,5 +1,4 @@
 import {XMarkIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {OriginLocation} from 'common/filters'
 import {UNITED_STATES} from 'common/geodb'
 import {formatDistance, kmToMiles, MeasurementSystem, milesToKm} from 'common/measurement-utils'
@@ -17,6 +16,7 @@ import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {City, CityRow, originToCity, profileToCity, useCitySearch} from '../search-location'
 
@@ -46,7 +46,7 @@ export function LocationFilterText(props: {
 
   if (!location) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {locationLabel}
         {countrySuffix}
       </span>
@@ -62,7 +62,7 @@ export function LocationFilterText(props: {
     <span className="font-semibold">
       <span className="">{locationLabel} </span>
       <span className="">
-        <span className={clsx(highlightedClass)}>{formattedDistance}</span>
+        <span className={cn(highlightedClass)}>{formattedDistance}</span>
       </span>{' '}
       <span className="sm:normal-case">{t('filter.near', 'near')}</span>{' '}
       <span className={highlightedClass}>{location.name}</span>
@@ -140,7 +140,7 @@ export function LocationFilter(props: {
   )
 
   return (
-    <Col className={clsx('w-full gap-3')}>
+    <Col className={cn('w-full gap-3')}>
       {countryFilterProps && (
         <CountrySelect
           country={countryFilterProps.country}
@@ -157,7 +157,7 @@ export function LocationFilter(props: {
           value={query}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
           placeholder={t('filter.location.search_city', 'Search city...')}
-          className="h-8 w-full rounded-none border-0 bg-canvas-0 px-1 focus:border-b focus:ring-0 focus:ring-transparent"
+          className="w-full border-0 focus:border-b focus:ring-0 focus:ring-transparent"
           autoFocus
           // onBlur // TODO
           searchIcon
@@ -201,15 +201,15 @@ function CountrySelect(props: CountryFilterProps) {
       placeholder={t('filter.country.any', 'Any country')}
       clearLabel={t('filter.country.any', 'Any country')}
       searchPlaceholder={t('filter.country.search', 'Search country...')}
-      icon={<Globe className="h-4 w-4 shrink-0 text-ink-500" />}
+      icon={<Globe className="size-icon-sm shrink-0 text-fg-subtle" />}
       parentClassName="w-full"
       // Same pill as the city search `Input` right under it, so the two read as one field group.
-      triggerClassName={clsx(
-        'text-ink-700 bg-canvas-50 h-12 w-full rounded-xl border border-canvas-300 px-4 shadow-xs md:text-sm',
-        'transition-all duration-150 hover:border-primary-300',
-        'data-open:border-primary-400 data-open:ring-2 data-open:ring-primary-500/25',
+      triggerClassName={cn(
+        'text-fg-muted bg-surface h-12 w-full rounded-card border border-line px-4 shadow-xs md:text-small',
+        'transition-all duration-150 hover:border-accent',
+        'data-open:border-accent data-open:ring-2 data-open:ring-focus/25',
       )}
-      panelClassName="bg-canvas-50 w-full rounded-xl border border-canvas-300 shadow-lg"
+      panelClassName="bg-surface w-full rounded-card border border-line shadow-lg"
     />
   )
 }
@@ -289,10 +289,13 @@ function LocationResults(props: {
       {showAny && (
         <button
           onClick={() => onCitySelected(undefined)}
-          className="hover:bg-primary-200 hover:text-ink-950 cursor-pointer px-4 py-2 transition-colors"
+          className="hover:bg-accent-soft hover:text-fg cursor-pointer px-4 py-2 transition-colors"
         >
           <Row className="items-center gap-2">
-            <XMarkIcon className="h-4 w-4 text-ink-400" aria-label={t('common.close', 'Close')} />
+            <XMarkIcon
+              className="size-icon-sm text-fg-subtle"
+              aria-label={t('common.close', 'Close')}
+            />
             <span>{t('filter.location.set_any_city', 'Set to Any City')}</span>
           </Row>
         </button>
@@ -304,14 +307,14 @@ function LocationResults(props: {
             key={city.geodb_city_id}
             city={city}
             onSelect={onCitySelected}
-            className="hover:bg-primary-200 px-4 py-2 transition-colors"
+            className="hover:bg-accent-soft px-4 py-2 transition-colors"
           />
         )
       })}
       {debouncedLoading && (
         <div className="flex flex-col gap-2 px-4 py-2">
-          <div className="bg-ink-600 h-4 w-1/3 animate-pulse rounded-full" />
-          <div className="bg-ink-400 h-4 w-2/3 animate-pulse rounded-full" />
+          <div className="bg-surface-inverse h-4 w-1/3 animate-pulse rounded-full" />
+          <div className="bg-surface-sunken h-4 w-2/3 animate-pulse rounded-full" />
         </div>
       )}
     </Col>

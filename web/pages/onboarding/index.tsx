@@ -1,5 +1,4 @@
 import {ArrowRightIcon, CheckIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import Link from 'next/link'
 import Router from 'next/router'
 import {useState} from 'react'
@@ -11,6 +10,7 @@ import {linkClass} from 'web/components/widgets/site-link'
 import {StepProgress} from 'web/components/widgets/step-progress'
 import {surface} from 'web/components/widgets/surface'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 const TOTAL_STEPS = 4
 
@@ -43,10 +43,10 @@ function Bullets({items}: {items: string[]}) {
     <ul className="space-y-3">
       {items.map((item) => (
         <li key={item} className="flex items-start gap-3">
-          <span className="mt-0.5 w-5 h-5 rounded-full bg-primary-100 ring-1 ring-primary-200 flex items-center justify-center shrink-0">
-            <CheckIcon className="w-3 h-3 text-primary-700" strokeWidth={2.5} />
+          <span className="mt-0.5 size-icon rounded-full bg-accent-soft ring-1 ring-accent/30 flex items-center justify-center shrink-0">
+            <CheckIcon className="size-icon-xs text-accent-fg" strokeWidth={2.5} />
           </span>
-          <span className="text-ink-700">{item}</span>
+          <span className="text-fg-muted">{item}</span>
         </li>
       ))}
     </ul>
@@ -78,7 +78,7 @@ function OnboardingScreen({
   const t = useT()
 
   return (
-    <div className={clsx(surface, 'w-full max-w-2xl p-6 sm:p-10')}>
+    <div className={cn(surface, 'w-full max-w-2xl p-6 sm:p-10')}>
       <StepProgress
         current={step}
         total={TOTAL_STEPS}
@@ -92,37 +92,37 @@ function OnboardingScreen({
       {/* The welcome used to replace the title for two seconds and then swap out. Now it is a
           permanent line above the title, so the screen reads the same whenever you look at it. */}
       {welcomeTitle && (
-        <p className="mb-2 text-base sm:text-lg font-semibold text-primary-700">{welcomeTitle}</p>
+        <p className="mb-2 text-body sm:text-lead font-semibold text-accent-fg">{welcomeTitle}</p>
       )}
-      <h1 className="font-bold tracking-tight text-balance mb-5 text-[clamp(26px,4vw,36px)] text-ink-900">
-        {title}
-      </h1>
+      <h1 className="font-bold tracking-tight text-balance mb-5 text-headline text-fg">{title}</h1>
 
-      <div className="text-base sm:text-lg/7 text-ink-700 leading-relaxed space-y-4">{content}</div>
+      <div className="text-body sm:text-lead/7 text-fg-muted leading-relaxed space-y-4">
+        {content}
+      </div>
 
       {footerText && (
         // Was `italic text-ink-500` — 3.5:1, and italic at 14px is the least legible thing on the
         // screen. Now a bounded aside that reads as a footnote through position and rule, not slant.
-        <p className="mt-7 pl-4 border-l-2 border-primary-200 text-sm text-ink-600 leading-relaxed">
+        <p className="mt-7 pl-4 border-l-2 border-accent/30 text-small text-fg-muted leading-relaxed">
           {footerText}
         </p>
       )}
 
       <Col className="gap-4 mt-9">
         {/* This is the one action the screen wants you to take, but it was rendering with `Button`'s
-            default `gray-outline` — a hairline pill with `text-ink-700` copy, quieter than the
+            default `gray-outline` — a hairline pill with `text-fg-muted` copy, quieter than the
             underlined "Skip onboarding" sitting right below it. `cta` is the conversion style the
             sign-up button already uses, so the flow's forward action looks the same throughout.
             The arrow nudges right on hover to signal "next" rather than "submit". */}
         <Button
           onClick={onNext}
           size="xl"
-          color="cta"
-          className="group w-full gap-2 py-3.5 text-lg"
+          color="primary"
+          className="group w-full gap-2 py-3.5 text-lead"
         >
           {continueText ?? t('common.continue', 'Continue')}
           <ArrowRightIcon
-            className="w-5 h-5 transition-transform group-hover:translate-x-1"
+            className="size-icon transition-transform group-hover:translate-x-1"
             strokeWidth={2.5}
           />
         </Button>
@@ -132,7 +132,7 @@ function OnboardingScreen({
           {onBack ? (
             <button
               onClick={onBack}
-              className="text-sm font-medium text-ink-700 hover:text-ink-900 transition-colors"
+              className="text-small font-medium text-fg-muted hover:text-fg transition-colors"
             >
               ← {t('common.back', 'Back')}
             </button>
@@ -141,7 +141,7 @@ function OnboardingScreen({
           )}
           <button
             onClick={onSkip}
-            className="text-sm font-medium text-ink-700 hover:text-ink-900 underline underline-offset-4 transition-colors"
+            className="text-small font-medium text-fg-muted hover:text-fg underline underline-offset-4 transition-colors"
           >
             {t('onboarding.skip', 'Skip onboarding')}
           </button>
@@ -239,7 +239,7 @@ function Step3CompatibilityInspect({
           'onboarding.step3.body2.v2',
           'Your profiles add the rest: children, distance, languages, lifestyle. On any profile you can open the breakdown and see, row by row, where you agree. The formula is open source, so you can read it and propose changes.',
         )}{' '}
-        <Link href="/compatibility-score" className={clsx(linkClass, 'text-primary-700')}>
+        <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
           {t('onboarding.step3.link', 'How the score is computed →')}
         </Link>
       </p>

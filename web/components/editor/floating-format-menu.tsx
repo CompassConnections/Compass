@@ -1,10 +1,10 @@
 import {CheckIcon, LinkIcon, TrashIcon} from '@heroicons/react/24/solid'
 import {Editor} from '@tiptap/core'
 import {BubbleMenu, useEditorState} from '@tiptap/react'
-import clsx from 'clsx'
 import {getUrl} from 'common/util/parse'
 import {Bold, Italic} from 'lucide-react'
 import {useState} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 // see https://tiptap.dev/guide/menus
 
@@ -58,7 +58,7 @@ export function FloatingFormatMenu(props: {editor: Editor | null}) {
         if ('$anchorCell' in state.selection) return false
         return !state.selection.empty
       }}
-      className="text-ink-0 bg-ink-700 flex gap-2 rounded-xs p-1"
+      className="text-fg-inverse bg-surface-inverse flex gap-2 rounded-detail p-1"
     >
       {url === null ? (
         <>
@@ -84,15 +84,15 @@ export function FloatingFormatMenu(props: {editor: Editor | null}) {
           <input
             type="text"
             inputMode="url"
-            className="h-5 border-0 bg-inherit text-sm shadow-none! ring-0!"
+            className="h-5 border-0 bg-inherit text-small shadow-none! ring-0!"
             placeholder="Type or paste a link"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUrl(e.target.value)}
           />
           <button onClick={() => (setLink(), setUrl(null))}>
-            <CheckIcon className="h-5 w-5" />
+            <CheckIcon className="size-icon" />
           </button>
           <button onClick={() => (unsetLink(), setUrl(null))}>
-            <TrashIcon className="h-5 w-5" />
+            <TrashIcon className="size-icon" />
           </button>
         </>
       )}
@@ -109,9 +109,9 @@ const IconButton = (props: {
   const {icon: Icon, onClick, isActive, className} = props
   return (
     <button onClick={onClick} type="button">
-      <Icon className={clsx('h-5', isActive && 'text-primary-200', className)} />
+      <Icon className={cn('h-5', isActive && 'text-accent', className)} />
     </button>
   )
 }
 
-const Divider = () => <div className="bg-ink-400 mx-0.5 w-px" />
+const Divider = () => <div className="bg-surface-sunken mx-0.5 w-px" />

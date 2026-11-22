@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import {compatibilityCategoryLabel} from 'common/profiles/compatibility-categories'
 import DropdownMenu, {DropdownButton} from 'web/components/comments/dropdown-menu'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * A stored category rendered in the reader's language, falling back to the raw stored value.
@@ -29,11 +29,10 @@ export function CompatibilityCategoryTag(props: {category: string; className?: s
   const label = useCategoryLabel()
   return (
     <span
-      className={clsx(
-        'border-canvas-200 text-ink-500 font-dm-sans w-fit shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 uppercase',
+      className={cn(
+        'microcaps border-line text-fg-subtle font-dm-sans w-fit shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 uppercase',
         className,
       )}
-      style={{fontSize: '10px', letterSpacing: '0.12em'}}
     >
       {label(category)}
     </span>
@@ -72,7 +71,7 @@ export function CompatibilityCategoryFilter(props: {
       buttonContent={(open: boolean) => (
         <DropdownButton content={category ? label(category) : allLabel} open={open} />
       )}
-      menuItemsClass={'bg-canvas-50'}
+      menuItemsClass={'bg-surface'}
       menuWidth="w-56"
       selectedItemName={category ? label(category) : allLabel}
     />

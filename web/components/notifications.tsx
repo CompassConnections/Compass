@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {PrivateUser} from 'common/user'
 import {
   NOTIFICATION_DESTINATION_TYPES,
@@ -15,6 +14,7 @@ import {surface} from 'web/components/widgets/surface'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 // Right now, "email" means emails and "browser" means in-app notifications + push notifs
 // TODO: figure out what to do with "mobile"
@@ -112,33 +112,27 @@ function LoadedNotificationSettings(props: {privateUser: PrivateUser}) {
 
   return (
     <Col className="mt-4 w-full gap-6">
-      <Col className={clsx(surface, 'overflow-hidden')}>
-        <div className="border-canvas-200/70 border-b px-4 py-3">
-          <p className="text-ink-900 font-medium">
+      <Col className={cn(surface, 'overflow-hidden')}>
+        <div className="border-line/70 border-b px-4 py-3">
+          <p className="text-fg font-medium">
             {t('notifications.heading', 'Where do you want to be notified when someone')}
           </p>
         </div>
         <DestinationHeader />
-        <Col className="divide-canvas-200/70 divide-y">
-          {socialNotificationTypes.map(renderOption)}
-        </Col>
+        <Col className="divide-line/70 divide-y">{socialNotificationTypes.map(renderOption)}</Col>
       </Col>
 
-      <Col className={clsx(surface, 'overflow-hidden')}>
-        <div className="border-canvas-200/70 border-b px-4 py-3">
-          <p className="text-ink-900 font-medium">
-            {t('notifications.section.other', 'Other updates')}
-          </p>
+      <Col className={cn(surface, 'overflow-hidden')}>
+        <div className="border-line/70 border-b px-4 py-3">
+          <p className="text-fg font-medium">{t('notifications.section.other', 'Other updates')}</p>
         </div>
         <DestinationHeader />
-        <Col className="divide-canvas-200/70 divide-y">
-          {otherNotificationTypes.map(renderOption)}
-        </Col>
+        <Col className="divide-line/70 divide-y">{otherNotificationTypes.map(renderOption)}</Col>
       </Col>
 
       {/* Master switch: its own card so it doesn't read as just another "other update". The toggles
           still line up with the columns above, so it needs no repeated header. */}
-      <Col className={clsx(surface, 'overflow-hidden')}>
+      <Col className={cn(surface, 'overflow-hidden')}>
         {renderOption({
           type: 'opt_out_all',
           question: t('notifications.question.opt_out_all', 'Opt out of all notifications?'),
@@ -154,12 +148,12 @@ const OPTION_GRID = 'grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] items-center g
 const DestinationHeader = () => {
   const t = useT()
   return (
-    <div className={clsx(OPTION_GRID, 'border-canvas-200/70 border-b px-4 py-2')}>
+    <div className={cn(OPTION_GRID, 'border-line/70 border-b px-4 py-2')}>
       <span />
       {SHOWN_NOTIFICATION_DESTINATION_TYPES.map((destinationType) => (
         <span
           key={destinationType}
-          className="text-ink-500 text-center text-xs font-medium uppercase tracking-wide"
+          className="text-fg-subtle text-center text-caption font-medium uppercase tracking-wide"
         >
           {t(
             `notifications.options.${destinationType}`,
@@ -227,8 +221,8 @@ const NotificationOption = (props: {
   if (!selected) return
 
   return (
-    <div className={clsx(OPTION_GRID, 'hover:bg-canvas-100 px-4 py-3 transition-colors')}>
-      <div className="text-ink-700 pr-2 text-sm">{question}</div>
+    <div className={cn(OPTION_GRID, 'hover:bg-page px-4 py-3 transition-colors')}>
+      <div className="text-fg-muted pr-2 text-small">{question}</div>
       {SHOWN_NOTIFICATION_DESTINATION_TYPES.map((destinationType) => (
         <div key={destinationType} className="flex justify-center">
           <SwitchSetting

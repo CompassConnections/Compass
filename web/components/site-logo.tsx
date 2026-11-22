@@ -1,8 +1,8 @@
-import clsx from 'clsx'
 import {IS_PROD} from 'common/envs/constants'
 import Link from 'next/link'
 import FavIconBlack from 'web/components/FavIcon'
 import {Row} from 'web/components/layout/row'
+import {cn} from 'web/lib/util/cn'
 
 export default function SiteLogo(props: {
   noLink?: boolean
@@ -14,7 +14,7 @@ export default function SiteLogo(props: {
     <>
       {!hideIcon && <FavIconBlack className={className?.includes('invert') ? '' : 'dark:invert'} />}
       <div
-        className={clsx('my-auto logo')}
+        className={cn('my-auto logo')}
         style={{
           fontFamily: 'Cormorant Garamond',
           fontSize: '22px',
@@ -27,10 +27,10 @@ export default function SiteLogo(props: {
     </>
   )
   if (noLink) {
-    return <Row className={clsx('gap-1 pb-2 pt-2 sm:pt-6', className)}>{inner}</Row>
+    return <Row className={cn('gap-1 pb-2 pt-2 sm:pt-6', className)}>{inner}</Row>
   }
   return (
-    <Link href={'/home'} className={clsx('flex flex-row gap-1 pb-2 pt-2 sm:pt-6', className)}>
+    <Link href={'/home'} className={cn('flex flex-row gap-1 pb-2 pt-2 sm:pt-6', className)}>
       {inner}
     </Link>
   )

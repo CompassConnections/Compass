@@ -63,7 +63,7 @@ export const BlockUser = (props: {
           {isBlocked ? (
             <Button
               size="sm"
-              color="indigo"
+              color="primary"
               className="my-auto"
               onClick={withTracking(onUnblock, 'unblock')}
             >
@@ -72,7 +72,7 @@ export const BlockUser = (props: {
           ) : (
             <Button
               size="sm"
-              color="red"
+              color="danger"
               className="my-auto"
               onClick={withTracking(onBlock, 'block')}
             >

@@ -1,5 +1,4 @@
 import {BookmarkIcon, MagnifyingGlassIcon, PencilIcon, XMarkIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {DisplayUser} from 'common/api/user-types'
 import {FilterFields, OriginLocation} from 'common/filters'
 import {formatFilters, locationType} from 'common/filters-format'
@@ -22,6 +21,7 @@ import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
 import {deleteBookmarkedSearch} from 'web/lib/supabase/searches'
+import {cn} from 'web/lib/util/cn'
 
 export function BookmarkSearchButton(props: {
   bookmarkedSearches: BookmarkedSearchesType[]
@@ -57,10 +57,10 @@ export function BookmarkSearchButton(props: {
         // color="gray-outline"
         // size={'xs'}
         className={
-          'rounded-xl bg-canvas-50 text-xs border-canvas-300 flex items-center gap-1.5 border px-3 py-2 text-ink-500 transition-colors hover:border-primary-400 hover:bg-primary-50'
+          'rounded-card bg-surface text-caption border-line flex items-center gap-1.5 border px-3 py-2 text-fg-subtle transition-colors hover:border-accent hover:bg-accent-soft'
         }
       >
-        <BookmarkIcon className="h-4 w-4 mr-1 hidden sm:flex" />{' '}
+        <BookmarkIcon className="size-icon-sm mr-1 hidden sm:flex" />{' '}
         {t('saved_searches.button', 'Saved Searches')}
       </button>
       <ButtonModal
@@ -83,7 +83,7 @@ export function ResetFiltersButton(props: {clearFilters: () => void}) {
     <>
       <Button
         onClick={clearFilters}
-        color="gray-outline"
+        color="secondary"
         size={'xs'}
         className="shrink-0 whitespace-nowrap"
       >
@@ -132,18 +132,18 @@ function ButtonModal(props: {
       size={'lg'}
     >
       <Col className={MODAL_CLASS}>
-        <h3 className="font-heading text-2xl font-medium text-ink-900 mb-4">
+        <h3 className="font-heading text-title font-medium text-fg mb-4">
           {t('saved_searches.title', 'Saved Searches')}
         </h3>
         {bookmarkedSearches?.length ? (
           <>
-            <p className="text-ink-500 text-sm mb-4">
+            <p className="text-fg-subtle text-small mb-4">
               {t(
                 'saved_searches.notification_note',
                 "We'll notify you daily when new people match your searches below.",
               )}
             </p>
-            <Col className={clsx('w-full gap-2 pr-1', SCROLLABLE_MODAL_CLASS)}>
+            <Col className={cn('w-full gap-2 pr-1', SCROLLABLE_MODAL_CLASS)}>
               {(bookmarkedSearches || []).map((search) => (
                 <SavedSearchRow
                   key={search.id}
@@ -195,8 +195,8 @@ function ButtonModal(props: {
           </>
         ) : (
           <div className="text-center py-8">
-            <div className="text-ink-500 text-sm mb-2">You haven't saved any search.</div>
-            <div className="text-ink-300 text-xs">
+            <div className="text-fg-subtle text-small mb-2">You haven't saved any search.</div>
+            <div className="text-fg-subtle text-caption">
               {t(
                 'saved_searches.empty_state',
                 "To save one, click on Get Notified and we'll notify you daily when new people match it.",
@@ -262,14 +262,14 @@ function SavedSearchRow(props: {
 
   return (
     <Col
-      className="gap-2.5 rounded-xl border border-canvas-200 bg-canvas-0 p-3 transition-all hover:border-primary-300 hover:shadow-xs"
+      className="gap-2.5 rounded-card border border-line bg-surface p-3 transition-all hover:border-accent hover:shadow-xs"
       data-testid="saved-search"
     >
       <Row className="flex-wrap gap-1.5">
         {shownCriteria.map((criterion, i) => (
           <span
             key={`${i}-${criterion}`}
-            className="rounded-full bg-canvas-100 px-2 py-1 text-xs text-ink-700"
+            className="rounded-full bg-page px-2 py-1 text-caption text-fg-muted"
           >
             {criterion}
           </span>
@@ -290,10 +290,10 @@ function SavedSearchRow(props: {
           <button
             data-testid="apply-saved-search"
             onClick={onApply}
-            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-canvas-300 bg-canvas-0 px-3 text-xs font-medium text-ink-600 transition-all hover:border-primary-400 hover:bg-primary-50 hover:text-primary-700 focus:outline-hidden focus:ring-2 focus:ring-primary-400 focus:ring-offset-1 sm:h-8 sm:flex-none"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-field border border-line bg-surface px-3 text-caption font-medium text-fg-muted transition-all hover:border-accent hover:bg-accent-soft hover:text-accent-fg focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-1 sm:h-8 sm:flex-none"
             aria-label={t('saved_searches.apply', 'Apply this search')}
           >
-            <MagnifyingGlassIcon className="h-4 w-4" />
+            <MagnifyingGlassIcon className="size-icon-sm" />
             {t('saved_searches.apply_short', 'Apply')}
           </button>
         )}
@@ -301,19 +301,19 @@ function SavedSearchRow(props: {
           <button
             data-testid="edit-saved-search"
             onClick={onEdit}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-canvas-300 bg-canvas-0 text-ink-500 transition-all hover:border-primary-400 hover:bg-primary-50 hover:text-primary-700 focus:outline-hidden focus:ring-2 focus:ring-primary-400 focus:ring-offset-1 sm:h-8 sm:w-8"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-field border border-line bg-surface text-fg-subtle transition-all hover:border-accent hover:bg-accent-soft hover:text-accent-fg focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-1 sm:size-8"
             aria-label={t('saved_searches.edit', 'Edit this search')}
             title={t('saved_searches.edit', 'Edit this search')}
           >
-            <PencilIcon className="h-4 w-4" />
+            <PencilIcon className="size-icon-sm" />
           </button>
         )}
         <button
           onClick={confirmDelete}
           aria-label={t('saved_searches.delete', 'Delete this search')}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-canvas-300 bg-canvas-0 text-ink-500 transition-all hover:border-red-300 hover:bg-red-50 hover:text-red-600 focus:outline-hidden focus:ring-2 focus:ring-red-400 focus:ring-offset-1 sm:h-8 sm:w-8"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-field border border-line bg-surface text-fg-subtle transition-all hover:border-danger/30 hover:bg-danger-soft hover:text-danger-fg focus:outline-hidden focus:ring-2 focus:ring-danger focus:ring-offset-1 sm:size-8"
         >
-          <XMarkIcon className="h-4 w-4" />
+          <XMarkIcon className="size-icon-sm" />
         </button>
       </Row>
     </Col>
@@ -338,10 +338,11 @@ export function BookmarkStarButton(props: {
         color="gray-outline"
         // size={'xs'}
         className={
-          'rounded-xl bg-canvas-50 text-xs border-canvas-300 flex items-center gap-1.5 border px-3 py-2 text-ink-500 transition-colors hover:border-primary-400 hover:bg-primary-50'
+          'rounded-card bg-surface text-caption border-line flex items-center gap-1.5 border px-3 py-2 text-fg-subtle transition-colors hover:border-accent hover:bg-accent-soft'
         }
       >
-        <Users className="h-4 w-4 mr-1 hidden sm:flex" /> {t('saved_people.button', 'Saved People')}
+        <Users className="size-icon-sm mr-1 hidden sm:flex" />{' '}
+        {t('saved_people.button', 'Saved People')}
       </button>
       <StarModal
         open={open}
@@ -377,18 +378,18 @@ function StarModal(props: {
       // }}
     >
       <Col className={MODAL_CLASS}>
-        <h3 className="font-heading text-2xl font-medium text-ink-900 mb-4">
+        <h3 className="font-heading text-title font-medium text-fg mb-4">
           {t('saved_people.title', 'Saved People')}
         </h3>
         {visibleUsers?.length ? (
           <>
-            <p className="text-ink-500 text-sm mb-4">
+            <p className="text-fg-subtle text-small mb-4">
               {t('saved_people.list_header', 'Here are the people you saved:')}
             </p>
-            <Col className={clsx('divide-y divide-canvas-200 w-full pr-2', SCROLLABLE_MODAL_CLASS)}>
+            <Col className={cn('divide-y divide-line w-full pr-2', SCROLLABLE_MODAL_CLASS)}>
               {visibleUsers.map((u) => (
                 <div key={u.id} className="py-3 first:pt-0 last:pb-0" data-testid="saved-person">
-                  <div className="bg-canvas-0 border border-canvas-200 rounded-xl p-3 transition-all hover:border-primary-300 hover:shadow-xs">
+                  <div className="bg-surface border border-line rounded-card p-3 transition-all hover:border-accent hover:shadow-xs">
                     <Row className="items-center justify-between gap-3">
                       <Link className="flex-1 group" href={'/' + u.username}>
                         <Row className="items-center gap-3">
@@ -401,12 +402,12 @@ function StarModal(props: {
                           </div>
                           <Col className="flex-1">
                             <div
-                              className="font-medium text-ink-900 group-hover:text-primary-700 transition-colors"
+                              className="font-medium text-fg group-hover:text-accent-fg transition-colors"
                               data-testid="saved-person-display-name"
                             >
                               {u.name}
                             </div>
-                            <div className="text-ink-500 text-sm">@{u.username}</div>
+                            <div className="text-fg-subtle text-small">@{u.username}</div>
                           </Col>
                         </Row>
                       </Link>
@@ -434,9 +435,9 @@ function StarModal(props: {
                               })
                             })
                         }}
-                        className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-canvas-300 bg-canvas-0 text-ink-500 hover:border-red-300 hover:bg-red-50 hover:text-red-600 transition-all focus:outline-hidden focus:ring-2 focus:ring-red-400 focus:ring-offset-1"
+                        className="inline-flex items-center justify-center size-8 rounded-field border border-line bg-surface text-fg-subtle hover:border-danger/30 hover:bg-danger-soft hover:text-danger-fg transition-all focus:outline-hidden focus:ring-2 focus:ring-danger focus:ring-offset-1"
                       >
-                        <XMarkIcon className="h-4 w-4" />
+                        <XMarkIcon className="size-icon-sm" />
                       </button>
                     </Row>
                   </div>
@@ -446,8 +447,8 @@ function StarModal(props: {
           </>
         ) : (
           <div className="text-center py-8">
-            <div className="text-ink-500 text-sm mb-2">You haven't saved any profile.</div>
-            <div className="text-ink-300 text-xs">
+            <div className="text-fg-subtle text-small mb-2">You haven't saved any profile.</div>
+            <div className="text-fg-subtle text-caption">
               To save one, click on the bookmark on their profile page.
             </div>
           </div>

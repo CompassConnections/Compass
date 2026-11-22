@@ -1,7 +1,6 @@
 import {CheckIcon} from '@heroicons/react/24/outline'
 import {type JSONContent} from '@tiptap/core'
 import {useEditorState} from '@tiptap/react'
-import clsx from 'clsx'
 import {MAX_COMMENT_LENGTH} from 'common/comment'
 import {
   MIN_FIRST_MESSAGE_CHARS,
@@ -43,6 +42,7 @@ import {api} from 'web/lib/api'
 import {skipEmailVerification} from 'web/lib/dev-flags'
 import {useT} from 'web/lib/locale'
 import {setPendingOpener} from 'web/lib/pending-openers'
+import {cn} from 'web/lib/util/cn'
 import {promptSignIn} from 'web/lib/util/signup'
 
 export const SendMessageButton = (props: {
@@ -68,7 +68,7 @@ export const SendMessageButton = (props: {
     disabled,
     onPointerDown,
     className,
-    size = 'h-6 w-6',
+    size = 'size-icon-lg',
     accentIfMessaged,
   } = props
   const firebaseUser = useFirebaseUser()
@@ -129,7 +129,7 @@ export const SendMessageButton = (props: {
     // gives a message with a 200-character minimum somewhere to live.
     // `text-[1rem]!`: 16px to match the sent bubble and avoid iOS Safari's focus zoom (see the
     // conversation composer in pages/messages/[channelId].tsx).
-    className: 'min-h-[150px] text-[1rem]!',
+    className: 'min-h-37.5 text-body!',
     nRowsMin: 5,
   })
 
@@ -273,7 +273,7 @@ export const SendMessageButton = (props: {
   const firstName = toUser.name.split(' ')[0]
   // Amber while short, green once it unlocks — the design's signal that the threshold is met. The
   // green is the brand sage rather than the design's raw oklch, so it stays on-palette.
-  const barColor = isReady ? '#6B8F71' : '#C17F3E'
+  const barColor = isReady ? 'var(--color-success)' : 'var(--color-accent)'
 
   // Symmetric: previously this only checked `blockedByUserIds`, so after *you* blocked someone their
   // profile still offered a Message button that then 403'd from the server.
@@ -296,14 +296,14 @@ export const SendMessageButton = (props: {
             // Solid fill, tight radius, an envelope leading the label: the one control in Connect
             // that should read as a button at a glance. The `cta` glow is dropped — at this size it
             // haloed the button against the page instead of sitting on it.
-            className={clsx(
-              'h-fit gap-2 rounded-[10px]! px-5! py-3! text-[15px]! font-semibold shadow-none!',
+            className={cn(
+              'h-fit gap-2 rounded-field! px-5! py-3! text-body! font-semibold shadow-none!',
               disabled && 'opacity-50 cursor-not-allowed',
             )}
             // `cta`, not `primary`: `primary` is the *tinted secondary* pill (see button.tsx), which
             // in the dark ramp is brown-on-brown and read as disabled on the one control that is the
             // whole point of the Connect section.
-            color={'cta'}
+            color={'primary'}
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
               e.preventDefault()
               onPointerDown?.()
@@ -312,14 +312,16 @@ export const SendMessageButton = (props: {
             onPointerDown={onPointerDown}
             disabled={disabled}
           >
-            <BiEnvelope className="h-[18px] w-[18px] flex-none" />
+            <BiEnvelope className="size-icon-sm flex-none" />
             {text}
           </Button>
         ) : circleButton ? (
           <button
-            className={clsx(
-              'h-7 w-7 rounded-full transition-colors',
-              disabled ? 'bg-gray-400 cursor-not-allowed' : 'bg-primary-900 hover:bg-primary-600',
+            className={cn(
+              'size-icon-lg rounded-full transition-colors',
+              disabled
+                ? 'bg-surface-sunken cursor-not-allowed'
+                : 'bg-surface-inverse hover:bg-accent',
             )}
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
               e.preventDefault()
@@ -330,7 +332,10 @@ export const SendMessageButton = (props: {
             disabled={disabled}
           >
             <BiEnvelope
-              className={clsx('m-auto h-5 w-5 text-white drop-shadow-sm', includeLabel && 'mr-2')}
+              className={cn(
+                'm-auto size-icon text-fg-inverse drop-shadow-sm',
+                includeLabel && 'mr-2',
+              )}
             />
           </button>
         ) : (
@@ -342,20 +347,20 @@ export const SendMessageButton = (props: {
               onPointerDown?.()
               messageButtonClicked()
             }}
-            className={clsx(
-              'relative border border-canvas-200',
+            className={cn(
+              'relative border border-line',
               buttonClass('xs', 'none'),
               disabled && 'opacity-50 cursor-not-allowed',
               className,
               putAccent
-                ? 'bg-green-200 border-green-500 text-green-500!'
-                : 'bg-canvas-50 border-canvas-300 text-ink-500 hover:border-primary-400 hover:bg-primary-50',
+                ? 'bg-success-soft border-success text-success-fg!'
+                : 'bg-surface border-line text-fg-subtle hover:border-accent hover:bg-accent-soft',
             )}
           >
             {putAccent && (
-              <span className="absolute top-[3px] right-[3px] w-[7px] h-[7px] rounded-full bg-green-500 border-[1.5px] border-canvas-50" />
+              <span className="absolute top-1 right-1 size-2 rounded-full bg-success border-[1.5px] border-surface" />
             )}
-            <BiEnvelope className={clsx(size, includeLabel && 'mr-2')} />{' '}
+            <BiEnvelope className={cn(size, includeLabel && 'mr-2')} />{' '}
             {includeLabel && <>{t('send_message.button_label', 'Message')}</>}
           </button>
         )}
@@ -374,7 +379,7 @@ export const SendMessageButton = (props: {
             why the top of a long message and the image/emoji toolbar became unreachable. Keeping
             children at their natural height makes the panel itself overflow, which `overflow-y-auto`
             then scrolls. */}
-        <Col className={clsx(MODAL_CLASS, 'h-auto! max-h-[85vh] overflow-hidden pb-5 gap-0!')}>
+        <Col className={cn(MODAL_CLASS, 'h-auto! max-h-[85vh] overflow-hidden pb-5 gap-0!')}>
           {/* Split into a scrolling region and a pinned footer.
               Everything used to live in one scrolling column, so the progress bar and the send button
               — the two things telling you whether you may send yet — drifted off the bottom as soon as
@@ -393,19 +398,19 @@ export const SendMessageButton = (props: {
                   <img
                     src={profile.pinned_url!}
                     alt=""
-                    className={'h-13 w-13 rounded-full object-cover border border-canvas-200'}
+                    className={'size-13 rounded-full object-cover border border-line'}
                     style={{width: 52, height: 52}}
                   />
                 )}
                 <Col className={'gap-0.5'}>
                   <span
                     className={
-                      'text-primary-700 text-[11px] font-semibold uppercase tracking-[0.09em]'
+                      'text-accent-fg text-caption font-semibold uppercase tracking-[0.09em]'
                     }
                   >
                     {t('send_message.writing_to', 'Writing to')}
                   </span>
-                  <span className={'text-ink-900 text-[17px] font-semibold leading-tight'}>
+                  <span className={'text-fg text-body font-semibold leading-tight'}>
                     {toUser.name}
                   </span>
                 </Col>
@@ -413,12 +418,12 @@ export const SendMessageButton = (props: {
 
               <h2
                 className={
-                  'font-heading text-[32px] font-medium leading-[1.15] text-ink-1000 mt-0! mb-3'
+                  'font-heading text-headline font-medium leading-[1.15] text-fg mt-0! mb-3'
                 }
               >
                 {t('send_message.title', 'Start a meaningful conversation')}
               </h2>
-              <p className={'text-ink-500 text-[15px] leading-[1.55] max-w-[92%]'}>
+              <p className={'text-fg-subtle text-body leading-[1.55] max-w-[92%]'}>
                 {/* The rules, not a mood. "Take a moment to write something genuine" was gentle
                     enough to ignore, and the reports showed it being ignored. Each clause here names
                     a consequence the server actually applies. */}
@@ -428,7 +433,7 @@ export const SendMessageButton = (props: {
                   {name: firstName},
                 )}
               </p>
-              <div className={'h-px bg-canvas-200 mt-6'} />
+              <div className={'h-px bg-surface-sunken mt-6'} />
             </Col>
 
             {/* skipEmailVerification is dev-only and cannot be enabled in a production build; the API
@@ -444,17 +449,13 @@ export const SendMessageButton = (props: {
                   border is what defines the box; the fill only needs to hint at it. Works in both
                   themes, since canvas-100 sits on the far side of canvas-50 either way. */}
                 {!!profile.keywords?.length && (
-                  <div
-                    className={
-                      'w-full bg-canvas-100/80 border border-canvas-200 rounded-2xl p-[18px]'
-                    }
-                  >
-                    <p className={'text-primary-700 mb-3 text-[12.5px] font-semibold'}>
+                  <div className={'w-full bg-page/80 border border-line rounded-card p-4.5'}>
+                    <p className={'text-accent-fg mb-3 text-small font-semibold'}>
                       {t('send_message.keywords_hint', `Insert some of {name}'s topics`, {
                         name: firstName,
                       })}
                     </p>
-                    <div className={'flex flex-wrap gap-[9px]'}>
+                    <div className={'flex flex-wrap gap-2'}>
                       {profile.keywords.map((k) => (
                         <button
                           key={k}
@@ -462,15 +463,15 @@ export const SendMessageButton = (props: {
                           onClick={() => toggleChip(k)}
                           // Same chip language as the filter rail, so selecting a topic here reads the
                           // same as narrowing a search there.
-                          className={clsx(
-                            'inline-flex items-center gap-1.5 text-[13.5px] font-medium px-[15px] py-2 rounded-full border transition-colors duration-150 whitespace-nowrap',
+                          className={cn(
+                            'inline-flex items-center gap-1.5 text-small font-medium px-4 py-2 rounded-full border transition-colors duration-150 whitespace-nowrap',
                             insertedChips.includes(k)
-                              ? 'bg-cta border-cta text-white'
-                              : 'bg-canvas-0 border-canvas-300 text-ink-700 hover:bg-primary-50 hover:border-primary-400',
+                              ? 'bg-primary border-primary text-fg-on-primary'
+                              : 'bg-surface border-line text-fg-muted hover:bg-accent-soft hover:border-accent',
                           )}
                         >
                           {insertedChips.includes(k) && (
-                            <CheckIcon className={'h-3 w-3'} strokeWidth={3} />
+                            <CheckIcon className={'size-icon-xs'} strokeWidth={3} />
                           )}
                           {k}
                         </button>
@@ -479,8 +480,8 @@ export const SendMessageButton = (props: {
                   </div>
                 )}
                 {/* No wrapper here. TextEditor already draws its own bordered shell
-                  (`border-ink-300 ... rounded-lg` in editor.tsx), so adding one produced two nested
-                  outlines. Restyle that single shell instead — `!` because clsx just concatenates and
+                  (`border-line ... rounded-field` in editor.tsx), so adding one produced two nested
+                  outlines. Restyle that single shell instead — `!` because cn just concatenates and
                   the base classes would otherwise win by stylesheet order. */}
                 {/* Plain wrapper purely so the effect above has something whose height it can observe;
                   it stretches like any flex child, so it doesn't change the layout. */}
@@ -499,7 +500,7 @@ export const SendMessageButton = (props: {
                     // which sits below it — out of reach on shorter windows.
                     maxHeight={'max-h-none'}
                     className={
-                      'rounded-2xl! border-[1.5px]! border-canvas-200! bg-canvas-0/50! shadow-none! focus-within:border-primary-400! focus-within:ring-0!'
+                      'rounded-card! border-[1.5px]! border-line! bg-surface/50! shadow-none! focus-within:border-accent! focus-within:ring-0!'
                     }
                   />
                 </div>
@@ -510,7 +511,7 @@ export const SendMessageButton = (props: {
             {error && (
               <span
                 className={
-                  'text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-sm mt-2'
+                  'text-danger-fg bg-danger-soft border border-danger/30 rounded-field px-3 py-2 text-small mt-2'
                 }
               >
                 {error}
@@ -524,13 +525,13 @@ export const SendMessageButton = (props: {
             <Col className={'w-full shrink-0 gap-3.5 pt-4'}>
               {/* Progress toward the minimum length, with the count beside it. */}
               <div className={'w-full flex items-center gap-3.5'}>
-                <div className={'h-[5px] flex-1 rounded-full bg-canvas-200 overflow-hidden'}>
+                <div className={'h-1 flex-1 rounded-full bg-surface-sunken overflow-hidden'}>
                   <div
                     className={'h-full rounded-full transition-all duration-200 ease-out'}
                     style={{background: barColor, width: `${pct}%`}}
                   />
                 </div>
-                <span className={'tabular-nums text-ink-500 text-[12.5px] whitespace-nowrap'}>
+                <span className={'tabular-nums text-fg-subtle text-small whitespace-nowrap'}>
                   {charCount} / {MIN_CHARS}
                 </span>
               </div>
@@ -542,7 +543,7 @@ export const SendMessageButton = (props: {
                 <p
                   data-testid="send-message-reference-warning"
                   className={
-                    'text-primary-700 bg-primary-50 border border-primary-200 rounded-lg px-3 py-2 text-sm'
+                    'text-accent-fg bg-accent-soft border border-accent/30 rounded-field px-3 py-2 text-small'
                   }
                 >
                   {t(
@@ -557,11 +558,11 @@ export const SendMessageButton = (props: {
                 data-testid="send-message-submit"
                 onClick={sendMessage}
                 disabled={!isReady || submitting}
-                className={clsx(
-                  'w-full rounded-[14px] px-5 py-[15px] text-[15px] font-semibold transition-colors duration-150',
+                className={cn(
+                  'w-full rounded-card px-5 py-4 text-body font-semibold transition-colors duration-150',
                   isReady
-                    ? 'bg-primary-600 text-white hover:bg-primary-700 cursor-pointer'
-                    : 'bg-canvas-200 text-ink-400 cursor-not-allowed',
+                    ? 'bg-accent text-fg-inverse hover:bg-accent cursor-pointer'
+                    : 'bg-surface-sunken text-fg-subtle cursor-not-allowed',
                 )}
               >
                 {isReady

@@ -1,5 +1,4 @@
 import {XMarkIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {debug} from 'common/logger'
 import {isFullyBanned} from 'common/moderation/ban'
 import {Profile} from 'common/profiles/profile'
@@ -37,6 +36,7 @@ import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useLocale, useT} from 'web/lib/locale'
 import {getStars} from 'web/lib/supabase/stars'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Profiles fetched per page. 24 divides evenly into 2, 3 and 4 columns, so a page always ends on a
@@ -52,17 +52,17 @@ function ProfileBanner(props: {
 }) {
   const {icon, onDismiss, dismissLabel, children} = props
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-primary-200/60 bg-linear-to-br from-primary-50 via-canvas-50 to-canvas-50 px-4 py-4 shadow-xs dark:border-primary-800/30 dark:from-primary-950/30 dark:via-canvas-50 dark:to-canvas-50 sm:px-5">
-      <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-primary-200/40 blur-3xl dark:bg-primary-700/20" />
+    <div className="relative w-full overflow-hidden rounded-card border border-accent/60 bg-linear-to-br from-accent-soft via-surface to-surface px-4 py-4 shadow-xs dark:border-accent/30 dark:from-surface-inverse/30 dark:via-surface dark:to-surface sm:px-5">
+      <div className="pointer-events-none absolute -right-10 -top-12 size-36 rounded-full bg-accent-soft/40 blur-3xl dark:bg-accent/20" />
       <button
         onClick={onDismiss}
         aria-label={dismissLabel}
-        className="absolute right-2 top-2 rounded-full p-1.5 text-ink-400 transition-colors hover:bg-canvas-100 hover:text-ink-700"
+        className="absolute right-2 top-2 rounded-full p-1.5 text-fg-subtle transition-colors hover:bg-page hover:text-fg-muted"
       >
-        <XMarkIcon className="h-4 w-4" />
+        <XMarkIcon className="size-icon-sm" />
       </button>
       <Row className="items-start gap-3 pr-7">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-fg dark:bg-surface-inverse/50 dark:text-accent">
           {icon}
         </div>
         <Col className="min-w-0 items-start gap-2 text-left">{children}</Col>
@@ -313,15 +313,15 @@ export function ProfilesHome() {
   )
 
   return (
-    <div className={clsx(showDockedFilters && 'lg:grid lg:grid-cols-12 lg:gap-4')}>
-      <Col className={clsx(showDockedFilters && 'lg:col-span-9')}>
+    <div className={cn(showDockedFilters && 'lg:grid lg:grid-cols-12 lg:gap-4')}>
+      <Col className={cn(showDockedFilters && 'lg:col-span-9')}>
         {showSignupBanner && user && (
           <ProfileBanner
-            icon={<CompassIcon className="h-5 w-5" />}
+            icon={<CompassIcon className="size-icon" />}
             onDismiss={() => setShowSignupBanner(false)}
             dismissLabel={t('profiles.dismiss', 'Dismiss')}
           >
-            <p className="text-sm font-medium text-ink-900 sm:text-[15px]">
+            <p className="text-small font-medium text-fg sm:text-body">
               {t(
                 'profiles.search_intention',
                 'Compass works best when you search with intention. Try using keywords or filters instead of scrolling.',
@@ -330,8 +330,8 @@ export function ProfilesHome() {
             <Row className="flex-wrap gap-2">
               <Button
                 size="sm"
-                color="gray-white"
-                className="border border-canvas-300 bg-canvas-0 text-ink-700! rounded-full! transition-colors hover:border-primary-300! hover:bg-primary-50! hover:text-primary-700! dark:bg-canvas-100"
+                color="ghost"
+                className="border border-line bg-surface text-fg-muted! rounded-full! transition-colors hover:border-accent! hover:bg-accent-soft! hover:text-accent-fg! dark:bg-page"
                 onClick={() => {
                   searchInputRef.current?.focus()
                 }}
@@ -340,8 +340,8 @@ export function ProfilesHome() {
               </Button>
               <Button
                 size="sm"
-                color={'gray-white'}
-                className="border border-canvas-300 bg-canvas-0 text-ink-700! rounded-full! transition-colors hover:border-primary-300! hover:bg-primary-50! hover:text-primary-700! dark:bg-canvas-100"
+                color={'ghost'}
+                className="border border-line bg-surface text-fg-muted! rounded-full! transition-colors hover:border-accent! hover:bg-accent-soft! hover:text-accent-fg! dark:bg-page"
                 onClick={() => {
                   setHighlightFilters(true)
                   setTimeout(() => {
@@ -354,8 +354,8 @@ export function ProfilesHome() {
               </Button>
               <Button
                 size="sm"
-                color={'gray-white'}
-                className="border border-canvas-300 bg-canvas-0 text-ink-700! rounded-full! transition-colors hover:border-primary-300! hover:bg-primary-50! hover:text-primary-700! dark:bg-canvas-100"
+                color={'ghost'}
+                className="border border-line bg-surface text-fg-muted! rounded-full! transition-colors hover:border-accent! hover:bg-accent-soft! hover:text-accent-fg! dark:bg-page"
                 onClick={() => {
                   setHighlightSort(true)
                   setTimeout(() => {
@@ -366,7 +366,7 @@ export function ProfilesHome() {
                 {t('profiles.sort_differently', 'Sort differently')}
               </Button>
             </Row>
-            <p className="text-xs text-ink-500">
+            <p className="text-caption text-fg-subtle">
               {t(
                 'profiles.interactive_profiles',
                 'Profiles are interactive — click any card to learn more and reach out.',
@@ -376,11 +376,11 @@ export function ProfilesHome() {
         )}
         {showEarlyBanner && !showSignupBanner && (
           <ProfileBanner
-            icon={<TrendingUp className="h-5 w-5" />}
+            icon={<TrendingUp className="size-icon" />}
             onDismiss={() => setShowEarlyBanner(false)}
             dismissLabel={t('profiles.dismiss', 'Dismiss')}
           >
-            <p className="text-sm font-medium text-ink-900 sm:text-[15px]">
+            <p className="text-small font-medium text-fg sm:text-body">
               {t(
                 'profiles.early_growth',
                 `Compass is in its early growth phase — 1100+ members and 100+ joining every month. Build a strong profile now and be visible as the community expands.`,
@@ -438,7 +438,7 @@ export function ProfilesHome() {
                   'profiles.sorted_by_low_bound',
                   'Sorted by the low end of our compatibility estimate, so fuller profiles rank higher at the same score.',
                 )}{' '}
-                <Link href="/compatibility-score" className={clsx(linkClass, 'text-primary-700')}>
+                <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
                   {t('compatibility.how_it_works', 'How the score works')}
                 </Link>
               </p>
@@ -467,16 +467,16 @@ export function ProfilesHome() {
         )}
       </Col>
       {showDockedFilters && (
-        <div className="hidden lg:flex lg:flex-col lg:col-span-3 lg:sticky lg:top-4 lg:h-fit text-sm bg-canvas-50 rounded-xl max-h-[calc(100vh-2rem)] overflow-y-auto">
+        <div className="hidden lg:flex lg:flex-col lg:col-span-3 lg:sticky lg:top-4 lg:h-fit text-small bg-surface rounded-card max-h-[calc(100vh-2rem)] overflow-y-auto">
           <Row className="items-center justify-between px-3 pt-3">
-            <span className="font-medium text-ink-900">{t('search.filters', 'Filters')}</span>
+            <span className="font-medium text-fg">{t('search.filters', 'Filters')}</span>
             <Button
               size="2xs"
-              color="gray-white"
+              color="ghost"
               onClick={() => setOpenFiltersModal(false)}
               aria-label={t('common.close', 'Close')}
             >
-              <XMarkIcon className="h-5 w-5" />
+              <XMarkIcon className="size-icon" />
             </Button>
           </Row>
           {filtersElement}

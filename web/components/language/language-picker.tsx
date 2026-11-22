@@ -1,8 +1,8 @@
 'use client'
 
-import clsx from 'clsx'
 import {LOCALES} from 'common/constants'
 import {useLocale} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function LanguagePicker(props: {className?: string; id?: string} = {}) {
   const {className, id} = props
@@ -14,8 +14,9 @@ export function LanguagePicker(props: {className?: string; id?: string} = {}) {
       data-testid={id ? undefined : 'sidebar-locale-picker'}
       value={locale}
       onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setLocale(e.target.value)}
-      className={clsx(
-        'rounded-lg border border-canvas-300 bg-canvas-50 px-3 py-2 text-sm text-ink-1000 transition-colors hover:border-primary-400 focus:border-primary-500 focus:outline-hidden',
+      // `cn`: the sidebar and the footer restyle this for a dark band, and their colours must win.
+      className={cn(
+        'rounded-control border border-line bg-surface px-3 py-2 text-small text-fg transition-colors hover:border-accent focus:border-focus focus:outline-hidden',
         className,
       )}
     >

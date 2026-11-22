@@ -41,35 +41,59 @@ column, so the two render identically. **Use the role in new code.** Existing co
 moves over in phase 3 of the plan. `primary` (no number) is the role; `primary-500` and its siblings are the old amber
 ramp.
 
-| Role              | Use                                                 | Legacy equivalent                               |
-| ----------------- | --------------------------------------------------- | ----------------------------------------------- |
-| `page`            | Page background                                     | `bg-canvas-100`                                 |
-| `surface`         | Cards, sheets, inputs                               | `bg-canvas-50`                                  |
-| `surface-sunken`  | Tiles, wells, skeletons                             | `bg-canvas-200`                                 |
-| `surface-inverse` | Sidebar, footer, feature bands                      | `bg-canvas-950`                                 |
-| `fg`              | Text                                                | `text-ink-900` (`text-ink-800` in running text) |
-| `fg-muted`        | Secondary text                                      | `text-ink-600`                                  |
-| `fg-subtle`       | Placeholders, disabled. Never text a user must read | `text-ink-500`                                  |
-| `primary`         | Main action fill                                    | `bg-cta hover:bg-cta-hover text-white`          |
-| `accent`          | Highlight fill, border or icon                      | `bg-primary-500`, `border-primary-500`          |
-| `accent-fg`       | Accent used as text on a light surface              | `text-primary-700`                              |
-| `line`            | Hairline borders, dividers                          | `border-canvas-200`                             |
-| `line-strong`     | Control outlines, selected state                    | `border-ink-900`                                |
-| `danger`          | Destructive fill and text                           | `red-500`                                       |
-| `success`         | Positive state (icons, dots, borders only)          | `green-500`                                     |
-| `focus`           | Focus ring                                          | `ring-primary-500`                              |
+| Role                                    | Use                                                        | Legacy equivalent                                  |
+| --------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------- |
+| `page`                                  | Page background                                            | `bg-canvas-100`                                    |
+| `surface`                               | Cards, sheets, inputs                                      | `bg-canvas-50`                                     |
+| `surface-sunken`                        | Tiles, wells, skeletons                                    | `bg-canvas-200`                                    |
+| `surface-inverse`                       | Sidebar, footer, feature bands                             | `bg-canvas-950`                                    |
+| `fg`                                    | Text                                                       | `text-ink-900` (`text-ink-800` in running text)    |
+| `fg-muted`                              | Secondary text (6.3:1 on a card)                           | `text-ink-700`                                     |
+| `fg-subtle`                             | The quietest readable step (4.9:1): captions, placeholders | `text-ink-600`                                     |
+| `fg-inverse`                            | Text on `surface-inverse` and on dark fills                | `text-white`                                       |
+| `fg-on-primary`                         | The label on a `primary` fill                              | `text-white`                                       |
+| `primary`                               | Main action fill                                           | `bg-cta hover:bg-cta-hover text-white`             |
+| `accent`                                | Highlight fill, border or icon                             | `bg-primary-500`, `border-primary-500`             |
+| `accent-fg`                             | Accent used as text on a light surface                     | `text-primary-700`                                 |
+| `line`                                  | Hairline borders, dividers                                 | `border-canvas-200`                                |
+| `line-strong`                           | Control outlines, selected state                           | `border-ink-900`                                   |
+| `danger`                                | Destructive fill and text                                  | `red-500`                                          |
+| `success`                               | Positive state (icons, dots, borders only)                 | `green-500`                                        |
+| `danger-fg`, `danger-soft`              | Destructive text; tinted background                        | `text-red-700`, `bg-red-50`                        |
+| `success-fg`, `success-soft`            | Positive text; tinted background                           | `text-green-800`, `bg-green-100`                   |
+| `warning`, `warning-fg`, `warning-soft` | Caution fill, text, tinted background                      | `bg-yellow-400`, `text-yellow-800`, `bg-yellow-50` |
+| `focus`                                 | Focus ring                                                 | `ring-primary-500`                                 |
 
 Rules that apply now, before any token changes:
 
+- **Merge classes with `cn()`, not `clsx()`, wherever a `className` prop meets a component's own classes**
+  (`web/lib/util/cn.ts`). Tailwind 4 orders utilities alphabetically, so with plain `clsx` a caller's `text-body`
+  loses to the component's `text-small`, and renaming a class can silently flip which of two wins. `cn()` makes the
+  later argument win. Never put two classes for the same property in one string and rely on one of them winning.
+  Don't name a custom CSS class with a Tailwind prefix (`font-`, `text-`, `bg-`…): `cn()` will take it for a utility
+  and drop it when a real one follows.
+- **Anything that floats** (a menu, a popover, a modal panel) uses the `overlay` recipe from
+  `web/components/widgets/surface.tsx`; a card uses `surface` from the same file. Don't re-type either.
+- **Forms** take their label, help text, sub-label and control widths from `web/components/widgets/form-field.ts`,
+  and choice pills from `web/components/widgets/pill.ts`. A field reads label (strongest), help (quieter), control.
 - **Go through the shared components** (`Button`, `Card`, `Surface`, `Input`, `Select`, the toggle groups). The new
   shapes and colours will be switched there, once. A hand-rolled button or card is one more thing to find later.
 - **Don't restyle an existing control to the target look on its own.** A single pill button beside square ones is
   worse than either. Shape and colour flip together, in phase 4.
 - **No new `dark:` overrides for colour.** Pick the token that already flips with the theme.
-- **No new colours.** For buttons, use the `cta`, `gray-outline`, `red` and `none` variants. The colourful ones
-  (`blue`, `sky-outline`, `gradient-pink`, …) are being removed.
-- **No arbitrary values** for colour, font size or radius (`text-[13px]`, `rounded-[10px]`, `#C17F3E`), and no inline
-  `style` for anything a class can express.
+- **No new colours.** For buttons, use the `primary`, `secondary`, `ghost`, `danger`, `danger-outline` and `accent`
+  variants. The ones marked legacy in `button.tsx` (`green`, `gray`, `blue`, …) are being removed.
+- **Lint enforces the roles.** A palette-step colour (`text-ink-600`, `bg-red-500`), an off-scale radius
+  (`rounded-lg`) or an off-scale text size (`text-sm`) fails `yarn lint`. Solid `white` and `black` are allowed for
+  things that must not follow the theme: a scrim over a photo, a QR code, a third-party sign-in button.
+- **Icons take a named size**: `size-icon-xs`, `size-icon-sm`, `size-icon` or `size-icon-lg`, not `h-4 w-4`.
+- **Square brackets are for computed values, not for picking a number.** `h-[calc(100dvh-var(--hloss))]` is
+  layout arithmetic and fine. `h-[18px]`, `text-[13px]`, `rounded-[3px]` and `bg-[#C17F3E]` are design decisions
+  made on the spot: use the spacing scale (`h-4.5`), the type scale, a radius role, a colour role. Lint rejects the
+  second kind. The same goes for inline `style`: fine for a value known only at run time (a width from data, a
+  position from the pointer), not for a colour or a size.
+  A value may stay local when it describes one drawing and nothing else: the coordinates of an SVG, the bezel of an
+  illustrated phone, the keyframes of one animation. Then say so in a comment.
 - **No component-local copies of the palette.** A local custom property is fine for a value that is local
   (`--heart-drift`); a colour must reference the global variable.
 
@@ -153,15 +177,17 @@ tell.
 
 ## 3. Layout & components
 
-- Radius follows the role of the element, not taste. The target set is five values:
+- Radius follows the role of the element, not taste. Each has a utility (`rounded-control`, `rounded-field`,
+  `rounded-card`, `rounded-media`, `rounded-detail`); the target values are:
 
-  | Role      | Radius   | Use                                                                |
-  | --------- | -------- | ------------------------------------------------------------------ |
-  | control   | full     | Buttons, chips, toggles, single-line inputs, selects               |
-  | field     | `1rem`   | Multi-line controls (textarea, editor, chat bubble): a pill breaks |
-  | card      | `1.5rem` | Cards, sheets, popovers, modals                                    |
-  | media     | `2rem`   | Photos and image tiles                                             |
-  | structure | none     | Page sections, sidebar, table rows, dividers                       |
+  | Role      | Radius    | Use                                                                                          |
+  | --------- | --------- | -------------------------------------------------------------------------------------------- |
+  | control   | full      | Buttons, chips, toggles, single-line inputs, selects                                         |
+  | field     | `1rem`    | Multi-line controls (textarea, editor, chat bubble): a pill breaks                           |
+  | card      | `1.5rem`  | Cards, sheets, popovers, modals                                                              |
+  | media     | `2rem`    | Photos and image tiles                                                                       |
+  | structure | none      | Page sections, sidebar, table rows, dividers                                                 |
+  | detail    | `0.25rem` | Checkboxes, tags, focus outlines, inline code: things a bigger radius would turn into a blob |
 
   `rounded-full` also stays for avatars and dots. Existing components keep their current radius until the redesign
   switches them together (section 1). In new code, never add a tenth radius: pick the closest of these.

@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {BlogPost, formatBlogDate} from 'common/blog/blog'
 import {typedAPICall} from 'common/util/api'
 import {GetStaticPropsContext} from 'next'
@@ -13,6 +12,7 @@ import {Content} from 'web/components/widgets/editor'
 import {eyebrow} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {isNativeMobile} from 'web/lib/util/webview'
 
 import Custom404 from '../404'
@@ -103,20 +103,19 @@ export default function BlogPostPage({slug: staticSlug, post: initialPost}: Prop
 
       <Col className="mx-auto w-full max-w-3xl gap-8 px-4 py-10 sm:py-14">
         <Col className="gap-4">
-          <Link
-            href="/blog"
-            className={clsx(eyebrow, 'text-primary-700 hover:text-primary-800 w-fit')}
-          >
+          <Link href="/blog" className={cn(eyebrow, 'text-accent-fg hover:text-accent-fg w-fit')}>
             {t('blog.back', '← All posts')}
           </Link>
 
-          <h1 className="text-ink-900 text-[clamp(30px,5vw,46px)] font-bold leading-[1.1] tracking-tight">
+          <h1 className="text-fg text-page-title font-bold leading-[1.1] tracking-tight">
             {post.title}
           </h1>
 
-          {post.excerpt && <p className="text-ink-600 text-lg leading-relaxed">{post.excerpt}</p>}
+          {post.excerpt && (
+            <p className="text-fg-muted text-lead leading-relaxed">{post.excerpt}</p>
+          )}
 
-          <Row className="text-ink-500 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <Row className="text-fg-subtle flex-wrap items-center gap-x-2 gap-y-1 text-small">
             {post.author && (
               <>
                 <Avatar
@@ -124,7 +123,7 @@ export default function BlogPostPage({slug: staticSlug, post: initialPost}: Prop
                   avatarUrl={post.author.avatarUrl ?? undefined}
                   size="xs"
                 />
-                <Link href={`/${post.author.username}`} className="hover:text-ink-700">
+                <Link href={`/${post.author.username}`} className="hover:text-fg-muted">
                   {post.author.name}
                 </Link>
                 <span aria-hidden>·</span>
@@ -149,7 +148,7 @@ export default function BlogPostPage({slug: staticSlug, post: initialPost}: Prop
           <img
             src={post.coverImageUrl}
             alt=""
-            className="aspect-video w-full rounded-2xl object-cover"
+            className="aspect-video w-full rounded-card object-cover"
           />
         )}
 
@@ -157,8 +156,8 @@ export default function BlogPostPage({slug: staticSlug, post: initialPost}: Prop
             what a reader gets. */}
         <Content content={post.content} size="lg" className="prose-p:my-4!" />
 
-        <div className="border-canvas-200 border-t pt-6">
-          <Link href="/blog" className="text-primary-700 text-sm hover:underline">
+        <div className="border-line border-t pt-6">
+          <Link href="/blog" className="text-accent-fg text-small hover:underline">
             {t('blog.back', '← All posts')}
           </Link>
         </div>
@@ -171,14 +170,14 @@ function PostSkeleton() {
   return (
     <PageBase>
       <Col className="mx-auto w-full max-w-3xl gap-6 px-4 py-10 sm:py-14" aria-hidden>
-        <div className="bg-canvas-200 h-10 w-3/4 animate-pulse rounded-sm" />
-        <div className="bg-canvas-100 h-4 w-40 animate-pulse rounded-sm" />
+        <div className="bg-surface-sunken h-10 w-3/4 animate-pulse rounded-detail" />
+        <div className="bg-page h-4 w-40 animate-pulse rounded-detail" />
         <Col className="mt-4 gap-3">
           {[...Array(8)].map((_, i) => (
             <div
               key={i}
-              className={clsx(
-                'bg-canvas-100 h-3 animate-pulse rounded-sm',
+              className={cn(
+                'bg-page h-3 animate-pulse rounded-detail',
                 i % 3 === 2 ? 'w-4/5' : 'w-full',
               )}
             />

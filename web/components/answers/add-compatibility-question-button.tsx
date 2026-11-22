@@ -29,7 +29,7 @@ export function AddCompatibilityQuestionButton(props: {refreshCompatibilityAll: 
   if (!user) return null
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="text-sm">
+      <button type="button" onClick={() => setOpen(true)} className="text-small">
         {t('answers.add.submit_own', 'submit your own!')}
       </button>
       <AddCompatibilityQuestionModal
@@ -151,7 +151,7 @@ function CreateCompatibilityModalContent(props: {
       <Col className="gap-1">
         <label>
           {t('answers.add.question_label', 'Question')}
-          <span className={'text-scarlet-500'}>*</span>
+          <span className={'text-danger-fg'}>*</span>
         </label>
         <ExpandingInput
           maxLength={MAX_COMPATIBILITY_QUESTION_LENGTH}
@@ -164,7 +164,7 @@ function CreateCompatibilityModalContent(props: {
       <Col className="gap-1">
         <label>
           {t('answers.add.options_label', 'Options')}
-          <span className={'text-scarlet-500'}>*</span>
+          <span className={'text-danger-fg'}>*</span>
         </label>
         <Col className="w-full gap-1">
           {options.map((o, index) => (
@@ -183,17 +183,17 @@ function CreateCompatibilityModalContent(props: {
               />
               {options.length > 2 && (
                 <button
-                  className="bg-ink-400 text-ink-0 hover:bg-ink-600 transition-color absolute -right-1.5 -top-1.5 rounded-full p-0.5"
+                  className="bg-surface-sunken text-fg-inverse hover:bg-surface-inverse transition-color absolute -right-1.5 -top-1.5 rounded-full p-0.5"
                   onClick={() => deleteOption(index)}
                 >
-                  <XMarkIcon className="z-10 h-3 w-3" />
+                  <XMarkIcon className="z-10 size-icon-xs" />
                 </button>
               )}
             </div>
           ))}
-          <Button onClick={addOption} color="gray-outline">
+          <Button onClick={addOption} color="secondary">
             <Row className="items-center gap-1">
-              <PlusIcon className="h-4 w-4" />
+              <PlusIcon className="size-icon-sm" />
               {t('answers.add.add_option', 'Add Option')}
             </Row>
           </Button>
@@ -202,7 +202,7 @@ function CreateCompatibilityModalContent(props: {
 
       <Row className="w-full justify-between">
         <Button
-          color="gray"
+          color="secondary"
           onClick={() => {
             setOpen(false)
           }}

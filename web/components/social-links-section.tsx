@@ -1,5 +1,4 @@
 import {PlusIcon, XMarkIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {ProfileWithoutUser} from 'common/profiles/profile'
 import {
   getSocialEntries,
@@ -17,6 +16,7 @@ import {Col} from 'web/components/layout/col'
 import {Input} from 'web/components/widgets/input'
 import {PlatformSelect} from 'web/components/widgets/platform-select'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {SocialIcon} from './user/social'
 
@@ -73,12 +73,12 @@ export function SocialLinksSection({profile, setProfile}: SocialLinksSectionProp
   }
 
   return (
-    <Col className={clsx('pb-4')}>
+    <Col className={cn('pb-4')}>
       <div className="grid w-full grid-cols-[8rem_1fr_auto] gap-2">
         {getSocialEntries((profile.links ?? {}) as Socials).map(({platform, value, index}) => (
           <Fragment key={`${platform}-${index}`}>
             <div className="col-span-3 mt-2 flex items-center gap-2 self-center sm:col-span-1">
-              <SocialIcon site={platform as any} className="text-primary-700 h-4 w-4" />
+              <SocialIcon site={platform as any} className="text-accent-fg size-icon-sm" />
               {PLATFORM_LABELS[platform as Site] ?? platform}
             </div>
             <Input
@@ -90,7 +90,7 @@ export function SocialLinksSection({profile, setProfile}: SocialLinksSectionProp
               className="col-span-2 sm:col-span-1"
             />
             <IconButton onClick={() => updateUserLink(platform, null, index)}>
-              <XMarkIcon className="h-6 w-6" />
+              <XMarkIcon className="size-icon-lg" />
               <div className="sr-only">{t('common.remove', 'Remove')}</div>
             </IconButton>
           </Fragment>
@@ -123,12 +123,8 @@ export function SocialLinksSection({profile, setProfile}: SocialLinksSectionProp
           data-protonpass-ignore="true"
           className="w-full"
         />
-        <Button
-          color="gray-outline"
-          onClick={addNewLink}
-          disabled={!newLinkPlatform || !newLinkValue}
-        >
-          <PlusIcon className="h-6 w-6" />
+        <Button color="secondary" onClick={addNewLink} disabled={!newLinkPlatform || !newLinkValue}>
+          <PlusIcon className="size-icon-lg" />
           <div className="sr-only">{t('common.add', 'Add')}</div>
         </Button>
       </div>

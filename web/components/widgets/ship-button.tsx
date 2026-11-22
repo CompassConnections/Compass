@@ -1,11 +1,11 @@
 import {HeartIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {useState} from 'react'
 import {baseButtonClasses} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {api} from 'web/lib/api'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 export const ShipButton = (props: {
   targetId1: string
@@ -37,22 +37,19 @@ export const ShipButton = (props: {
     <Tooltip text={shipped ? 'Undo ship' : 'Ship this match'} noTap>
       <button
         disabled={isLoading}
-        className={clsx(
+        className={cn(
           baseButtonClasses,
-          'p-2 text-sm',
-          'text-ink-500 disabled:text-ink-500 bg-canvas-50 active:bg-canvas-100 disabled:bg-canvas-100 border-ink-100 dark:border-ink-300 rounded-full! border shadow-sm disabled:cursor-not-allowed',
+          'p-2 text-small',
+          'text-fg-subtle disabled:text-fg-subtle bg-surface active:bg-page disabled:bg-page border-line dark:border-line rounded-full! border shadow-sm disabled:cursor-not-allowed',
           className,
         )}
         onClick={like}
       >
         <Col className="items-center gap-1">
           <HeartIcon
-            className={clsx(
-              'h-12 w-12',
-              shipped && 'fill-primary-400 stroke-primary-500 dark:stroke-primary-600',
-            )}
+            className={cn('size-12', shipped && 'fill-accent stroke-accent dark:stroke-accent')}
           />
-          <div className="p-3 pb-2 pt-0 text-xs">{shipped ? 'Shipping!' : 'Ship them!'}</div>
+          <div className="p-3 pb-2 pt-0 text-caption">{shipped ? 'Shipping!' : 'Ship them!'}</div>
         </Col>
       </button>
     </Tooltip>

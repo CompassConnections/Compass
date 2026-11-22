@@ -1,8 +1,8 @@
 import {ChartBarIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {Row} from 'web/components/layout/row'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * How load-bearing the members who answered a prompt think it is, as an icon and a percentage.
@@ -28,8 +28,8 @@ export function CommunityImportance(props: {percent: number; className?: string}
         'How important the members who answered this rate it, on average',
       )}
     >
-      <Row className={clsx('select-none items-center gap-1 text-sm guidance', className)}>
-        <ChartBarIcon className="h-4 w-4" />
+      <Row className={cn('select-none items-center gap-1 text-small guidance', className)}>
+        <ChartBarIcon className="size-icon-sm" />
         {Math.round(percent)}%
       </Row>
     </Tooltip>

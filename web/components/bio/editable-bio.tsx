@@ -1,6 +1,5 @@
 import {Editor} from '@tiptap/core'
 import {useEditorState} from '@tiptap/react'
-import clsx from 'clsx'
 import {MIN_BIO_LENGTH} from 'common/constants'
 import {MAX_DESCRIPTION_LENGTH} from 'common/envs/constants'
 import {Profile, ProfileWithoutUser} from 'common/profiles/profile'
@@ -19,6 +18,7 @@ import {ShowMore} from 'web/components/widgets/show-more'
 import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Restores paragraph spacing for bios. The shared editor styling zeroes `p` margins at this size,
@@ -32,7 +32,7 @@ export const BIO_PARAGRAPH_SPACING = 'prose-p:my-3!'
  * comfortable end of the 16–18px body range. Shared by the editor and the profile view so writing and
  * reading look the same. Font size only, so the line height stays the prose one.
  */
-export const BIO_TEXT_SIZE = 'text-[1.0625rem]!'
+export const BIO_TEXT_SIZE = 'text-body!'
 
 export function BioTips({onClick}: {onClick?: () => void}) {
   const t = useT()
@@ -59,7 +59,7 @@ export function BioTips({onClick}: {onClick?: () => void}) {
     <ShowMore
       labelClosed={t('profile.bio.tips', 'Tips')}
       labelOpen={t('profile.bio.hide_info', 'Hide info')}
-      className={'custom-link text-sm prose prose-neutral dark:prose-invert'}
+      className={'custom-link text-small prose prose-neutral dark:prose-invert'}
     >
       <p>
         {t(
@@ -117,13 +117,13 @@ export function EditableBio(props: {profile: Profile; onSave: () => void; onCanc
       {!hideButtons && (
         <Row className="absolute bottom-1 right-1 justify-between gap-2">
           {onCancel && (
-            <Button size="xs" color="gray-outline" onClick={onCancel}>
+            <Button size="xs" color="secondary" onClick={onCancel}>
               {t('profile.bio.cancel', 'Cancel')}
             </Button>
           )}
           <Button
             size="xs"
-            color="indigo"
+            color="primary"
             onClick={async () => {
               await saveBio()
               onSave()
@@ -191,7 +191,7 @@ export function BaseBio({defaultValue, onBlur, onEditor, onClickTips}: BaseBioPr
     // `proseClass` zeroes paragraph margins at this size — right for comments and chat bubbles,
     // which are usually a single paragraph, but it makes a multi-paragraph bio render as one
     // undifferentiated wall of text. `!` because it has to beat `prose-p:my-0` on the same element.
-    className: clsx(BIO_PARAGRAPH_SPACING, BIO_TEXT_SIZE),
+    className: cn(BIO_PARAGRAPH_SPACING, BIO_TEXT_SIZE),
     placeholder: t(
       'profile.bio.placeholder',
       "Tell us all the details about yourself — and what you're looking for!",

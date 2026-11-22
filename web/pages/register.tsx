@@ -213,9 +213,9 @@ function RegisterComponent() {
       <AuthShell>
         {registrationSuccess ? (
           <div className="text-center">
-            <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+            <div className="mx-auto flex items-center justify-center size-12 rounded-full bg-success-soft">
               <svg
-                className="h-6 w-6 text-green-600"
+                className="size-icon-lg text-success-fg"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -228,22 +228,22 @@ function RegisterComponent() {
                 />
               </svg>
             </div>
-            <h2 className="mt-6 text-3xl font-extrabold ">
+            <h2 className="mt-6 text-headline font-extrabold ">
               {t('register.check_email.title', 'Check your email')}
             </h2>
-            <p className="mt-2 text-sm text-gray-600">
+            <p className="mt-2 text-small text-fg-muted">
               {t('register.check_email.sent_prefix', 'We have sent a verification link to ')}
               <span className="font-medium">{registeredEmail}</span>
               {t('register.check_email.sent_suffix', '.')}
             </p>
-            <p className="mt-4 text-sm text-gray-500">
+            <p className="mt-4 text-small text-fg-subtle">
               {t(
                 'register.check_email.help_prefix',
                 'Did not receive the email? Check your spam folder or ',
               )}
               <button
                 type="button"
-                className="font-medium text-blue-600 hover:text-blue-500"
+                className="font-medium text-accent-fg hover:text-accent-fg"
                 onClick={() => setRegistrationSuccess(false)}
               >
                 {t('register.check_email.try_again', 'try again')}
@@ -253,7 +253,7 @@ function RegisterComponent() {
             <div className="mt-6">
               <Link
                 href="/signin"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-xs text-sm font-medium  bg-primary-500 hover:bg-primary-600 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-field shadow-xs text-small font-medium  bg-accent hover:bg-accent focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-focus"
               >
                 {t('register.back_to_login', 'Back to Login')}
               </Link>
@@ -292,7 +292,7 @@ function RegisterComponent() {
                   anywhere: `AuthFooter` below carries them, which is what keeps 5.1.1(i) satisfied
                   and leaves the agreement implied rather than absent.
 
-              <label className="mt-2 flex items-start gap-2 text-sm text-ink-600 custom-link cursor-pointer">
+              <label className="mt-2 flex items-start gap-2 text-small text-fg-muted custom-link cursor-pointer">
                 <input
                   ref={termsRef}
                   type="checkbox"
@@ -304,11 +304,11 @@ function RegisterComponent() {
                     setAgreedToTerms(e.target.checked)
                     if (e.target.checked) setError(null)
                   }}
-                  className={clsx(
-                    'mt-0.5 h-4 w-4 shrink-0 rounded-sm border-ink-300 text-primary-700 focus:ring-primary-500',
+                  className={cn(
+                    'mt-0.5 size-icon-sm shrink-0 rounded-detail border-line text-accent-fg focus:ring-focus',
                     // Only after a blocked attempt: an unticked box is the normal starting state and
                     // has done nothing wrong until someone tries to get past it.
-                    termsMissing && 'ring-2 ring-red-500 ring-offset-2',
+                    termsMissing && 'ring-2 ring-danger ring-offset-2',
                   )}
                 />
                 <span>
@@ -330,7 +330,7 @@ function RegisterComponent() {
               {/* Fine print, not body copy: small, muted and centred under the fields, with only the two
                   links in the accent colour. At full size and full-contrast white it outweighed the
                   form it sits in. */}
-              <div className="text-ink-500 text-center text-sm leading-relaxed text-balance">
+              <div className="text-fg-subtle text-center text-small leading-relaxed text-balance">
                 <span className={'custom-link'}>
                   {t('register.agreement.prefix', 'By signing up, you agree to the ')}
                   <NewTabLink href="/terms">

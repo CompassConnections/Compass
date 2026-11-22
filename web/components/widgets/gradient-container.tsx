@@ -1,16 +1,16 @@
-import clsx from 'clsx'
+import {cn} from 'web/lib/util/cn'
 
 /** container with a gradient border  */
 export function GradientContainer(props: {children: React.ReactNode; className?: string}) {
   const {children, className} = props
   return (
     <div
-      className={clsx(
-        'to-primary-400 relative rounded-lg bg-linear-to-r from-pink-300 via-purple-300 p-1 py-1 shadow-lg shadow-fuchsia-300/50',
+      className={cn(
+        'to-accent relative rounded-field bg-linear-to-r from-accent via-accent p-1 py-1 shadow-lg shadow-accent/50',
         className,
       )}
     >
-      <div className="bg-canvas-50 w-full rounded-sm p-3 ">{children}</div>
+      <div className="bg-surface w-full rounded-detail p-3 ">{children}</div>
     </div>
   )
 }

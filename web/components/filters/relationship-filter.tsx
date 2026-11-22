@@ -1,8 +1,8 @@
-import clsx from 'clsx'
 import {RELATIONSHIP_CHOICES} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {convertRelationshipType, RelationshipType} from 'web/lib/util/convert-types'
 import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
 
@@ -16,7 +16,7 @@ export function RelationshipFilterText(props: {
   const t = useT()
   if (!relationship || relationshipLength < 1) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {t('filter.relationship.any_connection', 'Connection')}
       </span>
     )
@@ -29,7 +29,7 @@ export function RelationshipFilterText(props: {
   if (relationshipLength > 1) {
     return (
       <span>
-        <span className={clsx('font-semibold', highlightedClass)}>
+        <span className={cn('font-semibold', highlightedClass)}>
           {t('filter.multiple', 'Multiple')}
         </span>
       </span>
@@ -37,7 +37,7 @@ export function RelationshipFilterText(props: {
   }
   return (
     <div>
-      <span className={clsx('font-semibold', highlightedClass)}>
+      <span className={cn('font-semibold', highlightedClass)}>
         {stringOrStringArrayToText({
           text: convertedRelationships,
           capitalizeFirstLetterOption: true,

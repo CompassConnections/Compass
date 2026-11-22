@@ -1,6 +1,6 @@
 import {PlayIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * A video shown as a still cover frame with a play affordance.
@@ -32,11 +32,11 @@ export function VideoThumbnail(props: {src: string; className?: string; onClick?
           // already moved it, and re-seeking would throw that frame away.
           if (el.currentTime === 0) el.currentTime = FIRST_FRAME_TIME
         }}
-        className={clsx('object-contain', className)}
+        className={cn('object-contain', className)}
       />
       <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50 ring-1 ring-white/50">
-          <PlayIcon className="ml-0.5 h-5 w-5 text-white" />
+        <span className="flex size-10 items-center justify-center rounded-full bg-black/50 ring-1 ring-fg-inverse/50">
+          <PlayIcon className="ml-0.5 size-icon text-fg-inverse" />
         </span>
       </span>
     </button>

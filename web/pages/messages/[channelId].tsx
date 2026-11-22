@@ -1,5 +1,4 @@
 import {EllipsisVerticalIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage} from 'common/chat-message'
 import {isAdminUserId} from 'common/envs/constants'
@@ -65,6 +64,7 @@ import {useT} from 'web/lib/locale'
 import {clearPendingOpener, setPendingOpener, usePendingOpener} from 'web/lib/pending-openers'
 import {track} from 'web/lib/service/analytics'
 import {useGroupedMessages, usePaginatedScrollingMessages} from 'web/lib/supabase/chat-messages'
+import {cn} from 'web/lib/util/cn'
 import {copyToClipboard} from 'web/lib/util/copy'
 import {promptSignIn} from 'web/lib/util/signup'
 
@@ -119,11 +119,11 @@ export function PrivateMessagesContent(props: {user: User; channelId: number}) {
           />
         ) : (
           <div className="flex h-[50vh] flex-col items-center justify-center mx-4">
-            <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-8 text-center max-w-md">
-              <p className="font-heading text-2xl font-medium text-ink-900 mb-2">
+            <div className="bg-surface border border-line rounded-card p-8 text-center max-w-md">
+              <p className="font-heading text-title font-medium text-fg mb-2">
                 {t('messages.no_access', 'You do not have access to this conversation.')}
               </p>
-              <p className="text-ink-500 text-sm">
+              <p className="text-fg-subtle text-small">
                 {t('messages.no_access_hint', 'You may have been removed from this chat.')}
               </p>
             </div>
@@ -342,7 +342,7 @@ export const PrivateChat = (props: {
     placeholder: t('messages.input_placeholder', 'Send a message'),
     // 16px to match the sent bubble (chat-message.tsx), and because iOS Safari zooms into any
     // focused field under 16px. `sm` is kept for its tighter spacing.
-    className: 'text-[1rem]!',
+    className: 'text-body!',
   })
 
   useEffect(() => {
@@ -487,7 +487,7 @@ export const PrivateChat = (props: {
     // the visual viewport — without it the page stops that many px short of the keyboard.
     <div
       ref={layoutRef}
-      className={clsx('w-full', showProfilePanel && 'grid gap-4')}
+      className={cn('w-full', showProfilePanel && 'grid gap-4')}
       style={
         showProfilePanel
           ? {gridTemplateColumns: `${Math.round(chatColumnPx)}px minmax(0, 1fr)`}
@@ -504,7 +504,7 @@ export const PrivateChat = (props: {
       <Col className="w-full overflow-hidden h-[calc(var(--vvh,100dvh)+var(--vvo,0px)-var(--hloss)-var(--bnv))] lg:h-[calc(100dvh-var(--hloss)-0.5rem)]">
         <Row
           className={
-            'bg-canvas-0 border border-canvas-200 h-14 shrink-0 items-center gap-2 rounded-xl px-2'
+            'bg-surface border border-line h-14 shrink-0 items-center gap-2 rounded-card px-2'
           }
         >
           <BackButton className="self-stretch mr-2" />
@@ -525,7 +525,7 @@ export const PrivateChat = (props: {
               // Members here can include someone who left the chat — they're still a real person with a
               // real profile, so they're shown like any other member.
               const nameClassName =
-                'ml-1 cursor-pointer hover:text-primary-700 transition-colors font-medium text-sm text-ink-900'
+                'ml-1 cursor-pointer hover:text-accent-fg transition-colors font-medium text-small text-fg'
               const nameContent = (
                 <>
                   {members
@@ -552,7 +552,7 @@ export const PrivateChat = (props: {
               )
             })()
           ) : otherUsers === undefined ? null : (
-            <span className={'ml-1 italic text-ink-500 text-sm'}>
+            <span className={'ml-1 italic text-fg-subtle text-small'}>
               {t('messages.deleted_user', 'Deleted user')}
             </span>
           )}
@@ -569,17 +569,17 @@ export const PrivateChat = (props: {
           <DropdownMenu
             className={'ml-auto [&_button]:p-4'}
             menuWidth={'w-44'}
-            icon={<EllipsisVerticalIcon className="h-5 w-5" />}
+            icon={<EllipsisVerticalIcon className="size-icon" />}
             items={buildArray(
               {
-                icon: <FaUserFriends className={'h-5 w-5'} />,
+                icon: <FaUserFriends className={'size-icon'} />,
                 name: t('messages.menu.see_members', 'See members'),
                 onClick: () => {
                   setShowUsers(true)
                 },
               },
               !otherSideGone && {
-                icon: <GiSpeakerOff className="h-5 w-5" />,
+                icon: <GiSpeakerOff className="size-icon" />,
                 name: t('messages.menu.mute_1_day', 'Mute 1 day'),
                 onClick: async () => {
                   await toast.promise(
@@ -596,7 +596,7 @@ export const PrivateChat = (props: {
                 },
               },
               !otherSideGone && {
-                icon: <GiSpeakerOff className="h-5 w-5" />,
+                icon: <GiSpeakerOff className="size-icon" />,
                 name: t('messages.menu.mute_forever', 'Mute forever'),
                 onClick: async () => {
                   await toast.promise(
@@ -613,7 +613,7 @@ export const PrivateChat = (props: {
                 },
               },
               !otherSideGone && {
-                icon: <FaFlag className="h-5 w-5" />,
+                icon: <FaFlag className="size-icon" />,
                 name: t('messages.menu.report', 'Report'),
                 onClick: () => {
                   setReportTarget(members.length === 1 ? members[0] : null)
@@ -624,7 +624,7 @@ export const PrivateChat = (props: {
               // other member. Same action as the profile page's more-options modal; the thread
               // stays readable afterwards, only the composer goes (see `blockedInChannel`).
               members.length === 1 && {
-                icon: <FaUserSlash className="h-5 w-5" />,
+                icon: <FaUserSlash className="size-icon" />,
                 name: isBlocked(privateUser, members[0].id)
                   ? `${t('block_user.unblock', 'Unblock')} ${getFirstName(members[0].name)}`
                   : `${t('block_user.block', 'Block')} ${getFirstName(members[0].name)}`,
@@ -634,7 +634,7 @@ export const PrivateChat = (props: {
                 },
               },
               {
-                icon: <FaUserMinus className="h-5 w-5" />,
+                icon: <FaUserMinus className="size-icon" />,
                 name: t('messages.menu.leave_chat', 'Leave chat'),
                 onClick: async () => {
                   await api('leave-private-user-message-channel', {
@@ -644,7 +644,7 @@ export const PrivateChat = (props: {
                 },
               },
               {
-                icon: <FaRegCopy className="h-5 w-5" />,
+                icon: <FaRegCopy className="size-icon" />,
                 name: t('messages.menu.copy_plain_text', 'Copy as plain text'),
                 onClick: () => {
                   const text = messagesToPlainText(messages, user, otherUsers, t)
@@ -660,14 +660,14 @@ export const PrivateChat = (props: {
           />
           {showUsers && (
             <Modal open={showUsers} setOpen={setShowUsers}>
-              <Col className={clsx(MODAL_CLASS)}>
-                <p className="font-heading text-2xl font-medium text-ink-900 mb-4">
+              <Col className={cn(MODAL_CLASS)}>
+                <p className="font-heading text-title font-medium text-fg mb-4">
                   {t('messages.members', 'Members')}
                 </p>
                 {members?.map((user) => (
                   <div
                     key={user.id}
-                    className="w-full bg-canvas-0 border border-canvas-200 rounded-xl p-3 mb-2 transition-all hover:border-primary-300"
+                    className="w-full bg-surface border border-line rounded-card p-3 mb-2 transition-all hover:border-accent"
                   >
                     <UserAvatarAndBadge user={user} />
                   </div>
@@ -683,7 +683,7 @@ export const PrivateChat = (props: {
                 if (!open) setReportTarget(null)
               }}
             >
-              <Col className={clsx(MODAL_CLASS)}>
+              <Col className={cn(MODAL_CLASS)}>
                 {reportTarget ? (
                   <ReportUser
                     user={reportTarget}
@@ -694,14 +694,14 @@ export const PrivateChat = (props: {
                   />
                 ) : members && members.length > 0 ? (
                   <>
-                    <p className="font-heading text-2xl font-medium text-ink-900 mb-4">
+                    <p className="font-heading text-title font-medium text-fg mb-4">
                       {t('messages.report.select_user', 'Select a user to report')}
                     </p>
                     {members.map((user) => (
                       <button
                         key={user.id}
                         onClick={() => setReportTarget(user)}
-                        className="w-full text-left bg-canvas-0 border border-canvas-200 rounded-xl p-3 mb-2 transition-all hover:border-primary-300"
+                        className="w-full text-left bg-surface border border-line rounded-card p-3 mb-2 transition-all hover:border-accent"
                       >
                         <UserAvatarAndBadge user={user} />
                       </button>
@@ -790,9 +790,11 @@ export const PrivateChat = (props: {
               )}
               {typingNames.length > 0 && <TypingIndicator names={typingNames} />}
               {messages && messages.length === 0 && !pendingOpener && (
-                <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-8 text-center mt-4">
-                  <p className="text-ink-500 text-sm">{t('messages.empty', 'No messages yet.')}</p>
-                  <p className="text-ink-300 text-xs mt-1">
+                <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
+                  <p className="text-fg-subtle text-small">
+                    {t('messages.empty', 'No messages yet.')}
+                  </p>
+                  <p className="text-fg-subtle text-caption mt-1">
                     {t('messages.empty_hint', 'Be the first to start the conversation!')}
                   </p>
                 </div>
@@ -804,8 +806,8 @@ export const PrivateChat = (props: {
           otherwise paint over its border / focus ring as they scroll past. */}
         <div className="relative z-10 shrink-0">
           {allUsersBanned ? (
-            <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-4 text-center m-2">
-              <span className="text-ink-500 text-sm">
+            <div className="bg-surface border border-line rounded-card p-4 text-center m-2">
+              <span className="text-fg-subtle text-small">
                 {t(
                   'messages.cannot_message_banned',
                   "The profile was removed for suspicious activity; never send money to someone you haven't met.",
@@ -815,8 +817,8 @@ export const PrivateChat = (props: {
           ) : user.isBannedFromPosting ? (
             <AccountOnHoldNotice reason={user.banReason} className="m-2" compact />
           ) : blockedInChannel ? (
-            <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-4 text-center m-2">
-              <span className="text-ink-500 text-sm">
+            <div className="bg-surface border border-line rounded-card p-4 text-center m-2">
+              <span className="text-fg-subtle text-small">
                 {t(
                   'messages.cannot_message_blocked',
                   "This conversation is blocked, so you can't reply. You can still read it and report it.",
@@ -824,8 +826,8 @@ export const PrivateChat = (props: {
               </span>
             </div>
           ) : noOtherUser ? (
-            <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-4 text-center m-2">
-              <span className="text-ink-500 text-sm">
+            <div className="bg-surface border border-line rounded-card p-4 text-center m-2">
+              <span className="text-fg-subtle text-small">
                 {leftMembers.length > 0
                   ? leftMembers.length === 1
                     ? t(

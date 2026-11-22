@@ -1,6 +1,6 @@
 import {HeartIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {Col} from '../layout/col'
 import {Row} from '../layout/row'
@@ -54,21 +54,21 @@ export function TestimonialBeforeDelete({
 
   return (
     <Col
-      className={clsx(
-        'gap-4 rounded-xl p-5',
-        'from-primary-50 ring-primary-300 dark:from-primary-900/25 bg-linear-to-br to-canvas-50 ring-1',
+      className={cn(
+        'gap-4 rounded-card p-5',
+        'from-accent-soft ring-focus dark:from-surface-inverse/25 bg-linear-to-br to-surface ring-1',
       )}
       data-testid="testimonial-before-delete"
     >
       <Row className="items-start gap-3">
-        <div className="bg-primary-100 dark:bg-primary-900/50 mt-0.5 shrink-0 rounded-full p-2">
-          <HeartIcon className="text-primary-700 dark:text-primary-300 h-5 w-5" aria-hidden />
+        <div className="bg-accent-soft dark:bg-surface-inverse/50 mt-0.5 shrink-0 rounded-full p-2">
+          <HeartIcon className="text-accent-fg dark:text-accent size-icon" aria-hidden />
         </div>
         <Col className="gap-1">
-          <div className="text-ink-900 font-semibold">
+          <div className="text-fg font-semibold">
             {t('delete_survey.testimonial.title', 'You found someone. Would you say so publicly?')}
           </div>
-          <div className="text-ink-700 text-sm leading-relaxed">
+          <div className="text-fg-muted text-small leading-relaxed">
             {t(
               'delete_survey.testimonial.body',
               'Someone deciding whether Compass is worth trying will believe two sentences from you over most of what we write. It can be anonymous.',
@@ -90,10 +90,10 @@ export function TestimonialBeforeDelete({
 
       {/* Not a <Checkbox>: that component sets `whitespace-nowrap` on its label, which overflows this
           panel on a phone. */}
-      <label className="text-ink-500 flex cursor-pointer items-start gap-2.5 text-sm">
+      <label className="text-fg-subtle flex cursor-pointer items-start gap-2.5 text-small">
         <input
           type="checkbox"
-          className="border-ink-300 bg-canvas-50 text-primary-700 focus:ring-primary-500 mt-0.5 h-4 w-4 shrink-0 rounded-sm"
+          className="border-line bg-surface text-accent-fg focus:ring-focus mt-0.5 size-icon-sm shrink-0 rounded-detail"
           checked={optedOut}
           onChange={(e) => setOptedOut(e.target.checked)}
           data-testid="testimonial-opt-out"

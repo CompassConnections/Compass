@@ -91,9 +91,9 @@ export function ProfileHeaderActions(props: {
             // from `sm` up. On a phone three short words fit where three icons plus three words do
             // not, and the words are the unambiguous half — a pencil is guessable, a "card" icon is
             // not.
-            className="border-canvas-300 text-ink-500 flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors hover:border-primary-400 hover:bg-primary-50"
+            className="border-line text-fg-subtle flex items-center gap-1.5 rounded-field border px-3 py-2 text-small transition-colors hover:border-accent hover:bg-accent-soft"
           >
-            <PencilIcon className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" />
+            <PencilIcon className="hidden size-icon-xs sm:block" aria-hidden="true" />
             {t('profile.header.edit', 'Edit')}
           </button>
         </Tooltip>
@@ -106,8 +106,11 @@ export function ProfileHeaderActions(props: {
           <DropdownMenu
             menuWidth={'w-52'}
             icon={
-              <button className="border-canvas-300 flex items-center gap-1.5 rounded-lg border px-2 py-2 text-sm text-primary-700 transition-colors hover:border-primary-400 hover:bg-primary-50">
-                <EllipsisHorizontalIcon className="h-4 w-4 text-ink-500" aria-hidden="true" />
+              <button className="border-line flex items-center gap-1.5 rounded-field border px-2 py-2 text-small text-accent-fg transition-colors hover:border-accent hover:bg-accent-soft">
+                <EllipsisHorizontalIcon
+                  className="size-icon-sm text-fg-subtle"
+                  aria-hidden="true"
+                />
               </button>
             }
             items={[
@@ -120,14 +123,14 @@ export function ProfileHeaderActions(props: {
                 ? [
                     {
                       name: t('profile.header.menu.view_as', 'View as'),
-                      icon: <EyeIcon className="h-4 w-4" aria-hidden />,
+                      icon: <EyeIcon className="size-icon-sm" aria-hidden />,
                       onClick: () => {},
                       // One item, which opens a second menu with the three audiences.
                       subItems: VIEW_AS_AUDIENCES.map((audience) => {
                         const Icon = AUDIENCE_ICONS[audience]
                         return {
                           name: viewAsNames[audience],
-                          icon: <Icon className="h-4 w-4" aria-hidden />,
+                          icon: <Icon className="size-icon-sm" aria-hidden />,
                           onClick: () => viewAsControl.setViewAs(audience),
                         }
                       }),

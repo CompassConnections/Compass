@@ -1,6 +1,6 @@
 import type {SuggestionProps} from '@tiptap/suggestion'
-import clsx from 'clsx'
 import {forwardRef, useEffect, useImperativeHandle, useState} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 import {EmojiData} from './emoji-suggestion'
 
@@ -41,15 +41,15 @@ export const EmojiList = forwardRef((props: SuggestionProps<EmojiData>, ref) => 
   }))
 
   return (
-    <div className="w-42 bg-canvas-50 ring-ink-1000/5 absolute z-10 overflow-x-hidden rounded-md py-1 shadow-lg ring-1 focus:outline-hidden">
+    <div className="w-42 bg-surface ring-line absolute z-10 overflow-x-hidden rounded-field py-1 shadow-lg ring-1 focus:outline-hidden">
       {!items.length ? (
-        <span className="text-ink-900 m-1 whitespace-nowrap">No results</span>
+        <span className="text-fg m-1 whitespace-nowrap">No results</span>
       ) : (
         items.map((item, i) => (
           <button
-            className={clsx(
+            className={cn(
               'flex h-8 w-full cursor-pointer select-none items-center gap-2 truncate px-4',
-              selectedIndex === i ? 'text-ink-0 bg-primary-500' : 'text-ink-900',
+              selectedIndex === i ? 'text-fg-inverse bg-accent' : 'text-fg',
             )}
             key={item.codePoint}
             onClick={() => selectItem(i)}

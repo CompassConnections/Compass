@@ -14,7 +14,7 @@ export default function DonatePage() {
         url={`/donate`}
       />
       <Col className="max-w-3xl w-full mx-auto gap-6 custom-link">
-        <h1 className="text-3xl font-semibold">{t('donate.title', 'Donate')}</h1>
+        <h1 className="text-headline font-semibold">{t('donate.title', 'Donate')}</h1>
         <iframe
           src="https://opencollective.com/embed/compass-connection/donate?hideFAQ=true"
           style={{width: '100%', minHeight: '100dvh'}}

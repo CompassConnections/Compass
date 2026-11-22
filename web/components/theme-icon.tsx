@@ -1,8 +1,8 @@
 import {MoonIcon, SunIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {Row} from 'web/components/layout/row'
 import {useTheme} from 'web/hooks/use-theme'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export default function ThemeIcon(props: {className?: string}) {
   const {className} = props
@@ -26,8 +26,8 @@ export default function ThemeIcon(props: {className?: string}) {
     )
   const icon = (
     <>
-      <MoonIcon className={clsx(className, 'hidden dark:block')} />
-      <SunIcon className={clsx(className, 'block dark:hidden')} />
+      <MoonIcon className={cn('hidden dark:block', className)} />
+      <SunIcon className={cn('block dark:hidden', className)} />
     </>
   )
   return (
@@ -37,7 +37,7 @@ export default function ThemeIcon(props: {className?: string}) {
       className={'w-fit'}
       data-testid="settings-dark-light-toggle"
     >
-      <Row className="items-center gap-1 border-2 border-gray-500 rounded-full p-1 w-fit mx-2 px-3 hover:bg-canvas-25">
+      <Row className="items-center gap-1 border-2 border-line-strong rounded-full p-1 w-fit mx-2 px-3 hover:bg-surface-sunken">
         {icon}
         {children}
       </Row>

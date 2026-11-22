@@ -1,4 +1,4 @@
-import clsx from 'clsx'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The outlets that have covered Compass, and the one place their logos are described.
@@ -57,8 +57,8 @@ export function OutletLogo({
 
   return (
     <div
-      className={clsx(
-        'flex shrink-0 items-center justify-center rounded-xl bg-canvas-100 ring-1 ring-canvas-200',
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-card bg-page ring-1 ring-line',
         size === 'md' ? 'h-16 w-32 p-4' : 'h-12 w-24 p-3',
         className,
       )}
@@ -66,7 +66,7 @@ export function OutletLogo({
       <img
         src={src}
         alt={name}
-        className={clsx(logoClass, size === 'sm' && 'scale-75', 'w-auto object-contain')}
+        className={cn(size === 'sm' && 'scale-75', 'w-auto object-contain', logoClass)}
       />
     </div>
   )
@@ -75,12 +75,12 @@ export function OutletLogo({
 /** The four marks in a row — the "as seen in" strip on `/about` and at the top of `/press`. */
 export function PressLogos({className}: {className?: string}) {
   return (
-    <div className={clsx('flex flex-wrap items-center gap-4', className)}>
+    <div className={cn('flex flex-wrap items-center gap-4', className)}>
       {OUTLET_ORDER.map((id) => (
         <OutletLogo
           key={id}
           outlet={id}
-          className="transition-all duration-200 hover:shadow-md hover:ring-primary-200"
+          className="transition-all duration-200 hover:shadow-md hover:ring-accent/30"
         />
       ))}
     </div>

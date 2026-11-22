@@ -1,4 +1,4 @@
-import clsx from 'clsx'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The "there are more options than these" link, sized to sit *in* the row of chips rather than on a
@@ -25,8 +25,8 @@ export const ShowMoreOptions = (props: {
     <button
       type="button"
       onClick={onClick}
-      className={clsx(
-        'text-ink-500 hover:text-ink-700 inline-flex items-center whitespace-nowrap px-1 py-1.5 text-xs underline-offset-2 transition-colors hover:underline',
+      className={cn(
+        'text-fg-subtle hover:text-fg-muted inline-flex items-center whitespace-nowrap px-1 py-1.5 text-caption underline-offset-2 transition-colors hover:underline',
         className,
       )}
     >

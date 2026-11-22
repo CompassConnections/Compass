@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {Row as rowfor} from 'common/supabase/utils'
 import {groupBy, orderBy} from 'lodash'
@@ -11,6 +10,7 @@ import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {usePersistentQueryState} from 'web/hooks/use-persistent-query-state'
+import {cn} from 'web/lib/util/cn'
 
 export default function Journeys() {
   const [hoursFromNowQ, setHoursFromNowQ] = usePersistentQueryState('h', '5')
@@ -35,13 +35,13 @@ export default function Journeys() {
   return (
     <PageBase className="col-span-10 p-2 sm:pt-0">
       <NoSEO />
-      <div className="text-ink-900 mx-8">
-        <div className={'text-primary-700 my-1 text-2xl'}>User Journeys</div>
+      <div className="text-fg mx-8">
+        <div className={'text-accent-fg my-1 text-title'}>User Journeys</div>
         <Row className={'items-center gap-2'}>
           Viewing journeys from {unBannedUsers.length} users. Showing users created: {hoursFromNow}h
           ago.
           <Button
-            color={'indigo-outline'}
+            color={'secondary'}
             size={'xs'}
             onClick={() => {
               setHoursFromNowQ((hoursFromNow + 1).toString())
@@ -68,8 +68,8 @@ export default function Journeys() {
             return (
               <Col className={'mt-4 min-w-60'} key={userId}>
                 <Row
-                  className={clsx(
-                    'rounded-md p-1',
+                  className={cn(
+                    'rounded-field p-1',
                     // user && isUserLikelySpammer(user) ? 'bg-amber-100' : ''
                   )}
                 >

@@ -1,15 +1,15 @@
 import * as RxSlider from '@radix-ui/react-slider'
-import clsx from 'clsx'
 import {ReactNode, useEffect, useState} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 const colors = {
-  green: ['bg-teal-400', 'focus:outline-teal-600/30 bg-teal-600'],
+  green: ['bg-success', 'focus:outline-success/30 bg-success'],
   'light-green': [
-    'bg-emerald-200/50 dark:bg-emerald-800/50',
-    'focus:outline-emerald-200/20 bg-emerald-200 dark:bg-teal-200',
+    'bg-success-soft/50 dark:bg-success/50',
+    'focus:outline-success/20 bg-success-soft dark:bg-success-soft',
   ],
-  red: ['bg-scarlet-400', 'focus:outline-scarlet-600/30 bg-scarlet-600'],
-  indigo: ['bg-primary-300', 'focus:outline-primary-500/30 bg-primary-500'],
+  red: ['bg-danger', 'focus:outline-danger/30 bg-danger'],
+  indigo: ['bg-accent', 'focus:outline-focus/30 bg-accent'],
   // light: ['primary-200', 'primary-300']
 } as const
 export type Mark = {value: number; label: string}
@@ -43,10 +43,10 @@ export function Slider(props: {
 
   return (
     <RxSlider.Root
-      className={clsx(
-        className,
+      className={cn(
         'relative flex touch-none select-none items-center',
-        marks ? 'h-[42px]' : 'h-5',
+        marks ? 'h-10.5' : 'h-5',
+        className,
       )}
       value={[amount]}
       onValueChange={([val]) => onChange(val)}
@@ -65,12 +65,12 @@ export function Slider(props: {
               key={value}
             >
               <div
-                className={clsx(
-                  amount >= value ? trackClasses : 'bg-ink-400',
-                  'h-2 w-2 rounded-full',
+                className={cn(
+                  amount >= value ? trackClasses : 'bg-surface-sunken',
+                  'size-2 rounded-full',
                 )}
               />
-              <span className="text-ink-400 absolute left-1/2 top-4 -translate-x-1/2 text-xs">
+              <span className="text-fg-subtle absolute left-1/2 top-4 -translate-x-1/2 text-caption">
                 {label}
               </span>
             </div>
@@ -127,12 +127,12 @@ export function RangeSlider(props: {
 
   return (
     <RxSlider.Root
-      className={clsx(
-        className,
+      className={cn(
         'relative flex h-7 touch-none select-none items-center',
         // mark labels are absolutely positioned below the track, so they'd otherwise spill past
         // the container's own padding and get clipped
         marks && 'mb-5',
+        className,
       )}
       value={dragValues}
       step={step ?? 1}
@@ -149,7 +149,7 @@ export function RangeSlider(props: {
               style={{left: `${value}%`}}
               key={value}
             >
-              <span className="text-ink-400 absolute left-1/2 top-4 -translate-x-1/2 text-xs">
+              <span className="text-fg-subtle absolute left-1/2 top-4 -translate-x-1/2 text-caption">
                 {label}
               </span>
             </div>
@@ -165,18 +165,18 @@ export function RangeSlider(props: {
 const Track = (props: {className: string; children?: ReactNode}) => {
   const {className, children} = props
   return (
-    <RxSlider.Track className="bg-ink-300 relative h-1 grow rounded-full">
+    <RxSlider.Track className="bg-surface-sunken relative h-1 grow rounded-full">
       {children}
-      <RxSlider.Range className={clsx(className, 'absolute h-full rounded-full')} />
+      <RxSlider.Range className={cn('absolute h-full rounded-full', className)} />
     </RxSlider.Track>
   )
 }
 
 const Thumb = (props: {className: string}) => (
   <RxSlider.Thumb
-    className={clsx(
+    className={cn(
+      'block size-icon cursor-col-resize rounded-full outline-solid outline-4 outline-transparent transition-colors',
       props.className,
-      'block h-5 w-5 cursor-col-resize rounded-full outline-solid outline-4 outline-transparent transition-colors',
     )}
   />
 )

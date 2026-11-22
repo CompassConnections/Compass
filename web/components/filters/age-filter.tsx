@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import {FilterFields} from 'common/filters'
 import {RangeSlider} from 'web/components/widgets/slider'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export const PREF_AGE_MIN = 18
 export const PREF_AGE_MAX = 100
@@ -26,13 +26,13 @@ export function AgeFilterText(props: {
   const t = useT()
   if (noMinAge && noMaxAge) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>{t('filter.age.any', 'Age')}</span>
+      <span className={cn('text-semibold', highlightedClass)}>{t('filter.age.any', 'Age')}</span>
     )
   }
   if (noMinAge) {
     return (
       <span className="font-semibold">
-        <span className={clsx(highlightedClass)}>
+        <span className={cn(highlightedClass)}>
           {'<'}
           {pref_age_max}
         </span>{' '}
@@ -43,7 +43,7 @@ export function AgeFilterText(props: {
   if (noMaxAge) {
     return (
       <span className="font-semibold">
-        <span className={clsx(highlightedClass)}>
+        <span className={cn(highlightedClass)}>
           {'>'}
           {pref_age_min}
         </span>{' '}
@@ -53,7 +53,7 @@ export function AgeFilterText(props: {
   }
   return (
     <span className="font-semibold">
-      <span className={clsx(highlightedClass)}>
+      <span className={cn(highlightedClass)}>
         {pref_age_min}
         {' - '}
         {pref_age_max}

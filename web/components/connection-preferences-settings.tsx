@@ -1,5 +1,4 @@
 import {CheckIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
 import {Row} from 'web/components/layout/row'
@@ -8,6 +7,7 @@ import {SwitchSetting} from 'web/components/switch-setting'
 import {useProfile} from 'web/hooks/use-profile'
 import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Renders as bare `SettingsRow`s so it can sit inside the Connections card on the settings page —
@@ -121,12 +121,12 @@ function SavedFlash(props: {field: string; saved: {field: string; at: number} | 
   return (
     <span
       aria-hidden={!visible}
-      className={clsx(
-        'text-ink-500 flex items-center gap-1 text-xs transition-opacity duration-300',
+      className={cn(
+        'text-fg-subtle flex items-center gap-1 text-caption transition-opacity duration-300',
         visible ? 'opacity-100' : 'opacity-0',
       )}
     >
-      <CheckIcon className="h-3.5 w-3.5" />
+      <CheckIcon className="size-icon-xs" />
       {t('settings.saved', 'Saved')}
     </span>
   )

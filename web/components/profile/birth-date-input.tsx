@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {
   ageFromBirthDate,
   birthDateFromYear,
@@ -11,10 +10,11 @@ import {useEffect, useRef, useState} from 'react'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {FieldAudienceChip} from 'web/components/profile/field-visibility'
+import {fieldLabel} from 'web/components/widgets/form-field'
 import {InfoTooltip} from 'web/components/widgets/info-tooltip'
 import {Input} from 'web/components/widgets/input'
 import {useT} from 'web/lib/locale'
-import {labelClassName} from 'web/pages/signup'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Year of birth, not age — an age is right for a year and then quietly wrong forever, and this form
@@ -75,7 +75,7 @@ export const BirthDateInput = (props: {
   return (
     <Col className={'w-full gap-2'}>
       <Row className="w-full items-center gap-1.5">
-        <label className={clsx(labelClassName)} htmlFor="birth-year">
+        <label className={cn(fieldLabel)} htmlFor="birth-year">
           {t('profile.optional.birth_year', 'Year of birth')}
         </label>
         <InfoTooltip
@@ -124,13 +124,13 @@ export const BirthDateInput = (props: {
         {/* The subtraction we are asking them not to do, done back at them: same reassurance a typed
             age gave, with none of the staleness. */}
         {age !== null && !error && (
-          <span className="text-ink-600 text-sm" data-testid="birth-year-age">
+          <span className="text-fg-muted text-small" data-testid="birth-year-age">
             {t('profile.optional.birth_year.age_echo', '{age} years old', {age})}
           </span>
         )}
       </Row>
       {error && (
-        <p id="birth-year-error" className="text-error text-sm mt-1">
+        <p id="birth-year-error" className="text-danger-fg text-small mt-1">
           {error}
         </p>
       )}

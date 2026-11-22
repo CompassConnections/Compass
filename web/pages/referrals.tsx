@@ -1,6 +1,5 @@
 import {ArrowRightIcon} from '@heroicons/react/24/outline'
 import {SparklesIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {ENV_CONFIG} from 'common/envs/constants'
 import {SHARE_VIDEO_AVAILABLE} from 'common/share/prompt'
 import Link from 'next/link'
@@ -20,6 +19,7 @@ import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * What one member has brought, and the tools to bring more.
@@ -67,8 +67,8 @@ export default function ReferralsPage() {
         {/* Invite and Martin's video as two columns from lg up. The hairline under the hero lives on
             this wrapper rather than on either section, so it spans both columns. */}
         <div
-          className={clsx(
-            user && 'border-canvas-200/70 mt-14 border-t pt-6',
+          className={cn(
+            user && 'border-line/70 mt-14 border-t pt-6',
             SHARE_VIDEO_AVAILABLE &&
               'lg:grid lg:grid-cols-[minmax(0,34rem)_auto] lg:items-start lg:gap-20',
           )}
@@ -82,12 +82,12 @@ export default function ReferralsPage() {
                 sensible order on a narrow screen. Once Martin's video takes the page's right-hand
                 column, the QR stacks under the link at every width — there is no room for both. */}
             <div
-              className={clsx(
+              className={cn(
                 !SHARE_VIDEO_AVAILABLE && 'lg:flex lg:items-start lg:justify-between lg:gap-12',
               )}
             >
               <div className="min-w-0 lg:flex-1">
-                <p className="text-ink-600 mt-3 max-w-xl text-base leading-relaxed">
+                <p className="text-fg-muted mt-3 max-w-xl text-body leading-relaxed">
                   {t(
                     'referrals.invite.body',
                     'Anyone who opens this link is credited to you for good.',
@@ -122,7 +122,7 @@ export default function ReferralsPage() {
                   `surface` around a QR — which is already a white plate — would be a frame inside a
                   frame either way. */}
               <div
-                className={clsx(
+                className={cn(
                   'mt-7 flex flex-col items-start gap-4',
                   !SHARE_VIDEO_AVAILABLE &&
                     'lg:mt-0 lg:w-56 lg:shrink-0 lg:items-center lg:gap-0 lg:text-center',
@@ -139,14 +139,14 @@ export default function ReferralsPage() {
                   url={url}
                   width={250}
                   height={250}
-                  className={clsx(
-                    'h-auto w-[250px] max-w-full rounded-lg',
+                  className={cn(
+                    'h-auto w-62.5 max-w-full rounded-field',
                     !SHARE_VIDEO_AVAILABLE && 'lg:w-40',
                   )}
                 />
                 <span
-                  className={clsx(
-                    'text-ink-500 max-w-sm text-sm',
+                  className={cn(
+                    'text-fg-subtle max-w-sm text-small',
                     !SHARE_VIDEO_AVAILABLE && 'lg:mt-4 lg:max-w-56',
                   )}
                 >
@@ -192,15 +192,13 @@ function Section(props: {
 }) {
   const {label, title, titleClassName, first, className, children} = props
   return (
-    <section
-      className={clsx(first ? 'pt-8' : 'mt-14 border-t border-canvas-200/70 pt-14', className)}
-    >
+    <section className={cn(first ? 'pt-8' : 'mt-14 border-t border-line/70 pt-14', className)}>
       <Reveal>
-        {label && <p className={clsx(eyebrow, 'text-primary-700')}>{label}</p>}
+        {label && <p className={cn(eyebrow, 'text-accent-fg')}>{label}</p>}
         {title && (
           <h2
-            className={clsx(
-              'font-heading text-ink-900 max-w-3xl text-[clamp(22px,3vw,32px)] leading-[1.15] tracking-tight text-balance',
+            className={cn(
+              'font-heading text-fg max-w-3xl text-headline leading-[1.15] tracking-tight text-balance',
               label && 'mt-3',
               titleClassName,
             )}
@@ -235,23 +233,23 @@ function ConstellationHero() {
   return (
     <section className="relative pt-8">
       <div className="relative">
-        {/*<p className={clsx(eyebrow, 'text-primary-700')}>*/}
+        {/*<p className={cn(eyebrow, 'text-primary-700')}>*/}
         {/*  {t('referrals.hero.label', 'Your constellation')}*/}
         {/*</p>*/}
 
-        <h1 className="font-heading text-ink-900 mt-3 max-w-3xl text-[clamp(30px,5.2vw,52px)] leading-[1.06] tracking-tight text-balance">
+        <h1 className="font-heading text-fg mt-3 max-w-3xl text-page-title leading-[1.06] tracking-tight text-balance">
           {empty ? (
             t('referrals.hero.empty', 'Your constellation starts with one person')
           ) : (
             <>
-              <span className="text-primary-700 tabular-nums">{stats.total}</span>{' '}
+              <span className="text-accent-fg tabular-nums">{stats.total}</span>{' '}
               {t('referrals.hero.title', 'people are here because of you')}
             </>
           )}
         </h1>
 
         {empty ? (
-          <p className="text-ink-600 mt-4 max-w-xl text-base leading-relaxed">
+          <p className="text-fg-muted mt-4 max-w-xl text-body leading-relaxed">
             {t(
               'referrals.none_yet_note',
               "Even one person changes your own odds more than anything we could build — they bring their circles with them, and that's where the people you'd never otherwise meet are.",
@@ -272,20 +270,20 @@ function ConstellationHero() {
         <Row className="mt-8 flex-wrap items-center gap-x-6 gap-y-3">
           <Link
             href="/constellation"
-            className={clsx(buttonClass('xl', 'cta'), 'group w-fit gap-2')}
+            className={cn(buttonClass('xl', 'primary'), 'group w-fit gap-2')}
           >
-            <SparklesIcon className="h-5 w-5" />
+            <SparklesIcon className="size-icon" />
             {t('referrals.cta.button', 'See your constellation')}
-            <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+            <ArrowRightIcon className="size-icon-sm transition-transform duration-200 ease-out group-hover:translate-x-1" />
           </Link>
 
           <Link
             href="/leaderboard"
-            className="text-ink-600 hover:text-ink-900 group flex items-center gap-1.5 text-sm font-medium"
+            className="text-fg-muted hover:text-fg group flex items-center gap-1.5 text-small font-medium"
           >
             {/*<TrophyIcon className="text-primary-700 h-4 w-4" />*/}
             {t('referrals.cta.leaderboard', 'Who has invited the most people')}
-            <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+            <ArrowRightIcon className="size-icon-xs transition-transform duration-200 ease-out group-hover:translate-x-1" />
           </Link>
         </Row>
       </div>
@@ -301,13 +299,13 @@ function ConstellationHero() {
  */
 function Stat({value, label}: {value: number; label: string}) {
   return (
-    <div className="border-canvas-200 flex flex-col gap-0.5 px-4 first:pl-0 [&+&]:border-l sm:flex-row sm:items-baseline sm:gap-2">
+    <div className="border-line flex flex-col gap-0.5 px-4 first:pl-0 [&+&]:border-l sm:flex-row sm:items-baseline sm:gap-2">
       <dt className="sr-only">{label}</dt>
       <dd className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
-        <span className="font-heading text-ink-900 text-2xl leading-none tabular-nums sm:text-3xl/9">
+        <span className="font-heading text-fg text-title leading-none tabular-nums sm:text-headline/9">
           {value}
         </span>
-        <span className="text-ink-500 text-sm leading-tight">{label}</span>
+        <span className="text-fg-subtle text-small leading-tight">{label}</span>
       </dd>
     </div>
   )
@@ -336,7 +334,7 @@ function InvitedList() {
         {direct.map((m) => (
           <Row key={m.username} className="min-w-0 items-center gap-2">
             <UserAvatarAndBadge user={{...m, avatarUrl: m.avatarUrl ?? undefined}} />
-            <span className="text-ink-400 ml-auto shrink-0 text-xs tabular-nums">
+            <span className="text-fg-subtle ml-auto shrink-0 text-caption tabular-nums">
               {new Date(m.joinedTime).toLocaleDateString()}
             </span>
           </Row>

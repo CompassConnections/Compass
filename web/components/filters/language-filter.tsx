@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {LANGUAGE_CHOICES} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {getSortedOptions} from 'common/util/sorting'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {convertLanguageTypes} from 'web/lib/util/convert-types'
 import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
 
@@ -18,7 +18,7 @@ export function LanguageFilterText(props: {
 
   if (!options || length < 1) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {t('filter.any_language', 'Language')}
       </span>
     )
@@ -27,7 +27,7 @@ export function LanguageFilterText(props: {
   if (length > 2) {
     return (
       <span>
-        <span className={clsx('font-semibold', highlightedClass)}>
+        <span className={cn('font-semibold', highlightedClass)}>
           {t('filter.multiple', 'Multiple')}
         </span>
       </span>
@@ -41,7 +41,7 @@ export function LanguageFilterText(props: {
 
   return (
     <div>
-      <span className={clsx('font-semibold', highlightedClass)}>
+      <span className={cn('font-semibold', highlightedClass)}>
         {stringOrStringArrayToText({
           text: convertedTypes,
           capitalizeFirstLetterOption: true,

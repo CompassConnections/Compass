@@ -1,5 +1,5 @@
 import {Switch} from '@headlessui/react'
-import clsx from 'clsx'
+import {cn} from 'web/lib/util/cn'
 
 export type ToggleColorMode = 'primary' | 'warning'
 
@@ -16,21 +16,21 @@ export default function ShortToggle(props: {
 
   const toggleBaseClasses =
     'group relative inline-flex shrink-0 rounded-full border-2 border-transparent ring-offset-2 transition-colors duration-200 ease-in-out focus:outline-hidden focus:ring-2'
-  const toggleColorClasses = clsx({
-    'ring-primary-500 ring-offset-canvas-50 bg-primary-500': on && colorMode === 'primary',
-    'ring-amber-500 ring-offset-canvas-50 bg-amber-500': on && colorMode === 'warning',
-    'bg-ink-300': !on,
+  const toggleColorClasses = cn({
+    'ring-focus ring-offset-surface bg-accent': on && colorMode === 'primary',
+    'ring-warning ring-offset-surface bg-warning': on && colorMode === 'warning',
+    // The off track is the control-outline colour at a quarter strength: visible on both the page and
+    // a card without competing with the switches that are on.
+    'bg-line-strong/25': !on,
   })
   const toggleEnabledClasses = !disabled
     ? 'cursor-pointer hover:opacity-80'
     : 'cursor-not-allowed opacity-30'
 
   const knobBaseClasses =
-    'bg-canvas-50 pointer-events-none inline-block rounded-full ring-0 transition duration-200 ease-in-out'
-  const knobColorClasses = clsx({
-    'dark:bg-primary-50': on && colorMode === 'primary',
-    'dark:bg-amber-50': on && colorMode === 'warning',
-    'dark:bg-ink-600 translate-x-0': !on,
+    'bg-surface pointer-events-none inline-block rounded-full ring-0 transition duration-200 ease-in-out'
+  const knobColorClasses = cn({
+    'translate-x-0': !on,
     'translate-x-5': on && size !== 'sm',
     'translate-x-4': on && size === 'sm',
   })
@@ -41,7 +41,7 @@ export default function ShortToggle(props: {
       disabled={disabled}
       checked={on}
       onChange={setOn}
-      className={clsx(
+      className={cn(
         toggleBaseClasses,
         toggleColorClasses,
         toggleEnabledClasses,
@@ -51,7 +51,11 @@ export default function ShortToggle(props: {
     >
       <span
         aria-hidden="true"
-        className={clsx(knobBaseClasses, knobColorClasses, size === 'sm' ? 'h-4 w-4' : 'h-5 w-5')}
+        className={cn(
+          knobBaseClasses,
+          knobColorClasses,
+          size === 'sm' ? 'size-icon-sm' : 'size-icon',
+        )}
       />
     </Switch>
   )

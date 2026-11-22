@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {ComponentType, ReactNode, SVGProps} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The shared surface vocabulary for the marketing pages (`/about`, `/home`).
@@ -10,42 +10,36 @@ import {ComponentType, ReactNode, SVGProps} from 'react'
  */
 
 /**
- * The one card treatment.
+ * The one card treatment: a surface and a hairline.
  *
- * Every block used to be `border-[1.5px] border-canvas-200` and nothing else, which is why these pages
- * read as a flat sheet: a hairline is the only depth cue, so a run of identical rectangles all sit at
- * exactly the same elevation and nothing can be more important than anything else. The border is now a
- * `ring` at lower opacity — so it defines the edge without drawing it — and the elevation comes from a
- * two-layer shadow: a tight 1px contact shadow plus a wide, heavily-offset ambient one.
- *
- * Dark mode gets an inset top highlight instead. Drop shadows do essentially nothing on a near-black
- * surface, whereas a 1px light edge along the top reads as a lit surface and costs nothing.
+ * It used to add a two-layer drop shadow in light mode and an inset highlight in dark, to give a run
+ * of identical rectangles some depth. The design system now separates surfaces by contrast and a 1px
+ * edge (docs/ui-guidelines.md §3), and keeps shadows for things that actually float: see `overlay`.
  */
-export const surface = clsx(
-  'rounded-2xl bg-canvas-50 ring-1 ring-canvas-200/60',
-  'shadow-[0_1px_2px_rgb(44_36_22/0.04),0_12px_32px_-20px_rgb(44_36_22/0.30)]',
-  'dark:ring-canvas-200 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]',
-)
+export const surface = 'rounded-card bg-surface ring-1 ring-line'
+
+/**
+ * Anything that floats above the page: dropdown menus, popovers, the modal panel.
+ *
+ * One recipe so they all read as the same layer. This is the only place a real drop shadow belongs
+ * (docs/ui-guidelines.md §3); the hairline ring keeps the edge visible in dark mode, where a shadow
+ * on a near-black page does nothing.
+ */
+export const overlay = 'bg-surface rounded-card shadow-overlay ring-1 ring-line'
 
 /**
  * Hover for cards that are themselves links or contain one.
  *
- * The old hover lit the entire perimeter `primary-500`, which on an otherwise calm surface reads as an
- * alert rather than an affordance. Depth does the same job quietly: lift 2px, deepen the ambient shadow,
- * and let only a hint of warmth into the ring. Also `ease-out`, not `ease-in` — `ease-in` starts slow,
- * which on a 200ms hover feels like the page is lagging behind the cursor.
+ * Only the edge changes, to the accent. The card used to lift 2px and deepen its shadow as well;
+ * hover-lift on every card is on the guidelines' list of things that make a page look generated,
+ * and with no shadow there is nothing left to deepen.
  */
-export const surfaceHover = clsx(
-  'transition-[transform,box-shadow,--tw-ring-color] duration-200 ease-out',
-  'hover:-translate-y-0.5 hover:ring-primary-500/40',
-  'hover:shadow-[0_2px_4px_rgb(44_36_22/0.05),0_22px_48px_-24px_rgb(44_36_22/0.45)]',
-  'dark:hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]',
-)
+export const surfaceHover = 'transition-colors duration-200 ease-out hover:ring-accent'
 
 /** The one spec for the small uppercase labels. There used to be several, at 11/11/12px and
  *  1.1/1.2/1.5px tracking, which is close enough to look like a mistake rather than a distinction.
- *  Pair it with `text-ink-700` or `text-primary-700` — at 11px the lighter ramp steps fail AA. */
-export const eyebrow = 'text-[11px] font-bold uppercase tracking-[1.2px]'
+ *  Pair it with `text-fg` or `text-accent-fg` — at 11px the lighter ramp steps fail AA. */
+export const eyebrow = 'text-caption font-bold uppercase tracking-[1.2px]'
 
 /**
  * Vertical rhythm between sections.
@@ -57,7 +51,7 @@ export const eyebrow = 'text-[11px] font-bold uppercase tracking-[1.2px]'
  * between them.
  */
 export function Section({children, className}: {children: ReactNode; className?: string}) {
-  return <section className={clsx('py-14 sm:py-20 first:pt-0', className)}>{children}</section>
+  return <section className={cn('py-14 sm:py-20 first:pt-0', className)}>{children}</section>
 }
 
 /**
@@ -76,12 +70,15 @@ export function IconChip({
 }) {
   return (
     <div
-      className={clsx(
-        'rounded-xl bg-primary-100 ring-1 ring-primary-200 flex items-center justify-center shrink-0',
-        large ? 'w-14 h-14' : 'w-11 h-11',
+      className={cn(
+        'rounded-card bg-accent-soft ring-1 ring-accent/30 flex items-center justify-center shrink-0',
+        large ? 'size-14' : 'size-11',
       )}
     >
-      <Icon className={clsx('text-primary-700', large ? 'w-7 h-7' : 'w-5 h-5')} strokeWidth={1.8} />
+      <Icon
+        className={cn('text-accent-fg', large ? 'size-icon-lg' : 'size-icon')}
+        strokeWidth={1.8}
+      />
     </div>
   )
 }

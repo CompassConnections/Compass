@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {EXERCISE_CHOICES} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {Col} from 'web/components/layout/col'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function ExerciseFilterText(props: {
   options: string[] | undefined
@@ -16,7 +16,7 @@ export function ExerciseFilterText(props: {
 
   if (!options || length < 1) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {t('filter.any_exercise', 'Exercise')}
       </span>
     )
@@ -25,7 +25,7 @@ export function ExerciseFilterText(props: {
   if (length > 1) {
     return (
       <span>
-        <span className={clsx('font-semibold', highlightedClass)}>
+        <span className={cn('font-semibold', highlightedClass)}>
           {t('filter.multiple', 'Multiple')}
         </span>
       </span>
@@ -37,7 +37,7 @@ export function ExerciseFilterText(props: {
 
   return (
     <div>
-      <span className={clsx('font-semibold', highlightedClass)}>
+      <span className={cn('font-semibold', highlightedClass)}>
         {t(`profile.exercise.${option}`, label)}
       </span>
     </div>

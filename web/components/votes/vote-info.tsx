@@ -1,5 +1,4 @@
 import {JSONContent} from '@tiptap/core'
-import clsx from 'clsx'
 import {APIError} from 'common/api/utils'
 import {formLink} from 'common/constants'
 import {MAX_DESCRIPTION_LENGTH} from 'common/envs/constants'
@@ -26,6 +25,7 @@ import {useUsersInStore} from 'web/hooks/use-user-supabase'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {getMyProposalIds, getMyVoteChoices, getVotes} from 'web/lib/supabase/votes'
+import {cn} from 'web/lib/util/cn'
 
 import {ShowMore} from '../widgets/show-more'
 
@@ -121,22 +121,22 @@ export function VoteComponent() {
     <Col className="mx-2 max-w-3xl w-full mx-auto">
       <Row className="items-start justify-between flex-col xxs:flex-row mb-1 gap-3">
         <div>
-          <p className={clsx(eyebrow, 'text-primary-700 mb-1')}>
+          <p className={cn(eyebrow, 'text-accent-fg mb-1')}>
             {t('vote.eyebrow', 'Community governance')}
           </p>
-          <h1 className="font-heading text-3xl text-ink-900 tracking-tight">
+          <h1 className="font-heading text-headline text-fg tracking-tight">
             {t('vote.title', 'Proposals')}
           </h1>
         </div>
-        <label className="flex items-center gap-2 text-sm shrink-0">
-          <span className="text-ink-500">{t('vote.order.label', 'Order by:')}</span>
+        <label className="flex items-center gap-2 text-small shrink-0">
+          <span className="text-fg-subtle">{t('vote.order.label', 'Order by:')}</span>
           <select
             id="orderBy"
             value={orderBy}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
               setOrderBy(e.target.value as OrderBy)
             }
-            className="rounded-full border border-canvas-200 bg-canvas-50 px-3 py-1.5 text-sm text-ink-800 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/40"
+            className="rounded-full border border-line bg-surface px-3 py-1.5 text-small text-fg shadow-xs focus:outline-hidden focus:ring-2 focus:ring-focus/40"
           >
             {ORDER_BY.map((key) => (
               <option key={key} value={key}>
@@ -147,7 +147,7 @@ export function VoteComponent() {
         </label>
       </Row>
 
-      <p className="custom-link text-sm text-ink-600 mt-3">
+      <p className="custom-link text-small text-fg-muted mt-3">
         {t(
           'vote.discuss.in_app',
           'Open a proposal to read the arguments for and against it before you vote. ',
@@ -167,10 +167,10 @@ export function VoteComponent() {
             labelClosed={t('vote.showmore.closed', '+ Add a new proposal')}
             labelOpen={t('vote.showmore.open', 'Hide')}
           >
-            <Col className={clsx(surface, 'p-4 sm:p-5 gap-4')}>
+            <Col className={cn(surface, 'p-4 sm:p-5 gap-4')}>
               <ProposalGuidance />
               <Col className="gap-1.5">
-                <label htmlFor="proposal-title" className="text-sm font-semibold text-ink-800">
+                <label htmlFor="proposal-title" className="text-small font-semibold text-fg">
                   {t('vote.form.title_label', 'Title')}
                 </label>
                 <Input
@@ -185,7 +185,7 @@ export function VoteComponent() {
                     setTitle(e.target.value)
                   }}
                 />
-                <p className="text-xs text-ink-500">
+                <p className="text-caption text-fg-subtle">
                   {t(
                     'vote.form.title_hint',
                     'One sentence naming the change itself. Most members read only this line in the list, so "Let members hide their age" beats "About profile privacy".',
@@ -195,11 +195,11 @@ export function VoteComponent() {
               <Col className="gap-1.5">
                 {/* Not a <label>: the editor is a contenteditable div, not a form control, so a
                     label would point at nothing. */}
-                <p className="text-sm font-semibold text-ink-800">
+                <p className="text-small font-semibold text-fg">
                   {t('vote.form.description_label', 'Description')}
                 </p>
                 <VoteCreator onEditor={(e) => setEditor(e)} />
-                <p className="text-xs text-ink-500">
+                <p className="text-caption text-fg-subtle">
                   {t(
                     'vote.form.description_hint',
                     'The problem, the change, who it affects, and what it costs. Everything a voter needs is in here — they cannot ask you before voting.',
@@ -207,7 +207,7 @@ export function VoteComponent() {
                 </p>
               </Col>
               <Col className="gap-1.5">
-                <Row className="items-center gap-2 text-sm">
+                <Row className="items-center gap-2 text-small">
                   <input
                     type="checkbox"
                     id="anonymous"
@@ -215,13 +215,13 @@ export function VoteComponent() {
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                       setIsAnonymous(e.target.checked)
                     }
-                    className="h-4 w-4 rounded-md border-canvas-300 text-primary-700 focus:ring-primary-500"
+                    className="size-icon-sm rounded-field border-line text-accent-fg focus:ring-focus"
                   />
-                  <label htmlFor="anonymous" className="text-ink-700">
+                  <label htmlFor="anonymous" className="text-fg-muted">
                     {t('vote.form.anonymous', 'Anonymous?')}
                   </label>
                 </Row>
-                <p className="text-xs text-ink-500">
+                <p className="text-caption text-fg-subtle">
                   {t(
                     'vote.form.anonymous_hint',
                     'Your name is hidden from the card and the discussion. You can still reply to arguments, but nobody will know the replies come from the author.',
@@ -229,10 +229,10 @@ export function VoteComponent() {
                 </p>
               </Col>
               <Row className="items-center justify-end gap-3 flex-wrap">
-                {missing && <span className="text-xs text-ink-500">{missing}</span>}
+                {missing && <span className="text-caption text-fg-subtle">{missing}</span>}
                 <Button
                   size="sm"
-                  color="cta"
+                  color="primary"
                   disabled={!!missing || isSubmitting}
                   loading={isSubmitting}
                   onClick={async () => {
@@ -279,11 +279,11 @@ export function VoteComponent() {
             <button
               type="button"
               onClick={() => setStatusFilter('all')}
-              className={clsx(
-                'rounded-full px-2.5 py-1 text-xs font-semibold transition-colors',
+              className={cn(
+                'rounded-full px-2.5 py-1 text-caption font-semibold transition-colors',
                 statusFilter === 'all'
-                  ? 'bg-ink-900 text-white dark:bg-ink-100 dark:text-ink-900'
-                  : 'bg-canvas-100 text-ink-600 hover:bg-canvas-200',
+                  ? 'bg-surface-inverse text-fg-inverse dark:bg-surface dark:text-fg'
+                  : 'bg-page text-fg-muted hover:bg-surface-sunken',
               )}
             >
               {t('vote.filter.all', 'All')}
@@ -297,12 +297,12 @@ export function VoteComponent() {
                 // both the chip fill and its label toward the page, which put every unselected chip
                 // at 2.0–3.0:1 in both themes. At full opacity the tinted pairs (`bg-*-100` /
                 // `text-*-700`) clear AA on their own.
-                className={clsx(
-                  'rounded-full px-2.5 py-1 text-xs font-semibold transition-shadow',
+                className={cn(
+                  'rounded-full px-2.5 py-1 text-caption font-semibold transition-shadow',
                   STATUS_COLOR[status],
                   statusFilter === status
-                    ? 'ring-2 ring-ink-900 ring-offset-1 ring-offset-canvas-100'
-                    : 'hover:ring-1 hover:ring-ink-400',
+                    ? 'ring-2 ring-line-strong ring-offset-1 ring-offset-page'
+                    : 'hover:ring-1 hover:ring-line',
                 )}
               >
                 {t(`vote.status.${status}`, STATUS_CHOICES[status])}
@@ -310,7 +310,7 @@ export function VoteComponent() {
             ))}
           </Row>
           {votes && (
-            <span className="text-xs text-ink-500 tabular-nums">
+            <span className="text-caption text-fg-subtle tabular-nums">
               {filteredVotes?.length ?? 0} / {votes.length}
             </span>
           )}
@@ -334,7 +334,7 @@ export function VoteComponent() {
           {/* The status row already carries the same "shown / total" count, so this one only appears
               when that row doesn't — otherwise the two sit side by side saying the same thing. */}
           {terms.length > 0 && availableStatuses.length <= 1 && (
-            <span className="text-xs text-ink-500 tabular-nums">
+            <span className="text-caption text-fg-subtle tabular-nums">
               {t('vote.search.matches', 'matching:')} {filteredVotes?.length ?? 0} / {votes.length}
             </span>
           )}
@@ -359,15 +359,15 @@ export function VoteComponent() {
           })}
         </Col>
       ) : filteredVotes && filteredVotes.length === 0 ? (
-        <Col className={clsx(surface, 'mt-6 items-center gap-1 px-6 py-12 text-center')}>
-          <p className="font-heading text-lg text-ink-900">
+        <Col className={cn(surface, 'mt-6 items-center gap-1 px-6 py-12 text-center')}>
+          <p className="font-heading text-lead text-fg">
             {terms.length > 0
               ? t('vote.empty.search_title', 'No proposals match that search')
               : statusFilter === 'all'
                 ? t('vote.empty.title', 'No proposals yet')
                 : t('vote.empty.filtered_title', 'No proposals with this status')}
           </p>
-          <p className="text-sm text-ink-600 max-w-sm">
+          <p className="text-small text-fg-muted max-w-sm">
             {terms.length > 0
               ? t(
                   'vote.empty.search_subtitle',
@@ -378,7 +378,7 @@ export function VoteComponent() {
                 : t('vote.empty.filtered_subtitle', 'Try a different filter above.')}
           </p>
           {terms.length > 0 && (
-            <Button size="sm" color="gray-outline" className="mt-3" onClick={() => setQuery('')}>
+            <Button size="sm" color="secondary" className="mt-3" onClick={() => setQuery('')}>
               {t('vote.search.clear', 'Clear search')}
             </Button>
           )}
@@ -424,17 +424,17 @@ function ProposalGuidance() {
   return (
     // A rule instead of a panel: inside the composer card, a bordered box around the guidance made
     // three nested rectangles before the first field, and the fields have to be boxes.
-    <Col className="gap-2 border-b border-canvas-200/70 pb-4">
-      <p className="text-sm font-semibold text-ink-800">
+    <Col className="gap-2 border-b border-line/70 pb-4">
+      <p className="text-small font-semibold text-fg">
         {t('vote.form.guidance.title_heading', 'Write it so people can argue with it')}
       </p>
-      <p className="text-sm text-ink-600">
+      <p className="text-small text-fg-muted">
         {t(
           'vote.form.guidance.intro',
           'Every member can vote on this, and most will decide from your text and the arguments under it — not from a conversation with you. That is worth some care:',
         )}
       </p>
-      <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink-600 marker:text-ink-400">
+      <ul className="list-disc space-y-1.5 pl-5 text-small text-fg-muted marker:text-fg-subtle">
         {points.map((point) => (
           <li key={point}>{point}</li>
         ))}

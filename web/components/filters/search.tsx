@@ -1,6 +1,5 @@
 import {QuestionMarkCircleIcon} from '@heroicons/react/24/outline'
 import {XMarkIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {DisplayUser} from 'common/api/user-types'
 import {FilterFields, OriginLocation} from 'common/filters'
 import {Profile} from 'common/profiles/profile'
@@ -19,6 +18,7 @@ import {Select} from 'web/components/widgets/select'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {BookmarkedSearchesType} from 'web/hooks/use-bookmarked-searches'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 function isOrderBy(input: string): input is FilterFields['orderBy'] {
   return ['last_online_time', 'created_time', 'compatibility_score'].includes(input)
@@ -172,13 +172,13 @@ export const Search = forwardRef<
   // }, [textToType, isHolding])
 
   return (
-    <Col className={'text-ink-600 w-full gap-2 py-2 text-sm main-font'}>
+    <Col className={'text-fg-muted w-full gap-2 py-2 text-small main-font'}>
       <Row className="mb-2 items-center justify-center gap-1.5 flex-wrap">
         <Input
           ref={ref}
           value={keywordInput}
           placeholder={placeholder}
-          className="w-full max-w-md h-14! rounded-full! px-5! text-base shadow-md"
+          className="w-full max-w-md h-14! rounded-full! px-5! text-body shadow-md"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             setKeywordInput(e.target.value)
           }}
@@ -187,12 +187,11 @@ export const Search = forwardRef<
 
         <Row className="gap-1.5 shrink-0 items-center">
           <Button
-            color="gray-white"
+            color="ghost"
             size="sm"
-            className={clsx(
-              'h-10! rounded-full! border border-canvas-200',
-              highlightFilters &&
-                'border-primary-500 ring-2 ring-primary-300 bg-primary-50 text-primary-700',
+            className={cn(
+              'h-10! rounded-full! border border-line',
+              highlightFilters && 'border-accent ring-2 ring-focus bg-accent-soft text-accent-fg',
             )}
             onClick={handleOpenFilters}
             data-testid="open-filters-button"
@@ -202,11 +201,11 @@ export const Search = forwardRef<
                 : t('search.filters', 'Filters')
             }
           >
-            <IoFilterSharp className="h-4 w-4 sm:mr-1.5" />
+            <IoFilterSharp className="size-icon-sm sm:mr-1.5" />
             <span className="hidden sm:inline">{t('search.filters', 'Filters')}</span>
             {activeFilterCount > 0 && (
               <span
-                className="ml-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary-100 px-1 text-[11px] font-medium text-primary-700"
+                className="ml-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-soft px-1 text-caption font-medium text-accent-fg"
                 data-testid="active-filter-count"
               >
                 {activeFilterCount}
@@ -232,11 +231,11 @@ export const Search = forwardRef<
                 ? filters.orderBy || 'created_time'
                 : 'created_time'
             }
-            className={clsx(
+            className={cn(
               // text-sm, not text-xs: this sits in a row of `sm`-size buttons, and being the lone
               // smaller control made it read as secondary to them.
-              'h-10! w-auto rounded-full! border-canvas-200! bg-transparent! shadow-none! text-sm text-ink-500',
-              highlightSort && 'border-primary-500 ring-2 ring-primary-300',
+              'h-10! w-auto rounded-full! border-line! bg-transparent! shadow-none! text-small',
+              highlightSort && 'border-accent ring-2 ring-focus',
             )}
           >
             <option value="created_time">{t('common.new', 'New')}</option>
@@ -248,25 +247,25 @@ export const Search = forwardRef<
         </Row>
       </Row>
       <RightModal
-        className="bg-canvas-50 w-full sm:w-96 text-sm h-full max-h-screen overflow-y-auto"
+        className="bg-surface w-full sm:w-96 text-small h-full max-h-screen overflow-y-auto"
         open={openFiltersModal && !suppressFiltersModal}
         setOpen={setOpenFiltersModal}
       >
-        <Row className="sticky top-0 z-10 items-center justify-between gap-2 bg-canvas-50 px-3 pb-2 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-          <span className="font-medium text-ink-900">{t('search.filters', 'Filters')}</span>
+        <Row className="sticky top-0 z-10 items-center justify-between gap-2 bg-surface px-3 pb-2 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+          <span className="font-medium text-fg">{t('search.filters', 'Filters')}</span>
           <Row className="items-center gap-2">
             {profileCount !== undefined && (
-              <span className="text-sm text-ink-500" data-testid="filters-profile-count">
+              <span className="text-small text-fg-subtle" data-testid="filters-profile-count">
                 {profileCount} {peopleLabel(profileCount)}
               </span>
             )}
             <Button
               size="2xs"
-              color="gray-white"
+              color="ghost"
               onClick={() => setOpenFiltersModal(false)}
               aria-label={t('common.close', 'Close')}
             >
-              <XMarkIcon className="h-5 w-5" />
+              <XMarkIcon className="size-icon" />
             </Button>
           </Row>
         </Row>
@@ -294,7 +293,7 @@ export const Search = forwardRef<
           />
         </Row>
         {(profileCount ?? 0) > 0 && (
-          <Row className="text-sm text-ink-500 gap-2">
+          <Row className="text-small text-fg-subtle gap-2">
             <p data-testid="people-profile-count">
               {profileCount} {peopleLabel(profileCount ?? 0)}
             </p>
@@ -305,7 +304,7 @@ export const Search = forwardRef<
                   'To list incomplete profiles, go to Filters > Advanced > Include incomplete profiles',
                 )}
               >
-                <QuestionMarkCircleIcon className="w-5 h-5" />
+                <QuestionMarkCircleIcon className="size-icon" />
               </Tooltip>
             )}
           </Row>

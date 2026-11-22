@@ -1,10 +1,10 @@
 import {RadioGroup} from '@headlessui/react'
-import clsx from 'clsx'
 import {FOUND_ON_COMPASS_DELETION_REASON} from 'common/deletion'
 import router from 'next/router'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {deleteAccount} from 'web/lib/util/delete'
 
 import {ConfirmationButton} from '../buttons/confirmation-button'
@@ -149,13 +149,13 @@ export function DeleteAccountSurveyModal() {
         // Outline, not solid. On the settings page this was the only coloured button among a dozen
         // grey ones, which made the irreversible action the most prominent thing on the page. The
         // modal's own confirm button is still solid red — the emphasis belongs where the decision is.
-        color: 'red-outline',
+        color: 'danger-outline',
       }}
       cancelBtn={
         showStayPitch
           ? {
               label: t('delete_survey.stay.keep_account', 'Keep my account'),
-              color: 'indigo',
+              color: 'primary',
             }
           : undefined
       }
@@ -163,7 +163,7 @@ export function DeleteAccountSurveyModal() {
         label: testimonialToSend
           ? t('delete_survey.testimonial.submit', 'Share it and delete my account')
           : t('delete_yourself.submit', 'Delete account'),
-        color: selectedReason ? 'red' : 'gray',
+        color: selectedReason ? 'danger' : 'secondary',
         isSubmitting: isSubmitting,
         // The testimonial ask is a gate, not a wall: it blocks the button only until they have either
         // written something usable or ticked the opt-out. Both take a moment; neither can be missed.
@@ -204,7 +204,7 @@ export function DeleteAccountSurveyModal() {
 
         <div className="w-full">
           <RadioGroup value={selectedReason} onChange={setSelectedReason} className="space-y-2">
-            <RadioGroup.Label className="text-sm font-medium">
+            <RadioGroup.Label className="text-small font-medium">
               {t('delete_survey.reason_label', 'Why are you deleting your account?')}
             </RadioGroup.Label>
 
@@ -215,8 +215,8 @@ export function DeleteAccountSurveyModal() {
                   value={key}
                   className={({checked}) =>
                     `${
-                      checked ? 'border-primary-500 bg-canvas-100' : 'border-canvas-300'
-                    } relative block cursor-pointer rounded-lg border p-4 focus:bg-canvas-100`
+                      checked ? 'border-accent bg-page' : 'border-line'
+                    } relative block cursor-pointer rounded-field border p-4 focus:bg-page`
                   }
                 >
                   {({checked}) => (
@@ -224,12 +224,12 @@ export function DeleteAccountSurveyModal() {
                       <div className="flex h-5 items-center">
                         <input
                           type="radio"
-                          className="text-primary-700 focus:ring-primary-500 h-4 w-4"
+                          className="text-accent-fg focus:ring-focus size-icon-sm"
                           checked={checked}
                           readOnly
                         />
                       </div>
-                      <div className="ml-3 text-sm">
+                      <div className="ml-3 text-small">
                         <RadioGroup.Label as="span" className={`font-medium`}>
                           {value}
                         </RadioGroup.Label>
@@ -260,10 +260,10 @@ export function DeleteAccountSurveyModal() {
 
           {/* Not a <Checkbox>, for the same reason as the testimonial opt-out: its label does not wrap. */}
           {foundOnCompass && (
-            <label className="text-ink-700 mt-4 flex cursor-pointer items-start gap-2.5 text-sm">
+            <label className="text-fg-muted mt-4 flex cursor-pointer items-start gap-2.5 text-small">
               <input
                 type="checkbox"
-                className="border-ink-300 bg-canvas-50 text-primary-700 focus:ring-primary-500 mt-0.5 h-4 w-4 shrink-0 rounded-sm"
+                className="border-line bg-surface text-accent-fg focus:ring-focus mt-0.5 size-icon-sm shrink-0 rounded-detail"
                 checked={followUpEmailConsent}
                 onChange={(e) => setFollowUpEmailConsent(e.target.checked)}
                 data-testid="delete-survey-follow-up-consent"
@@ -295,7 +295,7 @@ export function DeleteAccountSurveyModal() {
             <div className="mt-4">
               <label
                 htmlFor="otherReason"
-                className={clsx('block text-sm font-medium', !detailsRequired && 'text-ink-400')}
+                className={cn('block text-small font-medium', !detailsRequired && 'text-fg-subtle')}
               >
                 {t('delete_survey.other_placeholder', 'Please share more details')}
                 {detailsRequired && '*'}
@@ -309,7 +309,7 @@ export function DeleteAccountSurveyModal() {
                   // reads as a bug, and the greyed-out box with a reason under it is what makes it
                   // obvious the testimonial replaced it.
                   disabled={!detailsRequired}
-                  className="block w-full bg-canvas-50 rounded-md border-canvas-300 shadow-xs focus:border-primary-500 focus:ring-primary-500 sm:text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                  className="block w-full bg-surface rounded-field border-line shadow-xs focus:border-accent focus:ring-focus sm:text-small disabled:cursor-not-allowed disabled:opacity-50"
                   placeholder={t('delete_survey.other_placeholder', 'Please share more details')}
                   value={reasonFreeText}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
@@ -323,8 +323,8 @@ export function DeleteAccountSurveyModal() {
 
         {/* Error message display */}
         {deleteError && (
-          <div className="rounded-md">
-            <h3 className="text-sm font-medium text-red-800">
+          <div className="rounded-field">
+            <h3 className="text-small font-medium text-danger-fg">
               {t('delete_survey.error_title', 'Error')}: {deleteError}
             </h3>
           </div>

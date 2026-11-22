@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {
   DEFAULT_ORIENTATIONS,
   EXTRA_ORIENTATIONS,
@@ -12,6 +11,7 @@ import {useState} from 'react'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
 
 export function OrientationFilterText(props: {
@@ -25,7 +25,7 @@ export function OrientationFilterText(props: {
 
   if (!options || length < 1) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {t('filter.any_orientation', 'Orientation')}
       </span>
     )
@@ -34,7 +34,7 @@ export function OrientationFilterText(props: {
   if (length > 2) {
     return (
       <span>
-        <span className={clsx('font-semibold', highlightedClass)}>
+        <span className={cn('font-semibold', highlightedClass)}>
           {t('filter.multiple', 'Multiple')}
         </span>
       </span>
@@ -47,7 +47,7 @@ export function OrientationFilterText(props: {
 
   return (
     <div>
-      <span className={clsx('font-semibold', highlightedClass)}>
+      <span className={cn('font-semibold', highlightedClass)}>
         {stringOrStringArrayToText({
           text: convertedTypes,
           capitalizeFirstLetterOption: true,

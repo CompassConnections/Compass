@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {PrivateUser} from 'common/user'
 import {getNotificationDestinationsForUser} from 'common/user-notification-preferences'
@@ -10,6 +9,7 @@ import {useApiSubscription} from 'web/hooks/use-api-subscription'
 import {useUnseenPrivateMessageChannels} from 'web/hooks/use-private-messages'
 import {useUnseenCountTitle} from 'web/hooks/use-unseen-count-title'
 import {usePrivateUser} from 'web/hooks/use-user'
+import {cn} from 'web/lib/util/cn'
 
 // Shared unseen-channels state so the desktop sidebar icon and the mobile
 // bottom-nav icon (both mounted at once) consume a single fetch instead of each
@@ -70,11 +70,11 @@ export function PrivateMessagesIcon(props: {
   return (
     // Sized to the icon itself so the count badge can anchor to its top-right corner instead of
     // being centered on top of the envelope.
-    <Row className={clsx('relative w-fit shrink-0', classes.filter(isMargin))}>
-      <Icon className={clsx(classes.filter((c) => !isMargin(c)))} />
+    <Row className={cn('relative w-fit shrink-0', classes.filter(isMargin))}>
+      <Icon className={cn(classes.filter((c) => !isMargin(c)))} />
       {privateUser && (
         <InternalUnseenMessagesBubble
-          className={clsx('absolute -right-1.5 -top-1.5', bubbleClassName)}
+          className={cn('absolute -right-1.5 -top-1.5', bubbleClassName)}
           privateUser={privateUser}
         />
       )}
@@ -94,8 +94,8 @@ function InternalUnseenMessagesBubble(props: {privateUser: PrivateUser; classNam
 
   return (
     <div
-      className={clsx(
-        'text-ink-0 bg-primary-500 pointer-events-none flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none',
+      className={cn(
+        'text-fg-inverse bg-accent pointer-events-none flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-caption font-semibold leading-none',
         className,
       )}
     >

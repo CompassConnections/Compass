@@ -2,7 +2,6 @@ import {EyeSlashIcon, FlagIcon, PencilIcon} from '@heroicons/react/24/outline'
 import {ArrowUturnLeftIcon, EllipsisHorizontalIcon} from '@heroicons/react/24/solid'
 import {JSONContent} from '@tiptap/core'
 import {Editor} from '@tiptap/react'
-import clsx from 'clsx'
 import {MAX_VOTE_COMMENT_LENGTH, ReplyToUserInfo, type VoteComment} from 'common/comment'
 import {buildArray} from 'common/util/array'
 import {Stance, STANCE_CHOICES, STANCES} from 'common/votes/constants'
@@ -31,6 +30,7 @@ import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
 import {db} from 'web/lib/supabase/db'
+import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
 import {scrollIntoViewCentered} from 'web/lib/util/scroll'
 import {promptSignIn} from 'web/lib/util/signup'
@@ -41,11 +41,11 @@ import {promptSignIn} from 'web/lib/util/signup'
 // two conversational stances (question / answer) share the neutral primary ramp so the eye separates
 // "taking a side" from "clarifying" at a glance.
 const STANCE_COLOR: Record<Stance, string> = {
-  for: 'bg-green-100 text-green-700',
-  against: 'bg-red-100 text-red-700',
-  both: 'bg-yellow-100 text-yellow-800',
-  question: 'bg-primary-100 text-primary-700',
-  answer: 'bg-canvas-200 text-ink-700',
+  for: 'bg-success-soft text-success-fg',
+  against: 'bg-danger-soft text-danger-fg',
+  both: 'bg-warning-soft text-warning-fg',
+  question: 'bg-accent-soft text-accent-fg',
+  answer: 'bg-surface-sunken text-fg-muted',
 }
 
 type StanceFilter = 'all' | Stance
@@ -119,9 +119,9 @@ export function VoteCommentSection(props: {
   return (
     <Col className="gap-4">
       <Row className="items-center justify-between gap-3 flex-wrap">
-        <h2 className="font-heading text-xl text-ink-900">
+        <h2 className="font-heading text-lead text-fg">
           {t('vote.comments.heading', 'Discussion')}{' '}
-          <span className="text-ink-500 tabular-nums">({visible.length})</span>
+          <span className="text-fg-subtle tabular-nums">({visible.length})</span>
         </h2>
         {threads.length > 0 && (
           <Row className="gap-1.5 flex-wrap">
@@ -133,12 +133,12 @@ export function VoteCommentSection(props: {
                 // Ring rather than fading the unselected ones, same as the status chips on the
                 // proposal list: `opacity-50` drags the label and its fill toward the page together
                 // and lands around 2:1, under AA.
-                className={clsx(
-                  'rounded-full px-2.5 py-1 text-xs font-semibold transition-shadow',
-                  f.key === 'all' ? 'bg-canvas-200 text-ink-600' : STANCE_COLOR[f.key],
+                className={cn(
+                  'rounded-full px-2.5 py-1 text-caption font-semibold transition-shadow',
+                  f.key === 'all' ? 'bg-surface-sunken text-fg-muted' : STANCE_COLOR[f.key],
                   activeFilter === f.key
-                    ? 'ring-2 ring-ink-900 ring-offset-1 ring-offset-canvas-50'
-                    : 'hover:ring-1 hover:ring-ink-400',
+                    ? 'ring-2 ring-line-strong ring-offset-1 ring-offset-surface'
+                    : 'hover:ring-1 hover:ring-line',
                 )}
               >
                 {f.label} <span className="tabular-nums">{f.count}</span>
@@ -168,7 +168,7 @@ export function VoteCommentSection(props: {
           </Col>
         </ShowMore>
       ) : (
-        <p className="text-sm text-ink-500 italic">
+        <p className="text-small text-fg-subtle italic">
           {t(
             'vote.comments.closed',
             'This proposal is settled, so its discussion is closed. Open a new proposal to reopen the question.',
@@ -181,7 +181,7 @@ export function VoteCommentSection(props: {
         // the "discussion is closed" line directly above it on a settled proposal. One or the other,
         // never both.
         canComment && (
-          <p className="text-sm text-ink-600">
+          <p className="text-small text-fg-muted">
             {t(
               'vote.comments.empty',
               'No arguments yet. If you can see a risk or an unmentioned benefit in this proposal, this is the place to say so — everyone who already voted gets told.',
@@ -192,7 +192,7 @@ export function VoteCommentSection(props: {
         <Col className="gap-2">
           {highlighted.length > 0 && (
             <>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+              <p className="text-caption font-semibold uppercase tracking-wide text-fg-subtle">
                 {t('vote.comments.highlighted', 'Highlighted arguments')}
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -205,12 +205,12 @@ export function VoteCommentSection(props: {
                     canComment={canComment}
                     onPosted={onPosted}
                     idInUrl={idInUrl}
-                    className="rounded-lg bg-canvas-50 p-3 ring-1 ring-canvas-200/70"
+                    className="rounded-field bg-surface p-3 ring-1 ring-line/70"
                   />
                 ))}
               </div>
               {rest.length > 0 && (
-                <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+                <p className="mt-2 text-caption font-semibold uppercase tracking-wide text-fg-subtle">
                   {t('vote.comments.everything_else', 'Everything else')}
                 </p>
               )}
@@ -261,17 +261,17 @@ function DiscussionGuidance() {
   ]
 
   return (
-    <Col className="gap-2 rounded-lg border border-canvas-200/70 bg-canvas-50/60 px-4 py-3">
-      <p className="text-sm font-semibold text-ink-800">
+    <Col className="gap-2 rounded-field border border-line/70 bg-surface/60 px-4 py-3">
+      <p className="text-small font-semibold text-fg">
         {t('vote.comments.guidance.title', 'This decision is only as good as this thread')}
       </p>
-      <p className="text-sm text-ink-600">
+      <p className="text-small text-fg-muted">
         {t(
           'vote.comments.guidance.intro',
           'Everyone who has already voted is notified when you post, and many of them will re-read the proposal because of you. That is worth some care:',
         )}
       </p>
-      <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink-600 marker:text-ink-400">
+      <ul className="list-disc space-y-1.5 pl-5 text-small text-fg-muted marker:text-fg-subtle">
         {points.map((point) => (
           <li key={point}>{point}</li>
         ))}
@@ -306,7 +306,7 @@ function VoteCommentThread(props: {
   })
 
   return (
-    <Col className={clsx('mt-3 items-stretch gap-3', className)}>
+    <Col className={cn('mt-3 items-stretch gap-3', className)}>
       <VoteCommentRow
         comment={parentComment}
         choice={choicesByUserId[parentComment.userId]}
@@ -338,7 +338,7 @@ function VoteCommentThread(props: {
 
       {replyToUserInfo && (
         <div className="stop-prop flex">
-          <div className="border-ink-100 -mt-3 ml-4 h-7 w-4 rounded-bl-xl border-b-2 border-l-2" />
+          <div className="border-line -mt-3 ml-4 h-7 w-4 rounded-bl-card border-b-2 border-l-2" />
           <VoteCommentInput
             voteId={voteId}
             parentCommentId={parentComment.id}
@@ -391,10 +391,10 @@ const VoteCommentRow = memo(function VoteCommentRow(props: {
 
   return (
     <Col className="group" id={`comment-${comment.id}`}>
-      <Row ref={ref} className={clsx(isParent ? 'gap-2' : 'gap-1')}>
+      <Row ref={ref} className={cn(isParent ? 'gap-2' : 'gap-1')}>
         <Row className="relative">
           {!isParent && (
-            <div className="border-ink-100 dark:border-ink-300 -mt-4 ml-4 h-6 w-4 rounded-bl-xl border-b-2 border-l-2" />
+            <div className="border-line dark:border-line -mt-4 ml-4 h-6 w-4 rounded-bl-card border-b-2 border-l-2" />
           )}
           <Avatar
             username={userUsername}
@@ -406,22 +406,20 @@ const VoteCommentRow = memo(function VoteCommentRow(props: {
               inert and this absolutely-positioned line paints straight through the avatar — it read
               as a circle sliced in half. Replies are unaffected: their avatar sits right of left-4. */}
           <div
-            className={clsx(
-              'bg-ink-100 dark:bg-ink-300 absolute bottom-0 left-4 w-0.5 group-last:hidden ',
+            className={cn(
+              'bg-surface dark:bg-surface-sunken absolute bottom-0 left-4 w-0.5 group-last:hidden ',
               isParent ? 'top-8' : '-top-1',
             )}
           />
         </Row>
 
         <Col
-          className={clsx(
-            'grow rounded-lg rounded-tl-none px-3 pb-0.5 pt-1 transition-colors',
-            highlighted
-              ? 'bg-primary-100 border-primary-300 border-2'
-              : 'bg-canvas-50 drop-shadow-xs',
+          className={cn(
+            'grow rounded-field rounded-tl-none px-3 pb-0.5 pt-1 transition-colors',
+            highlighted ? 'bg-accent-soft border-accent border-2' : 'bg-surface drop-shadow-xs',
           )}
         >
-          <Col className="text-ink-600 text-sm">
+          <Col className="text-fg-muted text-small">
             <Row className="items-center gap-1 flex-wrap">
               <UserLink
                 user={{id: userId, username: userUsername, name: comment.userName}}
@@ -444,8 +442,8 @@ const VoteCommentRow = memo(function VoteCommentRow(props: {
             {comment.stance && (
               <Row className="mt-1">
                 <span
-                  className={clsx(
-                    'rounded-full px-2 py-0.5 text-xs font-semibold',
+                  className={cn(
+                    'rounded-full px-2 py-0.5 text-caption font-semibold',
                     STANCE_COLOR[comment.stance],
                   )}
                 >
@@ -456,7 +454,7 @@ const VoteCommentRow = memo(function VoteCommentRow(props: {
           </Col>
 
           {hidden ? (
-            <span className="text-ink-500 text-sm italic">
+            <span className="text-fg-subtle text-small italic">
               {t('vote.comments.deleted', 'Comment deleted')}
             </span>
           ) : isEditing ? (
@@ -485,9 +483,9 @@ const VoteCommentRow = memo(function VoteCommentRow(props: {
                       e.stopPropagation()
                       onReplyClick(comment)
                     }}
-                    className="text-ink-500"
+                    className="text-fg-subtle"
                   >
-                    <ArrowUturnLeftIcon className="h-5 w-5" />
+                    <ArrowUturnLeftIcon className="size-icon" />
                   </IconButton>
                 </Tooltip>
               )}
@@ -539,25 +537,27 @@ function EditedMarker(props: {comment: VoteComment}) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-ink-400 hover:text-primary-700 whitespace-nowrap text-xs italic"
+        className="text-fg-subtle hover:text-accent-fg whitespace-nowrap text-caption italic"
       >
         {t('vote.comments.edited', '(edited)')}
       </button>
       <Modal size="md" open={open} setOpen={setOpen}>
-        <Col className="bg-canvas-0 gap-3 rounded-2xl p-4">
-          <h3 className="font-heading text-lg text-ink-900">
+        <Col className="bg-surface gap-3 rounded-card p-4">
+          <h3 className="font-heading text-lead text-fg">
             {t('vote.comments.edit_history', 'Previous versions')}
           </h3>
           {!edits ? (
-            <span className="text-sm text-ink-500">{t('vote.comments.loading', 'Loading...')}</span>
+            <span className="text-small text-fg-subtle">
+              {t('vote.comments.loading', 'Loading...')}
+            </span>
           ) : edits.length === 0 ? (
-            <span className="text-sm text-ink-500">
+            <span className="text-small text-fg-subtle">
               {t('vote.comments.no_history', 'No earlier version recorded.')}
             </span>
           ) : (
             edits.map((edit) => (
-              <Col key={edit.id} className="bg-canvas-100 gap-1 rounded-xl p-3">
-                <span className="text-xs text-ink-500">
+              <Col key={edit.id} className="bg-page gap-1 rounded-card p-3">
+                <span className="text-caption text-fg-subtle">
                   {new Date(edit.createdTime).toLocaleString()}
                 </span>
                 <Content size="sm" content={edit.content} />
@@ -630,12 +630,12 @@ function VoteChip(props: {choice: number}) {
         : t('vote.abstain', 'Abstain')
   const color =
     choice === 1
-      ? 'bg-green-100 text-green-700'
+      ? 'bg-success-soft text-success-fg'
       : choice === -1
-        ? 'bg-red-100 text-red-700'
-        : 'bg-canvas-200 text-ink-600'
+        ? 'bg-danger-soft text-danger-fg'
+        : 'bg-surface-sunken text-fg-muted'
   return (
-    <span className={clsx('rounded-full px-1.5 py-0.5 text-[0.65rem] font-semibold', color)}>
+    <span className={cn('rounded-full px-1.5 py-0.5 text-caption font-semibold', color)}>
       {t('vote.comments.voted_chip', 'voted')} {label}
     </span>
   )
@@ -670,26 +670,26 @@ function VoteCommentDotMenu(props: {
       <DropdownMenu
         menuWidth={'w-36'}
         closeOnClick={true}
-        icon={<EllipsisHorizontalIcon className="mt-[0.12rem] h-4 w-4" aria-hidden="true" />}
+        icon={<EllipsisHorizontalIcon className="mt-0.5 size-icon-sm" aria-hidden="true" />}
         items={buildArray(
           onEdit &&
             isCurrentUser &&
             !comment.hidden && {
               name: 'Edit',
-              icon: <PencilIcon className="h-5 w-5" />,
+              icon: <PencilIcon className="size-icon" />,
               onClick: onEdit,
             },
           user &&
             !isCurrentUser && {
               name: 'Report',
-              icon: <FlagIcon className="h-5 w-5" />,
+              icon: <FlagIcon className="size-icon" />,
               onClick: () => setIsModalOpen(true),
             },
           // A proposal's author is deliberately not on this list: letting them delete arguments
           // against their own proposal would defeat the point of having the thread.
           (isAdmin || (isCurrentUser && !comment.hidden)) && {
             name: comment.hidden ? 'Undelete' : 'Delete',
-            icon: <EyeSlashIcon className="h-5 w-5 text-red-500" />,
+            icon: <EyeSlashIcon className="size-icon text-danger-fg" />,
             onClick: async () => {
               onHide()
               await toast.promise(
@@ -745,9 +745,9 @@ function CharacterCounter(props: {editor: Editor | null; max: number}) {
 
   return (
     <span
-      className={clsx(
-        'self-end text-xs tabular-nums',
-        count >= max ? 'font-semibold text-red-600' : 'text-ink-500',
+      className={cn(
+        'self-end text-caption tabular-nums',
+        count >= max ? 'font-semibold text-danger-fg' : 'text-fg-subtle',
       )}
     >
       {count} / {max}
@@ -860,10 +860,10 @@ export function VoteCommentInput(props: {
   if (user?.isBannedFromPosting) return null
 
   return (
-    <Col className={clsx(className, 'mb-2 w-full gap-2')}>
+    <Col className={cn('mb-2 w-full gap-2', className)}>
       {askForStance && (
         <Row className="items-center gap-1.5 flex-wrap">
-          <span className="text-xs text-ink-500">
+          <span className="text-caption text-fg-subtle">
             {t('vote.comments.stance_label', 'This is an…')}
           </span>
           {STANCES.map((s) => (
@@ -874,8 +874,8 @@ export function VoteCommentInput(props: {
                 stanceTouched.current = true
                 setStance((prev) => (prev === s ? undefined : s))
               }}
-              className={clsx(
-                'rounded-full px-2.5 py-1 text-xs font-semibold transition-opacity',
+              className={cn(
+                'rounded-full px-2.5 py-1 text-caption font-semibold transition-opacity',
                 STANCE_COLOR[s],
                 stance === s ? 'opacity-100' : 'opacity-50 hover:opacity-80',
               )}
@@ -907,7 +907,7 @@ export function VoteCommentCount(props: {count: number}) {
   const t = useT()
   if (!count) return null
   return (
-    <span className="text-ink-500 text-sm">
+    <span className="text-fg-subtle text-small">
       💬 <span className="tabular-nums">{count}</span>{' '}
       {count === 1
         ? t('vote.comments.count_one', 'comment')

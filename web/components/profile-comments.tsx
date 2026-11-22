@@ -1,7 +1,6 @@
 import {EyeSlashIcon, FlagIcon} from '@heroicons/react/24/outline'
 import {ArrowUturnLeftIcon, EllipsisHorizontalIcon} from '@heroicons/react/24/solid'
 import {Editor} from '@tiptap/react'
-import clsx from 'clsx'
 import {type Comment, MAX_COMMENT_LENGTH, ReplyToUserInfo} from 'common/comment'
 import {buildArray} from 'common/util/array'
 import {ChevronDown, ChevronUp} from 'lucide-react'
@@ -27,6 +26,7 @@ import {api} from 'web/lib/api'
 import {User} from 'web/lib/firebase/users'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
 import {scrollIntoViewCentered} from 'web/lib/util/scroll'
 import {promptSignIn} from 'web/lib/util/signup'
@@ -73,7 +73,7 @@ export function ProfileProfileCommentThread(props: {
     collapseMiddle && threadComments.length > 2 ? threadComments.length - 2 : Infinity,
   )
   return (
-    <Col className={clsx('mt-3 items-stretch gap-3', className)}>
+    <Col className={cn('mt-3 items-stretch gap-3', className)}>
       <ParentProfileComment
         onUser={onUser}
         key={parentComment.id}
@@ -105,7 +105,7 @@ export function ProfileProfileCommentThread(props: {
         >
           <Button
             size={'xs'}
-            color={'gray-white'}
+            color={'ghost'}
             onClick={() => {
               setCollapseToIndex(Infinity)
             }}
@@ -120,7 +120,7 @@ export function ProfileProfileCommentThread(props: {
       )}
       {replyToUserInfo && (
         <div className="stop-prop flex">
-          <div className="border-ink-100 -mt-3 ml-4 h-7 w-4 rounded-bl-xl border-b-2 border-l-2" />
+          <div className="border-line -mt-3 ml-4 h-7 w-4 rounded-bl-card border-b-2 border-l-2" />
           <ProfileCommentInput
             onUserId={onUser.id}
             parentCommentId={parentComment.id}
@@ -160,31 +160,29 @@ const ProfileComment = memo(function FeedComment(props: {
 
   return (
     <Col className="group">
-      <Row ref={ref} className={clsx(isParent ? 'gap-2' : 'gap-1')}>
+      <Row ref={ref} className={cn(isParent ? 'gap-2' : 'gap-1')}>
         <Row className="relative">
           {!isParent && (
-            <div className="border-ink-100 dark:border-ink-300 -mt-4 ml-4 h-6 w-4 rounded-bl-xl border-b-2 border-l-2" />
+            <div className="border-line dark:border-line -mt-4 ml-4 h-6 w-4 rounded-bl-card border-b-2 border-l-2" />
           )}
           <Avatar
             username={userUsername}
             size={isParent ? 'sm' : '2xs'}
             avatarUrl={profile?.pinned_url ?? userAvatarUrl}
-            className={clsx(isOwner && 'shadow-sm shadow-amber-300', 'z-10')}
+            className={cn(isOwner && 'shadow-sm shadow-accent', 'z-10')}
           />
           <div
-            className={clsx(
-              'bg-ink-100 dark:bg-ink-300 absolute bottom-0 left-4 w-0.5 group-last:hidden ',
+            className={cn(
+              'bg-surface dark:bg-surface-sunken absolute bottom-0 left-4 w-0.5 group-last:hidden ',
               isParent ? 'top-0' : '-top-1',
             )}
           />
         </Row>
 
         <Col
-          className={clsx(
-            'grow rounded-lg rounded-tl-none px-3 pb-0.5 pt-1 transition-colors',
-            highlighted
-              ? 'bg-primary-100 border-primary-300 border-2'
-              : 'bg-canvas-50 drop-shadow-xs',
+          className={cn(
+            'grow rounded-field rounded-tl-none px-3 pb-0.5 pt-1 transition-colors',
+            highlighted ? 'bg-accent-soft border-accent border-2' : 'bg-surface drop-shadow-xs',
           )}
         >
           <FeedCommentHeader
@@ -195,7 +193,7 @@ const ProfileComment = memo(function FeedComment(props: {
           />
 
           {hidden ? (
-            <span className={'text-ink-500 text-sm italic'}>Comment deleted</span>
+            <span className={'text-fg-subtle text-small italic'}>Comment deleted</span>
           ) : (
             <Content size="sm" className="mt-1 grow" content={comment.content} />
           )}
@@ -278,12 +276,12 @@ function DotMenu(props: {onUser: User; comment: Comment; onHide: () => void}) {
       <DropdownMenu
         menuWidth={'w-36'}
         closeOnClick={true}
-        icon={<EllipsisHorizontalIcon className="mt-[0.12rem] h-4 w-4" aria-hidden="true" />}
+        icon={<EllipsisHorizontalIcon className="mt-0.5 size-icon-sm" aria-hidden="true" />}
         items={buildArray(
           user &&
             comment.userId !== user.id && {
               name: 'Report',
-              icon: <FlagIcon className="h-5 w-5" />,
+              icon: <FlagIcon className="size-icon" />,
               onClick: () => {
                 if (user?.id !== comment.userId) setIsModalOpen(true)
                 else toast.error(`You can't report your own comment`)
@@ -291,7 +289,7 @@ function DotMenu(props: {onUser: User; comment: Comment; onHide: () => void}) {
             },
           (isAdmin || ((isCurrentUser || isOwner) && !comment.hidden)) && {
             name: comment.hidden ? 'Undelete' : 'Delete',
-            icon: <EyeSlashIcon className="h-5 w-5 text-red-500" />,
+            icon: <EyeSlashIcon className="size-icon text-danger-fg" />,
             onClick: async () => {
               onHide()
               await toast.promise(
@@ -336,9 +334,9 @@ function CommentActions(props: {
               e.stopPropagation()
               onReplyClick(comment)
             }}
-            className={'text-ink-500'}
+            className={'text-fg-subtle'}
           >
-            <ArrowUturnLeftIcon className="h-5 w-5 " />
+            <ArrowUturnLeftIcon className="size-icon " />
           </IconButton>
         </Tooltip>
       )}
@@ -455,11 +453,11 @@ function CommentInput(props: {
   if (user?.isBannedFromPosting) return <></>
 
   return blocked ? (
-    <div className={'text-ink-500 mb-3 text-sm'}>
+    <div className={'text-fg-subtle mb-3 text-small'}>
       You blocked the creator or they blocked you, so you can't comment.
     </div>
   ) : (
-    <Row className={clsx(className, 'mb-2 w-full gap-1 sm:gap-2')}>
+    <Row className={cn('mb-2 w-full gap-1 sm:gap-2', className)}>
       <Avatar avatarUrl={user?.avatarUrl} username={user?.username} size="sm" />
       <CommentInputTextArea
         editor={editor}
@@ -482,7 +480,7 @@ function FeedCommentHeader(props: {
   const {userUsername, userName, userId} = comment
 
   return (
-    <Col className={clsx('text-ink-600 text-sm ')}>
+    <Col className={cn('text-fg-muted text-small ')}>
       <Row className="justify-between">
         <Row className=" gap-1">
           <span>

@@ -1,12 +1,12 @@
-import clsx from 'clsx'
 import {MouseEvent} from 'react'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {Footnote, footnoteDefId, footnoteRefId} from './footnotes'
 
 const MARKER_CLASS =
-  'text-primary-700 hover:text-primary-800 cursor-pointer align-super text-[0.75em] font-medium no-underline hover:underline scroll-mt-24'
+  'text-accent-fg hover:text-accent-fg cursor-pointer align-super text-[0.75em] font-medium no-underline hover:underline scroll-mt-24'
 
 /** Bring `id` into view and flash it, without the hard jump a raw hash navigation would cause. */
 const scrollTo = (id: string) => (e: MouseEvent) => {
@@ -16,8 +16,8 @@ const scrollTo = (id: string) => (e: MouseEvent) => {
   el.scrollIntoView({behavior: 'smooth', block: 'center'})
   // Keep the hash shareable, but replaceState so the smooth scroll isn't overridden.
   history.replaceState(null, '', `#${id}`)
-  el.classList.add('bg-primary-100', 'transition-colors', 'duration-500', 'rounded-sm')
-  setTimeout(() => el.classList.remove('bg-primary-100'), 1800)
+  el.classList.add('bg-accent-soft', 'transition-colors', 'duration-500', 'rounded-detail')
+  setTimeout(() => el.classList.remove('bg-accent-soft'), 1800)
 }
 
 /** An in-text footnote marker: hovering previews the footnote, clicking scrolls down to it. */
@@ -58,7 +58,7 @@ export function FootnoteBackLink(props: {label: string; text: string}) {
     <a
       href={`#${footnoteRefId(label)}`}
       onClick={scrollTo(footnoteRefId(label))}
-      className={clsx(MARKER_CLASS, 'mr-1')}
+      className={cn(MARKER_CLASS, 'mr-1')}
       aria-label={t('bio.footnote.back_to', 'Back to footnote {label} in the text', {label})}
     >
       {text}

@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {BanReason, isPermanentBan} from 'common/moderation/ban'
 import {User} from 'common/user'
 import {ShieldAlert} from 'lucide-react'
@@ -8,6 +7,7 @@ import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {api} from 'web/lib/api'
+import {cn} from 'web/lib/util/cn'
 
 const REASON_LABEL: Record<BanReason, string> = {
   auto_rate_limit: 'Auto: started too many conversations in 24h',
@@ -49,37 +49,37 @@ export function BannedUserModBar(props: {user: User; className?: string}) {
 
   return (
     <Col
-      className={clsx(
-        'gap-3 rounded-xl border border-yellow-400 bg-yellow-50 p-4 dark:bg-yellow-900/20',
+      className={cn(
+        'gap-3 rounded-card border border-warning bg-warning-soft p-4 dark:bg-warning-soft/20',
         className,
       )}
     >
       <Row className="items-center gap-2">
-        <ShieldAlert className="h-5 w-5 shrink-0 text-yellow-600" aria-hidden="true" />
-        <span className="font-semibold text-ink-900">
+        <ShieldAlert className="size-icon shrink-0 text-warning-fg" aria-hidden="true" />
+        <span className="font-semibold text-fg">
           {banned ? 'Banned account — moderator view' : 'Account restored'}
         </span>
       </Row>
-      <span className="text-sm text-ink-700">
+      <span className="text-small text-fg-muted">
         {banned
           ? `Reason: ${reason ? REASON_LABEL[reason] : 'unknown (banned before reasons were recorded)'}. Only moderators can see this profile.`
           : 'This member can use Compass again. Reload to see their profile as everyone else does.'}
       </span>
       {banned && (
         <>
-          <span className="text-sm text-ink-700">
+          <span className="text-small text-fg-muted">
             {isPermanentBan(reason)
               ? 'They are told the account is permanently closed, with no review promised.'
               : 'They are told we are reviewing and will restore the account if it looks genuine — so decide before that promise goes stale.'}
           </span>
           <Row className="flex-wrap gap-2">
-            <Button size="xs" color="green" disabled={submitting} onClick={() => act(true)}>
+            <Button size="xs" color="secondary" disabled={submitting} onClick={() => act(true)}>
               Genuine — unban
             </Button>
             {!isPermanentBan(reason) && (
               <Button
                 size="xs"
-                color="red"
+                color="danger"
                 disabled={submitting}
                 onClick={() => act(false, 'confirmed_abuse')}
               >

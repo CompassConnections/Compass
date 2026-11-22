@@ -56,19 +56,19 @@
    rules, so at equal specificity these win. */
 @layer utilities {
   .prose {
-    --tw-prose-body: var(--color-ink-900);
-    --tw-prose-headings: var(--color-ink-900);
-    --tw-prose-links: var(--color-primary-500);
+    --tw-prose-body: var(--color-fg);
+    --tw-prose-headings: var(--color-fg);
+    --tw-prose-links: var(--color-accent-fg);
     --tw-prose-bold: inherit;
     /* The plugin defaults bullets to gray-300 light / #4b5563 inverted — cool greys picked
        for a white page. On the warm `primary-200` chat bubble the inverted one reads as a
        washed-out blue and all but disappears. `ink` already flips with the theme, so one
        value covers both, and the invert var must be set too or `dark:prose-invert` puts the
        gray straight back. */
-    --tw-prose-bullets: var(--color-ink-600);
-    --tw-prose-invert-bullets: var(--color-ink-600);
-    --tw-prose-quote-borders: var(--color-green-500);
-    --tw-prose-invert-quote-borders: var(--color-green-300);
+    --tw-prose-bullets: var(--color-fg-subtle);
+    --tw-prose-invert-bullets: var(--color-fg-subtle);
+    --tw-prose-quote-borders: var(--color-success);
+    --tw-prose-invert-quote-borders: var(--color-success);
   }
 
   /* No decorative quote marks around blockquotes, no backticks around inline code. */
@@ -241,12 +241,9 @@
     touch-action: pan-y;
   }
 
-  button,
-  input,
-  label {
-    font-family:
-      -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  }
+  /* Buttons, inputs and labels used to be forced to the system UI font here, which is why a form
+     mixed two typefaces: a `<label>` pill sat in Roboto next to a `<div>` pill in the body face, and
+     an input's placeholder did not match the textarea under it. They inherit the body face now. */
 
   html {
     -webkit-tap-highlight-color: transparent;
@@ -356,8 +353,8 @@
    out. Used by ScrollPanel, where the whole point is that the region reads as scrollable at a glance. */
   .scrollbar-visible {
     scrollbar-width: thin; /* Firefox */
-    scrollbar-color: color-mix(in srgb, var(--color-primary-400) 55%, transparent)
-      var(--color-canvas-200);
+    scrollbar-color: color-mix(in srgb, var(--color-accent) 55%, transparent)
+      var(--color-surface-sunken);
     overscroll-behavior: contain;
   }
 
@@ -366,25 +363,25 @@
   }
 
   .scrollbar-visible::-webkit-scrollbar-track {
-    background: var(--color-canvas-200);
+    background: var(--color-surface-sunken);
     border-radius: 100px;
     margin: 10px 0;
   }
 
   .scrollbar-visible::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--color-primary-400) 55%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 55%, transparent);
     border-radius: 100px;
   }
 
   .scrollbar-visible::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--color-primary-500) 80%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 80%, transparent);
   }
 
   /* A quieter cousin of .scrollbar-visible for dense panels such as the compatibility breakdown: a hair
    of primary on a transparent track, so the bar reads as a hint rather than a control. */
   .scrollbar-subtle {
     scrollbar-width: thin; /* Firefox */
-    scrollbar-color: color-mix(in srgb, var(--color-primary-400) 35%, transparent) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-accent) 35%, transparent) transparent;
   }
 
   .scrollbar-subtle::-webkit-scrollbar {
@@ -397,12 +394,12 @@
   }
 
   .scrollbar-subtle::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--color-primary-400) 35%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
     border-radius: 100px;
   }
 
   .scrollbar-subtle::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--color-primary-500) 60%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 60%, transparent);
   }
 
   text {
@@ -466,14 +463,14 @@
    duplicated into the .dark block below. */
   .custom-link a,
   .custom-link button {
-    color: var(--color-primary-700);
+    color: var(--color-accent-fg);
     text-decoration: none;
     font-family: var(--font-main), serif;
   }
 
   .dark .custom-link a,
   .dark .custom-link button {
-    color: var(--color-primary-700);
+    color: var(--color-accent-fg);
     text-decoration: none;
     font-family: var(--font-main), serif;
   }
@@ -490,10 +487,6 @@
 
   .sidebar-nav {
     font-family: var(--font-main), serif;
-  }
-
-  .body-bg {
-    background-color: var(--color-canvas-100);
   }
 
   /* Restore normal ol numbers and ensure they are visible */
@@ -606,16 +599,18 @@
   /* Was `opacity: 0.7`, which dimmed whatever it inherited to roughly 3.2:1 — and dimmed any link
    inside it along with the text. A real colour token hits the same "secondary" register while
    staying legible, and leaves nested links at their own contrast. */
+  /* Help text under a field label. Same as `fieldHelp` in components/widgets/form-field.ts. */
   .guidance {
-    color: var(--color-ink-700);
-    font-size: 14px;
+    color: var(--color-fg-muted);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
   }
 
   /* The small tracked caps that label things on the profile — the eyebrow over the name, the keyword
    chips, the "Looking for" / "Status" labels. These had drifted to three near-identical variants
    (11px/0.16em, 11px/0.16em, 10px/0.18em); a 1px and 0.02em difference is not enough to read as a
    distinct level, only enough to look misaligned. One style, and colour carries the hierarchy. */
-  .font-microcaps {
+  .microcaps {
     font-family: 'DM Sans', sans-serif;
     font-size: 11px;
     font-weight: 500;
@@ -653,10 +648,6 @@
       -0.01em 0 currentColor,
       0 0.01em currentColor,
       0 -0.01em currentColor;
-  }
-
-  .sidebar-text {
-    color: #f3e4ce;
   }
 
   /* "… is typing" dots in a chat. Each dot hops in turn, so the three read as one wave travelling

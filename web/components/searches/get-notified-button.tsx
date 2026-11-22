@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {FilterFields, hasSearchCriteria} from 'common/filters'
 import {Bell} from 'lucide-react'
 import {useEffect, useState} from 'react'
@@ -11,6 +10,7 @@ import {useIsClearedFilters} from 'web/hooks/use-is-cleared-filters'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {submitBookmarkedSearch, updateBookmarkedSearch} from 'web/lib/supabase/searches'
+import {cn} from 'web/lib/util/cn'
 
 const MAX_BOOKMARKED_SEARCHES = 10
 
@@ -116,10 +116,10 @@ export function GetNotifiedButton(props: {
       onClick={handleClick}
       size={size}
       color={color}
-      className={clsx(className, !canSave && 'cursor-not-allowed opacity-50')}
+      className={cn(!canSave && 'cursor-not-allowed opacity-50', className)}
       aria-label={label}
     >
-      <Bell className={clsx('h-4 w-4 mr-1.5', bookmarked && 'fill-current')} />
+      <Bell className={cn('size-icon-sm mr-1.5', bookmarked && 'fill-current')} />
       {loading ? '' : buttonText}
     </Button>
   )

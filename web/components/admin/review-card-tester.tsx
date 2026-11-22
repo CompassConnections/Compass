@@ -44,21 +44,21 @@ export function ReviewCardTester() {
   return (
     <Col className={`${surface} gap-3 p-4`}>
       <Row className={'items-start gap-3'}>
-        <StarIcon className={'text-primary-700 mt-0.5 h-5 w-5 shrink-0'} />
+        <StarIcon className={'text-accent-fg mt-0.5 size-icon shrink-0'} />
         <Col className={'gap-1'}>
-          <div className={'text-ink-900 font-medium'}>Store review card</div>
-          <div className={'text-ink-500 text-sm'}>
+          <div className={'text-fg font-medium'}>Store review card</div>
+          <div className={'text-fg-subtle text-small'}>
             Fires the native card immediately, ignoring every trigger and cooldown. Records nothing.
           </div>
         </Col>
       </Row>
 
       <Row className={'items-center gap-3'}>
-        <Button color="indigo-outline" onClick={run} loading={state === 'running'}>
+        <Button color="secondary" onClick={run} loading={state === 'running'}>
           Show the card now
         </Button>
         {env && (
-          <span className={'text-ink-400 text-xs'}>
+          <span className={'text-fg-subtle text-caption'}>
             {env.isApp ? `native · ${env.platform}` : `browser · ${env.platform}`}
           </span>
         )}
@@ -71,7 +71,7 @@ export function ReviewCardTester() {
         means no moment on this device can reach the server yet, however many replies are waiting.
       */}
       {env && (
-        <div className={'text-ink-400 font-mono text-xs break-all'}>
+        <div className={'text-fg-subtle font-mono text-caption break-all'}>
           {env.install
             ? `sessions ${env.install.sessions} · ${env.daysInstalled}d installed · quietAsked ${!!env
                 .install.quietAsked}`
@@ -96,23 +96,23 @@ export function ReviewCardTester() {
  */
 function Resolved({platform}: {platform: string}) {
   return (
-    <Col className={'border-canvas-200 gap-1 border-l-2 pl-3 text-sm'}>
-      <div className={'text-ink-900 font-medium'}>The call resolved.</div>
+    <Col className={'border-line gap-1 border-l-2 pl-3 text-small'}>
+      <div className={'text-fg font-medium'}>The call resolved.</div>
       {platform === 'ios' ? (
-        <div className={'text-ink-500'}>
+        <div className={'text-fg-subtle'}>
           On iOS that means very little: the plugin resolves unconditionally, even when it found no
           foreground scene and did nothing. A <span className={'font-medium'}>debug</span> build
           shows the card every time and unthrottled; TestFlight never shows it; only a production
           build is throttled the way a member&rsquo;s is. If you saw a card, the plumbing works.
         </div>
       ) : platform === 'android' ? (
-        <div className={'text-ink-500'}>
+        <div className={'text-fg-subtle'}>
           On Android this is meaningful — Play ran the flow. It still does not mean a card appeared:
           the quota is silent, and a member who is out of asks gets nothing while the call resolves
           exactly like this.
         </div>
       ) : (
-        <div className={'text-ink-500'}>
+        <div className={'text-fg-subtle'}>
           Unexpected on this platform — the web implementation is supposed to throw.
         </div>
       )}
@@ -122,25 +122,26 @@ function Resolved({platform}: {platform: string}) {
 
 function Failed({platform, error}: {platform?: string; error: string | null}) {
   return (
-    <Col className={'border-canvas-200 gap-1 border-l-2 pl-3 text-sm'}>
-      <div className={'text-ink-900 font-medium'}>The call threw.</div>
-      <div className={'text-error font-mono text-xs break-all'}>{error}</div>
+    <Col className={'border-line gap-1 border-l-2 pl-3 text-small'}>
+      <div className={'text-fg font-medium'}>The call threw.</div>
+      <div className={'text-danger-fg font-mono text-caption break-all'}>{error}</div>
       {platform === 'android' ? (
-        <div className={'text-ink-500'}>
+        <div className={'text-fg-subtle'}>
           Expected on a sideloaded or debug build: Play cannot verify an install it did not make, so
-          <span className={'font-mono text-xs'}> requestReviewFlow </span> fails outright. Test on
-          the internal testing track, or via internal app sharing, on a device with the Play Store.
+          <span className={'font-mono text-caption'}> requestReviewFlow </span> fails outright. Test
+          on the internal testing track, or via internal app sharing, on a device with the Play
+          Store.
         </div>
       ) : platform === 'ios' ? (
-        <div className={'text-ink-500'}>
+        <div className={'text-fg-subtle'}>
           Unusual on iOS, where the plugin resolves unconditionally. A throw here points at the
           plugin not being in the build at all — check the pod in{' '}
-          <span className={'font-mono text-xs'}>ios/App/Podfile</span> and the entry in{' '}
-          <span className={'font-mono text-xs'}>capacitor.config.ts</span>&rsquo;s{' '}
-          <span className={'font-mono text-xs'}>includePlugins</span>.
+          <span className={'font-mono text-caption'}>ios/App/Podfile</span> and the entry in{' '}
+          <span className={'font-mono text-caption'}>capacitor.config.ts</span>&rsquo;s{' '}
+          <span className={'font-mono text-caption'}>includePlugins</span>.
         </div>
       ) : (
-        <div className={'text-ink-500'}>
+        <div className={'text-fg-subtle'}>
           Expected in a browser — the plugin has no web implementation. This still confirms the JS
           side is wired up; run it inside the app to test the native half.
         </div>

@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {ComponentPropsWithoutRef, forwardRef} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 export const Row = forwardRef(function Row(
   props: ComponentPropsWithoutRef<'div'>,
@@ -7,7 +7,7 @@ export const Row = forwardRef(function Row(
 ) {
   const {children, className, ...rest} = props
   return (
-    <div className={clsx(className, 'flex flex-row')} ref={ref} {...rest}>
+    <div className={cn('flex flex-row', className)} ref={ref} {...rest}>
       {children}
     </div>
   )

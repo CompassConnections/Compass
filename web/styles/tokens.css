@@ -182,9 +182,18 @@
 
   /* Text */
   --color-fg: var(--color-ink-900);
-  --color-fg-muted: var(--color-ink-600); /* secondary text */
-  --color-fg-subtle: var(--color-ink-500); /* placeholders, disabled: never text a user must read */
-  --color-fg-inverse: rgb(255 255 255); /* text on `primary` and on `surface-inverse` */
+  /* All three text levels clear WCAG AA (4.5:1) on the page and on a card, in both themes. The old
+     habit of muted text at `ink-500` (3.2:1) is why so much secondary text failed contrast. */
+  --color-fg-muted: var(--color-ink-700); /* secondary text: 6.3:1 on a card */
+  --color-fg-subtle: var(
+    --color-ink-600
+  ); /* the quietest readable step: 4.9:1 on the page. Captions, placeholders */
+  --color-fg-inverse: rgb(
+    255 255 255
+  ); /* text on `surface-inverse` and on dark fills (danger, tooltips) */
+  /* Separate from `fg-inverse` because the two part ways in the redesign's dark theme, where the
+     primary button is white with a navy label while the navy bands keep light text. */
+  --color-fg-on-primary: rgb(255 255 255); /* the label on a `primary` fill */
 
   /* Actions and emphasis. `primary` (no number) is the role; `primary-50`…`950` above is the amber
      ramp, which goes away once components stop naming its steps. */
@@ -199,9 +208,27 @@
   --color-line-strong: var(--color-ink-900); /* control outlines, selected state */
 
   /* Status. `warning` and `error` above already act as roles. */
+  /* Status: each has a fill (also for borders and icons), a text colour that clears AA on a light
+     or tinted surface, and a tint for backgrounds. The tints are the fill at low strength, so they
+     sit on any surface in either theme. */
   --color-danger: var(--color-red-500);
-  --color-success: var(--color-green-500); /* icons, dots, borders only: 3.3:1 as text */
+  --color-danger-fg: var(--color-red-700);
+  --color-danger-soft: color-mix(in srgb, var(--color-red-500) 10%, transparent);
+  --color-success: var(--color-green-500); /* sage. 3.3:1 as text: use `success-fg` for words */
+  --color-success-fg: var(--color-green-800);
+  --color-success-soft: color-mix(in srgb, var(--color-green-500) 14%, transparent);
+  /* `--color-warning` itself is declared with the primitives above. */
+  --color-warning-fg: var(--color-yellow-800);
+  --color-warning-soft: color-mix(in srgb, var(--color-warning) 18%, transparent);
   --color-focus: var(--color-primary-500); /* focus ring */
+
+  /* Sequential ramp for data (the member heatmap): five steps of the accent, weakest to strongest.
+     Charts are the one place that needs steps of a colour rather than a role. */
+  --color-ramp-1: var(--color-primary-300);
+  --color-ramp-2: var(--color-primary-400);
+  --color-ramp-3: var(--color-primary-500);
+  --color-ramp-4: var(--color-primary-600);
+  --color-ramp-5: var(--color-primary-700);
 
   /* Motion. Used as `duration-(--duration-fast)`. */
   --duration-fast: 150ms; /* small state changes: hover, press, toggle */
@@ -255,10 +282,14 @@
 
   /* Radius by role (docs/ui-guidelines.md §3). Today's most common values for each role, so
      adopting `rounded-control` etc. changes nothing; the redesign sets the real ones. */
-  --radius-control: 0.375rem; /* buttons, chips, toggles, single-line inputs. Today: rounded-md */
-  --radius-field: 0.375rem; /* multi-line controls: textarea, editor. Today: rounded-md */
+  /* Buttons were 6px and inputs 12px; one value for both. Chips and toggles are still written
+     `rounded-full` and move onto this token when the redesign makes it fully round. */
+  --radius-control: 0.5rem; /* buttons, single-line inputs, selects, tooltips */
+  --radius-field: 0.5rem; /* multi-line controls: textarea, editor. Stays modest when `control` goes fully round */
   --radius-card: 0.75rem; /* cards, sheets, popovers, modals. Today: rounded-xl */
-  --radius-media: 0.75rem; /* photos and image tiles. Today: rounded-xl */
+  --radius-media: 1.5rem; /* photos, image tiles, the largest panels */
+  /* Not in the redesign's original five: small things a bigger radius would turn into a blob. */
+  --radius-detail: 0.25rem; /* checkboxes, tags, focus outlines, inline code */
 
   /* The one shadow, for things that float above the page (menus, modals, toasts). Today's
      `shadow-lg`. Cards do not get a shadow. */
@@ -266,8 +297,21 @@
 
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* A `ring-*` width with no colour class was blue-500 at 50% in Tailwind 3 and is `currentcolor` in 4. */
-  --default-ring-color: rgb(59 130 246 / 0.5);
+  /* Icon sizes, used as `size-icon`, `size-icon-sm`, ... An icon's size is a decision about the
+     whole interface, so it is named rather than repeated as `h-4 w-4` in several hundred places. */
+  --spacing-icon-xs: 0.875rem; /* 14px: inside a chip or a caption */
+  --spacing-icon-sm: 1rem; /* 16px: beside small text, in menus and buttons */
+  --spacing-icon: 1.25rem; /* 20px: the default, in navigation and toolbars */
+  --spacing-icon-lg: 1.5rem; /* 24px: a standalone icon button */
+
+  /* Between `headline` and `display`: the h1 of a content page. `display` is a hero size. */
+  --text-page-title: clamp(1.953rem, 1rem + 3.2vw, 3.052rem); /* 31→49px */
+  --text-page-title--line-height: 1.1;
+
+  /* The colour of a `ring-*` that names a width but no colour. Tailwind 3 used blue-500 at 50% here,
+     and the upgrade kept that so nothing moved; a stray blue ring has no place in this palette, so
+     it is the focus colour now. A ring should still name its colour (`ring-line`, `ring-focus`). */
+  --default-ring-color: var(--color-focus);
 
   /* Role names considered before the roles above, kept from the old tailwind.config.js: */
   /* brand: { */

@@ -1,6 +1,6 @@
-import clsx from 'clsx'
 import ReactMarkdown from 'react-markdown'
 import {CustomLink} from 'web/components/links'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The prose renderer for markdown that is part of the product — FAQ answers, `/privacy` sections.
@@ -24,7 +24,7 @@ export function MarkdownBody({children, className}: {children: string; className
     // A caller overriding the size must give the line height with it (`text-lg/7!`, not `text-lg!`):
     // in Tailwind 4 `leading-relaxed` outranks the line height a bare size utility carries, even an
     // important one.
-    <div className={clsx('text-[15px] leading-relaxed text-ink-600', className)}>
+    <div className={cn('text-body leading-relaxed text-fg-muted', className)}>
       <ReactMarkdown
         components={{
           p: ({node: _node, children, ...props}) => (
@@ -34,14 +34,14 @@ export function MarkdownBody({children, className}: {children: string; className
           ),
           a: ({node: _node, children, ...props}) => (
             <CustomLink
-              className="font-medium text-primary-700 underline decoration-primary-500/35 underline-offset-2 transition-colors hover:decoration-primary-500"
+              className="font-medium text-accent-fg underline decoration-accent/35 underline-offset-2 transition-colors hover:decoration-accent"
               {...props}
             >
               {children}
             </CustomLink>
           ),
           strong: ({node: _node, children, ...props}) => (
-            <strong className="font-semibold text-ink-900" {...props}>
+            <strong className="font-semibold text-fg" {...props}>
               {children}
             </strong>
           ),
@@ -52,7 +52,7 @@ export function MarkdownBody({children, className}: {children: string; className
           // one so a section that opens with a subheading does not start with dead space.
           h3: ({node: _node, children, ...props}) => (
             <h3
-              className="mb-2 mt-7 font-figtree text-base font-semibold text-ink-900 first:mt-0"
+              className="mb-2 mt-7 font-figtree text-body font-semibold text-fg first:mt-0"
               {...props}
             >
               {children}
@@ -60,14 +60,14 @@ export function MarkdownBody({children, className}: {children: string; className
           ),
           h4: ({node: _node, children, ...props}) => (
             <h4
-              className="mb-1.5 mt-5 font-figtree text-[15px] font-semibold text-ink-800 first:mt-0"
+              className="mb-1.5 mt-5 font-figtree text-body font-semibold text-fg first:mt-0"
               {...props}
             >
               {children}
             </h4>
           ),
           hr: ({node: _node, ...props}) => (
-            <hr className="my-7 border-0 border-t border-canvas-200" {...props} />
+            <hr className="my-7 border-0 border-t border-line" {...props} />
           ),
           // A drawn marker rather than a native bullet: the bulleted answers are the page's densest
           // content, and a small primary dot pinned to the first line's optical centre is both calmer
@@ -80,9 +80,9 @@ export function MarkdownBody({children, className}: {children: string; className
           // browser and once by us, at two different indents.
           ul: ({node: _node, children, ...props}) => (
             <ul
-              className={clsx(
+              className={cn(
                 'mb-4 mt-0 list-none space-y-2.5 pl-0 last:mb-0',
-                "[&>li]:relative [&>li]:pl-5 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.6em] [&>li]:before:h-1.5 [&>li]:before:w-1.5 [&>li]:before:rounded-full [&>li]:before:bg-primary-500/70 [&>li]:before:content-['']",
+                "[&>li]:relative [&>li]:pl-5 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.6em] [&>li]:before:size-1.5 [&>li]:before:rounded-full [&>li]:before:bg-accent/70 [&>li]:before:content-['']",
               )}
               {...props}
             >
@@ -93,7 +93,7 @@ export function MarkdownBody({children, className}: {children: string; className
           // the number in the text flow and kills the hanging indent on wrapped lines.
           ol: ({node: _node, children, ...props}) => (
             <ol
-              className="mb-4 mt-0 list-decimal list-outside space-y-2.5 pl-5 last:mb-0 marker:text-ink-400"
+              className="mb-4 mt-0 list-decimal list-outside space-y-2.5 pl-5 last:mb-0 marker:text-fg-subtle"
               {...props}
             >
               {children}
@@ -101,17 +101,14 @@ export function MarkdownBody({children, className}: {children: string; className
           ),
           code: ({node: _node, children, ...props}) => (
             <code
-              className="rounded-sm bg-canvas-100 px-1.5 py-0.5 font-mono text-[0.9em] text-ink-800"
+              className="rounded-detail bg-page px-1.5 py-0.5 font-mono text-[0.9em] text-fg"
               {...props}
             >
               {children}
             </code>
           ),
           blockquote: ({node: _node, children, ...props}) => (
-            <blockquote
-              className="mb-4 border-l-2 border-primary-300 pl-4 italic last:mb-0"
-              {...props}
-            >
+            <blockquote className="mb-4 border-l-2 border-accent pl-4 italic last:mb-0" {...props}>
               {children}
             </blockquote>
           ),

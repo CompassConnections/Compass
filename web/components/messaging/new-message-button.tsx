@@ -1,5 +1,4 @@
 import {PlusIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {DisplayUser} from 'common/api/user-types'
 import {APIError} from 'common/api/utils'
 import {ProfileGateIssues} from 'common/moderation/first-message'
@@ -23,6 +22,7 @@ import {usePrivateUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {skipEmailVerification} from 'web/lib/dev-flags'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {Button} from '../buttons/button'
 import {Col} from '../layout/col'
@@ -34,11 +34,11 @@ export default function NewMessageButton() {
   return (
     <>
       <Button
-        className="h-fit gap-1 bg-canvas-50 mb-0!"
-        color={'primary'}
+        className="h-fit gap-1 bg-surface mb-0!"
+        color={'accent'}
         onClick={() => setOpen(true)}
       >
-        <PlusIcon className="h-5 w-5" aria-hidden="true" />
+        <PlusIcon className="size-icon" aria-hidden="true" />
         {t('messages.new_message', 'New Message')}
       </Button>
       <MessageModal open={open} setOpen={setOpen} />
@@ -95,18 +95,18 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
       {/* One flex column at a fixed height: the search field and footer stay put while only the
           result list scrolls, so the Create button can never be pushed out of the modal. */}
       <Col
-        className={clsx(
+        className={cn(
           // canvas-100 is the page ground the conversation list sits on; the rows inside are the
           // same canvas-50 cards, so the picker reads as the inbox it is about to add to.
-          'bg-canvas-100 text-ink-1000 overflow-hidden rounded-t-xl shadow-xl sm:rounded-xl',
+          'bg-page text-fg overflow-hidden rounded-t-card shadow-xl sm:rounded-card',
           'h-[78dvh] max-h-176 min-h-104',
         )}
       >
-        <Col className={'border-canvas-200 gap-0.5 border-b px-5 pb-4 pt-5'}>
-          <h2 className={'text-ink-1000 text-lg font-semibold'}>
+        <Col className={'border-line gap-0.5 border-b px-5 pb-4 pt-5'}>
+          <h2 className={'text-fg text-lead font-semibold'}>
             {t('messages.new_message', 'New Message')}
           </h2>
-          <p className={'text-ink-500 text-sm'}>
+          <p className={'text-fg-subtle text-small'}>
             {t('messages.new_message_subtitle', 'Find someone to start a conversation with.')}
           </p>
         </Col>
@@ -136,15 +136,15 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
             <ProfileIncompleteNotice issues={profileIssues} compact />
           </div>
         )}
-        {errorText && <p className={'text-red-500 px-5 pb-2 text-sm'}>{errorText}</p>}
-        <Row className={'border-canvas-200 items-center justify-between gap-3 border-t px-5 py-3'}>
-          <span className={'text-ink-500 text-sm'}>
+        {errorText && <p className={'text-danger-fg px-5 pb-2 text-small'}>{errorText}</p>}
+        <Row className={'border-line items-center justify-between gap-3 border-t px-5 py-3'}>
+          <span className={'text-fg-subtle text-small'}>
             {users.length > 0
               ? t('messages.selected_count', '{count} selected', {count: users.length})
               : ''}
           </span>
           <Button
-            color={'indigo'}
+            color={'primary'}
             loading={submitting}
             disabled={users.length === 0 || onHold || !!profileIssues || emailUnverified}
             onClick={createChannel}

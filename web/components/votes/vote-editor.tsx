@@ -60,7 +60,7 @@ export function VoteEditor(props: {vote: Vote; onDone: () => void; onSaved: () =
   return (
     <Col className="gap-3">
       <Col className="gap-1.5">
-        <label htmlFor="proposal-edit-title" className="text-sm font-semibold text-ink-800">
+        <label htmlFor="proposal-edit-title" className="text-small font-semibold text-fg">
           {t('vote.form.title_label', 'Title')}
         </label>
         <Input
@@ -71,25 +71,25 @@ export function VoteEditor(props: {vote: Vote; onDone: () => void; onSaved: () =
         />
       </Col>
       <Col className="gap-1.5">
-        <p className="text-sm font-semibold text-ink-800">
+        <p className="text-small font-semibold text-fg">
           {t('vote.form.description_label', 'Description')}
         </p>
         <TextEditor editor={editor} />
       </Col>
-      <p className="text-xs text-ink-500">
+      <p className="text-caption text-fg-subtle">
         {t(
           'vote.edit.history_hint',
           'The current version stays visible to everyone under "(edited)" after you save — voters can always check what changed.',
         )}
       </p>
       <Row className="items-center justify-end gap-3 flex-wrap">
-        {missing && <span className="text-xs text-ink-500">{missing}</span>}
-        <Button size="sm" color="gray-outline" onClick={onDone} disabled={isSubmitting}>
+        {missing && <span className="text-caption text-fg-subtle">{missing}</span>}
+        <Button size="sm" color="secondary" onClick={onDone} disabled={isSubmitting}>
           {t('vote.edit.cancel', 'Cancel')}
         </Button>
         <Button
           size="sm"
-          color="cta"
+          color="primary"
           disabled={!!missing || isSubmitting}
           loading={isSubmitting}
           onClick={save}

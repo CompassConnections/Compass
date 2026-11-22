@@ -1,8 +1,8 @@
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {surface, surfaceHover} from 'web/components/widgets/surface'
 import {FaqQuestion} from 'web/lib/faq'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * One question, as a disclosure card.
@@ -28,18 +28,18 @@ export function FaqItem({
   return (
     <div
       id={item.id}
-      className={clsx(
+      className={cn(
         surface,
         !open && surfaceHover,
         // `scroll-mt` clears the sticky header when a deep link or a nav click scrolls here — without
         // it the question lands underneath the chrome.
         'scroll-mt-28 overflow-hidden',
-        open && 'ring-primary-500/30',
+        open && 'ring-focus/30',
       )}
     >
       {/* `m-0` because globals.css gives every heading `margin: 1.5rem 0 0.5rem` — inside a card whose
           padding already sets the spacing, that is 32px of dead height per question, times 22. */}
-      <h3 className="m-0 text-lg">
+      <h3 className="m-0 text-lead">
         <button
           type="button"
           onClick={onToggle}
@@ -48,21 +48,21 @@ export function FaqItem({
           className="flex w-full items-start gap-4 px-5 py-4 text-left sm:px-6 sm:py-5"
         >
           <span
-            className={clsx(
+            className={cn(
               'flex-1 font-semibold leading-snug transition-colors',
-              open ? 'text-primary-800' : 'text-ink-900',
+              open ? 'text-accent-fg' : 'text-fg',
             )}
           >
             {item.question}
           </span>
           <span
             aria-hidden
-            className={clsx(
-              'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-out',
-              open ? 'rotate-180 bg-primary-100 text-primary-700' : 'bg-canvas-100 text-ink-500',
+            className={cn(
+              'mt-0.5 flex size-icon-lg shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-out',
+              open ? 'rotate-180 bg-accent-soft text-accent-fg' : 'bg-page text-fg-subtle',
             )}
           >
-            <ChevronDownIcon className="h-4 w-4" strokeWidth={2.2} />
+            <ChevronDownIcon className="size-icon-sm" strokeWidth={2.2} />
           </span>
         </button>
       </h3>
@@ -70,7 +70,7 @@ export function FaqItem({
       <div
         id={`${item.id}-panel`}
         role="region"
-        className={clsx(
+        className={cn(
           'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none',
           open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
         )}
@@ -84,7 +84,7 @@ export function FaqItem({
               tree while leaving it in the DOM, which is exactly the split this needs — invisible to
               a keyboard, still present for crawlers. */}
           <div className="px-5 pb-5 sm:px-6 sm:pb-6" inert={!open}>
-            <div className="border-t border-canvas-200/70 pt-4">
+            <div className="border-t border-line/70 pt-4">
               <MarkdownBody>{item.answer}</MarkdownBody>
             </div>
           </div>

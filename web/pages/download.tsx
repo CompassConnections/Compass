@@ -5,7 +5,6 @@ import {
   DevicePhoneMobileIcon,
   GlobeAltIcon,
 } from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {githubRepo, IS_IOS_APP_PUBLISHED} from 'common/constants'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
 import Link from 'next/link'
@@ -20,6 +19,7 @@ import {Reveal} from 'web/components/widgets/reveal'
 import {eyebrow, IconChip, surface} from 'web/components/widgets/surface'
 import {DOWNLOAD_PAGE, useAppDownload} from 'web/hooks/use-app-download'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>
 
@@ -92,19 +92,19 @@ function Hero() {
           site rather than a utility page bolted on. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-16 -z-10 h-[420px] bg-[radial-gradient(ellipse_60%_60%_at_50%_30%,rgba(193,127,62,0.16),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 -top-16 -z-10 h-105 bg-[radial-gradient(ellipse_60%_60%_at_50%_30%,rgba(193,127,62,0.16),transparent_70%)]"
       />
 
       <div className="min-w-0">
-        <p className={clsx(eyebrow, 'text-primary-700')}>
+        <p className={cn(eyebrow, 'text-accent-fg')}>
           {t('download.eyebrow', 'Android and iPhone')}
         </p>
 
-        <h1 className="font-heading text-ink-900 mt-4 max-w-2xl text-[clamp(34px,5.4vw,56px)] leading-[1.08] tracking-tight text-balance">
+        <h1 className="font-heading text-fg mt-4 max-w-2xl text-page-title leading-[1.08] tracking-tight text-balance">
           {t('download.title', 'Compass, in your pocket.')}
         </h1>
 
-        <p className="text-ink-600 mt-5 max-w-xl text-[clamp(16px,2vw,19px)] leading-relaxed">
+        <p className="text-fg-muted mt-5 max-w-xl text-lead leading-relaxed">
           {t(
             'download.subtitle',
             'The same profiles, the same messages, the same account. What the app adds is a notification that reaches you when someone writes.',
@@ -114,7 +114,7 @@ function Hero() {
         {/* min-h so the row does not jump when the resolved badge replaces the generic pair on
             hydration — the CTA moving under a thumb already reaching for it is the one layout shift
             that actually costs something here. */}
-        <div className="mt-8 flex min-h-[62px] flex-wrap items-center gap-3">
+        <div className="mt-8 flex min-h-15.5 flex-wrap items-center gap-3">
           {store === 'android' && <StoreBadge store="android" large />}
           {store === 'ios' && <StoreBadge store="ios" large />}
           {!store && (
@@ -129,7 +129,7 @@ function Hero() {
             own the moment `IOS_APP_URL` stops being a placeholder. */}
         {!IS_IOS_APP_PUBLISHED && <IosPending />}
 
-        <p className="text-ink-500 mt-6 text-sm">
+        <p className="text-fg-subtle mt-6 text-small">
           {t(
             'download.requirements',
             'Free, no ads, no tracking beyond analytics. Android 6.0 and up; iPhone on iOS 15 and up.',
@@ -155,12 +155,12 @@ function QrPanel() {
 
   return (
     <Reveal className="hidden lg:block">
-      <div className={clsx(surface, 'w-72 shrink-0 p-7 text-center')}>
-        <QRCode url={url} width={180} height={180} className="mx-auto rounded-lg" />
-        <p className="text-ink-900 mt-5 text-sm font-semibold">
+      <div className={cn(surface, 'w-72 shrink-0 p-7 text-center')}>
+        <QRCode url={url} width={180} height={180} className="mx-auto rounded-field" />
+        <p className="text-fg mt-5 text-small font-semibold">
           {t('download.qr.title', 'Scan with your phone')}
         </p>
-        <p className="text-ink-500 mt-1.5 text-xs leading-relaxed">
+        <p className="text-fg-subtle mt-1.5 text-caption leading-relaxed">
           {t(
             'download.qr.caption',
             'It opens this page on the phone and sends it to the right store.',
@@ -176,9 +176,9 @@ function IosPending() {
   const t = useT()
 
   return (
-    <div className="mt-5 flex max-w-xl items-start gap-3 rounded-xl bg-canvas-100 p-4">
-      <FaApple className="text-ink-700 mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-      <p className="text-ink-600 text-sm leading-relaxed">
+    <div className="mt-5 flex max-w-xl items-start gap-3 rounded-card bg-page p-4">
+      <FaApple className="text-fg-muted mt-0.5 size-icon shrink-0" aria-hidden />
+      <p className="text-fg-muted text-small leading-relaxed">
         {t(
           'download.ios_pending',
           'The iPhone app is with Apple for review. Until it clears, open compassmeet.com in Safari and tap Share → Add to Home Screen — it behaves like an app, notifications included.',
@@ -230,12 +230,12 @@ function WhatItAdds() {
   ]
 
   return (
-    <section className="border-canvas-200/70 mt-16 border-t pt-14 sm:mt-20 sm:pt-20">
+    <section className="border-line/70 mt-16 border-t pt-14 sm:mt-20 sm:pt-20">
       <Reveal>
-        <p className={clsx(eyebrow, 'text-primary-700')}>
+        <p className={cn(eyebrow, 'text-accent-fg')}>
           {t('download.adds.eyebrow', 'What the app adds')}
         </p>
-        <h2 className="font-heading text-ink-900 mt-3 max-w-3xl text-[clamp(22px,3vw,32px)] leading-[1.15] tracking-tight text-balance">
+        <h2 className="font-heading text-fg mt-3 max-w-3xl text-headline leading-[1.15] tracking-tight text-balance">
           {t('download.adds.title', 'Three things the browser can’t do.')}
         </h2>
       </Reveal>
@@ -248,12 +248,12 @@ function WhatItAdds() {
       <div className="mt-9 grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-3">
         {cards.map((c, i) => (
           <Reveal key={c.title} delay={i * 70}>
-            <div className="border-canvas-200 h-full border-t pt-6">
+            <div className="border-line h-full border-t pt-6">
               <div className="mb-5">
                 <IconChip icon={c.icon} />
               </div>
-              <h3 className="text-ink-900 mb-2.5 font-bold">{c.title}</h3>
-              <p className="text-ink-600 text-sm leading-relaxed">{c.text}</p>
+              <h3 className="text-fg mb-2.5 font-bold">{c.title}</h3>
+              <p className="text-fg-muted text-small leading-relaxed">{c.text}</p>
             </div>
           </Reveal>
         ))}
@@ -276,22 +276,22 @@ function SameCompass() {
   const t = useT()
 
   return (
-    <section className="border-canvas-200/70 mt-16 border-t pt-14 sm:mt-20 sm:pt-20">
+    <section className="border-line/70 mt-16 border-t pt-14 sm:mt-20 sm:pt-20">
       <Reveal>
         <div className="lg:flex lg:items-start lg:justify-between lg:gap-12">
           <div className="min-w-0">
             <div className="mb-4 flex items-center gap-3">
               <IconChip icon={CodeBracketIcon} />
-              <p className={clsx(eyebrow, 'text-primary-700')}>
+              <p className={cn(eyebrow, 'text-accent-fg')}>
                 {t('download.same.eyebrow', 'What you’re installing')}
               </p>
             </div>
 
-            <h2 className="font-heading text-ink-900 mt-0 mb-4 max-w-2xl text-[24px] font-bold leading-[1.2] tracking-tight text-balance">
+            <h2 className="font-heading text-fg mt-0 mb-4 max-w-2xl text-title font-bold leading-[1.2] tracking-tight text-balance">
               {t('download.same.title', 'It’s the same Compass, in a native shell.')}
             </h2>
 
-            <div className="text-ink-600 max-w-2xl text-base leading-relaxed [&>p+p]:mt-4">
+            <div className="text-fg-muted max-w-2xl text-body leading-relaxed [&>p+p]:mt-4">
               <p>
                 {t(
                   'download.same.p1',
@@ -311,13 +311,13 @@ function SameCompass() {
                 href={githubRepo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary-700 hover:text-primary-800 inline-flex w-fit items-center text-sm font-semibold transition-colors"
+                className="text-accent-fg hover:text-accent-fg inline-flex w-fit items-center text-small font-semibold transition-colors"
               >
                 {t('download.same.link.source', 'Read the source →')}
               </Link>
               <Link
                 href="/privacy"
-                className="text-primary-700 hover:text-primary-800 inline-flex w-fit items-center text-sm font-semibold transition-colors"
+                className="text-accent-fg hover:text-accent-fg inline-flex w-fit items-center text-small font-semibold transition-colors"
               >
                 {t('download.same.link.privacy', 'What we collect →')}
               </Link>
@@ -359,16 +359,16 @@ function PlatformRows() {
   ]
 
   return (
-    <div className="bg-canvas-100 mt-8 flex flex-col gap-2 rounded-xl p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
+    <div className="bg-page mt-8 flex flex-col gap-2 rounded-card p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
       {rows.map((r) => (
         <div
           key={r.name}
-          className="border-canvas-300 bg-canvas-0 flex items-center gap-3 rounded-lg border p-3"
+          className="border-line bg-surface flex items-center gap-3 rounded-field border p-3"
         >
-          <r.icon className="text-primary-700 h-4 w-4 shrink-0" />
+          <r.icon className="text-accent-fg size-icon-sm shrink-0" />
           <div className="min-w-0">
-            <div className="text-ink-900 whitespace-nowrap text-[13px] font-semibold">{r.name}</div>
-            <div className="text-ink-500 text-xs">{r.sub}</div>
+            <div className="text-fg whitespace-nowrap text-small font-semibold">{r.name}</div>
+            <div className="text-fg-subtle text-caption">{r.sub}</div>
           </div>
         </div>
       ))}
@@ -387,18 +387,18 @@ function NoPhone() {
   const t = useT()
 
   return (
-    <section className="border-canvas-200/70 mt-16 border-t pt-14 sm:mt-20 sm:pt-20">
+    <section className="border-line/70 mt-16 border-t pt-14 sm:mt-20 sm:pt-20">
       <Reveal>
         {/* Prose left, CTA right — the shape `/home`'s closing block uses. Stacked in one column
             this left two thirds of a full-width card empty, which reads as an unfinished section
             rather than a quiet one. */}
-        <div className={clsx(surface, 'px-7 py-9 sm:px-12 sm:py-12')}>
+        <div className={cn(surface, 'px-7 py-9 sm:px-12 sm:py-12')}>
           <div className="lg:flex lg:items-center lg:justify-between lg:gap-12">
             <div className="min-w-0">
-              <h2 className="font-heading text-ink-900 text-[clamp(20px,2.6vw,28px)] leading-[1.2] tracking-tight text-balance">
+              <h2 className="font-heading text-fg text-title leading-[1.2] tracking-tight text-balance">
                 {t('download.closing.title', 'Not on a phone? Nothing is missing.')}
               </h2>
-              <p className="text-ink-600 mt-3 max-w-xl text-base leading-relaxed">
+              <p className="text-fg-muted mt-3 max-w-xl text-body leading-relaxed">
                 {t(
                   'download.closing.text',
                   'Every profile, filter and conversation works the same in a browser. The app is a convenience, not the product.',
@@ -407,7 +407,7 @@ function NoPhone() {
             </div>
             <Link
               href="/"
-              className="bg-cta hover:bg-cta-hover mt-6 inline-flex shrink-0 items-center justify-center rounded-xl px-7 py-3 text-[15px] font-bold text-white shadow-[0_4px_16px_rgba(193,127,62,0.35)] transition-all duration-150 hover:-translate-y-0.5 lg:mt-0"
+              className="bg-primary hover:bg-primary-hover mt-6 inline-flex shrink-0 items-center justify-center rounded-card px-7 py-3 text-body font-bold text-fg-on-primary transition-all duration-150 hover:-translate-y-0.5 lg:mt-0"
             >
               {t('download.closing.cta', 'Browse members')}
             </Link>

@@ -88,7 +88,9 @@ export function Tooltip(props: {
         as="div"
         ref={refs.setFloating as any}
         style={{position: strategy, top: y ?? 0, left: x ?? 0}}
-        className="text-ink-1000 bg-primary-100 z-20 w-max max-w-xs whitespace-normal rounded-lg px-2 py-1 text-center text-sm font-medium border border-primary-300 shadow-sm shadow-canvas-100"
+        // Inverse of the page, in both themes: a tooltip is a label, and the strongest contrast available
+        // keeps it from being read as part of the surface it floats over.
+        className="bg-surface-inverse text-fg-inverse z-20 w-max max-w-xs whitespace-normal rounded-control px-2 py-1 text-center text-small font-medium shadow-overlay ring-1 ring-line"
         suppressHydrationWarning={suppressHydrationWarning}
         {...getFloatingProps()}
       >

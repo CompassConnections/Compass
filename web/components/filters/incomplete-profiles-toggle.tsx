@@ -1,8 +1,8 @@
 import {CheckIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {FilterFields} from 'common/filters'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function IncompleteProfilesToggle(props: {
   filters: Partial<FilterFields>
@@ -25,12 +25,12 @@ export function IncompleteProfilesToggle(props: {
   return (
     <Row className="mr-2">
       <label
-        className={clsx(
-          'group relative inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-150',
-          'focus-within:ring-2 focus-within:ring-primary-400 focus-within:ring-offset-1 focus-within:ring-offset-canvas-50',
+        className={cn(
+          'group relative inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-small font-medium transition-all duration-150',
+          'focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-1 focus-within:ring-offset-surface',
           checked
-            ? 'border-cta bg-cta text-white shadow-[0_2px_8px_rgba(193,127,62,0.28)]'
-            : 'border-canvas-300 bg-canvas-0 text-ink-600 hover:border-primary-400 hover:text-primary-700',
+            ? 'border-primary bg-primary text-fg-on-primary'
+            : 'border-line bg-surface text-fg-muted hover:border-accent hover:text-accent-fg',
         )}
       >
         <input
@@ -41,7 +41,7 @@ export function IncompleteProfilesToggle(props: {
             updateFilter({shortBio: e.target.checked ? true : undefined})
           }
         />
-        {checked && <CheckIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={3} />}
+        {checked && <CheckIcon className="size-icon-xs shrink-0" strokeWidth={3} />}
         <span className="whitespace-nowrap">{label}</span>
       </label>
     </Row>

@@ -1,5 +1,4 @@
 import {ArrowsPointingOutIcon, LockClosedIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {debug} from 'common/logger'
 import {Profile} from 'common/profiles/profile'
 import {isIdentityOnlyProfile} from 'common/profiles/visibility'
@@ -47,6 +46,7 @@ import {useUserActivity} from 'web/hooks/use-user-activity'
 import {User} from 'web/lib/firebase/users'
 import {useT} from 'web/lib/locale'
 import {getStars} from 'web/lib/supabase/stars'
+import {cn} from 'web/lib/util/cn'
 import {promptSignIn} from 'web/lib/util/signup'
 
 import {BackButton} from '../back-button'
@@ -143,8 +143,8 @@ export function ProfileInfo(props: {
           the actions dropdown only counts inside it, and without one on the bar the positioned photos
           further down paint over the open menu and take its clicks. */}
       <div
-        className={clsx(
-          'bg-canvas-50/95 border-canvas-300 z-20 mb-6 -mt-(--tnh) flex items-center border-b px-4 sm:px-9 py-2 pt-[calc(0.5rem+var(--tnh))] backdrop-blur-sm',
+        className={cn(
+          'bg-surface/95 border-line z-20 mb-6 -mt-(--tnh) flex items-center border-b px-4 sm:px-9 py-2 pt-[calc(0.5rem+var(--tnh))] backdrop-blur-sm',
           twoColumns ? 'relative' : 'hides-on-scroll sticky top-0',
         )}
         // In a "view as" preview the bar is drawn as the previewed reader gets it, and its buttons
@@ -162,12 +162,12 @@ export function ProfileInfo(props: {
             // Where Back sits on the full page: the panel's way out is to the full-width profile.
             <Link
               href={`/${user.username}`}
-              className="border-canvas-300 mr-3 flex items-center rounded-lg border p-2.5 text-ink-500 transition-colors hover:border-primary-400 hover:bg-primary-50"
+              className="border-line mr-3 flex items-center rounded-field border p-2.5 text-fg-subtle transition-colors hover:border-accent hover:bg-accent-soft"
               title={t('messages.profile_panel.open_full', 'Open full profile')}
               aria-label={t('messages.profile_panel.open_full', 'Open full profile')}
               data-testid="chat-profile-panel-expand"
             >
-              <ArrowsPointingOutIcon className="h-4 w-4" aria-hidden="true" />
+              <ArrowsPointingOutIcon className="size-icon-sm" aria-hidden="true" />
             </Link>
           ) : (
             <BackButton className={'max-sm:hidden sm:flex'} />
@@ -176,7 +176,7 @@ export function ProfileInfo(props: {
           {/* Identity fades in once the hero is gone, so who you are reading about — and how to reach
               them — stays on screen all the way down the page. */}
           <div
-            className={clsx(
+            className={cn(
               'flex min-w-0 items-center gap-2.5 transition-opacity duration-200',
               scrolledPastHero ? 'opacity-100' : 'pointer-events-none opacity-0',
             )}
@@ -194,7 +194,7 @@ export function ProfileInfo(props: {
             {/*)}*/}
             {/* Nudged down: the heading serif draws its letters above the middle of its line box,
                 so centred by the box it sat visibly higher than the buttons beside it. */}
-            <span className="font-heading truncate text-lg font-medium translate-y-0.5">
+            <span className="font-heading truncate text-lead font-medium translate-y-0.5">
               {user.name}
             </span>
           </div>
@@ -246,7 +246,7 @@ export function ProfileInfo(props: {
               fontFamily: "'Cormorant Garamond', serif",
               fontSize: 'clamp(5rem, 10vw, 11rem)',
               fontWeight: 500,
-              color: 'rgba(193,127,62,0.04)',
+              color: 'color-mix(in srgb, var(--color-accent) 4%, transparent)',
               lineHeight: 1,
               userSelect: 'none',
               pointerEvents: 'none',
@@ -324,23 +324,20 @@ function MembersOnlyPanel(props: {name: string}) {
   return (
     <Col
       data-testid="profile-members-only"
-      className="border-canvas-300 bg-canvas-50 mt-10 w-full max-w-xl gap-5 rounded-2xl border p-7"
+      className="border-line bg-surface mt-10 w-full max-w-xl gap-5 rounded-card border p-7"
     >
-      <Row className="text-ink-500 font-microcaps items-center gap-2">
-        <LockClosedIcon className="h-3.5 w-3.5 flex-none" />
+      <Row className="text-fg-subtle microcaps items-center gap-2">
+        <LockClosedIcon className="size-icon-xs flex-none" />
         {t('profile.info.members_only_label', 'Members only')}
       </Row>
 
-      <div
-        className="font-heading text-ink-1000"
-        style={{fontSize: 'clamp(1.35rem, 2vw, 1.75rem)', lineHeight: 1.3}}
-      >
+      <div className="font-heading text-fg text-title">
         {t('profile.info.members_only_title', '{name} shares their profile with members only.', {
           name,
         })}
       </div>
 
-      <div className="text-ink-600 max-w-[46ch] text-[15px] leading-relaxed">
+      <div className="text-fg-muted max-w-[46ch] text-body leading-relaxed">
         {t(
           'profile.info.members_only_body',
           'Their photos, their story and what they are looking for are for members to read, not for the open web.',
@@ -349,7 +346,7 @@ function MembersOnlyPanel(props: {name: string}) {
 
       <Col className="gap-3 pt-1 sm:max-w-sm">
         <SignUpButton text={t('profile.info.signup_to_see', signupMessage)} />
-        <div className="text-ink-500 text-sm">
+        <div className="text-fg-subtle text-small">
           {t('profile.info.already_member', 'Already a member?')}{' '}
           <button type="button" className={linkClass} onClick={promptSignIn}>
             {t('profile.info.sign_in', 'Sign in')}
@@ -364,7 +361,7 @@ export function ProfileInfoSkeleton() {
   return (
     <>
       <div
-        className="bg-canvas-50 border-canvas-300 mb-6 flex items-center border-b px-4 sm:px-9 py-4"
+        className="bg-surface border-line mb-6 flex items-center border-b px-4 sm:px-9 py-4"
         style={{
           borderBottomWidth: '1px',
           gap: '10px',
@@ -379,45 +376,45 @@ export function ProfileInfoSkeleton() {
       <div className="mx-auto w-full px-4 sm:px-8 pb-6 pt-0 animate-pulse">
         <div className="flex flex-col gap-8 md:flex-row md:gap-10">
           <Col className="flex-none gap-3" style={{width: 260}}>
-            <div className="bg-canvas-200 aspect-square w-full rounded-2xl" />
+            <div className="bg-surface-sunken aspect-square w-full rounded-card" />
             <Row className="gap-2">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="bg-canvas-200 h-[52px] w-[52px] rounded-lg" />
+                <div key={i} className="bg-surface-sunken size-13 rounded-field" />
               ))}
             </Row>
           </Col>
-          <Col className="min-w-[160px] flex-1 gap-3 py-1">
-            <div className="bg-canvas-200 h-11 w-2/3 max-w-[320px] rounded-sm" />
-            <div className="bg-canvas-200 h-4 w-1/2 max-w-[220px] rounded-sm" />
-            <Row className="gap-2 flex-wrap py-2 max-w-full sm:max-w-[500px]">
-              <div className="bg-canvas-200 h-7 w-16 rounded-full" />
-              <div className="bg-canvas-200 h-7 w-20 rounded-full" />
-              <div className="bg-canvas-200 h-7 w-14 rounded-full" />
-              <div className="bg-canvas-200 h-7 w-24 rounded-full" />
+          <Col className="min-w-40 flex-1 gap-3 py-1">
+            <div className="bg-surface-sunken h-11 w-2/3 max-w-80 rounded-detail" />
+            <div className="bg-surface-sunken h-4 w-1/2 max-w-55 rounded-detail" />
+            <Row className="gap-2 flex-wrap py-2 max-w-full sm:max-w-125">
+              <div className="bg-surface-sunken h-7 w-16 rounded-full" />
+              <div className="bg-surface-sunken h-7 w-20 rounded-full" />
+              <div className="bg-surface-sunken h-7 w-14 rounded-full" />
+              <div className="bg-surface-sunken h-7 w-24 rounded-full" />
             </Row>
-            <div className="bg-canvas-200 h-16 w-full max-w-[340px] rounded-xl" />
+            <div className="bg-surface-sunken h-16 w-full max-w-85 rounded-card" />
           </Col>
         </div>
 
         <div className="mt-10 grid grid-cols-1 items-start gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,650px)_minmax(300px,1fr)]">
           <Col className="gap-3">
-            <div className="bg-canvas-200 h-3 w-20 rounded-sm mb-3" />
+            <div className="bg-surface-sunken h-3 w-20 rounded-detail mb-3" />
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="bg-canvas-200 h-4 w-full rounded-sm" />
+              <div key={i} className="bg-surface-sunken h-4 w-full rounded-detail" />
             ))}
-            <div className="bg-canvas-200 h-4 w-2/3 rounded-sm" />
+            <div className="bg-surface-sunken h-4 w-2/3 rounded-detail" />
           </Col>
 
           <div>
-            <div className="bg-canvas-200 h-3 w-20 rounded-sm mb-3" />
-            <div className="border-canvas-300 mb-4 border-t" />
+            <div className="bg-surface-sunken h-3 w-20 rounded-detail mb-3" />
+            <div className="border-line mb-4 border-t" />
             <Col className="gap-4">
               {[...Array(6)].map((_, i) => (
                 <Row key={i} className="items-center gap-2.5">
-                  <div className="bg-canvas-200 h-8 w-8 flex-none rounded-lg" />
+                  <div className="bg-surface-sunken size-8 flex-none rounded-field" />
                   <Col className="flex-1 gap-1.5">
-                    <div className="bg-canvas-200 h-3 w-20 rounded-sm" />
-                    <div className="bg-canvas-200 h-4 w-3/5 rounded-sm" />
+                    <div className="bg-surface-sunken h-3 w-20 rounded-detail" />
+                    <div className="bg-surface-sunken h-4 w-3/5 rounded-detail" />
                   </Col>
                 </Row>
               ))}
@@ -473,7 +470,7 @@ function RailBlocks(props: {
           either end — every row brings the same 16px, which is what makes the top of column two
           match the top of column one — so the gap below is `mb-6` plus that row padding, landing on
           the same 40px every other block is spaced by. */}
-      <div className={clsx(columnsClass, 'mb-6 overflow-hidden')}>
+      <div className={cn('mb-6 overflow-hidden', columnsClass)}>
         <ProfileAbout
           profile={profile}
           userActivity={userActivity}
@@ -484,7 +481,7 @@ function RailBlocks(props: {
 
       {/* Everything below Details is short enough to stay whole, so these balance as blocks: the
           browser fills the shorter column next and no section is ever cut in two. */}
-      <div className={clsx(columnsClass, '[&>*:last-child]:mb-0')}>
+      <div className={cn('[&>*:last-child]:mb-0', columnsClass)}>
         {!!profile.interests?.length && (
           <RailSection title={t('profile.interests', 'Interests')}>
             <ProfileInterests profile={profile} />
@@ -558,7 +555,7 @@ function RailSection(props: {title?: ReactNode; children: ReactNode}) {
           row-based — interests, causes, Big Five, links — have no padding of their own and sat hard
           against the rule without it. Details is the one that does, and heads its own rows in
           `RailBlocks` so that padding is the same in every column it breaks into. */}
-      <div className={clsx(title != null && 'pt-4')}>{children}</div>
+      <div className={cn(title != null && 'pt-4')}>{children}</div>
     </div>
   )
 }
@@ -573,7 +570,7 @@ function RailHeading(props: {children: ReactNode}) {
   return (
     <div className="break-inside-avoid break-after-avoid">
       <SectionHeading className="mb-3!">{props.children}</SectionHeading>
-      <div className="border-canvas-300 border-t" />
+      <div className="border-line border-t" />
     </div>
   )
 }
@@ -702,7 +699,7 @@ function ProfileContent(props: {
           layout identical while mobile reads bio → details → prompts → endorsements → connect. */}
       <div
         ref={contentRef}
-        className={clsx('mt-10', layout.grid)}
+        className={cn('mt-10', layout.grid)}
         style={
           bioColumnPx
             ? {gridTemplateColumns: `${Math.round(bioColumnPx)}px minmax(${RAIL_MIN_PX}px, 1fr)`}
@@ -710,7 +707,7 @@ function ProfileContent(props: {
         }
         data-testid="profile-content"
       >
-        <Col className={clsx('min-w-0 gap-14', layout.bio)}>
+        <Col className={cn('min-w-0 gap-14', layout.bio)}>
           {/* The number most readers come for, ahead of the prose it summarises. Renders nothing on
               your own profile or signed out. */}
           {/* Not in a "view as" preview either: the score is between two members, and the stand-in
@@ -756,7 +753,7 @@ function ProfileContent(props: {
           <RailBlocks profile={profile} userActivity={userActivity} isCurrentUser={isCurrentUser} />
         </div>
 
-        <Col className={clsx('min-w-0 gap-14', layout.rest)}>
+        <Col className={cn('min-w-0 gap-14', layout.rest)}>
           {showCompatibilityPrompts && (
             <Section
               title={

@@ -139,7 +139,7 @@ export function QRCode(props: {
             **The outer ring is square on purpose and must stay square.** Rounding it is the single
             most tempting change on this component and the one that breaks it: detection scans lines
             across these three patterns looking for a 1:1:3:1:1 dark-light ratio, and off-centre
-            scan lines through a rounded ring return the wrong ratio. Measured, at four render
+            scan lines through a rounded-detail ring return the wrong ratio. Measured, at four render
             sizes — a 1.75-module corner radius (which is what "make it look like a modern QR"
             produces) failed to decode at every size tested; 1.0 failed at three of four; 0.5 failed
             at one; only 0 decoded everywhere. The inner dot is off the critical path, so it gets

@@ -1,10 +1,10 @@
-import clsx from 'clsx'
 import {ReactNode, useEffect, useState} from 'react'
 import {eyebrow} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useCountUp} from 'web/hooks/use-count-up'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The live number band at the top of the about page (A5 in docs/marketing-visuals.md).
@@ -42,11 +42,11 @@ function formatCount(n: number) {
 
 function Stat({value, label}: {value: ReactNode; label: string}) {
   return (
-    <div className="flex-1 min-w-[110px]">
-      <div className="font-heading text-[clamp(30px,4vw,46px)] font-bold text-ink-900 leading-none tracking-tight tabular-nums">
+    <div className="flex-1 min-w-27.5">
+      <div className="font-heading text-page-title font-bold text-fg leading-none tracking-tight tabular-nums">
         {value}
       </div>
-      <div className={clsx(eyebrow, 'text-ink-700 mt-2.5')}>{label}</div>
+      <div className={cn(eyebrow, 'text-fg-muted mt-2.5')}>{label}</div>
     </div>
   )
 }
@@ -77,7 +77,7 @@ function CountingStat({
       label={label}
       value={
         <span
-          className={clsx('inline-block origin-left', run && !spinning && 'sb-settle')}
+          className={cn('inline-block origin-left', run && !spinning && 'sb-settle')}
           style={
             spinning
               ? {
@@ -160,7 +160,7 @@ export function StatBand() {
   const next = () => (delay += STAGGER_MS)
 
   return (
-    <div ref={setNode} className="border-y border-canvas-200 py-8 flex flex-wrap gap-x-10 gap-y-7">
+    <div ref={setNode} className="border-y border-line py-8 flex flex-wrap gap-x-10 gap-y-7">
       <style>{styles}</style>
       <CountingStat
         target={data.profiles}
@@ -192,10 +192,10 @@ export function StatBand() {
           <span className="relative inline-block">
             {armed && settled && <span aria-hidden className="sb-zero-glow" />}
             <span
-              className={clsx(
+              className={cn(
                 'relative inline-block origin-left transition-colors duration-700',
                 armed && settled && 'sb-zero-stuck',
-                priceLit ? 'text-ink-900' : 'text-ink-900/40',
+                priceLit ? 'text-fg' : 'text-fg/40',
               )}
             >
               {t('about.stat.price_value', '$0')}
@@ -236,7 +236,7 @@ const styles = `
 
 .sb-zero-glow{position:absolute;left:50%;top:50%;width:150%;padding-bottom:150%;transform:translate(-50%,-50%);
   border-radius:9999px;pointer-events:none;
-  background:radial-gradient(circle,color-mix(in srgb,var(--color-primary-500) 30%,transparent),color-mix(in srgb,var(--color-primary-500) 0%,transparent) 68%);
+  background:radial-gradient(circle,color-mix(in srgb,var(--color-accent) 30%,transparent),color-mix(in srgb,var(--color-accent) 0%,transparent) 68%);
   animation:sb-zero-glow 1.5s ease-out both}
 @keyframes sb-zero-glow{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
 

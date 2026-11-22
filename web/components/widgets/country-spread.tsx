@@ -30,13 +30,15 @@ function CountryBar({row, max}: {row: CountryCount; max: number}) {
   const pct = Math.max(2, Math.round((row.count / max) * 100))
   return (
     <div className="flex items-center gap-3">
-      <div className="w-28 shrink-0 text-sm text-ink-600 truncate" title={row.country}>
+      <div className="w-28 shrink-0 text-small text-fg-muted truncate" title={row.country}>
         {row.country}
       </div>
-      <div className="flex-1 h-2 rounded-full bg-canvas-200 overflow-hidden">
-        <div className="h-full rounded-full bg-primary-500" style={{width: `${pct}%`}} />
+      <div className="flex-1 h-2 rounded-full bg-surface-sunken overflow-hidden">
+        <div className="h-full rounded-full bg-accent" style={{width: `${pct}%`}} />
       </div>
-      <div className="w-10 shrink-0 text-right text-sm text-ink-500 tabular-nums">{row.count}</div>
+      <div className="w-10 shrink-0 text-right text-small text-fg-subtle tabular-nums">
+        {row.count}
+      </div>
     </div>
   )
 }
@@ -56,10 +58,10 @@ export function CountrySpread(props: {countries?: CountryCount[]; countryCount?:
 
   return (
     <div>
-      <h3 className="text-sm font-bold text-ink-900 mb-1">
+      <h3 className="text-small font-bold text-fg mb-1">
         {t('stats.countries.title', 'Where members are')}
       </h3>
-      <p className="text-sm text-ink-500 leading-relaxed mb-4">
+      <p className="text-small text-fg-subtle leading-relaxed mb-4">
         {t('stats.countries.subtitle', 'Compass is not tied to one city or one country.')}
       </p>
       <div className="flex flex-col gap-2.5">
@@ -68,7 +70,7 @@ export function CountrySpread(props: {countries?: CountryCount[]; countryCount?:
         ))}
       </div>
       {remaining > 0 && (
-        <p className="text-xs text-ink-500 mt-3">
+        <p className="text-caption text-fg-subtle mt-3">
           {t('stats.countries.remaining', '+ {count} more countries', {count: remaining})}
         </p>
       )}

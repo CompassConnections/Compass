@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {INVERTED_RELATIONSHIP_CHOICES, RELATIONSHIP_CHOICES} from 'common/choices'
 import {Profile} from 'common/profiles/profile'
 import {CheckIcon, SparklesIcon} from 'lucide-react'
@@ -16,6 +15,7 @@ import {useUser, useViewAs} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {User} from 'web/lib/firebase/users'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function ConnectActions(props: {
   profile: Profile
@@ -118,7 +118,7 @@ export function ConnectActions(props: {
               })}
             />
           ) : (
-            <p className="text-ink-500 text-sm">
+            <p className="text-fg-subtle text-small">
               {t(
                 'profile.connect.direct_messaging_disabled',
                 '{user} turned off direct messaging',
@@ -155,7 +155,7 @@ export function ConnectActions(props: {
         {profile.allow_interest_indicating ? (
           <>
             {hasSignalControls && (
-              <p className="text-ink-500 text-sm">
+              <p className="text-fg-subtle text-small">
                 {t(
                   'profile.wont_be_notified_unless_mutual',
                   "Pick what you'd be open to with {name}. They're never notified unless they pick the same thing — then you both hear about it at once.",
@@ -165,7 +165,7 @@ export function ConnectActions(props: {
             )}
 
             {showHelp && (
-              <div className="border-canvas-200 text-ink-500 mt-4 rounded-xl border border-dashed px-4 py-3 text-sm [&_li]:mt-1 [&_ul]:list-disc [&_ul]:pl-4">
+              <div className="border-line text-fg-subtle mt-4 rounded-card border border-dashed px-4 py-3 text-small [&_li]:mt-1 [&_ul]:list-disc [&_ul]:pl-4">
                 <ReactMarkdown>{tips}</ReactMarkdown>
               </div>
             )}
@@ -173,7 +173,7 @@ export function ConnectActions(props: {
             {/* Every option locked means the chips can only say "no" three times over, in a shape that
                 still looks pressable. Say it once instead, and give back the height. */}
             {noSharedTypes ? (
-              <p className="text-ink-500 text-sm">
+              <p className="text-fg-subtle text-small">
                 {t(
                   'profile.connect.no_shared_types',
                   "You and {name} aren't open to the same kind of connection.",
@@ -202,25 +202,25 @@ export function ConnectActions(props: {
                         disabled={isDisabled}
                         onClick={() => handleInterestChange(type, !isSelected)}
                         aria-pressed={isSelected}
-                        className={clsx(
-                          'flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition-all',
+                        className={cn(
+                          'flex items-center gap-1.5 rounded-full border px-4 py-2 text-small transition-all',
                           // A muted, unmistakably inert style rather than a faded copy of the live one:
                           // 30% opacity reads as a rendering fault, not as "not available to you".
                           isDisabled
-                            ? 'border-canvas-200 bg-canvas-100 text-ink-300 pointer-events-none'
+                            ? 'border-line bg-page text-fg-subtle pointer-events-none'
                             : isMutual
-                              ? 'border-primary-500 bg-primary-200 text-primary-900 font-medium shadow-xs'
+                              ? 'border-accent bg-accent-soft text-fg font-medium shadow-xs'
                               : isSelected
-                                ? 'border-primary-400 bg-primary-100 text-primary-800'
-                                : 'border-canvas-300 bg-canvas-50 text-ink-700 hover:border-primary-400 hover:bg-primary-50',
+                                ? 'border-accent bg-accent-soft text-accent-fg'
+                                : 'border-line bg-surface text-fg-muted hover:border-accent hover:bg-accent-soft',
                         )}
                       >
                         {/* No lock glyph: the muted style already says inert, and the tooltip says why.
                           Repeating a padlock on every unavailable option was heavier than the labels. */}
-                        {isSelected && <CheckIcon className="h-3.5 w-3.5 flex-none" />}
+                        {isSelected && <CheckIcon className="size-icon-xs flex-none" />}
                         {t(`profile.relationship.${type}`, label)}
                         {isMutual && (
-                          <span className="bg-primary-500 ml-0.5 rounded-full px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-white">
+                          <span className="bg-accent ml-0.5 rounded-full px-1.5 py-0.5 text-caption uppercase tracking-wide text-fg-inverse">
                             {t('profile.mutual', 'Mutual')}
                           </span>
                         )}
@@ -232,8 +232,8 @@ export function ConnectActions(props: {
             )}
 
             {matches.length > 0 && (
-              <Row className="border-primary-300 bg-primary-50 text-primary-800 mt-4 items-start gap-2 rounded-xl border px-4 py-3 text-sm">
-                <SparklesIcon className="mt-0.5 h-4 w-4 flex-none" />
+              <Row className="border-accent bg-accent-soft text-accent-fg mt-4 items-start gap-2 rounded-card border px-4 py-3 text-small">
+                <SparklesIcon className="mt-0.5 size-icon-sm flex-none" />
                 <span>
                   {t(
                     'profile.mutual_interests',
@@ -254,7 +254,7 @@ export function ConnectActions(props: {
             )}
           </>
         ) : (
-          <p className="text-ink-500 text-sm">
+          <p className="text-fg-subtle text-small">
             {t('profile.turned_off_interest_indicators', '{user} turned off interest indicators', {
               user: user.name,
             })}

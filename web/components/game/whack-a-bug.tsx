@@ -395,7 +395,7 @@ export default function WhackABug() {
                 </span>
               ))}
             </div>
-            <p className={'text-ink-1000/75 text-sm'}>
+            <p className={'text-fg/75 text-small'}>
               {t(
                 'game.whackabug.instructions_lives',
                 'You have {lives} lives. Bugs escape = lost life.',

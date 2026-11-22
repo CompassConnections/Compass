@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import {CSSProperties, ReactNode} from 'react'
 import {Col} from 'web/components/layout/col'
 import {surface} from 'web/components/widgets/surface'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The settings page's two building blocks.
@@ -42,37 +42,37 @@ export function SettingsCard(props: {
       id={id}
       data-form-section={title}
       style={style}
-      className={clsx(
+      className={cn(
         surface,
         'animate-fade-up overflow-hidden',
         // `red`, not `scarlet` — the latter is this theme's grey "no" token, not a red.
-        isDanger && 'ring-red-500/30!',
+        isDanger && 'ring-danger/30!',
         className,
       )}
     >
       {/* The icon is centred on the title line, not on the title-plus-description block: aligned to
           the block it floats between the two lines, level with neither. The description then hangs
           at `pl-12` (chip + gap) so it still starts on the title's left edge. */}
-      <header className="border-canvas-200/70 border-b px-4 py-4 sm:px-5">
+      <header className="border-line/70 border-b px-4 py-4 sm:px-5">
         <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className={clsx(
-              'flex h-9 w-9 flex-none items-center justify-center rounded-xl [&>svg]:h-5 [&>svg]:w-5',
+            className={cn(
+              'flex size-9 flex-none items-center justify-center rounded-card [&>svg]:size-icon',
               isDanger
-                ? 'bg-red-500/10 text-red-500'
-                : 'bg-primary-500/10 text-primary-700 dark:text-primary-500',
+                ? 'bg-danger/10 text-danger-fg'
+                : 'bg-accent/10 text-accent-fg dark:text-accent',
             )}
           >
             {icon}
           </span>
-          <h2 className="text-ink-1000 min-w-0 text-base font-semibold leading-tight">{title}</h2>
+          <h2 className="text-fg min-w-0 text-body font-semibold leading-tight">{title}</h2>
         </div>
         {description && (
-          <p className="text-ink-500 mt-2 pl-12 text-sm leading-snug">{description}</p>
+          <p className="text-fg-subtle mt-2 pl-12 text-small leading-snug">{description}</p>
         )}
       </header>
-      <Col className="divide-canvas-200/70 divide-y">{children}</Col>
+      <Col className="divide-line/70 divide-y">{children}</Col>
     </section>
   )
 }
@@ -102,7 +102,7 @@ export function SettingsRow(props: {
 
   return (
     <div
-      className={clsx(
+      className={cn(
         'flex flex-col gap-3 px-4 py-4 sm:px-5',
         !stacked && 'sm:flex-row sm:items-center sm:justify-between sm:gap-6',
         className,
@@ -111,13 +111,15 @@ export function SettingsRow(props: {
       <div className="min-w-0">
         <Label
           htmlFor={htmlFor}
-          className={clsx('text-ink-1000 block text-sm font-medium', htmlFor && 'cursor-pointer')}
+          className={cn('text-fg block text-small font-medium', htmlFor && 'cursor-pointer')}
         >
           {label}
         </Label>
-        {description && <p className="text-ink-500 mt-1 text-sm leading-snug">{description}</p>}
+        {description && (
+          <p className="text-fg-subtle mt-1 text-small leading-snug">{description}</p>
+        )}
       </div>
-      <div className={clsx('min-w-0', !stacked && 'sm:flex-none')}>{children}</div>
+      <div className={cn('min-w-0', !stacked && 'sm:flex-none')}>{children}</div>
     </div>
   )
 }

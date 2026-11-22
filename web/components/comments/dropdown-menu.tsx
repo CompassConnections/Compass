@@ -6,12 +6,13 @@ import {
   ChevronUpIcon,
   EllipsisHorizontalIcon,
 } from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {toKey} from 'common/parsing'
 import {Fragment, ReactNode} from 'react'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {overlay} from 'web/components/widgets/surface'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export type DropdownItem = {
   name: string
@@ -24,8 +25,8 @@ export type DropdownItem = {
   subItems?: DropdownItem[]
 }
 
-const ITEM_CLASS = 'text-ink-700 flex w-full gap-2 px-4 py-2 text-left text-sm rounded-md'
-const ITEM_HOVER_CLASS = 'hover:bg-canvas-25 hover:text-ink-900'
+const ITEM_CLASS = 'text-fg flex w-full gap-2 px-4 py-2 text-left text-small rounded-control'
+const ITEM_HOVER_CLASS = 'hover:bg-surface-sunken'
 
 export default function DropdownMenu(props: {
   items: DropdownItem[]
@@ -60,18 +61,18 @@ export default function DropdownMenu(props: {
     middleware: [offset(8), flip(), shift({padding: 8})],
   })
 
-  const icon = props.icon ?? <EllipsisHorizontalIcon className="h-5 w-5" aria-hidden="true" />
+  const icon = props.icon ?? <EllipsisHorizontalIcon className="size-icon" aria-hidden="true" />
 
   if (items.length === 0) return null
 
   return (
-    <Popover className={clsx('relative inline-block text-left', className)}>
+    <Popover className={cn('relative inline-block text-left', className)}>
       {({open, close}) => (
         <>
           <PopoverButton
             data-testid={testId ?? 'profile-compatibility-dropdown'}
             ref={refs.setReference}
-            className={clsx('text-ink-500 hover-bold flex items-center', buttonClass)}
+            className={cn('text-fg-subtle hover-bold flex items-center', buttonClass)}
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()}
             disabled={buttonDisabled}
           >
@@ -83,8 +84,9 @@ export default function DropdownMenu(props: {
             <PopoverPanel
               ref={refs.setFloating}
               style={floatingStyles}
-              className={clsx(
-                'bg-canvas-50 ring-ink-1000/5 z-30 mt-2 rounded-md shadow-lg ring-1 focus:outline-hidden',
+              className={cn(
+                overlay,
+                'z-30 mt-2 focus:outline-hidden',
                 menuWidth ?? 'w-34',
                 menuItemsClass,
                 'py-1',
@@ -102,11 +104,11 @@ export default function DropdownMenu(props: {
                       item.onClick()
                       if (closeOnClick) close()
                     }}
-                    className={clsx(
+                    className={cn(
+                      ITEM_CLASS,
                       selectedItemName && item.name === selectedItemName
-                        ? 'bg-primary-100'
-                        : 'hover:bg-canvas-25 hover:text-ink-900',
-                      'text-ink-700 flex w-full gap-2 px-4 py-2 text-left text-sm rounded-md',
+                        ? 'bg-accent-soft'
+                        : ITEM_HOVER_CLASS,
                     )}
                   >
                     {item.icon && <div className="w-5">{item.icon}</div>}
@@ -149,21 +151,21 @@ function SubMenu(props: {item: DropdownItem; closeParent: () => void}) {
             ref={refs.setReference}
             aria-haspopup="menu"
             // `items-center`: the icon, the label and the chevron are three different heights.
-            className={clsx(
+            className={cn(
               ITEM_CLASS,
               'items-center',
-              open ? 'bg-canvas-25 text-ink-900' : ITEM_HOVER_CLASS,
+              open ? 'bg-surface-sunken' : ITEM_HOVER_CLASS,
             )}
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()}
           >
             {item.icon && <div className="flex w-5 items-center">{item.icon}</div>}
             <span className="flex-1">{item.name}</span>
-            <ChevronRightIcon className="text-ink-500 h-4 w-4 shrink-0" aria-hidden />
+            <ChevronRightIcon className="text-fg-subtle size-icon-sm shrink-0" aria-hidden />
           </PopoverButton>
           <PopoverPanel
             ref={refs.setFloating}
             style={floatingStyles}
-            className="bg-canvas-50 ring-ink-1000/5 z-40 w-56 rounded-md py-1 shadow-lg ring-1 focus:outline-hidden"
+            className={cn(overlay, 'z-40 w-56 py-1 focus:outline-hidden')}
           >
             {item.subItems!.map((sub) => (
               <button
@@ -174,7 +176,7 @@ function SubMenu(props: {item: DropdownItem; closeParent: () => void}) {
                   sub.onClick()
                   closeParent()
                 }}
-                className={clsx(ITEM_CLASS, ITEM_HOVER_CLASS)}
+                className={cn(ITEM_CLASS, ITEM_HOVER_CLASS)}
               >
                 {sub.icon && <div className="w-5">{sub.icon}</div>}
                 {sub.name}
@@ -234,9 +236,9 @@ export function DropdownOptions(props: {
             e.preventDefault()
             onClick(key)
           }}
-          className={clsx(
-            key === activeKey ? 'bg-primary-100' : 'hover:bg-canvas-25 hover:text-ink-900',
-            'text-ink-700 flex w-full gap-2 px-4 py-2 text-left text-sm rounded-md',
+          className={cn(
+            key === activeKey ? 'bg-accent-soft' : 'hover:bg-surface-sunken hover:text-fg',
+            'text-fg-muted flex w-full gap-2 px-4 py-2 text-left text-small rounded-field',
           )}
         >
           {item.icon && <div className="w-5">{item.icon}</div>}
@@ -250,10 +252,14 @@ export function DropdownOptions(props: {
 export function DropdownButton(props: {open: boolean; content: ReactNode}) {
   const {open, content} = props
   return (
-    <Row className="hover:text-ink-700 items-center gap-0.5 transition-all">
+    <Row className="hover:text-fg-muted items-center gap-0.5 transition-all">
       {content}
-      <span className="text-ink-400">
-        {open ? <ChevronUpIcon className="h-4 w-4" /> : <ChevronDownIcon className="h-4 w-4" />}
+      <span className="text-fg-subtle">
+        {open ? (
+          <ChevronUpIcon className="size-icon-sm" />
+        ) : (
+          <ChevronDownIcon className="size-icon-sm" />
+        )}
       </span>
     </Row>
   )

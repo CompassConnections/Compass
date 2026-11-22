@@ -113,7 +113,8 @@ Utility names are chosen so they read naturally: `bg-surface`, `text-fg-muted`, 
 | `fg`              | Text                                         | `#001026`         | off-white               |
 | `fg-muted`        | Secondary text (must hold 4.5:1)             | navy at ~65%      | off-white at ~70%       |
 | `fg-subtle`       | Placeholders, disabled. Never readable text  | navy at ~45%      | off-white at ~45%       |
-| `fg-inverse`      | Text on `surface-inverse` and `primary`      | `#FFFFFF`         | `#001026`               |
+| `fg-inverse`      | Text on `surface-inverse` and dark fills     | `#FFFFFF`         | `#FFFFFF`               |
+| `fg-on-primary`   | The label on a `primary` fill                | `#FFFFFF`         | `#001026`               |
 | `primary`         | Main action fill                             | `#001026`         | white (D5)              |
 | `primary-hover`   |                                              | navy, lighter     | off-white               |
 | `accent`          | Highlights, badges, the one emphasised thing | gold `#BE995B`    | gold `#BE995B`          |
@@ -294,6 +295,92 @@ Notes for the later phases:
 
 ### Phase 3: move components onto roles
 
+**Status: done**, apart from the larger text sizes and shadows listed at the end of this section.
+
+**Read this before renaming any class.** Tailwind 4 emits utilities in alphabetical order, and when an element
+carries two classes for the same property, the one later in the stylesheet wins. Two consequences:
+
+- **A rename can flip an override.** A component has `bg-canvas-50` and a caller passes `bg-primary-100`: the caller
+  wins, because "primary" sorts after "canvas". Rename the component's class to `bg-surface` and the component wins
+  instead, because "surface" sorts after "primary". Nothing in the diff shows it.
+- **Some overrides already stopped working at the Tailwind upgrade.** Tailwind 3 ordered by the theme (`text-sm`
+  before `text-lg`); Tailwind 4 orders by name (`text-lg` before `text-sm`). A caller passing `text-lg` to a
+  component that sets `text-sm` gets small text today.
+
+The fix is `cn()` in `web/lib/util/cn.ts` (clsx plus tailwind-merge): the later argument wins and the earlier
+conflicting class is removed, so the stylesheet order stops mattering. The method for every shared component is
+therefore:
+
+1. Replace `clsx(own classes, className)` with `cn(own classes, className)`.
+2. List what callers pass in `className`, and for each conflicting class work out who wins today. Where the caller's
+   class has never taken effect, remove it (it becomes live under `cn()` and would change the screen).
+3. Only then rename the component's own classes to roles.
+
+Leaf markup with one static class string and no `className` prop needs none of this: rename freely, as long as the
+string does not itself hold two classes for the same property.
+
+`Button` (`components/buttons/button.tsx`), done this way:
+
+- Variants renamed at all 111 call sites: `indigo` and `cta` are `primary`, `gray-outline` is `secondary`,
+  `gray-white` is `ghost`, `red` is `danger`, `red-outline` is `danger-outline`, and the old tinted `primary` is
+  `accent`.
+- Removed, unused: `green-outline`, `sky-outline`, `yellow`, `gradient`, `gold`.
+- `green`, `gray`, `blue`, `indigo-outline`, `yellow-outline` and `gradient-pink` are gone: their 21 uses are
+  `secondary` now (Martin's decision). This is a visible change on those buttons, and it leaves the default confirm
+  button in `ConfirmationButton` as an outline next to a ghost "Cancel".
+- Deviations: the 19 former `cta` buttons go from an 8px to a 6px radius, the same as every other button. Four caller
+  classes that never took effect are removed (`flex` on two buttons, `rounded-lg` and `px-3` on one each).
+
+`Input`, `Select`, `Checkbox`, `ShortToggle` and `ChoicesToggleGroup`, done the same way:
+
+- All merge with `cn()` and use roles where a role has today's value. Their `rounded-xl`, `border-canvas-300` and
+  amber hover and focus borders stay as they are: no role has those values yet.
+- Three search inputs get their `shadow-md` back, and an `Input` with `error` gets red text again as well as a red
+  border. Both worked under Tailwind 3 and stopped at the upgrade.
+- 21 caller classes that never took effect are removed, so the screen stays as it is. They record what someone
+  meant, so they are listed here in case the intent is wanted back:
+  - `components/filters/location-filter.tsx`: `h-8 rounded-none bg-canvas-0 px-1` (a compact, borderless field).
+  - `h-10` on the inputs in `search-as-member-filter.tsx`, `multi-checkbox.tsx` and three admin search boxes.
+  - Fixed widths on plain inputs, which render full width: `w-52` (three fields) and `w-20` in
+    `optional-profile-form.tsx`, and `w-72`, `w-64`, `w-24`, `w-20` on four admin inputs, one of them with `h-8`.
+  - On `Select`: `rounded-md` on the two age selects, and `text-ink-500` in `filters/search.tsx`.
+- `Slider` is untouched: it merges nothing a caller overrides, and none of its colours has a role.
+
+From here on components may change how they render when that is what it takes to sit on a general token (Martin's
+call). What moved:
+
+- **One radius for buttons and inputs**: `rounded-control`, now 8px. Buttons were 6px, inputs and selects 12px.
+  Chips and toggles stay `rounded-full` until the redesign makes the token fully round.
+- **Control borders** are `line` (was a slightly darker tan), with `accent` on hover and `focus` when focused.
+  Inputs and selects lose their faint shadow.
+- **Text in controls** is `fg`: typed input text and the `secondary` button's label were a step lighter.
+- **Disabled** text is `fg-subtle`; a disabled `ghost` button is half opacity.
+- **`secondary` hover** is `surface-sunken`. **`accent`** buttons are the `accent-soft` tint, not tan.
+- **Checkbox** outline is `line-strong`. **Switch** off-track is `line-strong` at a quarter strength, the knob is
+  `surface` in both themes, and the warning switch uses `warning`.
+- **Floating surfaces** share one recipe, `overlay` in `components/widgets/surface.tsx`
+  (`bg-surface rounded-card shadow-overlay ring-1 ring-line`): the three dropdown menus, the question-mark
+  popover. The modal panel and the `surface` card recipe use `rounded-card` too (12px; they were 12px and 16px).
+- **Tooltips** are the inverse surface with light text, in both themes. They were an amber-tinted box with a border.
+- **`Card`** is a hairline with no hover shadow. **`Table`** text is `fg`.
+- **The shell** (sidebar, mobile drawer, footer) is `surface-inverse` with `fg-inverse` text; hover is that text at a
+  tenth strength, the current page is `accent`. Sidebar text was a hardcoded cream (`#f3e4ce`) and is now white. The
+  bottom nav gets a visible hairline (its border was white on cream).
+- **New role, `fg-on-primary`**: the label on a `primary` fill. Separate from `fg-inverse` because in the redesign's
+  dark theme the primary button is white with a navy label while the navy bands keep light text.
+- Deleted, unused: `Container`, `AlertBox`, `InfoBox`, `RadioToggleGroup`, `useThemeColors`, the `green` and `red`
+  pill colours, and the `.sidebar-text` and `.body-bg` rules.
+
+Not mapped, on purpose: the amber glow under a selected pill (it has to change together with `MultiCheckbox`), and
+the orange banner in `page-base.tsx`.
+
+`yarn --cwd=web ui-screenshots conflicts` lists every rendered element that carries two classes for the same
+property. Run it after moving a component: it catches the override flips described above. Ten such elements exist on
+the signed-out pages today, none from this work.
+
+A trap when checking overrides: an `Input` with `searchIcon` puts the caller's `className` on a wrapper, not on the
+`<input>`. A width that looks dead against the input's `w-full` is live there.
+
 Shared primitives first, because they carry most of the surface area:
 
 1. `buttons/button.tsx` (collapse the variants), `widgets/input.tsx`, `select.tsx`, `checkbox.tsx`, `short-toggle.tsx`,
@@ -317,6 +404,131 @@ Then lock it:
 - Remove the old ramps and Tailwind's default colour, radius, shadow and font-size scales from the theme.
 - Lint rule: no arbitrary values for colour, font size or radius, and no hex literals in `.tsx`. Exceptions are
   disabled per line with a reason, as the existing `text-primary` rule does.
+
+**The profile form** (`optional-profile-form.tsx`, `required-profile-form.tsx` and the controls they use), standardised
+on purpose rather than kept as it was:
+
+- **One typeface.** A base rule forced the system UI font onto every `button`, `input` and `label` in the app, so a
+  `<label>` pill sat in Roboto beside a `<div>` pill in the body face, and an input's placeholder did not match the
+  textarea under it. The rule is gone: controls inherit the body face. This affects the whole app, not only the form.
+- **One field spec**, in `components/widgets/form-field.ts`: `fieldLabel` (14px medium, the strongest line),
+  `fieldHelp` (14px muted; the global `.guidance` class matches it), `fieldSubLabel` (12.8px, for "Min", "Feet",
+  "Details"), and three `fieldWidth`s: `short` for a number, `medium` for a choice or a search, `full` for text.
+  Labels were lighter than the help text under them.
+- **One pill**, in `components/widgets/pill.ts`, used by both `ChoicesToggleGroup` and `MultiCheckbox`. They had
+  drifted: different fonts, backgrounds and focus rings. The amber glow under a selected pill is gone from both.
+- **Section headings** are real headings (`font-heading text-lead`), sentence case. They were 10px tracked-out
+  uppercase labels in the accent colour.
+- **Textareas** share `fieldTextarea`, matching `Input`. The "Add" button beside a search field is as tall as the field.
+- The sizes that are left in the form are `text-lead` (section), `text-small` (labels, help, pills) and
+  `text-caption` (sub-labels).
+
+It was checked on a temporary page that mounts the form without signing in. `/profile` itself, with real data, has
+not been looked at.
+
+**The rest of `components/` and `pages/`**, in one pass:
+
+- **Every class merge is `cn()`.** `clsx` is gone from `components/`, `pages/` and `hooks/` (252 files). Where a
+  component put the caller's `className` before its own classes (71 places, `Row` and `Col` among them) it now comes
+  last, so the caller wins. Thirteen rendered elements had two classes for the same property; the later one now wins
+  on each, and none carries a conflict any more.
+- **About 3,400 ramp-step classes renamed to roles**, by a script, in 251 files:
+
+  | Was                                                 | Now                                            |
+  | --------------------------------------------------- | ---------------------------------------------- |
+  | `text-ink-800`…`1000`, `text-primary-900`           | `text-fg`                                      |
+  | `text-ink-600`, `700`                               | `text-fg-muted`                                |
+  | `text-ink-400`, `500`                               | `text-fg-subtle`                               |
+  | `text-primary-700`, `800`                           | `text-accent-fg`                               |
+  | `bg-canvas-0`, `50` / `100` / `25`, `200`, `300`    | `bg-surface` / `bg-page` / `bg-surface-sunken` |
+  | `bg-canvas-900`, `950`                              | `bg-surface-inverse`                           |
+  | `bg-primary-50`, `100` / `500`, `600`               | `bg-accent-soft` / `bg-accent`                 |
+  | `bg-cta`, `bg-cta-hover`                            | `bg-primary`, `bg-primary-hover`               |
+  | `border-canvas-200`, `300`, `border-ink-200`, `300` | `border-line`                                  |
+  | `border-primary-300`…`500`                          | `border-accent`                                |
+  | `ring-primary-300`…`500`                            | `ring-focus`                                   |
+  | `text-sm`, `text-xs`, `text-base`                   | `text-small`, `text-caption`, `text-body`      |
+  | `rounded-xl`, `rounded-2xl`                         | `rounded-card`                                 |
+
+- **Muted text is darker, on purpose.** `fg-muted` is the old `ink-700` (6.3:1) and `fg-subtle` the old `ink-600`
+  (4.9:1), so text that was `ink-500` (3.2:1, failing AA, 440 uses) now passes. All three text levels clear AA.
+- Smaller shifts that come with it: `text-xs` is 12.8px (was 12px), `text-base` has the body line height (1.6, was
+  1.5), `rounded-2xl` corners are 12px (were 16px), control borders one shade lighter, links no longer darken on
+  hover (`primary-800` and `primary-700` are the same role).
+- **Still raw**, because no role fits or the use needs a look: `text-ink-300` (30), `bg-ink-*` (about 45),
+  `border-primary-200` and `ring-primary-200` (43), `text-primary-300`…`500` on dark surfaces (22), `text-white`,
+  and the `cta-soft` sign-up colours. `rounded-lg` and `rounded-md` are untouched: they are a mix of controls,
+  thumbnails and small panels, and each needs deciding before `rounded-control` becomes fully round.
+
+Checked signed in (browse, own profile, profile edit, messages, notifications, settings, compatibility, referrals,
+vote, events) at desktop and phone width: before and after are the same layout, with the text and border shifts above.
+
+**The last raw classes** (another 865 in 194 files), mapped by judgment, and the lock:
+
+- **Status colours got full sets**: `danger` / `danger-fg` / `danger-soft`, `success` / `success-fg` /
+  `success-soft`, `warning` / `warning-fg` / `warning-soft`. The fill is for backgrounds, borders and icons, `-fg` is
+  the text colour that clears AA, `-soft` is the fill at low strength. Every `red-*`, `green-*`, `yellow-*`,
+  `amber-*` and `orange-*` class went to one of these.
+- **`teal` and `scarlet`** were the grey "yes" and "no" ramps. They are `success` and `danger` now, which is what
+  the names always claimed. Anything that used them turns from grey to green or red.
+- **Other hues are gone**: `blue` (links) is `accent-fg`; the pink, purple and blue gender icons are `fg-muted`;
+  `gray`, `stone` and `neutral` are the surface, text and line roles.
+- **`text-white`** is `fg-on-primary` where the same element has the primary fill, `fg-inverse` elsewhere.
+  Translucent white on the dark bands (`border-white/10`) is `fg-inverse` at that strength.
+- **Soft amber borders** (`border-primary-200`, `ring-primary-200`) are `accent` at 30%.
+- **Radius**: `rounded-lg` and `rounded-md` are `rounded-field` (8px today; it stays modest when `control` goes
+  fully round, so hand-rolled boxes do not turn into pills). `rounded-sm` and `rounded-xs` are a new
+  `rounded-detail` (4px) for checkboxes, tags and focus outlines. `rounded-3xl` is `rounded-media` (24px).
+- **Variables**: inline `var(--color-primary-500)` and friends point at roles. The member heatmap has its own
+  five-step `--color-ramp-1`…`5`, since a chart needs steps of a colour, not a role.
+- **Left raw on purpose**: solid `white` and `black` (photo scrims, the QR code, the Google and Apple buttons, the
+  logo), and the `cta-soft` colours of the sign-up button, which is a component token.
+
+**Locked.** `web/eslint.config.mjs` now fails on a palette-step colour (`text-ink-600`, `bg-red-500`), an off-scale
+radius (`rounded-lg`) or an off-scale text size (`text-sm`, `text-xs`, `text-base`). It passes on the whole of
+`web/`. Not locked yet: larger text sizes (`text-lg`…`text-6xl`, about 150 uses, and arbitrary `text-[Npx]`), shadows,
+and arbitrary colour values.
+
+**Then the arbitrary values**, which the passes above had missed because they only matched named classes:
+
+- Every text size is on the named scale: `text-lg` and `text-xl` are `text-lead`, `text-2xl` is `text-title`,
+  `text-3xl` and `text-4xl` are `text-headline`, larger is `text-display`; `text-[11px]` and the like go to the
+  nearest step (up to 12px `caption`, to 14.5px `small`, to 17.5px `body`, to 22px `lead`). 229 uses.
+- Arbitrary radii (`rounded-[3px]`) are roles. Two hex colours are roles.
+- 155 fixed sizes in square brackets (`h-[1.1rem]`, `w-[18px]`, `w-[200px]`) are on the spacing scale (`h-4.5`,
+  `w-50`). 112 were exact; 43 moved by a pixel or less to land on the 2px grid.
+- The lint rule covers all of these now.
+
+**Then the last hand-written values:**
+
+- **Shadows**: one shadow is left, `shadow-overlay`, for things that float. The card recipe (`surface`) is a
+  hairline with no shadow, and `surfaceHover` changes only the edge colour. 14 coloured glows under buttons, pills and
+  leaderboard avatars are gone, as are the dark-mode inset highlights that paired with the card shadows.
+- **Fluid text**: the 31 `text-[clamp(...)]` sizes are scale steps. A new step, `text-page-title` (31→49px), sits
+  between `headline` and `display` for the h1 of a content page; `display` is a hero size.
+- **Inline styles**: literal font sizes moved to scale classes (29 places); the profile name and headline use
+  `text-display` and `text-title`. Chart colours are role variables, so the charts follow the theme (they were
+  light-mode literals in both).
+- **Icon sizes** are named: `size-icon-xs` (14px), `size-icon-sm` (16px), `size-icon` (20px), `size-icon-lg` (24px).
+  455 `h-N w-N` pairs became `size-…`; those from 12px to 28px took the nearest icon size, larger ones `size-N`.
+- **The eyebrow class is `microcaps`**, not `font-microcaps`. `cn()` reads any `font-…` class as a font family, so
+  `font-dm-sans` next to it silently removed it. A custom class must not start with a Tailwind prefix
+  (`font-`, `text-`, `bg-`, `p-`, …).
+- Lint also rejects `shadow-[…]` and `text-[clamp…]` now.
+
+Left by hand, each with a reason: computed values in square brackets (`calc()`, `var()`, percentages); two
+`em`-relative text sizes (inline code, footnote marks); the seven gradient pairs that colour generated avatars in
+`profile-avatar.tsx`; the loading and constellation animations' own variables; a drawing of a phone and its shadow;
+recharts axis ticks, which take numbers; Open Graph images, which are rendered without CSS variables; and the
+`theme-color` meta tags in `_document.tsx`, which must be literals and should be updated with the palette in phase 4.
+
+**Classes that came alive at the Tailwind upgrade.** Tailwind 4 accepts any number on the spacing scale, so classes
+that did nothing under Tailwind 3 started applying. There were 24: `w-50` (12), `w-34`, `w-42`, `w-18`, `w-13`,
+`h-13`, `h-15`, `w-100`, `-mt-0.75` and `bottom-50`. The last one pushed the modal's close button off the screen and
+is removed. The widths look intended and are left on.
+
+Phase 3 is done. The primitives in `tokens.css` are now referenced only by the roles, so phase 4
+can replace them freely.
 
 ### Phase 4: the new look
 

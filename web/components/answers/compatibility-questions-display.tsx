@@ -1,6 +1,5 @@
 import {PencilIcon, TrashIcon} from '@heroicons/react/24/outline'
 import {UserIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {QuestionWithStats} from 'common/api/types'
 import {debug} from 'common/logger'
 import {presentCompatibilityCategories} from 'common/profiles/compatibility-categories'
@@ -46,6 +45,7 @@ import {useCompatibleProfiles} from 'web/hooks/use-profiles'
 import {useCompatibilityQuestionGroups, useUserCompatibilityAnswers} from 'web/hooks/use-questions'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {CompatibilityScoreBar} from '../widgets/compatible-badge'
 import {
@@ -322,7 +322,7 @@ export function CompatibilityQuestionsDisplay(props: {
               setPage={goToPinnedPage}
             />
           )}
-          <div className="border-canvas-200 border-b" />
+          <div className="border-line border-b" />
         </Col>
       )}
       {/* The prompt-only number first and full width — it is what this section produces, and it was
@@ -341,7 +341,7 @@ export function CompatibilityQuestionsDisplay(props: {
       <Row className="flex-wrap items-center justify-between gap-x-6 gap-y-3">
         {answeredQuestions.length > 0 && (
           <>
-            <div className="relative min-w-[180px] flex-1 sm:max-w-[340px]">
+            <div className="relative min-w-45 flex-1 sm:max-w-85">
               {/*<input*/}
               {/*  type="text"*/}
               {/*  placeholder={t('answers.search_placeholder', 'Search prompts...')}*/}
@@ -356,7 +356,7 @@ export function CompatibilityQuestionsDisplay(props: {
                 value={searchTerm}
                 placeholder={t('answers.search_placeholder', 'Search prompts...')}
                 className={
-                  'w-full h-10! rounded-none! border-0! border-b! border-canvas-300! bg-transparent! px-0! shadow-none! [&_input]:bg-transparent!'
+                  'w-full h-10! rounded-none! border-0! border-b! border-line! bg-transparent! px-0! shadow-none! [&_input]:bg-transparent!'
                 }
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   setSearchTerm(e.target.value)
@@ -366,13 +366,13 @@ export function CompatibilityQuestionsDisplay(props: {
             </div>
             <Row className="items-center gap-6">
               <CompatibilityCategoryFilter
-                className="text-sm"
+                className="text-small"
                 category={category}
                 setCategory={setCategory}
                 categories={categories}
               />
               <CompatibilitySortWidget
-                className="text-sm sm:flex"
+                className="text-small sm:flex"
                 sort={sort}
                 setSort={setSort}
                 user={user}
@@ -383,7 +383,7 @@ export function CompatibilityQuestionsDisplay(props: {
         )}
       </Row>
       {answeredQuestions.length == 0 ? (
-        <span className="text-ink-600 text-sm">
+        <span className="text-fg-muted text-small">
           {isCurrentUser
             ? t(
                 'answers.display.none_answered_you',
@@ -426,10 +426,10 @@ export function CompatibilityQuestionsDisplay(props: {
           </Col>
           {shownAnswers.length === 0 && (
             <Col className="items-center py-8 text-center">
-              <div className="text-ink-600 mb-2">
+              <div className="text-fg-muted mb-2">
                 {t('answers.display.no_results', 'No questions match your search')}
               </div>
-              <div className="text-sm text-ink-500">
+              <div className="text-small text-fg-subtle">
                 {t('answers.display.try_different', 'Try adjusting your search or filters')}
               </div>
             </Col>
@@ -447,14 +447,14 @@ export function CompatibilityQuestionsDisplay(props: {
       {isCurrentUser && !fromProfilePage && (
         <span className="custom-link">
           {otherQuestions.length < 1 ? (
-            <span className="text-ink-600 text-sm">
+            <span className="text-fg-muted text-small">
               {t(
                 'answers.display.already_answered_all',
                 "You've already answered all the compatibility questions—",
               )}
             </span>
           ) : (
-            <span className="text-ink-600 text-sm">
+            <span className="text-fg-muted text-small">
               {t(
                 'answers.display.answer_more',
                 'Answer more questions to increase your compatibility scores—or ',
@@ -589,10 +589,10 @@ export function CompatibilityAnswerBlock(props: {
       ref={rowRef}
       data-testid="profile-compatibility-section"
       {...longPressHandlers}
-      className={clsx(
+      className={cn(
         // No card. A prompt is question → answer → alternatives, which is structurally the same object
         // as a Details row, so it gets the same treatment: a rule, not a box.
-        'group border-canvas-200 grow gap-2 whitespace-pre-line border-b py-6 leading-relaxed',
+        'group border-line grow gap-2 whitespace-pre-line border-b py-6 leading-relaxed',
         // Stops the hold from turning into a text selection / iOS callout — but only where there is
         // no hover, so a pointer user can still select and copy the question and answer.
         '[@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]',
@@ -612,7 +612,7 @@ export function CompatibilityAnswerBlock(props: {
           // so a heading element opts out of the serif explicitly or it does not opt out at all.
           // `m-0` for the same reason: those rules also give every heading a 1.5rem top margin, which
           // stacked on the block's own top padding and left twice the space below each rule as above.
-          className="font-figtree text-ink-600 m-0 min-w-0 font-normal"
+          className="font-figtree text-fg-muted m-0 min-w-0 font-normal"
           style={{fontSize: '16px', lineHeight: '1.45'}}
           data-testid="profile-compatibility-question"
         >
@@ -644,7 +644,7 @@ export function CompatibilityAnswerBlock(props: {
           {!!currentUser && (
             <PinQuestionButton
               questionId={question.id}
-              className={clsx(
+              className={cn(
                 'transition-opacity',
                 showPin
                   ? 'opacity-100'
@@ -666,12 +666,12 @@ export function CompatibilityAnswerBlock(props: {
                 items={[
                   {
                     name: t('answers.menu.edit', 'Edit'),
-                    icon: <PencilIcon className="h-5 w-5" />,
+                    icon: <PencilIcon className="size-icon" />,
                     onClick: () => setEditOpen(true),
                   },
                   {
                     name: t('answers.menu.delete', 'Delete'),
-                    icon: <TrashIcon className="h-5 w-5" />,
+                    icon: <TrashIcon className="size-icon" />,
                     onClick: () => {
                       deleteCompatibilityAnswer(answer.id, user.id)
                         .then(() => refreshCompatibilityAll())
@@ -693,7 +693,7 @@ export function CompatibilityAnswerBlock(props: {
                 items={[
                   {
                     name: t('answers.menu.skip', 'Skip'),
-                    icon: <TrashIcon className="h-5 w-5" />,
+                    icon: <TrashIcon className="size-icon" />,
                     onClick: () => {
                       submitCompatibilityAnswer(getEmptyAnswer(user.id, question.id))
                         .then(() => {
@@ -717,11 +717,7 @@ export function CompatibilityAnswerBlock(props: {
           "Work" — so it gets the value treatment rather than a pill. Pills in this design mean
           "clickable", and this one never was. */}
       {answerText && !isHiddenUntilYouAnswer && (
-        <div
-          className="text-primary-900 mt-1"
-          style={{fontSize: '16px', lineHeight: '1.35'}}
-          data-testid="profile-compatibility-question-answer"
-        >
+        <div className="text-body text-fg mt-1" data-testid="profile-compatibility-question-answer">
           {answerText}
         </div>
       )}
@@ -729,8 +725,7 @@ export function CompatibilityAnswerBlock(props: {
           keeps the serif italic the tagline uses. The keyline it used to hang off is gone. */}
       {answer?.explanation && !isHiddenUntilYouAnswer && (
         <div
-          className="font-heading text-ink-500 italic"
-          style={{fontSize: '15px', lineHeight: '1.55'}}
+          className="text-body font-heading text-fg-subtle italic"
           data-testid="profile-compatibility-question-answer-explanation"
         >
           <Linkify text={`“${answer.explanation}”`} />
@@ -738,14 +733,10 @@ export function CompatibilityAnswerBlock(props: {
       )}
       {distinctPreferredAnswersText.length > 0 && !isHiddenUntilYouAnswer && (
         <div
-          className="text-ink-500 mt-1"
-          style={{fontSize: '14px', lineHeight: '1.55'}}
+          className="text-small text-fg-subtle mt-1"
           data-testid="profile-compatibility-question-acceptable-answer"
         >
-          <span
-            className="text-ink-400 font-dm-sans mr-2 uppercase"
-            style={{fontSize: '10px', letterSpacing: '0.16em'}}
-          >
+          <span className="microcaps text-fg-subtle font-dm-sans mr-2 uppercase">
             {preferredDoesNotIncludeAnswerText
               ? t('answers.display.acceptable', 'Acceptable')
               : t('answers.display.also_acceptable', 'Also acceptable')}
@@ -753,7 +744,7 @@ export function CompatibilityAnswerBlock(props: {
           {distinctPreferredAnswersText.map((text, i) => (
             <span key={text}>
               {i > 0 && (
-                <span aria-hidden className="text-ink-400 select-none">
+                <span aria-hidden className="text-fg-subtle select-none">
                   {' · '}
                 </span>
               )}
@@ -769,13 +760,10 @@ export function CompatibilityAnswerBlock(props: {
           className="mt-1 flex-wrap items-center gap-x-3 gap-y-2"
           data-testid="profile-compatibility-question-hidden"
         >
-          <span
-            className="text-ink-400 font-dm-sans uppercase"
-            style={{fontSize: '10px', letterSpacing: '0.16em'}}
-          >
+          <span className="microcaps text-fg-subtle font-dm-sans uppercase">
             {t('answers.display.hidden', 'Hidden')}
           </span>
-          <span className="text-ink-500" style={{fontSize: '15px', lineHeight: '1.35'}}>
+          <span className="text-body text-fg-subtle">
             {t('answers.display.answer_to_reveal', "Answer this prompt to see {name}'s answer", {
               name: shortenName(user.name),
             })}
@@ -802,7 +790,7 @@ export function CompatibilityAnswerBlock(props: {
                   setNewAnswer(_answer)
                   setEditOpen(true)
                 }}
-                className="border-canvas-300 text-ink-700 hover:border-primary-400 hover:bg-primary-50 w-fit gap-1 rounded-full border px-3 py-1 text-sm transition-colors"
+                className="border-line text-fg-muted hover:border-accent hover:bg-accent-soft w-fit gap-1 rounded-full border px-3 py-1 text-small transition-colors"
               >
                 {label}
               </button>
@@ -844,9 +832,9 @@ export function CompatibilityAnswerBlock(props: {
                 {count: String(shortenedPopularity)},
               )}
             >
-              <Row className="select-none items-center text-sm guidance">
+              <Row className="select-none items-center text-small guidance">
                 {shortenedPopularity}
-                <UserIcon className="h-4 w-4" />
+                <UserIcon className="size-icon-sm" />
               </Row>
             </Tooltip>
           )}
@@ -857,7 +845,7 @@ export function CompatibilityAnswerBlock(props: {
         </Row>
       )}
       <Modal open={editOpen} setOpen={setEditOpen} size="lg">
-        <Col className={clsx(MODAL_CLASS, ANSWER_MODAL_PANEL_CLASS)}>
+        <Col className={cn(MODAL_CLASS, ANSWER_MODAL_PANEL_CLASS)}>
           <AnswerCompatibilityQuestionContent
             key={`edit answer.id`}
             question={question}
@@ -945,13 +933,12 @@ function CompatibilityDisplay(props: {
               questions they were annotating. */}
           <button
             onClick={() => setOpen(true)}
-            className={clsx(
-              'font-dm-sans h-fit whitespace-nowrap rounded-full border px-2.5 py-1 uppercase transition-colors',
+            className={cn(
+              'microcaps font-dm-sans h-fit whitespace-nowrap rounded-full border px-2.5 py-1 uppercase transition-colors',
               answerCompatibility
-                ? 'border-green-500/40 text-green-700 hover:bg-green-500/15'
-                : 'border-red-500/40 text-red-700 hover:bg-red-500/15',
+                ? 'border-success/40 text-success-fg hover:bg-success/15'
+                : 'border-danger/40 text-danger-fg hover:bg-danger/15',
             )}
-            style={{fontSize: '10px', letterSpacing: '0.12em'}}
           >
             {answerCompatibility
               ? t('answers.compatible', 'Compatible')
@@ -961,20 +948,19 @@ function CompatibilityDisplay(props: {
       )}
       {/* Same width as the answer modal, so comparing doesn't feel cramped next to answering. */}
       <Modal open={open} setOpen={setOpen} size="lg">
-        <Col className={clsx(MODAL_CLASS, ANSWER_MODAL_PANEL_CLASS, 'items-stretch!')}>
+        <Col className={cn(MODAL_CLASS, ANSWER_MODAL_PANEL_CLASS, 'items-stretch!')}>
           {/* Same header as the answer screen — category tag, then the prompt in the heading serif —
               so comparing reads as the other half of answering. */}
           <Col className="shrink-0 gap-2">
             <Row className="items-center gap-2">
               {answerCompatibility !== undefined && (
                 <span
-                  className={clsx(
-                    'font-dm-sans w-fit rounded-full border px-2 py-0.5 uppercase',
+                  className={cn(
+                    'microcaps font-dm-sans w-fit rounded-full border px-2 py-0.5 uppercase',
                     answerCompatibility
-                      ? 'border-green-500/40 text-green-700'
-                      : 'border-red-500/40 text-red-700',
+                      ? 'border-success/40 text-success-fg'
+                      : 'border-danger/40 text-danger-fg',
                   )}
-                  style={{fontSize: '10px', letterSpacing: '0.12em'}}
                 >
                   {answerCompatibility
                     ? t('answers.compatible', 'Compatible')
@@ -985,14 +971,14 @@ function CompatibilityDisplay(props: {
                 <CompatibilityCategoryTag className="ml-auto" category={question.category} />
               )}
             </Row>
-            <h2 className="font-heading text-ink-900 text-lg leading-snug sm:text-xl/7">
+            <h2 className="font-heading text-fg text-lead leading-snug sm:text-lead/7">
               {question.question}
             </h2>
           </Col>
-          <Col className={clsx('w-full min-h-0 flex-1 gap-1 pb-4 pr-1', SCROLLABLE_MODAL_CLASS)}>
+          <Col className={cn('w-full min-h-0 flex-1 gap-1 pb-4 pr-1', SCROLLABLE_MODAL_CLASS)}>
             {!answer2 && isHiddenUntilYouAnswer ? (
               <Col className="items-start gap-3">
-                <div className="text-ink-500 text-sm">
+                <div className="text-fg-subtle text-small">
                   {t(
                     'answers.display.answer_to_reveal',
                     "Answer this prompt to see {name}'s answer",
@@ -1032,7 +1018,7 @@ function ImportanceDisplay(props: {importance: number}) {
   const {importance} = props
   const t = useT()
   return (
-    <span className={clsx('w-fit')}>
+    <span className={cn('w-fit')}>
       {t(
         `answers.importance.${importance}`,
         getStringKeyFromNumValue(importance, IMPORTANCE_CHOICES) as string,
@@ -1050,23 +1036,23 @@ function ImportanceButton(props: {importance: number; onClick: () => void; class
   const importanceColors = {
     3: {
       // Very Important — full primary amber
-      color: 'var(--color-primary-700)',
-      border: 'var(--color-primary-400)',
+      color: 'var(--color-accent-fg)',
+      border: 'var(--color-accent)',
     },
     2: {
       // Important — softer amber, slightly stepped back
-      color: 'var(--color-primary-600)',
-      border: 'var(--color-primary-200)',
+      color: 'var(--color-accent)',
+      border: 'var(--color-line)',
     },
     1: {
       // Somewhat Important — warm neutral
-      color: 'var(--color-ink-500)',
-      border: 'var(--color-canvas-300)',
+      color: 'var(--color-fg-subtle)',
+      border: 'var(--color-line)',
     },
     0: {
       // Not Important — near-invisible
-      color: 'var(--color-ink-300)',
-      border: 'var(--color-canvas-200)',
+      color: 'var(--color-fg-subtle)',
+      border: 'var(--color-line)',
     },
   }
 
@@ -1076,8 +1062,8 @@ function ImportanceButton(props: {importance: number; onClick: () => void; class
   return (
     <button
       onClick={onClick}
-      className={clsx(
-        'font-dm-sans hover:bg-canvas-50 h-fit whitespace-nowrap rounded-full px-2.5 py-1 uppercase transition-colors',
+      className={cn(
+        'font-dm-sans hover:bg-surface h-fit whitespace-nowrap rounded-full px-2.5 py-1 uppercase transition-colors',
         className,
       )}
       style={{

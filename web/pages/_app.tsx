@@ -6,7 +6,6 @@ import {Capacitor} from '@capacitor/core'
 import {Keyboard} from '@capacitor/keyboard'
 import {StatusBar} from '@capacitor/status-bar'
 import * as Sentry from '@sentry/node'
-import clsx from 'clsx'
 import {OG_DESCRIPTION} from 'common/constants'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
 import {getExternalRedirect} from 'common/external-redirects'
@@ -48,6 +47,7 @@ import {getLocale, resetCachedLocale, setLocaleCookie} from 'web/lib/locale-cook
 import {initTracking, trackPageView} from 'web/lib/service/analytics'
 import NativePush from 'web/lib/service/native-push'
 import WebPush from 'web/lib/service/web-push'
+import {cn} from 'web/lib/util/cn'
 import {isNativeApp, nativePlatform} from 'web/lib/util/webview'
 
 if (Capacitor.isNativePlatform()) {
@@ -340,7 +340,7 @@ function MyApp(props: AppProps<PageProps>) {
       <PostHogProvider client={posthog}>
         <LiveRegionProvider>
           <div
-            className={clsx(
+            className={cn(
               'contents font-normal',
               logoFont.variable,
               // mainFont.variable

@@ -1,5 +1,4 @@
 import {ArrowRightIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import Router from 'next/router'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
@@ -12,6 +11,7 @@ import {surface} from 'web/components/widgets/surface'
 import {useProfile} from 'web/hooks/use-profile'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /** Same marker treatment as the onboarding steps, so the end of the flow matches its start. */
 // function Bullets({items}: {items: string[]}) {
@@ -55,15 +55,15 @@ export default function SoftGatePage() {
         )}
       />
       <Col className="min-h-screen items-center justify-center px-5 py-10">
-        <div className={clsx(surface, 'w-full max-w-xl p-6 sm:p-10')}>
-          <h1 className="text-[clamp(26px,4vw,36px)] font-bold tracking-tight text-ink-900 text-balance mb-6">
+        <div className={cn(surface, 'w-full max-w-xl p-6 sm:p-10')}>
+          <h1 className="text-headline font-bold tracking-tight text-fg text-balance mb-6">
             {t('onboarding.soft-gate.title', 'Your profile is live')}
           </h1>
 
           {profile && user && (
             <Col className="gap-4 items-center mb-7">
               <ProfileCardViewer user={user} profile={profile} />
-              <p className="text-base text-ink-700 leading-relaxed">
+              <p className="text-body text-fg-muted leading-relaxed">
                 {t(
                   'onboarding.soft-gate.profile_card',
                   'This is your profile card. Sharing it is the quickest way to be found by the people you are looking for.',
@@ -121,17 +121,17 @@ export default function SoftGatePage() {
               onClick={handleExplore}
               size="lg"
               color="none"
-              className="w-full rounded-xl! gap-2 border border-primary-500/30 bg-primary-500/10 font-semibold text-primary-700 transition-colors hover:border-primary-500/50 hover:bg-primary-500/15"
+              className="w-full rounded-card! gap-2 border border-accent/30 bg-accent/10 font-semibold text-accent-fg transition-colors hover:border-accent/50 hover:bg-accent/15"
             >
               {t('onboarding.soft-gate.explore_button', 'Browse members')}
-              <ArrowRightIcon className="h-4 w-4" />
+              <ArrowRightIcon className="size-icon-sm" />
             </Button>
 
             {/* Was `text-ink-500` at 3.5:1. This is the escape hatch from a screen whose primary
                 action sends you away from your own profile, so it has to be legible. */}
             <button
               onClick={handleRefine}
-              className="text-sm font-medium text-ink-700 hover:text-ink-900 underline underline-offset-4 transition-colors"
+              className="text-small font-medium text-fg-muted hover:text-fg underline underline-offset-4 transition-colors"
             >
               {t('onboarding.soft-gate.refine_button', 'Edit my profile')}
             </button>

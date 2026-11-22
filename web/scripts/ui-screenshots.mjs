@@ -9,6 +9,12 @@
  *
  *   capture <name> [--base <url>] [--only about,faq]
  *   compare <a> <b> [--tolerance 16] [--min-pixels 50]
+ *   conflicts [--base <url>] [--only about,faq]
+ *
+ * `conflicts` renders the same pages and lists every element that carries two classes for the same
+ * property (`text-small text-body`, `flex hidden`). The browser silently picks whichever comes later
+ * in the stylesheet, which Tailwind 4 orders alphabetically, so renaming a class can flip the result.
+ * Run it after moving a component onto different tokens; merge with `cn()` (lib/util/cn.ts) to fix.
  *
  * Each page is captured in light and dark, at a desktop and a phone width. Sets are written to
  * web/.ui-screenshots/<name>/ (git-ignored).
@@ -29,6 +35,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 import {chromium} from 'playwright'
+import {extendTailwindMerge} from 'tailwind-merge'
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.ui-screenshots')
 
@@ -95,6 +102,20 @@ const CONSENT_COOKIE = {
   secure: false,
   sameSite: 'Lax',
 }
+
+// Keep in sync with lib/util/cn.ts, which this script cannot import (it is TypeScript).
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ['caption', 'small', 'body', 'lead', 'title', 'headline', 'page-title', 'display'],
+      spacing: ['icon-xs', 'icon-sm', 'icon', 'icon-lg'],
+      radius: ['control', 'field', 'card', 'media', 'detail'],
+      shadow: ['overlay'],
+      font: ['major-mono', 'figtree', 'grenze-gotisch', 'heading', 'dm-sans', 'mana'],
+      ease: ['standard'],
+    },
+  },
+})
 
 function parseArgs(argv) {
   const positional = []
@@ -268,16 +289,66 @@ async function compare(a, b, {tolerance = '16', 'min-pixels': minPixels = '50'})
   if (rows.length) process.exitCode = 1
 }
 
+async function conflicts({base = 'http://localhost:3000', only}) {
+  const wanted = only ? only.split(',').map((p) => (p.startsWith('/') ? p : `/${p}`)) : PAGES
+  const browser = await launch()
+  const found = new Map()
+  for (const viewport of Object.keys(VIEWPORTS)) {
+    const context = await browser.newContext({
+      viewport: VIEWPORTS[viewport],
+      storageState: {cookies: [{...CONSENT_COOKIE, domain: new URL(base).hostname}], origins: []},
+    })
+    for (const route of wanted) {
+      const page = await context.newPage()
+      await page.goto(base + route, {waitUntil: 'load', timeout: 90_000}).catch(() => {})
+      await page.waitForTimeout(2_000)
+      const elements = await page.evaluate(() =>
+        [...document.querySelectorAll('[class]')].map((el) => ({
+          classes: el.getAttribute('class') ?? '',
+          tag: el.tagName.toLowerCase(),
+          text: (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 30),
+        })),
+      )
+      for (const {classes, tag, text} of elements) {
+        if (found.has(classes)) continue
+        const tokens = classes.split(/\s+/).filter(Boolean)
+        const kept = new Set(twMerge(classes).split(/\s+/))
+        // A class written twice is harmless; only report one that a different class overrides.
+        const losers = tokens.filter(
+          (t) => !kept.has(t) && tokens.filter((x) => x === t).length === 1,
+        )
+        if (!losers.length) continue
+        const pairs = losers.map((loser) => {
+          const rival = tokens.find(
+            (t) => t !== loser && !twMerge(`${loser} ${t}`).split(' ').includes(loser),
+          )
+          return `${loser} / ${rival}`
+        })
+        found.set(classes, `${route}  <${tag}> "${text}"  ${pairs.join(', ')}`)
+      }
+      await page.close()
+    }
+    await context.close()
+  }
+  await browser.close()
+
+  for (const line of found.values()) process.stdout.write(`${line}\n`)
+  process.stdout.write(`\n${found.size} elements carry conflicting classes\n`)
+  if (found.size) process.exitCode = 1
+}
+
 const {positional, flags} = parseArgs(process.argv.slice(2))
 const [command, first, second] = positional
 
 if (command === 'capture' && first) await capture(first, flags)
 else if (command === 'compare' && first && second) await compare(first, second, flags)
+else if (command === 'conflicts') await conflicts(flags)
 else {
   process.stdout.write(
     'usage:\n' +
       '  ui-screenshots capture <name> [--base http://localhost:3000] [--only about,faq]\n' +
-      '  ui-screenshots compare <a> <b> [--tolerance 16] [--min-pixels 50]\n',
+      '  ui-screenshots compare <a> <b> [--tolerance 16] [--min-pixels 50]\n' +
+      '  ui-screenshots conflicts [--base http://localhost:3000] [--only about,faq]\n',
   )
   process.exitCode = 1
 }

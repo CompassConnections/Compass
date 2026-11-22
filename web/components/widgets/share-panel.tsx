@@ -1,6 +1,5 @@
 import {Popover, PopoverButton, PopoverPanel, Portal, Transition} from '@headlessui/react'
 import {ArrowUpTrayIcon, ChatBubbleLeftRightIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {ComponentType, Fragment, ReactNode, SVGProps} from 'react'
 import toast from 'react-hot-toast'
 import {TbBrandLinkedin, TbBrandX} from 'react-icons/tb'
@@ -9,6 +8,7 @@ import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useCanNativeShare} from 'web/hooks/use-native-share'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 import {copyToClipboard} from 'web/lib/util/copy'
 import {nativeShare} from 'web/lib/util/share'
 
@@ -93,7 +93,7 @@ export function SharePanel(props: {
     eventTrackingName && track(eventTrackingName, {...trackingProps, method})
 
   return (
-    <Popover className={clsx('relative inline-block text-left', className)}>
+    <Popover className={cn('relative inline-block text-left', className)}>
       {({open, close}) => {
         const panel = (
           <>
@@ -120,7 +120,7 @@ export function SharePanel(props: {
                   // on a non-interactive element that either carries an inline onclick or looks
                   // clickable, and React attaches its handlers at the root rather than the node — so
                   // without this the scrim is tappable everywhere except iOS.
-                  className="bg-canvas-100/60 fixed inset-0 z-55 cursor-pointer backdrop-blur-xs"
+                  className="bg-page/60 fixed inset-0 z-55 cursor-pointer backdrop-blur-xs"
                   onClick={() => close()}
                   aria-hidden="true"
                 />
@@ -140,25 +140,25 @@ export function SharePanel(props: {
               <PopoverPanel
                 static
                 anchor={isMobile ? undefined : {to: 'bottom end', gap: 8, padding: 8}}
-                className={clsx(
-                  'bg-canvas-50 border-ink-200 focus:outline-hidden',
+                className={cn(
+                  'bg-surface border-line focus:outline-hidden',
                   isMobile
                     ? fromBottom
                       ? // pb keeps the last row clear of the home indicator.
-                        'fixed inset-x-0 bottom-0 z-60 rounded-t-2xl border-t p-3 pb-[calc(0.75rem+var(--bnh))] shadow-2xl'
+                        'fixed inset-x-0 bottom-0 z-60 rounded-t-card border-t p-3 pb-[calc(0.75rem+var(--bnh))] shadow-2xl'
                       : // pt keeps the first row clear of the phone's status bar / notch.
-                        'fixed inset-x-0 top-0 z-60 rounded-b-2xl border-b p-3 pt-[calc(0.75rem+var(--tnh))] shadow-2xl'
-                    : 'z-50 w-80 rounded-xl border p-2 shadow-lg',
+                        'fixed inset-x-0 top-0 z-60 rounded-b-card border-b p-3 pt-[calc(0.75rem+var(--tnh))] shadow-2xl'
+                    : 'z-50 w-80 rounded-card border p-2 shadow-lg',
                 )}
               >
                 {/* On a bottom sheet the grabber goes on top — its free edge. */}
                 {isMobile && fromBottom && (
-                  <div className="bg-ink-300 mx-auto mb-3 h-1 w-10 rounded-full" />
+                  <div className="bg-surface-sunken mx-auto mb-3 h-1 w-10 rounded-full" />
                 )}
                 <CopyLinkRow
                   url={url}
                   eventTrackingName={eventTrackingName ?? 'share'}
-                  linkBoxClassName="w-full rounded-lg"
+                  linkBoxClassName="w-full rounded-field"
                   onCopied={() => {
                     trackShare('copy')
                     close()
@@ -221,7 +221,7 @@ export function SharePanel(props: {
                 {/* Grabber: the one cue that says "this is a sheet, you can dismiss it". Sits at the
                     sheet's free edge — the bottom one when the sheet hangs from the top. */}
                 {isMobile && !fromBottom && (
-                  <div className="bg-ink-300 mx-auto mt-3 h-1 w-10 rounded-full" />
+                  <div className="bg-surface-sunken mx-auto mt-3 h-1 w-10 rounded-full" />
                 )}
               </PopoverPanel>
             </Transition>
@@ -249,9 +249,9 @@ const ShareRow = (props: {
     <button
       type="button"
       onClick={onClick}
-      className="text-ink-700 hover:bg-canvas-25 hover:text-ink-900 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors"
+      className="text-fg-muted hover:bg-surface-sunken hover:text-fg flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-left text-small transition-colors"
     >
-      <Icon className="text-ink-500 h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
+      <Icon className="text-fg-subtle size-icon-sm" aria-hidden="true" />
       {label}
     </button>
   )

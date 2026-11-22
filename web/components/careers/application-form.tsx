@@ -23,7 +23,7 @@ type Answers = Pick<JobApplication, 'about' | 'plan' | 'rate' | 'availability'>
 
 const EMPTY: Answers = {about: '', plan: '', rate: '', availability: ''}
 
-const fieldClass = 'w-full leading-normal! py-3 text-ink-900 placeholder:text-ink-500'
+const fieldClass = 'w-full leading-normal! py-3 text-fg placeholder:text-fg-subtle'
 
 function Field(props: {
   id: keyof Answers
@@ -38,11 +38,11 @@ function Field(props: {
   const hintId = `application-${id}-hint`
   return (
     <div>
-      <label htmlFor={`application-${id}`} className="block font-semibold text-ink-900">
+      <label htmlFor={`application-${id}`} className="block font-semibold text-fg">
         {label}
       </label>
       {hint && (
-        <p id={hintId} className="mt-1 text-sm text-ink-800">
+        <p id={hintId} className="mt-1 text-small text-fg">
           {hint}
         </p>
       )}
@@ -58,7 +58,7 @@ function Field(props: {
       />
       {/* Shown only near the limit: a counter under each of four fields is noise until it matters. */}
       {value.length > max * 0.9 && (
-        <p className="mt-1 text-right text-caption text-ink-800" aria-live="polite">
+        <p className="mt-1 text-right text-caption text-fg" aria-live="polite">
           {value.length} / {max}
         </p>
       )}
@@ -134,7 +134,7 @@ export function ApplicationForm(props: {position: PositionId; positionTitle: str
   }
 
   const heading = (
-    <h3 className="text-title text-ink-900">
+    <h3 className="text-title text-fg">
       {t('careers.form.title', 'Apply for {position}', {position: positionTitle})}
     </h3>
   )
@@ -146,7 +146,7 @@ export function ApplicationForm(props: {position: PositionId; positionTitle: str
     return (
       <div className={`${surface} p-6 sm:p-8`}>
         {heading}
-        <p className="mt-3 max-w-prose text-ink-800">
+        <p className="mt-3 max-w-prose text-fg">
           {t(
             'careers.form.signed_out',
             'You need an account to apply, so you can see what you would be promoting.',
@@ -155,11 +155,11 @@ export function ApplicationForm(props: {position: PositionId; positionTitle: str
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href="/register"
-            className="inline-flex items-center justify-center rounded-lg bg-cta px-4 py-2 font-semibold text-white transition-colors hover:bg-cta-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-50"
+            className="inline-flex items-center justify-center rounded-field bg-primary px-4 py-2 font-semibold text-fg-on-primary transition-colors hover:bg-primary-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           >
             {t('careers.form.create_account', 'Create an account')}
           </Link>
-          <Button color="gray-outline" size="lg" onClick={() => promptSignIn()}>
+          <Button color="secondary" size="lg" onClick={() => promptSignIn()}>
             {t('careers.form.sign_in', 'Sign in')}
           </Button>
         </div>
@@ -173,7 +173,7 @@ export function ApplicationForm(props: {position: PositionId; positionTitle: str
       {sent && (
         <p
           role="status"
-          className="mt-3 rounded-md border-l-4 border-green-500 bg-canvas-100 px-4 py-3 text-ink-900"
+          className="mt-3 rounded-field border-l-4 border-success bg-page px-4 py-3 text-fg"
         >
           {t(
             'careers.form.sent_on',
@@ -232,13 +232,13 @@ export function ApplicationForm(props: {position: PositionId; positionTitle: str
         />
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <Button type="submit" color="cta" size="lg" disabled={!complete} loading={submitting}>
+        <Button type="submit" color="primary" size="lg" disabled={!complete} loading={submitting}>
           {sent
             ? t('careers.form.update', 'Update application')
             : t('careers.form.send', 'Send application')}
         </Button>
         {!complete && (
-          <p className="text-sm text-ink-800">
+          <p className="text-small text-fg">
             {t('careers.form.incomplete', 'Fill in all four answers to send.')}
           </p>
         )}

@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage} from 'common/chat-message'
 import {compassUserId} from 'common/profiles/constants'
@@ -14,6 +13,7 @@ import {RelativeTimestamp} from 'web/components/relative-timestamp'
 import {Avatar} from 'web/components/widgets/avatar'
 import {Content} from 'web/components/widgets/editor'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
+import {cn} from 'web/lib/util/cn'
 
 // Long-press on a message to open the emoji picker — off for now. Reactions can still be added from the
 // message's "..." menu, and existing ones still show and toggle.
@@ -95,7 +95,7 @@ export function ChatMessageItem(props: {
 
   return (
     <Row
-      className={clsx(
+      className={cn(
         '@container items-end justify-start gap-1',
         isMe && 'flex-row-reverse',
         firstOfUser ? 'mt-2' : 'mt-1',
@@ -115,22 +115,22 @@ export function ChatMessageItem(props: {
         <Col className="gap-1">
           {chats.map((chat) => (
             <div
-              className={clsx('group flex items-end gap-1', isMe && 'flex-row-reverse')}
+              className={cn('group flex items-end gap-1', isMe && 'flex-row-reverse')}
               key={chat.id}
             >
               <div className="group relative">
                 <Row>
                   <div
-                    className={clsx(
+                    className={cn(
                       // ~80 characters of the 16px message text, plus padding. The chat column on
                       // /messages/[channelId] is sized from this (CHAT_COLUMN_REM).
-                      'rounded-3xl px-3 py-2 max-w-160',
+                      'rounded-media px-3 py-2 max-w-160',
                       chat.visibility !== 'system_status' && '',
                       chat.visibility === 'system_status'
-                        ? 'bg-canvas-50 italic'
+                        ? 'bg-surface italic'
                         : isMe
-                          ? 'bg-primary-200 items-end self-end rounded-r-none group-first:rounded-tr-3xl'
-                          : 'bg-canvas-50 items-start self-start rounded-l-none group-first:rounded-tl-3xl',
+                          ? 'bg-accent-soft items-end self-end rounded-r-none group-first:rounded-tr-media'
+                          : 'bg-surface items-start self-start rounded-l-none group-first:rounded-tl-media',
                     )}
                     onMouseDown={() => startLongPress(chat.id)}
                     onMouseUp={cancelLongPress}
@@ -148,12 +148,12 @@ export function ChatMessageItem(props: {
                       // 16px rather than the 14px `sm` prose gives; `sm` is kept for its tighter
                       // spacing and shorter inline images. Font size only, so the line height
                       // stays the prose one.
-                      className={clsx('text-[1rem]!', isMe ? 'text-ink-900!' : 'text-ink-700!')}
+                      className={cn('text-body!', isMe ? 'text-fg!' : 'text-fg-muted!')}
                     />
                   </div>
                 </Row>
                 {/* Hidden host for emoji picker, opened via long-press */}
-                <div className={clsx('absolute -mt-2', isMe ? 'right-40' : 'left-40')}>
+                <div className={cn('absolute -mt-2', isMe ? 'right-40' : 'left-40')}>
                   <MessageActions
                     message={{
                       id: chat.id,
@@ -172,11 +172,11 @@ export function ChatMessageItem(props: {
                     id: chat.id,
                     reactions: chat.reactions as Record<string, string[]> | undefined,
                   }}
-                  className={clsx('ml-2', isMe ? 'justify-end' : 'justify-start')}
+                  className={cn('ml-2', isMe ? 'justify-end' : 'justify-start')}
                   setMessages={setMessages}
                 />
               </div>
-              <Col className="mb-2 mr-1 text-xs">
+              <Col className="mb-2 mr-1 text-caption">
                 {chat.visibility !== 'system_status' && (
                   <Row className={'items-center gap-3'}>
                     {/*{!isMe &&*/}
@@ -205,7 +205,7 @@ export function ChatMessageItem(props: {
                           }}
                           setMessages={setMessages}
                           onRequestEdit={() => onRequestEdit?.(chat)}
-                          className="text-xs group-last:block"
+                          className="text-caption group-last:block"
                         />
                       </div>
                     )}
@@ -214,14 +214,14 @@ export function ChatMessageItem(props: {
                 <RelativeTimestamp
                   time={chat.createdTime}
                   shortened
-                  className="hidden text-xs group-last:block"
+                  className="hidden text-caption group-last:block"
                 />
               </Col>
             </div>
           ))}
         </Col>
       </Col>
-      <div className={clsx(isMe ? 'pr-1' : '', 'pb-2')}></div>
+      <div className={cn(isMe ? 'pr-1' : '', 'pb-2')}></div>
     </Row>
   )
 }
@@ -239,13 +239,13 @@ export const SystemChatMessageItem = memo(function SystemChatMessageItem(props: 
     (chat.visibility === 'system_status' && chat.userId === compassUserId && chats.length === 1) ||
     totalUsers < 2
   return (
-    <Row className={clsx('flex-row-reverse items-center gap-1')}>
+    <Row className={cn('flex-row-reverse items-center gap-1')}>
       <Row className="grow" />
-      <Col className={clsx('grow-y justify-end pb-2')}>
-        <RelativeTimestamp time={chat.createdTime} shortened className="text-xs" />
+      <Col className={cn('grow-y justify-end pb-2')}>
+        <RelativeTimestamp time={chat.createdTime} shortened className="text-caption" />
       </Col>
       <Col className="max-w-[calc(100vw-6rem)] md:max-w-[80%]">
-        <Col className={clsx(' bg-canvas-50  px-1 py-2 text-sm italic')}>
+        <Col className={cn(' bg-surface  px-1 py-2 text-small italic')}>
           {totalUsers > 1 ? (
             <span>
               {totalUsers} user{totalUsers > 1 ? 's' : ''} joined the chat!
@@ -297,7 +297,7 @@ export const MultiUserModal = (props: {
   const {showUsers, setShowUsers, otherUsers} = props
   return (
     <Modal open={showUsers} setOpen={setShowUsers}>
-      <Col className={clsx(MODAL_CLASS)}>
+      <Col className={cn(MODAL_CLASS)}>
         {otherUsers?.map((user) => (
           <Row key={user.id} className={'w-full items-center justify-start gap-2'}>
             <UserAvatarAndBadge user={user} />
@@ -317,7 +317,7 @@ function MessageAvatar(props: {
   const {beforeSameUser, userAvatarUrl, username} = props
   return (
     <Col
-      className={clsx(
+      className={cn(
         beforeSameUser ? 'pointer-events-none invisible' : '',
         'grow-y justify-end pb-2 pr-1',
       )}

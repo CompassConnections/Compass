@@ -1,7 +1,7 @@
 import {SuggestionProps} from '@tiptap/suggestion'
-import clsx from 'clsx'
 import {forwardRef, useEffect, useImperativeHandle, useState} from 'react'
 import {DisplayUser} from 'web/lib/supabase/users'
+import {cn} from 'web/lib/util/cn'
 
 import {Avatar} from '../../widgets/avatar'
 
@@ -40,15 +40,15 @@ export const MentionList = forwardRef((props: SuggestionProps<DisplayUser>, ref)
   }))
 
   return (
-    <div className="w-42 bg-canvas-50 ring-ink-1000/5 absolute z-10 overflow-x-hidden rounded-md py-1 shadow-lg ring-1 focus:outline-hidden">
+    <div className="w-42 bg-surface ring-line absolute z-10 overflow-x-hidden rounded-field py-1 shadow-lg ring-1 focus:outline-hidden">
       {!users.length ? (
         <span className="m-1 whitespace-nowrap">No results...</span>
       ) : (
         users.map((user, i) => (
           <button
-            className={clsx(
+            className={cn(
               'flex h-8 w-full cursor-pointer select-none items-center gap-2 truncate px-4',
-              selectedIndex === i ? 'text-ink-0 bg-primary-500' : 'text-ink-900',
+              selectedIndex === i ? 'text-fg-inverse bg-accent' : 'text-fg',
             )}
             onClick={() => submitUser(i)}
             key={user.id}

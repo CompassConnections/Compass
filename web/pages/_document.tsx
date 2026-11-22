@@ -1,8 +1,8 @@
-import clsx from 'clsx'
 import {ENV_CONFIG} from 'common/envs/constants'
 import {IS_DEPLOYED} from 'common/hosting/constants'
 import {Head, Html, Main, NextScript} from 'next/document'
 import Script from 'next/script'
+import {cn} from 'web/lib/util/cn'
 
 declare global {
   interface Window {
@@ -67,7 +67,7 @@ export default function Document() {
           />
         )}
       </Head>
-      <body className={clsx('body-bg text-ink-1000', 'safe-top')}>
+      <body className={cn('bg-page text-fg', 'safe-top')}>
         <Main />
         <NextScript />
       </body>

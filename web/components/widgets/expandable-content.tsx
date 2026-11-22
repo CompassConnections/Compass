@@ -1,10 +1,10 @@
 import {DocumentTextIcon} from '@heroicons/react/24/outline'
 import {JSONContent} from '@tiptap/react'
-import clsx from 'clsx'
 import {MouseEventHandler, ReactNode, useRef, useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {SHOW_COLLAPSE_TRESHOLD} from 'web/components/widgets/collapsible-content'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
+import {cn} from 'web/lib/util/cn'
 
 import {Col} from '../layout/col'
 import {Modal} from '../layout/modal'
@@ -20,15 +20,15 @@ export function ExpandButton(props: {
   return (
     <Button
       color="none"
-      className={clsx(
-        'text-primary-700 hover:text-primary-800 z-10 select-none bg-inherit text-sm',
+      className={cn(
+        'text-accent-fg hover:text-accent-fg z-10 select-none bg-inherit text-small',
         className,
       )}
       onClick={onClick}
       size={'xs'}
     >
       <Row className="items-center gap-1">
-        <DocumentTextIcon className="h-4 w-4" />
+        <DocumentTextIcon className="size-icon-sm" />
         Read more{whatToRead ? ` ${whatToRead}` : ''}
       </Row>
     </Button>

@@ -1,10 +1,10 @@
-import clsx from 'clsx'
 import {getGoogleMapsUrl, getLocationText} from 'common/geodb'
 import {Profile} from 'common/profiles/profile'
 import React from 'react'
 import {IoLocationOutline} from 'react-icons/io5'
 import {IconWithInfo} from 'web/components/icons'
 import {CustomLink} from 'web/components/links'
+import {cn} from 'web/lib/util/cn'
 
 export function ProfileLocation(props: {
   profile: Profile
@@ -26,19 +26,17 @@ export function ProfileLocation(props: {
   const link = noLink ? (
     text
   ) : (
-    <CustomLink href={getGoogleMapsUrl(text)} className={'hover:text-primary-700'}>
+    <CustomLink href={getGoogleMapsUrl(text)} className={'hover:text-accent-fg'}>
       {text}
     </CustomLink>
   )
 
   if (hideIcon) {
-    return <span className={clsx('truncate', className)}>{link}</span>
+    return <span className={cn('truncate', className)}>{link}</span>
   }
 
   return (
-    <IconWithInfo
-      icon={<IoLocationOutline className="text-ink-300" style={{width: '14px', height: '14px'}} />}
-    >
+    <IconWithInfo icon={<IoLocationOutline className="text-fg-subtle size-icon-xs" />}>
       {link}
     </IconWithInfo>
   )

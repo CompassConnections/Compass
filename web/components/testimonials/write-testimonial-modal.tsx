@@ -27,7 +27,7 @@ import {
  * the page is broken.
  */
 export function WriteTestimonialButton({
-  color = 'cta',
+  color = 'primary',
   size = 'lg',
   className,
   label,
@@ -132,30 +132,30 @@ export function WriteTestimonialModal({
     <Modal open={open} setOpen={(o) => (o ? setOpen(true) : close())} size="lg">
       {/* Own height cap rather than MODAL_CLASS: that one is a fixed near-viewport height, which leaves
           the success state floating in the middle of an otherwise empty sheet. */}
-      <Col className="bg-canvas-0 max-h-[85dvh] gap-5 overflow-auto rounded-2xl p-6 sm:p-8">
+      <Col className="bg-surface max-h-[85dvh] gap-5 overflow-auto rounded-card p-6 sm:p-8">
         {submitted ? (
           <Col className="items-center gap-3 py-6 text-center">
-            <CheckCircleIcon className="text-primary-700 h-12 w-12" aria-hidden />
-            <div className="text-ink-900 text-xl font-semibold">
+            <CheckCircleIcon className="text-accent-fg size-12" aria-hidden />
+            <div className="text-fg text-lead font-semibold">
               {t('testimonials.submitted.title', 'Thank you — that means a lot')}
             </div>
-            <div className="text-ink-600 max-w-sm text-sm">
+            <div className="text-fg-muted max-w-sm text-small">
               {t(
                 'testimonials.submitted.body',
                 'A moderator will read it shortly. Once it is approved it appears on this page.',
               )}
             </div>
-            <Button color="gray-outline" onClick={close} className="mt-2">
+            <Button color="secondary" onClick={close} className="mt-2">
               {t('testimonials.submitted.close', 'Close')}
             </Button>
           </Col>
         ) : (
           <>
             <Col className="gap-1">
-              <div className="text-ink-900 text-xl font-semibold">
+              <div className="text-fg text-lead font-semibold">
                 {t('testimonials.modal.title', 'Share your story')}
               </div>
-              <div className="text-ink-500 text-sm">
+              <div className="text-fg-subtle text-small">
                 {t(
                   'testimonials.modal.subtitle',
                   'The people deciding whether to join read these before anything else we write.',
@@ -165,14 +165,14 @@ export function WriteTestimonialModal({
 
             <TestimonialForm draft={draft} setDraft={setDraft} autoFocus />
 
-            {error && <div className="text-error text-sm">{error}</div>}
+            {error && <div className="text-danger-fg text-small">{error}</div>}
 
             <Row className="justify-end gap-3">
-              <Button color="gray-white" onClick={close} disabled={submitting}>
+              <Button color="ghost" onClick={close} disabled={submitting}>
                 {t('testimonials.modal.cancel', 'Cancel')}
               </Button>
               <Button
-                color={valid ? 'cta' : 'gray'}
+                color={valid ? 'primary' : 'secondary'}
                 disabled={!valid}
                 loading={submitting}
                 onClick={submit}

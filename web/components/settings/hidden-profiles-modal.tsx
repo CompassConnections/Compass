@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import Link from 'next/link'
 import {useEffect, useMemo, useState} from 'react'
 import toast from 'react-hot-toast'
@@ -11,6 +10,7 @@ import {Title} from 'web/components/widgets/title'
 import {useHiddenProfiles} from 'web/hooks/use-hidden-profiles'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function HiddenProfilesModal(props: {open: boolean; setOpen: (open: boolean) => void}) {
   const {open, setOpen} = props
@@ -44,29 +44,32 @@ export function HiddenProfilesModal(props: {open: boolean; setOpen: (open: boole
 
   return (
     <Modal open={open} setOpen={setOpen} size="lg">
-      <Col className={clsx(MODAL_CLASS, 'mx-0 sm:mx-24')}>
+      <Col className={cn(MODAL_CLASS, 'mx-0 sm:mx-24')}>
         <Title className="mb-2">
           {t('settings.hidden_profiles.title', "Profiles you've hidden")}
         </Title>
         {hiddenProfiles && hiddenProfiles.length > 0 && (
           <Col
-            className={clsx('divide-y divide-canvas-300 w-full pr-4', SCROLLABLE_MODAL_CLASS)}
+            className={cn('divide-y divide-line w-full pr-4', SCROLLABLE_MODAL_CLASS)}
             data-testid="hidden-profiles"
           >
             {hiddenProfiles.map((u) => (
               <Row key={u.id} className="items-center justify-between py-2 gap-2">
-                <Link className="w-full rounded-md hover:bg-canvas-25 p-2" href={'/' + u.username}>
+                <Link
+                  className="w-full rounded-field hover:bg-surface-sunken p-2"
+                  href={'/' + u.username}
+                >
                   <Row className="items-center gap-3">
                     <Avatar size="md" username={u.username} avatarUrl={u.avatarUrl ?? undefined} />
                     <Col>
                       <div className="font-medium">{u.name}</div>
-                      <div className="text-ink-500 text-sm">@{u.username}</div>
+                      <div className="text-fg-subtle text-small">@{u.username}</div>
                     </Col>
                   </Row>
                 </Link>
                 <Button
                   size="sm"
-                  color="gray-outline"
+                  color="secondary"
                   onClick={() => unhide(u.id)}
                   disabled={busyIds[u.id]}
                 >
@@ -79,7 +82,7 @@ export function HiddenProfilesModal(props: {open: boolean; setOpen: (open: boole
           </Col>
         )}
         {empty && (
-          <div className="text-ink-500 py-6 text-center">
+          <div className="text-fg-subtle py-6 text-center">
             {t('settings.hidden_profiles.empty', "You haven't hidden any profiles.")}
           </div>
         )}

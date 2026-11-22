@@ -1,8 +1,8 @@
 'use client'
 
-import clsx from 'clsx'
 import {FontOption, useFontPreference} from 'web/hooks/use-font-preference'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 const FONT_OPTIONS: FontOption[] = ['atkinson', 'system-sans', 'classic-serif']
 
@@ -23,8 +23,8 @@ export function FontPicker(props: {className?: string} = {}) {
       id="font-picker"
       value={font}
       onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setFont(e.target.value as FontOption)}
-      className={clsx(
-        'rounded-lg border border-canvas-300 bg-canvas-50 px-3 py-2 text-sm text-ink-1000 transition-colors hover:border-primary-400 focus:border-primary-500 focus:outline-hidden',
+      className={cn(
+        'rounded-field border border-line bg-surface px-3 py-2 text-small text-fg transition-colors hover:border-accent focus:border-accent focus:outline-hidden',
         className,
       )}
     >

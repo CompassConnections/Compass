@@ -1,8 +1,8 @@
 import {ComputerDesktopIcon, MoonIcon, SunIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {pillBase, pillColors} from 'web/components/widgets/choices-toggle-group'
 import {useTheme} from 'web/hooks/use-theme'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 type ThemeOption = 'light' | 'dark' | 'auto'
 
@@ -33,7 +33,7 @@ export function ThemePicker(props: {className?: string}) {
       role="radiogroup"
       aria-label={t('settings.general.theme', 'Theme')}
       data-testid="settings-dark-light-toggle"
-      className={clsx('flex flex-row flex-wrap gap-2', className)}
+      className={cn('flex flex-row flex-wrap gap-2', className)}
     >
       {options.map(({value, label, icon: Icon}) => (
         <button
@@ -43,9 +43,9 @@ export function ThemePicker(props: {className?: string}) {
           aria-checked={theme === value}
           data-testid={`settings-theme-${value}`}
           onClick={() => setTheme(value)}
-          className={clsx(pillBase, pillColors['indigo-dark'], 'gap-1.5')}
+          className={cn(pillBase, pillColors['indigo-dark'], 'gap-1.5')}
         >
-          <Icon className="h-4 w-4" aria-hidden />
+          <Icon className="size-icon-sm" aria-hidden />
           {label}
         </button>
       ))}

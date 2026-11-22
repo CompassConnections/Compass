@@ -107,21 +107,21 @@ export default function AdminHome() {
   return (
     <PageBase className="p-2 sm:pt-0">
       <NoSEO />
-      <Col className={'text-ink-900 mx-4 my-4 gap-6'}>
+      <Col className={'text-fg mx-4 my-4 gap-6'}>
         <Col className={'gap-1'}>
-          <div className={'text-primary-700 text-2xl'}>Admin</div>
-          <div className={'text-ink-500 text-sm'}>Internal tools. Visible to admins only.</div>
+          <div className={'text-accent-fg text-title'}>Admin</div>
+          <div className={'text-fg-subtle text-small'}>Internal tools. Visible to admins only.</div>
         </Col>
 
         <div className={'grid gap-3 sm:grid-cols-2'}>
           {ADMIN_PAGES.map((page) => (
             <Link key={page.href} href={page.href} className={`${surface} ${surfaceHover} p-4`}>
               <Row className={'items-start gap-3'}>
-                <page.icon className={'text-primary-700 mt-0.5 h-5 w-5 shrink-0'} />
+                <page.icon className={'text-accent-fg mt-0.5 size-icon shrink-0'} />
                 <Col className={'gap-1'}>
-                  <div className={'text-ink-900 font-medium'}>{page.name}</div>
-                  <div className={'text-ink-500 text-sm'}>{page.description}</div>
-                  <div className={'text-ink-300 text-xs'}>{page.href}</div>
+                  <div className={'text-fg font-medium'}>{page.name}</div>
+                  <div className={'text-fg-subtle text-small'}>{page.description}</div>
+                  <div className={'text-fg-subtle text-caption'}>{page.href}</div>
                 </Col>
               </Row>
             </Link>
@@ -131,7 +131,7 @@ export default function AdminHome() {
         {/* A control rather than a page: it does one thing on the device you are holding, and a
             whole route for one button would be harder to find than the button. */}
         <Col className={'gap-1'}>
-          <div className={'text-ink-500 text-sm'}>Diagnostics</div>
+          <div className={'text-fg-subtle text-small'}>Diagnostics</div>
           <ReviewCardTester />
         </Col>
       </Col>

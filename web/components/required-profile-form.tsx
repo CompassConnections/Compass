@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {APIError} from 'common/api/utils'
 import {debug} from 'common/logger'
 import {cleanDisplayName, impersonatesStaff} from 'common/util/clean-username'
@@ -6,12 +5,13 @@ import {useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {fieldLabel} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
 import {LoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {Title} from 'web/components/widgets/title'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
-import {labelClassName} from 'web/pages/signup'
+import {cn} from 'web/lib/util/cn'
 
 const LAST_STEP = 0
 
@@ -97,7 +97,7 @@ export const RequiredProfileUserForm = (props: {
       <Col className={'gap-8 pb-[env(safe-area-inset-bottom)] w-full'}>
         {(step === 0 || profileCreatedAlready) && (
           <Col className={'gap-2'}>
-            <label className={clsx(labelClassName)}>
+            <label className={cn(fieldLabel)}>
               {t('profile.basics.display_name', 'Display name')}
             </label>
             <Row className={'items-center gap-2 w-full'}>
@@ -132,7 +132,7 @@ export const RequiredProfileUserForm = (props: {
               />
             </Row>
             {errorMessageDisplayName && (
-              <p className="text-error text-sm mt-1" data-testid="signup-display-name">
+              <p className="text-danger-fg text-small mt-1" data-testid="signup-display-name">
                 {errorMessageDisplayName}
               </p>
             )}
@@ -143,9 +143,7 @@ export const RequiredProfileUserForm = (props: {
           <>
             {step === 0 && (
               <Col>
-                <label className={clsx(labelClassName)}>
-                  {t('profile.basics.username', 'Username')}
-                </label>
+                <label className={cn(fieldLabel)}>{t('profile.basics.username', 'Username')}</label>
                 <Row className={'items-center gap-2 w-full'}>
                   <Input
                     disabled={loadingUsername}
@@ -165,7 +163,7 @@ export const RequiredProfileUserForm = (props: {
                   {loadingUsername && <LoadingIndicator className={'ml-2'} />}
                 </Row>
                 {
-                  <span className="guidance text-sm py-4">
+                  <span className="guidance text-small py-4">
                     {t(
                       'profile.required.username_letters_only',
                       'Only letters and numbers are allowed for the username.',
@@ -173,7 +171,7 @@ export const RequiredProfileUserForm = (props: {
                   </span>
                 }
                 {errorMessageUsername && (
-                  <span className="text-error text-sm" data-testid="signup-username">
+                  <span className="text-danger-fg text-small" data-testid="signup-username">
                     {errorMessageUsername}
                   </span>
                 )}
@@ -182,7 +180,7 @@ export const RequiredProfileUserForm = (props: {
 
             {/*{step === 1 && (*/}
             {/*  <Col>*/}
-            {/*    <label className={clsx(labelClassName)}>{t('profile.basics.bio', 'Bio')}</label>*/}
+            {/*    <label className={cn(fieldLabel)}>{t('profile.basics.bio', 'Bio')}</label>*/}
             {/*    <SignupBio*/}
             {/*      profile={profile}*/}
             {/*      onChange={(e: Editor) => {*/}
@@ -201,7 +199,7 @@ export const RequiredProfileUserForm = (props: {
             <Button
               // `cta` (bg-cta), not the default `gray-outline`: this is the one committed action on
               // the screen, and it should read as such — same token StepProgress uses for "done".
-              color="cta"
+              color="primary"
               size="xl"
               className="w-full"
               disabled={isDisabled}

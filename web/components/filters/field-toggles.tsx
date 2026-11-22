@@ -1,8 +1,8 @@
-import clsx from 'clsx'
 import {DisplayOptions} from 'common/profiles-rendering'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 // Commented-out entries are fields the profile card no longer renders (they live on the profile
 // page). Kept here so they're one line away from coming back.
@@ -40,19 +40,22 @@ export function FieldToggles(props: {
         return (
           <Row
             key={field.key}
-            className={clsx('mr-2 items-center hover-bold', value && 'font-semibold')}
+            className={cn('mr-2 items-center hover-bold', value && 'font-semibold')}
           >
             <input
               id={field.key}
               type="checkbox"
-              className="border-ink-300 bg-canvas-50 dark:border-ink-500 text-primary-700 focus:ring-primary-500 h-4 w-4 rounded-sm hover:bg-canvas-200 cursor-pointer"
+              className="border-line bg-surface dark:border-line-strong text-accent-fg focus:ring-focus size-icon-sm rounded-detail hover:bg-surface-sunken cursor-pointer"
               checked={value as boolean}
               onChange={() => {
                 const newValue = !(displayOptions[field.key] ?? true)
                 updateDisplayOptions({[field.key]: newValue})
               }}
             />
-            <label htmlFor={field.key} className={clsx('text-ink-600 ml-2 text-sm cursor-pointer')}>
+            <label
+              htmlFor={field.key}
+              className={cn('text-fg-muted ml-2 text-small cursor-pointer')}
+            >
               {t(field.labelKey, field.fallbackLabel)}
             </label>
           </Row>

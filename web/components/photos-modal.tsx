@@ -78,17 +78,14 @@ export const ViewProfileCardButton = (props: {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="border-canvas-300 flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm text-ink-500 transition-colors hover:border-primary-400 hover:bg-primary-50"
-        style={{
-          fontSize: '13.5px',
-        }}
+        className="text-small border-line flex items-center gap-1.5 rounded-field border px-3 py-2 text-small text-fg-subtle transition-colors hover:border-accent hover:bg-accent-soft"
       >
         <svg
           viewBox="0 0 20 20"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"
-          className="h-3.5 w-3.5 hidden sm:block"
+          className="size-icon-xs hidden sm:block"
         >
           <rect x="2.5" y="5" width="15" height="11" rx="2" />
           <path d="M2.5 9h15" />
@@ -96,7 +93,7 @@ export const ViewProfileCardButton = (props: {
         {t('share_profile.view_profile_card', 'Card')}
       </button>
       <Modal open={open} setOpen={setOpen} size={'lg'} className={''}>
-        <Col className="gap-4 bg-canvas-100/75 rounded-2xl justify-center">
+        <Col className="gap-4 bg-page/75 rounded-card justify-center">
           <ProfileCardViewer user={user} profile={profile} width={width} height={height} />
           {/* One primary share action rather than the former X / LinkedIn / share trio: the OS share
               sheet already covers every destination those two buttons hard-coded, so the row was three

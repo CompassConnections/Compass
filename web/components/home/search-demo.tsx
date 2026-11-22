@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import Image from 'next/image'
 import {useEffect, useState} from 'react'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The home-page hero clip: one real session — filter to women, type "meditation", the list narrows,
@@ -122,7 +122,7 @@ function Poster({src, alt, className}: {src: string; alt: string; className: str
       height={HEIGHT}
       priority
       sizes="310px"
-      className={clsx('absolute inset-0 w-full h-full object-cover', className)}
+      className={cn('absolute inset-0 w-full h-full object-cover', className)}
     />
   )
 }
@@ -145,15 +145,17 @@ export function SearchDemo() {
       {/* Phone frame. Drawn in CSS rather than baked into the capture: it stays crisp at any size,
           follows the theme tokens, and keeps the video itself pure product pixels. */}
       <div
+        // eslint-disable-next-line no-restricted-syntax -- a drawing of a phone: the bezel and the screen need two concentric radii that are not part of the UI's scale
         className="
           relative rounded-[2.25rem] p-2
-          bg-canvas-100 border-[1.5px] border-canvas-200
+          bg-page border-[1.5px] border-line
           shadow-[0_24px_64px_rgba(44,36,22,0.18)]
         "
         style={{width: 'min(310px, 78vw)'}}
       >
         <div
-          className="relative overflow-hidden rounded-[1.75rem] bg-canvas-50"
+          // eslint-disable-next-line no-restricted-syntax -- a drawing of a phone: the bezel and the screen need two concentric radii that are not part of the UI's scale
+          className="relative overflow-hidden rounded-[1.75rem] bg-surface"
           style={{aspectRatio: `${WIDTH} / ${HEIGHT}`}}
         >
           {/* Both posters ship in the markup and CSS picks one, because the poster is the first

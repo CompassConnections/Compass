@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import Link from 'next/link'
 import {Col} from 'web/components/layout/col'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Shown under a first message the model review sent back. The refusal itself says what to fix; this
@@ -15,9 +15,9 @@ import {useT} from 'web/lib/locale'
  */
 export function OpenerReviewNote({className}: {className?: string}) {
   const t = useT()
-  const link = 'font-semibold text-primary-700 transition-colors hover:text-primary-800'
+  const link = 'font-semibold text-accent-fg transition-colors hover:text-accent-fg'
   return (
-    <Col className={clsx('gap-1.5 text-xs leading-relaxed text-ink-600', className)}>
+    <Col className={cn('gap-1.5 text-caption leading-relaxed text-fg-muted', className)}>
       <p>
         {t(
           'messages.review_note.text',

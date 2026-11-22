@@ -1,9 +1,9 @@
 import {CheckIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {FilterFields} from 'common/filters'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Turns the search from one-sided into mutual: on top of everything the member has asked for, a
@@ -28,12 +28,12 @@ export function TwoWayToggle(props: {
   return (
     <Row className="w-full">
       <label
-        className={clsx(
-          'group relative flex w-full cursor-pointer select-none items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-sm transition-all duration-150',
-          'focus-within:ring-2 focus-within:ring-primary-400 focus-within:ring-offset-1 focus-within:ring-offset-canvas-50',
+        className={cn(
+          'group relative flex w-full cursor-pointer select-none items-center justify-between gap-3 rounded-field border px-3.5 py-2.5 text-small transition-all duration-150',
+          'focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-1 focus-within:ring-offset-surface',
           checked
-            ? 'border-cta bg-cta/10 text-cta'
-            : 'border-canvas-300 bg-canvas-0 text-ink-600 hover:border-primary-400 hover:text-primary-700',
+            ? 'border-primary bg-primary/10 text-accent-fg'
+            : 'border-line bg-surface text-fg-muted hover:border-accent hover:text-accent-fg',
         )}
       >
         <input
@@ -45,14 +45,14 @@ export function TwoWayToggle(props: {
         />
         <Col className="gap-0.5">
           <span className="font-medium">{t('filter.two_way.title', 'Two-way search')}</span>
-          <span className={clsx('text-xs', checked ? 'text-cta/80' : 'text-ink-400')}>
+          <span className={cn('text-caption', checked ? 'text-accent-fg/80' : 'text-fg-subtle')}>
             {t(
               'filter.two_way.description',
               'Only show people who are looking for someone like you',
             )}
           </span>
         </Col>
-        {checked && <CheckIcon className="h-4 w-4 shrink-0" strokeWidth={3} />}
+        {checked && <CheckIcon className="size-icon-sm shrink-0" strokeWidth={3} />}
       </label>
     </Row>
   )

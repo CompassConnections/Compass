@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {LOCALE_TO_LANGUAGE} from 'common/choices'
 import {ProfileWithoutUser} from 'common/profiles/profile'
 import {BaseUser} from 'common/user'
@@ -23,6 +22,7 @@ import {auth, CACHED_REFERRAL_USERNAME_KEY} from 'web/lib/firebase/users'
 import {useLocale, useT} from 'web/lib/locale'
 import {getLocale} from 'web/lib/locale-cookie'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
 import {clearOnboardingFlag} from 'web/lib/util/signup'
 
@@ -131,12 +131,12 @@ export default function SignupPage() {
 
   return (
     <Col className="items-center">
-      <Toaster position={'top-center'} containerClassName="bottom-[70px]!" />
+      <Toaster position={'top-center'} containerClassName="bottom-17.5!" />
       {isSubmitting ? (
         <Col className="flex-1 items-center justify-center py-20">
           <CompassLoadingIndicator />
           {/* Was `text-gray-500`, an off-palette literal that does not flip with the theme. */}
-          <div className="mt-4 text-base text-ink-700">
+          <div className="mt-4 text-body text-fg-muted">
             {t('signup.creating_profile', 'Creating your profile...')}
           </div>
         </Col>
@@ -169,7 +169,7 @@ export default function SignupPage() {
           {step === 0 ? (
             // Card + centered, matching the /onboarding screens that lead directly here — two short
             // fields floating left in a wide column read as unfinished, not deliberate.
-            <div className={clsx(surface, 'mx-auto w-full max-w-md p-6 sm:p-10')}>
+            <div className={cn(surface, 'mx-auto w-full max-w-md p-6 sm:p-10')}>
               <RequiredProfileUserForm
                 data={baseUser}
                 setData={setBaseUserState}
@@ -201,15 +201,6 @@ export default function SignupPage() {
     </Col>
   )
 }
-
-// Field-group and label classes shared with `optional-profile-form.tsx`.
-// `gap-1.5` rather than `gap-2`: the label, its help text and the input are one unit, and at gap-2
-// they sat as far apart from each other as consecutive fields did. The vertical rhythm between
-// fields comes from the parent `Col`'s `gap-8`, not from here.
-export const colClassName = 'items-start gap-1.5 w-full'
-// Quiet, not bold. A form label names the field; the input is the thing with content in it, and
-// `font-semibold text-ink-900` gave the two equal weight down a fifty-field page.
-export const labelClassName = 'text-ink-500 text-sm font-normal'
 
 function getInitialBaseUser() {
   // `john.doe_1` in an email reads as a name once the separators become spaces.

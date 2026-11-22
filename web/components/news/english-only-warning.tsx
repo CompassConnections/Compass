@@ -10,7 +10,7 @@ export function EnglishOnlyWarning() {
   }
 
   return (
-    <p className="text-sm guidance">
+    <p className="text-small guidance">
       {t('news.note', 'Note: Unfortunately, this page is only available in English.')}
     </p>
   )

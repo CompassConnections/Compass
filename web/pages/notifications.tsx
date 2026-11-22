@@ -55,9 +55,7 @@ const NotificationsContent = () => {
 // Card shell shared by the list, the skeleton and the empty state so they all land on the same frame.
 const NotificationCard = (props: {children: React.ReactNode}) => (
   <Col
-    className={
-      'divide-canvas-300 border-canvas-300 bg-canvas-50 divide-y overflow-hidden rounded-xl border'
-    }
+    className={'divide-line border-line bg-surface divide-y overflow-hidden rounded-card border'}
   >
     {props.children}
   </Col>
@@ -67,12 +65,12 @@ const NotificationsSkeleton = () => (
   <NotificationCard>
     {range(0, 5).map((i) => (
       <Row key={i} className={'animate-pulse items-start gap-3 py-3 pl-3 pr-3 sm:pl-4'}>
-        <div className={'bg-canvas-200 h-10 w-10 flex-none rounded-full'} />
+        <div className={'bg-surface-sunken size-10 flex-none rounded-full'} />
         <Col className={'min-w-0 flex-1 gap-2 pt-1'}>
-          <div className={'bg-canvas-200 h-3 w-1/3 rounded-sm'} />
-          <div className={'bg-canvas-200 h-3 w-2/3 rounded-sm'} />
+          <div className={'bg-surface-sunken h-3 w-1/3 rounded-detail'} />
+          <div className={'bg-surface-sunken h-3 w-2/3 rounded-detail'} />
         </Col>
-        <div className={'bg-canvas-200 mt-1 h-3 w-8 flex-none rounded-sm'} />
+        <div className={'bg-surface-sunken mt-1 h-3 w-8 flex-none rounded-detail'} />
       </Row>
     ))}
   </NotificationCard>
@@ -109,20 +107,20 @@ function LoadedNotificationsContent(props: {user: User}) {
   if (!privateUser) return null
 
   return (
-    <Col className={'mt-4 w-full gap-4 text-sm'}>
+    <Col className={'mt-4 w-full gap-4 text-small'}>
       {groupedNotifications === undefined || paginatedGroupedNotifications === undefined ? (
         <NotificationsSkeleton />
       ) : paginatedGroupedNotifications.length === 0 ? (
         <Col
           className={
-            'border-canvas-300 items-center gap-2 rounded-xl border border-dashed px-6 py-16 text-center'
+            'border-line items-center gap-2 rounded-card border border-dashed px-6 py-16 text-center'
           }
         >
-          <BellIcon className={'text-ink-400 h-10 w-10'} aria-hidden="true" />
-          <div className={'text-ink-900 font-medium'}>
+          <BellIcon className={'text-fg-subtle size-10'} aria-hidden="true" />
+          <div className={'text-fg font-medium'}>
             {t('notifications.empty', "You don't have any notifications, yet.")}
           </div>
-          <div className={'text-ink-500 max-w-xs text-sm'}>
+          <div className={'text-fg-subtle max-w-xs text-small'}>
             {t(
               'notifications.empty_subtitle',
               'When someone reciprocates your private interest or endorses you, or when we have platform announcements, it will show up here.',

@@ -68,7 +68,7 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
           </span>
           {/* Someone who has just reported a user is, more often than not, in the middle of the thing
               the guide describes — so this points at the recovery steps, not at the top of the page. */}
-          <span className={'text-ink-600 text-sm'}>
+          <span className={'text-fg-muted text-small'}>
             {t(
               'report.user.safety_prefix',
               'If they asked you for money, for intimate photos, or to move off Compass, ',
@@ -114,7 +114,7 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
                 'Add more context and/or provide a link to the content',
               )}
               rows={2}
-              className={'border-ink-300 bg-canvas-50 -ml-2 rounded-md border p-2'}
+              className={'border-line bg-surface -ml-2 rounded-field border p-2'}
               value={otherReportType}
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                 setOtherReportType(e.target.value)
@@ -122,10 +122,10 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
             />
           </Col>
           <Row className={'justify-between'}>
-            <Button color={'gray-white'} onClick={closeModal}>
+            <Button color={'ghost'} onClick={closeModal}>
               {t('settings.action.cancel', 'Cancel')}
             </Button>
-            <Button disabled={!canSubmit} color={'red'} onClick={reportUser}>
+            <Button disabled={!canSubmit} color={'danger'} onClick={reportUser}>
               {t('report.user.submit', 'Report User')}
             </Button>
           </Row>

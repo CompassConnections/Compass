@@ -2,7 +2,6 @@ import {CameraIcon, CheckIcon, InformationCircleIcon} from '@heroicons/react/24/
 import * as Sentry from '@sentry/node'
 import {JSONContent} from '@tiptap/core'
 import {Editor} from '@tiptap/react'
-import clsx from 'clsx'
 import {APIError} from 'common/api/utils'
 import {
   CANNABIS_CHOICES,
@@ -60,18 +59,27 @@ import {SocialLinksSection} from 'web/components/social-links-section'
 import {VoiceAutofillSection} from 'web/components/voice-autofill-section'
 import {Carousel} from 'web/components/widgets/carousel'
 import {ChoicesToggleGroup, pillBase, pillColors} from 'web/components/widgets/choices-toggle-group'
+import {
+  fieldCol,
+  fieldHelp,
+  fieldLabel,
+  fieldSubLabel,
+  fieldTextarea,
+  fieldWidth,
+} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
 import {Select} from 'web/components/widgets/select'
 import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {Slider} from 'web/components/widgets/slider'
+import {overlay} from 'web/components/widgets/surface'
 import {ChoiceMap, useChoicesContext} from 'web/hooks/use-choices'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {api} from 'web/lib/api'
 import {useLocale, useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
 import {blobToBase64} from 'web/lib/util/blob'
+import {cn} from 'web/lib/util/cn'
 import {scrollIntoViewCentered} from 'web/lib/util/scroll'
-import {colClassName, labelClassName} from 'web/pages/signup'
 
 import {AudienceOptions} from './profile/audience-chip'
 import {
@@ -159,11 +167,11 @@ function PrefMaxDistanceField(props: {
   }
 
   return (
-    <Col className={clsx(colClassName)}>
+    <Col className={cn(fieldCol)}>
       <FieldLabel field="pref_max_distance">
         {t('profile.optional.max_distance', 'Who live at most this far from me')}
       </FieldLabel>
-      <label className={clsx('guidance')}>
+      <label className={cn('guidance')}>
         {hasCity
           ? t(
               'profile.optional.max_distance_description',
@@ -546,12 +554,12 @@ export const OptionalProfileUserForm = (props: {
         {/* This sentence is the single most abandonment-reducing thing on the page — it tells you the
             eighteen sections below are all skippable. It was rendered in `.guidance`: 14px at 70%
             opacity, i.e. styled like fine print, which is exactly backwards. */}
-        <div className="border-primary-400 flex items-start gap-3 border-l-2 pl-4">
+        <div className="border-accent flex items-start gap-3 border-l-2 pl-4">
           <InformationCircleIcon
-            className="w-5 h-5 text-primary-700 shrink-0 mt-0.5"
+            className="size-icon text-accent-fg shrink-0 mt-0.5"
             strokeWidth={1.8}
           />
-          <p className="text-sm text-ink-600 leading-relaxed">
+          <p className={fieldHelp}>
             {t(
               'profile.optional.subtitle',
               'Although all the fields below are optional, they will help people better understand you and connect with you.',
@@ -569,7 +577,7 @@ export const OptionalProfileUserForm = (props: {
           className={'mt-0'}
         />
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           {/* The same rows as in a field's own menu — icon, name, what it means — so the default and
               its exceptions are chosen from one vocabulary. Each option explains itself, which is
               why the sentence that used to define "public" and "members-only" above is gone. It was
@@ -582,7 +590,7 @@ export const OptionalProfileUserForm = (props: {
               setProfile('visibility', audience as ProfileWithoutUser['visibility'])
             }
           />
-          <label className={clsx('guidance')}>
+          <label className={cn('guidance')}>
             {t(
               'profile.optional.field_visibility_hint',
               'This is the default for everything below. Each field has its own control, so you can show specific ones to more or fewer people. You can change this at any time.',
@@ -600,7 +608,7 @@ export const OptionalProfileUserForm = (props: {
           {/* Only once the profile exists: during signup there is nobody to have approved yet, and
               no account for the request to be made as. */}
           {profile.id != null && (
-            <ProfileAccessManager className="text-primary-700 text-sm" profile={profile} />
+            <ProfileAccessManager className="text-accent-fg text-small" profile={profile} />
           )}
         </Col>
 
@@ -610,7 +618,7 @@ export const OptionalProfileUserForm = (props: {
         {/* Underlined tabs rather than a segmented pill. The selected segment was `bg-canvas-0` —
             pure black in the dark ramp — so the active tab read as a hole punched in the page rather
             than the raised one. An underline needs no fill to say which is selected. */}
-        <Row className="border-canvas-300 w-full gap-6 border-b">
+        <Row className="border-line w-full gap-6 border-b">
           {(
             [
               ['voice', t('profile.autofill.by_voice', 'By voice')],
@@ -623,11 +631,11 @@ export const OptionalProfileUserForm = (props: {
               onClick={() => setAutofillMode(mode)}
               aria-pressed={autofillMode === mode}
               disabled={isExtracting}
-              className={clsx(
-                '-mb-px border-b-2 px-1 pb-3 text-sm transition-colors disabled:cursor-not-allowed',
+              className={cn(
+                '-mb-px border-b-2 px-1 pb-3 text-small transition-colors disabled:cursor-not-allowed',
                 autofillMode === mode
-                  ? 'border-primary-500 text-ink-1000'
-                  : 'border-transparent text-ink-500 hover:text-ink-800',
+                  ? 'border-accent text-fg'
+                  : 'border-transparent text-fg-muted hover:text-fg',
               )}
             >
               {label}
@@ -638,7 +646,7 @@ export const OptionalProfileUserForm = (props: {
             Unmounting the recorder would tear down an in-progress recording and drop any transcript
             corrections the moment someone peeked at the other tab. `display: none` also keeps the
             hidden panel out of the flex layout and away from assistive tech. */}
-        <div className={clsx(autofillMode !== 'voice' && 'hidden')}>
+        <div className={cn(autofillMode !== 'voice' && 'hidden')}>
           <VoiceAutofillSection
             onTranscribe={handleTranscribe}
             onExtract={async (transcript) => {
@@ -649,7 +657,7 @@ export const OptionalProfileUserForm = (props: {
             progress={extractionProgress}
           />
         </div>
-        <div className={clsx(autofillMode !== 'link' && 'hidden')}>
+        <div className={cn(autofillMode !== 'link' && 'hidden')}>
           <LLMExtractSection
             parsingEditor={parsingEditor}
             setParsingEditor={setParsingEditor}
@@ -664,7 +672,7 @@ export const OptionalProfileUserForm = (props: {
           // a bare "extraction failed" — so it gets the same roomy treatment as the notice below.
           <p
             role="alert"
-            className="rounded-xl bg-scarlet-100/60 ring-1 ring-scarlet-200 p-4 text-sm text-scarlet-700 leading-relaxed"
+            className="rounded-card bg-danger/10 ring-1 ring-danger/30 p-4 text-small text-fg"
           >
             {extractionError}
           </p>
@@ -672,11 +680,11 @@ export const OptionalProfileUserForm = (props: {
         {showPhotoReminder && (
           <div
             role="status"
-            className="flex items-start gap-3 rounded-xl bg-primary-100/60 ring-1 ring-primary-200 p-4"
+            className="flex items-start gap-3 rounded-card bg-accent-soft ring-1 ring-accent/30 p-4"
           >
-            <CameraIcon className="w-5 h-5 text-primary-700 shrink-0 mt-0.5" strokeWidth={1.8} />
+            <CameraIcon className="size-icon text-accent-fg shrink-0 mt-0.5" strokeWidth={1.8} />
             <Col className="gap-2">
-              <p className="text-sm text-ink-700 leading-relaxed">
+              <p className={fieldHelp}>
                 {t(
                   'profile.optional.photo_reminder',
                   'One thing we cannot fill in for you: your photos. They are still an important thing people look at (at least just to visually identify you), so do not leave without adding one or two.',
@@ -684,7 +692,7 @@ export const OptionalProfileUserForm = (props: {
               </p>
               <button
                 type="button"
-                className="text-primary-700 self-start text-sm font-medium hover:underline"
+                className="text-accent-fg self-start text-small font-medium hover:underline"
                 onClick={() => {
                   if (photosRef.current) scrollIntoViewCentered(photosRef.current)
                 }}
@@ -702,7 +710,7 @@ export const OptionalProfileUserForm = (props: {
           className={'mt-0'}
         />
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <BirthDateInput
             birthDate={profile['birth_date']}
             error={ageError}
@@ -738,7 +746,7 @@ export const OptionalProfileUserForm = (props: {
                   of its own underneath read as a separate, heavier question. */}
               {canBeTrans(genderBase) && (
                 <>
-                  <span aria-hidden className="bg-canvas-300 mx-0.5 h-5 w-px self-center" />
+                  <span aria-hidden className="bg-line mx-0.5 h-5 w-px self-center" />
                   <button
                     type="button"
                     role="switch"
@@ -746,13 +754,13 @@ export const OptionalProfileUserForm = (props: {
                     onClick={() =>
                       setProfile('gender', joinGender(genderBase ?? null, !genderIsTrans))
                     }
-                    className={clsx(
+                    className={cn(
                       pillBase,
                       pillColors.indigo,
                       'gap-1 aria-[checked=false]:border-dashed',
                     )}
                   >
-                    {genderIsTrans && <CheckIcon aria-hidden className="h-3.5 w-3.5" />}
+                    {genderIsTrans && <CheckIcon aria-hidden className="size-icon-xs" />}
                     {t('profile.gender.trans', 'Trans')}
                   </button>
                 </>
@@ -766,7 +774,7 @@ export const OptionalProfileUserForm = (props: {
             </ChoicesToggleGroup>
             {genderDetailsVisible && (
               <>
-                <p className={clsx(labelClassName, 'mt-1')}>
+                <p className={cn(fieldSubLabel, 'mt-1')}>
                   {t('profile.optional.details', 'Details')}
                 </p>
                 <Input
@@ -786,17 +794,17 @@ export const OptionalProfileUserForm = (props: {
           </Col>
         </Row>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="location">{t('profile.optional.location', 'Location')}</FieldLabel>
           {profile.city ? (
-            <Row className="border-primary-500 w-full justify-between rounded-sm border px-4 py-2">
+            <Row className="border-line w-full justify-between rounded-control border px-4 py-2">
               <CityRow
                 city={profileToCity(profile)}
                 onSelect={() => {}}
                 className="pointer-events-none"
               />
               <button
-                className="text-ink-700 hover:text-primary-700 text-sm underline"
+                className="text-fg-muted hover:text-accent-fg text-small underline"
                 onClick={() => {
                   setProfileCity(undefined)
                 }}
@@ -819,7 +827,7 @@ export const OptionalProfileUserForm = (props: {
             somewhere else, with no entry in the index to come back to. */}
         <Category section="photos" title={t('profile.optional.category.photos', 'Photos')} />
 
-        <Col className={clsx(colClassName)} ref={photosRef}>
+        <Col className={cn(fieldCol)} ref={photosRef}>
           {/*<div className="mb-1">*/}
           {/*  A real or stylized photo of you is required.*/}
           {/*</div>*/}
@@ -846,16 +854,16 @@ export const OptionalProfileUserForm = (props: {
           className={'mt-0'}
         />
 
-        <label className={clsx('guidance')}>
+        <label className={cn('guidance')}>
           {t(
             'profile.optional.headline_description',
             'What will appear on your profile card when others view it.',
           )}
         </label>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="headline">{t('profile.optional.headline', 'Headline')}</FieldLabel>
-          <label className={clsx('guidance')}>
+          <label className={cn('guidance')}>
             {t(
               'profile.optional.headline_hint',
               "2-3 sentences that describe you and what you are looking for (max 250 characters). You'll be able to create a long document later in the profile bio.",
@@ -870,17 +878,15 @@ export const OptionalProfileUserForm = (props: {
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
               setProfile('headline', e.target.value)
             }
-            className={
-              'text-ink-700 w-full bg-canvas-50 border border-canvas-300 rounded-xl p-3 transition-all duration-150 hover:border-primary-300 focus:border-primary-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25'
-            }
+            className={fieldTextarea}
             value={profile['headline'] ?? undefined}
             maxLength={250}
           />
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="keywords">{t('profile.optional.keywords', 'Keywords')}</FieldLabel>
-          <label className={clsx('guidance')}>
+          <label className={cn('guidance')}>
             {t(
               'profile.optional.keywords_hint',
               'Add 3-5 main keywords separated by commas that will be very visible on your profile (identity, interests, causes, politics, etc.). You can add more keywords later in the interests, causes and work sections.',
@@ -911,7 +917,7 @@ export const OptionalProfileUserForm = (props: {
             with the form already exhausted. It follows the hero fields it belongs with: photos,
             headline, keywords. */}
         <Category section="bio" title={t('profile.basics.bio', 'Bio')} />
-        <label className={clsx('guidance')}>
+        <label className={cn('guidance')}>
           {t(
             'profile.optional.bio_description',
             'Here you can write a long document about who you are and what you are looking for. It includes nice formatting like headers, bold, italic, lists, links, embedded images, and more.',
@@ -931,20 +937,20 @@ export const OptionalProfileUserForm = (props: {
           title={t('profile.optional.category.interested_in', "Who I'm looking for")}
         />
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="pref_gender">
             {t('profile.optional.interested_in', 'Interested in connecting with')}
           </FieldLabel>
           <PrefGenderCheckbox profile={profile} setProfile={setProfile} t={t} />
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="pref_age">
             {t('profile.optional.age_range', 'Who are aged between')}
           </FieldLabel>
           <Row className={'gap-2'}>
             <Col>
-              <span className={clsx(labelClassName, 'mb-1')}>{t('common.min', 'Min')}</span>
+              <span className={fieldSubLabel}>{t('common.min', 'Min')}</span>
               <Select
                 data-testid="pref-age-min"
                 value={profile['pref_age_min'] ?? ''}
@@ -953,7 +959,7 @@ export const OptionalProfileUserForm = (props: {
                   const currentMax = profile['pref_age_max'] ?? 100
                   setProfile('pref_age_min', Math.min(newMin, currentMax))
                 }}
-                className={'w-18 border-ink-300 rounded-md'}
+                className={fieldWidth.short}
               >
                 <option key={''} value={''}></option>
                 {range(18, (profile['pref_age_max'] ?? 100) + 1).map((m) => (
@@ -964,7 +970,7 @@ export const OptionalProfileUserForm = (props: {
               </Select>
             </Col>
             <Col>
-              <span className={clsx(labelClassName, 'mb-1')}>{t('common.max', 'Max')}</span>
+              <span className={fieldSubLabel}>{t('common.max', 'Max')}</span>
               <Select
                 data-testid="pref-age-max"
                 value={profile['pref_age_max'] ?? ''}
@@ -973,7 +979,7 @@ export const OptionalProfileUserForm = (props: {
                   const currentMin = profile['pref_age_min'] ?? 18
                   setProfile('pref_age_max', Math.max(newMax, currentMin))
                 }}
-                className={'w-18 border-ink-300 rounded-md'}
+                className={fieldWidth.short}
               >
                 <option key={''} value={''}></option>
                 {range(profile['pref_age_min'] ?? 18, 100).map((m) => (
@@ -986,7 +992,7 @@ export const OptionalProfileUserForm = (props: {
           </Row>
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="pref_relation_styles">
             {t('profile.optional.connection_type', 'Connection type')}
           </FieldLabel>
@@ -1004,7 +1010,7 @@ export const OptionalProfileUserForm = (props: {
 
         <Category section="work" title={t('profile.optional.category.work', 'Work')} />
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="occupation">
             {profile['company']
               ? t('profile.optional.job_title_at_company', 'Job title at {company}', {
@@ -1018,12 +1024,11 @@ export const OptionalProfileUserForm = (props: {
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
               setProfile('occupation_title', e.target.value)
             }
-            className={'w-52'}
             value={profile['occupation_title'] ?? undefined}
           />
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="company">{t('profile.optional.company', 'Company')}</FieldLabel>
           <Input
             data-testid="company"
@@ -1031,7 +1036,6 @@ export const OptionalProfileUserForm = (props: {
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
               setProfile('company', e.target.value)
             }
-            className={'w-52'}
             value={profile['company'] ?? undefined}
           />
         </Col>
@@ -1048,7 +1052,7 @@ export const OptionalProfileUserForm = (props: {
           title={t('profile.optional.category.education', 'Education')}
         />
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="education_level">
             {t('profile.optional.education_level', 'Highest completed education level')}
           </FieldLabel>
@@ -1066,7 +1070,7 @@ export const OptionalProfileUserForm = (props: {
           </Carousel>
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="university">
             {t('profile.optional.university', 'University')}
           </FieldLabel>
@@ -1076,7 +1080,6 @@ export const OptionalProfileUserForm = (props: {
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
               setProfile('university', e.target.value)
             }
-            className={'w-52'}
             value={profile['university'] ?? undefined}
           />
         </Col>
@@ -1086,7 +1089,7 @@ export const OptionalProfileUserForm = (props: {
           title={t('profile.optional.category.relationships', 'Relationships')}
         />
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="relationship_status">
             {t('profile.optional.relationship_status', 'Relationship status')}
           </FieldLabel>
@@ -1132,7 +1135,7 @@ export const OptionalProfileUserForm = (props: {
                 />
                 {showAllOrientations && (
                   <>
-                    <p className={clsx(labelClassName, 'mt-1')}>
+                    <p className={cn(fieldSubLabel, 'mt-1')}>
                       {t('profile.optional.details', 'Details')}
                     </p>
                     <Input
@@ -1152,7 +1155,7 @@ export const OptionalProfileUserForm = (props: {
               </Col>
             </Row>
 
-            <Col className={clsx(colClassName)}>
+            <Col className={cn(fieldCol)}>
               <FieldLabel field="pref_romantic_styles">
                 {t('profile.optional.relationship_style', 'Relationship style')}
               </FieldLabel>
@@ -1168,7 +1171,7 @@ export const OptionalProfileUserForm = (props: {
 
             <Category section="family" title={t('profile.optional.category.family', 'Family')} />
 
-            <Col className={clsx(colClassName)}>
+            <Col className={cn(fieldCol)}>
               <FieldLabel field="has_kids">
                 {t('profile.optional.num_kids', 'Current number of kids')}
               </FieldLabel>
@@ -1179,13 +1182,12 @@ export const OptionalProfileUserForm = (props: {
                   const value = e.target.value === '' ? null : Number(e.target.value)
                   setProfile('has_kids', value)
                 }}
-                className={'w-20'}
                 min={0}
                 value={profile['has_kids'] ?? undefined}
               />
             </Col>
 
-            <Col className={clsx(colClassName)}>
+            <Col className={cn(fieldCol)}>
               <FieldLabel field="wants_kids">
                 {/* A heading, not the first-person statement it used to be: the options answer it in
                     the third person now, because the profile page and the search filter print the
@@ -1221,8 +1223,8 @@ export const OptionalProfileUserForm = (props: {
           title={t('profile.optional.political_beliefs', 'Political beliefs')}
         />
 
-        <Col className={clsx(colClassName)}>
-          {/*<label className={clsx(labelClassName)}>*/}
+        <Col className={cn(fieldCol)}>
+          {/*<label className={cn(fieldLabel)}>*/}
           {/*  {t('profile.optional.political_beliefs', 'Political beliefs')}*/}
           {/*</label>*/}
           <MultiCheckbox
@@ -1231,7 +1233,7 @@ export const OptionalProfileUserForm = (props: {
             translationPrefix={'profile.political'}
             onChange={(selected) => setProfile('political_beliefs', selected)}
           />
-          <p className={clsx(labelClassName)}>{t('profile.optional.details', 'Details')}</p>
+          <p className={cn(fieldSubLabel, 'mt-3')}>{t('profile.optional.details', 'Details')}</p>
           <Input
             data-testid="political-belief-details"
             type="text"
@@ -1248,8 +1250,8 @@ export const OptionalProfileUserForm = (props: {
           title={t('profile.optional.religious_beliefs', 'Religious beliefs')}
         />
 
-        <Col className={clsx(colClassName)}>
-          {/*<label className={clsx(labelClassName)}>*/}
+        <Col className={cn(fieldCol)}>
+          {/*<label className={cn(fieldLabel)}>*/}
           {/*  {t('profile.optional.religious_beliefs', 'Religious beliefs')}*/}
           {/*</label>*/}
           <MultiCheckbox
@@ -1258,7 +1260,7 @@ export const OptionalProfileUserForm = (props: {
             translationPrefix={'profile.religion'}
             onChange={(selected) => setProfile('religion', selected)}
           />
-          <p className={clsx(labelClassName)}>{t('profile.optional.details', 'Details')}</p>
+          <p className={cn(fieldSubLabel, 'mt-3')}>{t('profile.optional.details', 'Details')}</p>
           <Input
             data-testid="religious-belief-details"
             type="text"
@@ -1291,7 +1293,7 @@ export const OptionalProfileUserForm = (props: {
           title={t('profile.optional.category.lifestyle', 'Lifestyle')}
         />
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="diet">{t('profile.optional.diet', 'Diet')}</FieldLabel>
           <MultiCheckbox
             choices={DIET_CHOICES}
@@ -1301,14 +1303,14 @@ export const OptionalProfileUserForm = (props: {
           />
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="exercise">{t('profile.optional.exercise', 'Exercise')}</FieldLabel>
           <Select
             value={profile['exercise'] ?? ''}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
               setProfile('exercise', e.target.value || null)
             }
-            className={'w-full sm:w-80'}
+            className={fieldWidth.medium}
           >
             <option value=""></option>
             {Object.entries(EXERCISE_CHOICES).map(([label, value]) => (
@@ -1324,7 +1326,7 @@ export const OptionalProfileUserForm = (props: {
           title={t('profile.optional.category.substances', 'Substances')}
         />
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="smoking">{t('profile.optional.smoke', 'Do you smoke?')}</FieldLabel>
           <ChoicesToggleGroup
             currentChoice={profile['is_smoker'] ?? undefined}
@@ -1338,7 +1340,7 @@ export const OptionalProfileUserForm = (props: {
           />
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="drinking">
             {t('profile.optional.drinks_per_month', 'Alcoholic beverages consumed per month')}
           </FieldLabel>
@@ -1349,13 +1351,13 @@ export const OptionalProfileUserForm = (props: {
               const value = e.target.value === '' ? null : Number(e.target.value)
               setProfile('drinks_per_month', value)
             }}
-            className={'w-20!'}
+            className={fieldWidth.short}
             min={0}
             value={profile['drinks_per_month'] ?? undefined}
           />
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="psychedelics">
             {t('profile.optional.psychedelics', 'Psychedelics / plant medicine')}
           </FieldLabel>
@@ -1364,7 +1366,7 @@ export const OptionalProfileUserForm = (props: {
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
               setProfile('psychedelics', e.target.value || null)
             }
-            className={'w-full sm:w-80'}
+            className={fieldWidth.medium}
           >
             <option value=""></option>
             {Object.entries(PSYCHEDELICS_CHOICES).map(([label, value]) => (
@@ -1376,8 +1378,8 @@ export const OptionalProfileUserForm = (props: {
         </Col>
 
         {profile['psychedelics'] && profile['psychedelics'] !== 'never_not_interested' && (
-          <Col className={clsx(colClassName)}>
-            <label className={clsx(labelClassName)}>
+          <Col className={cn(fieldCol)}>
+            <label className={cn(fieldLabel)}>
               {t('profile.optional.psychedelics_intention', 'Intention (psychedelics)')}
             </label>
             <MultiCheckbox
@@ -1389,8 +1391,8 @@ export const OptionalProfileUserForm = (props: {
           </Col>
         )}
 
-        <Col className={clsx(colClassName)}>
-          <label className={clsx(labelClassName)}>
+        <Col className={cn(fieldCol)}>
+          <label className={cn(fieldLabel)}>
             {t('profile.optional.psychedelics_pref', 'Preference for partner (psychedelics)')}
           </label>
           <MultiCheckbox
@@ -1401,14 +1403,14 @@ export const OptionalProfileUserForm = (props: {
           />
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="cannabis">{t('profile.optional.cannabis', 'Cannabis')}</FieldLabel>
           <Select
             value={profile['cannabis'] ?? ''}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
               setProfile('cannabis', e.target.value || null)
             }
-            className={'w-full sm:w-80'}
+            className={fieldWidth.medium}
           >
             <option value=""></option>
             {Object.entries(CANNABIS_CHOICES).map(([label, value]) => (
@@ -1420,8 +1422,8 @@ export const OptionalProfileUserForm = (props: {
         </Col>
 
         {profile['cannabis'] && profile['cannabis'] !== 'never_not_interested' && (
-          <Col className={clsx(colClassName)}>
-            <label className={clsx(labelClassName)}>
+          <Col className={cn(fieldCol)}>
+            <label className={cn(fieldLabel)}>
               {t('profile.optional.cannabis_intention', 'Intention (cannabis)')}
             </label>
             <MultiCheckbox
@@ -1433,8 +1435,8 @@ export const OptionalProfileUserForm = (props: {
           </Col>
         )}
 
-        <Col className={clsx(colClassName)}>
-          <label className={clsx(labelClassName)}>
+        <Col className={cn(fieldCol)}>
+          <label className={cn(fieldLabel)}>
             {t('profile.optional.cannabis_pref', 'Preference for partner (cannabis)')}
           </label>
           <MultiCheckbox
@@ -1452,7 +1454,7 @@ export const OptionalProfileUserForm = (props: {
 
         {/* Sits with MBTI/Big Five rather than under Relationships: it describes how someone's mind
             works, and it is just as relevant to friendship and collaboration as to dating. */}
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="neurotype">{t('profile.optional.neurotype', 'Neurotype')}</FieldLabel>
           <MultiCheckbox
             choices={
@@ -1479,7 +1481,7 @@ export const OptionalProfileUserForm = (props: {
           />
           {showAllNeurotypes && (
             <>
-              <p className={clsx(labelClassName, 'mt-1')}>
+              <p className={cn(fieldSubLabel, 'mt-1')}>
                 {t('profile.optional.details', 'Details')}
               </p>
               <Input
@@ -1498,13 +1500,13 @@ export const OptionalProfileUserForm = (props: {
           )}
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="mbti">
             {t('profile.optional.mbti', 'MBTI Personality Type')}
           </FieldLabel>
           {/* The width cap that keeps the sixteen types in two rows of eight is on the grid alone, so
               the label row above runs the full column and its audience chip lines up with the rest. */}
-          <div className="w-full max-w-[550px]">
+          <div className="w-full max-w-137.5">
             <ChoicesToggleGroup
               currentChoice={profile['mbti'] as any}
               choicesMap={MBTI_CHOICES}
@@ -1515,7 +1517,7 @@ export const OptionalProfileUserForm = (props: {
         </Col>
 
         {/* Big Five personality traits (0–100) */}
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <Row className="w-full items-center justify-between gap-3">
             <FieldLabel field="big5">{t('profile.big5', 'Big Five Personality Traits')}</FieldLabel>
             {/* A slider cannot express "unset": drag one and there is no gesture that puts it back,
@@ -1528,7 +1530,7 @@ export const OptionalProfileUserForm = (props: {
               <button
                 type="button"
                 onClick={resetBig5}
-                className="text-sm font-medium text-primary-700 hover:underline shrink-0"
+                className="text-small font-medium text-accent-fg hover:underline shrink-0"
               >
                 {t('profile.big5_reset', 'Reset')}
               </button>
@@ -1542,7 +1544,7 @@ export const OptionalProfileUserForm = (props: {
             {/* CustomLink ships no colour of its own, so this inherited a 2.70:1 amber. */}
             <CustomLink
               href={'https://en.wikipedia.org/wiki/Big_Five_personality_traits'}
-              className="text-primary-700 font-medium hover:underline"
+              className="text-accent-fg font-medium hover:underline"
             >
               {t('profile.big5_wikipedia_link', 'Wikipedia article')}
             </CustomLink>
@@ -1555,7 +1557,7 @@ export const OptionalProfileUserForm = (props: {
             </CustomLink>
             {t('profile.big5_guidance_end', '.')}
           </p>
-          <div className={clsx('space-y-4', 'w-full max-w-[550px]')}>
+          <div className={cn('space-y-4', 'w-full max-w-137.5')}>
             <Big5Slider
               label={t('profile.big5_openness', 'Openness')}
               value={profile.big5_openness ?? 50}
@@ -1587,7 +1589,7 @@ export const OptionalProfileUserForm = (props: {
               onChange={(v) => setProfile('big5_neuroticism', v)}
             />
           </div>
-          <p className="text-sm text-ink-700">
+          <p className={fieldHelp}>
             {t(
               'profile.big5_hint',
               'Drag each slider to set where you see yourself on these traits (0 = low, 100 = high).',
@@ -1604,13 +1606,11 @@ export const OptionalProfileUserForm = (props: {
           title={t('profile.optional.category.demographics', 'Demographics')}
         />
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="height">{t('profile.optional.height', 'Height')}</FieldLabel>
           <Row className={'gap-2'}>
             <Col>
-              <span className={clsx(labelClassName, 'mb-1')}>
-                {t('profile.optional.feet', 'Feet')}
-              </span>
+              <span className={fieldSubLabel}>{t('profile.optional.feet', 'Feet')}</span>
               <Input
                 type="number"
                 data-testid="height-feet"
@@ -1618,16 +1618,14 @@ export const OptionalProfileUserForm = (props: {
                   const heightInInches = Number(e.target.value || 0) * 12 + (heightInches ?? 0)
                   setProfile('height_in_inches', heightInInches)
                 }}
-                className={'w-20!'}
+                className={fieldWidth.short}
                 value={typeof heightFeet === 'number' && heightFeet ? Math.floor(heightFeet) : ''}
                 min={0}
                 step={1}
               />
             </Col>
             <Col>
-              <span className={clsx(labelClassName, 'mb-1')}>
-                {t('profile.optional.inches', 'Inches')}
-              </span>
+              <span className={fieldSubLabel}>{t('profile.optional.inches', 'Inches')}</span>
               <Input
                 type="number"
                 data-testid="height-inches"
@@ -1635,7 +1633,7 @@ export const OptionalProfileUserForm = (props: {
                   const heightInInches = Number(e.target.value || 0) + 12 * (heightFeet ?? 0)
                   setProfile('height_in_inches', heightInInches)
                 }}
-                className={'w-20!'}
+                className={fieldWidth.short}
                 value={
                   typeof heightInches === 'number' && heightInches ? Math.floor(heightInches) : ''
                 }
@@ -1643,11 +1641,11 @@ export const OptionalProfileUserForm = (props: {
                 step={1}
               />
             </Col>
-            <div className="self-end mb-2 text-ink-700 mx-2">
+            <div className="self-end mb-3 text-caption text-fg-muted mx-2">
               {t('common.or', 'OR').toUpperCase()}
             </div>
             <Col>
-              <span className={clsx(labelClassName, 'mb-1')}>
+              <span className={fieldSubLabel}>
                 {t('profile.optional.centimeters', 'Centimeters')}
               </span>
               <Input
@@ -1662,7 +1660,7 @@ export const OptionalProfileUserForm = (props: {
                     setProfile('height_in_inches', totalInches)
                   }
                 }}
-                className={'w-24!'}
+                className={fieldWidth.short}
                 value={
                   heightFeet !== undefined && profile['height_in_inches']
                     ? Math.round(profile['height_in_inches'] * 2.54)
@@ -1684,7 +1682,7 @@ export const OptionalProfileUserForm = (props: {
           title={t('profile.optional.category.background', 'Background')}
         />
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="ethnicity">
             {t('profile.optional.ethnicity', 'Ethnicity/origin')}
           </FieldLabel>
@@ -1696,25 +1694,25 @@ export const OptionalProfileUserForm = (props: {
           />
         </Col>
 
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="raised_in">
             {t('profile.optional.raised_in', 'Place you grew up')}
           </FieldLabel>
-          <label className={clsx('guidance')}>
+          <label className={cn('guidance')}>
             {t(
               'profile.optional.raised_in_hint',
               'Especially useful if you grew up in a different country than where you live now—and if it reflects your cultural references, values, and life experiences.',
             )}
           </label>
           {profile.raised_in_geodb_city_id ? (
-            <Row className="border-primary-500 w-full justify-between rounded-sm border px-4 py-2">
+            <Row className="border-line w-full justify-between rounded-control border px-4 py-2">
               <CityRow
                 city={profileToRaisedInCity(profile as Profile)!}
                 onSelect={() => {}}
                 className="pointer-events-none"
               />
               <button
-                className="text-ink-700 hover:text-primary-700 text-sm underline"
+                className="text-fg-muted hover:text-accent-fg text-small underline"
                 onClick={() => {
                   setProfileRaisedInCity(undefined)
                 }}
@@ -1733,8 +1731,8 @@ export const OptionalProfileUserForm = (props: {
 
         <Category section="languages" title={t('profile.optional.languages', 'Languages')} />
 
-        <Col className={clsx(colClassName)}>
-          {/*<label className={clsx(labelClassName)}>*/}
+        <Col className={cn(fieldCol)}>
+          {/*<label className={cn(fieldLabel)}>*/}
           {/*  {t('profile.optional.languages', 'Languages')}*/}
           {/*</label>*/}
           <div className="grid grid-cols-1 gap-4">
@@ -1751,8 +1749,8 @@ export const OptionalProfileUserForm = (props: {
           </div>
         </Col>
 
-        {/* <Col className={clsx(colClassName)}>
-          <label className={clsx(labelClassName)}>Birthplace</label>
+        {/* <Col className={cn(fieldCol)}>
+          <label className={cn(fieldLabel)}>Birthplace</label>
           <Input
             type="text"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfileState('born_in_location', e.target.value)}
@@ -1761,8 +1759,8 @@ export const OptionalProfileUserForm = (props: {
           />
         </Col> */}
 
-        {/*<Col className={clsx(colClassName)}>*/}
-        {/*  <label className={clsx(labelClassName)}>Looking for a relationship?</label>*/}
+        {/*<Col className={cn(fieldCol)}>*/}
+        {/*  <label className={cn(fieldLabel)}>Looking for a relationship?</label>*/}
         {/*  <ChoicesToggleGroup*/}
         {/*    currentChoice={lookingRelationship}*/}
         {/*    choicesMap={{Yes: true, No: false}}*/}
@@ -1779,11 +1777,11 @@ export const OptionalProfileUserForm = (props: {
             say where you broadcast, this says where you gather. Free text on purpose — the answer is a
             Telegram group, a Slack, a subreddit, a newsletter — nothing a platform picker could
             enumerate, and nothing visible from the handles above. */}
-        <Col className={clsx(colClassName)}>
+        <Col className={cn(fieldCol)}>
           <FieldLabel field="online_communities">
             {t('profile.optional.online_communities', 'Online communities')}
           </FieldLabel>
-          <label className={clsx('guidance')}>
+          <label className={cn('guidance')}>
             {t(
               'profile.optional.online_communities_hint',
               'Where do you hang out online? Forums, group chats, servers, newsletters, etc. It shows people where you engage with others.',
@@ -1794,9 +1792,7 @@ export const OptionalProfileUserForm = (props: {
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
               setProfile('online_communities' as any, e.target.value)
             }
-            className={
-              'text-ink-700 w-full bg-canvas-50 border border-canvas-300 rounded-xl p-3 transition-all duration-150 hover:border-primary-300 focus:border-primary-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25'
-            }
+            className={fieldTextarea}
             value={(profile as any)['online_communities'] ?? undefined}
             maxLength={500}
             placeholder={t(
@@ -1817,8 +1813,8 @@ export const OptionalProfileUserForm = (props: {
         {/* Free text on purpose, not a checkbox list of conditions: a taxonomy exists mainly to be
             filtered on, and filtering people out by disability is what this field must not enable.
             Free text leaves the framing and the depth of disclosure with the member. */}
-        <Col className={clsx(colClassName)}>
-          <label className={clsx('guidance')}>
+        <Col className={cn(fieldCol)}>
+          <label className={cn('guidance')}>
             {t(
               'profile.optional.accessibility_notes_hint',
               'Optional, and public like the rest of your profile. Anything practical that helps someone meet you well — access needs, energy levels, sensory preferences, quieter venues.',
@@ -1829,9 +1825,7 @@ export const OptionalProfileUserForm = (props: {
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
               setProfile('accessibility_notes' as any, e.target.value)
             }
-            className={
-              'text-ink-700 w-full bg-canvas-50 border border-canvas-300 rounded-xl p-3 transition-all duration-150 hover:border-primary-300 focus:border-primary-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25'
-            }
+            className={fieldTextarea}
             value={(profile as any)['accessibility_notes'] ?? undefined}
             maxLength={500}
             placeholder={t(
@@ -1843,8 +1837,8 @@ export const OptionalProfileUserForm = (props: {
 
         <Row className={'justify-end'}>
           <Button
-            className={clsx(
-              'fixed lg:bottom-6 right-4 lg:right-32 z-50 text-xl',
+            className={cn(
+              'fixed lg:bottom-6 right-4 lg:right-32 z-50 text-lead',
               bottomNavBarVisible
                 ? 'bottom-[calc(90px+var(--bnh))] follows-bottom-nav'
                 : 'bottom-[calc(30px+var(--bnh))]',
@@ -1856,7 +1850,7 @@ export const OptionalProfileUserForm = (props: {
             // Was `primary` — the *tinted secondary* variant. This is the button that actually
             // creates the account at the end of a 7,500px form; it should not be the quietest
             // control on screen.
-            color={'cta'}
+            color={'primary'}
           >
             {buttonLabel ?? t('common.next', 'Next')}
           </Button>
@@ -1880,7 +1874,7 @@ const CitySearchBox = (props: {onCitySelected: (city: City | undefined) => void}
         value={query}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
         placeholder={t('profile.optional.search_city', 'Search city...')}
-        className={'w-full sm:w-[420px]'}
+        className={fieldWidth.medium}
         onFocus={() => setFocused(true)}
         onBlur={(e) => {
           // Do not hide the dropdown if clicking inside the dropdown
@@ -1901,7 +1895,7 @@ const CitySearchBox = (props: {onCitySelected: (city: City | undefined) => void}
         // resolved to the first one.
         onMouseDown={(e) => e.preventDefault()}
       >
-        <Col className="bg-canvas-50 absolute left-0 right-0 top-1 z-10 w-full overflow-hidden rounded-md">
+        <Col className={cn(overlay, 'absolute left-0 right-0 top-1 z-10 w-full overflow-hidden')}>
           {focused &&
             cities.map((c) => (
               <CityRow
@@ -1911,7 +1905,7 @@ const CitySearchBox = (props: {onCitySelected: (city: City | undefined) => void}
                   props.onCitySelected(c)
                   setQuery('')
                 }}
-                className="hover:bg-primary-200 justify-between gap-1 px-4 py-2 transition-colors"
+                className="hover:bg-surface-sunken justify-between gap-1 px-4 py-2 transition-colors"
               />
             ))}
         </Col>
@@ -1969,17 +1963,16 @@ function Category({
       // Read by ProfileFormNav to mark, in the index, the sections where something is shown to fewer
       // people than the rest of the profile.
       data-form-section-narrowed={narrowed ? 'true' : undefined}
-      className={clsx('w-full mt-6 scroll-mt-24', className)}
+      className={cn('w-full mt-6 scroll-mt-24', className)}
     >
       {/* `mt-0!` / `mb-0!`: the global h1–h6 rule sets Newsreader at weight 700 with a 24px margin, so
           a heading element has to opt out of all three explicitly or it opts out of none. */}
       {/* The heading and, on the same line, the control that sets who sees every field under it.
           `items-end` keeps the heading on the rule whether or not the chip is there. */}
       <Row className="items-end justify-between gap-3">
-        <h3
-          className="font-dm-sans text-primary-700 mt-0! mb-3! font-normal uppercase leading-none!"
-          style={{fontSize: '10px', letterSpacing: '0.18em'}}
-        >
+        {/* A real heading in the heading face, sentence case. It was a 10px tracked-out uppercase
+            label in the accent colour: the smallest text on the page naming its largest divisions. */}
+        <h3 className="font-heading text-lead text-fg mt-0! mb-2! font-semibold leading-tight!">
           {title}
         </h3>
         {section && (
@@ -1988,7 +1981,7 @@ function Category({
           </div>
         )}
       </Row>
-      <div className="border-canvas-300 border-t" />
+      <div className="border-line border-t" />
     </div>
   )
 }
@@ -2009,10 +2002,10 @@ const Big5Slider = (props: {
   const {label, value, isSet, onChange} = props
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between text-sm text-ink-700">
+      <div className="mb-1 flex items-center justify-between text-small text-fg">
         <span>{label}</span>
         <span
-          className={clsx('font-semibold', isSet ? 'text-ink-700' : 'text-ink-600')}
+          className={cn('font-medium', isSet ? 'text-fg' : 'text-fg-muted')}
           data-testid={`${label.toLowerCase()}-value`}
         >
           {isSet ? Math.round(value) : '–'}

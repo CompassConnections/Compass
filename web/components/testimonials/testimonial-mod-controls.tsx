@@ -5,7 +5,6 @@ import {
   StarIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {
   ModTestimonial,
   TESTIMONIAL_STATUS_LABELS,
@@ -13,6 +12,7 @@ import {
 } from 'common/testimonials/testimonials'
 import {ReactNode} from 'react'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {Row} from '../layout/row'
 
@@ -24,16 +24,16 @@ export type TestimonialPatch = {
 }
 
 const STATUS_PILL: Record<TestimonialStatus, string> = {
-  pending: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
-  approved: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-200',
-  rejected: 'bg-canvas-100 text-ink-500',
-  hidden: 'bg-canvas-100 text-ink-500',
+  pending: 'bg-warning-soft text-warning-fg dark:bg-warning-soft/40 dark:text-warning-fg',
+  approved: 'bg-success-soft text-success-fg dark:bg-success-soft/40 dark:text-success-fg',
+  rejected: 'bg-page text-fg-subtle',
+  hidden: 'bg-page text-fg-subtle',
 }
 
 export function TestimonialStatusPill({status}: {status: TestimonialStatus}) {
   return (
     <span
-      className={clsx('rounded-full px-2 py-0.5 text-[11px] font-semibold', STATUS_PILL[status])}
+      className={cn('rounded-full px-2 py-0.5 text-caption font-semibold', STATUS_PILL[status])}
     >
       {TESTIMONIAL_STATUS_LABELS[status]}
     </span>
@@ -58,12 +58,12 @@ function ModAction({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={clsx(
-        'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium',
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-field px-2.5 py-1.5 text-caption font-medium',
         'transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        tone === 'go' && 'bg-teal-600 text-white hover:bg-teal-700',
-        tone === 'stop' && 'text-ink-600 hover:bg-canvas-100 ring-canvas-300 ring-1',
-        tone === 'neutral' && 'text-ink-600 hover:bg-canvas-100 ring-canvas-300 ring-1',
+        tone === 'go' && 'bg-success text-fg-inverse hover:bg-success',
+        tone === 'stop' && 'text-fg-muted hover:bg-page ring-line ring-1',
+        tone === 'neutral' && 'text-fg-muted hover:bg-page ring-line ring-1',
       )}
     >
       {icon}
@@ -102,15 +102,15 @@ export function TestimonialModControls({
 
   return (
     <Row
-      className={clsx(
-        'border-canvas-200/70 mt-4 flex-wrap items-center gap-2 border-t border-dashed pt-3',
+      className={cn(
+        'border-line/70 mt-4 flex-wrap items-center gap-2 border-t border-dashed pt-3',
         className,
       )}
     >
       <TestimonialStatusPill status={status} />
 
       {testimonial.source === 'deletion_survey' && (
-        <span className="text-ink-400 text-[11px]">
+        <span className="text-fg-subtle text-caption">
           {t('testimonials.mod.from_deletion', 'from the deletion survey')}
         </span>
       )}
@@ -121,7 +121,7 @@ export function TestimonialModControls({
         <ModAction
           tone="go"
           disabled={busy}
-          icon={<CheckIcon className="h-3.5 w-3.5" />}
+          icon={<CheckIcon className="size-icon-xs" />}
           onClick={() => onUpdate(id, {status: 'approved'})}
         >
           {status === 'pending'
@@ -134,7 +134,7 @@ export function TestimonialModControls({
         <ModAction
           tone="stop"
           disabled={busy}
-          icon={<XMarkIcon className="h-3.5 w-3.5" />}
+          icon={<XMarkIcon className="size-icon-xs" />}
           onClick={() => onUpdate(id, {status: 'rejected'})}
         >
           {t('testimonials.mod.reject', 'Reject')}
@@ -145,7 +145,7 @@ export function TestimonialModControls({
         <ModAction
           tone="stop"
           disabled={busy}
-          icon={<EyeSlashIcon className="h-3.5 w-3.5" />}
+          icon={<EyeSlashIcon className="size-icon-xs" />}
           onClick={() => onUpdate(id, {status: 'hidden'})}
         >
           {t('testimonials.mod.hide', 'Take down')}
@@ -156,7 +156,7 @@ export function TestimonialModControls({
         <ModAction
           tone="stop"
           disabled={busy}
-          icon={<ArrowUturnLeftIcon className="h-3.5 w-3.5" />}
+          icon={<ArrowUturnLeftIcon className="size-icon-xs" />}
           onClick={() => onUpdate(id, {status: 'rejected'})}
         >
           {t('testimonials.mod.reject', 'Reject')}
@@ -167,9 +167,7 @@ export function TestimonialModControls({
         <ModAction
           disabled={busy}
           icon={
-            <StarIcon
-              className={clsx('h-3.5 w-3.5', featured && 'fill-primary-500 text-primary-700')}
-            />
+            <StarIcon className={cn('size-icon-xs', featured && 'fill-accent text-accent-fg')} />
           }
           // A single rank value, not a spinner: the wall only needs "this one goes near the top", and
           // hand-managing integers across a dozen cards is a chore nobody will keep up.

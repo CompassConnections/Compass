@@ -1,10 +1,10 @@
 'use client'
 
-import clsx from 'clsx'
 import {useEffect, useRef, useState} from 'react'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {eyebrow} from 'web/components/widgets/surface'
 import {MarkdownDoc} from 'web/lib/markdown-doc'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The renderer for a long-form markdown document: `/privacy` today, `/terms` and `/constitution`
@@ -60,13 +60,13 @@ export function DocPage({
     <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
       {/* ── Header ── */}
       <div className="mb-10">
-        <p className={clsx(eyebrow, 'text-primary-700 mb-4')}>{label}</p>
-        <h1 className="text-[clamp(34px,5vw,56px)] text-ink-900 tracking-tight leading-[1.08] mb-4 max-w-3xl text-balance">
+        <p className={cn(eyebrow, 'text-accent-fg mb-4')}>{label}</p>
+        <h1 className="text-page-title text-fg tracking-tight leading-[1.08] mb-4 max-w-3xl text-balance">
           {doc.title}
         </h1>
-        {meta && <p className="mb-5 text-sm text-ink-500">{meta}</p>}
+        {meta && <p className="mb-5 text-small text-fg-subtle">{meta}</p>}
         {doc.lede && (
-          <MarkdownBody className="max-w-2xl text-lg/7! text-ink-700">{doc.lede}</MarkdownBody>
+          <MarkdownBody className="max-w-2xl text-lead/7! text-fg-muted">{doc.lede}</MarkdownBody>
         )}
       </div>
 
@@ -76,18 +76,18 @@ export function DocPage({
             wraps into a chip row that duplicates the headings two lines below it. */}
         <nav aria-label={doc.title} className="hidden lg:block">
           <div className="sticky top-24">
-            <p className={clsx(eyebrow, 'text-ink-500 mb-4')}>{doc.title}</p>
+            <p className={cn(eyebrow, 'text-fg-subtle mb-4')}>{doc.title}</p>
             {/* `list-none pl-0 mt-0` — globals.css puts a disc and a 1.25rem indent on every `ul`. */}
             <ul className="mt-0 list-none space-y-1 pl-0">
               {doc.sections.map((s) => (
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
-                    className={clsx(
-                      'block border-l-2 py-1.5 pl-3 text-sm leading-snug transition-colors',
+                    className={cn(
+                      'block border-l-2 py-1.5 pl-3 text-small leading-snug transition-colors',
                       s.id === active
-                        ? 'border-primary-500 font-semibold text-primary-800'
-                        : 'border-canvas-200 text-ink-600 hover:border-ink-400 hover:text-ink-900',
+                        ? 'border-accent font-semibold text-accent-fg'
+                        : 'border-line text-fg-muted hover:border-line hover:text-fg',
                     )}
                   >
                     {s.title}
@@ -107,23 +107,21 @@ export function DocPage({
                 sectionRefs.current[s.id] = el
               }}
               // `scroll-mt` clears the sticky header when a rail click or a deep link lands here.
-              className={clsx('scroll-mt-24', i > 0 && 'mt-11')}
+              className={cn('scroll-mt-24', i > 0 && 'mt-11')}
             >
               <div className="mb-4 flex items-center gap-3">
                 {/* A real `h2` so the sections are in the document outline, styled as the eyebrow the
                     rest of the site uses — hence `m-0 font-figtree`, which undoes the global heading
                     margins and the serif face that would otherwise land on an 11px cap.
 
-                    `text-ink-900`, not `ink-700`: the eyebrow is a *label* treatment, and at 11px
+                    `text-fg`, not `ink-700`: the eyebrow is a *label* treatment, and at 11px
                     uppercase with 1.2px of tracking its smallness already carries the "quiet". Dimming
                     it as well put the heading 1.25x above body text — invisible as a difference — and
                     1.65x *below* the `strong` inside its own paragraphs, so an emphasised phrase
                     outranked the section it sat in. Small tracked caps need more contrast than body,
                     not less. */}
-                <h2 className={clsx(eyebrow, 'm-0 shrink-0 font-figtree text-ink-900')}>
-                  {s.title}
-                </h2>
-                <div className="h-px flex-1 bg-linear-to-r from-canvas-200 to-transparent" />
+                <h2 className={cn(eyebrow, 'm-0 shrink-0 font-figtree text-fg')}>{s.title}</h2>
+                <div className="h-px flex-1 bg-linear-to-r from-surface-sunken to-transparent" />
               </div>
               <MarkdownBody>{s.body}</MarkdownBody>
             </section>

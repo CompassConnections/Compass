@@ -1,5 +1,4 @@
 import {ArrowTrendingUpIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {useEffect, useRef, useState} from 'react'
 import {
   Area,
@@ -13,6 +12,7 @@ import {
 } from 'recharts'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -70,18 +70,18 @@ function CustomTooltip({active, payload, label}: any) {
   return (
     <div
       style={{
-        background: 'rgb(247 244 239)', // canvas-50
-        border: '1.5px solid rgb(232 213 188)', // canvas-200
+        background: 'var(--color-surface)', // canvas-50
+        border: '1.5px solid var(--color-line)', // canvas-200
         borderRadius: '12px',
         padding: '12px 16px',
-        boxShadow: '0 8px 24px rgba(44,36,22,0.12)',
+        boxShadow: 'var(--shadow-overlay)',
       }}
     >
       <p
         style={{
           fontSize: '11px',
           fontWeight: 700,
-          color: 'rgb(140 128 112)',
+          color: 'var(--color-fg-subtle)',
           marginBottom: '8px',
           textTransform: 'uppercase',
           letterSpacing: '0.8px',
@@ -103,14 +103,14 @@ function CustomTooltip({active, payload, label}: any) {
               flexShrink: 0,
             }}
           />
-          <span style={{fontSize: '12px', color: 'rgb(140 128 112)', fontWeight: 500}}>
+          <span style={{fontSize: '12px', color: 'var(--color-fg-subtle)', fontWeight: 500}}>
             {entry.name}
           </span>
           <span
             style={{
               fontSize: '14px',
               fontWeight: 800,
-              color: 'rgb(30 26 20)',
+              color: 'var(--color-fg)',
               marginLeft: 'auto',
               paddingLeft: '12px',
             }}
@@ -144,7 +144,7 @@ function CustomLegend({payload}: any) {
                 : {}),
             }}
           />
-          <span style={{fontSize: '12px', fontWeight: 600, color: 'rgb(140 128 112)'}}>
+          <span style={{fontSize: '12px', fontWeight: 600, color: 'var(--color-fg-subtle)'}}>
             {entry.value}
           </span>
         </div>
@@ -181,7 +181,7 @@ const GROWTH_DRAW_MS = 1400
 
 export function MemberGrowth({
   className,
-  plotClassName = 'h-[120px] sm:h-[140px]',
+  plotClassName = 'h-30 sm:h-35',
 }: {
   /** Applied to the figure — call sites cap the width here. */
   className?: string
@@ -265,33 +265,30 @@ export function MemberGrowth({
   return (
     <figure
       ref={figureRef}
-      className={clsx(
-        'bg-canvas-50 border-[1.5px] border-canvas-200 rounded-2xl p-5 sm:p-7',
-        className,
-      )}
+      className={cn('bg-surface border-[1.5px] border-line rounded-card p-5 sm:p-7', className)}
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-[-20px] sm:mb-[-40px]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 -mb-5 sm:-mb-10">
         <div className="flex items-baseline gap-2">
-          <span className="text-3xl font-bold text-ink-1000">{total.toLocaleString()}</span>
-          <span className="text-sm text-ink-600">
+          <span className="text-headline font-bold text-fg">{total.toLocaleString()}</span>
+          <span className="text-small text-fg-muted">
             {t('about.growth.label', 'members and counting')}
           </span>
         </div>
         {recent > 0 && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary-100 px-2 py-0.5 text-xs font-semibold text-primary-700 ring-1 ring-primary-200">
-            <ArrowTrendingUpIcon className="h-3.5 w-3.5" strokeWidth={2.2} />
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-caption font-semibold text-accent-fg ring-1 ring-accent/30">
+            <ArrowTrendingUpIcon className="size-icon-xs" strokeWidth={2.2} />
             {t('about.growth.recent', '+{count} this month', {count: recent})}
           </span>
         )}
       </div>
 
-      <div className={clsx(plotClassName, '-mx-1')}>
+      <div className={cn('-mx-1', plotClassName)}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{top: 8, right: 8, bottom: 0, left: 4}}>
             <defs>
               <linearGradient id="gradGrowth" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="rgb(193 127 62)" stopOpacity={0.24} />
-                <stop offset="95%" stopColor="rgb(193 127 62)" stopOpacity={0} />
+                <stop offset="5%" stopColor="var(--color-accent)" stopOpacity={0.24} />
+                <stop offset="95%" stopColor="var(--color-accent)" stopOpacity={0} />
               </linearGradient>
             </defs>
             {/* Mounted only once in view, so recharts draws it in from the left on reveal. Held out
@@ -301,7 +298,7 @@ export function MemberGrowth({
               <Area
                 type="monotone"
                 dataKey="members"
-                stroke="rgb(193 127 62)"
+                stroke="var(--color-accent)"
                 strokeWidth={2.5}
                 strokeLinecap="round"
                 fill="url(#gradGrowth)"
@@ -324,8 +321,8 @@ export function MemberGrowth({
                         transition: 'opacity 300ms ease-out',
                       }}
                     >
-                      <circle cx={cx} cy={cy} r={8} fill="rgb(193 127 62)" opacity={0.16} />
-                      <circle cx={cx} cy={cy} r={3.5} fill="rgb(193 127 62)" />
+                      <circle cx={cx} cy={cy} r={8} fill="var(--color-accent)" opacity={0.16} />
+                      <circle cx={cx} cy={cy} r={3.5} fill="var(--color-accent)" />
                     </g>
                   )
                 }}
@@ -337,7 +334,7 @@ export function MemberGrowth({
 
       {/* Endpoints as text rather than an axis: two labels are all this needs, and they inherit the
           theme tokens instead of recharts' hardcoded tick colours. */}
-      <figcaption className="flex justify-between text-xs text-ink-500 mt-1">
+      <figcaption className="flex justify-between text-caption text-fg-subtle mt-1">
         <span>{monthYear(data[0].dateTs)}</span>
         <span>{t('about.growth.today', 'Today')}</span>
       </figcaption>
@@ -388,8 +385,8 @@ export default function ChartMembers() {
 
   // Colors from palette. The second series is a warm neutral taupe rather than a second loud hue —
   // "Completed" is a subset of "Total", so it reads as a quieter companion line, not a rival category.
-  const AMBER = 'rgb(193 127 62)' // primary-500
-  const NEUTRAL = 'rgb(150 132 108)' // warm taupe (ink-600-ish), replaces the old green
+  const AMBER = 'var(--color-accent)' // primary-500
+  const NEUTRAL = 'var(--color-fg-muted)' // warm taupe (ink-600-ish), replaces the old green
 
   return (
     <div>
@@ -398,16 +395,16 @@ export default function ChartMembers() {
         <div
           style={{
             height: `${chartHeight}px`,
-            background: 'rgb(247 244 239)',
+            background: 'var(--color-surface)',
             borderRadius: '16px',
-            border: '1.5px solid rgb(232 213 188)',
+            border: '1.5px solid var(--color-line)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}
           className="animate-pulse"
         >
-          <span style={{fontSize: '13px', color: 'rgb(140 128 112)', fontWeight: 500}}>
+          <span style={{fontSize: '13px', color: 'var(--color-fg-subtle)', fontWeight: 500}}>
             Loading chart…
           </span>
         </div>
@@ -436,14 +433,14 @@ export default function ChartMembers() {
               scale="time"
               domain={['dataMin', 'dataMax']}
               tickFormatter={formatDate}
-              tick={{fontSize: 11, fill: 'rgb(140 128 112)', fontWeight: 500}}
-              axisLine={{stroke: 'rgb(222 203 178)'}} // canvas-300
-              tickLine={{stroke: 'rgb(222 203 178)'}}
+              tick={{fontSize: 11, fill: 'var(--color-fg-subtle)', fontWeight: 500}}
+              axisLine={{stroke: 'var(--color-line)'}} // canvas-300
+              tickLine={{stroke: 'var(--color-line)'}}
               tickCount={6}
             />
 
             <YAxis
-              tick={{fontSize: 11, fill: 'rgb(140 128 112)', fontWeight: 500}}
+              tick={{fontSize: 11, fill: 'var(--color-fg-subtle)', fontWeight: 500}}
               axisLine={false}
               tickLine={false}
               tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}K` : v)}
@@ -452,7 +449,7 @@ export default function ChartMembers() {
 
             <Tooltip
               content={<CustomTooltip />}
-              cursor={{stroke: 'rgb(193 127 62)', strokeWidth: 1, strokeDasharray: '4 2'}}
+              cursor={{stroke: 'var(--color-accent)', strokeWidth: 1, strokeDasharray: '4 2'}}
             />
 
             <Legend content={<CustomLegend />} />
@@ -467,7 +464,7 @@ export default function ChartMembers() {
               strokeDasharray="5 3"
               fill="url(#gradSage)"
               dot={false}
-              activeDot={{r: 4, fill: NEUTRAL, stroke: 'rgb(247 244 239)', strokeWidth: 2}}
+              activeDot={{r: 4, fill: NEUTRAL, stroke: 'var(--color-surface)', strokeWidth: 2}}
             />
 
             {/* Total (amber, on top) */}
@@ -479,7 +476,7 @@ export default function ChartMembers() {
               strokeWidth={2.5}
               fill="url(#gradAmber)"
               dot={false}
-              activeDot={{r: 5, fill: AMBER, stroke: 'rgb(247 244 239)', strokeWidth: 2}}
+              activeDot={{r: 5, fill: AMBER, stroke: 'var(--color-surface)', strokeWidth: 2}}
             />
           </AreaChart>
         </ResponsiveContainer>

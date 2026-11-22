@@ -6,7 +6,6 @@ import {
   MagnifyingGlassIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {discordLink} from 'common/constants'
 import Link from 'next/link'
 import {useEffect, useMemo, useRef, useState} from 'react'
@@ -14,6 +13,7 @@ import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {eyebrow, surface} from 'web/components/widgets/surface'
 import {FaqDoc, FaqQuestion, normalizeForSearch, toPlainText} from 'web/lib/faq'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {FaqItem} from './faq-item'
 /**
@@ -150,19 +150,19 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
     <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
       {/* ── Header ── */}
       <div className="mb-10">
-        <p className={clsx(eyebrow, 'text-primary-700 mb-4')}>{t('faq.eyebrow', 'Help center')}</p>
-        <h1 className="text-[clamp(34px,5vw,56px)] text-ink-900 tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
+        <p className={cn(eyebrow, 'text-accent-fg mb-4')}>{t('faq.eyebrow', 'Help center')}</p>
+        <h1 className="text-page-title text-fg tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
           {t('faq.title', 'Frequently asked questions')}
         </h1>
         {doc.intro && (
-          <MarkdownBody className="max-w-2xl text-lg/7! text-ink-700">{doc.intro}</MarkdownBody>
+          <MarkdownBody className="max-w-2xl text-lead/7! text-fg-muted">{doc.intro}</MarkdownBody>
         )}
       </div>
 
       {/* ── Search ── */}
       <div className="relative max-w-xl">
         <MagnifyingGlassIcon
-          className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400"
+          className="pointer-events-none absolute left-4 top-1/2 size-icon -translate-y-1/2 text-fg-subtle"
           strokeWidth={2}
           aria-hidden
         />
@@ -172,13 +172,13 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('faq.search.placeholder', 'Search the FAQ…')}
           aria-label={t('faq.search.label', 'Search the FAQ')}
-          className={clsx(
-            'w-full rounded-2xl bg-canvas-50 py-3.5 pl-12 pr-11 text-base text-ink-900 placeholder:text-ink-400',
+          className={cn(
+            'w-full rounded-card bg-surface py-3.5 pl-12 pr-11 text-body text-fg placeholder:text-fg-subtle',
             // `appearance-none border-0` before the ring: `type="search"` keeps a UA `1px solid grey`
             // border that Tailwind's preflight does not zero out, so the field drew two edges — a cool
             // grey one inside our warm `canvas-200` ring. The ring is the only edge we want.
-            'appearance-none border-0 ring-1 ring-canvas-200 transition-shadow',
-            'focus:outline-hidden focus:ring-2 focus:ring-primary-500/50',
+            'appearance-none border-0 ring-1 ring-line transition-shadow',
+            'focus:outline-hidden focus:ring-2 focus:ring-focus/50',
             // The native clear affordance is Chrome-only and sits where our own button goes.
             '[&::-webkit-search-cancel-button]:appearance-none',
           )}
@@ -188,15 +188,15 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
             type="button"
             onClick={() => setQuery('')}
             aria-label={t('faq.search.clear', 'Clear search')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-ink-500 transition-colors hover:bg-canvas-100 hover:text-ink-800"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-fg-subtle transition-colors hover:bg-page hover:text-fg"
           >
-            <XMarkIcon className="h-4 w-4" strokeWidth={2.2} />
+            <XMarkIcon className="size-icon-sm" strokeWidth={2.2} />
           </button>
         )}
       </div>
       {/* Announced, not just shown: filtering happens with focus still in the input, so a screen
           reader user gets no signal that the page below them changed. */}
-      <p aria-live="polite" className="mt-3 min-h-5 text-sm text-ink-500">
+      <p aria-live="polite" className="mt-3 min-h-5 text-small text-fg-subtle">
         {query &&
           (resultCount === 0
             ? t('faq.search.none', 'No questions match — try another word.')
@@ -215,7 +215,7 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
             or wraps into a chip row that duplicates the section headings two lines below it. */}
         <nav aria-label={t('faq.nav.label', 'FAQ categories')} className="hidden lg:block">
           <div className="sticky top-24">
-            <p className={clsx(eyebrow, 'text-ink-500 mb-4')}>{t('faq.nav.title', 'Topics')}</p>
+            <p className={cn(eyebrow, 'text-fg-subtle mb-4')}>{t('faq.nav.title', 'Topics')}</p>
             {/* `list-none pl-0 mt-0` — globals.css puts a disc and a 1.25rem indent on every `ul`. */}
             <ul className="mt-0 list-none space-y-1 pl-0">
               {doc.categories.map((c) => {
@@ -225,11 +225,11 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
                   <li key={c.id}>
                     <a
                       href={`#cat-${c.id}`}
-                      className={clsx(
-                        'block border-l-2 py-1.5 pl-3 text-sm transition-colors',
+                      className={cn(
+                        'block border-l-2 py-1.5 pl-3 text-small transition-colors',
                         active
-                          ? 'border-primary-500 font-semibold text-primary-800'
-                          : 'border-canvas-200 text-ink-600 hover:border-ink-400 hover:text-ink-900',
+                          ? 'border-accent font-semibold text-accent-fg'
+                          : 'border-line text-fg-muted hover:border-line hover:text-fg',
                         // Dimmed rather than removed while searching: a rail whose items disappear as
                         // you type reads as breakage, and the layout jumping is worse than a grey row.
                         empty && 'opacity-40',
@@ -252,7 +252,7 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
               ref={(el) => {
                 sectionRefs.current[category.id] = el
               }}
-              className={clsx('scroll-mt-24', i > 0 && 'mt-12')}
+              className={cn('scroll-mt-24', i > 0 && 'mt-12')}
             >
               {category.title && (
                 <div className="mb-5 flex items-center gap-3">
@@ -262,10 +262,10 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
                   {/* `text-ink-900` for the reason spelled out on the same heading in
                       `doc-page.tsx`: dimming an 11px tracked cap on top of its own smallness leaves it
                       weaker than the bold text inside the answers below it. */}
-                  <h2 className={clsx(eyebrow, 'm-0 shrink-0 font-figtree text-ink-900')}>
+                  <h2 className={cn(eyebrow, 'm-0 shrink-0 font-figtree text-fg')}>
                     {category.title}
                   </h2>
-                  <div className="h-px flex-1 bg-linear-to-r from-canvas-200 to-transparent" />
+                  <div className="h-px flex-1 bg-linear-to-r from-surface-sunken to-transparent" />
                 </div>
               )}
               <div className="space-y-3">
@@ -277,16 +277,16 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
           ))}
 
           {resultCount === 0 && (
-            <div className={clsx(surface, 'px-6 py-12 text-center')}>
+            <div className={cn(surface, 'px-6 py-12 text-center')}>
               <MagnifyingGlassIcon
-                className="mx-auto mb-4 h-8 w-8 text-ink-300"
+                className="mx-auto mb-4 size-8 text-fg-subtle"
                 strokeWidth={1.5}
                 aria-hidden
               />
-              <p className="font-semibold text-ink-900">
+              <p className="font-semibold text-fg">
                 {t('faq.empty.title', 'Nothing here matches that.')}
               </p>
-              <p className="mx-auto mt-2 max-w-sm text-sm text-ink-600">
+              <p className="mx-auto mt-2 max-w-sm text-small text-fg-muted">
                 {t(
                   'faq.empty.text',
                   'Try a broader word — or ask us directly, we answer every message.',
@@ -294,7 +294,7 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
               </p>
               <Link
                 href="/contact"
-                className="mt-5 inline-flex items-center gap-2 rounded-xl border border-cta bg-cta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
+                className="mt-5 inline-flex items-center gap-2 rounded-card border border-primary bg-primary px-5 py-2.5 text-small font-semibold text-fg-on-primary transition-colors hover:bg-primary-hover"
               >
                 {t('faq.empty.cta', 'Ask a question →')}
               </Link>
@@ -323,25 +323,25 @@ function StillStuck() {
   const t = useT()
 
   return (
-    <div className="relative mt-14 overflow-hidden rounded-3xl bg-canvas-950 px-7 py-10 sm:px-10">
+    <div className="relative mt-14 overflow-hidden rounded-media bg-surface-inverse px-7 py-10 sm:px-10">
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-16 -top-24 h-[360px] w-[360px] rounded-full bg-primary-500/20 blur-3xl"
+        className="pointer-events-none absolute -right-16 -top-24 size-90 rounded-full bg-accent/20 blur-3xl"
       />
       <div className="relative flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
         <div className="max-w-lg">
           <div className="mb-4 flex items-center gap-2.5">
-            {/* eslint-disable-next-line no-restricted-syntax -- lighter amber on the bg-canvas-950 panel */}
-            <LifebuoyIcon className="h-5 w-5 shrink-0 text-primary-500" strokeWidth={1.8} />
-            {/* eslint-disable-next-line no-restricted-syntax -- lighter amber on the bg-canvas-950 panel */}
-            <span className={clsx(eyebrow, 'text-primary-500')}>
+            {}
+            <LifebuoyIcon className="size-icon shrink-0 text-accent" strokeWidth={1.8} />
+            {}
+            <span className={cn(eyebrow, 'text-accent')}>
               {t('faq.stuck.label', 'Still stuck')}
             </span>
           </div>
-          <h2 className="font-heading mt-0 mb-3 text-[clamp(22px,2.4vw,30px)] font-bold leading-tight tracking-tight text-white text-balance">
+          <h2 className="font-heading mt-0 mb-3 text-headline font-bold leading-tight tracking-tight text-fg-inverse text-balance">
             {t('faq.stuck.title', "Didn't find your answer?")}
           </h2>
-          <p className="text-base leading-relaxed text-white/70">
+          <p className="text-body leading-relaxed text-fg-inverse/70">
             {t(
               'faq.stuck.text',
               'Compass is built by the people who use it — ask anything, and the answer usually ends up on this page for the next person.',
@@ -351,7 +351,7 @@ function StillStuck() {
         <div className="flex shrink-0 flex-wrap gap-3">
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 rounded-xl border border-cta bg-cta px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_-6px_rgba(193,127,62,0.6)] transition-colors hover:bg-cta-hover"
+            className="inline-flex items-center gap-2 rounded-card border border-primary bg-primary px-5 py-2.5 text-small font-semibold text-fg-on-primary transition-colors hover:bg-primary-hover"
           >
             {t('faq.stuck.contact', 'Contact us')}
           </Link>
@@ -359,9 +359,9 @@ function StillStuck() {
             href={discordLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-card border border-fg-inverse/20 px-5 py-2.5 text-small font-semibold text-fg-inverse transition-colors hover:bg-fg-inverse/10"
           >
-            <ChatBubbleLeftRightIcon className="h-[1.05rem] w-[1.05rem]" strokeWidth={2} />
+            <ChatBubbleLeftRightIcon className="size-icon-sm" strokeWidth={2} />
             {t('faq.stuck.discord', 'Ask on Discord')}
           </a>
         </div>

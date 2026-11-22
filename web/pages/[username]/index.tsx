@@ -257,7 +257,7 @@ export default function UserPage(props: UserPageProps) {
     return (
       <PageBase trackPageView={'user page'} className={'relative p-2 sm:pt-0'}>
         <Col className="items-center justify-center h-full">
-          <div className="text-xl font-semibold text-center mt-8">
+          <div className="text-lead font-semibold text-center mt-8">
             {t('userpage.accountSuspended', 'This account has been suspended.')}
           </div>
         </Col>
@@ -311,7 +311,7 @@ function UserPageInner(props: ActiveUserPageProps) {
     return (
       <PageBase trackPageView={'user page'} className={'relative p-2 sm:pt-0'}>
         <Col className="items-center justify-center h-full">
-          <div className="text-xl font-semibold text-center mt-8">
+          <div className="text-lead font-semibold text-center mt-8">
             {t('userpage.profileDisabled', 'This member has paused their profile.')}
           </div>
         </Col>

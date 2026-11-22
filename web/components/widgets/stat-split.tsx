@@ -1,8 +1,8 @@
-import clsx from 'clsx'
 import {ComponentType, SVGProps} from 'react'
 import {StatBaseNote} from 'web/components/widgets/stat-base-note'
 import {surface} from 'web/components/widgets/surface'
 import {useEnterOnce} from 'web/hooks/use-enter-once'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The two "few-valued" splits on /stats — gender and age — each drawn so it can be read without a
@@ -44,10 +44,10 @@ export type SplitSegment = {
 function StatHeader({title, icon: Icon}: {title: string; icon: IconType}) {
   return (
     <div className="mb-4 flex items-center gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-100 ring-1 ring-primary-200">
-        <Icon className="h-[18px] w-[18px] text-primary-700" strokeWidth={1.8} />
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-field bg-accent-soft ring-1 ring-accent/30">
+        <Icon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
       </div>
-      <h3 className="min-w-0 text-sm font-bold leading-tight text-ink-900">{title}</h3>
+      <h3 className="min-w-0 text-small font-bold leading-tight text-fg">{title}</h3>
     </div>
   )
 }
@@ -74,7 +74,7 @@ export function StatSplitBar({
   const animate = state === 'entered'
 
   return (
-    <div className={clsx(surface, 'flex h-full flex-col p-5 sm:p-6')}>
+    <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
       <StatHeader title={title} icon={icon} />
 
       {/* Centred in whatever height the neighbouring card gives the row. */}
@@ -93,13 +93,13 @@ export function StatSplitBar({
             return (
               <div
                 key={s.label}
-                className={clsx('flex min-w-[6px] items-center overflow-hidden pl-3', s.fillClass)}
+                className={cn('flex min-w-1.5 items-center overflow-hidden pl-3', s.fillClass)}
                 style={{flex: `${s.value} 1 0%`}}
               >
                 {share >= MIN_SHARE_FOR_INSIDE_LABEL && (
                   <span
-                    className={clsx(
-                      'text-xl font-black leading-none tabular-nums sm:text-2xl/8',
+                    className={cn(
+                      'text-lead font-black leading-none tabular-nums sm:text-title/8',
                       s.textClass,
                     )}
                   >
@@ -134,16 +134,16 @@ export function StatSplitBar({
             return (
               <div
                 key={s.label}
-                className={clsx('whitespace-nowrap', hugRight ? 'pl-3 text-right' : 'pr-3')}
+                className={cn('whitespace-nowrap', hugRight ? 'pl-3 text-right' : 'pr-3')}
                 style={{
                   flex: `0 ${yieldsToNext ? 1000 : 1} ${share * 100}%`,
                   minWidth: 'max-content',
                 }}
               >
-                <div className="text-[13px] leading-tight text-ink-700">
+                <div className="text-small leading-tight text-fg-muted">
                   {s.label}
                   {!inside && (
-                    <span className="ml-1.5 font-bold tabular-nums text-ink-900">
+                    <span className="ml-1.5 font-bold tabular-nums text-fg">
                       {Math.round(share * 100)}%
                     </span>
                   )}
@@ -187,16 +187,16 @@ export function StatColumns({
   const animate = state === 'entered'
 
   return (
-    <div className={clsx(surface, 'flex h-full flex-col p-5 sm:p-6')}>
+    <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
       <StatHeader title={title} icon={icon} />
 
-      <div ref={ref} className="flex h-40 items-stretch gap-2 border-b border-canvas-200 sm:gap-3">
+      <div ref={ref} className="flex h-40 items-stretch gap-2 border-b border-line sm:gap-3">
         {columns.map((c, i) => {
           const delay = i * 80
           return (
             <div key={c.label} className="flex min-w-0 flex-1 flex-col justify-end">
               <span
-                className="mb-1.5 text-center text-base font-black leading-none tabular-nums text-ink-900 sm:text-lg/7"
+                className="mb-1.5 text-center text-body font-black leading-none tabular-nums text-fg sm:text-lead/7"
                 style={{
                   opacity: before ? 0 : 1,
                   transition: animate ? `opacity 400ms ${EASE} ${delay + 300}ms` : undefined,
@@ -207,9 +207,9 @@ export function StatColumns({
               {/* The peak is the one thing the eye should land on first, so it alone is at full
                   strength; the rest step back rather than taking colours of their own. */}
               <div
-                className={clsx(
-                  'min-h-[2px] origin-bottom rounded-t-lg',
-                  c.value === max ? 'bg-cta' : 'bg-cta/45',
+                className={cn(
+                  'min-h-0.5 origin-bottom rounded-t-field',
+                  c.value === max ? 'bg-primary' : 'bg-primary/45',
                 )}
                 style={{
                   height: `calc((100% - ${FIGURE_ROOM_PX}px) * ${c.value / max})`,
@@ -223,7 +223,7 @@ export function StatColumns({
       </div>
       <div className="mt-2 flex gap-2 sm:gap-3">
         {columns.map((c) => (
-          <div key={c.label} className="min-w-0 flex-1 text-center text-[13px] text-ink-700">
+          <div key={c.label} className="min-w-0 flex-1 text-center text-small text-fg-muted">
             {c.label}
           </div>
         ))}

@@ -1,5 +1,4 @@
 import {ChevronLeftIcon, ChevronRightIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {range} from 'lodash'
 import {usePathname} from 'next/navigation'
 import {useRouter} from 'next/router'
@@ -7,6 +6,7 @@ import {useEffect} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {LoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {useDefinedSearchParams} from 'web/hooks/use-defined-search-params'
+import {cn} from 'web/lib/util/cn'
 
 import {Row} from '../layout/row'
 import {Spacer} from '../layout/spacer'
@@ -25,13 +25,13 @@ export function PaginationNextPrev(props: {
   return (
     <Row
       aria-label="Pagination"
-      className={clsx(className, 'flex-1 justify-between gap-2 sm:justify-end')}
+      className={cn('flex-1 justify-between gap-2 sm:justify-end', className)}
     >
-      <button className={buttonClass('lg', 'gray-outline')} onClick={getPrev} disabled={isStart}>
+      <button className={buttonClass('lg', 'secondary')} onClick={getPrev} disabled={isStart}>
         Previous
       </button>
       <button
-        className={buttonClass('lg', 'gray-outline')}
+        className={buttonClass('lg', 'secondary')}
         onClick={getNext}
         disabled={isEnd && (isLoading || isComplete)}
       >
@@ -77,7 +77,7 @@ export function Pagination(props: {
   const pageNumbers = getPageNumbers(maxPage, page)
   return (
     <nav
-      className={clsx('flex w-full items-center bg-inherit pb-4 pt-2', className)}
+      className={cn('flex w-full items-center bg-inherit pb-4 pt-2', className)}
       aria-label="Pagination"
     >
       <Row className="mx-auto gap-4">
@@ -111,15 +111,15 @@ export function PaginationArrow(props: {
   return (
     <div
       onClick={onClick}
-      className={clsx(
-        'select-none rounded-lg transition-colors',
+      className={cn(
+        'select-none rounded-field transition-colors',
         disabled
-          ? 'text-ink-200 pointer-events-none'
-          : 'hover:bg-ink-100 text-primary-700 cursor-pointer',
+          ? 'text-fg-inverse pointer-events-none'
+          : 'hover:bg-surface text-accent-fg cursor-pointer',
       )}
     >
-      {nextOrPrev === 'prev' && <ChevronLeftIcon className="h-[24px] w-[24px]" />}
-      {nextOrPrev === 'next' && <ChevronRightIcon className="h-[24px] w-[24px]" />}
+      {nextOrPrev === 'prev' && <ChevronLeftIcon className="size-icon-lg" />}
+      {nextOrPrev === 'next' && <ChevronRightIcon className="size-icon-lg" />}
     </div>
   )
 }
@@ -131,14 +131,14 @@ export function PageNumbers(props: {
 }) {
   const {pageNumber, setPage, page} = props
   if (pageNumber === PAGE_ELLIPSES || typeof pageNumber === 'string') {
-    return <div className="text-ink-600 select-none">{PAGE_ELLIPSES}</div>
+    return <div className="text-fg-muted select-none">{PAGE_ELLIPSES}</div>
   }
   return (
     <button
       onClick={() => setPage(pageNumber)}
-      className={clsx(
-        'select-none rounded-lg px-2',
-        page === pageNumber ? 'bg-primary-200 text-primary-700' : 'text-ink-600 hover:bg-ink-100',
+      className={cn(
+        'select-none rounded-field px-2',
+        page === pageNumber ? 'bg-accent-soft text-accent-fg' : 'text-fg-muted hover:bg-surface',
       )}
     >
       {pageNumber + 1}

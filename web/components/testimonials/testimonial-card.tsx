@@ -1,9 +1,9 @@
 import {HeartIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {PublicTestimonial} from 'common/testimonials/testimonials'
 import Link from 'next/link'
 import {ReactNode} from 'react'
 import {useLocale, useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {Avatar} from '../widgets/avatar'
 import {RatingStars} from './rating-stars'
@@ -20,7 +20,7 @@ function MonthYear({iso}: {iso: string}) {
   // Month and year, never a day. A testimonial is not a status update, and an exact date invites the
   // reader to work out how long ago it was instead of reading it.
   return (
-    <time dateTime={iso} className="text-ink-400 text-xs">
+    <time dateTime={iso} className="text-fg-subtle text-caption">
       {new Date(iso).toLocaleDateString(locale, {month: 'long', year: 'numeric'})}
     </time>
   )
@@ -29,8 +29,8 @@ function MonthYear({iso}: {iso: string}) {
 export function FoundSomeoneBadge() {
   const t = useT()
   return (
-    <span className="bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold">
-      <HeartIcon className="h-3 w-3" aria-hidden />
+    <span className="bg-accent-soft text-accent-fg dark:bg-surface-inverse/40 dark:text-accent inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-semibold">
+      <HeartIcon className="size-icon-xs" aria-hidden />
       {t('testimonials.badge.found_someone', 'Found someone on Compass')}
     </span>
   )
@@ -60,16 +60,13 @@ export function TestimonialCard({
 
   return (
     <figure
-      className={clsx(
-        'break-inside-avoid rounded-2xl p-6 transition-shadow duration-200',
+      className={cn(
+        'break-inside-avoid rounded-card p-6 transition-shadow duration-200',
         // The quiet card and the warm one differ by ring and tint only — same radius, same padding, same
         // type. A second card shape would read as a different kind of content rather than a highlight.
         featured
-          ? 'from-primary-50 ring-primary-300/70 dark:from-primary-900/20 dark:ring-primary-700/50 bg-linear-to-br to-canvas-50 ring-1'
-          : 'bg-canvas-50 ring-canvas-200/70 ring-1',
-        'shadow-[0_1px_2px_rgb(44_36_22/0.04),0_12px_32px_-20px_rgb(44_36_22/0.30)]',
-        'dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]',
-        'hover:shadow-[0_2px_4px_rgb(44_36_22/0.05),0_22px_48px_-24px_rgb(44_36_22/0.45)]',
+          ? 'from-accent-soft ring-focus/70 dark:from-surface-inverse/20 dark:ring-accent/50 bg-linear-to-br to-surface ring-1'
+          : 'bg-surface ring-line/70 ring-1',
         className,
       )}
     >
@@ -82,22 +79,22 @@ export function TestimonialCard({
       {rating !== null && <RatingStars rating={rating} className="mb-3" />}
 
       {headline && (
-        <div className="text-ink-900 mb-2 text-base font-semibold leading-snug">{headline}</div>
+        <div className="text-fg mb-2 text-body font-semibold leading-snug">{headline}</div>
       )}
 
-      <blockquote className="text-ink-800 relative text-[15px] leading-relaxed">
+      <blockquote className="text-fg relative text-body leading-relaxed">
         {/* Decorative only — the real quotation is the <blockquote>, and a screen reader announcing a
             stray glyph before every card is noise. */}
         <span
           aria-hidden
-          className="text-primary-500/15 pointer-events-none absolute -left-1 -top-6 select-none font-serif text-6xl leading-none"
+          className="text-accent/15 pointer-events-none absolute -left-1 -top-6 select-none font-serif text-display leading-none"
         >
           &ldquo;
         </span>
         <p className="relative whitespace-pre-line">{body}</p>
       </blockquote>
 
-      <figcaption className="border-canvas-200/70 mt-5 flex items-center gap-3 border-t pt-4">
+      <figcaption className="border-line/70 mt-5 flex items-center gap-3 border-t pt-4">
         {author ? (
           <>
             <Avatar
@@ -107,9 +104,9 @@ export function TestimonialCard({
               noLink={!author.username}
             />
             <div className="min-w-0 flex-1">
-              <div className="text-ink-900 truncate text-sm font-medium">
+              <div className="text-fg truncate text-small font-medium">
                 {author.username ? (
-                  <Link href={`/${author.username}`} className="hover:text-primary-700">
+                  <Link href={`/${author.username}`} className="hover:text-accent-fg">
                     {author.name}
                   </Link>
                 ) : (
@@ -121,11 +118,11 @@ export function TestimonialCard({
           </>
         ) : (
           <>
-            <div className="bg-canvas-100 text-ink-400 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
+            <div className="bg-page text-fg-subtle flex size-8 shrink-0 items-center justify-center rounded-full text-caption font-semibold">
               ?
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-ink-500 truncate text-sm font-medium italic">
+              <div className="text-fg-subtle truncate text-small font-medium italic">
                 {t('testimonials.anonymous', 'A member, anonymously')}
               </div>
               <MonthYear iso={createdTime} />

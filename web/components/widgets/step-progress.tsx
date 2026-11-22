@@ -1,6 +1,6 @@
-import clsx from 'clsx'
 import {ReactNode} from 'react'
 import {eyebrow} from 'web/components/widgets/surface'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Segmented progress for the multi-step flows (`/onboarding`, `/signup`).
@@ -31,7 +31,7 @@ export function StepProgress({
   className?: string
 }) {
   return (
-    <div className={clsx('w-full', className)}>
+    <div className={cn('w-full', className)}>
       <div
         className="flex items-center gap-1.5"
         role="progressbar"
@@ -45,14 +45,14 @@ export function StepProgress({
         {Array.from({length: total}, (_, i) => (
           <div
             key={i}
-            className={clsx(
+            className={cn(
               'h-1 flex-1 rounded-full transition-colors duration-300 ease-out',
-              i < current ? 'bg-cta' : 'bg-canvas-200',
+              i < current ? 'bg-primary' : 'bg-surface-sunken',
             )}
           />
         ))}
       </div>
-      {label && <p className={clsx(eyebrow, 'text-ink-700 mt-3')}>{label}</p>}
+      {label && <p className={cn(eyebrow, 'text-fg-muted mt-3')}>{label}</p>}
     </div>
   )
 }

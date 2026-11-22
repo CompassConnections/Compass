@@ -10,7 +10,6 @@ import {TextSelection} from '@tiptap/pm/state'
 import type {Content, JSONContent} from '@tiptap/react'
 import {Editor, EditorContent, Extensions, mergeAttributes, useEditor} from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import clsx from 'clsx'
 import {richTextToString} from 'common/util/parse'
 import Iframe from 'common/util/tiptap-iframe'
 import {debounce} from 'lodash'
@@ -18,6 +17,7 @@ import {createElement, ReactNode, useCallback, useEffect, useMemo, useRef, useSt
 import {CustomLink} from 'web/components/links'
 import {MediaModal} from 'web/components/media-modal'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
+import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
 
 import {DEFAULT_PROTOCOL, SyncAutolink} from '../editor/autolink'
@@ -100,7 +100,7 @@ export const IMAGE_NODE_CLASS = 'image'
  * own line no matter how the `.image` wrapper inside it is displayed.
  */
 const imageRunClass = (size: 'sm' | 'md' | 'lg') =>
-  clsx(
+  cn(
     '[&_.node-image]:my-0 [&_.node-image]:inline-block [&_.node-image]:align-top',
     '[&_.image]:my-0 [&_.image]:mb-1 [&_.image]:mr-1 [&_.image]:inline-block [&_.image]:align-top',
     '[&_.image>button]:cursor-pointer',
@@ -111,9 +111,9 @@ const imageRunClass = (size: 'sm' | 'md' | 'lg') =>
   )
 
 const proseClass = (size: 'sm' | 'md' | 'lg') =>
-  clsx(
+  cn(
     'prose dark:prose-invert max-w-none leading-relaxed',
-    'prose-a:text-primary-700 prose-a:no-underline',
+    'prose-a:text-accent-fg prose-a:no-underline',
     // `prose-base`, not `text-md` — the latter is not a Tailwind class and silently did nothing.
     // Sizing here has to go through the typography size modifiers: the plugin sets font-size on this
     // element itself, so a `text-*` class collides with it at equal specificity.
@@ -127,9 +127,9 @@ const proseClass = (size: 'sm' | 'md' | 'lg') =>
     'prose-li:[&>p]:my-0',
     // Headings sit a notch below full contrast: `ink-900` renders near-white in dark mode, which
     // read as harsh against the body text around it.
-    'prose-h1:text-primary-900 prose-h2:text-primary-900 prose-h3:text-primary-900',
-    'prose-strong:font-bold prose-strong:text-ink-700',
-    'text-ink-600 prose-blockquote:text-teal-700 ',
+    'prose-h1:text-fg prose-h2:text-fg prose-h3:text-fg',
+    'prose-strong:font-bold prose-strong:text-fg-muted',
+    'text-fg-muted prose-blockquote:text-success-fg ',
     'break-anywhere',
     imageRunClass(size),
   )
@@ -180,13 +180,13 @@ export function useTextEditor(props: {
 
   const getEditorProps = () => ({
     attributes: {
-      class: clsx(
+      class: cn(
         proseClass(size),
         'outline-hidden py-[.5em] px-4',
         'prose-img:select-auto',
         // Image sizing and the side-by-side flow come from `proseClass` above, so the editor and the
         // read-only rendering can't drift apart.
-        '[&_.ProseMirror-selectednode]:outline-dotted **:outline-primary-300', // selected img, embeds
+        '[&_.ProseMirror-selectednode]:outline-dotted **:outline-focus', // selected img, embeds
         'dark:[&_.ProseMirror-gapcursor]:after:border-white', // gap cursor
         className,
       ),
@@ -229,7 +229,7 @@ export function useTextEditor(props: {
       Placeholder.configure({
         placeholder,
         emptyEditorClass:
-          'before:content-[attr(data-placeholder)] before:text-ink-1000/40 before:text-sm before:float-left before:h-0 cursor-text',
+          'before:content-[attr(data-placeholder)] before:text-fg/40 before:text-small before:float-left before:h-0 cursor-text',
       }),
       CharacterCount.configure({limit: max}),
       ...(props.extensions ?? []),
@@ -558,8 +558,8 @@ export function TextEditor(props: {
   return (
     // matches input styling
     <div
-      className={clsx(
-        'border-primary-300 bg-canvas-50 focus-within:border-primary-500 focus-within:ring-primary-500 w-full overflow-hidden rounded-lg border shadow-xs transition-colors focus-within:ring-1',
+      className={cn(
+        'border-accent bg-surface focus-within:border-accent focus-within:ring-focus w-full overflow-hidden rounded-field border shadow-xs transition-colors focus-within:ring-1',
         className,
       )}
     >
@@ -567,7 +567,7 @@ export function TextEditor(props: {
       {toolbar === 'minimal' && <FloatingFormatMenu editor={editor} />}
       <div
         ref={contentRef}
-        className={clsx('overflow-auto', overscrollContain && 'overscroll-contain', maxHeight)}
+        className={cn('overflow-auto', overscrollContain && 'overscroll-contain', maxHeight)}
       >
         <EditorContent editor={editor} onBlur={onBlur} onChange={onChange} />
       </div>
@@ -613,7 +613,7 @@ function RichContent(props: {
   return (
     <>
       <div
-        className={clsx(
+        className={cn(
           'ProseMirror custom-link',
           className,
           proseClass(size),
@@ -653,7 +653,7 @@ function renderTopLevel(node: JSONContent, key: number, ctx: RenderCtx): ReactNo
 
   const footnote = ctx.footnotes?.byLabel[label]
   return (
-    <div key={key} id={footnoteDefId(label)} className="scroll-mt-24 rounded-sm">
+    <div key={key} id={footnoteDefId(label)} className="scroll-mt-24 rounded-detail">
       {footnote?.aliases.map((alias) => (
         <span key={alias} id={alias} className="block scroll-mt-24" />
       ))}
@@ -822,7 +822,7 @@ export function Content(props: {
   const {className, size = 'md', content} = props
   return typeof content === 'string' ? (
     <Linkify
-      className={clsx('whitespace-pre-line', proseClass(size), className)}
+      className={cn('whitespace-pre-line', proseClass(size), className)}
       text={content || ''}
     />
   ) : (

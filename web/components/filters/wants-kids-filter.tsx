@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {FilterFields} from 'common/filters'
 import {
   WANTS_KIDS_MAX_STRENGTH,
@@ -8,6 +7,7 @@ import {
 } from 'common/wants-kids'
 import {RangeSlider} from 'web/components/widgets/slider'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * A band over the five answers to "I would like to have kids" rather than a single value.
@@ -39,7 +39,7 @@ export function WantsKidsFilterText(props: {
 
   if (noMin && noMax) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {t('filter.label.wants_kids_range', 'Desire for kids')}
       </span>
     )
@@ -53,7 +53,7 @@ export function WantsKidsFilterText(props: {
 
   return (
     <span className="font-semibold">
-      <span className={clsx(highlightedClass)}>
+      <span className={cn(highlightedClass)}>
         {low === high ? answer(low) : `${answer(low)} - ${answer(high)}`}
       </span>
     </span>

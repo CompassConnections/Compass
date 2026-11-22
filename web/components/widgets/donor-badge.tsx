@@ -1,7 +1,7 @@
 import {HeartIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {formatDonationAmount} from 'common/donations'
 import {useLocale, useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {Tooltip} from './tooltip'
 
@@ -38,13 +38,13 @@ export function DonorBadge(props: {
       className="inline-flex shrink-0 align-middle"
     >
       <span
-        className={clsx(
-          'bg-primary-100 text-primary-900 ring-primary-300 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide ring-1',
+        className={cn(
+          'bg-accent-soft text-fg ring-focus inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-caption font-semibold uppercase leading-none tracking-wide ring-1',
           className,
         )}
         data-testid="donor-badge"
       >
-        <HeartIcon className="text-primary-700 h-3 w-3" aria-hidden="true" />
+        <HeartIcon className="text-accent-fg size-icon-xs" aria-hidden="true" />
         {compact ? (
           <span className="tabular-nums">{amount}</span>
         ) : (

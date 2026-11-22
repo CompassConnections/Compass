@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {ShipData} from 'common/api/profile-types'
 import {Profile} from 'common/profiles/profile'
 import {User} from 'common/user'
@@ -13,6 +12,7 @@ import {UserLink} from 'web/components/widgets/user-link'
 import {useProfileByUserId} from 'web/hooks/use-profile'
 import {useUser} from 'web/hooks/use-user'
 import {useUserById} from 'web/hooks/use-user-supabase'
+import {cn} from 'web/lib/util/cn'
 import {hasShipped} from 'web/lib/util/ship-util'
 
 import {MatchAvatars} from '../matches/match-avatars'
@@ -57,7 +57,7 @@ export const ShipsList = (props: {
           })}
         </Carousel>
       ) : (
-        <div className="text-ink-500">None</div>
+        <div className="text-fg-subtle">None</div>
       )}
     </Col>
   )
@@ -82,25 +82,25 @@ const ShipsTargetDisplay = (props: {
   return (
     <>
       <button
-        className={clsx(className, 'group flex flex-col items-center gap-1')}
+        className={cn('group flex flex-col items-center gap-1', className)}
         onClick={() => setOpen(!open)}
       >
         <UserAvatar className="-ml-1 first:ml-0" userId={targetId} />
-        <div className="text-ink-500 group-hover:underline group-active:underline">
+        <div className="text-fg-subtle group-hover:underline group-active:underline">
           x {ships.length}
         </div>
       </button>
 
       {open && (
         <Modal open={open} setOpen={setOpen}>
-          <Col className={clsx(MODAL_CLASS, 'relative')}>
+          <Col className={cn(MODAL_CLASS, 'relative')}>
             {targetProfile && targetUser && (
               <>
                 <MatchAvatars
                   profileProfile={profileProfile}
                   matchedProfile={{...targetProfile, user: targetUser}}
                 />
-                <Row className="w-full items-baseline justify-stretch gap-2 text-lg font-semibold">
+                <Row className="w-full items-baseline justify-stretch gap-2 text-lead font-semibold">
                   <Row className="flex-1 justify-end">
                     <UserLink hideBadge user={profileProfile.user} noLink />
                   </Row>
@@ -112,7 +112,7 @@ const ShipsTargetDisplay = (props: {
               </>
             )}
             <Col className="gap-2 self-start">
-              <div className="text-ink-600 text-lg font-semibold">
+              <div className="text-fg-muted text-lead font-semibold">
                 Shipping them ({ships.length})
               </div>
               <Col className="gap-2">
@@ -124,7 +124,7 @@ const ShipsTargetDisplay = (props: {
             {currentUser &&
               profileProfile.user_id !== currentUser?.id &&
               targetId !== currentUser?.id && (
-                <Row className="sticky bottom-[70px] right-0 mr-1 self-end lg:bottom-6">
+                <Row className="sticky bottom-17.5 right-0 mr-1 self-end lg:bottom-6">
                   <ShipButton
                     shipped={shipped}
                     targetId1={profileProfile.user_id}
@@ -157,7 +157,7 @@ const UserInfoRow = (props: {userId: string; className?: string}) => {
   const profile = useProfileByUserId(userId)
 
   return (
-    <Row className={clsx(className, 'items-center gap-2')}>
+    <Row className={cn('items-center gap-2', className)}>
       {!profile || !profile.pinned_url ? (
         <EmptyAvatar size={10} />
       ) : (

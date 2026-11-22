@@ -1,5 +1,4 @@
 import {JSONContent} from '@tiptap/core'
-import clsx from 'clsx'
 import {INVERTED_DIET_CHOICES, INVERTED_LANGUAGE_CHOICES} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {formatFilters, locationType} from 'common/filters-format'
@@ -47,9 +46,9 @@ import {useChoicesContext} from 'web/hooks/use-choices'
 import {ColumnCountOptions, useColumnCount} from 'web/hooks/use-column-count'
 import {useLongPressReveal} from 'web/hooks/use-long-press-reveal'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
-import {isDark, useTheme} from 'web/hooks/use-theme'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {capitalizePure} from 'web/lib/util/time'
 
 import {Col} from './layout/col'
@@ -132,11 +131,11 @@ const CARD_SIZE_CONFIG: Record<CardSize, CardSizeConfig> = {
     ringPx: 30,
     padding: 'px-3.5 py-3',
     gap: 'gap-2',
-    nameClass: 'text-base',
-    metaClass: 'text-xs',
-    headlineClass: 'text-sm',
-    bioClass: 'text-[13px]',
-    keywordClass: 'text-[11px] px-2 py-0.5',
+    nameClass: 'text-body',
+    metaClass: 'text-caption',
+    headlineClass: 'text-small',
+    bioClass: 'text-small',
+    keywordClass: 'text-caption px-2 py-0.5',
     textWidthClass: '',
     detailRail: false,
     headlineCharsPerLine: 52,
@@ -151,11 +150,11 @@ const CARD_SIZE_CONFIG: Record<CardSize, CardSizeConfig> = {
     ringPx: 34,
     padding: 'px-4 py-3.5',
     gap: 'gap-2.5',
-    nameClass: 'text-lg',
-    metaClass: 'text-sm',
-    headlineClass: 'text-base',
-    bioClass: 'text-sm',
-    keywordClass: 'text-xs px-2.5 py-0.5',
+    nameClass: 'text-lead',
+    metaClass: 'text-small',
+    headlineClass: 'text-body',
+    bioClass: 'text-small',
+    keywordClass: 'text-caption px-2.5 py-0.5',
     textWidthClass: '',
     detailRail: false,
     headlineCharsPerLine: 66,
@@ -170,11 +169,11 @@ const CARD_SIZE_CONFIG: Record<CardSize, CardSizeConfig> = {
     ringPx: 42,
     padding: 'px-5 py-4',
     gap: 'gap-3',
-    nameClass: 'text-xl',
-    metaClass: 'text-sm',
-    headlineClass: 'text-lg',
-    bioClass: 'text-base',
-    keywordClass: 'text-sm px-3 py-1',
+    nameClass: 'text-lead',
+    metaClass: 'text-small',
+    headlineClass: 'text-lead',
+    bioClass: 'text-body',
+    keywordClass: 'text-small px-3 py-1',
     textWidthClass: 'max-w-3xl',
     detailRail: true,
     headlineCharsPerLine: 78,
@@ -216,45 +215,45 @@ export function ProfileGridSkeleton(props: {
   const card = (i: number) => (
     <div
       key={i}
-      className={clsx(
-        'rounded-xl border border-canvas-300 bg-canvas-50 animate-pulse space-y-3',
+      className={cn(
+        'rounded-card border border-line bg-surface animate-pulse space-y-3',
         config.padding,
       )}
     >
       <div className="flex flex-row items-center gap-3">
         <div
-          className="shrink-0 rounded-full bg-canvas-200"
+          className="shrink-0 rounded-full bg-surface-sunken"
           style={{height: config.avatarPx, width: config.avatarPx}}
         />
         <div className="flex-1 space-y-2">
           {/* name */}
-          <div className="h-4 bg-canvas-200 rounded-sm w-2/5" />
+          <div className="h-4 bg-surface-sunken rounded-detail w-2/5" />
           {/* location */}
-          <div className="h-3 bg-canvas-200 rounded-sm w-1/3" />
+          <div className="h-3 bg-surface-sunken rounded-detail w-1/3" />
         </div>
         {/* compatibility ring */}
         <div
-          className="shrink-0 rounded-full bg-canvas-200"
+          className="shrink-0 rounded-full bg-surface-sunken"
           style={{height: config.ringPx, width: config.ringPx}}
         />
       </div>
       {/* headline */}
-      <div className="h-4 bg-canvas-200 rounded-sm w-4/5" />
+      <div className="h-4 bg-surface-sunken rounded-detail w-4/5" />
       {/* bio lines */}
       <div className="space-y-1.5">
         {Array.from({length: bioLines[i % bioLines.length]}).map((_, j) => (
           <div
             key={j}
-            className="h-3 bg-canvas-200 rounded-sm"
+            className="h-3 bg-surface-sunken rounded-detail"
             style={{width: `${95 - j * 12}%`}}
           />
         ))}
       </div>
       {/* keyword pills */}
       <div className="flex gap-2 pt-1">
-        <div className="h-6 bg-canvas-200 rounded-full w-16" />
-        <div className="h-6 bg-canvas-200 rounded-full w-20" />
-        <div className="h-6 bg-canvas-200 rounded-full w-14" />
+        <div className="h-6 bg-surface-sunken rounded-full w-16" />
+        <div className="h-6 bg-surface-sunken rounded-full w-20" />
+        <div className="h-6 bg-surface-sunken rounded-full w-14" />
       </div>
     </div>
   )
@@ -263,7 +262,7 @@ export function ProfileGridSkeleton(props: {
     return (
       <div
         ref={gridRef}
-        className={clsx('grid items-stretch gap-4 py-4', className)}
+        className={cn('grid items-stretch gap-4 py-4', className)}
         style={{gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`}}
       >
         {Array.from({length: count}).map((_, i) => card(i))}
@@ -272,7 +271,7 @@ export function ProfileGridSkeleton(props: {
   }
 
   return (
-    <div ref={gridRef} className={clsx('flex items-start gap-4 py-4', className)}>
+    <div ref={gridRef} className={cn('flex items-start gap-4 py-4', className)}>
       {Array.from({length: columnCount}).map((_, columnIndex) => (
         <Col key={columnIndex} className="min-w-0 flex-1 gap-4">
           {Array.from({length: count})
@@ -419,7 +418,7 @@ export const ProfileGrid = (props: {
         // the shorter ones end in empty space. Tidier than masonry, at that cost.
         <div
           ref={gridRef}
-          className={clsx(
+          className={cn(
             'grid auto-rows-fr items-stretch gap-4 py-4',
             isReloading && 'animate-pulse opacity-80',
           )}
@@ -430,7 +429,7 @@ export const ProfileGrid = (props: {
       ) : (
         <div
           ref={gridRef}
-          className={clsx('flex items-start gap-4 py-4', isReloading && 'animate-pulse opacity-80')}
+          className={cn('flex items-start gap-4 py-4', isReloading && 'animate-pulse opacity-80')}
         >
           {columns.map((column, columnIndex) => (
             <Col key={columnIndex} className="min-w-0 flex-1 gap-4">
@@ -455,7 +454,7 @@ export const ProfileGrid = (props: {
         other_profiles.length > 0 && (
           <Row className="justify-center py-6">
             <Button
-              color="gray-outline"
+              color="secondary"
               size="lg"
               className="rounded-full! px-8"
               onClick={() => loadMore()}
@@ -468,15 +467,15 @@ export const ProfileGrid = (props: {
 
       {reachedEnd && !isLoadingMore && !isReloading && other_profiles.length > 0 && (
         <Col
-          className="items-center gap-2 border-t border-canvas-200 px-4 pb-12 pt-8 text-center"
+          className="items-center gap-2 border-t border-line px-4 pb-12 pt-8 text-center"
           data-testid="people-grid-end"
         >
-          <CheckCircle2 className="h-6 w-6 text-ink-400" />
-          <p className="font-medium text-ink-900">
+          <CheckCircle2 className="size-icon-lg text-fg-subtle" />
+          <p className="font-medium text-fg">
             {t('profile_grid.end_title', "You've seen everyone matching this search")}
           </p>
-          {isRadiusNarrow && <p className="max-w-sm text-sm text-ink-600">{relaxRadiusHint}</p>}
-          <p className="max-w-sm text-sm text-ink-500">
+          {isRadiusNarrow && <p className="max-w-sm text-small text-fg-muted">{relaxRadiusHint}</p>}
+          <p className="max-w-sm text-small text-fg-subtle">
             {t(
               'profile_grid.end_hint',
               'Loosen a filter to see more people, or get notified when someone new matches.',
@@ -489,7 +488,7 @@ export const ProfileGrid = (props: {
             refreshBookmarkedSearches={refreshBookmarkedSearches}
             editingSavedSearchId={editingSavedSearchId}
             onSaved={onSavedSearch}
-            color="gray-outline"
+            color="secondary"
             size="sm"
             className="mt-1"
           />
@@ -505,13 +504,13 @@ export const ProfileGrid = (props: {
         !isReloading &&
         other_profiles.length === 0 && (
           <Col className="items-center gap-3 py-16 px-4 text-center">
-            <div className="rounded-full bg-canvas-200 p-4">
-              <SearchX className="h-7 w-7 text-ink-400" />
+            <div className="rounded-full bg-surface-sunken p-4">
+              <SearchX className="size-icon-lg text-fg-subtle" />
             </div>
-            <p className="text-lg font-medium text-ink-900">
+            <p className="text-lead font-medium text-fg">
               {t('profile_grid.no_profiles', 'No profiles found')}
             </p>
-            <p className="max-w-md text-ink-600">
+            <p className="max-w-md text-fg-muted">
               {relaxableSummary.length > 0
                 ? t(
                     'profile_grid.relax_refinements',
@@ -522,17 +521,17 @@ export const ProfileGrid = (props: {
                     'Your search may be too narrow. Try a wider age range or a larger area.',
                   )}
             </p>
-            {isRadiusNarrow && <p className="max-w-md text-ink-600">{relaxRadiusHint}</p>}
+            {isRadiusNarrow && <p className="max-w-md text-fg-muted">{relaxRadiusHint}</p>}
             {relaxableSummary.length > 0 && (
               <Col className="mt-1 max-w-md gap-2 items-center">
-                <div className="text-xs uppercase tracking-wide text-ink-400">
+                <div className="text-caption uppercase tracking-wide text-fg-subtle">
                   {t('profile_grid.try_removing', 'Try removing')}
                 </div>
                 <Row className="flex-wrap justify-center gap-1.5">
                   {relaxableSummary.map((entry) => (
                     <span
                       key={entry}
-                      className="rounded-full border border-dashed border-primary-300 bg-primary-50 px-2.5 py-1 text-xs text-primary-700"
+                      className="rounded-full border border-dashed border-accent bg-accent-soft px-2.5 py-1 text-caption text-accent-fg"
                     >
                       {entry}
                     </span>
@@ -542,7 +541,7 @@ export const ProfileGrid = (props: {
             )}
             {coreSummary.length > 0 && (
               <Col className="mt-1 max-w-md gap-2 items-center">
-                <div className="text-xs uppercase tracking-wide text-ink-400">
+                <div className="text-caption uppercase tracking-wide text-fg-subtle">
                   {relaxableSummary.length > 0
                     ? t('profile_grid.rest_of_search', 'Rest of your search')
                     : t('profile_grid.searched_for', 'Your search')}
@@ -551,7 +550,7 @@ export const ProfileGrid = (props: {
                   {coreSummary.map((entry) => (
                     <span
                       key={entry}
-                      className="rounded-full border border-canvas-200 bg-canvas-0 px-2.5 py-1 text-xs text-ink-700"
+                      className="rounded-full border border-line bg-surface px-2.5 py-1 text-caption text-fg-muted"
                     >
                       {entry}
                     </span>
@@ -566,11 +565,11 @@ export const ProfileGrid = (props: {
               refreshBookmarkedSearches={refreshBookmarkedSearches}
               editingSavedSearchId={editingSavedSearchId}
               onSaved={onSavedSearch}
-              color="cta"
+              color="primary"
               size="lg"
               className="mt-1"
             />
-            <p className="max-w-sm text-ink-500">
+            <p className="max-w-sm text-fg-subtle">
               {t(
                 'profile_grid.notification_cta',
                 "We'll notify you as soon as someone new matches your search.",
@@ -599,12 +598,12 @@ function ProfileDetailRail(props: {profile: Profile; className?: string}) {
     seekingText && {
       key: 'seeking',
       testid: 'people-profile-seeking',
-      icon: <PiMagnifyingGlassBold className="h-4 w-4" />,
+      icon: <PiMagnifyingGlassBold className="size-icon-sm" />,
       text: seekingText,
     },
     profile.occupation_title && {
       key: 'occupation',
-      icon: <Briefcase className="h-4 w-4" />,
+      icon: <Briefcase className="size-icon-sm" />,
       text: profile.occupation_title,
     },
     // `interests_names` travels with the profile and is aligned index-for-index with `interests`;
@@ -612,7 +611,7 @@ function ProfileDetailRail(props: {profile: Profile; className?: string}) {
     // Either way an unresolvable id is dropped rather than printed as a bare number.
     !!profile.interests?.length && {
       key: 'interests',
-      icon: <Sparkles className="h-4 w-4" />,
+      icon: <Sparkles className="size-icon-sm" />,
       text: profile.interests
         .slice(0, 5)
         .map((id, i) => profile.interests_names?.[i] ?? choicesIdsToLabels['interests'][id])
@@ -621,7 +620,7 @@ function ProfileDetailRail(props: {profile: Profile; className?: string}) {
     },
     !!profile.causes?.length && {
       key: 'causes',
-      icon: <HandHeart className="h-4 w-4" />,
+      icon: <HandHeart className="size-icon-sm" />,
       text: profile.causes
         .slice(0, 5)
         .map((id, i) => profile.causes_names?.[i] ?? choicesIdsToLabels['causes'][id])
@@ -630,28 +629,28 @@ function ProfileDetailRail(props: {profile: Profile; className?: string}) {
     },
     !!profile.diet?.length && {
       key: 'diet',
-      icon: <Salad className="h-4 w-4" />,
+      icon: <Salad className="size-icon-sm" />,
       text: profile.diet.map((e) => t(`profile.diet.${e}`, INVERTED_DIET_CHOICES[e])).join(' • '),
     },
     profile.is_smoker && {
       key: 'smoking',
-      icon: <Cigarette className="h-4 w-4" />,
+      icon: <Cigarette className="size-icon-sm" />,
       text: t('profile.optional.smoking', 'Smokes'),
     },
     profile.drinks_per_month !== null &&
       profile.drinks_per_month !== undefined && {
         key: 'drinks',
-        icon: <Wine className="h-4 w-4" />,
+        icon: <Wine className="size-icon-sm" />,
         text: `${profile.drinks_per_month} ${t('filter.drinks.per_month', 'per month')}`,
       },
     profile.mbti && {
       key: 'mbti',
-      icon: <Brain className="h-4 w-4" />,
+      icon: <Brain className="size-icon-sm" />,
       text: profile.mbti.toUpperCase(),
     },
     !!profile.languages?.length && {
       key: 'languages',
-      icon: <Languages className="h-4 w-4" />,
+      icon: <Languages className="size-icon-sm" />,
       text: profile.languages
         .map((v) => t(`profile.language.${v}`, INVERTED_LANGUAGE_CHOICES[v]))
         .join(' • '),
@@ -663,7 +662,7 @@ function ProfileDetailRail(props: {profile: Profile; className?: string}) {
 
   return (
     <Col
-      className={clsx('gap-1.5 border-l border-canvas-300 pl-5 text-ink-500', className)}
+      className={cn('gap-1.5 border-l border-line pl-5 text-fg-subtle', className)}
       data-testid="profile-detail-rail"
     >
       {rows.map((row) => (
@@ -741,9 +740,6 @@ export function ProfilePreview(props: {
     cancel: clearLongPress,
     handlers: longPressHandlers,
   } = useLongPressReveal<HTMLDivElement>()
-
-  const {theme} = useTheme()
-  const isDarkTheme = isDark(theme)
 
   const headline = showHeadline !== false ? profile.headline?.trim() : undefined
   const bioText = useMemo(() => {
@@ -833,13 +829,13 @@ export function ProfilePreview(props: {
   if (isHidden) {
     return (
       <div
-        className={clsx(
-          'block rounded-xl border border-canvas-300 bg-canvas-50 dark:bg-gray-800/50 p-3 text-sm',
+        className={cn(
+          'block rounded-card border border-line bg-surface dark:bg-surface-inverse/50 p-3 text-small',
           fillHeight && 'h-full',
         )}
       >
         <Row className="items-center justify-between gap-2">
-          <span className="text-ink-700 dark:text-ink-300">
+          <span className="text-fg-muted dark:text-fg-subtle">
             {t(
               'profile_grid.profile_hidden_short',
               "You won't see {name} in your search results anymore.",
@@ -847,7 +843,7 @@ export function ProfilePreview(props: {
             )}
           </span>
           <button
-            className="text-primary-700 hover:text-primary-800 underline"
+            className="text-accent-fg hover:text-accent-fg underline"
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
               e.preventDefault()
               e.stopPropagation()
@@ -879,8 +875,8 @@ export function ProfilePreview(props: {
     <>
       {headline && (
         <p
-          className={clsx(
-            'main-font my-0 italic text-ink-900',
+          className={cn(
+            'main-font my-0 italic text-fg',
             config.headlineClass,
             config.textWidthClass,
             LINE_CLAMP_CLASS[headlineLines],
@@ -893,10 +889,10 @@ export function ProfilePreview(props: {
 
       {!!bioLines && (
         <p
-          className={clsx(
+          className={cn(
             'my-0',
             // Without a headline the bio *is* the card's voice, so give it more contrast.
-            headline ? 'text-ink-500' : 'text-ink-600',
+            headline ? 'text-fg-subtle' : 'text-fg-muted',
             config.bioClass,
             config.textWidthClass,
             LINE_CLAMP_CLASS[bioLines],
@@ -912,8 +908,8 @@ export function ProfilePreview(props: {
           {visibleKeywords.map(capitalizePure).map((tag, i) => (
             <span
               key={i}
-              className={clsx(
-                'rounded-full border border-canvas-300 bg-canvas-100 text-ink-700 transition-colors',
+              className={cn(
+                'rounded-full border border-line bg-page text-fg-muted transition-colors',
                 config.keywordClass,
               )}
             >
@@ -921,7 +917,7 @@ export function ProfilePreview(props: {
             </span>
           ))}
           {hiddenKeywordCount > 0 && (
-            <span className={clsx('rounded-full text-ink-400', config.keywordClass)}>
+            <span className={cn('rounded-full text-fg-subtle', config.keywordClass)}>
               +{hiddenKeywordCount}
             </span>
           )}
@@ -933,8 +929,8 @@ export function ProfilePreview(props: {
   return (
     <div
       ref={cardRef}
-      className={clsx(
-        'relative overflow-hidden rounded-xl bg-canvas-50',
+      className={cn(
+        'relative overflow-hidden rounded-card bg-surface',
         fillHeight && 'h-full',
         isLoading && 'scale-[0.94] transition-transform duration-80 ease-out',
         !isLoading && 'transition-transform duration-120 ease-in',
@@ -949,24 +945,24 @@ export function ProfilePreview(props: {
         onPointerCancel={clearLongPress}
         onClick={handleClick}
         onContextMenu={handleContextMenu}
-        className={clsx(
-          'relative overflow-hidden rounded-xl bg-canvas-50 person-card',
+        className={cn(
+          'relative overflow-hidden rounded-card bg-surface person-card',
           // Stops the hold from turning into a text selection / iOS link callout.
           'select-none [-webkit-touch-callout:none]',
-          !showRing && 'border border-canvas-200',
+          !showRing && 'border border-line',
           'transition-all duration-120 ease-in',
-          'hover:border-canvas-300 hover:shadow-md',
-          'relative z-10 cursor-pointer group block rounded-xl overflow-hidden bg-transparent h-full',
-          'text-ink-600',
+          'hover:border-line hover:shadow-md',
+          'relative z-10 cursor-pointer group block rounded-card overflow-hidden bg-transparent h-full',
+          'text-fg-muted',
         )}
       >
         {/* Phase 1: Dim overlay */}
         {isLoading && (
-          <div className="absolute inset-0 bg-canvas-100/32 rounded-xl z-20 pointer-events-none" />
+          <div className="absolute inset-0 bg-page/32 rounded-card z-20 pointer-events-none" />
         )}
         <Col
-          className={clsx(
-            'relative w-full rounded-xl transition-opacity duration-75',
+          className={cn(
+            'relative w-full rounded-card transition-opacity duration-75',
             config.padding,
             config.gap,
             isLoading && 'opacity-50',
@@ -983,8 +979,8 @@ export function ProfilePreview(props: {
             <Col className="min-w-0 flex-1 justify-center gap-0.5 self-stretch">
               <Row className="min-w-0 items-baseline gap-2">
                 <h3
-                  className={clsx(
-                    'main-font my-0 truncate font-medium text-gray-900 dark:text-white',
+                  className={cn(
+                    'main-font my-0 truncate font-medium text-fg dark:text-fg-inverse',
                     config.nameClass,
                   )}
                   data-testid="people-profile-name"
@@ -992,12 +988,12 @@ export function ProfilePreview(props: {
                   {user.name}
                 </h3>
                 <Row
-                  className={clsx('shrink-0 items-center gap-1 text-ink-500', config.metaClass)}
+                  className={cn('shrink-0 items-center gap-1 text-fg-subtle', config.metaClass)}
                   data-testid="people-profile-age-gender"
                 >
                   {showAge !== false && !!profile.age && <span>{profile.age}</span>}
                   {showGender !== false && profile.gender && (
-                    <GenderIcon gender={profile.gender as Gender} className="h-3.5 w-3.5" />
+                    <GenderIcon gender={profile.gender as Gender} className="size-icon-xs" />
                   )}
                 </Row>
                 {/* Compact on a card: the amount is the information, and the word "Supporter" is
@@ -1012,7 +1008,7 @@ export function ProfilePreview(props: {
                   profile={profile}
                   hideIcon
                   noLink
-                  className={clsx('text-ink-500', config.metaClass)}
+                  className={cn('text-fg-subtle', config.metaClass)}
                 />
               )}
             </Col>
@@ -1024,7 +1020,7 @@ export function ProfilePreview(props: {
                   clickable while invisible on desktop only — hovering is what uncovers them there,
                   whereas on touch an invisible button is just a trap in the corner of the card. */}
               <Row
-                className={clsx(
+                className={cn(
                   'items-center gap-1 transition-opacity',
                   showActions
                     ? 'opacity-100'
@@ -1047,8 +1043,8 @@ export function ProfilePreview(props: {
                     targetProfile={profile}
                     isStarred={hasStar}
                     refresh={refreshStars}
-                    size={'h-4 w-4'}
-                    className="h-7 w-7 rounded-lg! p-1! hover:border-primary-400 hover:bg-primary-50"
+                    size={'size-icon-sm'}
+                    className="size-icon-lg rounded-field! p-1! hover:border-accent hover:bg-accent-soft"
                   />
                 )}
                 {user && (
@@ -1056,8 +1052,8 @@ export function ProfilePreview(props: {
                     <SendMessageButton
                       toUser={user}
                       profile={profile}
-                      size={'h-4 w-4'}
-                      className={clsx('p-1! w-7 h-7')}
+                      size={'size-icon-sm'}
+                      className={cn('p-1! size-icon-lg')}
                       accentIfMessaged
                     />
                   </div>
@@ -1074,7 +1070,7 @@ export function ProfilePreview(props: {
               gutter down the middle. */}
           {config.detailRail ? (
             <Row className="gap-6">
-              <Col className={clsx('min-w-0 flex-2', config.gap)}>{textBlock}</Col>
+              <Col className={cn('min-w-0 flex-2', config.gap)}>{textBlock}</Col>
               {/* Below lg the card is too narrow to split — the rail would squeeze both columns. */}
               <ProfileDetailRail profile={profile} className="hidden min-w-0 flex-1 lg:flex" />
             </Row>
@@ -1087,7 +1083,7 @@ export function ProfilePreview(props: {
       {/* Phase 2: Animated ring - appears after 200ms */}
       {isLoading && showRing && (
         <div
-          className="absolute inset-0 z-20 pointer-events-none rounded-xl overflow-hidden"
+          className="absolute inset-0 z-20 pointer-events-none rounded-card overflow-hidden"
           style={{
             padding: '4px',
             WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
@@ -1098,7 +1094,8 @@ export function ProfilePreview(props: {
           <div
             className="absolute inset-[-200%] animate-spin"
             style={{
-              background: `conic-gradient(from 0deg, ${isDarkTheme ? '#1f1c17' : '#f3f0ea'}, ${isDarkTheme ? '#1f1c17' : '#f3f0ea'}, #C17F3E)`,
+              background:
+                'conic-gradient(from 0deg, var(--color-surface), var(--color-surface), var(--color-accent))',
               animationDuration: '1s',
             }}
           />

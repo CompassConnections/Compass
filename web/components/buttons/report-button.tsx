@@ -25,7 +25,7 @@ export function ReportButton(props: {report: ReportProps}) {
     <>
       <Button
         size={'xs'}
-        color={'yellow-outline'}
+        color={'secondary'}
         onClick={() => {
           setIsModalOpen(true)
         }}
@@ -64,14 +64,14 @@ export const ReportModal = (props: {
 
   return (
     <Modal open={isModalOpen} setOpen={setIsModalOpen}>
-      <Col className={'bg-canvas-50 rounded-md p-4'}>
+      <Col className={'bg-surface rounded-field p-4'}>
         <Title>Report {label}</Title>
-        <span className={'mb-4 text-sm'}>
+        <span className={'mb-4 text-small'}>
           {isReported
             ? `You've reported this ${label}. Our team will take a look within 24 hours`
             : `Report this ${label} for objectionable content that violates our `}
           {!isReported && (
-            <a href="/terms" className="text-primary-700 hover:text-primary-800 hover:underline">
+            <a href="/terms" className="text-accent-fg hover:text-accent-fg hover:underline">
               guidelines
             </a>
           )}
@@ -80,7 +80,7 @@ export const ReportModal = (props: {
         {isReported && (
           /* Same reasoning as the user report flow: the moment right after a report is the moment the
              guide is worth reading, and the recovery steps are the part that is time-sensitive. */
-          <span className={'mb-4 text-sm text-ink-600'}>
+          <span className={'mb-4 text-small text-fg-muted'}>
             {t(
               'report.content.safety_prefix',
               'If this involved a request for money, intimate photos, or moving off Compass, ',
@@ -92,13 +92,13 @@ export const ReportModal = (props: {
           </span>
         )}
         <Row className={'items-center justify-between'}>
-          <Button color={'gray-white'} onClick={() => setIsModalOpen(false)}>
+          <Button color={'ghost'} onClick={() => setIsModalOpen(false)}>
             {isReported ? 'Done' : 'Cancel'}
           </Button>
           {!isReported && (
             <Button
               size="sm"
-              color="red"
+              color="danger"
               className="my-auto"
               onClick={withTracking(onReport, 'block')}
             >

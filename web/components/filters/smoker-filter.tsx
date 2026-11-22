@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {FilterFields} from 'common/filters'
 import {invert} from 'lodash'
 import {DropdownOptions} from 'web/components/comments/dropdown-menu'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function SmokerFilterText(props: {
   is_smoker: boolean | null | undefined
@@ -14,7 +14,7 @@ export function SmokerFilterText(props: {
   const t = useT()
   return (
     <Row className="items-center gap-0.5">
-      <span className={clsx(highlightedClass, is_smoker != null && 'font-semibold')}>
+      <span className={cn(is_smoker != null && 'font-semibold', highlightedClass)}>
         {is_smoker == null
           ? t('filter.tobacco', 'Tobacco')
           : is_smoker

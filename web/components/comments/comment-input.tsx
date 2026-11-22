@@ -1,6 +1,5 @@
 import {PaperAirplaneIcon} from '@heroicons/react/24/solid'
 import {Editor, useEditorState} from '@tiptap/react'
-import clsx from 'clsx'
 import {MAX_COMMENT_LENGTH, ReplyToUserInfo} from 'common/comment'
 import {User} from 'common/user'
 import {useEffect, useState} from 'react'
@@ -11,6 +10,7 @@ import {useEvent} from 'web/hooks/use-event'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
 import {promptSignIn} from 'web/lib/util/signup'
 
@@ -54,7 +54,7 @@ export function CommentInput(props: {
     size: 'sm',
     max: MAX_COMMENT_LENGTH,
     placeholder,
-    className: isSubmitting ? 'text-ink-400!' : '',
+    className: isSubmitting ? 'text-fg-subtle!' : '',
   })
 
   const submitComment = useEvent(async (type: CommentType) => {
@@ -85,11 +85,11 @@ export function CommentInput(props: {
   if (user?.isBannedFromPosting) return <></>
 
   return blocked ? (
-    <div className={'text-ink-500 mb-3 text-sm'}>
+    <div className={'text-fg-subtle mb-3 text-small'}>
       You blocked the creator or they blocked you, so you can't comment.
     </div>
   ) : (
-    <Row className={clsx(className, 'mb-2 w-full gap-1 sm:gap-2')}>
+    <Row className={cn('mb-2 w-full gap-1 sm:gap-2', className)}>
       <Avatar avatarUrl={user?.avatarUrl} username={user?.username} size="sm" />
       <CommentInputTextArea
         editor={editor}
@@ -232,19 +232,19 @@ export function CommentInputTextArea(props: {
           <Tooltip text={'Post question & comment to your followers'} className={'mt-2'}>
             <button
               disabled={isDisabled || !editor || isEmpty}
-              className="text-ink-500 hover:text-ink-700 active:bg-ink-300 disabled:text-ink-300 px-2 transition-colors"
+              className="text-fg-subtle hover:text-fg-muted active:bg-surface-sunken disabled:text-fg-subtle px-2 transition-colors"
               onClick={() => submitWithTrailingLink('repost')}
             >
-              <BiRepost className="h-7 w-7" />
+              <BiRepost className="size-icon-lg" />
             </button>
           </Tooltip>
         )}
         {isEditing && (
-          <Row className="border-ink-200 bg-canvas-50 text-ink-600 items-center justify-between gap-2 border-t px-3 py-2 text-sm">
+          <Row className="border-line bg-surface text-fg-muted items-center justify-between gap-2 border-t px-3 py-2 text-small">
             {/*<span>Editing message</span>*/}
             <button
               type="button"
-              className="text-primary-700 hover:underline"
+              className="text-accent-fg hover:underline"
               onClick={cancelEditing}
             >
               {t('comment.cancel', 'Cancel')}
@@ -261,16 +261,16 @@ export function CommentInputTextArea(props: {
           commentTypes.includes('comment') && (
             <button
               data-testid="conversation-message-submit"
-              className="text-ink-500 hover:text-ink-700 active:bg-ink-300 disabled:text-ink-300 px-4 transition-colors"
+              className="text-fg-subtle hover:text-fg-muted active:bg-surface-sunken disabled:text-fg-subtle px-4 transition-colors"
               disabled={isDisabled || !editor || isEmpty}
               onClick={() => submitWithTrailingLink('comment')}
             >
-              <PaperAirplaneIcon className="m-0 h-[25px] w-[22px] p-0" />
+              <PaperAirplaneIcon className="m-0 h-6 w-5.5 p-0" />
             </button>
           )}
 
         {submit && isSubmitting && (
-          <LoadingIndicator size={'md'} className={'px-4'} spinnerClassName="border-ink-500" />
+          <LoadingIndicator size={'md'} className={'px-4'} spinnerClassName="border-line-strong" />
         )}
       </Row>
     </TextEditor>

@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {Children, InputHTMLAttributes, ReactNode} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 // Shared building blocks for the /register and /signin pages so the two stay in
 // visual lockstep. Mirrors the home page design language: warm tokens, a soft
@@ -28,8 +28,8 @@ export function AuthHeader({title, subtitle}: {title: string; subtitle?: string}
       {/*<div className="flex justify-center mb-6">*/}
       {/*  <FavIconBlack className="dark:invert" />*/}
       {/*</div>*/}
-      <h2 className="text-center text-3xl font-extrabold tracking-tight text-ink-1000">{title}</h2>
-      {subtitle && <p className="mt-3 text-center text-ink-600">{subtitle}</p>}
+      <h2 className="text-center text-headline font-extrabold tracking-tight text-fg">{title}</h2>
+      {subtitle && <p className="mt-3 text-center text-fg-muted">{subtitle}</p>}
     </div>
   )
 }
@@ -59,7 +59,7 @@ export function AuthFieldGroup({children}: {children: ReactNode}) {
 }
 
 const authInputBase =
-  'bg-canvas-50 appearance-none relative block w-full px-4 py-3 border-[1.5px] border-canvas-200 text-ink-1000 placeholder-ink-400 transition-colors focus:outline-hidden focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:z-10 sm:text-sm'
+  'bg-surface appearance-none relative block w-full px-4 py-3 border-[1.5px] border-line text-fg placeholder-fg-subtle transition-colors focus:outline-hidden focus:border-accent focus:ring-1 focus:ring-focus focus:z-10 sm:text-small'
 
 /** Email/password input with a screen-reader label. `position` rounds the outer corner. */
 export function AuthInput({
@@ -79,9 +79,9 @@ export function AuthInput({
         {label}
       </label>
       <input
-        className={clsx(
+        className={cn(
           authInputBase,
-          position === 'top' ? 'rounded-t-xl' : 'rounded-b-xl',
+          position === 'top' ? 'rounded-t-card' : 'rounded-b-card',
           className,
         )}
         {...props}
@@ -96,10 +96,10 @@ export function AuthDivider({label}: {label: string}) {
   return (
     <div className="relative">
       <div className="absolute inset-0 flex items-center" aria-hidden>
-        <div className="w-full h-px bg-linear-to-r from-transparent via-canvas-300 to-transparent" />
+        <div className="w-full h-px bg-linear-to-r from-transparent via-surface-sunken to-transparent" />
       </div>
-      <div className="relative flex justify-center text-sm">
-        <span className="px-3 body-bg text-ink-500">{label}</span>
+      <div className="relative flex justify-center text-small">
+        <span className="px-3 bg-page text-fg-subtle">{label}</span>
       </div>
     </div>
   )
@@ -120,8 +120,8 @@ export function AuthSubmitButton({
     <button
       type="submit"
       disabled={isLoading}
-      className={clsx(
-        'group relative w-full flex items-center justify-center h-12 px-4 text-[15px] font-bold rounded-xl text-white bg-cta shadow-[0_4px_16px_rgba(193,127,62,0.35)] transition-all duration-150 hover:bg-cta-hover hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(193,127,62,0.4)] focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500',
+      className={cn(
+        'group relative w-full flex items-center justify-center h-12 px-4 text-body font-bold rounded-card text-fg-on-primary bg-primary transition-all duration-150 hover:bg-primary-hover hover:-translate-y-0.5 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-focus',
         isLoading && 'opacity-70 cursor-not-allowed hover:translate-y-0',
       )}
     >
@@ -137,7 +137,7 @@ export function AuthSubmitButton({
  */
 export function LastUsedBadge({label}: {label: string}) {
   return (
-    <span className="absolute -top-2.5 right-3 px-2 py-1 rounded-full text-[11px] leading-none font-semibold bg-primary-100 text-primary-700 border border-primary-200 pointer-events-none">
+    <span className="absolute -top-2.5 right-3 px-2 py-1 rounded-full text-caption leading-none font-semibold bg-accent-soft text-accent-fg border border-accent/30 pointer-events-none">
       {label}
     </span>
   )
@@ -150,20 +150,20 @@ export function LastUsedBadge({label}: {label: string}) {
  */
 export function AuthSocialButtons({children}: {children: ReactNode}) {
   const count = Children.toArray(children).length
-  return <div className={clsx('grid gap-3', count > 1 && 'sm:grid-cols-2')}>{children}</div>
+  return <div className={cn('grid gap-3', count > 1 && 'sm:grid-cols-2')}>{children}</div>
 }
 
 /** Centered error message. Renders nothing when empty. */
 export function AuthError({children}: {children: ReactNode}) {
   if (!children) return null
-  return <div className="text-red-500 text-sm text-center">{children}</div>
+  return <div className="text-danger-fg text-small text-center">{children}</div>
 }
 
 /** Footer line ("Already have an account?" etc.) with link styling + entrance. */
 export function AuthFooter({children}: {children: ReactNode}) {
   return (
     <div
-      className="text-center text-ink-600 custom-link animate-fade-up"
+      className="text-center text-fg-muted custom-link animate-fade-up"
       style={{animationDelay: '160ms'}}
     >
       <p>{children}</p>

@@ -1,6 +1,6 @@
-import clsx from 'clsx'
 import Link from 'next/link'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * A real proposal card from /vote, on the about page (A1 in docs/marketing-visuals.md).
@@ -79,7 +79,7 @@ function Shot({theme, alt, className}: {theme: 'light' | 'dark'; alt: string; cl
         height={SHOTS.wide.height}
         loading="lazy"
         decoding="async"
-        className={clsx('w-full h-auto rounded-xl', className)}
+        className={cn('w-full h-auto rounded-card', className)}
       />
     </picture>
   )
@@ -111,32 +111,32 @@ export function VoteEvidence() {
           {/* 24px flat, the one heading size every block on this page now uses. It was `text-xl
               sm:text-2xl`, which put the page's governance claim below the prose around it in the
               hierarchy, and then briefly a larger clamp — a single fixed size settles it for good. */}
-          <p className="font-heading font-bold text-ink-900 text-[24px] leading-[1.2] tracking-tight mb-4 max-w-2xl text-balance">
+          <p className="font-heading font-bold text-fg text-title leading-[1.2] tracking-tight mb-4 max-w-2xl text-balance">
             {t('about.block.democratic.prefix', 'Governed and ')}
             {t('about.block.democratic.link_voted', 'voted')}
             {t(
               'about.block.democratic.middle',
               ' by the community, while ensuring no drift through our ',
             )}
-            <Link href="/constitution" className="text-primary-700 hover:underline">
+            <Link href="/constitution" className="text-accent-fg hover:underline">
               {t('about.block.democratic.link_constitution', 'constitution')}
             </Link>
             {t('about.block.democratic.suffix', '.')}
           </p>
 
-          <p className="text-sm text-ink-600 leading-relaxed max-w-md">
+          <p className="text-small text-fg-muted leading-relaxed max-w-md">
             {t(
               'about.vote.intro',
               'Members propose changes, everyone votes, and the result is binding. The one highlighted here added a step to signing up.',
             )}
           </p>
 
-          <figcaption className="text-sm text-ink-600 leading-relaxed mt-5">
+          <figcaption className="text-small text-fg-muted leading-relaxed mt-5">
             {t(
               'about.vote.caption',
               'Every proposal and tally is public — including the ones that lost. ',
             )}
-            <Link href="/vote" className="font-medium text-primary-700 hover:underline">
+            <Link href="/vote" className="font-medium text-accent-fg hover:underline">
               {t('about.vote.link', 'See all proposals →')}
             </Link>
           </figcaption>
@@ -148,7 +148,7 @@ export function VoteEvidence() {
             card scaled it past 1:1, blowing that title larger than the heading). From lg up the column
             is only ~300px, so <picture> serves the portrait capture instead; a fixed width holds it at
             a legible scale and a soft shadow lifts it off the surface. */}
-        <div className="max-w-xl mx-auto overflow-hidden rounded-xl w-[300px] lg:w-[264px] lg:max-w-none lg:shadow-[0_24px_60px_-28px_rgb(44_36_22/0.5)]">
+        <div className="max-w-xl mx-auto overflow-hidden rounded-card w-75 lg:w-66 lg:max-w-none lg:shadow-overlay">
           <Shot theme="light" alt={alt} className="dark:hidden" />
           <Shot theme="dark" alt={alt} className="hidden dark:block" />
         </div>

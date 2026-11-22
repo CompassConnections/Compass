@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {Check} from 'lucide-react'
 import {useEffect, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
@@ -7,6 +6,7 @@ import {surface} from 'web/components/widgets/surface'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export type VoteChoice = 'for' | 'abstain' | 'against'
 
@@ -38,10 +38,9 @@ export const choiceFromNumber = (choice: number | null | undefined): VoteChoice 
 // darkening: below these fills the ramp drops off fast, and the step under the red — `red-500` — is
 // 5.58:1, which would take the hover state back out of AAA.
 const CHOICE_COLOR: Record<VoteChoice, string> = {
-  for: 'bg-green-400 dark:bg-green-600 hover:bg-green-300 dark:hover:bg-green-700 text-black',
-  abstain:
-    'bg-yellow-400 dark:bg-yellow-600 hover:bg-yellow-300 dark:hover:bg-yellow-700 text-black',
-  against: 'bg-red-400 dark:bg-red-600 hover:bg-red-300 dark:hover:bg-red-700 text-black',
+  for: 'bg-success-soft dark:bg-success hover:bg-success-soft dark:hover:bg-success text-black',
+  abstain: 'bg-warning dark:bg-warning hover:bg-warning dark:hover:bg-warning text-black',
+  against: 'bg-danger dark:bg-danger hover:bg-danger dark:hover:bg-danger text-black',
 }
 
 // The three pills are already saturated, so "this one is yours" can't be another fill — it has to sit
@@ -58,9 +57,9 @@ const CHOICE_COLOR: Record<VoteChoice, string> = {
 // light one on the dark canvas. `yellow-500` on cream was 1.96:1 — visible on a good monitor, gone
 // on a dim one.
 const CHOICE_RING: Record<VoteChoice, string> = {
-  for: 'ring-green-700 dark:ring-green-400',
-  abstain: 'ring-yellow-700 dark:ring-yellow-500',
-  against: 'ring-red-600 dark:ring-red-400',
+  for: 'ring-success dark:ring-success',
+  abstain: 'ring-warning dark:ring-warning',
+  against: 'ring-danger dark:ring-danger',
 }
 
 function VoteButton(props: {
@@ -80,14 +79,14 @@ function VoteButton(props: {
       onClick={onClick}
       aria-pressed={selected}
       title={selected ? t('vote.your_vote', 'Your vote') : undefined}
-      className={clsx(
-        'inline-flex items-center gap-1.5 rounded-full px-3 xs:px-4 py-2 text-sm font-medium',
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-3 xs:px-4 py-2 text-small font-medium',
         'transition-[box-shadow,background-color] disabled:cursor-not-allowed disabled:opacity-50',
         CHOICE_COLOR[choice],
-        selected && clsx('ring-2 ring-offset-2 ring-offset-canvas-50', CHOICE_RING[choice]),
+        selected && cn('ring-2 ring-offset-2 ring-offset-surface', CHOICE_RING[choice]),
       )}
     >
-      {selected && <Check className="h-4 w-4 shrink-0" aria-hidden />}
+      {selected && <Check className="size-icon-sm shrink-0" aria-hidden />}
       <span className="font-semibold">{count}</span>
       <span>{title}</span>
       {selected && <span className="sr-only">— {t('vote.your_vote', 'Your vote')}</span>}
@@ -179,7 +178,7 @@ export function VoteButtons(props: {
   }
 
   return (
-    <Row className={clsx('gap-2 xs:gap-3 flex-wrap', className)}>
+    <Row className={cn('gap-2 xs:gap-3 flex-wrap', className)}>
       <div className="relative" ref={containerRef}>
         <VoteButton
           choice="for"
@@ -190,14 +189,14 @@ export function VoteButtons(props: {
           onClick={() => handleVote('for')}
         />
         {showPriority && (
-          <div className={clsx(surface, 'absolute z-10 mt-2 w-44 overflow-hidden p-1')}>
-            <div className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <div className={cn(surface, 'absolute z-10 mt-2 w-44 overflow-hidden p-1')}>
+            <div className="px-3 py-1.5 text-caption font-semibold uppercase tracking-wide text-fg-subtle">
               {t('vote.priority', 'Priority')}
             </div>
             {priorities.map((p) => (
               <button
                 key={p.value}
-                className="w-full rounded-lg px-3 py-2 text-left text-sm text-ink-800 hover:bg-canvas-100"
+                className="w-full rounded-field px-3 py-2 text-left text-small text-fg hover:bg-page"
                 onClick={async () => {
                   setShowPriority(false)
                   await sendVote('for', p.value)

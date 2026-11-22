@@ -54,8 +54,8 @@ export function DonorBadgeSetting() {
     >
       <Row className="items-center gap-3">
         {saved ? (
-          <span className="text-primary-700 flex items-center gap-1 text-xs">
-            <CheckIcon className="h-4 w-4" aria-hidden />
+          <span className="text-accent-fg flex items-center gap-1 text-caption">
+            <CheckIcon className="size-icon-sm" aria-hidden />
             {t('settings.donor_badge.saved', 'Saved')}
           </span>
         ) : null}

@@ -24,9 +24,9 @@ function Point(props: {icon: ReactNode; title: string; body: string}) {
   const {icon, title, body} = props
   return (
     <Row className="gap-3">
-      <div className="text-primary-700 mt-0.5 shrink-0">{icon}</div>
-      <div className="text-sm">
-        <span className="font-medium">{title}</span> <span className="text-ink-700">{body}</span>
+      <div className="text-accent-fg mt-0.5 shrink-0">{icon}</div>
+      <div className="text-small">
+        <span className="font-medium">{title}</span> <span className="text-fg-muted">{body}</span>
       </div>
     </Row>
   )
@@ -38,14 +38,14 @@ export function StayInsteadOfDelete() {
 
   return (
     <Col
-      className="border-primary-300 bg-primary-50 gap-3 rounded-lg border p-4"
+      className="border-accent bg-accent-soft gap-3 rounded-field border p-4"
       data-testid="stay-instead-of-delete"
     >
       <div className="font-semibold">
         {t('delete_survey.stay.title', 'One thing before you go')}
       </div>
 
-      <div className="text-ink-700 text-sm">
+      <div className="text-fg-muted text-small">
         {t(
           'delete_survey.stay.intro',
           'Compass keeps growing, and keeping your account costs you nothing — no fees, and you can turn every email off in Settings.',
@@ -54,7 +54,7 @@ export function StayInsteadOfDelete() {
 
       <Col className="gap-2.5">
         <Point
-          icon={<BellAlertIcon className="h-5 w-5" />}
+          icon={<BellAlertIcon className="size-icon" />}
           title={t('delete_survey.stay.alerts_title', 'We come to you.')}
           body={t(
             'delete_survey.stay.alerts_body',
@@ -62,7 +62,7 @@ export function StayInsteadOfDelete() {
           )}
         />
         <Point
-          icon={<EyeIcon className="h-5 w-5" />}
+          icon={<EyeIcon className="size-icon" />}
           title={t('delete_survey.stay.visible_title', 'You stay findable.')}
           body={t(
             'delete_survey.stay.visible_body',
@@ -70,7 +70,7 @@ export function StayInsteadOfDelete() {
           )}
         />
         <Point
-          icon={<HeartIcon className="h-5 w-5" />}
+          icon={<HeartIcon className="size-icon" />}
           title={t('delete_survey.stay.timing_title', 'Timing is the whole game.')}
           body={t(
             'delete_survey.stay.timing_body',

@@ -1,6 +1,6 @@
-import clsx from 'clsx'
 import {Col} from 'web/components/layout/col'
 import {Avatar, AvatarSizeType} from 'web/components/widgets/avatar'
+import {cn} from 'web/lib/util/cn'
 
 import {Row} from './layout/row'
 
@@ -34,7 +34,7 @@ export const MultipleOrSingleAvatars = (props: {
   const spacing = props.spacing ?? 0.3
 
   return (
-    <Col onClick={onClick} className={clsx(`relative cursor-pointer items-center`, className)}>
+    <Col onClick={onClick} className={cn(`relative cursor-pointer items-center`, className)}>
       <Row>
         {avatarsToCombine.map((n, index) => (
           <div

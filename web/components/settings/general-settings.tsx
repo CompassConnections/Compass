@@ -109,7 +109,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
               'The language of the interface.',
             )}
           >
-            <LanguagePicker className={'w-full min-w-[160px] bg-canvas-0! sm:w-fit'} />
+            <LanguagePicker className={'w-full min-w-40 bg-surface! sm:w-fit'} />
           </SettingsRow>
 
           <SettingsRow
@@ -130,7 +130,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
               'Atkinson Hyperlegible is designed for easier reading.',
             )}
           >
-            <FontPicker className={'w-full min-w-[200px] bg-canvas-0! sm:w-fit'} />
+            <FontPicker className={'w-full min-w-50 bg-surface! sm:w-fit'} />
           </SettingsRow>
 
           <SettingsRow
@@ -178,7 +178,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
             )}
           >
             <Button
-              color={'gray-outline'}
+              color={'secondary'}
               onClick={() => setShowHiddenProfiles(true)}
               className="w-full sm:w-fit"
             >
@@ -217,14 +217,14 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
             label={t('settings.general.email', 'Email')}
             description={
               <Row className="flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-ink-700 break-all">{privateUser?.email}</span>
+                <span className="text-fg-muted break-all">{privateUser?.email}</span>
                 {isEmailVerified ? (
-                  <span className="text-ink-500 inline-flex items-center gap-1 text-xs">
-                    <CheckBadgeIcon className="h-4 w-4 text-teal-500" aria-hidden />
+                  <span className="text-fg-subtle inline-flex items-center gap-1 text-caption">
+                    <CheckBadgeIcon className="size-icon-sm text-success-fg" aria-hidden />
                     {t('settings.email.verified_short', 'Verified')}
                   </span>
                 ) : (
-                  <span className="text-red-500 text-xs">
+                  <span className="text-danger-fg text-caption">
                     {t('settings.email.unverified_short', 'Not verified')}
                   </span>
                 )}
@@ -233,7 +233,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
           >
             {!isChangingEmail ? (
               <Button
-                color={'gray-outline'}
+                color={'secondary'}
                 onClick={() => setIsChangingEmail(true)}
                 className="w-full sm:w-fit"
               >
@@ -258,7 +258,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
                     disabled={!firebaseUser}
                   />
                   {errors.newEmail && (
-                    <span className="text-red-500 text-sm">
+                    <span className="text-danger-fg text-small">
                       {errors.newEmail.message === 'Email is required'
                         ? t('settings.email.required', 'Email is required')
                         : errors.newEmail.message}
@@ -266,12 +266,12 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
                   )}
                 </Col>
                 <div className="flex gap-2">
-                  <Button type="submit" color="green" className="w-fit">
+                  <Button type="submit" color="secondary" className="w-fit">
                     {t('settings.action.save', 'Save')}
                   </Button>
                   <Button
                     type="button"
-                    color="gray"
+                    color="secondary"
                     onClick={() => {
                       setIsChangingEmail(false)
                       reset()
@@ -308,7 +308,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
             <Button
               onClick={() => sendPasswordReset(privateUser?.email)}
               className="w-full sm:w-fit"
-              color={'gray-outline'}
+              color={'secondary'}
             >
               {t('settings.password.send_reset', 'Send password reset email')}
             </Button>
@@ -387,13 +387,13 @@ const DataPrivacySettings = () => {
       )}
     >
       <Button
-        color="gray-outline"
+        color="secondary"
         onClick={handleDownload}
         className="w-full sm:w-fit"
         disabled={isDownloading}
         loading={isDownloading}
       >
-        <ArrowDownTrayIcon className="mr-2 h-4 w-4" aria-hidden />
+        <ArrowDownTrayIcon className="mr-2 size-icon-sm" aria-hidden />
         {isDownloading
           ? t('settings.data_privacy.downloading', 'Downloading...')
           : t('settings.data_privacy.download', 'Download all my data')}

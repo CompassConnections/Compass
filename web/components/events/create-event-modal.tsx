@@ -2,7 +2,6 @@
 
 import 'react-datepicker/dist/react-datepicker.css'
 
-import clsx from 'clsx'
 import {APIError} from 'common/api/utils'
 import {useEffect, useState} from 'react'
 import DatePicker from 'react-datepicker'
@@ -11,6 +10,7 @@ import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/
 import {Event} from 'web/hooks/use-events'
 import {api} from 'web/lib/api'
 import {useLocale, useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function CreateEventModal(props: {
   open: boolean
@@ -140,15 +140,15 @@ export function CreateEventModal(props: {
 
   return (
     <Modal open={open} setOpen={setOpen} onClose={onClose} size="lg">
-      <Col className={clsx('', MODAL_CLASS)}>
-        <form onSubmit={handleSubmit} className={clsx('space-y-4 pr-4', SCROLLABLE_MODAL_CLASS)}>
+      <Col className={cn('', MODAL_CLASS)}>
+        <form onSubmit={handleSubmit} className={cn('space-y-4 pr-4', SCROLLABLE_MODAL_CLASS)}>
           <h3>
             {isEditing
               ? t('events.edit_event', 'Edit Event')
               : t('events.create_new_event', 'Create New Event')}
           </h3>
           <div>
-            <label htmlFor="title" className="mb-1 block text-sm font-medium min-w-[300px]">
+            <label htmlFor="title" className="mb-1 block text-small font-medium min-w-75">
               {t('events.event_title', 'Event Title')} *
             </label>
             <input
@@ -159,13 +159,13 @@ export function CreateEventModal(props: {
               maxLength={200}
               value={formData.title}
               onChange={handleChange}
-              className="bg-canvas-50 border-canvas-300 focus:border-primary-500 focus:ring-primary-500 w-full rounded-md border px-3 py-2"
+              className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
               placeholder={t('events.event_title_placeholder', 'Enter event title')}
             />
           </div>
 
           <div>
-            <label htmlFor="description" className="mb-1 block text-sm font-medium">
+            <label htmlFor="description" className="mb-1 block text-small font-medium">
               {t('events.description', 'Description')}
             </label>
             <textarea
@@ -175,13 +175,13 @@ export function CreateEventModal(props: {
               maxLength={2000}
               value={formData.description}
               onChange={handleChange}
-              className="bg-canvas-50 border-canvas-300 focus:border-primary-500 focus:ring-primary-500 w-full rounded-md border px-3 py-2"
+              className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
               placeholder={t('events.description_placeholder', 'Describe your event...')}
             />
           </div>
 
           <div>
-            <label htmlFor="locationType" className="mb-1 block text-sm font-medium">
+            <label htmlFor="locationType" className="mb-1 block text-small font-medium">
               {t('events.location_type', 'Location Type')} *
             </label>
             <select
@@ -190,7 +190,7 @@ export function CreateEventModal(props: {
               required
               value={formData.locationType}
               onChange={handleChange}
-              className="bg-canvas-50 border-canvas-300 focus:border-primary-500 focus:ring-primary-500 w-full rounded-md border px-3 py-2"
+              className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
             >
               <option value="in_person">{t('events.in_person', 'In Person')}</option>
               <option value="online">{t('events.online', 'Online')}</option>
@@ -199,7 +199,7 @@ export function CreateEventModal(props: {
 
           {formData.locationType === 'in_person' ? (
             <div>
-              <label htmlFor="locationAddress" className="mb-1 block text-sm font-medium">
+              <label htmlFor="locationAddress" className="mb-1 block text-small font-medium">
                 {t('events.location_address', 'Address')} *
               </label>
               <input
@@ -210,13 +210,13 @@ export function CreateEventModal(props: {
                 maxLength={500}
                 value={formData.locationAddress}
                 onChange={handleChange}
-                className="bg-canvas-50 border-canvas-300 focus:border-primary-500 focus:ring-primary-500 w-full rounded-md border px-3 py-2"
+                className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
                 placeholder={t('events.location_address_placeholder', 'Enter event address')}
               />
             </div>
           ) : (
             <div>
-              <label htmlFor="locationUrl" className="mb-1 block text-sm font-medium">
+              <label htmlFor="locationUrl" className="mb-1 block text-small font-medium">
                 {t('events.location_url', 'Online Link (URL')} *
               </label>
               <input
@@ -227,7 +227,7 @@ export function CreateEventModal(props: {
                 maxLength={500}
                 value={formData.locationUrl}
                 onChange={handleChange}
-                className="bg-canvas-50 border-canvas-300 focus:border-primary-500 focus:ring-primary-500 w-full rounded-md border px-3 py-2"
+                className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
                 placeholder={t('events.location_url_placeholder', 'Enter event URL')}
               />
             </div>
@@ -235,7 +235,7 @@ export function CreateEventModal(props: {
 
           <div className="grid grid-cols-1 xs:grid-cols-2 gap-4">
             <div>
-              <label className="mb-1 block text-sm font-medium">
+              <label className="mb-1 block text-small font-medium">
                 {t('events.start_time', 'Start')} *
               </label>
               <DatePicker
@@ -262,11 +262,11 @@ export function CreateEventModal(props: {
                 minDate={new Date()}
                 required
                 placeholderText={t('events.select_start_datetime', 'Select date and time')}
-                className="bg-canvas-50 border-canvas-300 focus:border-primary-500 focus:ring-primary-500 w-full rounded-md border px-3 py-2"
+                className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium">
+              <label className="mb-1 block text-small font-medium">
                 {t('events.end_time', 'End')}
               </label>
               <DatePicker
@@ -292,13 +292,13 @@ export function CreateEventModal(props: {
                 dateFormat={dateFormat}
                 minDate={formData.eventStartTime || new Date()}
                 placeholderText={t('events.select_end_datetime', 'Select end time (optional)')}
-                className="bg-canvas-50 border-canvas-300 focus:border-primary-500 focus:ring-primary-500 w-full rounded-md border px-3 py-2"
+                className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="maxParticipants" className="mb-1 block text-sm font-medium">
+            <label htmlFor="maxParticipants" className="mb-1 block text-small font-medium">
               {t('events.max_participants', 'Max Participants (optional)')}
             </label>
             <input
@@ -308,25 +308,25 @@ export function CreateEventModal(props: {
               min={1}
               value={formData.maxParticipants}
               onChange={handleChange}
-              className="bg-canvas-50 border-canvas-300 focus:border-primary-500 focus:ring-primary-500 w-full rounded-md border px-3 py-2"
+              className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
               placeholder={t('events.leave_empty', 'Leave empty for unlimited')}
             />
           </div>
 
-          {error && <div className="text-red-800 rounded-md p-3 text-sm">{error}</div>}
+          {error && <div className="text-danger-fg rounded-field p-3 text-small">{error}</div>}
 
           <div className="flex justify-end gap-3 pt-4 pb-4">
             <button
               type="button"
               onClick={onClose}
-              className="text-ink-700 bg-canvas-100 hover:bg-canvas-200 rounded-md px-4 py-2 text-sm font-medium"
+              className="text-fg-muted bg-page hover:bg-surface-sunken rounded-field px-4 py-2 text-small font-medium"
             >
               {t('events.cancel', 'Cancel')}
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="bg-cta hover:bg-cta-hover text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
+              className="bg-primary hover:bg-primary-hover text-fg-on-primary rounded-field px-4 py-2 text-small font-medium disabled:opacity-50"
             >
               {loading
                 ? isEditing

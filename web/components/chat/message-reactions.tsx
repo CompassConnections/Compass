@@ -1,8 +1,8 @@
-import clsx from 'clsx'
 import {ChatMessage} from 'common/chat-message'
 import {Dispatch, SetStateAction, useMemo} from 'react'
 import {useUser} from 'web/hooks/use-user'
 import {updateReactionUI} from 'web/lib/supabase/chat-messages'
+import {cn} from 'web/lib/util/cn'
 import {handleReaction} from 'web/lib/util/message-reactions'
 
 interface MessageReactionsProps {
@@ -39,7 +39,7 @@ export function MessageReactions({message, className, setMessages}: MessageReact
 
   return (
     // negative top margin: tuck the chips up against the bubble they belong to
-    <div className={clsx('-mt-1 flex flex-wrap gap-1', className)}>
+    <div className={cn('-mt-1 flex flex-wrap gap-1', className)}>
       {reactionGroups.map(({emoji, users}) => {
         const hasReacted = users.includes(user?.id || '')
         return (
@@ -49,15 +49,15 @@ export function MessageReactions({message, className, setMessages}: MessageReact
               updateReactionUI(message, user, emoji, setMessages, true)
               await handleReaction(emoji, message.id, true)
             }}
-            className={clsx(
-              'flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm',
+            className={cn(
+              'flex items-center gap-1 rounded-full border px-2 py-0.5 text-small',
               hasReacted
-                ? 'bg-primary-50 border-primary-200 text-primary-700'
-                : 'bg-canvas-50 border-ink-200 text-ink-600 hover:bg-ink-50',
+                ? 'bg-accent-soft border-accent/30 text-accent-fg'
+                : 'bg-surface border-line text-fg-muted hover:bg-surface',
             )}
           >
-            <span className="text-base">{emoji}</span>
-            <span className="text-xs">{users.length}</span>
+            <span className="text-body">{emoji}</span>
+            <span className="text-caption">{users.length}</span>
           </button>
         )
       })}

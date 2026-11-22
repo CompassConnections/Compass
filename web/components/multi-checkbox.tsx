@@ -1,12 +1,13 @@
 import {CheckIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {toKey} from 'common/parsing'
 import {nullifyEmpty} from 'common/util/array'
 import {useEffect, useMemo, useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {Row} from 'web/components/layout/row'
 import {Input} from 'web/components/widgets/input'
+import {pillBase, pillSelected, pillUnselected} from 'web/components/widgets/pill'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * A selectable option, styled as a chip rather than a checkbox-and-label row.
@@ -29,13 +30,11 @@ function OptionChip(props: {
 
   return (
     <label
-      className={clsx(
-        'group relative inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-150',
-        'focus-within:ring-2 focus-within:ring-primary-400 focus-within:ring-offset-1 focus-within:ring-offset-canvas-50',
+      className={cn(
+        'group relative',
+        pillBase,
         disabled && 'cursor-not-allowed opacity-50',
-        checked
-          ? 'border-cta bg-cta text-white shadow-[0_2px_8px_rgba(193,127,62,0.28)]'
-          : 'border-canvas-300 bg-canvas-0 text-ink-600 hover:border-primary-400 hover:text-primary-700',
+        checked ? pillSelected : pillUnselected,
       )}
     >
       <input
@@ -45,7 +44,7 @@ function OptionChip(props: {
         disabled={disabled}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => toggle(e.target.checked)}
       />
-      {checked && <CheckIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={3} />}
+      {checked && <CheckIcon className="size-icon-xs shrink-0" strokeWidth={3} />}
       <span className="whitespace-nowrap">{label}</span>
     </label>
   )
@@ -240,7 +239,7 @@ export const MultiCheckbox = (props: {
   }
 
   return (
-    <div className={clsx('space-y-2', className)}>
+    <div className={cn('space-y-2', className)}>
       {searchable && (
         <Row className="items-center gap-2">
           <Input
@@ -261,21 +260,29 @@ export const MultiCheckbox = (props: {
                 submitAdd()
               }
             }}
-            className="h-10"
+            // The medium field width, capped rather than fixed so it still fits the narrow filter rail.
+            className="w-full max-w-80"
             searchIcon
           />
           {addOption && (
-            <Button size="sm" onClick={submitAdd} loading={adding} disabled={adding}>
+            <Button
+              size="sm"
+              // As tall as the field beside it: a 36px button next to a 48px input read as a stray.
+              className="h-12 px-5"
+              onClick={submitAdd}
+              loading={adding}
+              disabled={adding}
+            >
               {t('common.add', 'Add')}
             </Button>
           )}
-          {error && <span className="text-sm text-error">{error}</span>}
+          {error && <span className="text-small text-danger">{error}</span>}
         </Row>
       )}
 
       {searchFooter}
 
-      <Row className={clsx('flex-wrap gap-2', optionsClassName)}>
+      <Row className={cn('flex-wrap gap-2', optionsClassName)}>
         {filteredEntries.map(([key, value]) => (
           <OptionChip
             key={value}
@@ -293,7 +300,7 @@ export const MultiCheckbox = (props: {
         {trailing}
       </Row>
       {addOption && query && filteredEntries.length === 0 && !searchFooter && (
-        <div className="px-2 text-sm text-ink-500">
+        <div className="px-2 text-small text-fg-muted">
           {t('multi-checkbox.no_matching_options', 'No matching options, feel free to add it.')}
         </div>
       )}

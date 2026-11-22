@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {ReactNode, useRef} from 'react'
 import {ProfileInfo, ProfileInfoSkeleton} from 'web/components/profile/profile-info'
 import {useAdminOrMod} from 'web/hooks/use-admin'
@@ -6,6 +5,7 @@ import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useHideOnScrollWithin} from 'web/hooks/use-hide-bottom-nav-on-scroll'
 import {useT} from 'web/lib/locale'
 import {DisplayUser} from 'web/lib/supabase/users'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The other person's profile, beside a 1-on-1 conversation on wide screens.
@@ -35,8 +35,8 @@ export function ChatProfilePanel(props: {
 
   const placeholder = (text: string) => (
     <PanelShell className={className}>
-      <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-8 text-center m-4">
-        <p className="text-ink-500 text-sm">{text}</p>
+      <div className="bg-surface border border-line rounded-card p-8 text-center m-4">
+        <p className="text-fg-subtle text-small">{text}</p>
       </div>
     </PanelShell>
   )
@@ -101,10 +101,7 @@ function PanelShell(props: {className?: string; children: ReactNode}) {
   return (
     <div
       ref={ref}
-      className={clsx(
-        'min-w-0 overflow-y-auto rounded-xl border border-canvas-200',
-        props.className,
-      )}
+      className={cn('min-w-0 overflow-y-auto rounded-card border border-line', props.className)}
       data-testid="chat-profile-panel"
     >
       {props.children}

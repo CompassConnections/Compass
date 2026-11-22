@@ -219,15 +219,15 @@ export function MediaModal(props: {
           leaveTo="opacity-0"
         >
           {/* background cover */}
-          <div className="bg-canvas-100/75 fixed inset-0" />
+          <div className="bg-page/75 fixed inset-0" />
         </Transition.Child>
 
         {/* close button, fixed so it stays visible whatever the media size */}
         <button
           onClick={() => setOpen(false)}
-          className="text-ink-700 hover:text-primary-700 focus:text-primary-700 fixed right-4 top-[calc(1rem+env(safe-area-inset-top))] z-10 cursor-pointer outline-hidden"
+          className="text-fg-muted hover:text-accent-fg focus:text-accent-fg fixed right-4 top-[calc(1rem+env(safe-area-inset-top))] z-10 cursor-pointer outline-hidden"
         >
-          <XMarkIcon className="h-8 w-8" />
+          <XMarkIcon className="size-8" />
           <div className="sr-only">Close</div>
         </button>
 
@@ -302,12 +302,12 @@ export function MediaModal(props: {
               {(caption || hasMultiple) && (
                 <div className="flex w-full shrink-0 flex-col items-center gap-1.5 px-4 sm:px-16">
                   {caption && (
-                    <p className="text-ink-800 max-w-2xl whitespace-pre-wrap text-center text-sm">
+                    <p className="text-fg max-w-2xl whitespace-pre-wrap text-center text-small">
                       {caption}
                     </p>
                   )}
                   {hasMultiple && (
-                    <div className="text-ink-500 text-xs tabular-nums">
+                    <div className="text-fg-subtle text-caption tabular-nums">
                       {internalIndex + 1} / {items.length}
                     </div>
                   )}
@@ -327,14 +327,14 @@ function NavButton(props: {side: 'left' | 'right'; label: string; onClick: () =>
     <button
       onClick={onClick}
       aria-label={label}
-      className={`text-ink-700 hover:text-primary-700 focus:text-primary-700 bg-canvas-50/70 fixed top-1/2 z-10 -translate-y-1/2 rounded-full p-2 outline-hidden backdrop-blur-sm transition-colors ${
+      className={`text-fg-muted hover:text-accent-fg focus:text-accent-fg bg-surface/70 fixed top-1/2 z-10 -translate-y-1/2 rounded-full p-2 outline-hidden backdrop-blur-sm transition-colors ${
         side === 'left' ? 'left-2 sm:left-4' : 'right-2 sm:right-4'
       }`}
     >
       {side === 'left' ? (
-        <ChevronLeftIcon className="h-6 w-6" />
+        <ChevronLeftIcon className="size-icon-lg" />
       ) : (
-        <ChevronRightIcon className="h-6 w-6" />
+        <ChevronRightIcon className="size-icon-lg" />
       )}
     </button>
   )
@@ -363,7 +363,7 @@ function SlideVideo(props: {url: string; active: boolean}) {
       controls
       playsInline
       preload="metadata"
-      className="h-auto max-h-full w-auto max-w-full rounded-sm object-contain"
+      className="h-auto max-h-full w-auto max-w-full rounded-detail object-contain"
     />
   )
 }
@@ -552,7 +552,7 @@ function ZoomableImage(props: {
         src={url}
         alt=""
         draggable={false}
-        className={`block h-auto max-h-full w-auto max-w-full select-none rounded-sm object-contain ${
+        className={`block h-auto max-h-full w-auto max-w-full select-none rounded-detail object-contain ${
           scale > 1 ? 'cursor-grab active:cursor-grabbing' : ''
         }`}
         style={{

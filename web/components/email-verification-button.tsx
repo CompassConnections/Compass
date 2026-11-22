@@ -31,10 +31,10 @@ export function EmailVerificationButton() {
   return (
     <Col className={'gap-2'}>
       <Button
-        color={'gray-outline'}
+        color={'secondary'}
         onClick={() => sendVerificationEmail(firebaseUser, t)}
         disabled={isEmailVerified}
-        className={'w-fit text-ink-500!'}
+        className={'w-fit text-fg-subtle!'}
       >
         {isEmailVerified
           ? t('settings.email.verified', 'Email Verified ✔️')

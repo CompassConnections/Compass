@@ -1,13 +1,13 @@
-import clsx from 'clsx'
 import {clamp} from 'lodash'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {MediaTile} from './profile-photos'
 
-const CARD_HEIGHT_CLASS = 'h-[220px] md:h-[300px]'
+const CARD_HEIGHT_CLASS = 'h-55 md:h-75'
 /** Same floor as the hero: a sliver of a photo is worse than a centred crop of it. */
 const MIN_ASPECT = 4 / 5
 /** One panorama should not be the whole strip. */
@@ -60,17 +60,14 @@ export default function ProfilePhotoCarousel(props: {
   if (urls.length === 0) return null
 
   return (
-    <Col className={clsx('gap-4', className)} data-testid="profile-photo-carousel">
+    <Col className={cn('gap-4', className)} data-testid="profile-photo-carousel">
       <Row className="items-baseline justify-between">
-        <div
-          className="text-primary-700 font-dm-sans uppercase"
-          style={{fontSize: '10px', letterSpacing: '0.18em'}}
-        >
+        <div className="microcaps text-accent-fg font-dm-sans uppercase">
           {t('profile.photos', 'Photos')}
         </div>
         {/*<div*/}
         {/*  aria-hidden*/}
-        {/*  className={clsx(*/}
+        {/*  className={cn(*/}
         {/*    'text-ink-400 text-sm transition-opacity duration-200',*/}
         {/*    hasMore ? 'opacity-100' : 'opacity-0',*/}
         {/*  )}*/}
@@ -109,8 +106,8 @@ function PhotoCard(props: {url: string; caption?: string; onClick?: () => void})
   return (
     <Col className="flex-none snap-start gap-2">
       <div
-        className={clsx(
-          'border-canvas-300 relative overflow-hidden rounded-[4px] border',
+        className={cn(
+          'border-line relative overflow-hidden rounded-detail border',
           CARD_HEIGHT_CLASS,
           onClick && 'cursor-pointer',
         )}
@@ -124,7 +121,7 @@ function PhotoCard(props: {url: string; caption?: string; onClick?: () => void})
         />
       </div>
       {caption && (
-        <div className="text-primary-800 max-w-[34ch] text-sm leading-snug">{caption}</div>
+        <div className="text-accent-fg max-w-[34ch] text-small leading-snug">{caption}</div>
       )}
     </Col>
   )

@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import dayjs from 'dayjs'
 import {memo} from 'react'
 import {Tooltip} from 'web/components/widgets/tooltip'
+import {cn} from 'web/lib/util/cn'
 import {fromNow} from 'web/lib/util/time'
 
 export const OnlineIcon = memo(function OnlineIcon(props: {last_online_time?: string}) {
@@ -28,7 +28,7 @@ export const OnlineIcon = memo(function OnlineIcon(props: {last_online_time?: st
 
   return (
     <Tooltip text={'Last online: ' + fromNow(last_online_time)}>
-      <div className={clsx('h-2 w-2 rounded-full', isStalled ? 'bg-yellow-500' : 'bg-green-500')} />
+      <div className={cn('size-2 rounded-full', isStalled ? 'bg-warning' : 'bg-success')} />
     </Tooltip>
   )
 })

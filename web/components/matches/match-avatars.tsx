@@ -1,9 +1,9 @@
 import {HeartIcon, UserIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {Profile} from 'common/profiles/profile'
 import Image from 'next/image'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {cn} from 'web/lib/util/cn'
 
 export function MatchAvatars(props: {
   profileProfile: Profile
@@ -13,7 +13,7 @@ export function MatchAvatars(props: {
   const {profileProfile, matchedProfile, className} = props
 
   return (
-    <Row className={clsx(className, 'mx-auto items-center gap-1')}>
+    <Row className={cn('mx-auto items-center gap-1', className)}>
       {profileProfile.pinned_url ? (
         <Image
           src={profileProfile.pinned_url}
@@ -21,15 +21,15 @@ export function MatchAvatars(props: {
           width={100}
           height={100}
           alt={profileProfile.user.username}
-          className="h-24 w-24 rounded-full object-cover"
+          className="size-24 rounded-full object-cover"
         />
       ) : (
-        <Col className="bg-ink-300 h-full w-full items-center justify-center">
-          <UserIcon className="h-16 w-16" />
+        <Col className="bg-surface-sunken h-full w-full items-center justify-center">
+          <UserIcon className="size-16" />
         </Col>
       )}
 
-      <HeartIcon className="text-ink-300 h-6 w-6" />
+      <HeartIcon className="text-fg-subtle size-icon-lg" />
       {matchedProfile.pinned_url ? (
         <Image
           src={matchedProfile.pinned_url}
@@ -37,11 +37,11 @@ export function MatchAvatars(props: {
           width={100}
           height={100}
           alt={matchedProfile.user.username}
-          className="h-24 w-24 rounded-full object-cover"
+          className="size-24 rounded-full object-cover"
         />
       ) : (
-        <Col className="bg-ink-300 h-full w-full items-center justify-center">
-          <UserIcon className="h-16 w-16" />
+        <Col className="bg-surface-sunken h-full w-full items-center justify-center">
+          <UserIcon className="size-16" />
         </Col>
       )}
     </Row>

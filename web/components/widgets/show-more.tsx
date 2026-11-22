@@ -16,11 +16,11 @@ export function ShowMore(props: ShowMoreProps) {
       <button
         type="button"
         onClick={() => setShowMoreInfo(!showMoreInfo)}
-        className="text-primary-700 hover:text-primary-800 flex items-center"
+        className="text-accent-fg hover:text-accent-fg flex items-center"
       >
         {showMoreInfo ? labelOpen : labelClosed}
         <svg
-          className={`w-4 h-4 ml-1 transition-transform ${showMoreInfo ? 'rotate-180' : ''}`}
+          className={`size-icon-sm ml-1 transition-transform ${showMoreInfo ? 'rotate-180' : ''}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -28,7 +28,7 @@ export function ShowMore(props: ShowMoreProps) {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
-      {showMoreInfo && <div className="mt-2 px-3 rounded-md">{children}</div>}
+      {showMoreInfo && <div className="mt-2 px-3 rounded-field">{children}</div>}
     </div>
   )
 }

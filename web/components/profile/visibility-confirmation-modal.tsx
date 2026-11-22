@@ -17,12 +17,12 @@ export function VisibilityConfirmationModal(props: {
 
   return (
     <Modal open={open} setOpen={setOpen}>
-      <Col className="bg-canvas-50 gap-4 rounded-md px-8 py-6">
-        <Row className="items-center gap-2 text-lg">
+      <Col className="bg-surface gap-4 rounded-field px-8 py-6">
+        <Row className="items-center gap-2 text-lead">
           {isMakingPublic ? (
-            <EyeIcon className="h-5 w-5" />
+            <EyeIcon className="size-icon" />
           ) : (
-            <LockClosedIcon className="h-5 w-5" />
+            <LockClosedIcon className="size-icon" />
           )}
           <span>
             {isMakingPublic
@@ -31,7 +31,7 @@ export function VisibilityConfirmationModal(props: {
           </span>
         </Row>
 
-        <div className="text-ink-600">
+        <div className="text-fg-muted">
           {isMakingPublic
             ? t(
                 'profile.visibility.desc.public',
@@ -44,11 +44,11 @@ export function VisibilityConfirmationModal(props: {
         </div>
 
         <Row className="w-full justify-end gap-4">
-          <Button color="gray-white" onClick={() => setOpen(false)}>
+          <Button color="ghost" onClick={() => setOpen(false)}>
             {t('settings.action.cancel', 'Cancel')}
           </Button>
           <Button
-            color={isMakingPublic ? 'blue' : 'gray'}
+            color="secondary"
             onClick={() => {
               onConfirm()
               setOpen(false)

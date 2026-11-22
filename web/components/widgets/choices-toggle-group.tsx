@@ -1,33 +1,23 @@
 import {RadioGroup} from '@headlessui/react'
-import clsx from 'clsx'
 import {toKey} from 'common/parsing'
+import {
+  pillBase,
+  pillDisabled,
+  pillSelectedSoftWhenChecked,
+  pillSelectedWhenChecked,
+  pillUnselected,
+} from 'web/components/widgets/pill'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
-// Selected states mirror MultiCheckbox's chip exactly, including the amber lift on the filled one, so
-// a single-choice control and a multi-choice control read as the same kind of thing.
-const SELECTED_CTA =
-  'aria-checked:border-cta aria-checked:bg-cta aria-checked:text-white aria-checked:shadow-[0_2px_8px_rgba(193,127,62,0.28)]'
-const UNSELECTED =
-  'border-canvas-300 bg-canvas-0 text-ink-600 hover:border-primary-400 hover:text-primary-700'
-
-/**
- * The pill's shape, motion and focus ring, split out so other single-choice controls that are not
- * built on `RadioGroup` — the theme picker in settings — can be the same object rather than a
- * lookalike. Pair it with `pillColors[...]`, which keys off `aria-checked`, so any control using
- * these must set that attribute.
- */
-export const pillBase = clsx(
-  'inline-flex cursor-pointer select-none items-center rounded-full border px-3.5 py-1.5 text-sm font-medium outline-hidden transition-all duration-150',
-  'focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-1 focus-visible:ring-offset-canvas-50',
-)
-
+// The pill itself lives in `pill.ts`, shared with MultiCheckbox, so a single-choice control and a
+// multi-choice control are the same object. `pillColors` keys off `aria-checked`.
 const colorClasses = {
-  'indigo-dark': `${UNSELECTED} ${SELECTED_CTA}`,
-  indigo: `${UNSELECTED} aria-checked:border-primary-400 aria-checked:bg-primary-100 aria-checked:text-primary-900`,
-  green: `${UNSELECTED} aria-checked:border-teal-500 aria-checked:bg-teal-500 aria-checked:text-ink-0`,
-  red: `${UNSELECTED} aria-checked:border-scarlet-500 aria-checked:bg-scarlet-500 aria-checked:text-ink-0`,
+  'indigo-dark': `${pillUnselected} ${pillSelectedWhenChecked}`,
+  indigo: `${pillUnselected} ${pillSelectedSoftWhenChecked}`,
 }
 
+export {pillBase}
 export const pillColors = colorClasses
 
 export type ColorType = keyof typeof colorClasses
@@ -69,10 +59,11 @@ export function ChoicesToggleGroup<T extends Record<string, string | number | bo
     // beside the pills that MultiCheckbox renders — and on the profile form the two appear within a
     // few hundred pixels of each other. Free-floating pills, styled to match, are the one language.
     <RadioGroup
-      className={clsx(
-        className,
+      className={cn(
         'flex flex-row flex-wrap gap-2',
         disabled && 'cursor-not-allowed!',
+        // Last, so a caller can turn the row into a grid.
+        className,
       )}
       // `null`, not `undefined`, for "nothing selected". `undefined` hands the group back to Headless
       // UI's own internal state, and that state remembers any pick made while the field started out
@@ -103,13 +94,11 @@ export function ChoicesToggleGroup<T extends Record<string, string | number | bo
           // only falls back to the group's state when the option's own `disabled` prop is `undefined`,
           // and `disabledOptions?.includes(...)` returns a hard `false` as soon as that array exists.
           className={({disabled: optionDisabled}) =>
-            clsx(
+            cn(
               pillBase,
               disabled || optionDisabled
-                ? // `!` is load-bearing: `pillBase` sets `cursor-pointer`, and Tailwind emits the two
-                  // cursor utilities in its own fixed order, so without the override the pointer wins
-                  // and a dead control still advertises itself as clickable.
-                  'border-canvas-200 bg-canvas-100 text-ink-300 cursor-not-allowed!'
+                ? // `!` in `pillDisabled` is load-bearing: `pillBase` sets `cursor-pointer`.
+                  pillDisabled
                 : colorClasses[color],
               toggleClassName,
             )

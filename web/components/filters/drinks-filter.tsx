@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import {FilterFields} from 'common/filters'
 import {RangeSlider} from 'web/components/widgets/slider'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export const DRINKS_MIN = 0
 export const DRINKS_MAX = 20
@@ -28,7 +28,7 @@ export function DrinksFilterText(props: {
   if (drinks_max === DRINKS_MIN) {
     return (
       <span className="font-semibold">
-        <span className={clsx(highlightedClass)}>{drinks_max}</span> {t('common.per_month', '/ mo')}
+        <span className={cn(highlightedClass)}>{drinks_max}</span> {t('common.per_month', '/ mo')}
       </span>
     )
   }
@@ -43,7 +43,7 @@ export function DrinksFilterText(props: {
   if (noMin) {
     return (
       <span className="font-semibold">
-        <span className={clsx(highlightedClass)}>
+        <span className={cn(highlightedClass)}>
           {' < '}
           {drinks_max}
         </span>{' '}
@@ -54,7 +54,7 @@ export function DrinksFilterText(props: {
   if (noMax) {
     return (
       <span className="font-semibold">
-        <span className={clsx(highlightedClass)}>
+        <span className={cn(highlightedClass)}>
           {' > '}
           {drinks_min}
         </span>{' '}
@@ -65,13 +65,13 @@ export function DrinksFilterText(props: {
   if (drinks_min === drinks_max) {
     return (
       <span className="font-semibold">
-        <span className={clsx(highlightedClass)}>{drinks_min}</span> {t('common.per_month', '/ mo')}
+        <span className={cn(highlightedClass)}>{drinks_min}</span> {t('common.per_month', '/ mo')}
       </span>
     )
   }
   return (
     <span className="font-semibold">
-      <span className={clsx(highlightedClass)}>
+      <span className={cn(highlightedClass)}>
         {drinks_min}
         {' - '}
         {drinks_max}

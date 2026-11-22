@@ -21,11 +21,11 @@ export default function SecurityPage() {
         url={`/security`}
       />
       <Col className="max-w-3xl w-full mx-auto gap-6 custom-link mb-4">
-        <h1 className="text-3xl font-semibold">{t('security.title', 'Security')}</h1>
+        <h1 className="text-headline font-semibold">{t('security.title', 'Security')}</h1>
         {/* `/security` is where members guess "safety" lives, so the cross-link goes above the fold
             rather than in a footer — this page is for vulnerability reports and is no use to someone
             worried about the person they are talking to. */}
-        <div className="rounded-xl border border-canvas-200 bg-canvas-50 px-4 py-3 text-sm text-ink-700">
+        <div className="rounded-card border border-line bg-surface px-4 py-3 text-small text-fg-muted">
           {t(
             'security.member_safety_prefix',
             'Looking for advice on scams, fake profiles or meeting someone safely? That is the ',
@@ -36,7 +36,7 @@ export default function SecurityPage() {
             '. This page is for reporting vulnerabilities in the platform itself.',
           )}
         </div>
-        <p className="text-ink-700">
+        <p className="text-fg-muted">
           {t(
             'security.intro',
             'We take the security of our community seriously. If you believe you have found a vulnerability or security issue, please report it responsibly so we can investigate and fix it quickly.',
@@ -44,7 +44,7 @@ export default function SecurityPage() {
         </p>
 
         <section className="space-y-2">
-          <h2 className="text-xl font-semibold">{t('security.how.title', 'How to report')}</h2>
+          <h2 className="text-lead font-semibold">{t('security.how.title', 'How to report')}</h2>
           <p>
             {t(
               'security.how.text',
@@ -65,7 +65,7 @@ export default function SecurityPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xl font-semibold">
+          <h2 className="text-lead font-semibold">
             {t('security.include.title', 'What to include')}
           </h2>
           <p>
@@ -97,7 +97,9 @@ export default function SecurityPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xl font-semibold">{t('security.response.title', 'Our response')}</h2>
+          <h2 className="text-lead font-semibold">
+            {t('security.response.title', 'Our response')}
+          </h2>
           <p>
             {t(
               'security.response.text',
@@ -107,7 +109,7 @@ export default function SecurityPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xl font-semibold">{t('security.scope.title', 'Out of scope')}</h2>
+          <h2 className="text-lead font-semibold">{t('security.scope.title', 'Out of scope')}</h2>
           <p>
             {t(
               'security.scope.text',
@@ -117,17 +119,17 @@ export default function SecurityPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xl font-semibold">{t('security.contact.title', 'Get in touch')}</h2>
+          <h2 className="text-lead font-semibold">{t('security.contact.title', 'Get in touch')}</h2>
           <Row className="flex-wrap gap-3">
             <Link
               href="/contact"
-              className="px-3 py-2 rounded-md border border-primary-600 text-ink-700 hover:bg-primary-50"
+              className="px-3 py-2 rounded-field border border-accent text-fg-muted hover:bg-accent-soft"
             >
               {t('security.contact.form', 'Contact form')}
             </Link>
             <a
               href={mailto}
-              className="px-3 py-2 rounded-md border border-primary-600 text-ink-700 hover:bg-primary-50"
+              className="px-3 py-2 rounded-field border border-accent text-fg-muted hover:bg-accent-soft"
             >
               {t('security.contact.email_button', 'Email')} {email}
             </a>

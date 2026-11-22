@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {FilterFields} from 'common/filters'
 import {OptionTableKey} from 'common/profiles/constants'
 import {OptionPicker} from 'web/components/option-picker'
 import {useChoicesContext} from 'web/hooks/use-choices'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
 
 export function InterestFilterText(props: {
@@ -18,7 +18,7 @@ export function InterestFilterText(props: {
 
   if (!options || length < 1) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {t(`filter.any_${label}`, `${label.charAt(0).toUpperCase()}${label.slice(1)}`)}
       </span>
     )
@@ -27,7 +27,7 @@ export function InterestFilterText(props: {
   if (length > 2) {
     return (
       <span>
-        <span className={clsx('font-semibold', highlightedClass)}>
+        <span className={cn('font-semibold', highlightedClass)}>
           {t('filter.multiple', 'Multiple')}
         </span>
       </span>
@@ -36,7 +36,7 @@ export function InterestFilterText(props: {
 
   return (
     <div>
-      <span className={clsx('font-semibold', highlightedClass)}>
+      <span className={cn('font-semibold', highlightedClass)}>
         {stringOrStringArrayToText({
           text: options.map((id) => choices[id]),
           capitalizeFirstLetterOption: true,

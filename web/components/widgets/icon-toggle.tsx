@@ -1,5 +1,5 @@
 import {Switch} from '@headlessui/react'
-import clsx from 'clsx'
+import {cn} from 'web/lib/util/cn'
 
 export default function IconToggle(props: {
   on: boolean
@@ -14,36 +14,36 @@ export default function IconToggle(props: {
     <Switch
       checked={on}
       onChange={setOn}
-      className={clsx(
-        on ? 'bg-primary-600' : 'bg-ink-200',
-        'relative inline-flex h-[1.45rem] w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
+      className={cn(
+        on ? 'bg-accent' : 'bg-surface',
+        'relative inline-flex h-6 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
         className,
       )}
     >
       <span className="sr-only">Use setting</span>
       <span
-        className={clsx(
+        className={cn(
           on ? 'translate-x-4' : 'translate-x-0',
-          'bg-canvas-50 pointer-events-none relative inline-block h-[1.2rem] w-5 transform rounded-full shadow-sm ring-0 transition duration-200 ease-in-out',
+          'bg-surface pointer-events-none relative inline-block size-icon transform rounded-full shadow-sm ring-0 transition duration-200 ease-in-out',
         )}
       >
         <span
-          className={clsx(
+          className={cn(
             on ? 'opacity-0 duration-100 ease-out' : 'opacity-100 duration-200 ease-in',
             'absolute inset-0 flex h-full w-full items-center justify-center transition-opacity',
           )}
           aria-hidden="true"
         >
-          {<props.offIcon className={'text-ink-600 h-4'} />}
+          {<props.offIcon className={'text-fg-muted h-4'} />}
         </span>
         <span
-          className={clsx(
+          className={cn(
             on ? 'opacity-100 duration-200 ease-in' : 'opacity-0 duration-100 ease-out',
             'absolute inset-0 flex h-full w-full items-center justify-center transition-opacity',
           )}
           aria-hidden="true"
         >
-          {<props.onIcon className={'text-primary-700 h-[1.7rem]'} />}
+          {<props.onIcon className={'text-accent-fg h-7'} />}
         </span>
       </span>
     </Switch>

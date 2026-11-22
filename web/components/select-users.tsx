@@ -1,5 +1,4 @@
 import {XMarkIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
@@ -7,6 +6,7 @@ import {Avatar} from 'web/components/widgets/avatar'
 import {LoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {useT} from 'web/lib/locale'
 import {DisplayUser, searchUsers} from 'web/lib/supabase/users'
+import {cn} from 'web/lib/util/cn'
 
 import {Input} from './widgets/input'
 
@@ -17,7 +17,7 @@ const SEARCH_DEBOUNCE_MS = 200
 
 // The empty/loading card on /messages, so an empty picker and an empty inbox look alike.
 const EMPTY_CLASS =
-  'bg-canvas-50 border-canvas-200 text-ink-500 mt-1 rounded-xl border p-8 text-center text-sm'
+  'bg-surface border-line text-fg-subtle mt-1 rounded-card border p-8 text-center text-small'
 
 export function SelectUsers(props: {
   setSelectedUsers: (users: DisplayUser[]) => void
@@ -139,31 +139,31 @@ export function SelectUsers(props: {
 
   const shouldShow = maxUsers ? selectedUsers.length < maxUsers : true
   return (
-    <Col className={clsx('min-h-0', className)}>
+    <Col className={cn('min-h-0', className)}>
       {selectedUsers.length > 0 && (
         <>
           {showSelectedUsersTitle && (
-            <div className={'text-ink-500 mb-2 text-xs font-medium uppercase tracking-wide'}>
+            <div className={'text-fg-subtle mb-2 text-caption font-medium uppercase tracking-wide'}>
               {t('select_users.added_members', 'Added members')}
             </div>
           )}
-          <Row className={clsx('mb-1 flex-wrap gap-2', selectedUsersClassName)}>
+          <Row className={cn('mb-1 flex-wrap gap-2', selectedUsersClassName)}>
             {selectedUsers.map((user) => (
               <Row
                 key={user.id}
                 className={
-                  'bg-canvas-50 border-canvas-200 items-center gap-1.5 rounded-full border py-1 pl-1 pr-2 shadow-xs'
+                  'bg-surface border-line items-center gap-1.5 rounded-full border py-1 pl-1 pr-2 shadow-xs'
                 }
               >
                 <Avatar username={user.username} avatarUrl={user.avatarUrl} size={'xs'} noLink />
-                <span className={'text-ink-900 max-w-40 truncate text-sm'}>{user.name}</span>
+                <span className={'text-fg max-w-40 truncate text-small'}>{user.name}</span>
                 <button
                   type="button"
                   aria-label={t('select_users.remove', 'Remove {name}', {name: user.name})}
                   onClick={() => setSelectedUsers(selectedUsers.filter(({id}) => id != user.id))}
-                  className={'text-ink-500 hover:text-primary-700 transition-colors'}
+                  className={'text-fg-subtle hover:text-accent-fg transition-colors'}
                 >
-                  <XMarkIcon className="h-4 w-4" aria-hidden="true" />
+                  <XMarkIcon className="size-icon-sm" aria-hidden="true" />
                 </button>
               </Row>
             ))}
@@ -191,7 +191,7 @@ export function SelectUsers(props: {
             placeholder={t('select_users.placeholder', 'Search users...')}
             // Same field as the conversation search on /messages: tall pill, canvas-50 fill,
             // shadow. One search affordance across the page and the picker it opens.
-            className={'w-full rounded-full! px-5! text-base shadow-md h-14!'}
+            className={'w-full rounded-full! px-5! text-body shadow-md h-14!'}
             searchIcon
           />
           <div
@@ -204,7 +204,7 @@ export function SelectUsers(props: {
                 {t('select_users.hint', 'Type at least two characters to find someone.')}
               </p>
             ) : searching && results.length === 0 ? (
-              <Row className={clsx(EMPTY_CLASS, 'items-center justify-center gap-2')}>
+              <Row className={cn(EMPTY_CLASS, 'items-center justify-center gap-2')}>
                 <LoadingIndicator size={'sm'} />
                 {t('select_users.searching', 'Searching…')}
               </Row>
@@ -228,9 +228,9 @@ export function SelectUsers(props: {
                     onClick={() => selectUser(user)}
                     // Same card as a conversation row on /messages, so picking someone and then
                     // seeing the thread in the list reads as the same object twice.
-                    className={clsx(
-                      'bg-canvas-50 border-canvas-200 flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all',
-                      i === activeRow && 'border-primary-300 bg-canvas-100 shadow-xs',
+                    className={cn(
+                      'bg-surface border-line flex w-full items-center gap-3 rounded-card border p-3 text-left transition-all',
+                      i === activeRow && 'border-accent bg-page shadow-xs',
                     )}
                   >
                     <Avatar
@@ -245,14 +245,16 @@ export function SelectUsers(props: {
                           stays a sibling rather than joining the same element. */}
                       <span
                         data-testid="search-results-username"
-                        className={clsx(
-                          'truncate text-sm font-medium transition-colors',
-                          i === activeRow ? 'text-primary-700' : 'text-ink-900',
+                        className={cn(
+                          'truncate text-small font-medium transition-colors',
+                          i === activeRow ? 'text-accent-fg' : 'text-fg',
                         )}
                       >
                         {user.name}
                       </span>
-                      <span className={'text-ink-500 truncate text-xs'}>@{user.username}</span>
+                      <span className={'text-fg-subtle truncate text-caption'}>
+                        @{user.username}
+                      </span>
                     </Col>
                   </button>
                 ))}

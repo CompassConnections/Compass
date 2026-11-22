@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {ReactElement, ReactNode, useState} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 import {Col} from '../layout/col'
 import {Modal} from '../layout/modal'
@@ -56,18 +56,18 @@ export function ConfirmationButton(props: {
   return (
     <>
       <Modal open={open} setOpen={updateOpen} size={modalSize}>
-        <Col className="bg-canvas-50 gap-4 rounded-md px-8 py-6">
+        <Col className="bg-surface gap-4 rounded-field px-8 py-6">
           {children}
           <Row className="w-full justify-end gap-4">
             <Button
-              color={cancelBtn?.color ?? 'gray-white'}
+              color={cancelBtn?.color ?? 'ghost'}
               onClick={() => updateOpen(false)}
               disabled={cancelBtn?.disabled}
             >
               {cancelBtn?.label ?? 'Cancel'}
             </Button>
             <Button
-              color={submitBtn?.color ?? 'blue'}
+              color={submitBtn?.color ?? 'secondary'}
               onClick={
                 onSubmitWithSuccess
                   ? () => onSubmitWithSuccess().then((success) => updateOpen(!success))
@@ -119,7 +119,7 @@ export function ResolveConfirmationButton(props: {
   return (
     <ConfirmationButton
       openModalBtn={{
-        className: clsx('border-none self-start', openModalButtonClass),
+        className: cn('border-none self-start', openModalButtonClass),
         label: 'Resolve',
         color: color,
         disabled: isSubmitting || disabled,

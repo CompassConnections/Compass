@@ -20,7 +20,7 @@ describe('AdminBadge', () => {
     // A lone shield or checkmark is reproducible in a display name; "Admin" on a filled chip is not.
     const html = renderToStaticMarkup(createElement(AdminBadge, {}))
     expect(html).toContain('Admin')
-    expect(html).toContain('bg-cta')
+    expect(html).toContain('bg-primary')
   })
 })
 

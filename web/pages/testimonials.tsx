@@ -1,5 +1,4 @@
 import {ChatBubbleBottomCenterTextIcon, HeartIcon, StarIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {ModTestimonial, PublicTestimonial} from 'common/testimonials/testimonials'
 import {typedAPICall} from 'common/util/api'
 import {keyBy} from 'lodash'
@@ -20,6 +19,7 @@ import {useAdminOrMod} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {isNativeMobile} from 'web/lib/util/webview'
 
 type Filter = 'all' | 'found_someone'
@@ -66,25 +66,25 @@ function Hero({
   ].filter((s) => s.value !== null)
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-canvas-950 px-6 py-12 sm:px-12 sm:py-16">
+    <div className="relative overflow-hidden rounded-media bg-surface-inverse px-6 py-12 sm:px-12 sm:py-16">
       <div
         aria-hidden
-        className="bg-primary-500/20 pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full blur-3xl"
+        className="bg-accent/20 pointer-events-none absolute -right-24 -top-28 size-80 rounded-full blur-3xl"
       />
       <div
         aria-hidden
-        className="bg-primary-500/10 pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full blur-3xl"
+        className="bg-accent/10 pointer-events-none absolute -bottom-32 -left-24 size-72 rounded-full blur-3xl"
       />
 
       <div className="relative max-w-2xl">
-        {/* eslint-disable-next-line no-restricted-syntax -- lighter amber on the bg-canvas-950 hero panel */}
-        <p className={clsx(eyebrow, 'text-primary-400 mb-4')}>
+        {}
+        <p className={cn(eyebrow, 'text-accent mb-4')}>
           {t('testimonials.hero.eyebrow', 'In their own words')}
         </p>
-        <h1 className="text-[clamp(32px,5vw,52px)] font-bold leading-[1.08] tracking-tight text-white">
+        <h1 className="text-page-title font-bold leading-[1.08] tracking-tight text-fg-inverse">
           {t('testimonials.hero.title', 'What happens when people actually meet')}
         </h1>
-        <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">
+        <p className="mt-5 max-w-xl text-lead leading-relaxed text-fg-inverse/70">
           {t(
             'testimonials.hero.subtitle',
             'Unedited, written by members. The ones marked with a heart were written by people deleting their account because they found who they were looking for.',
@@ -95,7 +95,7 @@ function Hero({
           <WriteTestimonialButton />
           <a
             href="#wall"
-            className="rounded-lg px-4 py-2 text-sm font-medium text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
+            className="rounded-field px-4 py-2 text-small font-medium text-fg-inverse/70 underline-offset-4 transition-colors hover:text-fg-inverse hover:underline"
           >
             {t('testimonials.hero.read', 'Read the stories')}
           </a>
@@ -103,17 +103,17 @@ function Hero({
       </div>
 
       {stats.length > 0 && (
-        <div className="relative mt-10 flex flex-wrap gap-x-12 gap-y-6 border-t border-white/10 pt-8">
+        <div className="relative mt-10 flex flex-wrap gap-x-12 gap-y-6 border-t border-fg-inverse/10 pt-8">
           {stats.map((s) => (
             <div key={s.label}>
               <Row className="items-center gap-1.5">
-                <s.icon className="text-primary-400/70 h-4 w-4" aria-hidden />
-                {/* eslint-disable-next-line no-restricted-syntax -- lighter amber on the bg-canvas-950 hero panel */}
-                <span className="text-primary-400 text-3xl font-black leading-none tracking-tight tabular-nums">
+                <s.icon className="text-accent/70 size-icon-sm" aria-hidden />
+                {}
+                <span className="text-accent text-headline font-black leading-none tracking-tight tabular-nums">
                   {s.value}
                 </span>
               </Row>
-              <div className="mt-1.5 text-xs font-medium uppercase tracking-wide text-white/50">
+              <div className="mt-1.5 text-caption font-medium uppercase tracking-wide text-fg-inverse/50">
                 {s.label}
               </div>
             </div>
@@ -132,14 +132,14 @@ function WallSkeleton() {
       {[220, 320, 180, 260, 200, 300].map((h, i) => (
         <div
           key={i}
-          className={clsx(surface, 'mb-5 animate-pulse break-inside-avoid p-6')}
+          className={cn(surface, 'mb-5 animate-pulse break-inside-avoid p-6')}
           style={{height: h}}
         >
-          <div className="h-3 w-24 rounded-sm bg-canvas-200" />
+          <div className="h-3 w-24 rounded-detail bg-surface-sunken" />
           <div className="mt-5 space-y-2.5">
-            <div className="h-3 w-full rounded-sm bg-canvas-100" />
-            <div className="h-3 w-11/12 rounded-sm bg-canvas-100" />
-            <div className="h-3 w-4/5 rounded-sm bg-canvas-100" />
+            <div className="h-3 w-full rounded-detail bg-page" />
+            <div className="h-3 w-11/12 rounded-detail bg-page" />
+            <div className="h-3 w-4/5 rounded-detail bg-page" />
           </div>
         </div>
       ))}
@@ -150,12 +150,12 @@ function WallSkeleton() {
 function EmptyWall() {
   const t = useT()
   return (
-    <Col className={clsx(surface, 'items-center gap-4 px-6 py-16 text-center')}>
-      <ChatBubbleBottomCenterTextIcon className="text-primary-500/40 h-12 w-12" aria-hidden />
-      <div className="text-ink-900 text-xl font-semibold">
+    <Col className={cn(surface, 'items-center gap-4 px-6 py-16 text-center')}>
+      <ChatBubbleBottomCenterTextIcon className="text-accent/40 size-12" aria-hidden />
+      <div className="text-fg text-lead font-semibold">
         {t('testimonials.empty.title', 'No stories on the wall yet')}
       </div>
-      <p className="text-ink-500 max-w-md text-sm leading-relaxed">
+      <p className="text-fg-subtle max-w-md text-small leading-relaxed">
         {t(
           'testimonials.empty.body',
           'Someone has to go first. If Compass has been worth your time, a few sentences from you are worth more than anything we could write about ourselves.',
@@ -187,22 +187,20 @@ function FilterTabs({
   ]
 
   return (
-    <Row className="bg-canvas-100 w-fit gap-1 rounded-xl p-1" role="tablist">
+    <Row className="bg-page w-fit gap-1 rounded-card p-1" role="tablist">
       {tabs.map((tab) => (
         <button
           key={tab.key}
           role="tab"
           aria-selected={value === tab.key}
           onClick={() => onChange(tab.key)}
-          className={clsx(
-            'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
-            value === tab.key
-              ? 'bg-canvas-0 text-ink-900 shadow-xs'
-              : 'text-ink-500 hover:text-ink-800',
+          className={cn(
+            'rounded-field px-3.5 py-1.5 text-small font-medium transition-colors',
+            value === tab.key ? 'bg-surface text-fg shadow-xs' : 'text-fg-subtle hover:text-fg',
           )}
         >
           {tab.label}
-          <span className="text-ink-400 ml-1.5 text-xs tabular-nums">{counts[tab.key]}</span>
+          <span className="text-fg-subtle ml-1.5 text-caption tabular-nums">{counts[tab.key]}</span>
         </button>
       ))}
     </Row>
@@ -384,13 +382,13 @@ function ModerationStrip({
   const t = useT()
 
   return (
-    <Col className="gap-4 rounded-2xl border border-dashed border-amber-400/60 bg-amber-50/60 p-5 dark:bg-amber-900/10">
+    <Col className="gap-4 rounded-card border border-dashed border-warning/60 bg-warning-soft/60 p-5 dark:bg-warning-soft/10">
       <Row className="items-baseline gap-2">
-        <div className="text-ink-900 font-semibold">
+        <div className="text-fg font-semibold">
           {t('testimonials.mod.queue_title', 'Waiting for review')}
         </div>
-        <div className="text-ink-500 text-sm tabular-nums">{pending.length}</div>
-        <div className="text-ink-400 text-xs">
+        <div className="text-fg-subtle text-small tabular-nums">{pending.length}</div>
+        <div className="text-fg-subtle text-caption">
           {t('testimonials.mod.queue_note', 'Only moderators can see this.')}
         </div>
       </Row>
@@ -419,18 +417,16 @@ function ClosingCta() {
   const t = useT()
   return (
     <Col
-      className={clsx(
+      className={cn(
         surface,
-        'from-primary-50 items-center gap-4 bg-linear-to-br to-canvas-50 px-6 py-12 text-center dark:from-primary-900/20',
+        'from-accent-soft items-center gap-4 bg-linear-to-br to-surface px-6 py-12 text-center dark:from-surface-inverse/20',
       )}
     >
-      <p className={clsx(eyebrow, 'text-primary-700')}>
-        {t('testimonials.cta.eyebrow', 'Your turn')}
-      </p>
-      <div className="text-ink-900 max-w-lg text-2xl font-semibold leading-tight">
+      <p className={cn(eyebrow, 'text-accent-fg')}>{t('testimonials.cta.eyebrow', 'Your turn')}</p>
+      <div className="text-fg max-w-lg text-title font-semibold leading-tight">
         {t('testimonials.cta.title', 'Has Compass been worth your time?')}
       </div>
-      <p className="text-ink-500 max-w-md text-sm leading-relaxed">
+      <p className="text-fg-subtle max-w-md text-small leading-relaxed">
         {t(
           'testimonials.cta.body',
           'A few honest sentences from you will do more for the next person deciding whether to join than anything we could say ourselves.',

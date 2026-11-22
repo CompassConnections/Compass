@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {ComponentPropsWithoutRef, forwardRef} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 export const Select = forwardRef<HTMLSelectElement, ComponentPropsWithoutRef<'select'>>(
   (props, ref) => {
@@ -8,10 +8,10 @@ export const Select = forwardRef<HTMLSelectElement, ComponentPropsWithoutRef<'se
     return (
       <select
         ref={ref}
-        className={clsx(
-          // Matches Input: same border token, same hover, same focus ring. It sat on `border-ink-300` with a
+        className={cn(
+          // Matches Input: same border token, same radius, same hover, same focus ring. It sat on `border-ink-300` with a
           // bare 1px focus border, so a select and a text field next to each other looked unrelated.
-          'bg-canvas-50 text-ink-1000 border-canvas-300 h-12 cursor-pointer self-start overflow-hidden rounded-xl border pl-4 pr-10 text-sm shadow-xs transition-all duration-150 hover:border-primary-300 focus:border-primary-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25',
+          'bg-surface text-fg border-line h-12 cursor-pointer self-start overflow-hidden rounded-control border pl-4 pr-10 text-small transition-all duration-150 hover:border-accent focus:border-focus focus:outline-hidden focus:ring-2 focus:ring-focus/25',
           className,
         )}
         {...rest}

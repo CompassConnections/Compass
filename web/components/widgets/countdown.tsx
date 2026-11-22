@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {useEffect, useState} from 'react'
+import {cn} from 'web/lib/util/cn'
 import {getCountdownString} from 'web/lib/util/time'
 
 export function Countdown(props: {endDate: Date; className?: string}) {
@@ -15,5 +15,5 @@ export function Countdown(props: {endDate: Date; className?: string}) {
     return () => clearInterval(intervalId)
   }, [endDate])
 
-  return <span className={clsx(className)}>{countdown}</span>
+  return <span className={cn(className)}>{countdown}</span>
 }

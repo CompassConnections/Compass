@@ -1,5 +1,4 @@
 import {ShareIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {ENV_CONFIG} from 'common/envs/constants'
 import {getLinkedInShareProfileUrl, getXShareProfileUrl} from 'common/socials'
 import {
@@ -10,6 +9,7 @@ import {Row} from 'web/components/layout/row'
 import {SharePanel} from 'web/components/widgets/share-panel'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The link a share of `username`'s profile should carry: tagged with the sharer's `?referrer=` so the
@@ -45,9 +45,9 @@ export const ShareProfileButton = (props: {
     <SharePanel
       triggerClassName={
         triggerClassName ??
-        clsx(
+        cn(
+          'border-line text-fg-subtle hover:border-accent hover:bg-accent-soft flex items-center gap-1.5 rounded-field border px-3 py-2 text-small transition-colors',
           className,
-          'border-canvas-300 text-ink-500 hover:border-primary-400 hover:bg-primary-50 flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors',
         )
       }
       mobileSheet={mobileSheet}
@@ -68,17 +68,13 @@ export const ShareProfileButton = (props: {
     >
       {triggerClassName ? (
         <>
-          <ShareIcon className="h-[1.05rem] w-[1.05rem]" strokeWidth={2} aria-hidden="true" />
+          <ShareIcon className="size-icon-sm" strokeWidth={2} aria-hidden="true" />
           {label ?? t('button.share.label', 'Share')}
         </>
       ) : (
         <>
-          <ShareIcon
-            strokeWidth={'2.5'}
-            className="hidden h-[1.1rem] sm:inline"
-            aria-hidden="true"
-          />
-          <div className="text-sm">{label ?? t('button.share.label', 'Share')}</div>
+          <ShareIcon strokeWidth={'2.5'} className="hidden h-4.5 sm:inline" aria-hidden="true" />
+          <div className="text-small">{label ?? t('button.share.label', 'Share')}</div>
         </>
       )}
     </SharePanel>
@@ -94,7 +90,7 @@ export const ShareProfileButtons = (props: {
   if (!username) return
 
   return (
-    <Row className={clsx('gap-4', className)}>
+    <Row className={cn('gap-4', className)}>
       <ShareProfileOnXButton username={username} className={buttonClassName} />
       <ShareProfileOnLinkedinButton username={username} className={buttonClassName} />
       <ShareProfileButton username={username} showSocials={false} className={buttonClassName} />

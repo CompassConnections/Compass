@@ -1,9 +1,9 @@
 import {ChevronDownIcon, ChevronUpIcon} from '@heroicons/react/24/solid'
 import {JSONContent} from '@tiptap/react'
-import clsx from 'clsx'
 import {MouseEventHandler, useEffect, useRef, useState} from 'react'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
+import {cn} from 'web/lib/util/cn'
 
 import {Row} from '../layout/row'
 import {Content} from './editor'
@@ -23,17 +23,14 @@ export function ShowMoreLessButton(props: {
 
   return (
     <button
-      className={clsx(
-        'text-primary-700 hover:text-primary-800 z-10 select-none text-sm',
-        className,
-      )}
+      className={cn('text-accent-fg hover:text-accent-fg z-10 select-none text-small', className)}
       onClick={onClick}
     >
       <Row className="items-center gap-0.5">
         {isCollapsed ? (
-          <ChevronDownIcon className="h-4 w-4" />
+          <ChevronDownIcon className="size-icon-sm" />
         ) : (
-          <ChevronUpIcon className="h-4 w-4" />
+          <ChevronUpIcon className="size-icon-sm" />
         )}
         {isCollapsed ? `Show ${howManyMoreText}more ${moreWhat}` : `Show less ${moreWhat}`}
       </Row>
@@ -104,7 +101,7 @@ function ActuallyCollapsibleContent(props: {
         <Content content={content} />
 
         {isCollapsed && (
-          <div className="from-canvas-100 absolute bottom-0 h-8 w-full rounded-b-md bg-linear-to-t" />
+          <div className="from-page absolute bottom-0 h-8 w-full rounded-b-field bg-linear-to-t" />
         )}
       </div>
     </div>

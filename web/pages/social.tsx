@@ -44,18 +44,18 @@ function SocialLinkButton({url, label, icon, primary, rel}: SocialLink) {
       target="_blank"
       rel={rel ? `${rel} noopener noreferrer` : 'noopener noreferrer'}
       className={`
-        inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl
-        border-[1.5px] text-sm font-semibold
+        inline-flex items-center gap-2.5 px-4 py-2.5 rounded-card
+        border-[1.5px] text-small font-semibold
         transition-all duration-120 ease-in
         hover:-translate-y-0.5
         ${
           primary
-            ? 'bg-cta border-cta text-white hover:bg-cta-hover shadow-[0_3px_12px_rgba(193,127,62,0.3)]'
-            : 'bg-canvas-100 border-canvas-300 text-ink-900 hover:border-primary-500 hover:text-primary-700'
+            ? 'bg-primary border-primary text-fg-on-primary hover:bg-primary-hover'
+            : 'bg-page border-line text-fg hover:border-accent hover:text-accent-fg'
         }
       `}
     >
-      {icon && <span className="flex items-center text-base leading-none">{icon}</span>}
+      {icon && <span className="flex items-center text-body leading-none">{icon}</span>}
       {label}
     </a>
   )
@@ -68,20 +68,20 @@ function SectionCard({icon: Icon, title, description, links}: SectionCardProps) 
     <div
       className="
         group relative overflow-hidden
-        bg-canvas-50 border-[1.5px] border-canvas-200 rounded-2xl p-7
+        bg-surface border-[1.5px] border-line rounded-card p-7
         transition-all duration-120 ease-in
-        hover:shadow-[0_10px_30px_rgba(44,36,22,0.09)]
-        hover:border-primary-500
+       
+        hover:border-accent
       "
     >
       {/* Icon */}
-      <div className="w-11 h-11 rounded-xl bg-primary-100 border border-primary-200 flex items-center justify-center mb-5 shrink-0">
-        <Icon className="w-5 h-5 text-primary-700" strokeWidth={1.8} />
+      <div className="size-11 rounded-card bg-accent-soft border border-accent/30 flex items-center justify-center mb-5 shrink-0">
+        <Icon className="size-icon text-accent-fg" strokeWidth={1.8} />
       </div>
 
       {/* Title & description */}
-      <h2 className="font-bold text-ink-900 mb-1.5">{title}</h2>
-      <p className="text-sm text-ink-500 leading-relaxed mb-5">{description}</p>
+      <h2 className="font-bold text-fg mb-1.5">{title}</h2>
+      <p className="text-small text-fg-subtle leading-relaxed mb-5">{description}</p>
 
       {/* Links */}
       <div className="flex flex-wrap gap-2">
@@ -98,10 +98,10 @@ function SectionCard({icon: Icon, title, description, links}: SectionCardProps) 
 function SectionLabel({children}: {children: ReactNode}) {
   return (
     <div className="flex items-center gap-3 mb-4">
-      <span className="text-[11px] font-bold tracking-[1.2px] uppercase text-ink-500">
+      <span className="text-caption font-bold tracking-[1.2px] uppercase text-fg-subtle">
         {children}
       </span>
-      <div className="flex-1 h-px bg-canvas-200" />
+      <div className="flex-1 h-px bg-surface-sunken" />
     </div>
   )
 }
@@ -109,7 +109,9 @@ function SectionLabel({children}: {children: ReactNode}) {
 // ─── Divider ──────────────────────────────────────────────────────────────────
 
 function Divider() {
-  return <div className="h-px bg-linear-to-r from-transparent via-canvas-200 to-transparent my-8" />
+  return (
+    <div className="h-px bg-linear-to-r from-transparent via-surface-sunken to-transparent my-8" />
+  )
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -129,7 +131,7 @@ export default function Social() {
         {
           url: discordLink,
           label: t('social.discord', 'Discord'),
-          icon: <FaDiscord className="w-4 h-4" />,
+          icon: <FaDiscord className="size-icon-sm" />,
           primary: true,
         },
         // Got banned for some reason. Fix it?
@@ -152,19 +154,19 @@ export default function Social() {
         {
           url: xLink,
           label: t('social.x', 'X / Twitter'),
-          icon: <FaXTwitter className="w-4 h-4" />,
+          icon: <FaXTwitter className="size-icon-sm" />,
           primary: true,
         },
         {
           url: mastodonLink,
           label: t('social.mastodon', 'Mastodon'),
-          icon: <FaMastodon className="w-4 h-4" />,
+          icon: <FaMastodon className="size-icon-sm" />,
           rel: 'me',
         },
         {
           url: instagramLink,
           label: t('social.instagram', 'Instagram'),
-          icon: <FaInstagram className="w-4 h-4" />,
+          icon: <FaInstagram className="size-icon-sm" />,
         },
       ],
     },
@@ -179,7 +181,7 @@ export default function Social() {
         {
           url: githubRepo,
           label: t('social.github', 'GitHub'),
-          icon: <FaGithub className="w-4 h-4" />,
+          icon: <FaGithub className="size-icon-sm" />,
           primary: true,
         },
       ],
@@ -192,7 +194,7 @@ export default function Social() {
         {
           url: `mailto:${supportEmail}`,
           label: `${t('social.email_button', 'Email us')}`,
-          icon: <EnvelopeIcon className="w-4 h-4" strokeWidth={1.8} />,
+          icon: <EnvelopeIcon className="size-icon-sm" strokeWidth={1.8} />,
           primary: true,
         },
       ],
@@ -210,13 +212,13 @@ export default function Social() {
       <div className="max-w-4xl mx-auto px-6 py-12 pb-20">
         {/* ── Page header ── */}
         <div className="mb-10">
-          <p className="text-xs font-bold tracking-[1.5px] uppercase text-primary-700 mb-3">
+          <p className="text-caption font-bold tracking-[1.5px] uppercase text-accent-fg mb-3">
             {t('social.eyebrow', 'Connect with us')}
           </p>
-          <h1 className="text-[clamp(28px,4vw,40px)] text-ink-900 tracking-tight leading-tight mb-3">
+          <h1 className="text-page-title text-fg tracking-tight leading-tight mb-3">
             {t('social.title', 'Socials')}
           </h1>
-          <p className="text-lg text-ink-500 max-w-2xl leading-relaxed">
+          <p className="text-lead text-fg-subtle max-w-2xl leading-relaxed">
             {t(
               'social.subtitle',
               'Find us across the web — join the conversation, follow updates, or say hello.',

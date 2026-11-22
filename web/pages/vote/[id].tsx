@@ -1,5 +1,4 @@
 import {JSONContent} from '@tiptap/core'
-import clsx from 'clsx'
 import {truncateAtWord} from 'common/feed/feed'
 import {filterDefined} from 'common/util/array'
 import {richTextToString} from 'common/util/parse'
@@ -42,6 +41,7 @@ import {
   getVoteResultsByUser,
   type VoteMeta,
 } from 'web/lib/supabase/votes'
+import {cn} from 'web/lib/util/cn'
 import {isNativeMobile} from 'web/lib/util/webview'
 
 type Props = {
@@ -165,10 +165,10 @@ export default function VoteDetailPage({voteId: staticVoteId, meta}: Props) {
       <PageBase trackPageView={'vote detail page'} className={'relative p-2 sm:pt-0'}>
         <VoteSEO vote={seoVote} voteId={validId ? voteId : undefined} />
         <Col className="mx-auto mt-10 max-w-3xl w-full items-center gap-2">
-          <p className="font-heading text-lg text-ink-900">
+          <p className="font-heading text-lead text-fg">
             {t('vote.detail.not_found', 'Proposal not found')}
           </p>
-          <Link href="/vote" className="text-primary-700 text-sm hover:underline">
+          <Link href="/vote" className="text-accent-fg text-small hover:underline">
             {t('vote.detail.back', 'Back to all proposals')}
           </Link>
         </Col>
@@ -208,13 +208,13 @@ export default function VoteDetailPage({voteId: staticVoteId, meta}: Props) {
       <Col className="mx-auto max-w-3xl w-full gap-6">
         <Link
           href="/vote"
-          className="text-ink-600 hover:text-ink-900 flex items-center gap-1.5 text-sm"
+          className="text-fg-muted hover:text-fg flex items-center gap-1.5 text-small"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="size-icon-sm" />
           {t('vote.detail.back', 'Back to all proposals')}
         </Link>
 
-        <Col className={clsx(surface, 'p-4 sm:p-5 gap-3')}>
+        <Col className={cn(surface, 'p-4 sm:p-5 gap-3')}>
           {isEditing ? (
             <VoteEditor
               vote={typedVote}
@@ -227,15 +227,15 @@ export default function VoteDetailPage({voteId: staticVoteId, meta}: Props) {
           ) : (
             <>
               <Row className="items-start justify-between gap-3">
-                <h1 className="font-heading font-medium text-2xl text-ink-900 leading-snug">
+                <h1 className="font-heading font-medium text-title text-fg leading-snug">
                   {typedVote.title}
                 </h1>
                 <Row className="items-center gap-2">
                   {typedVote.status && (
                     <span
-                      className={clsx(
-                        'rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap',
-                        STATUS_COLOR[typedVote.status] ?? 'bg-canvas-200 text-ink-600',
+                      className={cn(
+                        'rounded-full px-2.5 py-1 text-caption font-semibold whitespace-nowrap',
+                        STATUS_COLOR[typedVote.status] ?? 'bg-surface-sunken text-fg-muted',
                       )}
                     >
                       {t(`vote.status.${typedVote.status}`, STATUS_CHOICES[typedVote.status])}
@@ -245,10 +245,10 @@ export default function VoteDetailPage({voteId: staticVoteId, meta}: Props) {
                     <Tooltip text={t('vote.edit.button', 'Edit proposal')} placement="bottom">
                       <IconButton
                         size="xs"
-                        className="text-ink-500"
+                        className="text-fg-subtle"
                         onClick={() => setIsEditing(true)}
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="size-icon-sm" />
                       </IconButton>
                     </Tooltip>
                   )}
@@ -261,7 +261,7 @@ export default function VoteDetailPage({voteId: staticVoteId, meta}: Props) {
             </>
           )}
 
-          <div className="h-px bg-canvas-200/60" />
+          <div className="h-px bg-surface-sunken/60" />
 
           <AdminStatusPicker
             voteId={typedVote.id}
@@ -291,7 +291,7 @@ export default function VoteDetailPage({voteId: staticVoteId, meta}: Props) {
           </Row>
 
           {typedVote.status === 'voting_open' && (
-            <p className="text-xs text-ink-500">
+            <p className="text-caption text-fg-subtle">
               {t(
                 'vote.detail.change_vote_hint',
                 'You can change your vote at any time while voting is open — read the arguments below first.',
@@ -380,7 +380,7 @@ function Byline(props: {vote: Vote; isMine: boolean}) {
   const creator = useUserInStore(vote.is_anonymous ? null : vote.creator_id)
 
   return (
-    <Row className="items-center gap-2 text-sm text-ink-500">
+    <Row className="items-center gap-2 text-small text-fg-subtle">
       {vote.is_anonymous ? (
         isMine ? (
           <OwnAnonymousAuthor />
@@ -419,8 +419,8 @@ function AdminStatusPicker(props: {
   if (!isAdmin) return null
 
   return (
-    <Row className="items-center gap-2 rounded-lg border border-dashed border-canvas-200 px-3 py-2 text-sm">
-      <span className="text-ink-500">{t('vote.admin.status_label', 'Admin — status:')}</span>
+    <Row className="items-center gap-2 rounded-field border border-dashed border-line px-3 py-2 text-small">
+      <span className="text-fg-subtle">{t('vote.admin.status_label', 'Admin — status:')}</span>
       <select
         value={status ?? ''}
         disabled={saving}
@@ -441,7 +441,7 @@ function AdminStatusPicker(props: {
             setSaving(false)
           }
         }}
-        className="rounded-full border border-canvas-200 bg-canvas-50 px-3 py-1.5 text-sm text-ink-800 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 disabled:opacity-50"
+        className="rounded-full border border-line bg-surface px-3 py-1.5 text-small text-fg shadow-xs focus:outline-hidden focus:ring-2 focus:ring-focus/40 disabled:opacity-50"
       >
         {VOTE_STATUSES.map((s) => (
           <option key={s} value={s}>
@@ -450,7 +450,7 @@ function AdminStatusPicker(props: {
         ))}
       </select>
       {!isCommentable(status) && (
-        <span className="text-xs text-ink-500">
+        <span className="text-caption text-fg-subtle">
           {t('vote.admin.closed_hint', '(voting and discussion are closed at this status)')}
         </span>
       )}
@@ -467,7 +467,7 @@ function MuteToggle(props: {voteId: number}) {
   const on = muted ?? data?.muted ?? false
 
   return (
-    <Row className="items-center gap-2 text-sm text-ink-600">
+    <Row className="items-center gap-2 text-small text-fg-muted">
       <ShortToggle
         on={on}
         setOn={(next: boolean) => {

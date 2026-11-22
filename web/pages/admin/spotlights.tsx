@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {
   AdminSpotlight,
@@ -25,6 +24,7 @@ import {Input} from 'web/components/widgets/input'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {api} from 'web/lib/api'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The editorial desk for home-page member spotlights.
@@ -57,19 +57,19 @@ export default function AdminSpotlights() {
   return (
     <PageBase className="col-span-10 p-2 sm:pt-0">
       <NoSEO />
-      <Col className="text-ink-900 mx-4 my-4 gap-8">
+      <Col className="text-fg mx-4 my-4 gap-8">
         <Col className="gap-1">
           <Row className="items-baseline gap-3">
-            <div className="text-primary-700 text-2xl">Member spotlights</div>
-            <div className="text-ink-500 text-sm">
+            <div className="text-accent-fg text-title">Member spotlights</div>
+            <div className="text-fg-subtle text-small">
               {spotlights.length} card{spotlights.length === 1 ? '' : 's'} · {candidates.length}{' '}
               waiting
             </div>
-            <button className="text-ink-500 text-xs underline" onClick={refresh}>
+            <button className="text-fg-subtle text-caption underline" onClick={refresh}>
               refresh
             </button>
           </Row>
-          <div className="text-ink-500 max-w-3xl text-sm">
+          <div className="text-fg-subtle max-w-3xl text-small">
             Everything here is a <em>snapshot</em>. The card keeps the name, age, city, photo and
             headline as they were when you captured them, so a member cannot edit the home page by
             editing their profile. Use “re-capture” when they ask for an update.
@@ -77,9 +77,9 @@ export default function AdminSpotlights() {
         </Col>
 
         <Col className="gap-3">
-          <div className="text-ink-900 text-lg font-semibold">Consented, no card yet</div>
+          <div className="text-fg text-lead font-semibold">Consented, no card yet</div>
           {candidates.length === 0 ? (
-            <div className="text-ink-500 text-sm">
+            <div className="text-fg-subtle text-small">
               Nobody new. Members opt in from Settings → Data &amp; Privacy.
             </div>
           ) : (
@@ -93,11 +93,11 @@ export default function AdminSpotlights() {
           return (
             <Col key={status} className="gap-3">
               <div>
-                <div className="text-ink-900 text-lg font-semibold">
+                <div className="text-fg text-lead font-semibold">
                   {SPOTLIGHT_STATUS_LABELS[status]}{' '}
-                  <span className="text-ink-500 text-sm font-normal">({rows.length})</span>
+                  <span className="text-fg-subtle text-small font-normal">({rows.length})</span>
                 </div>
-                <div className="text-ink-500 text-sm">{GROUP_NOTE[status]}</div>
+                <div className="text-fg-subtle text-small">{GROUP_NOTE[status]}</div>
               </div>
               {rows.map((s) => (
                 <SpotlightRow key={s.id} spotlight={s} onChanged={refresh} />
@@ -160,17 +160,17 @@ function CandidateRow({
   }
 
   return (
-    <div className="border-canvas-200 rounded-lg border p-3">
+    <div className="border-line rounded-field border p-3">
       <Row className="items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold">
             {c.name}
             {c.age ? `, ${c.age}` : ''}{' '}
-            <a className="text-primary-700 text-sm font-normal underline" href={`/${c.username}`}>
+            <a className="text-accent-fg text-small font-normal underline" href={`/${c.username}`}>
               @{c.username}
             </a>
           </div>
-          <div className="text-ink-500 truncate text-sm">
+          <div className="text-fg-subtle truncate text-small">
             {formatSpotlightLocation(c) ?? 'No location'}
             {c.headline ? ` · ${c.headline}` : ''}
           </div>
@@ -178,12 +178,12 @@ function CandidateRow({
               prohibition, but the presence of one is what tells a video shoot which profiles it may
               actually use — and that consent cannot be read off the profile page. */}
           {c.socialConsent && (
-            <div className="text-primary-700 mt-1 text-xs font-medium">
+            <div className="text-accent-fg mt-1 text-caption font-medium">
               Social media OK — may be filmed for Instagram/TikTok
             </div>
           )}
         </div>
-        <Button color="gray-outline" size="xs" onClick={() => setOpen(!open)}>
+        <Button color="secondary" size="xs" onClick={() => setOpen(!open)}>
           {open ? 'Cancel' : 'Write a card'}
         </Button>
       </Row>
@@ -194,11 +194,11 @@ function CandidateRow({
             // Rendered as the member wrote it — headings, lists, emphasis and all. The quote gets
             // copied out of here by hand, and paragraph breaks are most of what makes a passage
             // findable at a glance.
-            <div className="bg-canvas-100 text-ink-700 max-h-96 overflow-y-auto rounded-sm p-3">
+            <div className="bg-page text-fg-muted max-h-96 overflow-y-auto rounded-detail p-3">
               <Content content={c.bio} size="sm" />
             </div>
           ) : (
-            <div className="text-ink-500 text-sm">
+            <div className="text-fg-subtle text-small">
               No bio text — there is nothing to quote, so this member is probably not a candidate
               yet.
             </div>
@@ -225,10 +225,10 @@ function CandidateRow({
             />
           </Row>
           <Row className="items-center gap-3">
-            <Button color="indigo" size="xs" disabled={!!error || busy} onClick={create}>
+            <Button color="primary" size="xs" disabled={!!error || busy} onClick={create}>
               Create draft
             </Button>
-            <span className="text-ink-500 text-xs">
+            <span className="text-fg-subtle text-caption">
               {quote.trim().length}/{MAX_SPOTLIGHT_QUOTE_LENGTH}
               {error ? ` · ${error.replace(/_/g, ' ')}` : ''}
             </span>
@@ -269,11 +269,11 @@ function SpotlightRow({
 
   return (
     <div
-      className={clsx(
-        'border-canvas-200 rounded-lg border p-3',
+      className={cn(
+        'border-line rounded-field border p-3',
         // Consent withdrawn while the card is live is the one state that needs to shout: the public
         // endpoint has already stopped serving it, so the rail is silently short until someone retires it.
-        !s.consents && 'border-red-500/50 bg-red-500/4',
+        !s.consents && 'border-danger/50 bg-danger/4',
       )}
     >
       <Row className="items-center gap-3">
@@ -283,7 +283,7 @@ function SpotlightRow({
             {s.age ? `, ${s.age}` : ''}{' '}
             {s.username && (
               <a
-                className="text-primary-700 text-sm font-normal underline"
+                className="text-accent-fg text-small font-normal underline"
                 href={`/${s.username}`}
                 target="_blank"
                 rel="noreferrer"
@@ -292,7 +292,7 @@ function SpotlightRow({
               </a>
             )}
           </div>
-          <div className="text-ink-500 truncate text-sm">
+          <div className="text-fg-subtle truncate text-small">
             {formatSpotlightLocation(s) ?? 'No location'} · captured{' '}
             {new Date(s.capturedTime).toLocaleDateString()}
             {!s.consents && ' · CONSENT WITHDRAWN — hidden publicly, retire it'}
@@ -300,7 +300,6 @@ function SpotlightRow({
         </div>
         <Row className="items-center gap-2">
           <Input
-            className="w-20"
             type="number"
             placeholder="rank"
             defaultValue={s.featuredRank ?? ''}
@@ -313,7 +312,7 @@ function SpotlightRow({
           />
           {s.status !== 'live' && (
             <Button
-              color="green"
+              color="secondary"
               size="xs"
               disabled={busy || !s.consents}
               onClick={() => patch({id: s.id, status: 'live'})}
@@ -323,7 +322,7 @@ function SpotlightRow({
           )}
           {s.status === 'live' && (
             <Button
-              color="red-outline"
+              color="danger-outline"
               size="xs"
               disabled={busy}
               onClick={() => patch({id: s.id, status: 'retired'})}
@@ -332,7 +331,7 @@ function SpotlightRow({
             </Button>
           )}
           <Button
-            color="gray-outline"
+            color="secondary"
             size="xs"
             disabled={busy}
             onClick={() => patch({id: s.id, refreshSnapshot: true})}
@@ -363,7 +362,7 @@ function SpotlightRow({
             onChange={(e) => setTags(e.target.value)}
           />
           <Button
-            color="indigo"
+            color="primary"
             size="xs"
             disabled={
               busy ||

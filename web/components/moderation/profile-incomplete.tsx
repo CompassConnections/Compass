@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {APIError} from 'common/api/utils'
 import {
   FIRST_MESSAGE_REJECTED_CODE,
@@ -13,6 +12,7 @@ import Link from 'next/link'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 const detailsOf = (e: unknown) => {
   const details = (e as APIError)?.details
@@ -89,19 +89,16 @@ export function ProfileIncompleteNotice(props: {
 
   return (
     <Col
-      className={clsx(
-        'gap-3 rounded-2xl border border-canvas-200 bg-canvas-50 p-4 text-left',
-        className,
-      )}
+      className={cn('gap-3 rounded-card border border-line bg-surface p-4 text-left', className)}
     >
       <Row className="items-center gap-2">
-        <PencilLine className="h-5 w-5 shrink-0 text-primary-700" aria-hidden="true" />
-        <span className="font-semibold text-ink-900">
+        <PencilLine className="size-icon shrink-0 text-accent-fg" aria-hidden="true" />
+        <span className="font-semibold text-fg">
           {t('profile_incomplete.title', 'Finish your profile before writing to anyone')}
         </span>
       </Row>
       {!compact && (
-        <p className="text-sm text-ink-700">
+        <p className="text-small text-fg-muted">
           {t(
             'profile_incomplete.body',
             'Compass only works when both profiles have been written. Before your first message, the other person needs something to go on:',
@@ -112,12 +109,12 @@ export function ProfileIncompleteNotice(props: {
         {steps.map((step) => (
           <li
             key={step.href}
-            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm"
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-small"
           >
-            <span className="text-ink-700">{step.label}</span>
+            <span className="text-fg-muted">{step.label}</span>
             <Link
               href={step.href}
-              className="font-semibold text-primary-700 transition-colors hover:text-primary-800"
+              className="font-semibold text-accent-fg transition-colors hover:text-accent-fg"
             >
               {step.cta}
             </Link>

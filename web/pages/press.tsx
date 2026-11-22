@@ -8,7 +8,6 @@ import {
   NewspaperIcon,
   PlayCircleIcon,
 } from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {defaultLocale, githubRepo, supportEmail} from 'common/constants'
 import Link from 'next/link'
 import {ComponentType, ReactNode, SVGProps, useMemo, useState} from 'react'
@@ -21,6 +20,7 @@ import {eyebrow, Section, surface, surfaceHover} from 'web/components/widgets/su
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useIsClient} from 'web/hooks/use-is-client'
 import {useLocale, useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {copyToClipboard} from 'web/lib/util/copy'
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>
@@ -170,7 +170,7 @@ function PressDate({date}: {date: string}) {
   }, [date, locale])
 
   return (
-    <time dateTime={date} className="text-sm text-ink-500 tabular-nums">
+    <time dateTime={date} className="text-small text-fg-subtle tabular-nums">
       {formatted}
     </time>
   )
@@ -183,19 +183,19 @@ function ItemMeta({item, className}: {item: PressItem; className?: string}) {
   const Icon = MEDIUM_ICON[item.medium]
 
   return (
-    <div className={clsx('flex flex-wrap items-center gap-x-3 gap-y-2', className)}>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.8px] text-primary-700 ring-1 ring-primary-200">
-        <Icon className="h-3.5 w-3.5" strokeWidth={2} />
+    <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', className)}>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-caption font-bold uppercase tracking-[0.8px] text-accent-fg ring-1 ring-accent/30">
+        <Icon className="size-icon-xs" strokeWidth={2} />
         {label[item.medium]}
       </span>
-      <span className="text-sm text-ink-400" aria-hidden>
+      <span className="text-small text-fg-subtle" aria-hidden>
         ·
       </span>
       <PressDate date={item.date} />
-      <span className="text-sm text-ink-400" aria-hidden>
+      <span className="text-small text-fg-subtle" aria-hidden>
         ·
       </span>
-      <span className="text-sm text-ink-500">
+      <span className="text-small text-fg-subtle">
         {t(`languages.${item.language}`, item.language.toUpperCase())}
       </span>
     </div>
@@ -215,12 +215,12 @@ function Summary({item, clamp}: {item: PressItem; clamp?: boolean}) {
 
   return (
     <div className="mt-4">
-      <p className={clsx(eyebrow, 'mb-2 text-ink-700')}>
+      <p className={cn(eyebrow, 'mb-2 text-fg-muted')}>
         {t('press.summary', 'Summary (Compass editorial)')}
       </p>
       <p
-        className={clsx(
-          'text-[15px] leading-relaxed text-ink-600',
+        className={cn(
+          'text-body leading-relaxed text-fg-muted',
           // The rows below the lead item are a scan, not a read: three lines is enough to tell whether
           // the piece is worth opening, and un-clamped these summaries run to a full paragraph each and
           // the list stops being scannable at all.
@@ -239,14 +239,14 @@ function ItemCTA({medium, className}: {medium: Medium; className?: string}) {
 
   return (
     <span
-      className={clsx(
-        'inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 transition-colors group-hover:text-primary-800',
+      className={cn(
+        'inline-flex items-center gap-1.5 text-small font-semibold text-accent-fg transition-colors group-hover:text-accent-fg',
         className,
       )}
     >
       {action[medium]}
       <ArrowUpRightIcon
-        className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="size-icon-sm transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         strokeWidth={2}
       />
     </span>
@@ -269,27 +269,27 @@ function FeaturedItem({item}: {item: PressItem}) {
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={clsx(surface, surfaceHover, 'group relative block overflow-hidden p-6 sm:p-10')}
+      className={cn(surface, surfaceHover, 'group relative block overflow-hidden p-6 sm:p-10')}
     >
       {/* The one gradient on this page, and the reason the lead reads as a lead at a glance rather than
           after reading its headline. Same treatment as the about page's spotlight block. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-primary-500/8 blur-3xl"
+        className="pointer-events-none absolute -right-32 -top-32 size-105 rounded-full bg-accent/8 blur-3xl"
       />
       <div className="relative">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
           <OutletLogo outlet={item.outlet} />
           {/* `min-w` so the metadata drops onto its own line rather than being squeezed into the ~150px
               left beside a 128px logo tile on a phone. */}
-          <div className="min-w-[220px] flex-1">
-            <p className={clsx(eyebrow, 'mb-2 text-primary-700')}>
+          <div className="min-w-55 flex-1">
+            <p className={cn(eyebrow, 'mb-2 text-accent-fg')}>
               {t('press.latest', 'Latest coverage')}
             </p>
             <ItemMeta item={item} />
           </div>
         </div>
-        <h2 className="mt-6 mb-0 font-heading text-[clamp(22px,2.6vw,32px)] font-bold leading-[1.2] tracking-tight text-ink-900 text-balance transition-colors group-hover:text-primary-800">
+        <h2 className="mt-6 mb-0 font-heading text-headline font-bold leading-[1.2] tracking-tight text-fg text-balance transition-colors group-hover:text-accent-fg">
           {item.title}
         </h2>
         <div className="max-w-3xl">
@@ -316,7 +316,7 @@ function PressRow({item}: {item: PressItem}) {
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={clsx(
+      className={cn(
         surface,
         surfaceHover,
         'group flex flex-col gap-5 p-5 sm:flex-row sm:gap-7 sm:p-6',
@@ -326,13 +326,13 @@ function PressRow({item}: {item: PressItem}) {
         <OutletLogo outlet={item.outlet} size="sm" />
         {/* The outlet's name in text as well as in the mark: the logos are images, and a name that only
             exists inside a PNG is a name a screen reader user gets once, as alt text, with no emphasis. */}
-        <span className="text-sm font-semibold text-ink-700 sm:mt-2 sm:block sm:text-center">
+        <span className="text-small font-semibold text-fg-muted sm:mt-2 sm:block sm:text-center">
           {name}
         </span>
       </div>
       <div className="min-w-0 flex-1">
         <ItemMeta item={item} className="mb-3" />
-        <h3 className="mt-0 mb-0 font-heading text-lg font-bold leading-snug tracking-tight text-ink-900 sm:text-xl/7 transition-colors group-hover:text-primary-800">
+        <h3 className="mt-0 mb-0 font-heading text-lead font-bold leading-snug tracking-tight text-fg sm:text-lead/7 transition-colors group-hover:text-accent-fg">
           {item.title}
         </h3>
         <Summary item={item} clamp />
@@ -373,9 +373,9 @@ function CoverageBand({items}: {items: PressItem[]}) {
   }, [items, locale])
 
   return (
-    <div className="border-y border-canvas-200 py-8">
+    <div className="border-y border-line py-8">
       <PressLogos />
-      <p className="mt-6 text-sm text-ink-500">
+      <p className="mt-6 text-small text-fg-subtle">
         {t('press.band.caption', '{stories} stories · {outlets} outlets · since {since}', {
           stories: items.length,
           outlets,
@@ -413,32 +413,28 @@ function Boilerplate() {
   }
 
   return (
-    <div className={clsx(surface, 'p-6 sm:p-8')}>
+    <div className={cn(surface, 'p-6 sm:p-8')}>
       <div className="lg:flex lg:items-start lg:justify-between lg:gap-10">
         <div className="min-w-0">
-          <p className={clsx(eyebrow, 'mb-3 text-primary-700')}>
+          <p className={cn(eyebrow, 'mb-3 text-accent-fg')}>
             {t('press.boilerplate.eyebrow', 'Boilerplate')}
           </p>
-          <h3 className="mt-0 mb-4 max-w-2xl font-heading text-[clamp(20px,2.4vw,28px)] font-bold leading-[1.2] tracking-tight text-ink-900 text-balance">
+          <h3 className="mt-0 mb-4 max-w-2xl font-heading text-title font-bold leading-[1.2] tracking-tight text-fg text-balance">
             {t('press.boilerplate.title', 'Use this, word for word.')}
           </h3>
           {/* `max-w-xl`, not `2xl`: a slightly narrower measure both reads better and makes the copy
               column roughly as tall as the facts panel beside it, which otherwise leaves a block of dead
               space under the button on desktop. */}
-          <p className="max-w-xl text-base leading-relaxed text-ink-600">{text}</p>
+          <p className="max-w-xl text-body leading-relaxed text-fg-muted">{text}</p>
           <button
             type="button"
             onClick={onCopy}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl border-2 border-canvas-200 bg-transparent px-5 py-2.5 text-sm font-semibold text-ink-900 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary-500 hover:text-primary-700"
+            className="mt-6 inline-flex items-center gap-2 rounded-card border-2 border-line bg-transparent px-5 py-2.5 text-small font-semibold text-fg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-accent hover:text-accent-fg"
           >
             {copied ? (
-              <CheckIcon className="h-[1.05rem] w-[1.05rem]" strokeWidth={2.5} aria-hidden />
+              <CheckIcon className="size-icon-sm" strokeWidth={2.5} aria-hidden />
             ) : (
-              <ClipboardDocumentIcon
-                className="h-[1.05rem] w-[1.05rem]"
-                strokeWidth={2}
-                aria-hidden
-              />
+              <ClipboardDocumentIcon className="size-icon-sm" strokeWidth={2} aria-hidden />
             )}
             {copied
               ? t('press.boilerplate.copied', 'Copied!')
@@ -487,7 +483,7 @@ function FastFacts() {
           href={githubRepo}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-primary-700 transition-colors hover:text-primary-800"
+          className="font-semibold text-accent-fg transition-colors hover:text-accent-fg"
         >
           GitHub
         </Link>
@@ -502,20 +498,20 @@ function FastFacts() {
       value: (
         <span className="tabular-nums">
           {data.profiles.toLocaleString('en-US')}{' '}
-          <span className="text-ink-500">{t('press.facts.members_live', '(live)')}</span>
+          <span className="text-fg-subtle">{t('press.facts.members_live', '(live)')}</span>
         </span>
       ),
     })
   }
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-100 p-5 ring-1 ring-canvas-200 sm:p-6 lg:mt-0 lg:w-80 lg:shrink-0">
-      <p className={clsx(eyebrow, 'mb-1 text-ink-700')}>{t('press.facts.title', 'Fast facts')}</p>
-      <dl className="m-0 divide-y divide-canvas-200">
+    <div className="mt-8 rounded-card bg-page p-5 ring-1 ring-line sm:p-6 lg:mt-0 lg:w-80 lg:shrink-0">
+      <p className={cn(eyebrow, 'mb-1 text-fg-muted')}>{t('press.facts.title', 'Fast facts')}</p>
+      <dl className="m-0 divide-y divide-line">
         {facts.map((f) => (
           <div key={f.label} className="flex items-baseline gap-4 py-2.5">
-            <dt className="w-24 shrink-0 text-[13px] font-semibold text-ink-500">{f.label}</dt>
-            <dd className="m-0 min-w-0 flex-1 text-[13px] leading-snug text-ink-900">{f.value}</dd>
+            <dt className="w-24 shrink-0 text-small font-semibold text-fg-subtle">{f.label}</dt>
+            <dd className="m-0 min-w-0 flex-1 text-small leading-snug text-fg">{f.value}</dd>
           </div>
         ))}
       </dl>
@@ -540,23 +536,23 @@ function KitCard({
   primary?: boolean
 }) {
   return (
-    <div className={clsx(surface, surfaceHover, 'flex h-full flex-col p-6 sm:p-7')}>
-      <div className="mb-5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-100 ring-1 ring-primary-200">
-        <Icon className="h-5 w-5 text-primary-700" strokeWidth={1.8} />
+    <div className={cn(surface, surfaceHover, 'flex h-full flex-col p-6 sm:p-7')}>
+      <div className="mb-5 flex size-11 shrink-0 items-center justify-center rounded-card bg-accent-soft ring-1 ring-accent/30">
+        <Icon className="size-icon text-accent-fg" strokeWidth={1.8} />
       </div>
-      <h3 className="mt-0 mb-2.5 font-bold text-ink-900">{title}</h3>
-      <p className="mb-6 text-sm leading-relaxed text-ink-600">{text}</p>
+      <h3 className="mt-0 mb-2.5 font-bold text-fg">{title}</h3>
+      <p className="mb-6 text-small leading-relaxed text-fg-muted">{text}</p>
       {/* Same hierarchy as the about page: one filled CTA per group, everything else outlined, so the
           two cards don't shout at each other. */}
       <Link
         href={buttonUrl}
         target={buttonUrl.startsWith('http') ? '_blank' : undefined}
         rel={buttonUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-        className={clsx(
-          'mt-auto inline-flex w-fit items-center rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5',
+        className={cn(
+          'mt-auto inline-flex w-fit items-center rounded-card px-5 py-2.5 text-small font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5',
           primary
-            ? 'bg-cta text-white shadow-[0_6px_20px_-6px_rgba(193,127,62,0.6)] hover:bg-cta-hover'
-            : 'border-2 border-canvas-200 text-ink-900 hover:border-primary-500 hover:text-primary-700',
+            ? 'bg-primary text-fg-on-primary hover:bg-primary-hover'
+            : 'border-2 border-line text-fg hover:border-accent hover:text-accent-fg',
         )}
       >
         {buttonLabel}
@@ -592,13 +588,13 @@ export default function PressPage() {
       <div className="mx-auto max-w-6xl px-5 pb-24 pt-12 sm:px-8">
         {/* ── Page header ── */}
         <div className="mb-10">
-          <p className={clsx(eyebrow, 'mb-4 text-primary-700')}>
+          <p className={cn(eyebrow, 'mb-4 text-accent-fg')}>
             {t('press.eyebrow', 'Press & media')}
           </p>
-          <h1 className="mb-5 max-w-3xl text-[clamp(34px,5vw,56px)] leading-[1.08] tracking-tight text-ink-900 text-balance">
+          <h1 className="mb-5 max-w-3xl text-page-title leading-[1.08] tracking-tight text-fg text-balance">
             {t('press.headline', 'Compass in the press.')}
           </h1>
-          <p className="max-w-2xl text-lg leading-relaxed text-ink-700 sm:text-xl/7">
+          <p className="max-w-2xl text-lead leading-relaxed text-fg-muted sm:text-lead/7">
             {t('press.subtitle', 'Latest news and media coverage about Compass')}
           </p>
         </div>
@@ -629,8 +625,8 @@ export default function PressPage() {
         )}
 
         {items.length === 0 && (
-          <div className={clsx(surface, 'mt-10 p-8 text-center')}>
-            <p className="m-0 text-ink-600">
+          <div className={cn(surface, 'mt-10 p-8 text-center')}>
+            <p className="m-0 text-fg-muted">
               {t(
                 'press.no_articles',
                 'No press articles available at the moment. Please check back later.',

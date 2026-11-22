@@ -1,6 +1,5 @@
 import {ArrowRightIcon} from '@heroicons/react/24/outline'
 import {CheckBadgeIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {QuestionWithStats} from 'common/api/types'
 import {debug} from 'common/logger'
 import {User} from 'common/user'
@@ -13,6 +12,7 @@ import {compareBySort, CompatibilitySort} from 'web/components/compatibility/sor
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/modal'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {
   ANSWER_MODAL_PANEL_CLASS,
@@ -74,21 +74,19 @@ export function AnswerCompatibilityQuestionButton(props: {
           onClick={() => setOpen(true)}
           // The filled one of the pair: "View All Questions" beside it stays outlined, so this reads
           // as the thing to do.
-          color="indigo"
-          className={'px-3 py-2'}
+          color="primary"
         >
           {t('answers.answer.cta', 'Answer{core} Questions', {
             core: isCore ? ' Core' : '',
           })}{' '}
-          <span className="ml-2 text-white/80">+{questionsToAnswer.length}</span>
+          <span className="ml-2 text-fg-inverse/80">+{questionsToAnswer.length}</span>
         </Button>
       ) : (
         <button
           onClick={() => setOpen(true)}
           // Matches the outlined importance/compatibility pills it sits beside in a prompt. It was the
           // only solid one of the three, which read as the loudest thing in a block it is not about.
-          className="font-dm-sans border-canvas-300 text-ink-600 hover:border-primary-400 hover:bg-primary-50 h-fit whitespace-nowrap rounded-full border px-2.5 py-1 uppercase transition-colors"
-          style={{fontSize: '10px', letterSpacing: '0.12em'}}
+          className="microcaps font-dm-sans border-line text-fg-muted hover:border-accent hover:bg-accent-soft h-fit whitespace-nowrap rounded-full border px-2.5 py-1 uppercase transition-colors"
         >
           {t('answers.answer.answer_yourself', 'Answer yourself')}
         </button>
@@ -116,7 +114,7 @@ export function CompatibilityPageButton() {
   return (
     <Link
       href="/compatibility"
-      className="px-3 py-2 rounded-md border border-primary-600 text-primary-800 hover:bg-primary-50 flex items-center justify-center text-center text-sm"
+      className="px-3 py-2 rounded-field border border-accent text-accent-fg hover:bg-accent-soft flex items-center justify-center text-center text-small"
     >
       {t('answers.answer.view_list', 'View All Questions')}
     </Link>
@@ -135,7 +133,7 @@ export function AnswerSkippedCompatibilityQuestionsButton(props: {
   if (!user) return null
   return (
     <>
-      <button onClick={() => setOpen(true)} className="text-ink-500 text-sm hover:underline">
+      <button onClick={() => setOpen(true)} className="text-fg-subtle text-small hover:underline">
         {t('answers.answer.answer_skipped', 'Answer {n} skipped questions', {
           n: String(skippedQuestions.length),
         })}{' '}
@@ -156,12 +154,12 @@ function CompatibilityOnboardingScreen({onNext, onSkip}: {onNext: () => void; on
   const t = useT()
 
   return (
-    <Col className={clsx(SCROLLABLE_MODAL_CLASS, 'max-w-2xl mx-auto text-center px-6')}>
-      <h1 className="text-4xl font-bold text-ink-900 mb-6">
+    <Col className={cn(SCROLLABLE_MODAL_CLASS, 'max-w-2xl mx-auto text-center px-6')}>
+      <h1 className="text-headline font-bold text-fg mb-6">
         {t('compatibility.onboarding.title', "See who you'll align with")}
       </h1>
 
-      <div className="text-lg text-ink-700 leading-relaxed mb-8 space-y-4">
+      <div className="text-lead text-fg-muted leading-relaxed mb-8 space-y-4">
         <p>
           {t(
             'compatibility.onboarding.body1',
@@ -176,8 +174,8 @@ function CompatibilityOnboardingScreen({onNext, onSkip}: {onNext: () => void; on
         {/*</p>*/}
       </div>
 
-      <div className="bg-primary-50 border border-primary-200 rounded-lg p-4 mb-8">
-        <p className="text-primary-800 font-medium">
+      <div className="bg-accent-soft border border-accent/30 rounded-field p-4 mb-8">
+        <p className="text-accent-fg font-medium">
           {t(
             'compatibility.onboarding.impact',
             'Most people who answer at least 5 questions see far more relevant people.',
@@ -192,16 +190,19 @@ function CompatibilityOnboardingScreen({onNext, onSkip}: {onNext: () => void; on
         <Button
           onClick={onNext}
           size="xl"
-          color="cta"
-          className="group w-full max-w-xs mx-auto gap-2 py-3.5 text-lg"
+          color="primary"
+          className="group w-full max-w-xs mx-auto gap-2 py-3.5 text-lead"
         >
           {t('compatibility.onboarding.start', 'Start answering')}
           <ArrowRightIcon
-            className="w-5 h-5 transition-transform group-hover:translate-x-1"
+            className="size-icon transition-transform group-hover:translate-x-1"
             strokeWidth={2.5}
           />
         </Button>
-        <button onClick={onSkip} className="text-sm text-ink-500 hover:text-ink-700 underline">
+        <button
+          onClick={onSkip}
+          className="text-small text-fg-subtle hover:text-fg-muted underline"
+        >
           {t('compatibility.onboarding.later', 'Do this later')}
         </button>
       </Col>
@@ -226,9 +227,9 @@ function CoreQuestionsCompleteScreen(props: {
   const t = useT()
 
   return (
-    <Col className={clsx(SCROLLABLE_MODAL_CLASS, 'mx-auto max-w-2xl px-6 text-center')}>
-      <CheckBadgeIcon className="text-primary-700 mx-auto mb-4 h-14 w-14" />
-      <h1 className="text-ink-900 mb-4 text-3xl font-bold">
+    <Col className={cn(SCROLLABLE_MODAL_CLASS, 'mx-auto max-w-2xl px-6 text-center')}>
+      <CheckBadgeIcon className="text-accent-fg mx-auto mb-4 size-14" />
+      <h1 className="text-fg mb-4 text-headline font-bold">
         {t('compatibility.core_done.title', "That's the core questions done")}
       </h1>
       {/*<p className="text-ink-700 mb-8 text-lg leading-relaxed">*/}
@@ -239,8 +240,8 @@ function CoreQuestionsCompleteScreen(props: {
       {/*</p>*/}
 
       {remaining > 0 && (
-        <div className="bg-primary-50 border-primary-200 mb-8 rounded-lg border p-4">
-          <p className="text-primary-800 font-medium">
+        <div className="bg-accent-soft border-accent/30 mb-8 rounded-field border p-4">
+          <p className="text-accent-fg font-medium">
             {t(
               'compatibility.core_done.more_available',
               'There are {count} more questions. Every one you answer sharpens who you match with. It also gives people something to talk to you about.',
@@ -255,17 +256,20 @@ function CoreQuestionsCompleteScreen(props: {
           <Button
             onClick={onAnswerMore}
             size="xl"
-            color="cta"
-            className="group mx-auto w-full max-w-xs gap-2 py-3.5 text-lg"
+            color="primary"
+            className="group mx-auto w-full max-w-xs gap-2 py-3.5 text-lead"
           >
             {t('compatibility.core_done.answer_more', 'Keep answering')}
             <ArrowRightIcon
-              className="h-5 w-5 transition-transform group-hover:translate-x-1"
+              className="size-icon transition-transform group-hover:translate-x-1"
               strokeWidth={2.5}
             />
           </Button>
         )}
-        <button onClick={onDone} className="text-ink-500 hover:text-ink-700 text-sm underline">
+        <button
+          onClick={onDone}
+          className="text-fg-subtle hover:text-fg-muted text-small underline"
+        >
           {t('compatibility.core_done.done', 'Done for now')}
         </button>
       </Col>
@@ -407,7 +411,7 @@ function AnswerCompatibilityQuestionModal(props: {
       }}
     >
       <Col
-        className={clsx(
+        className={cn(
           MODAL_CLASS,
           // Size to content on desktop, capped at the viewport so it scrolls if the copy grows. The
           // fixed height MODAL_CLASS sets was leaving a large empty block under the "Do this later"

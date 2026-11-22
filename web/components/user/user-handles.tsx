@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {
   getSocialEntries,
   getSocialUrl,
@@ -8,6 +7,7 @@ import {
   Socials,
 } from 'common/socials'
 import {sortBy} from 'lodash'
+import {cn} from 'web/lib/util/cn'
 
 import {Row} from '../layout/row'
 import {SocialIcon} from './social'
@@ -50,7 +50,7 @@ export function UserHandles(props: {links: Socials; className?: string}) {
 
   return (
     <Row
-      className={clsx('flex-wrap items-center gap-2', className)}
+      className={cn('flex-wrap items-center gap-2', className)}
       data-testid="profile-social-media-accounts"
     >
       {display.map(({platform, label, url, key}) => (
@@ -58,9 +58,9 @@ export function UserHandles(props: {links: Socials; className?: string}) {
           key={key}
           target="_blank"
           href={url}
-          className="border-canvas-300 bg-canvas-0 flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] text-ink-500 transition-colors hover:border-primary-300 hover:text-primary-700"
+          className="border-line bg-surface flex items-center gap-1.5 rounded-field border px-3 py-1.5 text-small text-fg-subtle transition-colors hover:border-accent hover:text-accent-fg"
         >
-          <SocialIcon site={platform as any} className="text-ink-500 h-[16px] w-[16px]" />
+          <SocialIcon site={platform as any} className="text-fg-subtle size-icon-sm" />
           <span>{label}</span>
         </a>
       ))}

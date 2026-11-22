@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {
   MEMBER_VALUE_PART_DESCRIPTIONS,
@@ -24,6 +23,7 @@ import {Tooltip} from 'web/components/widgets/tooltip'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
+import {cn} from 'web/lib/util/cn'
 
 /** How many rows to show before the "show everyone" button: the useful end of the ranking. */
 const DEFAULT_LIMIT = 100
@@ -149,9 +149,9 @@ export default function AdminMemberValue() {
   return (
     <PageBase className="col-span-10 p-2 sm:pt-0">
       <NoSEO />
-      <Col className="text-ink-900 mx-4 my-4 gap-4">
+      <Col className="text-fg mx-4 my-4 gap-4">
         <Title>Value for Compass</Title>
-        <p className="text-ink-600 max-w-3xl text-sm">
+        <p className="text-fg-muted max-w-3xl text-small">
           Members ranked by how much they advance the mission: deep connections formed, connections
           helped along for others, and the place kept alive. Every number is a measured behaviour
           and nothing is decrypted — message volume is read off the encrypted payload length.
@@ -169,33 +169,35 @@ export default function AdminMemberValue() {
             value={query}
             placeholder="Search name or username"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
-            className="h-10 w-64"
+            className="w-64"
             searchIcon
           />
-          <span className="text-ink-500 text-sm">
+          <span className="text-fg-subtle text-small">
             {visible.length} of {rows.length}
             {data && ` · computed ${dayjs(data.computedAt).format('HH:mm')}`}
           </span>
         </Row>
 
-        {!data && <div className="text-ink-500 text-sm">Computing… this reads every message.</div>}
+        {!data && (
+          <div className="text-fg-subtle text-small">Computing… this reads every message.</div>
+        )}
 
         {data && (
           <div className="overflow-x-auto">
             <Table>
               <thead>
-                <tr className="border-canvas-300 border-b">
-                  <th className="text-ink-400 font-normal">#</th>
+                <tr className="border-line border-b">
+                  <th className="text-fg-subtle font-normal">#</th>
                   <th>Member</th>
                   {COLUMNS.map((c) => (
                     <th
                       key={c.key}
                       title={c.title}
                       onClick={() => setSort(c.key)}
-                      className={clsx(
+                      className={cn(
                         'cursor-pointer select-none hover:underline',
                         c.align === 'right' && 'text-right',
-                        sort === c.key && 'text-primary-700',
+                        sort === c.key && 'text-accent-fg',
                       )}
                     >
                       {c.label}
@@ -214,7 +216,7 @@ export default function AdminMemberValue() {
 
         {!showAll && visible.length > DEFAULT_LIMIT && (
           <button
-            className="text-primary-700 self-start text-sm hover:underline"
+            className="text-accent-fg self-start text-small hover:underline"
             onClick={() => setShowAll(true)}
           >
             Show all {visible.length}
@@ -234,12 +236,12 @@ function MemberRow(props: {row: MemberValueRow; rank: number; sort: SortKey}) {
       {Math.round((100 * input.inboundReplied) / input.inbound)}%
     </Tooltip>
   ) : (
-    <span className="text-ink-300">—</span>
+    <span className="text-fg-subtle">—</span>
   )
 
   return (
-    <tr className="border-canvas-200 border-b">
-      <td className="text-ink-400 tabular-nums">{rank}</td>
+    <tr className="border-line border-b">
+      <td className="text-fg-subtle tabular-nums">{rank}</td>
       <td>
         <UserAvatarAndBadge
           user={{
@@ -278,16 +280,16 @@ function MemberRow(props: {row: MemberValueRow; rank: number; sort: SortKey}) {
         {input.referrals > 0 && <Dim> · {input.referralsActive}</Dim>}
       </Cell>
       <Cell active={sort === 'bioLength'}>{input.bioLength}</Cell>
-      <td className={clsx(sort === 'lastOnline' && 'text-primary-700')}>
+      <td className={cn(sort === 'lastOnline' && 'text-accent-fg')}>
         {row.lastOnlineTime ? (
           <Tooltip text={dayjs(row.lastOnlineTime).format('YYYY-MM-DD HH:mm')}>
             {dayjs(row.lastOnlineTime).fromNow()}
           </Tooltip>
         ) : (
-          <span className="text-ink-300">never</span>
+          <span className="text-fg-subtle">never</span>
         )}
       </td>
-      <td className={clsx(sort === 'joined' && 'text-primary-700')}>
+      <td className={cn(sort === 'joined' && 'text-accent-fg')}>
         {dayjs(row.joinedTime).format('YYYY-MM-DD')}
       </td>
     </tr>
@@ -297,12 +299,12 @@ function MemberRow(props: {row: MemberValueRow; rank: number; sort: SortKey}) {
 function Cell(props: {active: boolean; className?: string; children: React.ReactNode}) {
   const {active, className, children} = props
   return (
-    <td className={clsx('text-right tabular-nums', active && 'text-primary-700', className)}>
+    <td className={cn('text-right tabular-nums', active && 'text-accent-fg', className)}>
       {children}
     </td>
   )
 }
 
 function Dim(props: {children: React.ReactNode}) {
-  return <span className="text-ink-400 text-xs">{props.children}</span>
+  return <span className="text-fg-subtle text-caption">{props.children}</span>
 }

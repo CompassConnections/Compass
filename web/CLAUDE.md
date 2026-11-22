@@ -37,7 +37,7 @@ web/
   load.
 - **Styling**: Tailwind utilities. Tokens live in `styles/tokens.css` (no `tailwind.config.js`). Prefer the role
   tokens (`bg-surface`, `text-fg`, `border-line`, ...) over ramp steps (`bg-canvas-50`, `text-ink-900`) — don't hardcode
-  colors. Read [`../docs/ui-guidelines.md`](../docs/ui-guidelines.md) before building or restyling UI: it lists the
+  colors. Merge a `className` prop into a component's own classes with `cn()` from `lib/util/cn`, not `clsx()`. Read [`../docs/ui-guidelines.md`](../docs/ui-guidelines.md) before building or restyling UI: it lists the
   palette, which tokens are low-contrast or broken and how to use them, and the "looks AI-generated" anti-patterns.
 - **i18n**: `const t = useT()` from `web/lib/locale`, then `t('key', 'English fallback')`. Translation JSON
   lives in `common/messages/` (`de.json`, `fr.json`). English is the inline fallback.

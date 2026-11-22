@@ -1,10 +1,10 @@
-import clsx from 'clsx'
 import {FilterFields} from 'common/filters'
 import {generateChoicesMap, hasKidsLabels} from 'common/has-kids'
 import {invert} from 'lodash'
 import {DropdownOptions} from 'web/components/comments/dropdown-menu'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 const DEFAULT_KEY = -1
 
@@ -32,7 +32,7 @@ export function HasKidsLabel(props: {
   return (
     <Row className="items-center gap-0.5">
       {/*<FaChild className="h-4 w-4" />*/}
-      <span className={clsx(highlightedClass, has_kids !== DEFAULT_KEY && 'font-semibold')}>
+      <span className={cn(has_kids !== DEFAULT_KEY && 'font-semibold', highlightedClass)}>
         {has_kids === DEFAULT_KEY
           ? t('filter.label.has_kids', 'Kids')
           : t(`profile.has_kids.${labelKey}`, labelValue)}

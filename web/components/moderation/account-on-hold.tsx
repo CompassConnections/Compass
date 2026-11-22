@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {APIError} from 'common/api/utils'
 import {
   AUTO_BAN_REVIEW_HOURS,
@@ -14,6 +13,7 @@ import Link from 'next/link'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * True when an API error is an automatic hold — the new-conversation limits (burst or daily) or a
@@ -82,28 +82,25 @@ export function AccountOnHoldNotice(props: {
 
   return (
     <Col
-      className={clsx(
-        'gap-3 rounded-2xl border border-canvas-200 bg-canvas-50 p-4 text-left',
-        className,
-      )}
+      className={cn('gap-3 rounded-card border border-line bg-surface p-4 text-left', className)}
     >
       <Row className="items-center gap-2">
         <Icon
-          className={clsx('h-5 w-5 shrink-0', permanent ? 'text-ink-400' : 'text-primary-700')}
+          className={cn('size-icon shrink-0', permanent ? 'text-fg-subtle' : 'text-accent-fg')}
           aria-hidden="true"
         />
-        <span className="font-semibold text-ink-900">{title}</span>
+        <span className="font-semibold text-fg">{title}</span>
       </Row>
-      <p className="text-sm text-ink-700">{why}</p>
-      {!permanent && !compact && <p className="text-sm text-ink-700">{reassurance}</p>}
+      <p className="text-small text-fg-muted">{why}</p>
+      {!permanent && !compact && <p className="text-small text-fg-muted">{reassurance}</p>}
       {permanent ? (
-        <p className="custom-link text-sm text-ink-500">
+        <p className="custom-link text-small text-fg-subtle">
           {t('account_banned.contact_prefix', 'If you believe this is a mistake, ')}
           <Link href="/contact">{t('account_banned.contact_link', 'contact us')}</Link>
           {t('account_banned.contact_suffix', '.')}
         </p>
       ) : (
-        <p className="custom-link text-sm text-ink-500">
+        <p className="custom-link text-small text-fg-subtle">
           {t('account_on_hold.contact_prefix', 'Think this is a mistake or want to speed it up? ')}
           <Link href="/contact">{t('account_on_hold.contact_link', 'Tell us about it')}</Link>
           {t('account_on_hold.contact_suffix', ' and we’ll get back to you.')}

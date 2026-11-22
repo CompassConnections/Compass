@@ -1,6 +1,6 @@
-import clsx from 'clsx'
 import {Profile} from 'common/profiles/profile'
 import Image from 'next/image'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Warm duotones picked to sit on both the light and dark canvas. Seeded off the user id so a
@@ -54,9 +54,9 @@ export function ProfileAvatar(props: {
 
   return (
     <div
-      className={clsx(
+      className={cn(
         'relative shrink-0 overflow-hidden rounded-full',
-        'ring-1 ring-inset ring-ink-900/10 dark:ring-white/10',
+        'ring-1 ring-inset ring-line-strong/10 dark:ring-fg-inverse/10',
         className,
       )}
       style={{width: sizePx, height: sizePx}}
@@ -78,9 +78,9 @@ export function ProfileAvatar(props: {
             style={{backgroundImage: `linear-gradient(140deg, ${from}, ${to})`}}
           />
           {/* Top-left sheen: keeps the flat fill from reading as an unloaded placeholder. */}
-          <div className="absolute inset-0 bg-linear-to-br from-white/25 via-transparent to-black/20" />
+          <div className="absolute inset-0 bg-linear-to-br from-fg-inverse/25 via-transparent to-black/20" />
           <span
-            className="main-font absolute inset-0 grid select-none place-items-center font-medium text-white/95"
+            className="main-font absolute inset-0 grid select-none place-items-center font-medium text-fg-inverse/95"
             style={{fontSize: sizePx * 0.36, letterSpacing: '0.03em'}}
             aria-hidden
           >

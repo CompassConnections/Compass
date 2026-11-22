@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {type Gender} from 'common/gender'
 import {BsFillPersonFill} from 'react-icons/bs'
 import {
@@ -7,47 +6,48 @@ import {
   PiGenderNonbinaryBold,
   PiGenderTransgenderBold,
 } from 'react-icons/pi'
+import {cn} from 'web/lib/util/cn'
 
 export default function GenderIcon(props: {gender: Gender; className: string; hasColor?: boolean}) {
   const {gender, className, hasColor} = props
   if (gender == 'male') {
     return (
       <PiGenderMaleBold
-        className={clsx(className, hasColor ? 'text-blue-500 dark:text-blue-300' : '')}
+        className={cn(hasColor ? 'text-accent-fg dark:text-accent-fg' : '', className)}
       />
     )
   }
   if (gender == 'female') {
     return (
       <PiGenderFemaleBold
-        className={clsx(className, hasColor ? 'text-pink-500 dark:text-pink-300' : '')}
+        className={cn(hasColor ? 'text-fg-muted dark:text-fg-muted' : '', className)}
       />
     )
   }
   if (gender == 'non-binary') {
     return (
       <PiGenderNonbinaryBold
-        className={clsx(className, hasColor ? 'text-purple-500 dark:text-purple-300' : '')}
+        className={cn(hasColor ? 'text-fg-muted dark:text-fg-muted' : '', className)}
       />
     )
   }
   if (gender == 'trans-woman') {
     return (
       <PiGenderTransgenderBold
-        className={clsx(className, hasColor ? 'text-pink-500 dark:text-pink-300' : '')}
+        className={cn(hasColor ? 'text-fg-muted dark:text-fg-muted' : '', className)}
       />
     )
   }
   if (gender == 'trans-man') {
     return (
       <PiGenderTransgenderBold
-        className={clsx(className, hasColor ? 'text-blue-500 dark:text-blue-300' : '')}
+        className={cn(hasColor ? 'text-accent-fg dark:text-accent-fg' : '', className)}
       />
     )
   }
   return (
     <BsFillPersonFill
-      className={clsx(className, hasColor ? 'text-blue-500 dark:text-blue-300' : '')}
+      className={cn(hasColor ? 'text-accent-fg dark:text-accent-fg' : '', className)}
     />
   )
 }

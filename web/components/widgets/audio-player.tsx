@@ -1,8 +1,8 @@
 import {PauseIcon, PlayIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {debug} from 'common/logger'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 function formatTime(totalSeconds: number) {
   const safe = Number.isFinite(totalSeconds) && totalSeconds > 0 ? totalSeconds : 0
@@ -194,8 +194,8 @@ export function AudioPlayer(props: {src: string; className?: string}) {
 
   return (
     <div
-      className={clsx(
-        'flex w-full items-center gap-3 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 px-3 py-2.5',
+      className={cn(
+        'flex w-full items-center gap-3 rounded-card bg-surface ring-1 ring-line px-3 py-2.5',
         className,
       )}
     >
@@ -205,9 +205,9 @@ export function AudioPlayer(props: {src: string; className?: string}) {
         disabled={!ready}
         aria-label={playing ? t('audio.pause', 'Pause') : t('audio.play', 'Play')}
         // `bg-cta` is the design system's solid brand fill; white on `primary-500` is only 3.30:1.
-        className="bg-cta hover:bg-cta-hover flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-colors active:scale-95 disabled:opacity-50"
+        className="bg-primary hover:bg-primary-hover flex size-10 shrink-0 items-center justify-center rounded-full text-fg-on-primary transition-colors active:scale-95 disabled:opacity-50"
       >
-        {playing ? <PauseIcon className="h-5 w-5" /> : <PlayIcon className="h-5 w-5 pl-0.5" />}
+        {playing ? <PauseIcon className="size-icon" /> : <PlayIcon className="size-icon pl-0.5" />}
       </button>
 
       <div className="min-w-0 flex-1">
@@ -250,21 +250,21 @@ export function AudioPlayer(props: {src: string; className?: string}) {
           aria-valuenow={Math.round(current)}
           aria-valuetext={formatTime(current)}
         >
-          <div className="relative h-1.5 rounded-full bg-canvas-200">
+          <div className="relative h-1.5 rounded-full bg-surface-sunken">
             <div
-              className="bg-primary-500 absolute inset-y-0 left-0 rounded-full"
+              className="bg-accent absolute inset-y-0 left-0 rounded-full"
               style={{width: `${percent}%`}}
             />
             <div
-              className={clsx(
-                'bg-primary-500 ring-canvas-0 absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm ring-2 transition-transform',
+              className={cn(
+                'bg-accent ring-surface absolute top-1/2 size-icon-xs -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm ring-2 transition-transform',
                 dragging && 'scale-110',
               )}
               style={{left: `${percent}%`}}
             />
           </div>
         </div>
-        <div className="mt-1 flex justify-between font-mono text-[11px] tabular-nums text-ink-600">
+        <div className="mt-1 flex justify-between font-mono text-caption tabular-nums text-fg-muted">
           <span>{formatTime(current)}</span>
           <span>{duration ? formatTime(duration) : '—:—'}</span>
         </div>

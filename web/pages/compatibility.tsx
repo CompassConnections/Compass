@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {debug} from 'common/logger'
 import {presentCompatibilityCategories} from 'common/profiles/compatibility-categories'
 import {User} from 'common/user'
@@ -35,6 +34,7 @@ import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {QuestionWithAnswer} from 'web/lib/supabase/questions'
+import {cn} from 'web/lib/util/cn'
 
 export default function CompatibilityPage() {
   const user = useUser()
@@ -153,12 +153,12 @@ export default function CompatibilityPage() {
           <Title className="mb-4">{t('compatibility.title', 'Your Compatibility Questions')}</Title>
           {/* Where the number these feed is explained. The prompts are the heaviest row of the score
               but no longer the whole of it. */}
-          <p className="text-ink-600 -mt-2 mb-4 text-sm">
+          <p className="text-fg-muted -mt-2 mb-4 text-small">
             {t(
               'compatibility.page_note',
               'Your answers are the heaviest row of the compatibility score; your profiles supply the rest.',
             )}{' '}
-            <Link href="/compatibility-score" className={clsx(linkClass, 'text-primary-700')}>
+            <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
               {t('compatibility.page_note_link', 'How the score is computed →')}
             </Link>
           </p>
@@ -167,7 +167,7 @@ export default function CompatibilityPage() {
               ref={searchInputRef}
               value={searchTerm}
               placeholder={t('compatibility.search_placeholder', 'Search questions and answers...')}
-              className={'w-[200px] xl:w-[400px]'}
+              className={'w-50 xl:w-100'}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 setSearchTerm(e.target.value)
               }}
@@ -179,13 +179,13 @@ export default function CompatibilityPage() {
               toggle={setPinnedOnly}
             />
             <CompatibilityCategoryFilter
-              className="text-sm mt-4 sm:mt-0"
+              className="text-small mt-4 sm:mt-0"
               category={category}
               setCategory={setCategory}
               categories={categories}
             />
             <CompatibilitySortWidget
-              className="text-sm sm:flex mt-4 mr-4 ml-auto"
+              className="text-small sm:flex mt-4 mr-4 ml-auto"
               sort={sort}
               setSort={setSort}
               user={user}
@@ -288,7 +288,7 @@ function QuestionList({
 
   if (!isLoading && questions.length === 0) {
     return (
-      <div className="text-ink-500 p-4">
+      <div className="text-fg-subtle p-4">
         {searchTerm ? (
           t('compatibility.empty.no_results', 'No results for "{keyword}"', {
             keyword: searchTerm,
@@ -314,7 +314,7 @@ function QuestionList({
       {visibleQuestions.map((q) => (
         <div
           key={q.id}
-          className={clsx(
+          className={cn(
             // No card and no gap between rows: each block already carries equal padding either side
             // of its own rule, and a wrapper's border, top padding and gap all landed below the rule.
             'px-2 transition-colors',

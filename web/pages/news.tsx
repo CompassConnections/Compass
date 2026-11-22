@@ -101,26 +101,26 @@ export default function WhatsNew(props: {releases?: Release[]}) {
         }
         url={`/news`}
       />
-      <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-8 mb-10 text-center">
-        <h1 className="font-heading text-5xl font-medium text-ink-900 mb-4">
+      <div className="bg-surface border border-line rounded-card p-8 mb-10 text-center">
+        <h1 className="font-heading text-display font-medium text-fg mb-4">
           {t('news.title', "What's New")}
         </h1>
-        <p className="text-ink-500 text-base max-w-xl mx-auto leading-relaxed">
+        <p className="text-fg-subtle text-body max-w-xl mx-auto leading-relaxed">
           {t(
             'news.description',
             'Stay up to date with the latest features, improvements, and changes to Compass.',
           )}
         </p>
         {releases.length > 0 && (
-          <div className="mt-4 inline-flex items-center gap-2 text-xs text-ink-300 bg-canvas-100 border border-canvas-200 rounded-full px-3 py-1">
-            <span className="w-2 h-2 rounded-full bg-green-500 inline-block" />
+          <div className="mt-4 inline-flex items-center gap-2 text-caption text-fg-subtle bg-page border border-line rounded-full px-3 py-1">
+            <span className="size-2 rounded-full bg-success inline-block" />
             {t('news.latest_version', 'Latest: {version}', {version: releases[0].tag_name})}
           </div>
         )}
       </div>
       {loading && <CompassLoadingIndicator />}
       {!loading && !releases.length ? (
-        <p className="text-ink-500 text-center py-8">
+        <p className="text-fg-subtle text-center py-8">
           {t('news.failed', 'Failed to fetch releases.')}
         </p>
       ) : (
@@ -145,29 +145,29 @@ function ReleaseCard(props: {release: Release}) {
   )
 
   return (
-    <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-6 transition-all hover:border-primary-300 hover:shadow-xs">
+    <div className="bg-surface border border-line rounded-card p-6 transition-all hover:border-accent hover:shadow-xs">
       <div className="flex justify-between items-start mb-4">
-        <h2 className="font-heading text-2xl font-medium text-ink-900 leading-tight">
+        <h2 className="font-heading text-title font-medium text-fg leading-tight">
           {release.name || release.tag_name}
         </h2>
-        <span className="text-sm text-ink-300 font-mono whitespace-nowrap ml-4">
+        <span className="text-small text-fg-subtle font-mono whitespace-nowrap ml-4">
           {new Date(release.published_at).toISOString().split('T')[0]}
         </span>
       </div>
-      <div className="mb-5 prose prose-neutral dark:prose-invert text-ink-900">
+      <div className="mb-5 prose prose-neutral dark:prose-invert text-fg">
         <CustomMarkdown>{summary}</CustomMarkdown>
       </div>
       {technical && (
         <div className="mb-5">
           <button
             onClick={() => setShowTechnical(!showTechnical)}
-            className="text-primary-700 hover:text-primary-800 z-10 select-none text-sm"
+            className="text-accent-fg hover:text-accent-fg z-10 select-none text-small"
           >
             <Row className="items-center gap-0.5">
               {showTechnical ? (
-                <ChevronUpIcon className="h-4 w-4" />
+                <ChevronUpIcon className="size-icon-sm" />
               ) : (
-                <ChevronDownIcon className="h-4 w-4" />
+                <ChevronDownIcon className="size-icon-sm" />
               )}
               {showTechnical
                 ? t('news.hide_technical_details', 'Hide technical details')
@@ -175,7 +175,7 @@ function ReleaseCard(props: {release: Release}) {
             </Row>
           </button>
           {showTechnical && (
-            <div className="mt-3 prose prose-neutral dark:prose-invert text-ink-900">
+            <div className="mt-3 prose prose-neutral dark:prose-invert text-fg">
               <CustomMarkdown>{technical}</CustomMarkdown>
             </div>
           )}
@@ -183,7 +183,7 @@ function ReleaseCard(props: {release: Release}) {
       )}
       <CustomLink
         href={release.html_url}
-        className="inline-flex items-center gap-2 text-primary-700 hover:text-primary-800 text-sm font-medium transition-colors"
+        className="inline-flex items-center gap-2 text-accent-fg hover:text-accent-fg text-small font-medium transition-colors"
       >
         {t('news.view_on_github', 'View on GitHub')}
       </CustomLink>

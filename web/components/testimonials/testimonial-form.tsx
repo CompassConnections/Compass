@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {
   getTestimonialDraftError,
   MAX_TESTIMONIAL_BODY_LENGTH,
@@ -6,6 +5,7 @@ import {
   MIN_TESTIMONIAL_BODY_LENGTH,
 } from 'common/testimonials/testimonials'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {Col} from '../layout/col'
 import {Checkbox} from '../widgets/checkbox'
@@ -72,11 +72,11 @@ export function TestimonialForm({
   const set = (patch: Partial<TestimonialDraftState>) => setDraft({...draft, ...patch})
 
   return (
-    <Col className={clsx('gap-4', className)}>
+    <Col className={cn('gap-4', className)}>
       <Col className="gap-1.5">
-        <label className="text-ink-700 text-sm font-medium">
+        <label className="text-fg-muted text-small font-medium">
           {t('testimonials.form.rating_label', 'How was your experience?')}{' '}
-          <span className="text-ink-400 font-normal">
+          <span className="text-fg-subtle font-normal">
             {t('testimonials.form.optional', '(optional)')}
           </span>
         </label>
@@ -88,9 +88,9 @@ export function TestimonialForm({
       </Col>
 
       <Col className="gap-1.5">
-        <label htmlFor={`${idPrefix}-headline`} className="text-ink-700 text-sm font-medium">
+        <label htmlFor={`${idPrefix}-headline`} className="text-fg-muted text-small font-medium">
           {t('testimonials.form.headline_label', 'Sum it up in a few words')}{' '}
-          <span className="text-ink-400 font-normal">
+          <span className="text-fg-subtle font-normal">
             {t('testimonials.form.optional', '(optional)')}
           </span>
         </label>
@@ -109,7 +109,7 @@ export function TestimonialForm({
       <Col className="gap-1.5">
         {/* The minimum lives in the label rather than in a counter under the box: it is a rule about
             what to write, so it belongs where you read before typing, not where you look after. */}
-        <label htmlFor={`${idPrefix}-body`} className="text-ink-700 text-sm font-medium">
+        <label htmlFor={`${idPrefix}-body`} className="text-fg-muted text-small font-medium">
           {t('testimonials.form.body_label', 'Your story (min {count} characters)', {
             count: MIN_TESTIMONIAL_BODY_LENGTH,
           })}
@@ -135,7 +135,7 @@ export function TestimonialForm({
         toggle={(checked) => set({showAuthor: checked})}
       />
 
-      <div className="text-ink-400 text-xs">
+      <div className="text-fg-subtle text-caption">
         {t(
           'testimonials.form.moderation_note',
           'A moderator reviews every testimonial before it goes on the page.',

@@ -49,7 +49,7 @@ export function SearchAsMemberFilter(props: {
     <Col className="gap-2">
       <Row className="gap-2">
         <Input
-          className="h-10 grow"
+          className="grow"
           placeholder="username"
           value={username}
           autoCapitalize="none"
@@ -65,7 +65,7 @@ export function SearchAsMemberFilter(props: {
         />
         <Button
           size="sm"
-          color="indigo-outline"
+          color="secondary"
           loading={loading}
           disabled={!username.trim()}
           onClick={search}
@@ -73,9 +73,9 @@ export function SearchAsMemberFilter(props: {
           Apply
         </Button>
       </Row>
-      {error && <span className="text-sm text-red-600">{error}</span>}
+      {error && <span className="text-small text-danger-fg">{error}</span>}
       {appliedFor && (
-        <span className="text-sm text-ink-600">
+        <span className="text-small text-fg-muted">
           Searching as <span className="font-semibold">{appliedFor}</span> — their connection type,
           age range and gender preference replaced the current filters.
         </span>

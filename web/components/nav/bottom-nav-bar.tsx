@@ -1,6 +1,5 @@
 import {Dialog, Transition} from '@headlessui/react'
 import {Bars3Icon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {User} from 'common/user'
 import Link from 'next/link'
 import {useRouter} from 'next/router'
@@ -13,14 +12,15 @@ import {useProfile} from 'web/hooks/use-profile'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {trackCallback} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 import Sidebar from './sidebar'
 import {Item, NavGroups} from './sidebar-item'
 
 const itemClass =
-  'sm:hover:bg-ink-200 block w-full py-1 px-3 text-center sm:hover:text-primary-700 transition-colors'
-const selectedItemClass = 'bg-canvas-100 text-primary-700'
-const touchItemClass = 'bg-primary-100'
+  'sm:hover:bg-surface-sunken block w-full py-1 px-3 text-center sm:hover:text-accent-fg transition-colors'
+const selectedItemClass = 'bg-page text-accent-fg'
+const touchItemClass = 'bg-accent-soft'
 
 // From https://codepen.io/chris__sev/pen/QWGvYbL
 export function BottomNavBar(props: {
@@ -45,8 +45,8 @@ export function BottomNavBar(props: {
 
   return (
     <nav
-      className={clsx(
-        'border-ink-200 dark:border-ink-300 text-ink-700 bg-canvas-50 fixed inset-x-0 bottom-0 z-50 flex select-none items-center justify-between border-t-2 text-xs lg:hidden sidebar-nav bottom-nav',
+      className={cn(
+        'border-line text-fg-muted bg-surface fixed inset-x-0 bottom-0 z-50 flex select-none items-center justify-between border-t text-caption lg:hidden sidebar-nav bottom-nav',
         'safe-bottom',
       )}
     >
@@ -59,10 +59,10 @@ export function BottomNavBar(props: {
         />
       ))}
       <div
-        className={clsx(itemClass, 'relative', sidebarOpen ? selectedItemClass : '')}
+        className={cn('relative', sidebarOpen ? selectedItemClass : '', itemClass)}
         onClick={() => setSidebarOpen(true)}
       >
-        <Bars3Icon className="mx-auto my-1 h-6 w-6" aria-hidden="true" />
+        <Bars3Icon className="mx-auto my-1 size-icon-lg" aria-hidden="true" />
         {t('nav.more', 'More')}
       </div>
       <MobileSidebar
@@ -87,10 +87,10 @@ function ProfileItem(props: {
   return (
     <Link
       href={item.href ?? '#'}
-      className={clsx(
-        itemClass,
+      className={cn(
         touched && touchItemClass,
         currentPage === '/[username]' && selectedItemClass,
+        itemClass,
       )}
       onClick={track}
       onTouchStart={() => setTouched(true)}
@@ -136,7 +136,7 @@ function NavBarItem(props: {
 
   const element = (
     <>
-      {item.icon && <item.icon className="mx-auto my-1 h-6 w-6" />}
+      {item.icon && <item.icon className="mx-auto my-1 size-icon-lg" />}
       {children}
       {t(item.key, item.name)}
     </>
@@ -145,7 +145,7 @@ function NavBarItem(props: {
   if (!item.href) {
     return (
       <button
-        className={clsx(itemClass, touched && touchItemClass)}
+        className={cn(touched && touchItemClass, itemClass)}
         onClick={() => {
           track()
           item.onClick?.()
@@ -164,7 +164,7 @@ function NavBarItem(props: {
   return (
     <Link
       href={item.href}
-      className={clsx(itemClass, touched && touchItemClass, isCurrentPage && selectedItemClass)}
+      className={cn(touched && touchItemClass, isCurrentPage && selectedItemClass, itemClass)}
       onClick={track}
       onTouchStart={() => setTouched(true)}
       onTouchEnd={() => setTouched(false)}
@@ -267,7 +267,7 @@ export function MobileSidebar(props: {
             leaveTo="opacity-0"
           >
             {/* background cover */}
-            <div className="bg-canvas-100/75 fixed inset-0" onClick={() => setSidebarOpen(false)} />
+            <div className="bg-page/75 fixed inset-0" onClick={() => setSidebarOpen(false)} />
           </Transition.Child>
           <Transition.Child
             as={Fragment}
@@ -278,7 +278,7 @@ export function MobileSidebar(props: {
             leaveFrom="translate-x-0"
             leaveTo="-translate-x-full"
           >
-            <div className="bg-canvas-950 relative flex w-full max-w-[200px] flex-1 flex-col">
+            <div className="bg-surface-inverse relative flex w-full max-w-50 flex-1 flex-col">
               <div className="mx-2 h-0 flex-1 overflow-y-auto">
                 <Sidebar navigationOptions={sidebarNavigationOptions} isMobile />
               </div>

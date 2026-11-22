@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {MBTI_CHOICES} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {getSortedOptions} from 'common/util/sorting'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
 
 export function MbtiFilterText(props: {
@@ -18,13 +18,13 @@ export function MbtiFilterText(props: {
   const label = defaultLabel || t('filter.any', 'Any')
 
   if (!options || length < 1) {
-    return <span className={clsx('text-semibold', highlightedClass)}>{label}</span>
+    return <span className={cn('text-semibold', highlightedClass)}>{label}</span>
   }
 
   if (length > 2) {
     return (
       <span>
-        <span className={clsx('font-semibold', highlightedClass)}>
+        <span className={cn('font-semibold', highlightedClass)}>
           {t('filter.multiple', 'Multiple')}
         </span>
       </span>
@@ -36,7 +36,7 @@ export function MbtiFilterText(props: {
 
   return (
     <div>
-      <span className={clsx('font-semibold', highlightedClass)}>
+      <span className={cn('font-semibold', highlightedClass)}>
         {stringOrStringArrayToText({
           text: displayTypes,
           capitalizeFirstLetterOption: false,

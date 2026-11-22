@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {
   EDUCATION_CHOICES,
   INVERTED_DIET_CHOICES,
@@ -18,6 +17,7 @@ import {DemographicField, Distribution} from 'common/stats'
 import {ComponentType, SVGProps} from 'react'
 import {StatBaseNote} from 'web/components/widgets/stat-base-note'
 import {surface} from 'web/components/widgets/surface'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * A single profile-field breakdown as a ranked bar list — the building block of the "Who's on Compass"
@@ -103,8 +103,8 @@ export function DistRow({
   return (
     <div className="flex items-center gap-3">
       <div
-        className={clsx(
-          'shrink-0 truncate text-[13px] text-ink-700',
+        className={cn(
+          'shrink-0 truncate text-small text-fg-muted',
           labelClassName ?? 'w-24 sm:w-28',
         )}
         title={label}
@@ -120,16 +120,16 @@ export function DistRow({
           primary-400 is 208 147 82 in light but 166 104 46 in dark, so stepping down would calm one
           theme and brighten the other. primary-500 is 193 127 62 in both, so alpha on the base is the
           only lever that moves each theme the same direction. */}
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-canvas-200/50">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunken/50">
         <div
-          className="h-full rounded-full bg-primary-500/75 transition-[width] duration-700 ease-out"
+          className="h-full rounded-full bg-accent/75 transition-[width] duration-700 ease-out"
           // The bar shortens the ranking gently down the list — the top value stays at the fill's own
           // strength and each lower row loses a little (this multiplies with the 75% above), so the
           // order reads even where two counts are close.
           style={{width: `${widthPct}%`, opacity: Math.max(0.45, 1 - rank * 0.11)}}
         />
       </div>
-      <div className="w-9 shrink-0 text-right text-xs tabular-nums text-ink-700">{pct}%</div>
+      <div className="w-9 shrink-0 text-right text-caption tabular-nums text-fg-muted">{pct}%</div>
     </div>
   )
 }
@@ -157,13 +157,13 @@ export function DistributionCard({
   const max = Math.max(...items.map((it) => it.count))
 
   return (
-    <div className={clsx(surface, 'flex h-full flex-col p-5 sm:p-6')}>
+    <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-100 ring-1 ring-primary-200">
-          <Icon className="h-[18px] w-[18px] text-primary-700" strokeWidth={1.8} />
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-field bg-accent-soft ring-1 ring-accent/30">
+          <Icon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
         </div>
         {/* The base (how many answered) is a footnote now — see `StatBaseNote` at the foot of the card. */}
-        <h3 className="min-w-0 text-sm font-bold leading-tight text-ink-900">{title}</h3>
+        <h3 className="min-w-0 text-small font-bold leading-tight text-fg">{title}</h3>
       </div>
 
       <div className="flex flex-col gap-2.5">

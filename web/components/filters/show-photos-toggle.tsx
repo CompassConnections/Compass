@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import {DisplayOptions} from 'common/profiles-rendering'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function ShowPhotosToggle(props: {
   displayOptions: Partial<DisplayOptions>
@@ -15,17 +15,17 @@ export function ShowPhotosToggle(props: {
   const on = displayOptions.showPhotos ?? true
 
   return (
-    <Row className={clsx('mr-2 items-center hover-bold', on && 'font-semibold')}>
+    <Row className={cn('mr-2 items-center hover-bold', on && 'font-semibold')}>
       <input
         id={label}
         type="checkbox"
-        className="border-ink-300 bg-canvas-50 dark:border-ink-500 text-primary-700 focus:ring-primary-500 h-4 w-4 rounded-sm hover:bg-canvas-200 cursor-pointer"
+        className="border-line bg-surface dark:border-line-strong text-accent-fg focus:ring-focus size-icon-sm rounded-detail hover:bg-surface-sunken cursor-pointer"
         checked={on}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
           updateDisplayOptions({showPhotos: e.target.checked})
         }
       />
-      <label htmlFor={label} className={clsx('text-ink-600 ml-2')}>
+      <label htmlFor={label} className={cn('text-fg-muted ml-2')}>
         {label}
       </label>
     </Row>

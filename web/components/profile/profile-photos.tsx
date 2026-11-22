@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {Profile} from 'common/profiles/profile'
 import {isIdentityOnlyProfile} from 'common/profiles/visibility'
 import {buildArray} from 'common/util/array'
@@ -8,6 +7,7 @@ import {useState} from 'react'
 import {MediaModal} from 'web/components/media-modal'
 import {useUser} from 'web/hooks/use-user'
 import {isVideo} from 'web/lib/firebase/storage'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Shared state for the two places a profile's photos appear: the hero portrait and the carousel
@@ -80,7 +80,7 @@ export function MediaTile(props: {
     return (
       <video
         src={url}
-        className={clsx('h-full w-full object-cover object-center', className)}
+        className={cn('h-full w-full object-cover object-center', className)}
         autoPlay
         muted
         loop
@@ -101,7 +101,7 @@ export function MediaTile(props: {
       fill
       sizes={sizes ?? '(max-width: 768px) 100vw, 40vw'}
       alt=""
-      className={clsx('object-cover object-center', className)}
+      className={cn('object-cover object-center', className)}
       onLoad={(e) => {
         const {naturalWidth, naturalHeight} = e.currentTarget
         if (naturalHeight) onAspect?.(naturalWidth / naturalHeight)

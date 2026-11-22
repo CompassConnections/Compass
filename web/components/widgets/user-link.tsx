@@ -1,10 +1,10 @@
 import {CheckBadgeIcon, ShieldCheckIcon} from '@heroicons/react/24/outline'
 import {SparklesIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {isAdminUserId, isModId, isVerifiedId} from 'common/envs/constants'
 import {DAY_MS} from 'common/util/time'
 import Link from 'next/link'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {Row} from '../layout/row'
 import {Avatar} from './avatar'
@@ -34,7 +34,7 @@ export function UserAvatarAndBadge(props: {
   const {username, avatarUrl} = user
 
   return (
-    <Row className={clsx('items-center gap-2', className)}>
+    <Row className={cn('items-center gap-2', className)}>
       <Avatar avatarUrl={avatarUrl} username={username} size={'sm'} noLink={noLink} />
       <UserLink user={user} noLink={noLink} />
     </Row>
@@ -61,19 +61,19 @@ export function UserLink(props: {
   const shortName = short ? shortenName(name) : name
   const children = (
     <>
-      <span className="max-w-[200px] truncate">{shortName}</span>
+      <span className="max-w-50 truncate">{shortName}</span>
       {!hideBadge && <UserBadge userId={id} username={username} fresh={fresh} />}
     </>
   )
   if (noLink) {
     return (
-      <div className={clsx('inline-flex flex-row items-center gap-1', className)}>{children}</div>
+      <div className={cn('inline-flex flex-row items-center gap-1', className)}>{children}</div>
     )
   }
   return (
     <Link
       href={`/${username}`}
-      className={clsx(linkClass, 'inline-flex flex-row items-center gap-1', className)}
+      className={cn('inline-flex flex-row items-center gap-1', className, linkClass)}
       onClick={(e: React.MouseEvent<HTMLAnchorElement>) => e.stopPropagation()}
     >
       {children}
@@ -92,7 +92,7 @@ export function UserLink(props: {
 export function BannedBadge() {
   return (
     <Tooltip text="Can't create comments, messages, or questions" placement="bottom">
-      <span className="ml-1.5 rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800 dark:bg-yellow-700 dark:text-yellow-100">
+      <span className="ml-1.5 rounded-full bg-warning-soft px-2.5 py-0.5 text-caption font-medium text-warning-fg dark:bg-warning dark:text-warning-fg">
         Banned
       </span>
     </Tooltip>
@@ -128,13 +128,13 @@ export function AdminBadge(props: {className?: string}) {
       className="inline-flex shrink-0 align-middle"
     >
       <span
-        className={clsx(
-          'bg-cta inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide text-white',
+        className={cn(
+          'bg-primary inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-caption font-semibold uppercase leading-none tracking-wide text-fg-on-primary',
           props.className,
         )}
         data-testid="admin-badge"
       >
-        <ShieldCheckIcon className="h-3 w-3" aria-hidden="true" />
+        <ShieldCheckIcon className="size-icon-xs" aria-hidden="true" />
         {t('badge.admin', 'Admin')}
       </span>
     </Tooltip>
@@ -166,7 +166,7 @@ function ModBadge() {
   return (
     <Tooltip text="Moderator" placement="right">
       <ShieldCheckIcon
-        className="h-4 w-4 text-purple-700 dark:text-purple-400"
+        className="size-icon-sm text-fg-muted dark:text-fg-muted"
         aria-hidden="true"
       />
     </Tooltip>
@@ -177,7 +177,7 @@ function ModBadge() {
 function VerifiedBadge() {
   return (
     <Tooltip text="Verified" placement="right">
-      <CheckBadgeIcon className="text-primary-700 h-4 w-4" aria-hidden />
+      <CheckBadgeIcon className="text-accent-fg size-icon-sm" aria-hidden />
     </Tooltip>
   )
 }
@@ -186,7 +186,7 @@ function VerifiedBadge() {
 function FreshBadge() {
   return (
     <Tooltip text="I'm new here!" placement="right">
-      <SparklesIcon className="h-4 w-4 text-green-500" aria-hidden="true" />
+      <SparklesIcon className="size-icon-sm text-success-fg" aria-hidden="true" />
     </Tooltip>
   )
 }
@@ -207,7 +207,7 @@ function FreshBadge() {
 //   return (
 //     <Col>
 //       <div className={'inline-flex flex-row items-center gap-1 pt-1'}>
-//         <span className={clsx('break-anywhere ', className)}>{user.name}</span>
+//         <span className={cn('break-anywhere ', className)}>{user.name}</span>
 //         {
 //           <UserBadge
 //             userId={user.id}
@@ -218,7 +218,7 @@ function FreshBadge() {
 //         {user.is_banned_from_posting && <BannedBadge/>}
 //       </div>
 //       <Row className={'shrink flex-wrap gap-x-2'}>
-//         <span className={clsx('text-ink-400 text-sm', usernameClassName)}>
+//         <span className={cn('text-ink-400 text-sm', usernameClassName)}>
 //           @{user.username}{' '}
 //         </span>
 //         {followsYou && (

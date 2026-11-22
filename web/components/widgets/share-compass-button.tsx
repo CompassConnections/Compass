@@ -53,7 +53,7 @@ export function ShareCompassButton(props: {
         text: getShareCompassText(t),
       }}
     >
-      <ShareIcon className="h-[1.05rem] w-[1.05rem]" strokeWidth={2} aria-hidden="true" />
+      <ShareIcon className="size-icon-sm" strokeWidth={2} aria-hidden="true" />
       {label ?? t('about.share.button_cta', 'Share Compass')}
     </SharePanel>
   )

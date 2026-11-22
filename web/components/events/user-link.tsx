@@ -21,11 +21,11 @@ export function UserLink({
   return (
     <Link
       href={`/${user.username}`}
-      className={`hover:text-primary-700 flex items-center gap-1 ${className}`}
+      className={`hover:text-accent-fg flex items-center gap-1 ${className}`}
     >
       {/* A plain <img> loads straight from the viewer's browser, so only a photo we host. */}
       {isOwnImageUrl(user.avatar_url) && (
-        <img src={user.avatar_url!} alt={user.name} className="h-5 w-5 rounded-full" />
+        <img src={user.avatar_url!} alt={user.name} className="size-icon rounded-full" />
       )}
       <span>{user.name}</span>
     </Link>

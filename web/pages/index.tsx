@@ -43,7 +43,7 @@ function ResolvedHome({user}: {user: User | null}) {
   return (
     <PageBase trackPageView={'user profiles'} className={'col-span-10'}>
       <Col className="items-center">
-        <Col className={'w-full rounded-sm px-3 sm:px-4'}>
+        <Col className={'w-full rounded-detail px-3 sm:px-4'}>
           {user ? <ProfilesHome /> : <LoggedOutHome />}
         </Col>
       </Col>

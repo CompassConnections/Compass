@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {GENDERS} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {DEFAULT_GENDERS, Gender, TRANS_GENDERS} from 'common/gender'
@@ -8,6 +7,7 @@ import {Row} from 'web/components/layout/row'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import GenderIcon from '../gender-icon'
 
@@ -17,7 +17,7 @@ export function GenderFilterText(props: {gender: Gender[] | undefined; highlight
   const t = useT()
   if (!gender || gender.length < 1) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {t('filter.gender.any', 'Gender')}
       </span>
     )
@@ -25,7 +25,7 @@ export function GenderFilterText(props: {gender: Gender[] | undefined; highlight
   return (
     <Row className="items-center gap-0.5 font-semibold">
       {gender.map((g) => {
-        return <GenderIcon key={g} gender={g} className={clsx('h-4 w-4')} hasColor />
+        return <GenderIcon key={g} gender={g} className={cn('size-icon-sm')} hasColor />
       })}{' '}
       <span className="hidden sm:inline">
         {gender.length > 1

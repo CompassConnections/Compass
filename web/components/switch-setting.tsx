@@ -1,5 +1,5 @@
 import {Switch} from '@headlessui/react'
-import clsx from 'clsx'
+import {cn} from 'web/lib/util/cn'
 
 import ShortToggle, {ToggleColorMode} from './widgets/short-toggle'
 
@@ -17,8 +17,8 @@ export const SwitchSetting = (props: {
       <ShortToggle colorMode={colorMode} on={checked} setOn={onChange} disabled={disabled} />
       {label && (
         <Switch.Label
-          className={clsx(
-            'text-ink-900 text-sm',
+          className={cn(
+            'text-fg text-small',
             disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
           )}
         >

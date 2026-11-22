@@ -1,6 +1,6 @@
 import {Extensions} from '@tiptap/core'
 import {NodeViewWrapper, ReactNodeViewRenderer} from '@tiptap/react'
-import clsx from 'clsx'
+import {cn} from 'web/lib/util/cn'
 
 import {getField} from './utils'
 
@@ -13,7 +13,7 @@ export const nodeViewMiddleware = (extensions: Extensions) => {
           addNodeView: () =>
             ReactNodeViewRenderer((props: any) => (
               <NodeViewWrapper
-                className={clsx(e.name, 'contents', props.selected && '*:outline-dotted')}
+                className={cn(e.name, 'contents', props.selected && '*:outline-dotted')}
               >
                 {renderReact(
                   {

@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {ReadonlyURLSearchParams, usePathname} from 'next/navigation'
 import {useRouter} from 'next/router'
 import {ReactNode, useEffect, useRef} from 'react'
@@ -9,6 +8,7 @@ import {useDefinedSearchParams} from 'web/hooks/use-defined-search-params'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 import {Col} from './col'
 
@@ -43,7 +43,7 @@ export function MinimalistTabs(props: TabProps & {activeIndex: number}) {
 
   return (
     <>
-      <Carousel className={clsx('border-ink-200 border-b pb-1', className)} aria-label="Tabs">
+      <Carousel className={cn('border-line border-b pb-1', className)} aria-label="Tabs">
         {tabs.map((tab, i) => (
           <a
             href="#"
@@ -58,9 +58,9 @@ export function MinimalistTabs(props: TabProps & {activeIndex: number}) {
               }
             }}
             aria-current={activeIndex === i ? 'page' : undefined}
-            className={clsx(
-              activeIndex === i ? 'text-primary-700' : 'text-ink-400 hover:text-ink-700',
-              'cursor-pointer whitespace-nowrap text-lg ',
+            className={cn(
+              activeIndex === i ? 'text-accent-fg' : 'text-fg-subtle hover:text-fg-muted',
+              'cursor-pointer whitespace-nowrap text-lead ',
               labelClassName,
             )}
           >
@@ -74,7 +74,7 @@ export function MinimalistTabs(props: TabProps & {activeIndex: number}) {
         .map((tab, i) => ({tab, i}))
         .filter(({tab, i}) => renderAllTabs || tab.prerender || hasRenderedIndexRef.current.has(i))
         .map(({tab, i}) => (
-          <div key={i} className={clsx(i === activeIndex ? 'contents' : 'hidden', tab.className)}>
+          <div key={i} className={cn(i === activeIndex ? 'contents' : 'hidden', tab.className)}>
             {tab.content}
           </div>
         ))}
@@ -100,7 +100,7 @@ export function ControlledTabs(props: TabProps & {activeIndex: number}) {
   return (
     <>
       <Carousel
-        className={clsx('border-ink-200 border-b', className)}
+        className={cn('border-line border-b', className)}
         labelsParentClassName={labelsParentClassName}
         aria-label="Tabs"
       >
@@ -119,11 +119,11 @@ export function ControlledTabs(props: TabProps & {activeIndex: number}) {
                 })
               }
             }}
-            className={clsx(
+            className={cn(
               activeIndex === i
-                ? 'border-primary-500 text-primary-700'
-                : 'text-ink-500 hover:border-ink-300 hover:text-ink-700 border-transparent',
-              'mr-4 inline-flex cursor-pointer flex-row gap-1 whitespace-nowrap border-b-2 px-1 py-3 text-sm font-medium ',
+                ? 'border-accent text-accent-fg'
+                : 'text-fg-subtle hover:border-line hover:text-fg-muted border-transparent',
+              'mr-4 inline-flex cursor-pointer flex-row gap-1 whitespace-nowrap border-b-2 px-1 py-3 text-small font-medium ',
               labelClassName,
               'shrink-0',
             )}
@@ -131,7 +131,7 @@ export function ControlledTabs(props: TabProps & {activeIndex: number}) {
           >
             <Col
               className={
-                clsx()
+                cn()
                 // tab.stackedTabIcon && (activeIndex !== i) && 'opacity-85'
               }
             >
@@ -160,7 +160,7 @@ export function ControlledTabs(props: TabProps & {activeIndex: number}) {
         .map((tab, i) => ({tab, i}))
         .filter(({tab, i}) => renderAllTabs || tab.prerender || hasRenderedIndexRef.current.has(i))
         .map(({tab, i}) => (
-          <div key={i} className={clsx(i === activeIndex ? 'contents' : 'hidden', tab.className)}>
+          <div key={i} className={cn(i === activeIndex ? 'contents' : 'hidden', tab.className)}>
             {tab.content}
           </div>
         ))}

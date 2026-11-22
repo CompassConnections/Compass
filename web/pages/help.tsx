@@ -5,7 +5,6 @@ import {
   ExclamationTriangleIcon,
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {discordLink, githubIssues, supportEmail} from 'common/constants'
 import Link from 'next/link'
 import {ComponentType, SVGProps, useEffect, useRef, useState} from 'react'
@@ -14,6 +13,7 @@ import {SEO} from 'web/components/SEO'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {eyebrow, IconChip, surface, surfaceHover} from 'web/components/widgets/surface'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 type Topic = {
   id: string
@@ -51,13 +51,11 @@ export default function HelpPage() {
       <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
         {/* ── Header ── */}
         <div className="mb-10">
-          <p className={clsx(eyebrow, 'text-primary-700 mb-4')}>
-            {t('help.eyebrow', 'Help center')}
-          </p>
-          <h1 className="text-[clamp(34px,5vw,56px)] text-ink-900 tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
+          <p className={cn(eyebrow, 'text-accent-fg mb-4')}>{t('help.eyebrow', 'Help center')}</p>
+          <h1 className="text-page-title text-fg tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
             {t('help.title', 'How can we help?')}
           </h1>
-          <p className="max-w-2xl text-lg leading-relaxed text-ink-700">
+          <p className="max-w-2xl text-lead leading-relaxed text-fg-muted">
             {t(
               'help.intro',
               'Find answers about your account, your profile and your privacy, learn how to stay safe, or write to the people who run Compass.',
@@ -121,18 +119,16 @@ function PrimaryPaths() {
         <Link
           key={p.href}
           href={p.href}
-          className={clsx(
+          className={cn(
             surface,
             surfaceHover,
-            'group flex flex-col gap-4 p-6 no-underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',
+            'group flex flex-col gap-4 p-6 no-underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
           )}
         >
           <IconChip icon={p.icon} />
           <div>
-            <p className="mb-1.5 font-semibold text-ink-900 group-hover:text-primary-800">
-              {p.title}
-            </p>
-            <p className="text-sm leading-relaxed text-ink-600">{p.text}</p>
+            <p className="mb-1.5 font-semibold text-fg group-hover:text-accent-fg">{p.title}</p>
+            <p className="text-small leading-relaxed text-fg-muted">{p.text}</p>
           </div>
         </Link>
       ))}
@@ -147,13 +143,13 @@ function PrimaryPaths() {
 function UrgentNote() {
   const t = useT()
   return (
-    <div className="mt-6 flex gap-3 rounded-lg border-l-2 border-primary-500 bg-canvas-50 px-4 py-3.5 text-sm leading-relaxed text-ink-800">
+    <div className="mt-6 flex gap-3 rounded-field border-l-2 border-accent bg-surface px-4 py-3.5 text-small leading-relaxed text-fg">
       <ExclamationTriangleIcon
-        className="mt-0.5 h-5 w-5 shrink-0 text-primary-700"
+        className="mt-0.5 size-icon shrink-0 text-accent-fg"
         strokeWidth={1.8}
         aria-hidden
       />
-      <MarkdownBody className="text-sm/5! text-ink-800!">
+      <MarkdownBody className="text-small/5! text-fg!">
         {t(
           'help.urgent',
           '**If you are in immediate danger, call your local emergency number** (112 in the EU and UK, 911 in the US and Canada). If someone has asked you for money or is threatening you, read [what to do next](/safety#if-something-has-gone-wrong) and report their account.',
@@ -352,18 +348,18 @@ function TopicsBody({topics}: {topics: Topic[]}) {
     <div className="mt-16 grid gap-10 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-14">
       <nav aria-label={t('help.nav.label', 'Help topics')} className="hidden lg:block">
         <div className="sticky top-24">
-          <p className={clsx(eyebrow, 'text-ink-700 mb-4')}>{t('help.nav.title', 'Topics')}</p>
+          <p className={cn(eyebrow, 'text-fg-muted mb-4')}>{t('help.nav.title', 'Topics')}</p>
           {/* `list-none pl-0 mt-0` — globals.css puts a disc and a 1.25rem indent on every `ul`. */}
           <ul className="mt-0 list-none space-y-1 pl-0">
             {topics.map((s) => (
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
-                  className={clsx(
-                    'block border-l-2 py-1.5 pl-3 text-sm leading-snug transition-colors',
+                  className={cn(
+                    'block border-l-2 py-1.5 pl-3 text-small leading-snug transition-colors',
                     s.id === active
-                      ? 'border-primary-500 font-semibold text-primary-800'
-                      : 'border-canvas-200 text-ink-600 hover:border-ink-400 hover:text-ink-900',
+                      ? 'border-accent font-semibold text-accent-fg'
+                      : 'border-line text-fg-muted hover:border-line hover:text-fg',
                   )}
                 >
                   {s.title}
@@ -382,22 +378,20 @@ function TopicsBody({topics}: {topics: Topic[]}) {
             ref={(el) => {
               sectionRefs.current[topic.id] = el
             }}
-            className={clsx('scroll-mt-24', i > 0 && 'mt-12')}
+            className={cn('scroll-mt-24', i > 0 && 'mt-12')}
           >
             <div className="mb-5 flex items-center gap-3">
               {/* Same eyebrow-as-h2 treatment as `DocPage`; see the note there on `text-ink-900`. */}
-              <h2 className={clsx(eyebrow, 'm-0 shrink-0 font-figtree text-ink-900')}>
-                {topic.title}
-              </h2>
-              <div className="h-px flex-1 bg-linear-to-r from-canvas-200 to-transparent" />
+              <h2 className={cn(eyebrow, 'm-0 shrink-0 font-figtree text-fg')}>{topic.title}</h2>
+              <div className="h-px flex-1 bg-linear-to-r from-surface-sunken to-transparent" />
             </div>
-            <div className="divide-y divide-canvas-200">
+            <div className="divide-y divide-line">
               {topic.items.map((item) => (
                 <div key={item.q} className="py-4 first:pt-0 last:pb-0">
-                  <h3 className="mb-1.5 mt-0 font-figtree text-base font-semibold text-ink-900">
+                  <h3 className="mb-1.5 mt-0 font-figtree text-body font-semibold text-fg">
                     {item.q}
                   </h3>
-                  <MarkdownBody className="text-ink-800!">{item.a}</MarkdownBody>
+                  <MarkdownBody className="text-fg!">{item.a}</MarkdownBody>
                 </div>
               ))}
             </div>
@@ -421,13 +415,13 @@ function ReportProblem() {
   return (
     <section
       id="report-a-problem"
-      className={clsx(surface, 'mt-16 scroll-mt-24 grid gap-8 p-7 sm:p-9 md:grid-cols-2')}
+      className={cn(surface, 'mt-16 scroll-mt-24 grid gap-8 p-7 sm:p-9 md:grid-cols-2')}
     >
       <div>
-        <h2 className="font-heading mt-0 mb-3 text-[clamp(22px,2.4vw,28px)] font-bold leading-tight tracking-tight text-ink-900">
+        <h2 className="font-heading mt-0 mb-3 text-title font-bold leading-tight tracking-tight text-fg">
           {t('help.report.title', 'Something not working?')}
         </h2>
-        <MarkdownBody className="text-ink-800!">
+        <MarkdownBody className="text-fg!">
           {t(
             'help.report.text',
             'Send a short report through the [contact form](/contact). If you have a GitHub account, you can also [open an issue]({url}): Compass is open source, and public issues help other members who hit the same problem.',
@@ -436,16 +430,13 @@ function ReportProblem() {
         </MarkdownBody>
       </div>
       <div>
-        <p className="mb-3 mt-0 text-sm font-semibold text-ink-900">
+        <p className="mb-3 mt-0 text-small font-semibold text-fg">
           {t('help.report.include', 'A good report includes:')}
         </p>
         <ul className="mt-0 list-none space-y-2.5 pl-0">
           {steps.map((s) => (
-            <li key={s} className="flex gap-3 text-[15px] leading-relaxed text-ink-800">
-              <span
-                aria-hidden
-                className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-primary-500"
-              />
+            <li key={s} className="flex gap-3 text-body leading-relaxed text-fg">
+              <span aria-hidden className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent" />
               {s}
             </li>
           ))}
@@ -464,18 +455,18 @@ function StillNeedHelp() {
   const mailto = `mailto:${supportEmail}`
 
   return (
-    <div className="relative mt-14 overflow-hidden rounded-3xl bg-canvas-950 px-7 py-10 sm:px-10">
+    <div className="relative mt-14 overflow-hidden rounded-media bg-surface-inverse px-7 py-10 sm:px-10">
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-16 -top-24 h-[360px] w-[360px] rounded-full bg-primary-500/20 blur-3xl"
+        className="pointer-events-none absolute -right-16 -top-24 size-90 rounded-full bg-accent/20 blur-3xl"
       />
       <div className="relative">
         <div className="flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
           <div className="max-w-lg">
-            <h2 className="font-heading mt-0 mb-3 text-[clamp(22px,2.4vw,30px)] font-bold leading-tight tracking-tight text-white text-balance">
+            <h2 className="font-heading mt-0 mb-3 text-headline font-bold leading-tight tracking-tight text-fg-inverse text-balance">
               {t('help.contact.title', 'Still need help?')}
             </h2>
-            <p className="text-base leading-relaxed text-white/75">
+            <p className="text-body leading-relaxed text-fg-inverse/75">
               {t(
                 'help.contact.text',
                 'Compass is a small platform, and we take every member seriously and cherish them. A person on the team reads every message, and we usually reply within 12 hours.',
@@ -485,7 +476,7 @@ function StillNeedHelp() {
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-xl border border-cta bg-cta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cta-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center gap-2 rounded-card border border-primary bg-primary px-5 py-2.5 text-small font-semibold text-fg-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
             >
               {t('help.contact.form', 'Contact us')}
             </Link>
@@ -493,44 +484,44 @@ function StillNeedHelp() {
               href={discordLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center gap-2 rounded-card border border-fg-inverse/20 px-5 py-2.5 text-small font-semibold text-fg-inverse transition-colors hover:bg-fg-inverse/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
             >
-              <ChatBubbleLeftRightIcon className="h-[1.05rem] w-[1.05rem]" strokeWidth={2} />
+              <ChatBubbleLeftRightIcon className="size-icon-sm" strokeWidth={2} />
               {t('help.contact.discord', 'Ask on Discord')}
             </a>
           </div>
         </div>
 
-        <div className="mt-8 grid gap-4 border-t border-white/10 pt-6 text-sm leading-relaxed text-white/75 sm:grid-cols-3">
+        <div className="mt-8 grid gap-4 border-t border-fg-inverse/10 pt-6 text-small leading-relaxed text-fg-inverse/75 sm:grid-cols-3">
           <p className="m-0">
-            <span className="block font-semibold text-white">
+            <span className="block font-semibold text-fg-inverse">
               {t('help.contact.email_label', 'Email')}
             </span>
             <a
               href={mailto}
-              className="text-white/75 underline underline-offset-2 hover:text-white"
+              className="text-fg-inverse/75 underline underline-offset-2 hover:text-fg-inverse"
             >
               {supportEmail}
             </a>
           </p>
           <p className="m-0">
-            <span className="block font-semibold text-white">
+            <span className="block font-semibold text-fg-inverse">
               {t('help.contact.security_label', 'Security vulnerabilities')}
             </span>
             <Link
               href="/security"
-              className="text-white/75 underline underline-offset-2 hover:text-white"
+              className="text-fg-inverse/75 underline underline-offset-2 hover:text-fg-inverse"
             >
               {t('help.contact.security_link', 'Responsible disclosure')}
             </Link>
           </p>
           <p className="m-0">
-            <span className="block font-semibold text-white">
+            <span className="block font-semibold text-fg-inverse">
               {t('help.contact.press_label', 'Press & partnerships')}
             </span>
             <Link
               href="/press"
-              className="text-white/75 underline underline-offset-2 hover:text-white"
+              className="text-fg-inverse/75 underline underline-offset-2 hover:text-fg-inverse"
             >
               {t('help.contact.press_link', 'Press page')}
             </Link>

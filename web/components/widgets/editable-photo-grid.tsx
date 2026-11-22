@@ -1,7 +1,7 @@
 import {XMarkIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import Image from 'next/image'
 import {useState} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 import {Button} from '../buttons/button'
 import {Col} from '../layout/col'
@@ -84,11 +84,11 @@ export function EditablePhotoGrid(props: {
             width={1000}
             height={1000}
             alt=""
-            className="rounded-sm"
+            className="rounded-detail"
           />
           <Row className="mr-6 justify-end gap-6">
             <Button
-              color="red-outline"
+              color="danger-outline"
               onClick={() => {
                 if (fullscreenPhoto) {
                   onDelete(fullscreenPhoto)
@@ -138,15 +138,15 @@ const PhotoItem = ({
 }) => (
   <div
     key={url + index}
-    className={clsx(
+    className={cn(
       'relative cursor-move',
       isThumbnail
         ? [
-            'h-16 w-16 shrink-0',
+            'size-16 shrink-0',
             index === 0 &&
-              'after:bg-canvas-50/75 after:absolute after:inset-0 after:mask-[radial-gradient(transparent_32px,black_32px)]',
+              'after:bg-surface/75 after:absolute after:inset-0 after:mask-[radial-gradient(transparent_32px,black_32px)]',
           ]
-        : ['h-[300px] w-[300px]'],
+        : ['size-75'],
       isDragging && 'opacity-50',
     )}
     draggable
@@ -161,7 +161,7 @@ const PhotoItem = ({
       height={isThumbnail ? 64 : undefined}
       fill={!isThumbnail}
       alt=""
-      className={clsx('rounded-sm object-cover', isThumbnail && 'h-full w-full')}
+      className={cn('rounded-detail object-cover', isThumbnail && 'h-full w-full')}
     />
     {onDelete && (
       <button
@@ -169,9 +169,9 @@ const PhotoItem = ({
           e.stopPropagation()
           onDelete(url)
         }}
-        className="bg-canvas-50 hover:bg-ink-100 absolute right-2 top-2 rounded-full p-1"
+        className="bg-surface hover:bg-surface absolute right-2 top-2 rounded-full p-1"
       >
-        <XMarkIcon className="h-5 w-5" />
+        <XMarkIcon className="size-icon" />
       </button>
     )}
   </div>

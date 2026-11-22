@@ -1,11 +1,11 @@
 import {BookmarkIcon as PinOutline} from '@heroicons/react/24/outline'
 import {BookmarkIcon as PinSolid} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import toast from 'react-hot-toast'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {usePinnedQuestionIds} from 'web/hooks/use-pinned-question-ids'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 interface PinQuestionButtonProps {
   questionId: number
@@ -19,7 +19,7 @@ export function PinQuestionButton({
   questionId,
   onPinChange,
   className,
-  iconClassName = 'h-5 w-5',
+  iconClassName = 'size-icon',
 }: PinQuestionButtonProps) {
   const t = useT()
   const {pinnedQuestionIds, setPinnedQuestionIds, refreshPinnedQuestionIds} = usePinnedQuestionIds()
@@ -52,12 +52,12 @@ export function PinQuestionButton({
       }
     >
       <button
-        className={clsx(
+        className={cn(
           // An SVG is inline, so without this the glyph sits on the button's text baseline with the
           // font's descender space under it — the box is taller than the icon and it lands low
           // against the icons beside it, whatever the row aligns.
-          'flex items-center rounded-sm transition-colors',
-          isPinned ? 'text-primary-700' : 'text-ink-400 hover:text-ink-700',
+          'flex items-center rounded-detail transition-colors',
+          isPinned ? 'text-accent-fg' : 'text-fg-subtle hover:text-fg-muted',
           className,
         )}
         onClick={handlePinToggle}
@@ -68,9 +68,9 @@ export function PinQuestionButton({
         }
       >
         {isPinned ? (
-          <PinSolid className={clsx(iconClassName, 'text-primary-700')} />
+          <PinSolid className={cn('text-accent-fg', iconClassName)} />
         ) : (
-          <PinOutline className={clsx(iconClassName, 'text-ink-500')} />
+          <PinOutline className={cn('text-fg-subtle', iconClassName)} />
         )}
       </button>
     </Tooltip>

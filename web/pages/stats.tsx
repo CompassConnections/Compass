@@ -16,7 +16,6 @@ import {
   SunIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {type DemographicField, type Distribution, type Stats} from 'common/stats'
 import dynamic from 'next/dynamic'
 import {ComponentType, SVGProps, useEffect, useState} from 'react'
@@ -36,6 +35,7 @@ import {
 import {eyebrow, Section, surface} from 'web/components/widgets/surface'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 // The map pulls in the world-atlas geometry (~100KB) plus d3-geo; code-split it so it never weighs on the
 // initial load, and never runs on the server — it's a client-only visual on an already client-fetched page.
@@ -44,9 +44,9 @@ const WorldHeatmap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className={clsx(surface, 'h-full min-h-[320px] animate-pulse p-6')}>
-        <div className="h-4 w-40 rounded-sm bg-canvas-200" />
-        <div className="mt-6 h-[240px] rounded-xl bg-canvas-100" />
+      <div className={cn(surface, 'h-full min-h-80 animate-pulse p-6')}>
+        <div className="h-4 w-40 rounded-detail bg-surface-sunken" />
+        <div className="mt-6 h-60 rounded-card bg-page" />
       </div>
     ),
   },
@@ -101,7 +101,7 @@ function HeroBand({
   if (!items.length) return null
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-canvas-950 px-6 py-8 sm:px-10 sm:py-10">
+    <div className="relative overflow-hidden rounded-media bg-surface-inverse px-6 py-8 sm:px-10 sm:py-10">
       {/* Mobile is a 2-column grid rather than a wrapping flex row: with flex-wrap the tiles are sized by
           their digits, so the labels never line up and the last stat is left dangling at a different
           x-offset than the one above it. The grid keeps every label on a shared baseline and gives the
@@ -111,17 +111,16 @@ function HeroBand({
         {items.map((item, i) => (
           <div
             key={item.label}
-            className={clsx(
+            className={cn(
               i === 0 &&
-                'col-span-2 border-b border-white/10 pb-7 sm:border-b-0 sm:border-r sm:border-white/10 sm:pb-0 sm:pr-14',
-              i > 0 && 'sm:min-w-[92px]',
+                'col-span-2 border-b border-fg-inverse/10 pb-7 sm:border-b-0 sm:border-r sm:border-fg-inverse/10 sm:pb-0 sm:pr-14',
+              i > 0 && 'sm:min-w-23',
             )}
           >
             <div
-              className={clsx(
-                // eslint-disable-next-line no-restricted-syntax -- lighter amber on the bg-canvas-950 hero panel
-                'font-black leading-none tracking-tight tabular-nums text-primary-400',
-                i === 0 ? 'text-5xl sm:text-6xl' : 'text-3xl sm:text-4xl',
+              className={cn(
+                'font-black leading-none tracking-tight tabular-nums text-accent',
+                i === 0 ? 'text-display sm:text-display' : 'text-headline sm:text-headline',
               )}
             >
               {typeof item.value !== 'number'
@@ -130,7 +129,7 @@ function HeroBand({
                   ? item.value.toLocaleString()
                   : formatNumber(item.value)}
             </div>
-            <div className={clsx(eyebrow, 'mt-2.5 text-white/55')}>{item.label}</div>
+            <div className={cn(eyebrow, 'mt-2.5 text-fg-inverse/55')}>{item.label}</div>
           </div>
         ))}
       </div>
@@ -143,16 +142,16 @@ function HeroBand({
 function ChartCard() {
   const t = useT()
   return (
-    <div className={clsx(surface, 'p-5 sm:p-6')}>
+    <div className={cn(surface, 'p-5 sm:p-6')}>
       <div className="mb-1 flex items-center gap-2.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-100 ring-1 ring-primary-200">
-          <ArrowTrendingUpIcon className="h-[18px] w-[18px] text-primary-700" strokeWidth={1.8} />
+        <div className="flex size-9 items-center justify-center rounded-field bg-accent-soft ring-1 ring-accent/30">
+          <ArrowTrendingUpIcon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
         </div>
         <div>
-          <h2 className="text-sm font-bold leading-tight text-ink-900">
+          <h2 className="text-small font-bold leading-tight text-fg">
             {t('stats.chart.title', 'Member Growth')}
           </h2>
-          <p className="text-xs text-ink-500">
+          <p className="text-caption text-fg-subtle">
             {t('stats.chart.subtitle', 'Total & completed profiles over time')}
           </p>
         </div>
@@ -181,21 +180,21 @@ function ActivityPanel({
   const shown = rows.filter((r) => !!r.value)
   if (!shown.length) return null
   return (
-    <div className={clsx(surface, 'flex h-full flex-col p-5 sm:p-6')}>
+    <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
       <div className="mb-4 flex items-center gap-2.5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-100 ring-1 ring-primary-200">
-          <Icon className="h-[18px] w-[18px] text-primary-700" strokeWidth={1.8} />
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-field bg-accent-soft ring-1 ring-accent/30">
+          <Icon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
         </div>
-        <h3 className="text-sm font-bold text-ink-900">{title}</h3>
+        <h3 className="text-small font-bold text-fg">{title}</h3>
       </div>
       <dl className="space-y-3">
         {shown.map((r) => (
           <div
             key={r.label}
-            className="flex items-baseline justify-between gap-3 border-t border-canvas-200/70 pt-3 first:border-0 first:pt-0"
+            className="flex items-baseline justify-between gap-3 border-t border-line/70 pt-3 first:border-0 first:pt-0"
           >
-            <dt className="text-sm text-ink-600">{r.label}</dt>
-            <dd className="text-lg font-black tabular-nums text-primary-700">
+            <dt className="text-small text-fg-muted">{r.label}</dt>
+            <dd className="text-lead font-black tabular-nums text-accent-fg">
               {formatNumber(r.value as number)}
             </dd>
           </div>
@@ -261,7 +260,7 @@ function ActivitySection({
     <Section>
       <SectionLabel>{t('stats.group.activity', 'Activity & participation')}</SectionLabel>
       <div
-        className={clsx(
+        className={cn(
           'grid grid-cols-1 gap-3 sm:gap-4',
           panels.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
         )}
@@ -316,20 +315,20 @@ function genderSegments(
     {
       label: t('stats.gender.women', 'Women'),
       value: female,
-      fillClass: 'bg-cta',
-      textClass: 'text-white',
+      fillClass: 'bg-primary',
+      textClass: 'text-fg-inverse',
     },
     {
       label: t('stats.gender.men', 'Men'),
       value: male,
-      fillClass: 'bg-cta-deep',
-      textClass: 'text-white',
+      fillClass: 'bg-primary-hover',
+      textClass: 'text-fg-inverse',
     },
     {
       label: t('stats.gender.other', 'Other'),
       value: other,
-      fillClass: 'bg-ink-500',
-      textClass: 'text-canvas-50',
+      fillClass: 'bg-surface-sunken',
+      textClass: 'text-fg-inverse',
     },
   ].sort((a, b) => b.value - a.value)
 }
@@ -354,7 +353,7 @@ function Demographics({stats}: {stats: Stats}) {
   return (
     <Section>
       <SectionLabel>{t('stats.demographics.label', "Who's on Compass")}</SectionLabel>
-      <p className="mb-6 max-w-2xl text-sm leading-relaxed text-ink-600">
+      <p className="mb-6 max-w-2xl text-small leading-relaxed text-fg-muted">
         {t(
           'stats.demographics.subtitle',
           'Self-reported by members, shown as a share of everyone who answered. Multi-choice fields can add up to more than 100%.',
@@ -369,7 +368,7 @@ function Demographics({stats}: {stats: Stats}) {
           <WorldHeatmap countries={countries} countryCount={countryCount} />
         </Reveal>
       )}
-      <div className={clsx('grid gap-3 sm:grid-cols-2 sm:gap-4', hasCountries && 'mt-3 sm:mt-4')}>
+      <div className={cn('grid gap-3 sm:grid-cols-2 sm:gap-4', hasCountries && 'mt-3 sm:mt-4')}>
         {!!gender.length && (
           <Reveal delay={80}>
             <StatSplitBar
@@ -457,22 +456,22 @@ export default function Stats() {
       <div className="mx-auto max-w-6xl px-5 pb-24 pt-12 sm:px-8">
         {/* ── Page header ── */}
         <div className="mb-10">
-          <h1 className="mb-4 text-[clamp(30px,5vw,48px)] font-black leading-[1.08] tracking-tight text-ink-900">
+          <h1 className="mb-4 text-page-title font-black leading-[1.08] tracking-tight text-fg">
             {t('stats.title', 'Growth & Stats')}
           </h1>
-          <p className="max-w-2xl text-lg leading-relaxed text-ink-600">
+          <p className="max-w-2xl text-lead leading-relaxed text-fg-muted">
             {t('stats.subtitle', "Here's exactly who we are and how we're growing.")}
           </p>
         </div>
 
         {/* ── Loading skeleton ── */}
         {loading && (
-          <div className="rounded-3xl bg-canvas-950 px-6 py-8 sm:px-10 sm:py-10">
+          <div className="rounded-media bg-surface-inverse px-6 py-8 sm:px-10 sm:py-10">
             <div className="flex flex-wrap gap-x-14 gap-y-7">
               {Array.from({length: 4}).map((_, i) => (
                 <div key={i} className="animate-pulse">
-                  <div className="h-10 w-24 rounded-sm bg-white/10" />
-                  <div className="mt-3 h-3 w-16 rounded-sm bg-white/10" />
+                  <div className="h-10 w-24 rounded-detail bg-fg-inverse/10" />
+                  <div className="mt-3 h-3 w-16 rounded-detail bg-fg-inverse/10" />
                 </div>
               ))}
             </div>

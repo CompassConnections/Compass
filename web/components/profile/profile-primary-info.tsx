@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {convertGender, Gender} from 'common/gender'
 import {getLocationText} from 'common/geodb'
 import {Profile} from 'common/profiles/profile'
@@ -6,6 +5,7 @@ import {buildArray} from 'common/util/array'
 import {capitalize} from 'lodash'
 import React from 'react'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {ProfileLocation} from './profile-location'
 
@@ -41,7 +41,7 @@ export default function ProfilePrimaryInfo(props: {
 
   return (
     <div
-      className={clsx('text-ink-500 flex flex-wrap items-center', eyebrow && 'font-microcaps')}
+      className={cn('text-fg-subtle flex flex-wrap items-center', eyebrow && 'microcaps')}
       data-testid="profile-gender-location-height-inches"
       style={eyebrow ? undefined : {fontSize: '15px'}}
     >
@@ -53,7 +53,7 @@ export default function ProfilePrimaryInfo(props: {
           {i > 0 && (
             <span
               aria-hidden
-              className={clsx('text-ink-500/50 select-none', eyebrow ? 'px-2.5' : 'px-3.5')}
+              className={cn('text-fg-subtle/50 select-none', eyebrow ? 'px-2.5' : 'px-3.5')}
             >
               /
             </span>

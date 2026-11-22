@@ -7,7 +7,7 @@ const suggestions = SITE_ORDER.map((platform) => {
   return {
     id: platform,
     label: PLATFORM_LABELS[platform],
-    icon: <SocialIcon site={platform} className="text-primary-700 h-4 w-4" />,
+    icon: <SocialIcon site={platform} className="text-accent-fg size-icon-sm" />,
   }
 })
 

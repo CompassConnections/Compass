@@ -1,7 +1,6 @@
 import {EllipsisHorizontalIcon, PencilIcon, TrashIcon} from '@heroicons/react/24/outline'
 import {FaceSmileIcon} from '@heroicons/react/24/solid'
 import {JSONContent} from '@tiptap/react'
-import clsx from 'clsx'
 import {ChatMessage} from 'common/chat-message'
 import {Dispatch, SetStateAction, useEffect, useRef, useState} from 'react'
 import {toast} from 'react-hot-toast'
@@ -12,6 +11,7 @@ import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {updateReactionUI} from 'web/lib/supabase/chat-messages'
+import {cn} from 'web/lib/util/cn'
 import {handleReaction} from 'web/lib/util/message-reactions'
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '👎']
@@ -69,12 +69,12 @@ export function MessageActions(props: {
   }
 
   return (
-    <div className={clsx('flex items-center gap-1', className)}>
+    <div className={cn('flex items-center gap-1', className)}>
       {showEmojiPicker && (
         <div
           ref={emojiPickerRef}
-          className={clsx(
-            'absolute mb-2 rounded-lg bg-canvas-100 p-2 shadow-lg pr-10 z-10 max-w-[250px]',
+          className={cn(
+            'absolute mb-2 rounded-field bg-page p-2 shadow-lg pr-10 z-10 max-w-62.5',
             isMobile ? 'left-1/2 transform -translate-x-1/2' : isOwner ? 'right-20' : 'left-20',
           )}
         >
@@ -82,7 +82,7 @@ export function MessageActions(props: {
             {REACTIONS.map((reaction) => (
               <button
                 key={reaction}
-                className="text-2xl hover:scale-125"
+                className="text-title hover:scale-125"
                 onClick={async () => {
                   setShowEmojiPicker(false)
                   updateReactionUI(message, user, reaction, setMessages)
@@ -101,17 +101,17 @@ export function MessageActions(props: {
             [
               isOwner && {
                 name: t('messages.action.edit', 'Edit'),
-                icon: <PencilIcon className="h-4 w-4" />,
+                icon: <PencilIcon className="size-icon-sm" />,
                 onClick: onRequestEdit,
               },
               isOwner && {
                 name: t('messages.action.delete', 'Delete'),
-                icon: <TrashIcon className="h-4 w-4" />,
+                icon: <TrashIcon className="size-icon-sm" />,
                 onClick: handleDelete,
               },
               {
                 name: t('messages.action.add_reaction', 'Add Reaction'),
-                icon: <FaceSmileIcon className="h-4 w-4" />,
+                icon: <FaceSmileIcon className="size-icon-sm" />,
                 onClick: () => {
                   setShowEmojiPicker(!showEmojiPicker)
                 },
@@ -119,9 +119,9 @@ export function MessageActions(props: {
             ].filter(Boolean) as DropdownItem[]
           }
           closeOnClick={true}
-          icon={<EllipsisHorizontalIcon className="h-5 w-5 text-gray-500" />}
+          icon={<EllipsisHorizontalIcon className="size-icon text-fg-subtle" />}
           menuWidth="w-40"
-          className="text-ink-500 hover:text-ink-700 rounded-full p-1 hover:bg-canvas-25"
+          className="text-fg-subtle hover:text-fg-muted rounded-full p-1 hover:bg-surface-sunken"
         />
       )}
       {/*{message.isEdited && (*/}

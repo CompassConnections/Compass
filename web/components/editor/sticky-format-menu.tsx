@@ -1,12 +1,12 @@
 import {FaceSmileIcon} from '@heroicons/react/24/outline'
 import {CheckIcon, CodeBracketIcon, LinkIcon, PhotoIcon, XMarkIcon} from '@heroicons/react/24/solid'
 import {Editor, useEditorState} from '@tiptap/react'
-import clsx from 'clsx'
 import {getUrl} from 'common/util/parse'
 import {Bold, Heading, Heading1, Heading2, Italic, List, ListOrdered, Quote} from 'lucide-react'
 import {MouseEventHandler, useState} from 'react'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {FileUploadButton} from '../buttons/file-upload-button'
 import {LoadingIndicator} from '../widgets/loading-indicator'
@@ -30,7 +30,7 @@ export function StickyFormatMenu(props: {
   const [iframeOpen, setIframeOpen] = useState(false)
 
   return (
-    <Row className="text-ink-700 scrollbar-hide h-9 shrink-0 items-center overflow-x-auto border-t border-canvas-200 bg-canvas-50 px-1">
+    <Row className="text-fg-muted scrollbar-hide h-9 shrink-0 items-center overflow-x-auto border-t border-line bg-surface px-1">
       {full && <FormatButtons editor={editor} />}
       <UploadButton key={'upload-button'} upload={upload} />
       {!hideEmbed && (
@@ -43,7 +43,7 @@ export function StickyFormatMenu(props: {
             setIframeOpen(true)
           }}
         >
-          <CodeBracketIcon className="h-5 w-5" aria-hidden="true" />
+          <CodeBracketIcon className="size-icon" aria-hidden="true" />
         </ToolbarButton>
       )}
       {EMOJI_ENABLED && (
@@ -52,7 +52,7 @@ export function StickyFormatMenu(props: {
           label={t('sticky_format_menu.add_emoji', 'Add emoji')}
           onClick={() => insertEmoji(editor)}
         >
-          <FaceSmileIcon className="h-5 w-5" />
+          <FaceSmileIcon className="size-icon" />
         </ToolbarButton>
       )}
 
@@ -138,7 +138,7 @@ function FormatButtons(props: {editor: Editor | null}) {
           type="text"
           inputMode="url"
           autoFocus
-          className="text-ink-800 h-6 min-w-0 grow border-0 bg-transparent p-0 text-sm shadow-none! ring-0!"
+          className="text-fg h-6 min-w-0 grow border-0 bg-transparent p-0 text-small shadow-none! ring-0!"
           placeholder={t('sticky_format_menu.link_placeholder', 'Type or paste a link')}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
@@ -157,13 +157,13 @@ function FormatButtons(props: {editor: Editor | null}) {
           label={t('sticky_format_menu.apply_link', 'Apply link')}
           onClick={() => (setLink(), setUrl(null))}
         >
-          <CheckIcon className="h-5 w-5" aria-hidden="true" />
+          <CheckIcon className="size-icon" aria-hidden="true" />
         </ToolbarButton>
         <ToolbarButton
           label={t('sticky_format_menu.cancel_link', 'Cancel')}
           onClick={() => (setUrl(null), editor.commands.focus())}
         >
-          <XMarkIcon className="h-5 w-5" aria-hidden="true" />
+          <XMarkIcon className="size-icon" aria-hidden="true" />
         </ToolbarButton>
       </Row>
     )
@@ -176,14 +176,14 @@ function FormatButtons(props: {editor: Editor | null}) {
         isActive={active.bold}
         onClick={() => editor.chain().focus().toggleBold().run()}
       >
-        <Bold className="h-5 w-5" aria-hidden="true" />
+        <Bold className="size-icon" aria-hidden="true" />
       </ToolbarButton>
       <ToolbarButton
         label={t('sticky_format_menu.italic', 'Italic')}
         isActive={active.italic}
         onClick={() => editor.chain().focus().toggleItalic().run()}
       >
-        <Italic className="h-5 w-5" aria-hidden="true" />
+        <Italic className="size-icon" aria-hidden="true" />
       </ToolbarButton>
       <Divider />
       {hasHeadings && (
@@ -194,11 +194,11 @@ function FormatButtons(props: {editor: Editor | null}) {
         >
           {/* Icon reflects the level you are currently in, so the cycle is legible. */}
           {active.h1 ? (
-            <Heading1 className="h-5 w-5" aria-hidden="true" />
+            <Heading1 className="size-icon" aria-hidden="true" />
           ) : active.h2 ? (
-            <Heading2 className="h-5 w-5" aria-hidden="true" />
+            <Heading2 className="size-icon" aria-hidden="true" />
           ) : (
-            <Heading className="h-5 w-5" aria-hidden="true" />
+            <Heading className="size-icon" aria-hidden="true" />
           )}
         </ToolbarButton>
       )}
@@ -207,35 +207,35 @@ function FormatButtons(props: {editor: Editor | null}) {
         isActive={active.bulletList}
         onClick={() => editor.chain().focus().toggleBulletList().run()}
       >
-        <List className="h-5 w-5" aria-hidden="true" />
+        <List className="size-icon" aria-hidden="true" />
       </ToolbarButton>
       <ToolbarButton
         label={t('sticky_format_menu.ordered_list', 'Numbered list')}
         isActive={active.orderedList}
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
       >
-        <ListOrdered className="h-5 w-5" aria-hidden="true" />
+        <ListOrdered className="size-icon" aria-hidden="true" />
       </ToolbarButton>
       <ToolbarButton
         label={t('sticky_format_menu.quote', 'Quote')}
         isActive={active.blockquote}
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
       >
-        <Quote className="h-5 w-5" aria-hidden="true" />
+        <Quote className="size-icon" aria-hidden="true" />
       </ToolbarButton>
       <ToolbarButton
         label={t('sticky_format_menu.link', 'Link')}
         isActive={active.link}
         onClick={() => (active.link ? editor.chain().focus().unsetLink().run() : setUrl(''))}
       >
-        <LinkIcon className="h-5 w-5" aria-hidden="true" />
+        <LinkIcon className="size-icon" aria-hidden="true" />
       </ToolbarButton>
       <Divider />
     </>
   )
 }
 
-const Divider = () => <div className="bg-ink-300 mx-1 h-5 w-px shrink-0" />
+const Divider = () => <div className="bg-surface-sunken mx-1 h-5 w-px shrink-0" />
 
 function UploadButton(props: {upload: UploadMutation}) {
   const {upload} = props
@@ -249,14 +249,14 @@ function UploadButton(props: {upload: UploadMutation}) {
     >
       <FileUploadButton
         onFiles={(files) => upload?.mutate(files)}
-        className="hover:text-ink-700 disabled:text-ink-300 active:text-ink-800 text-ink-400 relative flex rounded-sm px-3 py-1 pl-4 transition-colors"
+        className="hover:text-fg-muted disabled:text-fg-subtle active:text-fg text-fg-subtle relative flex rounded-detail px-3 py-1 pl-4 transition-colors"
       >
         <Row className={'items-center justify-start gap-2'}>
-          <PhotoIcon className="h-5 w-5" aria-hidden="true" />
+          <PhotoIcon className="size-icon" aria-hidden="true" />
           {upload?.isLoading && (
             <LoadingIndicator
               className="absolute bottom-0 left-0 right-0 top-0"
-              spinnerClassName="h-6! w-6! border-2!"
+              spinnerClassName="size-icon-lg! border-2!"
             />
           )}
         </Row>
@@ -282,9 +282,9 @@ function ToolbarButton(props: {
         // loses the selection the command applies to and fires the editor's onBlur (a bio save).
         onMouseDown={(e) => e.preventDefault()}
         aria-pressed={isActive}
-        className={clsx(
-          'hover:text-ink-700 active:text-ink-800 disabled:text-ink-300 flex rounded-sm px-2 py-1 transition-colors',
-          isActive ? 'text-ink-800 bg-ink-200' : 'text-ink-400',
+        className={cn(
+          'hover:text-fg-muted active:text-fg disabled:text-fg-subtle flex rounded-detail px-2 py-1 transition-colors',
+          isActive ? 'text-fg bg-surface' : 'text-fg-subtle',
         )}
       >
         {children}

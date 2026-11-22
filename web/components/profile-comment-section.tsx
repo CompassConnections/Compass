@@ -34,7 +34,7 @@ export const ProfileCommentSection = (props: {
   if (!currentUser && (!profile.comments_enabled || parentComments.length == 0)) return null
 
   return (
-    <Col className={'rounded-sm'}>
+    <Col className={'rounded-detail'}>
       <Row className={'justify-between'}>
         {isCurrentUser && !simpleView && (
           <Tooltip
@@ -82,12 +82,12 @@ export const ProfileCommentSection = (props: {
                   {!isCurrentUser && (
                     <button
                       onClick={() => setShowCommentInput(true)}
-                      className="border-canvas-300 text-ink-500 hover:border-canvas-400 hover:text-ink-700 w-fit shrink-0 rounded-[10px] border border-dashed px-5 py-2.5 text-sm transition-colors"
+                      className="border-line text-fg-subtle hover:border-line hover:text-fg-muted w-fit shrink-0 rounded-field border border-dashed px-5 py-2.5 text-small transition-colors"
                     >
                       {t('profile.comments.write_button', 'Write public endorsement')}
                     </button>
                   )}
-                  <div className="text-ink-500 text-sm">
+                  <div className="text-fg-subtle text-small">
                     {isCurrentUser
                       ? t(
                           'profile.comments.current_user_hint',
@@ -105,11 +105,11 @@ export const ProfileCommentSection = (props: {
           )}
           {!profile.comments_enabled &&
             (isCurrentUser ? (
-              <span className={'text-ink-500 text-sm'}>
+              <span className={'text-fg-subtle text-small'}>
                 {t('profile.comments.feature_disabled_self', 'This feature is disabled')}
               </span>
             ) : (
-              <span className={'text-ink-500 text-sm'}>
+              <span className={'text-fg-subtle text-small'}>
                 {t(
                   'profile.comments.feature_disabled_other',
                   '{name} has disabled endorsements from others.',

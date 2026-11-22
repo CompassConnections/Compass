@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import Link from 'next/link'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 export type Item = {
   name: string
@@ -44,26 +44,24 @@ export function SidebarItem(props: {item: Item; currentPage?: string}) {
     track('sidebar: ' + item.name)
   }
 
-  const sidebarClass = clsx(
-    'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium',
+  const sidebarClass = cn(
+    'group relative flex items-center gap-3 rounded-control px-3 py-2 text-small font-medium',
     'outline-hidden transition-colors duration-150',
-    // Active is a warm amber-washed pill, not the same neutral fill as hover — the two used to be
-    // near-identical (both `bg-canvas-900`), so the current page barely stood out. Hover uses the
-    // canvas-900 "sidebar pressed" token, which is theme-aware on the always-dark rail.
-    // eslint-disable-next-line no-restricted-syntax -- always-dark sidebar rail
-    isCurrentPage ? 'bg-primary-500/15 text-primary-500' : 'sidebar-text hover:bg-canvas-900',
-    'focus-visible:bg-canvas-900',
+    // Active is an accent-washed pill, not the same neutral fill as hover — the two used to be
+    // near-identical, so the current page barely stood out. Hover is the rail's own text colour at
+    // a tenth strength, which works whatever the inverse surface is.
+    isCurrentPage ? 'bg-accent/15 text-accent' : 'text-fg-inverse hover:bg-fg-inverse/10',
+    'focus-visible:bg-fg-inverse/10',
   )
 
   const sidebarItem = (
     <>
       {item.icon && (
         <item.icon
-          className={clsx(
-            'h-5 w-5 shrink-0 transition',
-            // Muted until active/hovered — modern icon hierarchy — but always full-amber when current.
-            // eslint-disable-next-line no-restricted-syntax -- always-dark sidebar rail
-            isCurrentPage ? 'text-primary-500' : 'sidebar-text opacity-70 group-hover:opacity-100',
+          className={cn(
+            'size-icon shrink-0 transition',
+            // Muted until active/hovered — modern icon hierarchy — but always full-accent when current.
+            isCurrentPage ? 'text-accent' : 'text-fg-inverse opacity-70 group-hover:opacity-100',
           )}
           aria-hidden="true"
         />

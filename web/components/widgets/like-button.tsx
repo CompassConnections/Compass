@@ -1,5 +1,4 @@
 import {HeartIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {Profile} from 'common/profiles/profile'
 import {useState} from 'react'
 import {Button, buttonClass} from 'web/components/buttons/button'
@@ -12,6 +11,7 @@ import {useProfile} from 'web/hooks/use-profile'
 import {useUserById} from 'web/hooks/use-user-supabase'
 import {api} from 'web/lib/api'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 import {MatchAvatars} from '../matches/match-avatars'
 
@@ -47,9 +47,9 @@ export const LikeButton = (props: {
     <Tooltip text={liked ? 'Unlike' : 'Send like'} noTap>
       <button
         disabled={isLoading}
-        className={clsx(
+        className={cn(
           buttonClass('md', 'none'),
-          'text-ink-500 disabled:text-ink-500 bg-canvas-50 active:bg-canvas-100 disabled:bg-canvas-100 border-ink-100 dark:border-ink-300 rounded-full! border shadow-sm',
+          'text-fg-subtle disabled:text-fg-subtle bg-surface active:bg-page disabled:bg-page border-line dark:border-line rounded-full! border shadow-sm',
           isLoading && 'animate-pulse',
           className,
         )}
@@ -57,10 +57,7 @@ export const LikeButton = (props: {
       >
         <Col className="items-center">
           <HeartIcon
-            className={clsx(
-              'h-8 w-8',
-              liked && 'fill-primary-400 stroke-primary-500 dark:stroke-primary-600',
-            )}
+            className={cn('size-8', liked && 'fill-accent stroke-accent dark:stroke-accent')}
           />
           <div className="p-2 pb-0 pt-0">{liked ? <>Liked!</> : <>Like</>}</div>
         </Col>
@@ -94,13 +91,15 @@ const LikeConfirmationDialog = (props: {
   const user = useUserById(targetProfile.user_id)
 
   return (
-    <Modal open={open} className={clsx(MODAL_CLASS, 'pointer-events-auto max-h-128 overflow-auto')}>
+    <Modal open={open} className={cn(MODAL_CLASS, 'pointer-events-auto max-h-128 overflow-auto')}>
       <Col className="gap-4">
-        <div className="text-xl">Like {user ? user.name : ''}?</div>
+        <div className="text-lead">Like {user ? user.name : ''}?</div>
 
         <Col className="gap-2">
-          <div className="text-ink-500">They will get a notification. Unlocks messaging them.</div>
-          <div className="text-ink-500">You get one like per day</div>
+          <div className="text-fg-subtle">
+            They will get a notification. Unlocks messaging them.
+          </div>
+          <div className="text-fg-subtle">You get one like per day</div>
         </Col>
 
         {youProfile && user && (
@@ -111,7 +110,7 @@ const LikeConfirmationDialog = (props: {
         )}
 
         <Row className="mt-2 items-center justify-between">
-          <Button color="gray-outline" onClick={() => setOpen(false)}>
+          <Button color="secondary" onClick={() => setOpen(false)}>
             Cancel
           </Button>
           {
@@ -137,13 +136,13 @@ const CancelLikeConfimationDialog = (props: {
     <Modal
       open={open}
       setOpen={setOpen}
-      className={clsx(MODAL_CLASS, 'pointer-events-auto max-h-128 overflow-auto')}
+      className={cn(MODAL_CLASS, 'pointer-events-auto max-h-128 overflow-auto')}
     >
       <Col className="gap-4">
-        <div className="text-xl">Remove like of {user ? user.name : ''}</div>
+        <div className="text-lead">Remove like of {user ? user.name : ''}</div>
 
         <Row className="mt-2 items-center justify-between">
-          <Button color="gray-outline" onClick={() => setOpen(false)}>
+          <Button color="secondary" onClick={() => setOpen(false)}>
             Cancel
           </Button>
           <Button onClick={() => submit()}>Remove like</Button>

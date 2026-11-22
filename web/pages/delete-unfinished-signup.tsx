@@ -40,7 +40,7 @@ export default function DeleteUnfinishedSignupPage() {
   return (
     <PageBase
       trackPageView={'delete-unfinished-signup'}
-      className="max-w-2xl mx-auto p-8 text-gray-800 dark:text-white col-span-8 bg-canvas-50"
+      className="max-w-2xl mx-auto p-8 text-fg dark:text-fg-inverse col-span-8 bg-surface"
     >
       <SEO
         title={t('delete_unfinished.seo.title', 'Delete an unfinished sign-up')}
@@ -52,12 +52,12 @@ export default function DeleteUnfinishedSignupPage() {
       />
 
       <div className="space-y-6 text-center">
-        <h1 className="text-3xl font-semibold">
+        <h1 className="text-headline font-semibold">
           {t('delete_unfinished.title', 'Delete this unfinished sign-up')}
         </h1>
 
         {!token ? (
-          <p className="text-lg text-gray-600 dark:text-gray-300">
+          <p className="text-lead text-fg-muted dark:text-fg-inverse">
             {t(
               'delete_unfinished.no_token',
               'This page only works from the link in the email we sent you. If you have a full account and want to delete it, use the Settings page.',
@@ -65,7 +65,7 @@ export default function DeleteUnfinishedSignupPage() {
           </p>
         ) : outcome === null ? (
           <>
-            <p className="text-lg text-gray-600 dark:text-gray-300">
+            <p className="text-lead text-fg-muted dark:text-fg-inverse">
               {t(
                 'delete_unfinished.intro',
                 'This removes the login that was created with your email address and any photo uploaded while signing up. Nothing else exists: no profile was ever published.',
@@ -74,7 +74,7 @@ export default function DeleteUnfinishedSignupPage() {
             <Button
               onClick={handleDelete}
               disabled={busy}
-              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-md font-medium"
+              className="bg-danger hover:bg-danger text-fg-inverse px-6 py-3 rounded-field font-medium"
             >
               {busy
                 ? t('delete_unfinished.deleting', 'Deleting…')
@@ -82,7 +82,7 @@ export default function DeleteUnfinishedSignupPage() {
             </Button>
           </>
         ) : (
-          <p className="text-lg text-gray-600 dark:text-gray-300">
+          <p className="text-lead text-fg-muted dark:text-fg-inverse">
             {outcome === 'deleted'
               ? t(
                   'delete_unfinished.done',

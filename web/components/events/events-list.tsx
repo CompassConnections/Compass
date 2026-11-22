@@ -17,9 +17,9 @@ export function EventsList(props: {
 
   return (
     <div className={className}>
-      <h2 className="text-xl font-semibold mb-4">{title}</h2>
+      <h2 className="text-lead font-semibold mb-4">{title}</h2>
       {events.length === 0 ? (
-        <p className="text-ink-500 italic">{emptyMessage}</p>
+        <p className="text-fg-subtle italic">{emptyMessage}</p>
       ) : (
         <div className="grid gap-4 grid-cols-1">
           {events.map((event) => (

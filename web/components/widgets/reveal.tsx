@@ -1,6 +1,6 @@
-import clsx from 'clsx'
 import {ReactNode, useEffect, useRef, useState} from 'react'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Fades and lifts its children into place the first time they scroll into view.
@@ -63,7 +63,7 @@ export function Reveal({
     <div
       ref={ref}
       style={delay && armed ? {transitionDelay: `${delay}ms`} : undefined}
-      className={clsx(
+      className={cn(
         'transition-[opacity,transform] duration-500 ease-out',
         hidden ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0',
         className,

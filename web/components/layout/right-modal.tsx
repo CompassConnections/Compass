@@ -1,7 +1,7 @@
 import {Dialog, Transition} from '@headlessui/react'
-import clsx from 'clsx'
 import {Fragment, ReactNode} from 'react'
 import {useOutsideDismiss} from 'web/hooks/use-outside-dismiss'
+import {cn} from 'web/lib/util/cn'
 // From https://tailwindui.com/components/application-ui/overlays/modals
 export function RightModal(props: {
   children: ReactNode
@@ -18,7 +18,7 @@ export function RightModal(props: {
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
-        className="text-ink-1000 relative z-50"
+        className="text-fg relative z-50"
         onClose={setOpen}
         // prevent modal from re-opening from bubbled event if Modal is child of the open button
         onClick={(e: any) => e.stopPropagation()}
@@ -34,7 +34,7 @@ export function RightModal(props: {
         >
           {/* background cover */}
           <div
-            className="bg-canvas-100/60 fixed inset-0 backdrop-blur-lg"
+            className="bg-page/60 fixed inset-0 backdrop-blur-lg"
             // Real blur rather than a heavier tint: a flat scrim just dims the page, while
             // defocusing it pushes it behind the dialog and makes the modal the only thing
             // the eye can resolve. The tint drops from /75 so the blur is actually visible
@@ -52,10 +52,10 @@ export function RightModal(props: {
           leaveTo="opacity-0 sm:scale-95"
         >
           <div className="fixed inset-0 p-0" {...overlayProps}>
-            <div className={clsx('flex h-full flex-row justify-end overflow-hidden')}>
+            <div className={cn('flex h-full flex-row justify-end overflow-hidden')}>
               <Dialog.Panel
                 ref={panelRef}
-                className={clsx('grow-y transform transition-all ', className)}
+                className={cn('grow-y transform transition-all ', className)}
               >
                 {/* Hack to capture focus b/c headlessui dialog always focuses first element
                     and we don't want it to.

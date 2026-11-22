@@ -1,5 +1,4 @@
 import {BookmarkIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {Profile} from 'common/profiles/profile'
 import {useEffect, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
@@ -7,6 +6,7 @@ import {Tooltip} from 'web/components/widgets/tooltip'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 export const StarButton = (props: {
   targetProfile: Profile
@@ -17,7 +17,14 @@ export const StarButton = (props: {
   size?: string
   onPointerDown?: () => void
 }) => {
-  const {targetProfile, refresh, hideTooltip, className, size = 'w-6 h-6', onPointerDown} = props
+  const {
+    targetProfile,
+    refresh,
+    hideTooltip,
+    className,
+    size = 'size-icon-lg',
+    onPointerDown,
+  } = props
   const targetId = targetProfile.user_id
   const [isStarred, setIsStarred] = useState(props.isStarred)
   const t = useT()
@@ -44,12 +51,12 @@ export const StarButton = (props: {
   const button = (
     <button
       data-testid="star-profile-button"
-      className={clsx(
-        'border border-canvas-200',
+      className={cn(
+        'border border-line',
         buttonClass('xs', 'none'),
         isStarred
-          ? 'bg-primary-50 border-primary-200 text-primary-700'
-          : 'bg-canvas-50 border-canvas-300 text-ink-500 hover:border-primary-400 hover:bg-primary-50',
+          ? 'bg-accent-soft border-accent/30 text-accent-fg'
+          : 'bg-surface border-line text-fg-subtle hover:border-accent hover:bg-accent-soft',
         className,
       )}
       onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
@@ -58,7 +65,7 @@ export const StarButton = (props: {
       }}
       onPointerDown={onPointerDown}
     >
-      <BookmarkIcon className={clsx(size, isStarred && 'fill-primary-500')} />
+      <BookmarkIcon className={cn(size, isStarred && 'fill-accent')} />
     </button>
   )
 

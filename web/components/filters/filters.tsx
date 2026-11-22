@@ -1,6 +1,5 @@
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {XMarkIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {FilterFields} from 'common/filters'
 import {formatFilters, SKIPPED_FORMAT_FILTERS_KEYS} from 'common/filters-format'
 import {Gender} from 'common/gender'
@@ -47,6 +46,7 @@ import {BookmarkedSearchesType} from 'web/hooks/use-bookmarked-searches'
 import {useChoicesContext, useEnsureChoiceLabels} from 'web/hooks/use-choices'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {DietType, RelationshipType, RomanticType} from 'web/lib/util/convert-types'
 
 import {AgeFilter, AgeFilterText, getNoMinMaxAge} from './age-filter'
@@ -205,7 +205,7 @@ function SelectedFiltersSummary(props: {
           one, so it is said here, where the changes are being made. */}
       {editingSavedSearchId !== undefined && (
         <Row
-          className="items-center justify-between gap-2 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-700"
+          className="items-center justify-between gap-2 rounded-field border border-accent/30 bg-accent-soft px-3 py-2 text-small text-accent-fg"
           data-testid="editing-saved-search-banner"
         >
           <span>
@@ -217,7 +217,7 @@ function SelectedFiltersSummary(props: {
           {stopEditingSavedSearch && (
             <button
               onClick={stopEditingSavedSearch}
-              className="shrink-0 font-medium underline hover:text-primary-800"
+              className="shrink-0 font-medium underline hover:text-accent-fg"
             >
               {t('common.cancel', 'Cancel')}
             </button>
@@ -227,8 +227,8 @@ function SelectedFiltersSummary(props: {
       {/* Count and reset on one line that never wraps: the column is 24rem at most, and three
           controls abreast folded every one of them onto two lines. */}
       <Row className="items-center justify-between gap-3">
-        <span className="whitespace-nowrap text-sm text-ink-600">
-          <span className="font-semibold text-ink-900">{filterCount}</span>{' '}
+        <span className="whitespace-nowrap text-small text-fg-muted">
+          <span className="font-semibold text-fg">{filterCount}</span>{' '}
           {filterCount === 1
             ? t('filter.selected', 'filter selected')
             : t('filter.selected_plural', 'filters selected')}
@@ -239,14 +239,14 @@ function SelectedFiltersSummary(props: {
         {selectedFilters.map((filter, idx) => (
           <Row
             key={idx}
-            className="items-center gap-1 text-primary-700 pl-3 pr-2 py-1 rounded-full text-sm bg-canvas-100 border border-canvas-200"
+            className="items-center gap-1 text-accent-fg pl-3 pr-2 py-1 rounded-full text-small bg-page border border-line"
           >
             <span>{filter.label}</span>
             <button
               onClick={filter.onClear}
-              className="hover:text-gray-500 dark:hover:text-gray-50"
+              className="hover:text-fg-subtle dark:hover:text-fg-inverse"
             >
-              <XMarkIcon className="h-3 w-3" />
+              <XMarkIcon className="size-icon-xs" />
             </button>
           </Row>
         ))}
@@ -263,7 +263,7 @@ function SelectedFiltersSummary(props: {
           editingSavedSearchId={editingSavedSearchId}
           onSaved={stopEditingSavedSearch}
           size="sm"
-          color={editingSavedSearchId !== undefined ? 'indigo' : 'indigo-outline'}
+          color={editingSavedSearchId !== undefined ? 'primary' : 'secondary'}
           className="mt-1 w-full"
         />
       )}
@@ -510,7 +510,7 @@ function Filters(props: {
       {/* SECONDARY FILTERS - nice to have, so each group stays collapsed until opened. Primary = the
           same dealbreakers the empty state keeps when it suggests what to relax (CORE_FILTER_KEYS in
           profile-grid.tsx), except languages and orientation, which stay refinements here. */}
-      <p className="px-3.5 pt-4 pb-1 text-sm text-ink-400">
+      <p className="px-3.5 pt-4 pb-1 text-small text-fg-subtle">
         {t('filter.group.more', 'More filters')}
       </p>
 
@@ -1014,38 +1014,38 @@ export function FilterSection(props: {
   // the panel look washed out.
   return (
     <Col
-      className={clsx(
-        'rounded-xl border transition-colors duration-150',
+      className={cn(
+        'rounded-card border transition-colors duration-150',
         isOpen
-          ? 'border-primary-200 bg-canvas-0 shadow-[0_2px_10px_rgba(44,36,22,0.05)]'
+          ? 'border-accent/30 bg-surface'
           : isActive
-            ? 'border-primary-200/70 bg-primary-50/40'
-            : 'border-transparent hover:bg-canvas-0/60',
+            ? 'border-accent/70 bg-accent-soft/40'
+            : 'border-transparent hover:bg-surface/60',
         className,
       )}
       data-testid={testId}
     >
       <button
-        className={clsx(
+        className={cn(
           'flex w-full flex-row items-center justify-between px-3.5 relative',
-          isOpen || isActive ? 'text-primary-700' : 'text-ink-600 hover:text-ink-900',
+          isOpen || isActive ? 'text-accent-fg' : 'text-fg-muted hover:text-fg',
           isOpen ? 'pt-3 pb-1.5' : 'py-3',
         )}
         onClick={() => (isOpen ? setOpenFilter(undefined) : setOpenFilter(title))}
       >
         {showNewBadge && <NewBadge classes={newBadgeClassName} />}
-        <Row className={clsx('items-center gap-2', (isActive || isOpen) && 'font-semibold')}>
+        <Row className={cn('items-center gap-2', (isActive || isOpen) && 'font-semibold')}>
           {icon}
           {selection}
         </Row>
         <ChevronDownIcon
-          className={clsx(
-            'h-4 w-4 shrink-0 transition-transform duration-200',
-            isOpen ? 'rotate-180 text-primary-700' : 'text-ink-400',
+          className={cn(
+            'size-icon-sm shrink-0 transition-transform duration-200',
+            isOpen ? 'rotate-180 text-accent-fg' : 'text-fg-subtle',
           )}
         />
       </button>
-      {isOpen && <div className={clsx('px-3.5 pb-3 pt-1', childrenClassName)}>{children}</div>}
+      {isOpen && <div className={cn('px-3.5 pb-3 pt-1', childrenClassName)}>{children}</div>}
     </Col>
   )
 }
@@ -1066,11 +1066,11 @@ function FilterGroup(props: {
   return (
     <Col>
       <button
-        className={clsx(
-          'flex w-full flex-row items-center justify-between rounded-xl px-3.5 py-3 transition-all duration-150',
+        className={cn(
+          'flex w-full flex-row items-center justify-between rounded-card px-3.5 py-3 transition-all duration-150',
           isOpen
-            ? 'bg-primary-100/70 text-primary-800 font-semibold'
-            : 'text-ink-600 hover:bg-canvas-0/60 hover:text-ink-900',
+            ? 'bg-accent-soft/70 text-accent-fg font-semibold'
+            : 'text-fg-muted hover:bg-surface/60 hover:text-fg',
         )}
         onClick={() => (isOpen ? setOpenGroup(undefined) : setOpenGroup(title))}
       >
@@ -1079,14 +1079,14 @@ function FilterGroup(props: {
           {title}
         </Row>
         <ChevronDownIcon
-          className={clsx(
-            'h-4 w-4 shrink-0 transition-transform duration-200',
-            isOpen ? 'rotate-180 text-primary-700' : 'text-ink-400',
+          className={cn(
+            'size-icon-sm shrink-0 transition-transform duration-200',
+            isOpen ? 'rotate-180 text-accent-fg' : 'text-fg-subtle',
           )}
         />
       </button>
       {isOpen && (
-        <div className="mt-1 ml-3.5 flex flex-col gap-1 border-l-2 border-primary-200 pl-2.5">
+        <div className="mt-1 ml-3.5 flex flex-col gap-1 border-l-2 border-accent/30 pl-2.5">
           {children}
         </div>
       )}

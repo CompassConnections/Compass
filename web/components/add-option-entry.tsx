@@ -1,10 +1,10 @@
-import clsx from 'clsx'
 import {OptionTableKey} from 'common/profiles/constants'
 import {ProfileWithoutUser} from 'common/profiles/profile'
 import {Col} from 'web/components/layout/col'
 import {OptionPicker} from 'web/components/option-picker'
 import {FieldLabel} from 'web/components/profile/field-visibility'
-import {colClassName} from 'web/pages/signup'
+import {fieldCol} from 'web/components/widgets/form-field'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * One taxonomy section of the profile form.
@@ -25,7 +25,7 @@ export function AddOptionEntry(props: {
     // Several of these sections sit in the same form and share option labels (a member can add
     // "Chess" as both a work area and an interest), so the test id is what lets a locator say
     // *which* section's "Search or add" field or option chip it means.
-    <Col className={clsx(colClassName)} data-testid={`option-entry-${label}`}>
+    <Col className={cn(fieldCol)} data-testid={`option-entry-${label}`}>
       {/* The label carries the field's audience chip; `label` is the option table, which is also the
           field's key (`work`, `interests`, `causes`). */}
       {title && <FieldLabel field={label}>{title}</FieldLabel>}

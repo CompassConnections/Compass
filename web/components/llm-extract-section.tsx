@@ -58,15 +58,15 @@ export function LLMExtractSection({
         )}
       />
       {isExtracting && (
-        <div className="w-full h-2 bg-canvas-200 rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-surface-sunken rounded-full overflow-hidden">
           <div
-            className="h-full bg-primary-500 transition-all duration-100 ease-linear rounded-full"
+            className="h-full bg-accent transition-all duration-100 ease-linear rounded-full"
             style={{width: `${Math.min(progress, 100)}%`}}
           />
         </div>
       )}
       <Button
-        color="indigo"
+        color="primary"
         onClick={onExtract}
         disabled={isExtracting || !parsingEditor?.getJSON?.() || isSubmitting}
         loading={isExtracting}

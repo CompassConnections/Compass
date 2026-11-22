@@ -1,6 +1,6 @@
-import clsx from 'clsx'
 import Link from 'next/link'
 import {Fragment} from 'react'
+import {cn} from 'web/lib/util/cn'
 import {internalPathOf} from 'web/lib/util/link'
 
 import {linkClass} from './site-link'
@@ -11,7 +11,7 @@ export function Linkify(props: {text: string; className?: string}) {
 
   // Handle undefined/null text
   if (!text) {
-    return <span className={clsx(className, 'break-anywhere')}></span>
+    return <span className={cn('break-anywhere', className)}></span>
   }
   // Replace "m1234" with "ϻ1234"
   // const mRegex = /(\W|^)m(\d+)/g
@@ -37,11 +37,7 @@ export function Linkify(props: {text: string; className?: string}) {
       <>
         {whitespace}
 
-        <Link
-          target={getLinkTarget(href)}
-          className={clsx(linkClass, 'text-primary-700')}
-          href={href}
-        >
+        <Link target={getLinkTarget(href)} className={cn('text-accent-fg', linkClass)} href={href}>
           {symbol}
           {tag}
         </Link>
@@ -49,7 +45,7 @@ export function Linkify(props: {text: string; className?: string}) {
     )
   })
   return (
-    <span className={clsx(className, 'break-anywhere')}>
+    <span className={cn('break-anywhere', className)}>
       {text.split(regex).map((part, i) => (
         <Fragment key={i}>
           {part}

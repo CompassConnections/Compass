@@ -41,24 +41,24 @@ function Metric({
 }) {
   return (
     <div className="flex items-center gap-3.5">
-      <div className="w-10 h-10 rounded-xl bg-primary-100 ring-1 ring-primary-200 flex items-center justify-center shrink-0">
-        <Icon className="w-[18px] h-[18px] text-primary-700" strokeWidth={1.8} />
+      <div className="size-10 rounded-card bg-accent-soft ring-1 ring-accent/30 flex items-center justify-center shrink-0">
+        <Icon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
       </div>
       <div className="min-w-0">
-        <div className="flex items-center gap-2 font-heading text-xl font-bold text-ink-900 leading-tight tabular-nums">
+        <div className="flex items-center gap-2 font-heading text-lead font-bold text-fg leading-tight tabular-nums">
           {/* The recency stat is the one signal that survives when the counts are still under their
               display floors, so it carries the "the project is alive" claim on its own. The pulse makes
               that read at a glance instead of asking the reader to parse a date. motion-safe so
               reduced-motion visitors just get the static dot. */}
           {live && (
-            <span className="relative flex h-2 w-2 shrink-0" aria-hidden>
-              <span className="absolute inline-flex h-full w-full rounded-full bg-primary-500/70 motion-safe:animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-primary-500" />
+            <span className="relative flex size-2 shrink-0" aria-hidden>
+              <span className="absolute inline-flex h-full w-full rounded-full bg-accent/70 motion-safe:animate-ping" />
+              <span className="relative inline-flex size-2 rounded-full bg-accent" />
             </span>
           )}
           {value}
         </div>
-        <div className="text-xs text-ink-600 truncate">{label}</div>
+        <div className="text-caption text-fg-muted truncate">{label}</div>
       </div>
     </div>
   )
@@ -125,13 +125,13 @@ export function RepoActivity({className}: {className?: string}) {
     // identical rectangles closing the governance section, which is the shape the rest of the page just
     // shed. The rule-topped metric row below already gives the block its own edge.
     <Reveal className={className}>
-      <p className="font-heading font-bold text-ink-900 text-[24px] leading-[1.2] tracking-tight mb-4 max-w-2xl text-balance">
+      <p className="font-heading font-bold text-fg text-title leading-[1.2] tracking-tight mb-4 max-w-2xl text-balance">
         {t(
           'about.repo.claim',
           'Community owned. No investors, no acquisition, nothing to sell you.',
         )}
       </p>
-      <p className="text-sm text-ink-600 leading-relaxed max-w-2xl">
+      <p className="text-small text-fg-muted leading-relaxed max-w-2xl">
         {t(
           'about.repo.intro',
           'The whole thing is built in public — every line of code, every change, open to read and to challenge.',
@@ -142,7 +142,7 @@ export function RepoActivity({className}: {className?: string}) {
           floors), and one cell in a three-column grid reads as broken. Here the stats and the source
           link share a rule-topped row that stays balanced whether one metric shows or three — the stats
           settle to the left, the link to the right, and both wrap cleanly on a phone. */}
-      <div className="mt-7 border-t border-canvas-200 pt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+      <div className="mt-7 border-t border-line pt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
           {metrics.map((m) => (
             <Metric key={m.label} icon={m.icon} value={m.value} label={m.label} live={m.live} />
@@ -152,7 +152,7 @@ export function RepoActivity({className}: {className?: string}) {
           href={githubRepo}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-canvas-200 bg-canvas-100 px-4 py-2 text-sm font-medium text-primary-700 transition-colors hover:bg-canvas-200/60"
+          className="inline-flex items-center gap-1.5 rounded-card border border-line bg-page px-4 py-2 text-small font-medium text-accent-fg transition-colors hover:bg-surface-sunken/60"
         >
           {t('about.repo.link', 'Read the source →')}
         </a>

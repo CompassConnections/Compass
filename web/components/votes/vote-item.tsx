@@ -1,5 +1,4 @@
 import {JSONContent} from '@tiptap/core'
-import clsx from 'clsx'
 import {type DisplayUser} from 'common/api/user-types'
 import {type VoteComment} from 'common/comment'
 import {convertVoteComment} from 'common/supabase/comment'
@@ -18,6 +17,7 @@ import {eyebrow, surface} from 'web/components/widgets/surface'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export type Vote = rowFor<'votes'> & {
   votes_for: number
@@ -41,18 +41,18 @@ export type Vote = rowFor<'votes'> & {
 // legible text under the `dark` class with no extra classes needed. Adding `dark:text-primary-300`
 // fought that inversion and landed on a dark-on-dark combination that was unreadable.
 export const STATUS_COLOR: Record<string, string> = {
-  draft: 'bg-canvas-200 text-ink-600',
-  under_review: 'bg-primary-100 text-primary-700',
-  voting_open: 'bg-primary-100 text-primary-700',
-  voting_closed: 'bg-canvas-200 text-ink-600',
-  accepted: 'bg-green-100 text-green-700',
-  pending: 'bg-green-100 text-green-700',
-  implemented: 'bg-green-100 text-green-700',
-  rejected: 'bg-red-100 text-red-700',
-  cancelled: 'bg-red-100 text-red-700',
-  superseded: 'bg-canvas-200 text-ink-600',
-  expired: 'bg-canvas-200 text-ink-600',
-  archived: 'bg-canvas-200 text-ink-600',
+  draft: 'bg-surface-sunken text-fg-muted',
+  under_review: 'bg-accent-soft text-accent-fg',
+  voting_open: 'bg-accent-soft text-accent-fg',
+  voting_closed: 'bg-surface-sunken text-fg-muted',
+  accepted: 'bg-success-soft text-success-fg',
+  pending: 'bg-success-soft text-success-fg',
+  implemented: 'bg-success-soft text-success-fg',
+  rejected: 'bg-danger-soft text-danger-fg',
+  cancelled: 'bg-danger-soft text-danger-fg',
+  superseded: 'bg-surface-sunken text-fg-muted',
+  expired: 'bg-surface-sunken text-fg-muted',
+  archived: 'bg-surface-sunken text-fg-muted',
 }
 
 function StatusPill(props: {status: string}) {
@@ -60,9 +60,9 @@ function StatusPill(props: {status: string}) {
   const t = useT()
   return (
     <span
-      className={clsx(
-        'rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap',
-        STATUS_COLOR[status] ?? 'bg-canvas-200 text-ink-600',
+      className={cn(
+        'rounded-full px-2.5 py-1 text-caption font-semibold whitespace-nowrap',
+        STATUS_COLOR[status] ?? 'bg-surface-sunken text-fg-muted',
       )}
     >
       {t(`vote.status.${status}`, STATUS_CHOICES[status])}
@@ -80,7 +80,7 @@ export function Creator(props: {creator: DisplayUser | undefined}) {
   return (
     <Link
       href={`/${creator.username}`}
-      className="flex items-center gap-1.5 text-ink-600 hover:text-ink-900"
+      className="flex items-center gap-1.5 text-fg-muted hover:text-fg"
     >
       <Avatar username={creator.username} avatarUrl={creator.avatarUrl} size="2xs" noLink />
       {creator.username}
@@ -106,8 +106,8 @@ export function OwnAnonymousAuthor() {
           'Only you can see that you wrote this. Everyone else sees it as anonymous.',
         )}
       >
-        <span className="inline-flex items-center gap-1 rounded-full bg-canvas-200 px-2 py-0.5 text-xs font-medium text-ink-600 whitespace-nowrap">
-          <EyeOff className="h-3 w-3 shrink-0" aria-hidden />
+        <span className="inline-flex items-center gap-1 rounded-full bg-surface-sunken px-2 py-0.5 text-caption font-medium text-fg-muted whitespace-nowrap">
+          <EyeOff className="size-icon-xs shrink-0" aria-hidden />
           {t('vote.detail.anonymous_author', 'Anonymous')}
         </span>
       </Tooltip>
@@ -125,16 +125,16 @@ function ArgumentPreview(props: {voteId: number; comment: VoteComment; stance: '
   return (
     <Link
       href={`/vote/${voteId}#comment-${comment.id}`}
-      className={clsx(
-        'group flex flex-col gap-1 rounded-lg border-l-2 bg-canvas-100/50 px-3 py-2',
-        'transition-colors hover:bg-canvas-100',
-        stance === 'for' ? 'border-green-500' : 'border-red-500',
+      className={cn(
+        'group flex flex-col gap-1 rounded-field border-l-2 bg-page/50 px-3 py-2',
+        'transition-colors hover:bg-page',
+        stance === 'for' ? 'border-success' : 'border-danger',
       )}
     >
       <span
-        className={clsx(
-          'text-[0.65rem] font-bold uppercase tracking-wide',
-          stance === 'for' ? 'text-green-700' : 'text-red-700',
+        className={cn(
+          'text-caption font-bold uppercase tracking-wide',
+          stance === 'for' ? 'text-success-fg' : 'text-danger-fg',
         )}
       >
         {stance === 'for'
@@ -143,8 +143,8 @@ function ArgumentPreview(props: {voteId: number; comment: VoteComment; stance: '
       </span>
       {/* Plain text, not <Content>: a rendered rich-text body would drag its own headings, images
           and spacing into a three-line teaser. */}
-      <p className="line-clamp-3 text-sm text-ink-700">{richTextToString(comment.content)}</p>
-      <span className="text-xs text-ink-500 group-hover:text-primary-700">
+      <p className="line-clamp-3 text-small text-fg-muted">{richTextToString(comment.content)}</p>
+      <span className="text-caption text-fg-subtle group-hover:text-accent-fg">
         — {comment.userName}
       </span>
     </Link>
@@ -165,9 +165,9 @@ export function VoteItem(props: {
   const topAgainst = vote.top_against ? convertVoteComment(vote.top_against) : undefined
   return (
     <Col
-      className={clsx(
+      className={cn(
         surface,
-        'mb-4 p-4 sm:p-5 transition-(--tw-ring-color) duration-200 hover:ring-primary-300',
+        'mb-4 p-4 sm:p-5 transition-(--tw-ring-color) duration-200 hover:ring-focus',
       )}
     >
       <Row className="items-start justify-between gap-3">
@@ -175,20 +175,20 @@ export function VoteItem(props: {
             linked to from a notification, a message, or anywhere else. */}
         <Link
           href={`/vote/${vote.id}`}
-          className="font-heading font-medium text-xl text-ink-900 leading-snug hover:text-primary-700"
+          className="font-heading font-medium text-lead text-fg leading-snug hover:text-accent-fg"
         >
           {vote.title}
         </Link>
         {vote.status && <StatusPill status={vote.status} />}
       </Row>
 
-      <Col className="mt-1 text-sm text-ink-600">
+      <Col className="mt-1 text-small text-fg-muted">
         <Content className="w-full" content={vote.description as JSONContent} />
       </Col>
 
       {(topFor || topAgainst) && (
         <Col className="mt-3 gap-2">
-          <p className={clsx(eyebrow, 'text-ink-500')}>
+          <p className={cn(eyebrow, 'text-fg-subtle')}>
             {t('vote.comments.highlighted', 'Highlighted arguments')}
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -200,7 +200,7 @@ export function VoteItem(props: {
         </Col>
       )}
 
-      <Row className="mt-3 items-center justify-between gap-2 flex-wrap text-sm">
+      <Row className="mt-3 items-center justify-between gap-2 flex-wrap text-small">
         <Row className="items-center gap-3">
           {!vote.is_anonymous ? (
             <Creator creator={creator} />
@@ -212,7 +212,7 @@ export function VoteItem(props: {
           <VoteEditedMarker voteId={vote.id} editedTime={vote.edited_time} />
           <Link
             href={`/vote/${vote.id}`}
-            className="text-ink-500 hover:text-primary-700 whitespace-nowrap"
+            className="text-fg-subtle hover:text-accent-fg whitespace-nowrap"
           >
             {vote.comment_count
               ? `💬 ${vote.comment_count} ${
@@ -224,13 +224,13 @@ export function VoteItem(props: {
           </Link>
         </Row>
         {!!vote.priority && (
-          <span className="rounded-full bg-primary-100 px-2.5 py-1 text-xs font-semibold text-primary-700">
+          <span className="rounded-full bg-accent-soft px-2.5 py-1 text-caption font-semibold text-accent-fg">
             {t('vote.priority', 'Priority')} {vote.priority.toFixed(0)}%
           </span>
         )}
       </Row>
 
-      <div className="mt-4 h-px bg-canvas-200/60" />
+      <div className="mt-4 h-px bg-surface-sunken/60" />
 
       <Row className="mt-4">
         <VoteButtons

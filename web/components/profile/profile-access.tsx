@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {type Profile, type ProfileWithoutUser} from 'common/profiles/profile'
 import {
   type Audience,
@@ -26,6 +25,7 @@ import {useProfile} from 'web/hooks/use-profile'
 import {useViewAs, ViewAsContext} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 type VisibilitySource = Pick<ProfileWithoutUser, 'visibility'> & {field_visibility?: unknown}
 
@@ -93,13 +93,13 @@ export function OwnVisibilityNotice(props: {profile: VisibilitySource; className
 
   return (
     <Row
-      className={clsx(
-        'bg-canvas-200 text-primary-800 w-fit max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 rounded-lg px-4 py-3 text-sm',
+      className={cn(
+        'bg-surface-sunken text-accent-fg w-fit max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 rounded-field px-4 py-3 text-small',
         className,
       )}
     >
       <Row className="items-center gap-2">
-        <BaseIcon className="h-4 w-4 flex-none" aria-hidden />
+        <BaseIcon className="size-icon-sm flex-none" aria-hidden />
         <span>
           {base === 'public'
             ? t('profile.visibility_notice.public', 'Your profile is visible to everyone.')
@@ -187,35 +187,35 @@ export function ViewAsBar(props: {
   return (
     <div className={className}>
       <div
-        className="border-primary-500 bg-primary-50 rounded-xl border-2 border-dashed px-4 py-3 sm:px-5 sm:py-4"
+        className="border-accent bg-accent-soft rounded-card border-2 border-dashed px-4 py-3 sm:px-5 sm:py-4"
         data-testid="view-as-bar"
       >
         <Row className="items-start justify-between gap-3">
           <Col className="min-w-0 gap-1">
-            <Row className="text-primary-800 items-center gap-2 text-base font-semibold">
-              <Eye className="h-5 w-5 shrink-0" aria-hidden strokeWidth={2} />
+            <Row className="text-accent-fg items-center gap-2 text-body font-semibold">
+              <Eye className="size-icon shrink-0" aria-hidden strokeWidth={2} />
               {t('profile.view_as.title', 'Preview mode')}
             </Row>
           </Col>
           <button
             type="button"
             onClick={() => onChange(undefined)}
-            className={clsx(
-              'bg-cta hover:bg-cta-hover inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium text-white',
-              'focus-visible:ring-primary-500 focus:outline-hidden focus-visible:ring-2',
+            className={cn(
+              'bg-primary hover:bg-primary-hover inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-small font-medium text-fg-on-primary',
+              'focus-visible:ring-focus focus:outline-hidden focus-visible:ring-2',
             )}
           >
-            <X className="h-3.5 w-3.5 shrink-0" aria-hidden strokeWidth={2.5} />
+            <X className="size-icon-xs shrink-0" aria-hidden strokeWidth={2.5} />
             {t('profile.view_as.exit', 'Exit preview')}
           </button>
         </Row>
 
         <Row
-          className="mt-3 flex-wrap items-center gap-x-3 gap-y-2 text-sm"
+          className="mt-3 flex-wrap items-center gap-x-3 gap-y-2 text-small"
           role="group"
           aria-label={t('profile.view_as.label', 'View profile as')}
         >
-          <span className="text-ink-900">{t('profile.view_as.label', 'View profile as')}</span>
+          <span className="text-fg">{t('profile.view_as.label', 'View profile as')}</span>
           <Row className="flex-wrap gap-1.5">
             {options.map(({key, label, icon: Icon}) => {
               const selected = value === key
@@ -225,15 +225,15 @@ export function ViewAsBar(props: {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onChange(key)}
-                  className={clsx(
-                    'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1',
-                    'focus-visible:ring-primary-500 focus:outline-hidden focus-visible:ring-2',
+                  className={cn(
+                    'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1',
+                    'focus-visible:ring-focus focus:outline-hidden focus-visible:ring-2',
                     selected
-                      ? 'border-primary-700 bg-primary-200 text-primary-900 font-medium'
-                      : 'border-primary-300 text-ink-900 hover:border-primary-500',
+                      ? 'border-accent bg-accent-soft text-fg font-medium'
+                      : 'border-accent text-fg hover:border-accent',
                   )}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden strokeWidth={2} />
+                  <Icon className="size-icon-xs shrink-0" aria-hidden strokeWidth={2} />
                   {label}
                 </button>
               )
@@ -340,21 +340,21 @@ export function ProfileAccessManager(props: {
     <>
       <button
         type="button"
-        className={clsx('inline-flex items-center gap-1.5 underline', className)}
+        className={cn('inline-flex items-center gap-1.5 underline', className)}
         onClick={() => setOpen(true)}
       >
-        <UserCheck className="h-4 w-4 flex-none" aria-hidden />
+        <UserCheck className="size-icon-sm flex-none" aria-hidden />
         {t('profile.access.manage', 'My circle')}
         {requests.length > 0 && (
-          <span className="bg-cta rounded-full px-1.5 text-xs text-white no-underline">
+          <span className="bg-primary rounded-full px-1.5 text-caption text-fg-on-primary no-underline">
             {requests.length}
           </span>
         )}
       </button>
       <Modal open={open} setOpen={setOpen} size="md" className="min-h-0!">
-        <Col className="bg-canvas-50 gap-5 rounded-xl px-4 pb-6 pt-5 sm:px-6">
+        <Col className="bg-surface gap-5 rounded-card px-4 pb-6 pt-5 sm:px-6">
           <Col className="gap-1">
-            <h2 className="text-ink-900 m-0! text-lg font-semibold">
+            <h2 className="text-fg m-0! text-lead font-semibold">
               {t('profile.access.manage', 'My circle')}
             </h2>
             {/* Which fields those are, by name: the sentence above is abstract until it says what
@@ -363,7 +363,7 @@ export function ProfileAccessManager(props: {
               // Not a `<ul>`: the global list styles draw a bullet on every `<li>`, which showed up
               // between the tags. The roles keep it a list for a screen reader.
               <>
-                <p className="text-ink-800 text-sm">
+                <p className="text-fg text-small">
                   {t(
                     'profile.access.explainer',
                     'Members in your circle see the fields you marked as sensitive:',
@@ -378,7 +378,7 @@ export function ProfileAccessManager(props: {
                     <span
                       key={field}
                       role="listitem"
-                      className="bg-canvas-200 text-ink-900 rounded-full px-2.5 py-0.5 text-xs"
+                      className="bg-surface-sunken text-fg rounded-full px-2.5 py-0.5 text-caption"
                     >
                       {fieldNames[field]}
                     </span>
@@ -386,7 +386,7 @@ export function ProfileAccessManager(props: {
                 </div>
               </>
             ) : (
-              <p className="text-ink-800 mt-1 text-sm">
+              <p className="text-fg mt-1 text-small">
                 {t(
                   'profile.access.no_fields',
                   'You have not yet set any field to “My circle” in the profile editor, so being in it shows nothing extra.',
@@ -397,15 +397,15 @@ export function ProfileAccessManager(props: {
 
           {requests.length > 0 && (
             <Col className="gap-2">
-              <h3 className="text-ink-900 m-0! text-sm font-semibold">
+              <h3 className="text-fg m-0! text-small font-semibold">
                 {t('profile.access.requests', 'Asking to join your circle')}
               </h3>
               {requests.map((entry) => (
                 <AccessRow key={entry.id} entry={entry}>
-                  <Button size="xs" color="cta" onClick={() => act(entry.id, 'approve')}>
+                  <Button size="xs" color="primary" onClick={() => act(entry.id, 'approve')}>
                     {t('profile.access.approve', 'Add to my circle')}
                   </Button>
-                  <Button size="xs" color="gray-outline" onClick={() => act(entry.id, 'dismiss')}>
+                  <Button size="xs" color="secondary" onClick={() => act(entry.id, 'dismiss')}>
                     {t('profile.access.ignore', 'Ignore')}
                   </Button>
                 </AccessRow>
@@ -414,11 +414,11 @@ export function ProfileAccessManager(props: {
           )}
 
           <Col className="gap-2">
-            <h3 className="text-ink-900 m-0! text-sm font-semibold">
+            <h3 className="text-fg m-0! text-small font-semibold">
               {t('profile.access.approved', 'In your circle')}
             </h3>
             {approved.length === 0 && (
-              <p className="text-ink-800 text-sm">
+              <p className="text-fg text-small">
                 {t(
                   'profile.access.none',
                   'Nobody yet. You can add someone from their profile, or when they ask.',
@@ -427,7 +427,7 @@ export function ProfileAccessManager(props: {
             )}
             {approved.map((entry) => (
               <AccessRow key={entry.id} entry={entry}>
-                <Button size="xs" color="gray-outline" onClick={() => act(entry.id, 'revoke')}>
+                <Button size="xs" color="secondary" onClick={() => act(entry.id, 'revoke')}>
                   {t('profile.access.remove', 'Remove')}
                 </Button>
               </AccessRow>
@@ -445,7 +445,7 @@ function AccessRow(props: {entry: ProfileAccessEntry; children: React.ReactNode}
     <Row className="items-center justify-between gap-3">
       <Row className="min-w-0 items-center gap-2">
         <Avatar size="sm" username={entry.username} avatarUrl={entry.avatarUrl} />
-        <Link href={`/${entry.username}`} className="text-ink-900 truncate text-sm underline">
+        <Link href={`/${entry.username}`} className="text-fg truncate text-small underline">
           {entry.name}
         </Link>
       </Row>
@@ -507,7 +507,7 @@ export function ProfileAccessBar(props: {
   if (!pair.requestedOfMe && !pair.approvedByMe && !showRequest && !showOffer) return null
 
   const lineClass =
-    'bg-canvas-200 text-primary-800 w-fit max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 rounded-lg px-4 py-3 text-sm'
+    'bg-surface-sunken text-accent-fg w-fit max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 rounded-field px-4 py-3 text-small'
 
   return (
     <Col className="gap-2">
@@ -523,7 +523,7 @@ export function ProfileAccessBar(props: {
           <Row className="gap-2">
             <Button
               size="xs"
-              color="cta"
+              color="primary"
               disabled={busy}
               onClick={() =>
                 setAccess('approve', t('profile.access.approved_toast', 'Added to your circle'))
@@ -533,7 +533,7 @@ export function ProfileAccessBar(props: {
             </Button>
             <Button
               size="xs"
-              color="gray-outline"
+              color="secondary"
               disabled={busy}
               onClick={() => setAccess('dismiss')}
             >
@@ -546,7 +546,7 @@ export function ProfileAccessBar(props: {
       {pair.approvedByMe && (
         <Row className={lineClass}>
           <Row className="items-center gap-2">
-            <UserCheck className="h-4 w-4 flex-none" aria-hidden />
+            <UserCheck className="size-icon-sm flex-none" aria-hidden />
             <span>
               {t(
                 'profile.access.you_approved',
@@ -576,7 +576,7 @@ export function ProfileAccessBar(props: {
               setAccess('approve', t('profile.access.approved_toast', 'Added to your circle'))
             }
           >
-            <UserCheck className="h-4 w-4 flex-none" aria-hidden />
+            <UserCheck className="size-icon-sm flex-none" aria-hidden />
             {t('profile.access.offer', 'Add {name} to my circle', {
               name: user.name,
             })}
@@ -592,11 +592,11 @@ export function ProfileAccessBar(props: {
             })}
           </span>
           {pair.myRequest === 'requested' ? (
-            <span className="text-ink-800">{t('profile.access.requested', 'Asked')}</span>
+            <span className="text-fg">{t('profile.access.requested', 'Asked')}</span>
           ) : !pair.canRequest ? (
             // That something is kept back is said plainly; what is withheld is the button, until
             // the two of them are actually talking.
-            <span className="text-ink-800">
+            <span className="text-fg">
               {t(
                 'profile.access.not_yet',
                 'You can ask to join it once the two of you have a conversation going.',
@@ -605,7 +605,7 @@ export function ProfileAccessBar(props: {
           ) : (
             <Button
               size="xs"
-              color="cta"
+              color="primary"
               disabled={busy}
               onClick={() =>
                 run(

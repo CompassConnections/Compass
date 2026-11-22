@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {ROMANTIC_CHOICES} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {toKey} from 'common/parsing'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {convertRomanticTypes, RomanticType} from 'web/lib/util/convert-types'
 import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
 
@@ -17,7 +17,7 @@ export function RomanticFilterText(props: {
 
   if (!relationship || length < 1) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {t('filter.any_relationship', 'Relationship style')}
       </span>
     )
@@ -30,7 +30,7 @@ export function RomanticFilterText(props: {
   if (length > 1) {
     return (
       <span>
-        <span className={clsx('font-semibold', highlightedClass)}>
+        <span className={cn('font-semibold', highlightedClass)}>
           {t('filter.multiple', 'Multiple')}
         </span>
       </span>
@@ -38,7 +38,7 @@ export function RomanticFilterText(props: {
   }
   return (
     <div>
-      <span className={clsx('font-semibold', highlightedClass)}>
+      <span className={cn('font-semibold', highlightedClass)}>
         {stringOrStringArrayToText({
           text: convertedTypes,
           capitalizeFirstLetterOption: true,

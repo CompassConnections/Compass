@@ -89,8 +89,8 @@ export function SpotlightConsentSetting() {
   }
 
   const savedFlag = saved ? (
-    <span className="text-primary-700 flex items-center gap-1 text-xs">
-      <CheckIcon className="h-4 w-4" aria-hidden />
+    <span className="text-accent-fg flex items-center gap-1 text-caption">
+      <CheckIcon className="size-icon-sm" aria-hidden />
       {t('settings.spotlight.saved', 'Saved')}
     </span>
   ) : null
@@ -122,7 +122,7 @@ export function SpotlightConsentSetting() {
           switch that changes nothing is worse than no switch. */}
       {consent && (
         <SettingsRow
-          className="border-primary-500/30 bg-canvas-50/50 border-l-2 pl-6 sm:pl-8"
+          className="border-accent/30 bg-surface/50 border-l-2 pl-6 sm:pl-8"
           label={t('settings.spotlight.social.label', '…including on our social media')}
           description={t(
             'settings.spotlight.social.description',

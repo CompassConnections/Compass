@@ -1,8 +1,8 @@
-import clsx from 'clsx'
 import Video from 'common/util/tiptap-video'
 import {useState} from 'react'
 import {MediaModal} from 'web/components/media-modal'
 import {firstFrameSrc, VideoThumbnail} from 'web/components/widgets/video-thumbnail'
+import {cn} from 'web/lib/util/cn'
 
 export const BasicVideo = Video.extend({
   // Controls are their own play affordance here; the fragment is what keeps the frame behind them
@@ -27,7 +27,7 @@ function ExpandingVideo(props: {src: string; size?: 'md'}) {
       <VideoThumbnail
         src={rest.src}
         onClick={() => setExpanded(true)}
-        className={clsx(size === 'md' ? 'max-h-[400px]' : 'h-[128px]')}
+        className={cn(size === 'md' ? 'max-h-100' : 'h-32')}
       />
       <MediaModal url={rest.src} open={expanded} setOpen={setExpanded} />
     </>

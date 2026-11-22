@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {
   discordLink,
   githubRepo,
@@ -16,6 +15,7 @@ import {LanguagePicker} from 'web/components/language/language-picker'
 import SiteLogo from 'web/components/site-logo'
 import {DOWNLOAD_PAGE} from 'web/hooks/use-app-download'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {isNativeApp} from 'web/lib/util/webview'
 
 /**
@@ -145,10 +145,10 @@ function useIsNativeApp() {
 
 /** The home strip's ring, with the offset matched to the espresso so it stays visible here. */
 const focusRingDark =
-  'rounded-xs focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-950'
+  'rounded-detail focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-inverse'
 
-const linkClass = clsx(
-  'text-body text-white/70 transition-colors duration-150 hover:text-white',
+const linkClass = cn(
+  'text-body text-fg-inverse/70 transition-colors duration-150 hover:text-fg-inverse',
   focusRingDark,
 )
 
@@ -187,7 +187,10 @@ export function SiteFooter(props: {className?: string}) {
     <footer
       data-testid="site-footer"
       // `sidebar-nav` for the same serif the rail uses, so the frame is set in one face.
-      className={clsx('sidebar-nav bg-canvas-950 text-white/70 border-t border-white/6', className)}
+      className={cn(
+        'sidebar-nav bg-surface-inverse text-fg-inverse/70 border-t border-fg-inverse/10',
+        className,
+      )}
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
@@ -195,9 +198,9 @@ export function SiteFooter(props: {className?: string}) {
               wider column from lg. */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1 flex flex-col gap-4">
             <SiteLogo
-              className={clsx('text-black invert pb-0! pt-0! sm:pt-0! w-fit', focusRingDark)}
+              className={cn('text-black invert pb-0! pt-0! sm:pt-0! w-fit', focusRingDark)}
             />
-            <p className="max-w-xs text-body text-white/70">
+            <p className="max-w-xs text-body text-fg-inverse/70">
               {t(
                 'footer.tagline',
                 'The free directory to find your people, searchable by values and demographics. No ads, no swipes.',
@@ -215,12 +218,12 @@ export function SiteFooter(props: {className?: string}) {
                     rel={rel ? `${rel} noopener noreferrer` : 'noopener noreferrer'}
                     aria-label={t(key, name)}
                     title={t(key, name)}
-                    className={clsx(
-                      'flex h-10 w-10 items-center justify-center rounded-lg text-white/70 transition-colors duration-150 hover:text-white',
+                    className={cn(
+                      'flex size-10 items-center justify-center rounded-field text-fg-inverse/70 transition-colors duration-150 hover:text-fg-inverse',
                       focusRingDark,
                     )}
                   >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    <Icon className="size-icon" aria-hidden="true" />
                   </a>
                 </li>
               ))}
@@ -231,7 +234,7 @@ export function SiteFooter(props: {className?: string}) {
             <nav key={column.key} aria-labelledby={`${column.key}-heading`} className="min-w-0">
               <h2
                 id={`${column.key}-heading`}
-                className="sidebar-text mb-3 text-body font-semibold"
+                className="text-fg-inverse mb-3 text-body font-semibold"
               >
                 {t(column.key, column.name)}
               </h2>
@@ -248,8 +251,8 @@ export function SiteFooter(props: {className?: string}) {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-5 border-t border-white/6 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-1 text-caption text-white/60">
+        <div className="mt-12 flex flex-col gap-5 border-t border-fg-inverse/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1 text-caption text-fg-inverse/60">
             <p>
               {t('footer.copyright', '© {year} Compass. All rights reserved.', {year})}{' '}
               {t('footer.open_source', 'Free and open source under the AGPL-3.0 license.')}
@@ -258,21 +261,20 @@ export function SiteFooter(props: {className?: string}) {
               {t('footer.contact_line', 'Questions? Write to')}{' '}
               <a
                 href={`mailto:${supportEmail}`}
-                className={clsx('text-white/70 hover:text-white', focusRingDark)}
+                className={cn('text-fg-inverse/70 hover:text-fg-inverse', focusRingDark)}
               >
                 {supportEmail}
               </a>
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <label htmlFor="footer-locale-picker" className="text-caption text-white/60">
+            <label htmlFor="footer-locale-picker" className="text-caption text-fg-inverse/60">
               {t('footer.language', 'Language')}
             </label>
             <LanguagePicker
               id="footer-locale-picker"
               className={
-                // eslint-disable-next-line no-restricted-syntax -- always-dark footer band, same as the sidebar rail
-                'bg-transparent border-canvas-900 pr-9 sidebar-text hover:text-primary-600 focus:border-primary-400'
+                'bg-transparent border-fg-inverse/20 pr-9 text-fg-inverse hover:text-accent focus:border-focus'
               }
             />
           </div>

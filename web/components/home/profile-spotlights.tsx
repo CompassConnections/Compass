@@ -1,5 +1,4 @@
 import {ChevronLeftIcon, ChevronRightIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {formatSpotlightLocation, PublicSpotlight} from 'common/profiles/spotlights'
 import {capitalizeWords} from 'common/util/string'
 import Image from 'next/image'
@@ -7,6 +6,7 @@ import Link from 'next/link'
 import {FocusEvent, PointerEvent, useCallback, useEffect, useRef, useState} from 'react'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * "In their own words" — real members, under the distributions in `WhosHere`.
@@ -218,16 +218,16 @@ function RailArrow({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className={clsx(
-        'border-canvas-300 text-ink-700 flex h-10 w-10 items-center justify-center rounded-full border',
+      className={cn(
+        'border-line text-fg-muted flex size-10 items-center justify-center rounded-full border',
         'transition-[opacity,color,border-color,background-color] duration-200',
-        'focus-visible:ring-primary-500 focus:outline-hidden focus-visible:ring-2',
+        'focus-visible:ring-focus focus:outline-hidden focus-visible:ring-2',
         disabled
           ? 'cursor-default opacity-30'
-          : 'hover:border-primary-500/60 hover:text-primary-700 hover:bg-primary-50/60',
+          : 'hover:border-accent/60 hover:text-accent-fg hover:bg-accent-soft/60',
       )}
     >
-      <Icon className="h-5 w-5" strokeWidth={2} />
+      <Icon className="size-icon" strokeWidth={2} />
     </button>
   )
 }
@@ -273,7 +273,7 @@ function SpotlightRail({
         role="group"
         aria-roledescription={t('home.spotlights.carousel', 'Carousel')}
         aria-label={t('home.spotlights.label', 'In their own words')}
-        className={clsx(
+        className={cn(
           'flex gap-4 overflow-x-auto sm:gap-5',
           // The rail scrolls on one axis only. `overflow-x: auto` alone makes the y axis scrollable
           // too, and the row then does scroll vertically: `Reveal` holds an un-revealed card 16px
@@ -304,7 +304,7 @@ function SpotlightRail({
           // The rail is the one horizontally-scrolling element on the page, so it hides its own bar
           // rather than drawing a second scrollbar under the section.
           'scrollbar-none [&::-webkit-scrollbar]:hidden',
-          'focus-visible:ring-primary-500/50 rounded-3xl focus:outline-hidden focus-visible:ring-2',
+          'focus-visible:ring-focus/50 rounded-media focus:outline-hidden focus-visible:ring-2',
         )}
         style={
           scrollable
@@ -327,9 +327,9 @@ function SpotlightRail({
       {/* Touch gets a proportional bar instead of dots: the count is variable and five dots under a
           five-card rail is just a second, worse scrollbar. Desktop has the arrows in the header. */}
       {scrollable && (
-        <div aria-hidden className="bg-canvas-200 mt-5 h-[3px] rounded-full sm:hidden">
+        <div aria-hidden className="bg-surface-sunken mt-5 h-1 rounded-full sm:hidden">
           <div
-            className="bg-primary-500/70 h-full rounded-full"
+            className="bg-accent/70 h-full rounded-full"
             style={{
               width: `${thumb * 100}%`,
               transform: `translateX(${(offset / Math.max(thumb, 0.0001)) * 100}%)`,
@@ -353,26 +353,25 @@ function SpotlightCard({spotlight: s}: {spotlight: PublicSpotlight}) {
 
   const card = (
     <article
-      className={clsx(
-        'group relative flex h-full w-[280px] flex-col overflow-hidden rounded-3xl p-6 sm:w-[340px] sm:p-7 lg:w-[360px]',
-        'bg-canvas-50 ring-1 ring-canvas-200/60',
-        'shadow-[0_1px_2px_rgb(44_36_22/0.04),0_12px_32px_-20px_rgb(44_36_22/0.30)]',
-        'dark:ring-canvas-200 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]',
+      className={cn(
+        'group relative flex h-full w-70 flex-col overflow-hidden rounded-media p-6 sm:w-85 sm:p-7 lg:w-90',
+        'bg-surface ring-1 ring-line/60',
+        'dark:ring-line',
         // Hover is a ring colour change, not a lift and a deeper shadow: a card that jumps while the
         // rail is drifting reads as a glitch, and the ring says "this is a link" just as well.
         'transition-(--tw-ring-color) duration-200 ease-out',
-        'hover:ring-2 hover:ring-primary-500/50',
+        'hover:ring-2 hover:ring-focus/50',
       )}
     >
       {/* The quote, and the reason the card exists. `font-heading` at 17–19px is the largest thing on
           the card by a wide margin; everything below it is metadata. */}
       <blockquote className="relative min-w-0">
-        <p className="font-heading text-ink-900 text-lead tracking-tight text-pretty">
-          <span aria-hidden className="text-primary-500/70">
+        <p className="font-heading text-fg text-lead tracking-tight text-pretty">
+          <span aria-hidden className="text-accent/70">
             “
           </span>
           {s.quote}
-          <span aria-hidden className="text-primary-500/70">
+          <span aria-hidden className="text-accent/70">
             ”
           </span>
         </p>
@@ -386,7 +385,7 @@ function SpotlightCard({spotlight: s}: {spotlight: PublicSpotlight}) {
           {tags.map((tag) => (
             <span
               key={tag}
-              className="border-canvas-300 bg-canvas-0 text-ink-700 text-caption rounded-full border px-2.5 py-1"
+              className="border-line bg-surface text-fg-muted text-caption rounded-full border px-2.5 py-1"
             >
               {capitalizeWords(tag)}
             </span>
@@ -396,28 +395,28 @@ function SpotlightCard({spotlight: s}: {spotlight: PublicSpotlight}) {
 
       {/* The byline. Below a hairline so it reads as attribution rather than as the card's subject. */}
       <div
-        className={clsx(
-          'border-canvas-200 relative flex items-center gap-3 border-t pt-5',
+        className={cn(
+          'border-line relative flex items-center gap-3 border-t pt-5',
           // Only the tags carry `mt-auto`; when there are none the byline has to take it instead.
           tags.length > 0 ? 'mt-6' : 'mt-auto',
         )}
       >
         {s.photoUrl ? (
-          <div className="ring-canvas-200 relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-1">
+          <div className="ring-line relative size-14 shrink-0 overflow-hidden rounded-full ring-1">
             <Image src={s.photoUrl} alt="" fill sizes="56px" className="object-cover" />
           </div>
         ) : (
           // No initials placeholder: a fabricated avatar next to a real quote is the exact thing the
           // gradient-initials row on this page was disabled for.
-          <div className="bg-primary-100 ring-primary-200 h-14 w-14 shrink-0 rounded-full ring-1" />
+          <div className="bg-accent-soft ring-accent/30 size-14 shrink-0 rounded-full ring-1" />
         )}
         <div className="min-w-0">
-          <div className="text-ink-900 text-body truncate font-semibold">{nameLine}</div>
-          {location && <div className="text-ink-700 text-caption truncate">{location}</div>}
+          <div className="text-fg text-body truncate font-semibold">{nameLine}</div>
+          {location && <div className="text-fg-muted text-caption truncate">{location}</div>}
           {s.username && (
             // Shown outright on touch, where there is no hover to reveal it and the card would
             // otherwise look like a static quote rather than a door into a profile.
-            <div className="text-primary-700 text-caption mt-1 font-semibold transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100">
+            <div className="text-accent-fg text-caption mt-1 font-semibold transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100">
               {t('home.spotlights.read', 'Read their profile')}
             </div>
           )}
@@ -433,7 +432,7 @@ function SpotlightCard({spotlight: s}: {spotlight: PublicSpotlight}) {
   return (
     <Link
       href={`/${s.username}`}
-      className="focus-visible:ring-primary-500 block h-full rounded-3xl focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
+      className="focus-visible:ring-focus block h-full rounded-media focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
       aria-label={t('home.spotlights.aria', 'Read {name}’s profile', {name: s.name})}
     >
       {card}
@@ -457,14 +456,14 @@ export function ProfileSpotlights() {
       <div className="flex items-end justify-between gap-6">
         <div className="min-w-0">
           {/* An h2: it was an h3 straight after the hero's h1, which skipped a level in the outline. */}
-          <h2 className="font-heading text-ink-900 text-headline mt-0 tracking-tight text-balance">
+          <h2 className="font-heading text-fg text-headline mt-0 tracking-tight text-balance">
             {t('home.spotlights.title', 'Some of the people you’d be joining.')}
           </h2>
 
           {/* Says where the words came from without a paragraph of process. It matters: a reader who
               assumes we wrote these has been given a testimonial wall, which is a different and much
               less credible object. */}
-          <p className="text-ink-700 text-body mt-3 max-w-2xl">
+          <p className="text-fg-muted text-body mt-3 max-w-2xl">
             {t(
               'home.spotlights.note',
               'Passages from their own profiles, published with their permission.',

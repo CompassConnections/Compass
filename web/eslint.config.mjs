@@ -102,17 +102,49 @@ export default tseslint.config(
       'no-constant-condition': 'off',
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
-      // primary-300…600 are under 4.5:1 as text on the light canvas (primary-500 is 3.0:1). Use
-      // text-primary-700 or darker; the ramp inverts, so it stays legible in dark mode too. The
-      // lighter steps are only for always-dark surfaces (sidebar, bg-canvas-950 panels) — disable
-      // the rule on that line with a reason. `dark:` and alpha variants (`/15`) are not matched.
+      // Styling goes through the role tokens in styles/tokens.css (docs/ui-guidelines.md §1), so the
+      // look of the app is changed in one file. These catch a class that names a palette step or an
+      // off-scale size instead. `white` and `black` are allowed: they are for things that must not
+      // follow the theme (a scrim over a photo, a QR code, a third-party sign-in button). For a
+      // genuine exception, disable the rule on that line and say why.
       'no-restricted-syntax': [
         'error',
-        ...['Literal[value', 'TemplateElement[value.raw'].map((node) => ({
-          selector: `${node}=/(^|\\s)((hover|focus|focus-visible|active|group-hover):)?text-primary-[3-6]00(\\s|$)/]`,
-          message:
-            'text-primary-300…600 fails contrast on light surfaces; use text-primary-700+. See docs/ui-guidelines.md.',
-        })),
+        ...['Literal[value', 'TemplateElement[value.raw'].flatMap((node) => [
+          {
+            selector: `${node}=/(^|[\\s:])(text|bg|border|border-[tblrxy]|ring|ring-offset|divide|fill|stroke|from|to|via|decoration|outline|placeholder|shadow)-(ink|canvas|primary|gray|red|green|yellow|teal|scarlet|rose|stone|blue|amber|orange|sky|indigo|purple|pink|fuchsia|emerald|neutral|slate|zinc|violet|cyan|lime)-[0-9]+/]`,
+            message:
+              'Use a role colour (bg-surface, text-fg, border-line, text-danger-fg, ...) instead of a palette step. See docs/ui-guidelines.md.',
+          },
+          {
+            selector: `${node}=/(^|[\\s:])-?(w|h|size|min-w|min-h|max-w|max-h|p[xytblr]?|m[xytblr]?|gap(-[xy])?|top|left|right|bottom|inset(-[xy])?|space-[xy])-\\[-?[0-9.]+(px|rem)\\]/]`,
+            message:
+              'Use the spacing scale (h-4.5 is 18px, w-50 is 200px): one unit is 4px and half steps exist. Square brackets are for computed values such as calc().',
+          },
+          {
+            selector: `${node}=/(^|[\\s:])shadow-\\[/]`,
+            message:
+              'Cards have no shadow; anything that floats uses shadow-overlay (or the `overlay` recipe in components/widgets/surface.tsx).',
+          },
+          {
+            selector: `${node}=/(^|[\\s:])text-\\[clamp/]`,
+            message:
+              'Use a fluid step of the type scale: text-title, text-headline, text-page-title, text-display.',
+          },
+          {
+            selector: `${node}=/(^|[\\s:])(text|bg|border|ring|fill|stroke|from|to|via)-\\[(#|rgb|hsl)/]`,
+            message: 'Use a role colour instead of a literal one. See docs/ui-guidelines.md.',
+          },
+          {
+            selector: `${node}=/(^|[\\s:])rounded(-[trblse]{1,2})?(-(xs|sm|md|lg|xl|2xl|3xl)|-\\[[^\\]]*\\])?([\\s!]|$)/]`,
+            message:
+              'Use a radius role: rounded-control, rounded-field, rounded-card, rounded-media, rounded-detail (or rounded-full / rounded-none).',
+          },
+          {
+            selector: `${node}=/(^|[\\s:])text-(xs|sm|base|lg|xl|[2-9]xl|\\[[0-9.]+(px|rem)\\])([\\s!\\/]|$)/]`,
+            message:
+              'Use the named type scale: text-caption, text-small, text-body, text-lead, text-title, text-headline, text-display.',
+          },
+        ]),
       ],
     },
   },

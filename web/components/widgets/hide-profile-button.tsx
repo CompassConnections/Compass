@@ -1,10 +1,10 @@
 import {EyeIcon, EyeSlashIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {useMemo, useState} from 'react'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useHiddenProfiles} from 'web/hooks/use-hidden-profiles'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export type HideProfileButtonProps = {
   hiddenUserId: string
@@ -77,8 +77,8 @@ export function HideProfileButton(props: HideProfileButtonProps) {
     >
       <button
         data-testid="hide-profile-button"
-        className={clsx(
-          'relative inline-flex items-center justify-center border bg-canvas-50 border-canvas-300 text-ink-300 hover:border-primary-400 hover:bg-primary-50 rounded-lg h-7 w-7',
+        className={cn(
+          'relative inline-flex items-center justify-center border bg-surface border-line text-fg-subtle hover:border-accent hover:bg-accent-soft rounded-field size-icon-lg',
           className,
         )}
         disabled={submitting}
@@ -92,9 +92,9 @@ export function HideProfileButton(props: HideProfileButtonProps) {
         }
       >
         {hidden || eyeOff ? (
-          <EyeSlashIcon className={clsx('h-4 w-4 text-ink-500', iconClassName)} />
+          <EyeSlashIcon className={cn('size-icon-sm text-fg-subtle', iconClassName)} />
         ) : (
-          <EyeIcon className={clsx('h-4 w-4 text-ink-500', iconClassName)} />
+          <EyeIcon className={cn('size-icon-sm text-fg-subtle', iconClassName)} />
         )}
       </button>
     </Tooltip>

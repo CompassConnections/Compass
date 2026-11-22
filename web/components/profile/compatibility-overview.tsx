@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {getDealbreakers} from 'common/profiles/compatibility-factors'
 import {Profile} from 'common/profiles/profile'
 import Link from 'next/link'
@@ -13,6 +12,7 @@ import {useProfile} from 'web/hooks/use-profile'
 import {useCompatibleProfiles} from 'web/hooks/use-profiles'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The overall score, first thing in the prose column of someone else's profile, with the breakdown
@@ -48,7 +48,7 @@ export function CompatibilityOverview(props: {profile: Profile}) {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className={clsx(linkClass, 'text-primary-700 w-fit text-sm')}
+              className={cn('text-accent-fg w-fit text-small', linkClass)}
             >
               {t('compatibility.see_breakdown', 'See the breakdown')}
             </button>
@@ -61,21 +61,24 @@ export function CompatibilityOverview(props: {profile: Profile}) {
           </>
         ) : dealbreakers.length ? (
           <Col className="gap-1.5">
-            <span className="text-ink-900 text-sm font-semibold">
+            <span className="text-fg text-small font-semibold">
               {t('compatibility.not_a_match', 'Not a match')}
             </span>
-            <ul className="text-ink-700 m-0 list-disc pl-5 text-sm">
+            <ul className="text-fg-muted m-0 list-disc pl-5 text-small">
               {dealbreakers.map((key) => (
                 <li key={key}>{labels.dealbreaker[key]}</li>
               ))}
             </ul>
           </Col>
         ) : (
-          <span className="text-ink-600 text-sm">
+          <span className="text-fg-muted text-small">
             {t('compatibility.no_score_yet', 'No score yet.')}
           </span>
         )}
-        <Link href="/compatibility-score" className={clsx(linkClass, 'text-ink-500 w-fit text-xs')}>
+        <Link
+          href="/compatibility-score"
+          className={cn('text-fg-subtle w-fit text-caption', linkClass)}
+        >
           {t('compatibility.how_it_works', 'How the score works')}
         </Link>
       </Col>

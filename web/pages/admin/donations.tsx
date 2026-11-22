@@ -52,19 +52,19 @@ export default function AdminDonations() {
   return (
     <PageBase className="col-span-10 p-2 sm:pt-0">
       <NoSEO />
-      <Col className="text-ink-900 mx-4 my-4 gap-8">
+      <Col className="text-fg mx-4 my-4 gap-8">
         <Col className="gap-1">
           <Row className="items-baseline gap-3">
-            <div className="text-primary-700 text-2xl">Donations</div>
-            <div className="text-ink-500 text-sm">
+            <div className="text-accent-fg text-title">Donations</div>
+            <div className="text-fg-subtle text-small">
               {donations.length} recorded · {totals.filter((t) => t.pastYearCents > 0).length} with
               a badge today
             </div>
-            <button className="text-ink-500 text-xs underline" onClick={refresh}>
+            <button className="text-fg-subtle text-caption underline" onClick={refresh}>
               refresh
             </button>
           </Row>
-          <div className="text-ink-500 max-w-3xl text-sm">
+          <div className="text-fg-subtle max-w-3xl text-small">
             A member’s profile shows a supporter badge with the sum of what they gave over the past
             365 days. The badge appears as soon as a row is saved, so check with the donor before
             recording a gift they may not want shown — they can also hide it themselves from
@@ -76,40 +76,40 @@ export default function AdminDonations() {
 
         <Col className="gap-3">
           <div>
-            <div className="text-ink-900 text-lg font-semibold">Past-year totals</div>
-            <div className="text-ink-500 text-sm">
+            <div className="text-fg text-lead font-semibold">Past-year totals</div>
+            <div className="text-fg-subtle text-small">
               What each badge reads right now. A member drops off this list a year after their last
               gift, without anyone doing anything.
             </div>
           </div>
           {totals.length === 0 ? (
-            <div className="text-ink-500 text-sm">No donations recorded yet.</div>
+            <div className="text-fg-subtle text-small">No donations recorded yet.</div>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2">
               {totals.map(({donor, pastYearCents, allTimeCents}) => (
                 <Row
                   key={donor.userId}
-                  className="border-canvas-200 items-center gap-3 rounded-lg border p-3"
+                  className="border-line items-center gap-3 rounded-field border p-3"
                 >
                   <Avatar username={donor.username} avatarUrl={donor.avatarUrl} size="sm" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-semibold">
                       {donor.name}{' '}
                       <a
-                        className="text-primary-700 text-sm font-normal underline"
+                        className="text-accent-fg text-small font-normal underline"
                         href={`/${donor.username}`}
                       >
                         @{donor.username}
                       </a>
                     </div>
-                    <div className="text-ink-500 text-sm">
+                    <div className="text-fg-subtle text-small">
                       {formatDonationAmount(allTimeCents)} all time
                     </div>
                   </div>
                   {pastYearCents > 0 ? (
-                    <DonorBadge amountCents={pastYearCents} className="px-2 py-1 text-xs" />
+                    <DonorBadge amountCents={pastYearCents} className="px-2 py-1 text-caption" />
                   ) : (
-                    <span className="text-ink-300 text-xs">no badge</span>
+                    <span className="text-fg-subtle text-caption">no badge</span>
                   )}
                 </Row>
               ))}
@@ -119,11 +119,11 @@ export default function AdminDonations() {
 
         <Col className="gap-3">
           <div>
-            <div className="text-ink-900 text-lg font-semibold">
+            <div className="text-fg text-lead font-semibold">
               Every donation{' '}
-              <span className="text-ink-500 text-sm font-normal">({donations.length})</span>
+              <span className="text-fg-subtle text-small font-normal">({donations.length})</span>
             </div>
-            <div className="text-ink-500 text-sm">
+            <div className="text-fg-subtle text-small">
               Newest first. Deleting is for typos; it takes the amount off the badge straight away.
             </div>
           </div>
@@ -201,17 +201,17 @@ function RecordDonation({onCreated}: {onCreated: () => void}) {
   }
 
   return (
-    <Col className="border-canvas-200 gap-3 rounded-lg border p-4">
-      <div className="text-ink-900 text-lg font-semibold">Record a donation</div>
+    <Col className="border-line gap-3 rounded-field border p-4">
+      <div className="text-fg text-lead font-semibold">Record a donation</div>
 
       {picked ? (
         <Row className="items-center gap-3">
           <Avatar username={picked.username} avatarUrl={picked.avatarUrl} size="sm" noLink />
           <div className="min-w-0 flex-1">
             <div className="truncate font-semibold">{picked.name}</div>
-            <div className="text-ink-500 truncate text-sm">@{picked.username}</div>
+            <div className="text-fg-subtle truncate text-small">@{picked.username}</div>
           </div>
-          <Button color="gray-outline" size="xs" onClick={() => setPicked(null)}>
+          <Button color="secondary" size="xs" onClick={() => setPicked(null)}>
             Change
           </Button>
         </Row>
@@ -227,19 +227,19 @@ function RecordDonation({onCreated}: {onCreated: () => void}) {
           {query.length >= 2 && (
             <Col className="gap-1">
               {(matches ?? []).length === 0 ? (
-                <div className="text-ink-500 text-sm">
+                <div className="text-fg-subtle text-small">
                   {matches ? 'Nobody by that name.' : 'Searching…'}
                 </div>
               ) : (
                 (matches ?? []).map((u) => (
                   <button
                     key={u.id}
-                    className="hover:bg-canvas-100 flex items-center gap-3 rounded-sm p-2 text-left"
+                    className="hover:bg-page flex items-center gap-3 rounded-detail p-2 text-left"
                     onClick={() => setPicked(u)}
                   >
                     <Avatar username={u.username} avatarUrl={u.avatarUrl} size="xs" noLink />
                     <span className="font-medium">{u.name}</span>
-                    <span className="text-ink-500 text-sm">@{u.username}</span>
+                    <span className="text-fg-subtle text-small">@{u.username}</span>
                   </button>
                 ))
               )}
@@ -250,7 +250,7 @@ function RecordDonation({onCreated}: {onCreated: () => void}) {
 
       <Row className="flex-wrap gap-2">
         <label className="flex flex-1 items-center gap-2">
-          <span className="text-ink-500 text-sm">$</span>
+          <span className="text-fg-subtle text-small">$</span>
           <Input
             className="flex-1"
             type="number"
@@ -279,10 +279,10 @@ function RecordDonation({onCreated}: {onCreated: () => void}) {
         onChange={(e) => setNote(e.target.value)}
       />
       <Row className="items-center gap-3">
-        <Button color="indigo" size="xs" disabled={!canSave} loading={busy} onClick={save}>
+        <Button color="primary" size="xs" disabled={!canSave} loading={busy} onClick={save}>
           Save donation
         </Button>
-        <span className="text-ink-500 text-xs">
+        <span className="text-fg-subtle text-caption">
           {!picked
             ? 'Pick a member first.'
             : !amountOk
@@ -311,28 +311,28 @@ function DonationRow({donation: d, onChanged}: {donation: AdminDonation; onChang
   }
 
   return (
-    <Row className="border-canvas-200 items-center gap-3 rounded-lg border p-3">
-      <div className="text-ink-500 w-24 shrink-0 text-sm tabular-nums">
+    <Row className="border-line items-center gap-3 rounded-field border p-3">
+      <div className="text-fg-subtle w-24 shrink-0 text-small tabular-nums">
         {new Date(d.donatedAt).toLocaleDateString()}
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate">
           <span className="font-semibold">{d.name}</span>{' '}
-          <a className="text-primary-700 text-sm underline" href={`/${d.username}`}>
+          <a className="text-accent-fg text-small underline" href={`/${d.username}`}>
             @{d.username}
           </a>
         </div>
-        {d.note && <div className="text-ink-500 truncate text-sm">{d.note}</div>}
+        {d.note && <div className="text-fg-subtle truncate text-small">{d.note}</div>}
       </div>
       <div className="font-semibold tabular-nums">{formatDonationAmount(d.amountCents)}</div>
       <Button
-        color="gray-outline"
+        color="secondary"
         size="xs"
         disabled={busy}
         onClick={remove}
         aria-label="Delete donation"
       >
-        <TrashIcon className="h-4 w-4" />
+        <TrashIcon className="size-icon-sm" />
       </Button>
     </Row>
   )

@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {ChevronDown} from 'lucide-react'
+import {cn} from 'web/lib/util/cn'
 
 export function ReplyToggle(props: {
   seeReplies: boolean
@@ -12,12 +12,12 @@ export function ReplyToggle(props: {
 
   return (
     <button
-      className="text-ink-500 hover:text-primary-700 flex items-center gap-2 text-sm transition-colors"
+      className="text-fg-subtle hover:text-accent-fg flex items-center gap-2 text-small transition-colors"
       onClick={onSeeReplyClick}
     >
-      <div className={clsx(numComments === 0 ? 'hidden' : 'flex select-none items-center gap-1')}>
+      <div className={cn(numComments === 0 ? 'hidden' : 'flex select-none items-center gap-1')}>
         <ChevronDown
-          className={clsx('h-2 w-2 transition-transform', seeReplies ? '' : 'rotate-[-60deg]')}
+          className={cn('size-2 transition-transform', seeReplies ? '' : 'rotate-[-60deg]')}
         />
         {numComments} {numComments === 1 ? 'reply' : 'replies'}
       </div>

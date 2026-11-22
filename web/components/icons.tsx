@@ -9,15 +9,9 @@ export function IconWithInfo(props: {
 }) {
   const {text, icon, children, testid} = props
   return (
-    <Row
-      className="items-center gap-1"
-      style={{gap: '5px'}}
-      {...(testid ? {'data-testid': testid} : {})}
-    >
-      <div className="mt-0.5" style={{width: '14px', height: '14px'}}>
-        {icon}
-      </div>
-      <span style={{fontSize: '13.5px'}}>
+    <Row className="items-center gap-1" {...(testid ? {'data-testid': testid} : {})}>
+      <div className="mt-0.5 size-icon-xs">{icon}</div>
+      <span className="text-small">
         {text}
         {children}
       </span>
@@ -26,7 +20,7 @@ export function IconWithInfo(props: {
 }
 
 export function InfoIcon(props: {className?: string}) {
-  const {className = 'w-5 h-5'} = props
+  const {className = 'size-icon'} = props
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path

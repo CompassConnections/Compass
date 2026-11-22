@@ -1,12 +1,12 @@
 import {CheckIcon, ClipboardIcon, DocumentDuplicateIcon} from '@heroicons/react/24/outline'
 import {LinkIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {getLinkedInShareProfileUrl, getXShareProfileUrl} from 'common/socials'
 import {ComponentProps, ComponentType, SVGProps, useState} from 'react'
 import toast from 'react-hot-toast'
 import {Button, ColorType, IconButton, SizeType} from 'web/components/buttons/button'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 import {copyToClipboard} from 'web/lib/util/copy'
 import {nativeShare} from 'web/lib/util/share'
 
@@ -57,27 +57,19 @@ export function CopyLinkOrShareButton(props: {
     >
       <Button
         onClick={onClick}
-        className={clsx(
-          className,
-          'text-ink-500 hover:text-primary-800 gap-2',
+        className={cn(
+          'text-fg-subtle hover:text-accent-fg gap-2',
           isSuccess && 'duration-25',
+          className,
         )}
         disabled={!url}
         size={size}
-        color={color ?? 'gray-white'}
+        color={color ?? 'ghost'}
       >
         {isSuccess ? (
-          <CheckIcon
-            strokeWidth={'3'}
-            className={clsx(iconClassName, 'h-[1.1rem]')}
-            aria-hidden="true"
-          />
+          <CheckIcon strokeWidth={'3'} className={cn('h-4.5', iconClassName)} aria-hidden="true" />
         ) : (
-          <Icon
-            strokeWidth={'2.5'}
-            className={clsx(iconClassName, 'h-[1.1rem]')}
-            aria-hidden="true"
-          />
+          <Icon strokeWidth={'2.5'} className={cn('h-4.5', iconClassName)} aria-hidden="true" />
         )}
         {content}
       </Button>
@@ -127,9 +119,9 @@ export const CopyLinkRow = (props: {
 
   return (
     <button
-      className={clsx(
-        'border-ink-300 flex select-none items-center justify-between rounded-sm border px-4 py-2 text-sm transition-colors duration-700',
-        bgPressed ? 'bg-primary-50 text-primary-700 transition-none' : 'bg-canvas-50 text-ink-500',
+      className={cn(
+        'border-line flex select-none items-center justify-between rounded-detail border px-4 py-2 text-small transition-colors duration-700',
+        bgPressed ? 'bg-accent-soft text-accent-fg transition-none' : 'bg-surface text-fg-subtle',
         'disabled:h-9 disabled:animate-pulse',
         linkBoxClassName,
       )}
@@ -140,9 +132,9 @@ export const CopyLinkRow = (props: {
       {url && (
         <div className={linkButtonClassName}>
           {!iconPressed ? (
-            <DocumentDuplicateIcon className="h-5 w-5" />
+            <DocumentDuplicateIcon className="size-icon" />
           ) : (
-            <CheckIcon className="h-5 w-5" />
+            <CheckIcon className="size-icon" />
           )}
         </div>
       )}

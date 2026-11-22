@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {ReactNode} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 import {Card} from './card'
 
@@ -25,26 +25,24 @@ export function StatBox(props: StatBoxProps) {
 
   const sizeClass =
     size === '3xl'
-      ? 'text-6xl'
+      ? 'text-display'
       : size === '2xl'
-        ? 'text-5xl'
+        ? 'text-display'
         : size === 'xl'
-          ? 'text-4xl'
-          : 'text-3xl'
+          ? 'text-headline'
+          : 'text-headline'
 
   return (
     <Card
-      className={clsx(
+      className={cn(
         'flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center',
         className,
       )}
     >
-      <div
-        className={clsx('font-semibold leading-none tracking-tight text-primary-800', sizeClass)}
-      >
+      <div className={cn('font-semibold leading-none tracking-tight text-accent-fg', sizeClass)}>
         {value}
       </div>
-      {label && <div className="text-ink-700 text-sm">{label}</div>}
+      {label && <div className="text-fg-muted text-small">{label}</div>}
       {children}
     </Card>
   )

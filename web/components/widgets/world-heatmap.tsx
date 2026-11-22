@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {CountryCount} from 'common/stats'
 import {geoPath, geoProjection} from 'd3-geo'
 import type {Feature, FeatureCollection, Geometry, MultiPoint} from 'geojson'
@@ -16,6 +15,7 @@ import {surface} from 'web/components/widgets/surface'
 import {useCountUp} from 'web/hooks/use-count-up'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import worldTopo from 'world-atlas/countries-110m.json'
 
 /**
@@ -152,17 +152,17 @@ function resolveShape(country: string): string | undefined {
 
 // Colour for a country with no members — a neutral land tone, deliberately outside the amber ramp so
 // that even a single member (the lightest ramp step) reads as clearly "someone is here" against it.
-const EMPTY_VAR = '--color-canvas-300'
+const EMPTY_VAR = '--color-surface-sunken'
 
-// Sequential amber ramp, light → dark. It starts at a *saturated* step (primary-300), not a near-white
+// Sequential ramp, light → dark (`--color-ramp-*` in tokens.css). It starts at a *saturated* step, not a near-white
 // one, precisely so 1 member is visibly amber against the empty-land tone — the difference between nobody
 // and one person has to show. Referenced as CSS vars so the fills track the theme toggle without any JS.
 const RAMP = [
-  '--color-primary-300',
-  '--color-primary-400',
-  '--color-primary-500',
-  '--color-primary-600',
-  '--color-primary-700',
+  '--color-ramp-1',
+  '--color-ramp-2',
+  '--color-ramp-3',
+  '--color-ramp-4',
+  '--color-ramp-5',
 ]
 
 // One curve for everything that moves here (expo-style ease-out: quick to commit, long to settle).
@@ -340,17 +340,17 @@ export function WorldHeatmap({
   const activeShape = active ? SHAPE_BY_NAME.get(active) : undefined
 
   return (
-    <div className={clsx(surface, 'flex h-full flex-col p-5 sm:p-6')}>
+    <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
       <div className="mb-1 flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold leading-tight text-ink-900">
+          <h3 className="text-small font-bold leading-tight text-fg">
             {t('stats.countries.title', 'Where members are')}
           </h3>
           {/* Held back until the fill starts, so the count is never seen sitting at its final value (or
               at zero) before it runs. `tabular-nums` keeps the line from jittering as digits change. */}
           <p
-            className={clsx(
-              'text-xs tabular-nums text-ink-500 transition-opacity duration-300',
+            className={cn(
+              'text-caption tabular-nums text-fg-subtle transition-opacity duration-300',
               blank ? 'opacity-0' : 'opacity-100',
             )}
           >
@@ -363,15 +363,17 @@ export function WorldHeatmap({
         </div>
         {/* Compact sequential legend: light = few, dark = many. */}
         <div className="hidden items-center gap-1.5 sm:flex">
-          <span className="text-[10px] font-medium uppercase tracking-wide text-ink-500">
+          <span className="text-caption font-medium uppercase tracking-wide text-fg-subtle">
             Fewer
           </span>
-          <div className="flex overflow-hidden rounded-full ring-1 ring-canvas-200">
+          <div className="flex overflow-hidden rounded-full ring-1 ring-line">
             {RAMP.map((v) => (
               <span key={v} className="h-2.5 w-4" style={{background: `var(${v})`}} />
             ))}
           </div>
-          <span className="text-[10px] font-medium uppercase tracking-wide text-ink-500">More</span>
+          <span className="text-caption font-medium uppercase tracking-wide text-fg-subtle">
+            More
+          </span>
         </div>
       </div>
 
@@ -408,9 +410,9 @@ export function WorldHeatmap({
                     .filter(Boolean)
                     .join(', '),
                 }}
-                stroke="var(--color-canvas-50)"
+                stroke="var(--color-surface)"
                 strokeWidth={0.5}
-                className={clsx(populated && 'cursor-default', 'motion-reduce:transition-none!')}
+                className={cn(populated && 'cursor-default', 'motion-reduce:transition-none!')}
                 onPointerEnter={
                   populated ? (e) => e.pointerType === 'mouse' && hoverCountry(s.name) : undefined
                 }
@@ -434,7 +436,7 @@ export function WorldHeatmap({
             <path
               d={activeShape.d}
               fill="none"
-              stroke="var(--color-ink-900)"
+              stroke="var(--color-fg)"
               strokeWidth={1.5}
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
@@ -445,8 +447,8 @@ export function WorldHeatmap({
 
         {tip && (
           <div
-            className={clsx(
-              'pointer-events-none absolute z-10 rounded-lg bg-canvas-950 px-2.5 py-1.5 text-center shadow-lg',
+            className={cn(
+              'pointer-events-none absolute z-10 rounded-field bg-surface-inverse px-2.5 py-1.5 text-center shadow-lg',
               'motion-reduce:transition-none!',
               active ? 'opacity-100' : 'opacity-0',
             )}
@@ -468,9 +470,9 @@ export function WorldHeatmap({
                 .join(', '),
             }}
           >
-            <div className="text-xs font-bold leading-tight text-white">{tip.name}</div>
-            {/* eslint-disable-next-line no-restricted-syntax -- tooltip on bg-canvas-950 */}
-            <div className="text-[11px] font-semibold tabular-nums text-primary-400">
+            <div className="text-caption font-bold leading-tight text-fg-inverse">{tip.name}</div>
+            {}
+            <div className="text-caption font-semibold tabular-nums text-accent">
               {tip.count === 1
                 ? t('stats.countries.member_one', '1 member')
                 : t('stats.countries.members', '{count} members', {count: tip.count})}
@@ -482,7 +484,7 @@ export function WorldHeatmap({
       {/* Country names + counts, below the map. Each swatch matches that country's fill on the map, so
           the list and the map read as one object; the tail collapses into a "+N more". */}
       {!!shownList.length && (
-        <div className="-mx-1.5 mt-4 flex flex-wrap gap-x-1 gap-y-1 border-t border-canvas-200/70 pt-3">
+        <div className="-mx-1.5 mt-4 flex flex-wrap gap-x-1 gap-y-1 border-t border-line/70 pt-3">
           {shownList.map((r, index) => {
             const resolved = resolveShape(r.country)
             const fillVar = resolved ? rampVar(r.count, max) : EMPTY_VAR
@@ -490,8 +492,8 @@ export function WorldHeatmap({
             // for still takes its place in the ranking.
             const delay =
               (resolved && delays.get(resolved)) ?? staggerDelay(index, shownList.length)
-            const chipClass = clsx(
-              'inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[13px]',
+            const chipClass = cn(
+              'inline-flex items-center gap-1.5 rounded-field px-1.5 py-1 text-small',
               'motion-reduce:transition-none!',
               blank ? 'translate-y-1' : 'translate-y-0',
               // Fade the other chips back a little, as the map does with the other countries.
@@ -500,7 +502,7 @@ export function WorldHeatmap({
                 : active !== null && active !== resolved
                   ? 'opacity-60'
                   : 'opacity-100',
-              resolved && active === resolved && 'bg-canvas-100 ring-1 ring-canvas-300',
+              resolved && active === resolved && 'bg-page ring-1 ring-line',
             )
             const chipStyle = {
               transition: `opacity ${playing ? 360 : LINK_MS}ms ${EASE}, transform 360ms ${EASE}, background-color ${LINK_MS}ms ${EASE}`,
@@ -509,13 +511,11 @@ export function WorldHeatmap({
             const content = (
               <>
                 <span
-                  className="h-2.5 w-2.5 rounded-[3px] ring-1 ring-inset ring-black/5"
+                  className="size-2.5 rounded-detail ring-1 ring-inset ring-black/5"
                   style={{background: `var(${fillVar})`}}
                 />
-                <span className="text-ink-700">{r.country}</span>
-                <span className="font-bold tabular-nums text-ink-900">
-                  {r.count.toLocaleString()}
-                </span>
+                <span className="text-fg-muted">{r.country}</span>
+                <span className="font-bold tabular-nums text-fg">{r.count.toLocaleString()}</span>
               </>
             )
             // Only a country the map can point at is interactive; the rest stay plain text.
@@ -529,7 +529,7 @@ export function WorldHeatmap({
               <button
                 key={r.country}
                 type="button"
-                className={clsx(chipClass, 'cursor-default text-left')}
+                className={cn('cursor-default text-left', chipClass)}
                 style={chipStyle}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && activate(resolved)}
                 onPointerLeave={(e) => e.pointerType === 'mouse' && deactivate()}
@@ -544,8 +544,8 @@ export function WorldHeatmap({
           })}
           {remaining > 0 && (
             <span
-              className={clsx(
-                'px-1.5 py-1 text-[13px] text-ink-500 transition-opacity duration-300',
+              className={cn(
+                'px-1.5 py-1 text-small text-fg-subtle transition-opacity duration-300',
                 'motion-reduce:transition-none!',
                 blank ? 'opacity-0' : 'opacity-100',
               )}

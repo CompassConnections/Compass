@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {ANDROID_APP_URL, IOS_APP_URL} from 'common/constants'
 import {FaApple, FaGooglePlay} from 'react-icons/fa'
 import {AppStore} from 'web/hooks/use-app-download'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The store lockup: small line above, store name below, glyph on the left.
@@ -35,24 +35,24 @@ export function StoreBadge(props: {store: AppStore; large?: boolean; className?:
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => track('download: store badge', {store})}
-      className={clsx(
-        'group inline-flex items-center gap-3 rounded-xl bg-ink-1000 text-canvas-0',
-        'ring-1 ring-ink-1000/10 dark:ring-canvas-0/20',
+      className={cn(
+        'group inline-flex items-center gap-3 rounded-card bg-surface-inverse text-fg-inverse',
+        'ring-1 ring-line dark:ring-surface/20',
         'transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5',
-        'shadow-[0_2px_6px_rgb(44_36_22/0.10)] hover:shadow-[0_10px_28px_-12px_rgb(44_36_22/0.55)]',
-        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',
+        '',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
         large ? 'px-6 py-3.5' : 'px-5 py-3',
         className,
       )}
     >
-      <Icon className={clsx('shrink-0', large ? 'h-8 w-8' : 'h-7 w-7')} aria-hidden />
+      <Icon className={cn('shrink-0', large ? 'size-8' : 'size-icon-lg')} aria-hidden />
       <span className="flex flex-col text-left leading-none">
-        <span className={clsx('opacity-80', large ? 'text-[11px]' : 'text-[10px]')}>
+        <span className={cn('opacity-80', large ? 'text-caption' : 'text-caption')}>
           {isIos
             ? t('download.badge.ios.top', 'Download on the')
             : t('download.badge.android.top', 'Get it on')}
         </span>
-        <span className={clsx('mt-1 font-semibold', large ? 'text-[19px]' : 'text-[17px]')}>
+        <span className={cn('mt-1 font-semibold', large ? 'text-lead' : 'text-body')}>
           {isIos
             ? t('download.badge.ios.name', 'App Store')
             : t('download.badge.android.name', 'Google Play')}

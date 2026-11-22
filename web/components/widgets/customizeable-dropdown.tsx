@@ -1,7 +1,8 @@
 import {flip, offset, shift, useFloating} from '@floating-ui/react'
 import {Popover, PopoverButton, PopoverPanel} from '@headlessui/react'
-import clsx from 'clsx'
 import {NewBadge} from 'web/components/new-badge'
+import {overlay} from 'web/components/widgets/surface'
+import {cn} from 'web/lib/util/cn'
 
 import {AnimationOrNothing} from '../comments/dropdown-menu'
 
@@ -37,12 +38,12 @@ export function CustomizeableDropdown(props: {
   })
 
   return (
-    <Popover className={clsx('relative inline-block text-left', className)}>
+    <Popover className={cn('relative inline-block text-left', className)}>
       {({open, close}) => (
         <>
           <PopoverButton
             ref={refs.setReference}
-            className={clsx('flex items-center relative hover-bold', buttonClass)}
+            className={cn('flex items-center relative hover-bold', buttonClass)}
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()}
             disabled={buttonDisabled}
           >
@@ -54,8 +55,9 @@ export function CustomizeableDropdown(props: {
             <PopoverPanel
               ref={refs.setFloating}
               style={floatingStyles}
-              className={clsx(
-                'bg-canvas-50 ring-ink-1000/5 z-30 rounded-md px-2 py-2 shadow-lg ring-1 focus:outline-hidden',
+              className={cn(
+                overlay,
+                'z-30 px-2 py-2 focus:outline-hidden',
                 menuWidth ?? 'w-36',
                 popoverClassName,
               )}

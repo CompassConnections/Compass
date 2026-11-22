@@ -1,10 +1,10 @@
 import {UserIcon, UsersIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {ownImageUrlOrUndefined} from 'common/util/image-url'
 import {floor} from 'lodash'
 import Image from 'next/image'
 import {useRouter} from 'next/router'
 import {memo, MouseEvent, useEffect, useState} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 export type AvatarSizeType = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 export const Avatar = memo(
@@ -61,8 +61,8 @@ export const Avatar = memo(
         <Image
           width={sizeInPx}
           height={sizeInPx}
-          className={clsx(
-            'bg-canvas-50 my-0 shrink-0 rounded-full object-cover',
+          className={cn(
+            'bg-surface my-0 shrink-0 rounded-full object-cover',
             `w-${s} h-${s}`,
             !noLink && 'cursor-pointer',
             className,
@@ -85,7 +85,7 @@ export const Avatar = memo(
 
     // ) : (
     //   <UserCircleIcon
-    //     className={clsx(
+    //     className={cn(
     //       `bg-canvas-50 shrink-0 rounded-full w-${s} h-${s} text-ink-500`,
     //       className
     //     )}
@@ -102,12 +102,12 @@ export function EmptyAvatar(props: {className?: string; size?: number; multi?: b
 
   return (
     <div
-      className={clsx(
-        `flex shrink-0 h-${size} w-${size} bg-ink-200 items-center justify-center rounded-full`,
+      className={cn(
+        `flex shrink-0 h-${size} w-${size} bg-surface items-center justify-center rounded-full`,
         className,
       )}
     >
-      <Icon className={`h-${insize} w-${insize} text-ink-500`} aria-hidden />
+      <Icon className={`h-${insize} w-${insize} text-fg-subtle`} aria-hidden />
     </div>
   )
 }

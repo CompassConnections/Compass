@@ -103,8 +103,8 @@ export default function EventsPage() {
         {/* Header */}
         <div className="mb-4">
           <div>
-            <h1 className="text-3xl font-bold">{t('events.title', 'Events')}</h1>
-            <p className="text-ink-500 mt-1">
+            <h1 className="text-headline font-bold">{t('events.title', 'Events')}</h1>
+            <p className="text-fg-subtle mt-1">
               {t(
                 'events.subtitle',
                 'Discover and join community events — or create your own to bring people together',
@@ -113,50 +113,47 @@ export default function EventsPage() {
           </div>
 
           {/* Event Ideas Section */}
-          <div className="mt-6 bg-canvas-50 border border-canvas-200 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-2 mt-0">
+          <div className="mt-6 bg-surface border border-line rounded-field p-4">
+            <h2 className="text-lead font-semibold mb-2 mt-0">
               {t('events.why_organize', 'Why organize events?')}
             </h2>
-            <p className="text-ink-600 text-sm mb-3">
+            <p className="text-fg-muted text-small mb-3">
               {t(
                 'events.why_description',
                 'Events are the heart of meaningful connection. Whether online or in-person, they create space for deeper conversations, shared experiences, and lasting relationships.',
               )}
             </p>
             <div className="flex flex-wrap gap-2">
-              <span className="bg-canvas-100 border border-canvas-200 text-ink-700 px-3 py-1 rounded-full text-xs">
+              <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
                 📚 {t('events.book_clubs', 'Book clubs')}
               </span>
-              <span className="bg-canvas-100 border border-canvas-200 text-ink-700 px-3 py-1 rounded-full text-xs">
+              <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
                 🎮 {t('events.game_nights', 'Game nights')}
               </span>
-              <span className="bg-canvas-100 border border-canvas-200 text-ink-700 px-3 py-1 rounded-full text-xs">
+              <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
                 🚶 {t('events.walking_groups', 'Walking groups')}
               </span>
-              <span className="bg-canvas-100 border border-canvas-200 text-ink-700 px-3 py-1 rounded-full text-xs">
+              <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
                 ☕ {t('events.coffee_chats', 'Coffee chats')}
               </span>
-              <span className="bg-canvas-100 border border-canvas-200 text-ink-700 px-3 py-1 rounded-full text-xs">
+              <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
                 🎨 {t('events.creative_workshops', 'Creative workshops')}
               </span>
-              <span className="bg-canvas-100 border border-canvas-200 text-ink-700 px-3 py-1 rounded-full text-xs">
+              <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
                 🤔 {t('events.philosophy_discussions', 'Philosophy discussions')}
               </span>
-              <span className="bg-canvas-100 border border-canvas-200 text-ink-700 px-3 py-1 rounded-full text-xs">
+              <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
                 🌱 {t('events.sustainability_meetups', 'Sustainability meetups')}
               </span>
-              <span className="bg-canvas-100 border border-canvas-200 text-ink-700 px-3 py-1 rounded-full text-xs">
+              <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
                 🎯 {t('events.hobby_exchanges', 'Hobby exchanges')}
               </span>
             </div>
           </div>
 
           {user && (
-            <Button
-              onClick={() => setShowCreateModal(true)}
-              className="flex items-center gap-2 rounded-md px-4 py-2 mt-4"
-            >
-              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <Button onClick={() => setShowCreateModal(true)} className="items-center gap-2 mt-4">
+              <svg className="size-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -174,11 +171,11 @@ export default function EventsPage() {
 
         {/* Error State */}
         {error && !loading && (
-          <div className="text-red-800 rounded-md p-4">
+          <div className="text-danger-fg rounded-field p-4">
             <p>{t('events.failed_to_load', 'Failed to load events. Please try again later.')}</p>
             <button
               onClick={refetch}
-              className="text-red-600 hover:text-red-800 mt-2 text-sm font-medium underline"
+              className="text-danger-fg hover:text-danger-fg mt-2 text-small font-medium underline"
             >
               {t('events.try_again', 'Retry')}
             </button>

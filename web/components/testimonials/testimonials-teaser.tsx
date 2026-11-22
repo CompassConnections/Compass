@@ -48,11 +48,11 @@ export function TestimonialsTeaser({count = 3}: {count?: number}) {
 
       <Link
         href="/testimonials"
-        className="text-primary-700 hover:text-primary-800 text-sm font-medium"
+        className="text-accent-fg hover:text-accent-fg text-small font-medium"
       >
         <Row className="items-center gap-1.5">
           {t('testimonials.teaser.read_all', 'Read all {count} stories', {count: all.length})}
-          <ArrowRightIcon className="h-4 w-4" aria-hidden />
+          <ArrowRightIcon className="size-icon-sm" aria-hidden />
         </Row>
       </Link>
     </Col>

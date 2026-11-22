@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {discordLink, FINANCIALS, githubRepo} from 'common/constants'
 import {partition} from 'lodash'
 import Link from 'next/link'
@@ -16,6 +15,7 @@ import {trackSignUpCta} from 'web/hooks/use-signup-cta-visible'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {CORE_AGE_BUCKETS, groupShareOf, Share, shareOf} from 'web/lib/marketing-stats'
+import {cn} from 'web/lib/util/cn'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -27,7 +27,7 @@ type IconType = ComponentType<SVGProps<SVGSVGElement>>
  * offset colour matches the page so the ring reads as a separate outline, not a thicker border.
  */
 const focusRing =
-  'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-100'
+  'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page'
 /**
  * A full-width band of colour for the closing sections, in place of a card. Sections are told apart by
  * a change of background with hard edges and no gap between them, rather than by frames, radii and
@@ -39,7 +39,7 @@ function Band({className, children}: {className?: string; children: ReactNode}) 
     // The bleed cancels three nested paddings: this page's `px-4`, the page shell's `px-3 sm:px-6`
     // around it and `main`'s `xl:px-2` — 28px, then 40px from `sm`, then 48px from `xl`.
     <section
-      className={clsx(
+      className={cn(
         'self-stretch py-16 sm:py-20',
         '-mx-7 px-7 sm:-mx-10 sm:px-10 xl:-mx-12 xl:px-12',
         className,
@@ -57,18 +57,18 @@ function Band({className, children}: {className?: string; children: ReactNode}) 
  * two come out the same height.
  */
 const heroPrimary =
-  'items-center justify-center px-6 py-3 rounded-lg border border-cta-soft bg-cta-soft text-cta-soft-ink font-semibold text-body hover:bg-cta-soft-hover hover:border-cta-soft-hover transition-colors duration-150'
+  'items-center justify-center px-6 py-3 rounded-field border border-cta-soft bg-cta-soft text-cta-soft-ink font-semibold text-body hover:bg-cta-soft-hover hover:border-cta-soft-hover transition-colors duration-150'
 /**
  * A 1px `ink-800` outline (about 10:1 on the canvas) rather than the old 2px `canvas-200` one, which
  * was about 1.1:1 and read as a disabled button. Hover tints the fill instead of changing colour, so it
  * does not compete with the amber headline above it.
  */
 const heroSecondary =
-  'inline-flex items-center justify-center px-6 py-3 rounded-lg border border-ink-800 bg-transparent text-ink-900 font-semibold text-body hover:bg-ink-900/5 transition-colors duration-150'
+  'inline-flex items-center justify-center px-6 py-3 rounded-field border border-line-strong bg-transparent text-fg font-semibold text-body hover:bg-surface-inverse/5 transition-colors duration-150'
 
 /** Same ring on the always-dark open-source strip, where the offset has to match the espresso. */
 const focusRingDark =
-  'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-950'
+  'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-inverse'
 
 interface FeatureCardProps {
   icon: IconType
@@ -86,7 +86,7 @@ interface SocialAvatarProps {
 // function EyebrowBadge({children}: {children: React.ReactNode}) {
 //   return (
 //     <div className="inline-flex items-center gap-2 bg-canvas-200 text-primary-700 ring-1 ring-primary-300 rounded-full px-4 py-1.5 text-sm font-semibold mb-8 animate-fade-up">
-//       {/*<span className="w-2 h-2 rounded-full bg-[#6B8F71] inline-block" />*/}
+//       {/*<span className="w-2 h-2 rounded-full bg-success inline-block" />*/}
 //       {children}
 //     </div>
 //   )
@@ -98,12 +98,12 @@ interface SocialAvatarProps {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function FeatureCard({icon: Icon, title, text}: FeatureCardProps) {
   return (
-    <div className={clsx(surface, surfaceHover, 'h-full p-6 sm:p-7')}>
-      <div className="w-11 h-11 rounded-xl bg-primary-100 ring-1 ring-primary-200 flex items-center justify-center mb-5">
-        <Icon className="w-5 h-5 text-primary-700" strokeWidth={1.8} />
+    <div className={cn(surface, surfaceHover, 'h-full p-6 sm:p-7')}>
+      <div className="size-11 rounded-card bg-accent-soft ring-1 ring-accent/30 flex items-center justify-center mb-5">
+        <Icon className="size-icon text-accent-fg" strokeWidth={1.8} />
       </div>
-      <h3 className="font-bold text-title text-ink-900 mb-2.5">{title}</h3>
-      <p className="text-body text-ink-800">{text}</p>
+      <h3 className="font-bold text-title text-fg mb-2.5">{title}</h3>
+      <p className="text-body text-fg">{text}</p>
     </div>
   )
 }
@@ -114,7 +114,7 @@ function FeatureCard({icon: Icon, title, text}: FeatureCardProps) {
 function SocialAvatar({letter, gradient}: SocialAvatarProps) {
   return (
     <div
-      className="w-8 h-8 rounded-full border-2 border-canvas-50 -ml-2 first:ml-0 flex items-center justify-center text-xs font-bold text-white shrink-0"
+      className="size-8 rounded-full border-2 border-surface -ml-2 first:ml-0 flex items-center justify-center text-caption font-bold text-fg-inverse shrink-0"
       style={{background: gradient}}
     >
       {letter}
@@ -142,16 +142,22 @@ function SocialProof() {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const avatars: SocialAvatarProps[] = [
-    {letter: 'S', gradient: 'linear-gradient(135deg, #C17F3E, #8B5E3C)'},
-    {letter: 'R', gradient: 'linear-gradient(135deg, #6B8F71, #4A7055)'},
-    {letter: 'T', gradient: 'linear-gradient(135deg, #8B5E3C, #6B3E22)'},
-    {letter: 'L', gradient: 'linear-gradient(135deg, #C17F3E, #D4955A)'},
+    {letter: 'S', gradient: 'linear-gradient(135deg, var(--color-accent), var(--color-accent-fg))'},
+    {
+      letter: 'R',
+      gradient: 'linear-gradient(135deg, var(--color-success), var(--color-success-fg))',
+    },
+    {
+      letter: 'T',
+      gradient: 'linear-gradient(135deg, var(--color-accent-fg), var(--color-surface-inverse))',
+    },
+    {letter: 'L', gradient: 'linear-gradient(135deg, var(--color-accent), var(--color-ramp-2))'},
   ]
 
   if (!data?.profiles || !data?.messages) return null
 
   return (
-    <div className="flex items-center gap-3 text-ink-800 text-caption">
+    <div className="flex items-center gap-3 text-fg text-caption">
       {/*<div className="flex">*/}
       {/*  {avatars.map((av) => (*/}
       {/*    <SocialAvatar key={av.letter} {...av} />*/}
@@ -165,11 +171,11 @@ function SocialProof() {
           .split(/(\{members\}|\{messages\})/)
           .map((part, i) =>
             part === '{members}' ? (
-              <strong key={i} className="text-ink-900">
+              <strong key={i} className="text-fg">
                 {data.profiles.toLocaleString()}
               </strong>
             ) : part === '{messages}' ? (
-              <strong key={i} className="text-ink-900">
+              <strong key={i} className="text-fg">
                 {data.messages.toLocaleString()}
               </strong>
             ) : (
@@ -208,7 +214,7 @@ function CommunityFacts({facts}: {facts: {label: string; share: Share}[]}) {
     // and border. That card sits one block above this one in the same column, close enough that any
     // difference between the two reads as a misaligned edge rather than as a distinction. `MemberGrowth`
     // is the one that can't move (/about draws it too), so this is the side that matches.
-    <div className="mt-8 rounded-2xl bg-canvas-50 p-5 sm:p-7 lg:mt-0 lg:w-96 lg:shrink-0">
+    <div className="mt-8 rounded-card bg-surface p-5 sm:p-7 lg:mt-0 lg:w-96 lg:shrink-0">
       {/* Each row has its own denominator (members who answered that question), so the caption says
           so rather than implying one population behind every bar. */}
       {/*<p className="mb-4 text-caption font-semibold text-ink-700">*/}
@@ -282,10 +288,10 @@ function WhosHere() {
     <Band>
       <div className="lg:flex lg:items-start lg:justify-between lg:gap-12">
         <div className="min-w-0">
-          <h2 className="font-heading text-ink-900 text-headline tracking-tight mt-0 mb-5 text-balance">
+          <h2 className="font-heading text-fg text-headline tracking-tight mt-0 mb-5 text-balance">
             {t('home.who.title', 'Our transparent community.')}
           </h2>
-          <p className="text-body text-ink-800 max-w-2xl">
+          <p className="text-body text-fg max-w-2xl">
             {/* "No generic adjectives." was one of six one-line mic-drops across the two pages. The
                 sentence that follows is the demonstration; announcing it first was the tell. */}
             {t(
@@ -295,8 +301,8 @@ function WhosHere() {
           </p>
           <Link
             href="/stats"
-            className={clsx(
-              'mt-6 inline-flex w-fit items-center rounded-xs text-body font-semibold text-primary-700 transition-colors hover:text-primary-800',
+            className={cn(
+              'mt-6 inline-flex w-fit items-center rounded-detail text-body font-semibold text-accent-fg transition-colors hover:text-accent-fg',
               focusRing,
             )}
           >
@@ -334,12 +340,12 @@ function FieldChips() {
   ]
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
+    <div className="mt-8 rounded-card bg-surface ring-1 ring-line p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
       <div className="flex flex-wrap gap-2">
         {fields.map((f) => (
           <span
             key={f}
-            className="rounded-full border border-canvas-300 bg-canvas-0 px-3 py-1 text-caption text-ink-700"
+            className="rounded-full border border-line bg-surface px-3 py-1 text-caption text-fg-muted"
           >
             {f}
           </span>
@@ -365,7 +371,7 @@ function ScoreDiagram() {
   const t = useT()
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
+    <div className="mt-8 rounded-card bg-surface ring-1 ring-line p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
       <div className="flex flex-col gap-3">
         {/* Your answer and what you'd accept side by side: they are the two halves of one comparison,
             and the wider card has the room. */}
@@ -374,22 +380,22 @@ function ScoreDiagram() {
             phone. */}
         <div className="grid grid-cols-[auto_1fr] gap-6">
           <div>
-            <div className="mb-1 text-caption text-ink-700">
+            <div className="mb-1 text-caption text-fg-muted">
               {t('home.score.mock.you', 'Your answer')}
             </div>
-            <span className="inline-flex w-fit rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-caption text-primary-700">
+            <span className="inline-flex w-fit rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-caption text-accent-fg">
               {t('home.score.mock.you_value', 'Vegetarian')}
             </span>
           </div>
           <div>
-            <div className="mb-1 text-caption text-ink-700">
+            <div className="mb-1 text-caption text-fg-muted">
               {t('home.score.mock.accept', "You'd accept")}
             </div>
             <div className="flex flex-wrap gap-1.5">
-              <span className="rounded-full border border-canvas-300 bg-canvas-0 px-3 py-1 text-caption text-ink-700">
+              <span className="rounded-full border border-line bg-surface px-3 py-1 text-caption text-fg-muted">
                 {t('home.score.mock.accept1', 'Vegetarian')}
               </span>
-              <span className="rounded-full border border-canvas-300 bg-canvas-0 px-3 py-1 text-caption text-ink-700">
+              <span className="rounded-full border border-line bg-surface px-3 py-1 text-caption text-fg-muted">
                 {t('home.score.mock.accept2', 'Vegan')}
               </span>
             </div>
@@ -398,20 +404,20 @@ function ScoreDiagram() {
         {/* Label and value on one row: a single value under its own label read as a second
             heading rather than as a setting. */}
         <div className="flex items-center justify-between gap-4">
-          <div className="text-caption text-ink-700">
+          <div className="text-caption text-fg-muted">
             {t('home.score.mock.weight', 'How much it matters')}
           </div>
-          <span className="inline-flex w-fit rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-caption text-primary-700">
+          <span className="inline-flex w-fit rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-caption text-accent-fg">
             {t('home.score.mock.weight_value', 'Very important')}
           </span>
         </div>
       </div>
-      <div className="mt-4 flex items-center justify-between border-t border-canvas-200 pt-4">
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
         {/* Sentence case: "Match" labels the number beside it, so unlike the eyebrows it stays. */}
-        <span className="text-caption font-semibold text-ink-700">
+        <span className="text-caption font-semibold text-fg-muted">
           {t('home.score.mock.result', 'Match')}
         </span>
-        <span className="text-lead font-bold text-primary-700">92%</span>
+        <span className="text-lead font-bold text-accent-fg">92%</span>
       </div>
     </div>
   )
@@ -430,7 +436,7 @@ function ScoreDiagram() {
  */
 function HouseRulesCard() {
   return (
-    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
+    <div className="mt-8 rounded-card bg-surface ring-1 ring-line p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
       <HouseRulesList dense />
     </div>
   )
@@ -440,13 +446,13 @@ function MessageComposerMock() {
   const t = useT()
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
-      <div className="rounded-lg border border-canvas-300 bg-canvas-0 p-3">
-        <p className="text-caption italic text-ink-600">{t('home.message.mock.hey', '“Hey”')}</p>
+    <div className="mt-8 rounded-card bg-surface ring-1 ring-line p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
+      <div className="rounded-field border border-line bg-surface p-3">
+        <p className="text-caption italic text-fg-muted">{t('home.message.mock.hey', '“Hey”')}</p>
       </div>
       <div className="mt-2 flex items-center justify-between text-caption">
-        <span className="text-ink-700">{t('home.message.mock.hey_count', '3 / 200')}</span>
-        <span className="rounded-full bg-canvas-200 px-3 py-1 font-semibold text-ink-400">
+        <span className="text-fg-muted">{t('home.message.mock.hey_count', '3 / 200')}</span>
+        <span className="rounded-full bg-surface-sunken px-3 py-1 font-semibold text-fg-subtle">
           {t('home.message.mock.send', 'Send')}
         </span>
       </div>
@@ -494,20 +500,20 @@ function ClaimBlock({
   return (
     // Vertical spacing only: the horizontal padding was for the card these used to be, and without the
     // card it just inset the text from the column the bands below align to.
-    <div className={clsx('py-6 sm:py-8')}>
-      <div className={clsx(visual && 'lg:flex lg:items-start lg:justify-between lg:gap-10')}>
+    <div className={cn('py-6 sm:py-8')}>
+      <div className={cn(visual && 'lg:flex lg:items-start lg:justify-between lg:gap-10')}>
         <div className="min-w-0">
-          <h3 className="font-heading font-bold text-ink-900 text-title tracking-tight mt-0 mb-3 max-w-3xl text-balance">
+          <h3 className="font-heading font-bold text-fg text-title tracking-tight mt-0 mb-3 max-w-3xl text-balance">
             {title}
           </h3>
-          <p className="text-body text-ink-800 max-w-2xl">{children}</p>
+          <p className="text-body text-fg max-w-2xl">{children}</p>
           {link && (
             <Link
               href={link.href}
               target={link.external ? '_blank' : undefined}
               rel={link.external ? 'noopener noreferrer' : undefined}
-              className={clsx(
-                'mt-5 inline-flex w-fit items-center rounded-xs text-body font-semibold text-primary-700 transition-colors hover:text-primary-800',
+              className={cn(
+                'mt-5 inline-flex w-fit items-center rounded-detail text-body font-semibold text-accent-fg transition-colors hover:text-accent-fg',
                 focusRing,
               )}
             >
@@ -545,14 +551,14 @@ function StageBlock() {
       // Dark mode can't use `primary-50`: the ramp inverts, so there it is the darkest, most saturated
       // step (#2B1508), and the band read as a rust-brown slab. A 6% amber wash over the page does in
       // dark what `primary-50` does in light: a slightly lighter, slightly warmer surface.
-      className="bg-primary-50 dark:bg-primary-500/6"
+      className="bg-accent-soft dark:bg-accent/6"
     >
       <div className="lg:flex lg:items-start lg:justify-between lg:gap-12">
         <div className="min-w-0">
-          <h2 className="font-heading text-ink-900 text-headline tracking-tight mt-0 mb-4 max-w-3xl text-balance">
+          <h2 className="font-heading text-fg text-headline tracking-tight mt-0 mb-4 max-w-3xl text-balance">
             {t('home.stage.title', 'Compass is early.')}
           </h2>
-          <p className="text-body text-ink-800 max-w-2xl">
+          <p className="text-body text-fg max-w-2xl">
             {t(
               'home.stage.text.v2',
               "{conversations} conversations emerged already, but that's not enough to guarantee somebody for you. Save a search and we’ll email you when someone who fits joins. And if you know someone who belongs here, bring them!",
@@ -591,24 +597,22 @@ function StageBlock() {
 function QuoteBlock({children}: {children: React.ReactNode}) {
   return (
     <div
-      className={clsx(
-        'relative overflow-hidden rounded-2xl px-8 py-10 sm:px-14 sm:py-14',
-        'bg-linear-to-br from-primary-100 via-canvas-50 to-canvas-50',
-        'dark:from-primary-900/25 dark:via-canvas-50 dark:to-canvas-50',
-        'ring-1 ring-primary-200',
-        'shadow-[0_1px_2px_rgb(44_36_22/0.04),0_16px_40px_-24px_rgb(44_36_22/0.35)]',
-        'dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]',
+      className={cn(
+        'relative overflow-hidden rounded-card px-8 py-10 sm:px-14 sm:py-14',
+        'bg-linear-to-br from-accent-soft via-surface to-surface',
+        'dark:from-surface-inverse/25 dark:via-surface dark:to-surface',
+        'ring-1 ring-accent/30',
       )}
     >
       <svg
         aria-hidden
         viewBox="0 0 24 24"
         fill="currentColor"
-        className="absolute -top-2 left-4 w-20 h-20 text-primary-500/15 select-none"
+        className="absolute -top-2 left-4 size-20 text-accent/15 select-none"
       >
         <path d="M9.5 5C6.46 5 4 7.46 4 10.5c0 2.9 2.24 5.27 5.08 5.48-.34 1.2-1.2 2.3-2.58 3.02a.6.6 0 0 0 .3 1.13c3.9-.5 6.7-3.78 6.7-8.13V10.5C13.5 7.46 11.04 5 9.5 5Zm9 0C15.46 5 13 7.46 13 10.5c0 2.9 2.24 5.27 5.08 5.48-.34 1.2-1.2 2.3-2.58 3.02a.6.6 0 0 0 .3 1.13c3.9-.5 6.7-3.78 6.7-8.13V10.5C22.5 7.46 20.04 5 18.5 5Z" />
       </svg>
-      <p className="relative z-10 font-heading text-ink-900 text-headline tracking-tight max-w-3xl text-balance">
+      <p className="relative z-10 font-heading text-fg text-headline tracking-tight max-w-3xl text-balance">
         {children}
       </p>
     </div>
@@ -630,8 +634,8 @@ function OpenSourceStrip({
   // the full width of the column, so weight and position both say it is the thing to do here.
   const [[primary], secondary] = partition(badges, (b) => b.primary)
 
-  const badgeClass = clsx(
-    'inline-flex items-center justify-center gap-2 px-5 rounded-lg text-body font-semibold border transition-colors duration-200 ease-out',
+  const badgeClass = cn(
+    'inline-flex items-center justify-center gap-2 px-5 rounded-field text-body font-semibold border transition-colors duration-200 ease-out',
     focusRingDark,
   )
 
@@ -648,11 +652,11 @@ function OpenSourceStrip({
           third of the width instead of needing to fit in whatever's left of a single row, so it sits
           beside the text reliably rather than gambling on wrap. */}
       <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-[480px]">
-          <h3 className="font-heading text-white text-title font-bold tracking-tight mb-3 text-balance">
+        <div className="max-w-120">
+          <h3 className="font-heading text-fg-inverse text-title font-bold tracking-tight mb-3 text-balance">
             {title}
           </h3>
-          <p className="text-white/70 text-body">{description}</p>
+          <p className="text-fg-inverse/70 text-body">{description}</p>
         </div>
         <div className="flex flex-col gap-3 lg:w-72 lg:shrink-0">
           {/* The secondary links share one row: they are the same kind of thing (go read the code, go
@@ -662,10 +666,10 @@ function OpenSourceStrip({
               <Link
                 href={b.url}
                 key={b.label}
-                className={clsx(
-                  badgeClass,
+                className={cn(
                   'py-2.5',
-                  'bg-white/6 text-white/70 border-white/10 hover:bg-white/12 hover:text-white',
+                  'bg-fg-inverse/6 text-fg-inverse/70 border-fg-inverse/10 hover:bg-fg-inverse/12 hover:text-fg-inverse',
+                  badgeClass,
                 )}
               >
                 {b.icon}
@@ -676,8 +680,7 @@ function OpenSourceStrip({
           {primary && (
             <Link
               href={primary.url}
-              className={clsx(
-                badgeClass,
+              className={cn(
                 // Taller than the row above it, not just wider — width alone on a full-bleed row can
                 // read as "stretched to fit" rather than as emphasis.
                 'w-full py-3',
@@ -686,6 +689,7 @@ function OpenSourceStrip({
                 // and Tailwind 4 emits that after a bare `hidden`, so the bare one no longer wins.
                 'max-lg:hidden',
                 'bg-cta-soft text-cta-soft-ink border-cta-soft hover:bg-cta-soft-hover',
+                badgeClass,
               )}
               ref={trackSignUpCta}
             >
@@ -807,12 +811,12 @@ export function LoggedOutHome() {
     {
       label: t('home.strip.github', 'GitHub'),
       url: githubRepo,
-      icon: <FaGithub className="w-4 h-4" />,
+      icon: <FaGithub className="size-icon-sm" />,
     },
     {
       label: t('home.strip.discord', 'Discord'),
       url: discordLink,
-      icon: <FaDiscord className="w-4 h-4" />,
+      icon: <FaDiscord className="size-icon-sm" />,
     },
     // {label: t('home.strip.books', 'See the books'), url: '/financials'},
     // Members have nothing to join; the strip keeps just GitHub and Discord for them.
@@ -832,7 +836,7 @@ export function LoggedOutHome() {
           `pointer-events-none` so the transparent upper half does not swallow taps, with the button
           itself opting back in. */}
       {user === null && (
-        <div className="lg:hidden follows-bottom-nav fixed left-0 right-0 bottom-[calc(55px+env(safe-area-inset-bottom))] z-20 px-4 pb-3 pt-8 pointer-events-none bg-linear-to-t from-canvas-100 via-canvas-100/90 to-transparent">
+        <div className="lg:hidden follows-bottom-nav fixed left-0 right-0 bottom-[calc(55px+env(safe-area-inset-bottom))] z-20 px-4 pb-3 pt-8 pointer-events-none bg-linear-to-t from-page via-page/90 to-transparent">
           <SignUpButton className="pointer-events-auto" size="xl" />
         </div>
       )}
@@ -874,7 +878,7 @@ export function LoggedOutHome() {
               // brand base measured 2.70:1 on the light canvas. One step down clears it at 3.71:1,
               // and because the ramp inverts, the dark theme gets a *brighter* amber here (6.8:1)
               // rather than a dimmer one.
-              className="animate-fade-up font-heading font-semibold text-display tracking-tight text-primary-700 mb-9 flex items-center justify-center lg:justify-start min-h-[1.1em]"
+              className="animate-fade-up font-heading font-semibold text-display tracking-tight text-accent-fg mb-9 flex items-center justify-center lg:justify-start min-h-[1.1em]"
               style={{animationDelay: '80ms'}}
             >
               <span ref={typewriterRef} />
@@ -884,7 +888,7 @@ export function LoggedOutHome() {
             </div>
 
             <p
-              className="animate-fade-up text-lead text-ink-800 max-w-xl mb-10"
+              className="animate-fade-up text-lead text-fg max-w-xl mb-10"
               style={{animationDelay: '160ms'}}
             >
               {/* One key rather than the two the old copy was split across, and a comma where the em
@@ -903,7 +907,7 @@ export function LoggedOutHome() {
               {user === null && (
                 <Link
                   href={'/register'}
-                  className={clsx(heroPrimary, 'hidden sm:inline-flex', focusRing)}
+                  className={cn(heroPrimary, 'hidden sm:inline-flex', focusRing)}
                   ref={trackSignUpCta}
                 >
                   {t('home.cta.primary', 'Join us')}
@@ -912,15 +916,15 @@ export function LoggedOutHome() {
               {/* Logged in, "Join us" has nothing to do, which left the outline button as the hero's
                   only action. The filled slot goes to the thing a member came here to do instead. */}
               {user && (
-                <Link href="/" className={clsx(heroPrimary, 'inline-flex', focusRing)}>
+                <Link href="/" className={cn(heroPrimary, 'inline-flex', focusRing)}>
                   {t('home.cta.browse', 'Browse people')}
                 </Link>
               )}
-              {/* Was a hardcoded `text-[#8B5E3C]`, which is a light-mode value: on the dark theme it
+              {/* Was a hardcoded `text-accent-fg`, which is a light-mode value: on the dark theme it
                   rendered dark-brown-on-dark and all but disappeared (2.7:1). `ink-900` rather than a
                   `primary-*` step because the ink ramp inverts reliably between themes, and it matches
                   the outline buttons on /about. The accent stays on the border and the hover. */}
-              <Link href={'/about'} className={clsx(heroSecondary, focusRing)}>
+              <Link href={'/about'} className={cn(heroSecondary, focusRing)}>
                 {t('home.cta.secondary', 'Learn how it works')}
               </Link>
             </div>
@@ -959,7 +963,7 @@ export function LoggedOutHome() {
               visitor could not have guessed, which takes a sentence; the tiles they replaced took a
               fragment each because all three were saying the same general thing. */}
           <Section>
-            <h2 className="text-center text-headline text-ink-900 tracking-tight mb-12 text-balance">
+            <h2 className="text-center text-headline text-fg tracking-tight mb-12 text-balance">
               {/* Not "Three things…": counted-promise headings ("Three things", "Four steps", "One
                   Mission", "in three numbers") were the same shape four times across the two pages.
                   /about keeps the one where the count is load-bearing; this one drops it. */}
@@ -1039,7 +1043,7 @@ export function LoggedOutHome() {
         {/* The page ends on this band: `-mb-4` cancels the page shell's bottom padding, and on mobile
             the extra bottom padding replaces the old cream spacer that kept the content clear of the
             sticky sign-up bar, so that clearance is dark too. */}
-        <Band className="bg-canvas-950 -mb-4 pb-28 sm:pb-32 lg:pb-20">
+        <Band className="bg-surface-inverse -mb-4 pb-28 sm:pb-32 lg:pb-20">
           <OpenSourceStrip
             title={t('home.strip.title', 'Open Source & Free Forever')}
             // A new key, and the numbers come from `FINANCIALS` so this line and the about page can
@@ -1067,7 +1071,7 @@ export function LoggedOutHome() {
         {/*    {t('home.press.text', 'Covered by RCF, La DH, L’Avenir and Matélé')}{' '}*/}
         {/*    <Link*/}
         {/*      href="/press"*/}
-        {/*      className={clsx(*/}
+        {/*      className={cn(*/}
         {/*        'rounded-xs font-semibold text-primary-700 transition-colors hover:text-primary-800',*/}
         {/*        focusRing,*/}
         {/*      )}*/}

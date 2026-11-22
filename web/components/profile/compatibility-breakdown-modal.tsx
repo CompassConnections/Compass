@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {
   FactorKey,
   FactorResult,
@@ -20,6 +19,7 @@ import {linkClass} from 'web/components/widgets/site-link'
 import {shortenName} from 'web/components/widgets/user-link'
 import {useProfile} from 'web/hooks/use-profile'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Every factor behind the number, with its weight and likely range.
@@ -73,14 +73,14 @@ export function CompatibilityBreakdownModal(props: {
     <Modal open={open} setOpen={setOpen} size="lg">
       {/* The scroll container is an inner column, never the Modal wrapper: the close button hangs
           above the wrapper's top edge, and an overflow on the wrapper clips it away. */}
-      <Col className={clsx(MODAL_CLASS, PANEL_CLASS, 'items-stretch!')}>
+      <Col className={cn(MODAL_CLASS, PANEL_CLASS, 'items-stretch!')}>
         <Col
-          className={clsx(
+          className={cn(
             'scrollbar-subtle min-h-0 w-full flex-1 gap-6 pb-4 pr-4',
             SCROLLABLE_MODAL_CLASS,
           )}
         >
-          <h2 className="font-heading text-primary-900 m-0 text-xl">
+          <h2 className="font-heading text-fg m-0 text-lead">
             {viewer
               ? t('compatibility.breakdown.title_pair', '{a} and {b}', {
                   a: shortenName(viewer.user.name),
@@ -121,7 +121,7 @@ export function CompatibilityBreakdownModal(props: {
                 muted
               />
 
-              <p className="text-ink-600 m-0 text-sm">
+              <p className="text-fg-muted m-0 text-small">
                 {t(
                   'compatibility.breakdown.whole_profile_note',
                   'The score at the top is computed on the whole profiles. The rows only use what they let you see, so they may not add up to it exactly.',
@@ -132,10 +132,10 @@ export function CompatibilityBreakdownModal(props: {
 
           {result?.kind === 'dealbreaker' && (
             <Col className="gap-2">
-              <span className="text-ink-900 font-semibold">
+              <span className="text-fg font-semibold">
                 {t('compatibility.not_a_match', 'Not a match')}
               </span>
-              <ul className="text-ink-700 m-0 list-disc pl-5 text-sm">
+              <ul className="text-fg-muted m-0 list-disc pl-5 text-small">
                 {result.dealbreakers.map((key) => (
                   <li key={key}>{labels.dealbreaker[key]}</li>
                 ))}
@@ -143,7 +143,7 @@ export function CompatibilityBreakdownModal(props: {
             </Col>
           )}
 
-          <p className="text-ink-600 m-0 text-sm">
+          <p className="text-fg-muted m-0 text-small">
             {t(
               'compatibility.breakdown.formula',
               'The score is a weighted geometric mean of the rows above, so one bad row on something that matters pulls your compatibility down rather than averaging out.',
@@ -151,7 +151,7 @@ export function CompatibilityBreakdownModal(props: {
           </p>
           {/* The caveat the number needs, where the number is: a percentage with two decimals of
             breakdown reads as a measurement, and it is not one. */}
-          <p className="text-ink-600 border-canvas-300 m-0 border-t pt-4 text-sm">
+          <p className="text-fg-muted border-line m-0 border-t pt-4 text-small">
             {score < 0.5
               ? t(
                   'compatibility.breakdown.disclaimer_low',
@@ -166,7 +166,7 @@ export function CompatibilityBreakdownModal(props: {
                     'compatibility.breakdown.disclaimer_high',
                     'This is only a rough estimate. Since your score is above 80%, this person looks like a good fit, but that does not mean you will get along for sure: it makes this person one promising candidate among many. So stay open-minded and connect with different people to find out what works for you.',
                   )}{' '}
-            <Link href="/compatibility-score" className={clsx(linkClass, 'text-primary-700')}>
+            <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
               {t(
                 'compatibility.breakdown.how',
                 'How the score is computed and the evidence behind →',
@@ -207,15 +207,10 @@ function FactorList(props: {
   return (
     <Col className="gap-3">
       <div>
-        <h3
-          className="text-primary-700 font-dm-sans m-0 font-normal uppercase"
-          style={{fontSize: '10px', letterSpacing: '0.18em'}}
-        >
-          {title}
-        </h3>
-        {intro && <p className="text-ink-500 m-0 mt-1 text-xs">{intro}</p>}
+        <h3 className="microcaps text-accent-fg font-dm-sans m-0 font-normal uppercase">{title}</h3>
+        {intro && <p className="text-fg-subtle m-0 mt-1 text-caption">{intro}</p>}
       </div>
-      <Col className={clsx('gap-3', muted && 'opacity-70')}>
+      <Col className={cn('gap-3', muted && 'opacity-70')}>
         {factors.map(([key, f]) => (
           <FactorRow
             key={key}
@@ -243,41 +238,43 @@ function FactorRow(props: {label: string; factor: FactorResult; detail?: string[
   return (
     <div className="flex flex-col gap-1.5" data-testid="compatibility-factor-row">
       <Row className="items-baseline justify-between gap-3">
-        <span className="text-primary-900 text-sm">
+        <span className="text-fg text-small">
           {label}{' '}
-          <span className="text-ink-400 text-xs tabular-nums">×{formatWeight(factor.weight)}</span>
+          <span className="text-fg-subtle text-caption tabular-nums">
+            ×{formatWeight(factor.weight)}
+          </span>
         </span>
         <span
-          className={clsx(
-            'shrink-0 text-sm tabular-nums',
-            lowScore ? 'text-red-600 font-medium' : 'text-ink-600',
+          className={cn(
+            'shrink-0 text-small tabular-nums',
+            lowScore ? 'text-danger-fg font-medium' : 'text-fg-muted',
           )}
         >
           {score}%{' '}
-          <span className="text-ink-400 text-xs">
+          <span className="text-fg-subtle text-caption">
             {low}–{high}%
           </span>
         </span>
       </Row>
       {/* Same grammar as the score bar: a band for the range, a dot for the point. */}
       <div className="relative h-3 w-full" aria-hidden>
-        <div className="bg-canvas-200 absolute inset-x-0 top-1/2 h-px -translate-y-1/2" />
+        <div className="bg-surface-sunken absolute inset-x-0 top-1/2 h-px -translate-y-1/2" />
         <div
-          className={clsx(
+          className={cn(
             'absolute top-1/2 h-1 -translate-y-1/2 rounded-full',
-            lowScore ? 'bg-red-500/30' : 'bg-primary-500/30',
+            lowScore ? 'bg-danger/30' : 'bg-accent/30',
           )}
           style={{left: `${low}%`, width: `${high - low}%`}}
         />
         <div
-          className={clsx(
-            'ring-canvas-50 absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2',
-            lowScore ? 'bg-red-600' : 'bg-primary-600',
+          className={cn(
+            'ring-surface absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2',
+            lowScore ? 'bg-danger' : 'bg-accent',
           )}
           style={{left: `${score}%`}}
         />
       </div>
-      {detail && <span className="text-ink-500 text-xs">{detail.join(' · ')}</span>}
+      {detail && <span className="text-fg-subtle text-caption">{detail.join(' · ')}</span>}
     </div>
   )
 }

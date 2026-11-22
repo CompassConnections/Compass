@@ -1,8 +1,8 @@
-import clsx from 'clsx'
 import {OriginLocation} from 'common/filters'
 import {ProfileRow} from 'common/profiles/profile'
 import {useEffect, useRef, useState} from 'react'
 import {api} from 'web/lib/api'
+import {cn} from 'web/lib/util/cn'
 import {countryCodeToFlag} from 'web/lib/util/location'
 
 function isDigitString(value: string): boolean {
@@ -49,16 +49,16 @@ export function CityRow(props: {city: City; onSelect: (city: City) => void; clas
     <button
       key={city.geodb_city_id}
       onClick={() => onSelect(city)}
-      className={clsx(
+      className={cn(
         'group flex cursor-pointer flex-row flex-wrap justify-between gap-x-4',
         className,
       )}
     >
-      <div className="group-hover:text-ink-950 font-semibold transition-colors">
+      <div className="group-hover:text-fg font-semibold transition-colors">
         {city.city}
         {city.region_code && !isDigitString(city.region_code) ? `, ${city.region_code}` : ''}
       </div>
-      <div className="text-ink-400 group-hover:text-ink-700 transition-colors">
+      <div className="text-fg-subtle group-hover:text-fg-muted transition-colors">
         {countryCodeToFlag(city.country_code) || city.country}
       </div>
     </button>

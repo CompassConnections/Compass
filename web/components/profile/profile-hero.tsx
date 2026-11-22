@@ -1,5 +1,4 @@
 import {EyeSlashIcon, FunnelIcon, LockClosedIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {MIN_BIO_LENGTH} from 'common/constants'
 import {isAdminUserId} from 'common/envs/constants'
 import {Profile} from 'common/profiles/profile'
@@ -33,6 +32,7 @@ import {usePauseProfile} from 'web/hooks/use-pause-profile'
 import {useUser} from 'web/hooks/use-user'
 import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {capitalizePure} from 'web/lib/util/time'
 
 import ProfilePrimaryInfo from './profile-primary-info'
@@ -118,14 +118,7 @@ export default function ProfileHero(props: {
     stacked === undefined ? 'md:order-last' : stacked ? undefined : 'order-last'
 
   const name = (
-    <span
-      className="font-heading text-ink-1000 font-normal"
-      style={{
-        fontSize: 'clamp(2.75rem, 4.4vw, 4.25rem)',
-        lineHeight: '1.02',
-        letterSpacing: '-0.02em',
-      }}
-    >
+    <span className="font-heading text-fg text-display font-normal tracking-tight">
       {user.name}
     </span>
   )
@@ -140,7 +133,7 @@ export default function ProfileHero(props: {
           className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2"
         >
           {name}
-          {isAdminUserId(user.id) && <AdminBadge className="px-2 py-1 text-xs" />}
+          {isAdminUserId(user.id) && <AdminBadge className="px-2 py-1 text-caption" />}
         </div>
       </Col>
     )
@@ -164,14 +157,10 @@ export default function ProfileHero(props: {
               the tagline looks accidentally indented. */}
       {profile.headline && (
         <div
-          className="font-heading text-primary-900 max-w-[38ch] italic sm:max-w-[52ch]"
+          className="font-heading text-fg text-title max-w-[38ch] font-normal italic leading-normal sm:max-w-[52ch]"
           data-testid="profile-headline"
-          style={{
-            fontSize: 'clamp(1.15rem, 1.5vw, 1.5rem)',
-            lineHeight: '1.5',
-            fontWeight: 400,
-            textIndent: '-0.38em',
-          }}
+          // Hangs the opening quote mark outside the text block. Local to this one line of type.
+          style={{textIndent: '-0.38em'}}
         >
           “{profile.headline}”
         </div>
@@ -192,7 +181,7 @@ export default function ProfileHero(props: {
       {profile.keywords && profile.keywords.length > 0 && (
         <Row className="max-w-3xl flex-wrap gap-x-6 gap-y-2.5" data-testid="profile-keywords">
           {profile.keywords.map(capitalizePure).map((tag, i) => (
-            <span key={i} className="text-ink-700 font-microcaps">
+            <span key={i} className="text-fg-muted microcaps">
               {tag.trim()}
             </span>
           ))}
@@ -206,7 +195,7 @@ export default function ProfileHero(props: {
   return (
     <Col className="gap-5">
       {currentUser && !isCurrentUser && isHiddenFromMe && (
-        <Notice icon={<EyeSlashIcon className="h-4 w-4 flex-none" />}>
+        <Notice icon={<EyeSlashIcon className="size-icon-sm flex-none" />}>
           {t(
             'profile_grid.hidden_notice',
             "You hid this person, so they don't appear in your search results.",
@@ -220,7 +209,7 @@ export default function ProfileHero(props: {
         <ProfileAccessBar user={user} profile={profile} />
       )}
       {currentUser && isCurrentUser && profile.disabled && (
-        <Notice icon={<LockClosedIcon className="h-4 w-4 flex-none" />} tone="danger">
+        <Notice icon={<LockClosedIcon className="size-icon-sm flex-none" />} tone="danger">
           <span>
             {t(
               'profile.header.disabled_notice',
@@ -232,7 +221,7 @@ export default function ProfileHero(props: {
         </Notice>
       )}
       {currentUser && isCurrentUser && !profile.disabled && isFilteredFromSearch && (
-        <Notice icon={<FunnelIcon className="h-4 w-4 flex-none" />} tone="danger">
+        <Notice icon={<FunnelIcon className="size-icon-sm flex-none" />} tone="danger">
           {filteredByVisibility ? (
             <>
               <span>
@@ -268,7 +257,7 @@ export default function ProfileHero(props: {
       {/* Everyone else is turned away at the page level, so a mod reading this is the only visitor
           there is — say so, or the page looks like an ordinary profile. */}
       {!isCurrentUser && isMod && profile.disabled && (
-        <Notice icon={<LockClosedIcon className="h-4 w-4 flex-none" />} tone="danger">
+        <Notice icon={<LockClosedIcon className="size-icon-sm flex-none" />} tone="danger">
           {t(
             'profile.header.disabled_notice_mod',
             '{name} paused their profile. Only moderators can see this page.',
@@ -286,15 +275,15 @@ export default function ProfileHero(props: {
           then kept whatever size the photo happened to start at instead of shrinking to the text. */}
       <div
         ref={bandRef}
-        className={clsx(
+        className={cn(
           // One gap class per branch: two unprefixed gaps tie, and stylesheet order, not this list,
           // decides which wins.
           'flex',
           stacked === undefined
-            ? 'flex-col gap-10 md:flex-row md:items-start md:gap-[72px]'
+            ? 'flex-col gap-10 md:flex-row md:items-start md:gap-18'
             : stacked
               ? 'flex-col gap-10'
-              : clsx('flex-row items-start', splitHero ? 'gap-8' : 'gap-[72px]'),
+              : cn('flex-row items-start', splitHero ? 'gap-8' : 'gap-18'),
         )}
       >
         {showGallery ? (
@@ -325,7 +314,7 @@ export default function ProfileHero(props: {
             get what is left, rather than the two splitting the row evenly. */}
         <Col
           ref={textRef}
-          className={clsx(
+          className={cn(
             'min-w-0 gap-7',
             stacked === undefined ? 'md:max-w-3xl' : !stacked && 'max-w-3xl',
             // Split, this column is only the name, so it keeps its own width and the photos follow
@@ -355,9 +344,9 @@ export default function ProfileHero(props: {
               ) : (
                 name
               )}
-              {isAdminUserId(user.id) && <AdminBadge className="px-2 py-1 text-xs" />}
+              {isAdminUserId(user.id) && <AdminBadge className="px-2 py-1 text-caption" />}
               {donorAmountCents > 0 && (
-                <DonorBadge amountCents={donorAmountCents} className="px-2 py-1 text-xs" />
+                <DonorBadge amountCents={donorAmountCents} className="px-2 py-1 text-caption" />
               )}
             </div>
           </Col>
@@ -464,9 +453,9 @@ function Notice(props: {
     // long line. The icon holds the first line while the text, and any action after it, wrap in
     // their own column beside it rather than back under the icon.
     <div
-      className={clsx(
-        'flex w-fit max-w-2xl items-start gap-2 rounded-lg px-4 py-3 text-sm leading-snug',
-        tone === 'danger' ? 'bg-red-50 text-red-700' : 'bg-canvas-200 text-primary-800',
+      className={cn(
+        'flex w-fit max-w-2xl items-start gap-2 rounded-field px-4 py-3 text-small leading-snug',
+        tone === 'danger' ? 'bg-danger-soft text-danger-fg' : 'bg-surface-sunken text-accent-fg',
       )}
     >
       <span className="mt-0.5 flex-none">{icon}</span>

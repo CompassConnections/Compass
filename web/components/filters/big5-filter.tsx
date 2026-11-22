@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import {FilterFields} from 'common/filters'
 import {RangeSlider} from 'web/components/widgets/slider'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export const BIG5_MIN = 0
 export const BIG5_MAX = 100
@@ -49,11 +49,11 @@ export function Big5FilterText(props: {filters: Partial<FilterFields>; highlight
   const hasAny = hasAnyBig5Filter(filters)
 
   if (!hasAny) {
-    return <span className={clsx(!hasAny && 'text-ink-600')}>{t('filter.big5.any', 'Big 5')}</span>
+    return <span className={cn(!hasAny && 'text-fg-muted')}>{t('filter.big5.any', 'Big 5')}</span>
   }
 
   return (
-    <span className={clsx('font-semibold', highlightedClass)}>
+    <span className={cn('font-semibold', highlightedClass)}>
       {t('filter.big5.custom', 'Custom Big 5')}
     </span>
   )
@@ -69,9 +69,9 @@ export function Big5SliderRow(props: {
 
   return (
     <div className="mb-4" data-testid={`big-five-${label.toLowerCase()}`}>
-      <div className="mb-1 flex items-center justify-between text-sm text-ink-600">
+      <div className="mb-1 flex items-center justify-between text-small text-fg-muted">
         <span>{label}</span>
-        <span className="font-semibold text-ink-700">
+        <span className="font-semibold text-fg-muted">
           {minValue == null && maxValue == null
             ? '0 – 100'
             : `${minValue ?? BIG5_MIN} – ${maxValue ?? BIG5_MAX}`}

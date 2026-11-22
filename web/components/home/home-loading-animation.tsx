@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 // Full-bleed compass "app loading" splash shown on the home page while the
 // user is still resolving. Ported from the Compass App Loading design: an
@@ -20,7 +20,7 @@ export function HomeLoadingAnimation(props: {className?: string}) {
 
   return (
     <div
-      className={clsx('compass-load', className)}
+      className={cn('compass-load', className)}
       role="status"
       aria-live="polite"
       aria-label={t('profiles.loading_dashboard', 'Loading dashboard…')}
@@ -184,15 +184,15 @@ const styles = `
   /* light (default) — warm cream variant.
      Wherever a value is one of the palette's, it points at the token (styles/tokens.css) rather
      than repeating the number, so it follows the palette. Literals are values the palette lacks. */
-  --cl-bg1:var(--color-canvas-50); --cl-bg2:var(--color-canvas-100);
+  --cl-bg1:var(--color-surface); --cl-bg2:var(--color-page);
   --cl-vignette:rgba(0,0,0,.10);
-  --cl-struct:var(--color-ink-900);   /* rays / rings — dark ink on cream */
-  --cl-heading:var(--color-ink-900);
+  --cl-struct:var(--color-fg);   /* rays / rings — dark ink on cream */
+  --cl-heading:var(--color-fg);
   --cl-sub:#8C8070;
-  --cl-amber:var(--color-primary-500);  /* primary-500 */
-  --cl-gold:var(--color-primary-500);   /* heart — deeper amber for contrast on cream */
-  --cl-ignite:var(--color-primary-400); /* ignition highlights — primary-400 */
-  --cl-blip:var(--color-primary-600);   /* radar blips — primary-600 */
+  --cl-amber:var(--color-accent);  /* primary-500 */
+  --cl-gold:var(--color-accent);   /* heart — deeper amber for contrast on cream */
+  --cl-ignite:var(--color-accent); /* ignition highlights — primary-400 */
+  --cl-blip:var(--color-accent);   /* radar blips — primary-600 */
 }
 .dark .compass-load{
   /* dark — faithful to the original design palette */
@@ -203,7 +203,7 @@ const styles = `
   --cl-sub:#8C8070;
   --cl-gold:rgb(222 180 121);
   --cl-ignite:rgb(240 222 185);
-  --cl-blip:var(--color-primary-800); /* the ramp inverts: 800 is the light tint here */
+  --cl-blip:var(--color-accent-fg); /* the ramp inverts: 800 is the light tint here */
 }
 .cl-screen{position:absolute;inset:0;z-index:0;overflow:hidden;
   background:radial-gradient(130% 100% at 50% 44%,var(--cl-bg1) 0%,var(--cl-bg2) 58%);

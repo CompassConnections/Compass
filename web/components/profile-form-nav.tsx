@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {Lock} from 'lucide-react'
 import {ChevronDownIcon} from 'lucide-react'
 import {useEffect, useRef, useState} from 'react'
@@ -6,6 +5,7 @@ import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /** `narrowed`: something in the section is shown to fewer people than the rest of the profile. */
 type FormSection = {id: string; title: string; narrowed?: boolean}
@@ -151,7 +151,7 @@ export function ProfileFormNav(props: {className?: string; root?: string}) {
   if (sections.length === 0) return null
 
   return (
-    <nav className={clsx('flex flex-col gap-0.5', className)} aria-label="Form sections">
+    <nav className={cn('flex flex-col gap-0.5', className)} aria-label="Form sections">
       {sections.map(({id, title, narrowed}) => {
         const isActive = id === activeId
         return (
@@ -160,17 +160,17 @@ export function ProfileFormNav(props: {className?: string; root?: string}) {
             type="button"
             onClick={() => goTo(id)}
             aria-current={isActive ? 'true' : undefined}
-            className={clsx(
-              'flex items-center justify-between gap-2 border-l-2 py-1.5 pl-3 text-left text-sm transition-colors',
+            className={cn(
+              'flex items-center justify-between gap-2 border-l-2 py-1.5 pl-3 text-left text-small transition-colors',
               isActive
-                ? 'border-primary-500 text-ink-1000'
-                : 'border-canvas-300 text-ink-500 hover:border-primary-400 hover:text-ink-800',
+                ? 'border-accent text-fg'
+                : 'border-line text-fg-subtle hover:border-accent hover:text-fg',
             )}
           >
             {title}
             {narrowed && (
               <Lock
-                className="h-3 w-3 shrink-0"
+                className="size-icon-xs shrink-0"
                 aria-label={t(
                   'profile.audience.section_narrowed',
                   'Something here is shown to fewer people',
@@ -238,8 +238,8 @@ export function ProfileFormSectionBar(props: {className?: string; root?: string}
           browser, so one rule covers both. */}
       <div
         ref={barRef}
-        className={clsx(
-          'bg-canvas-100/95 border-canvas-300 sticky top-0 z-20 -mx-6 border-b px-6 pt-(--tnh) backdrop-blur-sm',
+        className={cn(
+          'bg-page/95 border-line sticky top-0 z-20 -mx-6 border-b px-6 pt-(--tnh) backdrop-blur-sm',
           className,
         )}
       >
@@ -249,20 +249,17 @@ export function ProfileFormSectionBar(props: {className?: string; root?: string}
           aria-haspopup="dialog"
           className="flex w-full items-center gap-3 py-3 text-left"
         >
-          <span className="text-ink-400 font-dm-sans tabular-nums" style={{fontSize: '11px'}}>
+          <span className="text-caption text-fg-subtle font-dm-sans tabular-nums">
             {activeIndex + 1}/{sections.length}
           </span>
-          <span className="text-ink-900 min-w-0 flex-1 truncate text-sm">{active?.title}</span>
-          <ChevronDownIcon className="text-ink-500 h-4 w-4 flex-none" />
+          <span className="text-fg min-w-0 flex-1 truncate text-small">{active?.title}</span>
+          <ChevronDownIcon className="text-fg-subtle size-icon-sm flex-none" />
         </button>
       </div>
 
       <Modal open={open} setOpen={setOpen}>
         <Col className={MODAL_CLASS}>
-          <div
-            className="text-ink-400 font-dm-sans mb-2 uppercase"
-            style={{fontSize: '10px', letterSpacing: '0.18em'}}
-          >
+          <div className="microcaps text-fg-subtle font-dm-sans mb-2 uppercase">
             {t('profile.form.sections', 'Sections')}
           </div>
           {/* Eighteen rows are taller than the panel, so the list scrolls inside it rather than
@@ -279,12 +276,12 @@ export function ProfileFormSectionBar(props: {className?: string; root?: string}
                   setOpen(false)
                 }}
                 aria-current={id === activeId ? 'true' : undefined}
-                className={clsx(
-                  'border-canvas-200 flex w-full items-center gap-3 border-b py-3 text-left text-sm last:border-b-0',
-                  id === activeId ? 'text-primary-700' : 'text-ink-700',
+                className={cn(
+                  'border-line flex w-full items-center gap-3 border-b py-3 text-left text-small last:border-b-0',
+                  id === activeId ? 'text-accent-fg' : 'text-fg-muted',
                 )}
               >
-                <Row className="text-ink-400 w-6 flex-none tabular-nums" style={{fontSize: '11px'}}>
+                <Row className="text-caption text-fg-subtle w-6 flex-none tabular-nums">
                   {i + 1}
                 </Row>
                 {title}

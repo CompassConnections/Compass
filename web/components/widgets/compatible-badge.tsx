@@ -1,11 +1,11 @@
 import {CheckBadgeIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {CompatibilityScore} from 'common/profiles/compatibility-score'
 import {formatPercent} from 'common/util/format'
 import {clamp} from 'lodash'
 import {Row} from 'web/components/layout/row'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The likely range of a score, as whole percentages, or nothing for a row precomputed before the
@@ -104,8 +104,8 @@ export const CompatibleBadge = (props: {compatibility: CompatibilityScore; class
   const tooltip = useCompatibilityTooltip(compatibility)
   return (
     <Tooltip text={tooltip}>
-      <Row className={clsx('items-center gap-1 text-sm font-semibold', className)}>
-        <CheckBadgeIcon className="h-4 w-4" />
+      <Row className={cn('items-center gap-1 text-small font-semibold', className)}>
+        <CheckBadgeIcon className="size-icon-sm" />
         {formatPercent(compatibility.score ?? 0)}{' '}
       </Row>
     </Tooltip>
@@ -151,29 +151,26 @@ export const CompatibilityScoreBar = (props: {
       <Wrapper
         type={onClick ? 'button' : undefined}
         onClick={onClick}
-        className={clsx(
+        className={cn(
           'w-full text-left',
           onClick &&
-            'rounded-xs hover:opacity-90 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',
+            'rounded-detail hover:opacity-90 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
           className,
         )}
         data-testid="compatibility-score-bar"
       >
         <Row className="items-baseline justify-between gap-3">
           {!hideLabel && (
-            <span
-              className="text-ink-400 font-dm-sans uppercase"
-              style={{fontSize: '10px', letterSpacing: '0.18em'}}
-            >
+            <span className="microcaps text-fg-subtle font-dm-sans uppercase">
               {label ?? t('compatibility.label', 'Compatibility')}
             </span>
           )}
           <Row className="items-baseline gap-2">
             <span
-              className={clsx(
+              className={cn(
                 'tabular-nums',
-                compact ? 'text-sm font-medium' : 'font-heading',
-                low ? 'text-red-600' : compact ? 'text-ink-700' : 'text-primary-900',
+                compact ? 'text-small font-medium' : 'font-heading',
+                low ? 'text-danger-fg' : compact ? 'text-fg-muted' : 'text-fg',
               )}
               style={compact ? undefined : {fontSize: '26px', lineHeight: 1}}
             >
@@ -182,7 +179,7 @@ export const CompatibilityScoreBar = (props: {
             {/* The range beside the figure, in muted ink so the headline stays the headline. */}
             {range && (
               <span
-                className="text-ink-500 tabular-nums text-xs"
+                className="text-fg-subtle tabular-nums text-caption"
                 data-testid="compatibility-score-range"
               >
                 {range.low}–{range.high}%
@@ -198,36 +195,36 @@ export const CompatibilityScoreBar = (props: {
              to the lower bound (the part the pair has almost surely earned); from there to the upper
              bound the range is one uniform band either side of the dot. */
           <div
-            className={clsx('relative w-full', compact ? 'mt-1 h-3' : 'mt-2 h-4')}
+            className={cn('relative w-full', compact ? 'mt-1 h-3' : 'mt-2 h-4')}
             data-testid="compatibility-score-interval"
             aria-hidden
           >
-            <div className="bg-canvas-300 absolute inset-x-0 top-1/2 h-px -translate-y-1/2" />
+            <div className="bg-surface-sunken absolute inset-x-0 top-1/2 h-px -translate-y-1/2" />
             <div
-              className={clsx(
+              className={cn(
                 'absolute top-1/2 -translate-y-1/2 rounded-full',
                 compact ? 'h-1' : 'h-1.5',
                 low
                   ? compact
-                    ? 'bg-red-500/20'
-                    : 'bg-red-500/30'
+                    ? 'bg-danger/20'
+                    : 'bg-danger/30'
                   : compact
-                    ? 'bg-primary-500/20'
-                    : 'bg-primary-500/30',
+                    ? 'bg-accent/20'
+                    : 'bg-accent/30',
               )}
               style={{left: `${range.low}%`, width: `${range.high - range.low}%`}}
             />
             <div
-              className={clsx(
+              className={cn(
                 'absolute left-0 top-1/2 -translate-y-1/2 rounded-full transition-[width] duration-500',
                 compact ? 'h-0.5' : 'h-1',
                 low
                   ? compact
-                    ? 'bg-red-500/60'
-                    : 'bg-red-500'
+                    ? 'bg-danger/60'
+                    : 'bg-danger'
                   : compact
-                    ? 'bg-primary-500/60'
-                    : 'bg-primary-500',
+                    ? 'bg-accent/60'
+                    : 'bg-accent',
               )}
               style={{width: `${range.low}%`}}
             />
@@ -235,24 +232,18 @@ export const CompatibilityScoreBar = (props: {
               [range.low, range.high].map((edge, i) => (
                 <div
                   key={i}
-                  className={clsx(
+                  className={cn(
                     'absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full',
-                    low ? 'bg-red-600' : 'bg-primary-600',
+                    low ? 'bg-danger' : 'bg-accent',
                   )}
                   style={{left: `${edge}%`}}
                 />
               ))}
             <div
-              className={clsx(
-                'ring-canvas-50 absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 transition-[left] duration-500',
-                compact ? 'h-2 w-2' : 'h-3 w-3',
-                low
-                  ? compact
-                    ? 'bg-red-500'
-                    : 'bg-red-600'
-                  : compact
-                    ? 'bg-primary-500'
-                    : 'bg-primary-600',
+              className={cn(
+                'ring-surface absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 transition-[left] duration-500',
+                compact ? 'size-2' : 'size-icon-xs',
+                low ? (compact ? 'bg-danger' : 'bg-danger') : compact ? 'bg-accent' : 'bg-accent',
               )}
               style={{left: `${score * 100}%`}}
             />
@@ -260,21 +251,21 @@ export const CompatibilityScoreBar = (props: {
         ) : (
           // Rows precomputed before the range existed have no interval to draw yet.
           <div
-            className={clsx(
-              'bg-canvas-200 w-full overflow-hidden rounded-full',
+            className={cn(
+              'bg-surface-sunken w-full overflow-hidden rounded-full',
               compact ? 'mt-1 h-0.5' : 'mt-2 h-1.5',
             )}
           >
             <div
-              className={clsx(
+              className={cn(
                 'h-full rounded-full transition-[width] duration-500',
                 low
                   ? compact
-                    ? 'bg-red-500/60'
-                    : 'bg-red-500'
+                    ? 'bg-danger/60'
+                    : 'bg-danger'
                   : compact
-                    ? 'bg-primary-500/60'
-                    : 'bg-primary-500',
+                    ? 'bg-accent/60'
+                    : 'bg-accent',
               )}
               style={{width: `${score * 100}%`}}
             />
@@ -306,7 +297,7 @@ export const CompatibilityRing = (props: {
   return (
     <Tooltip text={tooltip}>
       <div
-        className={clsx('relative shrink-0', className)}
+        className={cn('relative shrink-0', className)}
         style={{width: sizePx, height: sizePx}}
         data-testid="compatibility-ring"
       >
@@ -318,7 +309,7 @@ export const CompatibilityRing = (props: {
             fill="none"
             stroke="currentColor"
             strokeWidth={strokeWidth}
-            className="text-canvas-300"
+            className="text-fg-inverse"
           />
           {/* Likely range as a faint arc under the solid one, from `low` round to `high`: the dash
               is the band's length and the negative offset walks its start round to `low`. */}
@@ -332,7 +323,7 @@ export const CompatibilityRing = (props: {
               strokeWidth={strokeWidth}
               strokeDasharray={`${((range.high - range.low) / 100) * circumference} ${circumference}`}
               strokeDashoffset={-(range.low / 100) * circumference}
-              className="text-primary-300/40"
+              className="text-accent/40"
             />
           )}
           <circle
@@ -345,15 +336,14 @@ export const CompatibilityRing = (props: {
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={circumference * (1 - score)}
-            // eslint-disable-next-line no-restricted-syntax -- decorative ring stroke, not text
-            className="text-primary-300 transition-[stroke-dashoffset] duration-500"
+            className="text-accent transition-[stroke-dashoffset] duration-500"
           />
         </svg>
         <span
-          className={clsx(
+          className={cn(
             // No `dark:` override — the ink scale already flips with the theme.
-            'absolute inset-0 grid place-items-center font-medium tabular-nums text-ink-600',
-            sizePx <= 30 ? 'text-[10px]' : sizePx <= 36 ? 'text-[11px]' : 'text-xs',
+            'absolute inset-0 grid place-items-center font-medium tabular-nums text-fg-muted',
+            sizePx <= 30 ? 'text-caption' : sizePx <= 36 ? 'text-caption' : 'text-caption',
           )}
         >
           {Math.round(score * 100)}

@@ -1,11 +1,11 @@
 import {Dialog, Transition} from '@headlessui/react'
 import {XMarkIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {Fragment, ReactNode, useEffect, useRef} from 'react'
 import {useOutsideDismiss} from 'web/hooks/use-outside-dismiss'
+import {cn} from 'web/lib/util/cn'
 
 export const MODAL_CLASS =
-  'items-center gap-4 rounded-xl bg-canvas-50 sm:px-8 px-4 pt-6 pb-2 text-ink-1000 h-[calc(100dvh-var(--hloss)-120px)] sm:h-[calc(95dvh-var(--hloss)-120px)] '
+  'items-center gap-4 rounded-card bg-surface sm:px-8 px-4 pt-6 pb-2 text-fg h-[calc(100dvh-var(--hloss)-120px)] sm:h-[calc(95dvh-var(--hloss)-120px)] '
 export const SCROLLABLE_MODAL_CLASS = 'overflow-auto!'
 
 // From https://tailwindui.com/components/application-ui/overlays/modals
@@ -47,7 +47,7 @@ export function Modal(props: {
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
-        className="text-ink-1000 relative z-50"
+        className="text-fg relative z-50"
         onClose={setOpen ?? (() => {})}
         // prevent modal from re-opening from bubbled event if Modal is child of the open button
         onClick={(e: any) => e.stopPropagation()}
@@ -63,7 +63,7 @@ export function Modal(props: {
         >
           {/* background cover */}
           <div
-            className="bg-canvas-100/60 fixed inset-0 backdrop-blur-lg"
+            className="bg-page/60 fixed inset-0 backdrop-blur-lg"
             // Real blur rather than a heavier tint: a flat scrim just dims the page, while
             // defocusing it pushes it behind the dialog and makes the modal the only thing
             // the eye can resolve. The tint drops from /75 so the blur is actually visible
@@ -81,9 +81,9 @@ export function Modal(props: {
           leaveTo="opacity-0 sm:scale-95"
         >
           <div className="fixed inset-0 overflow-y-auto pt-20 sm:p-0" {...overlayProps}>
-            <div className={clsx('flex min-h-full items-end justify-center', positionClass)}>
+            <div className={cn('flex min-h-full items-end justify-center', positionClass)}>
               <div
-                className={clsx(
+                className={cn(
                   'relative w-full transform transition-all',
                   'lg:mx-6 lg:my-8 mb-(--bnh)',
                   'max-h-[90vh] min-h-[60vh]', // 👈 add this
@@ -98,12 +98,12 @@ export function Modal(props: {
                 {setOpen && (
                   <button
                     onClick={() => setOpen(false)}
-                    className={clsx(
-                      'text-ink-700 bottom-50 hover:text-primary-700 focus:text-primary-700 absolute -top-4 right-4 -translate-y-full cursor-pointer outline-hidden sm:right-0',
+                    className={cn(
+                      'text-fg-muted hover:text-accent-fg focus:text-accent-fg absolute -top-4 right-4 -translate-y-full cursor-pointer outline-hidden sm:right-0',
                       position === 'top' && 'sm:-bottom-4 sm:top-auto sm:translate-y-full',
                     )}
                   >
-                    <XMarkIcon className="h-8 w-8" />
+                    <XMarkIcon className="size-8" />
                     <div className="sr-only">Close</div>
                   </button>
                 )}

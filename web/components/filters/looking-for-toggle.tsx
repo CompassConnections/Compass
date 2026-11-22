@@ -1,8 +1,8 @@
 import {CheckIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {Profile} from 'common/profiles/profile'
 import {Row} from 'web/components/layout/row'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function LookingForToggle(props: {
   setLookingForFilters: (checked: boolean) => void
@@ -26,12 +26,12 @@ export function LookingForToggle(props: {
   return (
     <Row className="w-full">
       <label
-        className={clsx(
-          'group relative flex w-full cursor-pointer select-none items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-sm transition-all duration-150',
-          'focus-within:ring-2 focus-within:ring-primary-400 focus-within:ring-offset-1 focus-within:ring-offset-canvas-50',
+        className={cn(
+          'group relative flex w-full cursor-pointer select-none items-center justify-between gap-2 rounded-field border px-3.5 py-2.5 text-small transition-all duration-150',
+          'focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-1 focus-within:ring-offset-surface',
           checked
-            ? 'border-cta bg-cta/10 text-cta'
-            : 'border-canvas-300 bg-canvas-0 text-ink-600 hover:border-primary-400 hover:text-primary-700',
+            ? 'border-primary bg-primary/10 text-accent-fg'
+            : 'border-line bg-surface text-fg-muted hover:border-accent hover:text-accent-fg',
         )}
       >
         <input
@@ -42,9 +42,9 @@ export function LookingForToggle(props: {
         />
         <span className="font-medium">{label}</span>
         {checked ? (
-          <CheckIcon className="h-4 w-4 shrink-0" strokeWidth={3} />
+          <CheckIcon className="size-icon-sm shrink-0" strokeWidth={3} />
         ) : (
-          <span className="text-xs text-ink-400 whitespace-nowrap">
+          <span className="text-caption text-fg-subtle whitespace-nowrap">
             {t('filter.looking_for_toggle.apply', 'Apply')}
           </span>
         )}

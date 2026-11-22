@@ -1,5 +1,4 @@
 import {HeartIcon, SpeakerWaveIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
 import {SHARE_VIDEO_AVAILABLE, SHARE_VIDEO_FILE} from 'common/share/prompt'
 import Link from 'next/link'
@@ -18,6 +17,7 @@ import {
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * Always the deployed site, on every platform. At ~50 MB the file is kept out of the app bundle (see
@@ -75,8 +75,8 @@ export function ShareAskVideo(props: {autoPlay?: boolean; className?: string}) {
 
   return (
     <div
-      className={clsx(
-        'bg-canvas-100 relative mx-auto h-[min(60dvh,640px)] w-auto overflow-hidden rounded-xl',
+      className={cn(
+        'bg-page relative mx-auto h-[min(60dvh,640px)] w-auto overflow-hidden rounded-card',
         className,
       )}
       style={{aspectRatio: `${PICTURE.width} / ${PICTURE.height}`}}
@@ -104,9 +104,9 @@ export function ShareAskVideo(props: {autoPlay?: boolean; className?: string}) {
         <button
           type="button"
           onClick={playWithSound}
-          className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-black/60 px-4 py-2 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-black/75"
+          className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-black/60 px-4 py-2 text-small font-semibold text-fg-inverse backdrop-blur-xs transition-colors hover:bg-black/75"
         >
-          <SpeakerWaveIcon className="h-4 w-4" aria-hidden="true" />
+          <SpeakerWaveIcon className="size-icon-sm" aria-hidden="true" />
           {t('share_prompt.tap_for_sound', 'Tap for sound')}
         </button>
       )}
@@ -128,7 +128,7 @@ export function FounderProfileLink(props: {source: 'prompt' | 'referrals'; onAct
   return (
     <Link
       href={`/${FOUNDER_USERNAME}`}
-      className="hover:bg-canvas-50 flex items-center gap-3 self-start rounded-xl px-2 py-1.5 transition-colors"
+      className="hover:bg-surface flex items-center gap-3 self-start rounded-card px-2 py-1.5 transition-colors"
       onClick={() => {
         track('share prompt founder profile', {source})
         onAction?.()
@@ -136,8 +136,8 @@ export function FounderProfileLink(props: {source: 'prompt' | 'referrals'; onAct
     >
       <Avatar username={FOUNDER_USERNAME} avatarUrl={data?.user?.avatarUrl} size="md" noLink />
       <div className="min-w-0">
-        <div className="text-ink-900 text-sm font-semibold">{data?.user?.name ?? 'Martin'}</div>
-        <div className="text-ink-500 text-sm">
+        <div className="text-fg text-small font-semibold">{data?.user?.name ?? 'Martin'}</div>
+        <div className="text-fg-subtle text-small">
           {t('share_prompt.founder_contact', 'Questions or ideas? Message me on my profile')}
         </div>
       </div>
@@ -158,7 +158,7 @@ export function ShareAskActions(props: {source: 'prompt' | 'referrals'; onAction
     : `${DEPLOYED_WEB_URL}/`
   return (
     <div
-      className={clsx(
+      className={cn(
         'flex flex-wrap items-center gap-3',
         source === 'prompt' ? 'justify-center' : 'justify-start',
       )}
@@ -176,13 +176,13 @@ export function ShareAskActions(props: {source: 'prompt' | 'referrals'; onAction
       )}
       <Link
         href="/support"
-        className={clsx(buttonClass('md', 'gray-outline'), 'gap-2 rounded-xl py-2.5')}
+        className={cn(buttonClass('md', 'secondary'), 'gap-2 rounded-card py-2.5')}
         onClick={() => {
           track('share prompt donate', {source})
           onAction?.()
         }}
       >
-        <HeartIcon className="h-[1.05rem] w-[1.05rem]" aria-hidden="true" />
+        <HeartIcon className="size-icon-sm" aria-hidden="true" />
         {t('share_prompt.donate', 'Donate')}
       </Link>
     </div>
@@ -211,8 +211,8 @@ export function SharePrompts() {
       }}
       size="md"
     >
-      <Col className="bg-canvas-0 max-h-[90dvh] gap-5 overflow-auto rounded-2xl p-5 sm:p-8">
-        <div className="text-ink-900 text-center text-xl font-semibold">
+      <Col className="bg-surface max-h-[90dvh] gap-5 overflow-auto rounded-card p-5 sm:p-8">
+        <div className="text-fg text-center text-lead font-semibold">
           {t('share_prompt.title', "Let's grow Compass together")}
         </div>
         {open && <ShareAskVideo autoPlay />}
@@ -220,7 +220,7 @@ export function SharePrompts() {
         <ShareAskActions source="prompt" onAction={close} />
         <button
           type="button"
-          className="text-ink-500 hover:text-ink-700 self-center text-sm"
+          className="text-fg-subtle hover:text-fg-muted self-center text-small"
           onClick={() => {
             track('share prompt dismissed')
             close()

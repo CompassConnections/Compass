@@ -1,7 +1,7 @@
-import clsx from 'clsx'
 import {ButtonHTMLAttributes, ReactNode} from 'react'
 import {FcGoogle} from 'react-icons/fc'
 import {Row} from 'web/components/layout/row'
+import {cn} from 'web/lib/util/cn'
 import {startSignup} from 'web/lib/util/signup'
 
 import {Col} from '../layout/col'
@@ -24,7 +24,7 @@ import {Button} from './button'
  * Google is happy either way round: their branding permits the full-colour G on both a light and a
  * dark button, and these two fills are in substance their light and dark themes.
  */
-const SOCIAL_BUTTON_CLASSES = clsx(
+const SOCIAL_BUTTON_CLASSES = cn(
   // gap 10px: Apple's rendered button puts about a quarter of the control's height between mark and
   // label. `h-12` (48px) is the height `AuthSubmitButton` uses too, so the three sign-in buttons read
   // as one set — and it clears Apple's 44px floor.
@@ -39,12 +39,12 @@ const SOCIAL_BUTTON_CLASSES = clsx(
   //
   // `leading-none` because Tailwind's arbitrary font sizes do not carry a line-height, and the height
   // is set by `h-12`, not by the text.
-  'rounded-xl text-[15px] leading-none font-bold',
-  'bg-black text-white border border-black',
+  'rounded-card text-body leading-none font-bold',
+  'bg-black text-fg-inverse border border-black',
   'dark:bg-white dark:text-black dark:border-white',
   'transition-colors duration-150',
-  'hover:bg-neutral-900 dark:hover:bg-neutral-100',
-  'focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500',
+  'hover:bg-surface-inverse dark:hover:bg-surface-sunken',
+  'focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-focus',
   'disabled:opacity-70 disabled:cursor-not-allowed',
 )
 
@@ -60,7 +60,7 @@ export const SidebarSignUpButton = (props: {className?: string}) => {
   const {className} = props
 
   return (
-    <Col className={clsx('mt-4', className)}>
+    <Col className={cn('mt-4', className)}>
       <Button size="xl" onClick={startSignup} className="w-full">
         Sign up
       </Button>
@@ -72,7 +72,7 @@ export const GoogleSignInButton = (props: {onClick: () => any}) => {
   return (
     <Button
       onClick={props.onClick}
-      color={'gradient-pink'}
+      color={'secondary'}
       size={'lg'}
       className=" whitespace-nowrap  shadow-xs outline-2 "
     >
@@ -124,7 +124,7 @@ export function GoogleButton({
       {/* Sized to sit level with `AppleMark` beside it — the G is square where the Apple mark is
           taller than it is wide, so matching optically rather than numerically. Boxed in white so
           the G's own white counters stay legible on the black fill. */}
-      <FcGoogle className="w-4 h-4 rounded-full bg-white" />
+      <FcGoogle className="size-icon-sm rounded-full bg-white" />
       {isLoading ? 'Loading...' : (label ?? 'Sign in with Google')}
       {badge}
     </button>
@@ -218,7 +218,7 @@ export function AppleButton({
           our mark is 0.340 of the control's height and theirs is 0.341, so this was never the part
           that was off. The lockup read small because the *label* was undersized at 0.302 against
           their 0.386, which is what dragged the whole thing down. */}
-      <AppleMark className="h-[15px] w-[11.84px]" />
+      <AppleMark className="h-4 w-3" />
       {isLoading ? 'Loading...' : (label ?? 'Sign in with Apple')}
       {badge}
     </button>

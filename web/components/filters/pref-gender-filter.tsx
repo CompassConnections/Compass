@@ -1,10 +1,10 @@
-import clsx from 'clsx'
 import {GENDERS_PLURAL} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {Gender} from 'common/gender'
 import {Row} from 'web/components/layout/row'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import GenderIcon from '../gender-icon'
 
@@ -19,7 +19,7 @@ export function PrefGenderFilterText(props: {
     return (
       <span>
         <span className="">{t('filter.gender.they_seek', 'Gender they seek')}: </span>
-        <span className={clsx('text-semibold capitalize sm:normal-case', highlightedClass)}>
+        <span className={cn('text-semibold capitalize sm:normal-case', highlightedClass)}>
           {t('filter.any', 'any')}
         </span>
       </span>
@@ -29,7 +29,7 @@ export function PrefGenderFilterText(props: {
     <Row className="items-center gap-0.5 font-semibold">
       <span className="">{t('filter.gender.they_seek', 'Gender they seek')}: </span>
       {pref_gender.map((gender) => {
-        return <GenderIcon key={gender} gender={gender} className={clsx('h-4 w-4')} hasColor />
+        return <GenderIcon key={gender} gender={gender} className={cn('size-icon-sm')} hasColor />
       })}
     </Row>
   )

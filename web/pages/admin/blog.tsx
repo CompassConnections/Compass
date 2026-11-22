@@ -1,5 +1,4 @@
 import {JSONContent} from '@tiptap/core'
-import clsx from 'clsx'
 import {
   AdminBlogPost,
   BLOG_POST_STATUS_LABELS,
@@ -26,6 +25,7 @@ import {Input} from 'web/components/widgets/input'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {api} from 'web/lib/api'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The blog desk. Write a post, edit it, publish it, announce it, take it down.
@@ -59,26 +59,26 @@ export default function AdminBlog() {
   return (
     <PageBase className="col-span-10 p-2 sm:pt-0">
       <NoSEO />
-      <Col className="text-ink-900 mx-4 my-4 gap-8">
+      <Col className="text-fg mx-4 my-4 gap-8">
         <Col className="gap-1">
           <Row className="items-baseline gap-3">
-            <div className="text-primary-700 text-2xl">Blog</div>
-            <div className="text-ink-500 text-sm">
+            <div className="text-accent-fg text-title">Blog</div>
+            <div className="text-fg-subtle text-small">
               {posts.length} post{posts.length === 1 ? '' : 's'}
             </div>
             <a
-              className="text-ink-500 text-xs underline"
+              className="text-fg-subtle text-caption underline"
               href="/blog"
               target="_blank"
               rel="noreferrer"
             >
               view /blog
             </a>
-            <button className="text-ink-500 text-xs underline" onClick={refresh}>
+            <button className="text-fg-subtle text-caption underline" onClick={refresh}>
               refresh
             </button>
           </Row>
-          <div className="text-ink-500 max-w-3xl text-sm">
+          <div className="text-fg-subtle max-w-3xl text-small">
             Two things here cannot be taken back, so both are one-way in the UI as well as in the
             API: the <strong>slug</strong> freezes the moment a post is first published, because it
             is in every link anyone has shared by then; and the <strong>announcement</strong> is
@@ -94,11 +94,11 @@ export default function AdminBlog() {
           return (
             <Col key={status} className="gap-3">
               <div>
-                <div className="text-ink-900 text-lg font-semibold">
+                <div className="text-fg text-lead font-semibold">
                   {BLOG_POST_STATUS_LABELS[status]}{' '}
-                  <span className="text-ink-500 text-sm font-normal">({rows.length})</span>
+                  <span className="text-fg-subtle text-small font-normal">({rows.length})</span>
                 </div>
-                <div className="text-ink-500 text-sm">{GROUP_NOTE[status]}</div>
+                <div className="text-fg-subtle text-small">{GROUP_NOTE[status]}</div>
               </div>
               {rows.map((p) => (
                 <PostRow key={p.id} post={p} onChanged={refresh} />
@@ -170,7 +170,7 @@ function NewPostForm({onCreated}: {onCreated: () => void}) {
   if (!open) {
     return (
       <div>
-        <Button color="indigo" size="sm" onClick={() => setOpen(true)}>
+        <Button color="primary" size="sm" onClick={() => setOpen(true)}>
           Write a post
         </Button>
       </div>
@@ -178,8 +178,8 @@ function NewPostForm({onCreated}: {onCreated: () => void}) {
   }
 
   return (
-    <Col className="border-canvas-200 gap-3 rounded-lg border p-3">
-      <div className="text-ink-900 font-semibold">New post</div>
+    <Col className="border-line gap-3 rounded-field border p-3">
+      <div className="text-fg font-semibold">New post</div>
 
       <Input
         className="w-full"
@@ -194,7 +194,7 @@ function NewPostForm({onCreated}: {onCreated: () => void}) {
 
       <Col className="gap-1">
         <Input
-          className="w-full font-mono text-sm"
+          className="w-full font-mono text-small"
           placeholder="url-slug"
           value={slug}
           onChange={(e) => {
@@ -202,7 +202,7 @@ function NewPostForm({onCreated}: {onCreated: () => void}) {
             setSlug(e.target.value)
           }}
         />
-        <div className="text-ink-500 text-xs">
+        <div className="text-fg-subtle text-caption">
           compassmeet.com/blog/<span className="font-mono">{slug || '…'}</span> — fixed for good
           once this post is published.
         </div>
@@ -223,18 +223,18 @@ function NewPostForm({onCreated}: {onCreated: () => void}) {
         onChange={(e) => setCoverImageUrl(e.target.value)}
       />
 
-      <div className="border-canvas-200 rounded-lg border">
+      <div className="border-line rounded-field border">
         <TextEditor editor={editor} toolbar="full" />
       </div>
 
       <Row className="items-center gap-3">
-        <Button color="indigo" size="xs" disabled={!!error || busy} onClick={create}>
+        <Button color="primary" size="xs" disabled={!!error || busy} onClick={create}>
           Create draft
         </Button>
-        <Button color="gray-outline" size="xs" onClick={() => setOpen(false)}>
+        <Button color="secondary" size="xs" onClick={() => setOpen(false)}>
           Cancel
         </Button>
-        {error && <span className="text-ink-500 text-xs">{error.replace(/_/g, ' ')}</span>}
+        {error && <span className="text-fg-subtle text-caption">{error.replace(/_/g, ' ')}</span>}
       </Row>
     </Col>
   )
@@ -327,21 +327,21 @@ function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => vo
 
   return (
     <div
-      className={clsx(
-        'border-canvas-200 rounded-lg border p-3',
+      className={cn(
+        'border-line rounded-field border p-3',
         p.status === 'archived' && 'opacity-60',
       )}
     >
       <Row className="items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold">{p.title}</div>
-          <div className="text-ink-500 truncate text-sm">
+          <div className="text-fg-subtle truncate text-small">
             <span className="font-mono">/blog/{p.slug}</span>
             {p.publishedTime ? ` · ${formatBlogDate(p.publishedTime)}` : ' · not published'}
             {` · ${p.readingMinutes} min`}
             {p.author ? ` · ${p.author.name}` : ''}
           </div>
-          <div className="text-ink-400 mt-0.5 text-xs">
+          <div className="text-fg-subtle mt-0.5 text-caption">
             {p.notifiedTime
               ? `Everyone was notified on ${formatBlogDate(p.notifiedTime)}`
               : 'Nobody has been notified yet'}
@@ -349,13 +349,16 @@ function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => vo
         </div>
         <Row className="shrink-0 gap-2">
           {p.status === 'published' && (
-            <a className="text-primary-700 self-center text-xs underline" href={`/blog/${p.slug}`}>
+            <a
+              className="text-accent-fg self-center text-caption underline"
+              href={`/blog/${p.slug}`}
+            >
               open
             </a>
           )}
           {p.status === 'published' ? (
             <Button
-              color="gray-outline"
+              color="secondary"
               size="xs"
               disabled={busy}
               onClick={() => patch({id: p.id, status: 'archived'}, 'Taken down')}
@@ -363,7 +366,7 @@ function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => vo
               Take down
             </Button>
           ) : null}
-          <Button color="gray-outline" size="xs" onClick={() => setExpanded(!expanded)}>
+          <Button color="secondary" size="xs" onClick={() => setExpanded(!expanded)}>
             {expanded ? 'Close' : 'Edit'}
           </Button>
         </Row>
@@ -381,13 +384,13 @@ function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => vo
 
           <Col className="gap-1">
             <Input
-              className="w-full font-mono text-sm"
+              className="w-full font-mono text-small"
               placeholder="url-slug"
               value={slug}
               disabled={slugLocked}
               onChange={(e) => setSlug(e.target.value)}
             />
-            <div className="text-ink-500 text-xs">
+            <div className="text-fg-subtle text-caption">
               {slugLocked
                 ? 'Fixed — this post has been published, so other people already have this link.'
                 : 'Editable until the first publish.'}
@@ -409,37 +412,39 @@ function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => vo
             onChange={(e) => setCoverImageUrl(e.target.value)}
           />
 
-          <div className="border-canvas-200 rounded-lg border">
+          <div className="border-line rounded-field border">
             <TextEditor editor={editor} toolbar="full" />
           </div>
 
           <Row className="items-center gap-3">
             <Button
-              color="indigo"
+              color="primary"
               size="xs"
               disabled={!!error || !fieldsDirty || busy}
               onClick={save}
             >
               Save
             </Button>
-            {error && <span className="text-ink-500 text-xs">{error.replace(/_/g, ' ')}</span>}
+            {error && (
+              <span className="text-fg-subtle text-caption">{error.replace(/_/g, ' ')}</span>
+            )}
           </Row>
 
           {p.status !== 'published' && (
-            <Col className="border-canvas-200 gap-2 rounded-lg border border-dashed p-3">
-              <div className="text-ink-900 text-sm font-semibold">
+            <Col className="border-line gap-2 rounded-field border border-dashed p-3">
+              <div className="text-fg text-small font-semibold">
                 {p.status === 'draft' ? 'Publish' : 'Put back up'}
               </div>
               {p.notifiedTime ? (
-                <div className="text-ink-500 text-sm">
+                <div className="text-fg-subtle text-small">
                   Everyone was already notified about this post, so publishing it again is silent.
                 </div>
               ) : (
                 <>
-                  <div className="text-ink-500 text-sm">
+                  <div className="text-fg-subtle text-small">
                     Everyone gets one in-app notification titled{' '}
-                    <span className="text-ink-900">“{p.title}”</span>, linking to /blog/{p.slug}.
-                    Write the message below — leave it empty to publish without notifying anyone.
+                    <span className="text-fg">“{p.title}”</span>, linking to /blog/{p.slug}. Write
+                    the message below — leave it empty to publish without notifying anyone.
                   </div>
                   <ExpandingInput
                     className="w-full"
@@ -449,18 +454,23 @@ function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => vo
                     maxLength={MAX_BLOG_NOTIFICATION_LENGTH}
                     rows={3}
                   />
-                  <div className="text-ink-400 text-xs">
+                  <div className="text-fg-subtle text-caption">
                     {notificationText.trim().length}/{MAX_BLOG_NOTIFICATION_LENGTH} · sent once, to
                     everyone, and it cannot be unsent.
                   </div>
                 </>
               )}
               <Row className="items-center gap-3">
-                <Button color="green" size="xs" disabled={busy || fieldsDirty} onClick={publish}>
+                <Button
+                  color="secondary"
+                  size="xs"
+                  disabled={busy || fieldsDirty}
+                  onClick={publish}
+                >
                   {notificationText.trim() ? 'Publish and notify everyone' : 'Publish quietly'}
                 </Button>
                 {fieldsDirty && (
-                  <span className="text-ink-500 text-xs">Save your edits first.</span>
+                  <span className="text-fg-subtle text-caption">Save your edits first.</span>
                 )}
               </Row>
             </Col>

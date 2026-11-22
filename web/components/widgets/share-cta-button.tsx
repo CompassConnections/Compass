@@ -1,6 +1,6 @@
 import {CheckIcon, ShareIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {useState} from 'react'
+import {cn} from 'web/lib/util/cn'
 import {copyToClipboard} from 'web/lib/util/copy'
 import {nativeShare} from 'web/lib/util/share'
 
@@ -9,11 +9,11 @@ import {nativeShare} from 'web/lib/util/share'
  * `PopoverButton` rather than a bare `<button>`, so the two must read as the same control without being
  * the same element.
  */
-export const SHARE_CTA_BUTTON_CLASS = clsx(
-  'inline-flex items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold',
+export const SHARE_CTA_BUTTON_CLASS = cn(
+  'inline-flex items-center gap-2 rounded-card border px-5 py-2.5 text-small font-semibold',
   'transition-all duration-200 ease-out',
-  'bg-cta text-white border-cta hover:bg-cta-hover',
-  'shadow-[0_6px_20px_-6px_rgba(193,127,62,0.6)]',
+  'bg-primary text-fg-on-primary border-primary hover:bg-primary-hover',
+  '',
 )
 
 /**
@@ -48,11 +48,11 @@ export function ShareCTAButton(props: {
   }
 
   return (
-    <button type="button" onClick={onClick} className={clsx(SHARE_CTA_BUTTON_CLASS, className)}>
+    <button type="button" onClick={onClick} className={cn(SHARE_CTA_BUTTON_CLASS, className)}>
       {copied ? (
-        <CheckIcon className="h-[1.05rem] w-[1.05rem]" strokeWidth={2.5} aria-hidden="true" />
+        <CheckIcon className="size-icon-sm" strokeWidth={2.5} aria-hidden="true" />
       ) : (
-        <ShareIcon className="h-[1.05rem] w-[1.05rem]" strokeWidth={2} aria-hidden="true" />
+        <ShareIcon className="size-icon-sm" strokeWidth={2} aria-hidden="true" />
       )}
       {copied ? copiedLabel : label}
     </button>

@@ -1,6 +1,5 @@
 import {ArrowRightIcon, CheckIcon, InformationCircleIcon} from '@heroicons/react/24/outline'
 import {UserGroupIcon, UserIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {QuestionWithStats} from 'common/api/types'
 import {Row as rowFor} from 'common/supabase/utils'
 import {User} from 'common/user'
@@ -21,6 +20,7 @@ import {Tooltip} from 'web/components/widgets/tooltip'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 
 export type CompatibilityAnswerSubmitType = Omit<
   rowFor<'compatibility_answers'>,
@@ -39,17 +39,17 @@ type ImportanceColorsType = {
 }
 
 export const IMPORTANCE_RADIO_COLORS: ImportanceColorsType = {
-  0: `bg-teal-700 ring-teal-200`,
-  1: `bg-teal-800 ring-teal-200`,
-  2: `bg-teal-900 ring-teal-300`,
-  3: `bg-teal-950 ring-teal-400`,
+  0: `bg-success ring-success`,
+  1: `bg-success ring-success`,
+  2: `bg-success-soft ring-success`,
+  3: `bg-success-soft ring-success`,
 }
 
 export const IMPORTANCE_DISPLAY_COLORS: ImportanceColorsType = {
-  0: `bg-stone-300 dark:bg-stone-600`,
-  1: `bg-yellow-500/20`,
-  2: `bg-yellow-500/50`,
-  3: `bg-yellow-400/80`,
+  0: `bg-surface-sunken dark:bg-surface-inverse`,
+  1: `bg-warning/20`,
+  2: `bg-warning/50`,
+  3: `bg-warning/80`,
 }
 
 export const submitCompatibilityAnswer = async (newAnswer: CompatibilityAnswerSubmitType) => {
@@ -174,20 +174,20 @@ export function AnswerCompatibilityQuestionContent(props: {
             <Row className="min-w-0 flex-1 items-center gap-2">
               {/* A bare "1 / 39" reads as a chore with no end in sight; the filling bar turns the
                   same number into something that visibly moves every time you answer one. */}
-              <div className="bg-canvas-200 h-1 min-w-0 flex-1 overflow-hidden rounded-full">
+              <div className="bg-surface-sunken h-1 min-w-0 flex-1 overflow-hidden rounded-full">
                 <div
-                  className="from-primary-400 to-primary-600 h-full rounded-full bg-linear-to-r transition-[width] duration-500 ease-out"
+                  className="from-accent to-accent h-full rounded-full bg-linear-to-r transition-[width] duration-500 ease-out"
                   style={{width: `${(((index ?? 0) + 1) / (total || 1)) * 100}%`}}
                 />
               </div>
-              <span className="text-ink-500 shrink-0 text-xs tabular-nums">
+              <span className="text-fg-subtle shrink-0 text-caption tabular-nums">
                 {index! + 1} / {total}
               </span>
             </Row>
           )}
           {sort && setSort ? (
             <CompatibilitySortWidget
-              className="shrink-0 text-sm sm:flex"
+              className="shrink-0 text-small sm:flex"
               sort={sort}
               setSort={setSort}
               user={user}
@@ -204,9 +204,9 @@ export function AnswerCompatibilityQuestionContent(props: {
             <button
               type="button"
               aria-label={hint}
-              className="text-ink-500 hover:text-ink-800 flex items-center transition-colors"
+              className="text-fg-subtle hover:text-fg flex items-center transition-colors"
             >
-              <InformationCircleIcon className="h-4 w-4" />
+              <InformationCircleIcon className="size-icon-sm" />
             </button>
           </Tooltip>
           {shortenedPopularity && (
@@ -217,27 +217,27 @@ export function AnswerCompatibilityQuestionContent(props: {
                 {count: String(shortenedPopularity)},
               )}
             >
-              <Row className="select-none items-center text-sm guidance">
+              <Row className="select-none items-center text-small guidance">
                 {shortenedPopularity}
-                <UserIcon className="h-4 w-4" />
+                <UserIcon className="size-icon-sm" />
               </Row>
             </Tooltip>
           )}
           <CommunityImportance percent={question.community_importance_percent} />
           {/* 16px to match the metadata icons it sits with, rather than the 20px a prompt row uses. */}
-          <PinQuestionButton questionId={question.id} iconClassName="h-4 w-4" />
+          <PinQuestionButton questionId={question.id} iconClassName="size-icon-sm" />
           {question.category && (
             <CompatibilityCategoryTag className="ml-auto" category={question.category} />
           )}
         </Row>
         <div
           data-testid="compatibility-question"
-          className="font-heading text-ink-900 mt-1 text-lg leading-snug sm:text-xl/7"
+          className="font-heading text-fg mt-1 text-lead leading-snug sm:text-lead/7"
         >
           {question.question}
         </div>
       </Col>
-      <Col className={clsx(SCROLLABLE_MODAL_CLASS, 'w-full gap-4 flex-1 min-h-0 pr-2')}>
+      <Col className={cn(SCROLLABLE_MODAL_CLASS, 'w-full gap-4 flex-1 min-h-0 pr-2')}>
         <AnswerMatrix
           options={optionOrder}
           choice={answer.multiple_choice}
@@ -250,18 +250,18 @@ export function AnswerCompatibilityQuestionContent(props: {
           setValue={(importance) => setAnswer({...answer, importance})}
         />
         <Col className="gap-2">
-          <span className="text-ink-600 text-sm">
+          <span className="text-fg-muted text-small">
             {t('answers.content.your_thoughts', 'Your thoughts (optional, but recommended)')}
           </span>
           {/* `!` because these fight the shared ExpandingInput's own utilities for the same
               properties, and same-specificity conflicts resolve by stylesheet order, not by the
-              order they are written here. Its `border-ink-300` is a cool grey (100/100/100 in dark)
+              order they are written here. Its `border-line` is a cool grey (100/100/100 in dark)
               — the one cold edge in a warm palette — and the typed text was inheriting the modal's
               pure-white ink-1000. This puts the field on the same warm border and softer off-white
               the answer cells above it use. */}
           <ExpandingInput
             className={
-              'text-ink-800 placeholder:text-ink-500 border-canvas-200! focus:border-primary-400! focus:ring-primary-500/25! w-full rounded-xl! py-2.5 leading-relaxed! focus:ring-2!'
+              'text-fg placeholder:text-fg-subtle border-line! focus:border-accent! focus:ring-focus/25! w-full rounded-card! py-2.5 leading-relaxed! focus:ring-2!'
             }
             data-testid="compatibility-question-thoughts"
             rows={2}
@@ -276,7 +276,7 @@ export function AnswerCompatibilityQuestionContent(props: {
           />
         </Col>
       </Col>
-      <Row className="border-canvas-200 w-full shrink-0 items-center justify-between gap-3 border-t pt-3">
+      <Row className="border-line w-full shrink-0 items-center justify-between gap-3 border-t pt-3">
         {noSkip ? (
           <div />
         ) : (
@@ -294,8 +294,8 @@ export function AnswerCompatibilityQuestionContent(props: {
                 })
                 .finally(() => setSkipLoading(false))
             }}
-            className={clsx(
-              'text-ink-500 disabled:text-ink-300 text-sm hover:underline disabled:cursor-not-allowed',
+            className={cn(
+              'text-fg-subtle disabled:text-fg-subtle text-small hover:underline disabled:cursor-not-allowed',
               skipLoading && 'animate-pulse',
             )}
           >
@@ -304,10 +304,12 @@ export function AnswerCompatibilityQuestionContent(props: {
         )}
         {/* The Next button was simply dead until all three parts were filled in, with nothing saying
             which one was missing. */}
-        {missing && <span className="text-ink-400 ml-auto text-xs sm:text-sm">{missing}</span>}
+        {missing && (
+          <span className="text-fg-subtle ml-auto text-caption sm:text-small">{missing}</span>
+        )}
         <Button
-          className={clsx('gap-2', !missing && 'ml-auto')}
-          color="cta"
+          className={cn('gap-2', !missing && 'ml-auto')}
+          color="primary"
           disabled={
             !multipleChoiceValid || !prefChoicesValid || !importanceValid || loading || skipLoading
           }
@@ -326,7 +328,7 @@ export function AnswerCompatibilityQuestionContent(props: {
           }}
         >
           {isLastQuestion ? t('answers.finish', 'Finish') : t('answers.next', 'Next')}
-          <ArrowRightIcon className="h-4 w-4" strokeWidth={2.5} />
+          <ArrowRightIcon className="size-icon-sm" strokeWidth={2.5} />
         </Button>
       </Row>
     </Col>
@@ -372,35 +374,36 @@ export const AnswerMatrix = (props: {
   )
 
   const headerClass = 'items-center gap-1.5 row-start-1 min-w-0 self-end pb-2'
-  const labelClass = 'font-dm-sans text-[10px] uppercase tracking-[0.14em] sm:text-[11px] truncate'
+  const labelClass =
+    'font-dm-sans text-caption uppercase tracking-[0.14em] sm:text-caption truncate'
   const cellClass =
-    'group flex min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2.5 text-left text-[13px] outline-hidden transition-all duration-150 focus-visible:ring-2 sm:text-sm'
+    'group flex min-w-0 items-center gap-2.5 rounded-card border px-2.5 py-2.5 text-left text-small outline-hidden transition-all duration-150 focus-visible:ring-2 sm:text-small'
   // Shape is what says single-choice vs multi-choice before any color does: a round radio on the
   // left, a hard-cornered checkbox on the right, both with a 2px edge so the empty state is clearly
   // a control waiting to be ticked rather than a faint outline.
   const markerClass =
-    'flex h-[18px] w-[18px] shrink-0 items-center justify-center border-2 transition-all'
+    'flex size-icon-sm shrink-0 items-center justify-center border-2 transition-all'
 
   return (
-    <div className="border-canvas-200 bg-canvas-100 rounded-2xl border p-2 sm:p-3">
+    <div className="border-line bg-page rounded-card border p-2 sm:p-3">
       <div className="grid grid-cols-2 items-stretch gap-x-2 gap-y-2 sm:gap-x-3">
         <Row
           id={mineHeaderId}
           data-testid="compatibility-question-your-answer"
-          className={clsx(headerClass, 'border-primary-500/40 col-start-1 border-b')}
+          className={cn('border-accent/40 col-start-1 border-b', headerClass)}
         >
-          <UserIcon className="text-primary-700 h-3.5 w-3.5 shrink-0" />
-          <span className={clsx(labelClass, 'text-primary-700')}>
+          <UserIcon className="text-accent-fg size-icon-xs shrink-0" />
+          <span className={cn('text-accent-fg', labelClass)}>
             {t('answers.preferred.your_answer', 'Your answer')}
           </span>
         </Row>
         <Row
           id={acceptHeaderId}
           data-testid="compatibility-answers-you-accept"
-          className={clsx(headerClass, 'col-start-2 border-b border-green-500/40')}
+          className={cn('col-start-2 border-b border-success/40', headerClass)}
         >
-          <UserGroupIcon className="h-3.5 w-3.5 shrink-0 text-green-500" />
-          <span className={clsx(labelClass, 'text-green-500')}>
+          <UserGroupIcon className="size-icon-xs shrink-0 text-success-fg" />
+          <span className={cn('text-success-fg', labelClass)}>
             {t('answers.matrix.you_accept', 'Accept from them')}
           </span>
           {/* "You'll accept" read as a second question about yourself. The label now names the
@@ -410,15 +413,15 @@ export const AnswerMatrix = (props: {
             <button
               type="button"
               aria-label={acceptHint}
-              className="text-ink-500 hover:text-ink-800 flex shrink-0 items-center transition-colors"
+              className="text-fg-subtle hover:text-fg flex shrink-0 items-center transition-colors"
             >
-              <InformationCircleIcon className="h-3.5 w-3.5" />
+              <InformationCircleIcon className="size-icon-xs" />
             </button>
           </Tooltip>
           <button
             type="button"
             onClick={() => setPrefChoices(allAccepted ? [] : options.map((_, i) => i))}
-            className="text-ink-500 hover:text-ink-800 ml-auto shrink-0 pl-1 text-[10px] uppercase tracking-wider underline-offset-2 hover:underline sm:text-[11px]"
+            className="text-fg-subtle hover:text-fg ml-auto shrink-0 pl-1 text-caption uppercase tracking-wider underline-offset-2 hover:underline sm:text-caption"
           >
             {allAccepted ? t('answers.matrix.none', 'None') : t('answers.matrix.all', 'All')}
           </button>
@@ -436,24 +439,24 @@ export const AnswerMatrix = (props: {
                 data-testid={`compatibility-your-answer-${i}`}
                 style={{gridRow: i + 2}}
                 onClick={() => setChoice(i)}
-                className={clsx(
-                  cellClass,
-                  'ring-primary-500 col-start-1',
+                className={cn(
+                  'ring-focus col-start-1',
                   isMine
-                    ? 'border-primary-500 bg-primary-100 text-primary-900 shadow-[0_2px_14px_-6px_color-mix(in_srgb,var(--color-primary-500)_80%,transparent)] font-medium'
-                    : 'border-canvas-200 bg-canvas-50 text-ink-700 hover:border-primary-400 hover:text-ink-900',
+                    ? 'border-accent bg-accent-soft text-accent-fg font-medium'
+                    : 'border-line bg-surface text-fg-muted hover:border-accent hover:text-fg',
+                  cellClass,
                 )}
               >
                 <span
-                  className={clsx(
-                    markerClass,
+                  className={cn(
                     'rounded-full',
                     isMine
-                      ? 'border-primary-500 bg-primary-500 ring-primary-500/30 ring-4'
-                      : 'border-ink-400 group-hover:border-primary-400',
+                      ? 'border-accent bg-accent ring-focus/30 ring-4'
+                      : 'border-line group-hover:border-accent',
+                    markerClass,
                   )}
                 >
-                  {isMine && <span className="bg-canvas-50 h-2 w-2 rounded-full" />}
+                  {isMine && <span className="bg-surface size-2 rounded-full" />}
                 </span>
                 <span className="min-w-0 wrap-break-word">{label}</span>
               </button>
@@ -468,27 +471,27 @@ export const AnswerMatrix = (props: {
                     isAccepted ? prefChoices.filter((v) => v !== i) : [...prefChoices, i],
                   )
                 }
-                className={clsx(
-                  cellClass,
-                  'col-start-2 ring-green-500',
+                className={cn(
+                  'col-start-2 ring-success',
                   isAccepted
-                    ? 'bg-green-200 font-medium text-green-800 shadow-[0_2px_14px_-6px_color-mix(in_srgb,var(--color-green-500)_90%,transparent)] border-green-500'
-                    : 'border-canvas-200 bg-canvas-50 text-ink-700 hover:text-ink-900 hover:border-green-500/60',
+                    ? 'bg-success-soft font-medium text-success-fg border-success'
+                    : 'border-line bg-surface text-fg-muted hover:text-fg hover:border-success/60',
                   // Faint tie-back to the row you picked for yourself, so the "do I accept my own
                   // answer?" question reads straight across instead of by counting rows.
-                  isMine && !isAccepted && 'border-primary-500/40 border-dashed',
+                  isMine && !isAccepted && 'border-accent/40 border-dashed',
+                  cellClass,
                 )}
               >
                 <span
-                  className={clsx(
-                    markerClass,
-                    'rounded-[3px]',
+                  className={cn(
+                    'rounded-detail',
                     isAccepted
-                      ? 'border-green-500 bg-green-500 text-white'
-                      : 'border-ink-400 group-hover:border-green-500',
+                      ? 'border-success bg-success text-fg-inverse'
+                      : 'border-line group-hover:border-success',
+                    markerClass,
                   )}
                 >
-                  {isAccepted && <CheckIcon className="h-3 w-3" strokeWidth={3.5} />}
+                  {isAccepted && <CheckIcon className="size-icon-xs" strokeWidth={3.5} />}
                 </span>
                 <span className="min-w-0 wrap-break-word">{label}</span>
               </button>
@@ -519,23 +522,23 @@ export const ImportanceScale = (props: {value: number; setValue: (value: number)
   const levels = Object.entries(IMPORTANCE_CHOICES) as [keyof typeof IMPORTANCE_CHOICES, number][]
   const heights = ['h-6', 'h-8', 'h-10', 'h-12']
   const fills = [
-    'bg-primary-500/25 border-primary-500/40',
-    'bg-primary-500/45 border-primary-500/60',
-    'bg-primary-500/70 border-primary-500/80',
-    'bg-primary-500 border-primary-500',
+    'bg-accent/25 border-accent/40',
+    'bg-accent/45 border-accent/60',
+    'bg-accent/70 border-accent/80',
+    'bg-accent border-accent',
   ]
   const current = levels.find(([, v]) => v === shown)
 
   return (
     <Col className="gap-2">
       <Row className="items-center gap-2">
-        <span className="text-ink-500 text-sm">
+        <span className="text-fg-subtle text-small">
           {t('answers.content.importance', 'Importance')}
         </span>
         {current && (
           <span
-            className={clsx(
-              'bg-primary-100 text-primary-900 rounded-full px-2 py-0.5 text-[11px] font-medium transition-opacity',
+            className={cn(
+              'bg-accent-soft text-fg rounded-full px-2 py-0.5 text-caption font-medium transition-opacity',
               previewing && 'opacity-60',
             )}
           >
@@ -558,18 +561,16 @@ export const ImportanceScale = (props: {value: number; setValue: (value: number)
               onMouseEnter={() => setHovered(v)}
               onFocus={() => setHovered(v)}
               onBlur={() => setHovered(-1)}
-              className={clsx(
-                'ring-primary-500 flex-1 rounded-lg border outline-hidden transition-all duration-150 focus-visible:ring-2',
+              className={cn(
+                'ring-focus flex-1 rounded-field border outline-hidden transition-all duration-150 focus-visible:ring-2',
                 heights[i],
-                filled
-                  ? clsx(fills[i], previewing && 'opacity-70')
-                  : 'border-canvas-200 bg-canvas-50',
+                filled ? cn(fills[i], previewing && 'opacity-70') : 'border-line bg-surface',
               )}
             />
           )
         })}
       </Row>
-      <Row className="text-ink-500 justify-between text-[11px]">
+      <Row className="text-fg-subtle justify-between text-caption">
         <span>{t(`answers.importance.0`, 'Not Important')}</span>
         <span>{t(`answers.importance.3`, 'Very Important')}</span>
       </Row>

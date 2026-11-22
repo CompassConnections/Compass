@@ -20,7 +20,6 @@ import {
   UserGroupIcon,
 } from '@heroicons/react/24/outline'
 import {GlobeAltIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {
   discordLink,
   FINANCIALS,
@@ -56,6 +55,7 @@ import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {CORE_AGE_BUCKETS, shareOf, topOf} from 'web/lib/marketing-stats'
+import {cn} from 'web/lib/util/cn'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -99,12 +99,12 @@ const IconChip = SharedIconChip
  */
 function FeatureCard({icon, title, text}: FeatureCardProps) {
   return (
-    <div className="h-full border-t border-canvas-200 pt-6">
+    <div className="h-full border-t border-line pt-6">
       <div className="mb-5">
         <IconChip icon={icon} />
       </div>
-      <h3 className="font-bold text-ink-900 mb-2.5">{title}</h3>
-      <p className="text-sm text-ink-600 leading-relaxed">{text}</p>
+      <h3 className="font-bold text-fg mb-2.5">{title}</h3>
+      <p className="text-small text-fg-muted leading-relaxed">{text}</p>
     </div>
   )
 }
@@ -117,17 +117,17 @@ function FeatureCardWide({icon, title, text}: FeatureCardProps) {
     // immediately below a tinted one is two frames in a row saying different things; a plain row lets
     // the statement keep the weight and reads as a footnote to it, which is what it is.
     <div
-      className={clsx(
+      className={cn(
         'col-span-1 md:col-span-2',
         'flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6',
       )}
     >
       <IconChip icon={icon} />
       <div className="min-w-0">
-        <h3 className="font-bold text-ink-900 mb-2">{title}</h3>
+        <h3 className="font-bold text-fg mb-2">{title}</h3>
         {/* Capped: the card is full-width, so without this the line runs to ~800px at desktop, well
             past a readable measure. The wider page container buys layout room, not longer lines. */}
-        <p className="text-sm text-ink-600 leading-relaxed max-w-3xl">{text}</p>
+        <p className="text-small text-fg-muted leading-relaxed max-w-3xl">{text}</p>
       </div>
     </div>
   )
@@ -169,13 +169,15 @@ function FlowStep({
     <li className="relative flex gap-4 pb-6 last:pb-0">
       {/* The connector runs from just under this rung's marker to the next one, so it stops at the
           last step rather than trailing into empty space. */}
-      {!last && <span aria-hidden className="absolute left-5 top-11 bottom-0 w-px bg-canvas-200" />}
-      <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 ring-1 ring-primary-200">
-        <Icon className="h-5 w-5 text-primary-700" strokeWidth={1.8} />
+      {!last && (
+        <span aria-hidden className="absolute left-5 top-11 bottom-0 w-px bg-surface-sunken" />
+      )}
+      <div className="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft ring-1 ring-accent/30">
+        <Icon className="size-icon text-accent-fg" strokeWidth={1.8} />
       </div>
       <div className="min-w-0 pt-1">
-        <div className="font-semibold text-ink-900 leading-snug">{title}</div>
-        <div className="text-sm text-ink-600 leading-relaxed mt-1">{text}</div>
+        <div className="font-semibold text-fg leading-snug">{title}</div>
+        <div className="text-small text-fg-muted leading-relaxed mt-1">{text}</div>
       </div>
     </li>
   )
@@ -212,10 +214,10 @@ function NotifySpotlight({title, text}: {title: string; text: string}) {
   ]
 
   return (
-    <div className={clsx(surface, 'relative overflow-hidden p-6 sm:p-10')}>
+    <div className={cn(surface, 'relative overflow-hidden p-6 sm:p-10')}>
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-primary-500/[0.07] blur-3xl"
+        className="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 size-130 rounded-full bg-accent/[0.07] blur-3xl"
       />
       <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto] gap-10 md:gap-14 items-center">
         {/* The three steps are what close the gap: short copy centred against a ~580px device is what
@@ -223,10 +225,10 @@ function NotifySpotlight({title, text}: {title: string; text: string}) {
             by content rather than padded by air. */}
         <div className="min-w-0">
           <IconChip icon={BellIcon} large />
-          <h3 className="font-heading font-bold text-ink-900 text-[24px] leading-[1.15] tracking-tight mt-6 mb-4 text-balance">
+          <h3 className="font-heading font-bold text-fg text-title leading-[1.15] tracking-tight mt-6 mb-4 text-balance">
             {title}
           </h3>
-          <p className="text-base sm:text-lg/7 text-ink-600 leading-relaxed max-w-lg">{text}</p>
+          <p className="text-body sm:text-lead/7 text-fg-muted leading-relaxed max-w-lg">{text}</p>
           <ol className="mt-8 max-w-md">
             {steps.map((s, i) => (
               <FlowStep
@@ -264,18 +266,16 @@ function NotifySpotlight({title, text}: {title: string; text: string}) {
 function MissionStatement({title, text}: {title: string; text: string}) {
   return (
     <div
-      className={clsx(
-        'relative overflow-hidden rounded-2xl p-8 sm:p-12',
-        'bg-linear-to-br from-primary-100 via-canvas-50 to-canvas-50',
-        'dark:from-primary-900/25 dark:via-canvas-50 dark:to-canvas-50',
-        'ring-1 ring-primary-200',
-        'shadow-[0_1px_2px_rgb(44_36_22/0.04),0_16px_40px_-24px_rgb(44_36_22/0.35)]',
-        'dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]',
+      className={cn(
+        'relative overflow-hidden rounded-card p-8 sm:p-12',
+        'bg-linear-to-br from-accent-soft via-surface to-surface',
+        'dark:from-surface-inverse/25 dark:via-surface dark:to-surface',
+        'ring-1 ring-accent/30',
       )}
     >
       <IconChip icon={FlagIcon} large />
-      <h3 className={clsx(eyebrow, 'text-primary-700 mt-6 mb-3')}>{title}</h3>
-      <p className="font-heading text-ink-900 text-[clamp(24px,3vw,36px)] leading-tight tracking-tight max-w-3xl text-balance">
+      <h3 className={cn(eyebrow, 'text-accent-fg mt-6 mb-3')}>{title}</h3>
+      <p className="font-heading text-fg text-headline leading-tight tracking-tight max-w-3xl text-balance">
         {text}
       </p>
     </div>
@@ -321,7 +321,7 @@ function ProseBlock({
     // `visual` these blocks carry (the toggle mock, the costs bar, the platform glyphs) is itself a
     // card. Now exactly one thing in the block is framed, and it is the thing worth framing.
     <div
-      className={clsx(
+      className={cn(
         visual && 'lg:flex lg:items-start lg:justify-between lg:gap-12',
         flip && 'lg:flex-row-reverse',
       )}
@@ -329,12 +329,12 @@ function ProseBlock({
       <div className="min-w-0">
         <div className="flex items-center gap-3 mb-4">
           <IconChip icon={icon} />
-          <p className={clsx(eyebrow, 'text-primary-700')}>{label}</p>
+          <p className={cn(eyebrow, 'text-accent-fg')}>{label}</p>
         </div>
-        <h3 className="font-heading font-bold text-ink-900 text-[24px] leading-[1.2] tracking-tight mt-0 mb-4 max-w-2xl text-balance">
+        <h3 className="font-heading font-bold text-fg text-title leading-[1.2] tracking-tight mt-0 mb-4 max-w-2xl text-balance">
           {title}
         </h3>
-        <div className="text-base text-ink-600 leading-relaxed max-w-2xl [&>p+p]:mt-4">
+        <div className="text-body text-fg-muted leading-relaxed max-w-2xl [&>p+p]:mt-4">
           {children}
         </div>
         {links && (
@@ -345,7 +345,7 @@ function ProseBlock({
                 href={l.href}
                 target={l.external ? '_blank' : undefined}
                 rel={l.external ? 'noopener noreferrer' : undefined}
-                className="inline-flex w-fit items-center text-sm font-semibold text-primary-700 transition-colors hover:text-primary-800"
+                className="inline-flex w-fit items-center text-small font-semibold text-accent-fg transition-colors hover:text-accent-fg"
               >
                 {l.label}
               </Link>
@@ -383,9 +383,9 @@ function StepStats() {
   return (
     <div className="mt-8 grid grid-cols-2 gap-3 lg:mt-0 lg:w-72 lg:shrink-0">
       {stats.map((s) => (
-        <div key={s.label} className="rounded-lg border border-canvas-300 bg-canvas-0 p-3">
-          <div className="text-2xl font-bold text-primary-700">{s.value}</div>
-          <div className="mt-1 text-xs leading-snug text-ink-500">{s.label}</div>
+        <div key={s.label} className="rounded-field border border-line bg-surface p-3">
+          <div className="text-title font-bold text-accent-fg">{s.value}</div>
+          <div className="mt-1 text-caption leading-snug text-fg-subtle">{s.label}</div>
         </div>
       ))}
     </div>
@@ -447,7 +447,7 @@ function HowItWorks() {
     <div>
       <div className="lg:flex lg:items-start lg:justify-between lg:gap-10">
         <div className="min-w-0">
-          <h3 className="font-heading font-bold text-ink-900 text-[24px] leading-[1.2] tracking-tight mt-0 mb-7 text-balance">
+          <h3 className="font-heading font-bold text-fg text-title leading-[1.2] tracking-tight mt-0 mb-7 text-balance">
             {/* Not "Four steps, and you control all four." — see the note on home's section heading:
                 the counted-promise headline was this page's default shape too. */}
             {t('about.how.title.v2', 'What using Compass looks like.')}
@@ -483,16 +483,16 @@ function HouseRules() {
   return (
     <div className="lg:flex lg:items-start lg:gap-14">
       <div className="min-w-0 lg:w-88 lg:shrink-0">
-        <h3 className="font-heading font-bold text-ink-900 text-[24px] leading-[1.2] tracking-tight mt-0 mb-4 text-balance">
+        <h3 className="font-heading font-bold text-fg text-title leading-[1.2] tracking-tight mt-0 mb-4 text-balance">
           {t('about.rules.title', 'Who Compass is for, in plain terms.')}
         </h3>
-        <p className="text-base text-ink-600 leading-relaxed">
+        <p className="text-body text-fg-muted leading-relaxed">
           {t(
             'about.rules.intro',
             'People who want a deep connection and are willing to work for it: who write down what they value and what they need from a partner or a friend, who read a profile before writing to the person behind it, and who would rather have one real conversation than twenty openers. Most members are effective altruists, rationalists or vegans, or some mix of the three.',
           )}
         </p>
-        <p className="mt-4 text-base text-ink-600 leading-relaxed">
+        <p className="mt-4 text-body text-fg-muted leading-relaxed">
           {t(
             'about.rules.enforced',
             'These are rules, not suggestions. The composer refuses a first message that mentions nothing from the profile, a copy-pasted opener puts the account on hold, and reports about comments on looks end in removals.',
@@ -582,10 +582,10 @@ function WhosHere() {
     // divided rows are their own structure and never needed a border around them.
     <div className="lg:flex lg:items-start lg:gap-14">
       <div className="min-w-0 lg:w-88 lg:shrink-0">
-        <h3 className="font-heading font-bold text-ink-900 text-[24px] leading-[1.2] tracking-tight mt-0 mb-4 text-balance">
+        <h3 className="font-heading font-bold text-fg text-title leading-[1.2] tracking-tight mt-0 mb-4 text-balance">
           {t('about.who.title', 'Our members.')}
         </h3>
-        <p className="text-base text-ink-600 leading-relaxed">
+        <p className="text-body text-fg-muted leading-relaxed">
           {t(
             'about.who.intro.v5',
             'Members skew single, highly educated and secular, and most are effective altruists, rationalists or vegans. They are spread across more than fifty countries, with no single hub.',
@@ -593,15 +593,15 @@ function WhosHere() {
         </p>
         <Link
           href="/stats"
-          className="mt-5 inline-flex w-fit items-center text-sm font-semibold text-primary-700 transition-colors hover:text-primary-800"
+          className="mt-5 inline-flex w-fit items-center text-small font-semibold text-accent-fg transition-colors hover:text-accent-fg"
         >
           {t('about.who.link', 'Every distribution out here →')}
         </Link>
       </div>
-      <dl className="mt-8 min-w-0 flex-1 divide-y divide-canvas-200 lg:mt-0">
+      <dl className="mt-8 min-w-0 flex-1 divide-y divide-line lg:mt-0">
         {rows.map((r) => (
           <div key={r.label} className="flex items-center gap-6 py-3.5 first:pt-0">
-            <dt className="w-24 shrink-0 font-semibold text-ink-900 sm:w-32">
+            <dt className="w-24 shrink-0 font-semibold text-fg sm:w-32">
               {r.label}{' '}
               {/*<span className="font-normal text-ink-500">({r.base.toLocaleString()})</span>*/}
             </dt>
@@ -634,27 +634,27 @@ function CostsChart() {
   const deficitPct = 100 - donatedPct
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-100 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+    <div className="mt-8 rounded-card bg-page ring-1 ring-line p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
+      <p className="text-caption font-semibold uppercase tracking-wide text-fg-subtle">
         {t('about.costs.chart.title', 'Since launch')}
       </p>
-      <p className="mb-4 text-2xl font-bold text-ink-900">${spent}</p>
-      <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-canvas-200">
-        <div className="h-full rounded-full bg-primary-500" style={{width: `${donatedPct}%`}} />
-        <div className="h-full rounded-full bg-primary-500/30" style={{width: `${deficitPct}%`}} />
+      <p className="mb-4 text-title font-bold text-fg">${spent}</p>
+      <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-surface-sunken">
+        <div className="h-full rounded-full bg-accent" style={{width: `${donatedPct}%`}} />
+        <div className="h-full rounded-full bg-accent/30" style={{width: `${deficitPct}%`}} />
       </div>
-      <div className="mt-4 flex flex-col gap-2 text-[13px]">
+      <div className="mt-4 flex flex-col gap-2 text-small">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-primary-500" />
-          <span className="text-ink-700">{t('about.costs.chart.donated', 'Donated')}</span>
-          <span className="ml-auto tabular-nums text-ink-500">
+          <span className="size-2 shrink-0 rounded-full bg-accent" />
+          <span className="text-fg-muted">{t('about.costs.chart.donated', 'Donated')}</span>
+          <span className="ml-auto tabular-nums text-fg-subtle">
             ${donated} · {donatedPct}%
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-primary-500/30" />
-          <span className="text-ink-700">{t('about.costs.chart.deficit', 'Founder-covered')}</span>
-          <span className="ml-auto tabular-nums text-ink-500">
+          <span className="size-2 shrink-0 rounded-full bg-accent/30" />
+          <span className="text-fg-muted">{t('about.costs.chart.deficit', 'Founder-covered')}</span>
+          <span className="ml-auto tabular-nums text-fg-subtle">
             ${deficit} · {deficitPct}%
           </span>
         </div>
@@ -672,33 +672,33 @@ function VisibilityToggleMock() {
   const t = useT()
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-100 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
-      <div className="flex items-center gap-3 rounded-lg border border-canvas-300 bg-canvas-0 p-3">
-        <GlobeAltIcon className="h-4 w-4 shrink-0 text-primary-700" />
+    <div className="mt-8 rounded-card bg-page ring-1 ring-line p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
+      <div className="flex items-center gap-3 rounded-field border border-line bg-surface p-3">
+        <GlobeAltIcon className="size-icon-sm shrink-0 text-accent-fg" />
         <div className="min-w-0">
-          <div className="whitespace-nowrap text-[13px] font-semibold text-ink-900">
+          <div className="whitespace-nowrap text-small font-semibold text-fg">
             {t('about.public.mock.public', 'Public')}
           </div>
-          <div className="text-xs text-ink-500">
+          <div className="text-caption text-fg-subtle">
             {t('about.public.mock.public_sub', 'Anyone can find it')}
           </div>
         </div>
       </div>
       <div className="my-2 flex justify-center">
-        <ArrowsUpDownIcon className="h-4 w-4 text-ink-400" strokeWidth={1.8} />
+        <ArrowsUpDownIcon className="size-icon-sm text-fg-subtle" strokeWidth={1.8} />
       </div>
-      <div className="flex items-center gap-3 rounded-lg border border-canvas-300 bg-canvas-0 p-3">
-        <EyeSlashIcon className="h-4 w-4 shrink-0 text-ink-500" />
+      <div className="flex items-center gap-3 rounded-field border border-line bg-surface p-3">
+        <EyeSlashIcon className="size-icon-sm shrink-0 text-fg-subtle" />
         <div className="min-w-0">
-          <div className="whitespace-nowrap text-[13px] font-semibold text-ink-900">
+          <div className="whitespace-nowrap text-small font-semibold text-fg">
             {t('about.public.mock.members', 'Members-only')}
           </div>
-          <div className="text-xs text-ink-500">
+          <div className="text-caption text-fg-subtle">
             {t('about.public.mock.members_sub', 'Hidden, unindexed')}
           </div>
         </div>
       </div>
-      <p className="mt-3 text-xs text-ink-500">
+      <p className="mt-3 text-caption text-fg-subtle">
         {t('about.public.mock.caption', 'One tap switches between them, any time.')}
       </p>
     </div>
@@ -741,16 +741,16 @@ function PlatformGlyphs() {
   ]
 
   return (
-    <div className="mt-8 flex flex-col gap-2 rounded-xl bg-canvas-100 p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
+    <div className="mt-8 flex flex-col gap-2 rounded-card bg-page p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
       {platforms.map((p) => (
         <div
           key={p.name}
-          className="flex items-center gap-3 rounded-lg border border-canvas-300 bg-canvas-0 p-3"
+          className="flex items-center gap-3 rounded-field border border-line bg-surface p-3"
         >
-          <p.icon className="h-4 w-4 shrink-0 text-primary-700" />
+          <p.icon className="size-icon-sm shrink-0 text-accent-fg" />
           <div className="min-w-0">
-            <div className="whitespace-nowrap text-[13px] font-semibold text-ink-900">{p.name}</div>
-            <div className="text-xs text-ink-500">{p.sub}</div>
+            <div className="whitespace-nowrap text-small font-semibold text-fg">{p.name}</div>
+            <div className="text-caption text-fg-subtle">{p.sub}</div>
           </div>
         </div>
       ))}
@@ -773,7 +773,7 @@ function FounderPhoto() {
   if (!photoUrl) return null
 
   return (
-    <div className="relative mt-8 h-60 w-60 shrink-0 overflow-hidden rounded-2xl ring-1 ring-canvas-200 lg:mt-0">
+    <div className="relative mt-8 size-60 shrink-0 overflow-hidden rounded-card ring-1 ring-line lg:mt-0">
       <Image src={photoUrl} alt="Martin Braquet" fill sizes="240px" className="object-cover" />
     </div>
   )
@@ -796,10 +796,10 @@ function FeaturedHelpCard({icon, title, text, buttonLabel, buttonUrl, id}: HelpC
     <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
       <IconChip icon={icon} large />
       <div className="min-w-0 flex-1">
-        <h3 id={id} className="font-bold text-lg text-ink-900 mb-1.5">
+        <h3 id={id} className="font-bold text-lead text-fg mb-1.5">
           {title}
         </h3>
-        <p className="text-sm text-ink-600 leading-relaxed max-w-xl">{text}</p>
+        <p className="text-small text-fg-muted leading-relaxed max-w-xl">{text}</p>
       </div>
       {/* Same outline treatment as the home hero's "Learn how it works" secondary CTA, so the one
           outlined button on each marketing page reads as the same control: ink label on a neutral
@@ -809,7 +809,7 @@ function FeaturedHelpCard({icon, title, text, buttonLabel, buttonUrl, id}: HelpC
         href={buttonUrl}
         target={buttonUrl.startsWith('http') ? '_blank' : undefined}
         rel={buttonUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-        className="inline-flex w-fit shrink-0 px-7 py-3.5 rounded-xl bg-transparent text-ink-900 font-semibold text-[15px] border-2 border-canvas-200 hover:border-primary-500 hover:text-primary-700 hover:-translate-y-0.5 transition-all duration-200 ease-out"
+        className="inline-flex w-fit shrink-0 px-7 py-3.5 rounded-card bg-transparent text-fg font-semibold text-body border-2 border-line hover:border-accent hover:text-accent-fg hover:-translate-y-0.5 transition-all duration-200 ease-out"
       >
         {buttonLabel}
       </Link>
@@ -825,7 +825,7 @@ function HelpCard({icon, title, text, buttonLabel, buttonUrl, id}: HelpCardProps
     // `mt-auto` pushed the link to the bottom, so a card with two lines of copy carried ~90px of
     // nothing. Without a frame there is no height to fill, so the rule stays and the hole goes.
     <div
-      className="flex h-full flex-col border-t border-canvas-200 pt-6"
+      className="flex h-full flex-col border-t border-line pt-6"
       // NOTE: Abandoned the left accent bar due to a known Firefox rendering bug.
       // Firefox fails to correctly apply overflow-hidden on rounded containers with borders,
       // causing the absolute/flex-item to bleed past the corner radius.
@@ -834,10 +834,10 @@ function HelpCard({icon, title, text, buttonLabel, buttonUrl, id}: HelpCardProps
       <div className="mb-4">
         <IconChip icon={icon} />
       </div>
-      <h3 id={id} className="font-bold text-ink-900 mb-2">
+      <h3 id={id} className="font-bold text-fg mb-2">
         {title}
       </h3>
-      <p className="text-sm text-ink-600 leading-relaxed mb-5">{text}</p>
+      <p className="text-small text-fg-muted leading-relaxed mb-5">{text}</p>
       {/* A text link, not a boxed button: these three are the secondary asks, so their action is
           deliberately lighter than the featured card's filled CTA. `mt-auto` pins it to the base so the
           three links line up regardless of copy length. */}
@@ -845,7 +845,7 @@ function HelpCard({icon, title, text, buttonLabel, buttonUrl, id}: HelpCardProps
         href={buttonUrl}
         target={buttonUrl.startsWith('http') ? '_blank' : undefined}
         rel={buttonUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-        className="mt-auto inline-flex w-fit items-center text-sm font-semibold text-primary-700 transition-colors hover:text-primary-800"
+        className="mt-auto inline-flex w-fit items-center text-small font-semibold text-accent-fg transition-colors hover:text-accent-fg"
       >
         {buttonLabel}
       </Link>
@@ -863,12 +863,12 @@ function HelpCard({icon, title, text, buttonLabel, buttonUrl, id}: HelpCardProps
 function ShareBenefit({icon: Icon, title, text}: {icon: IconType; title: string; text: string}) {
   return (
     <li className="flex items-start gap-3.5">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/6 ring-1 ring-white/10">
-        <Icon className="h-[18px] w-[18px] text-primary-700" strokeWidth={1.8} />
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-field bg-fg-inverse/6 ring-1 ring-fg-inverse/10">
+        <Icon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
       </div>
       <div className="min-w-0">
-        <div className="text-[15px] font-semibold leading-snug text-white">{title}</div>
-        <div className="mt-0.5 text-sm leading-snug text-white/55">{text}</div>
+        <div className="text-body font-semibold leading-snug text-fg-inverse">{title}</div>
+        <div className="mt-0.5 text-small leading-snug text-fg-inverse/55">{text}</div>
       </div>
     </li>
   )
@@ -908,7 +908,7 @@ function ShareCTA() {
       {user && (
         <Link
           href="/constellation"
-          className="text-primary-700 hover:text-primary-800 text-sm underline underline-offset-4"
+          className="text-accent-fg hover:text-accent-fg text-small underline underline-offset-4"
         >
           {t('about.share.see_yours', 'See who you’ve already brought')}
         </Link>
@@ -980,14 +980,14 @@ function ShareStrip() {
     // the loudest block in the section without needing a value the dark ramp doesn't have. White text
     // keeps full contrast either way: canvas-50 is 35 31 26.
     <div
-      className={clsx(
-        'relative overflow-hidden rounded-3xl px-7 py-10 sm:px-12 sm:py-14',
-        'bg-canvas-950 dark:bg-canvas-50',
+      className={cn(
+        'relative overflow-hidden rounded-media px-7 py-10 sm:px-12 sm:py-14',
+        'bg-surface-inverse dark:bg-surface',
         // Full-strength accent ring rather than /50. At canvas-50 this slab sits at exactly the value
         // every card on the page uses, so luminance can no longer say "this is the closing block" —
         // the accent has to. Raising the ring costs nothing in brightness and is what separates it
         // from an ordinary card, which a half-opacity edge did not.
-        'dark:ring-1 dark:ring-primary-200',
+        'dark:ring-1 dark:ring-accent/30',
       )}
     >
       {/* Second radial, bottom-left. One glow in a single corner reads as a stray highlight at this
@@ -996,25 +996,25 @@ function ShareStrip() {
           the /20 they carried when the slab was near-black and any warmth on it showed. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-32 -right-20 w-[440px] h-[440px] rounded-full bg-primary-500/20 dark:bg-primary-500/30 blur-3xl"
+        className="pointer-events-none absolute -top-32 -right-20 size-110 rounded-full bg-accent/20 dark:bg-accent/30 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-40 -left-28 hidden h-[380px] w-[380px] rounded-full bg-primary-500/[0.14] blur-3xl dark:block"
+        className="pointer-events-none absolute -bottom-40 -left-28 hidden size-95 rounded-full bg-accent/[0.14] blur-3xl dark:block"
       />
       <div className="relative">
         <div className="flex items-center gap-2.5 mb-5">
-          {/* eslint-disable-next-line no-restricted-syntax -- lighter amber on the always-dark closing panel */}
-          <MegaphoneIcon className="w-5 h-5 text-primary-500 shrink-0" strokeWidth={1.8} />
-          {/* eslint-disable-next-line no-restricted-syntax -- lighter amber on the always-dark closing panel */}
-          <span className={clsx(eyebrow, 'text-primary-500')}>
+          {}
+          <MegaphoneIcon className="size-icon text-accent shrink-0" strokeWidth={1.8} />
+          {}
+          <span className={cn(eyebrow, 'text-accent')}>
             {t('about.final.label', 'Spread the word')}
           </span>
         </div>
 
         <div className="grid gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-14">
           <div>
-            <h3 className="font-heading text-white text-[24px] font-bold leading-tight tracking-tight mb-4 text-balance">
+            <h3 className="font-heading text-fg-inverse text-title font-bold leading-tight tracking-tight mb-4 text-balance">
               {t(
                 'about.share.headline',
                 'Compass gets better for you with every person you bring.',
@@ -1022,7 +1022,7 @@ function ShareStrip() {
             </h3>
             {/* The reframe, condensed from the share-compass email: the friend you tell need not be who
                 you're looking for — they bring their world, and that is the reader's own upside. */}
-            <p className="text-white/70 text-base leading-relaxed max-w-xl">
+            <p className="text-fg-inverse/70 text-body leading-relaxed max-w-xl">
               {/* The old close was "Sharing isn't just a favor to them. It's an investment in your own
                   future connections." — the not-X-but-Y reframe, the single most over-used move in
                   machine-written marketing copy. The claim survives; the construction doesn't. */}
@@ -1037,7 +1037,7 @@ function ShareStrip() {
               rest of the page just shed, and the panel was solving "these rows look thin" with a
               container instead of with type. A rule down the left edge separates the column at a
               fraction of the weight, and the extra room goes to the rows themselves. */}
-          <ul className="flex flex-col justify-center gap-7 lg:h-full lg:border-l lg:border-white/10 lg:pl-14 dark:lg:border-canvas-200">
+          <ul className="flex flex-col justify-center gap-7 lg:h-full lg:border-l lg:border-fg-inverse/10 lg:pl-14 dark:lg:border-line">
             {benefits.map((b) => (
               <ShareBenefit key={b.title} icon={b.icon} title={b.title} text={b.text} />
             ))}
@@ -1046,7 +1046,7 @@ function ShareStrip() {
 
         {/* The share action sits at the base of the block, under a hairline rule and spanning the full
             width, so it reads as the block's climax rather than a mid-column element. */}
-        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/10 pt-6">
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-fg-inverse/10 pt-6">
           <ShareCTA />
           {/*<span className="text-white/45 text-sm max-w-xs leading-snug">*/}
           {/*  {t(*/}
@@ -1180,17 +1180,17 @@ export default function About() {
       <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
         {/* ── Page header ── */}
         <div className="mb-12">
-          <p className={clsx(eyebrow, 'text-primary-700 mb-4')}>
+          <p className={cn(eyebrow, 'text-accent-fg mb-4')}>
             {t('about.eyebrow', 'About Compass')}
           </p>
           {/* "Why choose" is a shopping-comparison frame on a page whose job is evidence, and it argued
               Compass was better before saying what it is — which is precisely the reader arriving cold
               from a press article. New keys rather than reworded ones, since fr/de resolve ahead of these
               fallbacks. */}
-          <h1 className="text-[clamp(34px,5vw,56px)] text-ink-900 tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
+          <h1 className="text-page-title text-fg tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
             {t('about.title.v2', 'What Compass is, and how it works.')}
           </h1>
-          <p className="text-lg sm:text-xl/7 text-ink-700 max-w-2xl leading-relaxed">
+          <p className="text-lead sm:text-lead/7 text-fg-muted max-w-2xl leading-relaxed">
             {/* The second sentence was three parallel past participles ("Built by…, funded by…,
                 governed by…"), which is the most recognisable machine-written cadence there is. Same
                 three facts, as ordinary clauses with real subjects. */}
@@ -1498,7 +1498,7 @@ export default function About() {
           {/* Unboxed — `PressLogos` renders four framed logo tiles, so the card around them was a
               fifth frame containing four others. */}
           <div>
-            <p className="mb-6 max-w-2xl text-base leading-relaxed text-ink-600">
+            <p className="mb-6 max-w-2xl text-body leading-relaxed text-fg-muted">
               {t(
                 'about.press.text',
                 'Compass has been covered by RCF, La DH, L’Avenir and Matélé.',
@@ -1507,7 +1507,7 @@ export default function About() {
             <PressLogos />
             <Link
               href="/press"
-              className="mt-6 inline-flex w-fit items-center text-sm font-semibold text-primary-700 transition-colors hover:text-primary-800"
+              className="mt-6 inline-flex w-fit items-center text-small font-semibold text-accent-fg transition-colors hover:text-accent-fg"
             >
               {t('about.press.link', 'Read the coverage →')}
             </Link>

@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {OPTION_TABLES, OptionTableKey} from 'common/profiles/constants'
 import {OptionSummary} from 'common/profiles/options'
@@ -14,6 +13,7 @@ import {Title} from 'web/components/widgets/title'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {api} from 'web/lib/api'
+import {cn} from 'web/lib/util/cn'
 
 type AdminOption = OptionSummary & {aliases: string[]}
 
@@ -152,9 +152,9 @@ export default function AdminOptions() {
   return (
     <PageBase className="p-2 sm:pt-0">
       <NoSEO />
-      <Col className="text-ink-900 mx-4 my-4 gap-4">
+      <Col className="text-fg mx-4 my-4 gap-4">
         <Title>Options</Title>
-        <p className="text-ink-600 text-sm">
+        <p className="text-fg-muted text-small">
           Members create these themselves, so near-duplicates and awkward wording accumulate.
           Merging one into another moves everyone holding it; renaming fixes the wording in place.
           Both keep the old name as an alias, so typing it lands here instead of creating the
@@ -177,41 +177,41 @@ export default function AdminOptions() {
             value={query}
             placeholder="Search names and aliases"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
-            className="h-10 w-64"
+            className="w-64"
             searchIcon
           />
-          <span className="text-ink-500 text-sm">
+          <span className="text-fg-subtle text-small">
             {visible.length} of {options.length}
           </span>
         </Row>
 
         {from && (
-          <Row className="border-primary-400 bg-primary-50 items-center gap-3 rounded-lg border px-3 py-2">
-            <span className="text-sm">
+          <Row className="border-accent bg-accent-soft items-center gap-3 rounded-field border px-3 py-2">
+            <span className="text-small">
               Merging <b>{from.name}</b> ({from.usageCount}) — now pick what it should become.
             </span>
-            <Button size="2xs" color="gray-outline" onClick={() => setFrom(null)}>
+            <Button size="2xs" color="secondary" onClick={() => setFrom(null)}>
               Cancel
             </Button>
           </Row>
         )}
 
-        {message && <div className="text-sm text-teal-600">{message}</div>}
-        {error && <div className="text-error text-sm">{error}</div>}
+        {message && <div className="text-small text-success-fg">{message}</div>}
+        {error && <div className="text-danger-fg text-small">{error}</div>}
 
         <Col className="gap-1">
           {visible.map((option) => (
             <Row
               key={option.id}
-              className={clsx(
-                'border-canvas-300 items-start justify-between gap-3 rounded-lg border px-3 py-2',
-                from?.id === option.id && 'border-primary-400 bg-primary-50',
+              className={cn(
+                'border-line items-start justify-between gap-3 rounded-field border px-3 py-2',
+                from?.id === option.id && 'border-accent bg-accent-soft',
               )}
             >
               <Col className="min-w-0 gap-0.5">
                 <Row className="items-baseline gap-2">
                   <span className="font-medium">{option.name}</span>
-                  <span className="text-ink-500 text-xs">
+                  <span className="text-fg-subtle text-caption">
                     {option.usageCount} {option.usageCount === 1 ? 'profile' : 'profiles'}
                   </span>
                 </Row>
@@ -235,18 +235,18 @@ export default function AdminOptions() {
                         }
                         if (e.key === 'Escape') setEditing(null)
                       }}
-                      className="h-8 w-72 text-sm"
+                      className="text-small"
                     />
                     <Button size="2xs" disabled={busy} onClick={() => submitEditor(option)}>
                       {editing.mode === 'rename' ? 'Rename' : 'Add'}
                     </Button>
-                    <Button size="2xs" color="gray-outline" onClick={() => setEditing(null)}>
+                    <Button size="2xs" color="secondary" onClick={() => setEditing(null)}>
                       Cancel
                     </Button>
                   </Row>
                 )}
                 {editing?.id === option.id && editing.mode === 'rename' && (
-                  <span className="text-ink-500 text-xs">
+                  <span className="text-fg-subtle text-caption">
                     &ldquo;{option.name}&rdquo; will keep resolving here, so nobody typing it
                     creates a duplicate.
                   </span>
@@ -260,7 +260,7 @@ export default function AdminOptions() {
                         title="Remove this alias"
                         disabled={busy}
                         onClick={() => removeAlias(option, alias)}
-                        className="bg-canvas-100 text-ink-600 hover:text-error rounded-sm px-1.5 py-0.5 text-xs"
+                        className="bg-page text-fg-muted hover:text-danger-fg rounded-detail px-1.5 py-0.5 text-caption"
                       >
                         {alias} ×
                       </button>
@@ -272,7 +272,7 @@ export default function AdminOptions() {
               <Row className="shrink-0 gap-2">
                 <Button
                   size="2xs"
-                  color="gray-outline"
+                  color="secondary"
                   disabled={busy}
                   onClick={() => openEditor(option, 'rename')}
                 >
@@ -280,14 +280,14 @@ export default function AdminOptions() {
                 </Button>
                 <Button
                   size="2xs"
-                  color="gray-outline"
+                  color="secondary"
                   disabled={busy}
                   onClick={() => openEditor(option, 'alias')}
                 >
                   Alias
                 </Button>
                 {from && from.id !== option.id ? (
-                  <Button size="2xs" color="red" disabled={busy} onClick={() => merge(option)}>
+                  <Button size="2xs" color="danger" disabled={busy} onClick={() => merge(option)}>
                     Merge into this
                   </Button>
                 ) : (
@@ -295,7 +295,7 @@ export default function AdminOptions() {
                     <>
                       <Button
                         size="2xs"
-                        color="gray-outline"
+                        color="secondary"
                         disabled={busy}
                         onClick={() => setFrom(option)}
                       >
@@ -303,7 +303,7 @@ export default function AdminOptions() {
                       </Button>
                       <Button
                         size="2xs"
-                        color="red-outline"
+                        color="danger-outline"
                         disabled={busy}
                         onClick={() => remove(option)}
                       >

@@ -1,12 +1,12 @@
 import {PencilIcon} from '@heroicons/react/24/outline'
 import {JSONContent} from '@tiptap/core'
-import clsx from 'clsx'
 import {Profile} from 'common/profiles/profile'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {Content} from 'web/components/widgets/editor'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {BIO_PARAGRAPH_SPACING, BIO_TEXT_SIZE, EditableBio} from './editable-bio'
 
@@ -22,13 +22,13 @@ export function BioBlock(props: {
 
   return (
     <Col
-      className={clsx('grow whitespace-pre-line rounded-md leading-relaxed', !edit && 'px-0 py-2')}
+      className={cn('grow whitespace-pre-line rounded-field leading-relaxed', !edit && 'px-0 py-2')}
     >
       <Row className="w-full">
         {!edit && profile.bio && (
           <Col className="flex w-full grow" data-testid="profile-bio">
             <Content
-              className={clsx('w-full', BIO_PARAGRAPH_SPACING, BIO_TEXT_SIZE)}
+              className={cn('w-full', BIO_PARAGRAPH_SPACING, BIO_TEXT_SIZE)}
               content={profile.bio as JSONContent}
               footnotes
             />
@@ -53,11 +53,11 @@ export function BioBlock(props: {
           >
             <button
               type="button"
-              className="text-ink-500 hover-bold flex items-center"
+              className="text-fg-subtle hover-bold flex items-center"
               aria-label={t('more_options_user.edit_bio', 'Edit bio')}
               onClick={() => setEdit(true)}
             >
-              <PencilIcon className="h-5 w-5" aria-hidden="true" />
+              <PencilIcon className="size-icon" aria-hidden="true" />
             </button>
           </Tooltip>
         )}

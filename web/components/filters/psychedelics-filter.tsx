@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {PSYCHEDELICS_CHOICES, SUBSTANCE_INTENTION_CHOICES} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {Col} from 'web/components/layout/col'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function PsychedelicsFilterText(props: {
   options: string[] | undefined
@@ -16,7 +16,7 @@ export function PsychedelicsFilterText(props: {
 
   if (!options || length < 1) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {t('filter.any_psychedelics', 'Psychedelics')}
       </span>
     )
@@ -25,7 +25,7 @@ export function PsychedelicsFilterText(props: {
   if (length > 1) {
     return (
       <span>
-        <span className={clsx('font-semibold', highlightedClass)}>
+        <span className={cn('font-semibold', highlightedClass)}>
           {t('filter.multiple', 'Multiple')}
         </span>
       </span>
@@ -37,7 +37,7 @@ export function PsychedelicsFilterText(props: {
 
   return (
     <div>
-      <span className={clsx('font-semibold', highlightedClass)}>
+      <span className={cn('font-semibold', highlightedClass)}>
         {t(`profile.psychedelics.${option}`, label)}
       </span>
     </div>
@@ -64,7 +64,7 @@ export function PsychedelicsFilter(props: {
         filters.psychedelics.length > 0 &&
         !filters.psychedelics.includes('never_not_interested') && (
           <Col className="gap-2">
-            <label className="text-sm text-ink-600">
+            <label className="text-small text-fg-muted">
               {t('profile.optional.intention', 'Intention')}
             </label>
             <MultiCheckbox

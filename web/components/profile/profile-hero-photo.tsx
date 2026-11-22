@@ -1,9 +1,9 @@
 import {ArrowLeftIcon, ArrowRightIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import {clamp} from 'lodash'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 import {MediaTile} from './profile-photos'
 
@@ -41,8 +41,8 @@ export default function ProfileHeroPhoto(props: {
 
   return (
     <div
-      className={clsx(
-        'border-canvas-300 relative aspect-square flex-none overflow-hidden rounded-xl border',
+      className={cn(
+        'border-line relative aspect-square flex-none overflow-hidden rounded-card border',
         // Stacked above the text, a full-width square is as tall as the screen is wide, which on a
         // phone pushes everything that says who this is below the fold. Capping the width caps the
         // height with it (the square follows), so the photo never takes more than 40% of the
@@ -147,7 +147,7 @@ export function ProfileHeroGallery(props: {
   return (
     <div
       // At least as wide as the square it replaces; the text column gives up width before it does.
-      className={clsx(
+      className={cn(
         'group/gallery relative min-w-0 self-start',
         // In a column `flex-1` would set its *height* from a zero basis, so stacked it is just full width.
         stacked ? 'w-full flex-none' : 'flex-1',
@@ -206,11 +206,11 @@ function GalleryArrow(props: {direction: 'back' | 'forward'; label: string; onCl
       title={label}
       onClick={onClick}
       data-testid={`profile-hero-gallery-${direction}`}
-      className={clsx(
+      className={cn(
         // Centred on the photos rather than on the box, which is 8px taller for the scrollbar.
-        'absolute top-[calc(50%-4px)] z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full',
-        'bg-canvas-950/70 text-white hover:bg-canvas-950/90',
-        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400',
+        'absolute top-[calc(50%-4px)] z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full',
+        'bg-surface-inverse/70 text-fg-inverse hover:bg-surface-inverse/90',
+        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
         '[@media(hover:none)]:hidden',
         // Only while the pointer is over the strip, or the button itself has keyboard focus: at rest
         // the photos are unobstructed.
@@ -218,7 +218,7 @@ function GalleryArrow(props: {direction: 'back' | 'forward'; label: string; onCl
         direction === 'back' ? 'left-3' : 'right-3',
       )}
     >
-      <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+      <Icon className="size-icon" strokeWidth={2} aria-hidden="true" />
     </button>
   )
 }
@@ -236,8 +236,8 @@ function GalleryTile(props: {
 
   return (
     <div
-      className={clsx(
-        'border-canvas-300 relative flex-none snap-start overflow-hidden rounded-xl border',
+      className={cn(
+        'border-line relative flex-none snap-start overflow-hidden rounded-card border',
         onClick && 'cursor-pointer',
       )}
       style={{height, aspectRatio: clamp(aspect ?? MIN_ASPECT, MIN_ASPECT, MAX_ASPECT)}}

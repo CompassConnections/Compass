@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {BlogPostSummary, formatBlogDate} from 'common/blog/blog'
 import {typedAPICall} from 'common/util/api'
 import Link from 'next/link'
@@ -11,6 +10,7 @@ import {Reveal} from 'web/components/widgets/reveal'
 import {eyebrow, surface, surfaceHover} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {isNativeMobile} from 'web/lib/util/webview'
 
 /**
@@ -61,13 +61,11 @@ export default function BlogIndexPage({initialPosts}: Props) {
 
       <Col className="mx-auto w-full max-w-3xl gap-10 px-4 py-10 sm:py-14">
         <Col className="gap-4">
-          <p className={clsx(eyebrow, 'text-primary-700')}>
-            {t('blog.hero.eyebrow', 'From the team')}
-          </p>
-          <h1 className="text-ink-900 text-[clamp(30px,5vw,44px)] font-bold leading-[1.1] tracking-tight">
+          <p className={cn(eyebrow, 'text-accent-fg')}>{t('blog.hero.eyebrow', 'From the team')}</p>
+          <h1 className="text-fg text-page-title font-bold leading-[1.1] tracking-tight">
             {t('blog.hero.title', 'The Compass blog')}
           </h1>
-          <p className="text-ink-600 max-w-xl text-lg leading-relaxed">
+          <p className="text-fg-muted max-w-xl text-lead leading-relaxed">
             {t(
               'blog.hero.subtitle',
               'What we are learning about how people find meaningful connections, and the reasoning behind how this platform works.',
@@ -113,7 +111,7 @@ function PostCard({post}: {post: BlogPostSummary}) {
       // `flex-col` + `h-full` so two cards sharing a grid row are the same height whatever their
       // excerpts run to, and `flex-1` on the body below pins the byline to the bottom of both
       // rather than leaving one floating mid-card.
-      className={clsx(surface, surfaceHover, 'flex h-full flex-col overflow-hidden')}
+      className={cn(surface, surfaceHover, 'flex h-full flex-col overflow-hidden')}
     >
       {post.coverImageUrl && (
         // A plain `<img>`, not `next/image`. The cover URL is typed by an admin and may point
@@ -134,13 +132,13 @@ function PostCard({post}: {post: BlogPostSummary}) {
         />
       )}
       <Col className="flex-1 gap-2 p-6">
-        <h2 className="text-ink-900 text-xl font-semibold leading-snug sm:text-2xl/8">
+        <h2 className="text-fg text-lead font-semibold leading-snug sm:text-title/8">
           {post.title}
         </h2>
         {post.excerpt && (
-          <p className="text-ink-600 line-clamp-3 leading-relaxed">{post.excerpt}</p>
+          <p className="text-fg-muted line-clamp-3 leading-relaxed">{post.excerpt}</p>
         )}
-        <Row className="text-ink-500 mt-auto pt-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+        <Row className="text-fg-subtle mt-auto pt-1 flex-wrap items-center gap-x-2 gap-y-1 text-small">
           {post.author && (
             <>
               <Avatar
@@ -172,13 +170,13 @@ function ListSkeleton() {
   return (
     <div className="grid gap-5 md:grid-cols-2" aria-hidden>
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className={clsx(surface, 'animate-pulse p-6')}>
-          <div className="bg-canvas-200 h-5 w-2/3 rounded-sm" />
+        <div key={i} className={cn(surface, 'animate-pulse p-6')}>
+          <div className="bg-surface-sunken h-5 w-2/3 rounded-detail" />
           <div className="mt-4 space-y-2.5">
-            <div className="bg-canvas-100 h-3 w-full rounded-sm" />
-            <div className="bg-canvas-100 h-3 w-11/12 rounded-sm" />
+            <div className="bg-page h-3 w-full rounded-detail" />
+            <div className="bg-page h-3 w-11/12 rounded-detail" />
           </div>
-          <div className="bg-canvas-100 mt-5 h-3 w-40 rounded-sm" />
+          <div className="bg-page mt-5 h-3 w-40 rounded-detail" />
         </div>
       ))}
     </div>
@@ -188,11 +186,11 @@ function ListSkeleton() {
 function EmptyState() {
   const t = useT()
   return (
-    <Col className={clsx(surface, 'items-center gap-3 px-6 py-16 text-center')}>
-      <div className="text-ink-900 text-xl font-semibold">
+    <Col className={cn(surface, 'items-center gap-3 px-6 py-16 text-center')}>
+      <div className="text-fg text-lead font-semibold">
         {t('blog.empty.title', 'Nothing published yet')}
       </div>
-      <p className="text-ink-500 max-w-md text-sm leading-relaxed">
+      <p className="text-fg-subtle max-w-md text-small leading-relaxed">
         {t('blog.empty.body', 'The first post is being written. Check back shortly.')}
       </p>
     </Col>

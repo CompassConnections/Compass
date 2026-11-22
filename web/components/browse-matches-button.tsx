@@ -1,4 +1,4 @@
-// import clsx from 'clsx'
+// import {cn} from 'web/lib/util/cn'
 // import {Editor} from '@tiptap/react'
 // import {useState} from 'react'
 // import Link from 'next/link'
@@ -69,7 +69,7 @@
 //   return (
 //     <>
 //       <Button
-//         className={clsx(className)}
+//         className={cn(className)}
 //         color="indigo"
 //         onClick={() => setDialogOpen(true)}
 //         disabled={isSubmitting}
@@ -127,7 +127,7 @@
 //
 //   return (
 //     <Modal
-//       className={clsx(SCROLLABLE_MODAL_CLASS, 'min-h-full!')}
+//       className={cn(SCROLLABLE_MODAL_CLASS, 'min-h-full!')}
 //       size="lg"
 //       open
 //       setOpen={setOpen}
@@ -173,7 +173,7 @@
 //               fromProfilePage={profile}
 //             />
 //
-//             {/* <Col key={profile.id} className={clsx('gap-4 px-3 py-2')}>
+//             {/* <Col key={profile.id} className={cn('gap-4 px-3 py-2')}>
 //               <CommentInputTextArea
 //                 isSubmitting={isSubmitting}
 //                 editor={editor}

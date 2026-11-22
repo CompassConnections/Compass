@@ -18,7 +18,6 @@ import {
   UserCircleIcon,
   UsersIcon as SolidUsersIcon,
 } from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {IS_MAINTENANCE} from 'common/constants'
 import {isAdminId} from 'common/envs/constants'
 import {Profile} from 'common/profiles/profile'
@@ -39,6 +38,7 @@ import {useProfile} from 'web/hooks/use-profile'
 import {useTracking} from 'web/hooks/use-tracking'
 import {useUser} from 'web/hooks/use-user'
 import {GoogleOneTapLogin} from 'web/lib/firebase/google-onetap-login'
+import {cn} from 'web/lib/util/cn'
 import {isNativeApp} from 'web/lib/util/webview'
 
 import Sidebar from './nav/sidebar'
@@ -101,9 +101,9 @@ export function PageBase(props: {
       <SkipLink />
       <GoogleOneTapLogin className="fixed bottom-12 right-4 z-1000" />
       <Col
-        className={clsx(
+        className={cn(
           'pb-page-base lg:pb-0', // bottom bar padding
-          'text-ink-1000 mx-auto min-h-screen w-full lg:grid',
+          'text-fg mx-auto min-h-screen w-full lg:grid',
           // The sidebar column is sized by its own content (and collapses to a single button); the
           // remaining ten columns split the rest, so `col-span-8` / `col-span-10` keep their meaning.
           'lg:grid-cols-[auto_repeat(10,minmax(0,1fr))]',
@@ -111,11 +111,11 @@ export function PageBase(props: {
       >
         <Toaster
           position={isMobile ? 'bottom-center' : 'top-center'}
-          containerClassName="bottom-[70px]!"
+          containerClassName="bottom-17.5!"
         />
         {/* Maintenance banner */}
         {IS_MAINTENANCE && (
-          <div className="lg:col-span-full w-full bg-orange-500 text-white text-center text-sm py-2 px-3">
+          <div className="lg:col-span-full w-full bg-warning text-fg-inverse text-center text-small py-2 px-3">
             Maintenance in progress: Some features may be broken for the next few hours.
           </div>
         )}
@@ -127,13 +127,13 @@ export function PageBase(props: {
         ) : (
           <Sidebar
             navigationOptions={desktopSidebarOptions}
-            className="sticky top-0 hidden self-start px-2 lg:flex lg:row-span-2 sidebar-nav bg-canvas-950"
+            className="sticky top-0 hidden self-start px-2 lg:flex lg:row-span-2 sidebar-nav bg-surface-inverse"
           />
         )}
         <main
           id="main-content"
           tabIndex={-1}
-          className={clsx('flex flex-1 flex-col lg:mt-6 xl:px-2', colStart, colSpan, restClassName)}
+          className={cn('flex flex-1 flex-col lg:mt-6 xl:px-2', colStart, colSpan, restClassName)}
         >
           {children}
         </main>

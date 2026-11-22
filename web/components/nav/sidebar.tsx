@@ -1,6 +1,5 @@
 import {ArrowLeftOnRectangleIcon, ArrowRightOnRectangleIcon} from '@heroicons/react/24/outline'
 import {StarIcon} from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import Router, {useRouter} from 'next/router'
 import {Fragment} from 'react'
 import {LuPanelLeft} from 'react-icons/lu'
@@ -16,6 +15,7 @@ import {useUser} from 'web/hooks/use-user'
 import {firebaseLogout} from 'web/lib/firebase/users'
 import {useT} from 'web/lib/locale'
 import {withTracking} from 'web/lib/service/analytics'
+import {cn} from 'web/lib/util/cn'
 import {startSignup} from 'web/lib/util/signup'
 import {isNativeApp} from 'web/lib/util/webview'
 
@@ -71,14 +71,14 @@ export default function Sidebar(props: {
       }
       aria-expanded={!collapsed}
       aria-controls="main-navigation"
-      className={clsx(
-        'shrink-0 rounded-lg p-2 opacity-70 transition hover:opacity-100',
+      className={cn(
+        'shrink-0 rounded-control p-2 opacity-70 transition hover:opacity-100',
         // Collapsed, it floats bare over the page, so it takes the page's ink rather than the
         // always-light rail text.
-        collapsed ? 'text-ink-1000 hover:bg-canvas-200' : 'sidebar-text hover:bg-canvas-900',
+        collapsed ? 'text-fg hover:bg-surface-sunken' : 'text-fg-inverse hover:bg-fg-inverse/10',
       )}
     >
-      <LuPanelLeft className="h-5 w-5" aria-hidden="true" />
+      <LuPanelLeft className="size-icon" aria-hidden="true" />
     </button>
   )
 
@@ -91,7 +91,7 @@ export default function Sidebar(props: {
         id="main-navigation"
         aria-label="Sidebar"
         data-testid="sidebar"
-        className={clsx(
+        className={cn(
           'flex flex-col',
           className,
           'fixed! left-2 top-[calc(var(--tnh)+0.5rem)] sm:top-[calc(var(--tnh)+1.5rem)] z-40 p-0! bg-transparent!',
@@ -108,11 +108,11 @@ export default function Sidebar(props: {
       id="main-navigation"
       aria-label="Sidebar"
       data-testid="sidebar"
-      className={clsx(
+      className={cn(
         // Sized to its widest row rather than to a grid fraction, so wide screens give the extra room
         // to the page. Capped so one long member name cannot stretch the rail.
         'flex flex-col h-[calc(100dvh-var(--hloss))] mb-[calc(var(--bnh))] mt-[calc(var(--tnh))]',
-        !isMobile && 'w-max max-w-[16rem]',
+        !isMobile && 'w-max max-w-64',
         className,
       )}
       style={style}
@@ -122,15 +122,15 @@ export default function Sidebar(props: {
         <SiteLogo hideIcon className={'text-black invert pb-0! pt-0! sm:pt-0!'} />
       </div>
 
-      <div className="h-px bg-white/6 mb-3" />
+      <div className="h-px bg-fg-inverse/10 mb-3" />
 
       {/* Sign in / out lives up here rather than at the foot of the rail, which saves a row. */}
-      {user === undefined && <div className="h-[44px] mb-3" />}
+      {user === undefined && <div className="h-11 mb-3" />}
       {user && (
         <div className="mb-3 flex items-center gap-1">
           <ProfileSummary
             user={user}
-            className="min-w-0 flex-1 sidebar-text transition-colors hover:bg-canvas-900"
+            className="min-w-0 flex-1 text-fg-inverse transition-colors hover:bg-fg-inverse/10"
             currentPage={currentPage}
           />
           <DropdownMenu
@@ -139,12 +139,12 @@ export default function Sidebar(props: {
             closeOnClick
             menuWidth="w-40"
             buttonClass={
-              'sidebar-text rounded-lg p-2 opacity-70 hover:bg-canvas-900 hover:opacity-100'
+              'text-fg-inverse rounded-control p-2 opacity-70 hover:bg-fg-inverse/10 hover:opacity-100'
             }
             items={[
               {
                 name: t('nav.sign_out', 'Sign out'),
-                icon: <ArrowRightOnRectangleIcon className="h-5 w-5" aria-hidden="true" />,
+                icon: <ArrowRightOnRectangleIcon className="size-icon" aria-hidden="true" />,
                 onClick: logout,
               },
             ]}
@@ -165,7 +165,7 @@ export default function Sidebar(props: {
         </div>
       )}
 
-      <div className="h-px bg-white/6 mb-4" />
+      <div className="h-px bg-fg-inverse/10 mb-4" />
 
       {/* Daily-use rows, pinned: never scroll out from under the profile chip. */}
       {navOptions.primary.length > 0 && (
@@ -175,7 +175,7 @@ export default function Sidebar(props: {
               <SidebarItem key={item.key} item={item} currentPage={currentPage} />
             ))}
           </div>
-          <div className="h-px bg-white/6 my-4" />
+          <div className="h-px bg-fg-inverse/10 my-4" />
         </>
       )}
 
@@ -184,7 +184,7 @@ export default function Sidebar(props: {
       <div className="mb-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden">
         {navOptions.secondary.map((cluster, i) => (
           <Fragment key={i}>
-            {i > 0 && <div className="h-px bg-white/6 my-3" />}
+            {i > 0 && <div className="h-px bg-fg-inverse/10 my-3" />}
             {cluster.map((item) => (
               <SidebarItem key={item.key} item={item} currentPage={currentPage} />
             ))}
@@ -197,7 +197,7 @@ export default function Sidebar(props: {
             `invisible` rather than unmounting, so the rows below do not jump. */}
         {user === null && (
           <SignUpButton
-            className={clsx(
+            className={cn(
               'mt-4 py-3! transition-[opacity,visibility] duration-200',
               (pageCtaVisible || onRegisterPage) && 'invisible opacity-0',
             )}
@@ -212,8 +212,8 @@ export default function Sidebar(props: {
         )}
       </div>
       {/* Utility band, pinned to the foot: settings, help, admin tools, then the app row. */}
-      <div className="mb-[12px] mt-auto flex flex-col gap-1">
-        <div className="h-px bg-white/6 mb-1" />
+      <div className="mb-3 mt-auto flex flex-col gap-1">
+        <div className="h-px bg-fg-inverse/10 mb-1" />
         {navOptions.utility.map((item) => (
           <SidebarItem key={item.key} item={item} currentPage={currentPage} />
         ))}
@@ -247,8 +247,7 @@ export default function Sidebar(props: {
         {user === null && (
           <LanguagePicker
             className={
-              // eslint-disable-next-line no-restricted-syntax -- always-dark sidebar rail
-              'w-fit mx-3 mt-2 pr-12 mb-2 bg-transparent border-canvas-900 sidebar-text hover:text-primary-600'
+              'w-fit mx-3 mt-2 pr-12 mb-2 bg-transparent border-fg-inverse/20 text-fg-inverse hover:text-accent'
             }
           />
         )}
@@ -278,7 +277,7 @@ export const SignUpButton = (props: {
       color={color ?? 'signup'}
       size={size ?? 'xl'}
       onClick={startSignup}
-      className={clsx('w-full', className)}
+      className={cn('w-full', className)}
     >
       {text ?? t('home.sign_up', 'Join us')}
     </Button>
@@ -296,7 +295,7 @@ export const SignUpButton = (props: {
 //       color={'indigo-outline'}
 //       size={size ?? 'md'}
 //       onClick={firebaseLogin}
-//       className={clsx('w-full', className)}
+//       className={cn('w-full', className)}
 //     >
 //       Sign up as matchmaker
 //     </Button>

@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import {
   INVERTED_CANNABIS_CHOICES,
   INVERTED_DIET_CHOICES,
@@ -40,6 +39,7 @@ import {useChoicesContext} from 'web/hooks/use-choices'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {useLocale, useT} from 'web/lib/locale'
 import {getSeekingConnectionText} from 'web/lib/profile/seeking'
+import {cn} from 'web/lib/util/cn'
 import {convertRace} from 'web/lib/util/convert-types'
 import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
 import {fromNow} from 'web/lib/util/time'
@@ -68,7 +68,7 @@ export default function ProfileAbout(props: {
     // the block that clips it (`overflow-hidden`, in `RailBlocks`) — every column then reads as
     // rules between rows and nothing at either end. `top`, not a margin: this only needs to move
     // where the rules are drawn, and the columns must stay where they are.
-    <div className={clsx('relative -top-px', '[&>div]:border-canvas-200 [&>div]:border-t')}>
+    <div className={cn('relative -top-px', '[&>div]:border-line [&>div]:border-t')}>
       {/* Ordered by what decides whether someone reaches out, not by field category:
           1. Goals — whether the rest of this is even relevant.
           2. What they do — work, education, children.
@@ -122,15 +122,7 @@ export default function ProfileAbout(props: {
 function Chip(props: {children: ReactNode}) {
   const {children} = props
   return (
-    <span
-      className="border-canvas-200 bg-canvas-100 text-ink-500"
-      style={{
-        padding: '4px 11px',
-        borderRadius: '100px',
-        fontSize: '12.5px',
-        borderWidth: '1px',
-      }}
-    >
+    <span className="border-line bg-page text-fg-subtle rounded-full border px-3 py-1 text-small">
       {children}
     </span>
   )
@@ -160,23 +152,10 @@ function AboutRow(props: {
       className="3xl:grid-cols-[84px_minmax(0,1fr)] 3xl:gap-x-4 2xl:grid-cols-[120px_minmax(0,1fr)] 2xl:gap-x-6 grid break-inside-avoid grid-cols-[84px_minmax(0,1fr)] gap-x-4 py-4"
       data-testid={testId}
     >
-      <div className="text-ink-500" style={{fontSize: '14px', lineHeight: '1.5'}}>
-        {title}
-      </div>
+      <div className="text-small text-fg-subtle">{title}</div>
       <div className="min-w-0">
-        {text != null && text !== '' && (
-          <div className="text-primary-900" style={{fontSize: '16px', lineHeight: '1.4'}}>
-            {text}
-          </div>
-        )}
-        {details && (
-          <div
-            className="text-ink-500"
-            style={{fontSize: '14px', lineHeight: '1.55', marginTop: '4px'}}
-          >
-            {details}
-          </div>
-        )}
+        {text != null && text !== '' && <div className="text-body text-fg">{text}</div>}
+        {details && <div className="text-small mt-1 text-fg-subtle">{details}</div>}
         {children}
       </div>
     </div>
@@ -236,7 +215,7 @@ export function ProfileConnectionGoals(props: {profile: Profile}) {
 
   return (
     <div
-      className="border-canvas-300 mt-2 flex max-w-2xl flex-wrap gap-x-16 gap-y-6 border-t pt-6"
+      className="border-line mt-2 flex max-w-2xl flex-wrap gap-x-16 gap-y-6 border-t pt-6"
       data-testid="profile-connection-goals"
     >
       {/* Split back apart at render: `seekingText` is still consumed as one plain string by
@@ -277,7 +256,7 @@ function DottedList(props: {items: string[]}) {
           {i > 0 && (
             <>
               {' '}
-              <span aria-hidden className="text-ink-500/50 select-none">
+              <span aria-hidden className="text-fg-subtle/50 select-none">
                 ·
               </span>{' '}
             </>
@@ -301,12 +280,10 @@ function HeroFact(props: {label: string; children: ReactNode}) {
   const {label, children} = props
   return (
     <div className="min-w-0">
-      <div className="text-ink-500 font-microcaps" style={{marginBottom: '7px'}}>
+      <div className="text-fg-subtle microcaps" style={{marginBottom: '7px'}}>
         {label}
       </div>
-      <div className="text-primary-900 font-dm-sans" style={{fontSize: '15.5px'}}>
-        {children}
-      </div>
+      <div className="text-body text-fg font-dm-sans">{children}</div>
     </div>
   )
 }
@@ -720,11 +697,7 @@ function Cannabis(props: {profile: Profile}) {
         )
       }
     >
-      {prefText && (
-        <div className={'text-ink-500 mt-2'} style={{fontSize: '12.5px'}}>
-          {prefText}
-        </div>
-      )}
+      {prefText && <div className={'text-small text-fg-subtle mt-2'}>{prefText}</div>}
     </AboutRow>
   )
 }
@@ -758,11 +731,7 @@ function Psychedelics(props: {profile: Profile}) {
         )
       }
     >
-      {prefText && (
-        <div className={'text-ink-500 mt-2'} style={{fontSize: '12.5px'}}>
-          {prefText}
-        </div>
-      )}
+      {prefText && <div className={'text-small text-fg-subtle mt-2'}>{prefText}</div>}
     </AboutRow>
   )
 }
@@ -882,7 +851,7 @@ function RaisedIn(props: {profile: Profile}) {
     <AboutRow
       title={t('profile.raised_in', 'Raised In')}
       text={
-        <CustomLink href={getGoogleMapsUrl(locationText)} className={'hover:text-primary-700'}>
+        <CustomLink href={getGoogleMapsUrl(locationText)} className={'hover:text-accent-fg'}>
           {locationText}
         </CustomLink>
       }
@@ -944,7 +913,7 @@ export function ProfileCauses(props: {profile: Profile}) {
 function TagList(props: {items: string[]}) {
   const {items} = props
   return (
-    <div className="text-primary-900" style={{fontSize: '15px', lineHeight: '1.65'}}>
+    <div className="text-body text-fg">
       <DottedList items={items} />
     </div>
   )
@@ -990,14 +959,7 @@ export function ProfileAccessibility(props: {profile: Profile}) {
 
   if (!notes) return null
 
-  return (
-    <div
-      className="text-ink-600"
-      style={{fontSize: '15px', lineHeight: '1.55', whiteSpace: 'pre-wrap'}}
-    >
-      {notes}
-    </div>
-  )
+  return <div className="text-body whitespace-pre-wrap text-fg-muted">{notes}</div>
 }
 
 /** Whether the Online communities card has anything to show. Same shape as `hasAccessibility`. */
@@ -1021,15 +983,10 @@ export function ProfileOnlineCommunities(props: {profile: Profile}) {
   // https://discord.gg/…" reads as a stray link rather than an answer to "where do you hang out online?".
   return (
     <div>
-      <div className="text-ink-500 font-microcaps" style={{marginBottom: '7px'}}>
+      <div className="text-fg-subtle microcaps" style={{marginBottom: '7px'}}>
         {t('profile.online_communities_label', 'Hangs out online')}
       </div>
-      <div
-        className="text-ink-600"
-        style={{fontSize: '15px', lineHeight: '1.55', whiteSpace: 'pre-wrap'}}
-      >
-        {communities}
-      </div>
+      <div className="text-body whitespace-pre-wrap text-fg-muted">{communities}</div>
     </div>
   )
 }
@@ -1040,7 +997,7 @@ export function ProfilePersonality(props: {profile: Profile}) {
   if (!hasPersonality(profile)) return null
 
   return (
-    <Col className={clsx('relative gap-3 overflow-hidden rounded-sm')}>
+    <Col className={cn('relative gap-3 overflow-hidden rounded-detail')}>
       {/* Grouped with MBTI rather than with orientation in the Details card: it describes how
           someone's mind works, and matters just as much for friendship and collaboration as for dating. */}
       <Neurotype profile={profile} />
@@ -1079,31 +1036,31 @@ function Big5Traits(props: {profile: Profile}) {
   const traits = [
     {
       key: 'big5_openness',
-      icon: <TbBulb className="h-5 w-5" />,
+      icon: <TbBulb className="size-icon" />,
       label: t('profile.big5_openness', 'Openness'),
       value: profile.big5_openness,
     },
     {
       key: 'big5_conscientiousness',
-      icon: <TbCheck className="h-5 w-5" />,
+      icon: <TbCheck className="size-icon" />,
       label: t('profile.big5_conscientiousness', 'Conscientiousness'),
       value: profile.big5_conscientiousness,
     },
     {
       key: 'big5_extraversion',
-      icon: <TbUsers className="h-5 w-5" />,
+      icon: <TbUsers className="size-icon" />,
       label: t('profile.big5_extraversion', 'Extraversion'),
       value: profile.big5_extraversion,
     },
     {
       key: 'big5_agreeableness',
-      icon: <FaHeart className="h-5 w-5" />,
+      icon: <FaHeart className="size-icon" />,
       label: t('profile.big5_agreeableness', 'Agreeableness'),
       value: profile.big5_agreeableness,
     },
     {
       key: 'big5_neuroticism',
-      icon: <TbMoodSad className="h-5 w-5" />,
+      icon: <TbMoodSad className="size-icon" />,
       label: t('profile.big5_neuroticism', 'Neuroticism'),
       value: profile.big5_neuroticism,
     },
@@ -1124,9 +1081,9 @@ function Big5Traits(props: {profile: Profile}) {
           return (
             <div key={trait.key} className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-primary-900 font-normal">{trait.label}</span>
+                <span className="text-small text-fg font-normal">{trait.label}</span>
                 <span
-                  className="text-sm text-ink-500"
+                  className="text-small text-fg-subtle"
                   style={{fontFamily: 'Cormorant Garamond, serif', fontSize: '15px'}}
                 >
                   {trait.value}
@@ -1138,13 +1095,15 @@ function Big5Traits(props: {profile: Profile}) {
                   strength, which is enough to read a length off at a glance and not enough to pull
                   the eye away from the prose. One fill for every value, too — colouring the ends of
                   the range differently from the middle passed a judgement on the trait. */}
-              <div className="bg-canvas-200 overflow-hidden rounded-full" style={{height: '3px'}}>
+              <div
+                className="bg-surface-sunken overflow-hidden rounded-full"
+                style={{height: '3px'}}
+              >
                 <div
                   className="h-full rounded-full transition-all duration-600"
                   style={{
                     width: `${trait.value}%`,
-                    backgroundColor:
-                      'color-mix(in srgb, var(--color-primary-500) 55%, transparent)',
+                    backgroundColor: 'color-mix(in srgb, var(--color-accent) 55%, transparent)',
                   }}
                 />
               </div>
@@ -1163,7 +1122,7 @@ export function ProfileLinks(props: {profile: Profile}) {
   if (!links || Object.keys(links).length === 0) return null
 
   return (
-    <Col className={clsx('relative gap-3 overflow-hidden rounded-sm')}>
+    <Col className={cn('relative gap-3 overflow-hidden rounded-detail')}>
       <UserHandles links={links} />
     </Col>
   )

@@ -46,7 +46,7 @@ export default function SearchAlertPage() {
         <NoSEO />
         <Col className={'mx-4 my-6 gap-2'}>
           <Title>{t('alerts.not_found_title', 'This alert is not available')}</Title>
-          <p className={'text-ink-600'}>
+          <p className={'text-fg-muted'}>
             {t(
               'alerts.not_found_body',
               'It may belong to another account, or it may have been removed.',
@@ -83,7 +83,7 @@ export default function SearchAlertPage() {
         <Col className={'gap-1'}>
           <Title>{t('alerts.title', 'New for your saved search', {count: profiles.length})}</Title>
           {descriptions.map((description, i) => (
-            <div key={i} className={'text-ink-500 text-sm'}>
+            <div key={i} className={'text-fg-subtle text-small'}>
               {description}
             </div>
           ))}
@@ -92,7 +92,7 @@ export default function SearchAlertPage() {
         {/* Nothing left to show is a real outcome, not an error: profiles can be deleted or hidden
             between the alert going out and it being opened. */}
         {data && !profiles.length && (
-          <p className={'text-ink-600'}>
+          <p className={'text-fg-muted'}>
             {t(
               'alerts.all_gone',
               'The profiles in this alert are no longer available. They may have been removed since it was sent.',
@@ -114,7 +114,7 @@ export default function SearchAlertPage() {
         </Row>
 
         {!!data?.goneCount && (
-          <div className={'text-ink-500 text-sm'}>
+          <div className={'text-fg-subtle text-small'}>
             {t(
               'alerts.gone_count',
               '{count} more were in this alert but are no longer available.',

@@ -1,5 +1,5 @@
-import clsx from 'clsx'
 import {ReactNode} from 'react'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * A section of the main reading column. No border and no card — the column is prose, and whitespace
@@ -28,8 +28,7 @@ export function SectionHeading(props: {children: ReactNode; className?: string})
   const {children, className} = props
   return (
     <h2
-      className={clsx('text-primary-700 font-dm-sans mb-5 font-normal uppercase', className)}
-      style={{fontSize: '10px', letterSpacing: '0.18em'}}
+      className={cn('microcaps text-accent-fg font-dm-sans mb-5 font-normal uppercase', className)}
     >
       {children}
     </h2>

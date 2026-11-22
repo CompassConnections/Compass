@@ -1,9 +1,9 @@
-import clsx from 'clsx'
 import {CANNABIS_CHOICES, SUBSTANCE_INTENTION_CHOICES} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {Col} from 'web/components/layout/col'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export function CannabisFilterText(props: {
   options: string[] | undefined
@@ -16,7 +16,7 @@ export function CannabisFilterText(props: {
 
   if (!options || length < 1) {
     return (
-      <span className={clsx('text-semibold', highlightedClass)}>
+      <span className={cn('text-semibold', highlightedClass)}>
         {t('filter.any_cannabis', 'Cannabis')}
       </span>
     )
@@ -25,7 +25,7 @@ export function CannabisFilterText(props: {
   if (length > 1) {
     return (
       <span>
-        <span className={clsx('font-semibold', highlightedClass)}>
+        <span className={cn('font-semibold', highlightedClass)}>
           {t('filter.multiple', 'Multiple')}
         </span>
       </span>
@@ -37,7 +37,7 @@ export function CannabisFilterText(props: {
 
   return (
     <div>
-      <span className={clsx('font-semibold', highlightedClass)}>
+      <span className={cn('font-semibold', highlightedClass)}>
         {t(`profile.cannabis.${option}`, label)}
       </span>
     </div>
@@ -64,7 +64,7 @@ export function CannabisFilter(props: {
         filters.cannabis.length > 0 &&
         !filters.cannabis.includes('never_not_interested') && (
           <Col className="gap-2">
-            <label className="text-sm text-ink-600">
+            <label className="text-small text-fg-muted">
               {t('profile.optional.intention', 'Intention')}
             </label>
             <MultiCheckbox

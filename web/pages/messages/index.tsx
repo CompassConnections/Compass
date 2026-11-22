@@ -4,7 +4,6 @@ import {
   UserMinusIcon,
   XMarkIcon,
 } from '@heroicons/react/24/solid'
-import clsx from 'clsx'
 import {ChatMessage} from 'common/chat-message'
 import {isAdminUserId} from 'common/envs/constants'
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
@@ -40,6 +39,7 @@ import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
 import {useT} from 'web/lib/locale'
 import {DisplayUser, MAX_DISPLAY_USERS} from 'web/lib/supabase/users'
+import {cn} from 'web/lib/util/cn'
 
 export default function MessagesPage() {
   useRedirectIfSignedOut()
@@ -158,7 +158,7 @@ export function MessagesContent(props: {currentUser: User}) {
   return (
     <>
       <Row className="justify-between items-center mb-4">
-        <h1 className="font-heading text-4xl font-medium text-ink-900">
+        <h1 className="font-heading text-headline font-medium text-fg">
           {t('messages.title', 'Messages')}
         </h1>
         {/* Optical nudge: the heading font draws its capitals below the middle of its line box, so
@@ -169,23 +169,23 @@ export function MessagesContent(props: {currentUser: User}) {
             <DropdownMenu
               className={'flex! [&_button]:p-2'}
               menuWidth={'w-44'}
-              icon={<EllipsisVerticalIcon className="h-5 w-5" />}
+              icon={<EllipsisVerticalIcon className="size-icon" />}
               closeOnClick
               testId="messages-menu"
               selectedItemName={view === 'all' ? undefined : viewLabels[view]}
               items={[
                 {
-                  icon: <NoSymbolIcon className="h-5 w-5" />,
+                  icon: <NoSymbolIcon className="size-icon" />,
                   name: viewLabels.banned,
                   onClick: () => setView(view === 'banned' ? 'all' : 'banned'),
                 },
                 {
-                  icon: <FaUserSlash className="h-5 w-5" />,
+                  icon: <FaUserSlash className="size-icon" />,
                   name: viewLabels.blocked,
                   onClick: () => setView(view === 'blocked' ? 'all' : 'blocked'),
                 },
                 {
-                  icon: <UserMinusIcon className="h-5 w-5" />,
+                  icon: <UserMinusIcon className="size-icon" />,
                   name: viewLabels.deleted,
                   onClick: () => setView(view === 'deleted' ? 'all' : 'deleted'),
                 },
@@ -199,23 +199,23 @@ export function MessagesContent(props: {currentUser: User}) {
           <Input
             value={query}
             placeholder={t('messages.search_placeholder', 'Search by name or username...')}
-            className="w-full max-w-md h-14! rounded-full! px-5! text-base shadow-md"
+            className="w-full max-w-md h-14! rounded-full! px-5! text-body shadow-md"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
             searchIcon
             data-testid="messages-search"
           />
           {view !== 'all' && (
             <Row
-              className="items-center gap-1 text-primary-700 pl-3 pr-2 py-1 rounded-full text-sm bg-canvas-100 border border-canvas-200"
+              className="items-center gap-1 text-accent-fg pl-3 pr-2 py-1 rounded-full text-small bg-page border border-line"
               data-testid={`messages-${view}-tag`}
             >
               <span>{viewLabels[view]}</span>
               <button
                 onClick={() => setView('all')}
-                className="hover:text-ink-500"
+                className="hover:text-fg-subtle"
                 aria-label={t('messages.close_banned', 'Back to all conversations')}
               >
-                <XMarkIcon className="h-3.5 w-3.5" />
+                <XMarkIcon className="size-icon-xs" />
               </button>
             </Row>
           )}
@@ -223,11 +223,11 @@ export function MessagesContent(props: {currentUser: User}) {
       )}
       <Col className={'w-full overflow-hidden gap-2'} data-testid="messages-table">
         {channels && listedRows?.length === 0 && view === 'all' && (
-          <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-8 text-center mt-4">
-            <p className="text-ink-500 text-sm mb-1">
+          <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
+            <p className="text-fg-subtle text-small mb-1">
               {t('messages.empty', 'You have no messages, yet.')}
             </p>
-            <p className="text-ink-300 text-xs">
+            <p className="text-fg-subtle text-caption">
               {t(
                 'messages.empty_hint',
                 'Start a conversation with someone who resonates with you.',
@@ -235,7 +235,7 @@ export function MessagesContent(props: {currentUser: User}) {
             </p>
             {/* An empty inbox is the one moment in the messages pane where nobody is mid-conversation,
                 so the guide can be offered rather than interrupt. */}
-            <p className="text-ink-400 text-xs mt-3">
+            <p className="text-fg-subtle text-caption mt-3">
               <SafetyLink source="messages empty state">
                 {t('safety.link.meeting', 'New to meeting people online? Read the safety guide')}
               </SafetyLink>
@@ -243,22 +243,22 @@ export function MessagesContent(props: {currentUser: User}) {
           </div>
         )}
         {view === 'banned' && listedRows?.length === 0 && (
-          <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-8 text-center mt-4">
-            <p className="text-ink-500 text-sm">
+          <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
+            <p className="text-fg-subtle text-small">
               {t('messages.banned_empty', 'No conversations with banned users.')}
             </p>
           </div>
         )}
         {view === 'blocked' && listedRows?.length === 0 && (
-          <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-8 text-center mt-4">
-            <p className="text-ink-500 text-sm">
+          <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
+            <p className="text-fg-subtle text-small">
               {t('messages.blocked_empty', "No conversations with people you've blocked.")}
             </p>
           </div>
         )}
         {view === 'deleted' && listedRows?.length === 0 && (
-          <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-8 text-center mt-4">
-            <p className="text-ink-500 text-sm">
+          <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
+            <p className="text-fg-subtle text-small">
               {t('messages.deleted_empty', 'No conversations with deleted accounts.')}
             </p>
           </div>
@@ -275,8 +275,8 @@ export function MessagesContent(props: {currentUser: User}) {
           />
         ))}
         {filteredRows?.length === 0 && !!listedRows?.length && (
-          <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-8 text-center mt-4">
-            <p className="text-ink-500 text-sm">
+          <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
+            <p className="text-fg-subtle text-small">
               {t('messages.search_empty', 'No conversation matches your search.')}
             </p>
           </div>
@@ -307,7 +307,7 @@ export const MessageChannelRow = (props: {
   return (
     <Row
       className={
-        'items-center gap-3 bg-canvas-50 border border-canvas-200 rounded-xl p-3 transition-all hover:border-primary-300 hover:shadow-xs hover:bg-canvas-100'
+        'items-center gap-3 bg-surface border border-line rounded-card p-3 transition-all hover:border-accent hover:shadow-xs hover:bg-page'
       }
       data-testid="messages-row"
     >
@@ -327,7 +327,7 @@ export const MessageChannelRow = (props: {
           <Row className={'items-center justify-between'}>
             <span
               className={
-                'font-medium text-ink-900 text-sm group-hover:text-primary-700 transition-colors'
+                'font-medium text-fg text-small group-hover:text-accent-fg transition-colors'
               }
               data-testid="messages-username"
             >
@@ -350,34 +350,34 @@ export const MessageChannelRow = (props: {
                 </span>
               ) : (
                 otherUserIds.length == 0 && (
-                  <span className="italic text-ink-500">
+                  <span className="italic text-fg-subtle">
                     {t('messages.deleted_user', 'Deleted user')}
                   </span>
                 )
               )}
               {hasAdmin && <AdminBadge className="ml-1.5" />}
             </span>
-            <span className={'text-ink-300 text-xs'} data-testid="messages-timestamp">
+            <span className={'text-fg-subtle text-caption'} data-testid="messages-timestamp">
               {lastMessage && <RelativeTimestamp time={lastMessage.createdTime} />}
             </span>
           </Row>
           <Row className="items-center justify-between gap-1">
             <span
-              className={clsx(
-                'line-clamp-1 text-sm',
-                unseen ? 'text-ink-900 font-medium' : 'text-ink-500',
+              className={cn(
+                'line-clamp-1 text-small',
+                unseen ? 'text-fg font-medium' : 'text-fg-subtle',
               )}
             >
               {lastMessage && (
                 <>
                   {lastMessage.userId == currentUser.id && (
-                    <span className="text-ink-300">{t('messages.you_prefix', 'You: ')}</span>
+                    <span className="text-fg-subtle">{t('messages.you_prefix', 'You: ')}</span>
                   )}
                   {parseJsonContentToText(lastMessage.content)}
                 </>
               )}
             </span>
-            {unseen && <div className="bg-primary-500 h-2.5 w-2.5 rounded-full shrink-0" />}
+            {unseen && <div className="bg-accent size-2.5 rounded-full shrink-0" />}
           </Row>
         </Col>
       </Link>

@@ -18,7 +18,7 @@ import {useT} from 'web/lib/locale'
 export function StatBaseNote({count}: {count: number}) {
   const t = useT()
   return (
-    <p className="mt-auto pt-4 text-[11px] leading-none tabular-nums text-ink-600">
+    <p className="mt-auto pt-4 text-caption leading-none tabular-nums text-fg-muted">
       {t('stats.based_on', 'Based on {count} members', {count: count.toLocaleString()})}
     </p>
   )

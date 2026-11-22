@@ -1,7 +1,7 @@
 import {Image} from '@tiptap/extension-image'
-import clsx from 'clsx'
 import {useState} from 'react'
 import {MediaModal} from 'web/components/media-modal'
+import {cn} from 'web/lib/util/cn'
 
 export const BasicImage = Image.extend({
   renderReact: (attrs: any) => <img loading="lazy" {...attrs} alt={attrs.alt ?? ''} />,
@@ -26,10 +26,7 @@ function ExpandingImage(props: {src: string; alt?: string; title?: string; size?
         alt={alt ?? ''}
         {...rest}
         onClick={() => setExpanded(true)}
-        className={clsx(
-          'cursor-pointer object-contain',
-          size === 'md' ? 'max-h-[400px]' : 'h-[128px]',
-        )}
+        className={cn('cursor-pointer object-contain', size === 'md' ? 'max-h-100' : 'h-32')}
         height={size === 'md' ? 400 : 128}
       />
       <MediaModal url={rest.src} open={expanded} setOpen={setExpanded} />

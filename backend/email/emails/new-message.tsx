@@ -1,5 +1,5 @@
 import {Img, Link, Section, Text} from '@react-email/components'
-import {DEPLOYED_WEB_URL, DOMAIN} from 'common/envs/constants'
+import {DEPLOYED_WEB_URL, DOMAIN, isAdminUserId} from 'common/envs/constants'
 import {type ProfileRow} from 'common/profiles/profile'
 import {type User} from 'common/user'
 import {ownImageUrlOrUndefined} from 'common/util/image-url'
@@ -53,6 +53,8 @@ export const NewMessageEmail = ({
   locale,
 }: NewMessageEmailProps) => {
   const isOngoing = stage === 'ongoing'
+  // Keyed on the user id, like the site's AdminBadge, so no display name can earn the wording.
+  const fromAdmin = isAdminUserId(fromUser.id)
   const name = toUser.name.split(' ')[0]
   const creatorName = fromUser.name
   const messagesUrl = `https://${DOMAIN}/messages/${channelId}`
@@ -98,11 +100,25 @@ export const NewMessageEmail = ({
           would greet every message as if it were the first one. "Sent you a new message" rather than
           "replied": the sender may be reviving a thread that went quiet, or writing twice in a row. */}
       <Lead>
-        {isOngoing
-          ? t('email.new_message.ongoing.message', '{creatorName} sent you a new message.', {
-              creatorName,
-            })
-          : t('email.new_message.message', '{creatorName} just messaged you!', {creatorName})}
+        {/* An admin is named as one: on a platform for meeting people, a bare "Martin just messaged
+            you!" reads as an approach, which is not what an admin's message is. */}
+        {fromAdmin
+          ? isOngoing
+            ? t(
+                'email.new_message.admin.ongoing.message',
+                '{creatorName}, the admin of Compass, sent you a new message.',
+                {creatorName},
+              )
+            : t(
+                'email.new_message.admin.message',
+                '{creatorName}, the admin of Compass, just messaged you!',
+                {creatorName},
+              )
+          : isOngoing
+            ? t('email.new_message.ongoing.message', '{creatorName} sent you a new message.', {
+                creatorName,
+              })
+            : t('email.new_message.message', '{creatorName} just messaged you!', {creatorName})}
       </Lead>
 
       {/* The person sits straight on the sheet. This used to be a bordered card, with the greeting

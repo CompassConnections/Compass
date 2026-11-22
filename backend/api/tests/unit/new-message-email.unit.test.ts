@@ -1,3 +1,4 @@
+import {ENV_CONFIG} from 'common/envs/constants'
 import {type ProfileRow} from 'common/profiles/profile'
 import {type User} from 'common/user'
 import {NewMessageEmail} from 'email/new-message'
@@ -16,10 +17,10 @@ const fromUserProfile = {age: 31, city: 'Lyon'} as unknown as ProfileRow
 // `@react-email/render` loads react-dom/server through a dynamic import that Jest's CommonJS
 // runtime refuses, and the assertions are about words, not email-client markup, so plain
 // react-dom is enough here.
-const renderStage = (stage: 'opener' | 'ongoing') =>
+const renderStage = (stage: 'opener' | 'ongoing', sender: User = fromUser) =>
   renderToStaticMarkup(
     React.createElement(NewMessageEmail, {
-      fromUser,
+      fromUser: sender,
       fromUserProfile,
       toUser,
       channelId: 7,
@@ -54,5 +55,17 @@ describe('NewMessageEmail', () => {
     expect(html).not.toContain('One sentence back')
     // The daily-cap note still applies to every stage.
     expect(html).toContain('at most one email per day per conversation')
+  })
+
+  it('names an admin as the admin, by user id and not by display name', () => {
+    const admin = {...fromUser, id: ENV_CONFIG.adminIds[0], name: 'Martin'} as User
+    expect(renderStage('opener', admin)).toContain(
+      'Martin, the admin of Compass, just messaged you!',
+    )
+    expect(renderStage('ongoing', admin)).toContain(
+      'Martin, the admin of Compass, sent you a new message.',
+    )
+    const impostor = {...fromUser, name: 'Martin'} as User
+    expect(renderStage('opener', impostor)).not.toContain('admin of Compass')
   })
 })

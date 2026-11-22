@@ -1,5 +1,6 @@
 import {render} from '@react-email/render'
 import {defaultLocale} from 'common/constants'
+import {isAdminUserId} from 'common/envs/constants'
 import {debug} from 'common/logger'
 import {milesToKm} from 'common/measurement-utils'
 import {LocalDensity, OUTREACH_RADIUS_KM} from 'common/outreach/outreach'
@@ -87,14 +88,21 @@ export const sendNewMessageEmail = async (
   // message" of a first hello: a message from someone they are already talking to is a different
   // event from a stranger's opener. Not "replied" — the thread may have gone quiet for weeks, or
   // the sender may be writing twice in a row.
-  const subject =
-    stage === 'ongoing'
-      ? t('email.new_message.ongoing.subject', 'New message from {creatorName}', {
-          creatorName: fromUser.name,
+  // An admin's subject says so before the email is opened, so it does not read as an approach.
+  const creatorName = fromUser.name
+  const subject = isAdminUserId(fromUser.id)
+    ? stage === 'ongoing'
+      ? t(
+          'email.new_message.admin.ongoing.subject',
+          'New message from {creatorName}, Compass admin',
+          {creatorName},
+        )
+      : t('email.new_message.admin.subject', '{creatorName}, Compass admin, sent you a message!', {
+          creatorName,
         })
-      : t('email.new_message.subject', '{creatorName} sent you a message!', {
-          creatorName: fromUser.name,
-        })
+    : stage === 'ongoing'
+      ? t('email.new_message.ongoing.subject', 'New message from {creatorName}', {creatorName})
+      : t('email.new_message.subject', '{creatorName} sent you a message!', {creatorName})
 
   return await sendEmail({
     from: fromEmail,

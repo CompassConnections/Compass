@@ -62,7 +62,7 @@ export const Avatar = memo(
           width={sizeInPx}
           height={sizeInPx}
           className={clsx(
-            'bg-canvas-50 my-0 flex-shrink-0 rounded-full object-cover',
+            'bg-canvas-50 my-0 shrink-0 rounded-full object-cover',
             `w-${s} h-${s}`,
             !noLink && 'cursor-pointer',
             className,
@@ -86,7 +86,7 @@ export const Avatar = memo(
     // ) : (
     //   <UserCircleIcon
     //     className={clsx(
-    //       `bg-canvas-50 flex-shrink-0 rounded-full w-${s} h-${s} text-ink-500`,
+    //       `bg-canvas-50 shrink-0 rounded-full w-${s} h-${s} text-ink-500`,
     //       className
     //     )}
     //     aria-hidden="true"
@@ -103,7 +103,7 @@ export function EmptyAvatar(props: {className?: string; size?: number; multi?: b
   return (
     <div
       className={clsx(
-        `flex flex-shrink-0 h-${size} w-${size} bg-ink-200 items-center justify-center rounded-full`,
+        `flex shrink-0 h-${size} w-${size} bg-ink-200 items-center justify-center rounded-full`,
         className,
       )}
     >

@@ -35,7 +35,7 @@ export default function ConstellationPage() {
   return (
     <PageBase
       trackPageView={'constellation'}
-      className="col-span-10 min-h-0 overflow-hidden lg:!mt-0 xl:!px-0"
+      className="col-span-10 min-h-0 overflow-hidden lg:mt-0! xl:px-0!"
     >
       <SEO
         title={title}
@@ -58,7 +58,7 @@ export default function ConstellationPage() {
             still pans the sky underneath; the link opts back in. The gradient is a scrim, not a bar:
             text sitting directly on the sky lands on stars often enough to be hard to read, and a
             solid header would put back the horizontal band this layout exists to remove. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-baseline justify-between gap-3 bg-gradient-to-b from-white/70 via-white/40 to-transparent px-4 py-3 pb-8 dark:from-black/60 dark:via-black/30">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-baseline justify-between gap-3 bg-linear-to-b from-white/70 via-white/40 to-transparent px-4 py-3 pb-8 dark:from-black/60 dark:via-black/30">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h1 className="text-ink-900 text-xl font-medium">{title}</h1>
             {data && data.stats.total > 0 && (
@@ -85,7 +85,7 @@ export default function ConstellationPage() {
         </div>
 
         {data && (
-          <div className="text-ink-400 pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-white/70 via-white/40 to-transparent px-4 pb-12 pt-10 text-center text-xs dark:from-black/60 dark:via-black/30">
+          <div className="text-ink-400 pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-linear-to-t from-white/70 via-white/40 to-transparent px-4 pb-12 pt-10 text-center text-xs dark:from-black/60 dark:via-black/30">
             {data.stats.total === 0
               ? t(
                   'constellation.empty',

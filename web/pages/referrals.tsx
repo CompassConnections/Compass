@@ -125,7 +125,7 @@ export default function ReferralsPage() {
                 className={clsx(
                   'mt-7 flex flex-col items-start gap-4',
                   !SHARE_VIDEO_AVAILABLE &&
-                    'lg:mt-0 lg:w-56 lg:flex-shrink-0 lg:items-center lg:gap-0 lg:text-center',
+                    'lg:mt-0 lg:w-56 lg:shrink-0 lg:items-center lg:gap-0 lg:text-center',
                 )}
               >
                 {/* Sized in CSS, not by the `width` prop, because the two contexts want different
@@ -147,7 +147,7 @@ export default function ReferralsPage() {
                 <span
                   className={clsx(
                     'text-ink-500 max-w-sm text-sm',
-                    !SHARE_VIDEO_AVAILABLE && 'lg:mt-4 lg:max-w-[14rem]',
+                    !SHARE_VIDEO_AVAILABLE && 'lg:mt-4 lg:max-w-56',
                   )}
                 >
                   {t(
@@ -304,7 +304,7 @@ function Stat({value, label}: {value: number; label: string}) {
     <div className="border-canvas-200 flex flex-col gap-0.5 px-4 first:pl-0 [&+&]:border-l sm:flex-row sm:items-baseline sm:gap-2">
       <dt className="sr-only">{label}</dt>
       <dd className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
-        <span className="font-heading text-ink-900 text-2xl leading-none tabular-nums sm:text-3xl">
+        <span className="font-heading text-ink-900 text-2xl leading-none tabular-nums sm:text-3xl/9">
           {value}
         </span>
         <span className="text-ink-500 text-sm leading-tight">{label}</span>

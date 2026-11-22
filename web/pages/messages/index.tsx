@@ -48,7 +48,7 @@ export default function MessagesPage() {
   const firebaseUser = useFirebaseUser()
   const t = useT()
   return (
-    <PageBase trackPageView={'messages page'} className={'py-2 px-2 xl:!px-6 lg:!mt-0'}>
+    <PageBase trackPageView={'messages page'} className={'py-2 px-2 xl:px-6! lg:mt-0!'}>
       <SEO
         title={t('messages.title', 'Messages')}
         description={t('messages.seo.description', 'Your Messages')}
@@ -167,7 +167,7 @@ export function MessagesContent(props: {currentUser: User}) {
           <NewMessageButton />
           {!!channels?.length && (
             <DropdownMenu
-              className={'!flex [&_button]:p-2'}
+              className={'flex! [&_button]:p-2'}
               menuWidth={'w-44'}
               icon={<EllipsisVerticalIcon className="h-5 w-5" />}
               closeOnClick
@@ -199,7 +199,7 @@ export function MessagesContent(props: {currentUser: User}) {
           <Input
             value={query}
             placeholder={t('messages.search_placeholder', 'Search by name or username...')}
-            className="w-full max-w-md !h-14 !rounded-full !px-5 text-base shadow-md"
+            className="w-full max-w-md h-14! rounded-full! px-5! text-base shadow-md"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
             searchIcon
             data-testid="messages-search"
@@ -307,7 +307,7 @@ export const MessageChannelRow = (props: {
   return (
     <Row
       className={
-        'items-center gap-3 bg-canvas-50 border border-canvas-200 rounded-xl p-3 transition-all hover:border-primary-300 hover:shadow-sm hover:bg-canvas-100'
+        'items-center gap-3 bg-canvas-50 border border-canvas-200 rounded-xl p-3 transition-all hover:border-primary-300 hover:shadow-xs hover:bg-canvas-100'
       }
       data-testid="messages-row"
     >

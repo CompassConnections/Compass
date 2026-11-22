@@ -30,7 +30,7 @@ export function ContactComponent() {
 
   return (
     <Col className="max-w-3xl mx-auto">
-      <Title className="!mb-2 text-3xl">{t('contact.title', 'Contact')}</Title>
+      <Title className="mb-2! text-3xl">{t('contact.title', 'Contact')}</Title>
       <p className={'custom-link mb-4'}>
         {/*{t('contact.intro_prefix', 'You can also contact us through this ')}*/}
         {/*<Link href={formLink}>{t('contact.form_link', 'feedback form')}</Link>*/}

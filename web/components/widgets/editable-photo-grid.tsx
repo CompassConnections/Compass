@@ -84,7 +84,7 @@ export function EditablePhotoGrid(props: {
             width={1000}
             height={1000}
             alt=""
-            className="rounded"
+            className="rounded-sm"
           />
           <Row className="mr-6 justify-end gap-6">
             <Button
@@ -142,9 +142,9 @@ const PhotoItem = ({
       'relative cursor-move',
       isThumbnail
         ? [
-            'h-16 w-16 flex-shrink-0',
+            'h-16 w-16 shrink-0',
             index === 0 &&
-              'after:bg-canvas-50/75 after:absolute after:inset-0 after:[mask-image:radial-gradient(transparent_32px,black_32px)]',
+              'after:bg-canvas-50/75 after:absolute after:inset-0 after:mask-[radial-gradient(transparent_32px,black_32px)]',
           ]
         : ['h-[300px] w-[300px]'],
       isDragging && 'opacity-50',
@@ -161,7 +161,7 @@ const PhotoItem = ({
       height={isThumbnail ? 64 : undefined}
       fill={!isThumbnail}
       alt=""
-      className={clsx('rounded object-cover', isThumbnail && 'h-full w-full')}
+      className={clsx('rounded-sm object-cover', isThumbnail && 'h-full w-full')}
     />
     {onDelete && (
       <button

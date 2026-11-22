@@ -18,9 +18,8 @@ export type Suggestion = {
 // *replace* these rather than append to them — tailwind resolves a `rounded-md` vs `rounded-xl` clash by
 // stylesheet order, not by which class came last, so appending could never reliably override.
 const DEFAULT_TRIGGER_CLASSNAME =
-  'bg-canvas-50 border-ink-300 w-32 rounded-md border px-3 py-2 text-sm shadow-sm'
-const DEFAULT_PANEL_CLASSNAME =
-  'bg-canvas-50 ring-ink-1000 w-48 rounded-md shadow-lg ring-1 ring-opacity-5'
+  'bg-canvas-50 border-ink-300 w-32 rounded-md border px-3 py-2 text-sm shadow-xs'
+const DEFAULT_PANEL_CLASSNAME = 'bg-canvas-50 ring-ink-1000/5 w-48 rounded-md shadow-lg ring-1'
 
 export function SearchableSelect(props: {
   value: string
@@ -87,7 +86,7 @@ export function SearchableSelect(props: {
           <PopoverButton
             ref={refs.setReference}
             className={clsx(
-              'flex items-center justify-between gap-2 text-left focus:outline-none',
+              'flex items-center justify-between gap-2 text-left focus:outline-hidden',
               triggerClassName ?? DEFAULT_TRIGGER_CLASSNAME,
               className,
             )}
@@ -98,14 +97,14 @@ export function SearchableSelect(props: {
                 {currentSuggestion?.label || value || placeholder || 'Select...'}
               </span>
             </Row>
-            <ChevronDownIcon className="h-4 w-4 flex-shrink-0 text-ink-500" />
+            <ChevronDownIcon className="h-4 w-4 shrink-0 text-ink-500" />
           </PopoverButton>
 
           <PopoverPanel
             ref={refs.setFloating}
             style={floatingStyles}
             className={clsx(
-              'z-30 mt-1 focus:outline-none',
+              'z-30 mt-1 focus:outline-hidden',
               panelClassName ?? DEFAULT_PANEL_CLASSNAME,
             )}
           >
@@ -117,14 +116,14 @@ export function SearchableSelect(props: {
                 value={query}
                 onChange={(e: any) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder ?? 'Search...'}
-                className="mb-2 w-full !h-10"
+                className="mb-2 w-full h-10!"
                 autoFocus
                 searchIcon
               />
               <div className="max-h-48 space-y-1 overflow-auto">
                 {showClear && (
                   <button
-                    className="hover:bg-primary-100 flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+                    className="hover:bg-primary-100 flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm"
                     onClick={() => pick('', close)}
                   >
                     <XMarkIcon className="h-4 w-4 text-ink-400" />
@@ -135,7 +134,7 @@ export function SearchableSelect(props: {
                   <button
                     key={suggestion.id}
                     className={clsx(
-                      'hover:bg-primary-100 flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm',
+                      'hover:bg-primary-100 flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm',
                       value === suggestion.id && 'bg-primary-50',
                     )}
                     onClick={() => pick(suggestion.id, close)}
@@ -146,7 +145,7 @@ export function SearchableSelect(props: {
                 ))}
                 {showCustom && (
                   <button
-                    className="hover:bg-primary-100 flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+                    className="hover:bg-primary-100 flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm"
                     onClick={() => pick(query, close)}
                   >
                     Add custom: "{query}"

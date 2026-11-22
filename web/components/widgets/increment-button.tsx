@@ -59,7 +59,7 @@ export const IncrementDecrementAmountButton = (props: {
   const {amount, incrementBy} = props
 
   return (
-    <Col className="divide-ink-300 mt-[1px] divide-y text-xs">
+    <Col className="divide-ink-300 mt-px divide-y text-xs">
       <button className={clsx(buttonClasses, '')} onClick={() => incrementBy(amount)}>
         +{amount}
       </button>

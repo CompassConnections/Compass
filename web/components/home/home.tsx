@@ -27,7 +27,7 @@ type IconType = ComponentType<SVGProps<SVGSVGElement>>
  * offset colour matches the page so the ring reads as a separate outline, not a thicker border.
  */
 const focusRing =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-100'
+  'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-100'
 /**
  * A full-width band of colour for the closing sections, in place of a card. Sections are told apart by
  * a change of background with hard edges and no gap between them, rather than by frames, radii and
@@ -68,7 +68,7 @@ const heroSecondary =
 
 /** Same ring on the always-dark open-source strip, where the offset has to match the espresso. */
 const focusRingDark =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-950'
+  'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-950'
 
 interface FeatureCardProps {
   icon: IconType
@@ -114,7 +114,7 @@ function FeatureCard({icon: Icon, title, text}: FeatureCardProps) {
 function SocialAvatar({letter, gradient}: SocialAvatarProps) {
   return (
     <div
-      className="w-8 h-8 rounded-full border-2 border-canvas-50 -ml-2 first:ml-0 flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
+      className="w-8 h-8 rounded-full border-2 border-canvas-50 -ml-2 first:ml-0 flex items-center justify-center text-xs font-bold text-white shrink-0"
       style={{background: gradient}}
     >
       {letter}
@@ -208,7 +208,7 @@ function CommunityFacts({facts}: {facts: {label: string; share: Share}[]}) {
     // and border. That card sits one block above this one in the same column, close enough that any
     // difference between the two reads as a misaligned edge rather than as a distinction. `MemberGrowth`
     // is the one that can't move (/about draws it too), so this is the side that matches.
-    <div className="mt-8 rounded-2xl bg-canvas-50 p-5 sm:p-7 lg:mt-0 lg:w-96 lg:flex-shrink-0">
+    <div className="mt-8 rounded-2xl bg-canvas-50 p-5 sm:p-7 lg:mt-0 lg:w-96 lg:shrink-0">
       {/* Each row has its own denominator (members who answered that question), so the caption says
           so rather than implying one population behind every bar. */}
       {/*<p className="mb-4 text-caption font-semibold text-ink-700">*/}
@@ -296,7 +296,7 @@ function WhosHere() {
           <Link
             href="/stats"
             className={clsx(
-              'mt-6 inline-flex w-fit items-center rounded-sm text-body font-semibold text-primary-700 transition-colors hover:text-primary-800',
+              'mt-6 inline-flex w-fit items-center rounded-xs text-body font-semibold text-primary-700 transition-colors hover:text-primary-800',
               focusRing,
             )}
           >
@@ -334,7 +334,7 @@ function FieldChips() {
   ]
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:flex-shrink-0">
+    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
       <div className="flex flex-wrap gap-2">
         {fields.map((f) => (
           <span
@@ -365,7 +365,7 @@ function ScoreDiagram() {
   const t = useT()
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:flex-shrink-0">
+    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
       <div className="flex flex-col gap-3">
         {/* Your answer and what you'd accept side by side: they are the two halves of one comparison,
             and the wider card has the room. */}
@@ -430,7 +430,7 @@ function ScoreDiagram() {
  */
 function HouseRulesCard() {
   return (
-    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:flex-shrink-0">
+    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
       <HouseRulesList dense />
     </div>
   )
@@ -440,7 +440,7 @@ function MessageComposerMock() {
   const t = useT()
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:flex-shrink-0">
+    <div className="mt-8 rounded-xl bg-canvas-50 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-96 lg:shrink-0">
       <div className="rounded-lg border border-canvas-300 bg-canvas-0 p-3">
         <p className="text-caption italic text-ink-600">{t('home.message.mock.hey', '“Hey”')}</p>
       </div>
@@ -507,7 +507,7 @@ function ClaimBlock({
               target={link.external ? '_blank' : undefined}
               rel={link.external ? 'noopener noreferrer' : undefined}
               className={clsx(
-                'mt-5 inline-flex w-fit items-center rounded-sm text-body font-semibold text-primary-700 transition-colors hover:text-primary-800',
+                'mt-5 inline-flex w-fit items-center rounded-xs text-body font-semibold text-primary-700 transition-colors hover:text-primary-800',
                 focusRing,
               )}
             >
@@ -545,7 +545,7 @@ function StageBlock() {
       // Dark mode can't use `primary-50`: the ramp inverts, so there it is the darkest, most saturated
       // step (#2B1508), and the band read as a rust-brown slab. A 6% amber wash over the page does in
       // dark what `primary-50` does in light: a slightly lighter, slightly warmer surface.
-      className="bg-primary-50 dark:bg-primary-500/[0.06]"
+      className="bg-primary-50 dark:bg-primary-500/6"
     >
       <div className="lg:flex lg:items-start lg:justify-between lg:gap-12">
         <div className="min-w-0">
@@ -567,7 +567,7 @@ function StageBlock() {
             /about uses under "Help Compass grow", so the two pages draw the claim identically rather than
             one showing a chart and the other a sentence. */}
         {/* `lg:w-96`, the width of every other right-hand card on the page, so they share one edge. */}
-        <div className="mt-8 lg:mt-0 lg:w-96 lg:flex-shrink-0">
+        <div className="mt-8 lg:mt-0 lg:w-96 lg:shrink-0">
           <MemberGrowth />
         </div>
       </div>
@@ -593,7 +593,7 @@ function QuoteBlock({children}: {children: React.ReactNode}) {
     <div
       className={clsx(
         'relative overflow-hidden rounded-2xl px-8 py-10 sm:px-14 sm:py-14',
-        'bg-gradient-to-br from-primary-100 via-canvas-50 to-canvas-50',
+        'bg-linear-to-br from-primary-100 via-canvas-50 to-canvas-50',
         'dark:from-primary-900/25 dark:via-canvas-50 dark:to-canvas-50',
         'ring-1 ring-primary-200',
         'shadow-[0_1px_2px_rgb(44_36_22/0.04),0_16px_40px_-24px_rgb(44_36_22/0.35)]',
@@ -654,7 +654,7 @@ function OpenSourceStrip({
           </h3>
           <p className="text-white/70 text-body">{description}</p>
         </div>
-        <div className="flex flex-col gap-3 lg:w-72 lg:flex-shrink-0">
+        <div className="flex flex-col gap-3 lg:w-72 lg:shrink-0">
           {/* The secondary links share one row: they are the same kind of thing (go read the code, go
               talk to us) and belong grouped, which also leaves the row below entirely to the CTA. */}
           <div className="grid grid-cols-2 gap-3">
@@ -665,7 +665,7 @@ function OpenSourceStrip({
                 className={clsx(
                   badgeClass,
                   'py-2.5',
-                  'bg-white/[0.06] text-white/70 border-white/10 hover:bg-white/[0.12] hover:text-white',
+                  'bg-white/6 text-white/70 border-white/10 hover:bg-white/12 hover:text-white',
                 )}
               >
                 {b.icon}
@@ -682,7 +682,9 @@ function OpenSourceStrip({
                 // read as "stretched to fit" rather than as emphasis.
                 'w-full py-3',
                 // Below lg the sticky sign-up bar is already on screen, so a second one here is noise.
-                'hidden lg:inline-flex',
+                // `max-lg:hidden`, not `hidden lg:inline-flex`: `badgeClass` already sets `inline-flex`,
+                // and Tailwind 4 emits that after a bare `hidden`, so the bare one no longer wins.
+                'max-lg:hidden',
                 'bg-cta-soft text-cta-soft-ink border-cta-soft hover:bg-cta-soft-hover',
               )}
               ref={trackSignUpCta}
@@ -830,13 +832,13 @@ export function LoggedOutHome() {
           `pointer-events-none` so the transparent upper half does not swallow taps, with the button
           itself opting back in. */}
       {user === null && (
-        <div className="lg:hidden follows-bottom-nav fixed left-0 right-0 bottom-[calc(55px+env(safe-area-inset-bottom))] z-20 px-4 pb-3 pt-8 pointer-events-none bg-gradient-to-t from-canvas-100 via-canvas-100/90 to-transparent">
+        <div className="lg:hidden follows-bottom-nav fixed left-0 right-0 bottom-[calc(55px+env(safe-area-inset-bottom))] z-20 px-4 pb-3 pt-8 pointer-events-none bg-linear-to-t from-canvas-100 via-canvas-100/90 to-transparent">
           <SignUpButton className="pointer-events-auto" size="xl" />
         </div>
       )}
 
       {/* A size container so the spotlight rail can bleed to its edges (`cqw` in profile-spotlights). */}
-      <div className="flex flex-col items-center w-full px-4 [container-type:inline-size]">
+      <div className="flex flex-col items-center w-full px-4 @container">
         {/* ── Hero ──
             Two columns from lg up: copy left, phone clip right. Stacked and centred below that, which
             is also the mobile shape. The clip is a portrait phone recording, so stacking it under a
@@ -1066,7 +1068,7 @@ export function LoggedOutHome() {
         {/*    <Link*/}
         {/*      href="/press"*/}
         {/*      className={clsx(*/}
-        {/*        'rounded-sm font-semibold text-primary-700 transition-colors hover:text-primary-800',*/}
+        {/*        'rounded-xs font-semibold text-primary-700 transition-colors hover:text-primary-800',*/}
         {/*        focusRing,*/}
         {/*      )}*/}
         {/*    >*/}

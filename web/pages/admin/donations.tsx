@@ -234,7 +234,7 @@ function RecordDonation({onCreated}: {onCreated: () => void}) {
                 (matches ?? []).map((u) => (
                   <button
                     key={u.id}
-                    className="hover:bg-canvas-100 flex items-center gap-3 rounded p-2 text-left"
+                    className="hover:bg-canvas-100 flex items-center gap-3 rounded-sm p-2 text-left"
                     onClick={() => setPicked(u)}
                   >
                     <Avatar username={u.username} avatarUrl={u.avatarUrl} size="xs" noLink />

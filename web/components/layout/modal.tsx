@@ -6,7 +6,7 @@ import {useOutsideDismiss} from 'web/hooks/use-outside-dismiss'
 
 export const MODAL_CLASS =
   'items-center gap-4 rounded-xl bg-canvas-50 sm:px-8 px-4 pt-6 pb-2 text-ink-1000 h-[calc(100dvh-var(--hloss)-120px)] sm:h-[calc(95dvh-var(--hloss)-120px)] '
-export const SCROLLABLE_MODAL_CLASS = '!overflow-auto'
+export const SCROLLABLE_MODAL_CLASS = 'overflow-auto!'
 
 // From https://tailwindui.com/components/application-ui/overlays/modals
 export function Modal(props: {
@@ -85,7 +85,7 @@ export function Modal(props: {
               <div
                 className={clsx(
                   'relative w-full transform transition-all',
-                  'lg:mx-6 lg:my-8 mb-[var(--bnh)]',
+                  'lg:mx-6 lg:my-8 mb-(--bnh)',
                   'max-h-[90vh] min-h-[60vh]', // 👈 add this
                   sizeClass,
                   className,
@@ -99,7 +99,7 @@ export function Modal(props: {
                   <button
                     onClick={() => setOpen(false)}
                     className={clsx(
-                      'text-ink-700 bottom-50 hover:text-primary-700 focus:text-primary-700 absolute -top-4 right-4 -translate-y-full cursor-pointer outline-none sm:right-0',
+                      'text-ink-700 bottom-50 hover:text-primary-700 focus:text-primary-700 absolute -top-4 right-4 -translate-y-full cursor-pointer outline-hidden sm:right-0',
                       position === 'top' && 'sm:-bottom-4 sm:top-auto sm:translate-y-full',
                     )}
                   >

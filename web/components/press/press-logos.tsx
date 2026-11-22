@@ -58,7 +58,7 @@ export function OutletLogo({
   return (
     <div
       className={clsx(
-        'flex flex-shrink-0 items-center justify-center rounded-xl bg-canvas-100 ring-1 ring-canvas-200',
+        'flex shrink-0 items-center justify-center rounded-xl bg-canvas-100 ring-1 ring-canvas-200',
         size === 'md' ? 'h-16 w-32 p-4' : 'h-12 w-24 p-3',
         className,
       )}

@@ -94,7 +94,7 @@ export default function Sidebar(props: {
         className={clsx(
           'flex flex-col',
           className,
-          '!fixed left-2 top-[calc(var(--tnh)+0.5rem)] sm:top-[calc(var(--tnh)+1.5rem)] z-40 !p-0 !bg-transparent',
+          'fixed! left-2 top-[calc(var(--tnh)+0.5rem)] sm:top-[calc(var(--tnh)+1.5rem)] z-40 p-0! bg-transparent!',
         )}
         style={style}
       >
@@ -119,10 +119,10 @@ export default function Sidebar(props: {
     >
       <div className="flex items-center gap-1 pb-2 pt-2 sm:pt-6">
         {toggleButton}
-        <SiteLogo hideIcon className={'text-black invert !pb-0 !pt-0 sm:!pt-0'} />
+        <SiteLogo hideIcon className={'text-black invert pb-0! pt-0! sm:pt-0!'} />
       </div>
 
-      <div className="h-px bg-white/[0.06] mb-3" />
+      <div className="h-px bg-white/6 mb-3" />
 
       {/* Sign in / out lives up here rather than at the foot of the rail, which saves a row. */}
       {user === undefined && <div className="h-[44px] mb-3" />}
@@ -165,7 +165,7 @@ export default function Sidebar(props: {
         </div>
       )}
 
-      <div className="h-px bg-white/[0.06] mb-4" />
+      <div className="h-px bg-white/6 mb-4" />
 
       {/* Daily-use rows, pinned: never scroll out from under the profile chip. */}
       {navOptions.primary.length > 0 && (
@@ -175,7 +175,7 @@ export default function Sidebar(props: {
               <SidebarItem key={item.key} item={item} currentPage={currentPage} />
             ))}
           </div>
-          <div className="h-px bg-white/[0.06] my-4" />
+          <div className="h-px bg-white/6 my-4" />
         </>
       )}
 
@@ -184,7 +184,7 @@ export default function Sidebar(props: {
       <div className="mb-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden">
         {navOptions.secondary.map((cluster, i) => (
           <Fragment key={i}>
-            {i > 0 && <div className="h-px bg-white/[0.06] my-3" />}
+            {i > 0 && <div className="h-px bg-white/6 my-3" />}
             {cluster.map((item) => (
               <SidebarItem key={item.key} item={item} currentPage={currentPage} />
             ))}
@@ -198,7 +198,7 @@ export default function Sidebar(props: {
         {user === null && (
           <SignUpButton
             className={clsx(
-              'mt-4 !py-3 transition-[opacity,visibility] duration-200',
+              'mt-4 py-3! transition-[opacity,visibility] duration-200',
               (pageCtaVisible || onRegisterPage) && 'invisible opacity-0',
             )}
             text={t('nav.sign_up', 'Join us')}
@@ -213,7 +213,7 @@ export default function Sidebar(props: {
       </div>
       {/* Utility band, pinned to the foot: settings, help, admin tools, then the app row. */}
       <div className="mb-[12px] mt-auto flex flex-col gap-1">
-        <div className="h-px bg-white/[0.06] mb-1" />
+        <div className="h-px bg-white/6 mb-1" />
         {navOptions.utility.map((item) => (
           <SidebarItem key={item.key} item={item} currentPage={currentPage} />
         ))}

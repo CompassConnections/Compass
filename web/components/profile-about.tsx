@@ -1040,7 +1040,7 @@ export function ProfilePersonality(props: {profile: Profile}) {
   if (!hasPersonality(profile)) return null
 
   return (
-    <Col className={clsx('relative gap-3 overflow-hidden rounded')}>
+    <Col className={clsx('relative gap-3 overflow-hidden rounded-sm')}>
       {/* Grouped with MBTI rather than with orientation in the Details card: it describes how
           someone's mind works, and matters just as much for friendship and collaboration as for dating. */}
       <Neurotype profile={profile} />
@@ -1162,7 +1162,7 @@ export function ProfileLinks(props: {profile: Profile}) {
   if (!links || Object.keys(links).length === 0) return null
 
   return (
-    <Col className={clsx('relative gap-3 overflow-hidden rounded')}>
+    <Col className={clsx('relative gap-3 overflow-hidden rounded-sm')}>
       <UserHandles links={links} />
     </Col>
   )

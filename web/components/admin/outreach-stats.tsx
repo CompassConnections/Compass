@@ -72,7 +72,7 @@ export function OutreachStats() {
       </Row>
 
       <div className={'overflow-x-auto'}>
-        <table className={'w-full min-w-[44rem] text-sm'}>
+        <table className={'w-full min-w-176 text-sm'}>
           <thead className={'text-ink-400 text-left text-xs uppercase'}>
             <tr>
               <th className={'py-1 pr-3 font-normal'}>Stage</th>

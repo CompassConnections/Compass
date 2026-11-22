@@ -56,7 +56,7 @@ export function PinQuestionButton({
           // An SVG is inline, so without this the glyph sits on the button's text baseline with the
           // font's descender space under it — the box is taller than the icon and it lands low
           // against the icons beside it, whatever the row aligns.
-          'flex items-center rounded transition-colors',
+          'flex items-center rounded-sm transition-colors',
           isPinned ? 'text-primary-700' : 'text-ink-400 hover:text-ink-700',
           className,
         )}

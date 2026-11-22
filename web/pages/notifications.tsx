@@ -69,10 +69,10 @@ const NotificationsSkeleton = () => (
       <Row key={i} className={'animate-pulse items-start gap-3 py-3 pl-3 pr-3 sm:pl-4'}>
         <div className={'bg-canvas-200 h-10 w-10 flex-none rounded-full'} />
         <Col className={'min-w-0 flex-1 gap-2 pt-1'}>
-          <div className={'bg-canvas-200 h-3 w-1/3 rounded'} />
-          <div className={'bg-canvas-200 h-3 w-2/3 rounded'} />
+          <div className={'bg-canvas-200 h-3 w-1/3 rounded-sm'} />
+          <div className={'bg-canvas-200 h-3 w-2/3 rounded-sm'} />
         </Col>
-        <div className={'bg-canvas-200 mt-1 h-3 w-8 flex-none rounded'} />
+        <div className={'bg-canvas-200 mt-1 h-3 w-8 flex-none rounded-sm'} />
       </Row>
     ))}
   </NotificationCard>

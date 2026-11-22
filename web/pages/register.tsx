@@ -253,7 +253,7 @@ function RegisterComponent() {
             <div className="mt-6">
               <Link
                 href="/signin"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium  bg-primary-500 hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-xs text-sm font-medium  bg-primary-500 hover:bg-primary-600 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
               >
                 {t('register.back_to_login', 'Back to Login')}
               </Link>
@@ -305,7 +305,7 @@ function RegisterComponent() {
                     if (e.target.checked) setError(null)
                   }}
                   className={clsx(
-                    'mt-0.5 h-4 w-4 shrink-0 rounded border-ink-300 text-primary-700 focus:ring-primary-500',
+                    'mt-0.5 h-4 w-4 shrink-0 rounded-sm border-ink-300 text-primary-700 focus:ring-primary-500',
                     // Only after a blocked attempt: an unticked box is the normal starting state and
                     // has done nothing wrong until someone tries to get past it.
                     termsMissing && 'ring-2 ring-red-500 ring-offset-2',

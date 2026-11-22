@@ -154,7 +154,7 @@ export const CompatibilityScoreBar = (props: {
         className={clsx(
           'w-full text-left',
           onClick &&
-            'rounded-sm hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+            'rounded-xs hover:opacity-90 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',
           className,
         )}
         data-testid="compatibility-score-bar"

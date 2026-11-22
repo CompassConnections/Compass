@@ -56,7 +56,7 @@ export function TestimonialBeforeDelete({
     <Col
       className={clsx(
         'gap-4 rounded-xl p-5',
-        'from-primary-50 ring-primary-300 dark:from-primary-900/25 bg-gradient-to-br to-canvas-50 ring-1',
+        'from-primary-50 ring-primary-300 dark:from-primary-900/25 bg-linear-to-br to-canvas-50 ring-1',
       )}
       data-testid="testimonial-before-delete"
     >
@@ -93,7 +93,7 @@ export function TestimonialBeforeDelete({
       <label className="text-ink-500 flex cursor-pointer items-start gap-2.5 text-sm">
         <input
           type="checkbox"
-          className="border-ink-300 bg-canvas-50 text-primary-700 focus:ring-primary-500 mt-0.5 h-4 w-4 shrink-0 rounded"
+          className="border-ink-300 bg-canvas-50 text-primary-700 focus:ring-primary-500 mt-0.5 h-4 w-4 shrink-0 rounded-sm"
           checked={optedOut}
           onChange={(e) => setOptedOut(e.target.checked)}
           data-testid="testimonial-opt-out"

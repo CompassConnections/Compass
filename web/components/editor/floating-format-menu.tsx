@@ -58,7 +58,7 @@ export function FloatingFormatMenu(props: {editor: Editor | null}) {
         if ('$anchorCell' in state.selection) return false
         return !state.selection.empty
       }}
-      className="text-ink-0 bg-ink-700 flex gap-2 rounded-sm p-1"
+      className="text-ink-0 bg-ink-700 flex gap-2 rounded-xs p-1"
     >
       {url === null ? (
         <>
@@ -84,7 +84,7 @@ export function FloatingFormatMenu(props: {editor: Editor | null}) {
           <input
             type="text"
             inputMode="url"
-            className="h-5 border-0 bg-inherit text-sm !shadow-none !ring-0"
+            className="h-5 border-0 bg-inherit text-sm shadow-none! ring-0!"
             placeholder="Type or paste a link"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUrl(e.target.value)}
           />
@@ -114,4 +114,4 @@ const IconButton = (props: {
   )
 }
 
-const Divider = () => <div className="bg-ink-400 mx-0.5 w-[1px]" />
+const Divider = () => <div className="bg-ink-400 mx-0.5 w-px" />

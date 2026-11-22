@@ -129,7 +129,7 @@
 //   const {pinned_url} = profile
 //
 //   return (
-//     <Col className="mb-2 w-[200px] shrink-0 overflow-hidden rounded">
+//     <Col className="mb-2 w-[200px] shrink-0 overflow-hidden rounded-sm">
 //       <Col className="bg-canvas-50 w-full px-4 py-2">
 //         <UserLink
 //           className={

@@ -52,7 +52,7 @@ export function TwoWayToggle(props: {
             )}
           </span>
         </Col>
-        {checked && <CheckIcon className="h-4 w-4 flex-shrink-0" strokeWidth={3} />}
+        {checked && <CheckIcon className="h-4 w-4 shrink-0" strokeWidth={3} />}
       </label>
     </Row>
   )

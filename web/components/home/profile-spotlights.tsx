@@ -221,7 +221,7 @@ function RailArrow({
       className={clsx(
         'border-canvas-300 text-ink-700 flex h-10 w-10 items-center justify-center rounded-full border',
         'transition-[opacity,color,border-color,background-color] duration-200',
-        'focus-visible:ring-primary-500 focus:outline-none focus-visible:ring-2',
+        'focus-visible:ring-primary-500 focus:outline-hidden focus-visible:ring-2',
         disabled
           ? 'cursor-default opacity-30'
           : 'hover:border-primary-500/60 hover:text-primary-700 hover:bg-primary-50/60',
@@ -299,12 +299,12 @@ function SpotlightRail({
           // the gap between this column and the page wrapper (a size container, set in home.tsx);
           // the fixed part cancels the wrapper's own padding plus the page shell's, the same
           // 28 / 40 / 48px the closing `Band`s bleed by.
-          '[--bleed:calc(50cqw_-_50%_+_28px)] sm:[--bleed:calc(50cqw_-_50%_+_40px)] xl:[--bleed:calc(50cqw_-_50%_+_48px)]',
-          'mx-[calc(var(--bleed)*-1)] px-[var(--bleed)] scroll-px-[var(--bleed)]',
+          '[--bleed:calc(50cqw-50%+28px)] sm:[--bleed:calc(50cqw-50%+40px)] xl:[--bleed:calc(50cqw-50%+48px)]',
+          '-mx-(--bleed) px-(--bleed) scroll-px-(--bleed)',
           // The rail is the one horizontally-scrolling element on the page, so it hides its own bar
           // rather than drawing a second scrollbar under the section.
-          '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          'focus-visible:ring-primary-500/50 rounded-3xl focus:outline-none focus-visible:ring-2',
+          'scrollbar-none [&::-webkit-scrollbar]:hidden',
+          'focus-visible:ring-primary-500/50 rounded-3xl focus:outline-hidden focus-visible:ring-2',
         )}
         style={
           scrollable
@@ -360,7 +360,7 @@ function SpotlightCard({spotlight: s}: {spotlight: PublicSpotlight}) {
         'dark:ring-canvas-200 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]',
         // Hover is a ring colour change, not a lift and a deeper shadow: a card that jumps while the
         // rail is drifting reads as a glitch, and the ring says "this is a link" just as well.
-        'transition-[--tw-ring-color] duration-200 ease-out',
+        'transition-(--tw-ring-color) duration-200 ease-out',
         'hover:ring-2 hover:ring-primary-500/50',
       )}
     >
@@ -403,13 +403,13 @@ function SpotlightCard({spotlight: s}: {spotlight: PublicSpotlight}) {
         )}
       >
         {s.photoUrl ? (
-          <div className="ring-canvas-200 relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-full ring-1">
+          <div className="ring-canvas-200 relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-1">
             <Image src={s.photoUrl} alt="" fill sizes="56px" className="object-cover" />
           </div>
         ) : (
           // No initials placeholder: a fabricated avatar next to a real quote is the exact thing the
           // gradient-initials row on this page was disabled for.
-          <div className="bg-primary-100 ring-primary-200 h-14 w-14 flex-shrink-0 rounded-full ring-1" />
+          <div className="bg-primary-100 ring-primary-200 h-14 w-14 shrink-0 rounded-full ring-1" />
         )}
         <div className="min-w-0">
           <div className="text-ink-900 text-body truncate font-semibold">{nameLine}</div>
@@ -433,7 +433,7 @@ function SpotlightCard({spotlight: s}: {spotlight: PublicSpotlight}) {
   return (
     <Link
       href={`/${s.username}`}
-      className="focus-visible:ring-primary-500 block h-full rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+      className="focus-visible:ring-primary-500 block h-full rounded-3xl focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
       aria-label={t('home.spotlights.aria', 'Read {name}’s profile', {name: s.name})}
     >
       {card}
@@ -476,7 +476,7 @@ export function ProfileSpotlights() {
             arrow parked on top of a quote covers the one thing the section is here to show, and the
             heading row is otherwise half a screen of empty column. */}
         {rail.thumb < 1 && (
-          <div className="hidden flex-shrink-0 gap-2 sm:flex">
+          <div className="hidden shrink-0 gap-2 sm:flex">
             <RailArrow
               direction={-1}
               disabled={rail.atStart}

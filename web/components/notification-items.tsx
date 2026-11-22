@@ -424,7 +424,7 @@ export function NotificationUserLink(props: {
   return (
     <UserLink
       user={{id: userId || '', name: name || '', username: username || ''}}
-      className={clsx(className ?? 'hover:text-primary-700 relative flex-shrink-0')}
+      className={clsx(className ?? 'hover:text-primary-700 relative shrink-0')}
       hideBadge={hideBadge}
     />
   )
@@ -555,7 +555,7 @@ export function NotificationFrame(props: {
     <Row className="w-full cursor-pointer items-start gap-3 py-3 pl-3 pr-3 text-sm sm:pl-4 md:text-base">
       <Col className="relative w-10 flex-none items-center pt-0.5">{icon}</Col>
       <Col className="min-w-0 flex-1">
-        <span className="text-ink-900 [overflow-wrap:anywhere]">{children}</span>
+        <span className="text-ink-900 wrap-anywhere">{children}</span>
         {/* empty:hidden keeps the spacing tight for notifications that pass no subtitle */}
         <div className="text-ink-600 mt-1 line-clamp-3 text-xs empty:hidden md:text-sm">
           {subtitle}

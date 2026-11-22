@@ -41,7 +41,7 @@ export const baseButtonClasses =
 const solid = 'disabled:bg-canvas-200 text-white'
 export const outline =
   'ring-1 ring-current ring-canvas-200 disabled:ring-canvas-200 disabled:text-canvas-200 disabled:bg-inherit'
-const gradient = [solid, 'bg-gradient-to-r hover:saturate-150 disabled:bg-none']
+const gradient = [solid, 'bg-linear-to-r hover:saturate-150 disabled:bg-none']
 
 export function buttonClass(size: SizeType, color: ColorType) {
   return clsx(
@@ -55,7 +55,7 @@ export function buttonClass(size: SizeType, color: ColorType) {
     // red ramp is the actual red. Hover also flips the label to white, or red-on-red was unreadable.
     color === 'red-outline' && [
       outline,
-      'text-red-500 !ring-red-500/40 hover:bg-red-500 hover:text-white',
+      'text-red-500 ring-red-500/40! hover:bg-red-500 hover:text-white',
     ],
     color === 'yellow' && [solid, 'bg-yellow-400 hover:bg-yellow-500'],
     color === 'yellow-outline' && [outline, 'text-yellow-500 hover:bg-yellow-500'],
@@ -70,12 +70,12 @@ export function buttonClass(size: SizeType, color: ColorType) {
       solid,
       // No amber glow under it: coloured drop shadows are on the ui-guidelines anti-pattern list, and
       // the home page's own buttons dropped theirs. The fill carries the emphasis on its own.
-      '!rounded-lg bg-cta hover:bg-cta-hover',
+      'rounded-lg! bg-cta hover:bg-cta-hover',
     ],
     // The sign-up button only. Dark ink on light amber in the dark theme, so "Join us" does not look
     // like every other filled button; white on deep amber in light. See `--color-cta-soft` in globals.css.
     color === 'signup' && [
-      'disabled:bg-canvas-200 !rounded-lg bg-cta-soft hover:bg-cta-soft-hover text-cta-soft-ink',
+      'disabled:bg-canvas-200 rounded-lg! bg-cta-soft hover:bg-cta-soft-hover text-cta-soft-ink',
     ],
     color === 'indigo-outline' && [outline, 'text-primary-700 hover:bg-primary-500'],
     color === 'gray' &&
@@ -88,10 +88,10 @@ export function buttonClass(size: SizeType, color: ColorType) {
       'text-ink-500 hover:text-ink-900 disabled:text-ink-300 disabled:bg-transparent',
     color === 'gold' && [
       gradient,
-      'enabled:!bg-gradient-to-br from-yellow-400 via-yellow-100 to-yellow-300 dark:from-yellow-600 dark:via-yellow-200 dark:to-yellow-400 !text-gray-900',
+      'enabled:bg-linear-to-br! from-yellow-400 via-yellow-100 to-yellow-300 dark:from-yellow-600 dark:via-yellow-200 dark:to-yellow-400 text-gray-900!',
     ],
     color === 'primary' &&
-      'w-fit border-canvas-300 text-primary-700 bg-canvas-200 hover:bg-canvas-300 mb-4 !rounded-full border px-4 py-2 text-sm transition-colors',
+      'w-fit border-canvas-300 text-primary-700 bg-canvas-200 hover:bg-canvas-300 mb-4 rounded-full! border px-4 py-2 text-sm transition-colors',
   )
 }
 
@@ -128,7 +128,7 @@ export const Button = forwardRef(function Button(
         <LoadingIndicator
           className="mr-2 w-fit self-stretch"
           size={size === '2xs' || size === 'xs' ? 'sm' : 'md'}
-          spinnerClassName="!w-[unset] aspect-square"
+          spinnerClassName="w-[unset]! aspect-square"
         />
       )}
       {children}

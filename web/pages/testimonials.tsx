@@ -135,11 +135,11 @@ function WallSkeleton() {
           className={clsx(surface, 'mb-5 animate-pulse break-inside-avoid p-6')}
           style={{height: h}}
         >
-          <div className="h-3 w-24 rounded bg-canvas-200" />
+          <div className="h-3 w-24 rounded-sm bg-canvas-200" />
           <div className="mt-5 space-y-2.5">
-            <div className="h-3 w-full rounded bg-canvas-100" />
-            <div className="h-3 w-11/12 rounded bg-canvas-100" />
-            <div className="h-3 w-4/5 rounded bg-canvas-100" />
+            <div className="h-3 w-full rounded-sm bg-canvas-100" />
+            <div className="h-3 w-11/12 rounded-sm bg-canvas-100" />
+            <div className="h-3 w-4/5 rounded-sm bg-canvas-100" />
           </div>
         </div>
       ))}
@@ -197,7 +197,7 @@ function FilterTabs({
           className={clsx(
             'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
             value === tab.key
-              ? 'bg-canvas-0 text-ink-900 shadow-sm'
+              ? 'bg-canvas-0 text-ink-900 shadow-xs'
               : 'text-ink-500 hover:text-ink-800',
           )}
         >
@@ -421,7 +421,7 @@ function ClosingCta() {
     <Col
       className={clsx(
         surface,
-        'from-primary-50 items-center gap-4 bg-gradient-to-br to-canvas-50 px-6 py-12 text-center dark:from-primary-900/20',
+        'from-primary-50 items-center gap-4 bg-linear-to-br to-canvas-50 px-6 py-12 text-center dark:from-primary-900/20',
       )}
     >
       <p className={clsx(eyebrow, 'text-primary-700')}>

@@ -152,7 +152,7 @@ function ModeratorNotes({
 
       <Row className="gap-2">
         <Input
-          className="!h-8 flex-1 !text-xs"
+          className="h-8! flex-1 text-xs!"
           maxLength={MAX_MODERATOR_NOTE_LENGTH}
           placeholder="internal note"
           value={note}
@@ -162,7 +162,7 @@ function ModeratorNotes({
           }}
         />
         <Input
-          className="!h-8 w-24 !text-xs"
+          className="h-8! w-24 text-xs!"
           type="number"
           min={0}
           max={1000}

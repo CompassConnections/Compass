@@ -187,7 +187,7 @@ function RegisterComponent() {
       <AuthShell>
         {redirectPath && (
           <div className="bg-primary-100 border border-primary-200 rounded-lg p-4 flex items-center gap-3">
-            <InfoIcon className="w-5 h-5 text-primary-700 flex-shrink-0" />
+            <InfoIcon className="w-5 h-5 text-primary-700 shrink-0" />
             <p className="text-primary-700 text-sm">
               {t(
                 'signin.prompt.sign_in_to_access',
@@ -239,7 +239,7 @@ function RegisterComponent() {
                         }
                       }
                     }}
-                    className="text-sm focus:outline-none"
+                    className="text-sm focus:outline-hidden"
                   >
                     {t('signin.forgot_password', 'Forgot password?')}
                   </button>

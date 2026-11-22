@@ -350,13 +350,13 @@ export function CompatibilityQuestionsDisplay(props: {
               {/*    setSearchTerm(e.target.value)*/}
               {/*    setPage(0)*/}
               {/*  }}*/}
-              {/*  className="h-8 pl-7 pr-2 text-sm border border-ink-300 rounded-xl bg-canvas-50 focus:outline-none focus:ring-1 focus:ring-primary-500 w-48 transition-all"*/}
+              {/*  className="h-8 pl-7 pr-2 text-sm border border-ink-300 rounded-xl bg-canvas-50 focus:outline-hidden focus:ring-1 focus:ring-primary-500 w-48 transition-all"*/}
               {/*/>*/}
               <Input
                 value={searchTerm}
                 placeholder={t('answers.search_placeholder', 'Search prompts...')}
                 className={
-                  'w-full !h-10 !rounded-none !border-0 !border-b !border-canvas-300 !bg-transparent !px-0 !shadow-none [&_input]:!bg-transparent'
+                  'w-full h-10! rounded-none! border-0! border-b! border-canvas-300! bg-transparent! px-0! shadow-none! [&_input]:bg-transparent!'
                 }
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   setSearchTerm(e.target.value)
@@ -592,7 +592,7 @@ export function CompatibilityAnswerBlock(props: {
       className={clsx(
         // No card. A prompt is question → answer → alternatives, which is structurally the same object
         // as a Details row, so it gets the same treatment: a rule, not a box.
-        'group border-canvas-200 flex-grow gap-2 whitespace-pre-line border-b py-6 leading-relaxed',
+        'group border-canvas-200 grow gap-2 whitespace-pre-line border-b py-6 leading-relaxed',
         // Stops the hold from turning into a text selection / iOS callout — but only where there is
         // no hover, so a pointer user can still select and copy the question and answer.
         '[@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]',
@@ -961,7 +961,7 @@ function CompatibilityDisplay(props: {
       )}
       {/* Same width as the answer modal, so comparing doesn't feel cramped next to answering. */}
       <Modal open={open} setOpen={setOpen} size="lg">
-        <Col className={clsx(MODAL_CLASS, ANSWER_MODAL_PANEL_CLASS, '!items-stretch')}>
+        <Col className={clsx(MODAL_CLASS, ANSWER_MODAL_PANEL_CLASS, 'items-stretch!')}>
           {/* Same header as the answer screen — category tag, then the prompt in the heading serif —
               so comparing reads as the other half of answering. */}
           <Col className="shrink-0 gap-2">
@@ -985,7 +985,7 @@ function CompatibilityDisplay(props: {
                 <CompatibilityCategoryTag className="ml-auto" category={question.category} />
               )}
             </Row>
-            <h2 className="font-heading text-ink-900 text-lg leading-snug sm:text-xl">
+            <h2 className="font-heading text-ink-900 text-lg leading-snug sm:text-xl/7">
               {question.question}
             </h2>
           </Col>

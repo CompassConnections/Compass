@@ -13,7 +13,7 @@ export const nodeViewMiddleware = (extensions: Extensions) => {
           addNodeView: () =>
             ReactNodeViewRenderer((props: any) => (
               <NodeViewWrapper
-                className={clsx(e.name, 'contents', props.selected && '[&>*]:outline-dotted')}
+                className={clsx(e.name, 'contents', props.selected && '*:outline-dotted')}
               >
                 {renderReact(
                   {

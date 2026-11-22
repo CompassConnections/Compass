@@ -104,7 +104,7 @@ export function ShareAskVideo(props: {autoPlay?: boolean; className?: string}) {
         <button
           type="button"
           onClick={playWithSound}
-          className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-black/60 px-4 py-2 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-black/75"
+          className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-black/60 px-4 py-2 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-black/75"
         >
           <SpeakerWaveIcon className="h-4 w-4" aria-hidden="true" />
           {t('share_prompt.tap_for_sound', 'Tap for sound')}

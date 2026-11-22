@@ -20,13 +20,13 @@ export function SectionLabel({children}: {children: ReactNode}) {
   return (
     <div className="flex items-center gap-3 mb-5">
       <span className={clsx(eyebrow, 'text-ink-700 shrink-0')}>{children}</span>
-      <div className="flex-1 h-px bg-gradient-to-r from-canvas-200 to-transparent" />
+      <div className="flex-1 h-px bg-linear-to-r from-canvas-200 to-transparent" />
     </div>
   )
 }
 
 export function Divider() {
   return (
-    <div className="h-px bg-gradient-to-r from-transparent via-canvas-200 to-transparent my-10" />
+    <div className="h-px bg-linear-to-r from-transparent via-canvas-200 to-transparent my-10" />
   )
 }

@@ -217,7 +217,7 @@ function FreshBadge() {
 //         }
 //         {user.is_banned_from_posting && <BannedBadge/>}
 //       </div>
-//       <Row className={'flex-shrink flex-wrap gap-x-2'}>
+//       <Row className={'shrink flex-wrap gap-x-2'}>
 //         <span className={clsx('text-ink-400 text-sm', usernameClassName)}>
 //           @{user.username}{' '}
 //         </span>

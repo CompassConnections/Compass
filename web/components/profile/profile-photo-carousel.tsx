@@ -82,12 +82,12 @@ export default function ProfilePhotoCarousel(props: {
       {/* Two overrides here, both load-bearing for scrolling the *page* with the cursor over the
           strip. `overflow-y-hidden`: a non-visible `overflow-x` makes the browser compute
           `overflow-y` as auto too, so a stray pixel of vertical overflow would make this a vertical
-          scroller. `!overscroll-y-auto`: `.scrollbar-visible` sets `overscroll-behavior: contain`,
+          scroller. `overscroll-y-auto!`: `.scrollbar-visible` sets `overscroll-behavior: contain`,
           which is right for a panel scrolling within itself and wrong here — it stops the wheel chaining to the page.
           Contain is kept on the x axis, where it prevents a sideways swipe going back a page. */}
       <div
         ref={scrollRef}
-        className="scrollbar-visible -mx-1 flex snap-x gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain !overscroll-y-auto px-1 pb-3"
+        className="scrollbar-visible -mx-1 flex snap-x gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-auto! px-1 pb-3"
       >
         {urls.map((url, i) => (
           <PhotoCard

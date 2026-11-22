@@ -1,145 +1,183 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-:root {
-  /*--font-main: "Crimson Pro", "EB Garamond", Georgia, "Times New Roman", Times, serif;*/
-  --font-main: 'Atkinson Hyperlegible Next', Georgia, 'Times New Roman', Times, serif;
-  --bnh: env(safe-area-inset-bottom); /* native bottom nav height */
-  --bnv: 61px; /* our own mobile bottom nav bar height */
-  --tnh: env(safe-area-inset-top); /* native top nav height */
-  --hloss: calc(var(--bnh) + var(--tnh)); /* mobile height loss due to native top and bottom bars */
-  --filter-offset: 0px; /* padding for filters on mobile */
-  --vvh: 100dvh; /* visual viewport height; overridden in px by useVisualViewportVars() */
-  --vvo: 0px; /* visual viewport pan offset; overridden in px by useVisualViewportVars() */
-  touch-action: pan-y;
-}
+@config '../tailwind.config.js';
 
-@media (width < 600px) {
-  :root {
-    --filter-offset: 20px;
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  /* Tailwind 3 gave buttons a pointer cursor; Tailwind 4 leaves the browser default. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
   }
 }
 
-.safe-top {
-  /*padding-top: calc(20px);*/
-  padding-top: env(safe-area-inset-top);
-  box-sizing: border-box; /* ensure padding doesn’t break layout */
+/* A `ring-*` width with no colour class was blue-500 at 50% in Tailwind 3 and is `currentcolor` in 4. */
+@theme {
+  --default-ring-color: rgb(59 130 246 / 0.5);
 }
 
-.safe-bottom {
-  /*bottom: calc(48px);*/
-  /* The bar sits flush with the physical bottom edge and pads its *contents* up out of the home
+@layer utilities {
+  :root {
+    /*--font-main: "Crimson Pro", "EB Garamond", Georgia, "Times New Roman", Times, serif;*/
+    --font-main: 'Atkinson Hyperlegible Next', Georgia, 'Times New Roman', Times, serif;
+    --bnh: env(safe-area-inset-bottom); /* native bottom nav height */
+    --bnv: 61px; /* our own mobile bottom nav bar height */
+    --tnh: env(safe-area-inset-top); /* native top nav height */
+    --hloss: calc(
+      var(--bnh) + var(--tnh)
+    ); /* mobile height loss due to native top and bottom bars */
+    --filter-offset: 0px; /* padding for filters on mobile */
+    --vvh: 100dvh; /* visual viewport height; overridden in px by useVisualViewportVars() */
+    --vvo: 0px; /* visual viewport pan offset; overridden in px by useVisualViewportVars() */
+    touch-action: pan-y;
+  }
+
+  @media (width < 600px) {
+    :root {
+      --filter-offset: 20px;
+    }
+  }
+
+  .safe-top {
+    /*padding-top: calc(20px);*/
+    padding-top: env(safe-area-inset-top);
+    box-sizing: border-box; /* ensure padding doesn’t break layout */
+  }
+
+  .safe-bottom {
+    /*bottom: calc(48px);*/
+    /* The bar sits flush with the physical bottom edge and pads its *contents* up out of the home
      indicator's band, rather than floating the whole bar above it. Lifting the bar left a strip of
      page content scrolling past underneath, which read as an oversized empty margin. */
-  padding-bottom: env(safe-area-inset-bottom);
-}
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 
-.keyboard-open .pb-page-base {
-  padding-bottom: var(--bnv);
-}
+  .keyboard-open .pb-page-base {
+    padding-bottom: var(--bnv);
+  }
 
-.pb-page-base {
-  padding-bottom: calc(var(--bnv) + env(safe-area-inset-bottom));
-  /*bottom: calc(48px);*/
-  /*padding-bottom: env(safe-area-inset-bottom);*/
-}
+  /* Below `lg` only. page-base pairs this class with `lg:pb-0`, which used to win because Tailwind 3
+     emitted responsive variants after all custom CSS. Tailwind 4 emits them before it, so the
+     breakpoint is stated here instead of being left to source order. */
+  @media (width < 1024px) {
+    .pb-page-base {
+      padding-bottom: calc(var(--bnv) + env(safe-area-inset-bottom));
+      /*bottom: calc(48px);*/
+      /*padding-bottom: env(safe-area-inset-bottom);*/
+    }
+  }
 
-/* Pages that opt in via useHideBottomNavOnKeyboard() (e.g. private messages): while the keyboard is
+  /* Pages that opt in via useHideBottomNavOnKeyboard() (e.g. private messages): while the keyboard is
    up the bar would sit between the keyboard and the composer, so drop it and reclaim its height. */
-.keyboard-open.hide-bottom-nav {
-  --bnv: 0px;
-}
+  .keyboard-open.hide-bottom-nav {
+    --bnv: 0px;
+  }
 
-.keyboard-open.hide-bottom-nav .bottom-nav {
-  display: none;
-}
+  .keyboard-open.hide-bottom-nav .bottom-nav {
+    display: none;
+  }
 
-/* useHideBottomNavOnScroll(): the bar slides out while scrolling down and back on the way up.
+  /* useHideBottomNavOnScroll(): the bar slides out while scrolling down and back on the way up.
    `translateY(100%)` is its whole border box, safe-area padding included, so in the native apps the
    page shows through behind the system navigation bar / home indicator while it is hidden.
    `.follows-bottom-nav` is for things floating just above the bar (sign-up CTA, consent banner, the
    profile form's submit button): they drop by the bar's height so no gap opens up under them. Only
    below `lg`, where the bar exists — on desktop those elements sit at the corner proper. */
-@media (width < 1024px) {
-  .bottom-nav,
-  .follows-bottom-nav {
+  @media (width < 1024px) {
+    .bottom-nav,
+    .follows-bottom-nav {
+      transition: transform 200ms ease-out;
+    }
+
+    .bottom-nav-hidden .bottom-nav {
+      transform: translateY(100%);
+    }
+
+    .bottom-nav-hidden .follows-bottom-nav {
+      transform: translateY(var(--bnv));
+    }
+  }
+
+  /* `.hides-on-scroll` is for sticky top bars (the profile header) that take the same cue as the bottom
+   nav: slide up out of view while scrolling down, back on the way up. Not gated to mobile widths —
+   the bar exists on desktop too, where getting out of the reader's way is just as welcome. */
+  .hides-on-scroll {
     transition: transform 200ms ease-out;
   }
 
-  .bottom-nav-hidden .bottom-nav {
-    transform: translateY(100%);
-  }
-
-  .bottom-nav-hidden .follows-bottom-nav {
-    transform: translateY(var(--bnv));
-  }
-}
-
-/* `.hides-on-scroll` is for sticky top bars (the profile header) that take the same cue as the bottom
-   nav: slide up out of view while scrolling down, back on the way up. Not gated to mobile widths —
-   the bar exists on desktop too, where getting out of the reader's way is just as welcome. */
-.hides-on-scroll {
-  transition: transform 200ms ease-out;
-}
-
-.bottom-nav-hidden .hides-on-scroll,
+  .bottom-nav-hidden .hides-on-scroll,
 /* The same, inside a container that scrolls on its own: see useHideOnScrollWithin. */
 .scroll-hidden .hides-on-scroll {
-  transform: translateY(-100%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bottom-nav,
-  .follows-bottom-nav,
-  .hides-on-scroll {
-    transition: none;
+    transform: translateY(-100%);
   }
-}
 
-/* When keyboard is open, remove safe area offset */
-.keyboard-open .safe-bottom {
-  padding-bottom: 0;
-}
+  @media (prefers-reduced-motion: reduce) {
+    .bottom-nav,
+    .follows-bottom-nav,
+    .hides-on-scroll {
+      transition: none;
+    }
+  }
 
-.keyboard-open {
-  --bnh: 0;
-  /*--tnh: 0;*/
-  --hloss: var(--tnh);
-}
+  /* When keyboard is open, remove safe area offset */
+  .keyboard-open .safe-bottom {
+    padding-bottom: 0;
+  }
 
-/* Native apps only (class set by useSuppressLinkLongPress()): a long press on an internal link or an
+  .keyboard-open {
+    --bnh: 0;
+    /*--tnh: 0;*/
+    --hloss: var(--tnh);
+  }
+
+  /* Native apps only (class set by useSuppressLinkLongPress()): a long press on an internal link or an
    image must not surface the URL. `-webkit-touch-callout` removes the iOS link preview and action
    sheet; `-webkit-user-drag` removes the Android drag shadow that carries the URL. `a:not([href])`
    is an anchor used as a button. External links (`http…`, `mailto:`) and prose are left alone, so
    text selection and "copy link" still work there. */
-.native-app a[href^='/']:not([href^='//']),
-.native-app a[href^='#'],
-.native-app a:not([href]),
-.native-app img {
-  -webkit-touch-callout: none;
-  -webkit-user-drag: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
+  .native-app a[href^='/']:not([href^='//']),
+  .native-app a[href^='#'],
+  .native-app a:not([href]),
+  .native-app img {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 
-/* Replace default Tailwind behavior */
-.min-h-screen {
-  min-height: calc(1dvh * 100 - var(--hloss));
-}
+  /* Replace default Tailwind behavior */
+  .min-h-screen {
+    min-height: calc(1dvh * 100 - var(--hloss));
+  }
 
-.main-font {
-  font-family: var(--font-main), serif;
-}
+  .main-font {
+    font-family: var(--font-main), serif;
+  }
 
-.main-font a,
-.main-font label,
-.main-font button {
-  font-family: var(--font-main), serif;
-}
+  .main-font a,
+  .main-font label,
+  .main-font button {
+    font-family: var(--font-main), serif;
+  }
 
-.logo {
-  font-family: 'Cormorant Garamond', serif;
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+  }
 }
 
 @layer base {
@@ -429,445 +467,462 @@
   }
 }
 
-@font-face {
-  font-family: 'emoji';
-  src: local('AppleColorEmoji'), local('Segoe UI Emoji'), local('Noto Color Emoji');
-  /* from official unicode range for emoji: https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AEmoji%3DYes%3A%5D%0D%0A&abb=on&esc=on&g=&i= */
-  /* but include zero width joiner and variant block selector, like 🏳️‍🌈 */
-  unicode-range:
-    U+200D, U+FE0?, U+203C, U+2049, U+2122, U+2139, U+2194-2199, U+21A9, U+21AA, U+231A, U+231B,
-    U+2328, U+23CF, U+23E9-23F3, U+23F8-23FA, U+24C2, U+25AA, U+25AB, U+25B6, U+25C0, U+25FB-25FE,
-    U+2600-2604, U+260E, U+2611, U+2614, U+2615, U+2618, U+261D, U+2620, U+2622, U+2623, U+2626,
-    U+262A, U+262E, U+262F, U+2638-263A, U+2640, U+2642, U+2648-2653, U+265F, U+2660, U+2663,
-    U+2665, U+2666, U+2668, U+267B, U+267E, U+267F, U+2692-2697, U+2699, U+269B, U+269C, U+26A0,
-    U+26A1, U+26A7, U+26AA, U+26AB, U+26B0, U+26B1, U+26BD, U+26BE, U+26C4, U+26C5, U+26C8, U+26CE,
-    U+26CF, U+26D1, U+26D3, U+26D4, U+26E9, U+26EA, U+26F0-26F5, U+26F7-26FA, U+26FD, U+2702,
-    U+2705, U+2708-270D, U+270F, U+2712, U+2714, U+2716, U+271D, U+2721, U+2728, U+2733, U+2734,
-    U+2744, U+2747, U+274C, U+274E, U+2753-2755, U+2757, U+2763, U+2764, U+2795-2797, U+27A1,
-    U+27B0, U+27BF, U+2934, U+2935, U+2B05-2B07, U+2B1B, U+2B1C, U+2B50, U+2B55, U+3030, U+303D,
-    U+3297, U+3299, U+1F004, U+1F0CF, U+1F170, U+1F171, U+1F17E, U+1F17F, U+1F18E, U+1F191-1F19A,
-    U+1F1E6-1F1FF, U+1F201, U+1F202, U+1F21A, U+1F22F, U+1F232-1F23A, U+1F250, U+1F251,
-    U+1F300-1F321, U+1F324-1F393, U+1F396, U+1F397, U+1F399-1F39B, U+1F39E-1F3F0, U+1F3F3-1F3F5,
-    U+1F3F7-1F4FD, U+1F4FF-1F53D, U+1F549-1F54E, U+1F550-1F567, U+1F56F, U+1F570, U+1F573-1F57A,
-    U+1F587, U+1F58A-1F58D, U+1F590, U+1F595, U+1F596, U+1F5A4, U+1F5A5, U+1F5A8, U+1F5B1, U+1F5B2,
-    U+1F5BC, U+1F5C2-1F5C4, U+1F5D1-1F5D3, U+1F5DC-1F5DE, U+1F5E1, U+1F5E3, U+1F5E8, U+1F5EF,
-    U+1F5F3, U+1F5FA-1F64F, U+1F680-1F6C5, U+1F6CB-1F6D2, U+1F6D5-1F6D7, U+1F6DC-1F6E5, U+1F6E9,
-    U+1F6EB, U+1F6EC, U+1F6F0, U+1F6F3-1F6FC, U+1F7E0-1F7EB, U+1F7F0, U+1F90C-1F93A, U+1F93C-1F945,
-    U+1F947-1F9FF, U+1FA70-1FA7C, U+1FA80-1FA88, U+1FA90-1FABD, U+1FABF-1FAC5, U+1FACE-1FADB,
-    U+1FAE0-1FAE8, U+1FAF0-1FAF8;
-}
+/*
+  Everything from here down was plain, unlayered CSS under Tailwind 3. In Tailwind 4 utilities live in a
+  real cascade layer and unlayered rules beat every layer regardless of specificity, so left as it was
+  `h2 { font-size }` below would override `text-xl` on a heading. Inside the utilities layer these rules
+  keep the precedence they always had: after the generated utilities, decided by specificity.
+*/
+@layer utilities {
+  @font-face {
+    font-family: 'emoji';
+    src: local('AppleColorEmoji'), local('Segoe UI Emoji'), local('Noto Color Emoji');
+    /* from official unicode range for emoji: https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AEmoji%3DYes%3A%5D%0D%0A&abb=on&esc=on&g=&i= */
+    /* but include zero width joiner and variant block selector, like 🏳️‍🌈 */
+    unicode-range:
+      U+200D, U+FE0?, U+203C, U+2049, U+2122, U+2139, U+2194-2199, U+21A9, U+21AA, U+231A, U+231B,
+      U+2328, U+23CF, U+23E9-23F3, U+23F8-23FA, U+24C2, U+25AA, U+25AB, U+25B6, U+25C0, U+25FB-25FE,
+      U+2600-2604, U+260E, U+2611, U+2614, U+2615, U+2618, U+261D, U+2620, U+2622, U+2623, U+2626,
+      U+262A, U+262E, U+262F, U+2638-263A, U+2640, U+2642, U+2648-2653, U+265F, U+2660, U+2663,
+      U+2665, U+2666, U+2668, U+267B, U+267E, U+267F, U+2692-2697, U+2699, U+269B, U+269C, U+26A0,
+      U+26A1, U+26A7, U+26AA, U+26AB, U+26B0, U+26B1, U+26BD, U+26BE, U+26C4, U+26C5, U+26C8,
+      U+26CE, U+26CF, U+26D1, U+26D3, U+26D4, U+26E9, U+26EA, U+26F0-26F5, U+26F7-26FA, U+26FD,
+      U+2702, U+2705, U+2708-270D, U+270F, U+2712, U+2714, U+2716, U+271D, U+2721, U+2728, U+2733,
+      U+2734, U+2744, U+2747, U+274C, U+274E, U+2753-2755, U+2757, U+2763, U+2764, U+2795-2797,
+      U+27A1, U+27B0, U+27BF, U+2934, U+2935, U+2B05-2B07, U+2B1B, U+2B1C, U+2B50, U+2B55, U+3030,
+      U+303D, U+3297, U+3299, U+1F004, U+1F0CF, U+1F170, U+1F171, U+1F17E, U+1F17F, U+1F18E,
+      U+1F191-1F19A, U+1F1E6-1F1FF, U+1F201, U+1F202, U+1F21A, U+1F22F, U+1F232-1F23A, U+1F250,
+      U+1F251, U+1F300-1F321, U+1F324-1F393, U+1F396, U+1F397, U+1F399-1F39B, U+1F39E-1F3F0,
+      U+1F3F3-1F3F5, U+1F3F7-1F4FD, U+1F4FF-1F53D, U+1F549-1F54E, U+1F550-1F567, U+1F56F, U+1F570,
+      U+1F573-1F57A, U+1F587, U+1F58A-1F58D, U+1F590, U+1F595, U+1F596, U+1F5A4, U+1F5A5, U+1F5A8,
+      U+1F5B1, U+1F5B2, U+1F5BC, U+1F5C2-1F5C4, U+1F5D1-1F5D3, U+1F5DC-1F5DE, U+1F5E1, U+1F5E3,
+      U+1F5E8, U+1F5EF, U+1F5F3, U+1F5FA-1F64F, U+1F680-1F6C5, U+1F6CB-1F6D2, U+1F6D5-1F6D7,
+      U+1F6DC-1F6E5, U+1F6E9, U+1F6EB, U+1F6EC, U+1F6F0, U+1F6F3-1F6FC, U+1F7E0-1F7EB, U+1F7F0,
+      U+1F90C-1F93A, U+1F93C-1F945, U+1F947-1F9FF, U+1FA70-1FA7C, U+1FA80-1FA88, U+1FA90-1FABD,
+      U+1FABF-1FAC5, U+1FACE-1FADB, U+1FAE0-1FAE8, U+1FAF0-1FAF8;
+  }
 
-@font-face {
-  font-family: 'icomoon';
-  src:
-    url('../public/fonts/icomoon.eot?v49ui9#iefix') format('embedded-opentype'),
-    url('../public/fonts/icomoon.ttf?v49ui9') format('truetype'),
-    url('../public/fonts/icomoon.woff?v49ui9') format('woff'),
-    url('../public/fonts/icomoon.svg?v49ui9#icomoon') format('svg');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-  unicode-range: U+1E40;
-}
+  @font-face {
+    font-family: 'icomoon';
+    src:
+      url('../public/fonts/icomoon.eot?v49ui9#iefix') format('embedded-opentype'),
+      url('../public/fonts/icomoon.ttf?v49ui9') format('truetype'),
+      url('../public/fonts/icomoon.woff?v49ui9') format('woff'),
+      url('../public/fonts/icomoon.svg?v49ui9#icomoon') format('svg');
+    font-weight: normal;
+    font-style: normal;
+    font-display: block;
+    unicode-range: U+1E40;
+  }
 
-[class^='icon-'],
-[class*=' icon-'] {
-  /* use !important to prevent issues with browser extensions that change fonts */
-  font-family: 'icomoon', serif !important;
-  speak: never;
-  font-style: normal;
-  font-weight: normal;
-  font-variant: normal;
-  text-transform: none;
-  line-height: 1;
+  [class^='icon-'],
+  [class*=' icon-'] {
+    /* use !important to prevent issues with browser extensions that change fonts */
+    font-family: 'icomoon', serif !important;
+    speak: never;
+    font-style: normal;
+    font-weight: normal;
+    font-variant: normal;
+    text-transform: none;
+    line-height: 1;
 
-  /* Better Font Rendering =========== */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+    /* Better Font Rendering =========== */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-.icon-mana_3:before {
-  content: '\1e40';
-}
+  .icon-mana_3:before {
+    content: '\1e40';
+  }
 
-/* For Webkit-inkd browsers (Chrome, Safari and Opera) */
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
+  /* For Webkit-inkd browsers (Chrome, Safari and Opera) */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
 
-/* For IE, Edge and Firefox */
-.scrollbar-hide {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
+  /* For IE, Edge and Firefox */
+  .scrollbar-hide {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
 
-/* The opposite of .scrollbar-hide: a slim scrollbar that is always drawn, never an overlay that fades
+  /* The opposite of .scrollbar-hide: a slim scrollbar that is always drawn, never an overlay that fades
    out. Used by ScrollPanel, where the whole point is that the region reads as scrollable at a glance. */
-.scrollbar-visible {
-  scrollbar-width: thin; /* Firefox */
-  scrollbar-color: rgb(var(--color-primary-400) / 0.55) rgb(var(--color-canvas-200));
-  overscroll-behavior: contain;
-}
+  .scrollbar-visible {
+    scrollbar-width: thin; /* Firefox */
+    scrollbar-color: rgb(var(--color-primary-400) / 0.55) rgb(var(--color-canvas-200));
+    overscroll-behavior: contain;
+  }
 
-.scrollbar-visible::-webkit-scrollbar {
-  width: 8px;
-}
+  .scrollbar-visible::-webkit-scrollbar {
+    width: 8px;
+  }
 
-.scrollbar-visible::-webkit-scrollbar-track {
-  background: rgb(var(--color-canvas-200));
-  border-radius: 100px;
-  margin: 10px 0;
-}
+  .scrollbar-visible::-webkit-scrollbar-track {
+    background: rgb(var(--color-canvas-200));
+    border-radius: 100px;
+    margin: 10px 0;
+  }
 
-.scrollbar-visible::-webkit-scrollbar-thumb {
-  background: rgb(var(--color-primary-400) / 0.55);
-  border-radius: 100px;
-}
+  .scrollbar-visible::-webkit-scrollbar-thumb {
+    background: rgb(var(--color-primary-400) / 0.55);
+    border-radius: 100px;
+  }
 
-.scrollbar-visible::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--color-primary-500) / 0.8);
-}
+  .scrollbar-visible::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--color-primary-500) / 0.8);
+  }
 
-/* A quieter cousin of .scrollbar-visible for dense panels such as the compatibility breakdown: a hair
+  /* A quieter cousin of .scrollbar-visible for dense panels such as the compatibility breakdown: a hair
    of primary on a transparent track, so the bar reads as a hint rather than a control. */
-.scrollbar-subtle {
-  scrollbar-width: thin; /* Firefox */
-  scrollbar-color: rgb(var(--color-primary-400) / 0.35) transparent;
-}
+  .scrollbar-subtle {
+    scrollbar-width: thin; /* Firefox */
+    scrollbar-color: rgb(var(--color-primary-400) / 0.35) transparent;
+  }
 
-.scrollbar-subtle::-webkit-scrollbar {
-  width: 4px;
-}
+  .scrollbar-subtle::-webkit-scrollbar {
+    width: 4px;
+  }
 
-.scrollbar-subtle::-webkit-scrollbar-track {
-  background: transparent;
-  margin: 10px 0;
-}
+  .scrollbar-subtle::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 10px 0;
+  }
 
-.scrollbar-subtle::-webkit-scrollbar-thumb {
-  background: rgb(var(--color-primary-400) / 0.35);
-  border-radius: 100px;
-}
+  .scrollbar-subtle::-webkit-scrollbar-thumb {
+    background: rgb(var(--color-primary-400) / 0.35);
+    border-radius: 100px;
+  }
 
-.scrollbar-subtle::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--color-primary-500) / 0.6);
-}
+  .scrollbar-subtle::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--color-primary-500) / 0.6);
+  }
 
-text {
-  font-family: icomoon, var(--font-main), emoji, sans-serif;
-}
+  text {
+    font-family: icomoon, var(--font-main), emoji, sans-serif;
+  }
 
-/* Style all headings globally */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: 'Newsreader', Georgia, serif;
-  /* 900 exceeds Newsreader's 800 ceiling, so the browser clamps to 800. That is still a real weight
+  /* Style all headings globally */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Newsreader', Georgia, serif;
+    /* 900 exceeds Newsreader's 800 ceiling, so the browser clamps to 800. That is still a real weight
      rather than the synthesised faux-bold headings got under Cormorant, which was only loaded to 600. */
-  font-weight: 700;
-  /*color: #111827;                   !* Near-black text for readability *!*/
-  line-height: 1.25;
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-}
+    font-weight: 700;
+    /*color: #111827;                   !* Near-black text for readability *!*/
+    line-height: 1.25;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
 
-/* Size scaling */
-h1 {
-  font-weight: 600;
-  font-size: 2rem; /* ~32px */
-}
+  /* Size scaling */
+  h1 {
+    font-weight: 600;
+    font-size: 2rem; /* ~32px */
+  }
 
-h2 {
-  font-weight: 600;
-  font-size: 1.5rem; /* ~24px */
-}
+  h2 {
+    font-weight: 600;
+    font-size: 1.5rem; /* ~24px */
+  }
 
-h3 {
-  font-size: 1.25rem; /* ~20px */
-}
+  h3 {
+    font-size: 1.25rem; /* ~20px */
+  }
 
-h4 {
-  font-size: 1.125rem; /* ~18px */
-}
+  h4 {
+    font-size: 1.125rem; /* ~18px */
+  }
 
-h5 {
-  font-size: 1rem; /* ~16px */
-}
+  h5 {
+    font-size: 1rem; /* ~16px */
+  }
 
-h6 {
-  font-size: 0.875rem; /* ~14px */
-  color: #374151; /* Slightly lighter for subheadings */
-}
+  h6 {
+    font-size: 0.875rem; /* ~14px */
+    color: #374151; /* Slightly lighter for subheadings */
+  }
 
-ul {
-  list-style: disc;
-  padding-left: 1.25rem;
-  margin-top: 0.5rem;
-}
+  ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-top: 0.5rem;
+  }
 
-/* `primary-700`, not the raw #c17f3e brand base: that hex is 3.30:1 on the canvas and this rule
+  /* `primary-700`, not the raw #c17f3e brand base: that hex is 3.30:1 on the canvas and this rule
    beats any `text-*` utility on the anchor (0,2,0 vs 0,1,0 specificity), so call sites could not
    opt out of it. As a var it also flips with the theme instead of being a light-mode literal
    duplicated into the .dark block below. */
-.custom-link a,
-.custom-link button {
-  color: rgb(var(--color-primary-700));
-  text-decoration: none;
-  font-family: var(--font-main), serif;
-}
-
-.dark .custom-link a,
-.dark .custom-link button {
-  color: rgb(var(--color-primary-700));
-  text-decoration: none;
-  font-family: var(--font-main), serif;
-}
-
-.custom-link a:hover,
-.custom-link button:hover {
-  text-decoration: underline;
-}
-
-.dark .custom-link a:hover,
-.dark .custom-link button:hover {
-  text-decoration: underline;
-}
-
-.sidebar-nav {
-  font-family: var(--font-main), serif;
-}
-
-.body-bg {
-  background-color: rgb(var(--color-canvas-100));
-}
-
-/* Restore normal ol numbers and ensure they are visible */
-ol {
-  list-style-position: inside; /* or 'inside' if you prefer */
-  /*margin: 0 0 1rem 0;*/
-  list-style: decimal;
-  padding-left: 0.5rem; /* space for numbers */
-}
-
-/* Ensure li behaves as a list item (some resets or flex can break markers) */
-ol > li {
-  display: list-item; /* prevents flex from removing marker layout */
-  /*padding-left: 0rem;   !* extra spacing after number *!*/
-  /*text-indent: -0rem;   !* pull first line back so text aligns *!*/
-}
-
-/* Style the marker (modern browsers) */
-ol > li::marker {
-  font-weight: 600;
-  font-size: 1em;
-  color: #374151; /* pick a visible color */
-}
-
-/* Onboarding animations */
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
+  .custom-link a,
+  .custom-link button {
+    color: rgb(var(--color-primary-700));
+    text-decoration: none;
+    font-family: var(--font-main), serif;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-@keyframes fade-out-slow {
-  0% {
-    opacity: 1;
-    transform: translateY(0);
+  .dark .custom-link a,
+  .dark .custom-link button {
+    color: rgb(var(--color-primary-700));
+    text-decoration: none;
+    font-family: var(--font-main), serif;
   }
-  80% {
-    opacity: 1;
-    transform: translateY(0);
+
+  .custom-link a:hover,
+  .custom-link button:hover {
+    text-decoration: underline;
   }
-  100% {
-    opacity: 0;
-    transform: translateY(-5px);
+
+  .dark .custom-link a:hover,
+  .dark .custom-link button:hover {
+    text-decoration: underline;
   }
-}
 
-.animate-fade-in {
-  animation: fade-in 0.8s ease-out;
-}
-
-.animate-fade-out-slow {
-  animation: fade-out-slow 3s ease-out forwards;
-}
-
-@keyframes profile-appear {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.98);
+  .sidebar-nav {
+    font-family: var(--font-main), serif;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+
+  .body-bg {
+    background-color: rgb(var(--color-canvas-100));
   }
-}
 
-.animate-profile-appear {
-  animation: profile-appear 0.7s ease-out;
-}
-
-/* Home hero entrance */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
+  /* Restore normal ol numbers and ensure they are visible */
+  ol {
+    list-style-position: inside; /* or 'inside' if you prefer */
+    /*margin: 0 0 1rem 0;*/
+    list-style: decimal;
+    padding-left: 0.5rem; /* space for numbers */
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  /* Ensure li behaves as a list item (some resets or flex can break markers) */
+  ol > li {
+    display: list-item; /* prevents flex from removing marker layout */
+    /*padding-left: 0rem;   !* extra spacing after number *!*/
+    /*text-indent: -0rem;   !* pull first line back so text aligns *!*/
   }
-}
 
-.animate-fade-up {
-  animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
+  /* Style the marker (modern browsers) */
+  ol > li::marker {
+    font-weight: 600;
+    font-size: 1em;
+    color: #374151; /* pick a visible color */
+  }
 
-@media (prefers-reduced-motion: reduce) {
+  /* Onboarding animations */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-out-slow {
+    0% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    80% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.8s ease-out;
+  }
+
+  .animate-fade-out-slow {
+    animation: fade-out-slow 3s ease-out forwards;
+  }
+
+  @keyframes profile-appear {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .animate-profile-appear {
+    animation: profile-appear 0.7s ease-out;
+  }
+
+  /* Home hero entrance */
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   .animate-fade-up {
-    animation: none;
+    animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-}
 
-/* Consent banner entrance. Short and small-travel on purpose — it appears in the corner of a page the
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-up {
+      animation: none;
+    }
+  }
+
+  /* Consent banner entrance. Short and small-travel on purpose — it appears in the corner of a page the
    reader is already looking at, so anything longer pulls attention off what they came for. */
-@keyframes consent-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+  @keyframes consent-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-/* Was `opacity: 0.7`, which dimmed whatever it inherited to roughly 3.2:1 — and dimmed any link
+  /* Was `opacity: 0.7`, which dimmed whatever it inherited to roughly 3.2:1 — and dimmed any link
    inside it along with the text. A real colour token hits the same "secondary" register while
    staying legible, and leaves nested links at their own contrast. */
-.guidance {
-  color: rgb(var(--color-ink-700));
-  font-size: 14px;
-}
+  .guidance {
+    color: rgb(var(--color-ink-700));
+    font-size: 14px;
+  }
 
-/* The small tracked caps that label things on the profile — the eyebrow over the name, the keyword
+  /* The small tracked caps that label things on the profile — the eyebrow over the name, the keyword
    chips, the "Looking for" / "Status" labels. These had drifted to three near-identical variants
    (11px/0.16em, 11px/0.16em, 10px/0.18em); a 1px and 0.02em difference is not enough to read as a
    distinct level, only enough to look misaligned. One style, and colour carries the hierarchy. */
-.font-microcaps {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
+  .font-microcaps {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
 
-input {
-  transition: background-color 0.2s ease-in-out;
-}
+  input {
+    transition: background-color 0.2s ease-in-out;
+  }
 
-.hover-bold {
-  transition: text-shadow 0.2s ease;
-  cursor: pointer;
-}
+  .hover-bold {
+    transition: text-shadow 0.2s ease;
+    cursor: pointer;
+  }
 
-.hover-bold:hover,
-.force-bold {
-  text-shadow:
-    0.01em 0 currentColor,
-    -0.01em 0 currentColor,
-    0 0.01em currentColor,
-    0 -0.01em currentColor;
-}
+  .hover-bold:hover,
+  .force-bold {
+    text-shadow:
+      0.01em 0 currentColor,
+      -0.01em 0 currentColor,
+      0 0.01em currentColor,
+      0 -0.01em currentColor;
+  }
 
-select {
-  @apply hover-bold;
-  @apply cursor-pointer;
-}
+  select {
+    /* Same declarations as `.hover-bold` above, written out: Tailwind 4 cannot `@apply` a plain class. */
+    transition: text-shadow 0.2s ease;
+    cursor: pointer;
+  }
 
-.sidebar-text {
-  color: #f3e4ce;
-}
+  select:hover {
+    text-shadow:
+      0.01em 0 currentColor,
+      -0.01em 0 currentColor,
+      0 0.01em currentColor,
+      0 -0.01em currentColor;
+  }
 
-/* "… is typing" dots in a chat. Each dot hops in turn, so the three read as one wave travelling
+  .sidebar-text {
+    color: #f3e4ce;
+  }
+
+  /* "… is typing" dots in a chat. Each dot hops in turn, so the three read as one wave travelling
    left to right rather than three things blinking. */
-@keyframes typing-dot {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.4;
+  @keyframes typing-dot {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.4;
+    }
+    30% {
+      transform: translateY(-4px);
+      opacity: 1;
+    }
   }
-  30% {
-    transform: translateY(-4px);
-    opacity: 1;
-  }
-}
 
-.typing-dot {
-  animation: typing-dot 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-
-.typing-dot:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.typing-dot:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-/* No travel, just the brightness moving across the dots, so there's still something saying "live". */
-@keyframes typing-dot-fade {
-  0%,
-  60%,
-  100% {
-    opacity: 0.4;
-  }
-  30% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
   .typing-dot {
-    animation-name: typing-dot-fade;
+    animation: typing-dot 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
-}
 
-/* The hearts in `HeartBurst`: each rises from below the bottom edge, drifting and tilting by its own
+  .typing-dot:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .typing-dot:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  /* No travel, just the brightness moving across the dots, so there's still something saying "live". */
+  @keyframes typing-dot-fade {
+    0%,
+    60%,
+    100% {
+      opacity: 0.4;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .typing-dot {
+      animation-name: typing-dot-fade;
+    }
+  }
+
+  /* The hearts in `HeartBurst`: each rises from below the bottom edge, drifting and tilting by its own
    amount, and fades out before it reaches the top. */
-.heart-burst-heart {
-  position: absolute;
-  bottom: -48px;
-  opacity: 0;
-  animation-name: heart-burst-rise;
-  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
-  animation-fill-mode: forwards;
-}
+  .heart-burst-heart {
+    position: absolute;
+    bottom: -48px;
+    opacity: 0;
+    animation-name: heart-burst-rise;
+    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+    animation-fill-mode: forwards;
+  }
 
-@keyframes heart-burst-rise {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6);
-  }
-  12% {
-    opacity: 0.95;
-  }
-  70% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--heart-drift, 0px), -85vh, 0) rotate(var(--heart-tilt, 0deg))
-      scale(1);
+  @keyframes heart-burst-rise {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6);
+    }
+    12% {
+      opacity: 0.95;
+    }
+    70% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--heart-drift, 0px), -85vh, 0) rotate(var(--heart-tilt, 0deg))
+        scale(1);
+    }
   }
 }

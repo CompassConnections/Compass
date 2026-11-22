@@ -241,7 +241,7 @@ export default function UserPage(props: UserPageProps) {
 
   if (loading) {
     return (
-      <PageBase trackPageView={'user page'} className={'relative !px-0 sm:pt-0 !mt-0 col-span-10'}>
+      <PageBase trackPageView={'user page'} className={'relative px-0! sm:pt-0 mt-0! col-span-10'}>
         <ProfileInfoSkeleton />
       </PageBase>
     )
@@ -325,7 +325,7 @@ function UserPageInner(props: ActiveUserPageProps) {
     <PageBase
       trackPageView={'user page'}
       trackPageProps={{username: user.username}}
-      className={'relative !px-0 sm:pt-0 !mt-0 col-span-10'}
+      className={'relative px-0! sm:pt-0 mt-0! col-span-10'}
     >
       <SEO
         title={`${user.name}`}

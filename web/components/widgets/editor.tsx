@@ -124,7 +124,7 @@ const proseClass = (size: 'sm' | 'md' | 'lg') =>
     // 0.75rem: unmistakably more than a line break (0), still tighter than the full blank line a
     // double Shift+Enter used to render as.
     size !== 'lg' && '[&_p+p]:mt-3',
-    '[&>p]:prose-li:my-0',
+    'prose-li:[&>p]:my-0',
     // Headings sit a notch below full contrast: `ink-900` renders near-white in dark mode, which
     // read as harsh against the body text around it.
     'prose-h1:text-primary-900 prose-h2:text-primary-900 prose-h3:text-primary-900',
@@ -182,11 +182,11 @@ export function useTextEditor(props: {
     attributes: {
       class: clsx(
         proseClass(size),
-        'outline-none py-[.5em] px-4',
+        'outline-hidden py-[.5em] px-4',
         'prose-img:select-auto',
         // Image sizing and the side-by-side flow come from `proseClass` above, so the editor and the
         // read-only rendering can't drift apart.
-        '[&_.ProseMirror-selectednode]:outline-dotted [&_*]:outline-primary-300', // selected img, embeds
+        '[&_.ProseMirror-selectednode]:outline-dotted **:outline-primary-300', // selected img, embeds
         'dark:[&_.ProseMirror-gapcursor]:after:border-white', // gap cursor
         className,
       ),
@@ -559,7 +559,7 @@ export function TextEditor(props: {
     // matches input styling
     <div
       className={clsx(
-        'border-primary-300 bg-canvas-50 focus-within:border-primary-500 focus-within:ring-primary-500 w-full overflow-hidden rounded-lg border shadow-sm transition-colors focus-within:ring-1',
+        'border-primary-300 bg-canvas-50 focus-within:border-primary-500 focus-within:ring-primary-500 w-full overflow-hidden rounded-lg border shadow-xs transition-colors focus-within:ring-1',
         className,
       )}
     >
@@ -617,7 +617,7 @@ function RichContent(props: {
           'ProseMirror custom-link',
           className,
           proseClass(size),
-          String.raw`empty:prose-p:after:content-["\00a0"]`, // make empty paragraphs have height
+          String.raw`prose-p:empty:after:content-["\00a0"]`, // make empty paragraphs have height
         )}
       >
         {jsxContent}
@@ -653,7 +653,7 @@ function renderTopLevel(node: JSONContent, key: number, ctx: RenderCtx): ReactNo
 
   const footnote = ctx.footnotes?.byLabel[label]
   return (
-    <div key={key} id={footnoteDefId(label)} className="scroll-mt-24 rounded">
+    <div key={key} id={footnoteDefId(label)} className="scroll-mt-24 rounded-sm">
       {footnote?.aliases.map((alias) => (
         <span key={alias} id={alias} className="block scroll-mt-24" />
       ))}

@@ -57,7 +57,7 @@ export function EventCard(props: {
 
   return (
     <div
-      className={clsx('bg-canvas-50 border-canvas-200 rounded-lg border p-4 shadow-sm', className)}
+      className={clsx('bg-canvas-50 border-canvas-200 rounded-lg border p-4 shadow-xs', className)}
     >
       {/* Header */}
       <div className="mb-3">
@@ -156,7 +156,7 @@ export function EventCard(props: {
             {event.participants.map((participantId: string) => (
               <span
                 key={participantId}
-                className="bg-canvas-100 text-ink-700 px-2 py-1 rounded text-xs"
+                className="bg-canvas-100 text-ink-700 px-2 py-1 rounded-sm text-xs"
               >
                 <UserLinkFromId userId={participantId} />
               </span>

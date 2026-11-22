@@ -145,7 +145,7 @@ function ReleaseCard(props: {release: Release}) {
   )
 
   return (
-    <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-6 transition-all hover:border-primary-300 hover:shadow-sm">
+    <div className="bg-canvas-50 border border-canvas-200 rounded-xl p-6 transition-all hover:border-primary-300 hover:shadow-xs">
       <div className="flex justify-between items-start mb-4">
         <h2 className="font-heading text-2xl font-medium text-ink-900 leading-tight">
           {release.name || release.tag_name}

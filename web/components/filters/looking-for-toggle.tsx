@@ -42,7 +42,7 @@ export function LookingForToggle(props: {
         />
         <span className="font-medium">{label}</span>
         {checked ? (
-          <CheckIcon className="h-4 w-4 flex-shrink-0" strokeWidth={3} />
+          <CheckIcon className="h-4 w-4 shrink-0" strokeWidth={3} />
         ) : (
           <span className="text-xs text-ink-400 whitespace-nowrap">
             {t('filter.looking_for_toggle.apply', 'Apply')}

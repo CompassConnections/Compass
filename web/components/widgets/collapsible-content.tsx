@@ -104,7 +104,7 @@ function ActuallyCollapsibleContent(props: {
         <Content content={content} />
 
         {isCollapsed && (
-          <div className="from-canvas-100 absolute bottom-0 h-8 w-full rounded-b-md bg-gradient-to-t" />
+          <div className="from-canvas-100 absolute bottom-0 h-8 w-full rounded-b-md bg-linear-to-t" />
         )}
       </div>
     </div>

@@ -31,7 +31,7 @@ export default function ProfilesPage() {
 
 function LoadingHome() {
   return (
-    <PageBase trackPageView={'loading'} className={'col-span-10 lg:!mt-0 xl:!px-0'} hideFooter>
+    <PageBase trackPageView={'loading'} className={'col-span-10 lg:mt-0! xl:px-0!'} hideFooter>
       <HomeLoadingAnimation />
     </PageBase>
   )
@@ -43,7 +43,7 @@ function ResolvedHome({user}: {user: User | null}) {
   return (
     <PageBase trackPageView={'user profiles'} className={'col-span-10'}>
       <Col className="items-center">
-        <Col className={'w-full rounded px-3 sm:px-4'}>
+        <Col className={'w-full rounded-sm px-3 sm:px-4'}>
           {user ? <ProfilesHome /> : <LoggedOutHome />}
         </Col>
       </Col>

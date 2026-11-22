@@ -54,7 +54,7 @@ export function CommentInput(props: {
     size: 'sm',
     max: MAX_COMMENT_LENGTH,
     placeholder,
-    className: isSubmitting ? '!text-ink-400' : '',
+    className: isSubmitting ? 'text-ink-400!' : '',
   })
 
   const submitComment = useEvent(async (type: CommentType) => {

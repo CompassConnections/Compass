@@ -225,7 +225,7 @@ export function MediaModal(props: {
         {/* close button, fixed so it stays visible whatever the media size */}
         <button
           onClick={() => setOpen(false)}
-          className="text-ink-700 hover:text-primary-700 focus:text-primary-700 fixed right-4 top-[calc(1rem+env(safe-area-inset-top))] z-10 cursor-pointer outline-none"
+          className="text-ink-700 hover:text-primary-700 focus:text-primary-700 fixed right-4 top-[calc(1rem+env(safe-area-inset-top))] z-10 cursor-pointer outline-hidden"
         >
           <XMarkIcon className="h-8 w-8" />
           <div className="sr-only">Close</div>
@@ -327,7 +327,7 @@ function NavButton(props: {side: 'left' | 'right'; label: string; onClick: () =>
     <button
       onClick={onClick}
       aria-label={label}
-      className={`text-ink-700 hover:text-primary-700 focus:text-primary-700 bg-canvas-50/70 fixed top-1/2 z-10 -translate-y-1/2 rounded-full p-2 outline-none backdrop-blur transition-colors ${
+      className={`text-ink-700 hover:text-primary-700 focus:text-primary-700 bg-canvas-50/70 fixed top-1/2 z-10 -translate-y-1/2 rounded-full p-2 outline-hidden backdrop-blur-sm transition-colors ${
         side === 'left' ? 'left-2 sm:left-4' : 'right-2 sm:right-4'
       }`}
     >
@@ -363,7 +363,7 @@ function SlideVideo(props: {url: string; active: boolean}) {
       controls
       playsInline
       preload="metadata"
-      className="h-auto max-h-full w-auto max-w-full rounded object-contain"
+      className="h-auto max-h-full w-auto max-w-full rounded-sm object-contain"
     />
   )
 }
@@ -552,7 +552,7 @@ function ZoomableImage(props: {
         src={url}
         alt=""
         draggable={false}
-        className={`block h-auto max-h-full w-auto max-w-full select-none rounded object-contain ${
+        className={`block h-auto max-h-full w-auto max-w-full select-none rounded-sm object-contain ${
           scale > 1 ? 'cursor-grab active:cursor-grabbing' : ''
         }`}
         style={{

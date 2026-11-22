@@ -163,7 +163,7 @@ const LoadedAboutSettings = (_props: {privateUser: PrivateUser}) => {
   return (
     <Col className={''}>
       <div
-        className="w-fit bg-gradient-to-br from-primary-100 to-canvas-50 rounded-2xl p-6 mt-4"
+        className="w-fit bg-linear-to-br from-primary-100 to-canvas-50 rounded-2xl p-6 mt-4"
         onClick={handleHeroClick}
       >
         <p className="text-ink-600 text-sm">

@@ -43,7 +43,7 @@ function Bullets({items}: {items: string[]}) {
     <ul className="space-y-3">
       {items.map((item) => (
         <li key={item} className="flex items-start gap-3">
-          <span className="mt-0.5 w-5 h-5 rounded-full bg-primary-100 ring-1 ring-primary-200 flex items-center justify-center flex-shrink-0">
+          <span className="mt-0.5 w-5 h-5 rounded-full bg-primary-100 ring-1 ring-primary-200 flex items-center justify-center shrink-0">
             <CheckIcon className="w-3 h-3 text-primary-700" strokeWidth={2.5} />
           </span>
           <span className="text-ink-700">{item}</span>
@@ -98,7 +98,7 @@ function OnboardingScreen({
         {title}
       </h1>
 
-      <div className="text-base sm:text-lg text-ink-700 leading-relaxed space-y-4">{content}</div>
+      <div className="text-base sm:text-lg/7 text-ink-700 leading-relaxed space-y-4">{content}</div>
 
       {footerText && (
         // Was `italic text-ink-500` — 3.5:1, and italic at 14px is the least legible thing on the

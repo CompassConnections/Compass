@@ -65,7 +65,7 @@ export function TestimonialCard({
         // The quiet card and the warm one differ by ring and tint only — same radius, same padding, same
         // type. A second card shape would read as a different kind of content rather than a highlight.
         featured
-          ? 'from-primary-50 ring-primary-300/70 dark:from-primary-900/20 dark:ring-primary-700/50 bg-gradient-to-br to-canvas-50 ring-1'
+          ? 'from-primary-50 ring-primary-300/70 dark:from-primary-900/20 dark:ring-primary-700/50 bg-linear-to-br to-canvas-50 ring-1'
           : 'bg-canvas-50 ring-canvas-200/70 ring-1',
         'shadow-[0_1px_2px_rgb(44_36_22/0.04),0_12px_32px_-20px_rgb(44_36_22/0.30)]',
         'dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]',

@@ -109,7 +109,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
               'The language of the interface.',
             )}
           >
-            <LanguagePicker className={'w-full min-w-[160px] !bg-canvas-0 sm:w-fit'} />
+            <LanguagePicker className={'w-full min-w-[160px] bg-canvas-0! sm:w-fit'} />
           </SettingsRow>
 
           <SettingsRow
@@ -130,7 +130,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
               'Atkinson Hyperlegible is designed for easier reading.',
             )}
           >
-            <FontPicker className={'w-full min-w-[200px] !bg-canvas-0 sm:w-fit'} />
+            <FontPicker className={'w-full min-w-[200px] bg-canvas-0! sm:w-fit'} />
           </SettingsRow>
 
           <SettingsRow

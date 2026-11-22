@@ -27,7 +27,7 @@ import {ProfileCardViewer} from './profile-card-viewer'
 //           width={500}
 //           height={700}
 //           alt={`preview ${index}`}
-//           className="h-full w-full rounded-sm object-cover"
+//           className="h-full w-full rounded-xs object-cover"
 //         />
 //         <Row className={'gap-2'}>
 //           <Button onClick={() => setIndex(index - 1)} disabled={index === 0}>

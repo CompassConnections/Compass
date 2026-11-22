@@ -58,7 +58,7 @@ export function FaqItem({
           <span
             aria-hidden
             className={clsx(
-              'mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-out',
+              'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-out',
               open ? 'rotate-180 bg-primary-100 text-primary-700' : 'bg-canvas-100 text-ink-500',
             )}
           >

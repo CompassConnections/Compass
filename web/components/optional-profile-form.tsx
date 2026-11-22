@@ -789,7 +789,7 @@ export const OptionalProfileUserForm = (props: {
         <Col className={clsx(colClassName)}>
           <FieldLabel field="location">{t('profile.optional.location', 'Location')}</FieldLabel>
           {profile.city ? (
-            <Row className="border-primary-500 w-full justify-between rounded border px-4 py-2">
+            <Row className="border-primary-500 w-full justify-between rounded-sm border px-4 py-2">
               <CityRow
                 city={profileToCity(profile)}
                 onSelect={() => {}}
@@ -871,7 +871,7 @@ export const OptionalProfileUserForm = (props: {
               setProfile('headline', e.target.value)
             }
             className={
-              'text-ink-700 w-full bg-canvas-50 border border-canvas-300 rounded-xl p-3 transition-all duration-150 hover:border-primary-300 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/25'
+              'text-ink-700 w-full bg-canvas-50 border border-canvas-300 rounded-xl p-3 transition-all duration-150 hover:border-primary-300 focus:border-primary-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25'
             }
             value={profile['headline'] ?? undefined}
             maxLength={250}
@@ -1349,7 +1349,7 @@ export const OptionalProfileUserForm = (props: {
               const value = e.target.value === '' ? null : Number(e.target.value)
               setProfile('drinks_per_month', value)
             }}
-            className={'!w-20'}
+            className={'w-20!'}
             min={0}
             value={profile['drinks_per_month'] ?? undefined}
           />
@@ -1618,7 +1618,7 @@ export const OptionalProfileUserForm = (props: {
                   const heightInInches = Number(e.target.value || 0) * 12 + (heightInches ?? 0)
                   setProfile('height_in_inches', heightInInches)
                 }}
-                className={'!w-20'}
+                className={'w-20!'}
                 value={typeof heightFeet === 'number' && heightFeet ? Math.floor(heightFeet) : ''}
                 min={0}
                 step={1}
@@ -1635,7 +1635,7 @@ export const OptionalProfileUserForm = (props: {
                   const heightInInches = Number(e.target.value || 0) + 12 * (heightFeet ?? 0)
                   setProfile('height_in_inches', heightInInches)
                 }}
-                className={'!w-20'}
+                className={'w-20!'}
                 value={
                   typeof heightInches === 'number' && heightInches ? Math.floor(heightInches) : ''
                 }
@@ -1662,7 +1662,7 @@ export const OptionalProfileUserForm = (props: {
                     setProfile('height_in_inches', totalInches)
                   }
                 }}
-                className={'!w-24'}
+                className={'w-24!'}
                 value={
                   heightFeet !== undefined && profile['height_in_inches']
                     ? Math.round(profile['height_in_inches'] * 2.54)
@@ -1707,7 +1707,7 @@ export const OptionalProfileUserForm = (props: {
             )}
           </label>
           {profile.raised_in_geodb_city_id ? (
-            <Row className="border-primary-500 w-full justify-between rounded border px-4 py-2">
+            <Row className="border-primary-500 w-full justify-between rounded-sm border px-4 py-2">
               <CityRow
                 city={profileToRaisedInCity(profile as Profile)!}
                 onSelect={() => {}}
@@ -1795,7 +1795,7 @@ export const OptionalProfileUserForm = (props: {
               setProfile('online_communities' as any, e.target.value)
             }
             className={
-              'text-ink-700 w-full bg-canvas-50 border border-canvas-300 rounded-xl p-3 transition-all duration-150 hover:border-primary-300 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/25'
+              'text-ink-700 w-full bg-canvas-50 border border-canvas-300 rounded-xl p-3 transition-all duration-150 hover:border-primary-300 focus:border-primary-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25'
             }
             value={(profile as any)['online_communities'] ?? undefined}
             maxLength={500}
@@ -1830,7 +1830,7 @@ export const OptionalProfileUserForm = (props: {
               setProfile('accessibility_notes' as any, e.target.value)
             }
             className={
-              'text-ink-700 w-full bg-canvas-50 border border-canvas-300 rounded-xl p-3 transition-all duration-150 hover:border-primary-300 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/25'
+              'text-ink-700 w-full bg-canvas-50 border border-canvas-300 rounded-xl p-3 transition-all duration-150 hover:border-primary-300 focus:border-primary-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25'
             }
             value={(profile as any)['accessibility_notes'] ?? undefined}
             maxLength={500}
@@ -1971,13 +1971,13 @@ function Category({
       data-form-section-narrowed={narrowed ? 'true' : undefined}
       className={clsx('w-full mt-6 scroll-mt-24', className)}
     >
-      {/* `!mt-0` / `!mb-0`: the global h1–h6 rule sets Newsreader at weight 700 with a 24px margin, so
+      {/* `mt-0!` / `mb-0!`: the global h1–h6 rule sets Newsreader at weight 700 with a 24px margin, so
           a heading element has to opt out of all three explicitly or it opts out of none. */}
       {/* The heading and, on the same line, the control that sets who sees every field under it.
           `items-end` keeps the heading on the rule whether or not the chip is there. */}
       <Row className="items-end justify-between gap-3">
         <h3
-          className="font-dm-sans text-primary-700 !mt-0 !mb-3 font-normal uppercase !leading-none"
+          className="font-dm-sans text-primary-700 mt-0! mb-3! font-normal uppercase leading-none!"
           style={{fontSize: '10px', letterSpacing: '0.18em'}}
         >
           {title}

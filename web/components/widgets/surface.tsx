@@ -77,7 +77,7 @@ export function IconChip({
   return (
     <div
       className={clsx(
-        'rounded-xl bg-primary-100 ring-1 ring-primary-200 flex items-center justify-center flex-shrink-0',
+        'rounded-xl bg-primary-100 ring-1 ring-primary-200 flex items-center justify-center shrink-0',
         large ? 'w-14 h-14' : 'w-11 h-11',
       )}
     >

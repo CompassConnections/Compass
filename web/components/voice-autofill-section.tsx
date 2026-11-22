@@ -321,7 +321,7 @@ export function VoiceAutofillSection(props: {
             // the name or city the user just fixed by hand.
             onBlur={() => void savePendingTranscript(transcript)}
             disabled={busy}
-            className="border-canvas-200 bg-canvas-0 text-ink-900 focus:border-primary-500 w-full resize-none rounded-lg border p-3 text-sm leading-relaxed focus:outline-none"
+            className="border-canvas-200 bg-canvas-0 text-ink-900 focus:border-primary-500 w-full resize-none rounded-lg border p-3 text-sm leading-relaxed focus:outline-hidden"
           />
           {isExtracting && (
             <div className="w-full h-2 bg-canvas-200 rounded-full overflow-hidden">

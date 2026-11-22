@@ -124,7 +124,7 @@ export function ChatMessageItem(props: {
                     className={clsx(
                       // ~80 characters of the 16px message text, plus padding. The chat column on
                       // /messages/[channelId] is sized from this (CHAT_COLUMN_REM).
-                      'rounded-3xl px-3 py-2 max-w-[40rem]',
+                      'rounded-3xl px-3 py-2 max-w-160',
                       chat.visibility !== 'system_status' && '',
                       chat.visibility === 'system_status'
                         ? 'bg-canvas-50 italic'
@@ -148,7 +148,7 @@ export function ChatMessageItem(props: {
                       // 16px rather than the 14px `sm` prose gives; `sm` is kept for its tighter
                       // spacing and shorter inline images. Font size only, so the line height
                       // stays the prose one.
-                      className={clsx('!text-[1rem]', isMe ? '!text-ink-900' : '!text-ink-700')}
+                      className={clsx('text-[1rem]!', isMe ? 'text-ink-900!' : 'text-ink-700!')}
                     />
                   </div>
                 </Row>

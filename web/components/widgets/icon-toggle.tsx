@@ -16,7 +16,7 @@ export default function IconToggle(props: {
       onChange={setOn}
       className={clsx(
         on ? 'bg-primary-600' : 'bg-ink-200',
-        'relative inline-flex h-[1.45rem] w-10 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
+        'relative inline-flex h-[1.45rem] w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
         className,
       )}
     >
@@ -24,7 +24,7 @@ export default function IconToggle(props: {
       <span
         className={clsx(
           on ? 'translate-x-4' : 'translate-x-0',
-          'bg-canvas-50 pointer-events-none relative inline-block h-[1.2rem] w-5 transform rounded-full shadow ring-0 transition duration-200 ease-in-out',
+          'bg-canvas-50 pointer-events-none relative inline-block h-[1.2rem] w-5 transform rounded-full shadow-sm ring-0 transition duration-200 ease-in-out',
         )}
       >
         <span

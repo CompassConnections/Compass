@@ -34,7 +34,7 @@ export const ProfileCommentSection = (props: {
   if (!currentUser && (!profile.comments_enabled || parentComments.length == 0)) return null
 
   return (
-    <Col className={'rounded'}>
+    <Col className={'rounded-sm'}>
       <Row className={'justify-between'}>
         {isCurrentUser && !simpleView && (
           <Tooltip

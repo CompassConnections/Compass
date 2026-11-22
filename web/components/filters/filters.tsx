@@ -1040,7 +1040,7 @@ export function FilterSection(props: {
         </Row>
         <ChevronDownIcon
           className={clsx(
-            'h-4 w-4 flex-shrink-0 transition-transform duration-200',
+            'h-4 w-4 shrink-0 transition-transform duration-200',
             isOpen ? 'rotate-180 text-primary-700' : 'text-ink-400',
           )}
         />
@@ -1080,7 +1080,7 @@ function FilterGroup(props: {
         </Row>
         <ChevronDownIcon
           className={clsx(
-            'h-4 w-4 flex-shrink-0 transition-transform duration-200',
+            'h-4 w-4 shrink-0 transition-transform duration-200',
             isOpen ? 'rotate-180 text-primary-700' : 'text-ink-400',
           )}
         />

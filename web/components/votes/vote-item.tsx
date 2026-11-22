@@ -167,7 +167,7 @@ export function VoteItem(props: {
     <Col
       className={clsx(
         surface,
-        'mb-4 p-4 sm:p-5 transition-[--tw-ring-color] duration-200 hover:ring-primary-300',
+        'mb-4 p-4 sm:p-5 transition-(--tw-ring-color) duration-200 hover:ring-primary-300',
       )}
     >
       <Row className="items-start justify-between gap-3">

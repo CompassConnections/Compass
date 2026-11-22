@@ -301,7 +301,7 @@
 //               },
 //             ]}
 //             closeOnClick
-//             buttonClass={'!text-ink-600 !hover:!text-ink-600'}
+//             buttonClass={'text-ink-600! !hover:!text-ink-600'}
 //             buttonContent={(open: boolean) => (
 //               <DropdownButton
 //                 content={
@@ -342,7 +342,7 @@
 //               },
 //             ]}
 //             closeOnClick
-//             buttonClass={'!text-ink-600 !hover:!text-ink-600'}
+//             buttonClass={'text-ink-600! !hover:!text-ink-600'}
 //             buttonContent={(open: boolean) => (
 //               <DropdownButton
 //                 content={

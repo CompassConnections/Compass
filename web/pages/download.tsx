@@ -155,7 +155,7 @@ function QrPanel() {
 
   return (
     <Reveal className="hidden lg:block">
-      <div className={clsx(surface, 'w-72 flex-shrink-0 p-7 text-center')}>
+      <div className={clsx(surface, 'w-72 shrink-0 p-7 text-center')}>
         <QRCode url={url} width={180} height={180} className="mx-auto rounded-lg" />
         <p className="text-ink-900 mt-5 text-sm font-semibold">
           {t('download.qr.title', 'Scan with your phone')}
@@ -177,7 +177,7 @@ function IosPending() {
 
   return (
     <div className="mt-5 flex max-w-xl items-start gap-3 rounded-xl bg-canvas-100 p-4">
-      <FaApple className="text-ink-700 mt-0.5 h-5 w-5 flex-shrink-0" aria-hidden />
+      <FaApple className="text-ink-700 mt-0.5 h-5 w-5 shrink-0" aria-hidden />
       <p className="text-ink-600 text-sm leading-relaxed">
         {t(
           'download.ios_pending',
@@ -359,13 +359,13 @@ function PlatformRows() {
   ]
 
   return (
-    <div className="bg-canvas-100 mt-8 flex flex-col gap-2 rounded-xl p-5 sm:p-6 lg:mt-0 lg:w-72 lg:flex-shrink-0">
+    <div className="bg-canvas-100 mt-8 flex flex-col gap-2 rounded-xl p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
       {rows.map((r) => (
         <div
           key={r.name}
           className="border-canvas-300 bg-canvas-0 flex items-center gap-3 rounded-lg border p-3"
         >
-          <r.icon className="text-primary-700 h-4 w-4 flex-shrink-0" />
+          <r.icon className="text-primary-700 h-4 w-4 shrink-0" />
           <div className="min-w-0">
             <div className="text-ink-900 whitespace-nowrap text-[13px] font-semibold">{r.name}</div>
             <div className="text-ink-500 text-xs">{r.sub}</div>
@@ -407,7 +407,7 @@ function NoPhone() {
             </div>
             <Link
               href="/"
-              className="bg-cta hover:bg-cta-hover mt-6 inline-flex flex-shrink-0 items-center justify-center rounded-xl px-7 py-3 text-[15px] font-bold text-white shadow-[0_4px_16px_rgba(193,127,62,0.35)] transition-all duration-150 hover:-translate-y-0.5 lg:mt-0"
+              className="bg-cta hover:bg-cta-hover mt-6 inline-flex shrink-0 items-center justify-center rounded-xl px-7 py-3 text-[15px] font-bold text-white shadow-[0_4px_16px_rgba(193,127,62,0.35)] transition-all duration-150 hover:-translate-y-0.5 lg:mt-0"
             >
               {t('download.closing.cta', 'Browse members')}
             </Link>

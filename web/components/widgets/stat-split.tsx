@@ -44,7 +44,7 @@ export type SplitSegment = {
 function StatHeader({title, icon: Icon}: {title: string; icon: IconType}) {
   return (
     <div className="mb-4 flex items-center gap-3">
-      <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary-100 ring-1 ring-primary-200">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-100 ring-1 ring-primary-200">
         <Icon className="h-[18px] w-[18px] text-primary-700" strokeWidth={1.8} />
       </div>
       <h3 className="min-w-0 text-sm font-bold leading-tight text-ink-900">{title}</h3>
@@ -99,7 +99,7 @@ export function StatSplitBar({
                 {share >= MIN_SHARE_FOR_INSIDE_LABEL && (
                   <span
                     className={clsx(
-                      'text-xl font-black leading-none tabular-nums sm:text-2xl',
+                      'text-xl font-black leading-none tabular-nums sm:text-2xl/8',
                       s.textClass,
                     )}
                   >
@@ -196,7 +196,7 @@ export function StatColumns({
           return (
             <div key={c.label} className="flex min-w-0 flex-1 flex-col justify-end">
               <span
-                className="mb-1.5 text-center text-base font-black leading-none tabular-nums text-ink-900 sm:text-lg"
+                className="mb-1.5 text-center text-base font-black leading-none tabular-nums text-ink-900 sm:text-lg/7"
                 style={{
                   opacity: before ? 0 : 1,
                   transition: animate ? `opacity 400ms ${EASE} ${delay + 300}ms` : undefined,

@@ -127,9 +127,9 @@ export const SendMessageButton = (props: {
     // The editor sets an inline `min-height` from nRowsMin (editor.tsx), and inline style beats the
     // class below — so nRowsMin, not `min-h-[150px]`, is what actually decides the height. Five rows
     // gives a message with a 200-character minimum somewhere to live.
-    // `!text-[1rem]`: 16px to match the sent bubble and avoid iOS Safari's focus zoom (see the
+    // `text-[1rem]!`: 16px to match the sent bubble and avoid iOS Safari's focus zoom (see the
     // conversation composer in pages/messages/[channelId].tsx).
-    className: 'min-h-[150px] !text-[1rem]',
+    className: 'min-h-[150px] text-[1rem]!',
     nRowsMin: 5,
   })
 
@@ -297,7 +297,7 @@ export const SendMessageButton = (props: {
             // that should read as a button at a glance. The `cta` glow is dropped — at this size it
             // haloed the button against the page instead of sitting on it.
             className={clsx(
-              'h-fit gap-2 !rounded-[10px] !px-5 !py-3 !text-[15px] font-semibold !shadow-none',
+              'h-fit gap-2 rounded-[10px]! px-5! py-3! text-[15px]! font-semibold shadow-none!',
               disabled && 'opacity-50 cursor-not-allowed',
             )}
             // `cta`, not `primary`: `primary` is the *tinted secondary* pill (see button.tsx), which
@@ -330,7 +330,7 @@ export const SendMessageButton = (props: {
             disabled={disabled}
           >
             <BiEnvelope
-              className={clsx('m-auto h-5 w-5 text-white drop-shadow', includeLabel && 'mr-2')}
+              className={clsx('m-auto h-5 w-5 text-white drop-shadow-sm', includeLabel && 'mr-2')}
             />
           </button>
         ) : (
@@ -348,7 +348,7 @@ export const SendMessageButton = (props: {
               disabled && 'opacity-50 cursor-not-allowed',
               className,
               putAccent
-                ? 'bg-green-200 border-green-500 !text-green-500'
+                ? 'bg-green-200 border-green-500 text-green-500!'
                 : 'bg-canvas-50 border-canvas-300 text-ink-500 hover:border-primary-400 hover:bg-primary-50',
             )}
           >
@@ -361,31 +361,28 @@ export const SendMessageButton = (props: {
         )}
       </Tooltip>
 
-      {/* `!min-h-0` / `!h-auto` override the shared modal's fixed 60vh floor: this composer's content is
+      {/* `min-h-0!` / `h-auto!` override the shared modal's fixed 60vh floor: this composer's content is
           short, and the forced height left roughly a third of the panel as empty canvas below the
           progress bar, which is what made it read as unfinished. */}
       {/* size="lg" (max-w-2xl) rather than the default md: this is the one modal in the app people
           actually compose long-form text in, and 200 characters minimum in a 448px column is a
           cramped place to do it. Mobile is unaffected — the panel is full-width there regardless. */}
-      <Modal open={openComposeModal} setOpen={setOpenComposeModal} size="lg" className="!min-h-0">
-        {/* `[&>*]:shrink-0` is load-bearing. This is a flex column, so by default a long message let
+      <Modal open={openComposeModal} setOpen={setOpenComposeModal} size="lg" className="min-h-0!">
+        {/* `*:shrink-0` is load-bearing. This is a flex column, so by default a long message let
             flex compress the editor instead of overflowing the panel — and TextEditor's shell is
             `overflow-hidden`, so the compressed part was clipped with no way to scroll to it. That is
             why the top of a long message and the image/emoji toolbar became unreachable. Keeping
             children at their natural height makes the panel itself overflow, which `overflow-y-auto`
             then scrolls. */}
-        <Col className={clsx(MODAL_CLASS, '!h-auto max-h-[85vh] overflow-hidden pb-5 !gap-0')}>
+        <Col className={clsx(MODAL_CLASS, 'h-auto! max-h-[85vh] overflow-hidden pb-5 gap-0!')}>
           {/* Split into a scrolling region and a pinned footer.
               Everything used to live in one scrolling column, so the progress bar and the send button
               — the two things telling you whether you may send yet — drifted off the bottom as soon as
               the message got long. They are now outside the scroller entirely and cannot move.
               `min-h-0` on the scroller is load-bearing: a flex child's default `min-height: auto`
               refuses to shrink below its content, so without it the region would grow past the panel
-              and push the footer out again — the same class of bug as the `[&>*]:shrink-0` note. */}
-          <Col
-            ref={scrollRef}
-            className={'w-full flex-1 min-h-0 overflow-y-auto gap-4 [&>*]:shrink-0'}
-          >
+              and push the footer out again — the same class of bug as the `*:shrink-0` note. */}
+          <Col ref={scrollRef} className={'w-full flex-1 min-h-0 overflow-y-auto gap-4 *:shrink-0'}>
             {/* Header. Follows the Compose Modal design: portrait, an uppercase "writing to" eyebrow,
               then the serif title and a hairline. The earlier full-bleed gradient band competed with
               the content it was introducing. */}
@@ -416,7 +413,7 @@ export const SendMessageButton = (props: {
 
               <h2
                 className={
-                  'font-heading text-[32px] font-medium leading-[1.15] text-ink-1000 !mt-0 mb-3'
+                  'font-heading text-[32px] font-medium leading-[1.15] text-ink-1000 mt-0! mb-3'
                 }
               >
                 {t('send_message.title', 'Start a meaningful conversation')}
@@ -502,7 +499,7 @@ export const SendMessageButton = (props: {
                     // which sits below it — out of reach on shorter windows.
                     maxHeight={'max-h-none'}
                     className={
-                      '!rounded-2xl !border-[1.5px] !border-canvas-200 !bg-canvas-0/50 !shadow-none focus-within:!border-primary-400 focus-within:!ring-0'
+                      'rounded-2xl! border-[1.5px]! border-canvas-200! bg-canvas-0/50! shadow-none! focus-within:border-primary-400! focus-within:ring-0!'
                     }
                   />
                 </div>

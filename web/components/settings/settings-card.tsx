@@ -46,7 +46,7 @@ export function SettingsCard(props: {
         surface,
         'animate-fade-up overflow-hidden',
         // `red`, not `scarlet` — the latter is this theme's grey "no" token, not a red.
-        isDanger && '!ring-red-500/30',
+        isDanger && 'ring-red-500/30!',
         className,
       )}
     >

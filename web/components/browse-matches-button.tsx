@@ -127,18 +127,18 @@
 //
 //   return (
 //     <Modal
-//       className={clsx(SCROLLABLE_MODAL_CLASS, '!min-h-full')}
+//       className={clsx(SCROLLABLE_MODAL_CLASS, 'min-h-full!')}
 //       size="lg"
 //       open
 //       setOpen={setOpen}
 //     >
-//       <Col className="bg-canvas-50 min-h-full gap-2 rounded p-4 pb-8">
+//       <Col className="bg-canvas-50 min-h-full gap-2 rounded-sm p-4 pb-8">
 //         <Row className="justify-between">
-//           <Title className="!mb-0">
+//           <Title className="mb-0!">
 //             Browse {!isCurrentUser && `for ${profile.user.name}`}
 //           </Title>
 //           <Input
-//             className={'!h-10 max-w-[200px] self-end text-sm'}
+//             className={'h-10! max-w-[200px] self-end text-sm'}
 //             value={query}
 //             placeholder={'Search name'}
 //             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {

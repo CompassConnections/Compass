@@ -25,12 +25,12 @@ export function DisplayOptionsButton(props: {
     <CustomizeableDropdown
       className={className}
       menuWidth="w-64"
-      popoverClassName="!px-4 !py-4"
+      popoverClassName="px-4! py-4!"
       // Same buttonClass()/overrides as the Filters button beside it, so the two siblings match in
       // font, size and colour rather than drifting apart.
       buttonClass={clsx(
         buttonClass('sm', 'gray-white'),
-        '!h-10 !rounded-full border border-canvas-200',
+        'h-10! rounded-full! border border-canvas-200',
       )}
       buttonContent={() => (
         <>

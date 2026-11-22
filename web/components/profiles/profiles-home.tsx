@@ -52,7 +52,7 @@ function ProfileBanner(props: {
 }) {
   const {icon, onDismiss, dismissLabel, children} = props
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-primary-200/60 bg-gradient-to-br from-primary-50 via-canvas-50 to-canvas-50 px-4 py-4 shadow-sm dark:border-primary-800/30 dark:from-primary-950/30 dark:via-canvas-50 dark:to-canvas-50 sm:px-5">
+    <div className="relative w-full overflow-hidden rounded-2xl border border-primary-200/60 bg-linear-to-br from-primary-50 via-canvas-50 to-canvas-50 px-4 py-4 shadow-xs dark:border-primary-800/30 dark:from-primary-950/30 dark:via-canvas-50 dark:to-canvas-50 sm:px-5">
       <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-primary-200/40 blur-3xl dark:bg-primary-700/20" />
       <button
         onClick={onDismiss}
@@ -331,7 +331,7 @@ export function ProfilesHome() {
               <Button
                 size="sm"
                 color="gray-white"
-                className="border border-canvas-300 bg-canvas-0 !text-ink-700 !rounded-full transition-colors hover:!border-primary-300 hover:!bg-primary-50 hover:!text-primary-700 dark:bg-canvas-100"
+                className="border border-canvas-300 bg-canvas-0 text-ink-700! rounded-full! transition-colors hover:border-primary-300! hover:bg-primary-50! hover:text-primary-700! dark:bg-canvas-100"
                 onClick={() => {
                   searchInputRef.current?.focus()
                 }}
@@ -341,7 +341,7 @@ export function ProfilesHome() {
               <Button
                 size="sm"
                 color={'gray-white'}
-                className="border border-canvas-300 bg-canvas-0 !text-ink-700 !rounded-full transition-colors hover:!border-primary-300 hover:!bg-primary-50 hover:!text-primary-700 dark:bg-canvas-100"
+                className="border border-canvas-300 bg-canvas-0 text-ink-700! rounded-full! transition-colors hover:border-primary-300! hover:bg-primary-50! hover:text-primary-700! dark:bg-canvas-100"
                 onClick={() => {
                   setHighlightFilters(true)
                   setTimeout(() => {
@@ -355,7 +355,7 @@ export function ProfilesHome() {
               <Button
                 size="sm"
                 color={'gray-white'}
-                className="border border-canvas-300 bg-canvas-0 !text-ink-700 !rounded-full transition-colors hover:!border-primary-300 hover:!bg-primary-50 hover:!text-primary-700 dark:bg-canvas-100"
+                className="border border-canvas-300 bg-canvas-0 text-ink-700! rounded-full! transition-colors hover:border-primary-300! hover:bg-primary-50! hover:text-primary-700! dark:bg-canvas-100"
                 onClick={() => {
                   setHighlightSort(true)
                   setTimeout(() => {
@@ -390,7 +390,7 @@ export function ProfilesHome() {
         )}
         {/*{user && !profile && <Button className="mb-4 lg:hidden" onClick={() => Router.push('signup')}>Create a profile</Button>}*/}
         {/* No "People" heading: the sidebar's active item already says where you are, and the grid starts higher without it. */}
-        {/*<Title className="!mb-2 text-3xl">{t('profiles.title', 'People')}</Title>*/}
+        {/*<Title className="mb-2! text-3xl">{t('profiles.title', 'People')}</Title>*/}
         <Search
           ref={searchInputRef}
           openFilters={() => setOpenFiltersModal((open) => !open)}

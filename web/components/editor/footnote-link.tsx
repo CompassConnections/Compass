@@ -16,7 +16,7 @@ const scrollTo = (id: string) => (e: MouseEvent) => {
   el.scrollIntoView({behavior: 'smooth', block: 'center'})
   // Keep the hash shareable, but replaceState so the smooth scroll isn't overridden.
   history.replaceState(null, '', `#${id}`)
-  el.classList.add('bg-primary-100', 'transition-colors', 'duration-500', 'rounded')
+  el.classList.add('bg-primary-100', 'transition-colors', 'duration-500', 'rounded-sm')
   setTimeout(() => el.classList.remove('bg-primary-100'), 1800)
 }
 

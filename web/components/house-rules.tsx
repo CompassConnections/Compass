@@ -60,7 +60,7 @@ export function HouseRulesList({className, dense}: {className?: string; dense?: 
         <li key={rule.title} className="flex items-start gap-3">
           <span
             className={clsx(
-              'flex flex-shrink-0 items-center justify-center rounded-full bg-primary-100 font-semibold tabular-nums text-primary-700 ring-1 ring-primary-200',
+              'flex shrink-0 items-center justify-center rounded-full bg-primary-100 font-semibold tabular-nums text-primary-700 ring-1 ring-primary-200',
               dense ? 'mt-0.5 h-6 w-6 text-xs' : 'h-8 w-8 text-sm',
             )}
           >

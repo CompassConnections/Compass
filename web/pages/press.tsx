@@ -275,7 +275,7 @@ function FeaturedItem({item}: {item: PressItem}) {
           after reading its headline. Same treatment as the about page's spotlight block. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-primary-500/[0.08] blur-3xl"
+        className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-primary-500/8 blur-3xl"
       />
       <div className="relative">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
@@ -332,7 +332,7 @@ function PressRow({item}: {item: PressItem}) {
       </div>
       <div className="min-w-0 flex-1">
         <ItemMeta item={item} className="mb-3" />
-        <h3 className="mt-0 mb-0 font-heading text-lg font-bold leading-snug tracking-tight text-ink-900 sm:text-xl transition-colors group-hover:text-primary-800">
+        <h3 className="mt-0 mb-0 font-heading text-lg font-bold leading-snug tracking-tight text-ink-900 sm:text-xl/7 transition-colors group-hover:text-primary-800">
           {item.title}
         </h3>
         <Summary item={item} clamp />
@@ -509,12 +509,12 @@ function FastFacts() {
   }
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-100 p-5 ring-1 ring-canvas-200 sm:p-6 lg:mt-0 lg:w-80 lg:flex-shrink-0">
+    <div className="mt-8 rounded-xl bg-canvas-100 p-5 ring-1 ring-canvas-200 sm:p-6 lg:mt-0 lg:w-80 lg:shrink-0">
       <p className={clsx(eyebrow, 'mb-1 text-ink-700')}>{t('press.facts.title', 'Fast facts')}</p>
       <dl className="m-0 divide-y divide-canvas-200">
         {facts.map((f) => (
           <div key={f.label} className="flex items-baseline gap-4 py-2.5">
-            <dt className="w-24 flex-shrink-0 text-[13px] font-semibold text-ink-500">{f.label}</dt>
+            <dt className="w-24 shrink-0 text-[13px] font-semibold text-ink-500">{f.label}</dt>
             <dd className="m-0 min-w-0 flex-1 text-[13px] leading-snug text-ink-900">{f.value}</dd>
           </div>
         ))}
@@ -541,7 +541,7 @@ function KitCard({
 }) {
   return (
     <div className={clsx(surface, surfaceHover, 'flex h-full flex-col p-6 sm:p-7')}>
-      <div className="mb-5 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-primary-100 ring-1 ring-primary-200">
+      <div className="mb-5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-100 ring-1 ring-primary-200">
         <Icon className="h-5 w-5 text-primary-700" strokeWidth={1.8} />
       </div>
       <h3 className="mt-0 mb-2.5 font-bold text-ink-900">{title}</h3>
@@ -598,7 +598,7 @@ export default function PressPage() {
           <h1 className="mb-5 max-w-3xl text-[clamp(34px,5vw,56px)] leading-[1.08] tracking-tight text-ink-900 text-balance">
             {t('press.headline', 'Compass in the press.')}
           </h1>
-          <p className="max-w-2xl text-lg leading-relaxed text-ink-700 sm:text-xl">
+          <p className="max-w-2xl text-lg leading-relaxed text-ink-700 sm:text-xl/7">
             {t('press.subtitle', 'Latest news and media coverage about Compass')}
           </p>
         </div>

@@ -232,14 +232,14 @@ export function ProfileFormSectionBar(props: {className?: string; root?: string}
   return (
     <>
       {/* `--tnh` is the native top inset (globals.css). The bar pins at `top-0` and carries the inset
-          as its own padding rather than pinning below it: pinned at `top-[var(--tnh)]` the band
+          as its own padding rather than pinning below it: pinned at `top-(--tnh)` the band
           between the viewport top and the bar was left uncovered, so form text scrolled out from
           under the bar and reappeared in it, under the Android status bar. The variable is 0 in a
           browser, so one rule covers both. */}
       <div
         ref={barRef}
         className={clsx(
-          'bg-canvas-100/95 border-canvas-300 sticky top-0 z-20 -mx-6 border-b px-6 pt-[var(--tnh)] backdrop-blur',
+          'bg-canvas-100/95 border-canvas-300 sticky top-0 z-20 -mx-6 border-b px-6 pt-(--tnh) backdrop-blur-sm',
           className,
         )}
       >

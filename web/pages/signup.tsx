@@ -131,7 +131,7 @@ export default function SignupPage() {
 
   return (
     <Col className="items-center">
-      <Toaster position={'top-center'} containerClassName="!bottom-[70px]" />
+      <Toaster position={'top-center'} containerClassName="bottom-[70px]!" />
       {isSubmitting ? (
         <Col className="flex-1 items-center justify-center py-20">
           <CompassLoadingIndicator />

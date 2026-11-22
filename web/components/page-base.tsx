@@ -99,7 +99,7 @@ export function PageBase(props: {
   return (
     <>
       <SkipLink />
-      <GoogleOneTapLogin className="fixed bottom-12 right-4 z-[1000]" />
+      <GoogleOneTapLogin className="fixed bottom-12 right-4 z-1000" />
       <Col
         className={clsx(
           'pb-page-base lg:pb-0', // bottom bar padding
@@ -111,7 +111,7 @@ export function PageBase(props: {
       >
         <Toaster
           position={isMobile ? 'bottom-center' : 'top-center'}
-          containerClassName="!bottom-[70px]"
+          containerClassName="bottom-[70px]!"
         />
         {/* Maintenance banner */}
         {IS_MAINTENANCE && (

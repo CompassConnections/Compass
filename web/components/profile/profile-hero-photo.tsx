@@ -50,10 +50,10 @@ export default function ProfileHeroPhoto(props: {
         // Each branch carries its own width: an unprefixed `w-[…]` next to a base `w-full` is a tie
         // that `w-full` wins (stylesheet order), which stretched the square across the whole band.
         stacked === undefined
-          ? 'w-full max-w-[40dvh] md:max-w-none md:w-[var(--hero-photo-size)] md:self-start'
+          ? 'w-full max-w-[40dvh] md:max-w-none md:w-(--hero-photo-size) md:self-start'
           : stacked
             ? 'w-full max-w-[40dvh]'
-            : 'w-[var(--hero-photo-size)] self-start',
+            : 'w-(--hero-photo-size) self-start',
         onClick && 'cursor-pointer',
         className,
       )}
@@ -158,7 +158,7 @@ export function ProfileHeroGallery(props: {
       <div
         ref={scrollRef}
         // Scroll overrides match ProfilePhotoCarousel, where the reasons are written down.
-        className="scrollbar-visible flex snap-x gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain !overscroll-y-auto pb-2"
+        className="scrollbar-visible flex snap-x gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-auto! pb-2"
         data-testid="profile-hero-gallery"
       >
         {urls.map((url, i) => (
@@ -210,7 +210,7 @@ function GalleryArrow(props: {direction: 'back' | 'forward'; label: string; onCl
         // Centred on the photos rather than on the box, which is 8px taller for the scrollbar.
         'absolute top-[calc(50%-4px)] z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full',
         'bg-canvas-950/70 text-white hover:bg-canvas-950/90',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400',
+        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400',
         '[@media(hover:none)]:hidden',
         // Only while the pointer is over the strip, or the button itself has keyboard focus: at rest
         // the photos are unobstructed.

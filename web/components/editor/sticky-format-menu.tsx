@@ -138,7 +138,7 @@ function FormatButtons(props: {editor: Editor | null}) {
           type="text"
           inputMode="url"
           autoFocus
-          className="text-ink-800 h-6 min-w-0 grow border-0 bg-transparent p-0 text-sm !shadow-none !ring-0"
+          className="text-ink-800 h-6 min-w-0 grow border-0 bg-transparent p-0 text-sm shadow-none! ring-0!"
           placeholder={t('sticky_format_menu.link_placeholder', 'Type or paste a link')}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
@@ -235,7 +235,7 @@ function FormatButtons(props: {editor: Editor | null}) {
   )
 }
 
-const Divider = () => <div className="bg-ink-300 mx-1 h-5 w-[1px] shrink-0" />
+const Divider = () => <div className="bg-ink-300 mx-1 h-5 w-px shrink-0" />
 
 function UploadButton(props: {upload: UploadMutation}) {
   const {upload} = props
@@ -249,14 +249,14 @@ function UploadButton(props: {upload: UploadMutation}) {
     >
       <FileUploadButton
         onFiles={(files) => upload?.mutate(files)}
-        className="hover:text-ink-700 disabled:text-ink-300 active:text-ink-800 text-ink-400 relative flex rounded px-3 py-1 pl-4 transition-colors"
+        className="hover:text-ink-700 disabled:text-ink-300 active:text-ink-800 text-ink-400 relative flex rounded-sm px-3 py-1 pl-4 transition-colors"
       >
         <Row className={'items-center justify-start gap-2'}>
           <PhotoIcon className="h-5 w-5" aria-hidden="true" />
           {upload?.isLoading && (
             <LoadingIndicator
               className="absolute bottom-0 left-0 right-0 top-0"
-              spinnerClassName="!h-6 !w-6 !border-2"
+              spinnerClassName="h-6! w-6! border-2!"
             />
           )}
         </Row>
@@ -283,7 +283,7 @@ function ToolbarButton(props: {
         onMouseDown={(e) => e.preventDefault()}
         aria-pressed={isActive}
         className={clsx(
-          'hover:text-ink-700 active:text-ink-800 disabled:text-ink-300 flex rounded px-2 py-1 transition-colors',
+          'hover:text-ink-700 active:text-ink-800 disabled:text-ink-300 flex rounded-sm px-2 py-1 transition-colors',
           isActive ? 'text-ink-800 bg-ink-200' : 'text-ink-400',
         )}
       >

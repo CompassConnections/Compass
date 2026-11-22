@@ -44,7 +44,7 @@ const SOCIAL_BUTTON_CLASSES = clsx(
   'dark:bg-white dark:text-black dark:border-white',
   'transition-colors duration-150',
   'hover:bg-neutral-900 dark:hover:bg-neutral-100',
-  'focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500',
+  'focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500',
   'disabled:opacity-70 disabled:cursor-not-allowed',
 )
 
@@ -74,7 +74,7 @@ export const GoogleSignInButton = (props: {onClick: () => any}) => {
       onClick={props.onClick}
       color={'gradient-pink'}
       size={'lg'}
-      className=" whitespace-nowrap  shadow-sm outline-2 "
+      className=" whitespace-nowrap  shadow-xs outline-2 "
     >
       <Row className={'items-center gap-2 p-2'}>
         <img src="/google.svg" alt="" width={24} height={24} className="rounded-full bg-white" />

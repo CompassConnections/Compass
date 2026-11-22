@@ -14,7 +14,7 @@ export function InfoBox(props: {
   return (
     <div className={clsx('bg-canvas-50 rounded-md p-4', className)}>
       <div className="flex">
-        <div className="flex-shrink-0">
+        <div className="shrink-0">
           <InformationCircleIcon className="text-ink-400 h-5 w-5" aria-hidden="true" />
         </div>
         <div className="ml-3">

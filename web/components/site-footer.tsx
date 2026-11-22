@@ -145,7 +145,7 @@ function useIsNativeApp() {
 
 /** The home strip's ring, with the offset matched to the espresso so it stays visible here. */
 const focusRingDark =
-  'rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-950'
+  'rounded-xs focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-950'
 
 const linkClass = clsx(
   'text-body text-white/70 transition-colors duration-150 hover:text-white',
@@ -187,10 +187,7 @@ export function SiteFooter(props: {className?: string}) {
     <footer
       data-testid="site-footer"
       // `sidebar-nav` for the same serif the rail uses, so the frame is set in one face.
-      className={clsx(
-        'sidebar-nav bg-canvas-950 text-white/70 border-t border-white/[0.06]',
-        className,
-      )}
+      className={clsx('sidebar-nav bg-canvas-950 text-white/70 border-t border-white/6', className)}
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
@@ -198,7 +195,7 @@ export function SiteFooter(props: {className?: string}) {
               wider column from lg. */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1 flex flex-col gap-4">
             <SiteLogo
-              className={clsx('text-black invert !pb-0 !pt-0 sm:!pt-0 w-fit', focusRingDark)}
+              className={clsx('text-black invert pb-0! pt-0! sm:pt-0! w-fit', focusRingDark)}
             />
             <p className="max-w-xs text-body text-white/70">
               {t(
@@ -251,7 +248,7 @@ export function SiteFooter(props: {className?: string}) {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-5 border-t border-white/[0.06] pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-5 border-t border-white/6 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1 text-caption text-white/60">
             <p>
               {t('footer.copyright', '© {year} Compass. All rights reserved.', {year})}{' '}

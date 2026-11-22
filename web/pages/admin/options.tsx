@@ -260,7 +260,7 @@ export default function AdminOptions() {
                         title="Remove this alias"
                         disabled={busy}
                         onClick={() => removeAlias(option, alias)}
-                        className="bg-canvas-100 text-ink-600 hover:text-error rounded px-1.5 py-0.5 text-xs"
+                        className="bg-canvas-100 text-ink-600 hover:text-error rounded-sm px-1.5 py-0.5 text-xs"
                       >
                         {alias} ×
                       </button>

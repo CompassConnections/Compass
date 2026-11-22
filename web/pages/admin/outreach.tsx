@@ -146,7 +146,7 @@ export default function Outreach() {
             {rows.filter(isAskReady).length} ready to ask
           </div>
           <Select
-            className={'!h-8 !py-0 !pl-2 !pr-8 !text-xs'}
+            className={'h-8! py-0! pl-2! pr-8! text-xs!'}
             value={newMemberLimitQ ?? '20'}
             onChange={(e) => setNewMemberLimitQ(e.target.value)}
           >
@@ -213,7 +213,7 @@ function OutreachSection(props: {
       </Row>
 
       <div className={'overflow-x-auto'}>
-        <table className={'w-full min-w-[60rem] text-sm'}>
+        <table className={'w-full min-w-240 text-sm'}>
           <thead className={'text-ink-400 text-left text-xs uppercase'}>
             <tr>
               <th className={'py-1 pr-3 font-normal'}>Member</th>
@@ -286,7 +286,7 @@ function OutreachTableRow(props: {
       </td>
 
       <td className={'py-2 pr-3'}>
-        <span className={clsx('rounded px-1.5 py-0.5 text-xs', TIER_CLASS[row.tier])}>
+        <span className={clsx('rounded-sm px-1.5 py-0.5 text-xs', TIER_CLASS[row.tier])}>
           {row.tier}
         </span>
       </td>
@@ -342,7 +342,7 @@ function OutreachTableRow(props: {
             <span
               key={trigger}
               className={clsx(
-                'rounded px-1.5 py-0.5 text-xs whitespace-nowrap',
+                'rounded-sm px-1.5 py-0.5 text-xs whitespace-nowrap',
                 TRIGGER_CLASS[trigger],
               )}
               title={OUTREACH_TRIGGER_DESCRIPTIONS[trigger]}
@@ -358,7 +358,7 @@ function OutreachTableRow(props: {
             Nothing is saved until it is changed by hand — the default is what the thread already
             proves, not a guess written back into the table. */}
         <Select
-          className={'!h-8 !py-0 !pl-2 !pr-8 !text-xs'}
+          className={'h-8! py-0! pl-2! pr-8! text-xs!'}
           value={getEffectiveStage(row.stage, row.contacted)}
           onChange={(e) => onSave(row.user.id, {stage: e.target.value as OutreachStage})}
         >
@@ -372,7 +372,7 @@ function OutreachTableRow(props: {
 
       <td className={'py-2 pr-3'}>
         <Input
-          className={'!h-8 w-64 !text-xs'}
+          className={'h-8! w-64 text-xs!'}
           maxLength={MAX_NEXT_ACTION_LENGTH}
           placeholder={'what you owe them'}
           value={nextAction}

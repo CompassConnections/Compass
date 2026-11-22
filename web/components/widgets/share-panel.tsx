@@ -35,7 +35,7 @@ import {nativeShare} from 'web/lib/util/share'
  * than rising from the bottom because the trigger lives in the page's top bar: the panel opens next to
  * the thumb's target instead of at the far end of the screen. The sheet is portalled to the document
  * body rather than left in place: its usual home is the profile page's sticky header, whose
- * `backdrop-blur` makes that bar the containing block for any `position: fixed` child (so the sheet
+ * `backdrop-blur-sm` makes that bar the containing block for any `position: fixed` child (so the sheet
  * would hang off the header instead of the viewport) and whose `z-20` would bury it under the mobile
  * bottom nav.
  *
@@ -120,7 +120,7 @@ export function SharePanel(props: {
                   // on a non-interactive element that either carries an inline onclick or looks
                   // clickable, and React attaches its handlers at the root rather than the node — so
                   // without this the scrim is tappable everywhere except iOS.
-                  className="bg-canvas-100/60 fixed inset-0 z-[55] cursor-pointer backdrop-blur-sm"
+                  className="bg-canvas-100/60 fixed inset-0 z-55 cursor-pointer backdrop-blur-xs"
                   onClick={() => close()}
                   aria-hidden="true"
                 />
@@ -141,13 +141,13 @@ export function SharePanel(props: {
                 static
                 anchor={isMobile ? undefined : {to: 'bottom end', gap: 8, padding: 8}}
                 className={clsx(
-                  'bg-canvas-50 border-ink-200 focus:outline-none',
+                  'bg-canvas-50 border-ink-200 focus:outline-hidden',
                   isMobile
                     ? fromBottom
                       ? // pb keeps the last row clear of the home indicator.
-                        'fixed inset-x-0 bottom-0 z-[60] rounded-t-2xl border-t p-3 pb-[calc(0.75rem+var(--bnh))] shadow-2xl'
+                        'fixed inset-x-0 bottom-0 z-60 rounded-t-2xl border-t p-3 pb-[calc(0.75rem+var(--bnh))] shadow-2xl'
                       : // pt keeps the first row clear of the phone's status bar / notch.
-                        'fixed inset-x-0 top-0 z-[60] rounded-b-2xl border-b p-3 pt-[calc(0.75rem+var(--tnh))] shadow-2xl'
+                        'fixed inset-x-0 top-0 z-60 rounded-b-2xl border-b p-3 pt-[calc(0.75rem+var(--tnh))] shadow-2xl'
                     : 'z-50 w-80 rounded-xl border p-2 shadow-lg',
                 )}
               >

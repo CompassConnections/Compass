@@ -245,7 +245,7 @@ function NewPostForm({onCreated}: {onCreated: () => void}) {
  * bubbles and wrong for an essay. Same override the bio editor uses, and `!` for the same reason: it
  * has to beat `prose-p:my-0` on the same element.
  */
-const BLOG_EDITOR_SPACING = 'prose-p:!my-3'
+const BLOG_EDITOR_SPACING = 'prose-p:my-3!'
 
 /** One existing post: edit it, publish it, announce it, take it down. */
 function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => void}) {
@@ -347,7 +347,7 @@ function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => vo
               : 'Nobody has been notified yet'}
           </div>
         </div>
-        <Row className="flex-shrink-0 gap-2">
+        <Row className="shrink-0 gap-2">
           {p.status === 'published' && (
             <a className="text-primary-700 self-center text-xs underline" href={`/blog/${p.slug}`}>
               open

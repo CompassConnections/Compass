@@ -201,13 +201,13 @@ function CountrySelect(props: CountryFilterProps) {
       placeholder={t('filter.country.any', 'Any country')}
       clearLabel={t('filter.country.any', 'Any country')}
       searchPlaceholder={t('filter.country.search', 'Search country...')}
-      icon={<Globe className="h-4 w-4 flex-shrink-0 text-ink-500" />}
+      icon={<Globe className="h-4 w-4 shrink-0 text-ink-500" />}
       parentClassName="w-full"
       // Same pill as the city search `Input` right under it, so the two read as one field group.
       triggerClassName={clsx(
-        'text-ink-700 bg-canvas-50 h-12 w-full rounded-xl border border-canvas-300 px-4 shadow-sm md:text-sm',
+        'text-ink-700 bg-canvas-50 h-12 w-full rounded-xl border border-canvas-300 px-4 shadow-xs md:text-sm',
         'transition-all duration-150 hover:border-primary-300',
-        'data-[open]:border-primary-400 data-[open]:ring-2 data-[open]:ring-primary-500/25',
+        'data-open:border-primary-400 data-open:ring-2 data-open:ring-primary-500/25',
       )}
       panelClassName="bg-canvas-50 w-full rounded-xl border border-canvas-300 shadow-lg"
     />

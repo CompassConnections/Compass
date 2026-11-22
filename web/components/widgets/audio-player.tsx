@@ -257,7 +257,7 @@ export function AudioPlayer(props: {src: string; className?: string}) {
             />
             <div
               className={clsx(
-                'bg-primary-500 ring-canvas-0 absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow ring-2 transition-transform',
+                'bg-primary-500 ring-canvas-0 absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm ring-2 transition-transform',
                 dragging && 'scale-110',
               )}
               style={{left: `${percent}%`}}

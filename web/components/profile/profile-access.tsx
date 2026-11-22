@@ -202,7 +202,7 @@ export function ViewAsBar(props: {
             onClick={() => onChange(undefined)}
             className={clsx(
               'bg-cta hover:bg-cta-hover inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium text-white',
-              'focus-visible:ring-primary-500 focus:outline-none focus-visible:ring-2',
+              'focus-visible:ring-primary-500 focus:outline-hidden focus-visible:ring-2',
             )}
           >
             <X className="h-3.5 w-3.5 shrink-0" aria-hidden strokeWidth={2.5} />
@@ -227,7 +227,7 @@ export function ViewAsBar(props: {
                   onClick={() => onChange(key)}
                   className={clsx(
                     'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1',
-                    'focus-visible:ring-primary-500 focus:outline-none focus-visible:ring-2',
+                    'focus-visible:ring-primary-500 focus:outline-hidden focus-visible:ring-2',
                     selected
                       ? 'border-primary-700 bg-primary-200 text-primary-900 font-medium'
                       : 'border-primary-300 text-ink-900 hover:border-primary-500',
@@ -351,10 +351,10 @@ export function ProfileAccessManager(props: {
           </span>
         )}
       </button>
-      <Modal open={open} setOpen={setOpen} size="md" className="!min-h-0">
+      <Modal open={open} setOpen={setOpen} size="md" className="min-h-0!">
         <Col className="bg-canvas-50 gap-5 rounded-xl px-4 pb-6 pt-5 sm:px-6">
           <Col className="gap-1">
-            <h2 className="text-ink-900 !m-0 text-lg font-semibold">
+            <h2 className="text-ink-900 m-0! text-lg font-semibold">
               {t('profile.access.manage', 'My circle')}
             </h2>
             {/* Which fields those are, by name: the sentence above is abstract until it says what
@@ -397,7 +397,7 @@ export function ProfileAccessManager(props: {
 
           {requests.length > 0 && (
             <Col className="gap-2">
-              <h3 className="text-ink-900 !m-0 text-sm font-semibold">
+              <h3 className="text-ink-900 m-0! text-sm font-semibold">
                 {t('profile.access.requests', 'Asking to join your circle')}
               </h3>
               {requests.map((entry) => (
@@ -414,7 +414,7 @@ export function ProfileAccessManager(props: {
           )}
 
           <Col className="gap-2">
-            <h3 className="text-ink-900 !m-0 text-sm font-semibold">
+            <h3 className="text-ink-900 m-0! text-sm font-semibold">
               {t('profile.access.approved', 'In your circle')}
             </h3>
             {approved.length === 0 && (

@@ -110,7 +110,7 @@ export function getEmptyAnswer(userId: string, questionId: number) {
  * `MODAL_CLASS`'s own fixed `h-*` for the same property.
  */
 export const ANSWER_MODAL_PANEL_CLASS =
-  '!h-[calc(100dvh-var(--hloss)-5rem)] sm:!h-auto sm:max-h-[calc(95dvh-var(--hloss)-120px)]'
+  'h-[calc(100dvh-var(--hloss)-5rem)]! sm:h-auto! sm:max-h-[calc(95dvh-var(--hloss)-120px)]'
 
 export function AnswerCompatibilityQuestionContent(props: {
   question: QuestionWithStats
@@ -176,7 +176,7 @@ export function AnswerCompatibilityQuestionContent(props: {
                   same number into something that visibly moves every time you answer one. */}
               <div className="bg-canvas-200 h-1 min-w-0 flex-1 overflow-hidden rounded-full">
                 <div
-                  className="from-primary-400 to-primary-600 h-full rounded-full bg-gradient-to-r transition-[width] duration-500 ease-out"
+                  className="from-primary-400 to-primary-600 h-full rounded-full bg-linear-to-r transition-[width] duration-500 ease-out"
                   style={{width: `${(((index ?? 0) + 1) / (total || 1)) * 100}%`}}
                 />
               </div>
@@ -232,7 +232,7 @@ export function AnswerCompatibilityQuestionContent(props: {
         </Row>
         <div
           data-testid="compatibility-question"
-          className="font-heading text-ink-900 mt-1 text-lg leading-snug sm:text-xl"
+          className="font-heading text-ink-900 mt-1 text-lg leading-snug sm:text-xl/7"
         >
           {question.question}
         </div>
@@ -261,7 +261,7 @@ export function AnswerCompatibilityQuestionContent(props: {
               the answer cells above it use. */}
           <ExpandingInput
             className={
-              'text-ink-800 placeholder:text-ink-500 !border-canvas-200 focus:!border-primary-400 focus:!ring-primary-500/25 w-full !rounded-xl py-2.5 !leading-relaxed focus:!ring-2'
+              'text-ink-800 placeholder:text-ink-500 border-canvas-200! focus:border-primary-400! focus:ring-primary-500/25! w-full rounded-xl! py-2.5 leading-relaxed! focus:ring-2!'
             }
             data-testid="compatibility-question-thoughts"
             rows={2}
@@ -374,7 +374,7 @@ export const AnswerMatrix = (props: {
   const headerClass = 'items-center gap-1.5 row-start-1 min-w-0 self-end pb-2'
   const labelClass = 'font-dm-sans text-[10px] uppercase tracking-[0.14em] sm:text-[11px] truncate'
   const cellClass =
-    'group flex min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2.5 text-left text-[13px] outline-none transition-all duration-150 focus-visible:ring-2 sm:text-sm'
+    'group flex min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2.5 text-left text-[13px] outline-hidden transition-all duration-150 focus-visible:ring-2 sm:text-sm'
   // Shape is what says single-choice vs multi-choice before any color does: a round radio on the
   // left, a hard-cornered checkbox on the right, both with a 2px edge so the empty state is clearly
   // a control waiting to be ticked rather than a faint outline.
@@ -455,7 +455,7 @@ export const AnswerMatrix = (props: {
                 >
                   {isMine && <span className="bg-canvas-50 h-2 w-2 rounded-full" />}
                 </span>
-                <span className="min-w-0 break-words">{label}</span>
+                <span className="min-w-0 wrap-break-word">{label}</span>
               </button>
               <button
                 type="button"
@@ -490,7 +490,7 @@ export const AnswerMatrix = (props: {
                 >
                   {isAccepted && <CheckIcon className="h-3 w-3" strokeWidth={3.5} />}
                 </span>
-                <span className="min-w-0 break-words">{label}</span>
+                <span className="min-w-0 wrap-break-word">{label}</span>
               </button>
             </Fragment>
           )
@@ -559,7 +559,7 @@ export const ImportanceScale = (props: {value: number; setValue: (value: number)
               onFocus={() => setHovered(v)}
               onBlur={() => setHovered(-1)}
               className={clsx(
-                'ring-primary-500 flex-1 rounded-lg border outline-none transition-all duration-150 focus-visible:ring-2',
+                'ring-primary-500 flex-1 rounded-lg border outline-hidden transition-all duration-150 focus-visible:ring-2',
                 heights[i],
                 filled
                   ? clsx(fills[i], previewing && 'opacity-70')

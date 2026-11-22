@@ -73,7 +73,7 @@ export function CompatibilityBreakdownModal(props: {
     <Modal open={open} setOpen={setOpen} size="lg">
       {/* The scroll container is an inner column, never the Modal wrapper: the close button hangs
           above the wrapper's top edge, and an overflow on the wrapper clips it away. */}
-      <Col className={clsx(MODAL_CLASS, PANEL_CLASS, '!items-stretch')}>
+      <Col className={clsx(MODAL_CLASS, PANEL_CLASS, 'items-stretch!')}>
         <Col
           className={clsx(
             'scrollbar-subtle min-h-0 w-full flex-1 gap-6 pb-4 pr-4',
@@ -187,7 +187,7 @@ export function CompatibilityBreakdownModal(props: {
  * with the wrapper's vertical margins.
  */
 const PANEL_CLASS =
-  '!h-[calc(100dvh-var(--hloss)-5rem)] sm:!h-auto sm:max-h-[calc(100dvh-var(--hloss)-8rem)]'
+  'h-[calc(100dvh-var(--hloss)-5rem)]! sm:h-auto! sm:max-h-[calc(100dvh-var(--hloss)-8rem)]'
 
 const ordered = (factors: Record<FactorKey, FactorResult>) =>
   Object.entries(factors) as [FactorKey, FactorResult][]

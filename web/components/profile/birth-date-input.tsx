@@ -82,7 +82,7 @@ export const BirthDateInput = (props: {
           size="sm"
           // The icon carries a `-mb-1` for sitting inside a line of prose; on a centred row of its
           // own that drops it below the label's midline.
-          className="!mb-0"
+          className="mb-0!"
           text={t(
             'profile.optional.birth_year.why',
             'We ask for the year rather than your full date of birth: an exact birth date is a ' +
@@ -109,7 +109,7 @@ export const BirthDateInput = (props: {
           autoComplete="bday-year"
           maxLength={4}
           data-testid="birth-year"
-          className={'!w-24'}
+          className={'w-24!'}
           placeholder={'YYYY'}
           value={yearInput}
           error={!!error}

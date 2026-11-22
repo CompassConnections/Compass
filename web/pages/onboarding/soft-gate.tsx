@@ -22,7 +22,7 @@ import {useT} from 'web/lib/locale'
 //           {/* bg-green-500/N rather than bg-green-200: the latter's light-theme value is a raw hex
 //               string in globals.css, which breaks Tailwind's rgb(var(...) / alpha) composition and
 //               renders invisibly. */}
-//           <span className="mt-0.5 w-5 h-5 rounded-full bg-green-500/15 ring-1 ring-green-500/40 flex items-center justify-center flex-shrink-0">
+//           <span className="mt-0.5 w-5 h-5 rounded-full bg-green-500/15 ring-1 ring-green-500/40 flex items-center justify-center shrink-0">
 //             <CheckIcon className="w-3 h-3 text-green-500" strokeWidth={2.5} />
 //           </span>
 //           <span className="text-ink-700">{item}</span>
@@ -121,7 +121,7 @@ export default function SoftGatePage() {
               onClick={handleExplore}
               size="lg"
               color="none"
-              className="w-full !rounded-xl gap-2 border border-primary-500/30 bg-primary-500/10 font-semibold text-primary-700 transition-colors hover:border-primary-500/50 hover:bg-primary-500/15"
+              className="w-full rounded-xl! gap-2 border border-primary-500/30 bg-primary-500/10 font-semibold text-primary-700 transition-colors hover:border-primary-500/50 hover:bg-primary-500/15"
             >
               {t('onboarding.soft-gate.explore_button', 'Browse members')}
               <ArrowRightIcon className="h-4 w-4" />

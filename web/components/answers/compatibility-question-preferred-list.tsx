@@ -146,7 +146,7 @@ export function AnswerComparison(props: {
                       compared &&
                         isAnswer &&
                         !isAccepted &&
-                        'border-dashed !border-red-500/70 ring-1 ring-red-500/40',
+                        'border-dashed border-red-500/70! ring-1 ring-red-500/40',
                     )}
                   >
                     <span
@@ -158,7 +158,7 @@ export function AnswerComparison(props: {
                     >
                       {isAnswer && <span className="bg-canvas-50 h-1.5 w-1.5 rounded-full" />}
                     </span>
-                    <span className="min-w-0 flex-1 break-words">{label}</span>
+                    <span className="min-w-0 flex-1 wrap-break-word">{label}</span>
                     <span
                       className={clsx(
                         markerClass,

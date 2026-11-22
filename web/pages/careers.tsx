@@ -7,7 +7,7 @@ import {SEO} from 'web/components/SEO'
 import {useT} from 'web/lib/locale'
 
 const linkClass =
-  'text-primary-700 underline underline-offset-2 hover:text-primary-800 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500'
+  'text-primary-700 underline underline-offset-2 hover:text-primary-800 rounded-xs focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500'
 
 function Fact(props: {term: string; children: ReactNode}) {
   return (

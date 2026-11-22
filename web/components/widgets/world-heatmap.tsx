@@ -410,7 +410,7 @@ export function WorldHeatmap({
                 }}
                 stroke="rgb(var(--color-canvas-50))"
                 strokeWidth={0.5}
-                className={clsx(populated && 'cursor-default', 'motion-reduce:!transition-none')}
+                className={clsx(populated && 'cursor-default', 'motion-reduce:transition-none!')}
                 onPointerEnter={
                   populated ? (e) => e.pointerType === 'mouse' && hoverCountry(s.name) : undefined
                 }
@@ -447,7 +447,7 @@ export function WorldHeatmap({
           <div
             className={clsx(
               'pointer-events-none absolute z-10 rounded-lg bg-canvas-950 px-2.5 py-1.5 text-center shadow-lg',
-              'motion-reduce:!transition-none',
+              'motion-reduce:transition-none!',
               active ? 'opacity-100' : 'opacity-0',
             )}
             style={{
@@ -492,7 +492,7 @@ export function WorldHeatmap({
               (resolved && delays.get(resolved)) ?? staggerDelay(index, shownList.length)
             const chipClass = clsx(
               'inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[13px]',
-              'motion-reduce:!transition-none',
+              'motion-reduce:transition-none!',
               blank ? 'translate-y-1' : 'translate-y-0',
               // Fade the other chips back a little, as the map does with the other countries.
               blank
@@ -546,7 +546,7 @@ export function WorldHeatmap({
             <span
               className={clsx(
                 'px-1.5 py-1 text-[13px] text-ink-500 transition-opacity duration-300',
-                'motion-reduce:!transition-none',
+                'motion-reduce:transition-none!',
                 blank ? 'opacity-0' : 'opacity-100',
               )}
               style={{

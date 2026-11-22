@@ -59,7 +59,7 @@ export function AuthFieldGroup({children}: {children: ReactNode}) {
 }
 
 const authInputBase =
-  'bg-canvas-50 appearance-none relative block w-full px-4 py-3 border-[1.5px] border-canvas-200 text-ink-1000 placeholder-ink-400 transition-colors focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:z-10 sm:text-sm'
+  'bg-canvas-50 appearance-none relative block w-full px-4 py-3 border-[1.5px] border-canvas-200 text-ink-1000 placeholder-ink-400 transition-colors focus:outline-hidden focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:z-10 sm:text-sm'
 
 /** Email/password input with a screen-reader label. `position` rounds the outer corner. */
 export function AuthInput({
@@ -96,7 +96,7 @@ export function AuthDivider({label}: {label: string}) {
   return (
     <div className="relative">
       <div className="absolute inset-0 flex items-center" aria-hidden>
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-canvas-300 to-transparent" />
+        <div className="w-full h-px bg-linear-to-r from-transparent via-canvas-300 to-transparent" />
       </div>
       <div className="relative flex justify-center text-sm">
         <span className="px-3 body-bg text-ink-500">{label}</span>
@@ -121,7 +121,7 @@ export function AuthSubmitButton({
       type="submit"
       disabled={isLoading}
       className={clsx(
-        'group relative w-full flex items-center justify-center h-12 px-4 text-[15px] font-bold rounded-xl text-white bg-cta shadow-[0_4px_16px_rgba(193,127,62,0.35)] transition-all duration-150 hover:bg-cta-hover hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(193,127,62,0.4)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500',
+        'group relative w-full flex items-center justify-center h-12 px-4 text-[15px] font-bold rounded-xl text-white bg-cta shadow-[0_4px_16px_rgba(193,127,62,0.35)] transition-all duration-150 hover:bg-cta-hover hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(193,127,62,0.4)] focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500',
         isLoading && 'opacity-70 cursor-not-allowed hover:translate-y-0',
       )}
     >

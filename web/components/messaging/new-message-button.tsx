@@ -34,7 +34,7 @@ export default function NewMessageButton() {
   return (
     <>
       <Button
-        className="h-fit gap-1 bg-canvas-50 !mb-0"
+        className="h-fit gap-1 bg-canvas-50 mb-0!"
         color={'primary'}
         onClick={() => setOpen(true)}
       >
@@ -99,7 +99,7 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
           // canvas-100 is the page ground the conversation list sits on; the rows inside are the
           // same canvas-50 cards, so the picker reads as the inbox it is about to add to.
           'bg-canvas-100 text-ink-1000 overflow-hidden rounded-t-xl shadow-xl sm:rounded-xl',
-          'h-[78dvh] max-h-[44rem] min-h-[26rem]',
+          'h-[78dvh] max-h-176 min-h-104',
         )}
       >
         <Col className={'border-canvas-200 gap-0.5 border-b px-5 pb-4 pt-5'}>

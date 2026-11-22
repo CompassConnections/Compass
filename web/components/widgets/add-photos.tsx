@@ -177,7 +177,7 @@ export const AddPhotosWidget = (props: {
 
                 {isProfilePic && (
                   <CheckCircleIcon
-                    className="bg-canvas-50 absolute left-1 top-1 h-6 w-6 rounded-full text-teal-500 shadow"
+                    className="bg-canvas-50 absolute left-1 top-1 h-6 w-6 rounded-full text-teal-500 shadow-sm"
                     title={t('add_photos.profile_picture_badge', 'This is your profile picture')}
                   />
                 )}
@@ -222,7 +222,7 @@ export const AddPhotosWidget = (props: {
                   setDescription(url, v)
                 }}
                 rows={3}
-                className="mt-2 w-[200px] rounded border px-2 py-1 text-sm focus:outline-none bg-canvas-50 resize-none overflow-y-auto"
+                className="mt-2 w-[200px] rounded-sm border px-2 py-1 text-sm focus:outline-hidden bg-canvas-50 resize-none overflow-y-auto"
               />
             </div>
           )
@@ -269,7 +269,7 @@ const OverlayButton = (props: {
       className={clsx(
         // Translucent canvas rather than a solid chip: the photo stays readable underneath, and
         // the blur keeps the icon legible over a busy one either way.
-        'bg-canvas-50/70 text-ink-900 hover:bg-canvas-50 absolute rounded-full p-1 shadow backdrop-blur-sm transition-colors',
+        'bg-canvas-50/70 text-ink-900 hover:bg-canvas-50 absolute rounded-full p-1 shadow-sm backdrop-blur-xs transition-colors',
         className,
       )}
     >

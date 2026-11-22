@@ -116,15 +116,15 @@ export function AudienceChip(props: {
           aria-haspopup="dialog"
           onClick={() => setSheetOpen(true)}
           className={clsx(
-            'focus-visible:ring-primary-500 shrink-0 rounded-full focus:outline-none focus-visible:ring-2',
+            'focus-visible:ring-primary-500 shrink-0 rounded-full focus:outline-hidden focus-visible:ring-2',
             className,
           )}
         >
           {face}
         </button>
-        <Modal open={sheetOpen} setOpen={setSheetOpen} className="!min-h-0">
+        <Modal open={sheetOpen} setOpen={setSheetOpen} className="min-h-0!">
           <Col className="bg-canvas-50 gap-3 rounded-t-xl px-4 pb-6 pt-5">
-            <h2 className="text-ink-900 !m-0 text-base font-semibold">
+            <h2 className="text-ink-900 m-0! text-base font-semibold">
               {t('profile.audience.sheet_title', 'Who can see {subject}?', {subject})}
             </h2>
             {options(() => setSheetOpen(false))}
@@ -137,7 +137,7 @@ export function AudienceChip(props: {
   return (
     <CustomizeableDropdown
       className={clsx('shrink-0', className)}
-      buttonClass="focus-visible:ring-primary-500 rounded-full focus:outline-none focus-visible:ring-2"
+      buttonClass="focus-visible:ring-primary-500 rounded-full focus:outline-hidden focus-visible:ring-2"
       menuWidth="w-72"
       buttonContent={() => (
         <>
@@ -189,7 +189,7 @@ export function AudienceOptions(props: {
             onClick={() => onPick(audience)}
             className={clsx(
               'flex w-full items-start gap-3 text-left',
-              'focus-visible:ring-primary-500 focus:outline-none focus-visible:ring-2',
+              'focus-visible:ring-primary-500 focus:outline-hidden focus-visible:ring-2',
               cards
                 ? clsx(
                     'rounded-lg border px-3 py-2.5',

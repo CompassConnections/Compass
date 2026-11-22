@@ -45,7 +45,7 @@ function OptionChip(props: {
         disabled={disabled}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => toggle(e.target.checked)}
       />
-      {checked && <CheckIcon className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={3} />}
+      {checked && <CheckIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={3} />}
       <span className="whitespace-nowrap">{label}</span>
     </label>
   )

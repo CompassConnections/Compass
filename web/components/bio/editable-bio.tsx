@@ -25,14 +25,14 @@ import {track} from 'web/lib/service/analytics'
  * which suits single-paragraph comments and chat bubbles but runs a multi-paragraph bio together.
  * Must be `!important`: it competes with `prose-p:my-0` on the very same element.
  */
-export const BIO_PARAGRAPH_SPACING = 'prose-p:!my-3'
+export const BIO_PARAGRAPH_SPACING = 'prose-p:my-3!'
 
 /**
  * 17px bio text (prose-base gives 16px): a bio is read in full to decide on someone, so it gets the
  * comfortable end of the 16–18px body range. Shared by the editor and the profile view so writing and
  * reading look the same. Font size only, so the line height stays the prose one.
  */
-export const BIO_TEXT_SIZE = '!text-[1.0625rem]'
+export const BIO_TEXT_SIZE = 'text-[1.0625rem]!'
 
 export function BioTips({onClick}: {onClick?: () => void}) {
   const t = useT()

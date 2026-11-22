@@ -19,7 +19,7 @@ export const Input = forwardRef(
     // caret is in a child input, so a plain `focus:` variant never fires and the field lights up
     // nowhere. The ring is the only thing telling you which of forty fields you are typing into.
     const rowClassName = clsx(
-      'text-ink-700 bg-canvas-50 h-12 rounded-xl border border-canvas-300 px-4 shadow-sm items-center gap-2',
+      'text-ink-700 bg-canvas-50 h-12 rounded-xl border border-canvas-300 px-4 shadow-xs items-center gap-2',
       'transition-all duration-150 hover:border-primary-300',
       'focus-within:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500/25',
       className,
@@ -52,7 +52,7 @@ export const Input = forwardRef(
           // `ink-500` is the same muted tone every secondary label uses, a step quieter than the
           // `ink-700` a real answer is typed in. Deliberately not the accent: gold here would make
           // an empty field read as a filled or active one.
-          'w-full bg-canvas-50 placeholder:text-ink-500 invalid:border-error invalid:text-error  invalid:placeholder-rose-700 focus:outline-none focus:ring-0 disabled:cursor-not-allowed md:text-sm [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-outer-spin-button]:m-0',
+          'w-full bg-canvas-50 placeholder:text-ink-500 invalid:border-error invalid:text-error  invalid:placeholder-rose-700 focus:outline-hidden focus:ring-0 disabled:cursor-not-allowed md:text-sm [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-outer-spin-button]:m-0',
           // Firefox ignores the -webkit- spin-button rules above and draws its own pair of arrows
           // inside the field, which on a narrow numeric input (a year, a height) takes a third of
           // the box. `appearance: textfield` is the half of the trick that it does listen to.

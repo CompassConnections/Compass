@@ -169,10 +169,8 @@ function FlowStep({
     <li className="relative flex gap-4 pb-6 last:pb-0">
       {/* The connector runs from just under this rung's marker to the next one, so it stops at the
           last step rather than trailing into empty space. */}
-      {!last && (
-        <span aria-hidden className="absolute left-5 top-11 -bottom-0 w-px bg-canvas-200" />
-      )}
-      <div className="relative z-10 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 ring-1 ring-primary-200">
+      {!last && <span aria-hidden className="absolute left-5 top-11 bottom-0 w-px bg-canvas-200" />}
+      <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 ring-1 ring-primary-200">
         <Icon className="h-5 w-5 text-primary-700" strokeWidth={1.8} />
       </div>
       <div className="min-w-0 pt-1">
@@ -228,7 +226,7 @@ function NotifySpotlight({title, text}: {title: string; text: string}) {
           <h3 className="font-heading font-bold text-ink-900 text-[24px] leading-[1.15] tracking-tight mt-6 mb-4 text-balance">
             {title}
           </h3>
-          <p className="text-base sm:text-lg text-ink-600 leading-relaxed max-w-lg">{text}</p>
+          <p className="text-base sm:text-lg/7 text-ink-600 leading-relaxed max-w-lg">{text}</p>
           <ol className="mt-8 max-w-md">
             {steps.map((s, i) => (
               <FlowStep
@@ -268,7 +266,7 @@ function MissionStatement({title, text}: {title: string; text: string}) {
     <div
       className={clsx(
         'relative overflow-hidden rounded-2xl p-8 sm:p-12',
-        'bg-gradient-to-br from-primary-100 via-canvas-50 to-canvas-50',
+        'bg-linear-to-br from-primary-100 via-canvas-50 to-canvas-50',
         'dark:from-primary-900/25 dark:via-canvas-50 dark:to-canvas-50',
         'ring-1 ring-primary-200',
         'shadow-[0_1px_2px_rgb(44_36_22/0.04),0_16px_40px_-24px_rgb(44_36_22/0.35)]',
@@ -277,7 +275,7 @@ function MissionStatement({title, text}: {title: string; text: string}) {
     >
       <IconChip icon={FlagIcon} large />
       <h3 className={clsx(eyebrow, 'text-primary-700 mt-6 mb-3')}>{title}</h3>
-      <p className="font-heading text-ink-900 text-[clamp(24px,3vw,36px)] leading-[1.25] tracking-tight max-w-3xl text-balance">
+      <p className="font-heading text-ink-900 text-[clamp(24px,3vw,36px)] leading-tight tracking-tight max-w-3xl text-balance">
         {text}
       </p>
     </div>
@@ -383,7 +381,7 @@ function StepStats() {
   ]
 
   return (
-    <div className="mt-8 grid grid-cols-2 gap-3 lg:mt-0 lg:w-72 lg:flex-shrink-0">
+    <div className="mt-8 grid grid-cols-2 gap-3 lg:mt-0 lg:w-72 lg:shrink-0">
       {stats.map((s) => (
         <div key={s.label} className="rounded-lg border border-canvas-300 bg-canvas-0 p-3">
           <div className="text-2xl font-bold text-primary-700">{s.value}</div>
@@ -484,7 +482,7 @@ function HouseRules() {
   const t = useT()
   return (
     <div className="lg:flex lg:items-start lg:gap-14">
-      <div className="min-w-0 lg:w-[22rem] lg:flex-shrink-0">
+      <div className="min-w-0 lg:w-88 lg:shrink-0">
         <h3 className="font-heading font-bold text-ink-900 text-[24px] leading-[1.2] tracking-tight mt-0 mb-4 text-balance">
           {t('about.rules.title', 'Who Compass is for, in plain terms.')}
         </h3>
@@ -583,7 +581,7 @@ function WhosHere() {
     // its receipt, and the section stops having the same silhouette as the step list above it. The
     // divided rows are their own structure and never needed a border around them.
     <div className="lg:flex lg:items-start lg:gap-14">
-      <div className="min-w-0 lg:w-[22rem] lg:flex-shrink-0">
+      <div className="min-w-0 lg:w-88 lg:shrink-0">
         <h3 className="font-heading font-bold text-ink-900 text-[24px] leading-[1.2] tracking-tight mt-0 mb-4 text-balance">
           {t('about.who.title', 'Our members.')}
         </h3>
@@ -603,7 +601,7 @@ function WhosHere() {
       <dl className="mt-8 min-w-0 flex-1 divide-y divide-canvas-200 lg:mt-0">
         {rows.map((r) => (
           <div key={r.label} className="flex items-center gap-6 py-3.5 first:pt-0">
-            <dt className="w-24 flex-shrink-0 font-semibold text-ink-900 sm:w-32">
+            <dt className="w-24 shrink-0 font-semibold text-ink-900 sm:w-32">
               {r.label}{' '}
               {/*<span className="font-normal text-ink-500">({r.base.toLocaleString()})</span>*/}
             </dt>
@@ -636,7 +634,7 @@ function CostsChart() {
   const deficitPct = 100 - donatedPct
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-100 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-72 lg:flex-shrink-0">
+    <div className="mt-8 rounded-xl bg-canvas-100 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
       <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
         {t('about.costs.chart.title', 'Since launch')}
       </p>
@@ -647,14 +645,14 @@ function CostsChart() {
       </div>
       <div className="mt-4 flex flex-col gap-2 text-[13px]">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 flex-shrink-0 rounded-full bg-primary-500" />
+          <span className="h-2 w-2 shrink-0 rounded-full bg-primary-500" />
           <span className="text-ink-700">{t('about.costs.chart.donated', 'Donated')}</span>
           <span className="ml-auto tabular-nums text-ink-500">
             ${donated} · {donatedPct}%
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 flex-shrink-0 rounded-full bg-primary-500/30" />
+          <span className="h-2 w-2 shrink-0 rounded-full bg-primary-500/30" />
           <span className="text-ink-700">{t('about.costs.chart.deficit', 'Founder-covered')}</span>
           <span className="ml-auto tabular-nums text-ink-500">
             ${deficit} · {deficitPct}%
@@ -674,9 +672,9 @@ function VisibilityToggleMock() {
   const t = useT()
 
   return (
-    <div className="mt-8 rounded-xl bg-canvas-100 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-72 lg:flex-shrink-0">
+    <div className="mt-8 rounded-xl bg-canvas-100 ring-1 ring-canvas-200 p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
       <div className="flex items-center gap-3 rounded-lg border border-canvas-300 bg-canvas-0 p-3">
-        <GlobeAltIcon className="h-4 w-4 flex-shrink-0 text-primary-700" />
+        <GlobeAltIcon className="h-4 w-4 shrink-0 text-primary-700" />
         <div className="min-w-0">
           <div className="whitespace-nowrap text-[13px] font-semibold text-ink-900">
             {t('about.public.mock.public', 'Public')}
@@ -690,7 +688,7 @@ function VisibilityToggleMock() {
         <ArrowsUpDownIcon className="h-4 w-4 text-ink-400" strokeWidth={1.8} />
       </div>
       <div className="flex items-center gap-3 rounded-lg border border-canvas-300 bg-canvas-0 p-3">
-        <EyeSlashIcon className="h-4 w-4 flex-shrink-0 text-ink-500" />
+        <EyeSlashIcon className="h-4 w-4 shrink-0 text-ink-500" />
         <div className="min-w-0">
           <div className="whitespace-nowrap text-[13px] font-semibold text-ink-900">
             {t('about.public.mock.members', 'Members-only')}
@@ -743,13 +741,13 @@ function PlatformGlyphs() {
   ]
 
   return (
-    <div className="mt-8 flex flex-col gap-2 rounded-xl bg-canvas-100 p-5 sm:p-6 lg:mt-0 lg:w-72 lg:flex-shrink-0">
+    <div className="mt-8 flex flex-col gap-2 rounded-xl bg-canvas-100 p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
       {platforms.map((p) => (
         <div
           key={p.name}
           className="flex items-center gap-3 rounded-lg border border-canvas-300 bg-canvas-0 p-3"
         >
-          <p.icon className="h-4 w-4 flex-shrink-0 text-primary-700" />
+          <p.icon className="h-4 w-4 shrink-0 text-primary-700" />
           <div className="min-w-0">
             <div className="whitespace-nowrap text-[13px] font-semibold text-ink-900">{p.name}</div>
             <div className="text-xs text-ink-500">{p.sub}</div>
@@ -775,7 +773,7 @@ function FounderPhoto() {
   if (!photoUrl) return null
 
   return (
-    <div className="relative mt-8 h-60 w-60 flex-shrink-0 overflow-hidden rounded-2xl ring-1 ring-canvas-200 lg:mt-0">
+    <div className="relative mt-8 h-60 w-60 shrink-0 overflow-hidden rounded-2xl ring-1 ring-canvas-200 lg:mt-0">
       <Image src={photoUrl} alt="Martin Braquet" fill sizes="240px" className="object-cover" />
     </div>
   )
@@ -865,7 +863,7 @@ function HelpCard({icon, title, text, buttonLabel, buttonUrl, id}: HelpCardProps
 function ShareBenefit({icon: Icon, title, text}: {icon: IconType; title: string; text: string}) {
   return (
     <li className="flex items-start gap-3.5">
-      <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06] ring-1 ring-white/10">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/6 ring-1 ring-white/10">
         <Icon className="h-[18px] w-[18px] text-primary-700" strokeWidth={1.8} />
       </div>
       <div className="min-w-0">
@@ -998,7 +996,7 @@ function ShareStrip() {
           the /20 they carried when the slab was near-black and any warmth on it showed. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-32 -right-20 w-[440px] h-[440px] rounded-full bg-primary-500/20 dark:bg-primary-500/[0.30] blur-3xl"
+        className="pointer-events-none absolute -top-32 -right-20 w-[440px] h-[440px] rounded-full bg-primary-500/20 dark:bg-primary-500/30 blur-3xl"
       />
       <div
         aria-hidden
@@ -1007,7 +1005,7 @@ function ShareStrip() {
       <div className="relative">
         <div className="flex items-center gap-2.5 mb-5">
           {/* eslint-disable-next-line no-restricted-syntax -- lighter amber on the always-dark closing panel */}
-          <MegaphoneIcon className="w-5 h-5 text-primary-500 flex-shrink-0" strokeWidth={1.8} />
+          <MegaphoneIcon className="w-5 h-5 text-primary-500 shrink-0" strokeWidth={1.8} />
           {/* eslint-disable-next-line no-restricted-syntax -- lighter amber on the always-dark closing panel */}
           <span className={clsx(eyebrow, 'text-primary-500')}>
             {t('about.final.label', 'Spread the word')}
@@ -1192,7 +1190,7 @@ export default function About() {
           <h1 className="text-[clamp(34px,5vw,56px)] text-ink-900 tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
             {t('about.title.v2', 'What Compass is, and how it works.')}
           </h1>
-          <p className="text-lg sm:text-xl text-ink-700 max-w-2xl leading-relaxed">
+          <p className="text-lg sm:text-xl/7 text-ink-700 max-w-2xl leading-relaxed">
             {/* The second sentence was three parallel past participles ("Built by…, funded by…,
                 governed by…"), which is the most recognisable machine-written cadence there is. Same
                 three facts, as ordinary clauses with real subjects. */}

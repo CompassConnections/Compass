@@ -418,7 +418,7 @@ const VoteCommentRow = memo(function VoteCommentRow(props: {
             'grow rounded-lg rounded-tl-none px-3 pb-0.5 pt-1 transition-colors',
             highlighted
               ? 'bg-primary-100 border-primary-300 border-2'
-              : 'bg-canvas-50 drop-shadow-sm',
+              : 'bg-canvas-50 drop-shadow-xs',
           )}
         >
           <Col className="text-ink-600 text-sm">

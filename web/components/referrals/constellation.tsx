@@ -452,7 +452,7 @@ export function ReferralConstellation(props: {
               <button
                 type="button"
                 className={clsx(
-                  'rounded px-1',
+                  'rounded-sm px-1',
                   i === trail.length - 1
                     ? 'text-ink-900 font-medium'
                     : 'hover:text-ink-800 underline underline-offset-2',
@@ -703,7 +703,7 @@ export function ReferralConstellation(props: {
         {(view.scale !== 1 || view.tx !== 0 || view.ty !== 0) && (
           <button
             type="button"
-            className="bg-canvas-0/80 text-ink-600 hover:text-ink-900 absolute bottom-3 right-3 rounded-lg px-2 py-1 text-xs backdrop-blur"
+            className="bg-canvas-0/80 text-ink-600 hover:text-ink-900 absolute bottom-3 right-3 rounded-lg px-2 py-1 text-xs backdrop-blur-sm"
             onClick={() => setView(IDENTITY)}
           >
             {t('referrals.constellation.reset', 'Reset view')}

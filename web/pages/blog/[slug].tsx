@@ -149,13 +149,13 @@ export default function BlogPostPage({slug: staticSlug, post: initialPost}: Prop
           <img
             src={post.coverImageUrl}
             alt=""
-            className="aspect-[16/9] w-full rounded-2xl object-cover"
+            className="aspect-video w-full rounded-2xl object-cover"
           />
         )}
 
         {/* The same renderer the editor writes through, so what an admin sees while composing is
             what a reader gets. */}
-        <Content content={post.content} size="lg" className="prose-p:!my-4" />
+        <Content content={post.content} size="lg" className="prose-p:my-4!" />
 
         <div className="border-canvas-200 border-t pt-6">
           <Link href="/blog" className="text-primary-700 text-sm hover:underline">
@@ -171,14 +171,14 @@ function PostSkeleton() {
   return (
     <PageBase>
       <Col className="mx-auto w-full max-w-3xl gap-6 px-4 py-10 sm:py-14" aria-hidden>
-        <div className="bg-canvas-200 h-10 w-3/4 animate-pulse rounded" />
-        <div className="bg-canvas-100 h-4 w-40 animate-pulse rounded" />
+        <div className="bg-canvas-200 h-10 w-3/4 animate-pulse rounded-sm" />
+        <div className="bg-canvas-100 h-4 w-40 animate-pulse rounded-sm" />
         <Col className="mt-4 gap-3">
           {[...Array(8)].map((_, i) => (
             <div
               key={i}
               className={clsx(
-                'bg-canvas-100 h-3 animate-pulse rounded',
+                'bg-canvas-100 h-3 animate-pulse rounded-sm',
                 i % 3 === 2 ? 'w-4/5' : 'w-full',
               )}
             />

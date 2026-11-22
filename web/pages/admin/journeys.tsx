@@ -66,7 +66,7 @@ export default function Journeys() {
             const user = unBannedUsers.find((u) => u.id === userId)
 
             return (
-              <Col className={'mt-4 min-w-[15rem]'} key={userId}>
+              <Col className={'mt-4 min-w-60'} key={userId}>
                 <Row
                   className={clsx(
                     'rounded-md p-1',

@@ -5,7 +5,7 @@ export default function ImageWithBlurredShadow(props: {image: ReactNode}) {
   return (
     <div className="relative">
       {image}
-      <div className="absolute right-0.5 top-0.5 -z-20 blur-sm">{image}</div>
+      <div className="absolute right-0.5 top-0.5 -z-20 blur-xs">{image}</div>
     </div>
   )
 }

@@ -78,7 +78,7 @@ export function ProfileAvatar(props: {
             style={{backgroundImage: `linear-gradient(140deg, ${from}, ${to})`}}
           />
           {/* Top-left sheen: keeps the flat fill from reading as an unloaded placeholder. */}
-          <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-black/20" />
+          <div className="absolute inset-0 bg-linear-to-br from-white/25 via-transparent to-black/20" />
           <span
             className="main-font absolute inset-0 grid select-none place-items-center font-medium text-white/95"
             style={{fontSize: sizePx * 0.36, letterSpacing: '0.03em'}}

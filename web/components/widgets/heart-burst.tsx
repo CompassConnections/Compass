@@ -46,7 +46,7 @@ export function HeartBurst() {
   return createPortal(
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-[1000] overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-1000 overflow-hidden"
       data-testid="heart-burst"
     >
       {hearts.map((h) => (

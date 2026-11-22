@@ -209,7 +209,7 @@ export function ConnectActions(props: {
                           isDisabled
                             ? 'border-canvas-200 bg-canvas-100 text-ink-300 pointer-events-none'
                             : isMutual
-                              ? 'border-primary-500 bg-primary-200 text-primary-900 font-medium shadow-sm'
+                              ? 'border-primary-500 bg-primary-200 text-primary-900 font-medium shadow-xs'
                               : isSelected
                                 ? 'border-primary-400 bg-primary-100 text-primary-800'
                                 : 'border-canvas-300 bg-canvas-50 text-ink-700 hover:border-primary-400 hover:bg-primary-50',

@@ -79,7 +79,7 @@ export default function PrivateMessagesPage() {
     return <CompassLoadingIndicator />
   }
   return (
-    <PageBase trackPageView={'private messages page'} className={'col-span-10 lg:!mt-2'} hideFooter>
+    <PageBase trackPageView={'private messages page'} className={'col-span-10 lg:mt-2!'} hideFooter>
       <SEO
         title={t('messages.title', 'Messages')}
         description={t('messages.seo.description', 'Messages')}
@@ -342,7 +342,7 @@ export const PrivateChat = (props: {
     placeholder: t('messages.input_placeholder', 'Send a message'),
     // 16px to match the sent bubble (chat-message.tsx), and because iOS Safari zooms into any
     // focused field under 16px. `sm` is kept for its tighter spacing.
-    className: '!text-[1rem]',
+    className: 'text-[1rem]!',
   })
 
   useEffect(() => {

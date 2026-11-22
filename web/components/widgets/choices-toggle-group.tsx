@@ -17,7 +17,7 @@ const UNSELECTED =
  * these must set that attribute.
  */
 export const pillBase = clsx(
-  'inline-flex cursor-pointer select-none items-center rounded-full border px-3.5 py-1.5 text-sm font-medium outline-none transition-all duration-150',
+  'inline-flex cursor-pointer select-none items-center rounded-full border px-3.5 py-1.5 text-sm font-medium outline-hidden transition-all duration-150',
   'focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-1 focus-visible:ring-offset-canvas-50',
 )
 
@@ -72,7 +72,7 @@ export function ChoicesToggleGroup<T extends Record<string, string | number | bo
       className={clsx(
         className,
         'flex flex-row flex-wrap gap-2',
-        disabled && '!cursor-not-allowed',
+        disabled && 'cursor-not-allowed!',
       )}
       // `null`, not `undefined`, for "nothing selected". `undefined` hands the group back to Headless
       // UI's own internal state, and that state remembers any pick made while the field started out
@@ -109,7 +109,7 @@ export function ChoicesToggleGroup<T extends Record<string, string | number | bo
                 ? // `!` is load-bearing: `pillBase` sets `cursor-pointer`, and Tailwind emits the two
                   // cursor utilities in its own fixed order, so without the override the pointer wins
                   // and a dead control still advertises itself as clickable.
-                  'border-canvas-200 bg-canvas-100 text-ink-300 !cursor-not-allowed'
+                  'border-canvas-200 bg-canvas-100 text-ink-300 cursor-not-allowed!'
                 : colorClasses[color],
               toggleClassName,
             )

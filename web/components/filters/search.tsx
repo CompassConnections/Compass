@@ -178,7 +178,7 @@ export const Search = forwardRef<
           ref={ref}
           value={keywordInput}
           placeholder={placeholder}
-          className="w-full max-w-md !h-14 !rounded-full !px-5 text-base shadow-md"
+          className="w-full max-w-md h-14! rounded-full! px-5! text-base shadow-md"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             setKeywordInput(e.target.value)
           }}
@@ -190,7 +190,7 @@ export const Search = forwardRef<
             color="gray-white"
             size="sm"
             className={clsx(
-              '!h-10 !rounded-full border border-canvas-200',
+              'h-10! rounded-full! border border-canvas-200',
               highlightFilters &&
                 'border-primary-500 ring-2 ring-primary-300 bg-primary-50 text-primary-700',
             )}
@@ -235,7 +235,7 @@ export const Search = forwardRef<
             className={clsx(
               // text-sm, not text-xs: this sits in a row of `sm`-size buttons, and being the lone
               // smaller control made it read as secondary to them.
-              '!h-10 w-auto !rounded-full !border-canvas-200 !bg-transparent !shadow-none text-sm text-ink-500',
+              'h-10! w-auto rounded-full! border-canvas-200! bg-transparent! shadow-none! text-sm text-ink-500',
               highlightSort && 'border-primary-500 ring-2 ring-primary-300',
             )}
           >

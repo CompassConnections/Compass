@@ -194,7 +194,7 @@ function CandidateRow({
             // Rendered as the member wrote it — headings, lists, emphasis and all. The quote gets
             // copied out of here by hand, and paragraph breaks are most of what makes a passage
             // findable at a glance.
-            <div className="bg-canvas-100 text-ink-700 max-h-96 overflow-y-auto rounded p-3">
+            <div className="bg-canvas-100 text-ink-700 max-h-96 overflow-y-auto rounded-sm p-3">
               <Content content={c.bio} size="sm" />
             </div>
           ) : (
@@ -273,7 +273,7 @@ function SpotlightRow({
         'border-canvas-200 rounded-lg border p-3',
         // Consent withdrawn while the card is live is the one state that needs to shout: the public
         // endpoint has already stopped serving it, so the rail is silently short until someone retires it.
-        !s.consents && 'border-red-500/50 bg-red-500/[0.04]',
+        !s.consents && 'border-red-500/50 bg-red-500/4',
       )}
     >
       <Row className="items-center gap-3">

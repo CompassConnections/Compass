@@ -263,7 +263,7 @@ export function DeleteAccountSurveyModal() {
             <label className="text-ink-700 mt-4 flex cursor-pointer items-start gap-2.5 text-sm">
               <input
                 type="checkbox"
-                className="border-ink-300 bg-canvas-50 text-primary-700 focus:ring-primary-500 mt-0.5 h-4 w-4 shrink-0 rounded"
+                className="border-ink-300 bg-canvas-50 text-primary-700 focus:ring-primary-500 mt-0.5 h-4 w-4 shrink-0 rounded-sm"
                 checked={followUpEmailConsent}
                 onChange={(e) => setFollowUpEmailConsent(e.target.checked)}
                 data-testid="delete-survey-follow-up-consent"
@@ -309,7 +309,7 @@ export function DeleteAccountSurveyModal() {
                   // reads as a bug, and the greyed-out box with a reason under it is what makes it
                   // obvious the testimonial replaced it.
                   disabled={!detailsRequired}
-                  className="block w-full bg-canvas-50 rounded-md border-canvas-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                  className="block w-full bg-canvas-50 rounded-md border-canvas-300 shadow-xs focus:border-primary-500 focus:ring-primary-500 sm:text-sm disabled:cursor-not-allowed disabled:opacity-50"
                   placeholder={t('delete_survey.other_placeholder', 'Please share more details')}
                   value={reasonFreeText}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>

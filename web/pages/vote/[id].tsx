@@ -441,7 +441,7 @@ function AdminStatusPicker(props: {
             setSaving(false)
           }
         }}
-        className="rounded-full border border-canvas-200 bg-canvas-50 px-3 py-1.5 text-sm text-ink-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 disabled:opacity-50"
+        className="rounded-full border border-canvas-200 bg-canvas-50 px-3 py-1.5 text-sm text-ink-800 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 disabled:opacity-50"
       >
         {VOTE_STATUSES.map((s) => (
           <option key={s} value={s}>

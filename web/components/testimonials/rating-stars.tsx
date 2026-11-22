@@ -69,7 +69,7 @@ export function RatingStarsInput({
             onClick={() => onChange(value === n ? null : n)}
             className={clsx(
               'rounded-md p-0.5 transition-transform duration-100',
-              'focus-visible:ring-primary-500 focus-visible:outline-none focus-visible:ring-2',
+              'focus-visible:ring-primary-500 focus-visible:outline-hidden focus-visible:ring-2',
               filled ? 'scale-105' : 'hover:scale-105',
             )}
           >

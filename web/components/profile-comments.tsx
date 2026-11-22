@@ -169,7 +169,7 @@ const ProfileComment = memo(function FeedComment(props: {
             username={userUsername}
             size={isParent ? 'sm' : '2xs'}
             avatarUrl={profile?.pinned_url ?? userAvatarUrl}
-            className={clsx(isOwner && 'shadow shadow-amber-300', 'z-10')}
+            className={clsx(isOwner && 'shadow-sm shadow-amber-300', 'z-10')}
           />
           <div
             className={clsx(
@@ -184,7 +184,7 @@ const ProfileComment = memo(function FeedComment(props: {
             'grow rounded-lg rounded-tl-none px-3 pb-0.5 pt-1 transition-colors',
             highlighted
               ? 'bg-primary-100 border-primary-300 border-2'
-              : 'bg-canvas-50 drop-shadow-sm',
+              : 'bg-canvas-50 drop-shadow-xs',
           )}
         >
           <FeedCommentHeader

@@ -178,20 +178,20 @@ export default function LeaderboardPage() {
 const RANK_ACCENT: Record<number, {ring: string; badge: string; bar: string; glow: string}> = {
   1: {
     ring: 'ring-amber-400/70',
-    badge: 'bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950',
-    bar: 'bg-gradient-to-r from-amber-400 to-amber-500',
+    badge: 'bg-linear-to-br from-amber-300 to-amber-500 text-amber-950',
+    bar: 'bg-linear-to-r from-amber-400 to-amber-500',
     glow: 'shadow-[0_0_38px_-4px_rgb(251_191_36/0.55)]',
   },
   2: {
     ring: 'ring-stone-300/80',
-    badge: 'bg-gradient-to-br from-stone-200 to-stone-400 text-stone-900',
-    bar: 'bg-gradient-to-r from-stone-300 to-stone-400',
+    badge: 'bg-linear-to-br from-stone-200 to-stone-400 text-stone-900',
+    bar: 'bg-linear-to-r from-stone-300 to-stone-400',
     glow: 'shadow-[0_0_32px_-6px_rgb(168_162_158/0.40)]',
   },
   3: {
     ring: 'ring-orange-400/60',
-    badge: 'bg-gradient-to-br from-orange-300 to-orange-600 text-orange-950',
-    bar: 'bg-gradient-to-r from-orange-400 to-orange-600',
+    badge: 'bg-linear-to-br from-orange-300 to-orange-600 text-orange-950',
+    bar: 'bg-linear-to-r from-orange-400 to-orange-600',
     glow: 'shadow-[0_0_32px_-6px_rgb(234_88_12/0.40)]',
   },
 }
@@ -256,7 +256,7 @@ function PodiumCard(props: {entry: ReferralLeaderboardEntry; place: number; isYo
         />
         <span
           className={clsx(
-            'absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold shadow-sm tabular-nums',
+            'absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold shadow-xs tabular-nums',
             accent.badge,
           )}
         >

@@ -98,7 +98,7 @@ function UserPicker(props: {picked: PickedUser | null; setPicked: (u: PickedUser
                 (matches ?? []).map((u) => (
                   <button
                     key={u.id}
-                    className="hover:bg-canvas-100 flex items-center gap-3 rounded p-2 text-left"
+                    className="hover:bg-canvas-100 flex items-center gap-3 rounded-sm p-2 text-left"
                     onClick={() => setPicked(u)}
                   >
                     <Avatar username={u.username} avatarUrl={u.avatarUrl} size="xs" noLink />
@@ -180,7 +180,7 @@ function Ranking(props: {picked: PickedUser}) {
       {entries.map((entry, i) => (
         <div
           key={entry.userId}
-          className="border-canvas-200 grid grid-cols-[2rem_1fr_7rem_7rem_5rem_6rem] items-center gap-3 rounded border px-2 py-1.5"
+          className="border-canvas-200 grid grid-cols-[2rem_1fr_7rem_7rem_5rem_6rem] items-center gap-3 rounded-sm border px-2 py-1.5"
           data-testid="compatibility-ranking-row"
         >
           <span className="text-ink-400 tabular-nums">{i + 1}</span>

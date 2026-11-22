@@ -139,12 +139,12 @@ export function ProfileInfo(props: {
           `hides-on-scroll` slides it away on the same cue as the mobile bottom nav — down while
           reading, back on the first scroll up — so it never sits on a line someone is reading.
           In the two-column layout it is neither sticky nor sliding: see `twoColumns`.
-          `z-20` applies either way: `backdrop-blur` makes the bar a stacking context, so the z-index of
+          `z-20` applies either way: `backdrop-blur-sm` makes the bar a stacking context, so the z-index of
           the actions dropdown only counts inside it, and without one on the bar the positioned photos
           further down paint over the open menu and take its clicks. */}
       <div
         className={clsx(
-          'bg-canvas-50/95 border-canvas-300 z-20 mb-6 mt-[calc(-1*var(--tnh))] flex items-center border-b px-4 sm:px-9 py-2 pt-[calc(0.5rem+var(--tnh))] backdrop-blur',
+          'bg-canvas-50/95 border-canvas-300 z-20 mb-6 -mt-(--tnh) flex items-center border-b px-4 sm:px-9 py-2 pt-[calc(0.5rem+var(--tnh))] backdrop-blur-sm',
           twoColumns ? 'relative' : 'hides-on-scroll sticky top-0',
         )}
         // In a "view as" preview the bar is drawn as the previewed reader gets it, and its buttons
@@ -170,7 +170,7 @@ export function ProfileInfo(props: {
               <ArrowsPointingOutIcon className="h-4 w-4" aria-hidden="true" />
             </Link>
           ) : (
-            <BackButton className={'hidden sm:flex'} />
+            <BackButton className={'max-sm:hidden sm:flex'} />
           )}
 
           {/* Identity fades in once the hero is gone, so who you are reading about — and how to reach
@@ -371,7 +371,7 @@ export function ProfileInfoSkeleton() {
         }}
       >
         <div className="flex w-full items-center gap-2 min-h-7">
-          <BackButton className={'hidden sm:flex'} />
+          <BackButton className={'max-sm:hidden sm:flex'} />
         </div>
       </div>
 
@@ -387,8 +387,8 @@ export function ProfileInfoSkeleton() {
             </Row>
           </Col>
           <Col className="min-w-[160px] flex-1 gap-3 py-1">
-            <div className="bg-canvas-200 h-11 w-2/3 max-w-[320px] rounded" />
-            <div className="bg-canvas-200 h-4 w-1/2 max-w-[220px] rounded" />
+            <div className="bg-canvas-200 h-11 w-2/3 max-w-[320px] rounded-sm" />
+            <div className="bg-canvas-200 h-4 w-1/2 max-w-[220px] rounded-sm" />
             <Row className="gap-2 flex-wrap py-2 max-w-full sm:max-w-[500px]">
               <div className="bg-canvas-200 h-7 w-16 rounded-full" />
               <div className="bg-canvas-200 h-7 w-20 rounded-full" />
@@ -401,23 +401,23 @@ export function ProfileInfoSkeleton() {
 
         <div className="mt-10 grid grid-cols-1 items-start gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,650px)_minmax(300px,1fr)]">
           <Col className="gap-3">
-            <div className="bg-canvas-200 h-3 w-20 rounded mb-3" />
+            <div className="bg-canvas-200 h-3 w-20 rounded-sm mb-3" />
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="bg-canvas-200 h-4 w-full rounded" />
+              <div key={i} className="bg-canvas-200 h-4 w-full rounded-sm" />
             ))}
-            <div className="bg-canvas-200 h-4 w-2/3 rounded" />
+            <div className="bg-canvas-200 h-4 w-2/3 rounded-sm" />
           </Col>
 
           <div>
-            <div className="bg-canvas-200 h-3 w-20 rounded mb-3" />
+            <div className="bg-canvas-200 h-3 w-20 rounded-sm mb-3" />
             <div className="border-canvas-300 mb-4 border-t" />
             <Col className="gap-4">
               {[...Array(6)].map((_, i) => (
                 <Row key={i} className="items-center gap-2.5">
                   <div className="bg-canvas-200 h-8 w-8 flex-none rounded-lg" />
                   <Col className="flex-1 gap-1.5">
-                    <div className="bg-canvas-200 h-3 w-20 rounded" />
-                    <div className="bg-canvas-200 h-4 w-3/5 rounded" />
+                    <div className="bg-canvas-200 h-3 w-20 rounded-sm" />
+                    <div className="bg-canvas-200 h-4 w-3/5 rounded-sm" />
                   </Col>
                 </Row>
               ))}
@@ -548,11 +548,11 @@ function RailSection(props: {title?: ReactNode; children: ReactNode}) {
   const {title, children} = props
   if (children == null) return null
   return (
-    // `!mt-0`: headings carry a 1.5rem top margin from the global type styles, which collapses out
+    // `mt-0!`: headings carry a 1.5rem top margin from the global type styles, which collapses out
     // through this block. Between two sections it vanishes into the larger gap below them, but at
     // the top of a column flow it is the only margin there, and it started column one that much
     // lower than column two. Spacing between sections is unchanged — it was never coming from here.
-    <div className="mb-10 min-w-0 break-inside-avoid [&_h2]:!mt-0">
+    <div className="mb-10 min-w-0 break-inside-avoid [&_h2]:mt-0!">
       {title != null && <RailHeading>{title}</RailHeading>}
       {/* Every section gets the same breathing room under its rule. The sections that are not
           row-based — interests, causes, Big Five, links — have no padding of their own and sat hard
@@ -572,7 +572,7 @@ function RailSection(props: {title?: ReactNode; children: ReactNode}) {
 function RailHeading(props: {children: ReactNode}) {
   return (
     <div className="break-inside-avoid break-after-avoid">
-      <SectionHeading className="!mb-3">{props.children}</SectionHeading>
+      <SectionHeading className="mb-3!">{props.children}</SectionHeading>
       <div className="border-canvas-300 border-t" />
     </div>
   )

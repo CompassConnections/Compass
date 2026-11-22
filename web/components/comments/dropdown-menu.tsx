@@ -84,7 +84,7 @@ export default function DropdownMenu(props: {
               ref={refs.setFloating}
               style={floatingStyles}
               className={clsx(
-                'bg-canvas-50 ring-ink-1000 z-30 mt-2 rounded-md shadow-lg ring-1 ring-opacity-5 focus:outline-none',
+                'bg-canvas-50 ring-ink-1000/5 z-30 mt-2 rounded-md shadow-lg ring-1 focus:outline-hidden',
                 menuWidth ?? 'w-34',
                 menuItemsClass,
                 'py-1',
@@ -163,7 +163,7 @@ function SubMenu(props: {item: DropdownItem; closeParent: () => void}) {
           <PopoverPanel
             ref={refs.setFloating}
             style={floatingStyles}
-            className="bg-canvas-50 ring-ink-1000 z-40 w-56 rounded-md py-1 shadow-lg ring-1 ring-opacity-5 focus:outline-none"
+            className="bg-canvas-50 ring-ink-1000/5 z-40 w-56 rounded-md py-1 shadow-lg ring-1 focus:outline-hidden"
           >
             {item.subItems!.map((sub) => (
               <button

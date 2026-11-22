@@ -136,7 +136,7 @@ export function VoteComponent() {
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
               setOrderBy(e.target.value as OrderBy)
             }
-            className="rounded-full border border-canvas-200 bg-canvas-50 px-3 py-1.5 text-sm text-ink-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+            className="rounded-full border border-canvas-200 bg-canvas-50 px-3 py-1.5 text-sm text-ink-800 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/40"
           >
             {ORDER_BY.map((key) => (
               <option key={key} value={key}>
@@ -329,7 +329,7 @@ export function VoteComponent() {
             aria-label={t('vote.search.label', 'Search proposals')}
             // Same shape as the members-page search (`filters/search.tsx`), one size down: this one
             // sits under a row of filter chips rather than heading the page.
-            className="w-full max-w-md !rounded-full !px-5 shadow-sm"
+            className="w-full max-w-md rounded-full! px-5! shadow-xs"
           />
           {/* The status row already carries the same "shown / total" count, so this one only appears
               when that row doesn't — otherwise the two sit side by side saying the same thing. */}

@@ -41,7 +41,7 @@ export function IncompleteProfilesToggle(props: {
             updateFilter({shortBio: e.target.checked ? true : undefined})
           }
         />
-        {checked && <CheckIcon className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={3} />}
+        {checked && <CheckIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={3} />}
         <span className="whitespace-nowrap">{label}</span>
       </label>
     </Row>

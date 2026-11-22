@@ -61,7 +61,7 @@ export function MoreOptionsUserButton(props: {user: User}) {
           className="border-canvas-300 flex items-center gap-1.5 rounded-lg border px-[8px] py-2 text-sm text-primary-700 transition-colors hover:border-primary-400 hover:bg-primary-50"
           onClick={() => setIsModalOpen(true)}
         >
-          <EllipsisHorizontalIcon className={clsx('h-5 w-5 flex-shrink-0')} aria-hidden="true" />
+          <EllipsisHorizontalIcon className={clsx('h-5 w-5 shrink-0')} aria-hidden="true" />
         </Button>
       </Tooltip>
 
@@ -71,7 +71,7 @@ export function MoreOptionsUserButton(props: {user: User}) {
           <Row className="w-full items-center gap-4">
             <Avatar username={user.username} avatarUrl={user.avatarUrl} size="md" noLink />
             <Col className="min-w-0 flex-1">
-              <Subtitle className="!mb-0 !mt-0 truncate">{name}</Subtitle>
+              <Subtitle className="mb-0! mt-0! truncate">{name}</Subtitle>
               <Row className="flex-wrap items-center gap-x-3 gap-y-1 text-ink-500">
                 <span className="text-sm">
                   {t('more_options_user.joined', 'Joined')} {createdTime}
@@ -80,7 +80,7 @@ export function MoreOptionsUserButton(props: {user: User}) {
                   <SimpleCopyTextButton
                     text={user.id}
                     tooltip={t('more_options_user.copy_user_id', 'Copy user id')}
-                    className="!px-1 !py-px"
+                    className="px-1! py-px!"
                     eventTrackingName={'admin copy user id'}
                   />
                 )}

@@ -155,7 +155,7 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
           {t('faq.title', 'Frequently asked questions')}
         </h1>
         {doc.intro && (
-          <MarkdownBody className="max-w-2xl !text-lg text-ink-700">{doc.intro}</MarkdownBody>
+          <MarkdownBody className="max-w-2xl text-lg/7! text-ink-700">{doc.intro}</MarkdownBody>
         )}
       </div>
 
@@ -178,7 +178,7 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
             // border that Tailwind's preflight does not zero out, so the field drew two edges — a cool
             // grey one inside our warm `canvas-200` ring. The ring is the only edge we want.
             'appearance-none border-0 ring-1 ring-canvas-200 transition-shadow',
-            'focus:outline-none focus:ring-2 focus:ring-primary-500/50',
+            'focus:outline-hidden focus:ring-2 focus:ring-primary-500/50',
             // The native clear affordance is Chrome-only and sits where our own button goes.
             '[&::-webkit-search-cancel-button]:appearance-none',
           )}
@@ -265,7 +265,7 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
                   <h2 className={clsx(eyebrow, 'm-0 shrink-0 font-figtree text-ink-900')}>
                     {category.title}
                   </h2>
-                  <div className="h-px flex-1 bg-gradient-to-r from-canvas-200 to-transparent" />
+                  <div className="h-px flex-1 bg-linear-to-r from-canvas-200 to-transparent" />
                 </div>
               )}
               <div className="space-y-3">
@@ -332,7 +332,7 @@ function StillStuck() {
         <div className="max-w-lg">
           <div className="mb-4 flex items-center gap-2.5">
             {/* eslint-disable-next-line no-restricted-syntax -- lighter amber on the bg-canvas-950 panel */}
-            <LifebuoyIcon className="h-5 w-5 flex-shrink-0 text-primary-500" strokeWidth={1.8} />
+            <LifebuoyIcon className="h-5 w-5 shrink-0 text-primary-500" strokeWidth={1.8} />
             {/* eslint-disable-next-line no-restricted-syntax -- lighter amber on the bg-canvas-950 panel */}
             <span className={clsx(eyebrow, 'text-primary-500')}>
               {t('faq.stuck.label', 'Still stuck')}
@@ -348,7 +348,7 @@ function StillStuck() {
             )}
           </p>
         </div>
-        <div className="flex flex-shrink-0 flex-wrap gap-3">
+        <div className="flex shrink-0 flex-wrap gap-3">
           <Link
             href="/contact"
             className="inline-flex items-center gap-2 rounded-xl border border-cta bg-cta px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_-6px_rgba(193,127,62,0.6)] transition-colors hover:bg-cta-hover"

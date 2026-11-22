@@ -45,7 +45,7 @@ const WorldHeatmap = dynamic(
     ssr: false,
     loading: () => (
       <div className={clsx(surface, 'h-full min-h-[320px] animate-pulse p-6')}>
-        <div className="h-4 w-40 rounded bg-canvas-200" />
+        <div className="h-4 w-40 rounded-sm bg-canvas-200" />
         <div className="mt-6 h-[240px] rounded-xl bg-canvas-100" />
       </div>
     ),
@@ -183,7 +183,7 @@ function ActivityPanel({
   return (
     <div className={clsx(surface, 'flex h-full flex-col p-5 sm:p-6')}>
       <div className="mb-4 flex items-center gap-2.5">
-        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary-100 ring-1 ring-primary-200">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-100 ring-1 ring-primary-200">
           <Icon className="h-[18px] w-[18px] text-primary-700" strokeWidth={1.8} />
         </div>
         <h3 className="text-sm font-bold text-ink-900">{title}</h3>
@@ -393,7 +393,7 @@ function Demographics({stats}: {stats: Stats}) {
       </div>
 
       {/* Masonry bar lists. CSS columns give each card its own height. */}
-      <div className="mt-3 gap-3 [column-fill:_balance] sm:mt-4 sm:gap-4 sm:columns-2 lg:columns-3">
+      <div className="mt-3 gap-3 [column-fill:balance] sm:mt-4 sm:gap-4 sm:columns-2 lg:columns-3">
         {barCards.map((c, i) => (
           <div key={c.field} className="mb-3 break-inside-avoid sm:mb-4">
             <Reveal delay={(i % 3) * 60}>
@@ -471,8 +471,8 @@ export default function Stats() {
             <div className="flex flex-wrap gap-x-14 gap-y-7">
               {Array.from({length: 4}).map((_, i) => (
                 <div key={i} className="animate-pulse">
-                  <div className="h-10 w-24 rounded bg-white/10" />
-                  <div className="mt-3 h-3 w-16 rounded bg-white/10" />
+                  <div className="h-10 w-24 rounded-sm bg-white/10" />
+                  <div className="mt-3 h-3 w-16 rounded-sm bg-white/10" />
                 </div>
               ))}
             </div>

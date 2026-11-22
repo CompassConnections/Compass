@@ -49,7 +49,7 @@ export const LikeButton = (props: {
         disabled={isLoading}
         className={clsx(
           buttonClass('md', 'none'),
-          'text-ink-500 disabled:text-ink-500 bg-canvas-50 active:bg-canvas-100 disabled:bg-canvas-100 border-ink-100 dark:border-ink-300 !rounded-full border shadow',
+          'text-ink-500 disabled:text-ink-500 bg-canvas-50 active:bg-canvas-100 disabled:bg-canvas-100 border-ink-100 dark:border-ink-300 rounded-full! border shadow-sm',
           isLoading && 'animate-pulse',
           className,
         )}
@@ -94,10 +94,7 @@ const LikeConfirmationDialog = (props: {
   const user = useUserById(targetProfile.user_id)
 
   return (
-    <Modal
-      open={open}
-      className={clsx(MODAL_CLASS, 'pointer-events-auto max-h-[32rem] overflow-auto')}
-    >
+    <Modal open={open} className={clsx(MODAL_CLASS, 'pointer-events-auto max-h-128 overflow-auto')}>
       <Col className="gap-4">
         <div className="text-xl">Like {user ? user.name : ''}?</div>
 
@@ -140,7 +137,7 @@ const CancelLikeConfimationDialog = (props: {
     <Modal
       open={open}
       setOpen={setOpen}
-      className={clsx(MODAL_CLASS, 'pointer-events-auto max-h-[32rem] overflow-auto')}
+      className={clsx(MODAL_CLASS, 'pointer-events-auto max-h-128 overflow-auto')}
     >
       <Col className="gap-4">
         <div className="text-xl">Remove like of {user ? user.name : ''}</div>

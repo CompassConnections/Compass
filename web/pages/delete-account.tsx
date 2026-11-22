@@ -124,11 +124,11 @@ function SignedInPath() {
           <li key={i} className="flex gap-3.5">
             <span
               aria-hidden
-              className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-800 ring-1 ring-primary-200"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-800 ring-1 ring-primary-200"
             >
               {i + 1}
             </span>
-            <MarkdownBody className="!text-ink-800 pt-px">{s}</MarkdownBody>
+            <MarkdownBody className="text-ink-800! pt-px">{s}</MarkdownBody>
           </li>
         ))}
       </ol>
@@ -136,7 +136,7 @@ function SignedInPath() {
       <div className="mt-7 flex flex-wrap items-center gap-3">
         <Link
           href={signedIn ? '/settings#settings-danger' : '/signin'}
-          className="inline-flex items-center gap-2 rounded-xl border border-cta bg-cta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 rounded-xl border border-cta bg-cta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cta-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
         >
           {signedIn
             ? t('delete.app.open_settings', 'Open Settings')
@@ -172,7 +172,7 @@ function EmailPath() {
           <h2 className="font-heading mt-0 mb-1.5 text-[clamp(20px,2.2vw,26px)] font-bold leading-tight tracking-tight text-ink-900">
             {t('delete.email.title', 'If you can no longer sign in, ask us by email')}
           </h2>
-          <MarkdownBody className="!text-ink-700">
+          <MarkdownBody className="text-ink-700!">
             {t(
               'delete.email.text',
               'Lost access to your email or your sign-in method? First try **Forgot password?** on the [sign-in page](/signin). If that does not work, email us from the address on your account, and include your username if you remember it.',
@@ -198,7 +198,7 @@ function EmailPath() {
           <li key={s} className="flex gap-3 text-[15px] leading-relaxed text-ink-800">
             <span
               aria-hidden
-              className="mt-[0.6em] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary-500"
+              className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-primary-500"
             />
             {s}
           </li>
@@ -206,7 +206,7 @@ function EmailPath() {
       </ul>
       <a
         href={mailto}
-        className="mt-7 inline-flex items-center gap-2 rounded-xl border border-ink-300 px-5 py-2.5 text-sm font-semibold text-ink-900 transition-colors hover:bg-canvas-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+        className="mt-7 inline-flex items-center gap-2 rounded-xl border border-ink-300 px-5 py-2.5 text-sm font-semibold text-ink-900 transition-colors hover:bg-canvas-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
       >
         <EnvelopeIcon className="h-4 w-4" strokeWidth={2} aria-hidden />
         {t('delete.email.button', 'Email a deletion request')}
@@ -254,7 +254,7 @@ function BeforeYouGo() {
         <h2 className={clsx(eyebrow, 'm-0 shrink-0 font-figtree text-ink-900')}>
           {t('delete.before.title', 'Before you delete')}
         </h2>
-        <div className="h-px flex-1 bg-gradient-to-r from-canvas-200 to-transparent" />
+        <div className="h-px flex-1 bg-linear-to-r from-canvas-200 to-transparent" />
       </div>
       <div className="grid gap-6 md:grid-cols-3">
         {items.map((item) => (
@@ -263,7 +263,7 @@ function BeforeYouGo() {
             <h3 className="mb-1.5 mt-0 font-figtree text-base font-semibold text-ink-900">
               {item.title}
             </h3>
-            <MarkdownBody className="!text-ink-800">{item.text}</MarkdownBody>
+            <MarkdownBody className="text-ink-800!">{item.text}</MarkdownBody>
           </div>
         ))}
       </div>
@@ -304,7 +304,7 @@ function WhatHappens() {
         <h2 className={clsx(eyebrow, 'm-0 shrink-0 font-figtree text-ink-900')}>
           {t('delete.what_happens.title', 'What happens to your data')}
         </h2>
-        <div className="h-px flex-1 bg-gradient-to-r from-canvas-200 to-transparent" />
+        <div className="h-px flex-1 bg-linear-to-r from-canvas-200 to-transparent" />
       </div>
       <div className="grid gap-8 md:grid-cols-2">
         <List
@@ -314,7 +314,7 @@ function WhatHappens() {
         />
         <div>
           <List title={t('delete.kept.title', 'What remains')} items={kept} />
-          <MarkdownBody className="mt-4 !text-sm !text-ink-700">
+          <MarkdownBody className="mt-4 text-sm/5! text-ink-700!">
             {t(
               'delete.kept.note',
               'We keep this only as long as necessary. The [privacy policy](/privacy) has the details.',
@@ -343,14 +343,14 @@ function List({
           <li key={s} className="flex gap-3 text-[15px] leading-relaxed text-ink-800">
             {Icon ? (
               <Icon
-                className="mt-[0.2em] h-[1.1rem] w-[1.1rem] flex-shrink-0 text-primary-700"
+                className="mt-[0.2em] h-[1.1rem] w-[1.1rem] shrink-0 text-primary-700"
                 strokeWidth={1.8}
                 aria-hidden
               />
             ) : (
               <span
                 aria-hidden
-                className="mt-[0.6em] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-ink-400"
+                className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-ink-400"
               />
             )}
             {s}

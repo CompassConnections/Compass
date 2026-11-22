@@ -66,7 +66,7 @@ export function DocPage({
         </h1>
         {meta && <p className="mb-5 text-sm text-ink-500">{meta}</p>}
         {doc.lede && (
-          <MarkdownBody className="max-w-2xl !text-lg text-ink-700">{doc.lede}</MarkdownBody>
+          <MarkdownBody className="max-w-2xl text-lg/7! text-ink-700">{doc.lede}</MarkdownBody>
         )}
       </div>
 
@@ -123,7 +123,7 @@ export function DocPage({
                 <h2 className={clsx(eyebrow, 'm-0 shrink-0 font-figtree text-ink-900')}>
                   {s.title}
                 </h2>
-                <div className="h-px flex-1 bg-gradient-to-r from-canvas-200 to-transparent" />
+                <div className="h-px flex-1 bg-linear-to-r from-canvas-200 to-transparent" />
               </div>
               <MarkdownBody>{s.body}</MarkdownBody>
             </section>

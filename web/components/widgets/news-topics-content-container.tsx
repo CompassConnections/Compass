@@ -18,7 +18,7 @@ export const NewsTopicsContentContainer = (props: {
         className,
       )}
     >
-      {header && <Subtitle className="!mt-0">{header}</Subtitle>}
+      {header && <Subtitle className="mt-0!">{header}</Subtitle>}
       {containerContent}
     </Col>
   )

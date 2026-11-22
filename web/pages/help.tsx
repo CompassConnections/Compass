@@ -124,7 +124,7 @@ function PrimaryPaths() {
           className={clsx(
             surface,
             surfaceHover,
-            'group flex flex-col gap-4 p-6 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+            'group flex flex-col gap-4 p-6 no-underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',
           )}
         >
           <IconChip icon={p.icon} />
@@ -149,11 +149,11 @@ function UrgentNote() {
   return (
     <div className="mt-6 flex gap-3 rounded-lg border-l-2 border-primary-500 bg-canvas-50 px-4 py-3.5 text-sm leading-relaxed text-ink-800">
       <ExclamationTriangleIcon
-        className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-700"
+        className="mt-0.5 h-5 w-5 shrink-0 text-primary-700"
         strokeWidth={1.8}
         aria-hidden
       />
-      <MarkdownBody className="!text-sm !text-ink-800">
+      <MarkdownBody className="text-sm/5! text-ink-800!">
         {t(
           'help.urgent',
           '**If you are in immediate danger, call your local emergency number** (112 in the EU and UK, 911 in the US and Canada). If someone has asked you for money or is threatening you, read [what to do next](/safety#if-something-has-gone-wrong) and report their account.',
@@ -389,7 +389,7 @@ function TopicsBody({topics}: {topics: Topic[]}) {
               <h2 className={clsx(eyebrow, 'm-0 shrink-0 font-figtree text-ink-900')}>
                 {topic.title}
               </h2>
-              <div className="h-px flex-1 bg-gradient-to-r from-canvas-200 to-transparent" />
+              <div className="h-px flex-1 bg-linear-to-r from-canvas-200 to-transparent" />
             </div>
             <div className="divide-y divide-canvas-200">
               {topic.items.map((item) => (
@@ -397,7 +397,7 @@ function TopicsBody({topics}: {topics: Topic[]}) {
                   <h3 className="mb-1.5 mt-0 font-figtree text-base font-semibold text-ink-900">
                     {item.q}
                   </h3>
-                  <MarkdownBody className="!text-ink-800">{item.a}</MarkdownBody>
+                  <MarkdownBody className="text-ink-800!">{item.a}</MarkdownBody>
                 </div>
               ))}
             </div>
@@ -427,7 +427,7 @@ function ReportProblem() {
         <h2 className="font-heading mt-0 mb-3 text-[clamp(22px,2.4vw,28px)] font-bold leading-tight tracking-tight text-ink-900">
           {t('help.report.title', 'Something not working?')}
         </h2>
-        <MarkdownBody className="!text-ink-800">
+        <MarkdownBody className="text-ink-800!">
           {t(
             'help.report.text',
             'Send a short report through the [contact form](/contact). If you have a GitHub account, you can also [open an issue]({url}): Compass is open source, and public issues help other members who hit the same problem.',
@@ -444,7 +444,7 @@ function ReportProblem() {
             <li key={s} className="flex gap-3 text-[15px] leading-relaxed text-ink-800">
               <span
                 aria-hidden
-                className="mt-[0.6em] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary-500"
+                className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-primary-500"
               />
               {s}
             </li>
@@ -482,10 +482,10 @@ function StillNeedHelp() {
               )}
             </p>
           </div>
-          <div className="flex flex-shrink-0 flex-wrap gap-3">
+          <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-xl border border-cta bg-cta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center gap-2 rounded-xl border border-cta bg-cta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cta-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
             >
               {t('help.contact.form', 'Contact us')}
             </Link>
@@ -493,7 +493,7 @@ function StillNeedHelp() {
               href={discordLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
             >
               <ChatBubbleLeftRightIcon className="h-[1.05rem] w-[1.05rem]" strokeWidth={2} />
               {t('help.contact.discord', 'Ask on Discord')}

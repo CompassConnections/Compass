@@ -130,11 +130,11 @@ function PostCard({post}: {post: BlogPostSummary}) {
           src={post.coverImageUrl}
           alt=""
           loading="lazy"
-          className="aspect-[6/4] w-full object-cover"
+          className="aspect-6/4 w-full object-cover"
         />
       )}
       <Col className="flex-1 gap-2 p-6">
-        <h2 className="text-ink-900 text-xl font-semibold leading-snug sm:text-2xl">
+        <h2 className="text-ink-900 text-xl font-semibold leading-snug sm:text-2xl/8">
           {post.title}
         </h2>
         {post.excerpt && (
@@ -173,12 +173,12 @@ function ListSkeleton() {
     <div className="grid gap-5 md:grid-cols-2" aria-hidden>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className={clsx(surface, 'animate-pulse p-6')}>
-          <div className="bg-canvas-200 h-5 w-2/3 rounded" />
+          <div className="bg-canvas-200 h-5 w-2/3 rounded-sm" />
           <div className="mt-4 space-y-2.5">
-            <div className="bg-canvas-100 h-3 w-full rounded" />
-            <div className="bg-canvas-100 h-3 w-11/12 rounded" />
+            <div className="bg-canvas-100 h-3 w-full rounded-sm" />
+            <div className="bg-canvas-100 h-3 w-11/12 rounded-sm" />
           </div>
-          <div className="bg-canvas-100 mt-5 h-3 w-40 rounded" />
+          <div className="bg-canvas-100 mt-5 h-3 w-40 rounded-sm" />
         </div>
       ))}
     </div>

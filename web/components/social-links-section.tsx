@@ -102,7 +102,7 @@ export function SocialLinksSection({profile, setProfile}: SocialLinksSectionProp
         <PlatformSelect
           value={newLinkPlatform}
           onChange={setNewLinkPlatform}
-          className="h-full !w-full"
+          className="h-full w-full!"
         />
         <Input
           type="text"

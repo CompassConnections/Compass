@@ -21,6 +21,9 @@ import {CustomLink} from 'web/components/links'
  */
 export function MarkdownBody({children, className}: {children: string; className?: string}) {
   return (
+    // A caller overriding the size must give the line height with it (`text-lg/7!`, not `text-lg!`):
+    // in Tailwind 4 `leading-relaxed` outranks the line height a bare size utility carries, even an
+    // important one.
     <div className={clsx('text-[15px] leading-relaxed text-ink-600', className)}>
       <ReactMarkdown
         components={{
@@ -98,7 +101,7 @@ export function MarkdownBody({children, className}: {children: string; className
           ),
           code: ({node: _node, children, ...props}) => (
             <code
-              className="rounded bg-canvas-100 px-1.5 py-0.5 font-mono text-[0.9em] text-ink-800"
+              className="rounded-sm bg-canvas-100 px-1.5 py-0.5 font-mono text-[0.9em] text-ink-800"
               {...props}
             >
               {children}

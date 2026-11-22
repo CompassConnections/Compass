@@ -22,14 +22,11 @@ export function BioBlock(props: {
 
   return (
     <Col
-      className={clsx(
-        'flex-grow whitespace-pre-line rounded-md leading-relaxed',
-        !edit && 'px-0 py-2',
-      )}
+      className={clsx('grow whitespace-pre-line rounded-md leading-relaxed', !edit && 'px-0 py-2')}
     >
       <Row className="w-full">
         {!edit && profile.bio && (
-          <Col className="flex w-full flex-grow" data-testid="profile-bio">
+          <Col className="flex w-full grow" data-testid="profile-bio">
             <Content
               className={clsx('w-full', BIO_PARAGRAPH_SPACING, BIO_TEXT_SIZE)}
               content={profile.bio as JSONContent}

@@ -228,9 +228,9 @@ export function ProfileGridSkeleton(props: {
         />
         <div className="flex-1 space-y-2">
           {/* name */}
-          <div className="h-4 bg-canvas-200 rounded w-2/5" />
+          <div className="h-4 bg-canvas-200 rounded-sm w-2/5" />
           {/* location */}
-          <div className="h-3 bg-canvas-200 rounded w-1/3" />
+          <div className="h-3 bg-canvas-200 rounded-sm w-1/3" />
         </div>
         {/* compatibility ring */}
         <div
@@ -239,11 +239,15 @@ export function ProfileGridSkeleton(props: {
         />
       </div>
       {/* headline */}
-      <div className="h-4 bg-canvas-200 rounded w-4/5" />
+      <div className="h-4 bg-canvas-200 rounded-sm w-4/5" />
       {/* bio lines */}
       <div className="space-y-1.5">
         {Array.from({length: bioLines[i % bioLines.length]}).map((_, j) => (
-          <div key={j} className="h-3 bg-canvas-200 rounded" style={{width: `${95 - j * 12}%`}} />
+          <div
+            key={j}
+            className="h-3 bg-canvas-200 rounded-sm"
+            style={{width: `${95 - j * 12}%`}}
+          />
         ))}
       </div>
       {/* keyword pills */}
@@ -453,7 +457,7 @@ export const ProfileGrid = (props: {
             <Button
               color="gray-outline"
               size="lg"
-              className="!rounded-full px-8"
+              className="rounded-full! px-8"
               onClick={() => loadMore()}
               data-testid="people-grid-load-more"
             >
@@ -932,8 +936,8 @@ export function ProfilePreview(props: {
       className={clsx(
         'relative overflow-hidden rounded-xl bg-canvas-50',
         fillHeight && 'h-full',
-        isLoading && 'scale-[0.94] transition-transform duration-[80ms] ease-out',
-        !isLoading && 'transition-transform duration-[120ms] ease-in',
+        isLoading && 'scale-[0.94] transition-transform duration-80 ease-out',
+        !isLoading && 'transition-transform duration-120 ease-in',
       )}
       data-testid="people-profile-results"
     >
@@ -950,7 +954,7 @@ export function ProfilePreview(props: {
           // Stops the hold from turning into a text selection / iOS link callout.
           'select-none [-webkit-touch-callout:none]',
           !showRing && 'border border-canvas-200',
-          'transition-all duration-[120ms] ease-in',
+          'transition-all duration-120 ease-in',
           'hover:border-canvas-300 hover:shadow-md',
           'relative z-10 cursor-pointer group block rounded-xl overflow-hidden bg-transparent h-full',
           'text-ink-600',
@@ -958,7 +962,7 @@ export function ProfilePreview(props: {
       >
         {/* Phase 1: Dim overlay */}
         {isLoading && (
-          <div className="absolute inset-0 bg-canvas-100/[0.32] rounded-xl z-20 pointer-events-none" />
+          <div className="absolute inset-0 bg-canvas-100/32 rounded-xl z-20 pointer-events-none" />
         )}
         <Col
           className={clsx(
@@ -1044,7 +1048,7 @@ export function ProfilePreview(props: {
                     isStarred={hasStar}
                     refresh={refreshStars}
                     size={'h-4 w-4'}
-                    className="h-7 w-7 !rounded-lg !p-1 hover:border-primary-400 hover:bg-primary-50"
+                    className="h-7 w-7 rounded-lg! p-1! hover:border-primary-400 hover:bg-primary-50"
                   />
                 )}
                 {user && (
@@ -1053,7 +1057,7 @@ export function ProfilePreview(props: {
                       toUser={user}
                       profile={profile}
                       size={'h-4 w-4'}
-                      className={clsx('!p-1 w-7 h-7')}
+                      className={clsx('p-1! w-7 h-7')}
                       accentIfMessaged
                     />
                   </div>
@@ -1070,7 +1074,7 @@ export function ProfilePreview(props: {
               gutter down the middle. */}
           {config.detailRail ? (
             <Row className="gap-6">
-              <Col className={clsx('min-w-0 flex-[2]', config.gap)}>{textBlock}</Col>
+              <Col className={clsx('min-w-0 flex-2', config.gap)}>{textBlock}</Col>
               {/* Below lg the card is too narrow to split — the rail would squeeze both columns. */}
               <ProfileDetailRail profile={profile} className="hidden min-w-0 flex-1 lg:flex" />
             </Row>
@@ -1092,7 +1096,7 @@ export function ProfilePreview(props: {
           }}
         >
           <div
-            className="absolute -inset-[200%] animate-spin"
+            className="absolute inset-[-200%] animate-spin"
             style={{
               background: `conic-gradient(from 0deg, ${isDarkTheme ? '#1f1c17' : '#f3f0ea'}, ${isDarkTheme ? '#1f1c17' : '#f3f0ea'}, #C17F3E)`,
               animationDuration: '1s',

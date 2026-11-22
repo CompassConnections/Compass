@@ -40,12 +40,12 @@ export function StoreBadge(props: {store: AppStore; large?: boolean; className?:
         'ring-1 ring-ink-1000/10 dark:ring-canvas-0/20',
         'transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5',
         'shadow-[0_2px_6px_rgb(44_36_22/0.10)] hover:shadow-[0_10px_28px_-12px_rgb(44_36_22/0.55)]',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',
         large ? 'px-6 py-3.5' : 'px-5 py-3',
         className,
       )}
     >
-      <Icon className={clsx('flex-shrink-0', large ? 'h-8 w-8' : 'h-7 w-7')} aria-hidden />
+      <Icon className={clsx('shrink-0', large ? 'h-8 w-8' : 'h-7 w-7')} aria-hidden />
       <span className="flex flex-col text-left leading-none">
         <span className={clsx('opacity-80', large ? 'text-[11px]' : 'text-[10px]')}>
           {isIos

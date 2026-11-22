@@ -152,11 +152,11 @@ export function SelectUsers(props: {
               <Row
                 key={user.id}
                 className={
-                  'bg-canvas-50 border-canvas-200 items-center gap-1.5 rounded-full border py-1 pl-1 pr-2 shadow-sm'
+                  'bg-canvas-50 border-canvas-200 items-center gap-1.5 rounded-full border py-1 pl-1 pr-2 shadow-xs'
                 }
               >
                 <Avatar username={user.username} avatarUrl={user.avatarUrl} size={'xs'} noLink />
-                <span className={'text-ink-900 max-w-[10rem] truncate text-sm'}>{user.name}</span>
+                <span className={'text-ink-900 max-w-40 truncate text-sm'}>{user.name}</span>
                 <button
                   type="button"
                   aria-label={t('select_users.remove', 'Remove {name}', {name: user.name})}
@@ -191,7 +191,7 @@ export function SelectUsers(props: {
             placeholder={t('select_users.placeholder', 'Search users...')}
             // Same field as the conversation search on /messages: tall pill, canvas-50 fill,
             // shadow. One search affordance across the page and the picker it opens.
-            className={'w-full !rounded-full !px-5 text-base shadow-md !h-14'}
+            className={'w-full rounded-full! px-5! text-base shadow-md h-14!'}
             searchIcon
           />
           <div
@@ -230,7 +230,7 @@ export function SelectUsers(props: {
                     // seeing the thread in the list reads as the same object twice.
                     className={clsx(
                       'bg-canvas-50 border-canvas-200 flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all',
-                      i === activeRow && 'border-primary-300 bg-canvas-100 shadow-sm',
+                      i === activeRow && 'border-primary-300 bg-canvas-100 shadow-xs',
                     )}
                   >
                     <Avatar
@@ -238,7 +238,7 @@ export function SelectUsers(props: {
                       avatarUrl={user.avatarUrl}
                       size={'md'}
                       noLink
-                      className={'flex-shrink-0'}
+                      className={'shrink-0'}
                     />
                     <Col className={'min-w-0 flex-1'}>
                       {/* The e2e helper matches this node's text exactly, so the handle below it

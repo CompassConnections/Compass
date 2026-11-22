@@ -35,13 +35,13 @@ function SectionCard({icon: Icon, title, description, links}: SectionCardProps) 
       className="
         group relative overflow-hidden
         bg-canvas-50 border-[1.5px] border-canvas-200 rounded-2xl p-7
-        transition-all duration-[120ms] ease-in
+        transition-all duration-120 ease-in
         hover:shadow-[0_10px_30px_rgba(44,36,22,0.09)]
         hover:border-primary-500
       "
     >
       {/* Icon */}
-      <div className="w-11 h-11 rounded-xl bg-primary-100 border border-primary-200 flex items-center justify-center mb-5 flex-shrink-0">
+      <div className="w-11 h-11 rounded-xl bg-primary-100 border border-primary-200 flex items-center justify-center mb-5 shrink-0">
         <Icon className="w-5 h-5 text-primary-700" strokeWidth={1.8} />
       </div>
 
@@ -84,9 +84,7 @@ function SectionLabel({children}: {children: ReactNode}) {
 // ─── Divider ──────────────────────────────────────────────────────────────────
 
 function Divider() {
-  return (
-    <div className="h-px bg-gradient-to-r from-transparent via-canvas-200 to-transparent my-8" />
-  )
+  return <div className="h-px bg-linear-to-r from-transparent via-canvas-200 to-transparent my-8" />
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────

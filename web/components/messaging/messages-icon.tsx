@@ -70,7 +70,7 @@ export function PrivateMessagesIcon(props: {
   return (
     // Sized to the icon itself so the count badge can anchor to its top-right corner instead of
     // being centered on top of the envelope.
-    <Row className={clsx('relative w-fit flex-shrink-0', classes.filter(isMargin))}>
+    <Row className={clsx('relative w-fit shrink-0', classes.filter(isMargin))}>
       <Icon className={clsx(classes.filter((c) => !isMargin(c)))} />
       {privateUser && (
         <InternalUnseenMessagesBubble

@@ -23,7 +23,7 @@ type Answers = Pick<JobApplication, 'about' | 'plan' | 'rate' | 'availability'>
 
 const EMPTY: Answers = {about: '', plan: '', rate: '', availability: ''}
 
-const fieldClass = 'w-full !leading-normal py-3 text-ink-900 placeholder:text-ink-500'
+const fieldClass = 'w-full leading-normal! py-3 text-ink-900 placeholder:text-ink-500'
 
 function Field(props: {
   id: keyof Answers
@@ -155,7 +155,7 @@ export function ApplicationForm(props: {position: PositionId; positionTitle: str
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href="/register"
-            className="inline-flex items-center justify-center rounded-lg bg-cta px-4 py-2 font-semibold text-white transition-colors hover:bg-cta-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-50"
+            className="inline-flex items-center justify-center rounded-lg bg-cta px-4 py-2 font-semibold text-white transition-colors hover:bg-cta-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-50"
           >
             {t('careers.form.create_account', 'Create an account')}
           </Link>

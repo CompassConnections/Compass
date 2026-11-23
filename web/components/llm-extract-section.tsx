@@ -1,5 +1,6 @@
 import {useEditorState} from '@tiptap/react'
 import {isUrl} from 'common/parsing'
+import {fieldLabel} from 'web/components/widgets/form-field'
 import {useT} from 'web/lib/locale'
 
 import {BaseTextEditor} from './bio/editable-bio'
@@ -35,26 +36,20 @@ export function LLMExtractSection({
 
   return (
     <Col className={'gap-4'}>
-      <div className="">
-        {t(
-          'profile.llm.extract.description',
-          'Auto-fill your profile by dropping a link (Notion, Google Docs, personal website, etc.) or pasting your content directly.',
-        )}
+      <div className={fieldLabel}>
+        {t('profile.llm.extract.title', 'Paste a link or your text')}
       </div>
       <div className="guidance">
         {t(
-          'profile.llm.extract.guidance',
-          'Heads up: we use Google AI to extract your info. As we pay for the service, Google should not use this content to improve their models, but we never know. Prefer to keep things fully internal? Just fill the form manually, no AI involved.',
+          'profile.llm.extract.description',
+          'Auto-fill your profile by dropping a link (Notion, Google Docs, personal website, etc.) or pasting your content directly.',
         )}
       </div>
       <BaseTextEditor
         onEditor={(e) => {
           if (e) setParsingEditor(e)
         }}
-        placeholder={t(
-          'profile.llm.extract.placeholder',
-          'Insert a URL or paste your profile content here.',
-        )}
+        placeholder={t('profile.llm.extract.placeholder', 'https://…')}
       />
       {isExtracting && <ExtractionProgressBar />}
       <Button
@@ -65,10 +60,10 @@ export function LLMExtractSection({
         className="self-start"
       >
         {isExtracting
-          ? t('profile.llm.extract.button_extracting', 'Extracting Profile Data')
+          ? t('profile.llm.extract.button_extracting', 'Extracting profile data')
           : isUrl(parsingText)
-            ? t('profile.llm.extract.button_url', 'Extract Profile Data from URL')
-            : t('profile.llm.extract.button_text', 'Extract Profile Data from Text')}
+            ? t('profile.llm.extract.button_url', 'Extract profile data from URL')
+            : t('profile.llm.extract.button_text', 'Extract profile data from text')}
       </Button>
     </Col>
   )

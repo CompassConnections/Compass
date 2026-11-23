@@ -6,7 +6,6 @@ import Image from 'next/image'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
 import {Col} from 'web/components/layout/col'
-import {Row} from 'web/components/layout/row'
 import {fieldBox, fieldFocus, fieldHelp} from 'web/components/widgets/form-field'
 import {isVideo, uploadImage} from 'web/lib/firebase/storage'
 import {useT} from 'web/lib/locale'
@@ -99,29 +98,10 @@ export const AddPhotosWidget = (props: {
         className={'hidden'}
         disabled={uploadingImages}
       />
-      <Row className="flex-wrap gap-2">
-        <div className="relative" data-testid="profile-upload-photo">
-          {/* Dashed and captioned, matching the empty states elsewhere. A flat grey rectangle with a
-              64px plus in it read as a failed image rather than an invitation — and this is the most
-              valuable field on the form. `text-fg-subtle` was also an off-palette literal that does not
-              flip with the theme. */}
-          <label
-            className={cn(
-              'border-line text-fg-subtle hover:border-accent hover:text-accent-fg flex size-50 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border border-dashed transition-colors',
-              uploadingImages && 'opacity-50 cursor-not-allowed',
-            )}
-            htmlFor="photo-upload"
-          >
-            {uploadingImages ? (
-              <div className="border-accent size-10 animate-spin rounded-full border-b-2" />
-            ) : (
-              <>
-                <PlusIcon className="size-8" />
-                <span className="text-small">{t('profile.optional.add_photos', 'Add photos')}</span>
-              </>
-            )}
-          </label>
-        </div>
+      {/* Two to a row on a phone, where one fixed 200px tile per row left a third of the width empty
+          and made six photos a 3,000px scroll. Each tile is then as wide as its column. From `sm`
+          up the tiles are 200px and wrap. */}
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {urls.map((url, index) => {
           const isProfilePic = index === 0
           return (
@@ -160,7 +140,7 @@ export const AddPhotosWidget = (props: {
                       src={url}
                       width={80}
                       height={80}
-                      className="size-50 object-cover"
+                      className="aspect-square w-full object-cover sm:size-50"
                       autoPlay
                       muted
                       loop
@@ -172,7 +152,7 @@ export const AddPhotosWidget = (props: {
                       width={80}
                       height={80}
                       alt={`preview ${index}`}
-                      className="size-50 object-cover"
+                      className="aspect-square w-full object-cover sm:size-50"
                       draggable={false}
                     />
                   )}
@@ -180,7 +160,7 @@ export const AddPhotosWidget = (props: {
 
                 {isProfilePic && (
                   <CheckCircleIcon
-                    className="bg-surface absolute left-1 top-1 size-icon-lg rounded-full text-success-fg shadow-sm"
+                    className="bg-surface absolute left-1 top-1 size-icon-lg rounded-full text-fg shadow-sm"
                     title={t('add_photos.profile_picture_badge', 'This is your profile picture')}
                   />
                 )}
@@ -225,17 +205,42 @@ export const AddPhotosWidget = (props: {
                   setDescription(url, v)
                 }}
                 rows={3}
-                // The shared field box; smaller text because it captions a thumbnail, not a form row.
+                // The shared field box, at the field text size: 16px also stops iOS zooming the page on focus.
+                // (It was smaller text because it captions a thumbnail, not a form row.)
                 className={cn(
                   fieldBox,
                   fieldFocus,
-                  'placeholder:text-fg-subtle mt-2 w-50 resize-none overflow-y-auto px-3 py-2 text-small',
+                  'scrollbar-subtle text-body placeholder:text-fg-subtle mt-2 w-full resize-none sm:w-50 overflow-y-auto px-3 py-2',
                 )}
               />
             </div>
           )
         })}
-      </Row>
+        {/* After the photos, not before them: the first tile is the profile picture, and new photos
+            are appended, so the way to add one sits where the next one will land. */}
+        <div className="relative" data-testid="profile-upload-photo">
+          {/* Dashed and captioned, matching the empty states elsewhere. A flat grey rectangle with a
+              64px plus in it read as a failed image rather than an invitation — and this is the most
+              valuable field on the form. `text-fg-subtle` was also an off-palette literal that does not
+              flip with the theme. */}
+          <label
+            className={cn(
+              'border-fg-subtle text-fg-muted hover:border-line-strong hover:text-fg flex aspect-square w-full cursor-pointer flex-col sm:size-50 items-center justify-center gap-2 rounded-field border border-dashed transition-colors',
+              uploadingImages && 'opacity-50 cursor-not-allowed',
+            )}
+            htmlFor="photo-upload"
+          >
+            {uploadingImages ? (
+              <div className="border-accent size-10 animate-spin rounded-full border-b-2" />
+            ) : (
+              <>
+                <PlusIcon className="size-8" />
+                <span className="text-small">{t('profile.optional.add_photos', 'Add photos')}</span>
+              </>
+            )}
+          </label>
+        </div>
+      </div>
       {urls.length ? (
         <Col className={cn(fieldHelp, 'gap-1')}>
           <span>
@@ -243,7 +248,7 @@ export const AddPhotosWidget = (props: {
             {'. '}
             {t(
               'add_photos.profile_picture_center_face_hint',
-              'Make sure your face is centered in it, since this is what appears on your profile card',
+              'Make sure your face is centered in it, since it appears on your profile card',
             )}
           </span>
           {urls.length > 1 && (

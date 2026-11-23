@@ -59,7 +59,9 @@ export function BioTips({onClick}: {onClick?: () => void}) {
     <ShowMore
       labelClosed={t('profile.bio.tips', 'Tips')}
       labelOpen={t('profile.bio.hide_info', 'Hide info')}
-      className={'custom-link text-small prose prose-neutral dark:prose-invert'}
+      // `text-fg-muted!`: these are tips on how to answer, so they take the help-text colour. `prose`
+      // sets its own body colour (the primary one), which made the tips louder than the field's label.
+      className={'custom-link text-small text-fg-muted! prose prose-neutral dark:prose-invert'}
     >
       <p>
         {t(

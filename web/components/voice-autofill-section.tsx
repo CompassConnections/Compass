@@ -12,6 +12,7 @@ import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {AudioPlayer} from 'web/components/widgets/audio-player'
 import {ExtractionProgressBar} from 'web/components/widgets/extraction-progress-bar'
+import {fieldLabel} from 'web/components/widgets/form-field'
 import {useAudioRecorder} from 'web/hooks/use-audio-recorder'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -142,16 +143,11 @@ export function VoiceAutofillSection(props: {
 
   return (
     <Col className="gap-4">
-      <div>
-        {t(
-          'profile.voice.description',
-          'Rather talk than type? Record yourself for a few minutes and we will fill in your profile from what you say.',
-        )}
-      </div>
+      <div className={fieldLabel}>{t('profile.voice.title', 'Rather talk than type?')}</div>
       <div className="guidance">
         {t(
-          'profile.voice.guidance',
-          'Heads up: your recording is sent to OpenAI Whisper to be transcribed, and the transcript to Google AI to fill in the fields. We pay for both services, so neither should use your content to train their models, but we never know. Prefer to keep things fully internal? Just fill the form manually, no AI involved.',
+          'profile.voice.description',
+          'Record yourself for a few minutes and we will fill in your profile from what you say.',
         )}
       </div>
 
@@ -164,20 +160,20 @@ export function VoiceAutofillSection(props: {
             {/* A keyline, not a ringed card. These are talking points beside the mic, not a panel of
                 their own — and the page has no other boxes left to be consistent with. */}
             <div className="border-line flex-1 border-l pl-4">
-              <p className="text-fg text-small">
+              <p className="text-fg-muted text-small">
                 {t('profile.voice.prompts.title', 'Talk freely, or use these as a starting point:')}
               </p>
-              <ul className="mt-2 space-y-1 text-small text-fg-muted">
+              <ul className="mt-2 space-y-1 text-small text-fg">
                 {talkingPoints.map((point) => (
                   <li key={point} className="flex gap-2">
-                    <span aria-hidden className="text-accent-fg">
+                    <span aria-hidden className="text-fg-subtle">
                       •
                     </span>
                     <span>{point}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-caption text-fg-muted">
+              <p className="mt-3 text-small text-fg-muted">
                 {t(
                   'profile.voice.prompts.footer',
                   'No need to be polished: we clean up the ums and false starts. Skip anything you would rather not share.',

@@ -85,10 +85,7 @@ export const BirthDateInput = (props: {
           className="mb-0!"
           text={t(
             'profile.optional.birth_year.why',
-            'We ask for the year rather than your full date of birth: an exact birth date is a ' +
-              'piece of ID, and we take ID data privacy seriously. We count your age from mid-year instead, ' +
-              'so the age shown on your profile can be a year out for at most six months around ' +
-              'your birthday.',
+            'We ask for the year rather than your full date of birth as we take data privacy seriously. This means the age shown on your profile can be a year out around your birthday.',
           )}
         />
         {/* Who sees the age this produces. Renders nothing outside the profile form's provider. */}

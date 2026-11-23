@@ -1,10 +1,8 @@
 import Link from 'next/link'
-import {buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
-import {Row} from 'web/components/layout/row'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
-import {screenTitle} from 'web/components/widgets/headings'
+import {screenTitle, sectionTitle} from 'web/components/widgets/headings'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -28,7 +26,9 @@ export default function SecurityPage() {
         {/* `/security` is where members guess "safety" lives, so the cross-link goes above the fold
             rather than in a footer — this page is for vulnerability reports and is no use to someone
             worried about the person they are talking to. */}
-        <div className="rounded-card border border-line bg-surface px-4 py-3 text-small text-fg-muted">
+        {/* Set as a quote (the accent rule `MarkdownBody` gives a blockquote) rather than a bordered
+            card: it is an aside to the reader, and a box above the intro outweighed the page. */}
+        <aside className="border-l-2 border-accent pl-4 italic text-fg-muted">
           {t(
             'security.member_safety_prefix',
             'Looking for advice on scams, fake profiles or meeting someone safely? That is the ',
@@ -38,7 +38,7 @@ export default function SecurityPage() {
             'security.member_safety_suffix',
             '. This page is for reporting vulnerabilities in the platform itself.',
           )}
-        </div>
+        </aside>
         <p className="text-fg-muted">
           {t(
             'security.intro',
@@ -47,7 +47,7 @@ export default function SecurityPage() {
         </p>
 
         <section className="space-y-2">
-          <h2 className="text-lead font-semibold">{t('security.how.title', 'How to report')}</h2>
+          <h2 className={sectionTitle}>{t('security.how.title', 'How to report')}</h2>
           <p>
             {t(
               'security.how.text',
@@ -68,9 +68,7 @@ export default function SecurityPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lead font-semibold">
-            {t('security.include.title', 'What to include')}
-          </h2>
+          <h2 className={sectionTitle}>{t('security.include.title', 'What to include')}</h2>
           <p>
             {t(
               'security.include.text',
@@ -100,9 +98,7 @@ export default function SecurityPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lead font-semibold">
-            {t('security.response.title', 'Our response')}
-          </h2>
+          <h2 className={sectionTitle}>{t('security.response.title', 'Our response')}</h2>
           <p>
             {t(
               'security.response.text',
@@ -112,25 +108,13 @@ export default function SecurityPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lead font-semibold">{t('security.scope.title', 'Out of scope')}</h2>
+          <h2 className={sectionTitle}>{t('security.scope.title', 'Out of scope')}</h2>
           <p>
             {t(
               'security.scope.text',
               'Please avoid tests that could degrade service for other users (e.g., denial of service) or that involve accessing another user’s data without explicit permission.',
             )}
           </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-lead font-semibold">{t('security.contact.title', 'Get in touch')}</h2>
-          <Row className="flex-wrap gap-3">
-            <Link href="/contact" className={buttonClass('md', 'secondary')}>
-              {t('security.contact.form', 'Contact form')}
-            </Link>
-            <a href={mailto} className={buttonClass('md', 'secondary')}>
-              {t('security.contact.email_button', 'Email')} {email}
-            </a>
-          </Row>
         </section>
       </Col>
     </PageBase>

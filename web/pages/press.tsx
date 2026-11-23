@@ -11,12 +11,11 @@ import {
 import {defaultLocale, githubRepo, supportEmail} from 'common/constants'
 import Link from 'next/link'
 import {ComponentType, ReactNode, SVGProps, useMemo, useState} from 'react'
-import {SectionLabel} from 'web/components/about/section'
 import {buttonClass} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
 import {OutletId, OutletLogo, OUTLETS, PressLogos} from 'web/components/press/press-logos'
 import {SEO} from 'web/components/SEO'
-import {pageTitle} from 'web/components/widgets/headings'
+import {itemTitle, pageTitle, sectionTitle} from 'web/components/widgets/headings'
 import {Reveal} from 'web/components/widgets/reveal'
 import {eyebrow, Section, surface, surfaceHover} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
@@ -401,7 +400,7 @@ function Boilerplate() {
 
   const text = t(
     'press.boilerplate.text',
-    'Compass (compassmeet.com) is a free, open-source directory for finding people who share your values and intentions: friends, partners or collaborators. Instead of swiping through an algorithmic feed, members read and search every profile: by interests, religion, politics, or a single keyword. There are no ads, no subscriptions and no venture capital. Compass is built by volunteers, funded by donations, and governed by its members under a public constitution. It was started in Belgium by engineer Martin Braquet.',
+    'Compass (compassmeet.com) is a free, open-source directory for people looking for friends or a life partner who share their values. There is no feed and no swiping. Members write a profile in their own words and search the others with tens of filters and keywords. A first message has to be several sentences long and say something about the profile it answers. Compass has no ads, no subscriptions and no venture capital. Volunteers build it and donations pay for it. Martin Braquet, an engineer, started it in Belgium.',
   )
 
   const onCopy = () => {
@@ -414,11 +413,11 @@ function Boilerplate() {
     <div className={cn(surface, 'p-6 sm:p-8')}>
       <div className="lg:flex lg:items-start lg:justify-between lg:gap-10">
         <div className="min-w-0">
-          <p className={cn(eyebrow, 'mb-3 text-accent-fg')}>
-            {t('press.boilerplate.eyebrow', 'Boilerplate')}
-          </p>
-          <h3 className="mt-0 mb-4 max-w-2xl font-heading text-title font-bold leading-[1.2] tracking-tight text-fg text-balance">
-            {t('press.boilerplate.title', 'Use this, word for word.')}
+          {/* No eyebrow over it: "Boilerplate" is newsroom jargon, and a label above a heading is on
+              the guidelines' list (docs/ui-guidelines.md §2, §7). The heading is the shared
+              `itemTitle`, one level under the section's "Media kit". */}
+          <h3 className={cn(itemTitle, 'mt-0 mb-4 max-w-2xl text-balance')}>
+            {t('press.boilerplate.title', 'Copy as it is')}
           </h3>
           {/* `max-w-xl`, not `2xl`: a slightly narrower measure both reads better and makes the copy
               column roughly as tall as the facts panel beside it, which otherwise leaves a block of dead
@@ -436,7 +435,7 @@ function Boilerplate() {
             )}
             {copied
               ? t('press.boilerplate.copied', 'Copied!')
-              : t('press.boilerplate.copy', 'Copy boilerplate')}
+              : t('press.boilerplate.copy', 'Copy text')}
           </button>
         </div>
         <FastFacts />
@@ -464,7 +463,7 @@ function FastFacts() {
     {label: t('press.facts.based', 'Based'), value: t('press.facts.based_value', 'Belgium')},
     {
       label: t('press.facts.price', 'Price'),
-      value: t('press.facts.price_value', 'Free: no ads, no subscriptions'),
+      value: t('press.facts.price_value', 'Free'),
     },
     {
       label: t('press.facts.platforms', 'Platforms'),
@@ -504,7 +503,8 @@ function FastFacts() {
 
   return (
     <div className="mt-8 rounded-card bg-page p-5 ring-1 ring-line sm:p-6 lg:mt-0 lg:w-80 lg:shrink-0">
-      <p className={cn(eyebrow, 'mb-1 text-fg-muted')}>{t('press.facts.title', 'Fast facts')}</p>
+      {/* A heading in sentence case, not an uppercase eyebrow (docs/ui-guidelines.md §2). */}
+      <h3 className={cn(itemTitle, 'mt-0 mb-1')}>{t('press.facts.title', 'Fast facts')}</h3>
       <dl className="m-0 divide-y divide-line">
         {facts.map((f) => (
           <div key={f.label} className="flex items-baseline gap-4 py-2.5">
@@ -538,7 +538,7 @@ function KitCard({
       <div className="mb-5 flex size-11 shrink-0 items-center justify-center rounded-card bg-accent-soft ring-1 ring-accent/30">
         <Icon className="size-icon text-accent-fg" strokeWidth={1.8} />
       </div>
-      <h3 className="mt-0 mb-2.5 font-bold text-fg">{title}</h3>
+      <h3 className={cn(itemTitle, 'mt-0 mb-2.5')}>{title}</h3>
       <p className="mb-6 text-small leading-relaxed text-fg-muted">{text}</p>
       {/* Same hierarchy as the about page: one filled CTA per group, everything else outlined, so the
           two cards don't shout at each other. */}
@@ -598,7 +598,11 @@ export default function PressPage() {
             medium, where a reader is deciding whether to click. */}
         {items.length > 0 && (
           <Section>
-            <SectionLabel>{t('press.coverage.label', 'Coverage')}</SectionLabel>
+            {/* A plain `sectionTitle`, as on the help and legal pages. It was the about page's
+                `SectionLabel`, an uppercase eyebrow with a trailing rule (docs/ui-guidelines.md §2, §7). */}
+            <h2 className={cn(sectionTitle, 'mt-0 mb-5')}>
+              {t('press.coverage.label', 'Coverage')}
+            </h2>
 
             <Reveal>
               <FeaturedItem item={featured} />
@@ -630,7 +634,7 @@ export default function PressPage() {
             article — the overwhelming majority here — met a logo download before a single story. The
             people who want a media kit are a small, motivated minority and will scroll for it. */}
         <Section>
-          <SectionLabel>{t('press.media_kit', 'Media Kit')}</SectionLabel>
+          <h2 className={cn(sectionTitle, 'mt-0 mb-5')}>{t('press.media_kit', 'Media kit')}</h2>
 
           <Reveal>
             <Boilerplate />
@@ -640,12 +644,12 @@ export default function PressPage() {
             <Reveal>
               <KitCard
                 icon={ArrowDownTrayIcon}
-                title={t('press.brand_assets', 'Brand Assets')}
+                title={t('press.brand_assets', 'Brand assets')}
                 text={t(
                   'press.brand_assets_description',
                   'Download our logo and brand guidelines.',
                 )}
-                buttonLabel={t('press.download_assets', 'Download Assets')}
+                buttonLabel={t('press.download_assets', 'Download assets')}
                 buttonUrl="https://github.com/CompassConnections/assets/archive/refs/heads/main.zip"
                 primary
               />
@@ -653,12 +657,12 @@ export default function PressPage() {
             <Reveal delay={70}>
               <KitCard
                 icon={EnvelopeIcon}
-                title={t('press.contact', 'Press Contact')}
+                title={t('press.contact', 'Press contact')}
                 text={t(
                   'press.contact_description',
                   'For press inquiries, please contact our team.',
                 )}
-                buttonLabel={t('press.contact_us', 'Contact Us')}
+                buttonLabel={t('press.contact_us', 'Contact us')}
                 buttonUrl={`mailto:${supportEmail}`}
               />
             </Reveal>

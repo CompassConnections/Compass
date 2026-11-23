@@ -30,10 +30,13 @@ export function TwoWayToggle(props: {
       <label
         className={cn(
           'group relative flex w-full cursor-pointer select-none items-center justify-between gap-3 rounded-field border px-3.5 py-2.5 text-small transition-all duration-150',
-          'has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-1 has-focus-visible:ring-offset-surface',
+          // One solid edge for keyboard focus (no offset, which drew a second ring), in the focus colour.
+          'has-focus-visible:border-focus has-focus-visible:ring-1 has-focus-visible:ring-focus',
           checked
-            ? 'border-primary bg-primary/10 text-accent-fg'
-            : 'border-line bg-surface text-fg-muted hover:border-accent hover:text-accent-fg',
+            ? // "On" is the ink colour: ink edge and ink label. It was the gold-brown accent on a grey
+              // fill, which read as disabled and left the description under 4.5:1.
+              'border-primary bg-primary/10 text-fg'
+            : 'border-line bg-surface text-fg-muted hover:border-fg-subtle hover:text-fg',
         )}
       >
         <input
@@ -45,7 +48,7 @@ export function TwoWayToggle(props: {
         />
         <Col className="gap-0.5">
           <span className="font-medium">{t('filter.two_way.title', 'Two-way search')}</span>
-          <span className={cn('text-caption', checked ? 'text-accent-fg/80' : 'text-fg-subtle')}>
+          <span className="text-caption text-fg-muted">
             {t(
               'filter.two_way.description',
               'Only show people who are looking for someone like you',

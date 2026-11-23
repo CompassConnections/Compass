@@ -2,14 +2,12 @@ import {GENDERS} from 'common/choices'
 import {FilterFields} from 'common/filters'
 import {DEFAULT_GENDERS, Gender, TRANS_GENDERS} from 'common/gender'
 import {Profile} from 'common/profiles/profile'
+import {invert} from 'lodash'
 import {useState} from 'react'
-import {Row} from 'web/components/layout/row'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
-
-import GenderIcon from '../gender-icon'
 
 export function GenderFilterText(props: {gender: Gender[] | undefined; highlightedClass?: string}) {
   const {gender, highlightedClass} = props
@@ -17,22 +15,21 @@ export function GenderFilterText(props: {gender: Gender[] | undefined; highlight
   const t = useT()
   if (!gender || gender.length < 1) {
     return (
-      <span className={cn('text-semibold', highlightedClass)}>
+      <span className={cn('font-semibold', highlightedClass)}>
         {t('filter.gender.any', 'Gender')}
       </span>
     )
   }
+  // Words, at every width. This used to be the gender symbols, with the word "genders" after them
+  // only from `sm` up: on a phone an active section read as three glyphs and nothing else. One or
+  // two genders are named; more than that is a count, which is what fits beside the section's name.
+  const englishNames = invert(GENDERS)
   return (
-    <Row className="items-center gap-0.5 font-semibold">
-      {gender.map((g) => {
-        return <GenderIcon key={g} gender={g} className={cn('size-icon-sm')} hasColor />
-      })}{' '}
-      <span className="hidden sm:inline">
-        {gender.length > 1
-          ? t('filter.gender.genders', 'genders')
-          : t('filter.gender.gender', 'gender')}
-      </span>
-    </Row>
+    <span className={cn('font-semibold', highlightedClass)}>
+      {gender.length > 2
+        ? t('filter.n_selected', '{count} selected', {count: String(gender.length)})
+        : gender.map((g) => t(`profile.gender.${g}`, englishNames[g] ?? g)).join(', ')}
+    </span>
   )
 }
 

@@ -26,7 +26,7 @@ export function CannabisFilterText(props: {
     return (
       <span>
         <span className={cn('font-semibold', highlightedClass)}>
-          {t('filter.multiple', 'Multiple')}
+          {t('filter.n_selected', '{count} selected', {count: String(length)})}
         </span>
       </span>
     )

@@ -28,8 +28,10 @@ export function LocationFilterText(props: {
   country?: string | null
   highlightedClass?: string
   labelPrefix?: string
+  /** Leave the section's name out: the section header shows it beside this, in every state. */
+  valueOnly?: boolean
 }) {
-  const {location, radius, country, highlightedClass, labelPrefix} = props
+  const {location, radius, country, highlightedClass, labelPrefix, valueOnly} = props
   const {measurementSystem} = useMeasurementSystem()
 
   const t = useT()
@@ -43,6 +45,19 @@ export function LocationFilterText(props: {
       <span className={highlightedClass}>{country}</span>
     </>
   ) : null
+
+  if (valueOnly) {
+    if (!location) return <span className={highlightedClass}>{country}</span>
+    return (
+      <span>
+        <span className={cn(highlightedClass)}>
+          {formatDistance(radius, measurementSystem, 10)}
+        </span>{' '}
+        {t('filter.near', 'near')} <span className={highlightedClass}>{location.name}</span>
+        {country ? `, ${country}` : null}
+      </span>
+    )
+  }
 
   if (!location) {
     return (
@@ -205,9 +220,11 @@ function CountrySelect(props: CountryFilterProps) {
       parentClassName="w-full"
       // Same pill as the city search `Input` right under it, so the two read as one field group.
       triggerClassName={cn(
-        'text-fg-muted bg-surface h-12 w-full rounded-card border border-line px-4 md:text-small',
-        'transition-all duration-150 hover:border-accent',
-        'data-open:border-accent data-open:ring-2 data-open:ring-focus/25',
+        'text-fg text-body bg-surface h-12 w-full rounded-control border border-line px-4',
+        // Hover darkens the edge and open takes it to the focus colour, like every field. It was a
+        // gold hover and a translucent ring.
+        'transition-all duration-150 hover:border-fg-subtle',
+        'data-open:border-focus data-open:ring-1 data-open:ring-focus',
       )}
       panelClassName="bg-surface w-full rounded-card border border-line shadow-overlay"
     />

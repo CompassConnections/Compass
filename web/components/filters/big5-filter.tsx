@@ -54,7 +54,7 @@ export function Big5FilterText(props: {filters: Partial<FilterFields>; highlight
 
   return (
     <span className={cn('font-semibold', highlightedClass)}>
-      {t('filter.big5.custom', 'Custom Big 5')}
+      {t('filter.big5.custom_value', 'Custom')}
     </span>
   )
 }

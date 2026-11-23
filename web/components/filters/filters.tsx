@@ -226,7 +226,10 @@ function SelectedFiltersSummary(props: {
       )}
       {/* Count and reset on one line that never wraps: the column is 24rem at most, and three
           controls abreast folded every one of them onto two lines. */}
-      <Row className="items-center justify-between gap-3">
+      {/* It may wrap after all: at 1280px the rail is about 240px, not 24rem, and "Reset filters" was
+          cut off by its right edge and gave the panel a sideways scrollbar. Each of the two stays on
+          one line; the button drops under the count when they do not both fit. */}
+      <Row className="flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <span className="whitespace-nowrap text-small text-fg-muted">
           <span className="font-semibold text-fg">{filterCount}</span>{' '}
           {filterCount === 1
@@ -239,12 +242,18 @@ function SelectedFiltersSummary(props: {
         {selectedFilters.map((filter, idx) => (
           <Row
             key={idx}
-            className="items-center gap-1 text-accent-fg pl-3 pr-2 py-1 rounded-full text-small bg-page border border-line"
+            // One line, always: a pill cannot hold a second one, and a long value ("Desire for
+            // kids: ...") used to wrap to three inside `rounded-full`. The full text is in the title.
+            // Ink label like every other outlined control; it was the accent, on six chips at once.
+            className="max-w-full min-w-0 items-center min-h-9 gap-0.5 text-fg pl-3.5 pr-1 rounded-full text-small bg-page border border-line"
           >
-            <span>{filter.label}</span>
+            <span className="truncate" title={filter.label}>
+              {filter.label}
+            </span>
             <button
               onClick={filter.onClear}
-              className="hover:text-fg-subtle dark:hover:text-fg-inverse"
+              aria-label={t('filter.remove', 'Remove filter: {label}', {label: filter.label})}
+              className="text-fg-muted hover:text-fg hover:bg-surface-sunken focus-visible:ring-focus shrink-0 rounded-full p-2 outline-hidden transition-colors focus-visible:ring-2"
             >
               <XMarkIcon className="size-icon-xs" />
             </button>
@@ -363,6 +372,7 @@ function Filters(props: {
       {/* CONNECTION - Always visible */}
       <FilterSection
         title={t('profile.seeking', 'Seeking')}
+        label={t('filter.relationship.any_connection', 'Connection')}
         openFilter={openFilter}
         setOpenFilter={setOpenFilter}
         isActive={hasAny(filters.pref_relation_styles)}
@@ -382,6 +392,7 @@ function Filters(props: {
       {/* AGE RANGE - Always visible */}
       <FilterSection
         title={t('profile.optional.age', 'Age')}
+        label={t('filter.age.any', 'Age')}
         openFilter={openFilter}
         setOpenFilter={setOpenFilter}
         childrenClassName={'pb-6'}
@@ -400,10 +411,12 @@ function Filters(props: {
       {/* GENDER - Always visible */}
       <FilterSection
         title={t('profile.optional.gender', 'Gender')}
+        label={t('filter.gender.any', 'Gender')}
         openFilter={openFilter}
         setOpenFilter={setOpenFilter}
-        // An active section shows its selection in place of its title, and gender's selection is
-        // icons only — so there is no text to target once anything is picked. The marketing capture
+        // An active section used to show its selection in place of its title, and gender's selection
+        // was icons only — so there was no text to target once anything was picked. (The name now
+        // stays in every state; the test id is kept for the capture script.) The marketing capture
         // (media-creator/scripts/capture-search.mjs) opens this section by test id for that reason.
         testId="gender"
         isActive={hasAny(filters.genders)}
@@ -420,11 +433,13 @@ function Filters(props: {
       {/* LOCATION - Always visible */}
       <FilterSection
         title={t('profile.optional.location', 'Living')}
+        label={t('filter.location', 'Location')}
         openFilter={openFilter}
         setOpenFilter={setOpenFilter}
         isActive={!!locationFilterProps.location || !!filters.country}
         selection={
           <LocationFilterText
+            valueOnly
             location={locationFilterProps.location}
             radius={locationFilterProps.radius}
             country={filters.country}
@@ -450,6 +465,7 @@ function Filters(props: {
           {/* Relationship Status */}
           <FilterSection
             title={t('profile.optional.relationship_status', 'Status')}
+            label={t('filter.any', 'Status')}
             openFilter={openFilter}
             setOpenFilter={setOpenFilter}
             isActive={hasAny(filters.relationship_status || undefined)}
@@ -471,6 +487,7 @@ function Filters(props: {
           {/* Romantic Style */}
           <FilterSection
             title={t('profile.romantic.style', 'Style')}
+            label={t('filter.any_relationship', 'Relationship style')}
             openFilter={openFilter}
             setOpenFilter={setOpenFilter}
             isActive={hasAny(filters.pref_romantic_styles || undefined)}
@@ -491,6 +508,7 @@ function Filters(props: {
           {/* Wants Kids */}
           <FilterSection
             title={t('filter.wants_kids.wants_kids', 'Wants kids')}
+            label={t('filter.label.wants_kids_range', 'Desire for kids')}
             openFilter={openFilter}
             setOpenFilter={setOpenFilter}
             childrenClassName={'pb-6'}
@@ -525,6 +543,7 @@ function Filters(props: {
       >
         <FilterSection
           title={t('profile.optional.education_level', 'Education')}
+          label={t('filter.any_education', 'Education')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.education_levels)}
@@ -542,6 +561,7 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.work', 'Work')}
+          label={t('filter.any_work', 'Work')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.work || undefined)}
@@ -560,11 +580,13 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.raised_in', 'Grew up')}
+          label={t('filter.raised_in', 'Grew up')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={!!raisedInLocationFilterProps.location}
           selection={
             <LocationFilterText
+              valueOnly
               location={raisedInLocationFilterProps.location}
               radius={raisedInLocationFilterProps.radius}
               labelPrefix={t('filter.raised_in', 'Grew up')}
@@ -583,6 +605,7 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.languages', 'Languages')}
+          label={t('filter.any_language', 'Language')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.languages || undefined)}
@@ -602,6 +625,7 @@ function Filters(props: {
         {includeRelationshipFilters && (
           <FilterSection
             title={t('profile.optional.orientation', 'Orientation')}
+            label={t('filter.any_orientation', 'Orientation')}
             openFilter={openFilter}
             setOpenFilter={setOpenFilter}
             isActive={hasAny((filters as any).orientation || undefined)}
@@ -624,6 +648,7 @@ function Filters(props: {
         {includeRelationshipFilters && (
           <FilterSection
             title={t('profile.optional.has_kids', 'Has kids')}
+            label={t('filter.label.has_kids', 'Kids')}
             openFilter={openFilter}
             setOpenFilter={setOpenFilter}
             isActive={filters.has_kids != null && filters.has_kids !== -1}
@@ -652,6 +677,7 @@ function Filters(props: {
       >
         <FilterSection
           title={t('profile.optional.interests', 'Interests')}
+          label={t('filter.any_interests', 'Interests')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.interests || undefined)}
@@ -670,6 +696,7 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.diet', 'Diet')}
+          label={t('filter.any_diet', 'Diet')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.diet || undefined)}
@@ -687,6 +714,7 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.exercise', 'Exercise')}
+          label={t('filter.any_exercise', 'Exercise')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.exercise || undefined)}
@@ -697,6 +725,7 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.drinks_per_month', 'Drinks')}
+          label={t('filter.any_drinks', 'Drinks')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={(() => {
@@ -726,6 +755,7 @@ function Filters(props: {
         <FilterSection
           testId="lifestyle-smoker"
           title={t('profile.optional.is_smoker', 'Smoker')}
+          label={t('filter.tobacco', 'Tobacco')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={filters.is_smoker != null}
@@ -741,6 +771,7 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.psychedelics', 'Psychedelics')}
+          label={t('filter.any_psychedelics', 'Psychedelics')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.psychedelics || undefined)}
@@ -758,6 +789,7 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.cannabis', 'Cannabis')}
+          label={t('filter.any_cannabis', 'Cannabis')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.cannabis || undefined)}
@@ -776,13 +808,14 @@ function Filters(props: {
 
       {/* Values & Beliefs Group */}
       <FilterGroup
-        title={t('filter.group.values', 'Values & Beliefs')}
+        title={t('filter.group.values', 'Values & beliefs')}
         openGroup={openGroup}
         setOpenGroup={setOpenGroup}
         // icon={<RiScales3Line className="h-4 w-4" />}
       >
         <FilterSection
           title={t('profile.optional.politics', 'Politics')}
+          label={t('filter.any_politics', 'Politics')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.political_beliefs || undefined)}
@@ -800,6 +833,7 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.religion', 'Religion')}
+          label={t('filter.any_religion', 'Religion')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.religion || undefined)}
@@ -817,6 +851,7 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.causes', 'Causes')}
+          label={t('filter.any_causes', 'Causes')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny(filters.causes || undefined)}
@@ -845,6 +880,7 @@ function Filters(props: {
             works, and matters just as much for friendship and collaboration as for dating. */}
         <FilterSection
           title={t('profile.optional.neurotype', 'Neurotype')}
+          label={t('filter.any_neurotype', 'Neurotype')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAny((filters as any).neurotype || undefined)}
@@ -878,6 +914,7 @@ function Filters(props: {
 
         <FilterSection
           title={t('profile.optional.big5', 'Big Five')}
+          label={t('filter.big5.any', 'Big 5')}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           isActive={hasAnyBig5Filter(filters)}
@@ -922,6 +959,7 @@ function Filters(props: {
         {/* LAST ACTIVE */}
         <FilterSection
           title={t('filter.last_active.title', 'Last active')}
+          label={t('filter.last_active.label', 'Last active')}
           testId="advanced-active"
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
@@ -943,11 +981,8 @@ function Filters(props: {
           setOpenFilter={setOpenFilter}
           isActive={!!filters.hasPhoto}
           selection={
-            <span>
-              {filters.hasPhoto
-                ? t('filter.has_photo', 'Has photos')
-                : t('filter.has_photo.photos', 'Photos')}
-            </span>
+            // The section is already named "Has photos"; its value is just yes.
+            <span>{t('common.yes', 'Yes')}</span>
           }
         >
           <HasPhotoFilter filters={filters} updateFilter={updateFilter} />
@@ -979,8 +1014,14 @@ function Filters(props: {
   )
 }
 
+// A section's `title` is its identity (which one is open); its `label` is the short name shown in the
+// header. The labels are the `filter.*` strings, written for this narrow rail: the profile form's
+// names for the same fields run long in German ("Ort, an dem ich aufgewachsen bin").
 export function FilterSection(props: {
+  /** Identifies the section (which one is open). Also its visible name, unless `label` is given. */
   title: string
+  /** The name shown in the header, when it differs from `title`. */
+  label?: string
   children: ReactNode
   openFilter: string | undefined
   setOpenFilter: (openFilter: string | undefined) => void
@@ -988,6 +1029,7 @@ export function FilterSection(props: {
   className?: string
   childrenClassName?: string
   icon?: ReactNode
+  /** What is currently chosen. Shown beside the name while the section is active. */
   selection?: ReactNode
   showNewBadge?: boolean
   newBadgeClassName?: string
@@ -995,6 +1037,7 @@ export function FilterSection(props: {
 }) {
   const {
     title,
+    label,
     children,
     openFilter,
     setOpenFilter,
@@ -1012,38 +1055,59 @@ export function FilterSection(props: {
   // a border and a primary accent, so the rail shows at a glance where the user has actually
   // narrowed something. Previously every row was the same weight and colour, which is what made
   // the panel look washed out.
+  //
+  // Since then: the name stays put and the value sits beside it. The header used to show the value
+  // *instead of* the name once a filter was set, so the relationship section read "Multiple" and
+  // gender three symbols, with nothing saying what they were. And "active" is now the ink colour (a
+  // bold name with its value next to it), not a gold edge, gold tint and gold label: gold on three
+  // stacked sections was the accent used as a tint, and a third look for "on" in one panel.
   return (
     <Col
       className={cn(
         'rounded-card border transition-colors duration-150',
-        isOpen
-          ? 'border-accent/30 bg-surface'
-          : isActive
-            ? 'border-accent/70 bg-accent-soft/40'
-            : 'border-transparent hover:bg-surface/60',
+        isOpen ? 'border-line bg-surface' : 'border-transparent hover:bg-surface-sunken/60',
         className,
       )}
       data-testid={testId}
     >
       <button
         className={cn(
-          'flex w-full flex-row items-center justify-between px-3.5 relative',
-          isOpen || isActive ? 'text-accent-fg' : 'text-fg-muted hover:text-fg',
+          'relative flex w-full flex-row items-center justify-between gap-3 rounded-card px-3.5 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
+          isOpen || isActive ? 'text-fg' : 'text-fg-muted hover:text-fg',
           isOpen ? 'pt-3 pb-1.5' : 'py-3',
         )}
+        aria-expanded={isOpen}
         onClick={() => (isOpen ? setOpenFilter(undefined) : setOpenFilter(title))}
       >
         {showNewBadge && <NewBadge classes={newBadgeClassName} />}
-        <Row className={cn('items-center gap-2', (isActive || isOpen) && 'font-semibold')}>
-          {icon}
-          {selection}
-        </Row>
-        <ChevronDownIcon
+        {/* The name never shrinks: when name and value do not both fit (the 240px desktop rail, a
+            German label), only the value is cut. */}
+        <Row
           className={cn(
-            'size-icon-sm shrink-0 transition-transform duration-200',
-            isOpen ? 'rotate-180 text-accent-fg' : 'text-fg-subtle',
+            'shrink-0 items-center gap-2 whitespace-nowrap',
+            (isActive || isOpen) && 'font-semibold',
           )}
-        />
+        >
+          {icon}
+          <span>{label ?? title}</span>
+        </Row>
+        <Row className="min-w-0 items-center gap-2">
+          {isActive && (
+            // One line, quieter than the name, and never bold whatever the value component asks for.
+            <span
+              className="text-fg-muted min-w-0 truncate text-right font-normal [&_*]:font-normal!"
+              data-testid="filter-section-value"
+            >
+              {selection}
+            </span>
+          )}
+          <ChevronDownIcon
+            className={cn(
+              'size-icon-sm shrink-0 transition-transform duration-200',
+              isOpen ? 'rotate-180 text-fg' : 'text-fg-subtle',
+            )}
+          />
+        </Row>
       </button>
       {isOpen && <div className={cn('px-3.5 pb-3 pt-1', childrenClassName)}>{children}</div>}
     </Col>
@@ -1067,10 +1131,12 @@ function FilterGroup(props: {
     <Col>
       <button
         className={cn(
-          'flex w-full flex-row items-center justify-between rounded-card px-3.5 py-3 transition-all duration-150',
+          'flex w-full flex-row items-center justify-between rounded-card px-3.5 py-3 outline-hidden transition-all duration-150 focus-visible:ring-2 focus-visible:ring-focus',
           isOpen
-            ? 'bg-accent-soft/70 text-accent-fg font-semibold'
-            : 'text-fg-muted hover:bg-surface/60 hover:text-fg',
+            ? // Ink, like an open section: the group's name in bold on the sunken grey. It was a gold
+              // tint with a gold label.
+              'bg-surface-sunken text-fg font-semibold'
+            : 'text-fg-muted hover:bg-surface-sunken/60 hover:text-fg',
         )}
         onClick={() => (isOpen ? setOpenGroup(undefined) : setOpenGroup(title))}
       >
@@ -1081,12 +1147,12 @@ function FilterGroup(props: {
         <ChevronDownIcon
           className={cn(
             'size-icon-sm shrink-0 transition-transform duration-200',
-            isOpen ? 'rotate-180 text-accent-fg' : 'text-fg-subtle',
+            isOpen ? 'rotate-180 text-fg' : 'text-fg-subtle',
           )}
         />
       </button>
       {isOpen && (
-        <div className="mt-1 ml-3.5 flex flex-col gap-1 border-l-2 border-accent/30 pl-2.5">
+        <div className="mt-1 ml-3.5 flex flex-col gap-1 border-l-2 border-line pl-2.5">
           {children}
         </div>
       )}

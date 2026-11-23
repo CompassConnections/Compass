@@ -14,6 +14,7 @@ import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/
 import {Row} from 'web/components/layout/row'
 import {Avatar} from 'web/components/widgets/avatar'
 import {ConfirmModal} from 'web/components/widgets/confirm-modal'
+import {CustomizeableDropdown} from 'web/components/widgets/customizeable-dropdown'
 import {BookmarkedSearchesType} from 'web/hooks/use-bookmarked-searches'
 import {useChoicesContext, useEnsureChoiceLabels} from 'web/hooks/use-choices'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
@@ -38,6 +39,8 @@ export function BookmarkSearchButton(props: {
     filters: Partial<FilterFields>,
     location: {location?: OriginLocation | null; radius?: number} | null,
   ) => void
+  /** For the trigger button only; the dialog is unaffected (it can still be opened from outside). */
+  className?: string
 }) {
   const {
     bookmarkedSearches,
@@ -46,6 +49,7 @@ export function BookmarkSearchButton(props: {
     setOpen,
     applySavedSearch,
     editSavedSearch,
+    className,
   } = props
   const user = useUser()
 
@@ -57,10 +61,10 @@ export function BookmarkSearchButton(props: {
         onClick={() => setOpen(true)}
         // color="gray-outline"
         // size={'xs'}
-        className={buttonClass('sm', 'quiet')}
+        className={cn(buttonClass('sm', 'quiet'), className)}
       >
         <BookmarkIcon className="size-icon-sm mr-1 hidden sm:flex" />{' '}
-        {t('saved_searches.button', 'Saved Searches')}
+        {t('saved_searches.button', 'Saved searches')}
       </button>
       <ButtonModal
         open={open}
@@ -129,10 +133,15 @@ function ButtonModal(props: {
         refreshBookmarkedSearches()
       }}
       size={'lg'}
+      // As tall as the list, not a fixed near-full-height sheet: with two saved searches the panel
+      // was mostly empty. A long list scrolls inside it past 85% of the viewport.
+      compact
     >
-      <Col className={MODAL_CLASS}>
+      {/* `pb-6`: the sheet's 8px bottom padding left the last row touching the panel's edge once the
+          panel ends where the list does. */}
+      <Col className={cn(MODAL_CLASS, 'pb-6')}>
         <h3 className="font-heading text-title font-medium text-fg mb-4">
-          {t('saved_searches.title', 'Saved Searches')}
+          {t('saved_searches.title', 'Saved searches')}
         </h3>
         {bookmarkedSearches?.length ? (
           <>
@@ -327,8 +336,10 @@ export function BookmarkStarButton(props: {
   refreshStars: () => void
   open: boolean
   setOpen: (checked: boolean) => void
+  /** For the trigger button only; the dialog is unaffected (it can still be opened from outside). */
+  className?: string
 }) {
-  const {starredUsers, refreshStars, open, setOpen} = props
+  const {starredUsers, refreshStars, open, setOpen, className} = props
   const user = useUser()
 
   const t = useT()
@@ -339,10 +350,10 @@ export function BookmarkStarButton(props: {
         onClick={() => setOpen(true)}
         color="gray-outline"
         // size={'xs'}
-        className={buttonClass('sm', 'quiet')}
+        className={cn(buttonClass('sm', 'quiet'), className)}
       >
         <Users className="size-icon-sm mr-1 hidden sm:flex" />{' '}
-        {t('saved_people.button', 'Saved People')}
+        {t('saved_people.button', 'Saved people')}
       </button>
       <StarModal
         open={open}
@@ -376,10 +387,14 @@ function StarModal(props: {
       // onClose={() => {
       //   refreshBookmarkedSearches()
       // }}
+      // As tall as the list (see the saved searches dialog above).
+      compact
     >
-      <Col className={MODAL_CLASS}>
+      {/* `pb-6`: the sheet's 8px bottom padding left the last row touching the panel's edge once the
+          panel ends where the list does. */}
+      <Col className={cn(MODAL_CLASS, 'pb-6')}>
         <h3 className="font-heading text-title font-medium text-fg mb-4">
-          {t('saved_people.title', 'Saved People')}
+          {t('saved_people.title', 'Saved people')}
         </h3>
         {visibleUsers?.length ? (
           <>
@@ -471,5 +486,64 @@ function StarModal(props: {
         {/*/>*/}
       </Col>
     </Modal>
+  )
+}
+
+/**
+ * Both saved lists behind one bookmark button, for the phone toolbar. They open stored lists rather
+ * than act on the one on screen, and as two labelled buttons on their own row they outweighed
+ * Filters and pushed the first profile down. The dialogs themselves stay where they are (rendered by
+ * `BookmarkSearchButton` and `BookmarkStarButton`); this only opens them.
+ */
+export function SavedMenuButton(props: {
+  openSearches: () => void
+  openPeople: () => void
+  className?: string
+}) {
+  const {openSearches, openPeople, className} = props
+  const user = useUser()
+  const t = useT()
+  if (!user) return null
+  const item =
+    'text-fg hover:bg-surface-sunken flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-small transition-colors'
+  return (
+    <CustomizeableDropdown
+      className={className}
+      menuWidth="w-48"
+      popoverClassName="p-1.5!"
+      buttonClass={cn(buttonClass('sm', 'quiet'), 'px-2.5')}
+      buttonContent={() => (
+        <>
+          <BookmarkIcon className="size-icon-sm" />
+          <span className="sr-only">{t('saved.button', 'Saved')}</span>
+        </>
+      )}
+      dropdownMenuContent={(close) => (
+        <Col>
+          <button
+            type="button"
+            className={item}
+            onClick={() => {
+              close()
+              openSearches()
+            }}
+          >
+            <BookmarkIcon className="size-icon-sm text-fg-muted" />
+            {t('saved_searches.button', 'Saved searches')}
+          </button>
+          <button
+            type="button"
+            className={item}
+            onClick={() => {
+              close()
+              openPeople()
+            }}
+          >
+            <Users className="size-icon-sm text-fg-muted" />
+            {t('saved_people.button', 'Saved people')}
+          </button>
+        </Col>
+      )}
+    />
   )
 }

@@ -1,4 +1,4 @@
-import {QuestionMarkCircleIcon} from '@heroicons/react/24/outline'
+import {QuestionMarkCircleIcon, UserIcon} from '@heroicons/react/24/outline'
 import {XMarkIcon} from '@heroicons/react/24/solid'
 import {DisplayUser} from 'common/api/user-types'
 import {FilterFields, OriginLocation} from 'common/filters'
@@ -9,10 +9,13 @@ import {forwardRef, ReactElement, useEffect, useRef, useState} from 'react'
 import {IoFilterSharp} from 'react-icons/io5'
 import {Button} from 'web/components/buttons/button'
 import {DisplayOptionsButton} from 'web/components/filters/display-options-button'
-import {Col} from 'web/components/layout/col'
 import {RightModal} from 'web/components/layout/right-modal'
 import {Row} from 'web/components/layout/row'
-import {BookmarkSearchButton, BookmarkStarButton} from 'web/components/searches/button'
+import {
+  BookmarkSearchButton,
+  BookmarkStarButton,
+  SavedMenuButton,
+} from 'web/components/searches/button'
 import {Input} from 'web/components/widgets/input'
 import {Select} from 'web/components/widgets/select'
 import {Tooltip} from 'web/components/widgets/tooltip'
@@ -169,27 +172,41 @@ export const Search = forwardRef<
   // }, [textToType, isHolding])
 
   return (
-    <Col className={'text-fg-muted w-full gap-2 py-2 text-small main-font'}>
-      <Row className="mb-2 items-center justify-center gap-1.5 flex-wrap">
+    // On a phone this is a two-row grid: search and Filters, then one status line (count, sort,
+    // display, saved). It used to be four rows (search, three centred buttons, two "Saved" buttons,
+    // the count), about 330px before the first profile. From `sm` up it is the two flex rows it
+    // always was: the wrappers below are `contents` on a phone, so their children are placed
+    // straight on the grid, and become rows again at `sm`.
+    <div
+      className={cn(
+        'text-fg-muted main-font w-full py-2 text-small',
+        'grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-x-1.5 gap-y-2',
+        'sm:flex sm:flex-col sm:items-stretch sm:gap-2',
+      )}
+    >
+      <div className="contents sm:mb-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-1.5">
         <Input
           ref={ref}
           value={keywordInput}
           placeholder={placeholder}
-          className="w-full max-w-md"
+          // From `sm` up it may shrink from 28rem towards 18rem before the buttons wrap under it: at
+          // 1280px with the filter rail open the row was within 2px of wrapping.
+          className="col-span-2 row-start-1 w-full sm:w-auto sm:max-w-md sm:flex-1 sm:basis-72"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             setKeywordInput(e.target.value)
           }}
           searchIcon
         />
 
-        <Row className="gap-1.5 shrink-0 items-center">
+        <div className="contents sm:flex sm:shrink-0 sm:flex-row sm:items-center sm:gap-1.5">
           <Button
             // `quiet`, like every other control in this row: same hairline, same label colour.
             color="quiet"
             size="sm"
             className={cn(
               // The whole toolbar is one height (48px), the search field included.
-              'min-h-12',
+              // Spans the two icon columns of the status line below, so its right edge and theirs agree.
+              'col-span-2 col-start-3 row-start-1 min-h-12',
               highlightFilters && 'border-accent ring-2 ring-focus bg-accent-soft text-accent-fg',
             )}
             onClick={handleOpenFilters}
@@ -214,10 +231,11 @@ export const Search = forwardRef<
           <DisplayOptionsButton
             displayOptions={displayOptions}
             updateDisplayOptions={updateDisplayOptions}
+            className="col-start-3 row-start-2"
           />
           <Select
             buttonRef={sortSelectRef}
-            size="sm"
+            size="toolbar-compact"
             onChange={(value) => {
               if (isOrderBy(value)) {
                 updateFilter({
@@ -232,9 +250,11 @@ export const Search = forwardRef<
                 : 'created_time'
             }
             className={cn(
+              // On a phone the status line is the 36px step, one below the search row (the
+              // `toolbar-compact` size).
+              'col-start-2 row-start-2',
               // text-sm, not text-xs: this sits in a row of `sm`-size buttons, and being the lone
               // smaller control made it read as secondary to them.
-              'h-12',
               highlightSort && 'border-accent ring-2 ring-focus',
             )}
             options={[
@@ -245,14 +265,14 @@ export const Search = forwardRef<
               {value: 'last_online_time', label: t('common.active', 'Active')},
             ]}
           />
-        </Row>
-      </Row>
+        </div>
+      </div>
       <RightModal
         className="bg-surface w-full sm:w-96 text-small h-full max-h-screen overflow-y-auto"
         open={openFiltersModal && !suppressFiltersModal}
         setOpen={setOpenFiltersModal}
       >
-        <Row className="sticky top-0 z-10 items-center justify-between gap-2 bg-surface px-3 pb-2 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+        <Row className="sticky top-0 z-10 items-center justify-between gap-2 bg-surface px-6 pb-2 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           <span className="font-medium text-fg">{t('search.filters', 'Filters')}</span>
           <Row className="items-center gap-2">
             {profileCount !== undefined && (
@@ -272,8 +292,17 @@ export const Search = forwardRef<
         </Row>
         {filtersElement}
       </RightModal>
-      <Row className="items-center justify-between w-full flex-wrap gap-2">
-        <Row className={'mb-2 gap-2'}>
+      <div className="contents sm:flex sm:w-full sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
+        <div className="contents sm:mb-2 sm:flex sm:flex-row sm:gap-2">
+          {/* One bookmark button on a phone; the two labelled buttons from `sm` up. */}
+          <SavedMenuButton
+            className="col-start-4 row-start-2 justify-self-end sm:hidden"
+            openSearches={() => setOpenBookmarks(true)}
+            openPeople={() => {
+              setOpenStarBookmarks(true)
+              refreshStars()
+            }}
+          />
           <BookmarkSearchButton
             refreshBookmarkedSearches={refreshBookmarkedSearches}
             bookmarkedSearches={bookmarkedSearches}
@@ -281,6 +310,7 @@ export const Search = forwardRef<
             setOpen={setOpenBookmarks}
             applySavedSearch={applySavedSearch}
             editSavedSearch={editSavedSearch}
+            className="max-sm:hidden"
           />
 
           <BookmarkStarButton
@@ -291,12 +321,16 @@ export const Search = forwardRef<
               setOpenStarBookmarks(checked)
               refreshStars()
             }}
+            className="max-sm:hidden"
           />
-        </Row>
+        </div>
         {(profileCount ?? 0) > 0 && (
-          <Row className="text-small text-fg-subtle gap-2">
-            <p data-testid="people-profile-count">
-              {profileCount} {peopleLabel(profileCount ?? 0)}
+          <Row className="text-small text-fg-subtle col-start-1 row-start-2 min-w-0 items-center gap-2">
+            {/* A person icon in place of the word: the count sits on a line of icon controls. The
+                word stays for screen readers (and for tests that read the text). */}
+            <p data-testid="people-profile-count" className="flex items-center gap-1">
+              <UserIcon className="size-icon-sm" aria-hidden />
+              {profileCount} <span className="sr-only">{peopleLabel(profileCount ?? 0)}</span>
             </p>
             {!filters.shortBio && (
               <Tooltip
@@ -310,7 +344,7 @@ export const Search = forwardRef<
             )}
           </Row>
         )}
-      </Row>
-    </Col>
+      </div>
+    </div>
   )
 })

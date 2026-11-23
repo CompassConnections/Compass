@@ -43,7 +43,17 @@ export function CustomizeableDropdown(props: {
         <>
           <PopoverButton
             ref={refs.setReference}
-            className={cn('relative flex cursor-pointer items-center', buttonClass)}
+            className={cn(
+              'relative flex cursor-pointer items-center',
+              buttonClass,
+              // The focus ring is for the keyboard. Headless UI hands focus back to this button in
+              // script when the panel opens, which the browser counts as `:focus-visible`, so the
+              // global ring showed on every tap. `data-focus` is set for keyboard focus only. While
+              // the panel is open the edge takes the focus colour, as an open `Select` does.
+              'outline-hidden data-focus:outline-2 data-focus:outline-offset-2 data-focus:outline-solid data-focus:outline-focus data-open:ring-focus',
+              // Open beats hover: no gold tint or gold label inside the focus-coloured edge.
+              'data-open:hover:bg-surface data-open:hover:text-fg data-open:hover:ring-focus',
+            )}
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()}
             disabled={buttonDisabled}
           >

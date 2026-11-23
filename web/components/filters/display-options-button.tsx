@@ -28,7 +28,8 @@ export function DisplayOptionsButton(props: {
       popoverClassName="px-4! py-4!"
       // Same buttonClass()/overrides as the Filters button beside it, so the two siblings match in
       // font, size and colour rather than drifting apart.
-      buttonClass={cn(buttonClass('sm', 'quiet'), 'min-h-12')}
+      // 48px beside the search field from `sm` up; on a phone it sits in the 36px status line.
+      buttonClass={cn(buttonClass('sm', 'quiet'), 'max-sm:px-2.5 sm:min-h-12')}
       buttonContent={() => (
         <>
           <Squares2X2Icon className="size-icon-sm sm:mr-1.5" />

@@ -436,11 +436,24 @@ export function ProfilesHome() {
                 as broken. Only under the compatibility sort — nowhere else is the score the order. */}
             {filters.orderBy === 'compatibility_score' && (
               <p className={'guidance'}>
-                {t(
-                  'profiles.sorted_by_low_bound',
-                  'Sorted by the low end of our compatibility estimate, so fuller profiles rank higher at the same score.',
-                )}{' '}
-                <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
+                {/* The short form on a phone, where the full sentence took three lines above the
+                    first profile. The link beside it leads to the whole explanation. */}
+                <span className="sm:hidden">
+                  {t(
+                    'profiles.sorted_by_low_bound_short',
+                    'Sorted by the low end of our estimate.',
+                  )}
+                </span>
+                <span className="max-sm:hidden">
+                  {t(
+                    'profiles.sorted_by_low_bound',
+                    'Sorted by the low end of our compatibility estimate, so fuller profiles rank higher at the same score.',
+                  )}
+                </span>{' '}
+                <Link
+                  href="/compatibility-score"
+                  className={cn('text-accent-fg whitespace-nowrap', linkClass)}
+                >
                   {t('compatibility.how_it_works', 'How the score works')}
                 </Link>
               </p>
@@ -470,7 +483,7 @@ export function ProfilesHome() {
       </Col>
       {showDockedFilters && (
         <div className="hidden lg:flex lg:flex-col lg:col-span-3 lg:sticky lg:top-4 lg:h-fit text-small bg-surface rounded-card max-h-[calc(100vh-2rem)] overflow-y-auto">
-          <Row className="items-center justify-between px-3 pt-3">
+          <Row className="items-center justify-between px-6 pt-3">
             <span className="font-medium text-fg">{t('search.filters', 'Filters')}</span>
             <Button
               size="2xs"

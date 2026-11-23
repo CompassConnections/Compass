@@ -1,18 +1,16 @@
 # Rester en sécurité sur Compass
 
-Compass est un annuaire ouvert, et c'est tout l'intérêt : c'est vous qui décidez qui vaut la peine d'être
-rencontré, pas un algorithme. La contrepartie, c'est que l'ouverture fonctionne dans les deux sens : l'immense
-majorité des personnes ici sont exactement qui elles disent être, et une petite minorité ne l'est pas.
+Compass est un annuaire ouvert : c'est vous qui décidez qui vaut la peine d'être rencontré, pas un
+algorithme. La contrepartie, c'est qu'un petit nombre de personnes ici ne sont pas qui elles disent être.
 
-Cette ouverture joue aussi en votre faveur, et c'est la raison principale pour laquelle il y a bien
-moins de faux profils ici que sur une application de swipe classique. Chaque profil est visible par
-tous les membres : un compte qui se fait passer pour quelqu'un d'autre est donc exposé à toute la
-communauté d'un coup, au lieu d'être montré en privé à une cible à la fois. Les gens le remarquent, et
-ils le signalent, en général en quelques jours.
+L'ouverture est aussi la raison principale pour laquelle il y a bien moins de faux profils ici que sur
+une application de swipe classique. Chaque profil est visible par tous les membres : un compte qui se
+fait passer pour quelqu'un d'autre est donc exposé à toute la communauté d'un coup, au lieu d'être
+montré en privé à une cible à la fois. Les gens le remarquent, et ils le signalent, en général en
+quelques jours.
 
-Cette page n'est pas un avertissement légal. C'est le guide de reconnaissance de schémas que nous voudrions
-qu'un ami ait : à quoi ressemble vraiment une arnaque vue de l'intérieur, comment vérifier que quelqu'un est
-réel, et comment rendre une première rencontre sûre sans la rendre triste. Lisez-le une fois et vous
+Cette page décrit à quoi ressemble une arnaque vue de l'intérieur, comment vérifier que quelqu'un est
+réel, et comment rendre une première rencontre sûre sans la rendre triste. Lisez-la une fois et vous
 reconnaîtrez l'essentiel au premier coup d'œil.
 
 Si quelque chose ici ne correspond pas à ce que fait l'application, c'est un bug : [dites-le-nous](/contact) et
@@ -36,13 +34,12 @@ Si vous ne devez retenir qu'une chose :
   avec quelqu'un que vous n'avez rencontré qu'en ligne.
 - **Signalez et bloquez** tout ce qui vous met mal à l'aise. Vous ne devez à personne une sortie polie.
 
-Rien de tout cela ne consiste à se méfier de tout le monde. Il s'agit de faire en sorte que la petite minorité
-de personnes malveillantes se heurte vite à un mur, pour que le reste de vos conversations puisse rester
-ouvert.
+Vous n'avez pas besoin de vous méfier de tout le monde. Ces habitudes arrêtent tôt les quelques personnes
+malveillantes, pour que le reste de vos conversations puisse rester ouvert.
 
 ## La pression pour quitter la plateforme
 
-C'est le signal d'alerte le plus fiable, et il arrive avant tous les autres.
+C'est le signal d'alerte le plus fiable, et en général le premier.
 
 Au bout de quelques messages, la personne veut passer sur WhatsApp, Telegram, Signal, Instagram ou e-mail. La
 raison paraîtra banale : _« je ne regarde presque jamais cette appli »_, _« c'est plus simple sur WhatsApp »_,
@@ -54,9 +51,9 @@ la plateforme, rien de tout cela n'existe. Le premier travail d'un escroc est to
 il ne peut pas être signalé.
 
 **Que faire.** Échanger un numéro n'a rien de problématique en soi : la plupart des relations qui vont quelque
-part le font. La règle, c'est l'_ordre_ : appel vidéo d'abord, confiance ensuite, numéro après. Si quelqu'un ne
-peut pas attendre quelques jours dans l'application pour continuer à vous parler, cette impatience est
-l'information.
+part le font. Ce qui compte, c'est l'ordre : appel vidéo d'abord, numéro ensuite. Si quelqu'un ne peut pas
+attendre quelques jours dans l'application pour continuer à vous parler, prenez cette impatience comme un
+avertissement.
 
 **Soyez particulièrement attentif si** cette pression arrive dans le même souffle qu'un compliment, une
 histoire malheureuse, ou une excuse selon laquelle son compte va bientôt être supprimé.
@@ -75,8 +72,8 @@ pas comme un appel.
 **Que faire.** Proposez un appel court, tôt et sans cérémonie : dix minutes, rien de solennel. Demandez à la
 personne de faire un signe de la main, ou de dire votre nom d'utilisateur : un clip pré-enregistré ou un flux
 manipulé ne peut pas suivre une consigne imprévue. Si la deuxième tentative est encore une excuse, arrêtez
-d'investir. Vous n'êtes pas dur : vous refusez simplement de continuer à donner votre attention à quelqu'un qui
-ne veut pas vous montrer son visage.
+d'investir. Il est raisonnable de ne plus accorder d'attention à quelqu'un qui ne veut pas vous montrer
+son visage.
 
 ### Appeler sans donner son numéro
 
@@ -104,26 +101,26 @@ Quatre habitudes pour que cela ne vous coûte rien :
 - **Regardez ce qu'il y a derrière vous** avant d'allumer la caméra : une fenêtre avec une vue
   reconnaissable, du courrier sur la table, un colis avec votre adresse. Le flou ou l'arrière-plan virtuel
   est à un clic dans tous ces outils.
-- **N'installez jamais rien pour prendre un appel.** « Télécharge cette appli et je t'appelle dessus »
-  n'est pas un appel vidéo : qui vous oriente vers AnyDesk, TeamViewer ou un « appelant sécurisé » veut
-  votre appareil, pas votre visage. Pour la même raison, un lien d'appel qui exige votre mot de passe
+- **N'installez jamais rien pour prendre un appel.** Quelqu'un qui dit « télécharge cette appli et je
+  t'appelle dessus », ou qui vous oriente vers AnyDesk, TeamViewer ou un « appelant sécurisé », cherche
+  à accéder à votre appareil. Pour la même raison, un lien d'appel qui exige votre mot de passe
   Google ou Facebook est une page de phishing : Jitsi et Whereby permettent de rejoindre en invité. Fermez
   l'onglet et signalez le compte.
 
 Et si un lien de navigateur sans compte reçoit pour réponse _« je ne peux faire de la vidéo que sur
-WhatsApp »_, c'est encore la pression pour quitter la plateforme, sous un autre habit.
+WhatsApp »_, c'est encore la pression pour quitter la plateforme.
 
 **À noter.** Les appels vidéo deepfake existent et progressent. Ils restent mauvais sur la spontanéité : mains
 étranges, visages qui se cassent quand la personne se tourne de profil, son en décalage avec la bouche. Un
-appel vidéo est une preuve forte, pas une certitude. C'est la rencontre en personne qui tranche.
+appel vidéo est une preuve forte, mais seule la rencontre en personne tranche.
 
 ## L'argent, sous tous ses déguisements
 
-**Aucune relation authentique nouée en ligne n'aura jamais besoin de votre argent.** Rien dans cette section
-n'admet d'exception, et la demande n'arrive jamais en premier : elle arrive après des semaines de chaleur, et
-elle est conçue pour ressembler à un coup de main donné à quelqu'un à qui vous tenez déjà.
+**Aucune relation authentique nouée en ligne n'aura jamais besoin de votre argent.** Il n'y a pas
+d'exception. La demande arrive après des semaines de chaleur, et elle est conçue pour ressembler à un
+coup de main donné à quelqu'un à qui vous tenez déjà.
 
-Les formes qu'elle prend :
+Les versions courantes :
 
 - **L'urgence.** Une facture médicale, un proche bloqué à l'étranger, des frais de douane pour libérer un colis,
   un téléphone coupé. Urgent, ponctuel, et toujours hors de portée de ses propres comptes.
@@ -139,11 +136,11 @@ Les formes qu'elle prend :
 - **Le remboursement inversé.** La personne _vous_ envoie de l'argent sans prévenir, puis en redemande une
   partie. Le paiement d'origine est volé ou sera annulé ; la part que vous renvoyez, elle, est bien réelle.
 
-**Que faire.** Dites non, une fois, clairement, et attendez-vous à ce que ce ne soit pas accepté du premier
-coup : la pression qui suit vous dira tout. N'envoyez jamais d'argent, de crypto, de cartes cadeaux, de bons
+**Que faire.** Dites non une fois, clairement. Attendez-vous à de l'insistance : un escroc continue de
+faire pression là où une personne sincère laisserait tomber. N'envoyez jamais d'argent, de crypto, de cartes cadeaux, de bons
 prépayés, d'identifiants bancaires ou de numéros de carte à quelqu'un que vous n'avez pas rencontré en
 personne. N'acceptez pas d'argent non plus. Puis [signalez le compte](/safety#signaler-et-bloquer) : la personne qui
-vous a demandé le demande à vingt autres, et c'est le signalement qui arrête la vingt-et-unième.
+vous a demandé le demande à beaucoup d'autres, et c'est par un signalement que nous l'apprenons.
 
 Si vous avez déjà envoyé quelque chose, allez directement à
 [si quelque chose a mal tourné](/safety#si-quelque-chose-a-mal-tourne). Il vaut la peine d'agir même quelques heures
@@ -155,7 +152,7 @@ Les arnaques suivent un calendrier, parce que l'attention coûte de l'argent à 
 
 En moins d'une semaine, vous êtes « la bonne personne », « l'âme sœur », « la seule qui l'ait jamais comprise ».
 Il y a des messages matin et soir, de longues déclarations, des projets de vie commune, avec quelqu'un qui n'a
-jamais vu votre visage bouger. Cela s'appelle le _love bombing_, et ça marche parce que c'est réellement
+jamais vu votre visage bouger. Cela s'appelle le _love bombing_, et ça marche parce que c'est
 agréable. Le but est de créer assez de dette affective pour que la demande ultérieure ressemble à un petit
 service entre gens qui s'aiment.
 
@@ -164,8 +161,8 @@ qui explique pourquoi la personne ne peut ni appeler en vidéo ni vous rencontre
 à l'étranger, militaire en mission, contractant dans un pays où vous n'êtes jamais allé), et une tragédie
 récente (un conjoint décédé, un enfant placé) qui arrive tôt et vous invite à être celui ou celle qui aide.
 
-**Que faire.** Ralentissez volontairement le rythme et observez. Une intensité sincère survit à une semaine
-lente. Une intensité fabriquée s'agace, puis culpabilise, puis s'en va.
+**Que faire.** Ralentissez volontairement le rythme et observez. Une personne sincère acceptera très bien
+une semaine plus lente. Un escroc s'agace, puis vous culpabilise, puis s'en va.
 
 ## Vérifier que quelqu'un est bien qui il prétend être
 
@@ -173,7 +170,7 @@ L'essentiel prend dix minutes, et ne coûte rien à une personne honnête.
 
 - **Faites une recherche d'image inversée** sur ses photos : Google Lens, TinEye ou Yandex. Une photo de banque
   d'images, le book d'un mannequin, ou le même visage sous trois noms met fin à la conversation.
-- **Cherchez une vie, pas un profil.** Les vraies personnes laissent des traces désordonnées : un employeur, un
+- **Cherchez des traces en dehors du profil.** Les vraies personnes laissent des traces désordonnées : un employeur, un
   club, un vieux compte, des amis qui les identifient. Une personne avec une seule série de photos parfaites et
   aucune autre trace mérite un second regard.
 - **Posez une question non préparée.** Pas « où habitez-vous », mais à quoi ressemble le trajet de chez elle à
@@ -184,12 +181,12 @@ L'essentiel prend dix minutes, et ne coûte rien à une personne honnête.
   horaire qui ne colle pas à l'histoire, ou un prénom orthographié différemment à deux endroits signifient en
   général que plusieurs personnes tapent.
 - **Regardez les réponses de compatibilité.** Sur Compass, les réponses sont explicites et inspectables. Un
-  profil fait uniquement de flatterie, sans rien d'assez précis pour être contredit, fait de l'appât, pas de
-  l'honnêteté.
+  profil fait uniquement de flatterie, sans rien d'assez précis pour être contredit, est un signal
+  d'alerte.
 
-Se tromper sur quelqu'un n'est pas un défaut d'intelligence. Ce sont des opérations professionnalisées, avec
-des scripts, des équipes en rotation et des supports de formation. La seule vraie défense est la liste de
-vérifications, pas l'intuition.
+Des gens intelligents se font avoir aussi : ce sont des opérations professionnelles, avec des scripts, des
+équipes en rotation et des supports de formation. Une liste de vérifications vous protège mieux que
+l'intuition.
 
 ## Photos, images intimes et sextorsion
 
@@ -209,18 +206,18 @@ arnaque ici, souvent le soir même.
 - Vous pouvez faire retirer les images sans qu'elles soient rendues publiques. [StopNCII.org](https://stopncii.org)
   le fait pour les adultes à partir d'empreintes numériques, donc vos photos ne quittent jamais votre appareil ;
   si vous avez moins de 18 ans, utilisez [Take It Down](https://takeitdown.ncmec.org). Les deux sont gratuits.
-- Parlez-en à quelqu'un de confiance. L'isolement est le levier : il cesse de fonctionner dès que vous en avez
-  parlé à un ami.
+- Parlez-en à quelqu'un de confiance. La menace repose sur votre silence, et elle perd sa prise dès qu'un
+  ami est au courant.
 
 Cela arrive à des personnes prudentes, et c'est un délit commis contre vous. Il n'y a ici aucune honte à avoir.
 
 ## Se rencontrer en personne
 
-La rencontre est le but. Tout ce qui précède sert à faire en sorte qu'elle soit bonne.
+Tout ce qui précède sert à ce que la rencontre en personne, qui est le but, se passe bien.
 
 **Avant :**
 
-- **Appel vidéo d'abord.** Non négociable. Tout change une fois qu'on a vu quelqu'un parler.
+- **Appel vidéo d'abord**, à chaque fois. On apprend beaucoup en voyant quelqu'un parler.
 - **Choisissez le lieu vous-même**, et que ce soit un endroit public, avec du personnel et d'autres gens : un
   café, un bar avant qu'il ne se vide, un parc fréquenté, un musée. Pas chez la personne, pas chez vous, pas un
   endroit que seule elle connaît, pas une première rencontre dans une autre ville.
@@ -228,29 +225,28 @@ La rencontre est le but. Tout ce qui précède sert à faire en sorte qu'elle so
   que vous ne pouvez pas interrompre. Gardez de quoi rentrer, à part du reste de la soirée.
 - **Faites court, et de jour si possible.** Un café qui peut se terminer en quarante minutes est bien plus
   facile à quitter qu'un dîner avec réservation.
-- **Ne vous faites pas chercher chez vous**, et ne donnez pas votre adresse tant qu'elle a encore de
-  l'importance.
+- **Ne vous faites pas chercher chez vous**, et ne donnez pas votre adresse tant que vous n'avez pas
+  confiance.
 
 **Pendant :**
 
 - **Gardez votre verre avec vous**, et reprenez-en un neuf si vous vous éloignez. La soumission chimique est
-  rare mais réelle, et toute la défense tient là. Si vous vous sentez ivre bien au-delà de ce que vous avez bu,
+  rare mais elle existe, et cela suffit à l'éviter. Si vous vous sentez ivre bien au-delà de ce que vous avez bu,
   dites-le immédiatement au personnel et demandez de l'aide pour partir : tous les établissements prennent cela
   au sérieux.
 - **Gardez votre téléphone chargé et votre propre argent sur vous.**
-- **Partez quand vous voulez partir.** Vous n'avez pas besoin de raison, et « je vais y aller » est une phrase
-  complète. Quelqu'un qui vaut un second rendez-vous le comprendra très bien.
+- **Partez quand vous voulez partir.** Vous n'avez pas besoin de raison : « je vais y aller » suffit.
+  Quelqu'un qui vaut un second rendez-vous le comprendra très bien.
 - **Faites confiance au malaise.** Une pression pour aller dans un endroit privé, pour boire davantage, pour
-  monter en voiture, ou de la colère face à un petit refus : c'est tout l'avertissement. La gêne est un prix
-  dérisoire.
+  monter en voiture, ou de la colère face à un petit refus, est une raison suffisante de partir, même si
+  partir vous gêne.
 
 **Après :** envoyez un message à votre ami pour dire que vous êtes rentré. Si ça s'est bien passé, c'est un
 message agréable à envoyer. Sinon, cette personne sait déjà où vous étiez.
 
 ## Prévenez un ami
 
-L'habitude qui rapporte le plus pour le moins d'effort : avant de rencontrer quelqu'un de nouveau, racontez le
-plan à une personne.
+Avant de rencontrer quelqu'un de nouveau, racontez le plan à une personne.
 
 Envoyez-lui le nom et le lien du profil, le lieu et l'heure, et l'heure à laquelle vous comptez rentrer.
 Partagez votre position en direct pour la soirée : tous les téléphones le font nativement. Convenez d'un
@@ -264,9 +260,8 @@ message.
 ## Les événements Compass
 
 Les événements sont la partie de Compass la plus susceptible de vous mettre dans une pièce avec des inconnus :
-les mêmes règles s'appliquent, avec un ajout. Un événement est un engagement public, pas une invitation privée.
-Allez à l'événement lui-même, arrivez et repartez par vos propres moyens, et traitez une invitation à aller
-ailleurs ensuite exactement comme une première rencontre, parce que c'en est une.
+les mêmes règles s'appliquent. Allez à l'événement lui-même, arrivez et repartez par vos propres moyens, et
+traitez une invitation à aller ailleurs ensuite comme une première rencontre.
 
 Les hôtes sont des membres, pas du personnel. Un hôte qui demande un paiement en dehors de la plateforme, qui
 exige l'adresse d'un lieu privé avant que vous ne vous engagiez, ou qui insiste pour que vous veniez seul, mérite
@@ -274,9 +269,9 @@ d'être signalé avant que vous n'y alliez.
 
 ## Signaler et bloquer
 
-Signaler n'est pas une escalade, et ce n'est pas un acte public : la personne n'apprend jamais que vous l'avez
-fait. C'est le seul moyen pour nous de voir un schéma qui traverse plusieurs membres, donc c'est vraiment la
-chose la plus utile que vous puissiez faire pour tous les autres ici.
+Les signalements sont privés : la personne n'apprend jamais que vous en avez fait un. C'est le seul moyen
+pour nous de voir un schéma qui touche plusieurs membres, donc signaler est la chose la plus utile que vous
+puissiez faire pour tous les autres ici.
 
 **Pour signaler ou bloquer quelqu'un :** ouvrez son profil, utilisez le menu **⋯** en haut, et choisissez
 **Signaler** ou **Bloquer**. Bloquer met fin à la conversation et vous rend invisibles l'un pour l'autre. Dans
@@ -297,8 +292,8 @@ avez vu.
 
 ## Si quelque chose a mal tourné
 
-Agissez vite, et sautez la partie où vous vous sentez bête : ces opérations sont professionnelles, et elles
-visent des gens ordinaires avec une attention ordinaire.
+Agissez vite, et ne perdez pas de temps à vous en vouloir : ces opérations sont professionnelles, et elles
+trompent chaque jour des gens attentifs.
 
 1. **Coupez le contact.** Ne prévenez pas, ne discutez pas, n'essayez pas de récupérer l'argent en en envoyant
    davantage. Arrêtez là.
@@ -315,15 +310,14 @@ visent des gens ordinaires avec une attention ordinaire.
    [Centre antifraude](https://www.antifraudcentre-centreantifraude.ca). L'escroquerie sentimentale est un
    délit, et ce sont les plaintes qui financent les services qui la poursuivent.
 5. **Signalez-nous le compte** pour qu'ils ne puissent pas recommencer avec la personne suivante, et bloquez-les.
-6. **Parlez-en à quelqu'un.** Le meilleur indicateur de la gravité des suites, c'est de savoir si la personne a
-   gardé ça pour elle.
+6. **Parlez-en à quelqu'un.** Les choses se passent plus mal pour les personnes qui gardent ça pour elles.
 
 **En cas de danger immédiat, appelez le numéro d'urgence local** (le 112 dans toute l'Union européenne)
 avant toute chose sur cette page.
 
 ## Ce que fait Compass de son côté
 
-Nous préférons vous dire ce que nous faisons réellement plutôt que d'en laisser supposer davantage :
+Ce que nous faisons, et ce que nous ne faisons pas :
 
 - Nous examinons chaque signalement, et nous supprimons des comptes pour arnaque, usurpation d'identité,
   harcèlement et usage par des mineurs, y compris sur des schémas que nous détectons nous-mêmes, pas seulement
@@ -331,8 +325,8 @@ Nous préférons vous dire ce que nous faisons réellement plutôt que d'en lais
 - Les membres bloqués ne peuvent ni vous écrire ni vous voir, et les conversations d'un compte supprimé
   affichent un avertissement.
 - Nous ne faisons pas d'enquête d'antécédents ni de vérification d'identité, et nous ne filtrons pas les membres
-  avant leur inscription. Un annuaire ouvert ne peut pas vous promettre que tout le monde y est sûr ; il peut
-  vous donner les outils et les informations pour décider vous-même, et c'est ce qu'est cette page.
+  avant leur inscription. Un annuaire ouvert ne peut pas promettre que tout le monde y est sûr. Ce que nous
+  pouvons vous donner, ce sont les outils et les informations pour décider vous-même.
 - La visibilité de votre profil vous appartient, dans les [paramètres](/settings) : le mode réservé aux membres
   est à un interrupteur, et il vous cache entièrement des visiteurs non connectés et des moteurs de recherche.
 - Ce que nous faisons de vos données est dans la [politique de confidentialité](/privacy) ; les règles que tout

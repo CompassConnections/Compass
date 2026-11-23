@@ -134,7 +134,10 @@ function CommunityGrowthLead() {
       <div className="mt-12">
         <ApplicationForm position={position} positionTitle={title} />
         <p className="mt-4 max-w-prose text-small text-fg">
-          {t('careers.growth.after', 'Not sure you are a good fit? Apply anyway.')}
+          {t(
+            'careers.growth.after',
+            'Not sure you are a good fit? Apply anyway and we will be happy to chat with you!',
+          )}
         </p>
       </div>
     </article>

@@ -1,8 +1,11 @@
-import {flip, offset, shift, useFloating} from '@floating-ui/react'
-import {CursorArrowRaysIcon} from '@heroicons/react/24/outline'
+import {flip, FloatingPortal, offset, shift, useFloating} from '@floating-ui/react'
+import {ClipboardDocumentIcon, CursorArrowRaysIcon} from '@heroicons/react/24/outline'
 import {FaceSmileIcon} from '@heroicons/react/24/solid'
 import {ChatMessage} from 'common/chat-message'
-import {useState} from 'react'
+import {richTextToString} from 'common/util/parse'
+import {useRef, useState} from 'react'
+import {toast} from 'react-hot-toast'
+import {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
 import {Content} from 'web/components/widgets/editor'
@@ -10,43 +13,105 @@ import {overlay} from 'web/components/widgets/surface'
 import {useLongPressReveal} from 'web/hooks/use-long-press-reveal'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
+import {copyToClipboard} from 'web/lib/util/copy'
 import {MESSAGE_REACTIONS_ENABLED} from 'web/lib/util/message-reactions'
 
 const MENU_ITEM_CLASS =
   'text-fg flex w-full items-center gap-2 px-3 py-2 text-left text-small rounded-control hover:bg-surface-sunken'
 
 /**
- * One message's bubble. On a touch screen, a press and hold opens a small menu under it.
+ * One message's bubble, and its press-and-hold menu.
  *
- * The menu exists for "Select text": the hold is ours, so the bubble's text is not selectable in
- * place on touch, and the option opens the message in a dialog where it is. That keeps copying a
- * fragment possible. With a mouse nothing changes: text selects by dragging, as anywhere.
+ * On a touch screen a press and hold opens a menu under the bubble: Copy text and Select text on any
+ * message, then `ownerItems` (Edit and Delete, on your own). With a mouse the same `ownerItems` are
+ * behind the "..." that `ChatMessageRow` shows beside the bubble on hover, and this menu never opens.
  *
- * `onAddReaction` is the second menu entry, shown only while reactions are enabled
+ * "Select text" exists because the hold is ours, so the bubble's text is not selectable in place on
+ * touch: the option opens the message in a dialog where it is, which keeps copying a fragment
+ * possible.
+ *
+ * `onAddReaction` is one more entry, shown only while reactions are enabled
  * (docs/message-reactions.md).
  */
 export function MessageBubble(props: {
   chat: ChatMessage
   isMe: boolean
+  ownerItems?: DropdownItem[]
   onAddReaction?: () => void
 }) {
-  const {chat, isMe, onAddReaction} = props
+  const {chat, isMe, ownerItems = [], onAddReaction} = props
   const t = useT()
   const {containerRef, revealed, setRevealed, handlers} = useLongPressReveal<HTMLDivElement>()
   const [selectingText, setSelectingText] = useState(false)
-  // Fixed, flipping and shifting: the last message sits right above the composer, where a menu
-  // placed in the scroll container would be clipped.
-  const {refs, floatingStyles} = useFloating({
+
+  const touchItems: DropdownItem[] = [
+    {
+      name: t('messages.action.copy_text', 'Copy text'),
+      icon: <ClipboardDocumentIcon className="size-icon-sm" aria-hidden />,
+      onClick: () => {
+        copyToClipboard(richTextToString(chat.content))
+        toast.success(t('messages.toast.message_copied', 'Message copied'))
+      },
+    },
+    {
+      name: t('messages.action.select_text', 'Select text'),
+      icon: <CursorArrowRaysIcon className="size-icon-sm" aria-hidden />,
+      onClick: () => setSelectingText(true),
+    },
+    ...ownerItems,
+    ...(MESSAGE_REACTIONS_ENABLED && onAddReaction
+      ? [
+          {
+            name: t('messages.action.add_reaction', 'Add Reaction'),
+            icon: <FaceSmileIcon className="size-icon-sm" aria-hidden />,
+            onClick: onAddReaction,
+          },
+        ]
+      : []),
+  ]
+
+  // Where the finger went down, in viewport coordinates. The menu is anchored to this point, not to
+  // the bubble (a long message would put it a screen away from the finger), and grows out of it.
+  const pressRef = useRef({x: 0, y: 0})
+  // Fixed, flipping and shifting, and portalled to the body (below): the message list is a scroll
+  // container and each run of messages a container-query box, either of which clips or re-anchors a
+  // fixed child. Left inside, the menu of the last message opened behind the composer, out of sight.
+  const {
+    refs,
+    floatingStyles,
+    x: menuX,
+    y: menuY,
+    isPositioned,
+  } = useFloating({
+    // Just under the finger, opening toward the middle of the screen; above it when there is no
+    // room below.
     placement: isMe ? 'bottom-end' : 'bottom-start',
     strategy: 'fixed',
-    middleware: [offset(4), flip({padding: 8}), shift({padding: 8})],
+    middleware: [offset(12), flip({padding: 8}), shift({padding: 8})],
   })
 
   return (
     <>
-      <div ref={containerRef} className="flex" {...handlers}>
+      <div
+        ref={containerRef}
+        className="flex"
+        {...handlers}
+        onPointerDown={(e) => {
+          // A press on the bubble while its menu is open puts the menu away, like a press anywhere
+          // else (the hook only handles presses outside this container). Holding again reopens it
+          // at the new spot. The menu itself is portalled and stops its own presses, so tapping an
+          // item does not pass through here.
+          if (revealed) setRevealed(false)
+          const {clientX: x, clientY: y} = e
+          pressRef.current = {x, y}
+          // A zero-size box at the press point stands in for a reference element.
+          refs.setPositionReference({
+            getBoundingClientRect: () => new DOMRect(x, y, 0, 0),
+          })
+          handlers.onPointerDown(e)
+        }}
+      >
         <div
-          ref={refs.setReference}
           className={cn(
             // ~80 characters of the 16px message text, plus padding. The chat column on
             // /messages/[channelId] is sized from this (CHAT_COLUMN_REM).
@@ -74,43 +139,48 @@ export function MessageBubble(props: {
           />
         </div>
         {revealed && (
-          <div
-            ref={refs.setFloating}
-            style={floatingStyles}
-            role="menu"
-            className={cn(overlay, 'z-30 w-44 p-1.5')}
-            data-testid="message-press-menu"
-          >
-            <button
-              role="menuitem"
-              className={MENU_ITEM_CLASS}
-              onClick={() => {
-                setRevealed(false)
-                setSelectingText(true)
-              }}
+          <FloatingPortal>
+            <div
+              ref={refs.setFloating}
+              style={floatingStyles}
+              className="z-50"
+              // The portal puts the menu outside the container in the DOM, so the hook's
+              // dismiss-on-outside-press would close it before a tap on an item lands. Stopping the
+              // event here keeps it from reaching that document listener.
+              onPointerDown={(e) => e.stopPropagation()}
             >
-              <CursorArrowRaysIcon className="size-icon-sm" aria-hidden />
-              {t('messages.action.select_text', 'Select text')}
-            </button>
-            {MESSAGE_REACTIONS_ENABLED && onAddReaction && (
-              <button
-                role="menuitem"
-                className={MENU_ITEM_CLASS}
-                onClick={() => {
-                  setRevealed(false)
-                  onAddReaction()
+              {/* Always mounted, so the menu has its size when the position is worked out, but invisible
+                  until then: the animation class goes on once the origin is right. */}
+              <div
+                role="menu"
+                className={cn(overlay, 'w-44 p-1.5', isPositioned ? 'press-menu' : 'invisible')}
+                style={{
+                  transformOrigin: `${pressRef.current.x - menuX}px ${pressRef.current.y - menuY}px`,
                 }}
+                data-testid="message-press-menu"
               >
-                <FaceSmileIcon className="size-icon-sm" aria-hidden />
-                {t('messages.action.add_reaction', 'Add Reaction')}
-              </button>
-            )}
-          </div>
+                {touchItems.map((item) => (
+                  <button
+                    key={item.name}
+                    role="menuitem"
+                    className={MENU_ITEM_CLASS}
+                    onClick={() => {
+                      setRevealed(false)
+                      void item.onClick()
+                    }}
+                  >
+                    {item.icon}
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </FloatingPortal>
         )}
       </div>
       {/* Outside the press container: React events bubble through portals, so a hold on the text in
           here would otherwise count as a hold on the bubble and reopen the menu. */}
-      <Modal open={selectingText} setOpen={setSelectingText}>
+      <Modal open={selectingText} setOpen={setSelectingText} compact>
         <Col className={cn(MODAL_CLASS, 'items-stretch pb-6')}>
           <p className="text-fg-muted text-small">
             {t('messages.select_text.hint', 'Press and hold the text to select part of it.')}

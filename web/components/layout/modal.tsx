@@ -17,8 +17,23 @@ export function Modal(props: {
   position?: 'center' | 'top' | 'bottom'
   className?: string
   onClose?: () => void
+  /**
+   * For a small dialog (a confirmation, a short choice): centred in the viewport at every width and
+   * as tall as its content. Without it a modal is a sheet: anchored to the bottom on a phone, with a
+   * minimum height of 60vh.
+   */
+  compact?: boolean
 }) {
-  const {children, position = 'center', open, setOpen, size = 'md', className, onClose} = props
+  const {
+    children,
+    position = 'center',
+    open,
+    setOpen,
+    size = 'md',
+    className,
+    onClose,
+    compact,
+  } = props
 
   const sizeClass = {
     sm: 'sm:max-w-sm',
@@ -81,20 +96,37 @@ export function Modal(props: {
           leaveTo="opacity-0 sm:scale-95"
         >
           <div className="fixed inset-0 overflow-y-auto pt-20 sm:p-0" {...overlayProps}>
-            <div className={cn('flex min-h-full items-end justify-center', positionClass)}>
+            <div
+              className={cn(
+                'flex min-h-full items-end justify-center',
+                positionClass,
+                compact && 'items-center px-4 pb-20 sm:px-0 sm:pb-0',
+              )}
+            >
               <div
                 className={cn(
                   'relative w-full transform transition-all',
                   'lg:mx-6 lg:my-8 mb-(--bnh)',
                   'max-h-[90vh] min-h-[60vh]', // 👈 add this
                   sizeClass,
+                  compact && 'mb-0 min-h-0',
                   className,
                 )}
               >
                 <div className="sr-only" tabIndex={0}>
                   focus trap
                 </div>
-                <Dialog.Panel ref={panelRef}>{children}</Dialog.Panel>
+                <Dialog.Panel
+                  ref={panelRef}
+                  // A compact dialog is as tall as what is in it, whatever its content was styled
+                  // with: `MODAL_CLASS` carries the sheet's fixed height, and most dialogs use it.
+                  // Past 85% of the viewport it scrolls inside itself.
+                  className={cn(
+                    compact && '[&>*]:h-auto! [&>*]:max-h-[85dvh] [&>*]:overflow-y-auto',
+                  )}
+                >
+                  {children}
+                </Dialog.Panel>
                 {setOpen && (
                   <button
                     onClick={() => setOpen(false)}

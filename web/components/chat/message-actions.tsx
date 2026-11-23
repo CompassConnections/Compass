@@ -3,12 +3,11 @@ import {FaceSmileIcon} from '@heroicons/react/24/solid'
 import {JSONContent} from '@tiptap/react'
 import {ChatMessage} from 'common/chat-message'
 import {Dispatch, SetStateAction, useEffect, useRef, useState} from 'react'
-import {toast} from 'react-hot-toast'
+import {DeleteMessageModal} from 'web/components/chat/delete-message-modal'
 import DropdownMenu, {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {useClickOutside} from 'web/hooks/use-click-outside'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useUser} from 'web/hooks/use-user'
-import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {updateReactionUI} from 'web/lib/supabase/chat-messages'
 import {cn} from 'web/lib/util/cn'
@@ -51,30 +50,21 @@ export function MessageActions(props: {
     }
   }, [openEmojiPickerKey])
 
-  const handleDelete = async () => {
-    if (!confirm(t('messages.delete_confirm', 'Are you sure you want to delete this message?')))
-      return
-    const messageId = message.id
-    try {
-      await api('delete-message', {messageId})
-      toast.success(t('messages.deleted', 'Message deleted'))
-      setMessages?.((prevMessages) => {
-        if (!prevMessages) return prevMessages
-        return prevMessages.filter((m) => m.id !== messageId)
-      })
-    } catch (error) {
-      toast.error(t('messages.delete_failed', 'Failed to delete message'))
-      console.error(error)
-    }
-  }
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   return (
     <div className={cn('flex items-center gap-1', className)}>
+      <DeleteMessageModal
+        open={confirmingDelete}
+        setOpen={setConfirmingDelete}
+        messageId={message.id}
+        setMessages={setMessages}
+      />
       {showEmojiPicker && (
         <div
           ref={emojiPickerRef}
           className={cn(
-            'absolute mb-2 rounded-field bg-page p-2 shadow-lg pr-10 z-10 max-w-62.5',
+            'absolute mb-2 rounded-field bg-page p-2 shadow-overlay pr-10 z-10 max-w-62.5',
             isMobile ? 'left-1/2 transform -translate-x-1/2' : isOwner ? 'right-20' : 'left-20',
           )}
         >
@@ -107,7 +97,7 @@ export function MessageActions(props: {
               isOwner && {
                 name: t('messages.action.delete', 'Delete'),
                 icon: <TrashIcon className="size-icon-sm" />,
-                onClick: handleDelete,
+                onClick: () => setConfirmingDelete(true),
               },
               // With reactions off, someone else's message has no actions left, and `DropdownMenu`
               // renders nothing for an empty list: no "..." beside it at all.

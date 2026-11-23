@@ -559,6 +559,24 @@
     color: #374151; /* pick a visible color */
   }
 
+  /* The press-and-hold menu on a chat message (components/chat/message-bubble.tsx). It grows out of
+     the point that was pressed: the component sets `transform-origin` to it. A slight overshoot, so
+     it lands rather than stops. */
+  @keyframes press-menu-in {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+  .press-menu {
+    animation: press-menu-in var(--duration-fast) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .press-menu {
+      animation: none;
+    }
+  }
+
   /* Onboarding animations */
   @keyframes fade-in {
     from {

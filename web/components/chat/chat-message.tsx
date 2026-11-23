@@ -1,11 +1,14 @@
+import {EllipsisHorizontalIcon, PencilIcon, TrashIcon} from '@heroicons/react/24/outline'
 import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage} from 'common/chat-message'
 import {compassUserId} from 'common/profiles/constants'
 import {first, last} from 'lodash'
 import {Dispatch, memo, SetStateAction, useState} from 'react'
+import {DeleteMessageModal} from 'web/components/chat/delete-message-modal'
 import {MessageActions} from 'web/components/chat/message-actions'
 import {MessageBubble} from 'web/components/chat/message-bubble'
 import {MessageReactions} from 'web/components/chat/message-reactions'
+import DropdownMenu, {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
@@ -14,6 +17,7 @@ import {RelativeTimestamp} from 'web/components/relative-timestamp'
 import {Avatar} from 'web/components/widgets/avatar'
 import {Content} from 'web/components/widgets/editor'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
+import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 // Long-press on a message to open the emoji picker — off, along with every other way to add a
@@ -43,9 +47,6 @@ export function ChatMessageItem(props: {
     setMessages,
   } = props
   const chat = first(chats)
-
-  const [emojiOpenForId, setEmojiOpenForId] = useState<number | null>(null)
-  const [emojiKey, setEmojiKey] = useState(0)
 
   if (!chat) return null
 
@@ -80,91 +81,154 @@ export function ChatMessageItem(props: {
       <Col className="sm:max-w-[calc(100vw-6rem)] md:max-w-[calc(100%-3rem)]">
         <Col className="gap-1">
           {chats.map((chat) => (
-            <div
-              className={cn('group flex items-end gap-1', isMe && 'flex-row-reverse')}
+            <ChatMessageRow
               key={chat.id}
-            >
-              <div className="group relative">
-                <MessageBubble
-                  chat={chat}
-                  isMe={isMe}
-                  onAddReaction={() => {
-                    setEmojiOpenForId(chat.id)
-                    setEmojiKey((k) => k + 1)
-                  }}
-                />
-                {/* Hidden host for emoji picker, opened via long-press (from the press menu, while reactions
-                    are enabled) */}
-                <div className={cn('absolute -mt-2', isMe ? 'right-40' : 'left-40')}>
-                  <MessageActions
-                    message={{
-                      id: chat.id,
-                      userId: chat.userId,
-                      content: chat.content,
-                      isEdited: chat.isEdited,
-                      reactions: chat.reactions,
-                    }}
-                    setMessages={setMessages}
-                    hideTrigger
-                    openEmojiPickerKey={emojiOpenForId === chat.id ? emojiKey : undefined}
-                  />
-                </div>
-                <MessageReactions
-                  message={{
-                    id: chat.id,
-                    reactions: chat.reactions as Record<string, string[]> | undefined,
-                  }}
-                  className={cn('ml-2', isMe ? 'justify-end' : 'justify-start')}
-                  setMessages={setMessages}
-                />
-              </div>
-              <Col className="mb-2 mr-1 text-caption">
-                {chat.visibility !== 'system_status' && (
-                  <Row className={'items-center gap-3'}>
-                    {/*{!isMe &&*/}
-                    {/*    <Link*/}
-                    {/*        href={'/' + username}*/}
-                    {/*        className="text-ink-500 dark:text-ink-600 pl-3 text-sm"*/}
-                    {/*    >*/}
-                    {/*      {name}*/}
-                    {/*    </Link>*/}
-                    {/*}*/}
-                    {onReplyClick && (
-                      <div className="flex items-center gap-1">
-                        {/*<button*/}
-                        {/*  className="text-ink-400 hover:text-ink-600"*/}
-                        {/*  onClick={() => onReplyClick?.(chat)}*/}
-                        {/*>*/}
-                        {/*  <ReplyIcon className="h-4 w-4"/>*/}
-                        {/*</button>*/}
-                        <MessageActions
-                          message={{
-                            id: chat.id,
-                            userId: chat.userId,
-                            content: chat.content,
-                            isEdited: chat.isEdited,
-                            reactions: chat.reactions,
-                          }}
-                          setMessages={setMessages}
-                          onRequestEdit={() => onRequestEdit?.(chat)}
-                          className="text-caption group-last:block"
-                        />
-                      </div>
-                    )}
-                  </Row>
-                )}
-                <RelativeTimestamp
-                  time={chat.createdTime}
-                  shortened
-                  className="hidden text-caption group-last:block"
-                />
-              </Col>
-            </div>
+              chat={chat}
+              isMe={isMe}
+              onReplyClick={onReplyClick}
+              onRequestEdit={onRequestEdit}
+              setMessages={setMessages}
+            />
           ))}
         </Col>
       </Col>
       <div className={cn(isMe ? 'pr-1' : '', 'pb-2')}></div>
     </Row>
+  )
+}
+
+/**
+ * One message in a run from the same person: the bubble, its reactions, and beside it the "..." and
+ * the timestamp.
+ *
+ * Edit and Delete, on your own messages, are reached two ways from the one list built here: with a
+ * mouse, a "..." box that fades in at the bubble's top-right corner while the row is hovered; on touch, the bubble's
+ * press-and-hold menu (`MessageBubble`), with no "..." at all. Someone else's message has neither.
+ */
+function ChatMessageRow(props: {
+  chat: ChatMessage
+  isMe: boolean
+  onReplyClick?: (chat: ChatMessage) => void
+  onRequestEdit?: (chat: ChatMessage) => void
+  setMessages?: Dispatch<SetStateAction<ChatMessage[] | undefined>>
+}) {
+  const {chat, isMe, onReplyClick, onRequestEdit, setMessages} = props
+  const t = useT()
+  // Bumped to open the emoji picker; undefined until the first time.
+  const [emojiKey, setEmojiKey] = useState<number | undefined>(undefined)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const canModify = isMe && chat.visibility !== 'system_status' && !!onReplyClick
+
+  const ownerItems: DropdownItem[] = canModify
+    ? [
+        ...(onRequestEdit
+          ? [
+              {
+                name: t('messages.action.edit', 'Edit'),
+                icon: <PencilIcon className="size-icon-sm" aria-hidden />,
+                onClick: () => onRequestEdit(chat),
+              },
+            ]
+          : []),
+        {
+          name: t('messages.action.delete', 'Delete'),
+          icon: <TrashIcon className="size-icon-sm" aria-hidden />,
+          onClick: () => setConfirmingDelete(true),
+        },
+      ]
+    : []
+
+  return (
+    <div className={cn('group group/message flex items-end gap-1', isMe && 'flex-row-reverse')}>
+      <div className="group relative">
+        <MessageBubble
+          chat={chat}
+          isMe={isMe}
+          ownerItems={ownerItems}
+          onAddReaction={() => setEmojiKey((k) => (k ?? 0) + 1)}
+        />
+        {/* Mouse only: hidden where the pointer is a finger, which gets the hold instead. Faded in
+            rather than mounted on hover, and kept visible while it has focus or its menu is open, so
+            it is reachable by keyboard and stays put on the way to the menu.
+            A small box sitting across the bubble's top-right edge, with its own surface and hairline
+            so it reads as a control on either bubble colour. Mostly above the bubble, so it covers
+            almost none of the first line. */}
+        <DropdownMenu
+          items={ownerItems}
+          closeOnClick={true}
+          icon={<EllipsisHorizontalIcon className="size-icon" aria-hidden />}
+          menuWidth="w-40"
+          testId="message-actions-button"
+          className={cn(
+            'absolute! -top-3 right-2 z-10 opacity-0 transition-opacity',
+            'group-hover/message:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100',
+            '[@media(pointer:coarse)]:hidden',
+          )}
+          buttonClass="bg-surface text-fg-muted hover:text-fg hover:bg-surface-sunken aria-expanded:bg-surface-sunken aria-expanded:text-fg ring-line shadow-overlay rounded-control px-1.5 py-0.5 ring-1"
+        />
+        {/* Hidden host for emoji picker, opened via long-press (from the press menu, while reactions
+            are enabled) */}
+        <div className={cn('absolute -mt-2', isMe ? 'right-40' : 'left-40')}>
+          <MessageActions
+            message={{
+              id: chat.id,
+              userId: chat.userId,
+              content: chat.content,
+              isEdited: chat.isEdited,
+              reactions: chat.reactions,
+            }}
+            setMessages={setMessages}
+            hideTrigger
+            openEmojiPickerKey={emojiKey}
+          />
+        </div>
+        <MessageReactions
+          message={{
+            id: chat.id,
+            reactions: chat.reactions as Record<string, string[]> | undefined,
+          }}
+          className={cn('ml-2', isMe ? 'justify-end' : 'justify-start')}
+          setMessages={setMessages}
+        />
+      </div>
+      {/* Beside the bubble, on its free side: the timestamp (last message of a run only). */}
+      <Row className="mb-2 mr-1 items-center gap-1 text-caption">
+        {chat.visibility !== 'system_status' && (
+          <Row className={'items-center gap-3'}>
+            {/*{!isMe &&*/}
+            {/*    <Link*/}
+            {/*        href={'/' + username}*/}
+            {/*        className="text-ink-500 dark:text-ink-600 pl-3 text-sm"*/}
+            {/*    >*/}
+            {/*      {name}*/}
+            {/*    </Link>*/}
+            {/*}*/}
+            {onReplyClick && (
+              <div className="flex items-center gap-1">
+                {/*<button*/}
+                {/*  className="text-ink-400 hover:text-ink-600"*/}
+                {/*  onClick={() => onReplyClick?.(chat)}*/}
+                {/*>*/}
+                {/*  <ReplyIcon className="h-4 w-4"/>*/}
+                {/*</button>*/}
+              </div>
+            )}
+          </Row>
+        )}
+        <RelativeTimestamp
+          time={chat.createdTime}
+          shortened
+          className="hidden text-caption group-last:block"
+        />
+      </Row>
+      {/* Outside the bubble's press container, so a hold inside the dialog is not a hold on it. */}
+      <DeleteMessageModal
+        open={confirmingDelete}
+        setOpen={setConfirmingDelete}
+        messageId={chat.id}
+        setMessages={setMessages}
+      />
+    </div>
   )
 }
 
@@ -238,7 +302,7 @@ export const MultiUserModal = (props: {
 }) => {
   const {showUsers, setShowUsers, otherUsers} = props
   return (
-    <Modal open={showUsers} setOpen={setShowUsers}>
+    <Modal open={showUsers} setOpen={setShowUsers} compact>
       <Col className={cn(MODAL_CLASS)}>
         {otherUsers?.map((user) => (
           <Row key={user.id} className={'w-full items-center justify-start gap-2'}>

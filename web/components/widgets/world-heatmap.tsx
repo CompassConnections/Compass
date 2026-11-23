@@ -11,6 +11,7 @@ import {
   sequenceMs,
   staggerDelay,
 } from 'web/components/widgets/heatmap-fill-order'
+import {statTitle} from 'web/components/widgets/stat-split'
 import {surface} from 'web/components/widgets/surface'
 import {useCountUp} from 'web/hooks/use-count-up'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
@@ -343,14 +344,16 @@ export function WorldHeatmap({
     <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
       <div className="mb-1 flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-small font-bold leading-tight text-fg">
+          {/* The same title as the gender and age cards beside it, without its bottom margin: the
+              reach line sits directly under this one. */}
+          <h3 className={cn(statTitle, 'mb-0')}>
             {t('stats.countries.title', 'Where members are')}
           </h3>
           {/* Held back until the fill starts, so the count is never seen sitting at its final value (or
               at zero) before it runs. `tabular-nums` keeps the line from jittering as digits change. */}
           <p
             className={cn(
-              'text-caption tabular-nums text-fg-subtle transition-opacity duration-300',
+              'text-caption tabular-nums text-fg-muted transition-opacity duration-300',
               blank ? 'opacity-0' : 'opacity-100',
             )}
           >
@@ -363,17 +366,13 @@ export function WorldHeatmap({
         </div>
         {/* Compact sequential legend: light = few, dark = many. */}
         <div className="hidden items-center gap-1.5 sm:flex">
-          <span className="text-caption font-medium uppercase tracking-wide text-fg-subtle">
-            Fewer
-          </span>
+          <span className="text-caption text-fg-muted">Fewer</span>
           <div className="flex overflow-hidden rounded-full ring-1 ring-line">
             {RAMP.map((v) => (
               <span key={v} className="h-2.5 w-4" style={{background: `var(${v})`}} />
             ))}
           </div>
-          <span className="text-caption font-medium uppercase tracking-wide text-fg-subtle">
-            More
-          </span>
+          <span className="text-caption text-fg-muted">More</span>
         </div>
       </div>
 

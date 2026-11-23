@@ -1,39 +1,23 @@
-import {
-  AcademicCapIcon,
-  ArrowTrendingUpIcon,
-  BuildingLibraryIcon,
-  CakeIcon,
-  CalendarDaysIcon,
-  ChatBubbleLeftRightIcon,
-  FingerPrintIcon,
-  FlagIcon,
-  GlobeAltIcon,
-  HeartIcon,
-  LanguageIcon,
-  LinkIcon,
-  MagnifyingGlassIcon,
-  PuzzlePieceIcon,
-  SunIcon,
-  UserGroupIcon,
-} from '@heroicons/react/24/outline'
+import {ArrowTrendingUpIcon} from '@heroicons/react/24/outline'
 import {type DemographicField, type Distribution, type Stats} from 'common/stats'
+import {countBy, maxBy, sumBy} from 'lodash'
 import dynamic from 'next/dynamic'
-import {ComponentType, SVGProps, useEffect, useState} from 'react'
-import {SectionLabel} from 'web/components/about/section'
+import {useEffect, useState} from 'react'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import ChartMembers from 'web/components/widgets/charts'
 import {MIN_COUNTRIES} from 'web/components/widgets/country-spread'
-import {pageTitle} from 'web/components/widgets/headings'
+import {itemTitle, pageTitle, sectionTitle} from 'web/components/widgets/headings'
 import {Reveal} from 'web/components/widgets/reveal'
-import {DistributionCard} from 'web/components/widgets/stat-distribution'
+import {DistributionBlock} from 'web/components/widgets/stat-distribution'
 import {
   SplitSegment,
   StatColumn,
   StatColumns,
   StatSplitBar,
+  statTitle,
 } from 'web/components/widgets/stat-split'
-import {eyebrow, Section, surface} from 'web/components/widgets/surface'
+import {Section, surface} from 'web/components/widgets/surface'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -53,16 +37,31 @@ const WorldHeatmap = dynamic(
   },
 )
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type IconType = ComponentType<SVGProps<SVGSVGElement>>
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function formatNumber(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`
   return n.toLocaleString()
+}
+
+// ─── Section spacing ────────────────────────────────────────────────────────────
+
+// `Section` pads both ends, which suits a page made only of sections. Here the first one follows the
+// hero band, which has no padding of its own, so that gap was one padding (about 90px) while every
+// later gap was two (about 170px). Dropping the bottom padding makes every gap the same single step;
+// the page wrapper's own `pb-24` closes the last section.
+const sectionGap = 'pb-0 sm:pb-0'
+
+// ─── Section heading ────────────────────────────────────────────────────────────
+
+/**
+ * The heading of a page section. It was the about page's `SectionLabel`, small tracked capitals with a
+ * fading rule; once the demographic groups under it had serif headings of their own, the parent read
+ * weaker than its children. `sectionTitle` puts it a step above them (`itemTitle`).
+ */
+function StatsSectionTitle({children}: {children: string}) {
+  return <h2 className={cn(sectionTitle, 'mb-5 mt-0')}>{children}</h2>
 }
 
 // ─── Hero band ──────────────────────────────────────────────────────────────────
@@ -76,16 +75,15 @@ function HeroBand({
   members,
   active,
   countries,
-  discussions,
-  messages,
 }: {
   members: number | null
   active: number | null | undefined
   countries: number | null | undefined
-  discussions: number | null | undefined
-  messages: number | null | undefined
 }) {
   const t = useT()
+  // Three numbers, not five. Discussions and messages used to be here too, and again in the activity
+  // strip at the foot of the page with the same values; they belong there, with the other counts of
+  // what members do. The band says how many people there are and where.
   const items = [
     // The headline is shown to the last member: "1.1K" hides every signup between 1,050 and 1,149, and
     // this is the one number people come back to watch move. The rest stay abbreviated.
@@ -95,8 +93,6 @@ function HeroBand({
       value: countries && countries > 1 ? countries : undefined,
       label: t('stats.highlight.countries', 'Countries'),
     },
-    {value: discussions, label: t('stats.discussions', 'Discussions')},
-    {value: messages, label: t('stats.messages', 'Messages')},
   ].filter((i) => !!i.value)
 
   if (!items.length) return null
@@ -107,15 +103,16 @@ function HeroBand({
           their digits, so the labels never line up and the last stat is left dangling at a different
           x-offset than the one above it. The grid keeps every label on a shared baseline and gives the
           headline number its own full-width row, which is where the emphasis belonged anyway. From `sm`
-          up there is room for the single-row band, so it reverts to the flex layout. */}
-      <div className="relative grid grid-cols-2 gap-x-8 gap-y-7 sm:flex sm:flex-wrap sm:gap-x-14">
+          up it is a grid too, of the headline at its own width and the rest sharing what is left: the
+          flex row it used to be wrapped its last tile onto a second line and left the right third of the
+          band empty. `items-end` puts the labels of the small numbers on the headline's label line. */}
+      <div className="relative grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-[auto_1fr_1fr] sm:items-end sm:gap-x-14">
         {items.map((item, i) => (
           <div
             key={item.label}
             className={cn(
               i === 0 &&
-                'col-span-2 border-b border-fg-inverse/10 pb-7 sm:border-b-0 sm:border-r sm:border-fg-inverse/10 sm:pb-0 sm:pr-14',
-              i > 0 && 'sm:min-w-23',
+                'col-span-2 border-b border-fg-inverse/10 pb-7 sm:col-span-1 sm:border-b-0 sm:border-r sm:border-fg-inverse/10 sm:pb-0 sm:pr-14',
             )}
           >
             <div
@@ -130,7 +127,9 @@ function HeroBand({
                   ? item.value.toLocaleString()
                   : formatNumber(item.value)}
             </div>
-            <div className={cn(eyebrow, 'mt-2.5 text-fg-inverse/55')}>{item.label}</div>
+            {/* Sentence case, not tracked capitals: uppercase labels run long in German and French, and
+                "ACTIVE THIS MONTH" already wrapped on a phone in English. */}
+            <div className="mt-2.5 text-small text-fg-inverse/70">{item.label}</div>
           </div>
         ))}
       </div>
@@ -140,76 +139,60 @@ function HeroBand({
 
 // ─── Growth chart ────────────────────────────────────────────────────────────
 
-function ChartCard() {
+// New profiles over the 30 days up to the last day in the series: the same figure the about page's
+// growth badge shows, read from the same rows.
+function recentGrowth(memberGrowth: Stats['memberGrowth']): number {
+  if (!memberGrowth.length) return 0
+  const cutoff = new Date(memberGrowth[memberGrowth.length - 1].day + 'T00:00:00.000Z')
+  cutoff.setUTCDate(cutoff.getUTCDate() - 30)
+  const cutoffDay = cutoff.toISOString().split('T')[0]
+  return sumBy(memberGrowth, (d) => (d.day > cutoffDay ? d.total : 0))
+}
+
+function ChartCard({memberGrowth}: {memberGrowth: Stats['memberGrowth']}) {
   const t = useT()
+  const recent = recentGrowth(memberGrowth)
   return (
     <div className={cn(surface, 'p-5 sm:p-6')}>
-      <div className="mb-1 flex items-center gap-2.5">
-        <div className="flex size-9 items-center justify-center rounded-field bg-accent-soft ring-1 ring-accent/30">
-          <ArrowTrendingUpIcon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
-        </div>
-        <div>
-          <h2 className="text-small leading-tight text-fg">
-            {t('stats.chart.title', 'Member Growth')}
-          </h2>
-          <p className="text-caption text-fg-subtle">
-            {t('stats.chart.subtitle', 'Total & completed profiles over time')}
-          </p>
-        </div>
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {/* No title of its own: the section heading above already says "Growth over time", and a
+            "Member growth" under it said it twice. This line says what the two series are. */}
+        <p className="text-small text-fg-muted">
+          {t('stats.chart.subtitle', 'Total & completed profiles over time')}
+        </p>
+        {/* The momentum badge from the about page's growth figure, in the same wording. Only when
+            positive: a flat month omits it rather than showing "+0". */}
+        {recent > 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-caption font-semibold text-accent-fg ring-1 ring-accent/30">
+            <ArrowTrendingUpIcon className="size-icon-xs" strokeWidth={2.2} />
+            {t('about.growth.recent', '+{count} this month', {count: recent})}
+          </span>
+        )}
       </div>
-      <ChartMembers />
+      <ChartMembers memberGrowth={memberGrowth} />
     </div>
   )
 }
 
-// ─── Activity panel ──────────────────────────────────────────────────────────
+// ─── Activity strip ──────────────────────────────────────────────────────────
 
-/**
- * A small labelled list of related counts (conversations, compatibility, democracy). Replaces three
- * near-identical two-card sections with three compact panels in one row — same information, a fraction of
- * the vertical run, and no more repeated card grid at the foot of the page.
- */
-function ActivityPanel({
-  icon: Icon,
-  title,
-  rows,
-}: {
-  icon: IconType
-  title: string
-  rows: {label: string; value: number | null | undefined}[]
-}) {
-  const shown = rows.filter((r) => !!r.value)
-  if (!shown.length) return null
-  return (
-    <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
-      <div className="mb-4 flex items-center gap-2.5">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-field bg-accent-soft ring-1 ring-accent/30">
-          <Icon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
-        </div>
-        <h3 className="text-small font-bold text-fg">{title}</h3>
-      </div>
-      <dl className="space-y-3">
-        {shown.map((r) => (
-          <div
-            key={r.label}
-            className="flex items-baseline justify-between gap-3 border-t border-line/70 pt-3 first:border-0 first:pt-0"
-          >
-            <dt className="text-small text-fg-muted">{r.label}</dt>
-            <dd className="text-lead font-black tabular-nums text-accent-fg">
-              {formatNumber(r.value as number)}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  )
+/** A ratio to one decimal ("3.3"), or nothing when either side is missing or zero. */
+function ratio(a: number | null | undefined, b: number | null | undefined): string | undefined {
+  if (!a || !b) return undefined
+  return (a / b).toLocaleString(undefined, {maximumFractionDigits: 1})
 }
 
 /**
- * The three activity panels as a row, with empty ones dropped entirely rather than left as blank grid
- * cells — a young platform may have votes but no messages yet, and a hole in the row reads as a bug.
+ * What members do, as one surface cut into three by hairlines (conversations, compatibility,
+ * democracy). It was three cards of two rows each, which made six bare totals look like more than they
+ * were. Each part now also carries the one ratio that gives its totals a scale: a count of messages
+ * says little until it is set against the number of discussions they were in.
+ *
+ * Empty parts are dropped entirely rather than left as blank cells — a young platform may have votes
+ * but no messages yet, and a hole in the row reads as a bug.
  */
 function ActivitySection({
+  members,
   prompts,
   answers,
   discussions,
@@ -217,6 +200,7 @@ function ActivitySection({
   proposals,
   ballots,
 }: {
+  members: number | null | undefined
   prompts: number | null | undefined
   answers: number | null | undefined
   discussions: number | null | undefined
@@ -225,17 +209,23 @@ function ActivitySection({
   ballots: number | null | undefined
 }) {
   const t = useT()
+  const perDiscussion = ratio(messages, discussions)
+  const perMember = ratio(answers, members)
+  const perProposal = ratio(ballots, proposals)
   const panels = [
     {
-      icon: ChatBubbleLeftRightIcon,
       title: t('stats.group.conversations', 'Conversations'),
       rows: [
         {label: t('stats.discussions', 'Discussions'), value: discussions},
         {label: t('stats.messages', 'Messages'), value: messages},
       ],
+      note:
+        perDiscussion &&
+        t('stats.ratio.messages_per_discussion', '{count} messages per discussion', {
+          count: perDiscussion,
+        }),
     },
     {
-      icon: PuzzlePieceIcon,
       title: t('stats.group.compatibility', 'Compatibility'),
       rows: [
         {
@@ -244,32 +234,54 @@ function ActivitySection({
         },
         {label: t('stats.prompts_answered', 'Prompts answered'), value: answers},
       ],
+      note:
+        perMember &&
+        t('stats.ratio.answers_per_member', '{count} answers per member', {count: perMember}),
     },
     {
-      icon: BuildingLibraryIcon,
       title: t('stats.group.democracy', 'Democracy'),
       rows: [
         {label: t('stats.proposals', 'Proposals'), value: proposals},
         {label: t('stats.votes', 'Votes cast'), value: ballots},
       ],
+      note:
+        perProposal &&
+        t('stats.ratio.votes_per_proposal', '{count} votes per proposal', {count: perProposal}),
     },
-  ].filter((p) => p.rows.some((r) => !!r.value))
+  ]
+    .map((p) => ({...p, rows: p.rows.filter((r) => !!r.value)}))
+    .filter((p) => p.rows.length)
 
   if (!panels.length) return null
 
   return (
-    <Section>
-      <SectionLabel>{t('stats.group.activity', 'Activity & participation')}</SectionLabel>
+    <Section className={sectionGap}>
+      <StatsSectionTitle>{t('stats.group.activity', 'Activity & participation')}</StatsSectionTitle>
       <div
         className={cn(
-          'grid grid-cols-1 gap-3 sm:gap-4',
-          panels.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
+          surface,
+          'grid divide-y divide-line md:divide-x md:divide-y-0',
+          panels.length >= 3 ? 'md:grid-cols-3' : panels.length === 2 && 'md:grid-cols-2',
         )}
       >
-        {panels.map((p, i) => (
-          <Reveal key={p.title} delay={i * 70}>
-            <ActivityPanel icon={p.icon} title={p.title} rows={p.rows} />
-          </Reveal>
+        {panels.map((p) => (
+          <div key={p.title} className="flex flex-col p-5 sm:p-6">
+            <h3 className={statTitle}>{p.title}</h3>
+            <dl className="grid grid-cols-2 gap-x-4 [&>div]:min-w-0">
+              {p.rows.map((r) => (
+                // Label after the figure on screen, before it in the markup (a `dt` precedes its `dd`).
+                <div key={r.label} className="flex flex-col-reverse justify-end">
+                  <dt className="mt-1 text-caption text-fg-muted">{r.label}</dt>
+                  <dd className="text-title font-semibold leading-none tabular-nums text-accent-fg">
+                    {formatNumber(r.value as number)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {p.note && (
+              <p className="mt-auto pt-4 text-caption tabular-nums text-fg-muted">{p.note}</p>
+            )}
+          </div>
         ))}
       </div>
     </Section>
@@ -279,24 +291,118 @@ function ActivitySection({
 // ─── Demographics ───────────────────────────────────────────────────────────────
 
 /**
- * The bar-list breakdowns, in a masonry rather than a fixed grid. Their natural heights differ (education
- * has five rows, languages seven, "looking for" three), so a rigid grid would pad them all to the tallest
- * in the row — the exact uniformity that made the section read as wallpaper. CSS columns let each card
- * keep its own height and pack organically. Gender, age and countries are pulled out above as a split bar /
- * columns / map trio, so the wall is broken before the bar lists even begin.
+ * The bar-list breakdowns, as four groups rather than ten cards. Each group is one surface whose fields
+ * sit side by side, divided by hairlines, under a heading that says what they have in common.
+ *
+ * They used to be a masonry of ten cards. That gave each its own height, but ten boxes of the same
+ * make still read as wallpaper, the three columns ended at three different heights, and nothing told a
+ * reader looking for "religion" where to look. Grouped, the page has four things to scan instead of
+ * ten, and the fields in a row are ones worth reading against each other. Gender, age and countries
+ * are pulled out above as a map / split bar / columns trio, so the section opens on three different
+ * marks before the bar lists begin.
  */
-const BAR_CARDS: {field: DemographicField; title: string; icon: IconType}[] = [
-  {field: 'education_level', title: 'Education', icon: AcademicCapIcon},
-  {field: 'political_beliefs', title: 'Politics', icon: FlagIcon},
-  {field: 'religion', title: 'Religion & spirituality', icon: SunIcon},
-  {field: 'mbti', title: 'Personality (MBTI)', icon: FingerPrintIcon},
-  {field: 'diet', title: 'Diet', icon: CakeIcon},
-  {field: 'orientation', title: 'Orientation', icon: HeartIcon},
-  {field: 'ethnicity', title: 'Ethnicity', icon: GlobeAltIcon},
-  {field: 'pref_relation_styles', title: 'Looking for', icon: MagnifyingGlassIcon},
-  {field: 'relationship_status', title: 'Relationship status', icon: LinkIcon},
-  {field: 'languages', title: 'Languages spoken', icon: LanguageIcon},
+const GROUPS: {
+  key: string
+  title: string
+  // `limit` keeps a long-tailed field to its most common values.
+  fields: {field: DemographicField; title: string; limit?: number}[]
+}[] = [
+  {
+    key: 'background',
+    title: 'Background',
+    fields: [
+      {field: 'education_level', title: 'Education'},
+      {field: 'ethnicity', title: 'Ethnicity'},
+      {field: 'languages', title: 'Languages spoken'},
+    ],
+  },
+  {
+    key: 'beliefs',
+    title: 'Beliefs and lifestyle',
+    fields: [
+      {field: 'political_beliefs', title: 'Politics'},
+      {field: 'religion', title: 'Religion & spirituality'},
+      {field: 'diet', title: 'Diet'},
+    ],
+  },
+  {
+    key: 'relationships',
+    title: 'Relationships',
+    fields: [
+      {field: 'orientation', title: 'Orientation', limit: 4},
+      {field: 'pref_relation_styles', title: 'Looking for'},
+      {field: 'relationship_status', title: 'Relationship status'},
+    ],
+  },
+  // A group of one: none of the other fields is its kin. Cut to the six most common types, which fill
+  // two rows of three; all sixteen made a long tail of near-equal bars.
+  {
+    key: 'personality',
+    title: 'Personality (MBTI)',
+    fields: [{field: 'mbti', title: 'MBTI', limit: 6}],
+  },
 ]
+
+function DemographicGroup({
+  group,
+  demographics,
+  commonBase,
+}: {
+  group: (typeof GROUPS)[number]
+  demographics: Stats['demographics']
+  commonBase: number | undefined
+}) {
+  const t = useT()
+  // A field is absent when too few members answered it to publish; a group with none left is dropped.
+  const fields = group.fields.filter((f) => demographics[f.field]?.items.length)
+  if (!fields.length) return null
+  const alone = group.fields.length === 1
+
+  return (
+    <div className="mt-10">
+      <h3 className={cn(itemTitle, 'mb-3 mt-0')}>
+        {alone
+          ? t(`stats.demographics.field.${fields[0].field}`, group.title)
+          : t(`stats.demographics.group.${group.key}`, group.title)}
+      </h3>
+      <div
+        className={cn(
+          surface,
+          'grid divide-y divide-line md:divide-x md:divide-y-0',
+          fields.length >= 3 ? 'md:grid-cols-3' : fields.length === 2 && 'md:grid-cols-2',
+        )}
+      >
+        {fields.map((f) => (
+          <DistributionBlock
+            key={f.field}
+            className="p-5 sm:p-6"
+            field={f.field}
+            // The group heading already names a field that has the surface to itself.
+            title={alone ? undefined : t(`stats.demographics.field.${f.field}`, f.title)}
+            dist={demographics[f.field]}
+            commonBase={commonBase}
+            wide={alone}
+            limit={f.limit}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The base most of the charts share, so it can be said once above them instead of under every one.
+ *
+ * Fields are optional on a profile, so the bases can all differ; the line is only worth writing when
+ * at least half the charts would otherwise repeat it. Below that there is no "usual" base, this
+ * returns nothing, and every chart keeps its own footnote.
+ */
+function commonBaseOf(demographics: Stats['demographics']): number | undefined {
+  const bases = Object.values(demographics).map((d) => d.base)
+  const top = maxBy(Object.entries(countBy(bases)), ([, n]) => n)
+  if (!top || top[1] < 2 || top[1] < bases.length / 2) return undefined
+  return Number(top[0])
+}
 
 // Gender is folded to man / woman / other for the split bar: three parts read at a glance where the full
 // gender vocabulary would not, and "other" is exact (base − men − women) regardless of how the tail was
@@ -345,69 +451,83 @@ function ageSegments(dist: Distribution | undefined): StatColumn[] {
 function Demographics({stats}: {stats: Stats}) {
   const t = useT()
   const {demographics, countries, countryCount} = stats
-  const barCards = BAR_CARDS.filter((c) => demographics[c.field])
+  const hasBars = GROUPS.some((g) => g.fields.some((f) => demographics[f.field]))
   const hasCountries = (countries?.length ?? 0) >= MIN_COUNTRIES
   const gender = genderSegments(demographics.gender, t)
   const age = ageSegments(demographics.age)
+  const commonBase = commonBaseOf(demographics)
+  // The footnote a chart still needs: its own base, unless that is the one stated above.
+  const ownBase = (dist: Distribution | undefined) =>
+    dist && dist.base !== commonBase ? dist.base : undefined
 
-  if (!barCards.length && !hasCountries && !gender.length && !age.length) return null
+  if (!hasBars && !hasCountries && !gender.length && !age.length) return null
 
   return (
-    <Section>
-      <SectionLabel>{t('stats.demographics.label', "Who's on Compass")}</SectionLabel>
+    <Section className={sectionGap}>
+      <StatsSectionTitle>{t('stats.demographics.label', "Who's on Compass")}</StatsSectionTitle>
       <p className="mb-6 max-w-2xl text-small leading-relaxed text-fg-muted">
         {t(
           'stats.demographics.subtitle',
-          'Self-reported by members, shown as a share of everyone who answered. Multi-choice fields can add up to more than 100%.',
+          'Self-reported by members. Multi-choice fields can add up to more than 100%.',
         )}
+        {/*{commonBase !== undefined && (*/}
+        {/*  <>*/}
+        {/*    {' '}*/}
+        {/*    {t(*/}
+        {/*      'stats.demographics.common_base',*/}
+        {/*      'Each chart is based on {count} members unless it says otherwise.',*/}
+        {/*      {count: commonBase.toLocaleString()},*/}
+        {/*    )}*/}
+        {/*  </>*/}
+        {/*)}*/}
       </p>
 
-      {/* Feature block: a full-width map, then the gender split bar and the age columns side by side —
-          three different marks before the bar lists, so the section never opens on a grid of identical
-          cards. */}
-      {hasCountries && (
-        <Reveal>
-          <WorldHeatmap countries={countries} countryCount={countryCount} />
-        </Reveal>
-      )}
-      <div className={cn('grid gap-3 sm:grid-cols-2 sm:gap-4', hasCountries && 'mt-3 sm:mt-4')}>
-        {!!gender.length && (
-          <Reveal delay={80}>
-            <StatSplitBar
-              title={t('stats.demographics.field.gender', 'Gender')}
-              base={demographics.gender?.base ?? 0}
-              icon={UserGroupIcon}
-              segments={gender}
-            />
+      {/* Feature block: the map with the gender split bar and the age columns stacked beside it — three
+          different marks before the bar lists. The map takes two thirds from `lg` up rather than the
+          full width: at full width it ran to 600px of mostly empty ocean for a list of countries that
+          the chips under it repeat, and gender and age sat below it in two half-empty cards. Below
+          `lg` the map is full width and the pair sits side by side under it. */}
+      <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
+        {hasCountries && (
+          <Reveal className="lg:col-span-2">
+            <WorldHeatmap countries={countries} countryCount={countryCount} />
           </Reveal>
         )}
-        {!!age.length && (
-          <Reveal delay={140}>
-            <StatColumns
-              title={t('stats.demographics.field.age', 'Age')}
-              base={demographics.age?.base ?? 0}
-              icon={CalendarDaysIcon}
-              columns={age}
-            />
-          </Reveal>
-        )}
-      </div>
-
-      {/* Masonry bar lists. CSS columns give each card its own height. */}
-      <div className="mt-3 gap-3 [column-fill:balance] sm:mt-4 sm:gap-4 sm:columns-2 lg:columns-3">
-        {barCards.map((c, i) => (
-          <div key={c.field} className="mb-3 break-inside-avoid sm:mb-4">
-            <Reveal delay={(i % 3) * 60}>
-              <DistributionCard
-                field={c.field}
-                title={t(`stats.demographics.field.${c.field}`, c.title)}
-                icon={c.icon}
-                dist={demographics[c.field]}
+        <div
+          className={cn(
+            'grid gap-3 sm:grid-cols-2 sm:gap-4',
+            hasCountries ? 'lg:grid-cols-1 lg:grid-rows-[auto_1fr]' : 'lg:col-span-3',
+          )}
+        >
+          {!!gender.length && (
+            <Reveal delay={80}>
+              <StatSplitBar
+                title={t('stats.demographics.field.gender', 'Gender')}
+                base={ownBase(demographics.gender)}
+                segments={gender}
               />
             </Reveal>
-          </div>
-        ))}
+          )}
+          {!!age.length && (
+            <Reveal delay={140}>
+              <StatColumns
+                title={t('stats.demographics.field.age', 'Age')}
+                base={ownBase(demographics.age)}
+                columns={age}
+              />
+            </Reveal>
+          )}
+        </div>
       </div>
+
+      {GROUPS.map((g) => (
+        <DemographicGroup
+          key={g.key}
+          group={g}
+          demographics={demographics}
+          commonBase={commonBase}
+        />
+      ))}
     </Section>
   )
 }
@@ -455,7 +575,7 @@ export default function Stats() {
         url="/stats"
       />
 
-      <div className="mx-auto max-w-6xl px-5 pb-24 pt-12 sm:px-8">
+      <div className="mx-auto w-full max-w-6xl px-5 pb-24 pt-12 sm:px-8">
         {/* ── Page header ── */}
         <div className="mb-10">
           <h1 className={cn(pageTitle, 'mb-4')}>{t('stats.title', 'Growth & Stats')}</h1>
@@ -467,9 +587,13 @@ export default function Stats() {
         {/* ── Loading skeleton ── */}
         {loading && (
           <div className="rounded-media bg-surface-inverse px-6 py-8 sm:px-10 sm:py-10">
-            <div className="flex flex-wrap gap-x-14 gap-y-7">
-              {Array.from({length: 4}).map((_, i) => (
-                <div key={i} className="animate-pulse">
+            {/* The band's own grid and its three tiles, so nothing moves when the numbers arrive. */}
+            <div className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-[auto_1fr_1fr] sm:items-end sm:gap-x-14">
+              {Array.from({length: 3}).map((_, i) => (
+                <div
+                  key={i}
+                  className={cn('animate-pulse', i === 0 && 'col-span-2 sm:col-span-1 sm:pr-14')}
+                >
                   <div className="h-10 w-24 rounded-detail bg-fg-inverse/10" />
                   <div className="mt-3 h-3 w-16 rounded-detail bg-fg-inverse/10" />
                 </div>
@@ -485,21 +609,23 @@ export default function Stats() {
               members={statsData?.profiles ?? null}
               active={statsData?.activeMembers}
               countries={statsData?.countryCount}
-              discussions={statsData?.conversations}
-              messages={statsData?.messages}
             />
+
+            {/* ── Growth over time ── straight after the headline number: the page is called "Growth &
+                Stats", and this used to sit below every demographic chart. */}
+            {!!statsData?.memberGrowth?.length && (
+              <Section className={sectionGap}>
+                <StatsSectionTitle>{t('stats.group.growth', 'Growth over time')}</StatsSectionTitle>
+                <ChartCard memberGrowth={statsData.memberGrowth} />
+              </Section>
+            )}
 
             {/* ── Who's on Compass (map, gender bar, age columns + demographic breakdowns) ── */}
             {statsData && <Demographics stats={statsData} />}
 
-            {/* ── Growth over time ── */}
-            <Section>
-              <SectionLabel>{t('stats.group.growth', 'Growth over time')}</SectionLabel>
-              <ChartCard />
-            </Section>
-
             {/* ── Activity & participation ── */}
             <ActivitySection
+              members={statsData?.profiles}
               prompts={statsData?.compatibilityPrompts}
               answers={statsData?.compatibilityAnswers}
               discussions={statsData?.conversations}

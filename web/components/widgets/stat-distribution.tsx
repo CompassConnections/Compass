@@ -14,9 +14,8 @@ import {
   MBTI_TYPE_NAMES,
 } from 'common/choices'
 import {DemographicField, Distribution} from 'common/stats'
-import {ComponentType, SVGProps} from 'react'
 import {StatBaseNote} from 'web/components/widgets/stat-base-note'
-import {surface} from 'web/components/widgets/surface'
+import {statTitle} from 'web/components/widgets/stat-split'
 import {cn} from 'web/lib/util/cn'
 
 /**
@@ -33,8 +32,6 @@ import {cn} from 'web/lib/util/cn'
  * once in the denominator; that is why the multi-select bars can each be large yet not sum to 100%, and
  * why the subtitle says so out loud.
  */
-
-type IconType = ComponentType<SVGProps<SVGSVGElement>>
 
 // value → English label, per field. Missing fields (age buckets are already human-readable) fall through
 // to the raw value. Same maps the search filters use, so a label never disagrees between the two places.
@@ -92,6 +89,7 @@ export function DistRow({
   widthPct,
   rank = 0,
   labelClassName,
+  stacked,
 }: {
   label: string
   pct: number
@@ -99,7 +97,34 @@ export function DistRow({
   rank?: number
   /** Overrides the label column's width, for callers whose labels are phrases rather than values. */
   labelClassName?: string
+  /** Label and figure on one line, the bar full-width beneath. For narrow columns: see below. */
+  stacked?: boolean
 }) {
+  // The side-by-side row gives the label a fixed column, which is right beside prose (home, about) and
+  // wrong in a third-of-the-page column: there the label took 112px, the track was left about 38px wide
+  // (too short to compare two bars), and anything longer than "Bachelors" was cut to "Black/African
+  // ori…". Stacked, the label has the whole line and wraps instead of truncating, and the bar has the
+  // whole width, so a 17% and a 25% are visibly different lengths.
+  if (stacked)
+    return (
+      <div>
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0 text-small text-fg-muted">{label}</span>
+          <span className="shrink-0 text-small font-semibold tabular-nums text-fg">{pct}%</span>
+        </div>
+        {/* `accent-fg`, not `accent`: on /stats the bar is the data, not a garnish beside a sentence, and
+            gold on white is 2.2:1. `accent-fg` is the deep gold in light and the gold in dark, so the
+            mark clears 3:1 on the card in both themes. No fade by rank: with the full width to work
+            with, length alone carries the order. */}
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-sunken">
+          <div
+            className="h-full rounded-full bg-accent-fg transition-[width] duration-700 ease-out"
+            style={{width: `${widthPct}%`}}
+          />
+        </div>
+      </div>
+    )
+
   return (
     <div className="flex items-center gap-3">
       <div
@@ -134,51 +159,68 @@ export function DistRow({
   )
 }
 
-export function DistributionCard({
+/**
+ * One field's breakdown, without a surface of its own: a title, the rows, and the base when it needs
+ * saying. It is a column inside a group surface on /stats (see `DemographicGroup` there), divided from
+ * its neighbours by a hairline.
+ *
+ * It used to be a card (`DistributionCard`) with a tinted icon chip, and /stats laid ten of them out in a
+ * masonry. Ten boxes with the same chip, title, bars and footnote read as a wall, and the chips carried
+ * no information the title did not.
+ */
+export function DistributionBlock({
   field,
   title,
-  icon: Icon,
   dist,
+  commonBase,
+  wide,
+  limit,
+  className,
 }: {
   field: DemographicField
-  title: string
-  icon: IconType
+  /** Omitted when the surrounding group's heading already names the field. */
+  title?: string
   dist: Distribution | undefined
+  /** The base most charts on the page share, stated once above them. The note here shows only when
+   *  this field's base differs from it. */
+  commonBase?: number
+  /** Show only the most common `limit` values. The percentages are still of the whole base. */
+  limit?: number
+  /** Lay the rows out in several columns: for a field that has a group surface to itself. */
+  wide?: boolean
+  className?: string
 }) {
   if (!dist || !dist.items.length) return null
 
   // Most fields arrive count-sorted from the backend; education is re-laid into level order here.
-  const items = orderItems(field, dist.items)
+  // Cut to the top `limit` first: the backend's order is by count, so the head of the list is the top.
+  const items = orderItems(field, limit ? dist.items.slice(0, limit) : dist.items)
 
-  // Bar widths are relative to the largest bar, not to the base: against the base a field where the top
-  // answer is only 20% would render as a row of stubs and the ranking would be unreadable. Percentages
-  // (the number on the right) are still of the base — only the drawn width is normalised to the leader.
-  // Taken as the true max, not items[0], because age buckets (and education) aren't ordered by size.
-  const max = Math.max(...items.map((it) => it.count))
+  // Bar widths are the percentage itself, on a track that is the whole base. They used to be relative to
+  // the largest bar, from when the track was about 40px wide and a field whose top answer was 20% came
+  // out as a row of stubs. On a full-width track that normalisation misleads instead: Masters at 42%,
+  // White/Caucasian at 33% and English at 100% all filled their tracks, side by side. A floor of 2% keeps
+  // a 1% answer visible.
 
   return (
-    <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
-      <div className="mb-4 flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-field bg-accent-soft ring-1 ring-accent/30">
-          <Icon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
-        </div>
-        {/* The base (how many answered) is a footnote now — see `StatBaseNote` at the foot of the card. */}
-        <h3 className="min-w-0 text-small font-bold leading-tight text-fg">{title}</h3>
-      </div>
+    <div className={cn('flex flex-col', className)}>
+      {title && <h4 className={statTitle}>{title}</h4>}
 
-      <div className="flex flex-col gap-2.5">
-        {items.map((it, i) => (
+      {/* `gap-x-12` in the wide layout is the 24px padding on each side of a hairline in the divided
+          groups, so these columns start at the same x as the ones in the groups above and below. */}
+      <div className={cn('grid gap-x-12 gap-y-3', wide && 'sm:grid-cols-2 md:grid-cols-3')}>
+        {items.map((it) => (
           <DistRow
             key={it.value}
             label={labelFor(field, it.value)}
             pct={Math.max(1, Math.round((it.count / dist.base) * 100))}
-            widthPct={Math.max(4, Math.round((it.count / max) * 100))}
-            rank={i}
+            widthPct={Math.max(2, Math.round((it.count / dist.base) * 100))}
+            stacked
           />
         ))}
       </div>
 
-      <StatBaseNote count={dist.base} />
+      {dist.base !== commonBase && <StatBaseNote count={dist.base} />}
     </div>
   )
 }

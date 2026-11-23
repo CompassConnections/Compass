@@ -1,5 +1,6 @@
 import {ArrowTrendingUpIcon} from '@heroicons/react/24/outline'
-import {useEffect, useRef, useState} from 'react'
+import {type Stats} from 'common/stats'
+import {useEffect, useMemo, useRef, useState} from 'react'
 import {
   Area,
   AreaChart,
@@ -144,7 +145,7 @@ function CustomLegend({payload}: any) {
                 : {}),
             }}
           />
-          <span style={{fontSize: '12px', fontWeight: 600, color: 'var(--color-fg-subtle)'}}>
+          <span style={{fontSize: '12px', fontWeight: 600, color: 'var(--color-fg-muted)'}}>
             {entry.value}
           </span>
         </div>
@@ -342,10 +343,13 @@ export function MemberGrowth({
   )
 }
 
-export default function ChartMembers() {
-  const [data, setData] = useState<any[]>([])
+/**
+ * The /stats growth chart. Takes the daily rows from the page's own /stats response rather than
+ * fetching them again: it used to make a second call for a payload the page already held, and drew a
+ * loading shimmer while the numbers above it were already on screen.
+ */
+export default function ChartMembers({memberGrowth}: {memberGrowth: Stats['memberGrowth']}) {
   const [chartHeight, setChartHeight] = useState(380)
-  const [loading, setLoading] = useState(true)
   const t = useT()
 
   useEffect(() => {
@@ -357,130 +361,107 @@ export default function ChartMembers() {
     return () => window.removeEventListener('resize', applyHeight)
   }, [])
 
-  useEffect(() => {
-    async function load() {
-      const {memberGrowth} = await api('stats', {})
-      if (!memberGrowth?.length) return
+  const data = useMemo(() => {
+    if (!memberGrowth?.length) return []
 
-      const countsAll = Object.fromEntries(memberGrowth.map((d) => [d.day, d.total]))
-      const countsCompleted = Object.fromEntries(memberGrowth.map((d) => [d.day, d.completed]))
+    const countsAll = Object.fromEntries(memberGrowth.map((d) => [d.day, d.total]))
+    const countsCompleted = Object.fromEntries(memberGrowth.map((d) => [d.day, d.completed]))
 
-      const days = memberGrowth.map((d) => d.day)
-      const dates = buildDailyRange(days[0], days[days.length - 1])
-      const cumAll = cumulativeFromCounts(countsAll, dates)
-      const cumCompleted = cumulativeFromCounts(countsCompleted, dates)
+    const days = memberGrowth.map((d) => d.day)
+    const dates = buildDailyRange(days[0], days[days.length - 1])
+    const cumAll = cumulativeFromCounts(countsAll, dates)
+    const cumCompleted = cumulativeFromCounts(countsCompleted, dates)
 
-      setData(
-        dates.map((date) => ({
-          date,
-          dateTs: new Date(date + 'T00:00:00.000Z').getTime(),
-          profilesCreations: cumAll[date] || 0,
-          profilesCompletedCreations: cumCompleted[date] || 0,
-        })),
-      )
-      setLoading(false)
-    }
-    void load()
-  }, [])
+    return dates.map((date) => ({
+      date,
+      dateTs: new Date(date + 'T00:00:00.000Z').getTime(),
+      profilesCreations: cumAll[date] || 0,
+      profilesCompletedCreations: cumCompleted[date] || 0,
+    }))
+  }, [memberGrowth])
+
+  if (!data.length) return null
 
   // Colors from palette. The second series is a warm neutral taupe rather than a second loud hue —
   // "Completed" is a subset of "Total", so it reads as a quieter companion line, not a rival category.
-  const AMBER = 'var(--color-accent)' // primary-500
+  // `accent-fg` rather than `accent`: the gold is 2.2:1 on a white card, too faint for the line that is
+  // the subject of the chart, and `accent-fg` is the colour of every other mark on /stats.
+  const AMBER = 'var(--color-accent-fg)' // primary-500
   const NEUTRAL = 'var(--color-fg-muted)' // warm taupe (ink-600-ish), replaces the old green
 
   return (
     <div>
-      {/* Loading shimmer */}
-      {loading && (
-        <div
-          style={{
-            height: `${chartHeight}px`,
-            background: 'var(--color-surface)',
-            borderRadius: '16px',
-            border: '1.5px solid var(--color-line)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          className="animate-pulse"
-        >
-          <span style={{fontSize: '13px', color: 'var(--color-fg-subtle)', fontWeight: 500}}>
-            Loading chart…
-          </span>
-        </div>
-      )}
+      <ResponsiveContainer width="100%" height={chartHeight}>
+        <AreaChart data={data} margin={{top: 16, right: 16, bottom: 8, left: -8}}>
+          {/* Gradient fills */}
+          <defs>
+            <linearGradient id="gradAmber" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor={AMBER} stopOpacity={0.18} />
+              <stop offset="95%" stopColor={AMBER} stopOpacity={0} />
+            </linearGradient>
+            <linearGradient id="gradSage" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor={NEUTRAL} stopOpacity={0.14} />
+              <stop offset="95%" stopColor={NEUTRAL} stopOpacity={0} />
+            </linearGradient>
+          </defs>
 
-      {!loading && (
-        <ResponsiveContainer width="100%" height={chartHeight}>
-          <AreaChart data={data} margin={{top: 16, right: 16, bottom: 8, left: -8}}>
-            {/* Gradient fills */}
-            <defs>
-              <linearGradient id="gradAmber" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={AMBER} stopOpacity={0.18} />
-                <stop offset="95%" stopColor={AMBER} stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="gradSage" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={NEUTRAL} stopOpacity={0.14} />
-                <stop offset="95%" stopColor={NEUTRAL} stopOpacity={0} />
-              </linearGradient>
-            </defs>
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-stroke)" vertical={false} />
 
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-stroke)" vertical={false} />
+          <XAxis
+            dataKey="dateTs"
+            type="number"
+            scale="time"
+            domain={['dataMin', 'dataMax']}
+            tickFormatter={formatDate}
+            tick={{fontSize: 11, fill: 'var(--color-fg-muted)', fontWeight: 500}}
+            axisLine={{stroke: 'var(--color-line)'}} // canvas-300
+            tickLine={{stroke: 'var(--color-line)'}}
+            tickCount={6}
+          />
 
-            <XAxis
-              dataKey="dateTs"
-              type="number"
-              scale="time"
-              domain={['dataMin', 'dataMax']}
-              tickFormatter={formatDate}
-              tick={{fontSize: 11, fill: 'var(--color-fg-subtle)', fontWeight: 500}}
-              axisLine={{stroke: 'var(--color-line)'}} // canvas-300
-              tickLine={{stroke: 'var(--color-line)'}}
-              tickCount={6}
-            />
+          <YAxis
+            tick={{fontSize: 11, fill: 'var(--color-fg-muted)', fontWeight: 500}}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}K` : v)}
+            width={40}
+          />
 
-            <YAxis
-              tick={{fontSize: 11, fill: 'var(--color-fg-subtle)', fontWeight: 500}}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}K` : v)}
-              width={40}
-            />
+          <Tooltip
+            content={<CustomTooltip />}
+            cursor={{stroke: 'var(--color-accent)', strokeWidth: 1, strokeDasharray: '4 2'}}
+          />
 
-            <Tooltip
-              content={<CustomTooltip />}
-              cursor={{stroke: 'var(--color-accent)', strokeWidth: 1, strokeDasharray: '4 2'}}
-            />
+          <Legend content={<CustomLegend />} />
 
-            <Legend content={<CustomLegend />} />
+          {/* Completed (warm neutral, behind) */}
+          <Area
+            type="monotone"
+            dataKey="profilesCompletedCreations"
+            name={t('stats.with_bio', 'Completed')}
+            stroke={NEUTRAL}
+            strokeWidth={2}
+            // Dashed only once there is a line to dash. A series of one day is drawn as a single dot,
+            // and the dash pattern on a dot's outline breaks it into two arcs.
+            strokeDasharray={data.length > 1 ? '5 3' : undefined}
+            fill="url(#gradSage)"
+            dot={false}
+            activeDot={{r: 4, fill: NEUTRAL, stroke: 'var(--color-surface)', strokeWidth: 2}}
+          />
 
-            {/* Completed (warm neutral, behind) */}
-            <Area
-              type="monotone"
-              dataKey="profilesCompletedCreations"
-              name={t('stats.with_bio', 'Completed')}
-              stroke={NEUTRAL}
-              strokeWidth={2}
-              strokeDasharray="5 3"
-              fill="url(#gradSage)"
-              dot={false}
-              activeDot={{r: 4, fill: NEUTRAL, stroke: 'var(--color-surface)', strokeWidth: 2}}
-            />
-
-            {/* Total (amber, on top) */}
-            <Area
-              type="monotone"
-              dataKey="profilesCreations"
-              name={t('stats.total', 'Total')}
-              stroke={AMBER}
-              strokeWidth={2.5}
-              fill="url(#gradAmber)"
-              dot={false}
-              activeDot={{r: 5, fill: AMBER, stroke: 'var(--color-surface)', strokeWidth: 2}}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      )}
+          {/* Total (amber, on top) */}
+          <Area
+            type="monotone"
+            dataKey="profilesCreations"
+            name={t('stats.total', 'Total')}
+            stroke={AMBER}
+            strokeWidth={2.5}
+            fill="url(#gradAmber)"
+            dot={false}
+            activeDot={{r: 5, fill: AMBER, stroke: 'var(--color-surface)', strokeWidth: 2}}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
     </div>
   )
 }

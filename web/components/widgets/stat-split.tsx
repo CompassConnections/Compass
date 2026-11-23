@@ -1,4 +1,3 @@
-import {ComponentType, SVGProps} from 'react'
 import {StatBaseNote} from 'web/components/widgets/stat-base-note'
 import {surface} from 'web/components/widgets/surface'
 import {useEnterOnce} from 'web/hooks/use-enter-once'
@@ -23,8 +22,6 @@ import {cn} from 'web/lib/util/cn'
  * primary ramp inverts in dark mode.
  */
 
-type IconType = ComponentType<SVGProps<SVGSVGElement>>
-
 // Same curve as the world map above: quick to commit, long to settle.
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
@@ -41,27 +38,29 @@ export type SplitSegment = {
   textClass: string
 }
 
-function StatHeader({title, icon: Icon}: {title: string; icon: IconType}) {
-  return (
-    <div className="mb-4 flex items-center gap-3">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-field bg-accent-soft ring-1 ring-accent/30">
-        <Icon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
-      </div>
-      <h3 className="min-w-0 text-small font-bold leading-tight text-fg">{title}</h3>
-    </div>
-  )
+// A title and nothing else. It used to lead with a tinted icon chip, the same one on every card of the
+// page; the chip said nothing the title did not, and twelve of them were texture.
+function StatHeader({title}: {title: string}) {
+  return <h3 className={statTitle}>{title}</h3>
 }
+
+/**
+ * The title of one chart on /stats: a card (gender, age), a column of a group surface, a part of the
+ * activity strip. One spec so they agree, a step under `itemTitle`, which the group headings above them
+ * use. Weight 600 like every heading; `mt-0` because the global heading rule adds 1.5rem above, which
+ * left each chart with twice the space over its title that it had beside it.
+ */
+export const statTitle = 'mb-4 mt-0 font-heading text-body font-semibold leading-snug text-fg'
 
 export function StatSplitBar({
   title,
   base,
-  icon,
   segments,
 }: {
   title: string
-  /** How many members the shares are out of; shown as the card's footnote. */
-  base: number
-  icon: IconType
+  /** How many members the shares are out of; shown as the card's footnote. Leave it out when the page
+   *  already states that base for all its charts. */
+  base?: number
   segments: SplitSegment[]
 }) {
   const [ref, state] = useEnterOnce<HTMLDivElement>()
@@ -75,7 +74,7 @@ export function StatSplitBar({
 
   return (
     <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
-      <StatHeader title={title} icon={icon} />
+      <StatHeader title={title} />
 
       {/* Centred in whatever height the neighbouring card gives the row. */}
       <div ref={ref} className="flex flex-1 flex-col justify-center">
@@ -154,7 +153,7 @@ export function StatSplitBar({
         </div>
       </div>
 
-      <StatBaseNote count={base} />
+      {base !== undefined && <StatBaseNote count={base} />}
     </div>
   )
 }
@@ -167,13 +166,12 @@ const FIGURE_ROOM_PX = 30
 export function StatColumns({
   title,
   base,
-  icon,
   columns,
 }: {
   title: string
-  /** How many members the shares are out of; shown as the card's footnote. */
-  base: number
-  icon: IconType
+  /** How many members the shares are out of; shown as the card's footnote. Leave it out when the page
+   *  already states that base for all its charts. */
+  base?: number
   /** In the order they should read, left to right. Empty buckets are kept: the axis is ordinal. */
   columns: StatColumn[]
 }) {
@@ -188,9 +186,14 @@ export function StatColumns({
 
   return (
     <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
-      <StatHeader title={title} icon={icon} />
+      <StatHeader title={title} />
 
-      <div ref={ref} className="flex h-40 items-stretch gap-2 border-b border-line sm:gap-3">
+      {/* At least `h-40`, and taller when the card is stretched to match a neighbour (beside the map on
+          /stats), so the slack goes into the plot rather than under it. */}
+      <div
+        ref={ref}
+        className="flex min-h-40 flex-1 items-stretch gap-2 border-b border-line sm:gap-3"
+      >
         {columns.map((c, i) => {
           const delay = i * 80
           return (
@@ -204,13 +207,16 @@ export function StatColumns({
               >
                 {Math.round((c.value / total) * 100)}%
               </span>
-              {/* The peak is the one thing the eye should land on first, so it alone is at full
-                  strength; the rest step back rather than taking colours of their own. */}
+              {/* Every column at the same strength: height and the figure above already say which is
+                  the peak. The others used to step back to 40%, which put them near 2:1 against the
+                  card in both themes, under the 3:1 a mark that carries meaning needs.
+
+                  `accent-fg`, the same fill as the bar lists below: one colour for every
+                  single-series mark on the page. It was `primary`, which is navy in light (so the
+                  quieter columns came out slate grey, unrelated to anything else here) and white in
+                  dark (so the peak was a white slab). */}
               <div
-                className={cn(
-                  'min-h-0.5 origin-bottom rounded-t-field',
-                  c.value === max ? 'bg-primary' : 'bg-primary/45',
-                )}
+                className="min-h-0.5 origin-bottom rounded-t-field bg-accent-fg"
                 style={{
                   height: `calc((100% - ${FIGURE_ROOM_PX}px) * ${c.value / max})`,
                   transform: before ? 'scaleY(0)' : 'scaleY(1)',
@@ -229,7 +235,7 @@ export function StatColumns({
         ))}
       </div>
 
-      <StatBaseNote count={base} />
+      {base !== undefined && <StatBaseNote count={base} />}
     </div>
   )
 }

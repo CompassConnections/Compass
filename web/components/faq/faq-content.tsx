@@ -1,23 +1,21 @@
 'use client'
 
-import {
-  ChatBubbleLeftRightIcon,
-  LifebuoyIcon,
-  MagnifyingGlassIcon,
-} from '@heroicons/react/24/outline'
+import {ChatBubbleLeftRightIcon, MagnifyingGlassIcon} from '@heroicons/react/24/outline'
 import {discordLink} from 'common/constants'
 import Link from 'next/link'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
-import {pageTitle} from 'web/components/widgets/headings'
+import {TopicIndex} from 'web/components/doc/topic-index'
+import {pageTitle, sectionTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
-import {eyebrow, surface} from 'web/components/widgets/surface'
+import {surface} from 'web/components/widgets/surface'
 import {FaqDoc, FaqQuestion, normalizeForSearch, toPlainText} from 'web/lib/faq'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 import {FaqItem} from './faq-item'
+
 /**
  * The FAQ page body.
  *
@@ -151,10 +149,12 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
   return (
     <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
       {/* ── Header ── */}
-      <div className="mb-10">
+      <div className="mb-8">
         <h1 className={cn(pageTitle, 'mb-5 max-w-3xl')}>
           {t('faq.title', 'Frequently asked questions')}
         </h1>
+        {/* One sentence in the markdown now. It was a six-line pitch that filled a phone's first
+            screen before the search field; the pitch is `/about`'s job. */}
         {doc.intro && (
           <MarkdownBody className="max-w-2xl text-lead/7! text-fg-muted">{doc.intro}</MarkdownBody>
         )}
@@ -186,13 +186,26 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
               : t('faq.search.count', '{count} matching questions', {count: resultCount}))}
       </p>
 
+      {/* The rail's stand-in below `lg`. Left out while searching: the results are the page then, and
+          a list of topics above them would be in the way. */}
+      {!query && (
+        <TopicIndex
+          label={t('faq.nav.label', 'FAQ categories')}
+          topics={doc.categories
+            .filter((c) => c.title)
+            .map((c) => ({href: `#cat-${c.id}`, title: c.title}))}
+          className="mt-4"
+        />
+      )}
+
       {/* ── Body ── */}
       <div className="mt-8 grid gap-10 lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-14">
         {/* The rail. Hidden below `lg` — at tablet width it either steals the column the answers need
             or wraps into a chip row that duplicates the section headings two lines below it. */}
         <nav aria-label={t('faq.nav.label', 'FAQ categories')} className="hidden lg:block">
           <div className="sticky top-24">
-            <p className={cn(eyebrow, 'text-fg-subtle mb-4')}>{t('faq.nav.title', 'Topics')}</p>
+            {/* No label over the list, as in `DocPage`: "Topics" in small capitals said nothing the
+                list did not. */}
             {/* `list-none pl-0 mt-0` — globals.css puts a disc and a 1.25rem indent on every `ul`. */}
             <ul className="mt-0 list-none space-y-1 pl-0">
               {doc.categories.map((c) => {
@@ -221,7 +234,7 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
           </div>
         </nav>
 
-        <div className="min-w-0">
+        <div className="min-w-0 max-w-2xl">
           {visibleCategories.map((category, i) => (
             <section
               key={category.id}
@@ -231,21 +244,14 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
               }}
               className={cn('scroll-mt-24', i > 0 && 'mt-12')}
             >
+              {/* The shared `sectionTitle`, as `DocPage` and `/help` use. It was an uppercase eyebrow
+                  with a gradient rule; see the note in `doc-page.tsx` on why that went. A real `h2`,
+                  so the categories are in the document outline. */}
               {category.title && (
-                <div className="mb-5 flex items-center gap-3">
-                  {/* A real `h2` so the categories are in the document outline, but styled as the
-                      same eyebrow /about uses — hence `m-0 font-figtree`, which undoes the global
-                      heading margins and the serif face that would otherwise land on an 11px cap. */}
-                  {/* `text-ink-900` for the reason spelled out on the same heading in
-                      `doc-page.tsx`: dimming an 11px tracked cap on top of its own smallness leaves it
-                      weaker than the bold text inside the answers below it. */}
-                  <h2 className={cn(eyebrow, 'm-0 shrink-0 font-figtree text-fg')}>
-                    {category.title}
-                  </h2>
-                  <div className="h-px flex-1 bg-linear-to-r from-surface-sunken to-transparent" />
-                </div>
+                <h2 className={cn(sectionTitle, 'mb-2 mt-0')}>{category.title}</h2>
               )}
-              <div className="space-y-3">
+              {/* Rows between hairlines: each `FaqItem` draws its own bottom edge, this the top one. */}
+              <div className="border-t border-line">
                 {category.questions.map((q) => (
                   <FaqItem key={q.id} item={q} open={open.has(q.id)} onToggle={() => toggle(q)} />
                 ))}
@@ -297,24 +303,21 @@ function StillStuck() {
   const t = useT()
 
   return (
-    <div className="relative mt-14 overflow-hidden rounded-media bg-surface-inverse px-7 py-10 sm:px-10">
-      <div className="relative flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
+    // Capped below `lg` so the band ends where the rows above it do.
+    <div className="relative mt-14 max-w-2xl overflow-hidden rounded-media bg-surface-inverse px-7 py-10 sm:px-10 lg:max-w-none">
+      {/* Text over buttons at every width. Side by side, the French and German buttons took more
+          than half the band and broke the heading into three short lines. */}
+      <div className="relative flex flex-col gap-7">
         <div className="max-w-lg">
-          <div className="mb-4 flex items-center gap-2.5">
-            {}
-            <LifebuoyIcon className="size-icon shrink-0 text-accent" strokeWidth={1.8} />
-            {}
-            <span className={cn(eyebrow, 'text-accent')}>
-              {t('faq.stuck.label', 'Still stuck')}
-            </span>
-          </div>
-          <h2 className="font-heading mt-0 mb-3 text-headline leading-tight tracking-tight text-fg-inverse text-balance">
+          {/* A gold lifebuoy and a "Still stuck" eyebrow sat here, saying what the heading under
+              them says. */}
+          <h2 className={cn(sectionTitle, 'mt-0 mb-3 text-fg-inverse')}>
             {t('faq.stuck.title', "Didn't find your answer?")}
           </h2>
           <p className="text-body leading-relaxed text-fg-inverse/70">
             {t(
               'faq.stuck.text',
-              'Compass is built by the people who use it. Ask anything, and the answer usually ends up on this page for the next person.',
+              'Ask us anything; our answer will likely end up here for the next person.',
             )}
           </p>
         </div>

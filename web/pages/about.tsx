@@ -852,8 +852,8 @@ function HelpCard({icon, title, text, buttonLabel, buttonUrl, id}: HelpCardProps
 
 /**
  * One network-effect benefit in the closing share block. Kept terse — the argument is carried by the
- * headline and the reframe beside it; these three just make "better for you" concrete (more people who
- * fit, better events, still free). Styled for the dark panel: faint tile, amber glyph, warm-white text.
+ * headline and the reframe beside it; these just make "better for you" concrete (more people who
+ * fit, still free). Styled for the dark panel: faint tile, amber glyph, warm-white text.
  */
 function ShareBenefit({icon: Icon, title, text}: {icon: IconType; title: string; text: string}) {
   return (
@@ -937,14 +937,6 @@ function ShareStrip() {
         'A bigger pool of people who actually share your values.',
       ),
     },
-    // {
-    //   icon: CalendarDaysIcon,
-    //   title: t('about.share.benefit.events.title', 'Richer events'),
-    //   text: t(
-    //     'about.share.benefit.events.text',
-    //     'More people nearby means better meetups and gatherings.',
-    //   ),
-    // },
     // Dropped: "Better odds of a match". "Match" is swipe-app vocabulary, and Compass positions itself
     // against exactly that — it was the one benefit here that sounded like the thing we aren't.
     // {

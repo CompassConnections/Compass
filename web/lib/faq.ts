@@ -160,3 +160,12 @@ export function normalizeForSearch(text: string) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
 }
+
+/**
+ * Ties a closing "?" or "!" to the word before it. French puts a space there, and a question that
+ * fills its line exactly would otherwise wrap with the mark alone on the next one. A narrow no-break
+ * space, which is also what French typography asks for.
+ */
+export function tieClosingMark(text: string) {
+  return text.replace(/ ([?!])$/, '\u202f$1')
+}

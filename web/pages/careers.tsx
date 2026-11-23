@@ -83,7 +83,7 @@ function CommunityGrowthLead() {
             t('careers.growth.tasks.3', 'Write posts and messages those communities read.'),
             t(
               'careers.growth.tasks.4',
-              'Help current members invite others, using referrals, member stories and events.',
+              'Help current members invite others, using referrals and member stories.',
             ),
             t(
               'careers.growth.tasks.5',

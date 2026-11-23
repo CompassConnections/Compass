@@ -5,12 +5,13 @@ import Head from 'next/head'
 import Link from 'next/link'
 import {useEffect, useRef, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
+import {TopicIndex} from 'web/components/doc/topic-index'
 import {JsonLd} from 'web/components/json-ld'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {itemTitle, pageTitle, sectionTitle} from 'web/components/widgets/headings'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
-import {toPlainText} from 'web/lib/faq'
+import {tieClosingMark, toPlainText} from 'web/lib/faq'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -68,7 +69,11 @@ export default function HelpPage() {
 
         <UrgentNote />
         <Elsewhere />
-        <TopicIndex topics={topics} />
+        <TopicIndex
+          label={t('help.nav.label', 'Help topics')}
+          topics={topics.map((topic) => ({href: `#${topic.id}`, title: topic.title}))}
+          className="mt-10"
+        />
 
         <TopicsBody topics={topics} />
 
@@ -109,32 +114,6 @@ function Elsewhere() {
         'How Compass works, how it is funded and how the score is computed are in the [FAQ](/faq). Scams, fake profiles and meeting in person are in the [safety guide](/safety). For anything else, [write to us](/contact).',
       )}
     </MarkdownBody>
-  )
-}
-
-/**
- * The topic list for screens too narrow for the rail. Without it there is no way to jump on a phone,
- * where the page runs to several thousand pixels. Rows between hairlines, per the guidelines: a list
- * is not a stack of cards.
- */
-function TopicIndex({topics}: {topics: Topic[]}) {
-  const t = useT()
-  return (
-    <nav aria-label={t('help.nav.label', 'Help topics')} className="mt-10 max-w-2xl lg:hidden">
-      {/* `list-none pl-0 mt-0` — globals.css puts a disc and a 1.25rem indent on every `ul`. */}
-      <ul className="mt-0 grid list-none border-t border-line pl-0 sm:grid-cols-2 sm:gap-x-8">
-        {topics.map((topic) => (
-          <li key={topic.id} className="border-b border-line">
-            <a
-              href={`#${topic.id}`}
-              className="block py-3 text-body text-fg no-underline hover:underline"
-            >
-              {topic.title}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   )
 }
 
@@ -468,7 +447,7 @@ function TopicsBody({topics}: {topics: Topic[]}) {
                       id={id}
                       className="group mb-1.5 mt-0 scroll-mt-24 font-figtree text-body font-semibold text-fg"
                     >
-                      {item.q}
+                      {tieClosingMark(item.q)}
                       <a
                         href={`#${id}`}
                         aria-label={t('help.anchor', 'Link to this answer')}
@@ -546,11 +525,13 @@ function StillNeedHelp() {
   return (
     <section
       id="report-a-problem"
-      className="mt-16 scroll-mt-24 rounded-media bg-surface-inverse px-7 py-10 sm:px-10"
+      // Capped below `lg` so the band ends where the answers above it do; from `lg` it spans the
+      // rail and the column.
+      className="mt-16 max-w-2xl scroll-mt-24 rounded-media bg-surface-inverse px-7 py-10 sm:px-10 lg:max-w-none"
     >
       <div className="grid gap-10 md:grid-cols-2 md:gap-14">
         <div>
-          <h2 className="font-heading mt-0 mb-3 text-headline leading-tight tracking-tight text-fg-inverse text-balance">
+          <h2 className={cn(sectionTitle, 'mt-0 mb-3 text-fg-inverse')}>
             {t('help.contact.title', 'Still need help?')}
           </h2>
           <p className="text-body leading-relaxed text-fg-inverse/75">

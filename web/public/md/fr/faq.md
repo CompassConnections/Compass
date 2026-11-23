@@ -1,73 +1,44 @@
 # FAQ – Compass
 
-Compass est un **cadeau de la communauté**, construit par ses membres comme vous, qui valorisent des connexions profondes et significatives. Votre participation, vos retours et vos contributions permettent de le maintenir gratuit, transparent et sans publicité pour tous.
+Compass est une plateforme gratuite pour trouver des relations durables, par exemple un partenaire de vie. Notre annuaire ouvert est conçu pour faire ressortir les valeurs partagées et créer des liens profonds.
 
 ## Les bases
 
-### Qu’est-ce que Compass ?
-
-Compass est une **plateforme gratuite et open-source pour aider les gens à créer des liens profonds, significatifs et durables**, qu’ils soient platoniques, romantiques ou collaboratifs. Cela est rendu possible grâce aux contributions de la communauté, incluant le code, les idées, les retours et les dons. Contrairement aux applications classiques, Compass privilégie **les valeurs, les centres d’intérêt et la personnalité plutôt que les swipes et la publicité**, vous donnant un contrôle total sur les personnes que vous découvrez et comment vous vous connectez.
-
 ### Pourquoi la plateforme s’appelle Compass ?
 
-Nous avons choisi le nom Compass car notre objectif est d’aider les gens à s’orienter vers les connexions qui comptent le plus, non seulement sur le plan romantique, mais aussi intellectuel, social et collaboratif. Tout comme une boussole pointe vers le nord vrai, cette plateforme est conçue pour vous guider vers des personnes qui partagent vos valeurs, intérêts et objectifs profonds, vous aidant à naviguer dans la complexité des relations humaines avec plus de clarté et d’intention. Il ne s’agit pas de swipes sans fin ou de rencontres superficielles ; il s’agit de trouver une direction et du sens dans les connexions que vous établissez.
+Parce qu’une boussole donne une direction. La plateforme vous oriente vers les personnes qui partagent vos valeurs et
+ce que vous attendez de la vie : d’abord un partenaire de vie, mais aussi d’autres relations durables, comme des amis
+proches ou des collaborateurs.
 
 ### Pour qui est Compass ?
 
-Pour toute personne qui souhaite autre chose que des discussions superficielles ou du réseautage occasionnel. Si vous valorisez **la profondeur plutôt que la quantité** et souhaitez des relations basées sur **les valeurs partagées, la confiance et la compréhension**, Compass est fait pour vous.
+Pour les personnes qui veulent une relation durable et sont prêtes à s’y investir : qui écrivent ce qui compte pour
+elles et ce qu’elles attendent d’un partenaire, qui lisent un profil avant d’écrire à la personne, et qui préfèrent
+une vraie conversation à vingt premiers messages. La plupart des membres sont altruistes efficaces, rationalistes ou
+véganes, ou un mélange des trois.
 
 ### En quoi Compass est-il différent des autres applications de rencontre ?
 
-- **Recherche par mots-clés** : Trouvez des personnes partageant vos centres d’intérêt précis (ex. « Minimalisme », «
-  Système 1 / Système 2 », « Cinéma indépendant »).
-- **Base de données transparente** : Voyez tous les profils, appliquez des filtres et recherchez librement. Pas
-  d’algorithmes cachés.
-- **Système de notifications** : Recevez des alertes lorsque de nouvelles personnes correspondent à vos critères. Pas
-  de scroll infini.
-- **Centré sur la personnalité** : Valeurs et idées d’abord. Les photos restent secondaires.
-- **De vraies conversations** : Un premier message doit réagir à ce que la personne a écrit, jamais un texte copié-collé,
-  et il faut un profil rédigé avant de pouvoir en envoyer un.
-- **Un vrai annuaire** : Les inscriptions via VPN ou depuis des réseaux utilisés par d’anciens abuseurs sont retenues
-  pour vérification humaine avant de pouvoir écrire à qui que ce soit.
-- **Démocratique et open-source** : Construit par la communauté, pour la communauté. Pas de publicité, pas de
-  monétisation cachée.
-- **Événements** : Créez et participez à des rencontres réelles ou virtuelles pour tisser des liens plus profonds.
+- Vous cherchez par mots-clés, ce qui permet de trouver des personnes qui partagent un intérêt de niche (« minimalisme
+  », « Système 1 / Système 2 », « cinéma indépendant »).
+- L’annuaire est ouvert : vous voyez tous les profils, vous les filtrez et vous cherchez librement. Aucun algorithme
+  ne décide de qui vous est montré.
+- Vous pouvez enregistrer une recherche et être prévenu quand une nouvelle personne y correspond, sans avoir à faire
+  défiler sans fin.
+- Les valeurs et les idées passent en premier. Les photos restent secondaires.
+- Un premier message doit réagir à ce que la personne a écrit, jamais un texte copié-collé, et il faut un profil
+  rédigé avant de pouvoir en envoyer un.
+- Les inscriptions via VPN ou depuis des réseaux utilisés par d’anciens abuseurs sont retenues pour vérification
+  humaine avant de pouvoir écrire à qui que ce soit. Comme tout le monde voit le profil de tout le monde, les arnaques
+  sont vite signalées. Des membres nous disent que c’est l’une des rares plateformes où ils n’ont croisé ni arnaque ni
+  bot.
+- Compass est open source et géré par sa communauté, sans publicité ni monétisation cachée.
 
 ### Compass est-il destiné à la rencontre ou à l’amitié ?
 
-Aux deux, et à d’autres formes de connexion. Vous pouvez préciser si vous recherchez des relations **platoniques, romantiques ou collaboratives**.
-
-### Qu'est-ce que les Événements et pourquoi sont-ils importants ?
-
-**Les Événements** sont au cœur de la mission de Compass : favoriser des connexions profondes et significatives. Si les
-profils et les scores de compatibilité vous aident à découvrir des âmes sœurs, les événements créent l'espace où les
-relations authentiques se forment réellement.
-
-**Pourquoi les événements comptent pour notre mission :**
-
-- **Profondeur par l'expérience partagée** : Se rencontrer en personne (ou virtuellement) permet des conversations
-  nuancées, des rires et des moments spontanés qui construisent la confiance et la compréhension.
-- **Construction de communauté** : Les événements transforment les connexions individuelles en un écosystème florissant
-  de personnes qui se soutiennent mutuellement dans leur croissance et leurs objectifs.
-- **Rencontres intentionnelles** : Contrairement aux plateformes sociales génériques, les événements Compass sont
-  organisés autour de valeurs, d'intérêts et d'intentions partagés, créant un alignement naturel dès le départ.
-- **Accessibilité** : Les événements en ligne et en personne garantissent que chacun peut participer, indépendamment de
-  la géographie ou de la mobilité.
-
-**Exemples d'événements que vous pouvez trouver ou créer :**
-
-- 📚 **Clubs de lecture** : Discutez des idées qui façonnent notre vision du monde
-- 🚶 **Groupes de marche** : Explorez la nature tout en explorant des idées
-- ☕ **Conversations autour d'un café** : Entretiens en tête-à-tête ou petits groupes
-- 🎨 **Ateliers créatifs** : Apprenez et créez ensemble
-- 🤔 **Discussions philosophiques** : Explorez les grandes questions de l'existence
-- 🌱 **Rencontres sur la durabilité** : Collaborez pour un impact positif
-- 🎮 **Soirées jeux** : Créez des liens autour du jeu partagé
-- 🎯 **Échanges de hobbies** : Enseignez et apprenez des compétences mutuellement
-
-Chacun peut [créer un événement](/events), que vous cherchiez un compagnon de randonnée, que vous souhaitiez lancer un
-cercle d'écriture, ou organiser une discussion sur l'altruisme efficace. Les événements sont le moyen par lequel nous
-transformons les valeurs partagées en vies partagées.
+Compass est d’abord conçu pour les personnes qui cherchent un partenaire sur le long terme, et il convient aussi à
+d’autres relations durables. Sur votre profil, vous indiquez si vous cherchez une relation amoureuse, amicale ou
+collaborative, et vous pouvez filtrer les autres profils de la même façon.
 
 ### Comment le score de compatibilité est-il calculé ?
 
@@ -90,108 +61,65 @@ explique chaque règle et chaque poids.
 
 L’[implémentation complète](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts) est **open source** et ouverte à la révision, aux retours et aux améliorations de la communauté.
 
-## Sécurité
+### Comment rester en sécurité sur Compass ?
 
-### Comment rester en sécurité quand on rencontre quelqu'un via Compass ?
-
-Trois habitudes couvrent presque tout : **restez sur Compass** tant que vous n'avez pas confiance,
-**faites un appel vidéo** avant de vous rencontrer, et **n'envoyez jamais d'argent** à quelqu'un que vous
-n'avez pas rencontré en personne. Pour la première rencontre, choisissez un lieu public, organisez vos
-trajets aller et retour vous-même, et dites à un ami où vous allez et quand vous comptez rentrer.
-
-Le [guide de sécurité](/safety) détaille chaque schéma : la pression pour quitter la plateforme, les
-excuses qui s'accumulent pour éviter l'appel vidéo, et les formes que prend une demande d'argent.
-
-### Comment savoir si un profil est réel ?
-
-Faites une recherche d'image inversée sur les photos (Google Lens, TinEye ou Yandex), posez une question
-imprévue à laquelle un script ne peut pas répondre, et passez un appel vidéo en direct. Une vraie vie
-laisse des traces désordonnées : un employeur, un club, un vieux compte ; une série de photos parfaites
-sans aucune autre trace mérite un second regard. La liste complète est dans le
-[guide de sécurité](/safety#verifier-que-quelqu-un-est-bien-qui-il-pretend-etre).
-
-Compass ne vérifie pas les identités et ne fait pas d'enquête sur ses membres, et nous préférons le dire
-franchement plutôt que de laisser croire à une garantie que nous ne pouvons pas donner. Ce qu'un annuaire
-ouvert fait à la place, c'est exposer chaque profil à tout le monde : un faux profil sur une application
-de swipe n'est vu que par les personnes à qui on le montre, alors qu'ici il figure dans un annuaire que
-n'importe qui peut fouiller, d'où le fait qu'il y en ait bien moins ici, et que ceux qui apparaissent
-soient en général signalés en quelques jours. Nous supprimons ces comptes aussi vite que nous en sommes
-informés.
-
-### Quelqu'un m'a demandé de l'argent. Que faire ?
-
-N'en envoyez pas, et signalez le compte. Aucune relation nouée en ligne n'a besoin de votre argent, ni
-pour une urgence, ni pour un billet d'avion afin de venir vous voir, ni pour une plateforme
-d'investissement où la personne dit bien s'en sortir. La demande arrive toujours après des semaines de
-chaleur : c'est précisément ce qui la rend efficace.
-
-Si vous avez déjà envoyé quelque chose, agissez aujourd'hui : coupez le contact, faites des captures
-d'écran avant de bloquer, appelez le service fraude de votre banque et signalez les faits aux autorités.
-Les étapes sont dans [si quelque chose a mal tourné](/safety#si-quelque-chose-a-mal-tourne).
-
-### Comment signaler ou bloquer quelqu'un ?
-
-Ouvrez son profil, utilisez le menu **⋯** en haut, puis choisissez **Signaler** ou **Bloquer**. Dans une
-conversation, les mêmes options sont dans le menu **⋮** de l'en-tête. Les signalements sont privés (la
-personne n'en est jamais informée) et c'est ainsi que nous repérons un compte qui fait la même chose à
-vingt personnes à la fois. Pour tout ce qui est urgent ou compliqué, écrivez-nous via le
-[formulaire de contact](/contact).
+Restez sur Compass tant que vous ne faites pas confiance à la personne, passez un appel vidéo avant de vous rencontrer, et n’envoyez jamais d’argent à quelqu’un que vous n’avez pas rencontré en personne. Le [guide de sécurité](/safety) détaille chacun de ces points, explique comment vérifier qu’un profil est réel et que faire si quelque chose s’est mal passé. Pour signaler ou bloquer quelqu’un, consultez [la page d’aide](/help#safety-report).
 
 ## Financement et gouvernance
 
 ### Compass est-il vraiment gratuit ?
 
-Oui. Compass sera toujours :
-
-- **Sans publicité**
-- **Sans abonnement**
-- **Open-source**
-
-Entièrement financé par **des dons**, et non par la vente de vos données ou de votre attention.
-
-### Comment soutenez-vous Compass sans publicité ni abonnement ?
-
-Grâce aux **[dons](/support) et contributions de la communauté**. Options disponibles :
-
-- Open Collective
-- Liberapay
-- Ko-fi
-- GitHub Sponsors
-- Patreon
-- PayPal
-- Partage d’idées, retours ou code
-
-Chaque contribution, quelle que soit sa taille (d’un petit correctif de code à l’aide à l’amélioration de l’interface, ou simplement en partageant le projet), fait partie du cadeau qui maintient Compass gratuit, sans publicité et communautaire. Tous les financements et dépenses sont **publiquement documentés** [ici](/financials).
+Oui. Il n’y a ni publicité, ni abonnement, ni formule payante, et le code est open source. Compass est financé par des
+[dons](/support) et par les personnes qui y consacrent du temps : code, design, retours, ou simplement
+bouche-à-oreille. Toutes les recettes et dépenses sont publiées sur la [page des finances](/financials).
 
 ### Comment fonctionne la gouvernance ?
 
-Compass est géré démocratiquement selon une [constitution](/constitution) qui empêche le contrôle centralisé et garantit l’alignement à long terme avec sa mission.
-
-- Les décisions majeures (portée, financement, règles) sont [votées](/vote) par les **contributeurs actifs**.
-- La constitution complète est **publique et transparente**.
-- Pas de capture par des entreprises : Compass restera toujours un projet appartenant à la communauté.
+Compass est géré démocratiquement selon une [constitution](/constitution) publique, qui empêche tout contrôle
+centralisé et garde le projet fidèle à sa mission. Les décisions majeures (périmètre, financement, règles) sont
+[votées](/vote) par les contributeurs actifs, et Compass restera toujours un projet appartenant à sa communauté, à
+l’abri de toute mainmise d’une entreprise.
 
 ### Qui a créé Compass ?
 
-Compass a été fondé par [Martin Braquet](https://www.martinbraquet.com), ingénieur et chercheur passionné par les défis majeurs de l’humanité, du changement climatique à la sécurité de l’IA, en passant par le bien-être animal.
+Compass a été lancé par [Martin Braquet](https://www.martinbraquet.com), ingénieur et chercheur belge, aujourd’hui
+installé au Royaume-Uni. Il a travaillé aux États-Unis, puis passé six mois en Inde et en Indonésie, chez des amis
+d’abord rencontrés en ligne. Ce séjour lui a donné un attachement profond pour les habitants des pays en
+développement, et il consacre aujourd’hui une partie de son travail au développement international. Il lui a aussi
+montré ce que permet Internet : sa vie a changé de cap, et il a noué des relations avec des personnes qu’il n’aurait
+jamais rencontrées autrement.
 
-Martin a vécu en Europe, aux États-Unis, en Inde et en Indonésie, s’immergeant dans diverses pratiques allant des retraites de méditation aux coopératives forestières durables. Ces expériences ont façonné sa conviction que des relations humaines profondes et individuelles sont parmi les moteurs les plus significatifs du bien-être et du changement positif.
+La recherche en psychologie des relations montre que les valeurs partagées sont au cœur de la satisfaction dans une
+relation. Les plateformes grand public, avec leurs swipes, leurs bios courtes et leurs photos mises en avant, ne sont
+pas faites pour les révéler. Compass a été créé pour combler cet écart entre ce dont les gens ont besoin et ce que
+proposent les applications de rencontre : un annuaire ouvert de personnes aux intentions claires.
 
-Compass est né de cette conviction. Bien que Martin ait été motivé par la réduction des risques et des souffrances à l’échelle mondiale, il a également reconnu que sa propre vie (et celle de beaucoup d’autres) serait enrichie par des relations plus profondes, proches et solidaires. Bien qu’il ait initié le projet, la plateforme est un cadeau de la communauté, façonnée par les contributeurs, donateurs et soutiens qui permettent son développement. Compass représente la tentative de nombreux utilisateurs de créer une plateforme ouverte, transparente et communautaire, où les gens peuvent se connecter autour de valeurs partagées, de curiosité et de bienveillance, sans distractions liées aux swipes, publicités ou superficialité.
+Compass est l’un des projets à but non lucratif, au service du bien commun, que Martin a lancés. Il a un
+[profil](/Martin) sur Compass, comme tout le monde.
 
-Martin continue d’agir comme initiateur et gardien de Compass, mais la direction est volontairement confiée à la communauté via la Constitution de Compass (détaillée dans la section suivante).
+### Quelle est la vision à long terme ?
+
+Que Compass devienne ce que Linux est au logiciel, Wikipédia au savoir et Firefox à la navigation : une infrastructure
+publique et open source que chacun peut utiliser, améliorer et à laquelle on peut se fier. Nous pensons que les
+relations humaines méritent le même traitement : gratuit, transparent, détenu par la communauté et à l’abri de toute
+mainmise d’une entreprise.
+
+Pour l’instant, la priorité est de recueillir des retours, de faire grandir la communauté et de réunir les dons qui
+font fonctionner la plateforme.
 
 ## Confidentialité et technique
 
 ### Mes données sont-elles sécurisées ?
 
-Oui.
+- Vos données ne sont jamais vendues, et il n’y a aucune publicité à cibler.
+- Vous choisissez qui peut voir votre profil : les membres uniquement, ou tout le monde sur le web.
+- Les messages sont chiffrés dans la base de données en AES-256. Ils ne sont pas encore chiffrés de bout en bout ;
+  cela pourra venir dans une version ultérieure.
+- Les données sont hébergées chez Supabase et Firebase.
+- Vous pouvez à tout moment télécharger ce que Compass détient sur vous, ou supprimer votre compte, depuis vos
+  [paramètres](/settings).
 
-- Vos données ne seront **jamais vendues**.
-- Vous pouvez **contrôler ce qui est visible publiquement**.
-- Les messages sont stockés dans la base de données avec un chiffrement AES-256 (une **cryptographie de bout en bout**
-  pourrait être implémentée dans de futures versions).
-- Stockage sécurisé dans les bases de données Supabase et Firebase.
+La [politique de confidentialité](/privacy) donne le détail.
 
 ### Sur quelles plateformes Compass fonctionne-t-il ?
 
@@ -211,70 +139,40 @@ les notifications push qu’aux PWA Safari ajoutées de cette façon.
 
 ### Qu’est-ce que l’open source ?
 
-Compass est entièrement **open source**, ce qui signifie que tout le monde peut consulter le code, proposer des améliorations ou contribuer directement. Cela garantit la transparence, empêche les agendas cachés et permet à la communauté de façonner la plateforme.
+Open source signifie que le code est public : chacun peut le lire, proposer des améliorations ou contribuer. Cela
+garde Compass transparent et permet à la communauté de le façonner.
 
-Qu’il s’agisse de corriger un bug, d’ajouter une fonctionnalité, d’améliorer le design ou d’écrire des tests, toutes les contributions sont les bienvenues. Vous pouvez explorer le code et les instructions sur notre [répertoire GitHub](https://github.com/CompassConnections/Compass).
+Les contributions de toute taille sont bienvenues, de la correction d’un petit bug à l’ajout d’une fonctionnalité,
+l’amélioration du design ou l’écriture de tests. Le code et les instructions se trouvent dans le [dépôt
+GitHub](https://github.com/CompassConnections/Compass).
 
 ### Compass dispose-t-il d’une API ?
 
-Oui. Compass propose une **API publique** pour les développeurs souhaitant créer des outils, intégrations ou visualisations autour de la plateforme. L’API est entièrement **documentée via Swagger/OpenAPI**, et suit les mêmes principes de transparence :
+Oui. Compass propose une API publique pour les développeurs qui veulent créer des outils, des intégrations ou des
+visualisations autour de la plateforme, documentée avec Swagger/OpenAPI sur
+[api.compassmeet.com](https://api.compassmeet.com).
 
-- **Accès ouvert** aux points finaux publics non sensibles
-- **Points finaux authentifiés** pour actions spécifiques aux utilisateurs ou administratives
-- **Limitation de débit** pour protéger le serveur
-- **Versionnée** pour garantir la compatibilité
-
-Vous pouvez explorer ou tester l’API sur [api.compassmeet.com](https://api.compassmeet.com).
+Les points d’accès publics et non sensibles sont ouverts, ceux qui agissent pour un utilisateur demandent une
+authentification, les requêtes sont limitées en fréquence, et l’API est versionnée pour que les intégrations
+existantes continuent de fonctionner. Les développeurs peuvent proposer de nouveaux points d’accès ou des
+améliorations.
 
 ## Communauté et actualités
 
 ### Comment puis-je aider ?
 
-- **Donner des retours** : [Remplir le formulaire de suggestion](https://forms.gle/tKnXUMAbEreMK6FC6)
-- **Participer à la discussion** : [Communauté Discord](https://discord.gg/8Vd7jzqjun)
-- **Faire et voter des propositions** : [voter ici](/vote)
-- **Contribuer au développement** : [Voir le code sur GitHub](https://github.com/CompassConnections/Compass)
-- **Faire un don** : [Soutenir l’infrastructure](/support)
-- **Faire connaître** : Parlez-en à vos amis et votre famille, partagez sur les forums et réseaux sociaux, ou utilisez
-  ce [QR code](/referrals).
+- Faites passer le mot. C’est de loin le plus utile : parlez-en à vos proches, publiez sur Compass, ou partagez le [QR
+  code](/referrals).
+- Donnez votre avis via le [formulaire de suggestions](https://forms.gle/tKnXUMAbEreMK6FC6).
+- Rejoignez la discussion sur [Discord](https://discord.gg/8Vd7jzqjun).
+- Faites des [propositions](/vote) et votez.
+- Contribuez au code sur [GitHub](https://github.com/CompassConnections/Compass).
+- [Faites un don](/support) pour couvrir l’infrastructure.
 
-### Comment puis-je contacter la communauté ?
+### Où suivre ce qui se passe ?
 
-Vous pouvez nous contacter via le [formulaire de contact](/contact), le [formulaire de retours](https://forms.gle/tKnXUMAbEreMK6FC6), ou nos [réseaux sociaux](/social).
-
-### Quelle est la vitesse de croissance de Compass ?
-
-Compass a officiellement **lancé en octobre 2025** et croît rapidement. Vous pouvez consulter les statistiques en temps réel sur notre [page Croissance & Statistiques](/stats). Cela inclut :
-
-- Croissance de la communauté
-- Nombre d’utilisateurs actifs
-- Messages envoyés
-- Discussions lancées
-- Favoris de recherche créés
-- Recommandations données
-- Questions de compatibilité
-- Questions répondues
-- Nombre de propositions et de votes
-
-Comme Compass est entièrement transparent et communautaire, vous pouvez suivre l’évolution de l’écosystème, pas seulement en chiffres, mais aussi dans la manière dont les gens se connectent et collaborent.
-
-### Quoi de neuf ?
-
-Restez informé des dernières versions, fonctionnalités et améliorations [ici](/news).
-
-### Compass est-il mentionné dans la presse ?
-
-Oui. Vous trouverez la couverture médiatique, notre kit média, nos ressources de marque et les coordonnées presse sur
-la [page Presse](/press).
-
-## Vision et perspectives
-
-### Quelle est la vision à long terme ?
-
-Notre objectif est que Compass devienne à la connexion humaine ce que Linux est au logiciel, Wikipédia au savoir, ou Firefox à la navigation : une infrastructure publique, open-source, utilisable et fiable par tous. Nous pensons que la connexion humaine significative mérite le même traitement : gratuite, transparente, communautaire et protégée de la captation par les entreprises.
-
-### Quelles sont les prochaines étapes ?
-
-Nous nous concentrons sur **la collecte de retours**, **la croissance de la communauté** et **la sécurisation de dons** pour soutenir et étendre la plateforme.
-
-Chaque action (partage, don ou contribution) aide directement Compass à rester sans publicité, gratuit et communautaire.
+Les nouvelles versions et fonctionnalités sont sur la [page des nouveautés](/news). La [page des statistiques](/stats)
+affiche les chiffres en direct depuis le lancement en octobre 2025 : membres, messages, réponses aux questions de
+compatibilité, propositions et votes. La couverture presse, le kit média et les éléments de marque sont sur la [page
+presse](/press), et Compass est présent sur plusieurs [réseaux sociaux](/social). Pour joindre l’équipe, utilisez le
+[formulaire de contact](/contact).

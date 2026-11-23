@@ -1,11 +1,15 @@
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
-import {surface, surfaceHover} from 'web/components/widgets/surface'
-import {FaqQuestion} from 'web/lib/faq'
+import {FaqQuestion, tieClosingMark} from 'web/lib/faq'
 import {cn} from 'web/lib/util/cn'
 
 /**
- * One question, as a disclosure card.
+ * One question, as a disclosure row.
+ *
+ * A row between hairlines, not a card: twenty-odd identical white rectangles down the page is the
+ * "list where every item is its own card" the guidelines rule out (docs/ui-guidelines.md §3, §7).
+ * The question is body-size sans, as on `/help`, so the page title and the section titles are the
+ * only headings that read as headings.
  *
  * **The answer stays in the DOM when collapsed.** It is hidden by a `grid-template-rows` collapse, not
  * by unmounting — which is what keeps 22 answers' worth of text in the served HTML for crawlers, and
@@ -28,42 +32,35 @@ export function FaqItem({
   return (
     <div
       id={item.id}
-      className={cn(
-        surface,
-        !open && surfaceHover,
-        // `scroll-mt` clears the sticky header when a deep link or a nav click scrolls here — without
-        // it the question lands underneath the chrome.
-        'scroll-mt-28 overflow-hidden',
-        open && 'ring-focus/30',
-      )}
+      // `scroll-mt` clears the sticky header when a deep link or a nav click scrolls here — without
+      // it the question lands underneath the chrome.
+      className="scroll-mt-28 border-b border-line"
     >
-      {/* `m-0` because globals.css gives every heading `margin: 1.5rem 0 0.5rem` — inside a card whose
+      {/* `m-0` because globals.css gives every heading `margin: 1.5rem 0 0.5rem` — inside a row whose
           padding already sets the spacing, that is 32px of dead height per question, times 22. */}
-      <h3 className="m-0 text-lead">
+      <h3 className="m-0 font-figtree text-body">
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={open}
           aria-controls={`${item.id}-panel`}
-          className="flex w-full items-start gap-4 px-5 py-4 text-left sm:px-6 sm:py-5"
+          // No focus classes: globals.css gives every button a 2px outline with a 2px offset, which
+          // keeps the ring clear of the label.
+          className="group flex w-full items-start gap-4 rounded-detail py-4 text-left"
         >
-          <span
-            className={cn(
-              'flex-1 font-semibold leading-snug transition-colors',
-              open ? 'text-accent-fg' : 'text-fg',
-            )}
-          >
-            {item.question}
+          <span className="flex-1 font-semibold leading-snug text-fg">
+            {tieClosingMark(item.question)}
           </span>
-          <span
+          {/* A bare chevron. It used to sit in a grey disc that turned gold when open, which put a
+              column of twenty-odd circles down the right edge of the page. */}
+          <ChevronDownIcon
             aria-hidden
+            strokeWidth={2}
             className={cn(
-              'mt-0.5 flex size-icon-lg shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-out',
-              open ? 'rotate-180 bg-accent-soft text-accent-fg' : 'bg-page text-fg-subtle',
+              'mt-0.5 size-icon shrink-0 text-fg-muted transition-[color,rotate] duration-200 ease-out group-hover:text-fg motion-reduce:transition-none',
+              open && 'rotate-180 text-fg',
             )}
-          >
-            <ChevronDownIcon className="size-icon-sm" strokeWidth={2.2} />
-          </span>
+          />
         </button>
       </h3>
 
@@ -76,17 +73,17 @@ export function FaqItem({
         )}
       >
         {/* The clipper. The row collapses to zero height, so this has to hide the overflow or the
-            answer stays painted over the card below it. */}
+            answer stays painted over the row below it. */}
         <div className="overflow-hidden">
           {/* `inert` rather than `hidden` or unmounting: a zero-height `overflow-hidden` box still
               holds focusable links, so without this, tabbing through the page walks into every
               collapsed answer. `inert` takes the subtree out of the tab order and the accessibility
               tree while leaving it in the DOM, which is exactly the split this needs — invisible to
               a keyboard, still present for crawlers. */}
-          <div className="px-5 pb-5 sm:px-6 sm:pb-6" inert={!open}>
-            <div className="border-t border-line/70 pt-4">
-              <MarkdownBody>{item.answer}</MarkdownBody>
-            </div>
+          {/* `pr-9` keeps the answer clear of the chevron's column, and `text-fg` because this is the
+              page's body text (docs/ui-guidelines.md §1). */}
+          <div className="pb-5 pr-9" inert={!open}>
+            <MarkdownBody className="text-fg">{item.answer}</MarkdownBody>
           </div>
         </div>
       </div>

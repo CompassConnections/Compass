@@ -870,7 +870,7 @@ export const OptionalProfileUserForm = (props: {
             // for depth), so an empty field shows what a good answer looks like, not just its length.
             placeholder={t(
               'profile.optional.headline_placeholder',
-              'e.g. Climate researcher and slow cyclist. Vegan, secular, gives to what the evidence supports. Looking for a life partner with whom who change their minds out loud.',
+              'e.g. Climate researcher and avid non-fiction reader. Looking for a life partner who is sensitive about animal welfare, to raise kids with and have deep, intellectual and emotional conversations.',
             )}
           />
         </Col>
@@ -880,7 +880,7 @@ export const OptionalProfileUserForm = (props: {
           <label className={cn('guidance')}>
             {t(
               'profile.optional.keywords_hint',
-              'Add 3-5 main keywords separated by commas that will be very visible on your profile (identity, interests, causes, politics, etc.). You can add more keywords later in the interests, causes and work sections.',
+              'Add 3-5 main keywords separated by commas that will be very visible on your profile (identity, work, interests, moral causes, etc.). You can add more keywords later in the interests, causes and work sections.',
             )}
           </label>
           {/* A growing textarea, not a single-line input: on a phone five keywords do not fit on one
@@ -906,7 +906,7 @@ export const OptionalProfileUserForm = (props: {
             value={keywordsString}
             placeholder={t(
               'profile.optional.keywords_placeholder',
-              'e.g., hiking, climate, progressive',
+              'e.g., Vegan, Effective Altruism, AI Safety, Psychology, Health Research',
             )}
           />
         </Col>

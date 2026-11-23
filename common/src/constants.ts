@@ -134,4 +134,4 @@ export type LocaleTuple = {
 }[keyof typeof LOCALES]
 
 export const OG_DESCRIPTION =
-  'The free directory to find your people, fully searchable by values and demographics. No ads, no swipes.'
+  'The free directory for curious, analytical people who want to do good. Search by values and intentions for a life partner or close friends. No ads, no swipes.'

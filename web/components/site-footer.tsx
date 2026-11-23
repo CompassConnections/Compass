@@ -206,8 +206,8 @@ export function SiteFooter(props: {className?: string}) {
             />
             <p className="max-w-xs text-body text-fg-inverse/70">
               {t(
-                'footer.tagline',
-                'The free directory to find your people, searchable by values and demographics. No ads, no swipes.',
+                'footer.tagline.v2',
+                'The free directory for curious, analytical people who want to do good. Search by values and intentions for a life partner or close friends. No ads, no swipes.',
               )}
             </p>
             <ul

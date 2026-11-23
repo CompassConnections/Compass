@@ -2609,7 +2609,7 @@
   "compatibility.dealbreaker.connection_type": "Vous cherchez des types de lien différents",
   "compatibility.dealbreaker.monogamy": "L’un de vous est monogame et l’autre non",
   "compatibility.dealbreaker.wants_kids": "Vous avez donné des réponses opposées sur le désir d’enfants",
-  "compatibility.page_note": "Vos réponses forment la ligne la plus lourde du score de compatibilité ; vos profils fournissent le reste.",
+  "compatibility.page_note": "Vos réponses sont ce qui compte le plus dans votre score de compatibilité avec quelqu’un. Vos profils fournissent le reste.",
   "compatibility.page_note_link": "Comment le score est calculé",
   "compatibility_score.seo.title": "Comment le score de compatibilité fonctionne",
   "compatibility_score.seo.description": "Chaque facteur derrière un score de compatibilité Compass, avec son poids : les critères éliminatoires, les réponses aux questions et ce que vos profils ajoutent.",

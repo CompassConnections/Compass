@@ -2,6 +2,7 @@ import {debug} from 'common/logger'
 import {presentCompatibilityCategories} from 'common/profiles/compatibility-categories'
 import {User} from 'common/user'
 import {debounce} from 'lodash'
+import {Pin} from 'lucide-react'
 import Link from 'next/link'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {CompatibilityAnswerBlock} from 'web/components/answers/compatibility-questions-display'
@@ -18,9 +19,9 @@ import {UncontrolledTabs} from 'web/components/layout/tabs'
 import {EnglishOnlyWarning} from 'web/components/news/english-only-warning'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
-import {Checkbox} from 'web/components/widgets/checkbox'
 import {Input} from 'web/components/widgets/input'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
+import {pillBase, pillSelectedWhenChecked, pillUnselected} from 'web/components/widgets/pill'
 import {linkClass} from 'web/components/widgets/site-link'
 import {Title} from 'web/components/widgets/title'
 import {LoadMoreUntilNotVisible} from 'web/components/widgets/visibility-observer'
@@ -150,42 +151,57 @@ export default function CompatibilityPage() {
       />
       {user ? (
         <Col className="w-full p-4">
-          <Title className="mb-4">{t('compatibility.title', 'Your Compatibility Questions')}</Title>
+          <Title className="mb-3 sm:mb-3">
+            {t('compatibility.title', 'Your compatibility questions')}
+          </Title>
           {/* Where the number these feed is explained. The prompts are the heaviest row of the score
               but no longer the whole of it. */}
-          <p className="text-fg-muted -mt-2 mb-4 text-small">
+          <p className="text-fg-muted mb-6 max-w-prose text-body">
             {t(
               'compatibility.page_note',
-              'Your answers are the heaviest row of the compatibility score; your profiles supply the rest.',
+              'Your answers count the most towards your compatibility score with someone. Your profiles supply the rest.',
             )}{' '}
             <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
               {t('compatibility.page_note_link', 'How the score is computed')}
             </Link>
           </p>
-          <Row className="flex-wrap gap-2 mb-4 items-start sm:items-center">
+          {/* One 48px row: search, then the two filters, with the sort pushed to the far edge because
+              it orders the list rather than narrowing it. No per-control margins: `Select` is
+              `self-start` by default, so a `mt-4` on one of them made the row taller and left the
+              three controls on three different baselines. */}
+          <Row className="mb-6 flex-wrap items-center gap-2">
             <Input
               ref={searchInputRef}
               value={searchTerm}
               placeholder={t('compatibility.search_placeholder', 'Search questions and answers...')}
-              className={'w-50 xl:w-100'}
+              className={'w-full sm:w-80 xl:w-100'}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 setSearchTerm(e.target.value)
               }}
               searchIcon
             />
-            <Checkbox
-              label={t('compatibility.pinned_only', 'Pinned only')}
-              checked={pinnedOnly}
-              toggle={setPinnedOnly}
-            />
             <CompatibilityCategoryFilter
-              className="text-small mt-4 sm:mt-0"
+              size="toolbar"
+              className="self-center"
               category={category}
               setCategory={setCategory}
               categories={categories}
             />
+            {/* A toggle pill, not a checkbox: in a row of pills a bare box and label read as a form
+                answer that had drifted into the toolbar. */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={pinnedOnly}
+              onClick={() => setPinnedOnly(!pinnedOnly)}
+              className={cn(pillBase, pillUnselected, pillSelectedWhenChecked, 'h-12 px-4')}
+            >
+              <Pin aria-hidden className="size-icon-sm" />
+              {t('compatibility.pinned_only', 'Pinned only')}
+            </button>
             <CompatibilitySortWidget
-              className="text-small sm:flex mt-4 mr-4 ml-auto"
+              size="toolbar"
+              className="self-center sm:ml-auto"
               sort={sort}
               setSort={setSort}
               user={user}

@@ -1,10 +1,10 @@
 import {Profile} from 'common/profiles/profile'
 import {User} from 'common/user'
-import {filterDefined} from 'common/util/array'
 import {removeNullOrUndefinedProps} from 'common/util/object'
-import DropdownMenu, {DropdownButton, DropdownItem} from 'web/components/comments/dropdown-menu'
+import {Select} from 'web/components/widgets/select'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export type CompatibilitySort =
   | 'your_important'
@@ -23,8 +23,10 @@ export function CompatibilitySortWidget(props: {
   profile?: Profile | undefined
   className?: string
   ignore?: CompatibilitySort[] | undefined
+  /** `toolbar` beside a search field, `sm` (the default) anywhere else. */
+  size?: 'sm' | 'toolbar'
 }) {
-  const {sort, setSort, user, profile, className} = props
+  const {sort, setSort, user, profile, className, size = 'sm'} = props
   const ignore = props.ignore ?? []
 
   const currentUser = useUser()
@@ -38,7 +40,9 @@ export function CompatibilitySortWidget(props: {
           name: user.name,
         })
       : undefined,
-    disagree: isCheckingOtherProfile ? t('answers.sort.incompatible', 'Incompatible') : undefined,
+    disagree: isCheckingOtherProfile
+      ? t('answers.sort.incompatible', 'Where you differ')
+      : undefined,
     your_unanswered: isCheckingOtherProfile
       ? t('answers.sort.unanswered_by_you', 'Unanswered by you')
       : undefined,
@@ -49,28 +53,19 @@ export function CompatibilitySortWidget(props: {
   }) as Record<CompatibilitySort, string>
 
   return (
-    <DropdownMenu
-      className={className}
-      items={
-        filterDefined(
-          Object.entries(sortToDisplay).map(([key, value]) => {
-            if (ignore.includes(key as CompatibilitySort)) return
-            return {
-              name: value as string,
-              onClick: () => {
-                setSort(key as CompatibilitySort)
-              },
-            }
-          }),
-        ) as DropdownItem[]
-      }
-      closeOnClick
-      buttonClass={''}
-      buttonContent={(open: boolean) => (
-        <DropdownButton content={sortToDisplay[sort]} open={open} />
-      )}
-      menuItemsClass={'bg-surface'}
-      menuWidth="w-56"
+    // The shared toolbar pill, like the "Order by" on the people search. It was grey text with a
+    // chevron, which beside a search field did not read as a control.
+    <Select<CompatibilitySort>
+      size={size}
+      aria-label={t('answers.sort.label', 'Sort prompts')}
+      // `max-w-full min-w-0`: "Important to {name}" is long, and on a phone the pill must shorten its
+      // label rather than push the row wider than the page.
+      className={cn('max-w-full min-w-0', className)}
+      value={sort}
+      onChange={setSort}
+      options={(Object.entries(sortToDisplay) as [CompatibilitySort, string][])
+        .filter(([key]) => !ignore.includes(key))
+        .map(([key, label]) => ({value: key, label}))}
     />
   )
 }

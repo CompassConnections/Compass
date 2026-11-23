@@ -24,13 +24,15 @@ export type SelectOption<T extends string = string> = {
  * Home/End, typing to jump to an option, Escape, and focus returning to the button.
  *
  * `size="md"` is a form field, the same height as `Input`. `size="sm"` is the pill used in toolbars
- * and beside a caption ("Order by:").
+ * and beside a caption ("Order by:"). `size="toolbar"` is that pill at the 48px step, for a toolbar
+ * that holds a search bar: controls in one row are one height, and call sites were reaching for
+ * `h-12` to get there.
  */
 export function Select<T extends string = string>(props: {
   value: T | null | undefined
   onChange: (value: T) => void
   options: SelectOption<T>[]
-  size?: 'md' | 'sm'
+  size?: 'md' | 'sm' | 'toolbar' | 'toolbar-compact'
   /** Shown when `value` matches no option. */
   placeholder?: ReactNode
   disabled?: boolean
@@ -84,7 +86,13 @@ export function Select<T extends string = string>(props: {
           // `md` is a form field and takes the field corner and text size; `sm` is a toolbar pill.
           size === 'md'
             ? 'h-12 rounded-field pl-4 pr-3 text-body'
-            : 'h-9 rounded-full pl-3.5 pr-2.5',
+            : size === 'toolbar'
+              ? 'h-12 rounded-full pl-4 pr-3'
+              : size === 'toolbar-compact'
+                ? // `sm` on a phone, `toolbar` from `sm` up: for a toolbar whose phone layout puts
+                  // the control on a 36px status line.
+                  'h-9 rounded-full pl-3.5 pr-2.5 sm:h-12 sm:pl-4 sm:pr-3'
+                : 'h-9 rounded-full pl-3.5 pr-2.5',
           className,
         )}
       >

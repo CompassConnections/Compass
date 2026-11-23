@@ -2610,7 +2610,7 @@
   "compatibility.dealbreaker.connection_type": "Sie suchen unterschiedliche Arten von Verbindung",
   "compatibility.dealbreaker.monogamy": "Eine Person ist monogam, die andere nicht",
   "compatibility.dealbreaker.wants_kids": "Sie haben gegensätzlich zum Kinderwunsch geantwortet",
-  "compatibility.page_note": "Ihre Antworten sind die schwerste Zeile des Kompatibilitätswerts; Ihre Profile liefern den Rest.",
+  "compatibility.page_note": "Ihre Antworten zählen am meisten für Ihren Kompatibilitätswert mit einer Person. Ihre Profile liefern den Rest.",
   "compatibility.page_note_link": "Wie der Wert berechnet wird",
   "compatibility_score.seo.title": "Wie der Kompatibilitätswert funktioniert",
   "compatibility_score.seo.description": "Jeder Faktor hinter einem Compass-Kompatibilitätswert mit seinem Gewicht: die Ausschlusskriterien, die Antworten auf die Fragen und was Ihre Profile beitragen.",

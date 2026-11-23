@@ -1,5 +1,5 @@
 import {compatibilityCategoryLabel} from 'common/profiles/compatibility-categories'
-import DropdownMenu, {DropdownButton} from 'web/components/comments/dropdown-menu'
+import {Select} from 'web/components/widgets/select'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -30,7 +30,9 @@ export function CompatibilityCategoryTag(props: {category: string; className?: s
   return (
     <span
       className={cn(
-        'microcaps border-line text-fg-subtle font-dm-sans w-fit shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 uppercase',
+        // Sentence case at caption size, in `fg-muted`: it was 11px tracked capitals in `fg-subtle`,
+        // which is under AA at that size and runs long in German.
+        'border-line text-fg-muted w-fit shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-caption',
         className,
       )}
     >
@@ -45,13 +47,17 @@ export function CompatibilityCategoryTag(props: {category: string; className?: s
  * Renders nothing when the loaded questions carry no categories at all — the column is largely
  * unpopulated, and a filter whose only option is "All" is furniture.
  */
+const ALL = '__all__'
+
 export function CompatibilityCategoryFilter(props: {
   category: string | null
   setCategory: (category: string | null) => void
   categories: string[]
   className?: string
+  /** `toolbar` beside a search field, `sm` (the default) anywhere else. */
+  size?: 'sm' | 'toolbar'
 }) {
-  const {category, setCategory, categories, className} = props
+  const {category, setCategory, categories, className, size = 'sm'} = props
   const t = useT()
   const label = useCategoryLabel()
 
@@ -60,20 +66,18 @@ export function CompatibilityCategoryFilter(props: {
   const allLabel = t('compatibility.category.all', 'All categories')
 
   return (
-    <DropdownMenu
-      className={className}
-      items={[
-        {name: allLabel, onClick: () => setCategory(null)},
-        ...categories.map((c) => ({name: label(c), onClick: () => setCategory(c)})),
+    // The shared toolbar pill. `ALL` stands for "no filter": a `Select` value is a string, and an
+    // empty one is its "no answer" placeholder.
+    <Select
+      size={size}
+      aria-label={t('compatibility.category.label', 'Category')}
+      className={cn('max-w-full min-w-0', className)}
+      value={category ?? ALL}
+      onChange={(value) => setCategory(value === ALL ? null : value)}
+      options={[
+        {value: ALL, label: allLabel},
+        ...categories.map((c) => ({value: c, label: label(c)})),
       ]}
-      closeOnClick
-      buttonClass={''}
-      buttonContent={(open: boolean) => (
-        <DropdownButton content={category ? label(category) : allLabel} open={open} />
-      )}
-      menuItemsClass={'bg-surface'}
-      menuWidth="w-56"
-      selectedItemName={category ? label(category) : allLabel}
     />
   )
 }

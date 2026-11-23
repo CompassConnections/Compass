@@ -12,7 +12,7 @@ import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {updateReactionUI} from 'web/lib/supabase/chat-messages'
 import {cn} from 'web/lib/util/cn'
-import {handleReaction} from 'web/lib/util/message-reactions'
+import {handleReaction, MESSAGE_REACTIONS_ENABLED} from 'web/lib/util/message-reactions'
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '👎']
 
@@ -109,7 +109,9 @@ export function MessageActions(props: {
                 icon: <TrashIcon className="size-icon-sm" />,
                 onClick: handleDelete,
               },
-              {
+              // With reactions off, someone else's message has no actions left, and `DropdownMenu`
+              // renders nothing for an empty list: no "..." beside it at all.
+              MESSAGE_REACTIONS_ENABLED && {
                 name: t('messages.action.add_reaction', 'Add Reaction'),
                 icon: <FaceSmileIcon className="size-icon-sm" />,
                 onClick: () => {

@@ -759,6 +759,8 @@
   "messages.action.add_reaction": "Reaktion hinzufügen",
   "messages.action.delete": "Löschen",
   "messages.action.edit": "Bearbeiten",
+  "messages.action.select_text": "Text auswählen",
+  "messages.select_text.hint": "Halten Sie den Text gedrückt, um einen Teil davon auszuwählen.",
   "messages.cannot_message_deleted": "Sie können ihnen keine Nachricht senden, da sie ihr Konto gelöscht haben.",
   "messages.cannot_message_left": "{name} hat den Chat verlassen, Sie können daher nicht mehr antworten.",
   "messages.cannot_message_all_left": "Alle anderen haben den Chat verlassen, Sie können daher nicht mehr antworten.",

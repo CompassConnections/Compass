@@ -3,7 +3,7 @@ import {Dispatch, SetStateAction, useMemo} from 'react'
 import {useUser} from 'web/hooks/use-user'
 import {updateReactionUI} from 'web/lib/supabase/chat-messages'
 import {cn} from 'web/lib/util/cn'
-import {handleReaction} from 'web/lib/util/message-reactions'
+import {handleReaction, MESSAGE_REACTIONS_ENABLED} from 'web/lib/util/message-reactions'
 
 interface MessageReactionsProps {
   message: {
@@ -45,6 +45,9 @@ export function MessageReactions({message, className, setMessages}: MessageReact
         return (
           <button
             key={emoji}
+            // With reactions off, a chip is only a way to take your own reaction back: tapping
+            // someone else's would add yours to it.
+            disabled={!MESSAGE_REACTIONS_ENABLED && !hasReacted}
             onClick={async () => {
               updateReactionUI(message, user, emoji, setMessages, true)
               await handleReaction(emoji, message.id, true)

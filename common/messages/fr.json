@@ -759,6 +759,8 @@
   "messages.action.add_reaction": "Ajouter une réaction",
   "messages.action.delete": "Supprimer",
   "messages.action.edit": "Modifier",
+  "messages.action.select_text": "Sélectionner le texte",
+  "messages.select_text.hint": "Appuyez longuement sur le texte pour en sélectionner une partie.",
   "messages.cannot_message_deleted": "Vous ne pouvez pas leur envoyer de message car ils ont supprimé leur compte.",
   "messages.cannot_message_left": "{name} a quitté la conversation, vous ne pouvez donc plus répondre.",
   "messages.cannot_message_all_left": "Tous les autres ont quitté la conversation, vous ne pouvez donc plus répondre.",

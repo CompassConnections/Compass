@@ -2,8 +2,9 @@ import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage} from 'common/chat-message'
 import {compassUserId} from 'common/profiles/constants'
 import {first, last} from 'lodash'
-import {Dispatch, memo, SetStateAction, useRef, useState} from 'react'
+import {Dispatch, memo, SetStateAction, useState} from 'react'
 import {MessageActions} from 'web/components/chat/message-actions'
+import {MessageBubble} from 'web/components/chat/message-bubble'
 import {MessageReactions} from 'web/components/chat/message-reactions'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
@@ -15,9 +16,9 @@ import {Content} from 'web/components/widgets/editor'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
 import {cn} from 'web/lib/util/cn'
 
-// Long-press on a message to open the emoji picker — off for now. Reactions can still be added from the
-// message's "..." menu, and existing ones still show and toggle.
-const LONG_PRESS_REACTIONS_ENABLED = false
+// Long-press on a message to open the emoji picker — off, along with every other way to add a
+// reaction (`MESSAGE_REACTIONS_ENABLED`, docs/message-reactions.md). Existing ones still show. On a
+// touch screen the hold now opens `MessageBubble`'s menu, which is where "Add Reaction" would return.
 
 export function ChatMessageItem(props: {
   chats: ChatMessage[]
@@ -45,9 +46,6 @@ export function ChatMessageItem(props: {
 
   const [emojiOpenForId, setEmojiOpenForId] = useState<number | null>(null)
   const [emojiKey, setEmojiKey] = useState(0)
-  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const hasMovedRef = useRef(false)
-  const lastPositionRef = useRef<{x: number; y: number} | null>(null)
 
   if (!chat) return null
 
@@ -60,38 +58,6 @@ export function ChatMessageItem(props: {
       : isMe && currentUser
         ? currentUser
         : {username: '', avatarUrl: undefined, id: ''}
-
-  const startLongPress = (messageId: number) => {
-    if (!LONG_PRESS_REACTIONS_ENABLED) return
-    hasMovedRef.current = false
-    lastPositionRef.current = null
-    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current)
-    longPressTimerRef.current = setTimeout(() => {
-      if (!hasMovedRef.current) {
-        setEmojiOpenForId(messageId)
-        setEmojiKey((k) => k + 1)
-      }
-    }, 1000)
-  }
-
-  const cancelLongPress = () => {
-    if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current)
-      longPressTimerRef.current = null
-    }
-  }
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const currentPos = {x: e.clientX, y: e.clientY}
-    if (lastPositionRef.current) {
-      const dx = Math.abs(currentPos.x - lastPositionRef.current.x)
-      const dy = Math.abs(currentPos.y - lastPositionRef.current.y)
-      if (dx > 5 || dy > 5) {
-        hasMovedRef.current = true
-      }
-    }
-    lastPositionRef.current = currentPos
-  }
 
   return (
     <Row
@@ -119,40 +85,16 @@ export function ChatMessageItem(props: {
               key={chat.id}
             >
               <div className="group relative">
-                <Row>
-                  <div
-                    className={cn(
-                      // ~80 characters of the 16px message text, plus padding. The chat column on
-                      // /messages/[channelId] is sized from this (CHAT_COLUMN_REM).
-                      'rounded-media px-3 py-2 max-w-160',
-                      chat.visibility !== 'system_status' && '',
-                      chat.visibility === 'system_status'
-                        ? 'bg-surface italic'
-                        : isMe
-                          ? 'bg-accent-soft items-end self-end rounded-r-none group-first:rounded-tr-media'
-                          : 'bg-surface items-start self-start rounded-l-none group-first:rounded-tl-media',
-                    )}
-                    onMouseDown={() => startLongPress(chat.id)}
-                    onMouseUp={cancelLongPress}
-                    onMouseLeave={cancelLongPress}
-                    onMouseMove={handleMouseMove}
-                    onTouchStart={() => startLongPress(chat.id)}
-                    onTouchEnd={cancelLongPress}
-                    onTouchCancel={cancelLongPress}
-                    data-testid="conversation-message"
-                  >
-                    <Content
-                      size={'sm'}
-                      content={chat.content}
-                      key={chat.id}
-                      // 16px rather than the 14px `sm` prose gives; `sm` is kept for its tighter
-                      // spacing and shorter inline images. Font size only, so the line height
-                      // stays the prose one.
-                      className={cn('text-body!', isMe ? 'text-fg!' : 'text-fg-muted!')}
-                    />
-                  </div>
-                </Row>
-                {/* Hidden host for emoji picker, opened via long-press */}
+                <MessageBubble
+                  chat={chat}
+                  isMe={isMe}
+                  onAddReaction={() => {
+                    setEmojiOpenForId(chat.id)
+                    setEmojiKey((k) => k + 1)
+                  }}
+                />
+                {/* Hidden host for emoji picker, opened via long-press (from the press menu, while reactions
+                    are enabled) */}
                 <div className={cn('absolute -mt-2', isMe ? 'right-40' : 'left-40')}>
                   <MessageActions
                     message={{

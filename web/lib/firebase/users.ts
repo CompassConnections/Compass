@@ -275,7 +275,7 @@ export function describeSignInFailure(e: any, label: string): string {
   if (/Unable to open Safari/i.test(text)) {
     return (
       `${label} sign-in cannot open its secure browser window. This happens for instance when Guided Access is ` +
-      `turned on — switch it off in Settings › Accessibility, or continue with email instead.`
+      `turned on. Switch it off in Settings › Accessibility, or continue with email instead.`
     )
   }
   return `Failed to sign in with ${label}${e?.message ? `: ${e.message}` : ''}`

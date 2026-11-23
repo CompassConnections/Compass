@@ -1,8 +1,8 @@
 'use client'
 
+import {Select} from 'web/components/widgets/select'
 import {FontOption, useFontPreference} from 'web/hooks/use-font-preference'
 import {useT} from 'web/lib/locale'
-import {cn} from 'web/lib/util/cn'
 
 const FONT_OPTIONS: FontOption[] = ['atkinson', 'system-sans', 'classic-serif']
 
@@ -18,22 +18,18 @@ export function FontPicker(props: {className?: string} = {}) {
   const t = useT()
 
   return (
-    <select
+    <Select
       data-testid="settings-font-picker"
       id="font-picker"
       value={font}
-      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setFont(e.target.value as FontOption)}
-      className={cn(
-        'rounded-field border border-line bg-surface px-3 py-2 text-small text-fg transition-colors hover:border-accent focus:border-accent focus:outline-hidden',
-        className,
-      )}
-    >
-      {FONT_OPTIONS.map((option) => (
-        <option key={option} value={option}>
-          {t(`font.${option}`, EN_TRANSLATIONS[option] ?? option)}
-        </option>
-      ))}
-    </select>
+      onChange={setFont}
+      size="sm"
+      className={className}
+      options={FONT_OPTIONS.map((option) => ({
+        value: option,
+        label: t(`font.${option}`, EN_TRANSLATIONS[option] ?? option),
+      }))}
+    />
   )
 }
 

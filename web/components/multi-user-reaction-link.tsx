@@ -12,7 +12,7 @@ export function MultiUserReactionModal(props: {
 }) {
   const {similarNotifications, modalLabel, open, setOpen} = props
   return (
-    <Modal open={open} setOpen={setOpen} size={'sm'}>
+    <Modal open={open} setOpen={setOpen} size={'sm'} compact>
       <Col className="bg-surface items-start gap-4 rounded-field p-6">
         <span className={'text-lead'}>{modalLabel}</span>
         {similarNotifications.map((notif) => (

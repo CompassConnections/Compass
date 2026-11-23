@@ -162,10 +162,7 @@ const LoadedAboutSettings = (_props: {privateUser: PrivateUser}) => {
 
   return (
     <Col className={''}>
-      <div
-        className="w-fit bg-linear-to-br from-accent-soft to-surface rounded-card p-6 mt-4"
-        onClick={handleHeroClick}
-      >
+      <div className="w-fit bg-accent-soft rounded-card p-6 mt-4" onClick={handleHeroClick}>
         <p className="text-fg-muted text-small">
           {localStorageFeedback ||
             t('about.settings.description', 'View app version and diagnostic information')}

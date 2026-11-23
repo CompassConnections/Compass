@@ -80,7 +80,7 @@ export function PressLogos({className}: {className?: string}) {
         <OutletLogo
           key={id}
           outlet={id}
-          className="transition-all duration-200 hover:shadow-md hover:ring-accent/30"
+          className="transition-all duration-200 hover:ring-accent/30"
         />
       ))}
     </div>

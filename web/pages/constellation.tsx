@@ -91,7 +91,7 @@ export default function ConstellationPage() {
             {data.stats.total === 0
               ? t(
                   'constellation.empty',
-                  'One star so far — yours. Every person you invite lights another, and everyone they bring lights one further out.',
+                  'One star so far: yours. Every person you invite lights another, and everyone they bring lights one further out.',
                 )
               : t(
                   'constellation.hint',
@@ -101,7 +101,7 @@ export default function ConstellationPage() {
               ' ' +
                 t(
                   'referrals.truncated',
-                  'Your constellation is larger than this page can draw — the outermost generations are not all shown.',
+                  'Your constellation is larger than this page can draw: the outermost generations are not all shown.',
                 )}
           </div>
         )}

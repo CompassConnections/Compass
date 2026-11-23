@@ -54,7 +54,7 @@ export function ShareCompassButton(props: {
       trackingProps={trackingProps}
       mobileSheet={mobileSheet}
       shareData={{
-        title: t('about.share.title', 'Compass — Find your people'),
+        title: t('about.share.title', 'Compass: Find your people'),
         text: getShareCompassText(t),
       }}
     >
@@ -76,5 +76,5 @@ export function ShareCompassButton(props: {
 const getShareCompassText = (t: ReturnType<typeof useT>) =>
   t(
     'about.share.text',
-    "Hi! Reaching out about something I care about: Compass, a free directory for finding your people — fully searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.\n\nIt gets better with every person who joins. Even if a friend isn't who you're looking for, they bring their world with them — their circles, the thoughtful people you'd never have met otherwise. So whether you join or simply pass it along, you're widening the circle for both of us.",
+    "Hi! Reaching out about something I care about: Compass, a free directory for finding your people, fully searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.\n\nIt gets better with every person who joins. Even if a friend isn't who you're looking for, they bring their world with them: their circles, the thoughtful people you'd never have met otherwise. So whether you join or simply pass it along, you're widening the circle for both of us.",
   )

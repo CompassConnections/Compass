@@ -5,6 +5,7 @@ import {Profile} from 'common/profiles/profile'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {DAY_MS} from 'common/util/time'
 import {isEqual} from 'lodash'
+import {Lightbulb} from 'lucide-react'
 import {Compass as CompassIcon, TrendingUp} from 'lucide-react'
 import Link from 'next/link'
 import {useRouter} from 'next/router'
@@ -51,21 +52,23 @@ function ProfileBanner(props: {
   children: ReactNode
 }) {
   const {icon, onDismiss, dismissLabel, children} = props
+  // A plain surface with a hairline, like every other card, and the icon bare in the accent
+  // colour. It was a gold-tinted box with a gold border and the icon in a tinted disc: the accent as
+  // a wash over a whole block, on the first thing a member sees, which is the opposite of keeping
+  // it rare (docs/ui-guidelines.md §7). A notice is told apart by its icon and its dismiss button,
+  // not by being a different colour from the page.
   return (
-    <div className="relative w-full overflow-hidden rounded-card border border-accent/60 bg-linear-to-br from-accent-soft via-surface to-surface px-4 py-4 shadow-xs dark:border-accent/30 dark:from-surface-inverse/30 dark:via-surface dark:to-surface sm:px-5">
-      <div className="pointer-events-none absolute -right-10 -top-12 size-36 rounded-full bg-accent-soft/40 blur-3xl dark:bg-accent/20" />
+    <div className="bg-surface ring-line relative mb-3 w-full rounded-card px-4 py-3.5 ring-1 sm:px-5">
       <button
         onClick={onDismiss}
         aria-label={dismissLabel}
-        className="absolute right-2 top-2 rounded-full p-1.5 text-fg-subtle transition-colors hover:bg-page hover:text-fg-muted"
+        className="text-fg-subtle hover:bg-surface-sunken hover:text-fg absolute right-2 top-2 rounded-full p-1.5 transition-colors"
       >
         <XMarkIcon className="size-icon-sm" />
       </button>
       <Row className="items-start gap-3 pr-7">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-fg dark:bg-surface-inverse/50 dark:text-accent">
-          {icon}
-        </div>
-        <Col className="min-w-0 items-start gap-2 text-left">{children}</Col>
+        <div className="text-accent-fg mt-0.5 shrink-0">{icon}</div>
+        <Col className="min-w-0 items-start gap-2.5 text-left">{children}</Col>
       </Row>
     </div>
   )
@@ -222,14 +225,16 @@ export function ProfilesHome() {
           'Tip: Searching first helps you find better matches. Scrolling endlessly reduces relevance.',
         ),
         {
-          icon: '⚠️',
+          // A line icon in the role colour, like every other toast; it was a "⚠️" emoji.
+          icon: <Lightbulb className="text-accent-fg size-icon-sm shrink-0" aria-hidden />,
           style: {
             // background: 'rgba(128,128,128,0.15)', // light gray bg, adjust for dark mode
             // color: 'rgba(0,0,0,0.75)',           // dark text for light mode
-            padding: '8px 8px',
-            borderRadius: '8px',
+            // padding: '8px 8px',
+            // borderRadius: '8px',
             // fontFamily: 'Inter, sans-serif',
-            fontSize: '14px',
+            // fontSize: '14px',
+            // (Shape, padding and type size now come from `AppToaster`, so this toast matches the rest.)
           },
           duration: 10000,
         },
@@ -321,7 +326,7 @@ export function ProfilesHome() {
             onDismiss={() => setShowSignupBanner(false)}
             dismissLabel={t('profiles.dismiss', 'Dismiss')}
           >
-            <p className="text-small font-medium text-fg sm:text-body">
+            <p className="text-small text-fg">
               {t(
                 'profiles.search_intention',
                 'Compass works best when you search with intention. Try using keywords or filters instead of scrolling.',
@@ -366,7 +371,7 @@ export function ProfilesHome() {
             <p className="text-caption text-fg-subtle">
               {t(
                 'profiles.interactive_profiles',
-                'Profiles are interactive — click any card to learn more and reach out.',
+                'Profiles are interactive: click any card to learn more and reach out.',
               )}
             </p>
           </ProfileBanner>
@@ -377,10 +382,10 @@ export function ProfilesHome() {
             onDismiss={() => setShowEarlyBanner(false)}
             dismissLabel={t('profiles.dismiss', 'Dismiss')}
           >
-            <p className="text-small font-medium text-fg sm:text-body">
+            <p className="text-small text-fg">
               {t(
                 'profiles.early_growth',
-                `Compass is in its early growth phase — 1100+ members and 100+ joining every month. Build a strong profile now and be visible as the community expands.`,
+                `Compass is in its early growth phase: 1100+ members and 100+ joining every month. Build a strong profile now and be visible as the community expands.`,
               )}
             </p>
           </ProfileBanner>

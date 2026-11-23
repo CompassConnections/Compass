@@ -75,7 +75,7 @@ function resolvePhotos(profile: ShowcaseProfile) {
   }
   if (urls.length === 0) {
     console.warn(
-      `[showcase] no portraits found for ${profile.slug} in web/public/images/showcase — ` +
+      `[showcase] no portraits found for ${profile.slug} in web/public/images/showcase: ` +
         `falling back to the default avatar. See docs/marketing-visuals.md (W0b).`,
     )
     return {photo_urls: [], pinned_url: DEFAULT_AVATAR}

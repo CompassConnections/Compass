@@ -24,7 +24,6 @@ import {Profile} from 'common/profiles/profile'
 import {User} from 'common/user'
 import {buildArray} from 'common/util/array'
 import {ReactNode, useState} from 'react'
-import {Toaster} from 'react-hot-toast'
 import {Col} from 'web/components/layout/col'
 import {PrivateMessagesIcon} from 'web/components/messaging/messages-icon'
 import {BottomNavBar} from 'web/components/nav/bottom-nav-bar'
@@ -32,6 +31,7 @@ import {InviteNavLabel} from 'web/components/nav/invite-nav-label'
 import {Item, NavGroups} from 'web/components/nav/sidebar-item'
 import {SiteFooter} from 'web/components/site-footer'
 import {SkipLink} from 'web/components/skip-link'
+import {AppToaster} from 'web/components/widgets/app-toaster'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useOnline} from 'web/hooks/use-online'
 import {useProfile} from 'web/hooks/use-profile'
@@ -109,7 +109,7 @@ export function PageBase(props: {
           'lg:grid-cols-[auto_repeat(10,minmax(0,1fr))]',
         )}
       >
-        <Toaster
+        <AppToaster
           position={isMobile ? 'bottom-center' : 'top-center'}
           containerClassName="bottom-17.5!"
         />
@@ -132,7 +132,7 @@ export function PageBase(props: {
           <Sidebar
             navigationOptions={desktopSidebarOptions}
             className={cn(
-              'sticky top-0 hidden self-start px-2 lg:flex sidebar-nav bg-surface-inverse',
+              'sticky top-0 hidden self-start px-2 lg:flex sidebar-nav bg-surface-nav dark:border-r dark:border-line',
               !hideFooter && 'lg:row-span-2',
             )}
           />

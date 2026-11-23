@@ -208,7 +208,7 @@ What to take from the reference, and what not to.
 
 - `docs/ui-guidelines.md` used to say the warm, earthy palette was deliberate and must not be swapped for cooler
   colours. It now states this direction and lists, per role, the class to write until the tokens exist. Its legacy
-  palette table is replaced in phase 6.
+  palette table is replaced in phase 7.
 - Amber was the single brand colour. It now splits in two: actions go navy, highlights go gold. So `primary-NNN` (980
   usages) cannot be renamed mechanically. Each use is either an action or a decoration, and that needs a look.
 - Buttons shrink from 20 colour variants to five: `primary`, `secondary` (outline), `accent` (gold), `ghost`, `danger`.
@@ -566,8 +566,7 @@ find in the SVGs, but the PNGs were not inspected.
 
 Tokens change the paint, not the composition. Go through the phase 0 screens against section 7 of
 `docs/ui-guidelines.md` (the "looks generated" list): uniform card grids, decorative gradients, eyebrow labels,
-shadow under everything, one radius everywhere, arrows on every link. Home and profile first, since they are what a
-visitor judges.
+shadow under everything, one radius everywhere, arrows on every link.
 
 Also outside `web/`:
 
@@ -576,7 +575,109 @@ Also outside `web/`:
 - Charts on the stats page: a navy and gold categorical palette, checked for colour-blind separation.
 - Logo, favicon, Open Graph images.
 
-### Phase 6: close out
+#### Phase 5 backlog: found in the full-page audit (2026-11-23)
+
+All 41 signed-in pages were screenshotted and every button, field and heading measured. The control and
+heading inconsistencies are fixed (one field recipe in `form-field.ts`, one heading set in `headings.ts`, three
+control heights; see `docs/ui-guidelines.md`). What is left, not started:
+
+1. **Markdown pages onto the doc layout.** Financials, Support, Members, Constitution and Security are plain
+   markdown with bold bulleted lists and no intro. Privacy, Terms and Safety have the layout with a table of
+   contents. Move the first group onto it so the legal and organisation area is one family.
+2. **Stats hero.** The navy block with gold numerals is the only such block in the app. Replace it with a row
+   of plain figures, like the About page's "12 members / 6 conversations".
+3. **Icon-tile card grids.** Help, Organization, Social and Download each use a grid of identical cards with an
+   icon in a tinted square on top, which is on the guidelines' "looks generated" list. Rows with a heading and
+   links would be lighter.
+4. **Short pages end abruptly.** Blog, Leaderboard, Members, Notifications and Contact have a few lines of
+   content and then the footer fills two thirds of the screen. Give the content area a minimum height so the
+   footer stays below the fold.
+5. **Events page order.** The "Why organize events?" card with ten grey chips sits above the events. Move it
+   below the list, or behind the "Create Event" button.
+6. **Contact page.** A bare editor with no intro, labels or visible submit button in the first screen.
+7. **Donate.** The embedded Open Collective widget brings its own blue buttons and font and cannot be
+   restyled. Consider a short Compass-styled intro with a link out.
+8. **Title case leftovers.** "Growth & Stats", "Current Members and Administrators", "Ways to Contribute
+   Financially", "Terms & Conditions", and the profile headings, against sentence case elsewhere.
+9. **Constellation page.** Still the warm cream background and gold ring of the old palette.
+10. **Stray control heights.** After the collapse to 28 / 36 / 48 / 56px these are still off the scale: "New
+    Message" and the profile goal chips (38px), "Share Compass" (40px), "Write public endorsement" (42px),
+    "Message {name}" (50px), the home hero buttons (52px). The importance and status tags (26 to 28px) are
+    tags, not buttons, and are fine.
+11. **Heading exceptions to decide.** The proposal page's title (25px, weight 500) and the constellation
+    overlay title (20px) are the only `h1`s not on `pageTitle` or `screenTitle`. Settings section headings are
+    16px `h2`s, smaller than `sectionTitle`.
+12. **Unused translations.** 146 keys in `fr.json` / `de.json` are referenced nowhere in the code and predate the
+    redesign (the 50 the redesign itself orphaned are already removed).
+
+### Phase 6: redesign the home and about pages
+
+Status: not started. Martin brings the creative ideas; this section records what is already decided.
+
+Phases 1 to 5 changed how every page is painted. They did not change what the two pages that matter most say or
+how they are built. Home and about decide whether a visitor signs up, so they get a redesign of their own: layout,
+visuals and wording together, not another token pass. The aim is a page that catches a visitor and that no other
+product could have written.
+
+**Positioning to lean into** (to confirm with Martin before any copy is written):
+
+Must have:
+
+- Evidence-based
+- Deep connections
+- A transparent algorithm
+- Ethically motivated
+- Analytical
+- Intellectually curious
+
+Softer positioning (most of our members are):
+
+- Secular
+- Vegan
+- Altruists
+
+The current pages say "for people who read" and mention effective altruists, rationalists and vegans in passing.
+The redesign should make the positioning the subject of the page instead of a clause in it, so the right visitor
+recognises themselves in the first screen and the wrong one leaves without signing up.
+
+**Decided:**
+
+- **The home clips go.** `search-demo-*.mp4` in the hero (and `search-alert-*.mp4`) are screen recordings. They
+  were recorded in the old cream theme, weigh megabytes, cannot follow the theme or the language, and go stale with
+  every UI change.
+- **In the hero, a profile instead of the clip.** A made-up member who embodies the positioning, rendered with the
+  real profile components, not a screenshot. It stays sharp at any size, follows light and dark, can be translated,
+  and cannot drift from the product because it is the product.
+- **Below the hero, a coded animation driven by scroll** takes over what the clip was showing (search, filters,
+  results). Built from real components or simplified copies of them, and it must read as a still picture with
+  `prefers-reduced-motion` or without JavaScript.
+- **The proposal screenshot on the about page goes too.** Either rebuilt in code from the vote components, or
+  removed if the section works without it.
+- **The wording is rewritten**, in English first, then French and German. It follows the copy rules in
+  `docs/ui-guidelines.md` (no em dashes, no near-repetitions, no slogans that any product could use).
+
+**Open, for Martin:**
+
+- Confirm or edit the positioning list above.
+- The one sentence a visitor should remember.
+- Who the hero profile is: which of the traits above it shows, and how specific it may be (a secular vegan
+  effective altruist is the honest centre of the membership, and also narrows who feels invited).
+- What the scroll animation walks through, in what order.
+- Whether about keeps its current sections (how it works, who it is for, who is behind it, what it costs) or is
+  rebuilt around the positioning.
+- Small leftovers from phase 5 that belong here: the "Compass is early" band on home is a gold-tinted slab that
+  reads close to the old cream.
+
+**How it will be done:**
+
+1. Agree the positioning and the page outline in this doc before writing code.
+2. Write the copy as plain text, reviewed on its own, before it is set in a layout.
+3. Build the hero profile and the scroll animation as components under `web/components/home/`.
+4. Remove the videos, their posters and the loading code in `search-demo.tsx`, and the capture steps for them in
+   `docs/marketing-visuals.md`.
+5. Check both themes, phone and desktop, reduced motion, and the three languages.
+
+### Phase 7: close out
 
 - Finish `docs/ui-guidelines.md`: the direction and roles are already there. Replace the "class to write today"
   column with the real role utilities, and the legacy palette table with the new palette and its contrast figures.

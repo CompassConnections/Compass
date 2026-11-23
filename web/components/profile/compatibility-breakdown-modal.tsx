@@ -110,7 +110,7 @@ export function CompatibilityBreakdownModal(props: {
               />
 
               <FactorList
-                title={t('compatibility.breakdown.blank', 'Unknown — missing on one side')}
+                title={t('compatibility.breakdown.blank', 'Unknown: missing on one side')}
                 intro={t(
                   'compatibility.breakdown.blank_intro',
                   'Counted at half weight with a wide range. Filling these in, on either profile, settles them.',
@@ -169,7 +169,7 @@ export function CompatibilityBreakdownModal(props: {
             <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
               {t(
                 'compatibility.breakdown.how',
-                'How the score is computed and the evidence behind →',
+                'How the score is computed and the evidence behind',
               )}
             </Link>
           </p>

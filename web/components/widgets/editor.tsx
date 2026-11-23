@@ -16,6 +16,7 @@ import {debounce} from 'lodash'
 import {createElement, ReactNode, useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {CustomLink} from 'web/components/links'
 import {MediaModal} from 'web/components/media-modal'
+import {fieldBox, fieldFocusWithin} from 'web/components/widgets/form-field'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
@@ -182,7 +183,9 @@ export function useTextEditor(props: {
     attributes: {
       class: cn(
         proseClass(size),
-        'outline-hidden py-[.5em] px-4',
+        // Typed text in the ink colour, as in every other field. (`proseClass` is shared with the
+        // read-only rendering, which is one step quieter.)
+        'text-fg outline-hidden py-[.5em] px-4',
         'prose-img:select-auto',
         // Image sizing and the side-by-side flow come from `proseClass` above, so the editor and the
         // read-only rendering can't drift apart.
@@ -229,7 +232,7 @@ export function useTextEditor(props: {
       Placeholder.configure({
         placeholder,
         emptyEditorClass:
-          'before:content-[attr(data-placeholder)] before:text-fg/40 before:text-small before:float-left before:h-0 cursor-text',
+          'before:content-[attr(data-placeholder)] before:text-fg-subtle before:float-left before:h-0 cursor-text',
       }),
       CharacterCount.configure({limit: max}),
       ...(props.extensions ?? []),
@@ -559,7 +562,12 @@ export function TextEditor(props: {
     // matches input styling
     <div
       className={cn(
-        'border-accent bg-surface focus-within:border-accent focus-within:ring-focus w-full overflow-hidden rounded-field border shadow-xs transition-colors focus-within:ring-1',
+        // A hairline at rest and the ink outline on focus, like every other field. It was gold at
+        // rest, with a focus ring that `overflow-hidden` cut off at the corners.
+        // The shared field look (`form-field.ts`): same hover and focus edge as an input.
+        fieldBox,
+        fieldFocusWithin,
+        'w-full overflow-hidden',
         className,
       )}
     >

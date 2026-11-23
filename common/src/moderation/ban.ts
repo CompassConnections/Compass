@@ -104,7 +104,7 @@ export function bannedFromWritingError(reason: BanReason | null | undefined) {
   return {
     message:
       `Your account is on hold while we check it, so you can't send messages just yet. ` +
-      `This is automatic and it isn't a decision about you — a person reviews every case within ` +
+      `This is automatic and it isn't a decision about you: a person reviews every case within ` +
       `${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine. Nothing you've ` +
       `written has been lost, and you can keep browsing in the meantime.`,
     details: {

@@ -38,7 +38,7 @@ export function StoreBadge(props: {store: AppStore; large?: boolean; className?:
       className={cn(
         'group inline-flex items-center gap-3 rounded-control bg-surface-inverse text-fg-inverse',
         'ring-1 ring-line dark:ring-surface/20',
-        'transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5',
+        'transition-opacity duration-(--duration-base) hover:opacity-90',
         '',
         'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
         large ? 'px-6 py-3.5' : 'px-5 py-3',

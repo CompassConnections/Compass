@@ -38,7 +38,7 @@ export function DonorBadgeSetting() {
       setTimeout(() => setSaved(null), 2000)
     } catch (_error) {
       setPendingShown(previous)
-      toast.error(t('settings.donor_badge.failed', 'Could not save that — try again?'))
+      toast.error(t('settings.donor_badge.failed', 'Could not save that. Try again?'))
     } finally {
       setIsUpdating(false)
     }

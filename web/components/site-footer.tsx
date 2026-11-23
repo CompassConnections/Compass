@@ -277,7 +277,7 @@ export function SiteFooter(props: {className?: string}) {
             <LanguagePicker
               id="footer-locale-picker"
               labelledBy="footer-locale-label"
-              className={'bg-transparent border-fg-inverse/20 pr-9 text-fg-inverse'}
+              className={'bg-transparent border-fg-inverse/20 text-fg-inverse'}
             />
           </div>
         </div>

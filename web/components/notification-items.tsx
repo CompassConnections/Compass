@@ -1,3 +1,11 @@
+import {
+  BellIcon,
+  ChatBubbleLeftIcon,
+  HandThumbUpIcon,
+  HeartIcon,
+  SparklesIcon,
+  StarIcon,
+} from '@heroicons/react/24/solid'
 import {ENV_CONFIG} from 'common/envs/constants'
 import {Notification} from 'common/notifications'
 import {sortBy} from 'lodash'
@@ -90,7 +98,12 @@ export function CommentOnProfileNotification(props: {
       isChildOfGroup={isChildOfGroup}
       highlighted={highlighted}
       setHighlighted={setHighlighted}
-      icon={<AvatarNotificationIcon notification={notification} symbol={'💬'} />}
+      icon={
+        <AvatarNotificationIcon
+          notification={notification}
+          symbol={<ChatBubbleLeftIcon className="text-accent-fg size-icon-xs" aria-hidden />}
+        />
+      }
       subtitle={
         <div className="line-clamp-2">
           <Linkify text={sourceText} />
@@ -140,7 +153,12 @@ export function CommentOnProposalNotification(props: {
       isChildOfGroup={isChildOfGroup}
       highlighted={highlighted}
       setHighlighted={setHighlighted}
-      icon={<AvatarNotificationIcon notification={notification} symbol={'🗳️'} />}
+      icon={
+        <AvatarNotificationIcon
+          notification={notification}
+          symbol={<HandThumbUpIcon className="text-accent-fg size-icon-xs" aria-hidden />}
+        />
+      }
       subtitle={
         <div className="line-clamp-2">
           <Linkify text={sourceText} />
@@ -172,7 +190,12 @@ export function NewMatchNotification(props: {
       isChildOfGroup={isChildOfGroup}
       highlighted={highlighted}
       setHighlighted={setHighlighted}
-      icon={<AvatarNotificationIcon notification={notification} symbol={'🌟'} />}
+      icon={
+        <AvatarNotificationIcon
+          notification={notification}
+          symbol={<StarIcon className="text-accent-fg size-icon-xs" aria-hidden />}
+        />
+      }
       link={getSourceUrl(notification)}
       subtitle={
         <div className="line-clamp-2">
@@ -216,7 +239,13 @@ function ProfileLikeNotification(props: {
       isChildOfGroup={isChildOfGroup}
       highlighted={highlighted}
       setHighlighted={setHighlighted}
-      icon={<MultipleAvatarIcons notification={notification} symbol={'💖'} setOpen={setOpen} />}
+      icon={
+        <MultipleAvatarIcons
+          notification={notification}
+          symbol={<HeartIcon className="text-accent-fg size-icon-xs" aria-hidden />}
+          setOpen={setOpen}
+        />
+      }
       link={`https://${ENV_CONFIG.domain}/${sourceUserUsername}`}
       subtitle={<></>}
     >
@@ -259,7 +288,13 @@ function ProfileShipNotification(props: {
       isChildOfGroup={isChildOfGroup}
       highlighted={highlighted}
       setHighlighted={setHighlighted}
-      icon={<MultipleAvatarIcons notification={notification} symbol={'💖'} setOpen={setOpen} />}
+      icon={
+        <MultipleAvatarIcons
+          notification={notification}
+          symbol={<HeartIcon className="text-accent-fg size-icon-xs" aria-hidden />}
+          setOpen={setOpen}
+        />
+      }
       link={`https://${ENV_CONFIG.domain}/${sourceUserUsername}`}
       subtitle={<></>}
     >
@@ -334,7 +369,12 @@ export function SearchAlertNotification(props: {
       isChildOfGroup={isChildOfGroup}
       highlighted={highlighted}
       setHighlighted={setHighlighted}
-      icon={<AvatarNotificationIcon notification={notification} symbol={'🔔'} />}
+      icon={
+        <AvatarNotificationIcon
+          notification={notification}
+          symbol={<BellIcon className="text-accent-fg size-icon-xs" aria-hidden />}
+        />
+      }
       link={notification.sourceSlug}
       subtitle={
         <div className="line-clamp-2">
@@ -382,7 +422,12 @@ export function ReferralJoinedNotification(props: {
       isChildOfGroup={isChildOfGroup}
       highlighted={highlighted}
       setHighlighted={setHighlighted}
-      icon={<AvatarNotificationIcon notification={notification} symbol={'🎉'} />}
+      icon={
+        <AvatarNotificationIcon
+          notification={notification}
+          symbol={<SparklesIcon className="text-accent-fg size-icon-xs" aria-hidden />}
+        />
+      }
       link={'/referrals'}
       subtitle={
         count > 1 ? (
@@ -462,7 +507,7 @@ export function AvatarNotificationIcon(props: {
 
 export function MultipleAvatarIcons(props: {
   notification: Notification
-  symbol: string
+  symbol: ReactNode
   setOpen: (open: boolean) => void
 }) {
   const {notification, symbol, setOpen} = props

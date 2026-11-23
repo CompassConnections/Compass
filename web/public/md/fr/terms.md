@@ -1,6 +1,6 @@
 # Conditions d'utilisation
 
-Voici les règles d'utilisation de Compass. Elles sont écrites pour être lues, pas pour être subies — si une
+Voici les règles d'utilisation de Compass. Elles sont écrites pour être lues, pas pour être subies. Si une
 clause vous paraît obscure, c'est un défaut et vous devriez [nous le dire](/contact). En créant un compte ou en
 utilisant le site, vous acceptez ce qui suit, ainsi que la [Politique de confidentialité](/privacy), qui
 explique ce qu'il advient de vos données.
@@ -15,7 +15,7 @@ quelque chose. Cela façonne l'essentiel de ce qui suit : il n'y a pas d'abonnem
   âge inférieur à 18 ans, et un compte dont il s'avère qu'il appartient à une personne mineure est supprimé.
 - **Un compte par personne**, avec des informations qui vous concernent réellement. Se faire passer pour
   quelqu'un d'autre, ou tenir un profil pour une entreprise, n'est pas autorisé.
-- **Vous êtes responsable de votre compte** — gardez vos identifiants en sécurité et prévenez-nous si vous
+- **Vous êtes responsable de votre compte** : gardez vos identifiants en sécurité et prévenez-nous si vous
   pensez que quelqu'un d'autre y a accès.
 
 ## Vos contenus restent les vôtres
@@ -29,8 +29,8 @@ supprimez le contenu ou votre compte.
 
 Deux conséquences découlent du fonctionnement de Compass, et autant les dire franchement :
 
-- **Votre profil est aussi public que vous le décidez.** Chaque champ a sa propre audience — tout le monde,
-  les membres, votre cercle, ou vous uniquement — choisie dans l'[éditeur de profil](/profile). Tout ce que
+- **Votre profil est aussi public que vous le décidez.** Chaque champ a sa propre audience (tout le monde,
+  les membres, votre cercle, ou vous uniquement), choisie dans l'[éditeur de profil](/profile). Tout ce que
   vous montrez à tout le monde peut être lu par des personnes non connectées et par les moteurs de recherche,
   et republié via notre flux public : considérez-le comme public. Les administrateurs de Compass peuvent lire
   votre profil complet, y compris les champs réglés sur « Moi uniquement », afin de modérer. La
@@ -58,16 +58,16 @@ est envoyé à des prestataires externes pour être lu et transformé en champs 
 - **Le texte que vous collez, ou le contenu d'une page que vous liez**, part vers l'**API Gemini de Google**,
   qui renvoie des champs structurés dont le formulaire se pré-remplit. Vous relisez et modifiez ensuite tout
   avant que quoi que ce soit ne soit enregistré.
-- **Si vous donnez un lien**, Compass va chercher cette page — y compris les pages Notion et les Google Docs —
+- **Si vous donnez un lien**, Compass va chercher cette page (y compris les pages Notion et les Google Docs)
   et en lit le texte. Ne donnez que des liens vers des pages que vous acceptez que nous lisions.
 - **Si vous dictez**, l'enregistrement part d'abord chez **OpenAI** pour la transcription, puis le texte obtenu
   part vers Gemini comme ci-dessus.
 - Le résultat est mis en cache sur notre serveur pendant 24 heures au maximum, afin qu'une même demande ne
   refasse pas le même travail.
 
-**Cela mérite qu'on s'y arrête.** Les champs que Compass extrait comprennent des données sensibles — religion,
+**Cela mérite qu'on s'y arrête.** Les champs que Compass extrait comprennent des données sensibles (religion,
 opinions politiques, orientation sexuelle, origine, neurotype, informations liées à la santé et consommation de
-substances — parce que ce sont des champs que le formulaire propose. Si vous collez un document qui en
+substances) parce que ce sont des champs que le formulaire propose. Si vous collez un document qui en
 contient, vous envoyez ces informations à un prestataire d'IA tiers. Si vous préférez l'éviter, remplissez le
 formulaire à la main : chaque champ est modifiable directement et les fonctions d'IA sont entièrement
 facultatives.
@@ -103,7 +103,7 @@ et une décision qui semble contraire à [nos valeurs](/values) peut être signa
 
 Au-delà de la vérification du premier message ci-dessus, Compass n'envoie **ni** votre biographie, **ni** vos
 réponses de compatibilité, **ni** votre historique de recherche, **ni** vos messages privés à un modèle d'IA. Le score de
-compatibilité est un calcul sur vos propres réponses et les champs de votre profil —
+compatibilité est un calcul sur vos propres réponses et les champs de votre profil :
 [voici comment il fonctionne](/compatibility-score), le [code est public](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts)
 et aucun modèle n'intervient.
 
@@ -123,7 +123,7 @@ les prises de contact répétées après qu'une personne s'est retirée sont des
 
 **Pas de spam ni de sollicitation.** N'utilisez pas Compass pour faire de la publicité, recruter, promouvoir
 une activité ou monter des arnaques. Les messages identiques envoyés en masse en sont le signal le plus net et
-sont limités automatiquement — voir ci-dessous.
+sont limités automatiquement (voir ci-dessous).
 
 **Pas de nudité ni de contenu sexuellement explicite.** Compass n'autorise pas le partage public de nudité,
 d'actes sexuels ou de contenu à caractère sexuel suggestif. Ces contenus sont retirés et peuvent entraîner une
@@ -152,11 +152,11 @@ n'importe quelle conversation. Les signalements sont traités par des modérateu
 Certaines limites sont appliquées automatiquement :
 
 - **Démarrer plus de 5 nouvelles conversations en 24 heures suspend votre compte.** C'est une protection
-  anti-spam, pas un jugement — elle attrape les comptes automatisés, et de temps en temps un membre bien réel
+  anti-spam, pas un jugement : elle attrape les comptes automatisés, et de temps en temps un membre bien réel
   particulièrement enthousiaste. Un humain examine chaque cas, en principe sous 24 heures, et rétablit les
   comptes qui semblent authentiques. Rien de ce que vous avez écrit n'est perdu pendant ce temps.
 - **Les comptes en cours d'examen** sont limités jusqu'à ce qu'un modérateur les ait regardés.
-- **Un abus confirmé — arnaque, spam, harcèlement — est définitif.** Il n'y a pas de réexamen, et nous
+- **Un abus confirmé (arnaque, spam, harcèlement) est définitif.** Il n'y a pas de réexamen, et nous
   n'expliquons pas quel signal a identifié le compte.
 
 Les modérateurs peuvent retirer des contenus, masquer des commentaires et suspendre ou supprimer des comptes
@@ -169,7 +169,7 @@ Il n'y a rien à acheter. Pas d'abonnement, pas d'offre payante, pas d'achat int
 aucune vente de vos informations personnelles. Toutes les fonctionnalités sont accessibles à tous les membres.
 
 Les dons sont volontaires, financent l'hébergement et les frais de fonctionnement, et n'apportent absolument
-aucun avantage sur la plateforme — ni visibilité, ni fonctionnalités, ni décisions de modération. L'usage de
+aucun avantage sur la plateforme : ni visibilité, ni fonctionnalités, ni décisions de modération. L'usage de
 l'argent est publié sur [/financials](/financials).
 
 Ce ne sont pas de simples promesses dans un document : selon le modèle de gouvernance ci-dessous, introduire de
@@ -192,8 +192,8 @@ les membres écrivent.
 
 ## Gouvernance communautaire
 
-Les changements importants — de licence, de monétisation, de ces conditions, ou de la manière dont la
-plateforme est gouvernée — passent par le [processus de gouvernance](/constitution) : les propositions sont
+Les changements importants (de licence, de monétisation, de ces conditions, ou de la manière dont la
+plateforme est gouvernée) passent par le [processus de gouvernance](/constitution) : les propositions sont
 publiées, discutées et [soumises au vote](/vote), et les décisions sont publiques.
 
 C'est le mécanisme derrière les promesses ci-dessus. Un engagement qu'une seule personne peut annuler
@@ -210,7 +210,7 @@ quelqu'un.** Faites preuve de discernement, voyez-vous dans un lieu public la pr
 quelqu'un où vous allez. Dans les limites permises par la loi, Compass n'est pas responsable des dommages
 indirects ou consécutifs découlant de votre utilisation de la plateforme.
 
-Rien ici ne limite des droits qui ne peuvent pas l'être par contrat — y compris vos droits au titre du RGPD,
+Rien ici ne limite des droits qui ne peuvent pas l'être par contrat, y compris vos droits au titre du RGPD,
 exposés dans la [Politique de confidentialité](/privacy).
 
 ## Mettre fin à votre utilisation
@@ -225,11 +225,11 @@ section modération.
 
 Ces conditions vivent dans le
 [dépôt](https://github.com/CompassConnections/Compass/blob/main/web/public/md/terms.md) comme le reste du site :
-chaque changement est donc un commit public, daté et diffable — vous pouvez lire exactement ce qui a changé et
+chaque changement est donc un commit public, daté et diffable. Vous pouvez lire exactement ce qui a changé et
 quand. Les changements importants passent par la gouvernance et sont annoncés dans [/news](/news). Continuer à
 utiliser Compass après une modification vaut acceptation des conditions mises à jour.
 
 ## Contact
 
 Questions sur ces conditions : [hello@compassmeet.com](mailto:hello@compassmeet.com), ou
-[/contact](/contact). Les problèmes de sécurité ont leur propre canal — voir [/security](/security).
+[/contact](/contact). Les problèmes de sécurité ont leur propre canal : voir [/security](/security).

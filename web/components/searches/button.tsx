@@ -13,6 +13,7 @@ import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
 import {Avatar} from 'web/components/widgets/avatar'
+import {ConfirmModal} from 'web/components/widgets/confirm-modal'
 import {BookmarkedSearchesType} from 'web/hooks/use-bookmarked-searches'
 import {useChoicesContext, useEnsureChoiceLabels} from 'web/hooks/use-choices'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
@@ -240,18 +241,8 @@ function SavedSearchRow(props: {
   const t = useT()
   // One click on the X used to drop the search and its daily alert on the spot, with no undo. The
   // confirmation stands in for the undo. Native `confirm`, like the rest of the app's deletes.
-  const confirmDelete = () => {
-    if (
-      !confirm(
-        t(
-          'saved_searches.delete_confirm',
-          "Delete this saved search? You'll stop getting alerts when new people match it.",
-        ),
-      )
-    )
-      return
-    onDelete()
-  }
+  // (Now the app's own dialog, `ConfirmModal`, not the browser's.)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   // const [expanded, setExpanded] = useState(false)
 
   // const hiddenCount = criteria.length - COLLAPSED_CRITERIA_COUNT
@@ -260,7 +251,7 @@ function SavedSearchRow(props: {
 
   return (
     <Col
-      className="gap-2.5 rounded-card border border-line bg-surface p-3 transition-all hover:border-accent hover:shadow-xs"
+      className="gap-2.5 rounded-card border border-line bg-surface p-3 transition-all hover:border-accent "
       data-testid="saved-search"
     >
       <Row className="flex-wrap gap-1.5">
@@ -288,7 +279,7 @@ function SavedSearchRow(props: {
           <button
             data-testid="apply-saved-search"
             onClick={onApply}
-            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-field border border-line bg-surface px-3 text-caption font-medium text-fg-muted transition-all hover:border-accent hover:bg-accent-soft hover:text-accent-fg focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-1 sm:h-8 sm:flex-none"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-field border border-line bg-surface px-3 text-caption font-medium text-fg-muted transition-all hover:border-accent hover:bg-accent-soft hover:text-accent-fg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 sm:h-8 sm:flex-none"
             aria-label={t('saved_searches.apply', 'Apply this search')}
           >
             <MagnifyingGlassIcon className="size-icon-sm" />
@@ -299,7 +290,7 @@ function SavedSearchRow(props: {
           <button
             data-testid="edit-saved-search"
             onClick={onEdit}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-field border border-line bg-surface text-fg-subtle transition-all hover:border-accent hover:bg-accent-soft hover:text-accent-fg focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-1 sm:size-8"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-field border border-line bg-surface text-fg-subtle transition-all hover:border-accent hover:bg-accent-soft hover:text-accent-fg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 sm:size-8"
             aria-label={t('saved_searches.edit', 'Edit this search')}
             title={t('saved_searches.edit', 'Edit this search')}
           >
@@ -307,13 +298,26 @@ function SavedSearchRow(props: {
           </button>
         )}
         <button
-          onClick={confirmDelete}
+          onClick={() => setConfirmingDelete(true)}
           aria-label={t('saved_searches.delete', 'Delete this search')}
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-field border border-line bg-surface text-fg-subtle transition-all hover:border-danger/30 hover:bg-danger-soft hover:text-danger-fg focus:outline-hidden focus:ring-2 focus:ring-danger focus:ring-offset-1 sm:size-8"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-field border border-line bg-surface text-fg-subtle transition-all hover:border-danger/30 hover:bg-danger-soft hover:text-danger-fg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-1 sm:size-8"
         >
           <XMarkIcon className="size-icon-sm" />
         </button>
       </Row>
+      <ConfirmModal
+        open={confirmingDelete}
+        setOpen={setConfirmingDelete}
+        title={t('saved_searches.delete.title', 'Delete this saved search?')}
+        confirmLabel={t('saved_searches.delete.confirm', 'Delete')}
+        tone="danger"
+        onConfirm={onDelete}
+      >
+        {t(
+          'saved_searches.delete.description',
+          "You'll stop getting alerts when new people match it.",
+        )}
+      </ConfirmModal>
     </Col>
   )
 }
@@ -385,7 +389,7 @@ function StarModal(props: {
             <Col className={cn('divide-y divide-line w-full pr-2', SCROLLABLE_MODAL_CLASS)}>
               {visibleUsers.map((u) => (
                 <div key={u.id} className="py-3 first:pt-0 last:pb-0" data-testid="saved-person">
-                  <div className="bg-surface border border-line rounded-card p-3 transition-all hover:border-accent hover:shadow-xs">
+                  <div className="bg-surface border border-line rounded-card p-3 transition-all hover:border-accent ">
                     <Row className="items-center justify-between gap-3">
                       <Link className="flex-1 group" href={'/' + u.username}>
                         <Row className="items-center gap-3">
@@ -431,7 +435,7 @@ function StarModal(props: {
                               })
                             })
                         }}
-                        className="inline-flex items-center justify-center size-8 rounded-field border border-line bg-surface text-fg-subtle hover:border-danger/30 hover:bg-danger-soft hover:text-danger-fg transition-all focus:outline-hidden focus:ring-2 focus:ring-danger focus:ring-offset-1"
+                        className="inline-flex items-center justify-center size-8 rounded-field border border-line bg-surface text-fg-subtle hover:border-danger/30 hover:bg-danger-soft hover:text-danger-fg transition-all focus:outline-hidden focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-1"
                       >
                         <XMarkIcon className="size-icon-sm" />
                       </button>

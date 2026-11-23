@@ -4,7 +4,9 @@ import {ReactNode} from 'react'
 import {ApplicationForm} from 'web/components/careers/application-form'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
+import {pageTitle} from 'web/components/widgets/headings'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 const linkClass =
   'text-accent-fg underline underline-offset-2 hover:text-accent-fg rounded-detail focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus'
@@ -153,9 +155,7 @@ export default function CareersPage() {
       />
       <div className="mx-auto max-w-3xl px-5 pb-24 pt-12 sm:px-8">
         <header className="mb-14">
-          <h1 className="mb-5 text-page-title leading-[1.08] tracking-tight text-fg text-balance">
-            {t('careers.headline', 'Work on Compass')}
-          </h1>
+          <h1 className={cn(pageTitle, 'mb-5')}>{t('careers.headline', 'Work on Compass')}</h1>
           <p className="max-w-prose text-lead text-fg">
             {t(
               'careers.intro',

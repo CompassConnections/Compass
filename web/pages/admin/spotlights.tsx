@@ -179,7 +179,7 @@ function CandidateRow({
               actually use — and that consent cannot be read off the profile page. */}
           {c.socialConsent && (
             <div className="text-accent-fg mt-1 text-caption font-medium">
-              Social media OK — may be filmed for Instagram/TikTok
+              Social media OK: may be filmed for Instagram/TikTok
             </div>
           )}
         </div>
@@ -199,13 +199,13 @@ function CandidateRow({
             </div>
           ) : (
             <div className="text-fg-subtle text-small">
-              No bio text — there is nothing to quote, so this member is probably not a candidate
+              No bio text: there is nothing to quote, so this member is probably not a candidate
               yet.
             </div>
           )}
           <ExpandingInput
             className="w-full"
-            placeholder={`The passage to quote (${MIN_SPOTLIGHT_QUOTE_LENGTH}–${MAX_SPOTLIGHT_QUOTE_LENGTH} chars) — copy it from the bio above and cut it down`}
+            placeholder={`The passage to quote (${MIN_SPOTLIGHT_QUOTE_LENGTH}–${MAX_SPOTLIGHT_QUOTE_LENGTH} chars). Copy it from the bio above and cut it down`}
             value={quote}
             onChange={(e) => setQuote(e.target.value)}
             rows={4}
@@ -295,7 +295,7 @@ function SpotlightRow({
           <div className="text-fg-subtle truncate text-small">
             {formatSpotlightLocation(s) ?? 'No location'} · captured{' '}
             {new Date(s.capturedTime).toLocaleDateString()}
-            {!s.consents && ' · CONSENT WITHDRAWN — hidden publicly, retire it'}
+            {!s.consents && ' · CONSENT WITHDRAWN: hidden publicly, retire it'}
           </div>
         </div>
         <Row className="items-center gap-2">

@@ -7,6 +7,7 @@ import {useState} from 'react'
 import toast from 'react-hot-toast'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {fieldBox, fieldFocus, fieldHelp} from 'web/components/widgets/form-field'
 import {isVideo, uploadImage} from 'web/lib/firebase/storage'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -128,7 +129,9 @@ export const AddPhotosWidget = (props: {
               key={url}
               className={cn(
                 'relative rounded-field border-2 p-2',
-                isProfilePic ? 'border-success' : 'border-line',
+                // The ink outline, the same "selected" edge as a chosen pill. It was green, the
+                // success colour, which says "this went well", not "this one is chosen".
+                isProfilePic ? 'border-line-strong' : 'border-line',
                 draggedIndex === index && 'opacity-50',
               )}
               onDragOver={(e: React.DragEvent) => handleDragOver(e, index)}
@@ -222,20 +225,25 @@ export const AddPhotosWidget = (props: {
                   setDescription(url, v)
                 }}
                 rows={3}
-                className="mt-2 w-50 rounded-detail border px-2 py-1 text-small focus:outline-hidden bg-surface resize-none overflow-y-auto"
+                // The shared field box; smaller text because it captions a thumbnail, not a form row.
+                className={cn(
+                  fieldBox,
+                  fieldFocus,
+                  'placeholder:text-fg-subtle mt-2 w-50 resize-none overflow-y-auto px-3 py-2 text-small',
+                )}
               />
             </div>
           )
         })}
       </Row>
       {urls.length ? (
-        <Col className={'text-fg-subtle gap-1 text-caption italic'}>
+        <Col className={cn(fieldHelp, 'gap-1')}>
           <span>
             {t('add_photos.profile_picture_hint', 'The highlighted image is your profile picture')}
-            {' — '}
+            {'. '}
             {t(
               'add_photos.profile_picture_center_face_hint',
-              'make sure your face is centered in it, since this is what appears on your profile card',
+              'Make sure your face is centered in it, since this is what appears on your profile card',
             )}
           </span>
           {urls.length > 1 && (

@@ -6,7 +6,7 @@ export function GradientContainer(props: {children: React.ReactNode; className?:
   return (
     <div
       className={cn(
-        'to-accent relative rounded-field bg-linear-to-r from-accent via-accent p-1 py-1 shadow-lg shadow-accent/50',
+        'to-accent relative rounded-field bg-linear-to-r from-accent via-accent p-1 py-1 ',
         className,
       )}
     >

@@ -83,7 +83,7 @@ export default function AdminOptions() {
     act(async () => {
       const result = await api('merge-options', {table, fromId: from.id, intoId: into.id})
       setFrom(null)
-      return `Merged "${from.name}" into "${into.name}" — ${result.moved} profiles gained it, ${result.alreadyHad} already had it. Aliases now resolving: ${result.aliases.join(', ') || 'none'}.`
+      return `Merged "${from.name}" into "${into.name}": ${result.moved} profiles gained it, ${result.alreadyHad} already had it. Aliases now resolving: ${result.aliases.join(', ') || 'none'}.`
     })
   }
 
@@ -94,7 +94,7 @@ export default function AdminOptions() {
     const ok = confirm(
       option.usageCount > 0
         ? `Delete "${option.name}"?\n\n` +
-            `${option.usageCount} profile(s) hold it and will simply lose it — they get nothing in its ` +
+            `${option.usageCount} profile(s) hold it and will simply lose it: they get nothing in its ` +
             `place, and a search for it will no longer find them.\n\n` +
             `If another option means the same thing, cancel and merge into it instead.`
         : `Delete "${option.name}"? Nobody holds it.`,
@@ -108,7 +108,7 @@ export default function AdminOptions() {
         expectedUsageCount: option.usageCount,
       })
       if (from?.id === option.id) setFrom(null)
-      return `Deleted "${result.name}" — removed from ${result.removedFrom} profile(s). Its aliases went with it, so those names can be created again.`
+      return `Deleted "${result.name}", removed from ${result.removedFrom} profile(s). Its aliases went with it, so those names can be created again.`
     })
   }
 
@@ -158,7 +158,7 @@ export default function AdminOptions() {
           Members create these themselves, so near-duplicates and awkward wording accumulate.
           Merging one into another moves everyone holding it; renaming fixes the wording in place.
           Both keep the old name as an alias, so typing it lands here instead of creating the
-          duplicate again. Deleting keeps nothing — holders lose the tag outright, so merge instead
+          duplicate again. Deleting keeps nothing: holders lose the tag outright, so merge instead
           wherever something means the same thing.
         </p>
 
@@ -188,7 +188,7 @@ export default function AdminOptions() {
         {from && (
           <Row className="border-accent bg-accent-soft items-center gap-3 rounded-field border px-3 py-2">
             <span className="text-small">
-              Merging <b>{from.name}</b> ({from.usageCount}) — now pick what it should become.
+              Merging <b>{from.name}</b> ({from.usageCount}). Now pick what it should become.
             </span>
             <Button size="2xs" color="secondary" onClick={() => setFrom(null)}>
               Cancel

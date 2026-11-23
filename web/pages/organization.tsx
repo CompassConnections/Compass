@@ -8,7 +8,9 @@ import {ComponentType, ReactNode, SVGProps} from 'react'
 import {GeneralButton} from 'web/components/buttons/general-button'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
+import {pageTitle} from 'web/components/widgets/headings'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -46,7 +48,7 @@ function SectionCard({icon: Icon, title, description, links}: SectionCardProps) 
       </div>
 
       {/* Title & description */}
-      <h2 className="font-bold text-fg mb-2">{title}</h2>
+      <h2 className="text-fg mb-2">{title}</h2>
       <p className="text-small text-fg-subtle leading-relaxed mb-6">{description}</p>
 
       {/* Links */}
@@ -155,16 +157,11 @@ export default function Organization() {
       <div className="max-w-4xl mx-auto px-6 py-12 pb-20">
         {/* ── Page header ── */}
         <div className="mb-10">
-          <p className="text-caption font-bold tracking-[1.5px] uppercase text-accent-fg mb-3">
-            {t('organization.eyebrow', 'Compass')}
-          </p>
-          <h1 className="text-page-title text-fg tracking-tight leading-tight mb-3">
-            {t('organization.title', 'Organization')}
-          </h1>
+          <h1 className={cn(pageTitle, 'mb-3')}>{t('organization.title', 'Organization')}</h1>
           <p className="text-lead text-fg-subtle max-w-2xl leading-relaxed">
             {t(
               'organization.subtitle',
-              'Everything about how Compass is run, governed, and built — transparently.',
+              'Everything about how Compass is run, governed, and built, transparently.',
             )}
           </p>
         </div>

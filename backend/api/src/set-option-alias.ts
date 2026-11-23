@@ -39,7 +39,7 @@ export const setOptionAlias: APIHandler<'set-option-alias'> = async (props, auth
   const existing = await resolveOptionName(pg, table, alias)
   if (existing && existing.matchedOn === 'name') {
     throw APIErrors.conflict(
-      `"${alias}" is already an option in its own right — merge it instead of aliasing it.`,
+      `"${alias}" is already an option in its own right. Merge it instead of aliasing it.`,
     )
   }
 

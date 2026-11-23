@@ -1,24 +1,24 @@
 # Politique de confidentialité
 
 Compass repose sur l'idée que vous devriez pouvoir voir comment la plateforme fonctionne. Cela vaut aussi pour
-vos données : cette page cherche donc à décrire fidèlement ce qui se passe réellement — jusqu'au nom de chaque
-cookie et de chaque prestataire — plutôt qu'à servir d'avertissement juridique. Si quelque chose ici ne
+vos données : cette page cherche donc à décrire fidèlement ce qui se passe réellement, jusqu'au nom de chaque
+cookie et de chaque prestataire, plutôt qu'à servir d'avertissement juridique. Si quelque chose ici ne
 correspond pas à ce que fait l'application, c'est un bug : [dites-le-nous](/contact) et nous corrigerons la
 page ou le code.
 
 ## Ce que nous collectons
 
-- **Informations de compte** — votre adresse e-mail et tout ce que vous mettez dans votre profil : nom, âge,
+- **Informations de compte** : votre adresse e-mail et tout ce que vous mettez dans votre profil : nom, âge,
   lieu, photos, biographie, réponses aux questions et réponses de compatibilité.
-- **Contenus que vous créez** — messages, commentaires, événements, témoignages et votes.
-- **Données d'usage** — quelles pages vous ouvrez et quelles fonctionnalités vous utilisez, pour savoir ce qui
+- **Contenus que vous créez** : messages, commentaires, événements, témoignages et votes.
+- **Données d'usage** : quelles pages vous ouvrez et quelles fonctionnalités vous utilisez, pour savoir ce qui
   vaut la peine d'être construit. Voir [cookies et stockage local](/privacy#cookies-et-stockage-local)
   ci-dessous pour le détail exact de cette collecte.
-- **Données techniques** — l'adresse IP et le navigateur avec lesquels vos requêtes arrivent, que tout serveur
+- **Données techniques** : l'adresse IP et le navigateur avec lesquels vos requêtes arrivent, que tout serveur
   web voit nécessairement, ainsi que les rapports d'erreur quand quelque chose casse.
 
 Votre profil est **à vous de montrer ou de garder, champ par champ**. Un annuaire ouvert reste l'idée de
-départ — les gens se trouvent sans qu'un algorithme décide à leur place — mais c'est vous qui choisissez ce
+départ (les gens se trouvent sans qu'un algorithme décide à leur place), mais c'est vous qui choisissez ce
 qui y figure, et rien de ce que vous n'avez pas rempli n'est affiché. La section suivante dit précisément
 qui voit quoi.
 
@@ -84,17 +84,17 @@ comme vous, et à déterminer quoi améliorer ensuite.
 - Nous n'entraînons aucun modèle sur vos contenus, et nous ne les vendons ni ne les partageons pour la
   publicité de qui que ce soit. Compass envoie en revanche du contenu à des prestataires d'IA pour deux
   fonctions facultatives que vous déclenchez vous-même, et pour vérifier le premier message de chaque nouvelle
-  conversation contre le spam, les arnaques et les bots — voir
+  conversation contre le spam, les arnaques et les bots. Voir
   [Fonctions d'IA](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons) ci-dessous, qui détaille exactement
   ce qui part où.
-- Les chiffres agrégés et non identifiants — nombre de membres, croissance, activité — sont publiés ouvertement
+- Les chiffres agrégés et non identifiants (nombre de membres, croissance, activité) sont publiés ouvertement
   sur [/stats](/stats), parce qu'une plateforme qui demande votre confiance devrait montrer ses propres
   chiffres.
 
 ## Les e-mails que nous envoyons, et les inscriptions interrompues
 
-Chaque e-mail de Compass est de l'un de deux types. La plupart concernent ce que vous avez demandé à suivre —
-un nouveau message, une correspondance, une recherche enregistrée qui a trouvé quelqu'un — et chacun se
+Chaque e-mail de Compass est de l'un de deux types. La plupart concernent ce que vous avez demandé à suivre
+(un nouveau message, une correspondance, une recherche enregistrée qui a trouvé quelqu'un), et chacun se
 désactive séparément dans les [paramètres](/settings#1). Les e-mails concernant votre cercle (quelqu'un qui
 demande à le rejoindre, ou qui vous ajoute au sien) n'ont pas encore de réglage propre ; ils cessent lorsque
 vous désactivez tous les e-mails. Quelques-uns concernent le compte lui-même : la
@@ -103,7 +103,7 @@ quels que soient vos réglages de notification, parce qu'ils sont le moyen de vo
 votre sujet.
 
 **Si vous commencez une inscription sans la terminer.** S'inscrire crée d'abord un identifiant de connexion,
-puis un profil. Si vous créez l'identifiant — avec une adresse e-mail, ou via Google ou Apple — sans jamais
+puis un profil. Si vous créez l'identifiant (avec une adresse e-mail, ou via Google ou Apple) sans jamais
 terminer le profil, nous détenons cette adresse et rien d'autre : pas de profil, pas de nom, rien de visible
 pour qui que ce soit. Trois jours plus tard, nous envoyons **un** e-mail pour le dire, avec un lien pour
 terminer et un lien pour supprimer l'identifiant sur-le-champ. Si rien ne se passe dans les **30 jours**
@@ -117,36 +117,36 @@ qu'aucune adresse que vous avez oublié nous avoir donnée ne reste chez nous, p
 Les cookies sont la partie d'une politique de confidentialité qui reste d'ordinaire la plus vague : voici donc
 la liste complète. Selon le droit européen (RGPD et directive ePrivacy), une partie est **strictement
 nécessaire** et ne demande aucune autorisation, une autre exige votre **consentement**. Chaque entrée précise
-laquelle — honnêtement.
+laquelle, honnêtement.
 
-### `analytics-consent` — nécessaire
+### `analytics-consent` : nécessaire
 
 Le choix que vous avez fait dans l'invite : « Autoriser » ou « Non merci ». Enregistrer un refus est le seul
 moyen de ne pas reposer la question à chaque page, et c'est précisément pourquoi un cookie de consentement est
 lui-même dispensé de consentement. Conservé un an, après quoi nous redemandons plutôt que de supposer qu'une
 décision prise sur une version antérieure de la plateforme vaut toujours.
 
-### `lang` — nécessaire
+### `lang` : nécessaire
 
 La langue que vous avez choisie dans le sélecteur de langue. Conservé un an, `SameSite=Lax`, avec `Secure` en
 HTTPS. Écrit uniquement lorsque vous changez effectivement de langue, ce qui en fait un cookie de préférence et
-non de pistage — aucun consentement requis.
+non de pistage : aucun consentement requis.
 
-### `ph_…_posthog` et `dmn_chk_…` — mesure d'audience, soumis au consentement
+### `ph_…_posthog` et `dmn_chk_…` : mesure d'audience, soumis au consentement
 
 Déposés par [PostHog](https://posthog.com), l'outil d'analyse produit avec lequel nous comptons les pages vues
-et l'usage des fonctionnalités. Ils contiennent un identifiant d'appareil et de session générés aléatoirement —
+et l'usage des fonctionnalités. Ils contiennent un identifiant d'appareil et de session générés aléatoirement :
 ni votre nom ni votre e-mail, même si l'identifiant est relié à celui de votre compte une fois connecté.
 `dmn_chk_` est une sonde éphémère qui sert à PostHog à déterminer sur quel domaine il peut écrire. PostHog
 recopie également les mêmes valeurs dans le `localStorage`.
 
 **C'est la catégorie qui exige légalement votre consentement : nous le demandons donc avant que quoi que ce
 soit ne démarre.** PostHog n'est pas lancé tant que vous n'avez pas cliqué sur « Autoriser » dans la petite
-invite en coin. Cliquez sur « Non merci » et il n'est jamais chargé — et tout ce qu'il avait stocké lors d'une
+invite en coin. Cliquez sur « Non merci » et il n'est jamais chargé, et tout ce qu'il avait stocké lors d'une
 visite précédente est supprimé sur-le-champ. Vous pouvez changer d'avis à tout moment depuis les
 [paramètres](/settings).
 
-### `FBUSER_…` — supprimé
+### `FBUSER_…` : supprimé
 
 Une version antérieure de Compass recopiait votre session Firebase dans un cookie afin que les pages puissent
 être rendues côté serveur en vous considérant déjà connecté. Plus rien ne le lisait, et il contenait un jeton
@@ -157,12 +157,12 @@ activement** au chargement de la page, ce qui l'efface aussi des navigateurs qui
 
 Les mêmes règles couvrent tout stockage sur votre appareil ; par souci d'exhaustivité :
 
-- **`device-token`** — un identifiant aléatoire dans le `localStorage` qui nous permet de reconnaître un
+- **`device-token`** : un identifiant aléatoire dans le `localStorage` qui nous permet de reconnaître un
   navigateur pour lutter contre les abus et la fraude. Nécessaire, aucun consentement requis.
-- **`theme`, `font-preference` et les données de profil en cache** — vos réglages d'affichage et une copie de
+- **`theme`, `font-preference` et les données de profil en cache** : vos réglages d'affichage et une copie de
   votre propre profil pour que l'application s'affiche avant la réponse du réseau. Préférences et cache ; ils
   ne quittent jamais votre appareil.
-- **Données d'erreur et de rejeu de session** — voir [Sentry](/privacy#les-tiers-dont-nous-dependons)
+- **Données d'erreur et de rejeu de session** : voir [Sentry](/privacy#les-tiers-dont-nous-dependons)
   ci-dessous.
 
 ## Les tiers dont nous dépendons
@@ -170,30 +170,30 @@ Les mêmes règles couvrent tout stockage sur votre appareil ; par souci d'exhau
 Compass est un petit projet : il tourne donc sur l'infrastructure d'autres. Chacun de ces services traite une
 partie de vos données pour notre compte, et chacun a sa propre politique de confidentialité qui vaut la lecture :
 
-- **[Supabase](https://supabase.com/privacy)** — la base Postgres qui contient les profils, les messages et les
+- **[Supabase](https://supabase.com/privacy)** : la base Postgres qui contient les profils, les messages et les
   événements. Les messages de discussion sont stockés chiffrés (AES-256).
-- **[Firebase](https://firebase.google.com/support/privacy) (Google)** — connexion et stockage des photos. Si
+- **[Firebase](https://firebase.google.com/support/privacy) (Google)** : connexion et stockage des photos. Si
   vous utilisez Google Sign-In, Google sait que vous vous êtes connecté à Compass.
-- **[Vercel](https://vercel.com/legal/privacy-policy)** — héberge le site ;
+- **[Vercel](https://vercel.com/legal/privacy-policy)** : héberge le site ;
   **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** héberge l'API.
-- **[Resend](https://resend.com/legal/privacy-policy)** — envoie les e-mails que nous vous adressons, et traite
+- **[Resend](https://resend.com/legal/privacy-policy)** : envoie les e-mails que nous vous adressons, et traite
   donc votre adresse e-mail et le contenu de ces messages.
 - **[Google Gemini](https://ai.google.dev/gemini-api/terms)** et
-  **[OpenAI](https://openai.com/policies/privacy-policy/)** — l'assistant de profil facultatif et (Gemini
+  **[OpenAI](https://openai.com/policies/privacy-policy/)** : l'assistant de profil facultatif et (Gemini
   seulement) la vérification automatique du premier message d'une conversation, tous deux décrits en entier
   dans la section suivante.
-- **[Notion](https://www.notion.so/privacy) et [Google Docs](https://policies.google.com/privacy)** — ce ne
+- **[Notion](https://www.notion.so/privacy) et [Google Docs](https://policies.google.com/privacy)** : ce ne
   sont pas nos sous-traitants, mais si vous pointez l'assistant de profil vers une page hébergée chez eux,
   nous allons la chercher, et ils voient donc passer la requête.
-- **[PostHog](https://posthog.com/privacy)** — analyse produit, comme décrit plus haut.
-- **[Sentry](https://sentry.io/privacy/)** — rapports d'erreur, ainsi qu'un rejeu de session sur environ une
-  session sur dix — et sur toute session où survient une erreur — pour voir à quoi ressemblait un bug. Le
+- **[PostHog](https://posthog.com/privacy)** : analyse produit, comme décrit plus haut.
+- **[Sentry](https://sentry.io/privacy/)** : rapports d'erreur, ainsi qu'un rejeu de session sur environ une
+  session sur dix (et sur toute session où survient une erreur) pour voir à quoi ressemblait un bug. Le
   rejeu **masque par défaut tout le texte, tous les champs de formulaire et toutes les images** : nous
   obtenons la forme de la page et l'endroit où vous avez cliqué, pas ce que vous avez écrit. Les rapports
   d'erreur incluent votre adresse IP et démarrent sans rien demander : ils ne déposent rien sur votre appareil
   et sont ce qui rend l'application réparable. L'enregistreur de rejeu, lui, est derrière la même invite que la
   mesure d'audience ci-dessus, et ne tourne jamais dans l'application Android.
-- **Google Fonts** — le site charge ses polices depuis les serveurs de Google, qui voit donc l'adresse IP de
+- **Google Fonts** : le site charge ses polices depuis les serveurs de Google, qui voit donc l'adresse IP de
   toute personne ouvrant une page. Les héberger nous-mêmes est une amélioration connue que nous n'avons pas
   encore faite.
 
@@ -207,7 +207,7 @@ moments où vos mots quittent notre infrastructure, alors voici l'ensemble.
 **Construire un profil à partir d'un document, d'un lien ou de votre voix.** Si vous collez du texte, donnez un
 lien, ou dictez une réponse au lieu de la taper :
 
-- Le texte — ou celui de la page que vous avez liée — est envoyé à l'**API Gemini de Google**, qui renvoie des
+- Le texte (ou celui de la page que vous avez liée) est envoyé à l'**API Gemini de Google**, qui renvoie des
   champs structurés dont le formulaire se pré-remplit. Rien n'est enregistré avant que vous ayez relu et
   accepté.
 - Si vous avez donné un lien, nous allons d'abord chercher la page nous-mêmes, y compris les pages Notion et
@@ -217,8 +217,8 @@ lien, ou dictez une réponse au lieu de la taper :
 - Le résultat est mis en cache sur notre serveur pendant 24 heures au maximum, pour qu'une demande répétée ne
   refasse pas le travail.
 
-**Les champs extraits comprennent des données sensibles** — religion, opinions politiques, orientation
-sexuelle, origine, neurotype, informations liées à la santé, consommation de substances — parce que ce sont des
+**Les champs extraits comprennent des données sensibles** (religion, opinions politiques, orientation
+sexuelle, origine, neurotype, informations liées à la santé, consommation de substances) parce que ce sont des
 champs que le formulaire propose. Si votre document les mentionne, ils partent chez Gemini avec le reste. La
 fonction est entièrement facultative : chaque champ se saisit directement, et le faire à la main ne vous coûte
 que du temps.
@@ -235,7 +235,7 @@ quelque chose que le destinataire a demandé. C'est le seul endroit où votre pr
 que vous l'ayez déclenché, et cela vaut pour les deux personnes de la conversation : votre profil est envoyé
 quand vous écrivez à quelqu'un, et quand quelqu'un vous écrit.
 
-- **Ce qui est envoyé** : le texte du premier message, et les deux profils tels qu'ils se lisent sur le site —
+- **Ce qui est envoyé** : le texte du premier message, et les deux profils tels qu'ils se lisent sur le site :
   nom, titre, mots-clés, biographie, centres d'intérêt, causes, travail, jusqu'à 30 réponses de compatibilité,
   et tout autre champ que vous avez rempli, ce qui peut inclure les données sensibles citées plus haut.
   L'ancienneté du compte de l'expéditeur part aussi. Pas les photos, les coordonnées, l'adresse e-mail ni les
@@ -264,28 +264,28 @@ nous via [/contact](/contact).
 **Rien d'autre ne part vers un modèle.** Au-delà du premier message d'une conversation, vos messages privés ne
 sont envoyés à aucun prestataire d'IA. Votre biographie, vos réponses de compatibilité et votre historique de
 recherche ne le sont pas non plus dans le cadre du fonctionnement de Compass, sauf dans cette vérification du
-premier message. Le score de compatibilité est un calcul sur vos réponses et les champs de votre profil —
+premier message. Le score de compatibilité est un calcul sur vos réponses et les champs de votre profil :
 [voici comment il fonctionne](/compatibility-score), et [son code est public](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts).
 Les administrateurs qui modèrent ou préparent une mise en relation peuvent utiliser des outils d'assistance, y
 compris des assistants d'IA, sur des contenus de profil et sur des conversations auxquelles ils participent
-eux-mêmes — jamais sur des conversations privées entre d'autres personnes.
+eux-mêmes, jamais sur des conversations privées entre d'autres personnes.
 
 ## Stockage et sécurité
 
 Nous utilisons des pratiques actuelles de chiffrement et de contrôle d'accès, et l'intégralité du code est
-[open source](https://github.com/CompassConnections/Compass) — n'importe qui peut auditer exactement comment
+[open source](https://github.com/CompassConnections/Compass) : n'importe qui peut auditer exactement comment
 les données sont stockées et qui peut y accéder, ce qui est une garantie plus solide qu'un paragraphe comme
 celui-ci. Aucun système en ligne n'est totalement sûr : utilisez la plateforme en conséquence et ne publiez sur
 un profil public rien que vous ne voudriez pas voir lu par un inconnu.
 
-Les problèmes de sécurité peuvent être signalés en privé — voir [/security](/security).
+Les problèmes de sécurité peuvent être signalés en privé : voir [/security](/security).
 
 ## Vos droits et vos choix
 
 Vous pouvez faire tout cela vous-même, sans nous le demander :
 
 - **Consulter et modifier** tout ce qui figure sur votre profil dans les [paramètres](/settings).
-- **Exporter** vos données — les paramètres proposent un téléchargement de tout ce que nous détenons.
+- **Exporter** vos données : les paramètres proposent un téléchargement de tout ce que nous détenons.
 - **Supprimer votre compte**, depuis [/delete-account](/delete-account). La suppression retire votre profil,
   vos messages et vos contenus, et efface l'identité analytique ainsi que le stockage local sur votre appareil.
 - **Supprimer une inscription inachevée**, depuis le lien de l'avis que nous envoyons à son sujet, ou en nous

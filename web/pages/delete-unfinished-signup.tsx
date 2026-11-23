@@ -3,8 +3,10 @@ import {useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
+import {screenTitle} from 'web/components/widgets/headings'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 type Outcome = 'deleted' | 'gone' | 'has_account' | 'error'
 
@@ -52,7 +54,7 @@ export default function DeleteUnfinishedSignupPage() {
       />
 
       <div className="space-y-6 text-center">
-        <h1 className="text-headline font-semibold">
+        <h1 className={cn(screenTitle)}>
           {t('delete_unfinished.title', 'Delete this unfinished sign-up')}
         </h1>
 

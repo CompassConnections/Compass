@@ -94,7 +94,7 @@ export const ShareCompassEmail = ({
             })
           : t(
               'email.share.preview',
-              "700 people in 6 months — here's how you help write what's next",
+              "700 people in 6 months: here's how you help write what's next",
             )
       }
       unsubscribeUrl={unsubscribeUrl}
@@ -137,7 +137,7 @@ export const ShareCompassEmail = ({
         <Paragraph>
           {t(
             'email.share.growth',
-            "In just 6 months, over 800 people have found their way here, choosing depth over vanity metrics. It's a real signal — and it's only the beginning.",
+            "In just 6 months, over 800 people have found their way here, choosing depth over vanity metrics. It's a real signal, and it's only the beginning.",
           )}
         </Paragraph>
       )}
@@ -159,7 +159,7 @@ export const ShareCompassEmail = ({
       <Paragraph>
         {t(
           'email.share.reframe',
-          "Fair. Maybe the person you tell isn't someone you'd personally connect with on Compass. But think one step further: they bring their world with them — their friends, their colleagues, the thoughtful people in their circles. People you've never met, who might be who you're looking for. Sharing with one friend isn't just a favour to them. It's an investment in your own future connections.",
+          "Fair. Maybe the person you tell isn't someone you'd personally connect with on Compass. But think one step further: they bring their world with them, their friends, their colleagues, the thoughtful people in their circles. People you've never met, who might be who you're looking for. Sharing with one friend isn't just a favour to them. It's an investment in your own future connections.",
         )}
       </Paragraph>
 
@@ -174,7 +174,7 @@ export const ShareCompassEmail = ({
           {nearbyProfiles.map((p) => (
             <Text key={p.username} style={{...listItem}}>
               <Link href={profileUrl(p.username)} style={link}>
-                {p.name} — compassmeet.com/{p.username}
+                {p.name} : compassmeet.com/{p.username}
               </Link>
             </Text>
           ))}

@@ -197,7 +197,7 @@ export function BaseBio({defaultValue, onBlur, onEditor, onClickTips}: BaseBioPr
     className: cn(BIO_PARAGRAPH_SPACING, BIO_TEXT_SIZE),
     placeholder: t(
       'profile.bio.placeholder',
-      "Tell us all the details about yourself — and what you're looking for!",
+      "Tell us all the details about yourself and what you're looking for!",
     ),
   })
   // Subscribe to the text length; the editor no longer re-renders us per keystroke (see editor.tsx).
@@ -219,12 +219,12 @@ export function BaseBio({defaultValue, onBlur, onEditor, onClickTips}: BaseBioPr
           {remainingChars === 1
             ? t(
                 'profile.bio.add_characters_one',
-                'Add {count} more character so you can appear in search results—or take your time and start by exploring others.',
+                'Add {count} more character so you can appear in search results, or take your time and start by exploring others.',
                 {count: remainingChars},
               )
             : t(
                 'profile.bio.add_characters_many',
-                'Add {count} more characters so you can appear in search results—or take your time and start by exploring others.',
+                'Add {count} more characters so you can appear in search results, or take your time and start by exploring others.',
                 {count: remainingChars},
               )}
         </p>

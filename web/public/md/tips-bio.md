@@ -1,6 +1,6 @@
 # How to Write a High-Quality Compass Bio
 
-A strong bio is the heart of Compass. It helps others understand who you are, what you care about, and the type of connections you seek. Use the sections below as a guide — include what feels meaningful, and feel free to expand or combine sections as needed.
+A strong bio is the heart of Compass. It helps others understand who you are, what you care about, and the type of connections you seek. Use the sections below as a guide: include what feels meaningful, and feel free to expand or combine sections as needed.
 
 ## 1. **Introduction**
 
@@ -128,6 +128,6 @@ Example:
 - Be **authentic and specific**. Concrete examples are more memorable than general statements.
 - Balance **depth and readability**: enough information to connect meaningfully without overwhelming.
 - **Update periodically** as your interests, availability, or goals evolve.
-- Respect privacy — share what you’re comfortable with, but don’t shy away from showing personality.
+- Respect privacy: share what you’re comfortable with, but don’t shy away from showing personality.
 
 [//]: # '*** Use **Markdown formatting**: headings, bullet points, and line breaks make your bio easy to scan.**'

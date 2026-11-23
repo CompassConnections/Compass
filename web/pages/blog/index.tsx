@@ -6,8 +6,9 @@ import {Row} from 'web/components/layout/row'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {Avatar} from 'web/components/widgets/avatar'
+import {pageTitle} from 'web/components/widgets/headings'
 import {Reveal} from 'web/components/widgets/reveal'
-import {eyebrow, surface, surfaceHover} from 'web/components/widgets/surface'
+import {surface, surfaceHover} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -61,10 +62,7 @@ export default function BlogIndexPage({initialPosts}: Props) {
 
       <Col className="mx-auto w-full max-w-3xl gap-10 px-4 py-10 sm:py-14">
         <Col className="gap-4">
-          <p className={cn(eyebrow, 'text-accent-fg')}>{t('blog.hero.eyebrow', 'From the team')}</p>
-          <h1 className="text-fg text-page-title font-bold leading-[1.1] tracking-tight">
-            {t('blog.hero.title', 'The Compass blog')}
-          </h1>
+          <h1 className={cn(pageTitle)}>{t('blog.hero.title', 'The Compass blog')}</h1>
           <p className="text-fg-muted max-w-xl text-lead leading-relaxed">
             {t(
               'blog.hero.subtitle',

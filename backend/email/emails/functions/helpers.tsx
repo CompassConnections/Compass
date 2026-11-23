@@ -362,7 +362,7 @@ export const sendShareCompassEmail = async (
         count: String(nearbyCount),
         city: city as string,
       })
-    : t('email.share.preview', "600 people in 6 months — here's how you help write what's next")
+    : t('email.share.preview', "600 people in 6 months: here's how you help write what's next")
 
   const token = await createUnsubscribeToken(toUser.id, notificationType)
   const unsubscribeUrlOneClick = getUnsubscribeUrlOneClick(token)

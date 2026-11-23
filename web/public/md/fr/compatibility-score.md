@@ -156,12 +156,12 @@ prétend rien de plus :
 Quelques incompatibilités rendent tout le reste sans objet. Quand l’une d’elles s’applique, la paire ne
 reçoit aucun score, et le profil en donne la raison à la place du nombre :
 
-- **Genre** — vous n’êtes pas le genre recherché l’un par l’autre.
-- **Type de lien** — l’un de vous cherche uniquement l’amitié et l’autre uniquement une relation. Laisser
+- **Genre** : vous n’êtes pas le genre recherché l’un par l’autre.
+- **Type de lien** : l’un de vous cherche uniquement l’amitié et l’autre uniquement une relation. Laisser
   le champ vide n’est jamais compté contre vous.
-- **Style relationnel** — vous voulez tous deux une relation, et l’un est strictement monogame tandis que
+- **Style relationnel** : vous voulez tous deux une relation, et l’un est strictement monogame tandis que
   l’autre est strictement polyamoureux ou en relation ouverte.
-- **Enfants** — vous voulez tous deux une relation et avez donné des réponses opposées sur le désir
+- **Enfants** : vous voulez tous deux une relation et avez donné des réponses opposées sur le désir
   d’enfants (plus de deux crans d’écart sur l’échelle à cinq niveaux). Des réponses voisines sont une
   différence de degré et comptent plus bas.
 
@@ -174,30 +174,30 @@ Chaque ligne ci-dessous produit un nombre entre 0 et 1 et porte un poids. Les r�
 sont la ligne la plus lourde dès que vous en avez répondu quelques-unes ; vos profils fournissent le
 reste.
 
-- **Réponses aux questions** — poids jusqu’à 8, croissant avec les réponses communes. Pour chaque question à laquelle vous avez tous deux répondu : votre réponse, les réponses que vous accepteriez et l’importance que vous y accordez, dans les deux sens. Le poids part de 0 et atteint son maximum à 100 réponses communes.
-- **Tranche d’âge** — poids 3. Note maximale dans la tranche indiquée par l’autre. En dehors : la moitié pour 1 à 2 ans, un cinquième pour 3 à 5, presque rien au-delà. Le sens le plus défavorable compte.
-- **Désir d’enfants** — poids 3. Même réponse → 1, un cran d’écart → 0,85, deux crans → 0,6. Uniquement si vous voulez tous deux une relation.
-- **Distance** — poids 3. Note maximale jusqu’à 40 km, puis une pente douce qui ne descend jamais sous 0,6 — sauf si l’un de vous a fixé une distance maximale : au-delà, la ligne chute progressivement jusqu’à presque rien à deux fois et demie la limite.
-- **Statut relationnel** — poids 2. L’un célibataire et l’autre marié ou en relation longue, sans qu’aucun soit ouvert ou polyamoureux → 0,1. Uniquement si vous voulez tous deux une relation.
-- **Langue commune** — poids 2. Au moins une langue en commun → 1, aucune → 0,1.
-- **Centres d’intérêt, causes et travail partagés** — poids 2. Comparés par nom à travers les trois listes, de sorte qu’« altruisme efficace » compte que vous l’ayez classé comme centre d’intérêt ou comme cause. Plus de recoupement, meilleure note ; rien en commun → 0,5.
-- **Alimentation** — poids 2 si l’un de vous est végane ou végétarien, sinon 0,5. Végane avec végane, ou végétarien avec végétarien → 1 ; végane avec végétarien → 0,9 ; végétal avec pescétarien → 0,6 ; végétal avec omnivore → 0,3. Deux omnivores en tirent peu (0,8).
-- **Religion** — poids 1,5. Quelque chose en commun → 1, rien → 0,4.
-- **Politique** — poids 1,5. Quelque chose en commun → 1, rien → 0,4.
-- **Style relationnel** — poids 1. Réponses identiques → 1, recoupement partiel → 0,8. Uniquement si vous voulez tous deux une relation.
-- **Cannabis**, **psychédéliques** — poids 1 chacun. Votre préférence déclarée sur l’usage d’un partenaire, face à son usage réel : « je préfère qu’il n’en consomme pas » avec un usage régulier → 0,1, « je préfère qu’il en consomme » avec jamais → 0,3, etc. Le sens le plus défavorable compte.
-- **Personnalité Big Five** — poids 1. 1 moins l’écart moyen sur les cinq traits.
-- **Tabac** — poids 0,5. Pareil → 1, différent → 0,5.
-- **Alcool** — poids 0,5. Des consommations mensuelles proches notent mieux ; 20 verres d’écart ou plus → 0,4.
-- **Exercice** — poids 0,5. Même fréquence → 1, un palier d’écart → 0,8, deux → 0,5.
-- **Études** — poids 0,5. À un niveau d’écart → 1, deux → 0,8, plus → 0,6.
+- **Réponses aux questions** : poids jusqu’à 8, croissant avec les réponses communes. Pour chaque question à laquelle vous avez tous deux répondu : votre réponse, les réponses que vous accepteriez et l’importance que vous y accordez, dans les deux sens. Le poids part de 0 et atteint son maximum à 100 réponses communes.
+- **Tranche d’âge** : poids 3. Note maximale dans la tranche indiquée par l’autre. En dehors : la moitié pour 1 à 2 ans, un cinquième pour 3 à 5, presque rien au-delà. Le sens le plus défavorable compte.
+- **Désir d’enfants** : poids 3. Même réponse → 1, un cran d’écart → 0,85, deux crans → 0,6. Uniquement si vous voulez tous deux une relation.
+- **Distance** : poids 3. Note maximale jusqu’à 40 km, puis une pente douce qui ne descend jamais sous 0,6, sauf si l’un de vous a fixé une distance maximale : au-delà, la ligne chute progressivement jusqu’à presque rien à deux fois et demie la limite.
+- **Statut relationnel** : poids 2. L’un célibataire et l’autre marié ou en relation longue, sans qu’aucun soit ouvert ou polyamoureux → 0,1. Uniquement si vous voulez tous deux une relation.
+- **Langue commune** : poids 2. Au moins une langue en commun → 1, aucune → 0,1.
+- **Centres d’intérêt, causes et travail partagés** : poids 2. Comparés par nom à travers les trois listes, de sorte qu’« altruisme efficace » compte que vous l’ayez classé comme centre d’intérêt ou comme cause. Plus de recoupement, meilleure note ; rien en commun → 0,5.
+- **Alimentation** : poids 2 si l’un de vous est végane ou végétarien, sinon 0,5. Végane avec végane, ou végétarien avec végétarien → 1 ; végane avec végétarien → 0,9 ; végétal avec pescétarien → 0,6 ; végétal avec omnivore → 0,3. Deux omnivores en tirent peu (0,8).
+- **Religion** : poids 1,5. Quelque chose en commun → 1, rien → 0,4.
+- **Politique** : poids 1,5. Quelque chose en commun → 1, rien → 0,4.
+- **Style relationnel** : poids 1. Réponses identiques → 1, recoupement partiel → 0,8. Uniquement si vous voulez tous deux une relation.
+- **Cannabis**, **psychédéliques** : poids 1 chacun. Votre préférence déclarée sur l’usage d’un partenaire, face à son usage réel : « je préfère qu’il n’en consomme pas » avec un usage régulier → 0,1, « je préfère qu’il en consomme » avec jamais → 0,3, etc. Le sens le plus défavorable compte.
+- **Personnalité Big Five** : poids 1. 1 moins l’écart moyen sur les cinq traits.
+- **Tabac** : poids 0,5. Pareil → 1, différent → 0,5.
+- **Alcool** : poids 0,5. Des consommations mensuelles proches notent mieux ; 20 verres d’écart ou plus → 0,4.
+- **Exercice** : poids 0,5. Même fréquence → 1, un palier d’écart → 0,8, deux → 0,5.
+- **Études** : poids 0,5. À un niveau d’écart → 1, deux → 0,8, plus → 0,6.
 
 ## Comment les lignes se combinent
 
 Le score est une **moyenne géométrique pondérée** des lignes. En clair : on multiplie les lignes entre
 elles, chacune élevée à sa part du poids total. Contrairement à une moyenne classique, une ligne très
 basse sur un sujet important fait baisser tout le nombre au lieu d’être compensée par une douzaine de
-bonnes lignes — ce qu’un quasi-critère éliminatoire doit faire. Aucune ligne ne peut descendre sous
+bonnes lignes, ce qu’un quasi-critère éliminatoire doit faire. Aucune ligne ne peut descendre sous
 0,05, donc une seule mauvaise ligne ne met jamais le score à zéro à elle seule.
 
 ## La fourchette probable
@@ -216,7 +216,7 @@ suit le bas de chaque fourchette, pas le nombre du milieu. Deux profils affichan
 équivalents quand l’un est « 80 à 90 » et l’autre « 56 à 98 » : le second a laissé la plupart des
 champs vides et se trouve correspondre sur les quelques-uns remplis. Classer par le bas de la
 fourchette place en premier la paire dont on sait le plus, et cela signifie que remplir votre profil
-ou répondre aux questions vous fait monter — laisser des champs vides, jamais. Le nombre affiché sur
+ou répondre aux questions vous fait monter. Laisser des champs vides, jamais. Le nombre affiché sur
 une carte reste l’estimation du milieu.
 
 ## Ce qui est volontairement laissé de côté
@@ -224,8 +224,8 @@ une carte reste l’estimation du milieu.
 L’origine ethnique et la taille ne sont jamais notées : personne n’exprime de préférence à leur sujet sur
 Compass, et nous ne les noterions pas même si c’était le cas. Le MBTI est ignoré parce que sa validité
 est faible et que le Big Five couvre le terrain. Le neurotype, l’orientation sexuelle (votre préférence
-de genre porte déjà la correspondance), le lieu où vous avez grandi et tout texte libre — bio,
-mots-clés, profession — ne sont pas notés non plus.
+de genre porte déjà la correspondance), le lieu où vous avez grandi et tout texte libre (bio,
+mots-clés, profession) ne sont pas notés non plus.
 
 ## Lire le détail
 

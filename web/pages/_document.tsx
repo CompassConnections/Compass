@@ -69,6 +69,13 @@ export default function Document() {
       </Head>
       <body className={cn('bg-page text-fg', 'safe-top')}>
         <Main />
+        {/* Where Headless UI renders dialogs and menus. Declared here, as a sibling of the app root
+            and not inside it, so a dialog opened from another dialog is not frozen along with the
+            app (see the note in `_app.tsx`). The empty child keeps React from treating the root as
+            its own. */}
+        <div id="headlessui-portal-root">
+          <div />
+        </div>
         <NextScript />
       </body>
     </Html>

@@ -15,9 +15,10 @@ import {StoreBadge} from 'web/components/download/store-badge'
 import {Col} from 'web/components/layout/col'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
+import {pageTitle} from 'web/components/widgets/headings'
 import {QRCode} from 'web/components/widgets/qr-code'
 import {Reveal} from 'web/components/widgets/reveal'
-import {eyebrow, IconChip, surface} from 'web/components/widgets/surface'
+import {IconChip, surface} from 'web/components/widgets/surface'
 import {DOWNLOAD_PAGE, useAppDownload} from 'web/hooks/use-app-download'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -57,7 +58,7 @@ export default function DownloadPage() {
         title={t('download.seo.title', 'Get the Compass app')}
         description={t(
           'download.seo.description',
-          'Compass on Android and iPhone — the same profiles, messages and account, with notifications that reach you.',
+          'Compass on Android and iPhone: the same profiles, messages and account, with notifications that reach you.',
         )}
         url="/download"
       />
@@ -91,17 +92,9 @@ function Hero() {
     <section className="relative grid grid-cols-1 items-center gap-10 pt-14 pb-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:pt-20">
       {/* Same radial wash as the / hero, so arriving here from the landing page feels like the same
           site rather than a utility page bolted on. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-16 -z-10 h-105 bg-[radial-gradient(ellipse_60%_60%_at_50%_30%,rgba(193,127,62,0.16),transparent_70%)]"
-      />
 
       <div className="min-w-0">
-        <p className={cn(eyebrow, 'text-accent-fg')}>
-          {t('download.eyebrow', 'Android and iPhone')}
-        </p>
-
-        <h1 className="font-heading text-fg mt-4 max-w-2xl text-page-title leading-[1.08] tracking-tight text-balance">
+        <h1 className={cn(pageTitle, 'mt-4 max-w-2xl')}>
           {t('download.title', 'Compass, in your pocket.')}
         </h1>
 
@@ -182,7 +175,7 @@ function IosPending() {
       <p className="text-fg-muted text-small leading-relaxed">
         {t(
           'download.ios_pending',
-          'The iPhone app is with Apple for review. Until it clears, open compassmeet.com in Safari and tap Share → Add to Home Screen — it behaves like an app, notifications included.',
+          'The iPhone app is with Apple for review. Until it clears, open compassmeet.com in Safari and tap Share → Add to Home Screen. It behaves like an app, notifications included.',
         )}
       </p>
     </div>
@@ -233,10 +226,7 @@ function WhatItAdds() {
   return (
     <section className="border-line/70 mt-16 border-t pt-14 sm:mt-20 sm:pt-20">
       <Reveal>
-        <p className={cn(eyebrow, 'text-accent-fg')}>
-          {t('download.adds.eyebrow', 'What the app adds')}
-        </p>
-        <h2 className="font-heading text-fg mt-3 max-w-3xl text-headline leading-[1.15] tracking-tight text-balance">
+        <h2 className="font-heading text-fg mt-0 max-w-3xl text-headline leading-[1.15] tracking-tight text-balance">
           {t('download.adds.title', 'Three things the browser can’t do.')}
         </h2>
       </Reveal>
@@ -281,14 +271,11 @@ function SameCompass() {
       <Reveal>
         <div className="lg:flex lg:items-start lg:justify-between lg:gap-12">
           <div className="min-w-0">
-            <div className="mb-4 flex items-center gap-3">
+            <div className="mb-4">
               <IconChip icon={CodeBracketIcon} />
-              <p className={cn(eyebrow, 'text-accent-fg')}>
-                {t('download.same.eyebrow', 'What you’re installing')}
-              </p>
             </div>
 
-            <h2 className="font-heading text-fg mt-0 mb-4 max-w-2xl text-title font-bold leading-[1.2] tracking-tight text-balance">
+            <h2 className="font-heading text-fg mt-0 mb-4 max-w-2xl text-title leading-[1.2] tracking-tight text-balance">
               {t('download.same.title', 'It’s the same Compass, in a native shell.')}
             </h2>
 
@@ -296,7 +283,7 @@ function SameCompass() {
               <p>
                 {t(
                   'download.same.p1',
-                  'Both apps wrap the same web app you are reading now. Same code, same account, same data — nothing is stored on the phone that isn’t on the site, and there is no second version that can drift from this one.',
+                  'Both apps wrap the same web app you are reading now. Same code, same account, same data: nothing is stored on the phone that isn’t on the site, and there is no second version that can drift from this one.',
                 )}
               </p>
               <p>
@@ -314,13 +301,13 @@ function SameCompass() {
                 rel="noopener noreferrer"
                 className="text-accent-fg hover:text-accent-fg inline-flex w-fit items-center text-small font-semibold transition-colors"
               >
-                {t('download.same.link.source', 'Read the source →')}
+                {t('download.same.link.source', 'Read the source')}
               </Link>
               <Link
                 href="/privacy"
                 className="text-accent-fg hover:text-accent-fg inline-flex w-fit items-center text-small font-semibold transition-colors"
               >
-                {t('download.same.link.privacy', 'What we collect →')}
+                {t('download.same.link.privacy', 'What we collect')}
               </Link>
             </div>
           </div>

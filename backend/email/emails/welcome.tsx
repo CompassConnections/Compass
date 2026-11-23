@@ -42,7 +42,7 @@ export const WelcomeEmail = ({
     <EmailShell
       preview={
         verificationLink
-          ? t('email.welcome.preview', 'Welcome to Compass — Please confirm your email')
+          ? t('email.welcome.preview', 'Welcome to Compass. Please confirm your email')
           : t('email.welcome.preview_verified', 'Your Compass account is ready')
       }
       unsubscribeUrl={unsubscribeUrl}

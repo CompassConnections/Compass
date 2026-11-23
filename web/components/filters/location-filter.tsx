@@ -157,7 +157,7 @@ export function LocationFilter(props: {
           value={query}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
           placeholder={t('filter.location.search_city', 'Search city...')}
-          className="w-full border-0 focus:border-b focus:ring-0 focus:ring-transparent"
+          className="w-full"
           autoFocus
           // onBlur // TODO
           searchIcon
@@ -205,11 +205,11 @@ function CountrySelect(props: CountryFilterProps) {
       parentClassName="w-full"
       // Same pill as the city search `Input` right under it, so the two read as one field group.
       triggerClassName={cn(
-        'text-fg-muted bg-surface h-12 w-full rounded-card border border-line px-4 shadow-xs md:text-small',
+        'text-fg-muted bg-surface h-12 w-full rounded-card border border-line px-4 md:text-small',
         'transition-all duration-150 hover:border-accent',
         'data-open:border-accent data-open:ring-2 data-open:ring-focus/25',
       )}
-      panelClassName="bg-surface w-full rounded-card border border-line shadow-lg"
+      panelClassName="bg-surface w-full rounded-card border border-line shadow-overlay"
     />
   )
 }

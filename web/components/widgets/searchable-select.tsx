@@ -18,8 +18,8 @@ export type Suggestion = {
 // *replace* these rather than append to them — tailwind resolves a `rounded-md` vs `rounded-xl` clash by
 // stylesheet order, not by which class came last, so appending could never reliably override.
 const DEFAULT_TRIGGER_CLASSNAME =
-  'bg-surface border-line w-32 rounded-field border px-3 py-2 text-small shadow-xs'
-const DEFAULT_PANEL_CLASSNAME = 'bg-surface ring-line w-48 rounded-field shadow-lg ring-1'
+  'bg-surface border-line w-32 rounded-field border px-3 py-2 text-small '
+const DEFAULT_PANEL_CLASSNAME = 'bg-surface ring-line w-48 rounded-field shadow-overlay ring-1'
 
 export function SearchableSelect(props: {
   value: string
@@ -116,7 +116,7 @@ export function SearchableSelect(props: {
                 value={query}
                 onChange={(e: any) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder ?? 'Search...'}
-                className="mb-2 w-full h-10!"
+                className="mb-2 w-full h-9! px-3.5!"
                 autoFocus
                 searchIcon
               />

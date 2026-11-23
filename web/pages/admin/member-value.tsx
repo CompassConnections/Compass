@@ -154,9 +154,9 @@ export default function AdminMemberValue() {
         <p className="text-fg-muted max-w-3xl text-small">
           Members ranked by how much they advance the mission: deep connections formed, connections
           helped along for others, and the place kept alive. Every number is a measured behaviour
-          and nothing is decrypted — message volume is read off the encrypted payload length.
-          Threads with you are excluded from every conversation measure, so this scores the product,
-          not your outreach. Hover a column header for its definition; click it to sort.
+          and nothing is decrypted: message volume is read off the encrypted payload length. Threads
+          with you are excluded from every conversation measure, so this scores the product, not
+          your outreach. Hover a column header for its definition; click it to sort.
         </p>
 
         <Row className="flex-wrap items-center gap-3">

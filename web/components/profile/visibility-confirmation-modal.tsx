@@ -16,7 +16,7 @@ export function VisibilityConfirmationModal(props: {
   const t = useT()
 
   return (
-    <Modal open={open} setOpen={setOpen}>
+    <Modal open={open} setOpen={setOpen} compact>
       <Col className="bg-surface gap-4 rounded-field px-8 py-6">
         <Row className="items-center gap-2 text-lead">
           {isMakingPublic ? (

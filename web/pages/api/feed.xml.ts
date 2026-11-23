@@ -39,7 +39,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const suffix = query.toString() ? `?${query.toString()}` : ''
 
     const xml = renderRssFeed({
-      title: country ? `New Compass profiles — ${country}` : 'New Compass profiles',
+      title: country ? `New Compass profiles: ${country}` : 'New Compass profiles',
       description: country
         ? `People who recently joined Compass in ${country} and chose to be listed publicly.`
         : 'People who recently joined Compass and chose to be listed publicly.',

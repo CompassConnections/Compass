@@ -102,7 +102,7 @@ export const SHOWCASE_VIEWER: ShowcaseProfile = {
   orientation: ['queer'],
   headline: 'Translator and mountain person, here to meet people who read',
   bio: [
-    'I translate technical documentation between French, English and Spanish, which is a stranger job than it sounds — most of the work is deciding what the original author actually meant.',
+    'I translate technical documentation between French, English and Spanish, which is a stranger job than it sounds: most of the work is deciding what the original author actually meant.',
     'I climb and ski depending on the season, and I read more than is reasonable. Currently working through a stack of translated Japanese fiction and losing.',
     'Here for friendship and collaboration mainly. Happy to be surprised.',
   ],
@@ -152,9 +152,9 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     orientation: ['bisexual'],
     headline: 'Cognitive scientist who reads too much Stoicism and hikes to think',
     bio: [
-      'I spend my working hours on the neuroscience of attention — specifically what happens in the first 200 milliseconds after something grabs you. It has made me insufferable at parties and unexpectedly patient in traffic.',
+      'I spend my working hours on the neuroscience of attention, specifically what happens in the first 200 milliseconds after something grabs you. It has made me insufferable at parties and unexpectedly patient in traffic.',
       'Outside the lab I read a lot of Stoicism, mostly Epictetus, mostly badly. I have a standing Sunday hiking habit that started as a way to think through problems and turned into the part of the week I protect hardest. I cook Nigerian food from my mother’s recipes and I am still not as good at it as she is.',
-      'I am looking for people who argue in good faith and change their minds out loud. Friendship or something more — I am genuinely open on that, and I would rather find out slowly.',
+      'I am looking for people who argue in good faith and change their minds out loud. Friendship or something more: I am genuinely open on that, and I would rather find out slowly.',
     ],
     keywords: ['neuroscience', 'stoicism', 'hiking', 'cooking'],
     city: 'Edinburgh',
@@ -262,7 +262,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     headline: 'Climate modeller. Meditation twice a day. Will talk about soil for hours.',
     bio: [
       'I model regional climate for a living, which means I spend most days being carefully precise about uncertainty and most evenings being asked whether we are doomed. (Short answer: the question is badly posed.)',
-      'I have had a daily meditation practice since I was nineteen — Vipassana, twenty minutes, twice. It is the reason I can do the job without burning out. I also keep an allotment that is more ambition than vegetable.',
+      'I have had a daily meditation practice since I was nineteen: Vipassana, twenty minutes, twice. It is the reason I can do the job without burning out. I also keep an allotment that is more ambition than vegetable.',
       'Here for collaborators and friends, mostly. I have more ideas than time and I like people who fix that problem for each other.',
     ],
     keywords: ['climate', 'meditation', 'soil', 'gardening'],
@@ -371,7 +371,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     headline: 'Civil engineer rebuilding water systems. Long-distance runner.',
     bio: [
       'I design municipal water infrastructure, which is the least glamorous and most consequential engineering there is. Two years in Jordan, now back in Beirut doing the same work at home.',
-      'I run — properly run, sixty kilometres a week, two marathons a year. It is the only time my head is quiet. I read history obsessively, mostly Ottoman, and I am teaching myself to sail badly.',
+      'I run. Properly run, sixty kilometres a week, two marathons a year. It is the only time my head is quiet. I read history obsessively, mostly Ottoman, and I am teaching myself to sail badly.',
       'Looking for a partner who has their own thing and takes it seriously. I travel for work and I need someone who finds that interesting rather than threatening.',
     ],
     keywords: ['engineering', 'running', 'water', 'history'],
@@ -425,9 +425,9 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     neurotype: ['adhd', 'hsp'],
     headline: 'Game designer, amateur mycologist, host of a very small dinner party',
     bio: [
-      'I design systems for a mid-size indie studio — mostly economies and progression, the invisible plumbing that makes a game feel fair. Before that I studied economics, which turns out to be the same job with worse graphics.',
+      'I design systems for a mid-size indie studio, mostly economies and progression, the invisible plumbing that makes a game feel fair. Before that I studied economics, which turns out to be the same job with worse graphics.',
       'I forage mushrooms, seriously and carefully, and I run a monthly dinner for eight people who mostly did not know each other beforehand. Seating chart is the whole art form.',
-      'Open to friendship, collaboration, or dating — I have never found it useful to decide in advance. I am poly and clear about it from the start.',
+      'Open to friendship, collaboration, or dating. I have never found it useful to decide in advance. I am poly and clear about it from the start.',
     ],
     keywords: ['game design', 'mycology', 'foraging', 'economics'],
     city: 'Berlin',
@@ -484,7 +484,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     orientation: ['lesbian'],
     headline: 'Marine biology PhD student. Free diver. Terrible at sitting still.',
     bio: [
-      'My PhD is on seagrass meadows — unglamorous, enormously important carbon sinks that everyone ignores in favour of coral. I am four months from fieldwork season and counting.',
+      'My PhD is on seagrass meadows: unglamorous, enormously important carbon sinks that everyone ignores in favour of coral. I am four months from fieldwork season and counting.',
       'I free dive, which is the closest thing I have to meditation. I also climb, badly and enthusiastically. I read almost entirely non-fiction and I am trying to fix that.',
       'I would like friends in my new city more than anything else right now. Dating is fine too but I moved here nine months ago and I know four people.',
     ],
@@ -538,9 +538,9 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     orientation: ['gay'],
     headline: 'Documentary editor. Twelve years sober. Cooks for a crowd.',
     bio: [
-      'I cut documentaries — mostly long-form, mostly about people the news got bored of. The job is 90% patience and 10% knowing when a shot has earned its length.',
+      'I cut documentaries, mostly long-form, mostly about people the news got bored of. The job is 90% patience and 10% knowing when a shot has earned its length.',
       'Twelve years sober this March, which shapes more of my life than any other single fact. I cook for large numbers of people as often as I can get away with it and I have strong feelings about braises.',
-      'Married, and my husband and I are both here looking for friends — we moved for his work and starting over socially at forty-five is genuinely hard. Not looking for anything romantic.',
+      'Married, and my husband and I are both here looking for friends. We moved for his work and starting over socially at forty-five is genuinely hard. Not looking for anything romantic.',
     ],
     keywords: ['documentary', 'film editing', 'sobriety', 'cooking'],
     city: 'Toronto',
@@ -650,7 +650,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     headline: 'Open-source maintainer looking for collaborators, not users',
     bio: [
       'I maintain a mid-sized open-source database tool that about four thousand companies depend on and roughly nine people contribute to. The maths of that is the most interesting problem in my life right now.',
-      'I care a lot about how public digital goods get funded and governed — the Wikipedia question, basically. I read political economy for fun and I have a half-written essay about it that will probably stay half-written.',
+      'I care a lot about how public digital goods get funded and governed (the Wikipedia question, basically). I read political economy for fun and I have a half-written essay about it that will probably stay half-written.',
       'Here mostly for collaboration. If you have ever wanted to work on infrastructure that outlives its funding round, talk to me.',
     ],
     keywords: ['open source', 'databases', 'governance', 'political economy'],
@@ -722,7 +722,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     orientation: ['straight'],
     headline: 'Hydrologist, vegan cook, wants a family and says so on the first date',
     bio: [
-      'I model snowmelt for a living, which means I spend half the year in the Alps with instruments and the other half explaining to people why the numbers matter. Climate work is not abstract to me — I watch it in a dataset every winter.',
+      'I model snowmelt for a living, which means I spend half the year in the Alps with instruments and the other half explaining to people why the numbers matter. Climate work is not abstract to me: I watch it in a dataset every winter.',
       'I cook properly, all of it vegan, and I will feed anyone who lets me. Not evangelical about it; I just stopped being able to justify the alternative and the cooking got better. Ask me about lentils at your own risk.',
       'I want kids. I would rather say that early than discover in year three that we wanted different lives. Beyond that I am fairly easy: long walks, bad films taken seriously, and someone who argues with me properly.',
     ],

@@ -54,7 +54,9 @@ export class SettingsPage {
   async setLocale(locale: LocaleTuple) {
     if (!locale) return
     await expect(this.localePicker).toBeVisible()
-    await this.localePicker.selectOption(locale[0])
+    // The picker is a custom listbox, not a native <select>: open it, then click the option.
+    await this.localePicker.click()
+    await this.page.locator(`[role="option"][data-value="${locale[0]}"]`).click()
   }
 
   async toggleMeasurementSystem() {
@@ -86,7 +88,9 @@ export class SettingsPage {
   async setFont(font: FontsTuple) {
     if (!font) return
     await expect(this.fontPicker).toBeVisible()
-    await this.fontPicker.selectOption(font[0])
+    // The picker is a custom listbox, not a native <select>: open it, then click the option.
+    await this.fontPicker.click()
+    await this.page.locator(`[role="option"][data-value="${font[0]}"]`).click()
   }
 
   async clickdownloadProfileDataButton() {

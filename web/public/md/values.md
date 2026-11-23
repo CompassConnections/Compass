@@ -1,6 +1,6 @@
 # Our values
 
-Compass is a free, public directory for finding your people — friends, partners or collaborators —
+Compass is a free, public directory for finding your people (friends, partners or collaborators)
 **based on who they are, not how they look**. Every feature we build and every rule we enforce comes
 from a handful of values. This page puts them in one place, so you know what to expect from us and
 what we all expect from each other.
@@ -19,8 +19,8 @@ volume, there are faster apps. We would rather be slow and real.
 ## Who you are, not how you look
 
 Values, ideas and personality come first; photos are secondary. You can search people by the things
-that actually predict whether you will get along — what they care about, what they believe, what they
-want from a relationship, the niche interest nobody else shares — and the compatibility score is plain
+that actually predict whether you will get along (what they care about, what they believe, what they
+want from a relationship, the niche interest nobody else shares), and the compatibility score is plain
 arithmetic on answers people gave about themselves.
 
 A first message is about what someone wrote, never about their appearance.
@@ -38,7 +38,7 @@ reading their profile.
 We build on what the research on relationships actually shows, and we say plainly where it runs out. The
 evidence is thin: nobody has run the study that would settle whether an algorithm can pick your partner,
 and the companies that deployed one at scale never published their data. What the studies do support is
-narrower. Dealbreakers — children, distance, religion, the kind of connection you want — reliably predict
+narrower. Dealbreakers (children, distance, religion, the kind of connection you want) reliably predict
 that two people will not work out, similarity in values and life plans relates to a relationship lasting
 where similarity in personality largely does not, and most of what makes two people compatible only shows
 up once they talk.
@@ -55,8 +55,8 @@ again.
 There is nothing to buy. No subscriptions, no paid tiers, no advertising, and no selling of your data
 or your attention. Every feature is available to every member.
 
-Compass runs on [donations](/support) and volunteer work. A donation buys no advantage whatsoever —
-not visibility, not features, not moderation outcomes — and where every euro goes is published in the
+Compass runs on [donations](/support) and volunteer work. A donation buys no advantage whatsoever
+(not visibility, not features, not moderation outcomes), and where every euro goes is published in the
 [financials](/financials).
 
 ## Open and transparent
@@ -66,7 +66,7 @@ votes and decisions are on the record. We would rather show you how something wo
 trust it. Your profile is yours too: you choose whether it is public or visible to members only, and
 you can switch at any time.
 
-When we tell you what Compass does, we try to say exactly what it does — no more. If a page here does
+When we tell you what Compass does, we try to say exactly what it does, no more. If a page here does
 not match what the app does, that is a bug, and we want to [hear about it](/contact).
 
 ## Owned by its community
@@ -75,7 +75,7 @@ Compass is meant to be for human connection what Linux, Wikipedia and Firefox ar
 knowledge: a public good, built by the people who use it, for the benefit of everyone.
 
 It is governed democratically under a public [constitution](/constitution), with safeguards against
-capture by any company or individual. Major decisions — scope, funding, rules — are [voted](/vote) on
+capture by any company or individual. Major decisions (scope, funding, rules) are [voted](/vote) on
 by contributors, and introducing ads, paid features or data monetisation would take a community vote.
 
 ## Care and safety
@@ -131,8 +131,8 @@ moderators, and breaking them has consequences.
   and may be reported to law enforcement. Compass is for adults only.
 - **Be who you say you are.** No fake profiles, other people’s photos, or one person running many
   accounts.
-- **Don’t post other people’s information** — private details, photos or conversations, including
-  screenshots of Compass conversations — without their consent.
+- **Don’t post other people’s information** (private details, photos or conversations, including
+  screenshots of Compass conversations) without their consent.
 
 The full wording is in the [terms](/terms). To report someone, use the ⋮ menu on their profile or in the
 conversation; the person never learns who reported them. Where a decision is a judgement call rather than

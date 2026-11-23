@@ -65,7 +65,7 @@ export function GetNotifiedButton(props: {
     : !canSave
       ? t(
           'common.notified_needs_filter',
-          'Add a filter first — an empty search would notify you about everyone',
+          'Add a filter first: an empty search would notify you about everyone',
         )
       : isEditing
         ? t('saved_searches.update', 'Save the changes to this saved search')

@@ -42,7 +42,7 @@ import {cn} from 'web/lib/util/cn'
 const STATUS_ORDER: BlogPostStatus[] = ['draft', 'published', 'archived']
 
 const GROUP_NOTE: Record<BlogPostStatus, string> = {
-  draft: 'Written but unreachable — /blog/<slug> 404s for everyone. Publishing makes it public.',
+  draft: 'Written but unreachable: /blog/<slug> 404s for everyone. Publishing makes it public.',
   published: 'Live on /blog. Editing is fine; the URL and the publication date are fixed.',
   archived: 'Was live, then pulled. Publishing puts it back under the same URL and the same date.',
 }
@@ -203,7 +203,7 @@ function NewPostForm({onCreated}: {onCreated: () => void}) {
           }}
         />
         <div className="text-fg-subtle text-caption">
-          compassmeet.com/blog/<span className="font-mono">{slug || '…'}</span> — fixed for good
+          compassmeet.com/blog/<span className="font-mono">{slug || '…'}</span> , fixed for good
           once this post is published.
         </div>
       </Col>
@@ -218,7 +218,7 @@ function NewPostForm({onCreated}: {onCreated: () => void}) {
 
       <Input
         className="w-full"
-        placeholder="Cover image URL (optional) — also the preview image when the post is shared"
+        placeholder="Cover image URL (optional), also the preview image when the post is shared"
         value={coverImageUrl}
         onChange={(e) => setCoverImageUrl(e.target.value)}
       />
@@ -392,7 +392,7 @@ function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => vo
             />
             <div className="text-fg-subtle text-caption">
               {slugLocked
-                ? 'Fixed — this post has been published, so other people already have this link.'
+                ? 'Fixed: this post has been published, so other people already have this link.'
                 : 'Editable until the first publish.'}
             </div>
           </Col>
@@ -444,7 +444,7 @@ function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => vo
                   <div className="text-fg-subtle text-small">
                     Everyone gets one in-app notification titled{' '}
                     <span className="text-fg">“{p.title}”</span>, linking to /blog/{p.slug}. Write
-                    the message below — leave it empty to publish without notifying anyone.
+                    the message below. Leave it empty to publish without notifying anyone.
                   </div>
                   <ExpandingInput
                     className="w-full"

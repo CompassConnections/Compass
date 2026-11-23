@@ -66,7 +66,7 @@ export function MoreOptionsUserButton(props: {user: User}) {
         </Button>
       </Tooltip>
 
-      <Modal open={isModalOpen} setOpen={setIsModalOpen} size="md">
+      <Modal open={isModalOpen} setOpen={setIsModalOpen} size="md" compact>
         <Col className="items-center gap-5 rounded-card bg-surface px-4 pb-6 pt-6 text-fg sm:px-8">
           {/* Header */}
           <Row className="w-full items-center gap-4">

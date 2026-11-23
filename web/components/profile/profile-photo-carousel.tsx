@@ -62,9 +62,9 @@ export default function ProfilePhotoCarousel(props: {
   return (
     <Col className={cn('gap-4', className)} data-testid="profile-photo-carousel">
       <Row className="items-baseline justify-between">
-        <div className="microcaps text-accent-fg font-dm-sans uppercase">
+        <h2 className="font-heading text-fg text-title m-0 tracking-tight">
           {t('profile.photos', 'Photos')}
-        </div>
+        </h2>
         {/*<div*/}
         {/*  aria-hidden*/}
         {/*  className={cn(*/}

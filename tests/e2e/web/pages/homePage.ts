@@ -23,7 +23,7 @@ export class HomePage {
       .or(page.getByRole('button', {name: 'Join us'}))
       .filter({visible: true})
       .first()
-    this.localePicker = page.getByTestId('sidebar-locale-picker')
+    this.localePicker = page.getByTestId('footer-locale-picker')
     this.signInLink = page.locator('a[href="/signin"]').first()
     this.userMenuButton = page.getByTestId('sidebar-user-menu')
     this.signOutLink = page.getByText('Sign out', {exact: true})
@@ -169,7 +169,9 @@ export class HomePage {
   async setLocale(locale: LocaleTuple) {
     if (!locale) return
     await expect(this.localePicker).toBeVisible()
-    await this.localePicker.selectOption(locale[0])
+    // The picker is a custom listbox, not a native <select>: open it, then click the option.
+    await this.localePicker.click()
+    await this.page.locator(`[role="option"][data-value="${locale[0]}"]`).click()
   }
 
   async clickSignInLink() {

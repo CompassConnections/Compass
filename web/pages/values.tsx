@@ -53,11 +53,7 @@ export default function ValuesPage({docs}: Props) {
         )}
         url="/values"
       />
-      <DocPage
-        doc={doc}
-        label={t('values.label', 'Values')}
-        meta={t('values.updated', 'Last updated: October 30, 2026')}
-      />
+      <DocPage doc={doc} meta={t('values.updated', 'Last updated: October 30, 2026')} />
     </PageBase>
   )
 }

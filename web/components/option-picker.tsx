@@ -303,7 +303,7 @@ function invalidMessage(
     case 'too_long':
       return t(
         'option-picker.too_long',
-        'That is longer than {max} characters — try the shortest name for it.',
+        'That is longer than {max} characters. Try the shortest name for it.',
       ).replace('{max}', String(MAX_OPTION_NAME_LENGTH))
     case 'multiple':
       return t('option-picker.multiple', 'Add these one at a time so each can be searched for.')

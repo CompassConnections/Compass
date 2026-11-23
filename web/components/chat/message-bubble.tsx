@@ -123,7 +123,10 @@ export function MessageBubble(props: {
             chat.visibility === 'system_status'
               ? 'bg-surface italic'
               : isMe
-                ? 'bg-accent-soft items-end self-end rounded-r-none group-first:rounded-tr-media'
+                ? // Your own messages: the dark band (slate, light text), so sent and received differ by
+                  // more than side. It was a gold tint, which over the grey page came out beige.
+                  // `bg-surface-inverse` also remaps the roles inside it, so links stay readable.
+                  'bg-surface-inverse dark:bg-surface-sunken items-end self-end rounded-r-none group-first:rounded-tr-media'
                 : 'bg-surface items-start self-start rounded-l-none group-first:rounded-tl-media',
           )}
           data-testid="conversation-message"
@@ -135,7 +138,7 @@ export function MessageBubble(props: {
             // 16px rather than the 14px `sm` prose gives; `sm` is kept for its tighter
             // spacing and shorter inline images. Font size only, so the line height
             // stays the prose one.
-            className={cn('text-body!', isMe ? 'text-fg!' : 'text-fg-muted!')}
+            className={cn('text-body!', 'text-fg!')}
           />
         </div>
         {revealed && (

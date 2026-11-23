@@ -1,22 +1,22 @@
 # Privacy Policy
 
 Compass is built on the idea that you should be able to see how it works. That applies to your data too, so
-this page tries to be an accurate description of what actually happens rather than a legal disclaimer — down to
+this page tries to be an accurate description of what actually happens rather than a legal disclaimer, down to
 naming every cookie and every third party. If you find something here that does not match what the app does,
 that is a bug: [tell us](/contact) and we will fix the page or the code.
 
 ## What we collect
 
-- **Account details** — your email address, and whatever you put in your profile: name, age, location, photos,
+- **Account details**: your email address, and whatever you put in your profile: name, age, location, photos,
   bio, prompt answers, and compatibility answers.
-- **Content you create** — messages, comments, events, testimonials, and votes.
-- **Usage data** — which pages you open and which features you use, so we can tell what is worth building.
+- **Content you create**: messages, comments, events, testimonials, and votes.
+- **Usage data**: which pages you open and which features you use, so we can tell what is worth building.
   See [cookies and local storage](/privacy#cookies-and-local-storage) below for exactly how this is collected.
-- **Technical data** — the IP address and browser your requests arrive with, which any web server necessarily
+- **Technical data**: the IP address and browser your requests arrive with, which any web server necessarily
   sees, plus error reports when something breaks.
 
-Your profile is **yours to show or keep back, field by field**. An open directory is still the point —
-people find each other without an algorithm deciding for them — but how much of you is in it is your choice.
+Your profile is **yours to show or keep back, field by field**. An open directory is still the point
+(people find each other without an algorithm deciding for them), but how much of you is in it is your choice.
 
 ## Who sees your profile
 
@@ -72,22 +72,22 @@ out what to improve next.
 - We do not share your precise location with other members without your explicit consent.
 - We do not train any model on your content, and we do not sell or share it for anyone else's advertising.
   Compass does send material to AI providers for two optional features you trigger yourself, and to screen the
-  first message of every new conversation for spam, scams and bots — see
+  first message of every new conversation for spam, scams and bots: see
   [AI features](/privacy#ai-features-and-what-we-send-them) below, which spells out exactly what goes where.
-- Aggregate, non-identifying numbers — member counts, growth, activity — are published openly on
+- Aggregate, non-identifying numbers (member counts, growth, activity) are published openly on
   [/stats](/stats), because a platform asking you to trust it should show its own figures.
 
 ## Emails we send, and sign-ups that stop halfway
 
-Every email from Compass is one of two kinds. Most are things you asked to hear about — a new message, a
-match, a saved search that found someone — and each kind can be switched off on its own in
+Every email from Compass is one of two kinds. Most are things you asked to hear about (a new message, a
+match, a saved search that found someone), and each kind can be switched off on its own in
 [settings](/settings#1). Emails about your circle (someone asking to join it, or adding you to theirs) do not
 have a switch of their own yet; they stop when you turn off all email. A few are about the account itself: confirming your address, and the notice
 described next. Those are not marketing, and they go out regardless of the notification settings, because
 they are how we tell you what we hold about you.
 
 **If you start signing up and stop.** Signing up creates a login first and a profile second. If you create
-the login — with an email address, or through Google or Apple — and never finish the profile, we hold that
+the login (with an email address, or through Google or Apple) and never finish the profile, we hold that
 address and nothing else: no profile, no name, nothing visible to anyone. Three days later we send **one**
 email saying so, with a link to finish and a link to delete the login on the spot. If nothing happens within
 **30 days** of that email, the login is deleted automatically, address included. Logins left unfinished for
@@ -99,71 +99,71 @@ with us that you have forgotten giving, not to bring you back.
 
 Cookies are the part of a privacy policy that is usually vaguest, so here is the complete list. Under EU rules
 (GDPR and the ePrivacy Directive) some of this is **strictly necessary** and needs no permission, and some of
-it needs your **consent** — each entry says which, and says so honestly.
+it needs your **consent**. Each entry says which, and says so honestly.
 
-### `analytics-consent` — necessary
+### `analytics-consent` (necessary)
 
 Whether you pressed "Allow" or "No thanks" on the consent prompt. Recording a refusal is the only way to avoid
 asking again on every page, which is why a consent cookie is itself exempt from needing consent. Kept for a
 year, after which we ask once more rather than assume a decision about an older version of the stack still
 holds.
 
-### `lang` — necessary
+### `lang` (necessary)
 
 The language you picked in the language switcher. Stored for a year, `SameSite=Lax`, `Secure` over HTTPS.
 Written only when you actually change the language, which is what makes it a preference cookie rather than a
-tracking one — no consent required.
+tracking one. No consent required.
 
-### `ph_…_posthog` and `dmn_chk_…` — analytics, consent-based
+### `ph_…_posthog` and `dmn_chk_…` (analytics, consent-based)
 
 Set by [PostHog](https://posthog.com), the product analytics we use to count page views and feature usage.
-They hold a randomly generated device id and session id — not your name or email, though the id is linked to
+They hold a randomly generated device id and session id, not your name or email, though the id is linked to
 your account id once you sign in. The `dmn_chk_` one is a short-lived probe PostHog uses to work out which
 domain it may write to. PostHog also mirrors the same values into `localStorage`.
 
 **This is the category that legally requires your consent, so we ask before any of it runs.** PostHog is not
 started at all until you press "Allow" on the small prompt in the corner. Press "No thanks" and it is never
-loaded — and anything it stored on an earlier visit is deleted then and there. You can change your mind at any
+loaded, and anything it stored on an earlier visit is deleted then and there. You can change your mind at any
 time from [settings](/settings).
 
 ### Things stored on your device that are not cookies
 
 The same rules cover any storage on your device, so for completeness:
 
-- **`device-token`** — a random id in `localStorage` that lets us recognise a browser for abuse and
+- **`device-token`**: a random id in `localStorage` that lets us recognise a browser for abuse and
   fraud prevention. Necessary, no consent required.
-- **`theme`, `font-preference`, and cached profile data** — your display settings and a copy of your own
+- **`theme`, `font-preference`, and cached profile data**: your display settings and a copy of your own
   profile so the app can render before the network answers. Preferences and cache; they never leave your
   device.
-- **Error and session-replay data** — see [Sentry](/privacy#third-parties-we-rely-on) below.
+- **Error and session-replay data**: see [Sentry](/privacy#third-parties-we-rely-on) below.
 
 ## Third parties we rely on
 
 Compass is a small project, so it runs on other people's infrastructure. Each of these processes some of your
 data on our behalf, and each has its own privacy policy worth reading:
 
-- **[Supabase](https://supabase.com/privacy)** — the Postgres database holding profiles, messages, and events.
+- **[Supabase](https://supabase.com/privacy)**: the Postgres database holding profiles, messages, and events.
   Chat messages are stored encrypted (AES-256).
-- **[Firebase](https://firebase.google.com/support/privacy) (Google)** — sign-in and photo storage. If you use
+- **[Firebase](https://firebase.google.com/support/privacy) (Google)**: sign-in and photo storage. If you use
   Google Sign-In, Google sees that you signed in to Compass.
-- **[Vercel](https://vercel.com/legal/privacy-policy)** — hosts the website;
+- **[Vercel](https://vercel.com/legal/privacy-policy)**: hosts the website;
   **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** hosts the API.
-- **[Resend](https://resend.com/legal/privacy-policy)** — sends the emails we send you, so it processes your
+- **[Resend](https://resend.com/legal/privacy-policy)**: sends the emails we send you, so it processes your
   email address and the contents of those emails.
 - **[Google Gemini](https://ai.google.dev/gemini-api/terms)** and
-  **[OpenAI](https://openai.com/policies/privacy-policy/)** — the optional profile assistant, and (Gemini only)
+  **[OpenAI](https://openai.com/policies/privacy-policy/)**: the optional profile assistant, and (Gemini only)
   the automatic check on the first message of a conversation, both described in full in the next section.
-- **[Notion](https://www.notion.so/privacy) and [Google Docs](https://policies.google.com/privacy)** — not
+- **[Notion](https://www.notion.so/privacy) and [Google Docs](https://policies.google.com/privacy)**: not
   processors of ours, but if you point the profile assistant at a page hosted there, we fetch it, so they see
   a request for it.
-- **[PostHog](https://posthog.com/privacy)** — product analytics, as described above.
-- **[Sentry](https://sentry.io/privacy/)** — error reporting, plus session replay on about 1 in 10 sessions —
-  and on any session where an error occurs — so we can see what a bug looked like. Replay **masks all text, all
+- **[PostHog](https://posthog.com/privacy)**: product analytics, as described above.
+- **[Sentry](https://sentry.io/privacy/)**: error reporting, plus session replay on about 1 in 10 sessions,
+  and on any session where an error occurs, so we can see what a bug looked like. Replay **masks all text, all
   form inputs, and all images by default**, so what we get is the shape of the page and where you clicked, not
-  what you wrote. Error reports include your IP address, and start without asking — they put nothing on your
+  what you wrote. Error reports include your IP address, and start without asking: they put nothing on your
   device and are what keeps the app fixable. The replay recorder sits behind the same prompt as the analytics
   above, and never runs in the Android app at all.
-- **Google Fonts** — the site loads its typefaces from Google's servers, which means Google sees the IP address
+- **Google Fonts**: the site loads its typefaces from Google's servers, which means Google sees the IP address
   of anyone who opens a page. Self-hosting them is a known improvement we have not made yet.
 
 ## AI features, and what we send them
@@ -176,14 +176,14 @@ our infrastructure, so here is the whole of it.
 **Building a profile from a document, a link, or your voice.** If you paste text, give a link, or dictate an
 answer instead of typing it:
 
-- The text — or the text of the page you linked — is sent to **Google's Gemini API**, which returns structured
+- The text (or the text of the page you linked) is sent to **Google's Gemini API**, which returns structured
   fields the form pre-fills. Nothing is saved until you have reviewed and accepted it.
 - If you gave a link, we fetch that page ourselves first, including Notion pages and Google Docs.
 - If you dictated, the audio goes to **OpenAI** for transcription before the text goes to Gemini.
 - The result is cached on our server for up to 24 hours so a repeated request does not repeat the work.
 
-**The fields it extracts include sensitive ones** — religion, political views, sexual orientation, ethnicity,
-neurotype, health-related notes, substance use — because those are fields the profile form offers. If your
+**The fields it extracts include sensitive ones** (religion, political views, sexual orientation, ethnicity,
+neurotype, health-related notes, substance use) because those are fields the profile form offers. If your
 document mentions them, they go to Gemini along with everything else. The feature is entirely optional: every
 field can be typed in directly, and typing loses you nothing but time.
 
@@ -202,7 +202,7 @@ and the model is asked whether it is generic, about looks, a likely scam, or ign
 asked for. It is the one place where your profile goes to a model without you starting it, and it runs for
 both people in the conversation: your profile is sent when you write to someone, and when someone writes to you.
 
-- **What is sent**: the text of the first message, and both profiles as they read on the site — name, headline,
+- **What is sent**: the text of the first message, and both profiles as they read on the site: name, headline,
   keywords, bio, interests, causes, work, up to 30 compatibility answers, and every other field you filled in,
   which can include the sensitive ones listed above. The sender's account age goes too. Photos, coordinates,
   email address and settings do not.
@@ -226,27 +226,27 @@ to follow. If a decision seems out of line with [our values](/values), tell us t
 **Nothing else goes to a model.** Beyond the first message of a conversation, your private messages are not sent
 to any AI provider. Your bio, compatibility answers and search history are not sent to one as part of running
 Compass, except as part of that first-message check. The compatibility score is arithmetic on your answers and
-profile fields — [how it works](/compatibility-score), and [its code is public](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts).
+profile fields: [how it works](/compatibility-score), and [its code is public](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts).
 Admins moderating the site or preparing an introduction may use assistive tools, including AI assistants, on
-profile content and on conversations they are themselves part of — never on private conversations between
+profile content and on conversations they are themselves part of, never on private conversations between
 other people.
 
 ## Storage and security
 
 We use current encryption and access-control practices, and the entire codebase is
-[open source](https://github.com/CompassConnections/Compass) — anyone can audit exactly how data is stored and
+[open source](https://github.com/CompassConnections/Compass): anyone can audit exactly how data is stored and
 who can reach it, which is a stronger guarantee than a paragraph like this one. No online system is completely
 secure, so please use the platform accordingly: do not post anything to a public profile you would not want a
 stranger to read.
 
-Security issues can be reported privately — see [/security](/security).
+Security issues can be reported privately: see [/security](/security).
 
 ## Your rights and your choices
 
 You can do all of this yourself, without asking us:
 
 - **See and edit** everything on your profile in [settings](/settings).
-- **Export** your data — settings gives you a download of what we hold.
+- **Export** your data: settings gives you a download of what we hold.
 - **Delete your account**, from [/delete-account](/delete-account). Deletion removes your profile, messages, and
   content, and clears the analytics identity and local storage on your device.
 - **Delete an unfinished sign-up** from the link in the notice we send about it, or by emailing us. It goes on

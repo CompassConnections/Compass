@@ -31,5 +31,5 @@ infrastructure** (servers, hosting, maintenance).
 - No marketing budget.
 - No hidden private spending.
 
-This ensures that donations are never diluted — 100% of funds serve the mission of keeping Compass running and
+This ensures that donations are never diluted: 100% of funds serve the mission of keeping Compass running and
 accessible.

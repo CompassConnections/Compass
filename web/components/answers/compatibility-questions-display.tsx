@@ -51,7 +51,6 @@ import {cn} from 'web/lib/util/cn'
 import {CompatibilityScoreBar} from '../widgets/compatible-badge'
 import {
   AnswerCompatibilityQuestionButton,
-  // AnswerSkippedCompatibilityQuestionsButton,
   CompatibilityPageButton,
 } from './answer-compatibility-question-button'
 import {
@@ -356,9 +355,9 @@ export function CompatibilityQuestionsDisplay(props: {
               <Input
                 value={searchTerm}
                 placeholder={t('answers.search_placeholder', 'Search prompts...')}
-                className={
-                  'w-full h-10! rounded-none! border-0! border-b! border-line! bg-transparent! px-0! shadow-none! [&_input]:bg-transparent!'
-                }
+                // The standard search pill. It was restyled here as an underline with no box, the
+                // one search field in the app that did not look like a search field.
+                className={'w-full'}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   setSearchTerm(e.target.value)
                 }}
@@ -451,14 +450,14 @@ export function CompatibilityQuestionsDisplay(props: {
             <span className="text-fg-muted text-small">
               {t(
                 'answers.display.already_answered_all',
-                "You've already answered all the compatibility questions—",
+                "You've already answered all the compatibility questions: ",
               )}
             </span>
           ) : (
             <span className="text-fg-muted text-small">
               {t(
                 'answers.display.answer_more',
-                'Answer more questions to increase your compatibility scores—or ',
+                'Answer more questions to make your scores more accurate, or ',
               )}
             </span>
           )}

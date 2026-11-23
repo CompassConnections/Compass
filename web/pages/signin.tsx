@@ -199,7 +199,7 @@ function RegisterComponent() {
         )}
         <AuthHeader
           title={t('signin.title', 'Sign in')}
-          subtitle={t('signin.subtitle', 'Welcome back — pick up where you left off.')}
+          subtitle={t('signin.subtitle', 'Welcome back. Pick up where you left off.')}
         />
         <AuthForm onSubmit={handleSubmit}>
           <AuthFieldGroup>

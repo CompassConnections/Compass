@@ -109,7 +109,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
               'The language of the interface.',
             )}
           >
-            <LanguagePicker className={'w-full min-w-40 bg-surface! sm:w-fit'} />
+            <LanguagePicker className={'w-full min-w-40 sm:w-fit'} />
           </SettingsRow>
 
           <SettingsRow
@@ -266,7 +266,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
                   )}
                 </Col>
                 <div className="flex gap-2">
-                  <Button type="submit" color="secondary" className="w-fit">
+                  <Button type="submit" color="primary" className="w-fit">
                     {t('settings.action.save', 'Save')}
                   </Button>
                   <Button

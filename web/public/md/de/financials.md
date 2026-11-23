@@ -31,5 +31,5 @@ Compass wird vollständig von Freiwilligen und Mitwirkenden aufgebaut. Das bedeu
 - Kein Marketingbudget.
 - Keine versteckten privaten Ausgaben.
 
-So wird sichergestellt, dass Spenden nicht verwässert werden — 100 % der Mittel dienen der Mission, Compass am Laufen zu
+So wird sichergestellt, dass Spenden nicht verwässert werden: 100 % der Mittel dienen der Mission, Compass am Laufen zu
 halten und für alle zugänglich zu machen.

@@ -41,9 +41,9 @@ export function withParams(url: string, params?: Record<string, string>): string
   return `${url}${url.includes('?') ? '&' : '?'}${query}`
 }
 
-/** `Name — City, Country`, falling back to the name alone. */
+/** `Name (City, Country)`, falling back to the name alone. */
 export function feedItemTitle(item: FeedItem): string {
-  return item.location ? `${item.name} — ${item.location}` : item.name
+  return item.location ? `${item.name} (${item.location})` : item.name
 }
 
 /**

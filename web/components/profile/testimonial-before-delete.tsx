@@ -54,10 +54,7 @@ export function TestimonialBeforeDelete({
 
   return (
     <Col
-      className={cn(
-        'gap-4 rounded-card p-5',
-        'from-accent-soft ring-focus dark:from-surface-inverse/25 bg-linear-to-br to-surface ring-1',
-      )}
+      className={cn('gap-4 rounded-card p-5', 'bg-accent-soft ring-accent/50 ring-1')}
       data-testid="testimonial-before-delete"
     >
       <Row className="items-start gap-3">
@@ -101,7 +98,7 @@ export function TestimonialBeforeDelete({
         <span>
           {t(
             'delete_survey.testimonial.opt_out',
-            'I would rather not write a testimonial — delete my account.',
+            'I would rather not write a testimonial. Delete my account.',
           )}
         </span>
       </label>

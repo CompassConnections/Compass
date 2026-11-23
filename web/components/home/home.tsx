@@ -36,12 +36,14 @@ const focusRing =
  */
 function Band({className, children}: {className?: string; children: ReactNode}) {
   return (
-    // The bleed cancels three nested paddings: this page's `px-4`, the page shell's `px-3 sm:px-6`
-    // around it and `main`'s `xl:px-2` — 28px, then 40px from `sm`, then 48px from `xl`.
+    // The bleed cancels three nested paddings: this page's `px-4`, the page shell's `px-3 sm:px-4`
+    // around it and `main`'s `xl:px-2`: 28px, then 32px from `sm`, then 40px from `xl`. These must
+    // track the shell. When it went from `sm:px-6` to `sm:px-4` the bleed stayed 8px too wide and
+    // gave every width from `sm` up a horizontal scrollbar.
     <section
       className={cn(
         'self-stretch py-16 sm:py-20',
-        '-mx-7 px-7 sm:-mx-10 sm:px-10 xl:-mx-12 xl:px-12',
+        '-mx-7 px-7 sm:-mx-8 sm:px-8 xl:-mx-10 xl:px-10',
         className,
       )}
     >
@@ -56,15 +58,17 @@ function Band({className, children}: {className?: string; children: ReactNode}) 
  * up, so a control never reads as a small card. The primary carries a border in its own colour so the
  * two come out the same height.
  */
+// Pills now, like every other button: the page-local `rounded-lg` described above predates the
+// redesign, and left the home page as the one place where buttons were rectangles.
 const heroPrimary =
-  'items-center justify-center px-6 py-3 rounded-field border border-cta-soft bg-cta-soft text-cta-soft-ink font-semibold text-body hover:bg-cta-soft-hover hover:border-cta-soft-hover transition-colors duration-150'
+  'items-center justify-center px-7 py-3 rounded-control border border-cta-soft bg-cta-soft text-cta-soft-ink font-semibold text-body hover:bg-cta-soft-hover hover:border-cta-soft-hover transition-colors duration-150'
 /**
  * A 1px `ink-800` outline (about 10:1 on the canvas) rather than the old 2px `canvas-200` one, which
  * was about 1.1:1 and read as a disabled button. Hover tints the fill instead of changing colour, so it
  * does not compete with the amber headline above it.
  */
 const heroSecondary =
-  'inline-flex items-center justify-center px-6 py-3 rounded-field border border-line-strong bg-transparent text-fg font-semibold text-body hover:bg-surface-inverse/5 transition-colors duration-150'
+  'inline-flex items-center justify-center px-7 py-3 rounded-control border border-line-strong bg-transparent text-fg font-semibold text-body hover:bg-surface-inverse/5 transition-colors duration-150'
 
 /** Same ring on the always-dark open-source strip, where the offset has to match the espresso. */
 const focusRingDark =
@@ -599,7 +603,7 @@ function QuoteBlock({children}: {children: React.ReactNode}) {
     <div
       className={cn(
         'relative overflow-hidden rounded-card px-8 py-10 sm:px-14 sm:py-14',
-        'bg-linear-to-br from-accent-soft via-surface to-surface',
+        'bg-accent-soft',
         'dark:from-surface-inverse/25 dark:via-surface dark:to-surface',
         'ring-1 ring-accent/30',
       )}
@@ -635,7 +639,7 @@ function OpenSourceStrip({
   const [[primary], secondary] = partition(badges, (b) => b.primary)
 
   const badgeClass = cn(
-    'inline-flex items-center justify-center gap-2 px-5 rounded-field text-body font-semibold border transition-colors duration-200 ease-out',
+    'inline-flex items-center justify-center gap-2 px-5 rounded-control text-body font-semibold border transition-colors duration-200 ease-out',
     focusRingDark,
   )
 
@@ -1003,7 +1007,7 @@ export function LoggedOutHome() {
                 )}
                 link={{
                   href: '/compatibility-score',
-                  label: t('home.score.link.v2', 'How it’s computed →'),
+                  label: t('home.score.link.v3', 'How it’s computed'),
                 }}
                 visual={<ScoreDiagram />}
               >

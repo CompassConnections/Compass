@@ -96,7 +96,7 @@ export default function AdminCompatibilityQuestions() {
         expectedAnswerCount: prompt.answerCount,
       })
       setDeletedSinceRebuild(true)
-      return `Deleted "${result.question}" — ${result.removedAnswers} answer(s) went with it. Cached scores are now stale; rebuild when you are done.`
+      return `Deleted "${result.question}": ${result.removedAnswers} answer(s) went with it. Cached scores are now stale; rebuild when you are done.`
     })
   }
 
@@ -104,14 +104,14 @@ export default function AdminCompatibilityQuestions() {
     const ok = confirm(
       `Rebuild the cached compatibility score of every pair?\n\n` +
         `Scores every pair from scratch and replaces the cache. Run this once, after you have finished ` +
-        `adding and removing questions — it may take a while, so leave the tab open.`,
+        `adding and removing questions. It may take a while, so leave the tab open.`,
     )
     if (!ok) return
 
     act(async () => {
       const result = await api('recompute-all-compatibility-scores', {})
       setDeletedSinceRebuild(false)
-      return `Rebuilt ${result.pairs} pair(s) across ${result.usersWithAnswers} profile(s) in ${result.seconds.toFixed(1)}s — the cache held ${result.previousPairs} before.`
+      return `Rebuilt ${result.pairs} pair(s) across ${result.usersWithAnswers} profile(s) in ${result.seconds.toFixed(1)}s. The cache held ${result.previousPairs} before.`
     })
   }
 
@@ -147,7 +147,7 @@ export default function AdminCompatibilityQuestions() {
         <p className="text-fg-muted max-w-3xl text-small">
           A prompt only contributes to a compatibility score when two people answer it differently.
           These are the two independent ways that stops happening: everyone describing themselves
-          the same way, and everyone accepting the same set in a partner. They fail separately — a
+          the same way, and everyone accepting the same set in a partner. They fail separately: a
           prompt can split three ways on self-report and still be dead because nearly everyone
           accepts all three. Shares are over answers that actually score: skipped ones are excluded.
         </p>
@@ -186,7 +186,7 @@ export default function AdminCompatibilityQuestions() {
         {deletedSinceRebuild && (
           <div className="border-warning bg-warning-soft rounded-field border px-3 py-2 text-small text-warning-fg">
             Questions were deleted this session. Cached pair scores still include the answers that
-            went with them — rebuild when you are done making changes.
+            went with them. Rebuild when you are done making changes.
           </div>
         )}
 

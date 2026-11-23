@@ -7,6 +7,7 @@ import {Col} from 'web/components/layout/col'
 import {PageBase} from 'web/components/page-base'
 import {ProfileCardViewer} from 'web/components/profile-card-viewer'
 import {SEO} from 'web/components/SEO'
+import {screenTitle} from 'web/components/widgets/headings'
 import {ShareCompassButton} from 'web/components/widgets/share-compass-button'
 import {SHARE_CTA_BUTTON_CLASS} from 'web/components/widgets/share-cta-button'
 import {ShareProfileButton} from 'web/components/widgets/share-profile-button'
@@ -66,7 +67,7 @@ export default function SoftGatePage() {
       />
       <Col className="min-h-screen items-center justify-center px-5 py-10">
         <div className={cn(surface, 'w-full max-w-xl p-6 sm:p-10')}>
-          <h1 className="text-headline font-bold tracking-tight text-fg text-balance mb-6">
+          <h1 className={cn(screenTitle, 'mb-6')}>
             {t('onboarding.soft-gate.title', 'Your profile is live')}
           </h1>
 

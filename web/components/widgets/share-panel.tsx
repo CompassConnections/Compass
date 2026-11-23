@@ -153,10 +153,10 @@ export function SharePanel(props: {
                   isMobile
                     ? fromBottom
                       ? // pb keeps the last row clear of the home indicator.
-                        'fixed inset-x-0 bottom-0 z-60 rounded-t-card border-t p-3 pb-[calc(0.75rem+var(--bnh))] shadow-2xl'
+                        'fixed inset-x-0 bottom-0 z-60 rounded-t-card border-t p-3 pb-[calc(0.75rem+var(--bnh))] shadow-overlay'
                       : // pt keeps the first row clear of the phone's status bar / notch.
-                        'fixed inset-x-0 top-0 z-60 rounded-b-card border-b p-3 pt-[calc(0.75rem+var(--tnh))] shadow-2xl'
-                    : 'z-50 w-80 rounded-card border p-2 shadow-lg',
+                        'fixed inset-x-0 top-0 z-60 rounded-b-card border-b p-3 pt-[calc(0.75rem+var(--tnh))] shadow-overlay'
+                    : 'z-50 w-80 rounded-card border p-2 shadow-overlay',
                 )}
               >
                 {/* On a bottom sheet the grabber goes on top — its free edge. */}

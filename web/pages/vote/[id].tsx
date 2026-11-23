@@ -22,8 +22,8 @@ import {VoteEditor} from 'web/components/votes/vote-editor'
 import {Creator, OwnAnonymousAuthor, STATUS_COLOR, Vote} from 'web/components/votes/vote-item'
 import {Content} from 'web/components/widgets/editor'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
+import {Select} from 'web/components/widgets/select'
 import ShortToggle from 'web/components/widgets/short-toggle'
-import {surface} from 'web/components/widgets/surface'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
@@ -214,7 +214,7 @@ export default function VoteDetailPage({voteId: staticVoteId, meta}: Props) {
           {t('vote.detail.back', 'Back to all proposals')}
         </Link>
 
-        <Col className={cn(surface, 'p-4 sm:p-5 gap-3')}>
+        <Col className="border-line gap-3 border-b pb-6">
           {isEditing ? (
             <VoteEditor
               vote={typedVote}
@@ -261,8 +261,6 @@ export default function VoteDetailPage({voteId: staticVoteId, meta}: Props) {
             </>
           )}
 
-          <div className="h-px bg-surface-sunken/60" />
-
           <AdminStatusPicker
             voteId={typedVote.id}
             status={typedVote.status}
@@ -294,7 +292,7 @@ export default function VoteDetailPage({voteId: staticVoteId, meta}: Props) {
             <p className="text-caption text-fg-subtle">
               {t(
                 'vote.detail.change_vote_hint',
-                'You can change your vote at any time while voting is open — read the arguments below first.',
+                'You can change your vote at any time while voting is open. Read the arguments below first.',
               )}
             </p>
           )}
@@ -420,12 +418,19 @@ function AdminStatusPicker(props: {
 
   return (
     <Row className="items-center gap-2 rounded-field border border-dashed border-line px-3 py-2 text-small">
-      <span className="text-fg-subtle">{t('vote.admin.status_label', 'Admin — status:')}</span>
-      <select
-        value={status ?? ''}
+      <span id="admin-status-label" className="text-fg-subtle">
+        {t('vote.admin.status_label', 'Admin status:')}
+      </span>
+      <Select<VoteStatus>
+        aria-labelledby="admin-status-label"
+        value={status as VoteStatus | null}
         disabled={saving}
-        onChange={async (e: React.ChangeEvent<HTMLSelectElement>) => {
-          const next = e.target.value as VoteStatus
+        size="sm"
+        options={VOTE_STATUSES.map((s) => ({
+          value: s,
+          label: t(`vote.status.${s}`, STATUS_CHOICES[s]),
+        }))}
+        onChange={async (next) => {
           setSaving(true)
           try {
             await toast.promise(api('update-vote-status', {voteId, status: next}), {
@@ -434,21 +439,14 @@ function AdminStatusPicker(props: {
                 `vote.status.${next}`,
                 STATUS_CHOICES[next],
               )}`,
-              error: t('vote.admin.error', 'Failed to update status — please try again'),
+              error: t('vote.admin.error', 'Failed to update status. Please try again'),
             })
             await onUpdated()
           } finally {
             setSaving(false)
           }
         }}
-        className="rounded-full border border-line bg-surface px-3 py-1.5 text-small text-fg shadow-xs focus:outline-hidden focus:ring-2 focus:ring-focus/40 disabled:opacity-50"
-      >
-        {VOTE_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {t(`vote.status.${s}`, STATUS_CHOICES[s])}
-          </option>
-        ))}
-      </select>
+      />
       {!isCommentable(status) && (
         <span className="text-caption text-fg-subtle">
           {t('vote.admin.closed_hint', '(voting and discussion are closed at this status)')}
@@ -477,9 +475,9 @@ function MuteToggle(props: {voteId: number}) {
               ? t('vote.mute.muting', 'Muting this discussion...')
               : t('vote.mute.unmuting', 'Unmuting this discussion...'),
             success: next
-              ? t('vote.mute.muted', 'Muted — you will not be notified about this proposal')
-              : t('vote.mute.unmuted', 'Unmuted — you will hear about new arguments'),
-            error: t('vote.mute.error', 'Failed to update — please try again'),
+              ? t('vote.mute.muted', 'Muted: you will not be notified about this proposal')
+              : t('vote.mute.unmuted', 'Unmuted: you will hear about new arguments'),
+            error: t('vote.mute.error', 'Failed to update. Please try again'),
           })
         }}
       />

@@ -71,7 +71,7 @@ export function EmbedModal(props: {
   const embed = embedCode(input)
 
   return (
-    <Modal open={open} setOpen={setOpen}>
+    <Modal open={open} setOpen={setOpen} compact>
       <Col className="bg-surface gap-2 rounded-detail p-6">
         <label htmlFor="embed" className="text-fg-muted block text-small font-medium">
           Embed a Youtube video
@@ -80,7 +80,7 @@ export function EmbedModal(props: {
           type="text"
           name="embed"
           id="embed"
-          className="bg-surface border-line placeholder:text-fg-subtle focus:border-accent focus:ring-focus block w-full rounded-field shadow-xs sm:text-small"
+          className="bg-surface border-line placeholder:text-fg-subtle focus:border-accent focus:ring-focus block w-full rounded-field sm:text-small"
           placeholder="e.g. https://www.youtube.com/watch?v=dQw4w9WgXcQ"
           value={input}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInput(e.target.value)}

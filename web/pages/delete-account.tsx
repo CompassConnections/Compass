@@ -12,6 +12,7 @@ import {ComponentType, SVGProps} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
+import {pageTitle} from 'web/components/widgets/headings'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {eyebrow, IconChip, surface} from 'web/components/widgets/surface'
 import {useUser} from 'web/hooks/use-user'
@@ -47,8 +48,7 @@ export default function DeleteAccountPage() {
       <div className="max-w-4xl mx-auto px-5 sm:px-8 pt-12 pb-24">
         {/* ── Header ── */}
         <div className="mb-10">
-          <p className={cn(eyebrow, 'text-accent-fg mb-4')}>{t('delete.eyebrow', 'Account')}</p>
-          <h1 className="text-page-title text-fg tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
+          <h1 className={cn(pageTitle, 'mb-5 max-w-3xl')}>
             {t('delete.title', 'Delete your account')}
           </h1>
           <p className="max-w-2xl text-lead leading-relaxed text-fg-muted">
@@ -107,7 +107,7 @@ function SignedInPath() {
       <div className="mb-6 flex items-start gap-4">
         <IconChip icon={UserCircleIcon} />
         <div>
-          <h2 className="font-heading mt-0 mb-1.5 text-title font-bold leading-tight tracking-tight text-fg">
+          <h2 className="font-heading mt-0 mb-1.5 text-title leading-tight tracking-tight text-fg">
             {t('delete.app.title', 'If you can sign in, delete it in the app')}
           </h2>
           <p className="m-0 text-body leading-relaxed text-fg-muted">
@@ -170,7 +170,7 @@ function EmailPath() {
       <div className="mb-5 flex items-start gap-4">
         <IconChip icon={EnvelopeIcon} />
         <div>
-          <h2 className="font-heading mt-0 mb-1.5 text-title font-bold leading-tight tracking-tight text-fg">
+          <h2 className="font-heading mt-0 mb-1.5 text-title leading-tight tracking-tight text-fg">
             {t('delete.email.title', 'If you can no longer sign in, ask us by email')}
           </h2>
           <MarkdownBody className="text-fg-muted!">

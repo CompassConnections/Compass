@@ -35,6 +35,7 @@ import {TbBulb, TbCheck, TbMoodSad, TbUsers} from 'react-icons/tb'
 import {Col} from 'web/components/layout/col'
 import {CustomLink} from 'web/components/links'
 import {UserHandles} from 'web/components/user/user-handles'
+import {Tooltip} from 'web/components/widgets/tooltip'
 import {useChoicesContext} from 'web/hooks/use-choices'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {useLocale, useT} from 'web/lib/locale'
@@ -68,7 +69,11 @@ export default function ProfileAbout(props: {
     // the block that clips it (`overflow-hidden`, in `RailBlocks`) — every column then reads as
     // rules between rows and nothing at either end. `top`, not a margin: this only needs to move
     // where the rules are drawn, and the columns must stay where they are.
-    <div className={cn('relative -top-px', '[&>div]:border-line [&>div]:border-t')}>
+    //
+    // (The rules between rows are gone now, in every section. These are label-and-value pairs: the
+    // fixed label column already lines each row up, and a dozen hairlines under one heading rule
+    // was a lot of ink saying nothing. The rows sit closer together instead, see `AboutRow`.)
+    <div>
       {/* Ordered by what decides whether someone reaches out, not by field category:
           1. Goals — whether the rest of this is even relevant.
           2. What they do — work, education, children.
@@ -149,7 +154,7 @@ function AboutRow(props: {
   const {title, text, details, children, testId} = props
   return (
     <div
-      className="3xl:grid-cols-[84px_minmax(0,1fr)] 3xl:gap-x-4 2xl:grid-cols-[120px_minmax(0,1fr)] 2xl:gap-x-6 grid break-inside-avoid grid-cols-[84px_minmax(0,1fr)] gap-x-4 py-4"
+      className="3xl:grid-cols-[84px_minmax(0,1fr)] 3xl:gap-x-4 2xl:grid-cols-[120px_minmax(0,1fr)] 2xl:gap-x-6 grid break-inside-avoid grid-cols-[84px_minmax(0,1fr)] gap-x-4 py-2.5"
       data-testid={testId}
     >
       <div className="text-small text-fg-subtle">{title}</div>
@@ -925,7 +930,7 @@ function TagList(props: {items: string[]}) {
  */
 export function hasPersonality(profile: Profile) {
   const p = profile as any
-  return !!(profile.mbti || p.neurotype?.length || p.neurotype_details)
+  return !!(profile.mbti || p.neurotype?.length || p.neurotype_details || hasBigFive(profile))
 }
 
 /** Big Five is its own rail section, so it needs its own emptiness check. */
@@ -997,11 +1002,21 @@ export function ProfilePersonality(props: {profile: Profile}) {
   if (!hasPersonality(profile)) return null
 
   return (
-    <Col className={cn('relative gap-3 overflow-hidden rounded-detail')}>
+    // The same list as Details: label and value, rows the same distance apart. `-mt-2.5` takes back
+    // the row's own top padding, since `RailSection` already adds room under the heading, so MBTI
+    // sits where "Work" does in Details.
+    <Col
+      className={cn(
+        'relative overflow-hidden rounded-detail',
+        // No rule between rows, as in Details.
+        '-mt-2.5',
+      )}
+    >
       {/* Grouped with MBTI rather than with orientation in the Details card: it describes how
           someone's mind works, and matters just as much for friendship and collaboration as for dating. */}
       <Neurotype profile={profile} />
       <MBTI profile={profile} />
+      <Big5Traits profile={profile} />
     </Col>
   )
 }
@@ -1072,46 +1087,50 @@ function Big5Traits(props: {profile: Profile}) {
     return <></>
   }
 
+  // One row of the Personality section, the same shape as MBTI above it: the title on the left and
+  // the five scores side by side as the value. It was a rail section of its own, five full-width
+  // rows tall, which gave five numbers more room than the bio's neighbours get.
+  //
+  // Each trait shows its initial, in the order that spells OCEAN, with the full name in a tooltip
+  // and in the text for screen readers. The bar is a thin upright one at partial accent strength, and
+  // still one fill for every value: colouring the ends of the range differently from the middle
+  // passed a judgement on the trait.
   return (
-    <Col className="gap-3 w-full" data-testid="profile-about-big-five-personality-traits">
-      <div className="flex flex-col gap-3">
+    <AboutRow
+      title={t('profile.big5', 'Big Five')}
+      testId="profile-about-big-five-personality-traits"
+    >
+      <div className="grid max-w-xs grid-cols-5 gap-3">
         {traits.map((trait) => {
-          if (trait.value === null || trait.value === undefined) return null
+          if (trait.value === null || trait.value === undefined) return <div key={trait.key} />
 
           return (
-            <div key={trait.key} className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-small text-fg font-normal">{trait.label}</span>
-                <span
-                  className="text-small text-fg-subtle"
-                  style={{fontFamily: 'Cormorant Garamond, serif', fontSize: '15px'}}
-                >
-                  {trait.value}
-                </span>
+            <Tooltip key={trait.key} text={`${trait.label}: ${trait.value}`} placement="top">
+              <div className="flex cursor-default items-stretch gap-2">
+                {/* Upright, filling from the bottom: five of them side by side read as a small
+                    chart, where five horizontal ones read as five underlines. */}
+                <div className="bg-surface-sunken flex h-9 w-1 flex-col justify-end overflow-hidden rounded-full">
+                  <div
+                    className="w-full rounded-full"
+                    style={{
+                      height: `${trait.value}%`,
+                      backgroundColor: 'color-mix(in srgb, var(--color-accent) 55%, transparent)',
+                    }}
+                  />
+                </div>
+                <div className="flex flex-col justify-between leading-none">
+                  <span className="text-body text-fg tabular-nums leading-none">{trait.value}</span>
+                  <span className="text-caption text-fg-subtle leading-none" aria-hidden>
+                    {trait.label.charAt(0)}
+                  </span>
+                  <span className="sr-only">{trait.label}</span>
+                </div>
               </div>
-              {/* Five full-strength gold bars stacked in the rail were the loudest thing on a page
-                  whose subject is the person, not their scores — and the number beside each label
-                  already says everything the bar does. So: a hairline, and the accent at partial
-                  strength, which is enough to read a length off at a glance and not enough to pull
-                  the eye away from the prose. One fill for every value, too — colouring the ends of
-                  the range differently from the middle passed a judgement on the trait. */}
-              <div
-                className="bg-surface-sunken overflow-hidden rounded-full"
-                style={{height: '3px'}}
-              >
-                <div
-                  className="h-full rounded-full transition-all duration-600"
-                  style={{
-                    width: `${trait.value}%`,
-                    backgroundColor: 'color-mix(in srgb, var(--color-accent) 55%, transparent)',
-                  }}
-                />
-              </div>
-            </div>
+            </Tooltip>
           )
         })}
       </div>
-    </Col>
+    </AboutRow>
   )
 }
 

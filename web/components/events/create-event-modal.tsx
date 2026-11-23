@@ -8,6 +8,8 @@ import DatePicker from 'react-datepicker'
 import {buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/modal'
+import {fieldInput, fieldTextarea} from 'web/components/widgets/form-field'
+import {Select} from 'web/components/widgets/select'
 import {Event} from 'web/hooks/use-events'
 import {api} from 'web/lib/api'
 import {useLocale, useT} from 'web/lib/locale'
@@ -160,7 +162,7 @@ export function CreateEventModal(props: {
               maxLength={200}
               value={formData.title}
               onChange={handleChange}
-              className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
+              className={fieldInput}
               placeholder={t('events.event_title_placeholder', 'Enter event title')}
             />
           </div>
@@ -176,26 +178,26 @@ export function CreateEventModal(props: {
               maxLength={2000}
               value={formData.description}
               onChange={handleChange}
-              className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
+              className={fieldTextarea}
               placeholder={t('events.description_placeholder', 'Describe your event...')}
             />
           </div>
 
           <div>
-            <label htmlFor="locationType" className="mb-1 block text-small font-medium">
+            <span id="locationType-label" className="mb-1 block text-small font-medium">
               {t('events.location_type', 'Location Type')} *
-            </label>
-            <select
+            </span>
+            <Select
               id="locationType"
-              name="locationType"
-              required
+              aria-labelledby="locationType-label"
               value={formData.locationType}
-              onChange={handleChange}
-              className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
-            >
-              <option value="in_person">{t('events.in_person', 'In Person')}</option>
-              <option value="online">{t('events.online', 'Online')}</option>
-            </select>
+              onChange={(locationType) => setFormData((prev) => ({...prev, locationType}))}
+              className="w-full"
+              options={[
+                {value: 'in_person', label: t('events.in_person', 'In Person')},
+                {value: 'online', label: t('events.online', 'Online')},
+              ]}
+            />
           </div>
 
           {formData.locationType === 'in_person' ? (
@@ -211,7 +213,7 @@ export function CreateEventModal(props: {
                 maxLength={500}
                 value={formData.locationAddress}
                 onChange={handleChange}
-                className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
+                className={fieldInput}
                 placeholder={t('events.location_address_placeholder', 'Enter event address')}
               />
             </div>
@@ -228,7 +230,7 @@ export function CreateEventModal(props: {
                 maxLength={500}
                 value={formData.locationUrl}
                 onChange={handleChange}
-                className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
+                className={fieldInput}
                 placeholder={t('events.location_url_placeholder', 'Enter event URL')}
               />
             </div>
@@ -263,7 +265,7 @@ export function CreateEventModal(props: {
                 minDate={new Date()}
                 required
                 placeholderText={t('events.select_start_datetime', 'Select date and time')}
-                className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
+                className={fieldInput}
               />
             </div>
             <div>
@@ -293,7 +295,7 @@ export function CreateEventModal(props: {
                 dateFormat={dateFormat}
                 minDate={formData.eventStartTime || new Date()}
                 placeholderText={t('events.select_end_datetime', 'Select end time (optional)')}
-                className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
+                className={fieldInput}
               />
             </div>
           </div>
@@ -309,7 +311,7 @@ export function CreateEventModal(props: {
               min={1}
               value={formData.maxParticipants}
               onChange={handleChange}
-              className="bg-surface border-line focus:border-accent focus:ring-focus w-full rounded-field border px-3 py-2"
+              className={fieldInput}
               placeholder={t('events.leave_empty', 'Leave empty for unlimited')}
             />
           </div>

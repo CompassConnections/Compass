@@ -45,7 +45,7 @@ export const renameOption: APIHandler<'rename-option'> = async (props, auth) => 
   if (existing && existing.option.id !== String(optionId)) {
     const how =
       existing.matchedOn === 'name' ? 'already an option' : 'already an alias of another option'
-    throw APIErrors.conflict(`"${name}" is ${how} — merge into it instead of renaming onto it.`)
+    throw APIErrors.conflict(`"${name}" is ${how}. Merge into it instead of renaming onto it.`)
   }
 
   // A pure re-spelling ("video games" -> "Video games") is the same identity, so there is no stranded

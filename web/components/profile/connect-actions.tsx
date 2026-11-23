@@ -138,7 +138,7 @@ export function ConnectActions(props: {
           two actions above it, which are boxless despite being just as actionable. Nothing on this page
           is a card now; affordance is carried by the controls themselves. */}
       <Section
-        title={t('profile.connect.private_connection_signal', 'Signal your interest — privately')}
+        title={t('profile.connect.private_connection_signal', 'Signal your interest, privately')}
       >
         {/* Explaining the mechanism is only worth the row when the mechanism is available. */}
         {/*{hasSignalControls && (*/}
@@ -158,7 +158,7 @@ export function ConnectActions(props: {
               <p className="text-fg-subtle text-small">
                 {t(
                   'profile.wont_be_notified_unless_mutual',
-                  "Pick what you'd be open to with {name}. They're never notified unless they pick the same thing — then you both hear about it at once.",
+                  "Pick what you'd be open to with {name}. They're never notified unless they pick the same thing. Then you both hear about it at once.",
                   {name: shortenName(user.name)},
                 )}
               </p>
@@ -209,7 +209,7 @@ export function ConnectActions(props: {
                           isDisabled
                             ? 'border-line bg-page text-fg-subtle pointer-events-none'
                             : isMutual
-                              ? 'border-accent bg-accent-soft text-fg font-medium shadow-xs'
+                              ? 'border-accent bg-accent-soft text-fg font-medium '
                               : isSelected
                                 ? 'border-accent bg-accent-soft text-accent-fg'
                                 : 'border-line bg-surface text-fg-muted hover:border-accent hover:bg-accent-soft',

@@ -147,7 +147,7 @@ function ModeratorNotes({
   return (
     <Col className="border-line/70 mt-3 gap-2 border-t border-dashed pt-3">
       <div className="text-fg-subtle text-caption">
-        {row.showAuthor ? 'Public' : 'Anonymous — written by'} {row.authorSnapshot.name}
+        {row.showAuthor ? 'Public' : 'Anonymous, written by'} {row.authorSnapshot.name}
         {row.authorSnapshot.username ? ` (@${row.authorSnapshot.username})` : ''}
         {row.authorId === null && ' · account deleted'}
       </div>

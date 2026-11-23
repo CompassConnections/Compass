@@ -1080,7 +1080,7 @@ export async function fetchOnlineProfile(url: string | undefined): Promise<JSONC
     // reached us. Extracting from it would silently produce an empty profile, so say so instead.
     if (!hasText(parsed)) {
       throw APIErrors.badRequest(
-        `We could not read any text from ${new URL(url).hostname} — the page builds its content with JavaScript. Please copy the text and paste it instead.`,
+        `We could not read any text from ${new URL(url).hostname}: the page builds its content with JavaScript. Please copy the text and paste it instead.`,
       )
     }
 

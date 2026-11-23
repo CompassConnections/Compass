@@ -103,7 +103,7 @@ export const ViewProfileCardButton = (props: {
               shareTitle={t('share_profile.share.title', 'A profile worth seeing on Compass')}
               shareText={t(
                 'share_profile.share.text',
-                'Thought you might want to see this profile on Compass — a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.',
+                'Thought you might want to see this profile on Compass, a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.',
               )}
               label={t('button.share.label', 'Share')}
               copiedLabel={t('copy_link_button.link_copied', 'Link copied!')}

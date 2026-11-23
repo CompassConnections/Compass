@@ -74,7 +74,7 @@ export function AccountOnHoldNotice(props: {
 
   const reassurance = t(
     'account_on_hold.reassurance',
-    'This is not a judgement on you. A real person reviews every paused account within {hours} hours, and if everything looks genuine — as it usually does — we lift the hold and you can carry on where you left off. Your profile, conversations and messages are all kept.',
+    'This is not a judgement on you. A real person reviews every paused account within {hours} hours, and if everything looks genuine, as it usually does, we lift the hold and you can carry on where you left off. Your profile, conversations and messages are all kept.',
     {hours: AUTO_BAN_REVIEW_HOURS},
   )
 

@@ -278,7 +278,7 @@ export function MobileSidebar(props: {
             leaveFrom="translate-x-0"
             leaveTo="-translate-x-full"
           >
-            <div className="bg-surface-inverse relative flex w-full max-w-50 flex-1 flex-col">
+            <div className="bg-surface-nav dark:border-line relative flex w-full max-w-50 dark:border-r flex-1 flex-col">
               <div className="mx-2 h-0 flex-1 overflow-y-auto">
                 <Sidebar navigationOptions={sidebarNavigationOptions} isMobile />
               </div>

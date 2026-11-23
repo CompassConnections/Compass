@@ -414,7 +414,7 @@ export default function WhackABug() {
         {gameState === 'won' ? (
           <div className="wab-gameover">
             <p style={{color: '#39ff14', fontSize: 14}}>
-              {t('game.whackabug.victory_title', '// VICTORY — time is up')}
+              {t('game.whackabug.victory_title', '// VICTORY: time is up')}
             </p>
             <p className={'guidance'}>
               {t(
@@ -429,7 +429,7 @@ export default function WhackABug() {
         ) : gameState === 'gameover' ? (
           <div className="wab-gameover">
             <p style={{color: '#ff4444', fontSize: 14}}>
-              {t('game.whackabug.gameover_title', '// GAME OVER — all bugs escaped')}
+              {t('game.whackabug.gameover_title', '// GAME OVER: all bugs escaped')}
             </p>
             <p className={'guidance'}>
               {t(

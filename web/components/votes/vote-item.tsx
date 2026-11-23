@@ -5,7 +5,7 @@ import {convertVoteComment} from 'common/supabase/comment'
 import {Row as rowFor} from 'common/supabase/utils'
 import {richTextToString} from 'common/util/parse'
 import {STANCE_CHOICES, STATUS_CHOICES} from 'common/votes/constants'
-import {EyeOff} from 'lucide-react'
+import {EyeOff, MessageCircle} from 'lucide-react'
 import Link from 'next/link'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
@@ -13,7 +13,7 @@ import {VoteButtons, type VoteChoice} from 'web/components/votes/vote-buttons'
 import {VoteEditedMarker} from 'web/components/votes/vote-edited-marker'
 import {Avatar} from 'web/components/widgets/avatar'
 import {Content} from 'web/components/widgets/editor'
-import {eyebrow, surface} from 'web/components/widgets/surface'
+import {eyebrow} from 'web/components/widgets/surface'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
@@ -126,8 +126,8 @@ function ArgumentPreview(props: {voteId: number; comment: VoteComment; stance: '
     <Link
       href={`/vote/${voteId}#comment-${comment.id}`}
       className={cn(
-        'group flex flex-col gap-1 rounded-field border-l-2 bg-page/50 px-3 py-2',
-        'transition-colors hover:bg-page',
+        'group flex flex-col gap-1 border-l-2 py-1 pl-3 pr-2',
+        'transition-colors hover:bg-surface-sunken',
         stance === 'for' ? 'border-success' : 'border-danger',
       )}
     >
@@ -145,7 +145,7 @@ function ArgumentPreview(props: {voteId: number; comment: VoteComment; stance: '
           and spacing into a three-line teaser. */}
       <p className="line-clamp-3 text-small text-fg-muted">{richTextToString(comment.content)}</p>
       <span className="text-caption text-fg-subtle group-hover:text-accent-fg">
-        — {comment.userName}
+        {comment.userName}
       </span>
     </Link>
   )
@@ -164,12 +164,10 @@ export function VoteItem(props: {
   const topFor = vote.top_for ? convertVoteComment(vote.top_for) : undefined
   const topAgainst = vote.top_against ? convertVoteComment(vote.top_against) : undefined
   return (
-    <Col
-      className={cn(
-        surface,
-        'mb-4 p-4 sm:p-5 transition-(--tw-ring-color) duration-200 hover:ring-focus',
-      )}
-    >
+    // A row between hairlines, like the compatibility prompts, not a card: the argument previews
+    // inside are already boxes, and a box in a box in a list of boxes left nothing reading as the
+    // unit.
+    <Col className="border-line border-b py-6 first:pt-2">
       <Row className="items-start justify-between gap-3">
         {/* The title is the permalink: a proposal needs its own URL before its discussion can be
             linked to from a notification, a message, or anywhere else. */}
@@ -212,15 +210,16 @@ export function VoteItem(props: {
           <VoteEditedMarker voteId={vote.id} editedTime={vote.edited_time} />
           <Link
             href={`/vote/${vote.id}`}
-            className="text-fg-subtle hover:text-accent-fg whitespace-nowrap"
+            className="text-fg-subtle hover:text-accent-fg inline-flex items-center gap-1.5 whitespace-nowrap"
           >
+            <MessageCircle className="size-icon-sm shrink-0" aria-hidden />
             {vote.comment_count
-              ? `💬 ${vote.comment_count} ${
+              ? `${vote.comment_count} ${
                   vote.comment_count === 1
                     ? t('vote.comments.count_one', 'comment')
                     : t('vote.comments.count_other', 'comments')
                 }`
-              : t('vote.comments.start', '💬 Start the discussion')}
+              : t('vote.comments.start_plain', 'Start the discussion')}
           </Link>
         </Row>
         {!!vote.priority && (
@@ -229,8 +228,6 @@ export function VoteItem(props: {
           </span>
         )}
       </Row>
-
-      <div className="mt-4 h-px bg-surface-sunken/60" />
 
       <Row className="mt-4">
         <VoteButtons

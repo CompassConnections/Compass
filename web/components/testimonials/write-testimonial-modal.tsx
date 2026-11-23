@@ -137,7 +137,7 @@ export function WriteTestimonialModal({
           <Col className="items-center gap-3 py-6 text-center">
             <CheckCircleIcon className="text-accent-fg size-12" aria-hidden />
             <div className="text-fg text-lead font-semibold">
-              {t('testimonials.submitted.title', 'Thank you — that means a lot')}
+              {t('testimonials.submitted.title', 'Thank you. That means a lot')}
             </div>
             <div className="text-fg-muted max-w-sm text-small">
               {t(

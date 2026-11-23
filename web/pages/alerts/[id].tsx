@@ -72,7 +72,7 @@ export default function SearchAlertPage() {
       )?.join(' • '),
     ]
       .filter(Boolean)
-      .join(' — '),
+      .join(': '),
   )
 
   return (

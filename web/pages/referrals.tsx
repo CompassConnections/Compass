@@ -10,6 +10,7 @@ import {Row} from 'web/components/layout/row'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {ShareAskReferralsBlock} from 'web/components/share-prompt'
+import {pageTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {QRCode} from 'web/components/widgets/qr-code'
 import {Reveal} from 'web/components/widgets/reveal'
@@ -237,7 +238,7 @@ function ConstellationHero() {
         {/*  {t('referrals.hero.label', 'Your constellation')}*/}
         {/*</p>*/}
 
-        <h1 className="font-heading text-fg mt-3 max-w-3xl text-page-title leading-[1.06] tracking-tight text-balance">
+        <h1 className={cn(pageTitle, 'mt-3 max-w-3xl')}>
           {empty ? (
             t('referrals.hero.empty', 'Your constellation starts with one person')
           ) : (
@@ -252,7 +253,7 @@ function ConstellationHero() {
           <p className="text-fg-muted mt-4 max-w-xl text-body leading-relaxed">
             {t(
               'referrals.none_yet_note',
-              "Even one person changes your own odds more than anything we could build — they bring their circles with them, and that's where the people you'd never otherwise meet are.",
+              "Even one person changes your own odds more than anything we could build: they bring their circles with them, and that's where the people you'd never otherwise meet are.",
             )}
           </p>
         ) : (

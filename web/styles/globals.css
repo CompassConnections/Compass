@@ -83,6 +83,25 @@
   }
 }
 
+/* A ticked checkbox or radio is filled with its own text colour. The forms plugin does this in the
+   base layer, so any background utility on the input (`bg-surface`, a hover fill) outranked it and
+   a ticked box stayed white with the plugin's white tick on it: nothing visible. Unlayered on
+   purpose, so no utility can undo it. */
+[type='checkbox']:checked,
+[type='radio']:checked {
+  background-color: currentColor;
+  border-color: transparent;
+}
+
+/* The plugin's tick and dot are white. In dark mode the fill is white or gold, so they are redrawn
+   in the page's near-black. */
+.dark [type='checkbox']:checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%230a0a0c' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+}
+.dark [type='radio']:checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%230a0a0c' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+}
+
 @utility break-anywhere {
   overflow-wrap: anywhere;
   word-break: break-word; /* for Safari */
@@ -464,7 +483,8 @@
     font-family: 'Newsreader', Georgia, serif;
     /* 900 exceeds Newsreader's 800 ceiling, so the browser clamps to 800. That is still a real weight
      rather than the synthesised faux-bold headings got under Cormorant, which was only loaded to 600. */
-    font-weight: 700;
+    /* 600 for every level: one heading weight in the app (components/widgets/headings.ts). */
+    font-weight: 600;
     /*color: #111827;                   !* Near-black text for readability *!*/
     line-height: 1.25;
     margin-top: 1.5rem;
@@ -497,6 +517,30 @@
   h6 {
     font-size: 0.875rem; /* ~14px */
     color: #374151; /* Slightly lighter for subheadings */
+  }
+
+  /* Headings inside rendered markdown and rich text take the same weight as the rest of the app;
+     the typography plugin sets 700 to 800. */
+  .prose :where(h1, h2, h3, h4):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  /* The markdown pages (financials, support, members, constitution, tips): their first heading is
+     the page's title, so it is the page-title style, and the sections under it step down the same
+     scale every other page uses. Scoped to those pages: a bio or a blog post has no page title in
+     its body. */
+  .doc-prose :where(h1) {
+    font-size: var(--text-page-title);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .doc-prose :where(h2) {
+    font-size: var(--text-title);
+  }
+  .doc-prose :where(h3) {
+    font-size: var(--text-lead);
   }
 
   ul {
@@ -557,6 +601,26 @@
     font-weight: 600;
     font-size: 1em;
     color: #374151; /* pick a visible color */
+  }
+
+  /* Toasts (components/widgets/app-toaster.tsx). */
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes toast-out {
+    to {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-toast {
+      animation-duration: 0.001s !important;
+    }
   }
 
   /* The press-and-hold menu on a chat message (components/chat/message-bubble.tsx). It grows out of

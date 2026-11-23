@@ -351,7 +351,7 @@ export function ProfileAccessManager(props: {
           </span>
         )}
       </button>
-      <Modal open={open} setOpen={setOpen} size="md" className="min-h-0!">
+      <Modal open={open} setOpen={setOpen} size="md" compact>
         <Col className="bg-surface gap-5 rounded-card px-4 pb-6 pt-5 sm:px-6">
           <Col className="gap-1">
             <h2 className="text-fg m-0! text-lead font-semibold">

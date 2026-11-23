@@ -156,12 +156,12 @@ behauptet er nicht:
 Einige Unvereinbarkeiten machen alles andere bedeutungslos. Trifft eine davon zu, bekommt das Paar gar
 keinen Score, und das Profil nennt stattdessen den Grund:
 
-- **Geschlecht** — Sie sind nicht das jeweils gesuchte Geschlecht.
-- **Art der Verbindung** — eine Person sucht nur Freundschaft, die andere nur eine Beziehung. Ein leeres
+- **Geschlecht**: Sie sind nicht das jeweils gesuchte Geschlecht.
+- **Art der Verbindung**: Eine Person sucht nur Freundschaft, die andere nur eine Beziehung. Ein leeres
   Feld zählt nie gegen Sie.
-- **Beziehungsstil** — Sie wollen beide eine Beziehung, und eine Person ist strikt monogam, die andere
+- **Beziehungsstil**: Sie wollen beide eine Beziehung, und eine Person ist strikt monogam, die andere
   strikt polyamor oder offen.
-- **Kinder** — Sie wollen beide eine Beziehung und haben gegensätzlich zum Kinderwunsch geantwortet (mehr
+- **Kinder**: Sie wollen beide eine Beziehung und haben gegensätzlich zum Kinderwunsch geantwortet (mehr
   als zwei Stufen auseinander auf der fünfstufigen Skala). Benachbarte Antworten sind ein gradueller
   Unterschied und zählen weiter unten.
 
@@ -173,30 +173,30 @@ liegen kostet viel, aber es ist ein Preis, keine Mauer.
 Jede Zeile unten ergibt eine Zahl zwischen 0 und 1 und trägt ein Gewicht. Die Antworten auf die Fragen
 sind die schwerste Zeile, sobald Sie einige beantwortet haben; Ihre Profile liefern den Rest.
 
-- **Antworten auf die Fragen** — Gewicht bis 8, wachsend mit gemeinsamen Antworten. Für jede Frage, die Sie beide beantwortet haben: Ihre Antwort, die Antworten, die Sie akzeptieren würden, und wie wichtig sie Ihnen ist, in beide Richtungen. Das Gewicht beginnt bei 0 und erreicht sein Maximum bei 100 gemeinsamen Antworten.
-- **Altersbereich** — Gewicht 3. Volle Punkte innerhalb des vom anderen angegebenen Bereichs. Außerhalb: die Hälfte bei 1–2 Jahren, ein Fünftel bei 3–5, fast nichts darüber. Die ungünstigere Richtung zählt.
-- **Kinderwunsch** — Gewicht 3. Gleiche Antwort → 1, eine Stufe auseinander → 0,85, zwei Stufen → 0,6. Nur wenn Sie beide eine Beziehung wollen.
-- **Entfernung** — Gewicht 3. Volle Punkte bis 40 km, dann ein sanfter Abfall, der nie unter 0,6 geht — es sei denn, eine Person hat eine Höchstentfernung gesetzt: darüber fällt die Zeile stufenweise auf fast nichts bei zweieinhalbfacher Grenze.
-- **Beziehungsstatus** — Gewicht 2. Eine Person single, die andere verheiratet oder in einer langen Beziehung, und niemand offen oder polyamor → 0,1. Nur wenn Sie beide eine Beziehung wollen.
-- **Gemeinsame Sprache** — Gewicht 2. Mindestens eine gemeinsame Sprache → 1, keine → 0,1.
-- **Gemeinsame Interessen, Anliegen, Arbeit** — Gewicht 2. Über alle drei Listen hinweg nach Namen verglichen, sodass „Effektiver Altruismus“ zählt, egal ob als Interesse oder Anliegen eingetragen. Mehr Überschneidung, höherer Wert; nichts gemeinsam → 0,5.
-- **Ernährung** — Gewicht 2, wenn eine Person vegan oder vegetarisch ist, sonst 0,5. Vegan mit vegan oder vegetarisch mit vegetarisch → 1; vegan mit vegetarisch → 0,9; pflanzlich mit pescetarisch → 0,6; pflanzlich mit omnivor → 0,3. Zwei Omnivore gewinnen wenig daraus (0,8).
-- **Religion** — Gewicht 1,5. Etwas gemeinsam → 1, nichts → 0,4.
-- **Politik** — Gewicht 1,5. Etwas gemeinsam → 1, nichts → 0,4.
-- **Beziehungsstil** — Gewicht 1. Identische Antworten → 1, Überschneidung → 0,8. Nur wenn Sie beide eine Beziehung wollen.
-- **Cannabis**, **Psychedelika** — Gewicht je 1. Ihre angegebene Präferenz zum Konsum eines Partners gegen dessen tatsächlichen Konsum: „lieber nicht“ bei regelmäßigem Konsum → 0,1, „lieber ja“ bei nie → 0,3 und so weiter. Die ungünstigere Richtung zählt.
-- **Big-Five-Persönlichkeit** — Gewicht 1. 1 minus der durchschnittliche Unterschied über die fünf Merkmale.
-- **Rauchen** — Gewicht 0,5. Gleich → 1, verschieden → 0,5.
-- **Alkohol** — Gewicht 0,5. Nähere Monatswerte zählen höher; 20 oder mehr Getränke auseinander → 0,4.
-- **Sport** — Gewicht 0,5. Gleiche Häufigkeit → 1, eine Stufe auseinander → 0,8, zwei → 0,5.
-- **Bildung** — Gewicht 0,5. Höchstens eine Stufe auseinander → 1, zwei → 0,8, mehr → 0,6.
+- **Antworten auf die Fragen**: Gewicht bis 8, wachsend mit gemeinsamen Antworten. Für jede Frage, die Sie beide beantwortet haben: Ihre Antwort, die Antworten, die Sie akzeptieren würden, und wie wichtig sie Ihnen ist, in beide Richtungen. Das Gewicht beginnt bei 0 und erreicht sein Maximum bei 100 gemeinsamen Antworten.
+- **Altersbereich**: Gewicht 3. Volle Punkte innerhalb des vom anderen angegebenen Bereichs. Außerhalb: die Hälfte bei 1–2 Jahren, ein Fünftel bei 3–5, fast nichts darüber. Die ungünstigere Richtung zählt.
+- **Kinderwunsch**: Gewicht 3. Gleiche Antwort → 1, eine Stufe auseinander → 0,85, zwei Stufen → 0,6. Nur wenn Sie beide eine Beziehung wollen.
+- **Entfernung**: Gewicht 3. Volle Punkte bis 40 km, dann ein sanfter Abfall, der nie unter 0,6 geht, es sei denn, eine Person hat eine Höchstentfernung gesetzt: darüber fällt die Zeile stufenweise auf fast nichts bei zweieinhalbfacher Grenze.
+- **Beziehungsstatus**: Gewicht 2. Eine Person single, die andere verheiratet oder in einer langen Beziehung, und niemand offen oder polyamor → 0,1. Nur wenn Sie beide eine Beziehung wollen.
+- **Gemeinsame Sprache**: Gewicht 2. Mindestens eine gemeinsame Sprache → 1, keine → 0,1.
+- **Gemeinsame Interessen, Anliegen, Arbeit**: Gewicht 2. Über alle drei Listen hinweg nach Namen verglichen, sodass „Effektiver Altruismus“ zählt, egal ob als Interesse oder Anliegen eingetragen. Mehr Überschneidung, höherer Wert; nichts gemeinsam → 0,5.
+- **Ernährung**: Gewicht 2, wenn eine Person vegan oder vegetarisch ist, sonst 0,5. Vegan mit vegan oder vegetarisch mit vegetarisch → 1; vegan mit vegetarisch → 0,9; pflanzlich mit pescetarisch → 0,6; pflanzlich mit omnivor → 0,3. Zwei Omnivore gewinnen wenig daraus (0,8).
+- **Religion**: Gewicht 1,5. Etwas gemeinsam → 1, nichts → 0,4.
+- **Politik**: Gewicht 1,5. Etwas gemeinsam → 1, nichts → 0,4.
+- **Beziehungsstil**: Gewicht 1. Identische Antworten → 1, Überschneidung → 0,8. Nur wenn Sie beide eine Beziehung wollen.
+- **Cannabis**, **Psychedelika**: Gewicht je 1. Ihre angegebene Präferenz zum Konsum eines Partners gegen dessen tatsächlichen Konsum: „lieber nicht“ bei regelmäßigem Konsum → 0,1, „lieber ja“ bei nie → 0,3 und so weiter. Die ungünstigere Richtung zählt.
+- **Big-Five-Persönlichkeit**: Gewicht 1. 1 minus der durchschnittliche Unterschied über die fünf Merkmale.
+- **Rauchen**: Gewicht 0,5. Gleich → 1, verschieden → 0,5.
+- **Alkohol**: Gewicht 0,5. Nähere Monatswerte zählen höher; 20 oder mehr Getränke auseinander → 0,4.
+- **Sport**: Gewicht 0,5. Gleiche Häufigkeit → 1, eine Stufe auseinander → 0,8, zwei → 0,5.
+- **Bildung**: Gewicht 0,5. Höchstens eine Stufe auseinander → 1, zwei → 0,8, mehr → 0,6.
 
 ## Wie die Zeilen zusammenkommen
 
 Der Score ist ein **gewichtetes geometrisches Mittel** der Zeilen. Einfach gesagt: Die Zeilen werden
 multipliziert, jede mit ihrem Anteil am Gesamtgewicht als Exponent. Anders als beim Durchschnitt zieht
 eine sehr niedrige Zeile bei etwas Wichtigem die ganze Zahl nach unten, statt von einem Dutzend guter
-Zeilen ausgeglichen zu werden — genau das, was ein Beinahe-Ausschlusskriterium tun soll. Keine Zeile
+Zeilen ausgeglichen zu werden: genau das, was ein Beinahe-Ausschlusskriterium tun soll. Keine Zeile
 kann unter 0,05 fallen, sodass eine einzelne schlechte Zeile den Score nie allein auf null setzt.
 
 ## Der wahrscheinliche Bereich
@@ -214,7 +214,7 @@ folgt die Reihenfolge dem unteren Ende jedes Bereichs, nicht der Zahl in der Mit
 86 % sind nicht gleich, wenn eines „80 bis 90“ zeigt und das andere „56 bis 98“: Das zweite hat die
 meisten Felder leer gelassen und passt zufällig bei den wenigen ausgefüllten. Die Sortierung nach dem
 unteren Ende setzt das Paar nach vorn, über das man mehr weiß, und sie bedeutet, dass das Ausfüllen
-Ihres Profils oder das Beantworten von Fragen Sie nach oben bringt — leere Felder nie. Die Zahl auf
+Ihres Profils oder das Beantworten von Fragen Sie nach oben bringt, leere Felder nie. Die Zahl auf
 einer Karte bleibt die Schätzung in der Mitte.
 
 ## Was absichtlich weggelassen wird
@@ -222,8 +222,8 @@ einer Karte bleibt die Schätzung in der Mitte.
 Ethnische Herkunft und Körpergröße werden nie bewertet: Niemand gibt auf Compass eine Präferenz dazu an,
 und wir würden sie auch dann nicht bewerten. Der MBTI wird übersprungen, weil seine Aussagekraft schwach
 ist und die Big Five das Feld abdecken. Neurotyp, sexuelle Orientierung (Ihre Geschlechtspräferenz
-trägt die Übereinstimmung bereits), der Ort, an dem Sie aufgewachsen sind, und aller Freitext — Bio,
-Schlagwörter, Beruf — werden ebenfalls nicht bewertet.
+trägt die Übereinstimmung bereits), der Ort, an dem Sie aufgewachsen sind, und aller Freitext (Bio,
+Schlagwörter, Beruf) werden ebenfalls nicht bewertet.
 
 ## Die Aufschlüsselung lesen
 

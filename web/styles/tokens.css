@@ -66,7 +66,10 @@
   --color-page: #f5f5f5; /* page background */
   --color-surface: var(--white); /* cards, sheets, inputs */
   --color-surface-sunken: var(--grey-200); /* hover rows, loading bars, tracks, neutral chips */
-  --color-surface-inverse: #272e3a; /* sidebar, footer, dark bands: the reference's footer slate */
+  --color-surface-inverse: #272e3a; /* footer, dark bands: the reference's footer slate */
+  /* The sidebar and the phone's navigation drawer. The brand navy, not the footer's slate: in the
+     same colour the two joined into one L-shaped slab and the footer read as more navigation. */
+  --color-surface-nav: var(--navy);
 
   /* Text. All three levels clear WCAG AA (4.5:1) on the page and on a card, in both themes. */
   --color-fg: var(--navy);
@@ -132,6 +135,13 @@
   --color-cta-soft-hover: #b89f6f;
   --color-cta-soft-ink: var(--navy);
 
+  /* Control heights. Not utilities of their own: use the spacing step named here.
+       compact  28px  h-7   an action inside a dense row (button size `2xs`)
+       small    36px  h-9   buttons (`xs`, `sm`, `md`), choice pills, toolbar selects
+       medium   48px  h-12  form fields, form selects, buttons `lg`/`xl`, a toolbar with a search field
+       large    56px  h-14  the one oversized call to action (`2xl`)
+     Anything else (32, 34, 38, 40, 44, 46) is a stray: move it to the nearest step. */
+
   /* Motion. Used as `duration-(--duration-fast)`. */
   --duration-fast: 150ms; /* small state changes: hover on a row, press, toggle */
   --duration-base: 300ms; /* things that move or appear */
@@ -188,8 +198,8 @@
 
   /* Radius by role (docs/ui-guidelines.md §3): controls are pills, cards and media are generously
      round, structure is square (`rounded-none`). */
-  --radius-control: 9999px; /* buttons, chips, single-line inputs, selects */
-  --radius-field: 1rem; /* multi-line controls, small boxes, tooltips: a pill would break */
+  --radius-control: 9999px; /* buttons, chips, toggles, search bars, toolbar selects */
+  --radius-field: 1rem; /* every form field (input, textarea, editor, form select), tooltips */
   --radius-card: 1.5rem; /* cards, sheets, popovers, modals */
   --radius-media: 2rem; /* photos, image tiles, the largest panels */
   --radius-detail: 0.25rem; /* checkboxes, tags, focus outlines, inline code */
@@ -247,6 +257,9 @@
        neutral chips, which have to show up on a card. A darker value is invisible on a near-black page. */
     --color-surface-sunken: #23242a;
     --color-surface-inverse: #1b1c21;
+    /* The page's own near-black, set apart by a hairline (on the sidebar element), so the lifted
+       footer is the only band. In the footer's grey the two joined into one L-shaped slab. */
+    --color-surface-nav: var(--black);
 
     --color-fg: var(--grey-100);
     --color-fg-muted: #b4b4b9;
@@ -294,7 +307,8 @@
    variant. Without this, a `text-accent-fg` link in the footer is brown on slate, 2.1:1.
 
    Set on the element that carries the inverse background, so everything inside inherits it. */
-.bg-surface-inverse {
+.bg-surface-inverse,
+.bg-surface-nav {
   --color-fg: var(--white);
   --color-fg-muted: rgb(255 255 255 / 0.72);
   --color-fg-subtle: rgb(255 255 255 / 0.6);
@@ -314,7 +328,7 @@
 /* ...and a light surface inside a dark band (the menu that opens from the sidebar, a card set in
    the footer) is the ordinary light theme again. Light mode only: in dark mode the band's values
    already suit a dark card. */
-:root:not(.dark) .bg-surface-inverse :is(.bg-surface, .bg-page) {
+:root:not(.dark) :is(.bg-surface-inverse, .bg-surface-nav) :is(.bg-surface, .bg-page) {
   --color-fg: var(--navy);
   --color-fg-muted: var(--grey-600);
   --color-fg-subtle: var(--grey-500);

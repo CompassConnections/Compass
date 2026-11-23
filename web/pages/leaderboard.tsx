@@ -9,6 +9,7 @@ import {Row} from 'web/components/layout/row'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {Avatar} from 'web/components/widgets/avatar'
+import {pageTitle} from 'web/components/widgets/headings'
 import {LoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {Reveal} from 'web/components/widgets/reveal'
 import {eyebrow} from 'web/components/widgets/surface'
@@ -73,12 +74,7 @@ export default function LeaderboardPage() {
 
       <Col className="mx-auto w-full max-w-4xl px-4 pb-24 sm:px-6">
         <header className="relative pt-8">
-          <p className={cn(eyebrow, 'text-accent-fg')}>
-            {t('leaderboard.label', 'Referral leaderboard')}
-          </p>
-          <h1 className="font-heading text-fg mt-3 max-w-3xl text-page-title leading-[1.06] tracking-tight text-balance">
-            {title}
-          </h1>
+          <h1 className={cn(pageTitle, 'mt-3 max-w-3xl')}>{title}</h1>
           {/*<p className="text-ink-600 mt-4 max-w-xl text-base leading-relaxed">*/}
           {/*  {t('leaderboard.subtitle', 'Counted on the people each member invited themselves.')}*/}
           {/*</p>*/}
@@ -178,20 +174,20 @@ export default function LeaderboardPage() {
 const RANK_ACCENT: Record<number, {ring: string; badge: string; bar: string; glow: string}> = {
   1: {
     ring: 'ring-warning/70',
-    badge: 'bg-linear-to-br from-accent to-accent text-warning-fg',
-    bar: 'bg-linear-to-r from-accent to-accent',
+    badge: 'bg-accent text-warning-fg',
+    bar: 'bg-accent',
     glow: '',
   },
   2: {
     ring: 'ring-line/80',
-    badge: 'bg-linear-to-br from-surface-sunken to-surface-sunken text-fg',
-    bar: 'bg-linear-to-r from-surface-sunken to-surface-sunken',
+    badge: 'bg-surface-sunken text-fg',
+    bar: 'bg-surface-sunken',
     glow: '',
   },
   3: {
     ring: 'ring-warning/60',
-    badge: 'bg-linear-to-br from-accent to-accent text-warning-fg',
-    bar: 'bg-linear-to-r from-accent to-accent',
+    badge: 'bg-accent text-warning-fg',
+    bar: 'bg-accent',
     glow: '',
   },
 }
@@ -234,7 +230,7 @@ function PodiumCard(props: {entry: ReferralLeaderboardEntry; place: number; isYo
         // No `overflow-hidden`: the halo is now the avatar's own shadow, and the card would clip its
         // top third against the padding above the avatar. There is nothing else here to contain.
         'relative flex flex-col items-center gap-3 rounded-card px-4 text-center',
-        'bg-surface ring-1 transition-transform duration-200 ease-out hover:-translate-y-1',
+        'bg-surface ring-1',
         accent.ring,
         first ? 'py-7' : 'py-6',
         isYou && 'ring-2',
@@ -256,7 +252,7 @@ function PodiumCard(props: {entry: ReferralLeaderboardEntry; place: number; isYo
         />
         <span
           className={cn(
-            'absolute -bottom-1 -right-1 flex size-icon-lg items-center justify-center rounded-full text-small font-bold shadow-xs tabular-nums',
+            'absolute -bottom-1 -right-1 flex size-icon-lg items-center justify-center rounded-full text-small font-bold tabular-nums',
             accent.badge,
           )}
         >
@@ -382,7 +378,7 @@ function EmptyBoard({signedOut}: {signedOut: boolean}) {
             )
           : t(
               'leaderboard.empty.body',
-              'One person is enough to appear here — and the people you bring tend to bring the people you would never have met on your own.',
+              'One person is enough to appear here, and the people you bring tend to bring the people you would never have met on your own.',
             )}
       </p>
     </Panel>

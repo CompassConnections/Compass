@@ -59,7 +59,7 @@ export function ContactComponent() {
                 }
                 const result = await api('contact', data).catch(() => {
                   toast.error(
-                    t('contact.toast.failed', 'Failed to contact — try again or contact us...'),
+                    t('contact.toast.failed', 'Failed to contact. Try again or contact us...'),
                   )
                 })
                 if (!result) return

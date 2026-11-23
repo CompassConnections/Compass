@@ -13,6 +13,7 @@ import {FaXTwitter} from 'react-icons/fa6'
 import {buttonClass} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
+import {pageTitle} from 'web/components/widgets/headings'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -72,7 +73,7 @@ function SectionCard({icon: Icon, title, description, links}: SectionCardProps) 
       </div>
 
       {/* Title & description */}
-      <h2 className="font-bold text-fg mb-1.5">{title}</h2>
+      <h2 className="text-fg mb-1.5">{title}</h2>
       <p className="text-small text-fg-subtle leading-relaxed mb-5">{description}</p>
 
       {/* Links */}
@@ -204,16 +205,11 @@ export default function Social() {
       <div className="max-w-4xl mx-auto px-6 py-12 pb-20">
         {/* ── Page header ── */}
         <div className="mb-10">
-          <p className="text-caption font-bold tracking-[1.5px] uppercase text-accent-fg mb-3">
-            {t('social.eyebrow', 'Connect with us')}
-          </p>
-          <h1 className="text-page-title text-fg tracking-tight leading-tight mb-3">
-            {t('social.title', 'Socials')}
-          </h1>
+          <h1 className={cn(pageTitle, 'mb-3')}>{t('social.title', 'Socials')}</h1>
           <p className="text-lead text-fg-subtle max-w-2xl leading-relaxed">
             {t(
               'social.subtitle',
-              'Find us across the web — join the conversation, follow updates, or say hello.',
+              'Find us across the web: join the conversation, follow updates, or say hello.',
             )}
           </p>
         </div>

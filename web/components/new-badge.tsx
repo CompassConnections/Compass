@@ -7,7 +7,7 @@ export function NewBadge(props: {classes: string | undefined; created?: string; 
   return (
     <span
       className={cn(
-        'absolute z-10 rounded-detail px-1 text-caption text-accent-fg font-semibold tracking-wide shadow-sm',
+        'absolute z-10 rounded-detail px-1 text-caption text-accent-fg font-semibold tracking-wide ',
         classes,
       )}
     >

@@ -30,20 +30,30 @@ export type ColorType =
 // Side padding is about half the button's height or a little more. A pill's ends are semicircles,
 // so the label needs more room there than in a rectangle or it crowds the curve: at the old 16px a
 // 36px-tall pill left the first letter almost touching it.
+//
+// Heights are one of three, plus a compact step: 36px, 48px and 56px, and 28px for an action tucked
+// inside a dense row. The seven size names are kept so call sites do not change, but they no longer
+// make seven heights (they made 26, 32, 36, 40 and 46px, with 34 and 38 from hand-built pills). 48
+// is also the height of a form field, so a button beside an input lines up with it.
+// `min-h`, not `h`: a label that wraps on a narrow screen grows the button instead of spilling out.
+// (docs/ui-guidelines.md §3, "Control heights".)
 const sizeClasses = {
-  '2xs': 'px-3 py-1 text-caption',
-  xs: 'px-3.5 py-1.5 text-small',
-  sm: 'px-4 py-2 text-small',
-  md: 'px-5 py-2 text-small',
-  lg: 'px-6 py-2 text-body',
-  xl: 'px-7 py-2.5 text-body font-semibold',
-  '2xl': 'px-8 py-3 text-lead font-semibold',
+  '2xs': 'min-h-7 px-3 py-1 text-caption',
+  xs: 'min-h-9 px-3.5 py-1.5 text-small',
+  sm: 'min-h-9 px-4 py-1.5 text-small',
+  md: 'min-h-9 px-5 py-1.5 text-small',
+  lg: 'min-h-12 px-6 py-2 text-body',
+  xl: 'min-h-12 px-7 py-2 text-body font-semibold',
+  '2xl': 'min-h-14 px-8 py-3 text-lead font-semibold',
 }
 
 export const baseButtonClasses =
   // 500ms (`--duration-slow`), not Tailwind's 150ms: the primary button changes from navy to gold on
   // hover, and a change that large reads as a flash rather than a response when it is quick.
-  'font-md inline-flex items-center justify-center rounded-control ring-inset transition-colors duration-(--duration-slow) ease-standard disabled:cursor-not-allowed text-center'
+  // `box-shadow` is in the list because the outline of a `secondary` or `quiet` button is a ring,
+  // and a ring is drawn as a box-shadow: `transition-colors` leaves it out, so the edge snapped to
+  // its hover colour while the fill and label were still fading towards theirs.
+  'font-md inline-flex items-center justify-center rounded-control ring-inset transition-[color,background-color,border-color,box-shadow] duration-(--duration-slow) ease-standard disabled:cursor-not-allowed text-center'
 
 const solid = 'disabled:bg-surface-sunken'
 export const outline =
@@ -69,7 +79,7 @@ export function buttonClass(size: SizeType, color: ColorType) {
     // page they act on; gold arrives on hover. It was written out by hand in a dozen places, each
     // with a slightly different border, padding and label colour.
     color === 'quiet' &&
-      'ring-1 ring-line bg-surface text-fg-muted hover:ring-accent hover:bg-accent-soft hover:text-accent-fg disabled:text-fg-subtle disabled:bg-surface-sunken',
+      'ring-1 ring-line bg-surface text-fg hover:ring-accent hover:bg-accent-soft hover:text-accent-fg disabled:text-fg-subtle disabled:bg-surface-sunken',
     color === 'ghost' && 'text-fg-subtle hover:text-fg disabled:opacity-50 disabled:bg-transparent',
     color === 'danger' && [solid, 'bg-danger hover:bg-danger/85 text-fg-inverse'],
     // The `secondary` button in the danger colour, and nothing else: same outline, same quiet tint

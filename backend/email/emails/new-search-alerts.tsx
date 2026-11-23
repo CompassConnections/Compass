@@ -46,7 +46,7 @@ export const NewSearchAlertsEmail = ({
     <EmailShell
       preview={t(
         'email.search_alerts.preview',
-        'New people share your values — reach out and connect',
+        'New people share your values. Reach out and connect',
       )}
       unsubscribeUrl={unsubscribeUrl}
       email={email ?? name}
@@ -197,7 +197,7 @@ export const NewSearchAlertsEmail = ({
       <Muted>
         {t(
           'email.search_alerts.communityNote',
-          'Compass is built and sustained by the community — no ads, no hidden algorithms, no subscriptions. Your presence and participation make it possible.',
+          'Compass is built and sustained by the community: no ads, no hidden algorithms, no subscriptions. Your presence and participation make it possible.',
         )}
       </Muted>
     </EmailShell>

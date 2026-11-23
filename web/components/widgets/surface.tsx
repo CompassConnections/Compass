@@ -34,7 +34,8 @@ export const overlay = 'bg-surface rounded-card shadow-overlay ring-1 ring-line'
  * hover-lift on every card is on the guidelines' list of things that make a page look generated,
  * and with no shadow there is nothing left to deepen.
  */
-export const surfaceHover = 'transition-colors duration-200 ease-out hover:ring-accent'
+export const surfaceHover =
+  'transition-[color,background-color,border-color,box-shadow] duration-200 ease-out hover:ring-accent'
 
 /** The one spec for the small uppercase labels. There used to be several, at 11/11/12px and
  *  1.1/1.2/1.5px tracking, which is close enough to look like a mistake rather than a distinction.

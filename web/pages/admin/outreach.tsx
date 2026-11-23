@@ -36,13 +36,13 @@ import {cn} from 'web/lib/util/cn'
 const STATUS_ORDER: OutreachStatus[] = ['needs_reply', 'not_contacted', 'awaiting_reply', 'dormant']
 
 const STATUS_LABELS: Record<OutreachStatus, string> = {
-  needs_reply: 'They replied — owe them an answer',
+  needs_reply: 'They replied: owe them an answer',
   not_contacted: 'Never contacted',
   awaiting_reply: 'Waiting on them',
   dormant: 'Gone quiet',
 }
 
-const CLOSED_REPLIED_LABEL = 'They replied — conversation closed'
+const CLOSED_REPLIED_LABEL = 'They replied: conversation closed'
 
 const TIER_CLASS: Record<string, string> = {
   A: 'bg-accent-soft text-accent-fg',
@@ -119,7 +119,7 @@ export default function Outreach() {
     try {
       await toast.promise(api('create-outreach-search', {userId}), {
         loading: 'Saving a search for them…',
-        success: 'Search saved — they will get alerts from now on',
+        success: 'Search saved. They will get alerts from now on',
         error: (e: Error) => e.message ?? 'Could not save a search for them',
       })
     } catch {
@@ -146,16 +146,12 @@ export default function Outreach() {
             {rows.filter(isAskReady).length} ready to ask
           </div>
           <Select
-            className={'h-8! py-0! pl-2! pr-8! text-caption!'}
+            size="sm"
+            className={'h-8 text-caption'}
             value={newMemberLimitQ ?? '20'}
-            onChange={(e) => setNewMemberLimitQ(e.target.value)}
-          >
-            {['10', '20', '50', '100'].map((n) => (
-              <option key={n} value={n}>
-                show {n} new
-              </option>
-            ))}
-          </Select>
+            onChange={setNewMemberLimitQ}
+            options={['10', '20', '50', '100'].map((n) => ({value: n, label: `show ${n} new`}))}
+          />
           <button className={'text-fg-subtle text-caption underline'} onClick={refresh}>
             refresh
           </button>
@@ -358,16 +354,15 @@ function OutreachTableRow(props: {
             Nothing is saved until it is changed by hand — the default is what the thread already
             proves, not a guess written back into the table. */}
         <Select
-          className={'h-8! py-0! pl-2! pr-8! text-caption!'}
+          size="sm"
+          className={'h-8 text-caption'}
           value={getEffectiveStage(row.stage, row.contacted)}
-          onChange={(e) => onSave(row.user.id, {stage: e.target.value as OutreachStage})}
-        >
-          {OUTREACH_STAGES.map((stage) => (
-            <option key={stage} value={stage}>
-              {OUTREACH_STAGE_LABELS[stage]}
-            </option>
-          ))}
-        </Select>
+          onChange={(stage) => onSave(row.user.id, {stage})}
+          options={OUTREACH_STAGES.map((stage) => ({
+            value: stage,
+            label: OUTREACH_STAGE_LABELS[stage],
+          }))}
+        />
       </td>
 
       <td className={'py-2 pr-3'}>

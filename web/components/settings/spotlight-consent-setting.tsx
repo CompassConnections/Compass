@@ -66,7 +66,7 @@ export function SpotlightConsentSetting() {
       // the write that would have made it true failed, is the one outcome this setting must not have.
       setPendingConsent(previous)
       setPendingSocial(previousSocial)
-      toast.error(t('settings.spotlight.failed', 'Could not save that — try again?'))
+      toast.error(t('settings.spotlight.failed', 'Could not save that. Try again?'))
     } finally {
       setIsUpdating(false)
     }
@@ -82,7 +82,7 @@ export function SpotlightConsentSetting() {
       setTimeout(() => setSaved(null), 2000)
     } catch (_error) {
       setPendingSocial(previous)
-      toast.error(t('settings.spotlight.failed', 'Could not save that — try again?'))
+      toast.error(t('settings.spotlight.failed', 'Could not save that. Try again?'))
     } finally {
       setIsUpdating(false)
     }
@@ -101,7 +101,7 @@ export function SpotlightConsentSetting() {
         label={t('settings.spotlight.label', 'Let Compass feature your profile')}
         description={t(
           'settings.spotlight.description',
-          'We may quote a passage from your bio, with your name, photo and city, on the public home page. Visitors sign up when they see real people rather than statistics, so this is what brings new members in — and yours is the profile they meet first. You can turn this off at any time, which removes it.',
+          'We may quote a passage from your bio, with your name, photo and city, on the public home page. Visitors sign up when they see real people rather than statistics, so this is what brings new members in, and yours is the profile they meet first. You can turn this off at any time, which removes it.',
         )}
       >
         <Row className="items-center gap-3">
@@ -126,7 +126,7 @@ export function SpotlightConsentSetting() {
           label={t('settings.spotlight.social.label', '…including on our social media')}
           description={t(
             'settings.spotlight.social.description',
-            'Lets us post your profile on the Compass accounts — typically a short scroll through your profile page on Instagram or X. That is how most people outside Compass first hear of it, and a clip travels much further than the home page. Turning this off stops us making anything new, but a post that is already public cannot be unpublished everywhere; email us and we will take down what we control.',
+            'Lets us post your profile on the Compass accounts, typically a short scroll through your profile page on Instagram or X. That is how most people outside Compass first hear of it, and a clip travels much further than the home page. Turning this off stops us making anything new, but a post that is already public cannot be unpublished everywhere; email us and we will take down what we control.',
           )}
         >
           <Row className="items-center gap-3">

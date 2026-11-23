@@ -856,7 +856,7 @@ export const API = (_apiTypeCheck = {
       .strict(),
     returns: {} as {question: string; removedAnswers: number},
     summary:
-      'Delete a compatibility question and every answer to it. Leaves cached pair scores stale on purpose — follow with recompute-all-compatibility-scores. Admins only.',
+      'Delete a compatibility question and every answer to it. Leaves cached pair scores stale on purpose. Follow with recompute-all-compatibility-scores. Admins only.',
     tag: 'Compatibility',
   },
   'recompute-all-compatibility-scores': {

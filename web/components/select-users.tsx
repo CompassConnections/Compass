@@ -152,7 +152,7 @@ export function SelectUsers(props: {
               <Row
                 key={user.id}
                 className={
-                  'bg-surface border-line items-center gap-1.5 rounded-full border py-1 pl-1 pr-2 shadow-xs'
+                  'bg-surface border-line items-center gap-1.5 rounded-full border py-1 pl-1 pr-2 '
                 }
               >
                 <Avatar username={user.username} avatarUrl={user.avatarUrl} size={'xs'} noLink />
@@ -191,7 +191,7 @@ export function SelectUsers(props: {
             placeholder={t('select_users.placeholder', 'Search users...')}
             // Same field as the conversation search on /messages: tall pill, surface fill,
             // shadow. One search affordance across the page and the picker it opens.
-            className={'w-full rounded-full! px-5! text-body shadow-md h-14!'}
+            className={'w-full'}
             searchIcon
           />
           <div
@@ -230,7 +230,7 @@ export function SelectUsers(props: {
                     // seeing the thread in the list reads as the same object twice.
                     className={cn(
                       'bg-surface border-line flex w-full items-center gap-3 rounded-card border p-3 text-left transition-all',
-                      i === activeRow && 'border-accent bg-page shadow-xs',
+                      i === activeRow && 'border-accent bg-page ',
                     )}
                   >
                     <Avatar

@@ -40,7 +40,7 @@ export const ShipButton = (props: {
         className={cn(
           baseButtonClasses,
           'p-2 text-small',
-          'text-fg-subtle disabled:text-fg-subtle bg-surface active:bg-page disabled:bg-page border-line dark:border-line rounded-full! border shadow-sm disabled:cursor-not-allowed',
+          'text-fg-subtle disabled:text-fg-subtle bg-surface active:bg-page disabled:bg-page border-line dark:border-line rounded-full! border disabled:cursor-not-allowed',
           className,
         )}
         onClick={like}

@@ -63,7 +63,7 @@ export const ReportModal = (props: {
   }
 
   return (
-    <Modal open={isModalOpen} setOpen={setIsModalOpen}>
+    <Modal open={isModalOpen} setOpen={setIsModalOpen} compact>
       <Col className={'bg-surface rounded-field p-4'}>
         <Title>Report {label}</Title>
         <span className={'mb-4 text-small'}>

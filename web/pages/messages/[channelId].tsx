@@ -6,7 +6,6 @@ import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {User} from 'common/user'
 import {buildArray, filterDefined} from 'common/util/array'
 import {cleanDoc, richTextToString} from 'common/util/parse'
-import {DAY_MS, YEAR_MS} from 'common/util/time'
 import dayjs from 'dayjs'
 import {keyBy, uniq} from 'lodash'
 import Link from 'next/link'
@@ -14,7 +13,7 @@ import {useRouter} from 'next/router'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
 import {FaFlag, FaRegCopy, FaUserFriends, FaUserMinus, FaUserSlash} from 'react-icons/fa'
-import {GiSpeakerOff} from 'react-icons/gi'
+import {GiSpeaker, GiSpeakerOff} from 'react-icons/gi'
 import {BackButton} from 'web/components/back-button'
 import {ChatMessageItem, SystemChatMessageItem} from 'web/components/chat/chat-message'
 import {PendingOpenerBubble} from 'web/components/chat/pending-opener'
@@ -25,6 +24,7 @@ import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
 import {ChatProfilePanel} from 'web/components/messaging/chat-profile-panel'
+import {MuteChatModal} from 'web/components/messaging/mute-chat-modal'
 import {
   AccountOnHoldNotice,
   isAutoBanUnderReviewError,
@@ -40,6 +40,7 @@ import {ReportUser} from 'web/components/profile/report-user'
 import {ConversationSafetyTip} from 'web/components/safety-note'
 import {SEO} from 'web/components/SEO'
 import {Avatar} from 'web/components/widgets/avatar'
+import {ConfirmModal} from 'web/components/widgets/confirm-modal'
 import {useTextEditor} from 'web/components/widgets/editor'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {AdminBadge, BannedBadge, UserAvatarAndBadge} from 'web/components/widgets/user-link'
@@ -236,6 +237,14 @@ export const PrivateChat = (props: {
 
   const [showUsers, setShowUsers] = useState(false)
   const [showReport, setShowReport] = useState(false)
+  const [showMute, setShowMute] = useState(false)
+  // When this member's mute of the conversation ends, in ms. Starts from what the server sent with
+  // the channel and follows what the menu does afterwards, so the item flips without a refetch.
+  const [mutedUntil, setMutedUntil] = useState(() =>
+    channel.notify_after_time ? new Date(channel.notify_after_time).getTime() : 0,
+  )
+  const isMuted = mutedUntil > Date.now()
+  const [showLeave, setShowLeave] = useState(false)
   const [reportTarget, setReportTarget] = useState<DisplayUser | null>(null)
   const maxUsersToGet = 100
   const messageUserIds = uniq(
@@ -568,7 +577,7 @@ export const PrivateChat = (props: {
           )}
           <DropdownMenu
             className={'ml-auto [&_button]:p-4'}
-            menuWidth={'w-44'}
+            menuWidth={'w-60'}
             icon={<EllipsisVerticalIcon className="size-icon" />}
             items={buildArray(
               {
@@ -578,40 +587,37 @@ export const PrivateChat = (props: {
                   setShowUsers(true)
                 },
               },
-              !otherSideGone && {
-                icon: <GiSpeakerOff className="size-icon" />,
-                name: t('messages.menu.mute_1_day', 'Mute 1 day'),
-                onClick: async () => {
-                  await toast.promise(
-                    api('update-private-user-message-channel', {
-                      channelId: channelId,
-                      notifyAfterTime: Date.now() + DAY_MS,
+              // One item; the duration is picked in `MuteChatModal`. While the conversation is
+              // muted the same slot offers the way back.
+              !otherSideGone &&
+                (isMuted
+                  ? {
+                      icon: <GiSpeaker className="size-icon" />,
+                      name: t('messages.menu.unmute', 'Unmute'),
+                      onClick: async () => {
+                        // The mute is a time to stay quiet until, so "now" ends it.
+                        const now = Date.now()
+                        await toast
+                          .promise(
+                            api('update-private-user-message-channel', {
+                              channelId: channelId,
+                              notifyAfterTime: now,
+                            }),
+                            {
+                              loading: t('messages.unmute.toast.loading', 'Unmuting...'),
+                              success: t('messages.unmute.toast.success', 'Conversation unmuted'),
+                              error: t('messages.unmute.toast.error', 'Failed to unmute'),
+                            },
+                          )
+                          .then(() => setMutedUntil(now))
+                          .catch(() => {})
+                      },
+                    }
+                  : {
+                      icon: <GiSpeakerOff className="size-icon" />,
+                      name: t('messages.menu.mute', 'Mute'),
+                      onClick: () => setShowMute(true),
                     }),
-                    {
-                      loading: t('messages.toast.muting_1_day.loading', 'Muting for 1 day...'),
-                      success: t('messages.toast.muting_1_day.success', 'Muted for 1 day'),
-                      error: t('messages.toast.muting_1_day.error', 'Failed to mute'),
-                    },
-                  )
-                },
-              },
-              !otherSideGone && {
-                icon: <GiSpeakerOff className="size-icon" />,
-                name: t('messages.menu.mute_forever', 'Mute forever'),
-                onClick: async () => {
-                  await toast.promise(
-                    api('update-private-user-message-channel', {
-                      channelId: channelId,
-                      notifyAfterTime: Date.now() + 100 * YEAR_MS,
-                    }),
-                    {
-                      loading: t('messages.toast.muting_forever.loading', 'Muting forever...'),
-                      success: t('messages.toast.muting_forever.success', 'Muted forever'),
-                      error: t('messages.toast.muting_forever.error', 'Failed to mute'),
-                    },
-                  )
-                },
-              },
               !otherSideGone && {
                 icon: <FaFlag className="size-icon" />,
                 name: t('messages.menu.report', 'Report'),
@@ -636,12 +642,7 @@ export const PrivateChat = (props: {
               {
                 icon: <FaUserMinus className="size-icon" />,
                 name: t('messages.menu.leave_chat', 'Leave chat'),
-                onClick: async () => {
-                  await api('leave-private-user-message-channel', {
-                    channelId: channelId,
-                  })
-                  router.push('/messages')
-                },
+                onClick: () => setShowLeave(true),
               },
               {
                 icon: <FaRegCopy className="size-icon" />,
@@ -658,8 +659,37 @@ export const PrivateChat = (props: {
               },
             )}
           />
+          <MuteChatModal
+            channelId={channelId}
+            open={showMute}
+            setOpen={setShowMute}
+            onMuted={setMutedUntil}
+          />
+          <ConfirmModal
+            open={showLeave}
+            setOpen={setShowLeave}
+            title={t('messages.leave.title', 'Leave this conversation?')}
+            confirmLabel={t('messages.leave.confirm', 'Leave')}
+            tone="danger"
+            onConfirm={async () => {
+              try {
+                await api('leave-private-user-message-channel', {
+                  channelId: channelId,
+                })
+              } catch (e) {
+                toast.error(t('messages.leave.error', 'Failed to leave the conversation'))
+                throw e
+              }
+              router.push('/messages')
+            }}
+          >
+            {t(
+              'messages.leave.description',
+              'It disappears from your inbox and you stop receiving its messages. The other members see that you left.',
+            )}
+          </ConfirmModal>
           {showUsers && (
-            <Modal open={showUsers} setOpen={setShowUsers}>
+            <Modal open={showUsers} setOpen={setShowUsers} compact>
               <Col className={cn(MODAL_CLASS)}>
                 <p className="font-heading text-title font-medium text-fg mb-4">
                   {t('messages.members', 'Members')}
@@ -682,6 +712,7 @@ export const PrivateChat = (props: {
                 setShowReport(open)
                 if (!open) setReportTarget(null)
               }}
+              compact
             >
               <Col className={cn(MODAL_CLASS)}>
                 {reportTarget ? (

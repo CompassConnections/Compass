@@ -21,7 +21,7 @@ export const sendVerificationEmail = async (user: User | null | undefined, t: an
       loading: t('settings.email.sending', 'Sending verification email...'),
       success: t(
         'settings.email.verification_sent',
-        'Verification email sent — check your inbox and spam.',
+        'Verification email sent. Check your inbox and spam.',
       ),
       error: t('settings.email.verification_failed', 'Failed to send verification email.'),
     })

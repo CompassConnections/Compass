@@ -41,7 +41,7 @@ export const createBlogPost: APIHandler<'create-blog-post'> = async (props, auth
   )
   if (existing) {
     throw APIErrors.badRequest(
-      `The slug “${slug}” is already taken by a ${existing.status} post — edit that one, or pick another slug`,
+      `The slug “${slug}” is already taken by a ${existing.status} post. Edit that one, or pick another slug`,
     )
   }
 

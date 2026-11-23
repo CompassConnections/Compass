@@ -28,4 +28,4 @@ Compass est entièrement construit par des bénévoles et contributeurs, ce qui 
 - Pas de budget marketing.
 - Pas de dépenses privées cachées.
 
-Cela garantit que les dons ne sont jamais dilués — 100% des fonds servent la mission de maintenir Compass opérationnel et accessible.
+Cela garantit que les dons ne sont jamais dilués : 100% des fonds servent la mission de maintenir Compass opérationnel et accessible.

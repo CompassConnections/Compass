@@ -67,8 +67,8 @@ export default function AdminDonations() {
           <div className="text-fg-subtle max-w-3xl text-small">
             A member’s profile shows a supporter badge with the sum of what they gave over the past
             365 days. The badge appears as soon as a row is saved, so check with the donor before
-            recording a gift they may not want shown — they can also hide it themselves from
-            Settings → Data &amp; Privacy.
+            recording a gift they may not want shown. They can also hide it themselves from Settings
+            → Data &amp; Privacy.
           </div>
         </Col>
 

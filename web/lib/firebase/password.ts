@@ -10,7 +10,7 @@ export const sendPasswordReset = async (email: string | undefined) => {
   toast
     .promise(sendPasswordResetEmail(auth, email), {
       loading: 'Sending password reset email...',
-      success: 'Password reset email sent — check your inbox and spam.',
+      success: 'Password reset email sent. Check your inbox and spam.',
       error: 'Failed to send password reset email.',
     })
     .catch((e) => {

@@ -28,7 +28,9 @@ export function SectionHeading(props: {children: ReactNode; className?: string})
   const {children, className} = props
   return (
     <h2
-      className={cn('microcaps text-accent-fg font-dm-sans mb-5 font-normal uppercase', className)}
+      // A real heading in the heading face. It was a small gold uppercase label, the same treatment
+      // as the field labels under it, so a section and a field looked like the same level.
+      className={cn('font-heading text-fg text-title mb-5 tracking-tight', className)}
     >
       {children}
     </h2>

@@ -24,8 +24,7 @@ const COLUMNS: {key: keyof Omit<OutreachOutcomes, 'members'>; label: string; tit
   {
     key: 'messagedMember',
     label: 'Messaged a member',
-    title:
-      'Sent a message to someone who is not the founder — the product working rather than you.',
+    title: 'Sent a message to someone who is not the founder: the product working rather than you.',
   },
   {
     key: 'heardFromMember',
@@ -35,7 +34,7 @@ const COLUMNS: {key: keyof Omit<OutreachOutcomes, 'members'>; label: string; tit
   {
     key: 'broughtSomeone',
     label: 'Brought someone',
-    title: 'At least one member joined naming them as referrer — Contact #3’s ask, answered.',
+    title: 'At least one member joined naming them as referrer: Contact #3’s ask, answered.',
   },
 ]
 
@@ -91,7 +90,7 @@ export function OutreachStats() {
                 key={row.stage}
                 label={OUTREACH_STAGE_LABELS[row.stage]}
                 // The baseline the rest of the table is read against: what members do with no help.
-                note={row.stage === 'not_started' ? 'baseline — nobody wrote to them' : undefined}
+                note={row.stage === 'not_started' ? 'baseline: nobody wrote to them' : undefined}
                 outcomes={row}
               />
             ))}
@@ -131,7 +130,7 @@ export function OutreachStats() {
       </div>
 
       <div className={'text-fg-subtle text-caption'}>
-        Every rate is lifetime behaviour, not behaviour since the stage was set — a stage carries no
+        Every rate is lifetime behaviour, not behaviour since the stage was set: a stage carries no
         timestamp of when it began. Percentages are of that row’s members; hover a heading for what
         it counts.
       </div>

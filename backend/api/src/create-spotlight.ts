@@ -81,7 +81,7 @@ export const createSpotlight: APIHandler<'create-spotlight'> = async (props, aut
     // upserted: overwriting would silently discard a quote another admin may already have published.
     if (!inserted) {
       throw APIErrors.badRequest(
-        `${source.username} already has a spotlight — edit that one instead of creating a second`,
+        `${source.username} already has a spotlight. Edit that one instead of creating a second`,
       )
     }
 

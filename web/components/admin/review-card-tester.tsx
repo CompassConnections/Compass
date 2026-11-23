@@ -107,13 +107,13 @@ function Resolved({platform}: {platform: string}) {
         </div>
       ) : platform === 'android' ? (
         <div className={'text-fg-subtle'}>
-          On Android this is meaningful — Play ran the flow. It still does not mean a card appeared:
+          On Android this is meaningful: Play ran the flow. It still does not mean a card appeared:
           the quota is silent, and a member who is out of asks gets nothing while the call resolves
           exactly like this.
         </div>
       ) : (
         <div className={'text-fg-subtle'}>
-          Unexpected on this platform — the web implementation is supposed to throw.
+          Unexpected on this platform: the web implementation is supposed to throw.
         </div>
       )}
     </Col>
@@ -135,14 +135,14 @@ function Failed({platform, error}: {platform?: string; error: string | null}) {
       ) : platform === 'ios' ? (
         <div className={'text-fg-subtle'}>
           Unusual on iOS, where the plugin resolves unconditionally. A throw here points at the
-          plugin not being in the build at all — check the pod in{' '}
+          plugin not being in the build at all. Check the pod in{' '}
           <span className={'font-mono text-caption'}>ios/App/Podfile</span> and the entry in{' '}
           <span className={'font-mono text-caption'}>capacitor.config.ts</span>&rsquo;s{' '}
           <span className={'font-mono text-caption'}>includePlugins</span>.
         </div>
       ) : (
         <div className={'text-fg-subtle'}>
-          Expected in a browser — the plugin has no web implementation. This still confirms the JS
+          Expected in a browser: the plugin has no web implementation. This still confirms the JS
           side is wired up; run it inside the app to test the native half.
         </div>
       )}

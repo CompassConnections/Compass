@@ -1,6 +1,6 @@
 # Nutzungsbedingungen
 
-Dies sind die Regeln für die Nutzung von Compass. Sie sind zum Lesen geschrieben, nicht zum Überstehen — wenn
+Dies sind die Regeln für die Nutzung von Compass. Sie sind zum Lesen geschrieben, nicht zum Überstehen. Wenn
 eine Klausel hier unklar ist, ist das ein Mangel, und Sie sollten es uns [sagen](/contact). Mit dem Anlegen
 eines Kontos oder der Nutzung der Website stimmen Sie dem Folgenden zu, ebenso wie der
 [Datenschutzrichtlinie](/privacy), die erklärt, was mit Ihren Daten geschieht.
@@ -15,7 +15,7 @@ abzulehnen, und die Regeln werden per [Abstimmung](/vote) geändert, nicht per A
   Alter unter 18, und ein Konto, das nachweislich einer minderjährigen Person gehört, wird entfernt.
 - **Ein Konto pro Person**, mit Angaben, die tatsächlich Sie betreffen. Sich als jemand anderes auszugeben
   oder ein Profil für ein Unternehmen zu führen, ist nicht erlaubt.
-- **Sie sind für Ihr Konto verantwortlich** — halten Sie Ihre Anmeldedaten sicher und sagen Sie uns Bescheid,
+- **Sie sind für Ihr Konto verantwortlich**: Halten Sie Ihre Anmeldedaten sicher und sagen Sie uns Bescheid,
   wenn Sie vermuten, dass jemand anderes Zugriff hat.
 
 ## Ihre Inhalte bleiben Ihre
@@ -29,8 +29,8 @@ Inhalt oder Ihr Konto löschen.
 
 Zwei Dinge ergeben sich daraus, wie Compass funktioniert, und wir sagen sie lieber deutlich:
 
-- **Ihr Profil ist so öffentlich, wie Sie es einstellen.** Jedes Feld hat ein eigenes Publikum — alle,
-  Mitglieder, Ihr Kreis oder nur Sie —, das Sie im [Profileditor](/profile) festlegen. Was Sie allen zeigen,
+- **Ihr Profil ist so öffentlich, wie Sie es einstellen.** Jedes Feld hat ein eigenes Publikum (alle,
+  Mitglieder, Ihr Kreis oder nur Sie), das Sie im [Profileditor](/profile) festlegen. Was Sie allen zeigen,
   kann von nicht angemeldeten Personen und von Suchmaschinen gelesen und über unseren öffentlichen Feed
   weiterverbreitet werden; betrachten Sie es als öffentlich. Die Administratoren von Compass können Ihr
   gesamtes Profil lesen, einschließlich der Felder mit „Nur ich“, um zu moderieren. Die
@@ -40,7 +40,7 @@ Zwei Dinge ergeben sich daraus, wie Compass funktioniert, und wir sagen sie lieb
   Plattform kann steuern, was eine Empfängerin oder ein Empfänger damit tut.
 
 Auf der Startseite vorgestellt zu werden, ist davon getrennt und freiwillig: Compass zitiert Ihr Profil nur
-dann in einem Spotlight, wenn Sie das in den Einstellungen aktiviert haben — und das Deaktivieren entfernt es
+dann in einem Spotlight, wenn Sie das in den Einstellungen aktiviert haben, und das Deaktivieren entfernt es
 wieder.
 
 ## KI-Funktionen und was die Plattform verlässt
@@ -58,16 +58,16 @@ dieses Material an externe Anbieter gesendet, um gelesen und in Profilfelder umg
 - **Eingefügter Text oder der Inhalt einer verlinkten Seite** geht an **Googles Gemini-API**, die strukturierte
   Felder zurückgibt, mit denen das Formular vorausgefüllt wird. Sie prüfen und bearbeiten anschließend alles,
   bevor irgendetwas gespeichert wird.
-- **Wenn Sie eine Seite verlinken**, ruft Compass diese Seite ab — auch Notion-Seiten und Google Docs — und
+- **Wenn Sie eine Seite verlinken**, ruft Compass diese Seite ab (auch Notion-Seiten und Google Docs) und
   liest ihren Text. Geben Sie nur Links zu Seiten an, deren Inhalt wir lesen dürfen.
 - **Wenn Sie diktieren**, geht die Aufnahme zunächst zur Transkription an **OpenAI**, und das Transkript dann
   wie oben an Gemini.
 - Das Ergebnis wird bis zu 24 Stunden auf unserem Server zwischengespeichert, damit dieselbe Anfrage nicht
   dieselbe Arbeit erneut auslöst.
 
-**Hier lohnt sich ein Innehalten.** Zu den Feldern, die Compass extrahiert, gehören sensible — Religion,
+**Hier lohnt sich ein Innehalten.** Zu den Feldern, die Compass extrahiert, gehören sensible (Religion,
 politische Ansichten, sexuelle Orientierung, Herkunft, Neurotyp, gesundheitsbezogene Hinweise und
-Substanzkonsum —, weil das Profilformular diese Felder anbietet. Wenn Sie ein Dokument einfügen, das solche
+Substanzkonsum), weil das Profilformular diese Felder anbietet. Wenn Sie ein Dokument einfügen, das solche
 Angaben enthält, senden Sie diese Informationen an einen KI-Anbieter. Wenn Sie das nicht möchten, füllen Sie
 das Formular von Hand aus: Jedes Feld ist direkt bearbeitbar, und die KI-Funktionen sind vollständig optional.
 
@@ -104,12 +104,12 @@ gemeldet werden.
 
 Über die Prüfung der ersten Nachricht hinaus gibt Compass **weder** Ihre Biografie, Ihre
 Kompatibilitätsantworten, Ihren Suchverlauf **noch** Ihre privaten Nachrichten an ein KI-Modell. Der Kompatibilitätswert ist reine Rechnung auf
-Ihren eigenen Antworten und Profilfeldern — [so funktioniert er](/compatibility-score), der
+Ihren eigenen Antworten und Profilfeldern: [So funktioniert er](/compatibility-score), der
 [Code ist öffentlich](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts),
 und es ist kein Modell beteiligt.
 
 Administratorinnen und Administratoren, die die Website moderieren oder eine Vorstellung vorbereiten, dürfen
-Hilfsmittel einschließlich KI-Assistenten einsetzen — auf Profilinhalte und auf Unterhaltungen, an denen sie
+Hilfsmittel einschließlich KI-Assistenten einsetzen: auf Profilinhalte und auf Unterhaltungen, an denen sie
 selbst beteiligt sind. Nicht auf private Unterhaltungen zwischen anderen Personen.
 
 Die aktuelle Liste aller externen Anbieter, die Ihre Daten berühren, steht in der
@@ -125,7 +125,7 @@ eine Entfernung.
 
 **Kein Spam, keine Werbung.** Nutzen Sie Compass nicht, um zu werben, zu rekrutieren, ein Unternehmen zu
 bewerben oder Betrug zu begehen. Massenhaft identische Nachrichten sind das deutlichste Signal dafür und werden
-automatisch begrenzt — siehe unten.
+automatisch begrenzt (siehe unten).
 
 **Keine Nacktheit und keine sexuell expliziten Inhalte.** Compass erlaubt kein öffentliches Teilen von
 Nacktheit, sexuellen Handlungen oder sexuell anzüglichem Material. Solche Inhalte werden entfernt und können zu
@@ -154,11 +154,11 @@ und jede Unterhaltung verlassen. Meldungen gehen an menschliche Moderatorinnen u
 Einige Grenzen werden automatisch durchgesetzt:
 
 - **Mehr als 5 neue Unterhaltungen innerhalb von 24 Stunden setzen Ihr Konto vorübergehend aus.** Das ist ein
-  Spamschutz, kein Urteil — er trifft automatisierte Konten, und gelegentlich ein echtes Mitglied mit einem
+  Spamschutz, kein Urteil: Er trifft automatisierte Konten, und gelegentlich ein echtes Mitglied mit einem
   besonders eifrigen Tag. Ein Mensch prüft jeden Fall, in der Regel innerhalb von 24 Stunden, und stellt Konten
   wieder her, die echt wirken. Nichts von dem, was Sie geschrieben haben, geht dabei verloren.
 - **Konten in Prüfung** sind eingeschränkt, bis eine moderierende Person sie angesehen hat.
-- **Bestätigter Missbrauch — Betrug, Spam, Belästigung — ist endgültig.** Es gibt keine Überprüfung, und wir
+- **Bestätigter Missbrauch (Betrug, Spam, Belästigung) ist endgültig.** Es gibt keine Überprüfung, und wir
   erklären nicht, welches Signal das Konto auffällig gemacht hat.
 
 Moderierende können Inhalte entfernen, Kommentare ausblenden und Konten sperren oder löschen, die gegen diese
@@ -171,7 +171,7 @@ Es gibt nichts zu kaufen. Keine Abos, keine Bezahlstufen, keine In-App-Käufe, k
 Ihrer personenbezogenen Daten. Jede Funktion steht jedem Mitglied offen.
 
 Spenden sind freiwillig, finanzieren Hosting und laufende Kosten und verschaffen auf der Plattform keinerlei
-Vorteil — weder Sichtbarkeit noch Funktionen noch Moderationsentscheidungen. Wohin das Geld fließt, steht auf
+Vorteil: weder Sichtbarkeit noch Funktionen noch Moderationsentscheidungen. Wohin das Geld fließt, steht auf
 [/financials](/financials).
 
 Das sind nicht bloß Versprechen in einem Dokument: Nach dem unten beschriebenen Governance-Modell würde die
@@ -193,8 +193,8 @@ Mitglieder schreiben.
 
 ## Gemeinschaftliche Governance
 
-Wesentliche Änderungen — an der Lizenzierung, an der Monetarisierung, an diesen Bedingungen oder daran, wie die
-Plattform verwaltet wird — durchlaufen den [Governance-Prozess](/constitution): Vorschläge werden
+Wesentliche Änderungen (an der Lizenzierung, an der Monetarisierung, an diesen Bedingungen oder daran, wie die
+Plattform verwaltet wird) durchlaufen den [Governance-Prozess](/constitution): Vorschläge werden
 veröffentlicht, diskutiert und [abgestimmt](/vote), und die Entscheidungen sind öffentlich.
 
 Das ist der Mechanismus hinter den Versprechen oben. Eine Zusage, die eine einzelne Person still zurücknehmen
@@ -212,7 +212,7 @@ jemanden treffen.** Nutzen Sie Ihr Urteilsvermögen, treffen Sie sich beim erste
 und sagen Sie jemandem, wohin Sie gehen. Soweit gesetzlich zulässig, haftet Compass nicht für mittelbare Schäden
 oder Folgeschäden aus Ihrer Nutzung der Plattform.
 
-Nichts hiervon schränkt Rechte ein, die vertraglich nicht eingeschränkt werden können — einschließlich Ihrer
+Nichts hiervon schränkt Rechte ein, die vertraglich nicht eingeschränkt werden können, einschließlich Ihrer
 Rechte nach der DSGVO, die in der [Datenschutzrichtlinie](/privacy) dargestellt sind.
 
 ## Nutzung beenden
@@ -227,11 +227,11 @@ beschrieben.
 
 Diese Bedingungen liegen wie der Rest der Website im
 [Repository](https://github.com/CompassConnections/Compass/blob/main/web/public/md/terms.md). Jede Änderung ist
-also ein öffentlicher Commit mit Datum und Diff — Sie können genau nachlesen, was sich wann geändert hat.
+also ein öffentlicher Commit mit Datum und Diff. Sie können genau nachlesen, was sich wann geändert hat.
 Wesentliche Änderungen durchlaufen die Governance und werden unter [/news](/news) angekündigt. Wenn Sie Compass
 nach einer Änderung weiter nutzen, akzeptieren Sie die aktualisierten Bedingungen.
 
 ## Kontakt
 
 Fragen zu diesen Bedingungen: [hello@compassmeet.com](mailto:hello@compassmeet.com) oder
-[/contact](/contact). Für Sicherheitslücken gibt es einen eigenen Weg — siehe [/security](/security).
+[/contact](/contact). Für Sicherheitslücken gibt es einen eigenen Weg, siehe [/security](/security).

@@ -17,6 +17,7 @@ import {useT} from 'web/lib/locale'
 import {withTracking} from 'web/lib/service/analytics'
 import {cn} from 'web/lib/util/cn'
 import {startSignup} from 'web/lib/util/signup'
+import {isNativeMobile} from 'web/lib/util/webview'
 import {isNativeApp} from 'web/lib/util/webview'
 
 import SiteLogo from '../site-logo'
@@ -244,11 +245,11 @@ export default function Sidebar(props: {
             currentPage={currentPage}
           />
         )}
-        {user === null && (
+        {/* Signed out, in the native app only. On the web the footer has the language picker, and
+            here it sat under the Next.js dev badge and repeated it. The app has no footer. */}
+        {user === null && isNativeMobile() && (
           <LanguagePicker
-            className={
-              'w-fit mx-3 mt-2 pr-12 mb-2 bg-transparent border-fg-inverse/20 text-fg-inverse'
-            }
+            className={'w-fit mx-3 mt-2 mb-2 bg-transparent border-fg-inverse/20 text-fg-inverse'}
           />
         )}
       </div>

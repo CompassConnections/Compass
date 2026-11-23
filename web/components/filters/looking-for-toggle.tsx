@@ -28,7 +28,7 @@ export function LookingForToggle(props: {
       <label
         className={cn(
           'group relative flex w-full cursor-pointer select-none items-center justify-between gap-2 rounded-field border px-3.5 py-2.5 text-small transition-all duration-150',
-          'focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-1 focus-within:ring-offset-surface',
+          'has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-1 has-focus-visible:ring-offset-surface',
           checked
             ? 'border-primary bg-primary/10 text-accent-fg'
             : 'border-line bg-surface text-fg-muted hover:border-accent hover:text-accent-fg',

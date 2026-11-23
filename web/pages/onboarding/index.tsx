@@ -5,6 +5,7 @@ import {useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {HouseRulesList} from 'web/components/house-rules'
 import {Col} from 'web/components/layout/col'
+import {screenTitle} from 'web/components/widgets/headings'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {linkClass} from 'web/components/widgets/site-link'
 import {StepProgress} from 'web/components/widgets/step-progress'
@@ -94,7 +95,7 @@ function OnboardingScreen({
       {welcomeTitle && (
         <p className="mb-2 text-body sm:text-lead font-semibold text-accent-fg">{welcomeTitle}</p>
       )}
-      <h1 className="font-bold tracking-tight text-balance mb-5 text-headline text-fg">{title}</h1>
+      <h1 className={cn(screenTitle, 'mb-5')}>{title}</h1>
 
       <div className="text-body sm:text-lead/7 text-fg-muted leading-relaxed space-y-4">
         {content}
@@ -240,7 +241,7 @@ function Step3CompatibilityInspect({
           'Your profiles add the rest: children, distance, languages, lifestyle. On any profile you can open the breakdown and see, row by row, where you agree. The formula is open source, so you can read it and propose changes.',
         )}{' '}
         <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
-          {t('onboarding.step3.link', 'How the score is computed →')}
+          {t('onboarding.step3.link', 'How the score is computed')}
         </Link>
       </p>
     </>

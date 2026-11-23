@@ -10,8 +10,8 @@ You can open the breakdown on any profile to see how you both compare.
 
 ## What the evidence says
 
-The evidence is very thin since the gold standard of studies — randomly matching people and measuring how they get
-along — is hard to implement ethically (you can't set people up and force them to date long-term). And, unfortunately, the ones who deployed matching algorithms at scale (mainstream dating apps running on ads and subscriptions) have financial incentives not to make their algorithms work, let alone to publish their data on whether they work. Let's look at what's been done and
+The evidence is very thin since the gold standard of studies, randomly matching people and measuring how they get
+along, is hard to implement ethically (you can't set people up and force them to date long-term). And, unfortunately, the ones who deployed matching algorithms at scale (mainstream dating apps running on ads and subscriptions) have financial incentives not to make their algorithms work, let alone to publish their data on whether they work. Let's look at what's been done and
 what we take from it.
 
 - **Attraction after a speed date** ([Joel, Eastwick & Finkel, 2017](https://journals.sagepub.com/doi/10.1177/0956797617714580)). Participants filled a
@@ -95,12 +95,12 @@ the score is helpful for the following reasons:
 
 When one of them applies, the pair gets no score at all:
 
-- **Gender** — you are not each other's preferred gender.
-- **Kind of connection** — one of you is only looking for friendship and the other only for a
+- **Gender**: you are not each other's preferred gender.
+- **Kind of connection**: one of you is only looking for friendship and the other only for a
   relationship.
-- **Relationship style** — one of you is strictly monogamous while
+- **Relationship style**: one of you is strictly monogamous while
   the other is strictly polyamorous or open.
-- **Children** — you both want a relationship and gave opposite answers about wanting children (more
+- **Children**: you both want a relationship and gave opposite answers about wanting children (more
   than two steps apart on the five-point scale). Neighbouring answers are a difference of degree and
   count below instead.
 
@@ -108,40 +108,40 @@ When one of them applies, the pair gets no score at all:
 
 We compare your two profiles across different fields, each producing a number between 0 and 1, plus a weight that measures how important it is.
 
-- **Prompt answers** — weight up to 8, growing with shared answers. For every question you both answered: your answer,
+- **Prompt answers**: weight up to 8, growing with shared answers. For every question you both answered: your answer,
   the answers you would accept, and how much it matters to you, in both directions. The weight starts at 0 and reaches
   its maximum at 100 shared answers.
-- **Age range** — weight 3. Full marks inside each other's stated range. Outside it: half marks for 1–2 years, a fifth
+- **Age range**: weight 3. Full marks inside each other's stated range. Outside it: half marks for 1–2 years, a fifth
   for 3–5, almost nothing beyond. The worse direction counts.
-- **Wanting children** — weight 3. Same answer → 1, one step apart → 0.85, two steps → 0.6. Only when you both want a
+- **Wanting children**: weight 3. Same answer → 1, one step apart → 0.85, two steps → 0.6. Only when you both want a
   relationship.
-- **Distance** — weight 3. Full marks within 25 miles, then a gentle slide that never goes below 0.6 — unless one of you
+- **Distance**: weight 3. Full marks within 25 miles, then a gentle slide that never goes below 0.6, unless one of you
   set a maximum distance: past it the row drops progressively to almost nothing at two and a half times the cap.
-- **Relationship status** — weight 2. One of you single and the other married or in a long-term relationship, with
+- **Relationship status**: weight 2. One of you single and the other married or in a long-term relationship, with
   neither open or polyamorous → 0.1. Only when you both want a relationship.
-- **Shared language** — weight 2. At least one language in common → 1, none → 0.1.
-- **Shared interests, causes and work** — weight 2. Compared across all three lists by name, so "effective altruism"
+- **Shared language**: weight 2. At least one language in common → 1, none → 0.1.
+- **Shared interests, causes and work**: weight 2. Compared across all three lists by name, so "effective altruism"
   counts whether you filed it as an interest or a cause. More overlap, higher score; nothing shared → 0.5.
-- **Diet** — weight 2 if either of you is vegan or vegetarian, else 0.5. Vegan with vegan, or vegetarian with
+- **Diet**: weight 2 if either of you is vegan or vegetarian, else 0.5. Vegan with vegan, or vegetarian with
   vegetarian → 1; vegan with vegetarian → 0.9; plant-based with pescetarian → 0.6; plant-based with omnivore → 0.3. Two
   omnivores earn little from it (0.8).
-- **Religion** — weight 1.5. Something in common → 1, nothing → 0.4.
-- **Politics** — weight 1.5. Something in common → 1, nothing → 0.4.
-- **Relationship style** — weight 1. Identical answers → 1, overlapping → 0.8. Only when you both want a relationship.
-- **Cannabis**, **psychedelics** — weight 1 each. Your stated preference about a partner's use, against their actual
+- **Religion**: weight 1.5. Something in common → 1, nothing → 0.4.
+- **Politics**: weight 1.5. Something in common → 1, nothing → 0.4.
+- **Relationship style**: weight 1. Identical answers → 1, overlapping → 0.8. Only when you both want a relationship.
+- **Cannabis**, **psychedelics**: weight 1 each. Your stated preference about a partner's use, against their actual
   use: "prefer they don't" with a regular user → 0.1, "prefer they use" with a never → 0.3, and so on. The worse
   direction counts.
-- **Big Five personality** — weight 1. 1 minus the average difference across the five traits.
-- **Smoking** — weight 0.5. Same → 1, different → 0.5.
-- **Drinking** — weight 0.5. Closer monthly counts score higher; 20 or more drinks apart → 0.4.
-- **Exercise** — weight 0.5. Same frequency → 1, one bucket apart → 0.8, two → 0.5.
-- **Education** — weight 0.5. Within one level → 1, two apart → 0.8, further → 0.6.
+- **Big Five personality**: weight 1. 1 minus the average difference across the five traits.
+- **Smoking**: weight 0.5. Same → 1, different → 0.5.
+- **Drinking**: weight 0.5. Closer monthly counts score higher; 20 or more drinks apart → 0.4.
+- **Exercise**: weight 0.5. Same frequency → 1, one bucket apart → 0.8, two → 0.5.
+- **Education**: weight 0.5. Within one level → 1, two apart → 0.8, further → 0.6.
 
 ## How the rows combine
 
 The score is a **weighted geometric mean** of the rows. In plain words: multiply the rows together,
 each raised to its share of the total weight. Unlike an average, one very low row on something that
-matters pulls the whole number down rather than being cancelled by a dozen good ones — which is what
+matters pulls the whole number down rather than being cancelled by a dozen good ones, which is what
 a dealbreaker-lite should do. No row can go below 0.05, so a single bad row never zeroes the score
 on its own.
 
@@ -164,7 +164,7 @@ it means filling in your profile or answering prompts moves you up. The number y
 
 Ethnicity and height are not scored since members can't currently set a preference about them on Compass. MBTI is skipped because its validity is weak and the Big Five
 covers the ground. Neurotype, sexual orientation (your gender preference already carries the
-match), where you grew up, and all free text — bio, keywords, occupation — are not scored either.
+match), where you grew up, and all free text (bio, keywords, occupation) are not scored either.
 
 ## What can we improve?
 

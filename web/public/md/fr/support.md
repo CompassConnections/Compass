@@ -1,11 +1,11 @@
 # Soutenir Compass
 
 Compass est et restera toujours **gratuit, sans publicité et appartenant à la communauté**.
-Votre contribution aide directement à couvrir l’hébergement, le développement et la croissance de la communauté — garantissant que Compass continue de prospérer en tant que cadeau pour tous.
+Votre contribution aide directement à couvrir l’hébergement, le développement et la croissance de la communauté, garantissant que Compass continue de prospérer en tant que cadeau pour tous.
 
 ## Moyens de contribuer financièrement
 
-- [Open Collective](https://opencollective.com/compass-connection) — ou [directement depuis Compass](/donate)
+- [Open Collective](https://opencollective.com/compass-connection), ou [directement depuis Compass](/donate)
 - [Liberapay](https://liberapay.com/CompassConnections)
 - [Ko-fi](https://ko-fi.com/compassconnections)
 - [GitHub Sponsors](https://github.com/sponsors/CompassConnections) – nécessite un compte GitHub
@@ -27,7 +27,7 @@ Les dons ne sont pas la seule manière d’aider. Vous pouvez aussi :
 - Faire connaître Compass à des communautés réfléchies
 - Aider au design, à la modération ou aux traductions
 
-Aucune contribution n’est trop petite — qu’il s’agisse de changer une couleur, redimensionner un bouton, ajuster une police ou améliorer un texte. Les contributions plus importantes, comme ajouter de nouveaux champs de profil, créer des modules ou améliorer l’intégration des utilisateurs, sont également les bienvenues. L’objectif est d’améliorer la plateforme pas à pas, et chaque amélioration compte. Si vous voyez quelque chose qui pourrait être plus clair, fluide ou engageant, **n’hésitez pas à intervenir** !
+Aucune contribution n’est trop petite, qu’il s’agisse de changer une couleur, redimensionner un bouton, ajuster une police ou améliorer un texte. Les contributions plus importantes, comme ajouter de nouveaux champs de profil, créer des modules ou améliorer l’intégration des utilisateurs, sont également les bienvenues. L’objectif est d’améliorer la plateforme pas à pas, et chaque amélioration compte. Si vous voyez quelque chose qui pourrait être plus clair, fluide ou engageant, **n’hésitez pas à intervenir** !
 
 La liste complète et officielle des tâches est disponible [ici sur ClickUp](https://sharing.clickup.com/90181043445/l/h/6-901810339879-1/bbfd32f4f4bf64b). Si vous travaillez sur une tâche, assignez-la simplement à vous-même et passez son statut à « en cours ». S’il existe également un ticket GitHub pour cette tâche, assignez-le vous aussi.
 
@@ -39,4 +39,4 @@ Pour obtenir un accès d’édition au workspace ClickUp, un administrateur doit
 - Créer un ticket sur [GitHub](https://github.com/CompassConnections/Compass/issues)
 
 **Merci de faire partie de cette mission.**
-Ensemble, nous construisons une plateforme de connexion humaine significative — qui ne sera jamais capturée par le profit ou la publicité.
+Ensemble, nous construisons une plateforme de connexion humaine significative, qui ne sera jamais capturée par le profit ou la publicité.

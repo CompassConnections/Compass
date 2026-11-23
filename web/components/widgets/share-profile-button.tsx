@@ -62,7 +62,7 @@ export const ShareProfileButton = (props: {
         title: t('share_profile.share.title', 'A profile worth seeing on Compass'),
         text: t(
           'share_profile.share.text',
-          'Thought you might want to see this profile on Compass — a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.',
+          'Thought you might want to see this profile on Compass, a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.',
         ),
       }}
     >

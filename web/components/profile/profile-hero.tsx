@@ -204,7 +204,11 @@ export default function ProfileHero(props: {
       )}
       {/* Who sees this profile, on your own page; and on someone else's, where approvals stand
           between the two of you (docs/profile-visibility.md). */}
-      {currentUser && isCurrentUser && !locked && <OwnVisibilityNotice profile={profile} />}
+      {/* Not while the profile is paused: "visible to everyone" directly above "no one else can
+          access it" is a contradiction, and the paused notice is the one that is true. */}
+      {currentUser && isCurrentUser && !locked && !profile.disabled && (
+        <OwnVisibilityNotice profile={profile} />
+      )}
       {currentUser && !isCurrentUser && !locked && !simpleView && (
         <ProfileAccessBar user={user} profile={profile} />
       )}

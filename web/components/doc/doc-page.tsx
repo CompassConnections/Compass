@@ -1,6 +1,7 @@
 'use client'
 
 import {useEffect, useRef, useState} from 'react'
+import {pageTitle} from 'web/components/widgets/headings'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {eyebrow} from 'web/components/widgets/surface'
 import {MarkdownDoc} from 'web/lib/markdown-doc'
@@ -22,12 +23,9 @@ import {cn} from 'web/lib/util/cn'
  */
 export function DocPage({
   doc,
-  label,
   meta,
 }: {
   doc: MarkdownDoc
-  /** Small caps line above the title — "Legal", "Governance". */
-  label: string
   /** Optional line under the title, e.g. the effective date. */
   meta?: string
 }) {
@@ -60,10 +58,7 @@ export function DocPage({
     <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
       {/* ── Header ── */}
       <div className="mb-10">
-        <p className={cn(eyebrow, 'text-accent-fg mb-4')}>{label}</p>
-        <h1 className="text-page-title text-fg tracking-tight leading-[1.08] mb-4 max-w-3xl text-balance">
-          {doc.title}
-        </h1>
+        <h1 className={cn(pageTitle, 'mb-4 max-w-3xl')}>{doc.title}</h1>
         {meta && <p className="mb-5 text-small text-fg-subtle">{meta}</p>}
         {doc.lede && (
           <MarkdownBody className="max-w-2xl text-lead/7! text-fg-muted">{doc.lede}</MarkdownBody>

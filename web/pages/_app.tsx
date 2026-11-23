@@ -114,6 +114,13 @@ function MyApp(props: AppProps<PageProps>) {
   useEffect(printBuildInfo, [])
   useHasLoaded()
   useFontPreferenceManager()
+
+  // Dialogs, menus and toasts render outside the app root (see the note beside the old
+  // `headlessui-portal-root` below), so the logo font variable has to be on an element they are
+  // inside of too.
+  useEffect(() => {
+    document.body.classList.add(logoFont.variable)
+  }, [])
   const router = useRouter()
 
   const [locale, setLocaleState] = useState<string>(getLocale())
@@ -372,9 +379,12 @@ function MyApp(props: AppProps<PageProps>) {
               </ErrorBoundary>
             </I18nContext.Provider>
             {/* Workaround for https://github.com/tailwindlabs/headlessui/discussions/666, to allow font CSS variable */}
-            <div id="headlessui-portal-root">
-              <div />
-            </div>
+            {/* The portal root itself now lives in `_document.tsx`, directly under <body>. It used to
+                be a div here, inside the app root. Headless UI freezes the app root (`inert`) when a
+                dialog opens from inside another dialog, and with the portal root in there the inner
+                dialog was frozen with it: a confirmation over the saved-searches modal could be seen
+                and not clicked. The font variable this div existed for is put on <body> instead, in
+                the effect above. */}
           </div>
         </LiveRegionProvider>
       </PostHogProvider>

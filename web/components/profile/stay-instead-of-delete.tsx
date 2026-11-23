@@ -48,7 +48,7 @@ export function StayInsteadOfDelete() {
       <div className="text-fg-muted text-small">
         {t(
           'delete_survey.stay.intro',
-          'Compass keeps growing, and keeping your account costs you nothing — no fees, and you can turn every email off in Settings.',
+          'Compass keeps growing, and keeping your account costs you nothing: no fees, and you can turn every email off in Settings.',
         )}
       </div>
 

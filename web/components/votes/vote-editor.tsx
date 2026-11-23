@@ -79,7 +79,7 @@ export function VoteEditor(props: {vote: Vote; onDone: () => void; onSaved: () =
       <p className="text-caption text-fg-subtle">
         {t(
           'vote.edit.history_hint',
-          'The current version stays visible to everyone under "(edited)" after you save — voters can always check what changed.',
+          'The current version stays visible to everyone under "(edited)" after you save: voters can always check what changed.',
         )}
       </p>
       <Row className="items-center justify-end gap-3 flex-wrap">

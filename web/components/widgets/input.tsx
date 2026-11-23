@@ -1,6 +1,7 @@
 import {Search, X} from 'lucide-react'
 import {ComponentPropsWithoutRef, forwardRef, Ref, useState} from 'react'
 import {Row} from 'web/components/layout/row'
+import {fieldBox, fieldFocusWithin} from 'web/components/widgets/form-field'
 import {cn} from 'web/lib/util/cn'
 
 /** Text input. Wraps html `<input>` */
@@ -20,9 +21,13 @@ export const Input = forwardRef(
     // nowhere. The ring is the only thing telling you which of forty fields you are typing into.
     // `cn`, so a caller's `h-10`, `w-64` or `shadow-md` replaces the default instead of fighting it.
     const rowClassName = cn(
-      'text-fg bg-surface h-12 rounded-control border border-line px-4 items-center gap-2',
-      'transition-all duration-150 hover:border-accent',
-      'focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/25',
+      // The shared field look (`form-field.ts`), at the single-line height.
+      fieldBox,
+      fieldFocusWithin,
+      'h-12 px-4 items-center gap-2',
+      // A search field is a pill, everywhere: it is a control that filters what is on screen, like
+      // the buttons beside it, not an answer in a form. Set here so no caller has to remember.
+      searchIcon && 'rounded-control px-5',
       className,
     )
 
@@ -53,7 +58,7 @@ export const Input = forwardRef(
           // `fg-subtle` (ink-500) is the same muted tone every secondary label uses, a step quieter than the
           // `ink-700` a real answer is typed in. Deliberately not the accent: gold here would make
           // an empty field read as a filled or active one.
-          'w-full bg-surface placeholder:text-fg-subtle invalid:border-danger invalid:text-danger-fg  invalid:placeholder-danger-fg focus:outline-hidden focus:ring-0 disabled:cursor-not-allowed md:text-small [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-outer-spin-button]:m-0',
+          'w-full bg-surface placeholder:text-fg-subtle invalid:border-danger invalid:text-danger-fg  invalid:placeholder-danger-fg focus:outline-hidden focus:ring-0 disabled:cursor-not-allowed text-body [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-outer-spin-button]:m-0',
           // Firefox ignores the -webkit- spin-button rules above and draws its own pair of arrows
           // inside the field, which on a narrow numeric input (a year, a height) takes a third of
           // the box. `appearance: textfield` is the half of the trick that it does listen to.

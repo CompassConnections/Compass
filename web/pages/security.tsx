@@ -4,7 +4,9 @@ import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
+import {screenTitle} from 'web/components/widgets/headings'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export default function SecurityPage() {
   const t = useT()
@@ -22,7 +24,7 @@ export default function SecurityPage() {
         url={`/security`}
       />
       <Col className="max-w-3xl w-full mx-auto gap-6 custom-link mb-4">
-        <h1 className="text-headline font-semibold">{t('security.title', 'Security')}</h1>
+        <h1 className={cn(screenTitle)}>{t('security.title', 'Security')}</h1>
         {/* `/security` is where members guess "safety" lives, so the cross-link goes above the fold
             rather than in a footer — this page is for vulnerability reports and is no use to someone
             worried about the person they are talking to. */}

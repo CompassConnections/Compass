@@ -537,14 +537,14 @@ const swaggerDocument: OpenAPIV3.Document = {
   info: {
     title: 'Compass API' + (IS_DEV ? ' (dev)' : ''),
     description: `
-Compass is a free, open-source platform to help people form deep, meaningful, and lasting connections — whether platonic, romantic, or collaborative. Our API provides programmatic access to core platform features including user profiles, messaging, compatibility scoring, and community features.
+Compass is a free, open-source platform to help people form deep, meaningful, and lasting connections, whether platonic, romantic, or collaborative. Our API provides programmatic access to core platform features including user profiles, messaging, compatibility scoring, and community features.
 
 ## Access Tiers
 
-### Tier 1 — Public Access (no authentication required)
+### Tier 1: Public Access (no authentication required)
 Some endpoints are publicly accessible without authentication, such as events and server health. These are marked as **public** in the endpoint documentation.
 
-### Tier 2 — User Access (Firebase authentication required)
+### Tier 2: User Access (Firebase authentication required)
 Most endpoints require a valid Firebase JWT token. This gives you access to your own user data, profile, messages, and all interactive features.
 ${IS_LOCAL ? accessInfo : ''}
 
@@ -570,11 +570,11 @@ All API responses follow a consistent error format:
 
 Common HTTP status codes:
 - \`200\` Success
-- \`400\` Bad Request — invalid or missing input
-- \`401\` Unauthorized — missing or expired token
-- \`403\` Forbidden — valid token but insufficient permissions
-- \`404\` Not Found — resource does not exist
-- \`429\` Too Many Requests — rate limit exceeded
+- \`400\` Bad Request: invalid or missing input
+- \`401\` Unauthorized: missing or expired token
+- \`403\` Forbidden: valid token but insufficient permissions
+- \`404\` Not Found: resource does not exist
+- \`429\` Too Many Requests: rate limit exceeded
 - \`500\` Internal Server Error
 
 ## Open Source

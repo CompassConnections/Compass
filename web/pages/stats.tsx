@@ -24,6 +24,7 @@ import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import ChartMembers from 'web/components/widgets/charts'
 import {MIN_COUNTRIES} from 'web/components/widgets/country-spread'
+import {pageTitle} from 'web/components/widgets/headings'
 import {Reveal} from 'web/components/widgets/reveal'
 import {DistributionCard} from 'web/components/widgets/stat-distribution'
 import {
@@ -148,7 +149,7 @@ function ChartCard() {
           <ArrowTrendingUpIcon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
         </div>
         <div>
-          <h2 className="text-small font-bold leading-tight text-fg">
+          <h2 className="text-small leading-tight text-fg">
             {t('stats.chart.title', 'Member Growth')}
           </h2>
           <p className="text-caption text-fg-subtle">
@@ -457,9 +458,7 @@ export default function Stats() {
       <div className="mx-auto max-w-6xl px-5 pb-24 pt-12 sm:px-8">
         {/* ── Page header ── */}
         <div className="mb-10">
-          <h1 className="mb-4 text-page-title font-black leading-[1.08] tracking-tight text-fg">
-            {t('stats.title', 'Growth & Stats')}
-          </h1>
+          <h1 className={cn(pageTitle, 'mb-4')}>{t('stats.title', 'Growth & Stats')}</h1>
           <p className="max-w-2xl text-lead leading-relaxed text-fg-muted">
             {t('stats.subtitle', "Here's exactly who we are and how we're growing.")}
           </p>

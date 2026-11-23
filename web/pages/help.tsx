@@ -11,6 +11,7 @@ import {ComponentType, SVGProps, useEffect, useRef, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
+import {pageTitle} from 'web/components/widgets/headings'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {eyebrow, IconChip, surface, surfaceHover} from 'web/components/widgets/surface'
 import {useT} from 'web/lib/locale'
@@ -52,10 +53,7 @@ export default function HelpPage() {
       <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
         {/* ── Header ── */}
         <div className="mb-10">
-          <p className={cn(eyebrow, 'text-accent-fg mb-4')}>{t('help.eyebrow', 'Help center')}</p>
-          <h1 className="text-page-title text-fg tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
-            {t('help.title', 'How can we help?')}
-          </h1>
+          <h1 className={cn(pageTitle, 'mb-5 max-w-3xl')}>{t('help.title', 'How can we help?')}</h1>
           <p className="max-w-2xl text-lead leading-relaxed text-fg-muted">
             {t(
               'help.intro',
@@ -419,7 +417,7 @@ function ReportProblem() {
       className={cn(surface, 'mt-16 scroll-mt-24 grid gap-8 p-7 sm:p-9 md:grid-cols-2')}
     >
       <div>
-        <h2 className="font-heading mt-0 mb-3 text-title font-bold leading-tight tracking-tight text-fg">
+        <h2 className="font-heading mt-0 mb-3 text-title leading-tight tracking-tight text-fg">
           {t('help.report.title', 'Something not working?')}
         </h2>
         <MarkdownBody className="text-fg!">
@@ -457,14 +455,10 @@ function StillNeedHelp() {
 
   return (
     <div className="relative mt-14 overflow-hidden rounded-media bg-surface-inverse px-7 py-10 sm:px-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -top-24 size-90 rounded-full bg-accent/20 blur-3xl"
-      />
       <div className="relative">
         <div className="flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
           <div className="max-w-lg">
-            <h2 className="font-heading mt-0 mb-3 text-headline font-bold leading-tight tracking-tight text-fg-inverse text-balance">
+            <h2 className="font-heading mt-0 mb-3 text-headline leading-tight tracking-tight text-fg-inverse text-balance">
               {t('help.contact.title', 'Still need help?')}
             </h2>
             <p className="text-body leading-relaxed text-fg-inverse/75">

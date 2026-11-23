@@ -47,7 +47,7 @@ export const OG_CARD = {
   type: 'image/jpeg',
   width: '1200',
   height: '630',
-  alt: "Compass — Don't Swipe. Search. Find your people based on your values and interests.",
+  alt: "Compass: Don't Swipe. Search. Find your people based on your values and interests.",
 } as const
 
 // console.log('IS_LOCAL_ANDROID', IS_LOCAL_ANDROID)

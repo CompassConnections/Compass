@@ -275,7 +275,7 @@ export async function assertAcceptableOpener(
     // Same code as the conversation limit, so the client shows the "on hold, being reviewed"
     // explanation rather than a bare refusal; most people who trip either are genuine.
     throw APIErrors.forbidden(
-      `This first message is nearly the same as one you already sent to someone else, so your account is temporarily on hold. We do this automatically to protect our members from bulk messaging. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine — nothing you've written is lost.`,
+      `This first message is nearly the same as one you already sent to someone else, so your account is temporarily on hold. We do this automatically to protect our members from bulk messaging. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine. Nothing you've written is lost.`,
       {
         context: AUTO_BAN_UNDER_REVIEW_CODE,
         resolution: 'Contact us at /contact if you want to tell us about your account.',
@@ -351,7 +351,7 @@ async function reviewWithModel(
   // A hold. Deliberately not saying what gave it away: naming the signal teaches the next account
   // to avoid it. The copy is the same provisional one the other automatic holds use.
   throw APIErrors.forbidden(
-    `Your first message was flagged by our automatic checks, so your account is temporarily on hold. We do this to protect our members from scams and bulk messaging. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine — nothing you've written is lost.`,
+    `Your first message was flagged by our automatic checks, so your account is temporarily on hold. We do this to protect our members from scams and bulk messaging. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine. Nothing you've written is lost.`,
     {
       context: AUTO_BAN_UNDER_REVIEW_CODE,
       resolution: 'Contact us at /contact if you want to tell us about your account.',

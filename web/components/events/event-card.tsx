@@ -1,7 +1,9 @@
 import {HOUR_MS} from 'common/util/time'
 import dayjs from 'dayjs'
 import Link from 'next/link'
+import {useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
+import {ConfirmModal} from 'web/components/widgets/confirm-modal'
 import {Event} from 'web/hooks/use-events'
 import {useUser} from 'web/hooks/use-user'
 import {useLocale, useT} from 'web/lib/locale'
@@ -19,6 +21,7 @@ export function EventCard(props: {
   className?: string
 }) {
   const {event, onRsvp, onCancelRsvp, onCancelEvent, onEdit, className} = props
+  const [confirmingCancel, setConfirmingCancel] = useState(false)
   const user = useUser()
   const t = useT()
   const {locale} = useLocale()
@@ -57,7 +60,7 @@ export function EventCard(props: {
     timeAgo = t('events.started', 'Started {time}', {time: timeAgo})
 
   return (
-    <div className={cn('bg-surface border-line rounded-field border p-4 shadow-xs', className)}>
+    <div className={cn('bg-surface border-line rounded-field border p-4 ', className)}>
       {/* Header */}
       <div className="mb-3">
         <h3 className="text-lead font-semibold mt-0">{event.title}</h3>
@@ -252,18 +255,7 @@ export function EventCard(props: {
       {user && isCreator && event.status === 'active' && (
         <div className="mt-3 pt-3 border-t border-line flex gap-2">
           <button
-            onClick={() => {
-              if (
-                confirm(
-                  t(
-                    'events.cancel_event_confirmation',
-                    'Are you sure you want to cancel this event? This action cannot be undone.',
-                  ),
-                )
-              ) {
-                onCancelEvent?.(event.id)
-              }
-            }}
+            onClick={() => setConfirmingCancel(true)}
             className="text-danger-fg hover:text-danger-fg text-small font-medium"
           >
             {t('events.cancel_event', 'Cancel Event')}
@@ -274,6 +266,21 @@ export function EventCard(props: {
           >
             {t('events.edit_event', 'Edit Event')}
           </button>
+          <ConfirmModal
+            open={confirmingCancel}
+            setOpen={setConfirmingCancel}
+            title={t('events.cancel.title', 'Cancel this event?')}
+            confirmLabel={t('events.cancel_event', 'Cancel Event')}
+            // "Cancel" would be ambiguous here: it is also the name of the action being confirmed.
+            cancelLabel={t('events.cancel.keep', 'Keep event')}
+            tone="danger"
+            onConfirm={() => onCancelEvent?.(event.id)}
+          >
+            {t(
+              'events.cancel.description',
+              'People who said they are going will see it as cancelled. This cannot be undone.',
+            )}
+          </ConfirmModal>
         </div>
       )}
 

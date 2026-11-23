@@ -40,7 +40,7 @@ export const MentionList = forwardRef((props: SuggestionProps<DisplayUser>, ref)
   }))
 
   return (
-    <div className="w-42 bg-surface ring-line absolute z-10 overflow-x-hidden rounded-field py-1 shadow-lg ring-1 focus:outline-hidden">
+    <div className="w-42 bg-surface ring-line absolute z-10 overflow-x-hidden rounded-field py-1 shadow-overlay ring-1 focus:outline-hidden">
       {!users.length ? (
         <span className="m-1 whitespace-nowrap">No results...</span>
       ) : (

@@ -88,7 +88,7 @@ export const Search = forwardRef<
   const openFiltersModal = parentOpenFiltersModal ?? internalOpenFiltersModal
   const setOpenFiltersModal = parentSetOpenFiltersModal ?? setInternalOpenFiltersModal
 
-  const sortSelectRef = useRef<HTMLSelectElement>(null)
+  const sortSelectRef = useRef<HTMLButtonElement>(null)
 
   const t = useT()
 
@@ -105,12 +105,9 @@ export const Search = forwardRef<
       setTimeout(() => {
         if (sortSelectRef.current) {
           sortSelectRef.current.focus()
-          // Try multiple approaches to open the dropdown
+          // A click on the button opens the list. (A native select needed three different events
+          // tried in turn, and still did not open in every browser.)
           sortSelectRef.current.click()
-          const event = new MouseEvent('mousedown', {bubbles: true})
-          sortSelectRef.current.dispatchEvent(event)
-          const event2 = new MouseEvent('click', {bubbles: true})
-          sortSelectRef.current.dispatchEvent(event2)
         }
       }, 1000)
     }
@@ -178,7 +175,7 @@ export const Search = forwardRef<
           ref={ref}
           value={keywordInput}
           placeholder={placeholder}
-          className="w-full max-w-md h-14! rounded-full! px-5! text-body shadow-md"
+          className="w-full max-w-md"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             setKeywordInput(e.target.value)
           }}
@@ -187,10 +184,12 @@ export const Search = forwardRef<
 
         <Row className="gap-1.5 shrink-0 items-center">
           <Button
-            color="ghost"
+            // `quiet`, like every other control in this row: same hairline, same label colour.
+            color="quiet"
             size="sm"
             className={cn(
-              'h-10! rounded-full! border border-line',
+              // The whole toolbar is one height (48px), the search field included.
+              'min-h-12',
               highlightFilters && 'border-accent ring-2 ring-focus bg-accent-soft text-accent-fg',
             )}
             onClick={handleOpenFilters}
@@ -217,11 +216,12 @@ export const Search = forwardRef<
             updateDisplayOptions={updateDisplayOptions}
           />
           <Select
-            ref={sortSelectRef}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-              if (isOrderBy(e.target.value)) {
+            buttonRef={sortSelectRef}
+            size="sm"
+            onChange={(value) => {
+              if (isOrderBy(value)) {
                 updateFilter({
-                  orderBy: e.target.value,
+                  orderBy: value,
                 })
               }
             }}
@@ -234,16 +234,17 @@ export const Search = forwardRef<
             className={cn(
               // text-sm, not text-xs: this sits in a row of `sm`-size buttons, and being the lone
               // smaller control made it read as secondary to them.
-              'h-10! w-auto rounded-full! border-line! bg-transparent! shadow-none! text-small',
+              'h-12',
               highlightSort && 'border-accent ring-2 ring-focus',
             )}
-          >
-            <option value="created_time">{t('common.new', 'New')}</option>
-            {youProfile && (
-              <option value="compatibility_score">{t('common.compatible', 'Compatible')}</option>
-            )}
-            <option value="last_online_time">{t('common.active', 'Active')}</option>
-          </Select>
+            options={[
+              {value: 'created_time', label: t('common.new', 'New')},
+              ...(youProfile
+                ? [{value: 'compatibility_score', label: t('common.compatible', 'Compatible')}]
+                : []),
+              {value: 'last_online_time', label: t('common.active', 'Active')},
+            ]}
+          />
         </Row>
       </Row>
       <RightModal

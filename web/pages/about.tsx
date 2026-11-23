@@ -37,7 +37,6 @@ import {FaAndroid, FaApple} from 'react-icons/fa'
 import {StatBand} from 'web/components/about/platform-stats'
 import {RepoActivity} from 'web/components/about/repo-activity'
 import {AlertDemo} from 'web/components/about/search-alert-demo'
-import {SectionLabel} from 'web/components/about/section'
 import {VoteEvidence} from 'web/components/about/vote-evidence'
 import {buttonClass} from 'web/components/buttons/button'
 import {HouseRulesList} from 'web/components/house-rules'
@@ -48,6 +47,7 @@ import {
   TestimonialsTeaser,
   useHasTestimonials,
 } from 'web/components/testimonials/testimonials-teaser'
+import {pageTitle} from 'web/components/widgets/headings'
 import {Reveal} from 'web/components/widgets/reveal'
 import {ShareCompassButton} from 'web/components/widgets/share-compass-button'
 import {DistRow, labelFor} from 'web/components/widgets/stat-distribution'
@@ -216,10 +216,6 @@ function NotifySpotlight({title, text}: {title: string; text: string}) {
 
   return (
     <div className={cn(surface, 'relative overflow-hidden p-6 sm:p-10')}>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 size-130 rounded-full bg-accent/[0.07] blur-3xl"
-      />
       <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto] gap-10 md:gap-14 items-center">
         {/* The three steps are what close the gap: short copy centred against a ~580px device is what
             left the panel two-thirds empty. They give the column real height, so the row is balanced
@@ -269,7 +265,7 @@ function MissionStatement({title, text}: {title: string; text: string}) {
     <div
       className={cn(
         'relative overflow-hidden rounded-card p-8 sm:p-12',
-        'bg-linear-to-br from-accent-soft via-surface to-surface',
+        'bg-accent-soft',
         'dark:from-surface-inverse/25 dark:via-surface dark:to-surface',
         'ring-1 ring-accent/30',
       )}
@@ -286,7 +282,7 @@ function MissionStatement({title, text}: {title: string; text: string}) {
 // ─── Prose blocks ─────────────────────────────────────────────────────────────
 
 /**
- * The shape every new text-only section on this page uses: eyebrow label, heading, body, optional links.
+ * The shape every new text-only section on this page uses: icon, heading, body, optional links.
  *
  * The page had no vocabulary for prose — everything was a card with a fragment in it, which is why it
  * could show a ballot without explaining the machinery behind it, or state "detailed profiles" without ever
@@ -295,7 +291,6 @@ function MissionStatement({title, text}: {title: string; text: string}) {
  */
 function ProseBlock({
   icon,
-  label,
   title,
   children,
   links,
@@ -303,7 +298,6 @@ function ProseBlock({
   flip,
 }: {
   icon: IconType
-  label: string
   title: string
   children: ReactNode
   links?: {href: string; label: string; external?: boolean}[]
@@ -328,9 +322,10 @@ function ProseBlock({
       )}
     >
       <div className="min-w-0">
-        <div className="flex items-center gap-3 mb-4">
+        {/* The icon alone. An uppercase label used to sit beside it, above the heading, on every
+            block; the heading already says what the block is. */}
+        <div className="mb-4">
           <IconChip icon={icon} />
-          <p className={cn(eyebrow, 'text-accent-fg')}>{label}</p>
         </div>
         <h3 className="font-heading font-bold text-fg text-title leading-[1.2] tracking-tight mt-0 mb-4 max-w-2xl text-balance">
           {title}
@@ -596,7 +591,7 @@ function WhosHere() {
           href="/stats"
           className="mt-5 inline-flex w-fit items-center text-small font-semibold text-accent-fg transition-colors hover:text-accent-fg"
         >
-          {t('about.who.link', 'Every distribution out here →')}
+          {t('about.who.link', 'Every distribution out here')}
         </Link>
       </div>
       <dl className="mt-8 min-w-0 flex-1 divide-y divide-line lg:mt-0">
@@ -994,14 +989,6 @@ function ShareStrip() {
           block's width; a pair on opposing corners reads as the surface being lit, which is the whole
           job now that the background value is doing none of the work. Both are stronger in dark than
           the /20 they carried when the slab was near-black and any warmth on it showed. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-32 -right-20 size-110 rounded-full bg-accent/20 dark:bg-accent/30 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 -left-28 hidden size-95 rounded-full bg-accent/[0.14] blur-3xl dark:block"
-      />
       <div className="relative">
         <div className="flex items-center gap-2.5 mb-5">
           {}
@@ -1124,7 +1111,7 @@ export default function About() {
         'about.suggestions.text.v2',
         'Give suggestions or let us know you want to help through this form.',
       ),
-      buttonLabel: t('about.suggestions.button', 'Suggest Here →'),
+      buttonLabel: t('about.suggestions.button', 'Suggest Here'),
       buttonUrl: formLink,
       // buttonPrimary: true,
     },
@@ -1136,7 +1123,7 @@ export default function About() {
         'about.dev.text',
         'The full source code and instructions are available on GitHub. PRs welcome.',
       ),
-      buttonLabel: t('about.dev.button', 'View Code →'),
+      buttonLabel: t('about.dev.button', 'View Code'),
       buttonUrl: githubRepo,
     },
     {
@@ -1147,7 +1134,7 @@ export default function About() {
         'about.join.text',
         "Let's shape the platform together. Share ideas, give feedback, meet other builders.",
       ),
-      buttonLabel: t('about.join.button', 'Join the Discord →'),
+      buttonLabel: t('about.join.button', 'Join the Discord'),
       buttonUrl: discordLink,
     },
     {
@@ -1161,7 +1148,7 @@ export default function About() {
         '${spent} spent, ${donated} donated, no salaries. Every expense is published before we ask again.',
         {spent: FINANCIALS.spent, donated: FINANCIALS.donated},
       ),
-      buttonLabel: t('about.donate.button', 'Donation Options →'),
+      buttonLabel: t('about.donate.button', 'Donation Options'),
       buttonUrl: '/support',
     },
   ]
@@ -1180,14 +1167,11 @@ export default function About() {
       <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
         {/* ── Page header ── */}
         <div className="mb-12">
-          <p className={cn(eyebrow, 'text-accent-fg mb-4')}>
-            {t('about.eyebrow', 'About Compass')}
-          </p>
           {/* "Why choose" is a shopping-comparison frame on a page whose job is evidence, and it argued
               Compass was better before saying what it is — which is precisely the reader arriving cold
               from a press article. New keys rather than reworded ones, since fr/de resolve ahead of these
               fallbacks. */}
-          <h1 className="text-page-title text-fg tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
+          <h1 className={cn(pageTitle, 'mb-5 max-w-3xl')}>
             {t('about.title.v2', 'What Compass is, and how it works.')}
           </h1>
           <p className="text-lead sm:text-lead/7 text-fg-muted max-w-2xl leading-relaxed">
@@ -1210,7 +1194,6 @@ export default function About() {
             Ahead of the feature blocks, because the block below it is step three of the loop and the page
             never described steps one, two and four at all. */}
         <Section>
-          <SectionLabel>{t('about.how.label', 'How it works')}</SectionLabel>
           <Reveal>
             <HowItWorks />
           </Reveal>
@@ -1220,7 +1203,6 @@ export default function About() {
             Directly after the mechanics, before the features: a reader deciding whether to publish a
             profile here should meet what is expected of them before meeting what they get. */}
         <Section>
-          <SectionLabel>{t('about.rules.label', 'How we write to each other')}</SectionLabel>
           <Reveal>
             <HouseRules />
           </Reveal>
@@ -1228,8 +1210,6 @@ export default function About() {
 
         {/* ── Features ── */}
         <Section>
-          <SectionLabel>{t('about.features.label', 'What makes us different')}</SectionLabel>
-
           {/* The claim and the recording that proves it are now the same block (A4). They used to be a
               full screen apart, which is the one arrangement that stops the clip from doing any work;
               then they shared a row as equals, which still styled the strongest claim on the page as one
@@ -1260,7 +1240,6 @@ export default function About() {
 
         {/* ── Who's here ── */}
         <Section>
-          <SectionLabel>{t('about.who.label', 'Who’s here')}</SectionLabel>
           <Reveal>
             <WhosHere />
           </Reveal>
@@ -1271,7 +1250,6 @@ export default function About() {
             promise on a page that is otherwise all claims. */}
         {hasTestimonials && (
           <Section>
-            <SectionLabel>{t('about.testimonials.label', 'What members say')}</SectionLabel>
             <Reveal>
               <TestimonialsTeaser />
             </Reveal>
@@ -1280,11 +1258,9 @@ export default function About() {
 
         {/* ── What's public ── */}
         <Section>
-          <SectionLabel>{t('about.public.label', 'What’s public')}</SectionLabel>
           <Reveal>
             <ProseBlock
               icon={EyeIcon}
-              label={t('about.public.eyebrow', 'Your profile')}
               // "That's the point — and it's a switch." was a two-clause reversal ending on a
               // one-word reveal. The heading now just says the thing; `VisibilityToggleMock` beside
               // it is the switch, so the sentence does not have to perform it.
@@ -1318,7 +1294,6 @@ export default function About() {
 
         {/* ── Mission ── */}
         <Section>
-          <SectionLabel>{t('about.mission.label', 'Why we exist')}</SectionLabel>
           <Reveal>
             <MissionStatement
               title={t('about.block.mission.title', 'One Mission')}
@@ -1350,8 +1325,6 @@ export default function About() {
 
         {/* ── How a decision gets made ── */}
         <Section>
-          <SectionLabel>{t('about.vote.label', 'How a decision gets made')}</SectionLabel>
-
           {/* The section used to be a ballot with no explanation of the machinery behind it. */}
           {/*<p className="mb-5 max-w-3xl text-base leading-relaxed text-ink-600">*/}
           {/*  {t(*/}
@@ -1374,9 +1347,9 @@ export default function About() {
           {/*  )}*/}
           {/*  <span className="mt-2 flex flex-wrap gap-x-5 gap-y-2">*/}
           {/*    {[*/}
-          {/*      {href: '/constitution', label: t('about.vote.constitution', 'The constitution →')},*/}
-          {/*      {href: '/vote', label: t('about.vote.votes', 'Open votes →')},*/}
-          {/*      {href: '/members', label: t('about.vote.members', 'Voting members →')},*/}
+          {/*      {href: '/constitution', label: t('about.vote.constitution', 'The constitution')},*/}
+          {/*      {href: '/vote', label: t('about.vote.votes', 'Open votes')},*/}
+          {/*      {href: '/members', label: t('about.vote.members', 'Voting members')},*/}
           {/*    ].map((l) => (*/}
           {/*      <Link*/}
           {/*        key={l.href}*/}
@@ -1398,8 +1371,6 @@ export default function About() {
 
         {/* ── Who's behind it, what it costs, where it runs ── */}
         <Section>
-          <SectionLabel>{t('about.who_runs.label', 'Who runs it')}</SectionLabel>
-
           {/* Card-era gaps were 16-20px, which only worked because each block had a border and 32px of
               its own padding holding it apart from the next. With the frames gone the gap *is* the
               separation, so it grows to roughly what the padding and border used to add up to. */}
@@ -1407,9 +1378,8 @@ export default function About() {
             <Reveal>
               <ProseBlock
                 icon={UserGroupIcon}
-                label={t('about.founder.eyebrow', 'Who’s behind it')}
                 title={t('about.founder.title', 'Somebody has to start these things.')}
-                links={[{href: '/Martin', label: t('about.founder.link', 'Martin’s profile →')}]}
+                links={[{href: '/Martin', label: t('about.founder.link', 'Martin’s profile')}]}
                 visual={<FounderPhoto />}
               >
                 <p>
@@ -1425,11 +1395,10 @@ export default function About() {
             <Reveal delay={70}>
               <ProseBlock
                 icon={BanknotesIcon}
-                label={t('about.costs.eyebrow', 'What it costs')}
                 title={t('about.costs.title', 'Our entire budget.')}
                 links={[
-                  {href: '/financials', label: t('about.costs.books', 'See the books →')},
-                  {href: '/support', label: t('about.costs.donate', 'Donate →')},
+                  {href: '/financials', label: t('about.costs.books', 'See the books')},
+                  {href: '/support', label: t('about.costs.donate', 'Donate')},
                 ]}
                 visual={<CostsChart />}
                 // Middle of three: the artwork swaps to the left so the run alternates rather than
@@ -1455,12 +1424,11 @@ export default function About() {
             <Reveal delay={140}>
               <ProseBlock
                 icon={DevicePhoneMobileIcon}
-                label={t('about.platforms.eyebrow', 'Where it runs')}
                 title={t('about.platforms.title.v2', 'Browser, Android, and iPhone.')}
                 links={[
                   {
                     href: '/download',
-                    label: t('about.platforms.get', 'Get the app →'),
+                    label: t('about.platforms.get', 'Get the app'),
                   },
                 ]}
                 visual={<PlatformGlyphs />}
@@ -1475,11 +1443,11 @@ export default function About() {
                   {IS_IOS_APP_PUBLISHED
                     ? t(
                         'about.platforms.p1.v3',
-                        'The web app works in any browser, and there are native apps for Android and iPhone — both wrapping this same site, both in the same public repository. The interface is in English, French and German, and there is a public API.',
+                        'The web app works in any browser, and there are native apps for Android and iPhone, both wrapping this same site, both in the same public repository. The interface is in English, French and German, and there is a public API.',
                       )
                     : t(
                         'about.platforms.p1.v3_pending',
-                        'The web app works in any browser. There’s an Android app on Google Play, and the iPhone app is with Apple for review — until it clears, add Compass to your home screen from Safari and it behaves like an app. The interface is in English, French and German, and there is a public API.',
+                        'The web app works in any browser. There’s an Android app on Google Play, and the iPhone app is with Apple for review. Until it clears, add Compass to your home screen from Safari and it behaves like an app. The interface is in English, French and German, and there is a public API.',
                       )}
                 </p>
               </ProseBlock>
@@ -1494,7 +1462,6 @@ export default function About() {
             each outlet's own official site (dhnet.be, lavenir.net, matele.be, rcf.be), not a third-party
             logo aggregator or a Wikipedia fair-use scan. */}
         <Section>
-          <SectionLabel>{t('about.press.label', 'Press')}</SectionLabel>
           {/* Unboxed — `PressLogos` renders four framed logo tiles, so the card around them was a
               fifth frame containing four others. */}
           <div>
@@ -1509,15 +1476,13 @@ export default function About() {
               href="/press"
               className="mt-6 inline-flex w-fit items-center text-small font-semibold text-accent-fg transition-colors hover:text-accent-fg"
             >
-              {t('about.press.link', 'Read the coverage →')}
+              {t('about.press.link', 'Read the coverage')}
             </Link>
           </div>
         </Section>
 
         {/* ── Help ── */}
         <Section>
-          <SectionLabel>{t('about.help.label', 'Help Compass grow')}</SectionLabel>
-
           {/* Growth line first, share block second: the momentum is what motivates the ask. Show that
               Compass is growing, then invite the reader to add to it — the same order as the
               share-compass email, which opens with the member count before asking. The share block then

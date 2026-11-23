@@ -85,15 +85,15 @@ export const MEMBER_VALUE_PART_LABELS: Record<MemberValuePart, string> = {
 
 export const MEMBER_VALUE_PART_DESCRIPTIONS: Record<MemberValuePart, string> = {
   conversations:
-    'Two-sided conversations with another member — both people wrote. Threads with the founder do not count.',
+    'Two-sided conversations with another member: both people wrote. Threads with the founder do not count.',
   outreach:
-    'Characters written to other members (approximate — measured on the encrypted payload) and conversations they opened that got a reply.',
+    'Characters written to other members (approximate, measured on the encrypted payload) and conversations they opened that got a reply.',
   responsiveness:
     'Share of conversations others opened with them that they answered. Needs a few inbound threads before it counts fully.',
   referrals:
     'Members who joined from their link, with extra credit when those members went on to write to someone.',
   profile:
-    'Profile completeness (the same checks as outreach), plus bio length — full credit from 1,000 characters.',
+    'Profile completeness (the same checks as outreach), plus bio length (full credit from 1,000 characters).',
   recency: 'Last seen online: within a week, a month, a quarter, a year.',
   community:
     'Profile comments, vote comments, votes cast, approved testimonials, events created or attended, and donations.',

@@ -6,13 +6,14 @@ import {removeNullOrUndefinedProps} from 'common/util/object'
 import {randomString} from 'common/util/random'
 import {useRouter} from 'next/router'
 import {useEffect, useState} from 'react'
-import toast, {Toaster} from 'react-hot-toast'
+import toast from 'react-hot-toast'
 import {ensureDeviceToken} from 'web/components/auth-context'
 import {BackButton} from 'web/components/back-button'
 import {Col} from 'web/components/layout/col'
 import {OptionalProfileUserForm} from 'web/components/optional-profile-form'
 import {ProfileFormNav, ProfileFormSectionBar} from 'web/components/profile-form-nav'
 import {initialRequiredState, RequiredProfileUserForm} from 'web/components/required-profile-form'
+import {AppToaster} from 'web/components/widgets/app-toaster'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {StepProgress} from 'web/components/widgets/step-progress'
 import {surface} from 'web/components/widgets/surface'
@@ -131,7 +132,7 @@ export default function SignupPage() {
 
   return (
     <Col className="items-center">
-      <Toaster position={'top-center'} containerClassName="bottom-17.5!" />
+      <AppToaster position={'top-center'} containerClassName="bottom-17.5!" />
       {isSubmitting ? (
         <Col className="flex-1 items-center justify-center py-20">
           <CompassLoadingIndicator />

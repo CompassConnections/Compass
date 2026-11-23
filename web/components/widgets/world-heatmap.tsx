@@ -448,7 +448,7 @@ export function WorldHeatmap({
         {tip && (
           <div
             className={cn(
-              'pointer-events-none absolute z-10 rounded-field bg-surface-inverse px-2.5 py-1.5 text-center shadow-lg',
+              'pointer-events-none absolute z-10 rounded-field bg-surface-inverse px-2.5 py-1.5 text-center shadow-overlay',
               'motion-reduce:transition-none!',
               active ? 'opacity-100' : 'opacity-0',
             )}

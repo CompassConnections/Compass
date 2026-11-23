@@ -29,6 +29,49 @@ export const fieldWidth = {
   full: 'w-full',
 }
 
-/** A multi-line text control, styled to match `Input`. */
-export const fieldTextarea =
-  'text-fg w-full bg-surface border border-line rounded-field p-3 transition-all duration-150 placeholder:text-fg-subtle hover:border-accent focus:border-focus focus:outline-hidden focus:ring-2 focus:ring-focus/25'
+/**
+ * The one look for anything you type into or pick a value from in a form: `Input`, a textarea, the
+ * rich-text editor, a form-sized `Select`. They are all built from the four constants below, so a
+ * single-line field, a multi-line one and the bio editor sitting in one column are the same object.
+ *
+ * They used to be four recipes that had drifted: a pill beside a 16px-cornered box, 14px text beside
+ * 16px, a gold hover on one and none on the next, and a focus edge that was gold on the input and
+ * white on the editor. (docs/ui-guidelines.md, "Form fields".)
+ */
+
+// Hover darkens the edge a step; focus takes it the rest of the way to the focus colour. One
+// direction, two steps. Hover used to be gold and focus navy: two unrelated colours for two stages
+// of the same gesture, with the accent spent on a field you had merely passed the pointer over.
+/** Surface, edge, corner and hover. The corner is `rounded-field` whether the field holds one line
+ *  or twenty: a pill cannot hold a second line, so the multi-line fields set the shape. */
+export const fieldBox =
+  'bg-surface text-fg border border-line rounded-field transition-colors duration-150 hover:border-fg-subtle disabled:cursor-not-allowed disabled:opacity-50'
+
+/** Focus, on the control itself. One solid edge, and it beats hover. */
+export const fieldFocus =
+  'focus:outline-hidden focus:border-focus focus:hover:border-focus focus:ring-1 focus:ring-focus'
+
+/** The same focus for a wrapper whose child holds the caret (search input, editor). */
+export const fieldFocusWithin =
+  'focus-within:border-focus focus-within:hover:border-focus focus-within:ring-1 focus-within:ring-focus'
+
+/** Typed text and placeholder: one size (16px, which also stops iOS zooming the page on focus) and
+ *  the placeholder one step quieter than an answer, never the accent. */
+export const fieldText = 'text-body placeholder:text-fg-subtle placeholder:opacity-100'
+
+// Same side padding as `Input` (16px), so text in a textarea starts on the same vertical line as
+// text in the input under it. At least three lines tall: a textarea that opens one line high looks
+// like an input, and it clipped any placeholder longer than a line (the browser sizes a textarea to
+// its content, never to its placeholder).
+const fieldTextareaBase = `w-full min-h-24 px-4 py-3 leading-relaxed ${fieldBox} ${fieldFocus} ${fieldText}`
+
+/** A multi-line text control, styled to match `Input`. The reader can drag it taller. */
+export const fieldTextarea = `${fieldTextareaBase} resize-y`
+
+/** The same, for a textarea that grows with what is typed (`react-expanding-textarea`). No drag
+ *  handle: it would fight the auto-sizing, and there is nothing left for it to do. */
+export const fieldTextareaAuto = `${fieldTextareaBase} resize-none`
+
+/** A single-line native `<input>` where the `Input` component cannot be used (a date picker's own
+ *  input, for instance). Same box, at the single-line height. */
+export const fieldInput = `w-full h-12 px-4 ${fieldBox} ${fieldFocus} ${fieldText}`

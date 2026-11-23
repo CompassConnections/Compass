@@ -36,32 +36,33 @@ gold is 8.8:1, so anything gold takes a navy label, never a white one.
 
 ### Roles
 
-| Role                                    | Use                                                         | Light                | Dark                      |
-| --------------------------------------- | ----------------------------------------------------------- | -------------------- | ------------------------- |
-| `page`                                  | Page background                                             | `#F5F5F5`            | `rgb(10 10 12)`           |
-| `surface`                               | Cards, sheets, inputs                                       | `#FFFFFF`            | `#15161A`                 |
-| `surface-sunken`                        | Hover rows, loading bars, tracks, neutral chips             | `#ECECEC`            | `#23242A`                 |
-| `surface-inverse`                       | Sidebar, footer, dark bands, tooltips                       | `#272E3A`            | `#1B1C21`                 |
-| `fg`                                    | Text                                                        | `#001026`            | `#F4F4F5`                 |
-| `fg-muted`                              | Secondary text                                              | `#59616A`            | `#B4B4B9`                 |
-| `fg-subtle`                             | The quietest readable step: captions, placeholders          | `#667079`            | `#8F9096`                 |
-| `fg-inverse`                            | Text on `surface-inverse` and on dark fills                 | `#FFFFFF`            | `#FFFFFF`                 |
-| `primary`, `fg-on-primary`              | Main action fill and its label                              | navy, white          | white, near-black         |
-| `primary-hover`, `fg-on-primary-hover`  | The same, hovered                                           | gold, navy           | gold, near-black          |
-| `accent`                                | Highlight fill, border or icon. Not text on a light surface | `#C5AD81`            | `#C5AD81`                 |
-| `accent-soft`                           | Tinted background                                           | gold at 16%          | gold at 14%               |
-| `accent-fg`                             | The accent as text                                          | `#715B37`            | `#C5AD81`                 |
-| `line`                                  | Hairlines, dividers, control borders                        | navy at 12%          | white at 14%              |
-| `line-strong`                           | Control outlines, selected state                            | `#001026`            | `#F4F4F5`                 |
-| `danger`, `danger-fg`, `danger-soft`    | Destructive: fill, text, tinted background                  | `#B41D1C`            | fill same, text `#F08A85` |
-| `success`, `success-fg`, `success-soft` | Positive: fill, text, tinted background                     | `#3F7D5E`, `#2C6349` | text `#8FD0AE`            |
-| `warning`, `warning-fg`, `warning-soft` | Caution: fill, text, tinted background                      | `#E8B33D`, `#7A5200` | text `#F3D58A`            |
-| `focus`                                 | Focus ring                                                  | navy                 | gold                      |
+| Role                                    | Use                                                         | Light                | Dark                       |
+| --------------------------------------- | ----------------------------------------------------------- | -------------------- | -------------------------- |
+| `page`                                  | Page background                                             | `#F5F5F5`            | `rgb(10 10 12)`            |
+| `surface`                               | Cards, sheets, inputs                                       | `#FFFFFF`            | `#15161A`                  |
+| `surface-sunken`                        | Hover rows, loading bars, tracks, neutral chips             | `#ECECEC`            | `#23242A`                  |
+| `surface-inverse`                       | Footer, dark bands, tooltips                                | `#272E3A`            | `#1B1C21`                  |
+| `surface-nav`                           | Sidebar and the phone navigation drawer                     | `#001026`            | `rgb(10 10 12)` + hairline |
+| `fg`                                    | Text                                                        | `#001026`            | `#F4F4F5`                  |
+| `fg-muted`                              | Secondary text                                              | `#59616A`            | `#B4B4B9`                  |
+| `fg-subtle`                             | The quietest readable step: captions, placeholders          | `#667079`            | `#8F9096`                  |
+| `fg-inverse`                            | Text on `surface-inverse` and on dark fills                 | `#FFFFFF`            | `#FFFFFF`                  |
+| `primary`, `fg-on-primary`              | Main action fill and its label                              | navy, white          | white, near-black          |
+| `primary-hover`, `fg-on-primary-hover`  | The same, hovered                                           | gold, navy           | gold, near-black           |
+| `accent`                                | Highlight fill, border or icon. Not text on a light surface | `#C5AD81`            | `#C5AD81`                  |
+| `accent-soft`                           | Tinted background                                           | gold at 16%          | gold at 14%                |
+| `accent-fg`                             | The accent as text                                          | `#715B37`            | `#C5AD81`                  |
+| `line`                                  | Hairlines, dividers, control borders                        | navy at 12%          | white at 14%               |
+| `line-strong`                           | Control outlines, selected state                            | `#001026`            | `#F4F4F5`                  |
+| `danger`, `danger-fg`, `danger-soft`    | Destructive: fill, text, tinted background                  | `#B41D1C`            | fill same, text `#F08A85`  |
+| `success`, `success-fg`, `success-soft` | Positive: fill, text, tinted background                     | `#3F7D5E`, `#2C6349` | text `#8FD0AE`             |
+| `warning`, `warning-fg`, `warning-soft` | Caution: fill, text, tinted background                      | `#E8B33D`, `#7A5200` | text `#F3D58A`             |
+| `focus`                                 | Focus ring                                                  | navy                 | gold                       |
 
 All three text levels clear WCAG AA (4.5:1) on the page and on a card, in both themes. `fg-subtle` only just does on
 `surface-sunken`; use `fg` or `fg-muted` there.
 
-**A dark band is a small dark theme.** Inside anything with `bg-surface-inverse` the ordinary roles resolve to
+**A dark band is a small dark theme.** Inside anything with `bg-surface-inverse` or `bg-surface-nav` the ordinary roles resolve to
 values that work on the band: `text-fg-muted` is light, `border-line` is a light hairline, a `primary` button is
 white, `text-accent-fg` is gold, the focus ring is gold. So a component placed in the footer needs no "on dark"
 classes. A light surface nested inside a band gets the light values back.
@@ -80,6 +81,10 @@ classes. A light surface nested inside a band gets the light values back.
   and choice pills from `web/components/widgets/pill.ts`. A field reads label (strongest), help (quieter), control.
 - **Go through the shared components** (`Button`, `Card`, `Surface`, `Input`, `Select`, the toggle groups). The new
   shapes and colours will be switched there, once. A hand-rolled button or card is one more thing to find later.
+- **No native `<select>`.** Every dropdown is `Select` from `web/components/widgets/select.tsx`. The browser draws a
+  native select's open list itself (system grey, blue highlight, its own font), and no styling reaches it. `Select`
+  takes `options`, `value` and `onChange(value)`, and has two sizes: `md` is a form field the height of `Input`, `sm`
+  is the pill for toolbars and beside a caption ("Order by:"). Its list is the `overlay` panel, like every menu.
 - **No new `dark:` overrides for colour.** Pick the token that already flips with the theme.
 - **No new colours.** For buttons, use the `primary`, `secondary`, `ghost`, `danger`, `danger-outline` and `accent`
   variants. The ones marked legacy in `button.tsx` (`green`, `gray`, `blue`, …) are being removed.
@@ -129,6 +134,19 @@ tell.
 - No tracked-out ALL-CAPS eyebrow labels above headings.
 - No unnecessary micro-labels above content that don't carry real information.
 
+- **Headings come from `web/components/widgets/headings.ts`.** One style per level, and a heading adds only layout
+  to it (margins, a max width), never its own size, weight, tracking or leading.
+
+  | Constant       | Size              | Use                                                           |
+  | -------------- | ----------------- | ------------------------------------------------------------- |
+  | `pageTitle`    | `text-page-title` | The `h1` of a page you read: about, help, FAQ, legal, blog    |
+  | `screenTitle`  | `text-headline`   | The `h1` of a screen you work in: messages, proposals, events |
+  | `sectionTitle` | `text-title`      | A section (`h2`)                                              |
+  | `itemTitle`    | `text-lead`       | A sub-section, or the title of one item in a list             |
+
+  Every heading is weight 600. No `font-bold`, `font-black` or `font-medium` on a heading: the level is told by
+  size, not by weight.
+
 ## 3. Layout & components
 
 - Radius follows the role of the element, not taste. Each has a utility (`rounded-control`, `rounded-field`,
@@ -136,8 +154,8 @@ tell.
 
   | Role      | Radius    | Use                                                                                          |
   | --------- | --------- | -------------------------------------------------------------------------------------------- |
-  | control   | full      | Buttons, chips, toggles, single-line inputs, selects                                         |
-  | field     | `1rem`    | Multi-line controls (textarea, editor, chat bubble): a pill breaks                           |
+  | control   | full      | Buttons, chips, toggles, search bars, toolbar selects                                        |
+  | field     | `1rem`    | Every form field (input, textarea, editor, form select), chat bubbles, tooltips              |
   | card      | `1.5rem`  | Cards, sheets, popovers, modals                                                              |
   | media     | `2rem`    | Photos and image tiles                                                                       |
   | structure | none      | Page sections, sidebar, table rows, dividers                                                 |
@@ -149,9 +167,105 @@ tell.
 - Don't put the same soft grey drop-shadow under every card. Cards have no shadow: separate them with the
   page/surface contrast and a hairline border. Shadows are for things that float above the page (menus, modals,
   toasts), and there is one shadow for that, not a scale.
-- Control heights come in three sizes (about 36, 44 and 52px). The reference design uses much larger controls, but it
-  is a product showcase. Compass has dense screens (filters, chat, settings), so take its language, not its
-  dimensions.
+- **Form fields are one object.** An input, a textarea, the rich-text editor and a form-sized `Select` sitting
+  in one column must be indistinguishable apart from their height. They are all built from the constants in
+  `web/components/widgets/form-field.ts` (`fieldBox`, `fieldFocus` / `fieldFocusWithin`, `fieldText`); never re-type
+  them on a raw `<input>` or `<textarea>`.
+
+  | Property    | Value                                                                                |
+  | ----------- | ------------------------------------------------------------------------------------ |
+  | Surface     | `bg-surface`, 1px `border-line`                                                      |
+  | Corner      | `rounded-field`, for one line or twenty (a pill cannot hold a second line)           |
+  | Height      | 48px for a single line; multi-line grows from its content                            |
+  | Text        | `text-body` (16px) in `text-fg`. 16px also stops iOS zooming the page on focus       |
+  | Placeholder | Same size as the text, in `fg-subtle`. Never the accent, never a different size      |
+  | Hover       | Border darkens to `fg-subtle`: a step towards focus, not a different colour          |
+  | Focus       | Border turns `focus` plus a 1px ring in the same colour: one solid edge, beats hover |
+  | Disabled    | 50% opacity, `not-allowed` cursor                                                    |
+
+  **Search fields are `<Input searchIcon>`, always.** It draws the magnifier, the clear button and the pill shape
+  itself, at 48px, so every search field in the app is the same object: the people search, messages, proposals,
+  the FAQ, the option lists in forms and filters. Never a raw `<input type="search">`, and never restyled at the
+  call site (no underline-only variant, no `rounded-*!`, no `h-14!`). The only exception is a search inside a
+  small popover, which drops to 36px. A toolbar `Select` (`size="sm"`) is a pill for the same reason: both are
+  controls that act on what is on screen, like the buttons they sit beside, not answers in a form.
+
+  **Hover and focus are two steps in one direction.** Hover darkens the edge, focus takes it to the focus colour.
+  The accent is not a hover colour for fields: gold on hover followed by navy on focus is two unrelated colours
+  for two stages of one gesture.
+
+- **Rules the profile form settled** (it is the longest form in the app, so it is the reference for any other):
+  - **On a `primary` fill, the label or icon is `fg-on-primary`.** Never `fg-inverse`: that is the text colour
+    for a dark band, and in the dark theme the primary fill is white, so the two are the same colour. The same
+    goes for any other fill: use the label colour defined against it.
+  - **"Selected" is the ink colour**: a filled pill, or a `line-strong` edge (the chosen profile photo). Not
+    `success` green, which means "this went well".
+  - **A multi-choice pill shows a check when selected; a single-choice pill only fills.** The check is what
+    tells the reader they may pick several.
+  - **An empty `Select` shows a placeholder** ("Select…") in the placeholder colour, never an empty box, and
+    its "no answer" option is named in the list.
+  - **A list of more than about twenty options is searchable** (`MultiCheckbox searchable`): interests, causes,
+    work areas, languages.
+  - **Help text is `fieldHelp`**, above or below the control. Not italic, not caption-sized.
+  - **Text on the page under 14px is `fg-muted`, not `fg-subtle`** (slider tick labels): at caption size
+    `fg-subtle` falls just under AA.
+- **Controls in one row share one label colour.** Every outlined or hairline control (`secondary`, `quiet`,
+  `Select`) labels itself in `text-fg`. A row where "Filters" is grey and "Compatible" is white reads as one
+  enabled control among disabled ones. Emphasis comes from the fill (`primary`) or the outline weight
+  (`secondary` against `quiet`), never from dimming a label. `ghost` (no outline at all) is the only quieter step.
+- **A list is rows between hairlines, not a stack of cards.** Proposals, release notes and compatibility prompts
+  are all `border-b border-line` rows with vertical padding. A card is for one object standing alone on the page.
+  Never put a card inside a card: if the row holds sub-blocks (the for/against previews on a proposal), mark them
+  with a coloured left rule or a heading, not another box.
+- **Label-and-value pairs get no rules between them.** The profile's Details and Personality rows are a fixed
+  label column and a value: the column lines the rows up, so spacing is enough (about 10px a side). Hairlines are
+  for lists of objects with their own content and actions, not for the fields of one object. Only the section
+  heading keeps its rule.
+- **A page starts with its title and intro, left-aligned on the page.** No centred header card, and no divider
+  drawn inside a block that already sits between dividers.
+- **Focus is one solid edge.** A field's border turns to `focus` and a 1px ring in the same colour sits on it, so it
+  reads as a single 2px line. Don't pair a solid border with a wider translucent ring: that draws two rings. The
+  focus colour must also win over hover, so a focused field doesn't show a gold border inside a navy ring: where the
+  focus variant sorts before `hover` (`focus-within`), add `focus-within:hover:border-focus`.
+- **The focus ring is for the keyboard.** Use `focus-visible`, or `has-focus-visible` on a wrapper around a hidden
+  input. `focus` and `focus-within` on something clickable leave a ring behind after every mouse click, which reads
+  as a second "selected" state. Text fields are the exception: they show focus however it arrived.
+- **One primary action per page, as a `primary` button beside the page title** (top right), with a short verb-noun
+  label ("New proposal"). Not a text link or a "+ Add…" disclosure under the intro. If it opens an inline form, the
+  same button becomes `secondary` "Cancel", and the form stays mounted so a draft survives closing it.
+- **Sorting sits with filtering.** An "Order by" control goes at the end of the filter row, not beside the page
+  title, which is where the primary action goes.
+- **A one-of-a-few choice is a row of pills** (`pill.ts`, `ChoicesToggleGroup`), the same object as the
+  multi-choice pills. Not a segmented track: two selection languages on one form is one too many.
+- **Tooltips are `rounded-field`, not pills.** They wrap to several lines.
+- **Confirmations go through `ConfirmModal`** (`web/components/widgets/confirm-modal.tsx`), never the browser's
+  `confirm()`. Use it for anything that cannot be undone or is costly to (leaving, deleting, cancelling). The title
+  is the question and names the thing ("Leave this conversation?"), the body says what happens next, and the
+  confirm button repeats the title's verb ("Leave"), never "OK". `tone="danger"` only when something is destroyed.
+- **A small dialog is `compact`.** `<Modal compact>` is centred at every width and as tall as its content. Without
+  it a modal is a sheet: bottom-anchored on a phone with a 60vh minimum, which is right for a form or a list and
+  wrong for a question with two buttons.
+- **Toasts go through `AppToaster`** (`web/components/widgets/app-toaster.tsx`), never a bare `<Toaster>`. A toast
+  is an `overlay` panel with the tooltip's radius. Status is a flat line icon in its role colour (`success-fg`
+  check, `danger-fg` alert, the gold arc for loading, no icon for a plain message) and nothing else: no tinted
+  background, no coloured bar. Errors stay 6s and have a dismiss button; the rest stay 3s.
+- **Waiting is quiet.** A loading screen is the page's own background, the mark and one moving element, shown only
+  after 300ms. No copy unless the wait drags, and then one true sentence.
+- **Don't repeat a control the page already has.** The language picker is in the footer on the web, so the sidebar
+  only shows it in the native app, which has no footer.
+- **Control heights: three, plus a compact step.**
+
+  | Step    | Height | Used by                                                                         |
+  | ------- | ------ | ------------------------------------------------------------------------------- |
+  | compact | 28px   | An action tucked inside a dense row (`Button size="2xs"`)                       |
+  | small   | 36px   | Buttons (`xs`, `sm`, `md`), choice pills, toolbar selects                       |
+  | medium  | 48px   | Form fields, form selects, buttons `lg`/`xl`, a toolbar that holds a search bar |
+  | large   | 56px   | The one oversized call to action (`2xl`)                                        |
+
+  Set the height through the component's `size`, not with `h-10!` on a call site. Controls in one row are one
+  height: a button beside an input is `lg`. The reference design uses much larger controls, but it is a product
+  showcase; Compass has dense screens (filters, chat, settings), so take its language, not its dimensions.
+
 - A pill must hold one line. Check every pill-shaped control with its German and French label before calling it done.
 - No numbered markers (01 / 02 / 03) unless the content is genuinely sequential (steps, timeline).
 - No middle-dot-joined meta strings ("A · B · C") or em-dash labels ("WORD — fragment") as default chrome.
@@ -163,6 +277,10 @@ tell.
 
 Noticeable motion is wanted for this project, but it needs to be deliberate, not the generic scattered defaults:
 
+- **Everything that changes on hover changes together.** If the fill and label fade over 500ms, the edge fades
+  over the same 500ms. An outline drawn as a ring is a `box-shadow`, which `transition-colors` does not cover,
+  so the edge snaps while the rest fades: use `transition-[color,background-color,border-color,box-shadow]` on
+  anything whose ring changes. `Button` and `surfaceHover` already do.
 - **Avoid**: fade-and-slide-up on every section as it scrolls into view, hover-lift + shadow on every card, identical
   transition on every element.
 - **Do instead**: pick one or two orchestrated moments to spend the "noticeable" budget on — e.g. a real hero load-in
@@ -185,6 +303,14 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
 - Error states say what happened and how to fix it — never vague, never apologetic filler ("Oops! Something went
   wrong").
 - Empty states are an invitation to act, not just a blank space or a mascot illustration.
+- **"Compatible" is too clinical for how we talk about people.** It sounds like a lab result. Say what it
+  means for the reader: "people who fit you", "like-minded", "with shared values", "who see things the way you
+  do". The same goes for "compatibility" as a label on a person or a list ("Compatible", "Incompatible",
+  "Sort by compatibility"). The score itself may keep its name where it is the thing being explained (the
+  compatibility score page, the breakdown), since there it is a defined term, not a description of someone.
+- No em dashes in copy. Use a full stop, a comma, a colon or parentheses. A lone "—" as an empty-value placeholder
+  is fine.
+- No section label above a heading that says the same thing in fewer words.
 - No filler marketing language ("seamless," "empower," "unlock", "actually", "real", "every") unless it's genuinely
   doing work in
   that sentence.
@@ -211,6 +337,9 @@ Reject any of these unless there's a specific reason for this exact screen:
 - Every card: same radius, same soft grey shadow, same padding, arranged in a uniform grid
 - Gradient washes used as decoration rather than meaning something
 - Tracked-out ALL-CAPS eyebrow labels above every heading
+- Cards nested in cards, or a list where every item is its own card
+- Browser-default controls showing through: a native select's list, the default focus outline
+- A focus ring left behind by a mouse click, or drawn as two rings
 - Meta info joined with middle dots, or "WORD — fragment" style labels
 - A monospace face used for labels that aren't actually technical/data values
 - Arrow (→) tacked onto every link or button

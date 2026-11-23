@@ -176,7 +176,7 @@ export function AnswerCompatibilityQuestionContent(props: {
                   same number into something that visibly moves every time you answer one. */}
               <div className="bg-surface-sunken h-1 min-w-0 flex-1 overflow-hidden rounded-full">
                 <div
-                  className="from-accent to-accent h-full rounded-full bg-linear-to-r transition-[width] duration-500 ease-out"
+                  className="bg-accent h-full rounded-full transition-[width] duration-500 ease-out"
                   style={{width: `${(((index ?? 0) + 1) / (total || 1)) * 100}%`}}
                 />
               </div>

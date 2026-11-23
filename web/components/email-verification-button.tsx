@@ -37,7 +37,7 @@ export function EmailVerificationButton() {
         className={'w-fit text-fg-subtle!'}
       >
         {isEmailVerified
-          ? t('settings.email.verified', 'Email Verified ✔️')
+          ? t('settings.email.verified', 'Email verified')
           : t('settings.email.send_verification', 'Send verification email')}
       </Button>
       {!isEmailVerified && (

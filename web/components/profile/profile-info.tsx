@@ -20,11 +20,9 @@ import {useProfilePhotos} from 'web/components/profile/profile-photos'
 import {Section, SectionHeading} from 'web/components/profile/section'
 import ProfileAbout, {
   hasAccessibility,
-  hasBigFive,
   hasOnlineCommunities,
   hasPersonality,
   ProfileAccessibility,
-  ProfileBigFive,
   ProfileCauses,
   ProfileInterests,
   ProfileLinks,
@@ -469,7 +467,8 @@ function RailBlocks(props: {
           halves come out level because this block is balanced on its own. No padding of its own at
           either end — every row brings the same 16px, which is what makes the top of column two
           match the top of column one — so the gap below is `mb-6` plus that row padding, landing on
-          the same 40px every other block is spaced by. */}
+          the same 40px every other block is spaced by.
+          (Row padding is 10px now that the rows have no rules between them; see `AboutRow`.) */}
       <div className={cn('mb-6 overflow-hidden', columnsClass)}>
         <ProfileAbout
           profile={profile}
@@ -500,11 +499,7 @@ function RailBlocks(props: {
           </RailSection>
         )}
 
-        {hasBigFive(profile) && (
-          <RailSection title={t('profile.big5', 'Big Five')}>
-            <ProfileBigFive profile={profile} />
-          </RailSection>
-        )}
+        {/* Big Five is a row of the Personality section above, not a section of its own. */}
 
         {/* Handles and online communities share one block, as they share one section of the form:
             where you broadcast, then where you gather. */}
@@ -715,7 +710,7 @@ function ProfileContent(props: {
           {!isCurrentUser && !viewAs && <CompatibilityOverview profile={profile} />}
 
           {profile.bio && (
-            <Section title={t('profile.bio.about_me', 'About Me')}>
+            <Section title={t('profile.bio.about_me', 'About me')}>
               <ProfileBio
                 isCurrentUser={isCurrentUser}
                 profile={profile}
@@ -758,8 +753,8 @@ function ProfileContent(props: {
             <Section
               title={
                 isCurrentUser
-                  ? t('answers.display.your_prompts', 'Compatibility Prompts')
-                  : t('answers.display.user_prompts', 'Compatibility Prompts', {
+                  ? t('answers.display.your_prompts', 'Compatibility prompts')
+                  : t('answers.display.user_prompts', 'Compatibility prompts', {
                       name: shortenName(user.name),
                     })
               }

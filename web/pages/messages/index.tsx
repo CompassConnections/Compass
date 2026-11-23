@@ -25,6 +25,7 @@ import {RelativeTimestamp} from 'web/components/relative-timestamp'
 import {SafetyLink} from 'web/components/safety-note'
 import {SEO} from 'web/components/SEO'
 import {Avatar} from 'web/components/widgets/avatar'
+import {screenTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {AdminBadge} from 'web/components/widgets/user-link'
 import {useFirebaseUser} from 'web/hooks/use-firebase-user'
@@ -158,9 +159,7 @@ export function MessagesContent(props: {currentUser: User}) {
   return (
     <>
       <Row className="justify-between items-center mb-4">
-        <h1 className="font-heading text-headline font-medium text-fg">
-          {t('messages.title', 'Messages')}
-        </h1>
+        <h1 className={cn(screenTitle)}>{t('messages.title', 'Messages')}</h1>
         {/* Optical nudge: the heading font draws its capitals below the middle of its line box, so
             box-centred controls read as sitting high next to "Messages". */}
         <Row className="items-center gap-1 translate-y-1">
@@ -199,7 +198,7 @@ export function MessagesContent(props: {currentUser: User}) {
           <Input
             value={query}
             placeholder={t('messages.search_placeholder', 'Search by name or username...')}
-            className="w-full max-w-md h-14! rounded-full! px-5! text-body shadow-md"
+            className="w-full max-w-md"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
             searchIcon
             data-testid="messages-search"
@@ -307,7 +306,7 @@ export const MessageChannelRow = (props: {
   return (
     <Row
       className={
-        'items-center gap-3 bg-surface border border-line rounded-card p-3 transition-all hover:border-accent hover:shadow-xs hover:bg-page'
+        'items-center gap-3 bg-surface border border-line rounded-card p-3 transition-all hover:border-accent hover:bg-page'
       }
       data-testid="messages-row"
     >

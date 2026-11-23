@@ -128,7 +128,7 @@ export const notifyTestimonialSubmitted = async (
   const who = row.show_author ? row.author_name : `${row.author_name} (posting anonymously)`
   const stars = row.rating === null ? '' : ` ${'★'.repeat(row.rating)}${'☆'.repeat(5 - row.rating)}`
   const context = opts.fromDeletion
-    ? '💛 **Parting testimonial** — they found someone on Compass and are deleting their account'
+    ? '💛 **Parting testimonial**: they found someone on Compass and are deleting their account'
     : '📝 **New testimonial**'
 
   const message = [
@@ -137,7 +137,7 @@ export const notifyTestimonialSubmitted = async (
     row.headline ? `**${row.headline}**` : null,
     // Quoted so a testimonial containing markdown can't restyle the whole message.
     `> ${row.body.replace(/\n+/g, '\n> ')}`,
-    `Review it at ${DEPLOYED_WEB_URL}/testimonials — approve or reject inline, or use ${DEPLOYED_WEB_URL}/admin/testimonials`,
+    `Review it at ${DEPLOYED_WEB_URL}/testimonials (approve or reject inline), or use approve or reject inline, or use ${DEPLOYED_WEB_URL}/admin/testimonials`,
   ]
     .filter(Boolean)
     .join('\n')

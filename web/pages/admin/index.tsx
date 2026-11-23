@@ -59,7 +59,7 @@ const ADMIN_PAGES: {
     href: '/admin/blog',
     name: 'Blog',
     description:
-      'Write, edit and publish posts for /blog. Publishing can announce the post to every member — once.',
+      'Write, edit and publish posts for /blog. Publishing can announce the post to every member, once.',
     icon: PencilSquareIcon,
   },
   {
@@ -73,7 +73,7 @@ const ADMIN_PAGES: {
     href: '/admin/compatibility-questions',
     name: 'Compatibility questions',
     description:
-      'Which prompts have stopped discriminating — the share on the most-picked answer, and on the most-picked accepted set.',
+      'Which prompts have stopped discriminating: the share on the most-picked answer, and on the most-picked accepted set.',
     icon: ChartBarIcon,
   },
   {

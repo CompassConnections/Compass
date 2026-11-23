@@ -64,7 +64,7 @@ import {
   fieldHelp,
   fieldLabel,
   fieldSubLabel,
-  fieldTextarea,
+  fieldTextareaAuto,
   fieldWidth,
 } from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
@@ -372,7 +372,7 @@ export const OptionalProfileUserForm = (props: {
         apiMessage ??
           t(
             'profile.llm.extract.error',
-            'Profile extraction failed. No worries — you can fill in your profile manually, or save it now and come back to extract later.',
+            'Profile extraction failed. No worries, you can fill in your profile manually, or save it now and come back to extract later.',
           ),
       )
       Sentry.captureException(error, {
@@ -412,7 +412,7 @@ export const OptionalProfileUserForm = (props: {
       setExtractionError(
         t(
           'profile.voice.error.transcription',
-          'We could not transcribe your recording. Your recording is still here — try again, or fill in your profile manually.',
+          'We could not transcribe your recording. Your recording is still here. Try again, or fill in your profile manually.',
         ),
       )
       Sentry.captureException(error, {
@@ -863,9 +863,15 @@ export const OptionalProfileUserForm = (props: {
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
               setProfile('headline', e.target.value)
             }
-            className={fieldTextarea}
+            className={fieldTextareaAuto}
             value={profile['headline'] ?? undefined}
             maxLength={250}
+            // An example in the voice of the people Compass is for (curious, evidence-minded, here
+            // for depth), so an empty field shows what a good answer looks like, not just its length.
+            placeholder={t(
+              'profile.optional.headline_placeholder',
+              'e.g. Climate researcher and slow cyclist. Vegan, secular, gives to what the evidence supports. Looking for a life partner with whom who change their minds out loud.',
+            )}
           />
         </Col>
 
@@ -877,18 +883,26 @@ export const OptionalProfileUserForm = (props: {
               'Add 3-5 main keywords separated by commas that will be very visible on your profile (identity, interests, causes, politics, etc.). You can add more keywords later in the interests, causes and work sections.',
             )}
           </label>
-          <Input
+          {/* A growing textarea, not a single-line input: on a phone five keywords do not fit on one
+              line, and an input scrolls them sideways out of sight. Two rows there from the start,
+              one on wider screens, and it grows if the list runs longer. Enter is swallowed, since
+              the keywords are separated by commas and a line break would end up inside one. */}
+          <Textarea
             data-testid="keywords"
-            type="text"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              setKeywordsString(e.target.value)
-              const keywords = e.target.value
+            rows={1}
+            onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+              if (e.key === 'Enter') e.preventDefault()
+            }}
+            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
+              const value = e.target.value.replace(/\n/g, ' ')
+              setKeywordsString(value)
+              const keywords = value
                 .split(',')
                 .map((k) => k.trim())
                 .filter(Boolean)
               setProfile('keywords', keywords)
             }}
-            className={'w-full'}
+            className={cn(fieldTextareaAuto, 'min-h-19 sm:min-h-12')}
             value={keywordsString}
             placeholder={t(
               'profile.optional.keywords_placeholder',
@@ -938,41 +952,41 @@ export const OptionalProfileUserForm = (props: {
               <span className={fieldSubLabel}>{t('common.min', 'Min')}</span>
               <Select
                 data-testid="pref-age-min"
-                value={profile['pref_age_min'] ?? ''}
-                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                  const newMin = e.target.value ? Number(e.target.value) : 18
+                value={String(profile['pref_age_min'] ?? '')}
+                onChange={(value) => {
+                  const newMin = value ? Number(value) : 18
                   const currentMax = profile['pref_age_max'] ?? 100
                   setProfile('pref_age_min', Math.min(newMin, currentMax))
                 }}
                 className={fieldWidth.short}
-              >
-                <option key={''} value={''}></option>
-                {range(18, (profile['pref_age_max'] ?? 100) + 1).map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  {value: '', label: ''},
+                  ...range(18, (profile['pref_age_max'] ?? 100) + 1).map((m) => ({
+                    value: String(m),
+                    label: m,
+                  })),
+                ]}
+              />
             </Col>
             <Col>
               <span className={fieldSubLabel}>{t('common.max', 'Max')}</span>
               <Select
                 data-testid="pref-age-max"
-                value={profile['pref_age_max'] ?? ''}
-                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                  const newMax = e.target.value ? Number(e.target.value) : 100
+                value={String(profile['pref_age_max'] ?? '')}
+                onChange={(value) => {
+                  const newMax = value ? Number(value) : 100
                   const currentMin = profile['pref_age_min'] ?? 18
                   setProfile('pref_age_max', Math.max(newMax, currentMin))
                 }}
                 className={fieldWidth.short}
-              >
-                <option key={''} value={''}></option>
-                {range(profile['pref_age_min'] ?? 18, 100).map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  {value: '', label: ''},
+                  ...range(profile['pref_age_min'] ?? 18, 100).map((m) => ({
+                    value: String(m),
+                    label: m,
+                  })),
+                ]}
+              />
             </Col>
           </Row>
         </Col>
@@ -1292,18 +1306,16 @@ export const OptionalProfileUserForm = (props: {
           <FieldLabel field="exercise">{t('profile.optional.exercise', 'Exercise')}</FieldLabel>
           <Select
             value={profile['exercise'] ?? ''}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-              setProfile('exercise', e.target.value || null)
-            }
+            onChange={(value) => setProfile('exercise', value || null)}
             className={fieldWidth.medium}
-          >
-            <option value=""></option>
-            {Object.entries(EXERCISE_CHOICES).map(([label, value]) => (
-              <option key={value} value={value}>
-                {t(`profile.exercise.${value}`, label)}
-              </option>
-            ))}
-          </Select>
+            options={[
+              {value: '', label: ''},
+              ...Object.entries(EXERCISE_CHOICES).map(([label, value]) => ({
+                value,
+                label: t(`profile.exercise.${value}`, label),
+              })),
+            ]}
+          />
         </Col>
 
         <Category
@@ -1348,18 +1360,16 @@ export const OptionalProfileUserForm = (props: {
           </FieldLabel>
           <Select
             value={profile['psychedelics'] ?? ''}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-              setProfile('psychedelics', e.target.value || null)
-            }
+            onChange={(value) => setProfile('psychedelics', value || null)}
             className={fieldWidth.medium}
-          >
-            <option value=""></option>
-            {Object.entries(PSYCHEDELICS_CHOICES).map(([label, value]) => (
-              <option key={value} value={value}>
-                {t(`profile.psychedelics.${value}`, label)}
-              </option>
-            ))}
-          </Select>
+            options={[
+              {value: '', label: ''},
+              ...Object.entries(PSYCHEDELICS_CHOICES).map(([label, value]) => ({
+                value,
+                label: t(`profile.psychedelics.${value}`, label),
+              })),
+            ]}
+          />
         </Col>
 
         {profile['psychedelics'] && profile['psychedelics'] !== 'never_not_interested' && (
@@ -1392,18 +1402,16 @@ export const OptionalProfileUserForm = (props: {
           <FieldLabel field="cannabis">{t('profile.optional.cannabis', 'Cannabis')}</FieldLabel>
           <Select
             value={profile['cannabis'] ?? ''}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-              setProfile('cannabis', e.target.value || null)
-            }
+            onChange={(value) => setProfile('cannabis', value || null)}
             className={fieldWidth.medium}
-          >
-            <option value=""></option>
-            {Object.entries(CANNABIS_CHOICES).map(([label, value]) => (
-              <option key={value} value={value}>
-                {t(`profile.cannabis.${value}`, label)}
-              </option>
-            ))}
-          </Select>
+            options={[
+              {value: '', label: ''},
+              ...Object.entries(CANNABIS_CHOICES).map(([label, value]) => ({
+                value,
+                label: t(`profile.cannabis.${value}`, label),
+              })),
+            ]}
+          />
         </Col>
 
         {profile['cannabis'] && profile['cannabis'] !== 'never_not_interested' && (
@@ -1686,7 +1694,7 @@ export const OptionalProfileUserForm = (props: {
           <label className={cn('guidance')}>
             {t(
               'profile.optional.raised_in_hint',
-              'Especially useful if you grew up in a different country than where you live now—and if it reflects your cultural references, values, and life experiences.',
+              'Especially useful if you grew up in a different country than where you live now, and if it reflects your cultural references, values, and life experiences.',
             )}
           </label>
           {profile.raised_in_geodb_city_id ? (
@@ -1722,8 +1730,12 @@ export const OptionalProfileUserForm = (props: {
           {/*</label>*/}
           <div className="grid grid-cols-1 gap-4">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="scrollbar-visible col-span-full max-h-60 overflow-y-auto w-full pr-2">
+              <div className="scrollbar-visible col-span-full max-h-72 overflow-y-auto w-full pr-2">
+                {/* Searchable, like Interests, Causes and Work area: this is the longest list in the
+                    form (well over a hundred languages) and was the only long one you had to scroll
+                    through by eye. */}
                 <MultiCheckbox
+                  searchable
                   choices={LANGUAGE_CHOICES}
                   selected={profile.languages || []}
                   translationPrefix={'profile.language'}
@@ -1777,7 +1789,7 @@ export const OptionalProfileUserForm = (props: {
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
               setProfile('online_communities' as any, e.target.value)
             }
-            className={fieldTextarea}
+            className={fieldTextareaAuto}
             value={(profile as any)['online_communities'] ?? undefined}
             maxLength={500}
             placeholder={t(
@@ -1802,7 +1814,7 @@ export const OptionalProfileUserForm = (props: {
           <label className={cn('guidance')}>
             {t(
               'profile.optional.accessibility_notes_hint',
-              'Optional, and public like the rest of your profile. Anything practical that helps someone meet you well — access needs, energy levels, sensory preferences, quieter venues.',
+              'Optional, and public like the rest of your profile. Anything practical that helps someone meet you well: access needs, energy levels, sensory preferences, quieter venues.',
             )}
           </label>
           <Textarea
@@ -1810,7 +1822,7 @@ export const OptionalProfileUserForm = (props: {
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
               setProfile('accessibility_notes' as any, e.target.value)
             }
-            className={fieldTextarea}
+            className={fieldTextareaAuto}
             value={(profile as any)['accessibility_notes'] ?? undefined}
             maxLength={500}
             placeholder={t(

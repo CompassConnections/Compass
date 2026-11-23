@@ -41,7 +41,7 @@ export const EmojiList = forwardRef((props: SuggestionProps<EmojiData>, ref) => 
   }))
 
   return (
-    <div className="w-42 bg-surface ring-line absolute z-10 overflow-x-hidden rounded-field py-1 shadow-lg ring-1 focus:outline-hidden">
+    <div className="w-42 bg-surface ring-line absolute z-10 overflow-x-hidden rounded-field py-1 shadow-overlay ring-1 focus:outline-hidden">
       {!items.length ? (
         <span className="text-fg m-1 whitespace-nowrap">No results</span>
       ) : (

@@ -4,12 +4,13 @@ import {
   ChatBubbleLeftRightIcon,
   LifebuoyIcon,
   MagnifyingGlassIcon,
-  XMarkIcon,
 } from '@heroicons/react/24/outline'
 import {discordLink} from 'common/constants'
 import Link from 'next/link'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
+import {pageTitle} from 'web/components/widgets/headings'
+import {Input} from 'web/components/widgets/input'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {eyebrow, surface} from 'web/components/widgets/surface'
 import {FaqDoc, FaqQuestion, normalizeForSearch, toPlainText} from 'web/lib/faq'
@@ -151,8 +152,7 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
     <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
       {/* ── Header ── */}
       <div className="mb-10">
-        <p className={cn(eyebrow, 'text-accent-fg mb-4')}>{t('faq.eyebrow', 'Help center')}</p>
-        <h1 className="text-page-title text-fg tracking-tight leading-[1.08] mb-5 max-w-3xl text-balance">
+        <h1 className={cn(pageTitle, 'mb-5 max-w-3xl')}>
           {t('faq.title', 'Frequently asked questions')}
         </h1>
         {doc.intro && (
@@ -161,46 +161,22 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
       </div>
 
       {/* ── Search ── */}
-      <div className="relative max-w-xl">
-        <MagnifyingGlassIcon
-          className="pointer-events-none absolute left-4 top-1/2 size-icon -translate-y-1/2 text-fg-subtle"
-          strokeWidth={2}
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('faq.search.placeholder', 'Search the FAQ…')}
-          aria-label={t('faq.search.label', 'Search the FAQ')}
-          className={cn(
-            'w-full rounded-card bg-surface py-3.5 pl-12 pr-11 text-body text-fg placeholder:text-fg-subtle',
-            // `appearance-none border-0` before the ring: `type="search"` keeps a UA `1px solid grey`
-            // border that Tailwind's preflight does not zero out, so the field drew two edges — a cool
-            // grey one inside our warm `canvas-200` ring. The ring is the only edge we want.
-            'appearance-none border-0 ring-1 ring-line transition-shadow',
-            'focus:outline-hidden focus:ring-2 focus:ring-focus/50',
-            // The native clear affordance is Chrome-only and sits where our own button goes.
-            '[&::-webkit-search-cancel-button]:appearance-none',
-          )}
-        />
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery('')}
-            aria-label={t('faq.search.clear', 'Clear search')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-fg-subtle transition-colors hover:bg-page hover:text-fg"
-          >
-            <XMarkIcon className="size-icon-sm" strokeWidth={2.2} />
-          </button>
-        )}
-      </div>
+      {/* The shared search field (`Input searchIcon`): icon, clear button, pill, focus edge. This
+          page had its own, with a card corner, a ring for an edge and a different focus. */}
+      <Input
+        searchIcon
+        value={query}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
+        placeholder={t('faq.search.placeholder', 'Search the FAQ…')}
+        aria-label={t('faq.search.label', 'Search the FAQ')}
+        className="w-full max-w-xl"
+      />
       {/* Announced, not just shown: filtering happens with focus still in the input, so a screen
           reader user gets no signal that the page below them changed. */}
       <p aria-live="polite" className="mt-3 min-h-5 text-small text-fg-subtle">
         {query &&
           (resultCount === 0
-            ? t('faq.search.none', 'No questions match — try another word.')
+            ? t('faq.search.none', 'No questions match. Try another word.')
             : // A separate key for one hit rather than one string with `{count}`. `t()` has no
               // pluralisation, so the single template renders "1 passende Fragen" in German and
               // "1 questions correspondantes" in French — wrong in both, and a search for a specific
@@ -290,11 +266,11 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
               <p className="mx-auto mt-2 max-w-sm text-small text-fg-muted">
                 {t(
                   'faq.empty.text',
-                  'Try a broader word — or ask us directly, we answer every message.',
+                  'Try a broader word, or ask us directly, we answer every message.',
                 )}
               </p>
               <Link href="/contact" className={cn(buttonClass('md', 'primary'), 'mt-5 gap-2')}>
-                {t('faq.empty.cta', 'Ask a question →')}
+                {t('faq.empty.cta', 'Ask a question')}
               </Link>
             </div>
           )}
@@ -322,10 +298,6 @@ function StillStuck() {
 
   return (
     <div className="relative mt-14 overflow-hidden rounded-media bg-surface-inverse px-7 py-10 sm:px-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -top-24 size-90 rounded-full bg-accent/20 blur-3xl"
-      />
       <div className="relative flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
         <div className="max-w-lg">
           <div className="mb-4 flex items-center gap-2.5">
@@ -336,13 +308,13 @@ function StillStuck() {
               {t('faq.stuck.label', 'Still stuck')}
             </span>
           </div>
-          <h2 className="font-heading mt-0 mb-3 text-headline font-bold leading-tight tracking-tight text-fg-inverse text-balance">
+          <h2 className="font-heading mt-0 mb-3 text-headline leading-tight tracking-tight text-fg-inverse text-balance">
             {t('faq.stuck.title', "Didn't find your answer?")}
           </h2>
           <p className="text-body leading-relaxed text-fg-inverse/70">
             {t(
               'faq.stuck.text',
-              'Compass is built by the people who use it — ask anything, and the answer usually ends up on this page for the next person.',
+              'Compass is built by the people who use it. Ask anything, and the answer usually ends up on this page for the next person.',
             )}
           </p>
         </div>

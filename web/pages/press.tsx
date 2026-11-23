@@ -16,6 +16,7 @@ import {buttonClass} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
 import {OutletId, OutletLogo, OUTLETS, PressLogos} from 'web/components/press/press-logos'
 import {SEO} from 'web/components/SEO'
+import {pageTitle} from 'web/components/widgets/headings'
 import {Reveal} from 'web/components/widgets/reveal'
 import {eyebrow, Section, surface, surfaceHover} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
@@ -274,10 +275,6 @@ function FeaturedItem({item}: {item: PressItem}) {
     >
       {/* The one gradient on this page, and the reason the lead reads as a lead at a glance rather than
           after reading its headline. Same treatment as the about page's spotlight block. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-32 -top-32 size-105 rounded-full bg-accent/8 blur-3xl"
-      />
       <div className="relative">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
           <OutletLogo outlet={item.outlet} />
@@ -290,7 +287,7 @@ function FeaturedItem({item}: {item: PressItem}) {
             <ItemMeta item={item} />
           </div>
         </div>
-        <h2 className="mt-6 mb-0 font-heading text-headline font-bold leading-[1.2] tracking-tight text-fg text-balance transition-colors group-hover:text-accent-fg">
+        <h2 className="mt-6 mb-0 font-heading text-headline leading-[1.2] tracking-tight text-fg text-balance transition-colors group-hover:text-accent-fg">
           {item.title}
         </h2>
         <div className="max-w-3xl">
@@ -404,7 +401,7 @@ function Boilerplate() {
 
   const text = t(
     'press.boilerplate.text',
-    'Compass (compassmeet.com) is a free, open-source directory for finding people who share your values and intentions — friends, partners or collaborators. Instead of swiping through an algorithmic feed, members read and search every profile: by interests, religion, politics, or a single keyword. There are no ads, no subscriptions and no venture capital. Compass is built by volunteers, funded by donations, and governed by its members under a public constitution. It was started in Belgium by engineer Martin Braquet.',
+    'Compass (compassmeet.com) is a free, open-source directory for finding people who share your values and intentions: friends, partners or collaborators. Instead of swiping through an algorithmic feed, members read and search every profile: by interests, religion, politics, or a single keyword. There are no ads, no subscriptions and no venture capital. Compass is built by volunteers, funded by donations, and governed by its members under a public constitution. It was started in Belgium by engineer Martin Braquet.',
   )
 
   const onCopy = () => {
@@ -467,7 +464,7 @@ function FastFacts() {
     {label: t('press.facts.based', 'Based'), value: t('press.facts.based_value', 'Belgium')},
     {
       label: t('press.facts.price', 'Price'),
-      value: t('press.facts.price_value', 'Free — no ads, no subscriptions'),
+      value: t('press.facts.price_value', 'Free: no ads, no subscriptions'),
     },
     {
       label: t('press.facts.platforms', 'Platforms'),
@@ -584,10 +581,7 @@ export default function PressPage() {
       <div className="mx-auto max-w-6xl px-5 pb-24 pt-12 sm:px-8">
         {/* ── Page header ── */}
         <div className="mb-10">
-          <p className={cn(eyebrow, 'mb-4 text-accent-fg')}>
-            {t('press.eyebrow', 'Press & media')}
-          </p>
-          <h1 className="mb-5 max-w-3xl text-page-title leading-[1.08] tracking-tight text-fg text-balance">
+          <h1 className={cn(pageTitle, 'mb-5 max-w-3xl')}>
             {t('press.headline', 'Compass in the press.')}
           </h1>
           <p className="max-w-2xl text-lead leading-relaxed text-fg-muted sm:text-lead/7">

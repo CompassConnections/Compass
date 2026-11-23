@@ -37,7 +37,7 @@ function useTalkingPoints() {
   const t = useT()
   return [
     t('profile.voice.prompt.who', "What's your gender, how old are you, and where do you live?"),
-    t('profile.voice.prompt.work', 'What do you do — work, studies, projects?'),
+    t('profile.voice.prompt.work', 'What do you do: work, studies, projects?'),
     t('profile.voice.prompt.time', 'How do you like to spend your time?'),
     t('profile.voice.prompt.care', 'What do you care about most?'),
     t('profile.voice.prompt.looking', 'What kind of connection are you looking for?'),
@@ -151,7 +151,7 @@ export function VoiceAutofillSection(props: {
       <div className="guidance">
         {t(
           'profile.voice.guidance',
-          'Heads up: your recording is sent to OpenAI Whisper to be transcribed, and the transcript to Google AI to fill in the fields. We pay for both services, so neither should use your content to train their models — but we never know. Prefer to keep things fully internal? Just fill the form manually — no AI involved.',
+          'Heads up: your recording is sent to OpenAI Whisper to be transcribed, and the transcript to Google AI to fill in the fields. We pay for both services, so neither should use your content to train their models, but we never know. Prefer to keep things fully internal? Just fill the form manually, no AI involved.',
         )}
       </div>
 
@@ -180,7 +180,7 @@ export function VoiceAutofillSection(props: {
               <p className="mt-3 text-caption text-fg-muted">
                 {t(
                   'profile.voice.prompts.footer',
-                  'No need to be polished — we clean up the ums and false starts. Skip anything you would rather not share.',
+                  'No need to be polished: we clean up the ums and false starts. Skip anything you would rather not share.',
                 )}
               </p>
             </div>
@@ -219,7 +219,10 @@ export function VoiceAutofillSection(props: {
                         : t('profile.voice.start', 'Start recording')
                     }
                     className={cn(
-                      'relative flex size-20 items-center justify-center rounded-full text-fg-inverse shadow-lg transition-transform active:scale-95 disabled:opacity-50',
+                      // `fg-on-primary`, the label colour that is defined against the primary fill. It was
+                      // `fg-inverse`, which is the text colour for a dark band: in the dark theme the
+                      // primary fill is white and so was the icon.
+                      'relative flex size-20 items-center justify-center rounded-full text-fg-on-primary transition-transform active:scale-95 disabled:opacity-50',
                       // The same fill and hover as a primary button: this is the one action here.
                       'bg-primary hover:bg-primary-hover hover:text-fg-on-primary-hover transition-colors duration-(--duration-slow)',
                     )}
@@ -282,7 +285,7 @@ export function VoiceAutofillSection(props: {
               <p className="text-small text-fg-muted">
                 {t(
                   'profile.voice.review_recording',
-                  'Feel free to listen before we transcribe it — {duration} recorded.',
+                  'Feel free to listen before we transcribe it ({duration} recorded).',
                 ).replace('{duration}', formatTime(seconds))}
               </p>
               {previewUrl && <AudioPlayer key={previewUrl} src={previewUrl} />}
@@ -310,7 +313,7 @@ export function VoiceAutofillSection(props: {
           <p className="text-small text-fg-muted">
             {t(
               'profile.voice.review_transcript',
-              'Here is what we heard. No need to tidy it up — the ums, the false starts, the times you changed your mind mid-sentence are all handled for you, and none of it ends up on your profile. Only worth fixing is what we misheard: names and places are the usual suspects.',
+              'Here is what we heard. No need to tidy it up: the ums, the false starts, the times you changed your mind mid-sentence are all handled for you, and none of it ends up on your profile. Only worth fixing is what we misheard: names and places are the usual suspects.',
             )}
           </p>
           <Textarea

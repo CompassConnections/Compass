@@ -135,7 +135,7 @@ export function RepoActivity({className}: {className?: string}) {
       <p className="text-small text-fg-muted leading-relaxed max-w-2xl">
         {t(
           'about.repo.intro',
-          'The whole thing is built in public — every line of code, every change, open to read and to challenge.',
+          'The whole thing is built in public: every line of code, every change, open to read and to challenge.',
         )}
       </p>
 
@@ -155,7 +155,7 @@ export function RepoActivity({className}: {className?: string}) {
           rel="noopener noreferrer"
           className={buttonClass('sm', 'secondary')}
         >
-          {t('about.repo.link', 'Read the source →')}
+          {t('about.repo.link', 'Read the source')}
         </a>
       </div>
     </Reveal>

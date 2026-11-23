@@ -123,7 +123,7 @@ export const OUTREACH_TRIGGER_LABELS: Record<OutreachTrigger, string> = {
 
 /** The longer version, shown on hover — what happened, and what it licenses. */
 export const OUTREACH_TRIGGER_DESCRIPTIONS: Record<OutreachTrigger, string> = {
-  search_alert_fired: 'A saved-search alert reached them — the product visibly worked. Ask now.',
+  search_alert_fired: 'A saved-search alert reached them: the product visibly worked. Ask now.',
   first_reply_received:
     'Another member wrote back to them. Highest-emotion moment on the platform. Ask now.',
   sent_first_message: "They've written to someone, so they're committed. #2 or #3.",

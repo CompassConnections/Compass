@@ -11,6 +11,7 @@ import {Button, buttonClass} from 'web/components/buttons/button'
 import {compareBySort, CompatibilitySort} from 'web/components/compatibility/sort-widget'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/modal'
+import {screenTitle} from 'web/components/widgets/headings'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -158,7 +159,7 @@ function CompatibilityOnboardingScreen({onNext, onSkip}: {onNext: () => void; on
 
   return (
     <Col className={cn(SCROLLABLE_MODAL_CLASS, 'max-w-2xl mx-auto text-center px-6')}>
-      <h1 className="text-headline font-bold text-fg mb-6">
+      <h1 className={cn(screenTitle, 'mb-6')}>
         {t('compatibility.onboarding.title', "See who you'll align with")}
       </h1>
 
@@ -232,7 +233,7 @@ function CoreQuestionsCompleteScreen(props: {
   return (
     <Col className={cn(SCROLLABLE_MODAL_CLASS, 'mx-auto max-w-2xl px-6 text-center')}>
       <CheckBadgeIcon className="text-accent-fg mx-auto mb-4 size-14" />
-      <h1 className="text-fg mb-4 text-headline font-bold">
+      <h1 className={cn(screenTitle, 'mb-4')}>
         {t('compatibility.core_done.title', "That's the core questions done")}
       </h1>
       {/*<p className="text-ink-700 mb-8 text-lg leading-relaxed">*/}

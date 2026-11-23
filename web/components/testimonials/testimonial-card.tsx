@@ -64,9 +64,7 @@ export function TestimonialCard({
         'break-inside-avoid rounded-card p-6 transition-shadow duration-200',
         // The quiet card and the warm one differ by ring and tint only — same radius, same padding, same
         // type. A second card shape would read as a different kind of content rather than a highlight.
-        featured
-          ? 'from-accent-soft ring-focus/70 dark:from-surface-inverse/20 dark:ring-accent/50 bg-linear-to-br to-surface ring-1'
-          : 'bg-surface ring-line/70 ring-1',
+        featured ? 'bg-accent-soft ring-accent/50 ring-1' : 'bg-surface ring-line/70 ring-1',
         className,
       )}
     >

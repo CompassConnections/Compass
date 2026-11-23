@@ -55,7 +55,7 @@ export default function MarkdownPage({content, filename}: Props) {
       <Col className="items-center justify-center mb-8 max-w-5xl">
         <Col className="w-full rounded-detail px-4 py-4 sm:px-6 space-y-4">
           {backButton}
-          <div className={'custom-link mt-0! prose prose-neutral dark:prose-invert'}>
+          <div className={'custom-link doc-prose mt-0! prose prose-neutral dark:prose-invert'}>
             <CustomMarkdown>{content}</CustomMarkdown>
           </div>
         </Col>

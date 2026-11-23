@@ -70,7 +70,8 @@ export function Slider(props: {
                   'size-2 rounded-full',
                 )}
               />
-              <span className="text-fg-subtle absolute left-1/2 top-4 -translate-x-1/2 text-caption">
+              {/* `fg-muted`: at 12.8px on the page, `fg-subtle` was 4.3:1, just under AA. */}
+              <span className="text-fg-muted absolute left-1/2 top-4 -translate-x-1/2 text-caption">
                 {label}
               </span>
             </div>

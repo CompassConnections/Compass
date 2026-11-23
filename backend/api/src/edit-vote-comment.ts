@@ -40,7 +40,7 @@ export const editVoteComment: APIHandler<'edit-vote-comment'> = async (
     comment.vote_id,
   ])
   if (!isCommentable(vote?.status)) {
-    throw APIErrors.forbidden('This proposal is settled — its discussion is closed')
+    throw APIErrors.forbidden('This proposal is settled. Its discussion is closed')
   }
 
   // Archive then update, in one transaction: a half-applied edit would either lose a version from

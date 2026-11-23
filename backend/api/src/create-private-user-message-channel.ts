@@ -170,7 +170,7 @@ export const createPrivateUserMessageChannel: APIHandler<
     // explanation rather than a bare "You are banned" — most people who trip this are genuine and
     // get unbanned once a human looks at the profile.
     throw APIErrors.forbidden(
-      `You've started too many new conversations in the past ${exceeded.window}, so your account is temporarily on hold. We do this automatically to protect our members from spam, scams and harassment. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine — nothing you've written is lost.`,
+      `You've started too many new conversations in the past ${exceeded.window}, so your account is temporarily on hold. We do this automatically to protect our members from spam, scams and harassment. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine. Nothing you've written is lost.`,
       {
         context: AUTO_BAN_UNDER_REVIEW_CODE,
         resolution: 'Contact us at /contact if you want to tell us about your account.',

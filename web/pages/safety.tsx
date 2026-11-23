@@ -55,11 +55,7 @@ export default function SafetyPage({docs}: Props) {
         )}
         url="/safety"
       />
-      <DocPage
-        doc={doc}
-        label={t('safety.label', 'Safety')}
-        meta={t('safety.updated', 'Last updated: September 2, 2026')}
-      />
+      <DocPage doc={doc} meta={t('safety.updated', 'Last updated: September 2, 2026')} />
     </PageBase>
   )
 }

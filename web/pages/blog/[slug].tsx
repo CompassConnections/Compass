@@ -9,6 +9,7 @@ import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {Avatar} from 'web/components/widgets/avatar'
 import {Content} from 'web/components/widgets/editor'
+import {pageTitle} from 'web/components/widgets/headings'
 import {eyebrow} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useT} from 'web/lib/locale'
@@ -107,9 +108,7 @@ export default function BlogPostPage({slug: staticSlug, post: initialPost}: Prop
             {t('blog.back', '← All posts')}
           </Link>
 
-          <h1 className="text-fg text-page-title font-bold leading-[1.1] tracking-tight">
-            {post.title}
-          </h1>
+          <h1 className={cn(pageTitle)}>{post.title}</h1>
 
           {post.excerpt && (
             <p className="text-fg-muted text-lead leading-relaxed">{post.excerpt}</p>

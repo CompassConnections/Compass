@@ -74,12 +74,12 @@ export const vpnSignupDiscordMessage = (
   network: {asn: number; name: string},
   ip: string,
 ): string =>
-  `🔒 **Signup behind a VPN — on hold pending review**\n` +
+  `🔒 **Signup behind a VPN: on hold pending review**\n` +
   `**Member:** ${profileLink(member)} (@${member.username})\n` +
   `**Network:** ${network.name} (AS${network.asn})\n` +
   `**IP:** \`${ip}\`\n` +
   `They can browse but not message anyone until someone lifts the hold. ` +
-  `Most VPN users are genuine — check the profile before deciding.`
+  `Most VPN users are genuine. Check the profile before deciding.`
 
 /**
  * The #reports post for a signup whose IP or device is on the banned-networks list — the network or
@@ -99,8 +99,8 @@ export const bannedNetworkSignupDiscordMessage = (
   ip: string,
 ): string =>
   (match.kind === 'device'
-    ? `⛔ **Signup from a banned device — locked out**\n`
-    : `🔒 **Signup from a banned network — on hold pending review**\n`) +
+    ? `⛔ **Signup from a banned device: locked out**\n`
+    : `🔒 **Signup from a banned network: on hold pending review**\n`) +
   `**Member:** ${profileLink(member)} (@${member.username})\n` +
   `**IP:** \`${ip}\`` +
   (match.kind === 'ip' && match.network ? ` (in banned \`${match.network}\`)` : '') +
@@ -113,7 +113,7 @@ export const bannedNetworkSignupDiscordMessage = (
   (match.kind === 'device'
     ? `Same browser as a confirmed abuser. Lift the ban if it turns out to be a shared computer.`
     : `They can browse but not message anyone until someone lifts the hold. ` +
-      `Addresses are shared and reassigned — compare the two profiles before deciding.`)
+      `Addresses are shared and reassigned. Compare the two profiles before deciding.`)
 
 /**
  * The #reports post when a first message is put on hold for being a copy of one the sender already

@@ -302,9 +302,13 @@ export class SignUpPage {
     if (!min || !max) return
     await expect(this.minAgeOption).toBeVisible()
     await expect(this.maxAgeOption).toBeVisible()
-    await this.minAgeOption.selectOption(min)
+    // The picker is a custom listbox, not a native <select>: open it, then click the option.
+    await this.minAgeOption.click()
+    await this.page.locator(`[role="option"][data-value="${min}"]`).click()
     if (max) {
-      await this.maxAgeOption.selectOption(max)
+      // The picker is a custom listbox, not a native <select>: open it, then click the option.
+      await this.maxAgeOption.click()
+      await this.page.locator(`[role="option"][data-value="${max}"]`).click()
     }
   }
 

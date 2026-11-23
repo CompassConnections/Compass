@@ -113,7 +113,7 @@ export function ConversationSafetyTip({className}: {className?: string}) {
         <p className="text-caption leading-relaxed text-fg-muted">
           {t(
             'safety.tip.new_conversation',
-            'New conversation? Keep it on Compass until you trust them, get on a video call before you meet, and never send money — however good the reason sounds.',
+            'New conversation? Keep it on Compass until you trust them, get on a video call before you meet, and never send money, however good the reason sounds.',
           )}{' '}
           <SafetyLink source="conversation banner" />
         </p>

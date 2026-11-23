@@ -76,7 +76,7 @@ export function SearchAsMemberFilter(props: {
       {error && <span className="text-small text-danger-fg">{error}</span>}
       {appliedFor && (
         <span className="text-small text-fg-muted">
-          Searching as <span className="font-semibold">{appliedFor}</span> — their connection type,
+          Searching as <span className="font-semibold">{appliedFor}</span> : their connection type,
           age range and gender preference replaced the current filters.
         </span>
       )}

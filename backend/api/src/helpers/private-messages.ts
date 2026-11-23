@@ -159,8 +159,9 @@ const notifyOtherUserInChannelIfInactive = async (
   content: JSONContent,
   pg: SupabaseDirectClient,
 ) => {
-  const otherUserIds = await pg.manyOrNone<{user_id: string}>(
-    `select user_id
+  const otherUserIds = await pg.manyOrNone<{user_id: string; muted: boolean}>(
+    `select user_id,
+            coalesce(notify_after_time > now(), false) as muted
      from private_user_message_channel_members
      where channel_id = $1
        and user_id != $2
@@ -173,6 +174,12 @@ const notifyOtherUserInChannelIfInactive = async (
 
   const receiverId = first(otherUserIds)?.user_id
   if (!receiverId) return
+
+  // The receiver muted this conversation: no push, no email. The message is still delivered to the
+  // inbox, and the realtime broadcast is not sent from here. `notify_after_time` is when the mute
+  // ends (set from the chat menu), and it used to be read only by the web client's unread badge, so
+  // a muted conversation went quiet in the app and kept buzzing the phone.
+  if (first(otherUserIds)?.muted) return
 
   // TODO: notification only for active user
 

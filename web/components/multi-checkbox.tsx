@@ -1,6 +1,7 @@
 import {CheckIcon} from '@heroicons/react/24/outline'
 import {toKey} from 'common/parsing'
 import {nullifyEmpty} from 'common/util/array'
+import {Plus} from 'lucide-react'
 import {useEffect, useMemo, useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {Row} from 'web/components/layout/row'
@@ -238,6 +239,14 @@ export const MultiCheckbox = (props: {
     }
   }
 
+  const typed = newLabel.trim()
+  const canAdd =
+    !!typed &&
+    !Object.entries(localChoices).some(
+      ([key, value]) =>
+        translateOption(key, value).toLowerCase() === translateOption(typed, typed).toLowerCase(),
+    )
+
   return (
     <div className={cn('space-y-2', className)}>
       {searchable && (
@@ -264,16 +273,24 @@ export const MultiCheckbox = (props: {
             className="w-full max-w-80"
             searchIcon
           />
-          {addOption && (
+          {/* Only once there is something to add, and only when it is new. With an empty field the
+              button had nothing to act on and still stood beside every one of these lists; with a
+              name that already exists the chip below is the thing to click (Enter still selects
+              it). It names what it will add, so it reads as the next step, not as a form control. */}
+          {addOption && canAdd && (
             <Button
-              size="sm"
-              // As tall as the field beside it: a 36px button next to a 48px input read as a stray.
-              className="h-12 px-5"
+              size="lg"
+              color="quiet"
+              // `lg` is as tall as the field beside it. The label is the typed text, cut short.
+              className="max-w-64 gap-1.5 px-5 text-small"
               onClick={submitAdd}
               loading={adding}
               disabled={adding}
             >
-              {t('common.add', 'Add')}
+              <Plus className="size-icon-sm shrink-0" aria-hidden />
+              <span className="truncate">
+                {t('multi-checkbox.add_named', 'Add “{name}”', {name: newLabel.trim()})}
+              </span>
             </Button>
           )}
           {error && <span className="text-small text-danger">{error}</span>}

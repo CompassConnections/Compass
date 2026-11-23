@@ -27,7 +27,7 @@ export function IncompleteProfilesToggle(props: {
       <label
         className={cn(
           'group relative inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-small font-medium transition-all duration-150',
-          'focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-1 focus-within:ring-offset-surface',
+          'has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-1 has-focus-visible:ring-offset-surface',
           checked
             ? 'border-primary bg-primary text-fg-on-primary'
             : 'border-line bg-surface text-fg-muted hover:border-accent hover:text-accent-fg',

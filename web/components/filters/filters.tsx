@@ -211,7 +211,7 @@ function SelectedFiltersSummary(props: {
           <span>
             {t(
               'saved_searches.editing',
-              'Editing a saved search — press Update search when you are done.',
+              'Editing a saved search. Press Update search when you are done.',
             )}
           </span>
           {stopEditingSavedSearch && (
@@ -263,7 +263,7 @@ function SelectedFiltersSummary(props: {
           editingSavedSearchId={editingSavedSearchId}
           onSaved={stopEditingSavedSearch}
           size="sm"
-          color={editingSavedSearchId !== undefined ? 'primary' : 'secondary'}
+          color={'primary'}
           className="mt-1 w-full"
         />
       )}

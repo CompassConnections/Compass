@@ -11,12 +11,14 @@ import {Col} from 'web/components/layout/col'
 import {EnglishOnlyWarning} from 'web/components/news/english-only-warning'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
+import {screenTitle} from 'web/components/widgets/headings'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {Event, useEvents} from 'web/hooks/use-events'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export default function EventsPage() {
   const user = useUser()
@@ -103,11 +105,11 @@ export default function EventsPage() {
         {/* Header */}
         <div className="mb-4">
           <div>
-            <h1 className="text-headline font-bold">{t('events.title', 'Events')}</h1>
+            <h1 className={cn(screenTitle)}>{t('events.title', 'Events')}</h1>
             <p className="text-fg-subtle mt-1">
               {t(
                 'events.subtitle',
-                'Discover and join community events — or create your own to bring people together',
+                'Discover and join community events, or create your own to bring people together',
               )}
             </p>
           </div>
@@ -125,28 +127,28 @@ export default function EventsPage() {
             </p>
             <div className="flex flex-wrap gap-2">
               <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
-                📚 {t('events.book_clubs', 'Book clubs')}
+                {t('events.book_clubs', 'Book clubs')}
               </span>
               <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
-                🎮 {t('events.game_nights', 'Game nights')}
+                {t('events.game_nights', 'Game nights')}
               </span>
               <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
-                🚶 {t('events.walking_groups', 'Walking groups')}
+                {t('events.walking_groups', 'Walking groups')}
               </span>
               <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
-                ☕ {t('events.coffee_chats', 'Coffee chats')}
+                {t('events.coffee_chats', 'Coffee chats')}
               </span>
               <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
-                🎨 {t('events.creative_workshops', 'Creative workshops')}
+                {t('events.creative_workshops', 'Creative workshops')}
               </span>
               <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
-                🤔 {t('events.philosophy_discussions', 'Philosophy discussions')}
+                {t('events.philosophy_discussions', 'Philosophy discussions')}
               </span>
               <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
-                🌱 {t('events.sustainability_meetups', 'Sustainability meetups')}
+                {t('events.sustainability_meetups', 'Sustainability meetups')}
               </span>
               <span className="bg-page border border-line text-fg-muted px-3 py-1 rounded-full text-caption">
-                🎯 {t('events.hobby_exchanges', 'Hobby exchanges')}
+                {t('events.hobby_exchanges', 'Hobby exchanges')}
               </span>
             </div>
           </div>

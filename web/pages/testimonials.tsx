@@ -13,6 +13,7 @@ import {
   TestimonialPatch,
 } from 'web/components/testimonials/testimonial-mod-controls'
 import {WriteTestimonialButton} from 'web/components/testimonials/write-testimonial-modal'
+import {pageTitle} from 'web/components/widgets/headings'
 import {Reveal} from 'web/components/widgets/reveal'
 import {eyebrow, surface} from 'web/components/widgets/surface'
 import {useAdminOrMod} from 'web/hooks/use-admin'
@@ -67,21 +68,9 @@ function Hero({
 
   return (
     <div className="relative overflow-hidden rounded-media bg-surface-inverse px-6 py-12 sm:px-12 sm:py-16">
-      <div
-        aria-hidden
-        className="bg-accent/20 pointer-events-none absolute -right-24 -top-28 size-80 rounded-full blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="bg-accent/10 pointer-events-none absolute -bottom-32 -left-24 size-72 rounded-full blur-3xl"
-      />
-
       <div className="relative max-w-2xl">
         {}
-        <p className={cn(eyebrow, 'text-accent mb-4')}>
-          {t('testimonials.hero.eyebrow', 'In their own words')}
-        </p>
-        <h1 className="text-page-title font-bold leading-[1.08] tracking-tight text-fg-inverse">
+        <h1 className={cn(pageTitle, 'text-fg-inverse')}>
           {t('testimonials.hero.title', 'What happens when people actually meet')}
         </h1>
         <p className="mt-5 max-w-xl text-lead leading-relaxed text-fg-inverse/70">
@@ -196,7 +185,7 @@ function FilterTabs({
           onClick={() => onChange(tab.key)}
           className={cn(
             'rounded-control px-3.5 py-1.5 text-small font-medium transition-colors',
-            value === tab.key ? 'bg-surface text-fg shadow-xs' : 'text-fg-subtle hover:text-fg',
+            value === tab.key ? 'bg-surface text-fg ' : 'text-fg-subtle hover:text-fg',
           )}
         >
           {tab.label}
@@ -300,7 +289,7 @@ export default function TestimonialsPage({initialTestimonials}: Props) {
         title={t('testimonials.seo.title', 'Testimonials')}
         description={t(
           'testimonials.seo.description',
-          'What Compass members say, in their own words — including people who left because they found who they were looking for.',
+          'What Compass members say, in their own words, including people who left because they found who they were looking for.',
         )}
         url="/testimonials"
       />
@@ -416,12 +405,7 @@ function ModerationStrip({
 function ClosingCta() {
   const t = useT()
   return (
-    <Col
-      className={cn(
-        surface,
-        'from-accent-soft items-center gap-4 bg-linear-to-br to-surface px-6 py-12 text-center dark:from-surface-inverse/20',
-      )}
-    >
+    <Col className={cn(surface, 'bg-accent-soft items-center gap-4 px-6 py-12 text-center')}>
       <p className={cn(eyebrow, 'text-accent-fg')}>{t('testimonials.cta.eyebrow', 'Your turn')}</p>
       <div className="text-fg max-w-lg text-title font-semibold leading-tight">
         {t('testimonials.cta.title', 'Has Compass been worth your time?')}

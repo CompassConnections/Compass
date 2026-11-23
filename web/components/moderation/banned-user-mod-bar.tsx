@@ -38,7 +38,7 @@ export function BannedUserModBar(props: {user: User; className?: string}) {
       await toast.promise(api('ban-user', {userId: user.id, unban, reason: newReason}), {
         loading: unban ? 'Unbanning...' : 'Confirming ban...',
         success: unban ? 'Account restored' : 'Ban confirmed',
-        error: 'Failed — try again',
+        error: 'Failed. Try again',
       })
       setBanned(!unban)
       setReason(unban ? null : (newReason ?? null))
@@ -57,7 +57,7 @@ export function BannedUserModBar(props: {user: User; className?: string}) {
       <Row className="items-center gap-2">
         <ShieldAlert className="size-icon shrink-0 text-warning-fg" aria-hidden="true" />
         <span className="font-semibold text-fg">
-          {banned ? 'Banned account — moderator view' : 'Account restored'}
+          {banned ? 'Banned account: moderator view' : 'Account restored'}
         </span>
       </Row>
       <span className="text-small text-fg-muted">
@@ -70,11 +70,11 @@ export function BannedUserModBar(props: {user: User; className?: string}) {
           <span className="text-small text-fg-muted">
             {isPermanentBan(reason)
               ? 'They are told the account is permanently closed, with no review promised.'
-              : 'They are told we are reviewing and will restore the account if it looks genuine — so decide before that promise goes stale.'}
+              : 'They are told we are reviewing and will restore the account if it looks genuine, so decide before that promise goes stale.'}
           </span>
           <Row className="flex-wrap gap-2">
             <Button size="xs" color="secondary" disabled={submitting} onClick={() => act(true)}>
-              Genuine — unban
+              Genuine: unban
             </Button>
             {!isPermanentBan(reason) && (
               <Button
@@ -83,7 +83,7 @@ export function BannedUserModBar(props: {user: User; className?: string}) {
                 disabled={submitting}
                 onClick={() => act(false, 'confirmed_abuse')}
               >
-                Confirm scam/abuse — make permanent
+                Confirm scam/abuse: make permanent
               </Button>
             )}
           </Row>

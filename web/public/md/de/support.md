@@ -1,12 +1,12 @@
 # Compass unterstützen
 
 Compass ist und bleibt **kostenlos, werbefrei und gemeinschaftseigen**.
-Dein Beitrag hilft direkt dabei, Hosting, Entwicklung und Community-Wachstum zu finanzieren — und stellt sicher, dass
+Dein Beitrag hilft direkt dabei, Hosting, Entwicklung und Community-Wachstum zu finanzieren, und stellt sicher, dass
 Compass als Geschenk für alle weiter gedeiht.
 
 ## Finanzielle Unterstützungsmöglichkeiten
 
-- [Open Collective](https://opencollective.com/compass-connection) — oder [direkt über Compass](/donate)
+- [Open Collective](https://opencollective.com/compass-connection), oder [direkt über Compass](/donate)
 - [Liberapay](https://liberapay.com/CompassConnections)
 - [Ko-fi](https://ko-fi.com/compassconnections)
 - [GitHub Sponsors](https://github.com/sponsors/CompassConnections) – erfordert ein GitHub-Konto
@@ -28,7 +28,7 @@ Spenden sind nicht der einzige Weg zu helfen. Du kannst auch:
 - Die Plattform in durchdachten Communities weiterempfehlen
 - Bei Design, Moderation oder Übersetzungen helfen
 
-Kein Beitrag ist zu klein — egal ob es darum geht, eine Farbe zu ändern, einen Button zu skalieren, eine Schriftart
+Kein Beitrag ist zu klein, egal ob es darum geht, eine Farbe zu ändern, einen Button zu skalieren, eine Schriftart
 anzupassen oder Formulierungen zu verbessern. Größere Beiträge wie neue Profilfelder, der Aufbau von Modulen oder
 Verbesserungen beim Onboarding sind ebenso willkommen. Ziel ist es, die Plattform Schritt für Schritt besser zu machen,
 und jede Verbesserung zählt. Wenn dir etwas auffällt, das klarer, flüssiger oder ansprechender sein könnte, **mach bitte
@@ -48,5 +48,5 @@ Berechtigung erteilen. Nutze dafür einfach eine der folgenden Optionen:
 - Erstelle ein Issue auf [GitHub](https://github.com/CompassConnections/Compass/issues)
 
 **Danke, dass du Teil dieser Mission bist.**
-Gemeinsam bauen wir eine Plattform für bedeutungsvolle menschliche Verbindungen — eine, die niemals von Profitinteressen
+Gemeinsam bauen wir eine Plattform für bedeutungsvolle menschliche Verbindungen, eine, die niemals von Profitinteressen
 oder Werbung vereinnahmt wird.

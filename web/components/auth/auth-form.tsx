@@ -28,7 +28,7 @@ export function AuthHeader({title, subtitle}: {title: string; subtitle?: string}
       {/*<div className="flex justify-center mb-6">*/}
       {/*  <FavIconBlack className="dark:invert" />*/}
       {/*</div>*/}
-      <h2 className="text-center text-headline font-extrabold tracking-tight text-fg">{title}</h2>
+      <h2 className="text-center text-headline tracking-tight text-fg">{title}</h2>
       {subtitle && <p className="mt-3 text-center text-fg-muted">{subtitle}</p>}
     </div>
   )
@@ -121,7 +121,7 @@ export function AuthSubmitButton({
       type="submit"
       disabled={isLoading}
       className={cn(
-        'group relative w-full flex items-center justify-center h-12 px-4 text-body font-bold rounded-control text-fg-on-primary bg-primary transition-all duration-(--duration-slow) hover:bg-primary-hover hover:text-fg-on-primary-hover hover:-translate-y-0.5 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-focus',
+        'group relative w-full flex items-center justify-center h-12 px-4 text-body font-bold rounded-control text-fg-on-primary bg-primary transition-all duration-(--duration-slow) hover:bg-primary-hover hover:text-fg-on-primary-hover hover:-translate-y-0.5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus',
         isLoading && 'opacity-70 cursor-not-allowed hover:translate-y-0',
       )}
     >

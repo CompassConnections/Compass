@@ -94,7 +94,7 @@ function VoteButton(props: {
       {selected && <Check className="size-icon-sm shrink-0" aria-hidden />}
       <span className="font-semibold">{count}</span>
       <span>{title}</span>
-      {selected && <span className="sr-only">— {t('vote.your_vote', 'Your vote')}</span>}
+      {selected && <span className="sr-only">({t('vote.your_vote', 'Your vote')})</span>}
     </button>
   )
 }
@@ -166,7 +166,7 @@ export function VoteButtons(props: {
       await onVoted?.()
     } catch (e) {
       console.error(e)
-      toast.error(t('vote.failed', 'Failed to vote — please try again'))
+      toast.error(t('vote.failed', 'Failed to vote. Please try again'))
     } finally {
       setLoading(null)
     }

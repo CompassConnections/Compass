@@ -92,7 +92,7 @@ const ShipsTargetDisplay = (props: {
       </button>
 
       {open && (
-        <Modal open={open} setOpen={setOpen}>
+        <Modal open={open} setOpen={setOpen} compact>
           <Col className={cn(MODAL_CLASS, 'relative')}>
             {targetProfile && targetUser && (
               <>

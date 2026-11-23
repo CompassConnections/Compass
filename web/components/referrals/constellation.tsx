@@ -652,7 +652,7 @@ export function ReferralConstellation(props: {
             style={{...anchor(selectedNode), marginTop: '-8px'}}
           >
             <div
-              className="bg-surface border-line pointer-events-auto w-52 -translate-y-full rounded-card border p-3 shadow-lg"
+              className="bg-surface border-line pointer-events-auto w-52 -translate-y-full rounded-card border p-3 shadow-overlay"
               // Taking the pointer cancels the pending close, which is what makes the links inside
               // reachable; giving it back starts the close again unless the card was pinned open.
               onPointerEnter={keepOpen}
@@ -721,7 +721,7 @@ export function ReferralConstellation(props: {
           <li key={n.node.id}>
             <Link href={`/${n.node.username}`}>{n.node.name}</Link>
             {n.parent
-              ? ` — ${t('referrals.constellation.brought_by', 'brought by {name}', {
+              ? `, ${t('referrals.constellation.brought_by', 'brought by {name}', {
                   name: n.parent.node.name,
                 })}`
               : ''}

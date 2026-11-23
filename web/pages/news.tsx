@@ -8,8 +8,10 @@ import {CustomMarkdown} from 'web/components/markdown'
 import {EnglishOnlyWarning} from 'web/components/news/english-only-warning'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
+import {screenTitle} from 'web/components/widgets/headings'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 import {getPageData} from 'web/lib/util/page-data'
 import {resolveReleaseLink} from 'web/lib/util/release-links'
 import {stripHtmlComments} from 'web/lib/util/release-notes'
@@ -104,22 +106,20 @@ export default function WhatsNew(props: {releases?: Release[]}) {
         }
         url={`/news`}
       />
-      <div className="bg-surface border border-line rounded-card p-8 mb-10 text-center">
-        <h1 className="font-heading text-display font-medium text-fg mb-4">
-          {t('news.title', "What's New")}
-        </h1>
-        <p className="text-fg-subtle text-body max-w-xl mx-auto leading-relaxed">
+      <div className="mx-auto w-full max-w-3xl px-4 pt-2">
+        <h1 className={cn(screenTitle, 'mb-3')}>{t('news.title', "What's New")}</h1>
+        <p className="text-fg-muted text-body max-w-xl leading-relaxed">
           {t(
             'news.description',
             'Stay up to date with the latest features, improvements, and changes to Compass.',
           )}
         </p>
-        {releases.length > 0 && (
-          <div className="mt-4 inline-flex items-center gap-2 text-caption text-fg-subtle bg-page border border-line rounded-full px-3 py-1">
-            <span className="size-2 rounded-full bg-success inline-block" />
-            {t('news.latest_version', 'Latest: {version}', {version: releases[0].tag_name})}
-          </div>
-        )}
+        {/*{releases.length > 0 && (*/}
+        {/*  <div className="mt-4 inline-flex items-center gap-2 text-caption text-fg-subtle bg-page border border-line rounded-full px-3 py-1">*/}
+        {/*    <span className="size-2 rounded-full bg-success inline-block" />*/}
+        {/*    {t('news.latest_version', 'Latest: {version}', {version: releases[0].tag_name})}*/}
+        {/*  </div>*/}
+        {/*)}*/}
       </div>
       {loading && <CompassLoadingIndicator />}
       {!loading && !releases.length ? (
@@ -127,7 +127,7 @@ export default function WhatsNew(props: {releases?: Release[]}) {
           {t('news.failed', 'Failed to fetch releases.')}
         </p>
       ) : (
-        <Col className="max-w-3xl mx-auto py-8 px-4 custom-link gap-6">
+        <Col className="max-w-3xl mx-auto w-full pb-8 pt-4 px-4 custom-link">
           <EnglishOnlyWarning />
           {releases.map((release: Release) => (
             <ReleaseCard key={release.id} release={release} />
@@ -149,9 +149,9 @@ function ReleaseCard(props: {release: Release}) {
   )
 
   return (
-    <div className="bg-surface border border-line rounded-card p-6 transition-all hover:border-accent hover:shadow-xs">
-      <div className="flex justify-between items-start mb-4">
-        <h2 className="font-heading text-title font-medium text-fg leading-tight">
+    <div className="border-line border-b py-8 last:border-b-0">
+      <div className="flex justify-between items-baseline mb-4">
+        <h2 className="font-heading text-title text-fg leading-tight">
           {release.name || release.tag_name}
         </h2>
         <span className="text-small text-fg-subtle font-mono whitespace-nowrap ml-4">

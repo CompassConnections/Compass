@@ -1,7 +1,7 @@
 # Wie man eine hochwertige Compass-Bio schreibt
 
 Eine gute Bio ist das Herz von Compass. Sie hilft anderen zu verstehen, wer du bist, was dir wichtig ist und welche Art
-von Verbindungen du suchst. Nutze die folgenden Abschnitte als Orientierung — übernimm, was sich für dich stimmig
+von Verbindungen du suchst. Nutze die folgenden Abschnitte als Orientierung: Übernimm, was sich für dich stimmig
 anfühlt, und kombiniere oder erweitere die Punkte nach Bedarf.
 
 ## 1. **Einleitung**
@@ -133,6 +133,6 @@ Beispiel:
 - Sei **authentisch und konkret**. Konkrete Beispiele bleiben besser im Gedächtnis als allgemeine Aussagen.
 - Finde die Balance zwischen **Tiefe und Lesbarkeit**: genug Information für echte Verbindung, ohne zu überladen.
 - **Aktualisiere regelmäßig**, wenn sich Interessen, Verfügbarkeit oder Ziele ändern.
-- Achte auf Privatsphäre — teile, womit du dich wohlfühlst, aber zeig ruhig Persönlichkeit.
+- Achte auf Privatsphäre: Teile, womit du dich wohlfühlst, aber zeig ruhig Persönlichkeit.
 
 [//]: # '*** Verwende **Markdown-Formatierung**: Überschriften, Aufzählungen und Zeilenumbrüche machen deine Bio gut lesbar.***'

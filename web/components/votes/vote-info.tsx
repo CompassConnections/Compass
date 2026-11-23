@@ -6,6 +6,7 @@ import {debug} from 'common/logger'
 import {parseJsonContentToText} from 'common/util/parse'
 import {ORDER_BY, ORDER_BY_CHOICES, OrderBy, STATUS_CHOICES} from 'common/votes/constants'
 import {compact, keyBy, uniq} from 'lodash'
+import {Plus} from 'lucide-react'
 import Link from 'next/link'
 import {useEffect, useMemo, useState} from 'react'
 import toast from 'react-hot-toast'
@@ -17,8 +18,10 @@ import {EnglishOnlyWarning} from 'web/components/news/english-only-warning'
 import {choiceFromNumber} from 'web/components/votes/vote-buttons'
 import {STATUS_COLOR, Vote, VoteItem} from 'web/components/votes/vote-item'
 import {TextEditor, useTextEditor} from 'web/components/widgets/editor'
+import {screenTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
-import {eyebrow, surface} from 'web/components/widgets/surface'
+import {Select} from 'web/components/widgets/select'
+import {surface} from 'web/components/widgets/surface'
 import {useGetter} from 'web/hooks/use-getter'
 import {useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
@@ -27,11 +30,10 @@ import {useT} from 'web/lib/locale'
 import {getMyProposalIds, getMyVoteChoices, getVotes} from 'web/lib/supabase/votes'
 import {cn} from 'web/lib/util/cn'
 
-import {ShowMore} from '../widgets/show-more'
-
 export function VoteComponent() {
   const t = useT()
   const user = useUser()
+  const [showForm, setShowForm] = useState(false)
   const [orderBy, setOrderBy] = useState<OrderBy>('recent')
 
   const {data: votes, refresh: refreshVotes} = useGetter('votes', {orderBy}, getVotes)
@@ -82,7 +84,7 @@ export function VoteComponent() {
   const missing = !title.trim()
     ? t('vote.form.needs_title', 'Add a title to post this proposal.')
     : isDescriptionEmpty
-      ? t('vote.form.needs_description', 'Add a description — voters decide from it alone.')
+      ? t('vote.form.needs_description', 'Add a description: voters decide from it alone.')
       : undefined
 
   // Only offer statuses that actually appear in this batch of votes — a filter chip for a status
@@ -117,34 +119,48 @@ export function VoteComponent() {
     [votes, statusFilter, terms, searchTextById],
   )
 
+  // Sits at the end of the status-filter row: filtering and sorting are the same kind of control,
+  // and belong together. With a single status there is no filter row, so it joins the search row.
+  const orderBySelect = (
+    <div className="ml-auto flex shrink-0 items-center gap-2 text-small">
+      <span id="orderBy-label" className="text-fg-subtle">
+        {t('vote.order.label', 'Order by:')}
+      </span>
+      <Select
+        id="orderBy"
+        aria-labelledby="orderBy-label"
+        value={orderBy}
+        onChange={setOrderBy}
+        size="sm"
+        options={ORDER_BY.map((key) => ({
+          value: key,
+          label: t(`vote.sort.${key}`, ORDER_BY_CHOICES[key]),
+        }))}
+      />
+    </div>
+  )
+
   return (
     <Col className="mx-2 max-w-3xl w-full mx-auto">
-      <Row className="items-start justify-between flex-col xxs:flex-row mb-1 gap-3">
+      <Row className="items-center justify-between mb-1 gap-3">
         <div>
-          <p className={cn(eyebrow, 'text-accent-fg mb-1')}>
-            {t('vote.eyebrow', 'Community governance')}
-          </p>
-          <h1 className="font-heading text-headline text-fg tracking-tight">
-            {t('vote.title', 'Proposals')}
-          </h1>
+          <h1 className={cn(screenTitle)}>{t('vote.title', 'Proposals')}</h1>
         </div>
-        <label className="flex items-center gap-2 text-small shrink-0">
-          <span className="text-fg-subtle">{t('vote.order.label', 'Order by:')}</span>
-          <select
-            id="orderBy"
-            value={orderBy}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-              setOrderBy(e.target.value as OrderBy)
-            }
-            className="rounded-full border border-line bg-surface px-3 py-1.5 text-small text-fg shadow-xs focus:outline-hidden focus:ring-2 focus:ring-focus/40"
+        {/* The page's one primary action, so it gets the primary button and the top-right corner.
+            It was a text link ("+ Add a new proposal") under the intro, which is where the sort
+            control sat instead. */}
+        {user && (
+          <Button
+            size="sm"
+            color={showForm ? 'secondary' : 'primary'}
+            className="shrink-0 gap-1.5"
+            aria-expanded={showForm}
+            onClick={() => setShowForm(!showForm)}
           >
-            {ORDER_BY.map((key) => (
-              <option key={key} value={key}>
-                {t(`vote.sort.${key}`, ORDER_BY_CHOICES[key])}
-              </option>
-            ))}
-          </select>
-        </label>
+            {!showForm && <Plus className="size-icon-sm" aria-hidden />}
+            {showForm ? t('vote.form.cancel', 'Cancel') : t('vote.form.new', 'New proposal')}
+          </Button>
+        )}
       </Row>
 
       <p className="custom-link text-small text-fg-muted mt-3">
@@ -161,12 +177,10 @@ export function VoteComponent() {
         {t('vote.discuss.suffix', '.')}
       </p>
 
+      {/* Hidden, not unmounted, when closed: a half-written proposal survives a stray Cancel. */}
       {user && (
-        <Col className="mt-4">
-          <ShowMore
-            labelClosed={t('vote.showmore.closed', '+ Add a new proposal')}
-            labelOpen={t('vote.showmore.open', 'Hide')}
-          >
+        <Col className={cn('mt-4', !showForm && 'hidden')}>
+          <>
             <Col className={cn(surface, 'p-4 sm:p-5 gap-4')}>
               <ProposalGuidance />
               <Col className="gap-1.5">
@@ -202,7 +216,7 @@ export function VoteComponent() {
                 <p className="text-caption text-fg-subtle">
                   {t(
                     'vote.form.description_hint',
-                    'The problem, the change, who it affects, and what it costs. Everything a voter needs is in here — they cannot ask you before voting.',
+                    'The problem, the change, who it affects, and what it costs. Everything a voter needs is in here: they cannot ask you before voting.',
                   )}
                 </p>
               </Col>
@@ -252,7 +266,7 @@ export function VoteComponent() {
                             ? e.message
                             : t(
                                 'vote.toast.create_failed',
-                                'Failed to create vote — try again or contact us...',
+                                'Failed to create vote. Try again or contact us...',
                               ),
                         )
                       })
@@ -262,6 +276,7 @@ export function VoteComponent() {
                     editor.commands.clearContent()
                     toast.success(t('vote.toast.created', 'Vote created'))
                     debug('Vote created', newVote)
+                    setShowForm(false)
                     refreshVotes()
                   }}
                 >
@@ -269,7 +284,7 @@ export function VoteComponent() {
                 </Button>
               </Row>
             </Col>
-          </ShowMore>
+          </>
         </Col>
       )}
 
@@ -314,6 +329,7 @@ export function VoteComponent() {
               {filteredVotes?.length ?? 0} / {votes.length}
             </span>
           )}
+          {orderBySelect}
         </Row>
       )}
 
@@ -329,7 +345,7 @@ export function VoteComponent() {
             aria-label={t('vote.search.label', 'Search proposals')}
             // Same shape as the members-page search (`filters/search.tsx`), one size down: this one
             // sits under a row of filter chips rather than heading the page.
-            className="w-full max-w-md rounded-full! px-5! shadow-xs"
+            className="w-full max-w-md"
           />
           {/* The status row already carries the same "shown / total" count, so this one only appears
               when that row doesn't — otherwise the two sit side by side saying the same thing. */}
@@ -338,6 +354,7 @@ export function VoteComponent() {
               {t('vote.search.matches', 'matching:')} {filteredVotes?.length ?? 0} / {votes.length}
             </span>
           )}
+          {availableStatuses.length <= 1 && orderBySelect}
         </Row>
       )}
 
@@ -371,7 +388,7 @@ export function VoteComponent() {
             {terms.length > 0
               ? t(
                   'vote.empty.search_subtitle',
-                  'Nothing with those words in its title or description — try fewer words, or propose it yourself.',
+                  'Nothing with those words in its title or description. Try fewer words, or propose it yourself.',
                 )
               : statusFilter === 'all'
                 ? t('vote.empty.subtitle', 'Be the first to suggest a change to how Compass works.')
@@ -431,7 +448,7 @@ function ProposalGuidance() {
       <p className="text-small text-fg-muted">
         {t(
           'vote.form.guidance.intro',
-          'Every member can vote on this, and most will decide from your text and the arguments under it — not from a conversation with you. That is worth some care:',
+          'Every member can vote on this, and most will decide from your text and the arguments under it, not from a conversation with you. That is worth some care:',
         )}
       </p>
       <ul className="list-disc space-y-1.5 pl-5 text-small text-fg-muted marker:text-fg-subtle">

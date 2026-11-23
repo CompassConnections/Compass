@@ -122,7 +122,7 @@ export function AudienceChip(props: {
         >
           {face}
         </button>
-        <Modal open={sheetOpen} setOpen={setSheetOpen} className="min-h-0!">
+        <Modal open={sheetOpen} setOpen={setSheetOpen} compact>
           <Col className="bg-surface gap-3 rounded-t-card px-4 pb-6 pt-5">
             <h2 className="text-fg m-0! text-body font-semibold">
               {t('profile.audience.sheet_title', 'Who can see {subject}?', {subject})}

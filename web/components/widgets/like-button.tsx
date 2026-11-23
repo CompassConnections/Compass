@@ -49,7 +49,7 @@ export const LikeButton = (props: {
         disabled={isLoading}
         className={cn(
           buttonClass('md', 'none'),
-          'text-fg-subtle disabled:text-fg-subtle bg-surface active:bg-page disabled:bg-page border-line dark:border-line rounded-full! border shadow-sm',
+          'text-fg-subtle disabled:text-fg-subtle bg-surface active:bg-page disabled:bg-page border-line dark:border-line rounded-full! border ',
           isLoading && 'animate-pulse',
           className,
         )}

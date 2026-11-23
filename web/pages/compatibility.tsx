@@ -159,7 +159,7 @@ export default function CompatibilityPage() {
               'Your answers are the heaviest row of the compatibility score; your profiles supply the rest.',
             )}{' '}
             <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
-              {t('compatibility.page_note_link', 'How the score is computed →')}
+              {t('compatibility.page_note_link', 'How the score is computed')}
             </Link>
           </p>
           <Row className="flex-wrap gap-2 mb-4 items-start sm:items-center">

@@ -1,4 +1,4 @@
-import {EyeSlashIcon, FlagIcon, PencilIcon} from '@heroicons/react/24/outline'
+import {ChatBubbleLeftIcon, EyeSlashIcon, FlagIcon, PencilIcon} from '@heroicons/react/24/outline'
 import {ArrowUturnLeftIcon, EllipsisHorizontalIcon} from '@heroicons/react/24/solid'
 import {JSONContent} from '@tiptap/core'
 import {Editor} from '@tiptap/react'
@@ -184,7 +184,7 @@ export function VoteCommentSection(props: {
           <p className="text-small text-fg-muted">
             {t(
               'vote.comments.empty',
-              'No arguments yet. If you can see a risk or an unmentioned benefit in this proposal, this is the place to say so — everyone who already voted gets told.',
+              'No arguments yet. If you can see a risk or an unmentioned benefit in this proposal, this is the place to say so: everyone who already voted gets told.',
             )}
           </p>
         )
@@ -205,7 +205,6 @@ export function VoteCommentSection(props: {
                     canComment={canComment}
                     onPosted={onPosted}
                     idInUrl={idInUrl}
-                    className="rounded-field bg-surface p-3 ring-1 ring-line/70"
                   />
                 ))}
               </div>
@@ -244,7 +243,7 @@ function DiscussionGuidance() {
   const points = [
     t(
       'vote.comments.guidance.read',
-      'Read every argument already posted, replies included, before you write. A point that has already been made and answered costs everyone time to read twice — and the reply you would have written may already be there.',
+      'Read every argument already posted, replies included, before you write. A point that has already been made and answered costs everyone time to read twice, and the reply you would have written may already be there.',
     ),
     t(
       'vote.comments.guidance.detail',
@@ -416,7 +415,7 @@ const VoteCommentRow = memo(function VoteCommentRow(props: {
         <Col
           className={cn(
             'grow rounded-field rounded-tl-none px-3 pb-0.5 pt-1 transition-colors',
-            highlighted ? 'bg-accent-soft border-accent border-2' : 'bg-surface drop-shadow-xs',
+            highlighted ? 'bg-accent-soft border-accent border-2' : 'bg-surface ',
           )}
         >
           <Col className="text-fg-muted text-small">
@@ -707,7 +706,7 @@ function VoteCommentDotMenu(props: {
                       ? t('vote.comments.undeleted', 'Comment undeleted')
                       : t('vote.comments.deleted_toast', 'Comment deleted'),
                   error: () =>
-                    t('vote.comments.delete_error', 'Error updating comment — please try again'),
+                    t('vote.comments.delete_error', 'Error updating comment. Please try again'),
                 },
               )
             },
@@ -907,8 +906,9 @@ export function VoteCommentCount(props: {count: number}) {
   const t = useT()
   if (!count) return null
   return (
-    <span className="text-fg-subtle text-small">
-      💬 <span className="tabular-nums">{count}</span>{' '}
+    <span className="text-fg-subtle inline-flex items-center gap-1.5 text-small">
+      <ChatBubbleLeftIcon className="size-icon-sm shrink-0" aria-hidden />
+      <span className="tabular-nums">{count}</span>{' '}
       {count === 1
         ? t('vote.comments.count_one', 'comment')
         : t('vote.comments.count_other', 'comments')}

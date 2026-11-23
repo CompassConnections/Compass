@@ -230,7 +230,7 @@ function RegisterComponent() {
                 />
               </svg>
             </div>
-            <h2 className="mt-6 text-headline font-extrabold ">
+            <h2 className="mt-6 text-headline ">
               {t('register.check_email.title', 'Check your email')}
             </h2>
             <p className="mt-2 text-small text-fg-muted">

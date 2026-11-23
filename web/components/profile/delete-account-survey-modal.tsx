@@ -3,6 +3,7 @@ import {FOUND_ON_COMPASS_DELETION_REASON} from 'common/deletion'
 import router from 'next/router'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
+import {fieldTextarea} from 'web/components/widgets/form-field'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 import {deleteAccount} from 'web/lib/util/delete'
@@ -309,7 +310,7 @@ export function DeleteAccountSurveyModal() {
                   // reads as a bug, and the greyed-out box with a reason under it is what makes it
                   // obvious the testimonial replaced it.
                   disabled={!detailsRequired}
-                  className="block w-full bg-surface rounded-field border-line shadow-xs focus:border-accent focus:ring-focus sm:text-small disabled:cursor-not-allowed disabled:opacity-50"
+                  className={cn('block', fieldTextarea)}
                   placeholder={t('delete_survey.other_placeholder', 'Please share more details')}
                   value={reasonFreeText}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>

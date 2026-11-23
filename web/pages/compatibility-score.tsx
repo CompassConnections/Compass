@@ -56,7 +56,6 @@ export default function CompatibilityScorePage({docs}: Props) {
       />
       <DocPage
         doc={doc}
-        label={t('compatibility_score.label', 'Transparency')}
         meta={t('compatibility_score.updated', 'Last updated: October 31, 2026')}
       />
     </PageBase>

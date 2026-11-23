@@ -168,7 +168,7 @@ type Translate = (key: string, fallback: string, vars?: Record<string, string | 
 export function getShareProfilePostText(t: Translate) {
   return t(
     'share_profile.post.text',
-    'A profile worth seeing on Compass — a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.',
+    'A profile worth seeing on Compass, a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.',
   )
 }
 
@@ -245,7 +245,7 @@ const getFacebookShareUrl = (url: string) =>
 export function getShareCompassPostText(t: Translate) {
   return t(
     'about.share.post_text',
-    'Compass is a free directory for finding your people — searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm. It gets better with every person who joins.',
+    'Compass is a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm. It gets better with every person who joins.',
   )
 }
 

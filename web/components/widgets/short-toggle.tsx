@@ -15,7 +15,7 @@ export default function ShortToggle(props: {
   const {on, size, setOn, disabled, className, colorMode = 'primary', testId} = props
 
   const toggleBaseClasses =
-    'group relative inline-flex shrink-0 rounded-full border-2 border-transparent ring-offset-2 transition-colors duration-200 ease-in-out focus:outline-hidden focus:ring-2'
+    'group relative inline-flex shrink-0 rounded-full border-2 border-transparent ring-offset-2 transition-colors duration-200 ease-in-out focus:outline-hidden focus-visible:ring-2'
   const toggleColorClasses = cn({
     'ring-focus ring-offset-surface bg-accent': on && colorMode === 'primary',
     'ring-warning ring-offset-surface bg-warning': on && colorMode === 'warning',

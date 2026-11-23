@@ -43,7 +43,7 @@ export const createVoteComment: APIHandler<'create-vote-comment'> = async (
   const vote = await pg.oneOrNone<Row<'votes'>>(`select * from votes where id = $1`, [voteId])
   if (!vote) throw APIErrors.notFound('Proposal not found')
   if (!isCommentable(vote.status)) {
-    throw APIErrors.forbidden('This proposal is settled — its discussion is closed')
+    throw APIErrors.forbidden('This proposal is settled. Its discussion is closed')
   }
 
   // One level of threading only: a reply to a reply gets attached to the same parent, so the thread

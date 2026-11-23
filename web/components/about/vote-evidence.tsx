@@ -134,10 +134,10 @@ export function VoteEvidence() {
           <figcaption className="text-small text-fg-muted leading-relaxed mt-5">
             {t(
               'about.vote.caption',
-              'Every proposal and tally is public — including the ones that lost. ',
+              'Every proposal and tally is public, including the ones that lost. ',
             )}
             <Link href="/vote" className="font-medium text-accent-fg hover:underline">
-              {t('about.vote.link', 'See all proposals →')}
+              {t('about.vote.link', 'See all proposals')}
             </Link>
           </figcaption>
         </div>

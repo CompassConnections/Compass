@@ -98,7 +98,7 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
         className={cn(
           // canvas-100 is the page ground the conversation list sits on; the rows inside are the
           // same canvas-50 cards, so the picker reads as the inbox it is about to add to.
-          'bg-page text-fg overflow-hidden rounded-t-card shadow-xl sm:rounded-card',
+          'bg-page text-fg overflow-hidden rounded-t-card shadow-overlay sm:rounded-card',
           'h-[78dvh] max-h-176 min-h-104',
         )}
       >

@@ -1,36 +1,38 @@
-import {
-  BookOpenIcon,
-  ChatBubbleLeftRightIcon,
-  EnvelopeIcon,
-  ExclamationTriangleIcon,
-  ShieldCheckIcon,
-} from '@heroicons/react/24/outline'
+import {ChatBubbleLeftRightIcon, LinkIcon} from '@heroicons/react/24/outline'
 import {discordLink, githubIssues, supportEmail} from 'common/constants'
+import {MIN_BIO_CHARS_TO_MESSAGE, MIN_FIRST_MESSAGE_CHARS} from 'common/moderation/first-message'
+import Head from 'next/head'
 import Link from 'next/link'
-import {ComponentType, SVGProps, useEffect, useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
+import {JsonLd} from 'web/components/json-ld'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
-import {pageTitle} from 'web/components/widgets/headings'
+import {itemTitle, pageTitle, sectionTitle} from 'web/components/widgets/headings'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
-import {eyebrow, IconChip, surface, surfaceHover} from 'web/components/widgets/surface'
+import {toPlainText} from 'web/lib/faq'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 type Topic = {
   id: string
   title: string
-  items: {q: string; a: string}[]
+  /** `id` is the anchor of the answer, after the topic's: `#account-signin`. Never translated, and
+   *  never renamed once shipped: support replies link to it. */
+  items: {id: string; q: string; a: string}[]
 }
+
+const answerId = (topic: Topic, item: {id: string}) => `${topic.id}-${item.id}`
 
 /**
  * The help center.
  *
- * It is a router more than a document: most people land here with one concrete problem, so the page
- * opens with the three places that answer most of them (FAQ, safety guide, a person), then the
- * account-and-settings answers no other page holds, then how to report a bug well, then every way to
- * reach us. The topic answers stay open rather than collapsed, for the reason `DocPage` gives —
- * find-in-page is how people search a help page, and an accordion breaks it.
+ * Most people land here with one concrete problem, so the answers come first: the emergency line,
+ * one sentence pointing at the pages that hold what this one does not (FAQ, safety guide, a person),
+ * then the topics. It used to open on three icon cards linking to those pages, which sent readers
+ * away before they saw the answers underneath. The page closes on one block: how to report a bug
+ * well and every way to reach us. The topic answers stay open rather than collapsed, for the reason
+ * `DocPage` gives — find-in-page is how people search a help page, and an accordion breaks it.
  *
  * Answers are markdown strings run through `t()`, so a translation can carry its own links. Menu paths
  * ("Settings → General → Account") must match the labels in `components/settings/general-settings.tsx`
@@ -50,105 +52,44 @@ export default function HelpPage() {
         )}
         url={`/help`}
       />
+      {/* Same structured data as `/faq`. The pre-rendered HTML is English (locale is a cookie,
+          resolved after hydration), which is what a crawler reads. */}
+      <Head>
+        <JsonLd data={helpJsonLd(topics)} />
+      </Head>
       <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
         {/* ── Header ── */}
-        <div className="mb-10">
+        <div>
           <h1 className={cn(pageTitle, 'mb-5 max-w-3xl')}>{t('help.title', 'How can we help?')}</h1>
           <p className="max-w-2xl text-lead leading-relaxed text-fg-muted">
-            {t(
-              'help.intro',
-              'Find answers about your account, your profile and your privacy, learn how to stay safe, or write to the people who run Compass.',
-            )}
+            {t('help.intro', 'Find answers about your account, your profile and your privacy.')}
           </p>
         </div>
 
-        <PrimaryPaths />
         <UrgentNote />
+        <Elsewhere />
+        <TopicIndex topics={topics} />
 
         <TopicsBody topics={topics} />
 
-        <ReportProblem />
         <StillNeedHelp />
       </div>
     </PageBase>
   )
 }
 
-/** The three destinations that resolve most visits, before any of the detail below. */
-function PrimaryPaths() {
-  const t = useT()
-  const paths: {
-    href: string
-    icon: ComponentType<SVGProps<SVGSVGElement>>
-    title: string
-    text: string
-  }[] = [
-    {
-      href: '/faq',
-      icon: BookOpenIcon,
-      title: t('help.paths.faq.title', 'Frequently asked questions'),
-      text: t(
-        'help.paths.faq.text',
-        'How Compass works, the compatibility score, how it is funded and governed.',
-      ),
-    },
-    {
-      href: '/safety',
-      icon: ShieldCheckIcon,
-      title: t('help.paths.safety.title', 'Safety guide'),
-      text: t(
-        'help.paths.safety.text',
-        'Spotting scams and fake profiles, checking someone is who they say, meeting in person.',
-      ),
-    },
-    {
-      href: '/contact',
-      icon: EnvelopeIcon,
-      title: t('help.paths.contact.title', 'Contact the team'),
-      text: t(
-        'help.paths.contact.text',
-        'A person reads every message: questions, problems, feedback and ideas.',
-      ),
-    },
-  ]
-
-  return (
-    <div className="grid gap-4 md:grid-cols-3">
-      {paths.map((p) => (
-        <Link
-          key={p.href}
-          href={p.href}
-          className={cn(
-            surface,
-            surfaceHover,
-            'group flex flex-col gap-4 p-6 no-underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
-          )}
-        >
-          <IconChip icon={p.icon} />
-          <div>
-            <p className="mb-1.5 font-semibold text-fg group-hover:text-accent-fg">{p.title}</p>
-            <p className="text-small leading-relaxed text-fg-muted">{p.text}</p>
-          </div>
-        </Link>
-      ))}
-    </div>
-  )
-}
-
 /**
  * Emergency numbers before anything else a worried reader might scroll past. Mirrors the line at the
  * end of `/safety#if-something-has-gone-wrong`.
+ *
+ * A rule in `danger-fg` (the step that lightens in the dark theme, to stay above 3:1) and nothing else: no box, no icon. It is the only red on the page, which is
+ * what makes it found; it used to be a gold-edged card under three other cards.
  */
 function UrgentNote() {
   const t = useT()
   return (
-    <div className="mt-6 flex gap-3 rounded-field border-l-2 border-accent bg-surface px-4 py-3.5 text-small leading-relaxed text-fg">
-      <ExclamationTriangleIcon
-        className="mt-0.5 size-icon shrink-0 text-accent-fg"
-        strokeWidth={1.8}
-        aria-hidden
-      />
-      <MarkdownBody className="text-small/5! text-fg!">
+    <div className="mt-8 max-w-2xl border-l-2 border-danger-fg pl-4">
+      <MarkdownBody className="text-fg!">
         {t(
           'help.urgent',
           '**If you are in immediate danger, call your local emergency number** (112 in the EU and UK, 911 in the US and Canada). If someone has asked you for money or is threatening you, read [what to do next](/safety#if-something-has-gone-wrong) and report their account.',
@@ -156,6 +97,59 @@ function UrgentNote() {
       </MarkdownBody>
     </div>
   )
+}
+
+/** What this page does not answer, and where that lives. One sentence each, as text with links. */
+function Elsewhere() {
+  const t = useT()
+  return (
+    <MarkdownBody className="mt-6 max-w-2xl">
+      {t(
+        'help.elsewhere',
+        'How Compass works, how it is funded and how the score is computed are in the [FAQ](/faq). Scams, fake profiles and meeting in person are in the [safety guide](/safety). For anything else, [write to us](/contact).',
+      )}
+    </MarkdownBody>
+  )
+}
+
+/**
+ * The topic list for screens too narrow for the rail. Without it there is no way to jump on a phone,
+ * where the page runs to several thousand pixels. Rows between hairlines, per the guidelines: a list
+ * is not a stack of cards.
+ */
+function TopicIndex({topics}: {topics: Topic[]}) {
+  const t = useT()
+  return (
+    <nav aria-label={t('help.nav.label', 'Help topics')} className="mt-10 max-w-2xl lg:hidden">
+      {/* `list-none pl-0 mt-0` — globals.css puts a disc and a 1.25rem indent on every `ul`. */}
+      <ul className="mt-0 grid list-none border-t border-line pl-0 sm:grid-cols-2 sm:gap-x-8">
+        {topics.map((topic) => (
+          <li key={topic.id} className="border-b border-line">
+            <a
+              href={`#${topic.id}`}
+              className="block py-3 text-body text-fg no-underline hover:underline"
+            >
+              {topic.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+function helpJsonLd(topics: Topic[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: topics.flatMap((topic) =>
+      topic.items.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {'@type': 'Answer', text: toPlainText(item.a)},
+      })),
+    ),
+  }
 }
 
 function useTopics(): Topic[] {
@@ -166,6 +160,7 @@ function useTopics(): Topic[] {
       title: t('help.topics.start.title', 'Getting started'),
       items: [
         {
+          id: 'signup',
           q: t('help.topics.start.signup.q', 'How do I create an account?'),
           a: t(
             'help.topics.start.signup.a',
@@ -173,6 +168,7 @@ function useTopics(): Topic[] {
           ),
         },
         {
+          id: 'profile',
           q: t('help.topics.start.profile.q', 'What makes a good profile?'),
           a: t(
             'help.topics.start.profile.a',
@@ -180,10 +176,19 @@ function useTopics(): Topic[] {
           ),
         },
         {
+          id: 'app',
           q: t('help.topics.start.app.q', 'Is there a mobile app?'),
           a: t(
             'help.topics.start.app.a',
             'Yes, on Android and iPhone. The app adds push notifications for new messages and keeps you signed in. [Get the app](/download).',
+          ),
+        },
+        {
+          id: 'questions',
+          q: t('help.topics.start.questions.q', 'Where do I answer compatibility questions?'),
+          a: t(
+            'help.topics.start.questions.a',
+            'On the [compatibility questions](/compatibility) page. You can search the questions, skip the ones that do not matter to you, and come back to change an answer.',
           ),
         },
       ],
@@ -193,6 +198,7 @@ function useTopics(): Topic[] {
       title: t('help.topics.account.title', 'Signing in & your account'),
       items: [
         {
+          id: 'signin',
           q: t('help.topics.account.signin.q', "I can't sign in"),
           a: t(
             'help.topics.account.signin.a',
@@ -200,6 +206,7 @@ function useTopics(): Topic[] {
           ),
         },
         {
+          id: 'email',
           q: t('help.topics.account.email.q', 'How do I change or verify my email address?'),
           a: t(
             'help.topics.account.email.a',
@@ -207,6 +214,7 @@ function useTopics(): Topic[] {
           ),
         },
         {
+          id: 'language',
           q: t('help.topics.account.language.q', 'How do I change the language or theme?'),
           a: t(
             'help.topics.account.language.a',
@@ -220,6 +228,7 @@ function useTopics(): Topic[] {
       title: t('help.topics.profile.title', 'Profile & visibility'),
       items: [
         {
+          id: 'visibility',
           q: t('help.topics.profile.visibility.q', 'Who can see my profile?'),
           a: t(
             'help.topics.profile.visibility.a',
@@ -227,17 +236,57 @@ function useTopics(): Topic[] {
           ),
         },
         {
-          q: t('help.topics.profile.update.q', 'My changes are not showing'),
+          id: 'photos',
+          q: t('help.topics.profile.photos.q', 'How do I add or change photos?'),
           a: t(
-            'help.topics.profile.update.a',
-            'Refresh the page after saving. If a change still does not appear after a minute, [tell us](/contact) what you changed and on which device.',
+            'help.topics.profile.photos.a',
+            'In your [profile editor](/profile), choose **Add photos**. Drag the photos or use the arrows to reorder them, and add a description to each if you like. The highlighted photo is your profile picture.',
           ),
         },
         {
+          id: 'update',
+          q: t('help.topics.profile.update.q', 'My changes are not showing'),
+          a: t(
+            'help.topics.profile.update.a',
+            'Your public profile page is refreshed in the background after you save, so a change can take up to a minute to appear. Refresh the page. If it still does not show, [tell us](/contact) what you changed and on which device.',
+          ),
+        },
+        {
+          id: 'hidden',
           q: t('help.topics.profile.hidden.q', 'How do I see profiles I have hidden?'),
           a: t(
             'help.topics.profile.hidden.a',
             '[Settings](/settings) → **General** → **People** → **Hidden profiles** lists everyone you have hidden, and lets you show them again.',
+          ),
+        },
+        {
+          id: 'pause',
+          q: t('help.topics.profile.pause.q', 'Can I take a break without deleting my account?'),
+          a: t(
+            'help.topics.profile.pause.a',
+            'Yes. [Settings](/settings) → **General** → **Account** → **Pause your profile** takes you out of search and hides your profile from other members. Your conversations and what you wrote stay, and you can resume at any time.',
+          ),
+        },
+      ],
+    },
+    {
+      id: 'search',
+      title: t('help.topics.search.title', 'Finding people'),
+      items: [
+        {
+          id: 'filters',
+          q: t('help.topics.search.filters.q', 'How do I narrow down who I see?'),
+          a: t(
+            'help.topics.search.filters.a',
+            'Use the search bar and the filters on the [People](/) page: location, age, what someone is looking for, interests and more. To stop seeing one person, hide their profile from its menu.',
+          ),
+        },
+        {
+          id: 'saved',
+          q: t('help.topics.search.saved.q', 'Can I be told when someone new matches my search?'),
+          a: t(
+            'help.topics.search.saved.a',
+            'Yes. Set your filters, then choose **Get notified**. Compass saves the search and tells you when a new profile matches it. **Saved searches** lists the ones you have, to open or delete.',
           ),
         },
       ],
@@ -247,6 +296,25 @@ function useTopics(): Topic[] {
       title: t('help.topics.messages.title', 'Messages & notifications'),
       items: [
         {
+          id: 'first',
+          q: t('help.topics.messages.first.q', 'What does a first message need?'),
+          a: t(
+            'help.topics.messages.first.a',
+            'At least {chars} characters, about something the person wrote in their profile: a value, a prompt answer, a cause. Do not open on looks nor reuse an opener, otherwise your account will be put on hold for review. Replies have no such rules.',
+            {chars: MIN_FIRST_MESSAGE_CHARS},
+          ),
+        },
+        {
+          id: 'cant',
+          q: t('help.topics.messages.cant.q', "Why can't I start a conversation?"),
+          a: t(
+            'help.topics.messages.cant.a',
+            'Your own profile needs a bio of at least {chars} characters first, so the other person has something to go on: [write your bio](/profile). Starting many conversations in a short time also places a temporary hold on your account while the team reviews it. Conversations you already have are not affected.',
+            {chars: MIN_BIO_CHARS_TO_MESSAGE},
+          ),
+        },
+        {
+          id: 'notify',
           q: t('help.topics.messages.notify.q', 'How do I choose what I am notified about?'),
           a: t(
             'help.topics.messages.notify.a',
@@ -254,6 +322,7 @@ function useTopics(): Topic[] {
           ),
         },
         {
+          id: 'missing',
           q: t('help.topics.messages.missing.q', 'I am not receiving emails'),
           a: t(
             'help.topics.messages.missing.a',
@@ -267,6 +336,7 @@ function useTopics(): Topic[] {
       title: t('help.topics.privacy.title', 'Privacy & your data'),
       items: [
         {
+          id: 'export',
           q: t('help.topics.privacy.export.q', 'Can I download my data?'),
           a: t(
             'help.topics.privacy.export.a',
@@ -274,6 +344,7 @@ function useTopics(): Topic[] {
           ),
         },
         {
+          id: 'policy',
           q: t('help.topics.privacy.policy.q', 'What does Compass do with my data?'),
           a: t(
             'help.topics.privacy.policy.a',
@@ -287,6 +358,7 @@ function useTopics(): Topic[] {
       title: t('help.topics.safety.title', 'Safety & reporting'),
       items: [
         {
+          id: 'report',
           q: t('help.topics.safety.report.q', 'How do I report or block someone?'),
           a: t(
             'help.topics.safety.report.a',
@@ -294,6 +366,7 @@ function useTopics(): Topic[] {
           ),
         },
         {
+          id: 'money',
           q: t('help.topics.safety.money.q', 'Someone asked me for money'),
           a: t(
             'help.topics.safety.money.a',
@@ -307,6 +380,7 @@ function useTopics(): Topic[] {
       title: t('help.topics.delete.title', 'Closing your account'),
       items: [
         {
+          id: 'how',
           q: t('help.topics.delete.how.q', 'How do I delete my account?'),
           a: t(
             'help.topics.delete.how.a',
@@ -347,7 +421,8 @@ function TopicsBody({topics}: {topics: Topic[]}) {
     <div className="mt-16 grid gap-10 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-14">
       <nav aria-label={t('help.nav.label', 'Help topics')} className="hidden lg:block">
         <div className="sticky top-24">
-          <p className={cn(eyebrow, 'text-fg-muted mb-4')}>{t('help.nav.title', 'Topics')}</p>
+          {/* No label over the list, as in `DocPage`: "Topics" in small capitals said nothing the
+              list did not. */}
           {/* `list-none pl-0 mt-0` — globals.css puts a disc and a 1.25rem indent on every `ul`. */}
           <ul className="mt-0 list-none space-y-1 pl-0">
             {topics.map((s) => (
@@ -379,20 +454,33 @@ function TopicsBody({topics}: {topics: Topic[]}) {
             }}
             className={cn('scroll-mt-24', i > 0 && 'mt-12')}
           >
-            <div className="mb-5 flex items-center gap-3">
-              {/* Same eyebrow-as-h2 treatment as `DocPage`; see the note there on `text-ink-900`. */}
-              <h2 className={cn(eyebrow, 'm-0 shrink-0 font-figtree text-fg')}>{topic.title}</h2>
-              <div className="h-px flex-1 bg-linear-to-r from-surface-sunken to-transparent" />
-            </div>
+            {/* The shared `sectionTitle`, as `DocPage` now uses. It was an uppercase eyebrow with a
+                gradient rule; see the note there on why that went. */}
+            <h2 className={cn(sectionTitle, 'mb-5 mt-0')}>{topic.title}</h2>
             <div className="divide-y divide-line">
-              {topic.items.map((item) => (
-                <div key={item.q} className="py-4 first:pt-0 last:pb-0">
-                  <h3 className="mb-1.5 mt-0 font-figtree text-body font-semibold text-fg">
-                    {item.q}
-                  </h3>
-                  <MarkdownBody className="text-fg!">{item.a}</MarkdownBody>
-                </div>
-              ))}
+              {topic.items.map((item) => {
+                const id = answerId(topic, item)
+                return (
+                  <div key={item.id} className="py-4 first:pt-0 last:pb-0">
+                    {/* The anchor shows on hover and on keyboard focus only: a link icon beside all
+                        of the questions at once would be noise. The id works regardless. */}
+                    <h3
+                      id={id}
+                      className="group mb-1.5 mt-0 scroll-mt-24 font-figtree text-body font-semibold text-fg"
+                    >
+                      {item.q}
+                      <a
+                        href={`#${id}`}
+                        aria-label={t('help.anchor', 'Link to this answer')}
+                        className="-my-0.5 ml-1.5 inline-block rounded-detail p-0.5 align-middle text-fg-muted opacity-0 transition-opacity hover:text-fg focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus group-hover:opacity-100"
+                      >
+                        <LinkIcon className="size-icon-sm" strokeWidth={2} aria-hidden />
+                      </a>
+                    </h3>
+                    <MarkdownBody className="text-fg!">{item.a}</MarkdownBody>
+                  </div>
+                )
+              })}
             </div>
           </section>
         ))}
@@ -401,74 +489,77 @@ function TopicsBody({topics}: {topics: Topic[]}) {
   )
 }
 
-/** What a useful bug report contains — the single thing that most shortens the back-and-forth. */
-function ReportProblem() {
+/**
+ * The closing block, in the dark treatment `/faq` and `/about` end on: who answers and how fast, what
+ * a useful bug report contains (the single thing that most shortens the back-and-forth), then every
+ * channel, with the specialised ones named so a security researcher or journalist does not land in
+ * the general inbox.
+ *
+ * It was two blocks, a white "Something not working?" card and this band, and both ended on the
+ * contact form. The `report-a-problem` id moved here with the card's content.
+ */
+function StillNeedHelp() {
   const t = useT()
+  const mailto = `mailto:${supportEmail}`
+  const inverseLink = 'text-fg-inverse/75 underline underline-offset-2 hover:text-fg-inverse'
   const steps = [
     t('help.report.what', 'What you were trying to do, and the page you were on'),
     t('help.report.expected', 'What you expected to happen, and what happened instead'),
     t('help.report.device', 'Your device and browser, or the app version on mobile'),
     t('help.report.screenshot', 'A screenshot or screen recording, if you can'),
   ]
+  const channels = [
+    {
+      label: t('help.contact.email_label', 'Email'),
+      link: (
+        <a href={mailto} className={inverseLink}>
+          {supportEmail}
+        </a>
+      ),
+    },
+    {
+      label: t('help.contact.github_label', 'Bugs, in public'),
+      link: (
+        <a href={githubIssues} target="_blank" rel="noopener noreferrer" className={inverseLink}>
+          {t('help.contact.github_link', 'GitHub issues')}
+        </a>
+      ),
+    },
+    {
+      label: t('help.contact.security_label', 'Security vulnerabilities'),
+      link: (
+        <Link href="/security" className={inverseLink}>
+          {t('help.contact.security_link', 'Responsible disclosure')}
+        </Link>
+      ),
+    },
+    {
+      label: t('help.contact.press_label', 'Press & partnerships'),
+      link: (
+        <Link href="/press" className={inverseLink}>
+          {t('help.contact.press_link', 'Press page')}
+        </Link>
+      ),
+    },
+  ]
 
   return (
     <section
       id="report-a-problem"
-      className={cn(surface, 'mt-16 scroll-mt-24 grid gap-8 p-7 sm:p-9 md:grid-cols-2')}
+      className="mt-16 scroll-mt-24 rounded-media bg-surface-inverse px-7 py-10 sm:px-10"
     >
-      <div>
-        <h2 className="font-heading mt-0 mb-3 text-title leading-tight tracking-tight text-fg">
-          {t('help.report.title', 'Something not working?')}
-        </h2>
-        <MarkdownBody className="text-fg!">
-          {t(
-            'help.report.text',
-            'Send a short report through the [contact form](/contact). If you have a GitHub account, you can also [open an issue]({url}): Compass is open source, and public issues help other members who hit the same problem.',
-            {url: githubIssues},
-          )}
-        </MarkdownBody>
-      </div>
-      <div>
-        <p className="mb-3 mt-0 text-small font-semibold text-fg">
-          {t('help.report.include', 'A good report includes:')}
-        </p>
-        <ul className="mt-0 list-none space-y-2.5 pl-0">
-          {steps.map((s) => (
-            <li key={s} className="flex gap-3 text-body leading-relaxed text-fg">
-              <span aria-hidden className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent" />
-              {s}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-/**
- * The closing block, in the dark treatment `/faq` and `/about` end on. Lists every channel, then the
- * specialised ones, so a security researcher or journalist does not land in the general inbox.
- */
-function StillNeedHelp() {
-  const t = useT()
-  const mailto = `mailto:${supportEmail}`
-
-  return (
-    <div className="relative mt-14 overflow-hidden rounded-media bg-surface-inverse px-7 py-10 sm:px-10">
-      <div className="relative">
-        <div className="flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-lg">
-            <h2 className="font-heading mt-0 mb-3 text-headline leading-tight tracking-tight text-fg-inverse text-balance">
-              {t('help.contact.title', 'Still need help?')}
-            </h2>
-            <p className="text-body leading-relaxed text-fg-inverse/75">
-              {t(
-                'help.contact.text',
-                'Compass is a small platform, and we take every member seriously and cherish them. A person on the team reads every message, and we usually reply within 12 hours.',
-              )}
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
+      <div className="grid gap-10 md:grid-cols-2 md:gap-14">
+        <div>
+          <h2 className="font-heading mt-0 mb-3 text-headline leading-tight tracking-tight text-fg-inverse text-balance">
+            {t('help.contact.title', 'Still need help?')}
+          </h2>
+          <p className="text-body leading-relaxed text-fg-inverse/75">
+            {t(
+              'help.contact.text',
+              'Compass is a small platform, and we take every member seriously and cherish them. A person on the team reads every message, and we usually reply within 12 hours.',
+            )}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/contact" className={buttonClass('md', 'primary')}>
               {t('help.contact.form', 'Contact us')}
             </Link>
@@ -484,42 +575,32 @@ function StillNeedHelp() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-4 border-t border-fg-inverse/10 pt-6 text-small leading-relaxed text-fg-inverse/75 sm:grid-cols-3">
-          <p className="m-0">
-            <span className="block font-semibold text-fg-inverse">
-              {t('help.contact.email_label', 'Email')}
-            </span>
-            <a
-              href={mailto}
-              className="text-fg-inverse/75 underline underline-offset-2 hover:text-fg-inverse"
-            >
-              {supportEmail}
-            </a>
+        <div>
+          <h3 className={cn(itemTitle, 'mt-0 mb-3 text-fg-inverse')}>
+            {t('help.report.title', 'Something not working?')}
+          </h3>
+          {/* A paragraph used to sit here linking to the contact form and to GitHub issues. Both are
+              already in this band (the button, the channel row), so the list follows the heading. */}
+          <p className="mb-3 mt-0 text-body leading-relaxed text-fg-inverse/75">
+            {t('help.report.include', 'A good report includes:')}
           </p>
-          <p className="m-0">
-            <span className="block font-semibold text-fg-inverse">
-              {t('help.contact.security_label', 'Security vulnerabilities')}
-            </span>
-            <Link
-              href="/security"
-              className="text-fg-inverse/75 underline underline-offset-2 hover:text-fg-inverse"
-            >
-              {t('help.contact.security_link', 'Responsible disclosure')}
-            </Link>
-          </p>
-          <p className="m-0">
-            <span className="block font-semibold text-fg-inverse">
-              {t('help.contact.press_label', 'Press & partnerships')}
-            </span>
-            <Link
-              href="/press"
-              className="text-fg-inverse/75 underline underline-offset-2 hover:text-fg-inverse"
-            >
-              {t('help.contact.press_link', 'Press page')}
-            </Link>
-          </p>
+          {/* `pl-5 mt-0`: a real bulleted list, with the indent globals.css gives a `ul`. */}
+          <ul className="mt-0 list-disc space-y-1.5 pl-5 text-body leading-relaxed text-fg-inverse/75">
+            {steps.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
         </div>
       </div>
-    </div>
+
+      <dl className="mt-10 grid gap-5 border-t border-fg-inverse/10 pt-6 text-small leading-relaxed sm:grid-cols-2 xl:grid-cols-4">
+        {channels.map((c) => (
+          <div key={c.label}>
+            <dt className="font-semibold text-fg-inverse">{c.label}</dt>
+            <dd className="m-0">{c.link}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }

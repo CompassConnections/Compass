@@ -80,6 +80,8 @@ export default function DropdownMenu(props: {
             ref={refs.setReference}
             className={cn(
               'text-fg-subtle hover:text-fg flex cursor-pointer items-center transition-colors',
+              // Keyboard focus in the focus colour, not the browser's outline.
+              'rounded-detail outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
               buttonClass,
             )}
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()}

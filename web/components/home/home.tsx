@@ -419,7 +419,7 @@ function ScoreDiagram() {
       <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
         {/* Sentence case: "Match" labels the number beside it, so unlike the eyebrows it stays. */}
         <span className="text-caption font-semibold text-fg-muted">
-          {t('home.score.mock.result', 'Match')}
+          {t('home.score.mock.result', 'Fits')}
         </span>
         <span className="text-lead font-bold text-accent-fg">92%</span>
       </div>

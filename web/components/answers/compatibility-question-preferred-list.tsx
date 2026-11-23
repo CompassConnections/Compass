@@ -21,28 +21,24 @@ export type ComparedSide = {
 }
 
 const headerClass = 'items-start gap-1.5 row-start-1 min-w-0 self-end pb-2 border-b'
-const labelClass = 'font-dm-sans text-caption uppercase tracking-[0.14em] sm:text-caption truncate'
+// Sentence case, no tracking: uppercase labels run long in German and French (ui-guidelines §3).
+const labelClass = 'text-caption font-semibold truncate'
 const cellClass =
-  'flex min-w-0 items-center gap-2 rounded-card border px-2.5 py-2.5 text-left text-small sm:text-small'
+  'flex min-w-0 items-center gap-2 rounded-field border px-2.5 py-2.5 text-left text-small sm:text-small'
 const markerClass = 'flex size-icon-sm shrink-0 items-center justify-center border-2'
 
-// Amber is you, sage is them — the same pairing as "Your answer" / "Accept from them" on the answer
-// screen. Both ramps invert with the theme, so one set of classes works in light and dark.
-const TONES = {
-  mine: {
-    text: 'text-accent-fg',
-    rule: 'border-accent/40',
-    cell: 'border-accent bg-accent-soft text-fg',
-    marker: 'border-accent bg-accent text-fg-inverse',
-  },
-  theirs: {
-    text: 'text-success-fg',
-    rule: 'border-success/40',
-    cell: 'border-success bg-success-soft text-success-fg',
-    marker: 'border-success bg-success text-fg-inverse',
-  },
+// Both columns mark their answer in ink. They were amber for you and sage for them, but `success`
+// green means "this went well", and here it filled the other person's answer inside a "No match"
+// result. The column heading already says whose answer it is, so colour is left for the one thing
+// that needs it: the red edge on an answer the other side does not accept.
+const INK = {
+  text: 'text-fg',
+  rule: 'border-line-strong',
+  cell: 'border-line-strong bg-surface-sunken text-fg',
+  marker: 'border-primary bg-primary text-fg-on-primary',
+  dot: 'bg-fg-on-primary',
 }
-type Tone = (typeof TONES)[keyof typeof TONES]
+type Tone = typeof INK
 
 /**
  * Two answers to the same prompt, side by side — the read-only twin of `AnswerMatrix`, which is
@@ -68,7 +64,9 @@ export function AnswerComparison(props: {
   return (
     <Col className="gap-2">
       <Legend compared={compared} />
-      <div className="border-line bg-page rounded-card border p-2 sm:p-3">
+      {/* No panel around the grid: the dialog is already the card, and a box here put the option
+          cells three boxes deep. */}
+      <div>
         <div
           className={cn(
             'grid items-stretch gap-x-2 gap-y-2 sm:gap-x-3',
@@ -87,7 +85,7 @@ export function AnswerComparison(props: {
                     {side.isYou ? t('answers.comparison.you', 'You') : side.name}
                   </span>
                 </Row>
-                <span className="text-fg-subtle text-caption">
+                <span className="text-fg-muted text-caption">
                   <ImportanceLabel importance={side.answer.importance} />
                 </span>
                 {other && (
@@ -170,7 +168,8 @@ export function AnswerComparison(props: {
                       compared &&
                         isAnswer &&
                         !isAccepted &&
-                        'border-dashed border-danger/70! ring-1 ring-danger/40',
+                        // Full strength: at 70% the dashes were close to invisible in dark.
+                        'border-dashed border-danger! ring-1 ring-danger/50',
                       cellClass,
                     )}
                   >
@@ -181,7 +180,7 @@ export function AnswerComparison(props: {
                         markerClass,
                       )}
                     >
-                      {isAnswer && <span className="bg-surface size-1.5 rounded-full" />}
+                      {isAnswer && <span className={cn(tone.dot, 'size-1.5 rounded-full')} />}
                     </span>
                     <span className="min-w-0 flex-1 wrap-break-word">{label}</span>
                     <span
@@ -205,32 +204,26 @@ export function AnswerComparison(props: {
   )
 }
 
-// You get amber wherever you are; if neither side is you, the compared profile (first) does.
-// A lone side that isn't you is theirs.
+// One tone per side. Both are ink now; the per-side list stays so a column can be told apart again
+// without touching the grid.
 function sideTones(sides: ComparedSide[]): Tone[] {
-  const youIndex = sides.findIndex((side) => side.isYou)
-  const mineIndex = youIndex !== -1 ? youIndex : sides.length === 2 ? 0 : -1
-  return sides.map((_, i) => (i === mineIndex ? TONES.mine : TONES.theirs))
+  return sides.map(() => INK)
 }
 
 function Legend(props: {compared: boolean}) {
   const {compared} = props
   const t = useT()
   return (
-    <Row className="text-fg-subtle flex-wrap items-center gap-x-4 gap-y-1 text-caption">
+    <Row className="text-fg-muted flex-wrap items-center gap-x-4 gap-y-1 text-caption">
       <Row className="items-center gap-1.5">
-        <span className={cn('border-line-strong bg-surface-sunken rounded-full', markerClass)}>
-          <span className="bg-surface size-1.5 rounded-full" />
+        {/* The same marks as the grid draws, so the legend shows the thing it explains. */}
+        <span className={cn(INK.marker, 'rounded-full', markerClass)}>
+          <span className={cn(INK.dot, 'size-1.5 rounded-full')} />
         </span>
         {t('answers.comparison.legend_answer', 'Answer')}
       </Row>
       <Row className="items-center gap-1.5">
-        <span
-          className={cn(
-            'border-line-strong bg-surface-sunken text-fg-inverse rounded-detail',
-            markerClass,
-          )}
-        >
+        <span className={cn(INK.marker, 'rounded-detail', markerClass)}>
           <CheckIcon className="size-2.5" strokeWidth={3.5} />
         </span>
         {compared
@@ -258,11 +251,12 @@ function ComparisonNotes(props: {sides: ComparedSide[]; tones: Tone[]}) {
 
   return (
     <Col className="mt-3 gap-3">
-      <span className={cn('text-fg-subtle', labelClass)}>
+      <span className={cn('text-fg-muted', labelClass)}>
         {t('answers.comparison.notes', 'Thoughts')}
       </span>
       {withNotes.map(({side, tone}, i) => (
-        <Col key={i} className="border-line bg-page gap-1 rounded-card border px-3 py-2.5">
+        // A coloured left rule, not another box inside the dialog.
+        <Col key={i} className={cn(tone.rule, 'gap-1 border-l-2 py-0.5 pl-3')}>
           <Row className="items-center gap-1.5">
             <UserIcon className={cn('size-icon-xs shrink-0', tone.text)} />
             <span className={cn(tone.text, labelClass)}>
@@ -284,8 +278,12 @@ export function ImportanceLabel(props: {importance: number}) {
   const key = Object.keys(IMPORTANCE_CHOICES).find(
     (choice) => IMPORTANCE_CHOICES[choice as keyof typeof IMPORTANCE_CHOICES] === importance,
   )
-  return <>{t(`answers.importance.${importance}`, key ?? '')}</>
+  return <>{t(`answers.importance.${importance}`, sentenceCase(key ?? ''))}</>
 }
+
+// The importance names are keys in `IMPORTANCE_CHOICES` and typed into tests in title case; on screen
+// they are labels, and labels are sentence case.
+export const sentenceCase = (label: string) => label.charAt(0) + label.slice(1).toLowerCase()
 
 function sortedOptions(question: QuestionWithStats) {
   const {multiple_choice_options} = question

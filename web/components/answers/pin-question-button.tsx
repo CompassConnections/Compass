@@ -47,8 +47,8 @@ export function PinQuestionButton({
     <Tooltip
       text={
         isPinned
-          ? t('answers.pinned.unpin_tooltip', 'Unpin this question')
-          : t('answers.pinned.pin_tooltip', 'Pin this question to see it first on profiles')
+          ? t('answers.pinned.unpin_tooltip', 'Unpin this prompt')
+          : t('answers.pinned.pin_tooltip', 'Pin this prompt to see it first on profiles')
       }
     >
       <button
@@ -56,15 +56,15 @@ export function PinQuestionButton({
           // An SVG is inline, so without this the glyph sits on the button's text baseline with the
           // font's descender space under it — the box is taller than the icon and it lands low
           // against the icons beside it, whatever the row aligns.
-          'flex items-center rounded-detail transition-colors',
+          'flex items-center rounded-detail outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-focus',
           isPinned ? 'text-accent-fg' : 'text-fg-subtle hover:text-fg-muted',
           className,
         )}
         onClick={handlePinToggle}
         aria-label={
           isPinned
-            ? t('answers.pinned.unpin_aria', 'Unpin question')
-            : t('answers.pinned.pin_aria', 'Pin question')
+            ? t('answers.pinned.unpin_aria', 'Unpin prompt')
+            : t('answers.pinned.pin_aria', 'Pin prompt')
         }
       >
         {isPinned ? (

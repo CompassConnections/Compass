@@ -133,7 +133,7 @@ export function CompatibilityBreakdownModal(props: {
           {result?.kind === 'dealbreaker' && (
             <Col className="gap-2">
               <span className="text-fg font-semibold">
-                {t('compatibility.not_a_match', 'Not a match')}
+                {t('compatibility.not_a_match', 'Not a fit')}
               </span>
               <ul className="text-fg-muted m-0 list-disc pl-5 text-small">
                 {result.dealbreakers.map((key) => (

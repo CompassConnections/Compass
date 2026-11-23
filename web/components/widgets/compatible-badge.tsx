@@ -62,10 +62,10 @@ const useCompatibilityTooltip = (
     )
     if (range) {
       sentences.push(
-        t('compatibility.tooltip.range', 'Likely between {low}% and {high}%', {
-          low: String(range.low),
-          high: String(range.high),
-        }),
+        // t('compatibility.tooltip.range', 'Likely between {low}% and {high}%', {
+        //   low: String(range.low),
+        //   high: String(range.high),
+        // }),
         t('compatibility.tooltip.narrows_answers', 'The range narrows as you both answer more'),
       )
     }
@@ -161,7 +161,7 @@ export const CompatibilityScoreBar = (props: {
       >
         <Row className="items-baseline justify-between gap-3">
           {!hideLabel && (
-            <span className="microcaps text-fg-subtle font-dm-sans uppercase">
+            <span className="text-fg-muted text-caption font-medium">
               {label ?? t('compatibility.label', 'Compatibility')}
             </span>
           )}
@@ -179,7 +179,7 @@ export const CompatibilityScoreBar = (props: {
             {/* The range beside the figure, in muted ink so the headline stays the headline. */}
             {range && (
               <span
-                className="text-fg-subtle tabular-nums text-caption"
+                className="text-fg-muted tabular-nums text-caption"
                 data-testid="compatibility-score-range"
               >
                 {range.low}–{range.high}%

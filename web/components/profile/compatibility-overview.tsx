@@ -62,7 +62,7 @@ export function CompatibilityOverview(props: {profile: Profile}) {
         ) : dealbreakers.length ? (
           <Col className="gap-1.5">
             <span className="text-fg text-small font-semibold">
-              {t('compatibility.not_a_match', 'Not a match')}
+              {t('compatibility.not_a_match', 'Not a fit')}
             </span>
             <ul className="text-fg-muted m-0 list-disc pl-5 text-small">
               {dealbreakers.map((key) => (

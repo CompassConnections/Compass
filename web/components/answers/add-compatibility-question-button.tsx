@@ -29,8 +29,15 @@ export function AddCompatibilityQuestionButton(props: {refreshCompatibilityAll: 
   if (!user) return null
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="text-small">
-        {t('answers.add.submit_own', 'submit your own!')}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        // Underlined at rest: inside a grey sentence the link colour alone did not mark it as a link
+        // (brown against grey, about the same lightness). `!`, because `.custom-link button` in
+        // globals.css sets `text-decoration: none` and outranks a plain utility.
+        className="text-small underline! underline-offset-2"
+      >
+        {t('answers.add.submit_own', 'submit your own')}
       </button>
       <AddCompatibilityQuestionModal
         open={open}

@@ -62,7 +62,7 @@ import {
   IMPORTANCE_CHOICES,
   submitCompatibilityAnswer,
 } from './answer-compatibility-question-content'
-import {AnswerComparison} from './compatibility-question-preferred-list'
+import {AnswerComparison, sentenceCase} from './compatibility-question-preferred-list'
 import {PinQuestionButton} from './pin-question-button'
 
 const NUM_QUESTIONS_TO_SHOW = 8
@@ -364,15 +364,16 @@ export function CompatibilityQuestionsDisplay(props: {
                 searchIcon
               />
             </div>
-            <Row className="items-center gap-6">
+            <Row className="min-w-0 flex-wrap items-center gap-2">
+              {/* `toolbar`: beside a search field the row is the 48px step, as on the people search. */}
               <CompatibilityCategoryFilter
-                className="text-small"
+                size="toolbar"
                 category={category}
                 setCategory={setCategory}
                 categories={categories}
               />
               <CompatibilitySortWidget
-                className="text-small sm:flex"
+                size="toolbar"
                 sort={sort}
                 setSort={setSort}
                 user={user}
@@ -387,11 +388,11 @@ export function CompatibilityQuestionsDisplay(props: {
           {isCurrentUser
             ? t(
                 'answers.display.none_answered_you',
-                "You haven't answered any compatibility questions yet!",
+                "You haven't answered any compatibility prompts yet.",
               )
             : t(
                 'answers.display.none_answered_user',
-                "{name} hasn't answered any compatibility questions yet!",
+                "{name} hasn't answered any compatibility prompts yet.",
                 {name: user.name},
               )}{' '}
           {isCurrentUser && (
@@ -427,7 +428,7 @@ export function CompatibilityQuestionsDisplay(props: {
           {shownAnswers.length === 0 && (
             <Col className="items-center py-8 text-center">
               <div className="text-fg-muted mb-2">
-                {t('answers.display.no_results', 'No questions match your search')}
+                {t('answers.display.no_results', 'No prompts match your search')}
               </div>
               <div className="text-small text-fg-subtle">
                 {t('answers.display.try_different', 'Try adjusting your search or filters')}
@@ -450,18 +451,16 @@ export function CompatibilityQuestionsDisplay(props: {
             <span className="text-fg-muted text-small">
               {t(
                 'answers.display.already_answered_all',
-                "You've already answered all the compatibility questions: ",
+                "You've answered every compatibility prompt. You can also ",
               )}
             </span>
           ) : (
             <span className="text-fg-muted text-small">
-              {t(
-                'answers.display.answer_more',
-                'Answer more questions to make your scores more accurate, or ',
-              )}
+              {t('answers.display.answer_more', 'You can also ')}
             </span>
           )}
           <AddCompatibilityQuestionButton refreshCompatibilityAll={refreshCompatibilityAll} />
+          <span className="text-fg-muted text-small">.</span>
         </span>
       )}
       {isCurrentUser && (
@@ -614,8 +613,7 @@ export function CompatibilityAnswerBlock(props: {
           // so a heading element opts out of the serif explicitly or it does not opt out at all.
           // `m-0` for the same reason: those rules also give every heading a 1.5rem top margin, which
           // stacked on the block's own top padding and left twice the space below each rule as above.
-          className="font-figtree text-fg-muted m-0 min-w-0 font-normal"
-          style={{fontSize: '16px', lineHeight: '1.45'}}
+          className="font-figtree text-fg-muted text-body m-0 min-w-0 font-normal leading-snug"
           data-testid="profile-compatibility-question"
         >
           {question.question}
@@ -643,6 +641,15 @@ export function CompatibilityAnswerBlock(props: {
               hover where there is a pointer and on a press and hold where there is not. Focus reveals
               it too, so it stays keyboard-reachable. While hidden it is also unclickable on touch —
               an invisible button there is just a trap next to the question. */}
+          {isCurrentUser && isAnswered && (
+            <ImportanceButton
+              className="hidden sm:inline-flex"
+              importance={answer.importance}
+              onClick={() => setEditOpen(true)}
+            />
+          )}
+          {/* After the badges on both profiles, so it is in one place: it used to sit left of the
+              importance badge on your own profile and right of the badges on someone else's. */}
           {!!currentUser && (
             <PinQuestionButton
               questionId={question.id}
@@ -659,11 +666,6 @@ export function CompatibilityAnswerBlock(props: {
           )}
           {isCurrentUser && isAnswered && (
             <>
-              <ImportanceButton
-                className="hidden sm:block"
-                importance={answer.importance}
-                onClick={() => setEditOpen(true)}
-              />
               <DropdownMenu
                 items={[
                   {
@@ -735,21 +737,22 @@ export function CompatibilityAnswerBlock(props: {
       )}
       {distinctPreferredAnswersText.length > 0 && !isHiddenUntilYouAnswer && (
         <div
-          className="text-small text-fg-subtle mt-1"
+          className="text-small text-fg-muted mt-1"
           data-testid="profile-compatibility-question-acceptable-answer"
         >
-          <span className="microcaps text-fg-subtle font-dm-sans mr-2 uppercase">
+          {/* Sentence case and a colon. It was tracked-out capitals, which in German ("EBENFALLS
+              AKZEPTABEL") pushed the answers themselves onto a second line. */}
+          <span className="text-fg-muted mr-1.5 font-medium">
             {preferredDoesNotIncludeAnswerText
               ? t('answers.display.acceptable', 'Acceptable')
               : t('answers.display.also_acceptable', 'Also acceptable')}
+            :
           </span>
           {distinctPreferredAnswersText.map((text, i) => (
             <span key={text}>
-              {i > 0 && (
-                <span aria-hidden className="text-fg-subtle select-none">
-                  {' · '}
-                </span>
-              )}
+              {/* A semicolon, not a comma: the options have commas of their own ("Take time, then
+                  talk"), so two of them joined by one read as a single sentence. */}
+              {i > 0 && '; '}
               {text}
             </span>
           ))}
@@ -762,10 +765,10 @@ export function CompatibilityAnswerBlock(props: {
           className="mt-1 flex-wrap items-center gap-x-3 gap-y-2"
           data-testid="profile-compatibility-question-hidden"
         >
-          <span className="microcaps text-fg-subtle font-dm-sans uppercase">
+          <span className="text-fg-muted text-small font-medium">
             {t('answers.display.hidden', 'Hidden')}
           </span>
-          <span className="text-body text-fg-subtle">
+          <span className="text-body text-fg-muted">
             {t('answers.display.answer_to_reveal', "Answer this prompt to see {name}'s answer", {
               name: shortenName(user.name),
             })}
@@ -830,7 +833,7 @@ export function CompatibilityAnswerBlock(props: {
             <Tooltip
               text={t(
                 'answers.content.people_answered',
-                '{count} people have answered this question',
+                '{count} people have answered this prompt',
                 {count: String(shortenedPopularity)},
               )}
             >
@@ -935,16 +938,20 @@ function CompatibilityDisplay(props: {
               questions they were annotating. */}
           <button
             onClick={() => setOpen(true)}
+            // The shared compact button (28px, sentence case), coloured by the outcome. It was a
+            // hand-built 24px pill in tracked capitals.
             className={cn(
-              'microcaps font-dm-sans h-fit whitespace-nowrap rounded-full border px-2.5 py-1 uppercase transition-colors',
+              buttonClass('2xs', 'quiet'),
+              'whitespace-nowrap',
+              coloredRingFocus,
               answerCompatibility
-                ? 'border-success/40 text-success-fg hover:bg-success/15'
-                : 'border-danger/40 text-danger-fg hover:bg-danger/15',
+                ? 'ring-success/50 text-success-fg hover:bg-success/15 hover:text-success-fg hover:ring-success'
+                : 'ring-danger/50 text-danger-fg hover:bg-danger/15 hover:text-danger-fg hover:ring-danger',
             )}
           >
             {answerCompatibility
-              ? t('answers.compatible', 'Compatible')
-              : t('answers.incompatible', 'Incompatible')}
+              ? t('answers.compatible', 'Fits')
+              : t('answers.incompatible', "Doesn't fit")}
           </button>
         </>
       )}
@@ -958,15 +965,15 @@ function CompatibilityDisplay(props: {
               {answerCompatibility !== undefined && (
                 <span
                   className={cn(
-                    'microcaps font-dm-sans w-fit rounded-full border px-2 py-0.5 uppercase',
+                    'w-fit rounded-full border px-2 py-0.5 text-caption font-medium',
                     answerCompatibility
                       ? 'border-success/40 text-success-fg'
                       : 'border-danger/40 text-danger-fg',
                   )}
                 >
                   {answerCompatibility
-                    ? t('answers.compatible', 'Compatible')
-                    : t('answers.incompatible', 'Incompatible')}
+                    ? t('answers.compatible', 'Fits')
+                    : t('answers.incompatible', "Doesn't fit")}
                 </span>
               )}
               {question.category && (
@@ -980,7 +987,7 @@ function CompatibilityDisplay(props: {
           <Col className={cn('w-full min-h-0 flex-1 gap-1 pb-4 pr-1', SCROLLABLE_MODAL_CLASS)}>
             {!answer2 && isHiddenUntilYouAnswer ? (
               <Col className="items-start gap-3">
-                <div className="text-fg-subtle text-small">
+                <div className="text-fg-muted text-small">
                   {t(
                     'answers.display.answer_to_reveal',
                     "Answer this prompt to see {name}'s answer",
@@ -1016,6 +1023,11 @@ function CompatibilityDisplay(props: {
   )
 }
 
+// Keyboard focus on a badge whose edge is coloured (gold, green, red): the edge itself turns to the
+// focus colour. The default offset outline around a gold edge drew two rings.
+const coloredRingFocus =
+  'outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:hover:ring-focus'
+
 function ImportanceDisplay(props: {importance: number}) {
   const {importance} = props
   const t = useT()
@@ -1023,7 +1035,7 @@ function ImportanceDisplay(props: {importance: number}) {
     <span className={cn('w-fit')}>
       {t(
         `answers.importance.${importance}`,
-        getStringKeyFromNumValue(importance, IMPORTANCE_CHOICES) as string,
+        sentenceCase(getStringKeyFromNumValue(importance, IMPORTANCE_CHOICES) as string),
       )}
     </span>
   )
@@ -1035,46 +1047,38 @@ function ImportanceButton(props: {importance: number; onClick: () => void; class
   // Outlined rather than filled, and no fixed width: importance is an annotation on the question, and
   // a solid amber block per prompt read louder than the questions themselves down a long column. The
   // ramp still steps down, now through border and text weight instead of a background.
+  // Classes, not inline colours: the ramp is a design decision, so it goes through the roles.
+  // Every level labels itself in `fg`, like any other hairline control in the row ("Answer
+  // yourself" sits right beside it): gold on "Important" too put a brown label on nearly every
+  // prompt. The words carry the level; only the top one is set apart.
   const importanceColors = {
-    3: {
-      // Very Important — full primary amber
-      color: 'var(--color-accent-fg)',
-      border: 'var(--color-accent)',
-    },
-    2: {
-      // Important: the same text colour as "very", stepped back by the neutral border. The raw
-      // `accent` gold was used here and is 2:1 as text on the page.
-      color: 'var(--color-accent-fg)',
-      border: 'var(--color-line)',
-    },
-    1: {
-      // Somewhat Important — warm neutral
-      color: 'var(--color-fg-subtle)',
-      border: 'var(--color-line)',
-    },
-    0: {
-      // Not Important — near-invisible
-      color: 'var(--color-fg-subtle)',
-      border: 'var(--color-line)',
-    },
+    // Very Important — a stronger edge and a heavier label. Not gold: in dark, gold is the focus
+    // colour and the hover edge, so a resting "Very important" looked focused.
+    3: 'ring-line-strong font-semibold',
+    // Important
+    2: '',
+    // Somewhat Important
+    1: '',
+    // Not Important
+    0: '',
   }
 
   const colors =
-    importanceColors[importance as keyof typeof importanceColors] || importanceColors[3]
+    // `??`, not `||`: the plain levels are an empty string, which `||` took for missing.
+    importanceColors[importance as keyof typeof importanceColors] ?? importanceColors[3]
 
   return (
     <button
       onClick={onClick}
+      // The shared compact button: 28px, caption size, sentence case. It was a 24px pill in 10px
+      // tracked capitals with its colours in an inline style.
       className={cn(
-        'font-dm-sans hover:bg-surface h-fit whitespace-nowrap rounded-full px-2.5 py-1 uppercase transition-colors',
+        buttonClass('2xs', 'quiet'),
+        'whitespace-nowrap',
+        coloredRingFocus,
+        colors,
         className,
       )}
-      style={{
-        fontSize: '10px',
-        letterSpacing: '0.12em',
-        color: colors.color,
-        border: `1px solid ${colors.border}`,
-      }}
     >
       <ImportanceDisplay importance={importance} />
     </button>

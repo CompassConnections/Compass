@@ -1,6 +1,6 @@
 import {capitalize} from 'lodash'
 import {useRouter} from 'next/router'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, {defaultUrlTransform} from 'react-markdown'
 import {BackButton} from 'web/components/back-button'
 import {Col} from 'web/components/layout/col'
 import {CustomLink} from 'web/components/links'
@@ -18,9 +18,21 @@ type Props = {
   filename: (typeof MD_PATHS)[number]
 }
 
-export const CustomMarkdown = ({children}: {children: string}) => {
+export const CustomMarkdown = ({
+  children,
+  resolveLink,
+}: {
+  children: string
+  // Rewrites link targets (not image sources) before rendering, e.g. to point repo-relative links at GitHub.
+  resolveLink?: (href: string) => string
+}) => {
   return (
     <ReactMarkdown
+      urlTransform={(url, key, node) =>
+        defaultUrlTransform(
+          resolveLink && key === 'href' && node.tagName === 'a' ? resolveLink(url) : url,
+        )
+      }
       components={{
         a: ({node: _node, children, ...props}) => <CustomLink {...props}>{children}</CustomLink>,
       }}

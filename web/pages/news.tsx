@@ -11,6 +11,8 @@ import {SEO} from 'web/components/SEO'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {useT} from 'web/lib/locale'
 import {getPageData} from 'web/lib/util/page-data'
+import {resolveReleaseLink} from 'web/lib/util/release-links'
+import {stripHtmlComments} from 'web/lib/util/release-notes'
 import {isNativeMobile} from 'web/lib/util/webview'
 
 // Release notes are written with a user-facing summary followed by a technical section, separated by this
@@ -20,12 +22,13 @@ const TECHNICAL_SECTION_MARKER = '<!--tech-->'
 
 function splitReleaseNotes(body: string): {summary: string; technical: string | null} {
   const markerIndex = body.indexOf(TECHNICAL_SECTION_MARKER)
+  // Comments are stripped only after splitting, since the marker is itself a comment.
   if (markerIndex === -1) {
-    return {summary: body, technical: null}
+    return {summary: stripHtmlComments(body), technical: null}
   }
   return {
-    summary: body.slice(0, markerIndex).trim(),
-    technical: body.slice(markerIndex + TECHNICAL_SECTION_MARKER.length).trim(),
+    summary: stripHtmlComments(body.slice(0, markerIndex)),
+    technical: stripHtmlComments(body.slice(markerIndex + TECHNICAL_SECTION_MARKER.length)) || null,
   }
 }
 
@@ -139,6 +142,7 @@ function ReleaseCard(props: {release: Release}) {
   const {release} = props
   const t = useT()
   const [showTechnical, setShowTechnical] = useState(false)
+  const resolveLink = (href: string) => resolveReleaseLink(href, release.tag_name)
 
   const {summary, technical} = splitReleaseNotes(
     formatPullLinks(release.body || t('news.no_release_notes', '_No release notes provided._')),
@@ -155,7 +159,7 @@ function ReleaseCard(props: {release: Release}) {
         </span>
       </div>
       <div className="mb-5 prose prose-neutral dark:prose-invert text-fg">
-        <CustomMarkdown>{summary}</CustomMarkdown>
+        <CustomMarkdown resolveLink={resolveLink}>{summary}</CustomMarkdown>
       </div>
       {technical && (
         <div className="mb-5">
@@ -176,7 +180,7 @@ function ReleaseCard(props: {release: Release}) {
           </button>
           {showTechnical && (
             <div className="mt-3 prose prose-neutral dark:prose-invert text-fg">
-              <CustomMarkdown>{technical}</CustomMarkdown>
+              <CustomMarkdown resolveLink={resolveLink}>{technical}</CustomMarkdown>
             </div>
           )}
         </div>

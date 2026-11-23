@@ -36,9 +36,9 @@ manual step in the console, and both ask for release notes in that moment. Writi
 as the changelog entry — rather than improvising them in the console — is what keeps the two consistent,
 so every entry ends with a ready-to-paste block:
 
-- It lives inside an **HTML comment**, so it never reaches the GitHub release body or `/news` (the
-  `react-markdown` on that page renders no raw HTML, and GitHub hides comments). Copy it out of the raw
-  file, not the rendered page.
+- It lives inside an **HTML comment**, so it never shows on the GitHub release page or `/news` (GitHub
+  hides comments, and `/news` strips them before rendering). Copy it out of the raw file, not the
+  rendered page.
 - **Play** takes all languages in one field, tagged. Paste the whole `<en-US>…</fr-FR>` block into
   _Release notes_ on the production release; **500 characters per language**, tags excluded. Play falls
   back to `en-US` for locales with no block of their own — which is what `de` gets until a German

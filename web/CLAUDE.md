@@ -39,6 +39,9 @@ web/
   tokens (`bg-surface`, `text-fg`, `border-line`, ...) over ramp steps (`bg-canvas-50`, `text-ink-900`) — don't hardcode
   colors. Merge a `className` prop into a component's own classes with `cn()` from `lib/util/cn`, not `clsx()`. Read [`../docs/ui-guidelines.md`](../docs/ui-guidelines.md) before building or restyling UI: it lists the
   palette, which tokens are low-contrast or broken and how to use them, and the "looks AI-generated" anti-patterns.
+- **Check visual changes in the browser**: after any change to how something looks (a component, page, style or
+  token), run the `ui-check` skill before calling it done. It screenshots the real signed-in page through the
+  Playwright MCP browser and has the `ui-reviewer` agent judge the result against the UI guidelines.
 - **i18n**: `const t = useT()` from `web/lib/locale`, then `t('key', 'English fallback')`. Translation JSON
   lives in `common/messages/` (`de.json`, `fr.json`). English is the inline fallback.
 - **Lodash over hand-rolled loops/Sets** (`keyBy`, `uniq`, `uniqBy`, ...).

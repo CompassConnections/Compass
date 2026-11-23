@@ -389,7 +389,7 @@ export function ProfileAccessManager(props: {
               <p className="text-fg mt-1 text-small">
                 {t(
                   'profile.access.no_fields',
-                  'You have not yet set any field to “My circle” in the profile editor, so being in it shows nothing extra.',
+                  'You have not yet set any field to “My circle” in your profile editor, so being in it shows nothing extra.',
                 )}
               </p>
             )}

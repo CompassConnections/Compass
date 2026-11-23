@@ -66,7 +66,7 @@ export default function BlogIndexPage({initialPosts}: Props) {
           <p className="text-fg-muted max-w-xl text-lead leading-relaxed">
             {t(
               'blog.hero.subtitle',
-              'What we are learning about how people find meaningful connections, and the reasoning behind how this platform works.',
+              'The reasoning behind our major platform changes, and sometimes what we learn about meaningful connections.',
             )}
           </p>
         </Col>

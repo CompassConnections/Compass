@@ -1,6 +1,5 @@
 import {JSONContent} from '@tiptap/core'
 import {APIError} from 'common/api/utils'
-import {formLink} from 'common/constants'
 import {MAX_DESCRIPTION_LENGTH} from 'common/envs/constants'
 import {debug} from 'common/logger'
 import {parseJsonContentToText} from 'common/util/parse'
@@ -169,12 +168,7 @@ export function VoteComponent() {
           'Open a proposal to read the arguments for and against it before you vote. ',
         )}
         {t('vote.discuss.prefix_other', 'For anything else, use the ')}
-        <Link href={'/contact'}>{t('vote.discuss.link_contact', 'contact form')}</Link>
-        {t('vote.discuss.middle', ', the ')}
-        <Link href={formLink}>{t('vote.discuss.link_feedback', 'feedback form')}</Link>
-        {t('vote.discuss.and', ', or any of our ')}
-        <Link href={'/social'}>{t('vote.discuss.link_socials', 'socials')}</Link>
-        {t('vote.discuss.suffix', '.')}
+        <Link href={'/contact'}>{t('vote.discuss.link_contact', 'contact form')}</Link>.
       </p>
 
       {/* Hidden, not unmounted, when closed: a half-written proposal survives a stray Cancel. */}

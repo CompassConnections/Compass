@@ -89,10 +89,7 @@ export default function ReferralsPage() {
             >
               <div className="min-w-0 lg:flex-1">
                 <p className="text-fg-muted mt-3 max-w-xl text-body leading-relaxed">
-                  {t(
-                    'referrals.invite.body',
-                    'Anyone who opens this link is credited to you for good.',
-                  )}
+                  {t('referrals.invite.body', 'Anyone who opens this link is credited to you.')}
                 </p>
 
                 <div className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center">
@@ -253,7 +250,7 @@ function ConstellationHero() {
           <p className="text-fg-muted mt-4 max-w-xl text-body leading-relaxed">
             {t(
               'referrals.none_yet_note',
-              "Even one person changes your own odds more than anything we could build: they bring their circles with them, and that's where the people you'd never otherwise meet are.",
+              "Inviting like-minded people. They'll bring their circles with them.",
             )}
           </p>
         ) : (

@@ -261,7 +261,7 @@ const Blog = {
 }
 const News = {
   key: 'nav.news',
-  name: "What's New",
+  name: "What's new",
   href: '/news',
   icon: NewspaperIcon,
 }

@@ -1,15 +1,16 @@
 'use client'
 
 import {ReactNode, useEffect, useRef, useState} from 'react'
-import {pageTitle} from 'web/components/widgets/headings'
+import {docFrame, DocHeader, docMeasure} from 'web/components/doc/doc-header'
+import {sectionTitle} from 'web/components/widgets/headings'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
-import {eyebrow} from 'web/components/widgets/surface'
 import {MarkdownDoc} from 'web/lib/markdown-doc'
 import {cn} from 'web/lib/util/cn'
 
 /**
- * The renderer for a long-form markdown document: `/privacy` today, `/terms` and `/constitution`
- * whenever they follow.
+ * The renderer for a long-form markdown document people jump into and link to by clause: `/privacy`,
+ * `/terms`, `/constitution`, `/values`, `/safety`, `/compatibility-score`. A short page read once,
+ * top to bottom, takes `GuidePage` instead; the two share `DocHeader` and `MarkdownBody`.
  *
  * Deliberately *not* the FAQ's accordion. A policy is read in two ways — top to bottom by someone
  * who wants the whole thing, and by jumping straight to one clause by someone who wants that clause
@@ -59,23 +60,18 @@ export function DocPage({
   }, [doc])
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
+    <div className={cn(docFrame, 'max-w-6xl')}>
       {/* ── Header ── */}
-      <div className="mb-10">
-        <h1 className={cn(pageTitle, 'mb-4 max-w-3xl')}>{doc.title}</h1>
-        {meta && <p className="mb-5 text-small text-fg-subtle">{meta}</p>}
-        {doc.lede && (
-          <MarkdownBody className="max-w-2xl text-lead/7! text-fg-muted">{doc.lede}</MarkdownBody>
-        )}
-      </div>
+      <DocHeader doc={doc} meta={meta} />
 
       {/* ── Body ── */}
-      <div className="mt-8 grid gap-10 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-14">
+      <div className="grid gap-10 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-14">
         {/* Hidden below `lg`: at tablet width the rail either steals the column the prose needs or
             wraps into a chip row that duplicates the headings two lines below it. */}
         <nav aria-label={doc.title} className="hidden lg:block">
           <div className="sticky top-24">
-            <p className={cn(eyebrow, 'text-fg-subtle mb-4')}>{doc.title}</p>
+            {/* No label over the list: it used to repeat the page title in small capitals, two
+                hundred pixels under the title itself. */}
             {/* `list-none pl-0 mt-0` — globals.css puts a disc and a 1.25rem indent on every `ul`. */}
             <ul className="mt-0 list-none space-y-1 pl-0">
               {doc.sections.map((s) => (
@@ -97,7 +93,7 @@ export function DocPage({
           </div>
         </nav>
 
-        <div className="min-w-0 max-w-2xl">
+        <div className={docMeasure}>
           {doc.sections.map((s, i) => (
             <section
               key={s.id}
@@ -106,23 +102,34 @@ export function DocPage({
                 sectionRefs.current[s.id] = el
               }}
               // `scroll-mt` clears the sticky header when a rail click or a deep link lands here.
-              className={cn('scroll-mt-24', i > 0 && 'mt-11')}
+              className={cn('scroll-mt-24', i > 0 && 'mt-12')}
             >
-              <div className="mb-4 flex items-center gap-3">
-                {/* A real `h2` so the sections are in the document outline, styled as the eyebrow the
-                    rest of the site uses — hence `m-0 font-figtree`, which undoes the global heading
-                    margins and the serif face that would otherwise land on an 11px cap.
+              {/* The section heading is the shared `sectionTitle`, as on `GuidePage`. It used to be
+                  an 11px uppercase eyebrow with a gradient rule (the notes below date from then):
+                  tracked-out capitals run long in German and French, and are on the guidelines'
+                  list of things that make a page look generated (docs/ui-guidelines.md §2, §7). */}
+              <h2 className={cn(sectionTitle, 'mb-4 mt-0')}>{s.title}</h2>
+              {/* The previous heading, and its note:
 
-                    `text-fg`, not `ink-700`: the eyebrow is a *label* treatment, and at 11px
-                    uppercase with 1.2px of tracking its smallness already carries the "quiet". Dimming
-                    it as well put the heading 1.25x above body text — invisible as a difference — and
-                    1.65x *below* the `strong` inside its own paragraphs, so an emphasised phrase
-                    outranked the section it sat in. Small tracked caps need more contrast than body,
-                    not less. */}
+                  A real `h2` so the sections are in the document outline, styled as the eyebrow the
+                  rest of the site uses — hence `m-0 font-figtree`, which undoes the global heading
+                  margins and the serif face that would otherwise land on an 11px cap.
+
+                  `text-fg`, not `ink-700`: the eyebrow is a *label* treatment, and at 11px
+                  uppercase with 1.2px of tracking its smallness already carries the "quiet". Dimming
+                  it as well put the heading 1.25x above body text — invisible as a difference — and
+                  1.65x *below* the `strong` inside its own paragraphs, so an emphasised phrase
+                  outranked the section it sat in. Small tracked caps need more contrast than body,
+                  not less.
+
+              <div className="mb-4 flex items-center gap-3">
                 <h2 className={cn(eyebrow, 'm-0 shrink-0 font-figtree text-fg')}>{s.title}</h2>
                 <div className="h-px flex-1 bg-linear-to-r from-surface-sunken to-transparent" />
               </div>
-              <MarkdownBody>{s.body}</MarkdownBody>
+              */}
+              {/* `text-fg`: this is the page's body text, which needs 7:1 (docs/ui-guidelines.md §1);
+                  `fg-muted` is for secondary text. */}
+              <MarkdownBody className="text-fg">{s.body}</MarkdownBody>
             </section>
           ))}
         </div>
@@ -130,10 +137,10 @@ export function DocPage({
 
       {/* Outside the grid, as on `/faq`: the reading column is too narrow for a closing block, so it
           starts under the rail. It ends where the text does, not where the frame does: unlike the
-          FAQ's answers, the reading column is capped (`max-w-2xl`), so a band as wide as the frame
-          overshoots the prose on a wide screen. Below `lg` there is no rail and the cap is the
-          column's own; from `lg` it is rail + gap + column, the grid's three tracks. */}
-      {footer && <div className="max-w-2xl lg:max-w-[calc(210px+3.5rem+42rem)]">{footer}</div>}
+          FAQ's answers, the reading column is capped (`docMeasure`), so a band as wide as the frame
+          overshoots the prose by a third on a wide screen. Below `lg` there is no rail and the cap
+          is the column's own; from `lg` it is rail + gap + column, the grid's three tracks. */}
+      {footer && <div className="max-w-xl lg:max-w-[calc(210px+3.5rem+36rem)]">{footer}</div>}
     </div>
   )
 }

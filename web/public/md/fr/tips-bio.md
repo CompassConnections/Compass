@@ -1,144 +1,53 @@
-# Comment Rédiger une Bio de Qualité sur Compass
+# Écrire votre bio
 
-Une bio solide est le cœur de Compass. Elle aide les autres à comprendre qui vous êtes, ce qui compte pour vous et le
-type de relation que vous recherchez. Utilisez les sections ci-dessous comme guide : incluez ce qui vous semble
-significatif et n’hésitez pas à développer ou combiner les sections selon vos besoins.
+Votre bio est ce que les gens lisent avant de décider de vous écrire. Le reste du formulaire contient les faits : votre âge, votre ville, les langues que vous parlez. La bio sert à tout ce qu’un formulaire ne peut pas contenir. Il n’y a pas de modèle à remplir, seulement quelques habitudes qui donnent envie de lire.
 
-## 1. **Introduction**
+[//]: # 'Rendu par web/pages/tips-bio.tsx. Chaque "##" est une section du guide, sauf la dernière, affichée comme un exemple de bio dans une carte. {minBioLength} vient de MIN_BIO_LENGTH.'
 
-- Présentez-vous brièvement : nom/surnom, âge, langues parlées, localisation et style de vie général.
+## Dites ce que vous faites, pas ce que vous êtes
 
-Exemple :
+« Curieuse, bienveillante et ouverte d’esprit » décrit presque tout le monde ici, et personne ne peut le vérifier. Ce que vous avez fait dimanche dernier est plus difficile à inventer et bien plus facile à commenter. Quand vous vous surprenez à écrire « J’aime la nature et les conversations profondes », demandez-vous à quoi cela ressemble dans votre semaine, et écrivez plutôt cela :
 
-_Bonjour, je suis Lily, 28 ans, vivant à Paris. Je parle anglais et français couramment, travaille en recherche
-environnementale et adore explorer des loisirs créatifs le week-end._
+> Je fais presque tous les matins la même boucle le long du canal et j’ai un avis sur chacun de ses bancs. Parlez-moi de compost et je ne m’arrête plus.
 
-## 2. **Objectifs de Connexion**
+C’est pareil pour les valeurs. « L’honnêteté compte pour moi » est une affirmation. Le jour où vous avez dit à un ami ce qu’il ne voulait pas entendre, et ce qui s’est passé ensuite, est une histoire, et un inconnu s’en souviendra.
 
-- Précisez les types de connexions recherchées : amitié, relation romantique, collaboration ou plusieurs types.
-- Indiquez votre **disponibilité**, fuseau horaire et vos préférences de communication.
+Cela aide aussi à vous trouver. Les membres cherchent dans les bios des mots comme « apiculture » ou « Tarkovski ». Personne ne cherche « authentique ».
 
-Exemple :
+## Dites qui vous aimeriez rencontrer
 
-_Je cherche des amitiés profondes et significatives ainsi que des projets collaboratifs à long terme. Je suis en CET et
-généralement disponible en soirée pour des appels ou des rencontres._
+Une amitié, une relation amoureuse, quelqu’un avec qui monter un projet : dites ce que vous cherchez, et à quoi cela ressemblerait. « Ouvert à tout » paraît généreux, mais laisse l’autre deviner. « Quelqu’un avec qui cuisiner le dimanche, et peut-être plus » lui dit s’il doit vous écrire.
 
-## 3. **Valeurs Fondamentales**
+Précisez aussi là où vous avez besoin d’être d’accord et là où la différence vous va très bien. Vous vous accommodez peut-être de toutes les opinions politiques, mais pas de quelqu’un qui est toujours en retard. Cette seule phrase épargne à deux personnes un mois embarrassant.
 
-- Partagez les principes qui guident votre vie, vos décisions et vos relations.
-- Pensez à des valeurs comme l’honnêteté, la croissance, la stabilité émotionnelle, la responsabilité éthique ou
-  l’intégrité.
+Ajoutez le côté pratique s’il compte pour vous : jusqu’où vous iriez, si vous préférez un appel ou une promenade, le temps dont vous disposez.
 
-Exemple :
+## Laissez une porte ouverte
 
-- _Curiosité intellectuelle : j’aime explorer de nouvelles idées et remettre en question mes propres hypothèses._
-- _Stabilité émotionnelle : je privilégie un dialogue calme et constructif en cas de conflit._
-- _Responsabilité éthique : je cherche à réduire la souffrance dans le monde par des choix conscients._
+Sur Compass, un premier message doit dire quelque chose de la personne à qui il s’adresse. Celui ou celle qui lit votre bio cherche donc à quoi répondre. Laissez quelques portes ouvertes : un livre que vous défendriez, une question qui vous revient sans cesse, un avis qu’aucun de vos amis ne partage.
 
-## 4. **Intérêts et Activités**
+Vous pouvez aussi finir par une question. Rien n’est plus facile que d’y répondre.
 
-- Loisirs, centres d’intérêt intellectuels et façons préférées de passer du temps.
-- Soyez précis : livres, films, sports, projets créatifs, bénévolat.
+## Ce que vous pouvez laisser de côté
 
-Exemple :
+Laissez de côté ce que le formulaire dit déjà. Votre régime alimentaire, votre religion et votre type de personnalité ont leurs propres champs, et les répéter use la patience de la personne qui vous lit.
 
-- _Randonnée, méditation et yoga_
-- _Lecture : philosophie, neurosciences et science-fiction_
-- _Bénévolat communautaire : nettoyages environnementaux_
+Laissez aussi de côté la liste de ce que vous ne voulez pas. Une longue liste de critères éliminatoires en dit plus sur vos derniers rendez-vous que sur vous. Si quelque chose est essentiel, dites-le une fois, simplement, puis passez à la suite.
 
-## 5. **Personnalité et Style de Pensée**
+Reste tout ce qui est personnel : la santé, la famille, ce sur quoi vous travaillez en vous. Certaines des meilleures bios en parlent, et beaucoup de bonnes n’en disent rien. Partagez ce que vous accepteriez de voir lu par un inconnu.
 
-- Indiquez votre style de pensée, vos tendances émotionnelles et les résultats de tests de personnalité basés sur des
-  preuves (Big 5, MBTI, Ennéagramme, etc.).
-- Optionnel : humor, créativité, ambition, organisation, réactions typiques au stress.
+## Quelle longueur viser
 
-Exemple :
+Il vous faut au moins {minBioLength} caractères avant de pouvoir démarrer une conversation, soit un bon paragraphe. Trois ou quatre paragraphes suffisent largement. Bien au-delà, on commence à lire en diagonale.
 
-- _Style de pensée : analytique et réfléchi_
-- _Humour : sarcasme léger et observations spirituelles_
-- _Personnalité : introverti, grande conscience professionnelle_
+Écrivez comme vous parlez. Lire votre texte à voix haute est le test le plus rapide : ce que vous ne diriez jamais à quelqu’un assis en face de vous peut partir. Puis revenez-y dans quelques mois, car vous aurez changé et votre bio non.
 
-## 6. **Mode de Vie et Préférences**
+## Un exemple
 
-- Habitudes et préférences pratiques : alimentation, sommeil, exercice, situation de logement, équilibre travail-vie
-  personnelle, animaux de compagnie.
-- Mentionnez aussi les sous-cultures, routines ou particularités qui définissent votre quotidien.
+Je m’appelle Lily et mon métier consiste à mesurer ce qui finit dans les rivières. Cela a fait de moi une mauvaise compagnie pour les pique-niques au bord de l’eau.
 
-Exemple :
+Le dimanche, je suis presque toujours à la salle d’escalade le matin, et le soir je cuisine un plat trop ambitieux. Je lis lentement, surtout de l’histoire, et j’en suis à ma troisième tentative avec Les Misérables. J’ai renoncé à ma voiture il y a deux ans et je suis insupportable au sujet des trains depuis.
 
-- _Principalement végétalien_
-- _Levé tôt, routine sportive matinale_
-- _Je vis dans un petit appartement et j’apprécie le minimalisme_
+Je suis ici d’abord pour des amitiés : des gens à Lyon ou tout près, qui préfèrent marcher deux heures plutôt que s’asseoir dans un bar. Si quelque chose de plus en sort, tant mieux. J’aimerais que nous soyons d’accord sur le fait qu’être à l’heure compte. Que nous ne votions pas pareil ne me dérange pas.
 
-## 7. **Santé et Développement Personnel**
-
-- Partagez les traits physiques ou mentaux pertinents, déclencheurs, objectifs thérapeutiques ou ce que vous cherchez
-  activement à améliorer.
-
-Exemple :
-
-- _Je travaille à gérer l’anxiété dans les situations stressantes_
-- _Physiquement actif mais en rééducation d’une petite blessure au genou_
-
-## 8. **Relations Romantiques (Optionnel)**
-
-- À inclure seulement si vous cherchez des connexions romantiques.
-
-Exemples de points à partager :
-
-- Langages de l’amour (donner et recevoir)
-- Échéancier pour les objectifs relationnels
-- Orientation et préférences romantiques
-- Objectifs familiaux (enfants, animaux)
-- Équilibre travail-vie personnelle et habitudes financières
-- Situation de logement (location vs propriété)
-- À l’aise avec une personne ayant des enfants
-
-Exemple :
-
-- _Orientation romantique : hétérosexuel_
-- _Langages de l’amour : temps de qualité et paroles valorisantes_
-- _Je préfère une relation monogame, idéalement construire une famille dans 5 à 10 ans_
-
-## 9. **Connexions Idéales**
-
-- Décrivez les traits, valeurs ou centres d’intérêt que vous recherchez chez les personnes avec lesquelles vous vous
-  connectez.
-- Indiquez ce qui est essentiel pour l’alignement et ce où la diversité est bienvenue.
-
-Exemple :
-
-_Je valorise l’honnêteté, la curiosité et l’humour. Je suis ouvert à différentes carrières, mais un engagement partagé
-pour la croissance personnelle est important._
-
-## 10. **Valeurs Altruistes et Communautaires**
-
-- Partagez les causes ou actions communautaires qui vous tiennent à cœur.
-- Exemples : durabilité, justice sociale, bénévolat, initiatives caritatives.
-
-Exemple :
-
-- _Actif dans des projets locaux de protection de l’environnement et du bien-être animal_
-- _Soutien à l’accès à l’éducation dans les pays en développement_
-
-## 11. **Sujets de Conversation**
-
-- Incluez des questions, prompts ou sujets que vous aimez discuter.
-- Cela aide les autres à vous contacter naturellement et à entamer des conversations significatives.
-
-Exemple :
-
-- _Quel livre a changé votre vision du monde ?_
-- _Quel est votre exercice de pensée ou puzzle philosophique préféré ?_
-- _Comment intégrez-vous la pleine conscience dans votre vie quotidienne ?_
-
-## **Conseils pour une Bio de Qualité**
-
-- Soyez **authentique et précis**. Des exemples concrets sont plus mémorables que des généralités.
-- Équilibrez **profondeur et lisibilité** : suffisamment d’informations pour créer des liens significatifs sans
-  submerger.
-- **Mettez à jour périodiquement** vos intérêts, disponibilités ou objectifs.
-- Respectez votre vie privée : partagez ce avec quoi vous êtes à l’aise, mais n’hésitez pas à montrer votre
-  personnalité.
-
-[//]: # '*** Utilisez **la mise en forme Markdown** : titres, listes à puces et sauts de ligne rendent votre bio facile à lire.**'
+Dites-moi quel livre vous n’avez jamais fini, et pourquoi vous prétendez que vous le finirez.

@@ -4,25 +4,25 @@ Sieh
 dir [diese Tabelle](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing)
 für die aktuellste Aufschlüsselung an. Du kannst Compass unterstützen, indem du [hier](/support) spendest.
 
-### Ausgaben
+## Ausgaben
 
 - **Hosting & Infrastruktur**: {spent} $
 - **Entwicklung**: 0 $ (vollständig ehrenamtlich)
 - **Marketing**: 0 $ (Wachstum erfolgt organisch und community-getrieben)
 - **Sonstiges / private Kosten**: 0 $
 
-### Finanzierungsquellen
+## Finanzierungsquellen
 
 - **Spenden**: {donated} $
 - **Fördermittel**: 0 $
 
-### Finanzielle Übersicht
+## Finanzielle Übersicht
 
 - **Gesamteinnahmen**: {donated} $
 - **Gesamtausgaben**: {spent} $
 - **Nettoergebnis**: -{deficit} $
 
-### Warum Compass besonders kosteneffizient ist
+## Warum Compass besonders kosteneffizient ist
 
 Compass wird vollständig von Freiwilligen und Mitwirkenden aufgebaut. Das bedeutet, dass jeder gespendete Dollar \*
 \*direkt in die Infrastruktur\*\* fließt (Server, Hosting, Wartung).

@@ -1,4 +1,4 @@
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, {Components} from 'react-markdown'
 import {CustomLink} from 'web/components/links'
 import {cn} from 'web/lib/util/cn'
 
@@ -19,7 +19,17 @@ import {cn} from 'web/lib/util/cn'
  * pages share it, and `/privacy` importing its typography from `components/faq/` would be the kind of
  * dependency that quietly becomes load-bearing.
  */
-export function MarkdownBody({children, className}: {children: string; className?: string}) {
+export function MarkdownBody({
+  children,
+  className,
+  components,
+}: {
+  children: string
+  className?: string
+  /** Replaces the renderer of single node types, for a page whose markdown uses one differently
+   *  (the bio guide sets its quoted examples larger, with a plain rule). The rest keep the defaults. */
+  components?: Components
+}) {
   return (
     // A caller overriding the size must give the line height with it (`text-lg/7!`, not `text-lg!`):
     // in Tailwind 4 `leading-relaxed` outranks the line height a bare size utility carries, even an
@@ -112,6 +122,7 @@ export function MarkdownBody({children, className}: {children: string; className
               {children}
             </blockquote>
           ),
+          ...components,
         }}
       >
         {children}

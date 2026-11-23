@@ -4,25 +4,25 @@ See [this spreadsheet](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxf
 for the most up-to-date breakdown of expenses and funding sources since creation. You can support Compass by
 donating [here](/support).
 
-### Expenses
+## Expenses
 
 - **Hosting & Infrastructure**: ${spent}
 - **Development**: $0 (all volunteer-driven)
 - **Marketing**: $0 (growth is organic and community-led)
 - **Miscellaneous / Private Costs**: $0
 
-### Funding Sources
+## Funding sources
 
 - **Donations**: ${donated}
 - **Grants**: $0
 
-### Financial Summary
+## Financial summary
 
 - **Total Income**: ${donated}
 - **Total Expenses**: ${spent}
 - **Net Surplus**: -${deficit}
 
-### Why Compass is Money-Efficient
+## Why Compass is money-efficient
 
 Compass is built entirely by volunteers and contributors, meaning every dollar donated goes **directly into
 infrastructure** (servers, hosting, maintenance).

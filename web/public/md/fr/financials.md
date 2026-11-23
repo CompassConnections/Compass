@@ -2,25 +2,25 @@
 
 Consultez [ce tableau](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing) pour le détail financier le plus récent. Vous pouvez soutenir Compass en faisant un don [ici](/support).
 
-### Dépenses
+## Dépenses
 
 - **Hébergement & Infrastructure** : {spent} $
 - **Développement** : 0 $ (entièrement réalisé par des bénévoles)
 - **Marketing** : 0 $ (la croissance est organique et portée par la communauté)
 - **Divers / Coûts privés** : 0 $
 
-### Sources de financement
+## Sources de financement
 
 - **Dons** : {donated} $
 - **Subventions** : 0 $
 
-### Résumé financier
+## Résumé financier
 
 - **Revenus totaux** : {donated} $
 - **Dépenses totales** : {spent} $
 - **Solde net** : -{deficit} $
 
-### Pourquoi Compass est économiquement efficace
+## Pourquoi Compass est économiquement efficace
 
 Compass est entièrement construit par des bénévoles et contributeurs, ce qui signifie que chaque dollar donné va **directement dans l’infrastructure** (serveurs, hébergement, maintenance).
 

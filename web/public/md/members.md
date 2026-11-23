@@ -1,12 +1,12 @@
-# Current Members and Administrators
+# Current members and administrators
 
 See the [full constitution](/constitution) for details on membership criteria and governance structure.
 
-### Voting Members
+## Voting members
 
 - [Martin Braquet](/Martin)
 - [Ruth](/RuthS)
 
-### Administrators
+## Administrators
 
 - [Martin Braquet](/Martin)

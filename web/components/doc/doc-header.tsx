@@ -1,0 +1,25 @@
+import {pageTitle} from 'web/components/widgets/headings'
+import {MarkdownBody} from 'web/components/widgets/markdown-body'
+import {MarkdownDoc} from 'web/lib/markdown-doc'
+import {cn} from 'web/lib/util/cn'
+
+/**
+ * The top of every page rendered from a markdown file: title, an optional line under it (a "last
+ * updated" date) and the intro. Shared by `DocPage` and `GuidePage`, so a policy and a guide open
+ * the same way and differ only in what follows.
+ */
+export function DocHeader({doc, meta}: {doc: MarkdownDoc; meta?: string}) {
+  return (
+    <header className="mb-12 max-w-xl">
+      <h1 className={cn(pageTitle, 'mb-5')}>{doc.title}</h1>
+      {meta && <p className="mb-5 text-small text-fg-muted">{meta}</p>}
+      {doc.lede && <MarkdownBody className="text-lead/8! text-fg-muted">{doc.lede}</MarkdownBody>}
+    </header>
+  )
+}
+
+/** The frame both templates sit in: the same gutters and the same top and bottom space. */
+export const docFrame = 'mx-auto w-full px-5 pb-24 pt-8 sm:px-8 sm:pt-12'
+
+/** The reading column: about 78 characters of body text a line (docs/ui-guidelines.md §2). */
+export const docMeasure = 'min-w-0 max-w-xl'

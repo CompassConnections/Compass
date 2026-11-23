@@ -1,9 +1,9 @@
 # Support Compass
 
-Compass is and will always remain **free, ad-free, and community-owned**.  
+Compass is and will always remain **free, ad-free, and community-owned**.
 Your contribution directly helps cover hosting, development, and community growth, ensuring Compass thrives as a gift for everyone.
 
-## Ways to Contribute Financially
+## Ways to contribute financially
 
 - [Open Collective](https://opencollective.com/compass-connection), or [directly from Compass](/donate)
 - [Liberapay](https://liberapay.com/CompassConnections)
@@ -12,13 +12,13 @@ Your contribution directly helps cover hosting, development, and community growt
 - [Patreon](https://patreon.com/CompassMeet)
 - [PayPal](https://www.paypal.com/paypalme/CompassConnections)
 
-## Why Donate?
+## Why donate?
 
 - **Keep Compass sustainable** – cover server and infrastructure costs
 - **Protect independence** – ensure we never need ads, subscriptions, or data sales
 - **Empower contributors** – support ongoing development, moderation, and outreach
 
-## Non-Financial Contributions
+## Non-financial contributions
 
 Donations aren’t the only way to help. You can also:
 

@@ -1,133 +1,51 @@
-# How to Write a High-Quality Compass Bio
+# Writing your bio
 
-A strong bio is the heart of Compass. It helps others understand who you are, what you care about, and the type of connections you seek. Use the sections below as a guide: include what feels meaningful, and feel free to expand or combine sections as needed.
+Your bio is your chance to truly express in your own words who you are, since the rest of the profile form holds the facts.
 
-## 1. **Introduction**
+[//]: # 'Rendered by web/pages/tips-bio.tsx. Each "##" is a section of the guide, except the last one, which is shown as a sample bio in a card. {minBioLength} is filled in from MIN_BIO_LENGTH.'
 
-- Briefly introduce yourself: name/nickname, age, languages spoken, location, and general lifestyle.
+## Say what you do
 
-Example:
+“Curious, kind and open-minded” is what everyone would say. What you did last Sunday is harder to make up and much easier to answer. So when you catch yourself writing “I love nature and deep conversations”, ask what that looks like in your week, and write that down:
 
-_Hi, I’m Lily, a 28-year-old living in Paris. I speak English and French fluently, work in environmental research, and love exploring creative hobbies on weekends._
+> I walk the same loop along the canal most mornings and think about the impact of AI on my job. Ask me about it and how it relates to my research work.
 
-## 2. **Connection Goals**
+The same goes for values. “Honesty matters to me” is a claim. The time you told a friend something they did not want to hear, and what happened next, is a story, and a stranger will remember it.
 
-- Specify what types of connections you’re seeking: friendship, romantic, collaborative, or multiple.
-- Include your **availability**, timezone, and how you prefer to communicate.
+It also helps people find you. Members search bios for words like “beekeeping” or “AI safety”, not “authentic”.
 
-Example:
+## Say what you're looking for
 
-_I’m looking for deep, meaningful friendships and long-term collaborative projects. I’m in CET timezone and usually available evenings for calls or meetups._
+Friendship, a relationship: say which, and say what it would look like. “Open to anything” sounds generous, but it leaves the other person guessing. “Someone to hike with on Sundays, and maybe more” tells them whether to write.
 
-## 3. **Core Values**
+It is worth saying where you need to agree with someone and where you are happy to differ. Perhaps you can live with any politics but not with someone who is always late.
 
-- Share the principles that guide your life, decision-making, and relationships.
-- Consider values like honesty, growth, emotional stability, ethical responsibility, or integrity.
+Add the practical side if it matters to you: how far you would travel, whether you prefer a call or a walk, how much time you have.
 
-Example:
+## Give people a way in
 
-- _Intellectual curiosity: I enjoy exploring new ideas and challenging my own assumptions._
-- _Emotional stability: I prioritize calm, constructive dialogue in conflict._
-- _Ethical responsibility: I aim to reduce suffering in the world through conscious choices._
+A first message on Compass has to say something about the person it is sent to, so whoever reads your bio is looking for something to answer. Leave a few doors open: a book you would defend, a question you keep coming back to, an opinion none of your friends share.
 
-## 4. **Interests and Activities**
+## What to leave out
 
-- Hobbies, intellectual pursuits, and preferred ways to spend time.
-- Include specifics (books, movies, sports, creative projects, volunteer work).
+Skip what the form already says. Your diet, your religion and your personality type have their own fields; only mention them in your bio to expand on them.
 
-Example:
+Skip the long list of things you do not want, too. If something is essential, say it once, plainly, and move on.
 
-- _Hiking, meditation, and yoga_
-- _Reading philosophy, neuroscience, and science fiction_
-- _Community volunteering: environmental cleanups_
+Then there is everything personal: health, family, what you are working on in yourself. Some of the best bios include it and plenty of good ones do not. Share what you would be comfortable having a stranger read.
 
-## 5. **Personality and Thinking Style**
+## How long it should be
 
-- Include your thinking style, emotional tendencies, and results from evidence-based personality tests (e.g., Big 5,
-  MBTI, enneagram).
-- Optional: describe humor, creativity, ambition, organization, or typical reactions to stress.
+You need at least {minBioLength} characters before you can start a conversation, which is about one solid paragraph. Three or four paragraphs is plenty. Much longer than that is okay if you've done a lot of introspection, but consider writing a summary at the top since readers start to skim.
 
-Example:
+Write the way you talk. Reading it aloud is the quickest test. Then come back in a few months to update it, because you will have changed.
 
-- _Thinking style: analytical and reflective_
-- _Humor: playful sarcasm and witty observations_
-- _Personality: introverted, high conscientiousness_
+## An example
 
-## 6. **Lifestyle and Preferences**
+I’m Lily, and I measure what ends up in rivers for a living. It has made me bad company at picnics by the water.
 
-- Include practical habits and preferences: diet, sleep, exercise, living situation, work-life balance, and pets.
-- You may also note subcultures, routines, or quirky habits that define your day-to-day life.
+Most Sundays I am at the climbing gym in the morning and cooking something too ambitious by the evening. I read slowly, mostly history, and I am on my third attempt at Middlemarch. I gave up my car two years ago and have been insufferable about trains ever since.
 
-Example:
+I am here for friends first: people in or near Lyon who would rather walk for two hours than sit in a bar. If something more grows out of that, good. I do not mind if you lean more analytical, but it's important for me that my life partner cares about animal welfare.
 
-- _Mostly vegan_
-- _Early riser, morning exercise routine_
-- _Live in a small apartment, enjoy minimalism_
-
-## 7. **Health and Self-Improvement**
-
-- Share relevant physical or mental health traits, triggers, therapy goals, or what you’re actively trying to improve.
-
-Example:
-
-- _Working on managing anxiety during high-stress situations_
-- _Physically active but recovering from a minor knee injury_
-
-## 8. **Romantic Relationships (Optional)**
-
-- Only include if seeking romantic connections.
-
-- Examples of what to share:
-  - Love languages (giving and receiving)
-  - Timeline for relationship goals
-  - Romantic orientation and preferences
-  - Family goals (children, pets)
-  - Work-life balance and financial habits
-  - Housing situation (renting vs. owning)
-  - Comfort with dating someone with kids
-
-Example:
-
-- _Romantic orientation: heterosexual_
-- _Love languages: quality time and words of affirmation_
-- _Prefer a monogamous relationship, ideally building a family in the next 5–10 years_
-
-## 9. **Ideal Connections**
-
-- Describe the traits, values, or interests you’d like in the people you connect with.
-- Include where alignment is essential vs. where diversity is welcomed.
-
-Example:
-
-_I value honesty, curiosity, and humor. I’m open to different career paths, but shared commitment to personal growth is
-important._
-
-## 10. **Altruistic and Community Values**
-
-- Share causes or community efforts you care about.
-- Examples: sustainability, social justice, volunteering, or charitable initiatives.
-
-Example:
-
-- _Active in local environmental and animal welfare projects_
-- _Support education access initiatives in developing countries_
-
-## 11. **Conversation Starters**
-
-- Include questions, prompts, or topics you enjoy discussing.
-- Helps people reach out naturally and start meaningful conversations.
-
-Example:
-
-- _What book changed the way you see the world?_
-- _Favorite thought experiment or philosophical puzzle?_
-- _How do you integrate mindfulness into your daily life?_
-
-## **Tips for a Great Bio**
-
-- Be **authentic and specific**. Concrete examples are more memorable than general statements.
-- Balance **depth and readability**: enough information to connect meaningfully without overwhelming.
-- **Update periodically** as your interests, availability, or goals evolve.
-- Respect privacy: share what you’re comfortable with, but don’t shy away from showing personality.
-
-[//]: # '*** Use **Markdown formatting**: headings, bullet points, and line breaks make your bio easy to scan.**'
+For starters, tell me which book you never finished, and why you are pretending you will.

@@ -109,3 +109,21 @@ function trim(lines: string[]) {
   while (out.length && !out[out.length - 1].trim()) out.pop()
   return out.join('\n')
 }
+
+/**
+ * Fills `{key}` placeholders in a parsed document, the same syntax `t()` interpolates. For values
+ * that depend on the reader (a locale-formatted amount on `/financials`), which cannot be written
+ * into the markdown at build time. A placeholder with no matching key is left as it is.
+ */
+export function interpolateDoc(
+  doc: MarkdownDoc,
+  vars: Record<string, string | number>,
+): MarkdownDoc {
+  const fill = (text: string) =>
+    text.replace(/\{(\w+)\}/g, (match, key: string) => (key in vars ? String(vars[key]) : match))
+  return {
+    title: fill(doc.title),
+    lede: fill(doc.lede),
+    sections: doc.sections.map((s) => ({...s, title: fill(s.title), body: fill(s.body)})),
+  }
+}

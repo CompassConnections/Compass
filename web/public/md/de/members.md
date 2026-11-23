@@ -2,11 +2,11 @@
 
 Siehe die [vollständige Verfassung](/constitution) für Details zu Mitgliedschaftskriterien und Governance-Struktur.
 
-### Stimmberechtigte Mitglieder
+## Stimmberechtigte Mitglieder
 
 - [Martin Braquet](/Martin)
 - [Ruth](/RuthS)
 
-### Administratoren
+## Administratoren
 
 - [Martin Braquet](/Martin)

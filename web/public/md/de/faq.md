@@ -175,6 +175,6 @@ funktionieren. Entwickler können neue Endpunkte beisteuern oder Verbesserungen 
 Neue Versionen und Funktionen stehen auf der [Neuigkeiten-Seite](/news). Die [Statistikseite](/stats) zeigt aktuelle
 Zahlen seit dem Start im Oktober 2025: Mitglieder, Nachrichten, beantwortete Kompatibilitätsfragen, Vorschläge und
 Abstimmungen. Presseberichte, das Media Kit und Markenmaterial findest du auf der [Presseseite](/press), und Compass
-ist in mehreren [sozialen Netzwerken](/social) vertreten. Das Team erreichst du über das [Kontaktformular](/contact).
+ist in mehreren [sozialen Netzwerken](/contact#elsewhere) vertreten. Das Team erreichst du über das [Kontaktformular](/contact).
 
 [//]: # '* Beiträge und Spenden'

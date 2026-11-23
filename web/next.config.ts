@@ -169,6 +169,8 @@ const nextConfig: NextConfig = {
         permanent: false,
       })),
       {source: '/charts', destination: '/stats', permanent: true},
+      // The socials page was folded into the contact page.
+      {source: '/social', destination: '/contact#elsewhere', permanent: true},
     ]
   },
 }

@@ -13,7 +13,6 @@ import {PeoplePage} from './peoplePage'
 import {ProfilePage} from './profilePage'
 import {SettingsPage} from './settingsPage'
 import {SignUpPage} from './signUpPage'
-import {SocialPage} from './socialPage'
 
 export class App {
   readonly auth: AuthPage
@@ -24,7 +23,6 @@ export class App {
   readonly profile: ProfilePage
   readonly settings: SettingsPage
   readonly signUp: SignUpPage
-  readonly social: SocialPage
   readonly people: PeoplePage
   readonly notifs: NotificationPage
   readonly messages: MessagesPage
@@ -43,7 +41,6 @@ export class App {
     this.profile = new ProfilePage(page)
     this.settings = new SettingsPage(page)
     this.signUp = new SignUpPage(page)
-    this.social = new SocialPage(page)
     this.people = new PeoplePage(page)
     this.notifs = new NotificationPage(page)
     this.messages = new MessagesPage(page)

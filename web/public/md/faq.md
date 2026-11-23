@@ -156,7 +156,7 @@ endpoints or suggest improvements.
 
 Releases and new features are on the [news page](/news). The [stats page](/stats) shows live numbers since the launch
 in October 2025: members, messages, compatibility prompts answered, proposals and votes. Press coverage, the media kit
-and brand assets are on the [press page](/press), and Compass is on several [social networks](/social). To reach the
+and brand assets are on the [press page](/press), and Compass is on several [social networks](/contact#elsewhere). To reach the
 team, use the [contact form](/contact).
 
 [//]: # '* Contributions and donations'

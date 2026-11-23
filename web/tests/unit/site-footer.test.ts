@@ -5,6 +5,7 @@ import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {
   FOOTER_COLUMNS,
+  FOOTER_LEGAL,
   FOOTER_SOCIALS,
   isExternalHref,
   SiteFooter,
@@ -27,7 +28,7 @@ const pageExists = (href: string) => {
 }
 
 describe('SiteFooter links', () => {
-  const internal = FOOTER_COLUMNS.flatMap((c) => c.links)
+  const internal = [...FOOTER_COLUMNS.flatMap((c) => c.links), ...FOOTER_LEGAL]
     .map((l) => l.href)
     .filter((href) => !isExternalHref(href))
 

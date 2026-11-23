@@ -55,7 +55,6 @@ const ROUTES = [
   '/organization',
   '/careers',
   '/donate',
-  '/social',
   '/faq',
   '/help',
   '/support',

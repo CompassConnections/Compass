@@ -147,7 +147,7 @@ export default function Organization() {
   ]
 
   return (
-    <PageBase trackPageView={'social'}>
+    <PageBase trackPageView={'organization'}>
       <SEO
         title={t('organization.seo.title', 'Organization')}
         description={t('organization.seo.description', 'Organization')}

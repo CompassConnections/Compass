@@ -174,5 +174,5 @@ améliorations.
 Les nouvelles versions et fonctionnalités sont sur la [page des nouveautés](/news). La [page des statistiques](/stats)
 affiche les chiffres en direct depuis le lancement en octobre 2025 : membres, messages, réponses aux questions de
 compatibilité, propositions et votes. La couverture presse, le kit média et les éléments de marque sont sur la [page
-presse](/press), et Compass est présent sur plusieurs [réseaux sociaux](/social). Pour joindre l’équipe, utilisez le
+presse](/press), et Compass est présent sur plusieurs [réseaux sociaux](/contact#elsewhere). Pour joindre l’équipe, utilisez le
 [formulaire de contact](/contact).

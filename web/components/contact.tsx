@@ -9,9 +9,10 @@ import {
 import {debug} from 'common/logger'
 import {FormEvent, ReactNode, useState} from 'react'
 import toast from 'react-hot-toast'
-import {Button} from 'web/components/buttons/button'
+import {Button, buttonClass} from 'web/components/buttons/button'
 import {linkifyUrls} from 'web/components/editor/autolink'
 import {Col} from 'web/components/layout/col'
+import {FOOTER_SOCIALS} from 'web/components/site-footer'
 import {TextEditor, useTextEditor} from 'web/components/widgets/editor'
 import {fieldHelp, fieldLabel} from 'web/components/widgets/form-field'
 import {sectionTitle} from 'web/components/widgets/headings'
@@ -21,6 +22,7 @@ import {Title} from 'web/components/widgets/title'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale' // added
+import {cn} from 'web/lib/util/cn'
 
 type Sender = {name: string; email: string}
 
@@ -203,6 +205,39 @@ export function ContactComponent() {
           </Col>
         </form>
       )}
+
+      {/* The channels the footer carries as icons, spelled out. This is the only place the native apps
+          show them, since the apps don't render the footer. `#elsewhere` is linked from the FAQ. */}
+      <section
+        id="elsewhere"
+        aria-labelledby="contact-elsewhere-title"
+        className="mt-10 scroll-mt-20"
+      >
+        <h2 id="contact-elsewhere-title" className={sectionTitle}>
+          {t('contact.elsewhere.title', 'Find us elsewhere')}
+        </h2>
+        <p className="mt-2 mb-4 max-w-prose text-fg-muted">
+          {t(
+            'contact.elsewhere.desc',
+            'Join the community chat on Discord, follow announcements, or read the source code.',
+          )}
+        </p>
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+          {FOOTER_SOCIALS.map(({key, name, href, icon: Icon, rel}) => (
+            <li key={key}>
+              <a
+                href={href}
+                target="_blank"
+                rel={rel ? `${rel} noopener noreferrer` : 'noopener noreferrer'}
+                className={cn(buttonClass('md', 'secondary'), 'gap-2.5')}
+              >
+                <Icon className="size-icon-sm" aria-hidden="true" />
+                {t(key, name)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </Col>
   )
 }

@@ -51,13 +51,14 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     key: 'footer.explore',
     name: 'Explore',
     links: [
-      {key: 'nav.people', name: 'People', href: '/'},
-      {key: 'nav.about', name: 'About', href: '/about'},
-      {key: 'nav.faq', name: 'FAQ', href: '/faq'},
       {key: 'footer.compatibility', name: 'Compatibility questions', href: '/compatibility'},
+      {
+        key: 'footer.compatibility_score',
+        name: 'How the score works',
+        href: '/compatibility-score',
+      },
       {key: 'nav.blog', name: 'Blog', href: '/blog'},
       {key: 'nav.news', name: "What's new", href: '/news'},
-      {key: 'footer.stats', name: 'Statistics', href: '/stats'},
       {key: 'download.cta.generic', name: 'Get the app', href: DOWNLOAD_PAGE},
     ],
   },
@@ -65,10 +66,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     key: 'footer.community',
     name: 'Community',
     links: [
-      {key: 'social.discord', name: 'Discord', href: discordLink},
       {key: 'nav.vote', name: 'Vote', href: '/vote'},
-      {key: 'nav.social', name: 'Socials', href: '/social'},
-      {key: 'footer.press', name: 'Press', href: '/press'},
       {key: 'footer.donate', name: 'Donate', href: '/donate'},
       {key: 'footer.source_code', name: 'Source code', href: githubRepo},
     ],
@@ -77,36 +75,42 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     key: 'footer.organization',
     name: 'Organization',
     links: [
-      {key: 'nav.organization', name: 'Organization', href: '/organization'},
-      {key: 'footer.financials', name: 'Financials', href: '/financials'},
-      {key: 'footer.careers', name: 'Careers', href: '/careers'},
+      {key: 'nav.about', name: 'About', href: '/about'},
       {key: 'footer.values', name: 'Our values', href: '/values'},
-      {
-        key: 'footer.compatibility_score',
-        name: 'How the score works',
-        href: '/compatibility-score',
-      },
-      {key: 'footer.constitution', name: 'Constitution', href: '/constitution'},
-      {key: 'footer.safety', name: 'Safety guide', href: '/safety'},
-      {key: 'footer.security', name: 'Security', href: '/security'},
+      {key: 'footer.financials', name: 'Financials', href: '/financials'},
+      {key: 'footer.stats', name: 'Statistics', href: '/stats'},
+      {key: 'footer.press', name: 'Press', href: '/press'},
+      {key: 'footer.careers', name: 'Careers', href: '/careers'},
+      // {key: 'footer.constitution', name: 'Constitution', href: '/constitution'},
     ],
   },
   {
     key: 'footer.support',
-    name: 'Support & legal',
+    name: 'Support & safety',
     links: [
       {key: 'footer.help', name: 'Help & support', href: '/help'},
+      {key: 'nav.faq', name: 'FAQ', href: '/faq'},
       {key: 'nav.contact', name: 'Contact', href: '/contact'},
-      {key: 'footer.privacy', name: 'Privacy policy', href: '/privacy'},
-      {key: 'footer.terms', name: 'Terms of service', href: '/terms'},
+      {key: 'footer.safety', name: 'Safety guide', href: '/safety'},
+      {key: 'footer.security', name: 'Security', href: '/security'},
       // {key: 'footer.delete_account', name: 'Delete your account', href: '/delete-account'},
     ],
   },
 ]
 
 /**
- * Where Compass lives elsewhere. The icons and the "Discord" / "Source code" rows above overlap on
- * purpose: the row is for someone reading the columns, the icons for someone scanning for a logo.
+ * The legal pair, in the bottom bar beside the copyright line instead of a column: that is where
+ * people look for them, and it keeps the columns to things someone might actually want to read.
+ */
+export const FOOTER_LEGAL: FooterLink[] = [
+  {key: 'footer.privacy', name: 'Privacy policy', href: '/privacy'},
+  {key: 'footer.terms', name: 'Terms of service', href: '/terms'},
+]
+
+/**
+ * Where Compass lives elsewhere. The GitHub icon and the "Source code" row above overlap on
+ * purpose: the row is for someone reading the columns, the icon for someone scanning for a logo.
+ * The contact page lists the same channels by name.
  */
 export const FOOTER_SOCIALS: {
   key: string
@@ -266,6 +270,18 @@ export function SiteFooter(props: {className?: string}) {
                 {supportEmail}
               </a>
             </p>
+            <ul className="m-0 mt-1 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
+              {FOOTER_LEGAL.map((link) => (
+                <li key={link.key}>
+                  <Link
+                    href={link.href}
+                    className={cn('text-fg-inverse/70 hover:text-fg-inverse', focusRingDark)}
+                  >
+                    {t(link.key, link.name)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="flex items-center gap-3">
             {/* A caption tied to the picker with `aria-labelledby`, not a `<label for>`: a real label

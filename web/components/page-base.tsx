@@ -1,10 +1,10 @@
 import {
+  EnvelopeIcon,
   GlobeAltIcon,
   HandThumbUpIcon,
   HomeIcon,
   InformationCircleIcon,
   LifebuoyIcon,
-  LinkIcon,
   NewspaperIcon,
   PencilSquareIcon,
   QuestionMarkCircleIcon,
@@ -214,14 +214,16 @@ const NotifsSolid = {
   href: `/notifications`,
   icon: SolidNotificationsIcon,
 }
-const Social = {
-  key: 'nav.social',
-  name: 'Socials',
-  href: '/social',
-  icon: LinkIcon,
+// App drawer only (see `appOnly`): /contact also lists the channels the web footer shows as icons.
+const Contact = {
+  key: 'nav.contact',
+  name: 'Contact',
+  href: '/contact',
+  icon: EnvelopeIcon,
 }
-// Out of the rail for the same reason as FAQ; the footer's "Organization" column keeps the path on
-// the web, the native drawer's `appOnly` cluster in the apps.
+// Out of the rail for the same reason as FAQ. The page is a hub of links the web footer already
+// carries, so the web no longer links to it; the native drawer's `appOnly` cluster does, since the
+// apps have no footer.
 const Organization = {
   key: 'nav.organization',
   name: 'Organization',
@@ -344,8 +346,8 @@ const getDesktopNavigation = (user: User | null | undefined): NavGroups => ({
 })
 
 // The rows the native apps would otherwise lose: on the web they live in the footer, which the apps
-// don't render, and nothing else links to /organization or /social.
-const appOnly = [Faq, Organization, Social]
+// don't render, and nothing else links to /organization or to the channels listed on /contact.
+const appOnly = [Faq, Organization, Contact]
 
 // The drawer behind the bottom bar's menu button. People, Messages, Notifs and Profile are already
 // on the bar itself, so only Invite is left of the daily-use band. Reading `isNativeApp()` here is

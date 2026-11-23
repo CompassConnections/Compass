@@ -9,10 +9,37 @@ const colors = {
     'focus:outline-success/20 bg-success-soft dark:bg-success-soft',
   ],
   red: ['bg-danger', 'focus:outline-danger/30 bg-danger'],
-  indigo: ['bg-accent', 'focus:outline-focus/30 bg-accent'],
+  // The default. Ink, not gold: gold on the page is 2.2:1, under the 3:1 a control's own shape needs,
+  // and "selected" is the ink colour everywhere else. The thumb is a surface disc with an ink edge, so
+  // it reads as a handle on the range rather than a blob at its end. Focused from the keyboard, its
+  // edge turns to the focus colour and thickens: one solid edge, not a translucent halo that also
+  // showed on every click, and not a second ring set off from the first.
+  indigo: [
+    'bg-primary',
+    'bg-surface border-2 border-line-strong focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus group-data-pointer/slider:border-line-strong!',
+  ],
   // light: ['primary-200', 'primary-300']
 } as const
 export type Mark = {value: number; label: string}
+
+/**
+ * Keeps the thumb's focus ring for the keyboard. Radix focuses a thumb itself when the pointer goes
+ * down on it or on the track, and the browser counts that scripted focus as `:focus-visible`, so the
+ * ring would otherwise show on every click and drag. Spread on the slider root; the thumb drops its
+ * ring while `data-pointer` is set.
+ */
+function usePointerFocus() {
+  const [pointer, setPointer] = useState(false)
+  return {
+    'data-pointer': pointer ? '' : undefined,
+    onPointerDownCapture: () => setPointer(true),
+    onKeyDownCapture: () => setPointer(false),
+    // Only when focus leaves the slider: moving from one thumb to the other is still the pointer.
+    onBlur: (e: React.FocusEvent<HTMLElement>) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) setPointer(false)
+    },
+  }
+}
 
 export function Slider(props: {
   amount: number
@@ -40,12 +67,16 @@ export function Slider(props: {
   } = props
 
   const [trackClasses, thumbClasses] = colors[color]
+  const pointerFocus = usePointerFocus()
 
   return (
     <RxSlider.Root
+      {...pointerFocus}
       className={cn(
-        'relative flex touch-none select-none items-center',
-        marks ? 'h-10.5' : 'h-5',
+        'group/slider relative flex touch-none select-none items-center',
+        // `mb-3`: the tick labels hang about 11px below this box, so whatever came next (the Big Five
+        // help line) started right under them and read as part of the scale.
+        marks ? 'mb-3 h-10.5' : 'h-5',
         className,
       )}
       value={[amount]}
@@ -95,6 +126,11 @@ export function RangeSlider(props: {
   handleSize?: number
   className?: string
   marks?: Mark[]
+  /** Report every step of a drag at once, with no debounce. For a form, where a readout beside the
+   *  slider has to follow the thumb and nothing is fetched on change. */
+  live?: boolean
+  /** Accessible names for the low and high thumbs. */
+  thumbLabels?: [string, string]
 }) {
   const {
     lowValue,
@@ -107,6 +143,8 @@ export function RangeSlider(props: {
     color = 'indigo',
     className,
     marks,
+    live,
+    thumbLabels,
   } = props
 
   const [trackClasses, thumbClasses] = colors[color]
@@ -119,6 +157,7 @@ export function RangeSlider(props: {
 
   // debounce parent updates while dragging to avoid excessive re-renders/queries
   useEffect(() => {
+    if (live) return
     const [low, high] = dragValues
     const t = setTimeout(() => {
       setValues(low, high)
@@ -126,10 +165,13 @@ export function RangeSlider(props: {
     return () => clearTimeout(t)
   }, [dragValues])
 
+  const pointerFocus = usePointerFocus()
+
   return (
     <RxSlider.Root
+      {...pointerFocus}
       className={cn(
-        'relative flex h-7 touch-none select-none items-center',
+        'group/slider relative flex h-7 touch-none select-none items-center',
         // mark labels are absolutely positioned below the track, so they'd otherwise spill past
         // the container's own padding and get clipped
         marks && 'mb-5',
@@ -137,7 +179,10 @@ export function RangeSlider(props: {
       )}
       value={dragValues}
       step={step ?? 1}
-      onValueChange={(vals: number[]) => setDragValues([vals[0], vals[1]])} // update continuously for UI feedback
+      onValueChange={(vals: number[]) => {
+        setDragValues([vals[0], vals[1]]) // update continuously for UI feedback
+        if (live) setValues(vals[0], vals[1])
+      }}
       min={min}
       max={max}
       disabled={disabled}
@@ -150,33 +195,43 @@ export function RangeSlider(props: {
               style={{left: `${value}%`}}
               key={value}
             >
-              <span className="text-fg-subtle absolute left-1/2 top-4 -translate-x-1/2 text-caption">
+              {/* The end labels line up with the ends of the track instead of being centred on
+                  them, where "18" started left of the track and "60+" ran into the panel's edge. */}
+              <span
+                className={cn(
+                  'text-fg-muted absolute top-4 text-caption',
+                  value <= 0 ? 'left-0' : value >= 100 ? 'right-0' : 'left-1/2 -translate-x-1/2',
+                )}
+              >
                 {label}
               </span>
             </div>
           ))}
         </div>
       </Track>
-      <Thumb className={thumbClasses} />
-      <Thumb className={thumbClasses} />
+      <Thumb className={thumbClasses} label={thumbLabels?.[0]} />
+      <Thumb className={thumbClasses} label={thumbLabels?.[1]} />
     </RxSlider.Root>
   )
 }
 
 const Track = (props: {className: string; children?: ReactNode}) => {
   const {className, children} = props
+  // `line`, not `surface-sunken`: a slider can sit straight on the page background (the profile
+  // form), where `surface-sunken` is one faint step away and the empty track disappeared.
   return (
-    <RxSlider.Track className="bg-surface-sunken relative h-1 grow rounded-full">
+    <RxSlider.Track className="bg-line relative h-1 grow rounded-full">
       {children}
       <RxSlider.Range className={cn('absolute h-full rounded-full', className)} />
     </RxSlider.Track>
   )
 }
 
-const Thumb = (props: {className: string}) => (
+const Thumb = (props: {className: string; label?: string}) => (
   <RxSlider.Thumb
+    aria-label={props.label}
     className={cn(
-      'block size-icon cursor-col-resize rounded-full outline-solid outline-4 outline-transparent transition-colors',
+      'block size-icon cursor-grab active:cursor-grabbing rounded-full group-data-pointer/slider:ring-0! group-data-pointer/slider:ring-offset-0! outline-solid outline-4 outline-transparent transition-[color,background-color,border-color,box-shadow]',
       props.className,
     )}
   />

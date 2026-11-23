@@ -10,7 +10,11 @@ import toast from 'react-hot-toast'
 import {ensureDeviceToken} from 'web/components/auth-context'
 import {BackButton} from 'web/components/back-button'
 import {Col} from 'web/components/layout/col'
-import {OptionalProfileUserForm} from 'web/components/optional-profile-form'
+import {
+  OptionalProfileUserForm,
+  PROFILE_FORM_STEPS,
+  ProfileFormStep,
+} from 'web/components/optional-profile-form'
 import {ProfileFormNav, ProfileFormSectionBar} from 'web/components/profile-form-nav'
 import {initialRequiredState, RequiredProfileUserForm} from 'web/components/required-profile-form'
 import {AppToaster} from 'web/components/widgets/app-toaster'
@@ -128,7 +132,12 @@ export default function SignupPage() {
     }
   }
 
-  const TOTAL_STEPS = 2
+  // The name, then the profile's essentials one screen each, then the rest of the form on one page.
+  // Step 0 is the name; every step after it is a slice of the same mounted form.
+  const formSteps: ProfileFormStep[] = [...PROFILE_FORM_STEPS, 'rest']
+  const TOTAL_STEPS = 1 + formSteps.length
+  const formStep = step >= 1 ? formSteps[Math.min(step, formSteps.length) - 1] : undefined
+  const isRest = formStep === 'rest'
 
   return (
     <Col className="items-center">
@@ -164,7 +173,7 @@ export default function SignupPage() {
               // Step 2 puts the section bar directly under this. `mb-7` plus the form row's own top
               // padding left 44px of empty page between the two, which read as the bar belonging to
               // the form below rather than to the header above it.
-              className={step === 1 ? 'mb-4' : 'mb-7'}
+              className={isRest ? 'mb-4' : 'mb-7'}
             />
           </div>
           {step === 0 ? (
@@ -177,20 +186,43 @@ export default function SignupPage() {
                 onSubmit={async () => advanceToStep(1)}
               />
             </div>
-          ) : step === 1 ? (
-            // Same index as /profile: this is the same eighteen-section form, and it is longer here
-            // because nothing is filled in yet. Hidden below `xl`, where there is no gutter to put it
-            // in without pushing a list of links above the first field.
-            <div className={'mx-auto mb-2 flex w-full max-w-6xl gap-10 pb-4'}>
-              <ProfileFormNav className="sticky top-8 hidden h-fit w-52 shrink-0 xl:flex" />
-              <Col className={'w-full min-w-0 max-w-3xl'}>
-                <ProfileFormSectionBar className="mb-4 xl:hidden" />
+          ) : formStep ? (
+            // One form instance for every step after the name, with only the classes around it
+            // changing. A step can hold things that are not in the profile row yet (a recording, text
+            // pasted for auto-fill, a photo mid-upload), and remounting between steps would drop them.
+            //
+            // The last step is the same index and width as /profile: it is the same long form, minus
+            // the sections already seen. The index is hidden below `xl`, where there is no gutter to
+            // put it in without pushing a list of links above the first field. The steps before it
+            // are a card, like the name step, wide enough for the photo grid.
+            <div
+              className={cn(
+                'mx-auto mb-2 flex w-full gap-10 pb-4',
+                isRest ? 'max-w-6xl' : 'max-w-2xl',
+              )}
+            >
+              {isRest && (
+                <ProfileFormNav className="sticky top-8 hidden h-fit w-52 shrink-0 xl:flex" />
+              )}
+              <Col
+                className={cn('w-full min-w-0', isRest ? 'max-w-3xl' : cn(surface, 'p-6 sm:p-10'))}
+              >
+                {isRest && <ProfileFormSectionBar className="mb-4 xl:hidden" />}
                 <OptionalProfileUserForm
                   profile={profileForm}
                   setProfile={setProfileState}
                   user={baseUser}
                   bottomNavBarVisible={false}
                   onSubmit={handleFinalSubmit}
+                  // "Next" was true of a button with a step after it. This one ends the flow.
+                  buttonLabel={t('signup.create_profile', 'Create profile')}
+                  step={formStep}
+                  onStepDone={() => advanceToStep(step + 1)}
+                  // Back through history rather than a jump, so the browser's Forward still leads
+                  // to the last step afterwards.
+                  onStepInvalid={(invalid) =>
+                    window.history.go(formSteps.indexOf(invalid) + 1 - step)
+                  }
                 />
               </Col>
             </div>

@@ -69,7 +69,8 @@ export class App {
     await this.signUp.fillDisplayName(account.display_name)
     await this.signUp.fillUsername(account.username)
     await this.signUp.clickNextButton()
-    await this.signUp.clickNextButton()
+    await this.signUp.skipProfileSteps()
+    await this.signUp.clickCreateProfileButton()
     await this.profile.clickCloseButton()
     await this.onboarding.clickRefineProfileButton()
   }

@@ -14,21 +14,26 @@ test.describe('when given valid input', () => {
     await app.signUp.fillDisplayName(onboardingAccount.display_name)
     await app.signUp.fillUsername(onboardingAccount.username)
     await app.signUp.clickNextButton()
+    await app.signUp.skipProfileSteps(2) //Auto-fill, then who can see it
     await app.signUp.chooseGender(onboardingAccount.gender)
     await app.signUp.fillAge(onboardingAccount.age)
-    await app.signUp.fillHeight({
-      feet: onboardingAccount.height?.feet,
-      inches: onboardingAccount.height?.inches,
-    })
-    await app.signUp.fillEthnicity(onboardingAccount.ethnicity_origin)
+    await app.signUp.clickStepNextButton() //Basics
+    await app.signUp.clickStepNextButton() //Photos
     await app.signUp.fillHeadline(onboardingAccount.headline)
     await app.signUp.fillKeywords(onboardingAccount.keywords)
+    await app.signUp.clickStepNextButton() //Profile card
     await app.signUp.fillInterestedInConnectingWith(onboardingAccount.interested_in)
     await app.signUp.fillAgeRangeInterest(
       onboardingAccount.Interested_in_ages?.min,
       onboardingAccount.Interested_in_ages?.max,
     )
     await app.signUp.setConnectionType(onboardingAccount.connection_type)
+    await app.signUp.clickStepNextButton() //Who they are looking for
+    await app.signUp.fillHeight({
+      feet: onboardingAccount.height?.feet,
+      inches: onboardingAccount.height?.inches,
+    })
+    await app.signUp.fillEthnicity(onboardingAccount.ethnicity_origin)
     await app.signUp.setRelationshipStatus(onboardingAccount.relationship_status)
     await app.signUp.setRelationshipStyle(onboardingAccount.relationship_style)
     await app.signUp.fillCurrentNumberOfChildren(onboardingAccount.number_of_kids)
@@ -70,7 +75,7 @@ test.describe('when given valid input', () => {
     await app.signUp.setLanguages(onboardingAccount.languages)
     await app.signUp.addSocialMediaPlatform(onboardingAccount.social_media)
     await app.signUp.fillBio(onboardingAccount.bio)
-    await app.signUp.clickNextButton()
+    await app.signUp.clickCreateProfileButton()
     await app.profile.clickCloseButton()
     await app.onboarding.clickRefineProfileButton()
     await app.profile.clickAnswerQuestionsButton()
@@ -299,7 +304,8 @@ test.describe('when given valid input', () => {
     await app.signUp.fillDisplayName(fakerAccount.display_name)
     await app.signUp.fillUsername(fakerAccount.username)
     await app.signUp.clickNextButton()
-    await app.signUp.clickNextButton() //Skip optional information
+    await app.signUp.skipProfileSteps()
+    await app.signUp.clickCreateProfileButton() //Skip optional information
     await app.profile.clickStartAnsweringButton()
     const compatTwoQuestionOne = await app.profile.answerCompatibilityQuestion(
       onboardingAccount.compatibility,
@@ -331,7 +337,8 @@ test.describe('when given valid input', () => {
       await app.signUp.fillDisplayName(fakerAccount.display_name)
       await app.signUp.fillUsername(fakerAccount.username)
       await app.signUp.clickNextButton()
-      await app.signUp.clickNextButton() //Skip optional information
+      await app.signUp.skipProfileSteps()
+      await app.signUp.clickCreateProfileButton() //Skip optional information
       await app.profile.clickCloseButton()
       await app.onboarding.clickRefineProfileButton()
 
@@ -356,7 +363,8 @@ test.describe('when given valid input', () => {
       await app.signUp.fillDisplayName(fakerAccount.display_name)
       await app.signUp.fillUsername(fakerAccount.username)
       await app.signUp.clickNextButton()
-      await app.signUp.clickNextButton() //Skip optional information
+      await app.signUp.skipProfileSteps()
+      await app.signUp.clickCreateProfileButton() //Skip optional information
       await app.profile.clickCloseButton()
       await app.onboarding.clickRefineProfileButton()
 

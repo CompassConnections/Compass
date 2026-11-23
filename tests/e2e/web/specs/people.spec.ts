@@ -118,7 +118,7 @@ test.describe('the people page', () => {
       await app.people.clearFilters()
 
       const totalProfiles = await app.people.profileCountLocator.textContent()
-      await app.people.setLifestyleFilter({psychedelics: ['Regularly (weekly+)', 'regularly']})
+      await app.people.setLifestyleFilter({psychedelics: ['Weekly+', 'regularly']})
       await app.people.setDisplayFilter({cardSize: 'Large'})
       if (!totalProfiles) return
       await app.people.verifyProfileCount(totalProfiles)
@@ -130,7 +130,7 @@ test.describe('the people page', () => {
 
       const totalProfiles = await app.people.profileCountLocator.textContent()
       await app.people.setLifestyleFilter({
-        cannabis: ['Occasionally (a few times a year)', 'occasionally'],
+        cannabis: ['A few times a year', 'occasionally'],
       })
       await app.people.setDisplayFilter({cardSize: 'Large'})
       if (!totalProfiles) return

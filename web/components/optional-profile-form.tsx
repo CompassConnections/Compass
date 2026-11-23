@@ -27,7 +27,9 @@ import {
   SUBSTANCE_INTENTION_CHOICES,
   SUBSTANCE_PREFERENCE_CHOICES,
 } from 'common/choices'
+import {DRINKS_FREQUENCIES, drinksFrequency} from 'common/drinks'
 import {canBeTrans, DEFAULT_GENDERS, joinGender, splitGender, TRANS_GENDERS} from 'common/gender'
+import {MAX_KIDS_CHOICE} from 'common/has-kids'
 import {debug} from 'common/logger'
 import {NO_MAX_DISTANCE, PREF_MAX_DISTANCE_CHOICES} from 'common/max-distance'
 import {formatDistance} from 'common/measurement-utils'
@@ -42,7 +44,7 @@ import {urlize} from 'common/util/string'
 import {MINUTE_MS, sleep} from 'common/util/time'
 import {WANTS_KIDS_STRENGTH_NAMES} from 'common/wants-kids'
 import {invert, range} from 'lodash'
-import {useEffect, useRef, useState} from 'react'
+import {ReactNode, useEffect, useRef, useState} from 'react'
 import Textarea from 'react-expanding-textarea'
 import toast from 'react-hot-toast'
 import {AddOptionEntry} from 'web/components/add-option-entry'
@@ -53,6 +55,7 @@ import {Row} from 'web/components/layout/row'
 import {CustomLink} from 'web/components/links'
 import {LLMExtractSection} from 'web/components/llm-extract-section'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
+import {AgeRangeField} from 'web/components/profile/age-range-field'
 import {BirthDateInput} from 'web/components/profile/birth-date-input'
 import {City, CityRow, profileToCity, useCitySearch} from 'web/components/search-location'
 import {SocialLinksSection} from 'web/components/social-links-section'
@@ -68,7 +71,6 @@ import {
   fieldWidth,
 } from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
-import {Select} from 'web/components/widgets/select'
 import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {Slider} from 'web/components/widgets/slider'
 import {overlay} from 'web/components/widgets/surface'
@@ -149,8 +151,10 @@ function PrefMaxDistanceField(props: {
   profile: ProfileWithoutUser
   setProfile: <K extends keyof ProfileWithoutUser>(key: K, value: ProfileWithoutUser[K]) => void
   t: (key: string, fallback: string) => string
+  /** Signup shows this section on a screen of its own, where the city field is not "above". */
+  cityIsOnAnotherStep?: boolean
 }) {
-  const {profile, setProfile, t} = props
+  const {profile, setProfile, t, cityIsOnAnotherStep} = props
   const {measurementSystem} = useMeasurementSystem()
   const hasCity = profile.city_latitude != null && profile.city_longitude != null
 
@@ -177,10 +181,15 @@ function PrefMaxDistanceField(props: {
               'profile.optional.max_distance_description',
               'Leave this at "any distance" unless being far away is a real dealbreaker for you. A limit here hides you from everyone beyond it, and hides them from you, however well you match otherwise.',
             )
-          : t(
-              'profile.optional.max_distance_no_city',
-              'Add the city you live in above to set a maximum distance.',
-            )}
+          : cityIsOnAnotherStep
+            ? t(
+                'profile.optional.max_distance_no_city_step',
+                'Add your city in the Basics step to set a maximum distance.',
+              )
+            : t(
+                'profile.optional.max_distance_no_city',
+                'Add the city you live in above to set a maximum distance.',
+              )}
       </label>
       <Carousel className="max-w-full">
         <ChoicesToggleGroup
@@ -199,6 +208,46 @@ function PrefMaxDistanceField(props: {
   )
 }
 
+/**
+ * The sections signup walks through one screen at a time, in order, before the rest of the form.
+ *
+ * They are the fields a profile card is made of, plus the two that change how the others are filled
+ * in (auto-fill, which can answer them all, and the default audience, which every field starts from).
+ * All of them can be skipped.
+ */
+export const PROFILE_FORM_STEPS = [
+  'autofill',
+  'visibility',
+  'basics',
+  'photos',
+  'profile_card',
+  'seeking',
+] as const
+export type ProfileFormStep = (typeof PROFILE_FORM_STEPS)[number] | 'rest'
+
+/**
+ * One slice of the form. With no `step` (the `/profile` editor) every slice shows, exactly as before.
+ * During signup only the current step's slice does, and `rest` is everything that is not a step.
+ *
+ * Hidden rather than unmounted, and `display: contents` when shown so the wrapper is invisible to the
+ * form's own column layout. Unmounting would drop what a step holds outside the profile row: a
+ * recording in progress, text pasted but not extracted yet, a photo still uploading.
+ */
+function FormSlice(props: {
+  name: ProfileFormStep
+  step: ProfileFormStep | undefined
+  children: ReactNode
+}) {
+  const {name, step, children} = props
+  const shown = !step || step === name
+  return (
+    // `data-form-step-hidden` is what ProfileFormNav reads to leave these sections out of its index.
+    <div className={shown ? 'contents' : 'hidden'} data-form-step-hidden={shown ? undefined : ''}>
+      {children}
+    </div>
+  )
+}
+
 export const OptionalProfileUserForm = (props: {
   profile: ProfileWithoutUser
   setProfile: <K extends keyof ProfileWithoutUser>(key: K, value: ProfileWithoutUser[K]) => void
@@ -206,8 +255,26 @@ export const OptionalProfileUserForm = (props: {
   buttonLabel?: string
   bottomNavBarVisible?: boolean
   onSubmit: (profile?: ProfileWithoutUser) => Promise<void>
+  /** Signup only: show this one slice of the form. Leave out to show the whole form. */
+  step?: ProfileFormStep
+  /** Called when the current step's button is pressed and the step has nothing left to fix. */
+  onStepDone?: () => void
+  /** Called when saving fails on a field that lives in another step, so the caller can show it. */
+  onStepInvalid?: (step: ProfileFormStep) => void
 }) => {
-  const {profile, user, buttonLabel, setProfile, onSubmit, bottomNavBarVisible = true} = props
+  const {
+    profile,
+    user,
+    buttonLabel,
+    setProfile,
+    onSubmit,
+    bottomNavBarVisible = true,
+    step,
+    onStepDone,
+    onStepInvalid,
+  } = props
+  // One step on screen, as opposed to the whole form or the long remainder of it.
+  const isSingleStep = !!step && step !== 'rest'
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [uploadingImages, setUploadingImages] = useState(false)
@@ -248,6 +315,16 @@ export const OptionalProfileUserForm = (props: {
     field.focus({preventScroll: true})
   }, [])
 
+  // None, 1, 2, 3, 4+
+  const kidsChoices: [string, number][] = range(0, MAX_KIDS_CHOICE + 1).map((n) => [
+    n === 0
+      ? t('profile.optional.num_kids.none', 'None')
+      : n === MAX_KIDS_CHOICE
+        ? `${n}+`
+        : String(n),
+    n,
+  ])
+
   const lookingRelationship = (profile.pref_relation_styles || []).includes('relationship')
 
   const heightFeet =
@@ -270,6 +347,7 @@ export const OptionalProfileUserForm = (props: {
   // pinned photo). Set on a successful extraction; the banner itself also checks that there is
   // still no photo, so it disappears the moment one arrives.
   const [remindAboutPhotos, setRemindAboutPhotos] = useState(false)
+  const [isAdvancing, setIsAdvancing] = useState(false)
   const photosRef = useRef<HTMLDivElement>(null)
   const hasPhotos = !!profile.photo_urls?.length || !!profile.pinned_url
   const showPhotoReminder = remindAboutPhotos && !hasPhotos
@@ -357,7 +435,14 @@ export const OptionalProfileUserForm = (props: {
       parsingEditor?.commands?.clearContent?.()
 
       toast.success(
-        t('profile.llm.extract.success', 'Profile data extracted! Please review below.'),
+        // "Below" is the rest of the page on /profile. During signup the fields are on the screens
+        // that follow, not under this one.
+        isSingleStep
+          ? t(
+              'profile.llm.extract.success_steps',
+              'Profile data extracted! Please review it in the next steps.',
+            )
+          : t('profile.llm.extract.success', 'Profile data extracted! Please review below.'),
       )
 
       setRemindAboutPhotos(true)
@@ -427,6 +512,71 @@ export const OptionalProfileUserForm = (props: {
     toast.error(t('profile.optional.error.invalid_fields', 'Some fields are incorrect...'))
   }
 
+  // Off the birth date rather than `age`, which the database derives — an auto-fill that only worked
+  // out an approximate year still has to clear 18.
+  const validateAge = (p: ProfileWithoutUser) => {
+    const finalAge = ageFromBirthDate(p['birth_date']) ?? p['age']
+    if (typeof finalAge !== 'number') return true
+    if (finalAge < MIN_PROFILE_AGE) {
+      setAgeError(t('profile.optional.age.error_min', 'You must be at least 18 years old'))
+      errorToast()
+      return false
+    }
+    if (finalAge > MAX_PROFILE_AGE) {
+      setAgeError(t('profile.optional.age.error_max', 'Please enter a valid age'))
+      errorToast()
+      return false
+    }
+    return true
+  }
+
+  // Whether the step on screen has anything in it, which is what its button says: "Skip" over an
+  // empty step, "Next" over a filled one. Every step is optional, and a button that reads "Next"
+  // over empty fields does not say so.
+  const stepHasContent = (() => {
+    switch (step) {
+      case 'autofill':
+        // Set by a successful extraction. The pasted-text box is not counted: its text lives in the
+        // editor, and reading it here would re-render the whole form on every keystroke.
+        return remindAboutPhotos
+      case 'basics':
+        return !!(profile.birth_date || profile.gender || profile.city)
+      case 'photos':
+        return hasPhotos
+      case 'profile_card':
+        return !!(profile.headline?.trim() || profile.keywords?.length)
+      case 'seeking':
+        return !!(
+          profile.pref_gender?.length ||
+          profile.pref_relation_styles?.length ||
+          profile.pref_age_min != null ||
+          profile.pref_age_max != null ||
+          profile.pref_max_distance != null
+        )
+      default:
+        // "Who can see this" always has an answer: one of the two audiences is selected from the start.
+        return true
+    }
+  })()
+
+  const handleStepNext = async () => {
+    setIsAdvancing(true)
+    try {
+      if (step === 'autofill' && parsingEditor?.getText?.()?.trim() && !extractionError) {
+        // Text pasted but never extracted. Extract now, so the steps that follow arrive filled in
+        // rather than at the very end, when the form is saved. A failure stays on this screen with
+        // its message; the next press moves on regardless, so nobody is held here by a bad link.
+        const extracted = await handleLLMExtract()
+        if (Object.keys(extracted).length === 0) return
+      }
+      if (step === 'basics' && !validateAge(profile)) return
+      track('signup step done', {step, filled: stepHasContent})
+      onStepDone?.()
+    } finally {
+      setIsAdvancing(false)
+    }
+  }
+
   const handleSubmit = async () => {
     let finalProfile = profile
 
@@ -437,22 +587,11 @@ export const OptionalProfileUserForm = (props: {
       finalProfile = {...profile, ...extractedProfile}
     }
 
-    // Validate age before submitting. Off the birth date rather than `age`, which the database
-    // derives — an auto-fill that only worked out an approximate year still has to clear 18.
-    const finalAge = ageFromBirthDate(finalProfile['birth_date']) ?? finalProfile['age']
-    if (typeof finalAge === 'number') {
-      if (finalAge < MIN_PROFILE_AGE) {
-        setAgeError(t('profile.optional.age.error_min', 'You must be at least 18 years old'))
-        setIsSubmitting(false)
-        errorToast()
-        return
-      }
-      if (finalAge > MAX_PROFILE_AGE) {
-        setAgeError(t('profile.optional.age.error_max', 'Please enter a valid age'))
-        setIsSubmitting(false)
-        errorToast()
-        return
-      }
+    if (!validateAge(finalProfile)) {
+      setIsSubmitting(false)
+      // The birth date is on an earlier screen during signup, so its error would be out of sight.
+      if (step && step !== 'basics') onStepInvalid?.('basics')
+      return
     }
 
     setIsSubmitting(true)
@@ -537,227 +676,959 @@ export const OptionalProfileUserForm = (props: {
           nothing below it to scroll into — the document simply ends, and no amount of
           `scrollIntoView` can lift its toolbar off the bottom edge. This reserves scrollable room
           below the form so the toolbar can clear the viewport edge (and the floating submit button). */}
-      <Col className={'gap-8 max-w-3xl pb-32'} data-profile-form>
-        {/* This sentence is the single most abandonment-reducing thing on the page — it tells you the
+      <Col
+        className={cn(
+          'gap-8 max-w-3xl',
+          // A single step is a short card with its own button at the bottom: no bio editor to make
+          // room under, and its heading is the first thing in the card, so it needs no leading space.
+          isSingleStep ? '[&_[data-form-section]]:mt-0' : 'pb-32',
+        )}
+        data-profile-form
+      >
+        <FormSlice name="rest" step={step}>
+          {/* This sentence is the single most abandonment-reducing thing on the page — it tells you the
             eighteen sections below are all skippable. It was rendered in `.guidance`: 14px at 70%
             opacity, i.e. styled like fine print, which is exactly backwards. */}
-        <div className="border-accent flex items-start gap-3 border-l-2 pl-4">
-          <InformationCircleIcon
-            className="size-icon text-accent-fg shrink-0 mt-0.5"
-            strokeWidth={1.8}
-          />
-          <p className={fieldHelp}>
-            {t(
-              'profile.optional.subtitle',
-              'Although all the fields below are optional, they will help people better understand you and connect with you.',
-            )}
-          </p>
-        </div>
-        {/* First section on purpose (docs/profile-visibility.md): it sets the default that every
+          <div className="border-accent flex items-start gap-3 border-l-2 pl-4">
+            <InformationCircleIcon
+              className="size-icon text-accent-fg shrink-0 mt-0.5"
+              strokeWidth={1.8}
+            />
+            <p className={fieldHelp}>
+              {t(
+                'profile.optional.subtitle',
+                'Although all the fields below are optional, they are critical to allow people to understand you and connect with you.',
+              )}
+            </p>
+          </div>
+        </FormSlice>
+        <FormSlice name="visibility" step={step}>
+          {/* First section on purpose (docs/profile-visibility.md): it sets the default that every
             field's own chip below starts from, so a new member can change it before typing anything.
             It used to be the last section — "and who gets to see all that" — and before that the only
             way to change this was a dropdown item on your own profile page, which meant a new member
             who did not want to be listed publicly had to notice it and untick it after signup —
             after the profile was already public. */}
-        <Category
-          title={t('profile.optional.category.visibility', 'Who can see this')}
-          className={'mt-0'}
-        />
+          <Category
+            title={t('profile.optional.category.visibility', 'Who can see your profile')}
+            className={'mt-0'}
+          />
 
-        <Col className={cn(fieldCol)}>
-          {/* The same rows as in a field's own menu — icon, name, what it means — so the default and
+          <Col className={cn(fieldCol)}>
+            {/* The same rows as in a field's own menu — icon, name, what it means — so the default and
               its exceptions are chosen from one vocabulary. Each option explains itself, which is
               why the sentence that used to define "public" and "members-only" above is gone. It was
               a pair of pills ("Anyone on the web" / "Compass members only") before that. */}
-          <AudienceOptions
-            layout="cards"
-            audiences={['public', 'member']}
-            value={profile.visibility === 'member' ? 'member' : 'public'}
-            onPick={(audience) =>
-              setProfile('visibility', audience as ProfileWithoutUser['visibility'])
-            }
-          />
-          <label className={cn('guidance')}>
-            {t(
-              'profile.optional.field_visibility_hint',
-              'This is the default for everything below. Each field has its own control, so you can show specific ones to more or fewer people. You can change this at any time.',
-            )}
-          </label>
-          {/* The two things a visitor reads on a profile that are not written in this form — the
+            <AudienceOptions
+              layout="cards"
+              audiences={['public', 'member']}
+              value={profile.visibility === 'member' ? 'member' : 'public'}
+              onPick={(audience) =>
+                setProfile('visibility', audience as ProfileWithoutUser['visibility'])
+              }
+            />
+            {/* `mt-2`: the column's own 6px gap is sized for a label sitting on its control. This is a
+                note under two bordered cards, and at 6px it read as stuck to their bottom edge. */}
+            <label className={cn('guidance mt-2')}>
+              {t(
+                'profile.optional.field_visibility_hint',
+                'This is the default but each field has its own control, so you can show specific information to more or fewer people. You can change this at any time.',
+              )}
+            </label>
+            {/* The two things a visitor reads on a profile that are not written in this form — the
               compatibility answers and the endorsements others leave — so their controls live here,
               with the setting they are exceptions to. */}
-          <FieldLabel field="answers">
-            {t('profile.field.answers', 'Compatibility answers')}
-          </FieldLabel>
-          <FieldLabel field="endorsements">
-            {t('profile.field.endorsements', 'Endorsements')}
-          </FieldLabel>
-          {/* Only once the profile exists: during signup there is nobody to have approved yet, and
+            {/* Not on the signup step, which is the one choice and nothing else: a new member has no
+              answers and no endorsements yet, and both controls are on /profile once they do. */}
+            {!step && (
+              <>
+                <FieldLabel field="answers">
+                  {t('profile.field.answers', 'Compatibility answers')}
+                </FieldLabel>
+                <FieldLabel field="endorsements">
+                  {t('profile.field.endorsements', 'Endorsements')}
+                </FieldLabel>
+              </>
+            )}
+            {/* Only once the profile exists: during signup there is nobody to have approved yet, and
               no account for the request to be made as. */}
-          {profile.id != null && (
-            <ProfileAccessManager className="text-accent-fg text-small" profile={profile} />
-          )}
-        </Col>
-
-        <Category title={t('profile.llm.extract.title', 'Auto-fill')} className={'mt-0'} />
-        {/* Two ways in, one at a time: showing both a recorder and a text editor at once reads as
+            {profile.id != null && (
+              <ProfileAccessManager className="text-accent-fg text-small" profile={profile} />
+            )}
+          </Col>
+        </FormSlice>
+        <FormSlice name="autofill" step={step}>
+          <Category title={t('profile.llm.extract.title', 'Auto-fill')} className={'mt-0'} />
+          {/* Two ways in, one at a time: showing both a recorder and a text editor at once reads as
             two things to do rather than a choice between them. */}
-        {/* Underlined tabs rather than a segmented pill. The selected segment was `bg-canvas-0` —
+          {/* Underlined tabs rather than a segmented pill. The selected segment was `bg-canvas-0` —
             pure black in the dark ramp — so the active tab read as a hole punched in the page rather
             than the raised one. An underline needs no fill to say which is selected. */}
-        <Row className="border-line w-full gap-6 border-b">
-          {(
-            [
-              ['voice', t('profile.autofill.by_voice', 'By voice')],
-              ['link', t('profile.autofill.by_link', 'By link or text')],
-            ] as const
-          ).map(([mode, label]) => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() => setAutofillMode(mode)}
-              aria-pressed={autofillMode === mode}
-              disabled={isExtracting}
-              className={cn(
-                '-mb-px border-b-2 px-1 pb-3 text-small transition-colors disabled:cursor-not-allowed',
-                autofillMode === mode
-                  ? 'border-accent text-fg'
-                  : 'border-transparent text-fg-muted hover:text-fg',
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </Row>
-        {/* Both panels stay mounted and the inactive one is hidden, rather than swapped out.
+          <Row className="border-line w-full gap-6 border-b">
+            {(
+              [
+                ['voice', t('profile.autofill.by_voice', 'By voice')],
+                ['link', t('profile.autofill.by_link', 'By link or text')],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setAutofillMode(mode)}
+                aria-pressed={autofillMode === mode}
+                disabled={isExtracting}
+                className={cn(
+                  '-mb-px border-b-2 px-1 pb-3 text-small transition-colors disabled:cursor-not-allowed',
+                  autofillMode === mode
+                    ? 'border-accent text-fg'
+                    : 'border-transparent text-fg-muted hover:text-fg',
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </Row>
+          {/* Both panels stay mounted and the inactive one is hidden, rather than swapped out.
             Unmounting the recorder would tear down an in-progress recording and drop any transcript
             corrections the moment someone peeked at the other tab. `display: none` also keeps the
             hidden panel out of the flex layout and away from assistive tech. */}
-        <div className={cn(autofillMode !== 'voice' && 'hidden')}>
-          <VoiceAutofillSection
-            onTranscribe={handleTranscribe}
-            onExtract={async (transcript) => {
-              await runExtraction({content: transcript, source: 'voice'})
-            }}
-            isExtracting={isExtracting}
-            isSubmitting={isSubmitting}
-          />
-        </div>
-        <div className={cn(autofillMode !== 'link' && 'hidden')}>
-          <LLMExtractSection
-            parsingEditor={parsingEditor}
-            setParsingEditor={setParsingEditor}
-            isExtracting={isExtracting}
-            isSubmitting={isSubmitting}
-            onExtract={handleLLMExtract}
-          />
-        </div>
-        {extractionError && (
-          // Now that the backend's own wording reaches this box, it holds full sentences rather than
-          // a bare "extraction failed" — so it gets the same roomy treatment as the notice below.
-          <p
-            role="alert"
-            className="rounded-card bg-danger/10 ring-1 ring-danger/30 p-4 text-small text-fg"
-          >
-            {extractionError}
-          </p>
-        )}
-        {showPhotoReminder && (
-          <div
-            role="status"
-            className="flex items-start gap-3 rounded-card bg-accent-soft ring-1 ring-accent/30 p-4"
-          >
-            <CameraIcon className="size-icon text-accent-fg shrink-0 mt-0.5" strokeWidth={1.8} />
-            <Col className="gap-2">
-              <p className={fieldHelp}>
-                {t(
-                  'profile.optional.photo_reminder',
-                  'One thing we cannot fill in for you: your photos. They are still an important thing people look at (at least just to visually identify you), so do not leave without adding one or two.',
-                )}
-              </p>
-              <button
-                type="button"
-                className="text-accent-fg self-start text-small font-medium hover:underline"
-                onClick={() => {
-                  if (photosRef.current) scrollIntoViewCentered(photosRef.current)
-                }}
-              >
-                {t('profile.optional.photo_reminder.cta', 'Take me to photos')}
-              </button>
-            </Col>
+          <div className={cn(autofillMode !== 'voice' && 'hidden')}>
+            <VoiceAutofillSection
+              onTranscribe={handleTranscribe}
+              onExtract={async (transcript) => {
+                await runExtraction({content: transcript, source: 'voice'})
+              }}
+              isExtracting={isExtracting}
+              isSubmitting={isSubmitting}
+            />
           </div>
-        )}
-        {/* The rule that used to sit here (`border border-b`, which draws two) is now owned by
-            `Category` itself, so every section boundary is drawn the same way. */}
-        <Category
-          section="basics"
-          title={t('profile.optional.category.basics', 'Basics')}
-          className={'mt-0'}
-        />
-
-        <Col className={cn(fieldCol)}>
-          <BirthDateInput
-            birthDate={profile['birth_date']}
-            error={ageError}
-            setError={setAgeError}
-            onChange={(birthDate) => {
-              setProfile('birth_date', birthDate)
-              // The database derives `age` from the date on write; keeping the local row in step
-              // means the preview card and the compatibility hints don't lag a save behind.
-              setProfile('age', ageFromBirthDate(birthDate))
-            }}
-          />
-        </Col>
-
-        {/* Full width so the audience chip on the label lines up with the others at the column's edge. */}
-        <Row className={'w-full items-center gap-2'}>
-          <Col className={'w-full gap-1'}>
-            <FieldLabel field="gender">{t('profile.optional.gender', 'Gender')}</FieldLabel>
-            <ChoicesToggleGroup
-              currentChoice={genderBase}
-              choicesMap={
-                Object.fromEntries(
-                  Object.entries(GENDERS)
-                    .filter(([, v]) => DEFAULT_GENDERS.includes(v))
-                    .map(([k, v]) => [t(`profile.gender.${v}`, k), v]),
-                ) as any
-              }
-              // Keeps the box ticked when switching between Woman and Man; it drops for non-binary.
-              setChoice={(c) => setProfile('gender', joinGender(c, genderIsTrans))}
+          <div className={cn(autofillMode !== 'link' && 'hidden')}>
+            <LLMExtractSection
+              parsingEditor={parsingEditor}
+              setParsingEditor={setParsingEditor}
+              isExtracting={isExtracting}
+              isSubmitting={isSubmitting}
+              onExtract={handleLLMExtract}
+            />
+          </div>
+          {extractionError && (
+            // Now that the backend's own wording reaches this box, it holds full sentences rather than
+            // a bare "extraction failed" — so it gets the same roomy treatment as the notice below.
+            <p
+              role="alert"
+              className="rounded-card bg-danger/10 ring-1 ring-danger/30 p-4 text-small text-fg"
             >
-              {/* "Trans" qualifies the answer rather than being a fourth one, so it sits in the same row
+              {extractionError}
+            </p>
+          )}
+          {/* Not during signup: the photos step is two screens on and cannot be missed. */}
+          {showPhotoReminder && !step && (
+            <div
+              role="status"
+              className="flex items-start gap-3 rounded-card bg-accent-soft ring-1 ring-accent/30 p-4"
+            >
+              <CameraIcon className="size-icon text-accent-fg shrink-0 mt-0.5" strokeWidth={1.8} />
+              <Col className="gap-2">
+                <p className={fieldHelp}>
+                  {t(
+                    'profile.optional.photo_reminder',
+                    'One thing we cannot fill in for you: your photos. They are still an important thing people look at (at least just to visually identify you), so do not leave without adding one or two.',
+                  )}
+                </p>
+                <button
+                  type="button"
+                  className="text-accent-fg self-start text-small font-medium hover:underline"
+                  onClick={() => {
+                    if (photosRef.current) scrollIntoViewCentered(photosRef.current)
+                  }}
+                >
+                  {t('profile.optional.photo_reminder.cta', 'Take me to photos')}
+                </button>
+              </Col>
+            </div>
+          )}
+        </FormSlice>
+        <FormSlice name="basics" step={step}>
+          {/* The rule that used to sit here (`border border-b`, which draws two) is now owned by
+            `Category` itself, so every section boundary is drawn the same way. */}
+          <Category
+            section="basics"
+            title={t('profile.optional.category.basics', 'Basics')}
+            className={'mt-0'}
+          />
+
+          <Col className={cn(fieldCol)}>
+            <BirthDateInput
+              birthDate={profile['birth_date']}
+              error={ageError}
+              setError={setAgeError}
+              onChange={(birthDate) => {
+                setProfile('birth_date', birthDate)
+                // The database derives `age` from the date on write; keeping the local row in step
+                // means the preview card and the compatibility hints don't lag a save behind.
+                setProfile('age', ageFromBirthDate(birthDate))
+              }}
+            />
+          </Col>
+
+          {/* Full width so the audience chip on the label lines up with the others at the column's edge. */}
+          <Row className={'w-full items-center gap-2'}>
+            <Col className={'w-full gap-1'}>
+              <FieldLabel field="gender">{t('profile.optional.gender', 'Gender')}</FieldLabel>
+              <ChoicesToggleGroup
+                currentChoice={genderBase}
+                choicesMap={
+                  Object.fromEntries(
+                    Object.entries(GENDERS)
+                      .filter(([, v]) => DEFAULT_GENDERS.includes(v))
+                      .map(([k, v]) => [t(`profile.gender.${v}`, k), v]),
+                  ) as any
+                }
+                // Keeps the box ticked when switching between Woman and Man; it drops for non-binary.
+                setChoice={(c) => setProfile('gender', joinGender(c, genderIsTrans))}
+              >
+                {/* "Trans" qualifies the answer rather than being a fourth one, so it sits in the same row
                   as a pill of its own kind: past a hairline, dashed until it is on, and in the tinted
                   selected state rather than the filled one the three options use. A checkbox on a line
                   of its own underneath read as a separate, heavier question. */}
-              {canBeTrans(genderBase) && (
+                {canBeTrans(genderBase) && (
+                  <>
+                    <span aria-hidden className="bg-line mx-0.5 h-5 w-px self-center" />
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={genderIsTrans}
+                      onClick={() =>
+                        setProfile('gender', joinGender(genderBase ?? null, !genderIsTrans))
+                      }
+                      className={cn(
+                        pillBase,
+                        pillColors.indigo,
+                        'gap-1 aria-[checked=false]:border-dashed',
+                      )}
+                    >
+                      {genderIsTrans && <CheckIcon aria-hidden className="size-icon-xs" />}
+                      {t('profile.gender.trans', 'Trans')}
+                    </button>
+                  </>
+                )}
+                {!genderDetailsVisible && (
+                  <ShowMoreOptions
+                    label={t('profile.gender.add_details', 'Add details')}
+                    onClick={() => setShowGenderDetails(true)}
+                  />
+                )}
+              </ChoicesToggleGroup>
+              {genderDetailsVisible && (
                 <>
-                  <span aria-hidden className="bg-line mx-0.5 h-5 w-px self-center" />
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={genderIsTrans}
-                    onClick={() =>
-                      setProfile('gender', joinGender(genderBase ?? null, !genderIsTrans))
+                  <p className={cn(fieldSubLabel, 'mt-1')}>
+                    {t('profile.optional.details', 'Details')}
+                  </p>
+                  <Input
+                    type="text"
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      setProfile('gender_details', e.target.value)
                     }
-                    className={cn(
-                      pillBase,
-                      pillColors.indigo,
-                      'gap-1 aria-[checked=false]:border-dashed',
+                    className={'w-full'}
+                    value={(profile as any)['gender_details'] ?? undefined}
+                    placeholder={t(
+                      'profile.gender.details_placeholder',
+                      'Any details about your gender identity…',
                     )}
-                  >
-                    {genderIsTrans && <CheckIcon aria-hidden className="size-icon-xs" />}
-                    {t('profile.gender.trans', 'Trans')}
-                  </button>
+                  />
                 </>
               )}
-              {!genderDetailsVisible && (
-                <ShowMoreOptions
-                  label={t('profile.gender.add_details', 'Add details')}
-                  onClick={() => setShowGenderDetails(true)}
+            </Col>
+          </Row>
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="location">{t('profile.optional.location', 'Location')}</FieldLabel>
+            {profile.city ? (
+              <Row className="border-line w-full justify-between rounded-control border px-4 py-2">
+                <CityRow
+                  city={profileToCity(profile)}
+                  onSelect={() => {}}
+                  className="pointer-events-none"
                 />
+                <button
+                  className="text-fg-muted hover:text-accent-fg text-small underline"
+                  onClick={() => {
+                    setProfileCity(undefined)
+                  }}
+                >
+                  {t('common.change', 'Change')}
+                </button>
+              </Row>
+            ) : (
+              <CitySearchBox
+                onCitySelected={(city: City | undefined) => {
+                  setProfileCity(city)
+                }}
+              />
+            )}
+          </Col>
+        </FormSlice>
+        <FormSlice name="photos" step={step}>
+          {/* Its own section rather than the tail of Basics. Photos are a hero field —
+            the first thing anyone looks at on the finished profile — and as the last row of a
+            section about height and gender they were something you scrolled past on the way
+            somewhere else, with no entry in the index to come back to. */}
+          <Category section="photos" title={t('profile.optional.category.photos', 'Photos')} />
+
+          <Col className={cn(fieldCol)} ref={photosRef}>
+            {/*<div className="mb-1">*/}
+            {/*  A real or stylized photo of you is required.*/}
+            {/*</div>*/}
+
+            <AddPhotosWidget
+              photo_urls={profile.photo_urls}
+              pinned_url={profile.pinned_url}
+              setPhotoUrls={(urls) => setProfile('photo_urls', urls)}
+              setPinnedUrl={(url) => setProfile('pinned_url', url)}
+              setDescription={(url, description) =>
+                setProfile('image_descriptions', {
+                  ...((profile?.image_descriptions as Record<string, string>) ?? {}),
+                  [url]: description,
+                })
+              }
+              image_descriptions={profile.image_descriptions as Record<string, string>}
+              onUpload={(uploading) => setUploadingImages(uploading)}
+            />
+          </Col>
+        </FormSlice>
+        <FormSlice name="profile_card" step={step}>
+          <Category
+            section="profile_card"
+            title={t('profile.optional.og_card', 'Profile Card')}
+            className={'mt-0'}
+          />
+
+          {/*<label className={cn('guidance')}>*/}
+          {/*  {t(*/}
+          {/*    'profile.optional.headline_description',*/}
+          {/*    'What will appear on your profile card when others view it.',*/}
+          {/*  )}*/}
+          {/*</label>*/}
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="headline">{t('profile.optional.headline', 'Headline')}</FieldLabel>
+            <label className={cn('guidance')}>
+              {t(
+                'profile.optional.headline_hint',
+                "2-3 sentences that describe you and what you are looking for (max 250 characters). You'll be able to create a long document later in the profile bio.",
               )}
-            </ChoicesToggleGroup>
-            {genderDetailsVisible && (
+            </label>
+            <Textarea
+              // The anchor the "Add a headline" link on the profile page lands on (see the effect
+              // near the top of this component). A fixed id, because section ids are built from
+              // translated titles.
+              id="profile-headline"
+              data-testid="headline"
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                setProfile('headline', e.target.value)
+              }
+              className={fieldTextareaAuto}
+              value={profile['headline'] ?? undefined}
+              maxLength={250}
+              // An example in the voice of the people Compass is for (curious, evidence-minded, here
+              // for depth), so an empty field shows what a good answer looks like, not just its length.
+              placeholder={t(
+                'profile.optional.headline_placeholder',
+                'e.g. Climate researcher, avid non-fiction reader and volunteer for an animal-welfare non-profit. Looking for a life partner on the West Coast to raise kids with.',
+              )}
+            />
+          </Col>
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="keywords">{t('profile.optional.keywords', 'Keywords')}</FieldLabel>
+            <label className={cn('guidance')}>
+              {t(
+                'profile.optional.keywords_hint',
+                'Add 3-5 main keywords separated by commas that will be very visible on your profile (identity, work, interests, moral causes, etc.). You can add more keywords later in the interests, causes and work sections.',
+              )}
+            </label>
+            {/* A growing textarea, not a single-line input: on a phone five keywords do not fit on one
+              line, and an input scrolls them sideways out of sight. Two rows there from the start,
+              one on wider screens, and it grows if the list runs longer. Enter is swallowed, since
+              the keywords are separated by commas and a line break would end up inside one. */}
+            <Textarea
+              data-testid="keywords"
+              rows={1}
+              onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+                if (e.key === 'Enter') e.preventDefault()
+              }}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
+                const value = e.target.value.replace(/\n/g, ' ')
+                setKeywordsString(value)
+                const keywords = value
+                  .split(',')
+                  .map((k) => k.trim())
+                  .filter(Boolean)
+                setProfile('keywords', keywords)
+              }}
+              className={cn(fieldTextareaAuto, 'min-h-19 sm:min-h-12')}
+              value={keywordsString}
+              placeholder={t(
+                'profile.optional.keywords_placeholder',
+                'e.g., Vegan, Effective Altruism, AI Safety, Psychology, Health Research',
+              )}
+            />
+          </Col>
+        </FormSlice>
+        <FormSlice name="rest" step={step}>
+          {/* Third, not last. Bio is the longest thing anyone writes and the third thing anyone reads on
+            the finished profile — burying it under fifty attribute fields meant most people met it
+            with the form already exhausted. It follows the hero fields it belongs with: photos,
+            headline, keywords. */}
+          <Category section="bio" title={t('profile.basics.bio', 'Bio')} />
+          <label className={cn('guidance')}>
+            {t(
+              'profile.optional.bio_description',
+              'Here you can write a long document about who you are and what you are looking for. It includes nice formatting like headers, bold, italic, lists, links, embedded images, and more.',
+            )}
+          </label>
+          <SignupBio
+            profile={profile}
+            onChange={(e: Editor) => {
+              debug('bio changed', e, profile.bio)
+              setProfile('bio', e.getJSON())
+              setProfile('bio_length', e.getText().length)
+            }}
+          />
+        </FormSlice>
+        <FormSlice name="seeking" step={step}>
+          <Category
+            section="seeking"
+            title={t('profile.optional.category.interested_in', "Who I'm looking for")}
+          />
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="pref_gender">
+              {t('profile.optional.interested_in', 'Interested in connecting with')}
+            </FieldLabel>
+            <PrefGenderCheckbox profile={profile} setProfile={setProfile} t={t} />
+          </Col>
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="pref_age">
+              {t('profile.optional.age_range', 'Who are aged between')}
+            </FieldLabel>
+            <AgeRangeField
+              min={profile['pref_age_min']}
+              max={profile['pref_age_max']}
+              onChange={(min, max) => {
+                setProfile('pref_age_min', min)
+                setProfile('pref_age_max', max)
+              }}
+            />
+          </Col>
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="pref_relation_styles">
+              {t('profile.optional.connection_type', 'Connection type')}
+            </FieldLabel>
+            <MultiCheckbox
+              choices={RELATIONSHIP_CHOICES}
+              selected={profile['pref_relation_styles'] || []}
+              translationPrefix={'profile.relationship'}
+              onChange={(selected) => {
+                setProfile('pref_relation_styles', selected)
+              }}
+            />
+          </Col>
+
+          <PrefMaxDistanceField
+            profile={profile}
+            setProfile={setProfile}
+            t={t}
+            cityIsOnAnotherStep={isSingleStep}
+          />
+        </FormSlice>
+        <FormSlice name="rest" step={step}>
+          <Category section="work" title={t('profile.optional.category.work', 'Work')} />
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="occupation">
+              {profile['company']
+                ? t('profile.optional.job_title_at_company', 'Job title at {company}', {
+                    company: profile['company'],
+                  })
+                : t('profile.optional.job_title', 'Job title')}
+            </FieldLabel>
+            <Input
+              data-testid="job-title"
+              type="text"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setProfile('occupation_title', e.target.value)
+              }
+              value={profile['occupation_title'] ?? undefined}
+            />
+          </Col>
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="company">{t('profile.optional.company', 'Company')}</FieldLabel>
+            <Input
+              data-testid="company"
+              type="text"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setProfile('company', e.target.value)
+              }
+              value={profile['company'] ?? undefined}
+            />
+          </Col>
+
+          <AddOptionEntry
+            title={t('profile.optional.work', 'Work Area')}
+            profile={profile}
+            setProfile={setProfile}
+            label={'work'}
+          />
+
+          <Category
+            section="education"
+            title={t('profile.optional.category.education', 'Education')}
+          />
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="education_level">
+              {t('profile.optional.education_level', 'Highest completed education level')}
+            </FieldLabel>
+            <Carousel className="max-w-full">
+              <ChoicesToggleGroup
+                currentChoice={profile['education_level']}
+                choicesMap={Object.fromEntries(
+                  Object.entries(EDUCATION_CHOICES).map(([k, v]) => [
+                    t(`profile.education.${v}`, k),
+                    v,
+                  ]) as any,
+                )}
+                setChoice={(c) => setProfile('education_level', c)}
+              />
+            </Carousel>
+          </Col>
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="university">
+              {t('profile.optional.university', 'University')}
+            </FieldLabel>
+            <Input
+              data-testid="university"
+              type="text"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setProfile('university', e.target.value)
+              }
+              value={profile['university'] ?? undefined}
+            />
+          </Col>
+
+          <Category
+            section="relationships"
+            title={t('profile.optional.category.relationships', 'Relationships')}
+          />
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="relationship_status">
+              {t('profile.optional.relationship_status', 'Relationship status')}
+            </FieldLabel>
+            <MultiCheckbox
+              choices={RELATIONSHIP_STATUS_CHOICES}
+              translationPrefix={'profile.relationship_status'}
+              selected={profile['relationship_status'] ?? []}
+              onChange={(selected) => setProfile('relationship_status', selected)}
+            />
+          </Col>
+
+          {lookingRelationship && (
+            <>
+              {/* Full width, as for gender, so the audience chip on the label sits at the column's right edge
+                whatever the width of the chips underneath. */}
+              <Row className={'w-full items-center gap-2'}>
+                <Col className={'w-full gap-1'}>
+                  <FieldLabel field="orientation">
+                    {t('profile.optional.orientation', 'Orientation')}
+                  </FieldLabel>
+                  <MultiCheckbox
+                    choices={
+                      Object.fromEntries(
+                        Object.entries(ORIENTATION_CHOICES).filter(
+                          ([, v]) =>
+                            showAllOrientations ||
+                            DEFAULT_ORIENTATIONS.includes(v as any) ||
+                            (profile['orientation'] ?? []).includes(v),
+                        ),
+                      ) as any
+                    }
+                    selected={profile['orientation'] ?? []}
+                    translationPrefix={'profile.orientation'}
+                    onChange={(selected) => setProfile('orientation', selected)}
+                    trailing={
+                      !showAllOrientations && (
+                        <ShowMoreOptions
+                          label={t('profile.orientation.show_more', 'Show more options')}
+                          onClick={() => setShowAllOrientations(true)}
+                        />
+                      )
+                    }
+                  />
+                  {showAllOrientations && (
+                    <>
+                      <p className={cn(fieldSubLabel, 'mt-1')}>
+                        {t('profile.optional.details', 'Details')}
+                      </p>
+                      <Input
+                        type="text"
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                          setProfile('orientation_details', e.target.value)
+                        }
+                        className={'w-full'}
+                        value={(profile as any)['orientation_details'] ?? undefined}
+                        placeholder={t(
+                          'profile.orientation.details_placeholder',
+                          'Any details about your sexual orientation…',
+                        )}
+                      />
+                    </>
+                  )}
+                </Col>
+              </Row>
+
+              <Col className={cn(fieldCol)}>
+                <FieldLabel field="pref_romantic_styles">
+                  {t('profile.optional.relationship_style', 'Relationship style')}
+                </FieldLabel>
+                <MultiCheckbox
+                  choices={ROMANTIC_CHOICES}
+                  translationPrefix={'profile.romantic'}
+                  selected={profile['pref_romantic_styles'] || []}
+                  onChange={(selected) => {
+                    setProfile('pref_romantic_styles', selected)
+                  }}
+                />
+              </Col>
+
+              <Category section="family" title={t('profile.optional.category.family', 'Family')} />
+
+              <Col className={cn(fieldCol)}>
+                <FieldLabel field="has_kids">{t('profile.optional.num_kids', 'Kids')}</FieldLabel>
+                {/* Pills, not a number box. An empty box did not say whether to type 0 or leave it,
+                    so "no kids" and "did not answer" ended up as the same blank; "None" is an answer
+                    of its own here. It was also a full-width keyboard field for one digit. A number
+                    above the top option, typed back when this was a box, lights "4+" and is only
+                    replaced if another pill is picked. */}
+                <div data-testid="current-number-of-kids">
+                  <ChoicesToggleGroup
+                    currentChoice={
+                      typeof profile['has_kids'] === 'number'
+                        ? Math.min(profile['has_kids'], MAX_KIDS_CHOICE)
+                        : null
+                    }
+                    choicesMap={Object.fromEntries(kidsChoices)}
+                    // Spelled out because "1", "2" and "3" are integer-like keys, which an object
+                    // lists ahead of "None" whatever order they were written in.
+                    choiceOrder={kidsChoices.map(([label]) => label)}
+                    setChoice={(c) => setProfile('has_kids', c)}
+                  />
+                </div>
+              </Col>
+
+              <Col className={cn(fieldCol)}>
+                <FieldLabel field="wants_kids">
+                  {/* A heading, not the first-person statement it used to be: the options answer it in
+                    the third person now, because the profile page and the search filter print the
+                    same five strings and neither of those is the member speaking. */}
+                  {t('profile.optional.want_kids', 'Desire for children')}
+                </FieldLabel>
+                {/* The same pills every other single-choice field on this form uses, rather than the
+                  five-dot agreement scale this used to be. That scale labelled only its two ends, so
+                  the three answers in between were unreadable dots; it tinted every dot on a
+                  red-to-teal ramp at low opacity, which made the two left-hand ones look chosen when
+                  nothing was; and "Strongly disagree" is not how the answer is written anywhere else
+                  — the profile page and the search filter both name the answers themselves. */}
+                <ChoicesToggleGroup
+                  currentChoice={profile.wants_kids_strength ?? undefined}
+                  choicesMap={Object.fromEntries(
+                    Object.entries(WANTS_KIDS_STRENGTH_NAMES).map(([strength, name]) => [
+                      t(`profile.wants_kids_${strength}`, name),
+                      Number(strength),
+                    ]),
+                  )}
+                  // -1 rather than null: that is what an unanswered kid-desire question has always been
+                  // stored as, and what the filters read as "no preference".
+                  setChoice={(choice) => {
+                    setProfile('wants_kids_strength', choice ?? -1)
+                  }}
+                />
+              </Col>
+            </>
+          )}
+
+          <Category
+            section="politics"
+            title={t('profile.optional.political_beliefs', 'Political beliefs')}
+          />
+
+          <Col className={cn(fieldCol)}>
+            {/*<label className={cn(fieldLabel)}>*/}
+            {/*  {t('profile.optional.political_beliefs', 'Political beliefs')}*/}
+            {/*</label>*/}
+            <MultiCheckbox
+              choices={POLITICAL_CHOICES}
+              selected={profile['political_beliefs'] ?? []}
+              translationPrefix={'profile.political'}
+              onChange={(selected) => setProfile('political_beliefs', selected)}
+            />
+            <p className={cn(fieldSubLabel, 'mt-3')}>{t('profile.optional.details', 'Details')}</p>
+            <Input
+              data-testid="political-belief-details"
+              type="text"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setProfile('political_details', e.target.value)
+              }
+              className={'w-full'}
+              value={profile['political_details'] ?? undefined}
+            />
+          </Col>
+
+          <Category
+            section="religion"
+            title={t('profile.optional.religious_beliefs', 'Religious beliefs')}
+          />
+
+          <Col className={cn(fieldCol)}>
+            {/*<label className={cn(fieldLabel)}>*/}
+            {/*  {t('profile.optional.religious_beliefs', 'Religious beliefs')}*/}
+            {/*</label>*/}
+            <MultiCheckbox
+              choices={RELIGION_CHOICES}
+              selected={profile['religion'] ?? []}
+              translationPrefix={'profile.religion'}
+              onChange={(selected) => setProfile('religion', selected)}
+            />
+            <p className={cn(fieldSubLabel, 'mt-3')}>{t('profile.optional.details', 'Details')}</p>
+            <Input
+              data-testid="religious-belief-details"
+              type="text"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setProfile('religious_beliefs', e.target.value)
+              }
+              className={'w-full'}
+              value={profile['religious_beliefs'] ?? undefined}
+            />
+          </Col>
+
+          <Category
+            section="morality"
+            title={t('profile.optional.category.morality', 'Morality')}
+          />
+          <AddOptionEntry
+            title={t('profile.optional.causes', 'Causes')}
+            profile={profile}
+            setProfile={setProfile}
+            label={'causes'}
+          />
+
+          <Category section="interests" title={t('profile.optional.interests', 'Interests')} />
+          <AddOptionEntry
+            // title={t('profile.optional.interests', 'Interests')}
+            profile={profile}
+            setProfile={setProfile}
+            label={'interests'}
+          />
+
+          <Category
+            section="lifestyle"
+            title={t('profile.optional.category.lifestyle', 'Lifestyle')}
+          />
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="diet">{t('profile.optional.diet', 'Diet')}</FieldLabel>
+            <MultiCheckbox
+              choices={DIET_CHOICES}
+              selected={profile['diet'] ?? []}
+              translationPrefix={'profile.diet'}
+              onChange={(selected) => setProfile('diet', selected)}
+            />
+          </Col>
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="exercise">{t('profile.optional.exercise', 'Exercise')}</FieldLabel>
+            {/* Pills, like every other single-choice field here. It was the form's last dropdown:
+                three options hidden behind a click, with a blank first row as the way to clear it. */}
+            <ChoicesToggleGroup
+              currentChoice={profile['exercise']}
+              choicesMap={
+                Object.fromEntries(
+                  Object.entries(EXERCISE_CHOICES).map(([label, value]) => [
+                    t(`profile.exercise.${value}`, label),
+                    value,
+                  ]),
+                ) as Record<string, string>
+              }
+              setChoice={(c) => setProfile('exercise', c)}
+            />
+          </Col>
+
+          <Category
+            section="substances"
+            title={t('profile.optional.category.substances', 'Substances')}
+          />
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="smoking">{t('profile.optional.smoke', 'Do you smoke?')}</FieldLabel>
+            <ChoicesToggleGroup
+              currentChoice={profile['is_smoker'] ?? undefined}
+              choicesMap={Object.fromEntries(
+                Object.entries({
+                  Yes: true,
+                  No: false,
+                }).map(([k, v]) => [t(`common.${k.toLowerCase()}`, k), v]),
+              )}
+              setChoice={(c) => setProfile('is_smoker', c)}
+            />
+          </Col>
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="drinking">{t('profile.alcohol', 'Alcohol')}</FieldLabel>
+            {/* Five words, not "alcoholic beverages consumed per month" and a number box: nobody knows
+                their monthly count, so the box collected guesses and blanks. Each word stores the
+                number it stands for (`common/drinks`), so the range filter and the compatibility
+                score read the column as before. A number that is not one of the five lights the
+                nearest word and is only replaced if a pill is picked. */}
+            <div data-testid="alcohol-consumed-per-month">
+              <ChoicesToggleGroup
+                currentChoice={drinksFrequency(profile['drinks_per_month'])?.perMonth ?? null}
+                choicesMap={Object.fromEntries(
+                  DRINKS_FREQUENCIES.map((f) => [
+                    t(`profile.drinks_frequency.${f.key}`, f.label),
+                    f.perMonth,
+                  ]),
+                )}
+                setChoice={(c) => setProfile('drinks_per_month', c)}
+              />
+            </div>
+          </Col>
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="psychedelics">
+              {t('profile.optional.psychedelics', 'Psychedelics / plant medicine')}
+            </FieldLabel>
+            <ChoicesToggleGroup
+              currentChoice={profile['psychedelics']}
+              choicesMap={
+                Object.fromEntries(
+                  Object.entries(PSYCHEDELICS_CHOICES).map(([label, value]) => [
+                    t(`profile.psychedelics.${value}`, label),
+                    value,
+                  ]),
+                ) as Record<string, string>
+              }
+              setChoice={(c) => setProfile('psychedelics', c)}
+            />
+          </Col>
+
+          {profile['psychedelics'] && profile['psychedelics'] !== 'never_not_interested' && (
+            <Col className={cn(fieldCol)}>
+              <label className={cn(fieldLabel)}>
+                {t('profile.optional.psychedelics_intention', 'Intention (psychedelics)')}
+              </label>
+              <MultiCheckbox
+                choices={SUBSTANCE_INTENTION_CHOICES}
+                selected={profile['psychedelics_intention'] ?? []}
+                translationPrefix={'profile.substance_intention'}
+                onChange={(selected) => setProfile('psychedelics_intention', selected)}
+              />
+            </Col>
+          )}
+
+          <Col className={cn(fieldCol)}>
+            <label className={cn(fieldLabel)}>
+              {t('profile.optional.psychedelics_pref', 'Preference for partner (psychedelics)')}
+            </label>
+            <MultiCheckbox
+              choices={SUBSTANCE_PREFERENCE_CHOICES}
+              selected={profile['psychedelics_pref'] ?? []}
+              translationPrefix={'profile.substance_pref'}
+              onChange={(selected) => setProfile('psychedelics_pref', selected)}
+            />
+          </Col>
+
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="cannabis">{t('profile.optional.cannabis', 'Cannabis')}</FieldLabel>
+            <ChoicesToggleGroup
+              currentChoice={profile['cannabis']}
+              choicesMap={
+                Object.fromEntries(
+                  Object.entries(CANNABIS_CHOICES).map(([label, value]) => [
+                    t(`profile.cannabis.${value}`, label),
+                    value,
+                  ]),
+                ) as Record<string, string>
+              }
+              setChoice={(c) => setProfile('cannabis', c)}
+            />
+          </Col>
+
+          {profile['cannabis'] && profile['cannabis'] !== 'never_not_interested' && (
+            <Col className={cn(fieldCol)}>
+              <label className={cn(fieldLabel)}>
+                {t('profile.optional.cannabis_intention', 'Intention (cannabis)')}
+              </label>
+              <MultiCheckbox
+                choices={SUBSTANCE_INTENTION_CHOICES}
+                selected={profile['cannabis_intention'] ?? []}
+                translationPrefix={'profile.substance_intention'}
+                onChange={(selected) => setProfile('cannabis_intention', selected)}
+              />
+            </Col>
+          )}
+
+          <Col className={cn(fieldCol)}>
+            <label className={cn(fieldLabel)}>
+              {t('profile.optional.cannabis_pref', 'Preference for partner (cannabis)')}
+            </label>
+            <MultiCheckbox
+              choices={SUBSTANCE_PREFERENCE_CHOICES}
+              selected={profile['cannabis_pref'] ?? []}
+              translationPrefix={'profile.substance_pref'}
+              onChange={(selected) => setProfile('cannabis_pref', selected)}
+            />
+          </Col>
+
+          <Category
+            section="psychology"
+            title={t('profile.optional.category.psychology', 'Psychology')}
+          />
+
+          {/* Sits with MBTI/Big Five rather than under Relationships: it describes how someone's mind
+            works, and it is just as relevant to friendship and collaboration as to dating. */}
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="neurotype">
+              {t('profile.optional.neurotype', 'Neurotype')}
+            </FieldLabel>
+            <MultiCheckbox
+              choices={
+                Object.fromEntries(
+                  Object.entries(NEUROTYPE_CHOICES).filter(
+                    ([, v]) =>
+                      showAllNeurotypes ||
+                      DEFAULT_NEUROTYPES.includes(v as any) ||
+                      ((profile as any)['neurotype'] ?? []).includes(v),
+                  ),
+                ) as any
+              }
+              selected={(profile as any)['neurotype'] ?? []}
+              translationPrefix={'profile.neurotype'}
+              onChange={(selected) => setProfile('neurotype' as any, selected)}
+              trailing={
+                !showAllNeurotypes && (
+                  <ShowMoreOptions
+                    label={t('profile.neurotype.show_more', 'Show more options')}
+                    onClick={() => setShowAllNeurotypes(true)}
+                  />
+                )
+              }
+            />
+            {showAllNeurotypes && (
               <>
                 <p className={cn(fieldSubLabel, 'mt-1')}>
                   {t('profile.optional.details', 'Details')}
@@ -765,988 +1636,294 @@ export const OptionalProfileUserForm = (props: {
                 <Input
                   type="text"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                    setProfile('gender_details', e.target.value)
+                    setProfile('neurotype_details' as any, e.target.value)
                   }
                   className={'w-full'}
-                  value={(profile as any)['gender_details'] ?? undefined}
+                  value={(profile as any)['neurotype_details'] ?? undefined}
                   placeholder={t(
-                    'profile.gender.details_placeholder',
-                    'Any details about your gender identity…',
+                    'profile.neurotype.details_placeholder',
+                    'Anything helpful to know about how you think or communicate…',
                   )}
                 />
               </>
             )}
           </Col>
-        </Row>
 
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="location">{t('profile.optional.location', 'Location')}</FieldLabel>
-          {profile.city ? (
-            <Row className="border-line w-full justify-between rounded-control border px-4 py-2">
-              <CityRow
-                city={profileToCity(profile)}
-                onSelect={() => {}}
-                className="pointer-events-none"
-              />
-              <button
-                className="text-fg-muted hover:text-accent-fg text-small underline"
-                onClick={() => {
-                  setProfileCity(undefined)
-                }}
-              >
-                {t('common.change', 'Change')}
-              </button>
-            </Row>
-          ) : (
-            <CitySearchBox
-              onCitySelected={(city: City | undefined) => {
-                setProfileCity(city)
-              }}
-            />
-          )}
-        </Col>
-
-        {/* Its own section rather than the tail of Basics. Photos are a hero field —
-            the first thing anyone looks at on the finished profile — and as the last row of a
-            section about height and gender they were something you scrolled past on the way
-            somewhere else, with no entry in the index to come back to. */}
-        <Category section="photos" title={t('profile.optional.category.photos', 'Photos')} />
-
-        <Col className={cn(fieldCol)} ref={photosRef}>
-          {/*<div className="mb-1">*/}
-          {/*  A real or stylized photo of you is required.*/}
-          {/*</div>*/}
-
-          <AddPhotosWidget
-            photo_urls={profile.photo_urls}
-            pinned_url={profile.pinned_url}
-            setPhotoUrls={(urls) => setProfile('photo_urls', urls)}
-            setPinnedUrl={(url) => setProfile('pinned_url', url)}
-            setDescription={(url, description) =>
-              setProfile('image_descriptions', {
-                ...((profile?.image_descriptions as Record<string, string>) ?? {}),
-                [url]: description,
-              })
-            }
-            image_descriptions={profile.image_descriptions as Record<string, string>}
-            onUpload={(uploading) => setUploadingImages(uploading)}
-          />
-        </Col>
-
-        <Category
-          section="profile_card"
-          title={t('profile.optional.og_card', 'Profile Card')}
-          className={'mt-0'}
-        />
-
-        <label className={cn('guidance')}>
-          {t(
-            'profile.optional.headline_description',
-            'What will appear on your profile card when others view it.',
-          )}
-        </label>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="headline">{t('profile.optional.headline', 'Headline')}</FieldLabel>
-          <label className={cn('guidance')}>
-            {t(
-              'profile.optional.headline_hint',
-              "2-3 sentences that describe you and what you are looking for (max 250 characters). You'll be able to create a long document later in the profile bio.",
-            )}
-          </label>
-          <Textarea
-            // The anchor the "Add a headline" link on the profile page lands on (see the effect
-            // near the top of this component). A fixed id, because section ids are built from
-            // translated titles.
-            id="profile-headline"
-            data-testid="headline"
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-              setProfile('headline', e.target.value)
-            }
-            className={fieldTextareaAuto}
-            value={profile['headline'] ?? undefined}
-            maxLength={250}
-            // An example in the voice of the people Compass is for (curious, evidence-minded, here
-            // for depth), so an empty field shows what a good answer looks like, not just its length.
-            placeholder={t(
-              'profile.optional.headline_placeholder',
-              'e.g. Climate researcher and avid non-fiction reader. Looking for a life partner who is sensitive about animal welfare, to raise kids with and have deep, intellectual and emotional conversations.',
-            )}
-          />
-        </Col>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="keywords">{t('profile.optional.keywords', 'Keywords')}</FieldLabel>
-          <label className={cn('guidance')}>
-            {t(
-              'profile.optional.keywords_hint',
-              'Add 3-5 main keywords separated by commas that will be very visible on your profile (identity, work, interests, moral causes, etc.). You can add more keywords later in the interests, causes and work sections.',
-            )}
-          </label>
-          {/* A growing textarea, not a single-line input: on a phone five keywords do not fit on one
-              line, and an input scrolls them sideways out of sight. Two rows there from the start,
-              one on wider screens, and it grows if the list runs longer. Enter is swallowed, since
-              the keywords are separated by commas and a line break would end up inside one. */}
-          <Textarea
-            data-testid="keywords"
-            rows={1}
-            onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-              if (e.key === 'Enter') e.preventDefault()
-            }}
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
-              const value = e.target.value.replace(/\n/g, ' ')
-              setKeywordsString(value)
-              const keywords = value
-                .split(',')
-                .map((k) => k.trim())
-                .filter(Boolean)
-              setProfile('keywords', keywords)
-            }}
-            className={cn(fieldTextareaAuto, 'min-h-19 sm:min-h-12')}
-            value={keywordsString}
-            placeholder={t(
-              'profile.optional.keywords_placeholder',
-              'e.g., Vegan, Effective Altruism, AI Safety, Psychology, Health Research',
-            )}
-          />
-        </Col>
-
-        {/* Third, not last. Bio is the longest thing anyone writes and the third thing anyone reads on
-            the finished profile — burying it under fifty attribute fields meant most people met it
-            with the form already exhausted. It follows the hero fields it belongs with: photos,
-            headline, keywords. */}
-        <Category section="bio" title={t('profile.basics.bio', 'Bio')} />
-        <label className={cn('guidance')}>
-          {t(
-            'profile.optional.bio_description',
-            'Here you can write a long document about who you are and what you are looking for. It includes nice formatting like headers, bold, italic, lists, links, embedded images, and more.',
-          )}
-        </label>
-        <SignupBio
-          profile={profile}
-          onChange={(e: Editor) => {
-            debug('bio changed', e, profile.bio)
-            setProfile('bio', e.getJSON())
-            setProfile('bio_length', e.getText().length)
-          }}
-        />
-
-        <Category
-          section="seeking"
-          title={t('profile.optional.category.interested_in', "Who I'm looking for")}
-        />
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="pref_gender">
-            {t('profile.optional.interested_in', 'Interested in connecting with')}
-          </FieldLabel>
-          <PrefGenderCheckbox profile={profile} setProfile={setProfile} t={t} />
-        </Col>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="pref_age">
-            {t('profile.optional.age_range', 'Who are aged between')}
-          </FieldLabel>
-          <Row className={'gap-2'}>
-            <Col>
-              <span className={fieldSubLabel}>{t('common.min', 'Min')}</span>
-              <Select
-                data-testid="pref-age-min"
-                value={String(profile['pref_age_min'] ?? '')}
-                onChange={(value) => {
-                  const newMin = value ? Number(value) : 18
-                  const currentMax = profile['pref_age_max'] ?? 100
-                  setProfile('pref_age_min', Math.min(newMin, currentMax))
-                }}
-                className={fieldWidth.short}
-                options={[
-                  {value: '', label: ''},
-                  ...range(18, (profile['pref_age_max'] ?? 100) + 1).map((m) => ({
-                    value: String(m),
-                    label: m,
-                  })),
-                ]}
-              />
-            </Col>
-            <Col>
-              <span className={fieldSubLabel}>{t('common.max', 'Max')}</span>
-              <Select
-                data-testid="pref-age-max"
-                value={String(profile['pref_age_max'] ?? '')}
-                onChange={(value) => {
-                  const newMax = value ? Number(value) : 100
-                  const currentMin = profile['pref_age_min'] ?? 18
-                  setProfile('pref_age_max', Math.max(newMax, currentMin))
-                }}
-                className={fieldWidth.short}
-                options={[
-                  {value: '', label: ''},
-                  ...range(profile['pref_age_min'] ?? 18, 100).map((m) => ({
-                    value: String(m),
-                    label: m,
-                  })),
-                ]}
-              />
-            </Col>
-          </Row>
-        </Col>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="pref_relation_styles">
-            {t('profile.optional.connection_type', 'Connection type')}
-          </FieldLabel>
-          <MultiCheckbox
-            choices={RELATIONSHIP_CHOICES}
-            selected={profile['pref_relation_styles'] || []}
-            translationPrefix={'profile.relationship'}
-            onChange={(selected) => {
-              setProfile('pref_relation_styles', selected)
-            }}
-          />
-        </Col>
-
-        <PrefMaxDistanceField profile={profile} setProfile={setProfile} t={t} />
-
-        <Category section="work" title={t('profile.optional.category.work', 'Work')} />
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="occupation">
-            {profile['company']
-              ? t('profile.optional.job_title_at_company', 'Job title at {company}', {
-                  company: profile['company'],
-                })
-              : t('profile.optional.job_title', 'Job title')}
-          </FieldLabel>
-          <Input
-            data-testid="job-title"
-            type="text"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setProfile('occupation_title', e.target.value)
-            }
-            value={profile['occupation_title'] ?? undefined}
-          />
-        </Col>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="company">{t('profile.optional.company', 'Company')}</FieldLabel>
-          <Input
-            data-testid="company"
-            type="text"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setProfile('company', e.target.value)
-            }
-            value={profile['company'] ?? undefined}
-          />
-        </Col>
-
-        <AddOptionEntry
-          title={t('profile.optional.work', 'Work Area')}
-          profile={profile}
-          setProfile={setProfile}
-          label={'work'}
-        />
-
-        <Category
-          section="education"
-          title={t('profile.optional.category.education', 'Education')}
-        />
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="education_level">
-            {t('profile.optional.education_level', 'Highest completed education level')}
-          </FieldLabel>
-          <Carousel className="max-w-full">
-            <ChoicesToggleGroup
-              currentChoice={profile['education_level']}
-              choicesMap={Object.fromEntries(
-                Object.entries(EDUCATION_CHOICES).map(([k, v]) => [
-                  t(`profile.education.${v}`, k),
-                  v,
-                ]) as any,
-              )}
-              setChoice={(c) => setProfile('education_level', c)}
-            />
-          </Carousel>
-        </Col>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="university">
-            {t('profile.optional.university', 'University')}
-          </FieldLabel>
-          <Input
-            data-testid="university"
-            type="text"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setProfile('university', e.target.value)
-            }
-            value={profile['university'] ?? undefined}
-          />
-        </Col>
-
-        <Category
-          section="relationships"
-          title={t('profile.optional.category.relationships', 'Relationships')}
-        />
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="relationship_status">
-            {t('profile.optional.relationship_status', 'Relationship status')}
-          </FieldLabel>
-          <MultiCheckbox
-            choices={RELATIONSHIP_STATUS_CHOICES}
-            translationPrefix={'profile.relationship_status'}
-            selected={profile['relationship_status'] ?? []}
-            onChange={(selected) => setProfile('relationship_status', selected)}
-          />
-        </Col>
-
-        {lookingRelationship && (
-          <>
-            {/* Full width, as for gender, so the audience chip on the label sits at the column's right edge
-                whatever the width of the chips underneath. */}
-            <Row className={'w-full items-center gap-2'}>
-              <Col className={'w-full gap-1'}>
-                <FieldLabel field="orientation">
-                  {t('profile.optional.orientation', 'Orientation')}
-                </FieldLabel>
-                <MultiCheckbox
-                  choices={
-                    Object.fromEntries(
-                      Object.entries(ORIENTATION_CHOICES).filter(
-                        ([, v]) =>
-                          showAllOrientations ||
-                          DEFAULT_ORIENTATIONS.includes(v as any) ||
-                          (profile['orientation'] ?? []).includes(v),
-                      ),
-                    ) as any
-                  }
-                  selected={profile['orientation'] ?? []}
-                  translationPrefix={'profile.orientation'}
-                  onChange={(selected) => setProfile('orientation', selected)}
-                  trailing={
-                    !showAllOrientations && (
-                      <ShowMoreOptions
-                        label={t('profile.orientation.show_more', 'Show more options')}
-                        onClick={() => setShowAllOrientations(true)}
-                      />
-                    )
-                  }
-                />
-                {showAllOrientations && (
-                  <>
-                    <p className={cn(fieldSubLabel, 'mt-1')}>
-                      {t('profile.optional.details', 'Details')}
-                    </p>
-                    <Input
-                      type="text"
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                        setProfile('orientation_details', e.target.value)
-                      }
-                      className={'w-full'}
-                      value={(profile as any)['orientation_details'] ?? undefined}
-                      placeholder={t(
-                        'profile.orientation.details_placeholder',
-                        'Any details about your sexual orientation…',
-                      )}
-                    />
-                  </>
-                )}
-              </Col>
-            </Row>
-
-            <Col className={cn(fieldCol)}>
-              <FieldLabel field="pref_romantic_styles">
-                {t('profile.optional.relationship_style', 'Relationship style')}
-              </FieldLabel>
-              <MultiCheckbox
-                choices={ROMANTIC_CHOICES}
-                translationPrefix={'profile.romantic'}
-                selected={profile['pref_romantic_styles'] || []}
-                onChange={(selected) => {
-                  setProfile('pref_romantic_styles', selected)
-                }}
-              />
-            </Col>
-
-            <Category section="family" title={t('profile.optional.category.family', 'Family')} />
-
-            <Col className={cn(fieldCol)}>
-              <FieldLabel field="has_kids">
-                {t('profile.optional.num_kids', 'Current number of kids')}
-              </FieldLabel>
-              <Input
-                data-testid="current-number-of-kids"
-                type="number"
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  const value = e.target.value === '' ? null : Number(e.target.value)
-                  setProfile('has_kids', value)
-                }}
-                min={0}
-                value={profile['has_kids'] ?? undefined}
-              />
-            </Col>
-
-            <Col className={cn(fieldCol)}>
-              <FieldLabel field="wants_kids">
-                {/* A heading, not the first-person statement it used to be: the options answer it in
-                    the third person now, because the profile page and the search filter print the
-                    same five strings and neither of those is the member speaking. */}
-                {t('profile.optional.want_kids', 'Desire for children')}
-              </FieldLabel>
-              {/* The same pills every other single-choice field on this form uses, rather than the
-                  five-dot agreement scale this used to be. That scale labelled only its two ends, so
-                  the three answers in between were unreadable dots; it tinted every dot on a
-                  red-to-teal ramp at low opacity, which made the two left-hand ones look chosen when
-                  nothing was; and "Strongly disagree" is not how the answer is written anywhere else
-                  — the profile page and the search filter both name the answers themselves. */}
-              <ChoicesToggleGroup
-                currentChoice={profile.wants_kids_strength ?? undefined}
-                choicesMap={Object.fromEntries(
-                  Object.entries(WANTS_KIDS_STRENGTH_NAMES).map(([strength, name]) => [
-                    t(`profile.wants_kids_${strength}`, name),
-                    Number(strength),
-                  ]),
-                )}
-                // -1 rather than null: that is what an unanswered kid-desire question has always been
-                // stored as, and what the filters read as "no preference".
-                setChoice={(choice) => {
-                  setProfile('wants_kids_strength', choice ?? -1)
-                }}
-              />
-            </Col>
-          </>
-        )}
-
-        <Category
-          section="politics"
-          title={t('profile.optional.political_beliefs', 'Political beliefs')}
-        />
-
-        <Col className={cn(fieldCol)}>
-          {/*<label className={cn(fieldLabel)}>*/}
-          {/*  {t('profile.optional.political_beliefs', 'Political beliefs')}*/}
-          {/*</label>*/}
-          <MultiCheckbox
-            choices={POLITICAL_CHOICES}
-            selected={profile['political_beliefs'] ?? []}
-            translationPrefix={'profile.political'}
-            onChange={(selected) => setProfile('political_beliefs', selected)}
-          />
-          <p className={cn(fieldSubLabel, 'mt-3')}>{t('profile.optional.details', 'Details')}</p>
-          <Input
-            data-testid="political-belief-details"
-            type="text"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setProfile('political_details', e.target.value)
-            }
-            className={'w-full'}
-            value={profile['political_details'] ?? undefined}
-          />
-        </Col>
-
-        <Category
-          section="religion"
-          title={t('profile.optional.religious_beliefs', 'Religious beliefs')}
-        />
-
-        <Col className={cn(fieldCol)}>
-          {/*<label className={cn(fieldLabel)}>*/}
-          {/*  {t('profile.optional.religious_beliefs', 'Religious beliefs')}*/}
-          {/*</label>*/}
-          <MultiCheckbox
-            choices={RELIGION_CHOICES}
-            selected={profile['religion'] ?? []}
-            translationPrefix={'profile.religion'}
-            onChange={(selected) => setProfile('religion', selected)}
-          />
-          <p className={cn(fieldSubLabel, 'mt-3')}>{t('profile.optional.details', 'Details')}</p>
-          <Input
-            data-testid="religious-belief-details"
-            type="text"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setProfile('religious_beliefs', e.target.value)
-            }
-            className={'w-full'}
-            value={profile['religious_beliefs'] ?? undefined}
-          />
-        </Col>
-
-        <Category section="morality" title={t('profile.optional.category.morality', 'Morality')} />
-        <AddOptionEntry
-          title={t('profile.optional.causes', 'Causes')}
-          profile={profile}
-          setProfile={setProfile}
-          label={'causes'}
-        />
-
-        <Category section="interests" title={t('profile.optional.interests', 'Interests')} />
-        <AddOptionEntry
-          // title={t('profile.optional.interests', 'Interests')}
-          profile={profile}
-          setProfile={setProfile}
-          label={'interests'}
-        />
-
-        <Category
-          section="lifestyle"
-          title={t('profile.optional.category.lifestyle', 'Lifestyle')}
-        />
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="diet">{t('profile.optional.diet', 'Diet')}</FieldLabel>
-          <MultiCheckbox
-            choices={DIET_CHOICES}
-            selected={profile['diet'] ?? []}
-            translationPrefix={'profile.diet'}
-            onChange={(selected) => setProfile('diet', selected)}
-          />
-        </Col>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="exercise">{t('profile.optional.exercise', 'Exercise')}</FieldLabel>
-          <Select
-            value={profile['exercise'] ?? ''}
-            onChange={(value) => setProfile('exercise', value || null)}
-            className={fieldWidth.medium}
-            options={[
-              {value: '', label: ''},
-              ...Object.entries(EXERCISE_CHOICES).map(([label, value]) => ({
-                value,
-                label: t(`profile.exercise.${value}`, label),
-              })),
-            ]}
-          />
-        </Col>
-
-        <Category
-          section="substances"
-          title={t('profile.optional.category.substances', 'Substances')}
-        />
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="smoking">{t('profile.optional.smoke', 'Do you smoke?')}</FieldLabel>
-          <ChoicesToggleGroup
-            currentChoice={profile['is_smoker'] ?? undefined}
-            choicesMap={Object.fromEntries(
-              Object.entries({
-                Yes: true,
-                No: false,
-              }).map(([k, v]) => [t(`common.${k.toLowerCase()}`, k), v]),
-            )}
-            setChoice={(c) => setProfile('is_smoker', c)}
-          />
-        </Col>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="drinking">
-            {t('profile.optional.drinks_per_month', 'Alcoholic beverages consumed per month')}
-          </FieldLabel>
-          <Input
-            data-testid="alcohol-consumed-per-month"
-            type="number"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              const value = e.target.value === '' ? null : Number(e.target.value)
-              setProfile('drinks_per_month', value)
-            }}
-            className={fieldWidth.short}
-            min={0}
-            value={profile['drinks_per_month'] ?? undefined}
-          />
-        </Col>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="psychedelics">
-            {t('profile.optional.psychedelics', 'Psychedelics / plant medicine')}
-          </FieldLabel>
-          <Select
-            value={profile['psychedelics'] ?? ''}
-            onChange={(value) => setProfile('psychedelics', value || null)}
-            className={fieldWidth.medium}
-            options={[
-              {value: '', label: ''},
-              ...Object.entries(PSYCHEDELICS_CHOICES).map(([label, value]) => ({
-                value,
-                label: t(`profile.psychedelics.${value}`, label),
-              })),
-            ]}
-          />
-        </Col>
-
-        {profile['psychedelics'] && profile['psychedelics'] !== 'never_not_interested' && (
+          {/* Big Five personality traits (0–100) */}
           <Col className={cn(fieldCol)}>
-            <label className={cn(fieldLabel)}>
-              {t('profile.optional.psychedelics_intention', 'Intention (psychedelics)')}
-            </label>
-            <MultiCheckbox
-              choices={SUBSTANCE_INTENTION_CHOICES}
-              selected={profile['psychedelics_intention'] ?? []}
-              translationPrefix={'profile.substance_intention'}
-              onChange={(selected) => setProfile('psychedelics_intention', selected)}
-            />
-          </Col>
-        )}
-
-        <Col className={cn(fieldCol)}>
-          <label className={cn(fieldLabel)}>
-            {t('profile.optional.psychedelics_pref', 'Preference for partner (psychedelics)')}
-          </label>
-          <MultiCheckbox
-            choices={SUBSTANCE_PREFERENCE_CHOICES}
-            selected={profile['psychedelics_pref'] ?? []}
-            translationPrefix={'profile.substance_pref'}
-            onChange={(selected) => setProfile('psychedelics_pref', selected)}
-          />
-        </Col>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="cannabis">{t('profile.optional.cannabis', 'Cannabis')}</FieldLabel>
-          <Select
-            value={profile['cannabis'] ?? ''}
-            onChange={(value) => setProfile('cannabis', value || null)}
-            className={fieldWidth.medium}
-            options={[
-              {value: '', label: ''},
-              ...Object.entries(CANNABIS_CHOICES).map(([label, value]) => ({
-                value,
-                label: t(`profile.cannabis.${value}`, label),
-              })),
-            ]}
-          />
-        </Col>
-
-        {profile['cannabis'] && profile['cannabis'] !== 'never_not_interested' && (
-          <Col className={cn(fieldCol)}>
-            <label className={cn(fieldLabel)}>
-              {t('profile.optional.cannabis_intention', 'Intention (cannabis)')}
-            </label>
-            <MultiCheckbox
-              choices={SUBSTANCE_INTENTION_CHOICES}
-              selected={profile['cannabis_intention'] ?? []}
-              translationPrefix={'profile.substance_intention'}
-              onChange={(selected) => setProfile('cannabis_intention', selected)}
-            />
-          </Col>
-        )}
-
-        <Col className={cn(fieldCol)}>
-          <label className={cn(fieldLabel)}>
-            {t('profile.optional.cannabis_pref', 'Preference for partner (cannabis)')}
-          </label>
-          <MultiCheckbox
-            choices={SUBSTANCE_PREFERENCE_CHOICES}
-            selected={profile['cannabis_pref'] ?? []}
-            translationPrefix={'profile.substance_pref'}
-            onChange={(selected) => setProfile('cannabis_pref', selected)}
-          />
-        </Col>
-
-        <Category
-          section="psychology"
-          title={t('profile.optional.category.psychology', 'Psychology')}
-        />
-
-        {/* Sits with MBTI/Big Five rather than under Relationships: it describes how someone's mind
-            works, and it is just as relevant to friendship and collaboration as to dating. */}
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="neurotype">{t('profile.optional.neurotype', 'Neurotype')}</FieldLabel>
-          <MultiCheckbox
-            choices={
-              Object.fromEntries(
-                Object.entries(NEUROTYPE_CHOICES).filter(
-                  ([, v]) =>
-                    showAllNeurotypes ||
-                    DEFAULT_NEUROTYPES.includes(v as any) ||
-                    ((profile as any)['neurotype'] ?? []).includes(v),
-                ),
-              ) as any
-            }
-            selected={(profile as any)['neurotype'] ?? []}
-            translationPrefix={'profile.neurotype'}
-            onChange={(selected) => setProfile('neurotype' as any, selected)}
-            trailing={
-              !showAllNeurotypes && (
-                <ShowMoreOptions
-                  label={t('profile.neurotype.show_more', 'Show more options')}
-                  onClick={() => setShowAllNeurotypes(true)}
-                />
-              )
-            }
-          />
-          {showAllNeurotypes && (
-            <>
-              <p className={cn(fieldSubLabel, 'mt-1')}>
-                {t('profile.optional.details', 'Details')}
-              </p>
-              <Input
-                type="text"
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setProfile('neurotype_details' as any, e.target.value)
-                }
-                className={'w-full'}
-                value={(profile as any)['neurotype_details'] ?? undefined}
-                placeholder={t(
-                  'profile.neurotype.details_placeholder',
-                  'Anything helpful to know about how you think or communicate…',
-                )}
-              />
-            </>
-          )}
-        </Col>
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="mbti">
-            {t('profile.optional.mbti', 'MBTI Personality Type')}
-          </FieldLabel>
-          {/* The width cap that keeps the sixteen types in two rows of eight is on the grid alone, so
-              the label row above runs the full column and its audience chip lines up with the rest. */}
-          <div className="w-full max-w-137.5">
-            <ChoicesToggleGroup
-              currentChoice={profile['mbti'] as any}
-              choicesMap={MBTI_CHOICES}
-              setChoice={(c) => setProfile('mbti', c)}
-              className="grid grid-cols-4 xs:grid-cols-8"
-            />
-          </div>
-        </Col>
-
-        {/* Big Five personality traits (0–100) */}
-        <Col className={cn(fieldCol)}>
-          <Row className="w-full items-center justify-between gap-3">
-            <FieldLabel field="big5">{t('profile.big5', 'Big Five Personality Traits')}</FieldLabel>
-            {/* A slider cannot express "unset": drag one and there is no gesture that puts it back,
+            <Row className="w-full items-center justify-between gap-3">
+              <FieldLabel field="big5">
+                {t('profile.big5', 'Big Five Personality Traits')}
+              </FieldLabel>
+              {/* A slider cannot express "unset": drag one and there is no gesture that puts it back,
                 so before this the first accidental touch permanently committed a score. Clearing
                 writes `null` rather than `undefined` on purpose — the edit path
                 (`pages/profile.tsx`) strips undefined but persists null, so undefined would silently
                 leave the old value in the database. Signup strips both, which is also correct there:
                 an unset trait should not be sent at all. */}
-            {anyBig5Set && (
-              <button
-                type="button"
-                onClick={resetBig5}
-                className="text-small font-medium text-accent-fg hover:underline shrink-0"
+              {anyBig5Set && (
+                <button
+                  type="button"
+                  onClick={resetBig5}
+                  className="text-small font-medium text-accent-fg hover:underline shrink-0"
+                >
+                  {t('profile.big5_reset', 'Reset')}
+                </button>
+              )}
+            </Row>
+            <p className="guidance custom-link">
+              {t(
+                'profile.big5_guidance',
+                'The Big Five personality trait model is a scientific model that groups variation in personality into five separate factors (',
+              )}
+              {/* CustomLink ships no colour of its own, so this inherited a 2.70:1 amber. */}
+              <CustomLink
+                href={'https://en.wikipedia.org/wiki/Big_Five_personality_traits'}
+                className="text-accent-fg font-medium hover:underline"
               >
-                {t('profile.big5_reset', 'Reset')}
-              </button>
-            )}
-          </Row>
-          <p className="guidance custom-link">
-            {t(
-              'profile.big5_guidance',
-              'The Big Five personality trait model is a scientific model that groups variation in personality into five separate factors (',
-            )}
-            {/* CustomLink ships no colour of its own, so this inherited a 2.70:1 amber. */}
-            <CustomLink
-              href={'https://en.wikipedia.org/wiki/Big_Five_personality_traits'}
-              className="text-accent-fg font-medium hover:underline"
-            >
-              {t('profile.big5_wikipedia_link', 'Wikipedia article')}
-            </CustomLink>
-            {t(
-              'profile.big5_guidance_suffix',
-              '). You can take a free well-cited public-domain approximate test ',
-            )}
-            <CustomLink href={'https://emilywilloughby.com/research/bfas'}>
-              {t('profile.big5_test_link', 'here')}
-            </CustomLink>
-            {t('profile.big5_guidance_end', '.')}
-          </p>
-          <div className={cn('space-y-4', 'w-full max-w-137.5')}>
-            <Big5Slider
-              label={t('profile.big5_openness', 'Openness')}
-              value={profile.big5_openness ?? 50}
-              isSet={typeof profile.big5_openness === 'number'}
-              onChange={(v) => setProfile('big5_openness', v)}
-            />
-            <Big5Slider
-              label={t('profile.big5_conscientiousness', 'Conscientiousness')}
-              value={profile.big5_conscientiousness ?? 50}
-              isSet={typeof profile.big5_conscientiousness === 'number'}
-              onChange={(v) => setProfile('big5_conscientiousness', v)}
-            />
-            <Big5Slider
-              label={t('profile.big5_extraversion', 'Extraversion')}
-              value={profile.big5_extraversion ?? 50}
-              isSet={typeof profile.big5_extraversion === 'number'}
-              onChange={(v) => setProfile('big5_extraversion', v)}
-            />
-            <Big5Slider
-              label={t('profile.big5_agreeableness', 'Agreeableness')}
-              value={profile.big5_agreeableness ?? 50}
-              isSet={typeof profile.big5_agreeableness === 'number'}
-              onChange={(v) => setProfile('big5_agreeableness', v)}
-            />
-            <Big5Slider
-              label={t('profile.big5_neuroticism', 'Neuroticism')}
-              value={profile.big5_neuroticism ?? 50}
-              isSet={typeof profile.big5_neuroticism === 'number'}
-              onChange={(v) => setProfile('big5_neuroticism', v)}
-            />
-          </div>
-          <p className={fieldHelp}>
-            {t(
-              'profile.big5_hint',
-              'Drag each slider to set where you see yourself on these traits (0 = low, 100 = high).',
-            )}
-          </p>
-        </Col>
+                {t('profile.big5_wikipedia_link', 'Wikipedia article')}
+              </CustomLink>
+              {t(
+                'profile.big5_guidance_suffix',
+                '). You can take a free well-cited public-domain approximate test ',
+              )}
+              <CustomLink href={'https://emilywilloughby.com/research/bfas'}>
+                {t('profile.big5_test_link', 'here')}
+              </CustomLink>
+              {t('profile.big5_guidance_end', '.')}
+            </p>
+            <div className={cn('space-y-4', 'w-full max-w-137.5')}>
+              <Big5Slider
+                label={t('profile.big5_openness', 'Openness')}
+                value={profile.big5_openness ?? 50}
+                isSet={typeof profile.big5_openness === 'number'}
+                onChange={(v) => setProfile('big5_openness', v)}
+              />
+              <Big5Slider
+                label={t('profile.big5_conscientiousness', 'Conscientiousness')}
+                value={profile.big5_conscientiousness ?? 50}
+                isSet={typeof profile.big5_conscientiousness === 'number'}
+                onChange={(v) => setProfile('big5_conscientiousness', v)}
+              />
+              <Big5Slider
+                label={t('profile.big5_extraversion', 'Extraversion')}
+                value={profile.big5_extraversion ?? 50}
+                isSet={typeof profile.big5_extraversion === 'number'}
+                onChange={(v) => setProfile('big5_extraversion', v)}
+              />
+              <Big5Slider
+                label={t('profile.big5_agreeableness', 'Agreeableness')}
+                value={profile.big5_agreeableness ?? 50}
+                isSet={typeof profile.big5_agreeableness === 'number'}
+                onChange={(v) => setProfile('big5_agreeableness', v)}
+              />
+              <Big5Slider
+                label={t('profile.big5_neuroticism', 'Neuroticism')}
+                value={profile.big5_neuroticism ?? 50}
+                isSet={typeof profile.big5_neuroticism === 'number'}
+                onChange={(v) => setProfile('big5_neuroticism', v)}
+              />
+            </div>
+            <p className={fieldHelp}>
+              {t(
+                'profile.big5_hint',
+                'Drag each slider to set where you see yourself on these traits (0 = low, 100 = high).',
+              )}
+            </p>
+          </Col>
 
-        {/* Height used to sit in Basics, right under age. It is a filterable attribute, not something
+          {/* After the Big Five, not before it: the better-supported model comes first. */}
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="mbti">
+              {t('profile.optional.mbti', 'MBTI Personality Type')}
+            </FieldLabel>
+            {/* Said plainly, next to the Big Five's own note above: people read a type as a finding,
+                and members here care whether it is one. */}
+            <p className="guidance custom-link">
+              {t('profile.mbti_guidance', 'A popular place to take the test is ')}
+              <CustomLink
+                href={'https://www.16personalities.com/'}
+                className="text-accent-fg font-medium hover:underline"
+              >
+                {t('profile.mbti_test_link', '16Personalities')}
+              </CustomLink>
+              {t(
+                'profile.mbti_guidance_suffix',
+                '. It has less scientific evidence than the Big Five, and many of its claims are not scientifically proven.',
+              )}
+            </p>
+            {/* The width cap that keeps the sixteen types in two rows of eight is on the grid alone, so
+              the label row above runs the full column and its audience chip lines up with the rest. */}
+            <div className="w-full max-w-137.5">
+              <ChoicesToggleGroup
+                currentChoice={profile['mbti'] as any}
+                choicesMap={MBTI_CHOICES}
+                setChoice={(c) => setProfile('mbti', c)}
+                className="grid grid-cols-4 xs:grid-cols-8"
+              />
+            </div>
+          </Col>
+
+          {/* Height used to sit in Basics, right under age. It is a filterable attribute, not something
             anyone describes themselves by first, and up there it was one more number to get past
             before the fields people actually come to fill. Demographics is where the rest of the
             checkbox-shaped facts about you live, so it sits with them. */}
-        <Category
-          section="demographics"
-          title={t('profile.optional.category.demographics', 'Demographics')}
-        />
+          <Category
+            section="demographics"
+            title={t('profile.optional.category.demographics', 'Demographics')}
+          />
 
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="height">{t('profile.optional.height', 'Height')}</FieldLabel>
-          <Row className={'gap-2'}>
-            <Col>
-              <span className={fieldSubLabel}>{t('profile.optional.feet', 'Feet')}</span>
-              <Input
-                type="number"
-                data-testid="height-feet"
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  const heightInInches = Number(e.target.value || 0) * 12 + (heightInches ?? 0)
-                  setProfile('height_in_inches', heightInInches)
-                }}
-                className={fieldWidth.short}
-                value={typeof heightFeet === 'number' && heightFeet ? Math.floor(heightFeet) : ''}
-                min={0}
-                step={1}
-              />
-            </Col>
-            <Col>
-              <span className={fieldSubLabel}>{t('profile.optional.inches', 'Inches')}</span>
-              <Input
-                type="number"
-                data-testid="height-inches"
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  const heightInInches = Number(e.target.value || 0) + 12 * (heightFeet ?? 0)
-                  setProfile('height_in_inches', heightInInches)
-                }}
-                className={fieldWidth.short}
-                value={
-                  typeof heightInches === 'number' && heightInches ? Math.floor(heightInches) : ''
-                }
-                min={0}
-                step={1}
-              />
-            </Col>
-            <div className="self-end mb-3 text-caption text-fg-muted mx-2">
-              {t('common.or', 'OR').toUpperCase()}
-            </div>
-            <Col>
-              <span className={fieldSubLabel}>
-                {t('profile.optional.centimeters', 'Centimeters')}
-              </span>
-              <Input
-                type="number"
-                data-testid="height-centimeters"
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  if (e.target.value === '') {
-                    setProfile('height_in_inches', null)
-                  } else {
-                    // Convert cm to inches
-                    const totalInches = Number(e.target.value) / 2.54
-                    setProfile('height_in_inches', totalInches)
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="height">{t('profile.optional.height', 'Height')}</FieldLabel>
+            <Row className={'gap-2'}>
+              <Col>
+                <span className={fieldSubLabel}>{t('profile.optional.feet', 'Feet')}</span>
+                <Input
+                  type="number"
+                  data-testid="height-feet"
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    const heightInInches = Number(e.target.value || 0) * 12 + (heightInches ?? 0)
+                    setProfile('height_in_inches', heightInInches)
+                  }}
+                  className={fieldWidth.short}
+                  value={typeof heightFeet === 'number' && heightFeet ? Math.floor(heightFeet) : ''}
+                  min={0}
+                  step={1}
+                />
+              </Col>
+              <Col>
+                <span className={fieldSubLabel}>{t('profile.optional.inches', 'Inches')}</span>
+                <Input
+                  type="number"
+                  data-testid="height-inches"
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    const heightInInches = Number(e.target.value || 0) + 12 * (heightFeet ?? 0)
+                    setProfile('height_in_inches', heightInInches)
+                  }}
+                  className={fieldWidth.short}
+                  value={
+                    typeof heightInches === 'number' && heightInches ? Math.floor(heightInches) : ''
                   }
-                }}
-                className={fieldWidth.short}
-                value={
-                  heightFeet !== undefined && profile['height_in_inches']
-                    ? Math.round(profile['height_in_inches'] * 2.54)
-                    : ''
-                }
-                min={0}
-                step={1}
-              />
-            </Col>
-          </Row>
-        </Col>
+                  min={0}
+                  step={1}
+                />
+              </Col>
+              <div className="self-end mb-3 text-caption text-fg-muted mx-2">
+                {t('common.or', 'OR').toUpperCase()}
+              </div>
+              <Col>
+                <span className={fieldSubLabel}>
+                  {t('profile.optional.centimeters', 'Centimeters')}
+                </span>
+                <Input
+                  type="number"
+                  data-testid="height-centimeters"
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    if (e.target.value === '') {
+                      setProfile('height_in_inches', null)
+                    } else {
+                      // Convert cm to inches
+                      const totalInches = Number(e.target.value) / 2.54
+                      setProfile('height_in_inches', totalInches)
+                    }
+                  }}
+                  className={fieldWidth.short}
+                  value={
+                    heightFeet !== undefined && profile['height_in_inches']
+                      ? Math.round(profile['height_in_inches'] * 2.54)
+                      : ''
+                  }
+                  min={0}
+                  step={1}
+                />
+              </Col>
+            </Row>
+          </Col>
 
-        {/* Ethnicity and where you grew up used to sit at the tail of Personal Information, between
+          {/* Ethnicity and where you grew up used to sit at the tail of Personal Information, between
             height and photos. They are secondary — nobody fills the top of the form to answer them —
             and there they pushed the fields people do come for further down. Grouped here with
             languages instead, which is the same kind of cultural-background information. */}
-        <Category
-          section="background"
-          title={t('profile.optional.category.background', 'Background')}
-        />
-
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="ethnicity">
-            {t('profile.optional.ethnicity', 'Ethnicity/origin')}
-          </FieldLabel>
-          <MultiCheckbox
-            choices={RACE_CHOICES}
-            translationPrefix={'profile.race'}
-            selected={profile['ethnicity'] ?? []}
-            onChange={(selected) => setProfile('ethnicity', selected)}
+          <Category
+            section="background"
+            title={t('profile.optional.category.background', 'Background')}
           />
-        </Col>
 
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="raised_in">
-            {t('profile.optional.raised_in', 'Place you grew up')}
-          </FieldLabel>
-          <label className={cn('guidance')}>
-            {t(
-              'profile.optional.raised_in_hint',
-              'Especially useful if you grew up in a different country than where you live now, and if it reflects your cultural references, values, and life experiences.',
-            )}
-          </label>
-          {profile.raised_in_geodb_city_id ? (
-            <Row className="border-line w-full justify-between rounded-control border px-4 py-2">
-              <CityRow
-                city={profileToRaisedInCity(profile as Profile)!}
-                onSelect={() => {}}
-                className="pointer-events-none"
-              />
-              <button
-                className="text-fg-muted hover:text-accent-fg text-small underline"
-                onClick={() => {
-                  setProfileRaisedInCity(undefined)
-                }}
-              >
-                {t('common.change', 'Change')}
-              </button>
-            </Row>
-          ) : (
-            <CitySearchBox
-              onCitySelected={(city: City | undefined) => {
-                setProfileRaisedInCity(city)
-              }}
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="ethnicity">
+              {t('profile.optional.ethnicity', 'Ethnicity/origin')}
+            </FieldLabel>
+            <MultiCheckbox
+              choices={RACE_CHOICES}
+              translationPrefix={'profile.race'}
+              selected={profile['ethnicity'] ?? []}
+              onChange={(selected) => setProfile('ethnicity', selected)}
             />
-          )}
-        </Col>
+          </Col>
 
-        <Category section="languages" title={t('profile.optional.languages', 'Languages')} />
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="raised_in">
+              {t('profile.optional.raised_in', 'Place you grew up')}
+            </FieldLabel>
+            <label className={cn('guidance')}>
+              {t(
+                'profile.optional.raised_in_hint',
+                'Especially useful if you grew up in a different country than where you live now, and if it reflects your cultural references, values, and life experiences.',
+              )}
+            </label>
+            {profile.raised_in_geodb_city_id ? (
+              <Row className="border-line w-full justify-between rounded-control border px-4 py-2">
+                <CityRow
+                  city={profileToRaisedInCity(profile as Profile)!}
+                  onSelect={() => {}}
+                  className="pointer-events-none"
+                />
+                <button
+                  className="text-fg-muted hover:text-accent-fg text-small underline"
+                  onClick={() => {
+                    setProfileRaisedInCity(undefined)
+                  }}
+                >
+                  {t('common.change', 'Change')}
+                </button>
+              </Row>
+            ) : (
+              <CitySearchBox
+                onCitySelected={(city: City | undefined) => {
+                  setProfileRaisedInCity(city)
+                }}
+              />
+            )}
+          </Col>
 
-        <Col className={cn(fieldCol)}>
-          {/*<label className={cn(fieldLabel)}>*/}
-          {/*  {t('profile.optional.languages', 'Languages')}*/}
-          {/*</label>*/}
-          <div className="grid grid-cols-1 gap-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="scrollbar-visible col-span-full max-h-72 overflow-y-auto w-full pr-2">
-                {/* Searchable, like Interests, Causes and Work area: this is the longest list in the
+          <Category section="languages" title={t('profile.optional.languages', 'Languages')} />
+
+          <Col className={cn(fieldCol)}>
+            {/*<label className={cn(fieldLabel)}>*/}
+            {/*  {t('profile.optional.languages', 'Languages')}*/}
+            {/*</label>*/}
+            <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {/* `p-px`: a scroll container clips whatever leaves its box, and the search field's
+                  focus ring sits 1px outside its border, so the ring was cut off along the top and
+                  left edges. */}
+                <div className="scrollbar-visible col-span-full max-h-72 w-full overflow-y-auto p-px pr-2">
+                  {/* Searchable, like Interests, Causes and Work area: this is the longest list in the
                     form (well over a hundred languages) and was the only long one you had to scroll
                     through by eye. */}
-                <MultiCheckbox
-                  searchable
-                  choices={LANGUAGE_CHOICES}
-                  selected={profile.languages || []}
-                  translationPrefix={'profile.language'}
-                  onChange={(selected) => setProfile('languages', selected)}
-                />
+                  <MultiCheckbox
+                    searchable
+                    choices={LANGUAGE_CHOICES}
+                    selected={profile.languages || []}
+                    translationPrefix={'profile.language'}
+                    onChange={(selected) => setProfile('languages', selected)}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        </Col>
+          </Col>
 
-        {/* <Col className={cn(fieldCol)}>
+          {/* <Col className={cn(fieldCol)}>
           <label className={cn(fieldLabel)}>Birthplace</label>
           <Input
             type="text"
@@ -1756,83 +1933,103 @@ export const OptionalProfileUserForm = (props: {
           />
         </Col> */}
 
-        {/*<Col className={cn(fieldCol)}>*/}
-        {/*  <label className={cn(fieldLabel)}>Looking for a relationship?</label>*/}
-        {/*  <ChoicesToggleGroup*/}
-        {/*    currentChoice={lookingRelationship}*/}
-        {/*    choicesMap={{Yes: true, No: false}}*/}
-        {/*    setChoice={(c) => setLookingRelationship(c)}*/}
-        {/*  />*/}
-        {/*</Col>*/}
+          {/*<Col className={cn(fieldCol)}>*/}
+          {/*  <label className={cn(fieldLabel)}>Looking for a relationship?</label>*/}
+          {/*  <ChoicesToggleGroup*/}
+          {/*    currentChoice={lookingRelationship}*/}
+          {/*    choicesMap={{Yes: true, No: false}}*/}
+          {/*    setChoice={(c) => setLookingRelationship(c)}*/}
+          {/*  />*/}
+          {/*</Col>*/}
 
-        <Category section="socials" title={t('profile.optional.socials', 'Socials')} />
+          <Category section="socials" title={t('profile.optional.socials', 'Socials')} />
 
-        <FieldLabel field="links">{t('profile.optional.links', 'Links')}</FieldLabel>
-        <SocialLinksSection profile={profile} setProfile={setProfile} />
+          <FieldLabel field="links">{t('profile.optional.links', 'Links')}</FieldLabel>
+          <SocialLinksSection profile={profile} setProfile={setProfile} />
 
-        {/* Same section as the handles because it is the same question from the other side: handles
+          {/* Same section as the handles because it is the same question from the other side: handles
             say where you broadcast, this says where you gather. Free text on purpose — the answer is a
             Telegram group, a Slack, a subreddit, a newsletter — nothing a platform picker could
             enumerate, and nothing visible from the handles above. */}
-        <Col className={cn(fieldCol)}>
-          <FieldLabel field="online_communities">
-            {t('profile.optional.online_communities', 'Online communities')}
-          </FieldLabel>
-          <label className={cn('guidance')}>
-            {t(
-              'profile.optional.online_communities_hint',
-              'Where do you hang out online? Forums, group chats, servers, newsletters, etc. It shows people where you engage with others.',
-            )}
-          </label>
-          <Textarea
-            data-testid="online_communities"
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-              setProfile('online_communities' as any, e.target.value)
-            }
-            className={fieldTextareaAuto}
-            value={(profile as any)['online_communities'] ?? undefined}
-            maxLength={500}
-            placeholder={t(
-              'profile.optional.online_communities_placeholder',
-              'e.g. r/vegan, an EA WhatsApp group, a non-profit Discord server.',
-            )}
-          />
-        </Col>
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="online_communities">
+              {t('profile.optional.online_communities', 'Online communities')}
+            </FieldLabel>
+            <label className={cn('guidance')}>
+              {t(
+                'profile.optional.online_communities_hint',
+                'Where do you hang out and engage with others online? Forums, group chats, servers, newsletters, etc.',
+              )}
+            </label>
+            <Textarea
+              data-testid="online_communities"
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                setProfile('online_communities' as any, e.target.value)
+              }
+              className={fieldTextareaAuto}
+              value={(profile as any)['online_communities'] ?? undefined}
+              maxLength={500}
+              placeholder={t(
+                'profile.optional.online_communities_placeholder',
+                'e.g. r/vegan, an EA WhatsApp group, a non-profit Discord server.',
+              )}
+            />
+          </Col>
 
-        {/* Socials before Accessibility to match the profile's own rail order (Links, then
+          {/* Socials before Accessibility to match the profile's own rail order (Links, then
             Accessibility), and so the last thing before Submit is a short optional textarea rather
             than an empty platform picker. */}
-        <Category
-          section="accessibility"
-          title={t('profile.optional.accessibility_notes', 'Accessibility')}
-        />
+          <Category
+            section="accessibility"
+            title={t('profile.optional.accessibility_notes', 'Accessibility')}
+          />
 
-        {/* Free text on purpose, not a checkbox list of conditions: a taxonomy exists mainly to be
+          {/* Free text on purpose, not a checkbox list of conditions: a taxonomy exists mainly to be
             filtered on, and filtering people out by disability is what this field must not enable.
             Free text leaves the framing and the depth of disclosure with the member. */}
-        <Col className={cn(fieldCol)}>
-          <label className={cn('guidance')}>
-            {t(
-              'profile.optional.accessibility_notes_hint',
-              'Optional, and public like the rest of your profile. Anything practical that helps someone meet you well: access needs, energy levels, sensory preferences, quieter venues.',
-            )}
-          </label>
-          <Textarea
-            data-testid="accessibility_notes"
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-              setProfile('accessibility_notes' as any, e.target.value)
-            }
-            className={fieldTextareaAuto}
-            value={(profile as any)['accessibility_notes'] ?? undefined}
-            maxLength={500}
-            placeholder={t(
-              'profile.optional.accessibility_notes_placeholder',
-              'e.g. I use a wheelchair, so step-free venues work best.',
-            )}
-          />
-        </Col>
+          <Col className={cn(fieldCol)}>
+            <label className={cn('guidance')}>
+              {t(
+                'profile.optional.accessibility_notes_hint',
+                'Anything practical that helps someone meet you well: access needs, energy levels, sensory preferences.',
+              )}
+            </label>
+            <Textarea
+              data-testid="accessibility_notes"
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                setProfile('accessibility_notes' as any, e.target.value)
+              }
+              className={fieldTextareaAuto}
+              value={(profile as any)['accessibility_notes'] ?? undefined}
+              maxLength={500}
+              placeholder={t(
+                'profile.optional.accessibility_notes_placeholder',
+                'e.g. I am quite sensitive to noise, so meeting in quiet venues is important to me.',
+              )}
+            />
+          </Col>
+        </FormSlice>
 
-        <Row className={'justify-end'}>
+        {isSingleStep && (
+          // In the card, under the fields, like the name step before it. The floating button below
+          // belongs to a page long enough to scroll away from its own end.
+          <Button
+            // Outline while the step is empty, filled once it is not. A filled "Skip" was the
+            // strongest thing on the screen and told people to leave it blank; this way the fill
+            // arrives with the first answer, so the change is visible and not just a different word.
+            color={stepHasContent ? 'primary' : 'secondary'}
+            size="xl"
+            className="w-full"
+            data-testid="signup-step-next"
+            disabled={isExtracting || uploadingImages || isAdvancing}
+            loading={isAdvancing}
+            onClick={handleStepNext}
+          >
+            {stepHasContent ? t('common.next', 'Next') : t('common.skip', 'Skip')}
+          </Button>
+        )}
+
+        <Row className={cn('justify-end', isSingleStep && 'hidden')}>
           <Button
             className={cn(
               'fixed lg:bottom-6 right-4 lg:right-32 z-50 text-lead',
@@ -1892,9 +2089,11 @@ const CitySearchBox = (props: {onCitySelected: (city: City | undefined) => void}
         // resolved to the first one.
         onMouseDown={(e) => e.preventDefault()}
       >
-        <Col className={cn(overlay, 'absolute left-0 right-0 top-1 z-10 w-full overflow-hidden')}>
-          {focused &&
-            cities.map((c) => (
+        {/* Only while there are results to show: the panel has its own border, so an empty one
+            drew a stray rule across the form under the search field. */}
+        {focused && cities.length > 0 && (
+          <Col className={cn(overlay, 'absolute left-0 right-0 top-1 z-10 w-full overflow-hidden')}>
+            {cities.map((c) => (
               <CityRow
                 key={c.geodb_city_id}
                 city={c}
@@ -1905,7 +2104,8 @@ const CitySearchBox = (props: {onCitySelected: (city: City | undefined) => void}
                 className="hover:bg-surface-sunken justify-between gap-1 px-4 py-2 transition-colors"
               />
             ))}
-        </Col>
+          </Col>
+        )}
       </div>
     </>
   )

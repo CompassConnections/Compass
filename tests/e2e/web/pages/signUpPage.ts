@@ -1,3 +1,4 @@
+import {drinksFrequency} from 'common/drinks'
 import {expect, Locator, Page} from '@playwright/test'
 import {
   ConnectionTypeTuple,
@@ -302,13 +303,13 @@ export class SignUpPage {
     if (!min || !max) return
     await expect(this.minAgeOption).toBeVisible()
     await expect(this.maxAgeOption).toBeVisible()
-    // The picker is a custom listbox, not a native <select>: open it, then click the option.
-    await this.minAgeOption.click()
-    await this.page.locator(`[role="option"][data-value="${min}"]`).click()
+    // Two typed numbers over a slider (`AgeRangeField`). Typing is the precise way in; leaving the
+    // field settles the value.
+    await this.minAgeOption.fill(min)
+    await this.minAgeOption.blur()
     if (max) {
-      // The picker is a custom listbox, not a native <select>: open it, then click the option.
-      await this.maxAgeOption.click()
-      await this.page.locator(`[role="option"][data-value="${max}"]`).click()
+      await this.maxAgeOption.fill(max)
+      await this.maxAgeOption.blur()
     }
   }
 
@@ -336,7 +337,9 @@ export class SignUpPage {
   async fillCurrentNumberOfChildren(numberOfKids: string | undefined) {
     if (!numberOfKids) return
     await expect(this.currentNumberOfKidsField).toBeVisible()
-    await this.currentNumberOfKidsField.fill(numberOfKids)
+    // A row of pills (None, 1, 2, 3, 4+), not a number box.
+    const label = numberOfKids === '0' ? 'None' : Number(numberOfKids) >= 4 ? '4+' : numberOfKids
+    await this.currentNumberOfKidsField.getByText(label, {exact: true}).click()
   }
 
   async setWantChildrenExpectation(expectation: ChildrenExpectation | undefined) {
@@ -619,7 +622,9 @@ export class SignUpPage {
   async fillAlcoholPerMonth(amount: string | undefined) {
     if (!amount) return
     await expect(this.alcoholConsumedPerMonthField).toBeVisible()
-    await this.alcoholConsumedPerMonthField.fill(amount)
+    // Five pills (Never, Once a month, Once a week, ...), each standing for a monthly count.
+    const label = drinksFrequency(Number(amount))!.label
+    await this.alcoholConsumedPerMonthField.getByText(label, {exact: true}).click()
   }
 
   async setLanguages(language: LanguageTuple[] | undefined) {
@@ -650,6 +655,30 @@ export class SignUpPage {
         this.page.locator(`input[value='${socialMedia[i].urlOrUsername}']`),
       ).toBeVisible()
     }
+  }
+
+  /**
+   * The button under one of the signup steps that sit between the name and the rest of the form
+   * (auto-fill, who can see it, basics, photos, profile card, who they are looking for). It reads
+   * "Skip" over an empty step and "Next" over a filled one, hence the test id.
+   */
+  async clickStepNextButton() {
+    const button = this.page.getByTestId('signup-step-next')
+    await expect(button).toBeVisible()
+    await button.click()
+  }
+
+  /** Go through `count` of those steps without filling anything in. All six by default. */
+  async skipProfileSteps(count = 6) {
+    for (let i = 0; i < count; i++) await this.clickStepNextButton()
+    if (count === 6) await expect(this.page.getByTestId('signup-step-next')).toBeHidden()
+  }
+
+  /** The button that ends signup, at the bottom of the last step. */
+  async clickCreateProfileButton() {
+    const button = this.page.getByRole('button', {name: 'Create profile', exact: true})
+    await expect(button).toBeVisible()
+    await button.click()
   }
 
   async clickNextButton() {

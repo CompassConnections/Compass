@@ -72,6 +72,15 @@
     color: var(--color-primary);
   }
 
+  /* Keyboard focus on anything clickable that does not draw its own ring. Without this the browser's
+     default outline showed through (black in light, white in dark) on every hand-built button and on
+     `Button` itself. `:where` keeps the specificity at zero, so `outline-hidden` plus a ring on a
+     component still replaces it. (docs/ui-guidelines.md §2, "a visible focus state".) */
+  :where(button, a, summary, [role='button'], [tabindex]):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
   html :is([type='checkbox'], [type='radio']):focus {
     --tw-ring-color: var(--color-focus);
   }
@@ -134,8 +143,11 @@
        gray straight back. */
     --tw-prose-bullets: var(--color-fg-subtle);
     --tw-prose-invert-bullets: var(--color-fg-subtle);
-    --tw-prose-quote-borders: var(--color-success);
-    --tw-prose-invert-quote-borders: var(--color-success);
+    /* Was `success` green, with green text to match (`proseClass`). Green means "this worked" here,
+       and a quote is not a status. The bar takes the bullets' grey; the indent and the italic are
+       what mark it as a quote. */
+    --tw-prose-quote-borders: var(--color-fg-subtle);
+    --tw-prose-invert-quote-borders: var(--color-fg-subtle);
   }
 
   /* No decorative quote marks around blockquotes, no backticks around inline code. */

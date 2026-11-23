@@ -78,20 +78,23 @@ export function AnswerCompatibilityQuestionButton(props: {
           color="primary"
           className="whitespace-nowrap"
         >
-          {t('answers.answer.cta', 'Answer{core} Questions', {
-            core: isCore ? ' Core' : '',
+          {t('answers.answer.cta', 'Answer{core} prompts', {
+            core: isCore ? ' core' : '',
           })}{' '}
           <span className="ml-2 opacity-75">+{questionsToAnswer.length}</span>
         </Button>
       ) : (
-        <button
+        <Button
           onClick={() => setOpen(true)}
           // Matches the outlined importance/compatibility pills it sits beside in a prompt. It was the
           // only solid one of the three, which read as the loudest thing in a block it is not about.
-          className="microcaps font-dm-sans border-line text-fg-muted hover:border-accent hover:bg-accent-soft h-fit whitespace-nowrap rounded-full border px-2.5 py-1 uppercase transition-colors"
+          // The shared compact button now, like those two: it was a hand-built pill in tracked capitals.
+          size="2xs"
+          color="quiet"
+          className="whitespace-nowrap"
         >
           {t('answers.answer.answer_yourself', 'Answer yourself')}
-        </button>
+        </Button>
       )}
       <AnswerCompatibilityQuestionModal
         open={open}
@@ -120,7 +123,7 @@ export function CompatibilityPageButton() {
       // and hover as the real one beside it. It was hand-rolled, with its own radius and a gold border.
       className={cn(buttonClass('md', 'secondary'), 'whitespace-nowrap')}
     >
-      {t('answers.answer.view_list', 'View All Questions')}
+      {t('answers.answer.view_list', 'View all prompts')}
     </Link>
   )
 }
@@ -167,7 +170,7 @@ function CompatibilityOnboardingScreen({onNext, onSkip}: {onNext: () => void; on
         <p>
           {t(
             'compatibility.onboarding.body1',
-            'Answer a few questions to calculate compatibility based on values and preferences. The more you progress, the deeper the questions.',
+            "Answer a few questions about what matters to you, and we'll show how well you fit with other members. They start light and get deeper as you go.",
           )}
         </p>
         {/*<p>*/}

@@ -37,13 +37,15 @@ function useFormSections(root: string) {
     // listener below, since it re-subscribes whenever `sections` changes identity.
     const read = (form: Element) =>
       setSections((prev) => {
-        const next = Array.from(form.querySelectorAll<HTMLElement>('[data-form-section]')).map(
-          (node) => ({
+        const next = Array.from(form.querySelectorAll<HTMLElement>('[data-form-section]'))
+          // Signup shows the form a slice at a time (`FormSlice`). The slices not on screen are
+          // still in the DOM, and a link to one would scroll nowhere.
+          .filter((node) => !node.closest('[data-form-step-hidden]'))
+          .map((node) => ({
             id: node.id,
             title: node.dataset.formSection ?? '',
             narrowed: node.dataset.formSectionNarrowed === 'true',
-          }),
-        )
+          }))
         const same =
           prev.length === next.length &&
           prev.every(
@@ -66,7 +68,7 @@ function useFormSections(root: string) {
         subtree: true,
         // A section's lock appears and goes with the choices made in it, with no node added or removed.
         attributes: true,
-        attributeFilter: ['data-form-section-narrowed'],
+        attributeFilter: ['data-form-section-narrowed', 'data-form-step-hidden'],
       })
       return true
     }

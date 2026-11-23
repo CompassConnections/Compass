@@ -16,6 +16,7 @@ import {
   SUBSTANCE_PREFERENCE_ABOUT,
 } from 'common/choices'
 import {MAX_INT, MIN_INT} from 'common/constants'
+import {drinksFrequency} from 'common/drinks'
 import {
   collapseTransGenders,
   convertGender,
@@ -24,6 +25,7 @@ import {
   INCLUDING_TRANS_FALLBACK,
 } from 'common/gender'
 import {getGoogleMapsUrl, getLocationText} from 'common/geodb'
+import {MAX_KIDS_CHOICE} from 'common/has-kids'
 import {formatDistance, formatHeight, MeasurementSystem} from 'common/measurement-utils'
 import {Profile} from 'common/profiles/profile'
 import {Socials} from 'common/socials'
@@ -617,17 +619,12 @@ function Smoker(props: {profile: Profile}) {
 function Drinks(props: {profile: Profile}) {
   const t = useT()
   const {profile} = props
-  const drinksPerMonth = profile.drinks_per_month
-  if (drinksPerMonth == null) return null
+  // The word the form offers, not the number behind it: "10 drinks per month" was a precision nobody
+  // gave. See `common/drinks`.
+  const frequency = drinksFrequency(profile.drinks_per_month)
+  if (!frequency) return null
 
-  const text =
-    drinksPerMonth === 0
-      ? t('profile.doesnt_drink', "Doesn't drink")
-      : drinksPerMonth === 1
-        ? t('profile.drinks_one', '1 drink per month')
-        : t('profile.drinks_many', '{count} drinks per month', {
-            count: drinksPerMonth,
-          })
+  const text = t(`profile.drinks_frequency.${frequency.key}`, frequency.label)
   return <AboutRow title={t('profile.alcohol', 'Alcohol')} text={text} />
 }
 
@@ -792,7 +789,9 @@ function Children(props: {profile: Profile}) {
         ? t('profile.has_kids.doesnt_have_kids', 'Does not have children')
         : profile.has_kids > 1
           ? t('profile.has_kids_many', 'Has {count} kids', {
-              count: profile.has_kids,
+              // The form's top option is "4+", stored as 4, so 4 is printed the way it was picked.
+              count:
+                profile.has_kids === MAX_KIDS_CHOICE ? `${MAX_KIDS_CHOICE}+` : profile.has_kids,
             })
           : t('profile.has_kids_one', 'Has {count} kid', {
               count: profile.has_kids,

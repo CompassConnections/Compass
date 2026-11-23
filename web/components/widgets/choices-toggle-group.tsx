@@ -25,6 +25,12 @@ export type ColorType = keyof typeof colorClasses
 export function ChoicesToggleGroup<T extends Record<string, string | number | boolean>>(props: {
   currentChoice: T[keyof T] | undefined | null
   choicesMap: T
+  /**
+   * The labels in display order, for a map whose labels include whole numbers. JavaScript lists
+   * integer-like keys first whatever order the object was written in, so `{None: 0, '1': 1}` would
+   * render "1" before "None".
+   */
+  choiceOrder?: Array<keyof T & string>
   disabled?: boolean
   disabledOptions?: Array<T[keyof T]>
   /** Receives `null` when the selected option is clicked again to clear it. */
@@ -43,6 +49,7 @@ export function ChoicesToggleGroup<T extends Record<string, string | number | bo
     disabled,
     disabledOptions,
     choicesMap,
+    choiceOrder,
     color = 'indigo-dark',
     className,
     children,
@@ -72,7 +79,10 @@ export function ChoicesToggleGroup<T extends Record<string, string | number | bo
       onChange={setChoice}
       disabled={disabled}
     >
-      {Object.entries(choicesMap).map(([choiceKey, choice]) => (
+      {(choiceOrder
+        ? choiceOrder.map((key) => [key, choicesMap[key]] as const)
+        : Object.entries(choicesMap)
+      ).map(([choiceKey, choice]) => (
         <RadioGroup.Option
           key={choiceKey}
           value={choice}

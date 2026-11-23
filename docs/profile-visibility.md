@@ -309,6 +309,8 @@ Each `Category` heading gets a chip on its rule line, labelled "Whole section" (
    **first**, above Basics, and "Who can see this" becomes the first entry in `ProfileFormNav`. It sets
    the default every chip below starts from, so a new member can change it before typing anything.
    The feed choice that used to sit beside it is gone.
+   During signup it is a step of its own, right after auto-fill and before any field is shown, and it
+   holds the profile-wide choice only: the answers and endorsements controls are on `/profile`.
 2. `ProfileFormNav` (the section index) marks sections that contain a narrowed field with a small lock.
 3. **"View as"**: preview your own profile as a visitor, a member, or an approved member. This is what
    makes the settings trustworthy, and it is cheap because it is the same `redactProfileFor` call.

@@ -1,5 +1,6 @@
 import {JSONContent} from '@tiptap/core'
 import {INVERTED_DIET_CHOICES, INVERTED_LANGUAGE_CHOICES} from 'common/choices'
+import {drinksFrequency} from 'common/drinks'
 import {FilterFields} from 'common/filters'
 import {formatFilters, locationType} from 'common/filters-format'
 import {Gender} from 'common/gender'
@@ -593,6 +594,7 @@ function ProfileDetailRail(props: {profile: Profile; className?: string}) {
   const t = useT()
 
   const seekingText = profile.pref_relation_styles?.length ? getSeekingText(profile, t, true) : null
+  const drinks = drinksFrequency(profile.drinks_per_month)
 
   const rows = [
     seekingText && {
@@ -637,12 +639,12 @@ function ProfileDetailRail(props: {profile: Profile; className?: string}) {
       icon: <Cigarette className="size-icon-sm" />,
       text: t('profile.optional.smoking', 'Smokes'),
     },
-    profile.drinks_per_month !== null &&
-      profile.drinks_per_month !== undefined && {
-        key: 'drinks',
-        icon: <Wine className="size-icon-sm" />,
-        text: `${profile.drinks_per_month} ${t('filter.drinks.per_month', 'per month')}`,
-      },
+    drinks && {
+      key: 'drinks',
+      icon: <Wine className="size-icon-sm" />,
+      // A sentence, not the bare word: beside an icon alone, "Never" or "Weekly" needs its verb.
+      text: t(`profile.drinks_frequency_sentence.${drinks.key}`, drinks.sentence),
+    },
     profile.mbti && {
       key: 'mbti',
       icon: <Brain className="size-icon-sm" />,

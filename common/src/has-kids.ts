@@ -43,3 +43,9 @@ export const generateChoicesMap = (labels: HasKidsLabelsMap): Record<string, num
 // export const NO_PREFERENCE_STRENGTH = -1
 // export const WANTS_KIDS_STRENGTH = 2
 // export const DOESNT_WANT_KIDS_STRENGTH = 0
+
+/**
+ * The top option of the "number of kids" picker on the profile form, shown as "4+". The column stays
+ * a plain number: picking it stores this value, and the profile prints it with the plus sign.
+ */
+export const MAX_KIDS_CHOICE = 4

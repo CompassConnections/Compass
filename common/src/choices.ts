@@ -330,17 +330,17 @@ export const LAST_ONLINE_CHOICES = {
 export const PSYCHEDELICS_CHOICES = {
   'Never, not interested': 'never_not_interested',
   'Never, but curious': 'never_curious',
-  'Rarely (tried it / a few times)': 'rarely',
-  'Occasionally (a few times a year)': 'occasionally',
-  'Regularly (weekly+)': 'regularly',
+  'Tried it / a few times': 'rarely',
+  'A few times a year': 'occasionally',
+  'Weekly+': 'regularly',
 } as const
 
 export const CANNABIS_CHOICES = {
   'Never, not interested': 'never_not_interested',
   'Never, but curious': 'never_curious',
-  'Rarely (tried it / a few times)': 'rarely',
-  'Occasionally (a few times a year)': 'occasionally',
-  'Regularly (weekly+)': 'regularly',
+  'Tried it / a few times': 'rarely',
+  'A few times a year': 'occasionally',
+  'Weekly+': 'regularly',
 } as const
 
 export const SUBSTANCE_INTENTION_CHOICES = {

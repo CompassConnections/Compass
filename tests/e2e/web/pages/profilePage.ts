@@ -1,3 +1,4 @@
+import {drinksFrequency} from 'common/drinks'
 import {expect, Locator, Page} from '@playwright/test'
 import {LanguageTuple} from 'common/choices'
 import {ImportanceTuple} from 'web/components/answers/answer-compatibility-question-content'
@@ -101,8 +102,8 @@ export class ProfilePage {
     this.bioOptionsDropdown = page.getByTestId('profile-bio-options')
     this.editDropdownOptions = page.getByText('Edit', {exact: true})
     this.deleteDropdownOptions = page.getByText('Delete', {exact: true})
-    this.answerCoreQuestionsButton = page.getByRole('button', {name: 'Answer Core Questions'})
-    this.viewQuestionListButton = page.getByRole('link', {name: 'View All Questions'})
+    this.answerCoreQuestionsButton = page.getByRole('button', {name: 'Answer core prompts'})
+    this.viewQuestionListButton = page.getByRole('link', {name: 'View all prompts'})
     this.compatibilityQuestion = page.getByTestId('compatibility-question')
     this.compatibilityQuestionYourChoices = page.getByTestId('compatibility-question-your-answer')
     this.compatibilityQuestionAnswersYouAccept = page.getByTestId(
@@ -462,7 +463,8 @@ export class ProfilePage {
   async verifyDrinksPerMonth(drinks: string | undefined) {
     if (!drinks) return
     await expect(this.drinkerAboutSection).toBeVisible()
-    await expect(this.drinkerAboutSection).toContainText(drinks)
+    // The profile prints the frequency the number stands for, not the number.
+    await expect(this.drinkerAboutSection).toContainText(drinksFrequency(Number(drinks))!.label)
   }
 
   async verifyLanguages(languages: LanguageTuple[] | undefined) {

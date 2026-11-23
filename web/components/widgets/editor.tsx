@@ -130,7 +130,8 @@ const proseClass = (size: 'sm' | 'md' | 'lg') =>
     // read as harsh against the body text around it.
     'prose-h1:text-fg prose-h2:text-fg prose-h3:text-fg',
     'prose-strong:font-bold prose-strong:text-fg-muted',
-    'text-fg-muted prose-blockquote:text-success-fg ',
+    // The quote is body-coloured: the plugin would otherwise give it its own grey.
+    'text-fg-muted prose-blockquote:text-fg-muted',
     'break-anywhere',
     imageRunClass(size),
   )

@@ -14,8 +14,11 @@ export type HouseRule = {title: string; text: string}
  * `common/src/moderation/first-message.ts` and `docs/first-messages.md`), and a rule without one
  * reads as a suggestion.
  *
- * `/values` (`web/public/md/values.md`) restates these in its "Rules we strongly enforce" section,
- * word for word; change one, change the other.
+ * The terms state these in the "Writing to someone" part of their "Community standards" section
+ * (`web/public/md/terms.md` and its `fr/` and `de/` translations), in the same words (the terms add
+ * what happens to a generic message) plus two rules
+ * the app enforces elsewhere (write your own profile first, respect what they are looking for);
+ * change one, change the other. `/values` no longer lists rules, it links to the terms.
  */
 export function useHouseRules(): HouseRule[] {
   const t = useT()
@@ -43,7 +46,10 @@ export function useHouseRules(): HouseRule[] {
     },
     {
       title: t('house_rules.looks.title', 'Don’t open on looks.'),
-      text: t('house_rules.looks.text', 'Comments on someone’s appearance get reported.'),
+      text: t(
+        'house_rules.looks.text',
+        'Comments on someone’s appearance get reported, and openers about looks put your account on hold.',
+      ),
     },
   ]
 }

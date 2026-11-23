@@ -1,6 +1,9 @@
 import {defaultLocale, supportedLocales} from 'common/constants'
 import fs from 'fs'
+import Link from 'next/link'
 import path from 'path'
+import {buttonClass} from 'web/components/buttons/button'
+import {ClosingBand} from 'web/components/doc/closing-band'
 import {DocPage} from 'web/components/doc/doc-page'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
@@ -17,8 +20,11 @@ type Props = {
  * into one page that refusals and moderation notices can point at ("does this seem unaligned with
  * our values?"). Markdown parsed at build time, like `/safety` — see `/privacy` for why.
  *
- * The last section restates the house rules from `web/components/house-rules.tsx` in the same
- * words; change one, change the other.
+ * Values only: the rules that follow from them live in the terms' "Community standards" section
+ * (`web/public/md/terms.md`), which the closing band links to. The band is JSX rather than a last
+ * `##` in the markdown so it stays out of the rail: it is where the page sends you next, not a
+ * seventh value. Keep rules out of this page, or they
+ * drift from the terms and from `web/components/house-rules.tsx`.
  */
 export const getStaticProps = async () => {
   const dir = path.join(process.cwd(), 'public', 'md')
@@ -49,11 +55,35 @@ export default function ValuesPage({docs}: Props) {
         title={t('values.seo.title', 'Our values')}
         description={t(
           'values.seo.description',
-          'What Compass stands for, and the rules we strongly enforce to keep connections deep and safe.',
+          'What Compass stands for: the six values behind every feature and every rule.',
         )}
         url="/values"
       />
-      <DocPage doc={doc} meta={t('values.updated', 'Last updated: October 30, 2026')} />
+      <DocPage
+        doc={doc}
+        meta={t('values.updated', 'Last updated: November 23, 2026')}
+        footer={
+          <ClosingBand
+            title={t('values.rules.title', 'The rules that follow')}
+            text={t(
+              'values.rules.text',
+              'Values are only as real as what happens when they are broken. The rules, their consequences and how to contest a decision are in the terms.',
+            )}
+          >
+            {/* The href is a translation key: section anchors derive from the translated heading
+                (see `slugify` in `web/lib/markdown-doc.ts`), so each locale's terms has its own. */}
+            <Link
+              href={t('terms.community_standards.href', '/terms#community-standards')}
+              className={buttonClass('md', 'primary')}
+            >
+              {t('values.rules.read', 'Read the rules')}
+            </Link>
+            <Link href="/contact" className={buttonClass('md', 'secondary')}>
+              {t('values.rules.contact', 'Contact us')}
+            </Link>
+          </ClosingBand>
+        }
+      />
     </PageBase>
   )
 }

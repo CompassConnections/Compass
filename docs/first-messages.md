@@ -98,7 +98,10 @@ claims the recipient did not write something.
 A model refusal carries a second detail, `OPENER_REVIEW_REJECTED_CODE`, next to
 `FIRST_MESSAGE_REJECTED_CODE`. The composer uses it to show `OpenerReviewNote` under the refused
 bubble: the check is new and in testing, the message can be edited and resent, and a decision that
-seems out of line with [/values](../web/public/md/values.md) can be reported through /contact.
+seems out of line with [/values](../web/public/md/values.md) can be reported through /contact. The note
+also links to the rules the message was checked against, the "Writing to someone" part of the terms'
+"Community standards" section (`web/public/md/terms.md`), which is their one authoritative wording;
+`web/components/house-rules.tsx` shows four of them in the app in the same words.
 
 `decideOpener()` maps the verdict to one of four actions, and the thresholds live beside it:
 

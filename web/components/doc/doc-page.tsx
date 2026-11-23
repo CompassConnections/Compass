@@ -1,6 +1,6 @@
 'use client'
 
-import {useEffect, useRef, useState} from 'react'
+import {ReactNode, useEffect, useRef, useState} from 'react'
 import {pageTitle} from 'web/components/widgets/headings'
 import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {eyebrow} from 'web/components/widgets/surface'
@@ -24,10 +24,14 @@ import {cn} from 'web/lib/util/cn'
 export function DocPage({
   doc,
   meta,
+  footer,
 }: {
   doc: MarkdownDoc
   /** Optional line under the title, e.g. the effective date. */
   meta?: string
+  /** Optional block after the last section, spanning the page and out of the rail: where the page
+   *  sends the reader next (see `ClosingBand`). */
+  footer?: ReactNode
 }) {
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({})
   const [active, setActive] = useState<string | undefined>(doc.sections[0]?.id)
@@ -123,6 +127,13 @@ export function DocPage({
           ))}
         </div>
       </div>
+
+      {/* Outside the grid, as on `/faq`: the reading column is too narrow for a closing block, so it
+          starts under the rail. It ends where the text does, not where the frame does: unlike the
+          FAQ's answers, the reading column is capped (`max-w-2xl`), so a band as wide as the frame
+          overshoots the prose on a wide screen. Below `lg` there is no rail and the cap is the
+          column's own; from `lg` it is rail + gap + column, the grid's three tracks. */}
+      {footer && <div className="max-w-2xl lg:max-w-[calc(210px+3.5rem+42rem)]">{footer}</div>}
     </div>
   )
 }

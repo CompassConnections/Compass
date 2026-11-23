@@ -47,7 +47,7 @@ export default function TermsPage({docs}: Props) {
         description={t('terms.seo.description', 'Terms & Conditions for Compass')}
         url="/terms"
       />
-      <DocPage doc={doc} meta={t('terms.effective_date', 'Last updated: August 16, 2026')} />
+      <DocPage doc={doc} meta={t('terms.effective_date', 'Last updated: November 23, 2026')} />
     </PageBase>
   )
 }

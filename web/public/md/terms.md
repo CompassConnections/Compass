@@ -130,6 +130,26 @@ without their consent is not allowed. This includes screenshots of Compass conve
 **Location.** Compass does not share your precise location with other members. Profiles show a city, at the
 granularity you choose.
 
+### Writing to someone
+
+Six more rules apply when you start a conversation. They are what makes Compass different from a faster app,
+and the first message of every conversation is checked against them before it is delivered (see "Screening
+the first message of a conversation" above).
+
+1. **Write your own profile first.** You need a bio and some compatibility answers of your own before you
+   can start a conversation, so the other person has something to go on too.
+2. **React to what they wrote.** Your first message must pick up something specific from the profile: a
+   value, a vision for their relationship, a prompt answer, a cause. First messages that could have been
+   sent to anyone are sent back to be rewritten.
+3. **Be curious about what they value.** Ask what matters to them, what they believe and what they want from
+   a relationship, not only what they do on weekends.
+4. **Never send the same opener twice.** A first message that matches one you already sent to someone else
+   puts your account on hold for review.
+5. **Don't open on looks.** Comments on someone's appearance get reported, and openers about looks put
+   your account on hold.
+6. **Respect what they are looking for.** Don't propose a date to someone looking for friends only, and stop
+   when someone has disengaged.
+
 ## Safety tools, moderation, and holds
 
 You can block a member, hide a profile, report a person or a piece of content, and leave any

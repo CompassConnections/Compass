@@ -144,6 +144,26 @@ Compass.
 **Localisation.** Compass ne partage pas votre position précise avec les autres membres. Les profils affichent
 une ville, à la précision que vous choisissez.
 
+### Écrire à quelqu'un
+
+Six règles de plus s'appliquent quand vous démarrez une conversation. Ce sont elles qui distinguent Compass
+d'une application plus rapide, et le premier message de chaque conversation est vérifié à leur aune avant
+d'être remis (voir « Vérifier le premier message d'une conversation » plus haut).
+
+1. **Écrivez d'abord votre propre profil.** Il vous faut une bio et quelques réponses de compatibilité avant
+   de pouvoir démarrer une conversation, pour que l'autre personne ait elle aussi de quoi vous répondre.
+2. **Écrivez à propos de ce que la personne a écrit.** Votre premier message doit reprendre quelque chose de
+   précis du profil : une valeur, une vision de la relation, une réponse à une question, une cause. Un premier
+   message qui aurait pu être envoyé à n'importe qui vous est renvoyé pour être réécrit.
+3. **Soyez curieux de ce qui compte pour la personne.** Demandez ce qui compte pour elle, ce qu'elle croit et
+   ce qu'elle attend d'une relation, pas seulement ce qu'elle fait le week-end.
+4. **N'envoyez jamais deux fois la même entrée en matière.** Un premier message identique à un autre déjà
+   envoyé à quelqu'un d'autre met votre compte en attente de vérification.
+5. **Ne commencez pas par le physique.** Les commentaires sur l'apparence sont signalés, et un premier message
+   sur le physique met votre compte en attente de vérification.
+6. **Respectez ce que la personne recherche.** Ne proposez pas un rendez-vous amoureux à quelqu'un qui cherche
+   uniquement des amis, et arrêtez quand la personne s'est retirée.
+
 ## Outils de sécurité, modération et suspensions
 
 Vous pouvez [bloquer](/settings) un membre, masquer un profil, signaler une personne ou un contenu, et quitter

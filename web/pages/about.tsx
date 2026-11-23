@@ -491,7 +491,7 @@ function HouseRules() {
         <p className="mt-4 text-body text-fg-muted leading-relaxed">
           {t(
             'about.rules.enforced',
-            'These are rules, not suggestions. The composer refuses a first message that mentions nothing from the profile, a copy-pasted opener puts the account on hold, and reports about comments on looks end in removals.',
+            'These are rules, not suggestions: the app checks every first message against them, and moderators act on reports.',
           )}
         </p>
       </div>

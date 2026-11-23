@@ -146,6 +146,27 @@ Einwilligung zu teilen, ist nicht erlaubt. Das gilt auch für Screenshots von Co
 **Standort.** Compass teilt Ihren genauen Standort nicht mit anderen Mitgliedern. Profile zeigen eine Stadt, in
 der Genauigkeit, die Sie wählen.
 
+### Jemandem schreiben
+
+Sechs weitere Regeln gelten, wenn Sie eine Unterhaltung beginnen. Sie unterscheiden Compass von einer
+schnelleren App, und die erste Nachricht jeder Unterhaltung wird vor der Zustellung daran gemessen (siehe
+„Die erste Nachricht einer Unterhaltung prüfen“ weiter oben).
+
+1. **Schreiben Sie zuerst Ihr eigenes Profil.** Sie brauchen eine Bio und einige eigene
+   Kompatibilitätsantworten, bevor Sie eine Unterhaltung beginnen können, damit auch die andere Person etwas
+   hat, woran sie anknüpfen kann.
+2. **Schreiben Sie zu dem, was die Person geschrieben hat.** Ihre erste Nachricht muss etwas Konkretes aus dem
+   Profil aufgreifen: einen Wert, eine Vorstellung von der Beziehung, eine Prompt-Antwort, ein Anliegen. Erste
+   Nachrichten, die an jede beliebige Person hätten gehen können, kommen zum Umschreiben zurück.
+3. **Seien Sie neugierig darauf, was der Person wichtig ist.** Fragen Sie, was ihr wichtig ist, woran sie
+   glaubt und was sie sich von einer Beziehung wünscht, nicht nur, was sie am Wochenende macht.
+4. **Schicken Sie nie denselben Einstieg zweimal.** Eine erste Nachricht, die einer gleicht, die Sie bereits
+   jemand anderem geschickt haben, setzt Ihr Konto zur Prüfung auf Eis.
+5. **Fangen Sie nicht mit dem Aussehen an.** Kommentare zum Aussehen werden gemeldet, und eine erste Nachricht
+   über das Aussehen setzt Ihr Konto zur Prüfung auf Eis.
+6. **Respektieren Sie, was die Person sucht.** Schlagen Sie niemandem ein Date vor, der nur Freundschaften
+   sucht, und hören Sie auf, wenn sich jemand zurückgezogen hat.
+
 ## Sicherheitsfunktionen, Moderation und Sperren
 
 Sie können ein Mitglied [blockieren](/settings), ein Profil ausblenden, eine Person oder einen Inhalt melden

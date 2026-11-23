@@ -55,7 +55,9 @@ export const baseButtonClasses =
   // its hover colour while the fill and label were still fading towards theirs.
   'font-md inline-flex items-center justify-center rounded-control ring-inset transition-[color,background-color,border-color,box-shadow] duration-(--duration-slow) ease-standard disabled:cursor-not-allowed text-center'
 
-const solid = 'disabled:bg-surface-sunken'
+// The label changes with the fill: `fg-on-primary` is defined against the primary fill, and left on
+// `surface-sunken` it was white on pale grey in light mode and near-black on dark grey in dark.
+const solid = 'disabled:bg-surface-sunken disabled:text-fg-muted'
 export const outline =
   'ring-1 ring-current disabled:ring-line disabled:text-fg-subtle disabled:bg-inherit'
 

@@ -14,6 +14,8 @@ that is a bug: [tell us](/contact) and we will fix the page or the code.
   See [cookies and local storage](/privacy#cookies-and-local-storage) below for exactly how this is collected.
 - **Technical data**: the IP address and browser your requests arrive with, which any web server necessarily
   sees, plus error reports when something breaks.
+- **Contact messages**: what you write in the [contact form](/contact), with the name, email address and
+  subject you choose to add. All three are optional, and the address is used only to reply to you.
 
 Your profile is **yours to show or keep back, field by field**. An open directory is still the point
 (people find each other without an algorithm deciding for them), but how much of you is in it is your choice.

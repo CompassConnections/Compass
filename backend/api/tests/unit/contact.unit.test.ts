@@ -76,6 +76,44 @@ describe('contact', () => {
     })
   })
 
+  describe('when a visitor leaves their details', () => {
+    it('should store them and label them as unverified in discord', async () => {
+      const mockProps = {
+        content: {
+          type: 'doc',
+          content: [{type: 'paragraph', content: [{type: 'text', text: 'Hello'}]}],
+        },
+        name: 'Jane Visitor',
+        email: 'jane@example.com',
+        subject: 'Press request',
+      }
+      const mockReq = {} as any
+
+      ;(tryCatch as jest.Mock).mockResolvedValue({data: {}, error: null})
+
+      const results = await contact(mockProps, undefined, mockReq)
+
+      expect(supabaseUtils.insert).toBeCalledWith(expect.any(Object), 'contact', {
+        user_id: undefined,
+        content: JSON.stringify(mockProps.content),
+        name: 'Jane Visitor',
+        email: 'jane@example.com',
+        subject: 'Press request',
+      })
+
+      await results.continue()
+
+      // Nobody is signed in, so there is no member to look up.
+      expect(mockPg.oneOrNone).not.toBeCalled()
+      expect(sendDiscordMessage).toBeCalledTimes(1)
+      const message = (sendDiscordMessage as jest.Mock).mock.calls[0][0]
+      expect(message).toContain(
+        'New message from Jane Visitor <jane@example.com> (visitor, unverified)',
+      )
+      expect(message).toContain('Subject: Press request')
+    })
+  })
+
   describe('when an error occurs', () => {
     it('should throw if the insert function fails', async () => {
       const mockProps = {

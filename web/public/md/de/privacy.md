@@ -17,6 +17,9 @@ Wenn hier etwas steht, das nicht dem entspricht, was die App tut, ist das ein Fe
   [Cookies und lokaler Speicher](/privacy#cookies-und-lokaler-speicher).
 - **Technische Daten**: die IP-Adresse und der Browser, mit denen Ihre Anfragen eintreffen und die jeder
   Webserver zwangsläufig sieht, sowie Fehlerberichte, wenn etwas kaputtgeht.
+- **Kontaktnachrichten**: was Sie im [Kontaktformular](/contact) schreiben, mit dem Namen, der E-Mail-Adresse
+  und dem Betreff, die Sie hinzufügen möchten. Alle drei sind freiwillig, und die Adresse wird nur verwendet,
+  um Ihnen zu antworten.
 
 Ihr Profil gehört Ihnen: **Sie entscheiden Feld für Feld, was Sie zeigen und was nicht**. Ein offenes
 Verzeichnis bleibt der Sinn der Sache (Menschen finden einander, ohne dass ein Algorithmus für sie

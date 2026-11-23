@@ -16,6 +16,9 @@ page ou le code.
   ci-dessous pour le détail exact de cette collecte.
 - **Données techniques** : l'adresse IP et le navigateur avec lesquels vos requêtes arrivent, que tout serveur
   web voit nécessairement, ainsi que les rapports d'erreur quand quelque chose casse.
+- **Messages de contact** : ce que vous écrivez dans le [formulaire de contact](/contact), avec le nom,
+  l'adresse e-mail et l'objet que vous choisissez d'ajouter. Les trois sont facultatifs, et l'adresse ne sert
+  qu'à vous répondre.
 
 Votre profil est **à vous de montrer ou de garder, champ par champ**. Un annuaire ouvert reste l'idée de
 départ (les gens se trouvent sans qu'un algorithme décide à leur place), mais c'est vous qui choisissez ce

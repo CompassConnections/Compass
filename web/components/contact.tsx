@@ -1,77 +1,208 @@
 import {JSONContent} from '@tiptap/core'
 import {useEditorState} from '@tiptap/react'
-import {MAX_DESCRIPTION_LENGTH} from 'common/envs/constants'
+import {
+  MAX_CONTACT_EMAIL_LENGTH,
+  MAX_CONTACT_NAME_LENGTH,
+  MAX_CONTACT_SUBJECT_LENGTH,
+  MAX_DESCRIPTION_LENGTH,
+} from 'common/envs/constants'
+import {debug} from 'common/logger'
+import {FormEvent, ReactNode, useState} from 'react'
 import toast from 'react-hot-toast'
 import {Button} from 'web/components/buttons/button'
 import {linkifyUrls} from 'web/components/editor/autolink'
 import {Col} from 'web/components/layout/col'
-import {Row} from 'web/components/layout/row'
 import {TextEditor, useTextEditor} from 'web/components/widgets/editor'
+import {fieldHelp, fieldLabel} from 'web/components/widgets/form-field'
+import {sectionTitle} from 'web/components/widgets/headings'
+import {Input} from 'web/components/widgets/input'
+import {surface} from 'web/components/widgets/surface'
 import {Title} from 'web/components/widgets/title'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale' // added
 
+type Sender = {name: string; email: string}
+
+const NO_SENDER: Sender = {name: '', email: ''}
+
+/** One labelled field: label, then the control, then help. Only the message is required, so every
+ *  other label says it is optional instead of the message carrying an asterisk. */
+function Field(props: {
+  id: string
+  label: string
+  optional?: boolean
+  help?: string
+  children: ReactNode
+}) {
+  const {id, label, optional, help, children} = props
+  const t = useT()
+  return (
+    <Col className="w-full gap-1.5">
+      <label htmlFor={id} className={fieldLabel}>
+        {label}
+        {optional && (
+          <span className="ml-1.5 font-normal text-fg-muted">
+            {t('contact.optional', '(optional)')}
+          </span>
+        )}
+      </label>
+      {children}
+      {help && (
+        <p id={`${id}-help`} className={fieldHelp}>
+          {help}
+        </p>
+      )}
+    </Col>
+  )
+}
+
 export function ContactComponent() {
   const user = useUser()
   const t = useT() // use translations
 
+  // A member is identified by their token, so only a visitor is asked who they are.
+  const isVisitor = user === null
+
+  const [sender, setSender] = useState<Sender>(NO_SENDER)
+  const [subject, setSubject] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  // What the confirmation says depends on whether we have somewhere to reply to.
+  const [sent, setSent] = useState<{canReply: boolean} | undefined>(undefined)
+
   const editor = useTextEditor({
     max: MAX_DESCRIPTION_LENGTH,
     defaultValue: '',
-    placeholder: t('contact.editor.placeholder', 'Contact us here...'), // localized placeholder
+    // No placeholder: the field is labelled "Message" under a page titled "Contact", and a third
+    // way of saying so is noise.
+    nRowsMin: 6,
   })
 
   // Subscribe to non-emptiness; the editor no longer re-renders us per keystroke (see editor.tsx).
-  const showButton = useEditorState({
+  const hasMessage = useEditorState({
     editor,
     selector: ({editor}) => !!editor && !editor.isEmpty,
   })
 
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!editor || !hasMessage || submitting) return
+    setSubmitting(true)
+    linkifyUrls(editor)
+    const name = sender.name.trim()
+    const email = sender.email.trim()
+    try {
+      await api('contact', {
+        content: editor.getJSON() as JSONContent,
+        // Left out rather than sent empty: an empty string is not a valid email address.
+        subject: subject.trim() || undefined,
+        name: (isVisitor && name) || undefined,
+        email: (isVisitor && email) || undefined,
+      })
+      editor.commands.clearContent()
+      setSubject('')
+      setSender(NO_SENDER)
+      setSent({canReply: !isVisitor || !!email})
+    } catch (err) {
+      debug('contact failed', err)
+      toast.error(
+        t(
+          'contact.toast.not_sent',
+          'Your message was not sent. Try again, or write to hello@compassmeet.com.',
+        ),
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
-    <Col className="max-w-3xl mx-auto">
-      <Title className="mb-2! text-headline">{t('contact.title', 'Contact')}</Title>
-      <p className={'custom-link mb-4'}>
+    <Col className="mx-auto w-full max-w-2xl pb-8">
+      <Title className="mb-2!">{t('contact.title', 'Contact')}</Title>
+      <p className="mb-6 max-w-prose text-fg-muted">
         {/*{t('contact.intro_prefix', 'You can also contact us through this ')}*/}
         {/*<Link href={formLink}>{t('contact.form_link', 'feedback form')}</Link>*/}
         {/*{t('contact.intro_middle', ' or any of our ')}*/}
         {/*<Link href={'/social'}>{t('contact.socials', 'socials')}</Link>.*/}
-        {user === null &&
-          ' ' +
-            t(
-              'contact.intro_suffix',
-              "Feel free to give your contact information if you'd like us to get back to you.",
-            )}
-      </p>
-      <Col>
-        <div className={'mb-2 sm:min-w-175'}>
-          <TextEditor editor={editor} />
-        </div>
-        {showButton && (
-          <Row className="right-1 justify-between gap-2">
-            <Button
-              size="xs"
-              onClick={async () => {
-                if (!editor) return
-                linkifyUrls(editor)
-                const data = {
-                  content: editor.getJSON() as JSONContent,
-                }
-                const result = await api('contact', data).catch(() => {
-                  toast.error(
-                    t('contact.toast.failed', 'Failed to contact. Try again or contact us...'),
-                  )
-                })
-                if (!result) return
-                editor.commands.clearContent()
-                toast.success(t('contact.toast.success', 'Thank you for your message!'))
-              }}
-            >
-              {t('contact.submit', 'Submit')}
-            </Button>
-          </Row>
+        {t(
+          'contact.intro',
+          'A question, a bug, an idea, a press or partnership request: write to our team here.',
         )}
-      </Col>
+      </p>
+
+      {sent ? (
+        <div role="status" className={`${surface} p-6 sm:p-8`}>
+          <h2 className={`${sectionTitle} mt-0`}>{t('contact.sent.title', 'Message sent')}</h2>
+          <p className="mt-2 max-w-prose text-fg">
+            {sent.canReply
+              ? t(
+                  'contact.sent.reply',
+                  'Thank you. We read every message and will get back to you.',
+                )
+              : t(
+                  'contact.sent.no_reply',
+                  'Thank you. We read every message. You did not leave an email address, so we cannot reply to this one.',
+                )}
+          </p>
+          <Button className="mt-5" color="secondary" size="lg" onClick={() => setSent(undefined)}>
+            {t('contact.sent.another', 'Send another message')}
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={submit} className={`${surface} p-6 sm:p-8`}>
+          <Col className="gap-5">
+            {isVisitor && (
+              <div className="grid w-full gap-5 sm:grid-cols-2">
+                <Field id="contact-name" label={t('contact.name.label', 'Name')} optional>
+                  <Input
+                    id="contact-name"
+                    type="text"
+                    autoComplete="name"
+                    maxLength={MAX_CONTACT_NAME_LENGTH}
+                    value={sender.name}
+                    onChange={(e) => setSender((s) => ({...s, name: e.target.value}))}
+                  />
+                </Field>
+                <Field id="contact-email" label={t('contact.email.label', 'Email')} optional>
+                  <Input
+                    id="contact-email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    maxLength={MAX_CONTACT_EMAIL_LENGTH}
+                    value={sender.email}
+                    onChange={(e) => setSender((s) => ({...s, email: e.target.value}))}
+                  />
+                </Field>
+              </div>
+            )}
+            <Field id="contact-subject" label={t('contact.subject.label', 'Subject')} optional>
+              <Input
+                id="contact-subject"
+                type="text"
+                maxLength={MAX_CONTACT_SUBJECT_LENGTH}
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+              />
+            </Field>
+            <Col className="w-full gap-1.5">
+              {/* Not a <label>: the editor is a contenteditable, which `htmlFor` cannot point at. */}
+              <span className={fieldLabel}>{t('contact.message.label', 'Message')}</span>
+              <TextEditor editor={editor} />
+            </Col>
+            <Button
+              type="submit"
+              color="primary"
+              size="lg"
+              className="self-start"
+              disabled={!hasMessage}
+              loading={submitting}
+            >
+              {t('contact.send', 'Send message')}
+            </Button>
+          </Col>
+        </form>
+      )}
     </Col>
   )
 }

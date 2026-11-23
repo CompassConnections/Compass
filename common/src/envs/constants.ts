@@ -11,6 +11,10 @@ import {PROD_CONFIG} from './prod'
 
 export const MAX_DESCRIPTION_LENGTH = 100000
 export const MAX_ANSWER_LENGTH = 240
+// The optional sender details on the contact form. 254 is the longest address SMTP will carry.
+export const MAX_CONTACT_NAME_LENGTH = 100
+export const MAX_CONTACT_EMAIL_LENGTH = 254
+export const MAX_CONTACT_SUBJECT_LENGTH = 200
 
 export const ENV = isProd() ? 'prod' : 'dev'
 export const IS_PROD = ENV === 'prod'

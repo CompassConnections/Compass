@@ -490,19 +490,28 @@ export type Database = {
         Row: {
           content: Json | null
           created_time: string | null
+          email: string | null
           id: string
+          name: string | null
+          subject: string | null
           user_id: string | null
         }
         Insert: {
           content?: Json | null
           created_time?: string | null
+          email?: string | null
           id?: string
+          name?: string | null
+          subject?: string | null
           user_id?: string | null
         }
         Update: {
           content?: Json | null
           created_time?: string | null
+          email?: string | null
           id?: string
+          name?: string | null
+          subject?: string | null
           user_id?: string | null
         }
         Relationships: [

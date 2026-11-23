@@ -38,6 +38,11 @@ import {
   MAX_DONATION_NOTE_LENGTH,
   MAX_DONATION_USD,
 } from 'common/donations'
+import {
+  MAX_CONTACT_EMAIL_LENGTH,
+  MAX_CONTACT_NAME_LENGTH,
+  MAX_CONTACT_SUBJECT_LENGTH,
+} from 'common/envs/constants'
 import {FeedItem, MAX_FEED_LIMIT} from 'common/feed/feed'
 import {MemberValueRanking} from 'common/member-value'
 import {BAN_REASONS, MAX_CHANNEL_MEMBERS} from 'common/moderation/ban'
@@ -1671,6 +1676,11 @@ export const API = (_apiTypeCheck = {
       content: contentSchema,
       // No `userId` prop: the sender is whoever the token says, or nobody. A client-supplied id let
       // a message be signed as any member.
+      // All optional, and all self-declared: a visitor's name and email are what they typed, checked
+      // by nobody. They say where to send a reply, never who the message is from.
+      name: z.string().trim().min(1).max(MAX_CONTACT_NAME_LENGTH).optional(),
+      email: z.string().trim().email().max(MAX_CONTACT_EMAIL_LENGTH).optional(),
+      subject: z.string().trim().min(1).max(MAX_CONTACT_SUBJECT_LENGTH).optional(),
     }),
     summary: 'Send a contact/support message',
     tag: 'Contact',

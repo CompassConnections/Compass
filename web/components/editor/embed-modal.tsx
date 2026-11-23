@@ -9,6 +9,7 @@ import {Col} from '../layout/col'
 import {Modal} from '../layout/modal'
 import {Row} from '../layout/row'
 import {Spacer} from '../layout/spacer'
+import {Input} from '../widgets/input'
 
 type EmbedPattern = {
   // Regex should have a single capture group.
@@ -76,11 +77,10 @@ export function EmbedModal(props: {
         <label htmlFor="embed" className="text-fg-muted block text-small font-medium">
           Embed a Youtube video
         </label>
-        <input
+        <Input
           type="text"
           name="embed"
           id="embed"
-          className="bg-surface border-line placeholder:text-fg-subtle focus:border-accent focus:ring-focus block w-full rounded-field sm:text-small"
           placeholder="e.g. https://www.youtube.com/watch?v=dQw4w9WgXcQ"
           value={input}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInput(e.target.value)}

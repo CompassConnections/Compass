@@ -6,6 +6,7 @@ import {useEffect} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {LoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {useDefinedSearchParams} from 'web/hooks/use-defined-search-params'
+import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 import {Row} from '../layout/row'
@@ -108,19 +109,30 @@ export function PaginationArrow(props: {
   nextOrPrev: 'next' | 'prev'
 }) {
   const {onClick, disabled, nextOrPrev} = props
+  const t = useT()
   return (
-    <div
+    // A real button, so the keyboard reaches it and `disabled` means something. It was a `div` with a
+    // click handler, and its disabled colour was `fg-inverse`: white in both themes, so the dead arrow
+    // vanished in light and was the brightest thing in the paginator in dark.
+    <button
+      type="button"
       onClick={onClick}
+      disabled={disabled}
+      aria-label={
+        nextOrPrev === 'prev'
+          ? t('pagination.previous', 'Previous page')
+          : t('pagination.next', 'Next page')
+      }
       className={cn(
         'select-none rounded-field transition-colors',
         disabled
-          ? 'text-fg-inverse pointer-events-none'
-          : 'hover:bg-surface text-accent-fg cursor-pointer',
+          ? 'text-fg-subtle cursor-default opacity-50'
+          : 'hover:bg-surface text-fg cursor-pointer',
       )}
     >
-      {nextOrPrev === 'prev' && <ChevronLeftIcon className="size-icon-lg" />}
-      {nextOrPrev === 'next' && <ChevronRightIcon className="size-icon-lg" />}
-    </div>
+      {nextOrPrev === 'prev' && <ChevronLeftIcon className="size-icon-lg" aria-hidden />}
+      {nextOrPrev === 'next' && <ChevronRightIcon className="size-icon-lg" aria-hidden />}
+    </button>
   )
 }
 
@@ -136,9 +148,11 @@ export function PageNumbers(props: {
   return (
     <button
       onClick={() => setPage(pageNumber)}
+      aria-current={page === pageNumber ? 'page' : undefined}
       className={cn(
         'select-none rounded-field px-2',
-        page === pageNumber ? 'bg-accent-soft text-accent-fg' : 'text-fg-muted hover:bg-surface',
+        // "Selected" is the ink colour. It was a gold tint, which in dark was nearly the page colour.
+        page === pageNumber ? 'bg-primary text-fg-on-primary' : 'text-fg-muted hover:bg-surface',
       )}
     >
       {pageNumber + 1}

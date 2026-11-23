@@ -83,8 +83,9 @@ classes. A light surface nested inside a band gets the light values back.
   shapes and colours will be switched there, once. A hand-rolled button or card is one more thing to find later.
 - **No native `<select>`.** Every dropdown is `Select` from `web/components/widgets/select.tsx`. The browser draws a
   native select's open list itself (system grey, blue highlight, its own font), and no styling reaches it. `Select`
-  takes `options`, `value` and `onChange(value)`, and has two sizes: `md` is a form field the height of `Input`, `sm`
-  is the pill for toolbars and beside a caption ("Order by:"). Its list is the `overlay` panel, like every menu.
+  takes `options`, `value` and `onChange(value)`, and has three sizes: `md` is a form field the height of `Input`, `sm`
+  is the pill for toolbars and beside a caption ("Order by:"), and `toolbar` is that pill at 48px for a toolbar that
+  holds a search bar (never `h-12` on a call site). Its list is the `overlay` panel, like every menu.
 - **No new `dark:` overrides for colour.** Pick the token that already flips with the theme.
 - **No new colours.** For buttons, use the `primary`, `secondary`, `ghost`, `danger`, `danger-outline` and `accent`
   variants. The ones marked legacy in `button.tsx` (`green`, `gray`, `blue`, …) are being removed.
@@ -194,6 +195,9 @@ tell.
   The accent is not a hover colour for fields: gold on hover followed by navy on focus is two unrelated colours
   for two stages of one gesture.
 
+  **The same goes for choice pills.** An unselected pill's hover darkens its edge to `fg-subtle` and its label to
+  `fg`: a step towards the filled, selected pill, not gold on the way to navy.
+
 - **Rules the profile form settled** (it is the longest form in the app, so it is the reference for any other):
   - **On a `primary` fill, the label or icon is `fg-on-primary`.** Never `fg-inverse`: that is the text colour
     for a dark band, and in the dark theme the primary fill is white, so the two are the same colour. The same
@@ -235,6 +239,9 @@ tell.
   same button becomes `secondary` "Cancel", and the form stays mounted so a draft survives closing it.
 - **Sorting sits with filtering.** An "Order by" control goes at the end of the filter row, not beside the page
   title, which is where the primary action goes.
+- **A numeric range is two typed numbers over a two-thumb slider** (`AgeRangeField`), each driving the other: the
+  slider for a rough answer, typing for an exact one. Not a pair of long dropdowns. A bound left at the end of the
+  scale is "no limit": it is stored as nothing, and its input is empty with the bound as placeholder.
 - **A one-of-a-few choice is a row of pills** (`pill.ts`, `ChoicesToggleGroup`), the same object as the
   multi-choice pills. Not a segmented track: two selection languages on one form is one too many.
 - **Tooltips are `rounded-field`, not pills.** They wrap to several lines.
@@ -303,7 +310,7 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
 - Error states say what happened and how to fix it — never vague, never apologetic filler ("Oops! Something went
   wrong").
 - Empty states are an invitation to act, not just a blank space or a mascot illustration.
-- **"Compatible" is too clinical for how we talk about people.** It sounds like a lab result. Say what it
+- "Compatible" is too clinical for how we talk about people. It sounds like a lab result. Say what it
   means for the reader: "people who fit you", "like-minded", "with shared values", "who see things the way you
   do". The same goes for "compatibility" as a label on a person or a list ("Compatible", "Incompatible",
   "Sort by compatibility"). The score itself may keep its name where it is the thing being explained (the

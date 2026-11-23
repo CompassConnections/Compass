@@ -9,13 +9,13 @@ export const hasShipped = (
 ) => {
   return Boolean(
     currentUser &&
-      target1Id &&
-      target2Id &&
-      ships.some(
-        ({creator_id, target1_id, target2_id}) =>
-          creator_id === currentUser.id &&
-          ((target1_id === target1Id && target2_id === target2Id) ||
-            (target1_id === target2Id && target2_id === target1Id)),
-      ),
+    target1Id &&
+    target2Id &&
+    ships.some(
+      ({creator_id, target1_id, target2_id}) =>
+        creator_id === currentUser.id &&
+        ((target1_id === target1Id && target2_id === target2Id) ||
+          (target1_id === target2Id && target2_id === target1Id)),
+    ),
   )
 }

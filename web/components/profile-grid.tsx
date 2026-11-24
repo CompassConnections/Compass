@@ -1,3 +1,4 @@
+import {BookmarkIcon, EnvelopeIcon, EyeSlashIcon} from '@heroicons/react/24/outline'
 import {JSONContent} from '@tiptap/core'
 import {INVERTED_DIET_CHOICES, INVERTED_LANGUAGE_CHOICES} from 'common/choices'
 import {drinksFrequency} from 'common/drinks'
@@ -9,6 +10,7 @@ import {isFullyBanned} from 'common/moderation/ban'
 import {CompatibilityScore} from 'common/profiles/compatibility-score'
 import {Profile} from 'common/profiles/profile'
 import {CardSize, DisplayOptions, GridLayout} from 'common/profiles-rendering'
+import {removeNullOrUndefinedProps} from 'common/util/object'
 import {parseJsonContentToText} from 'common/util/parse'
 import {clamp, difference, pick} from 'lodash'
 import {
@@ -22,11 +24,13 @@ import {
   SearchX,
   Sparkles,
   Wine,
+  X,
 } from 'lucide-react'
 import Link from 'next/link'
 import React, {useMemo, useRef, useState} from 'react'
 import {PiMagnifyingGlassBold} from 'react-icons/pi'
 import {Button, compactIconButton} from 'web/components/buttons/button'
+import {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {LocationFilterProps} from 'web/components/filters/location-filter'
 import GenderIcon from 'web/components/gender-icon'
 import {IconWithInfo} from 'web/components/icons'
@@ -40,6 +44,7 @@ import {GetNotifiedButton} from 'web/components/searches/get-notified-button'
 import {CompatibilityRing} from 'web/components/widgets/compatible-badge'
 import {DonorBadge} from 'web/components/widgets/donor-badge'
 import HideProfileButton from 'web/components/widgets/hide-profile-button'
+import {PressMenu} from 'web/components/widgets/press-menu'
 import {StarButton} from 'web/components/widgets/star-button'
 import {LoadMoreUntilNotVisible} from 'web/components/widgets/visibility-observer'
 import {BookmarkedSearchesType} from 'web/hooks/use-bookmarked-searches'
@@ -121,8 +126,24 @@ const CORE_FILTER_KEYS: (keyof FilterFields)[] = [
   'wants_kids_range_min',
   'wants_kids_range_max',
   'languages',
+  // Diet is one of them too: for someone who filters on it, it is a condition of the search, not a
+  // nicety to drop, so the empty state does not suggest removing it.
+  'diet',
+  // And whether someone has children: like diet, a condition for the people who set it.
+  'has_kids',
   'twoWay',
   'orderBy',
+]
+
+/** Below this many results, the end-of-list message also offers the filters to remove. */
+const FEW_RESULTS = 10
+
+const BIG5_TRAITS = [
+  'openness',
+  'conscientiousness',
+  'extraversion',
+  'agreeableness',
+  'neuroticism',
 ]
 
 const CARD_SIZE_CONFIG: Record<CardSize, CardSizeConfig> = {
@@ -305,6 +326,8 @@ export const ProfileGrid = (props: {
   refreshBookmarkedSearches: () => void
   editingSavedSearchId?: number
   onSavedSearch?: () => void
+  /** Lets the empty state remove the filters it suggests dropping. Without it they are only listed. */
+  updateFilter?: (newState: Partial<FilterFields>) => void
 }) => {
   const {
     profiles,
@@ -325,6 +348,7 @@ export const ProfileGrid = (props: {
     refreshBookmarkedSearches,
     editingSavedSearchId,
     onSavedSearch,
+    updateFilter,
   } = props
 
   const {cardSize, gridLayout, autoScroll} = displayOptions ?? {}
@@ -364,6 +388,42 @@ export const ProfileGrid = (props: {
     return difference(searchSummary, coreSummary)
   }, [searchSummary, filters, locationFilterProps, choicesIdsToLabels, measurementSystem, t])
   const coreSummary = difference(searchSummary, relaxableSummary)
+
+  // Which filter keys each of those entries stands for, so that pressing one removes it. The
+  // summary is text; this formats each refinement on its own and matches the text back. The Big
+  // Five traits and the drinks range are two keys (a min and a max) behind one entry each.
+  const relaxableKeys = useMemo(() => {
+    const known = removeNullOrUndefinedProps({...filters}) as Record<string, unknown>
+    const groups: string[][] = [
+      ...BIG5_TRAITS.map((trait) => [`big5_${trait}_min`, `big5_${trait}_max`]),
+      ['drinks_min', 'drinks_max'],
+    ]
+    const grouped = new Set(groups.flat())
+    for (const key of Object.keys(known)) {
+      if (grouped.has(key) || CORE_FILTER_KEYS.includes(key as keyof FilterFields)) continue
+      groups.push([key])
+    }
+    const byLabel: Record<string, string[]> = {}
+    for (const keys of groups) {
+      const subset = pick(known, keys)
+      if (Object.keys(subset).length === 0) continue
+      const labels =
+        formatFilters(
+          subset as Partial<FilterFields>,
+          null,
+          choicesIdsToLabels,
+          measurementSystem,
+          t,
+        ) ?? []
+      if (labels.length === 1) byLabel[labels[0]] = Object.keys(subset)
+    }
+    return byLabel
+  }, [filters, choicesIdsToLabels, measurementSystem, t])
+  const removeFilters = (keys: string[]) =>
+    updateFilter?.(Object.fromEntries(keys.map((key) => [key, undefined])))
+  const removableKeys = relaxableSummary.flatMap((entry) => relaxableKeys[entry] ?? [])
+  // Every one of them is listed. Only the first eight were, with the rest behind "Show all": Martin
+  // wanted the whole set in view, since each is something to press.
   const isRadiusNarrow =
     !!locationFilterProps?.location && locationFilterProps.radius < NARROW_RADIUS_MILES
   // Shown both when nothing matched and at the end of the results.
@@ -379,6 +439,65 @@ export const ProfileGrid = (props: {
     )
 
   const other_profiles = profiles.filter((profile) => profile.user_id !== user?.id)
+
+  // The filters worth dropping, as chips that drop them, with one button for all of them. Shown in
+  // the empty state and, when a search found only a handful of people, under the last card.
+  const relaxableFilters = (removeAllColor: 'primary' | 'secondary', removeAllSize: 'sm' | 'lg') =>
+    relaxableSummary.length > 0 && (
+      // `max-w-3xl`, wider than the sentences above (`max-w-md`): with every filter listed,
+      // the narrow column stacked them one or two to a line, a dozen rows deep.
+      <Col
+        // `w-full` with the cap: sized by its content, the column grew past a 360px screen and a long
+        // chip ("Psychedelics: Never, not interested, ...") ran off both edges. Now a chip is held
+        // to the screen's width and its text is cut with an ellipsis.
+        className="mt-2 w-full max-w-3xl items-center gap-2.5"
+      >
+        <div className="text-small text-fg-muted">
+          {t('profile_grid.try_removing', 'Try removing')}
+        </div>
+        <Row className="w-full flex-wrap justify-center gap-2">
+          {relaxableSummary.map((entry) => {
+            const keys = relaxableKeys[entry]
+            // The same pill as a chosen filter in the filters panel: hairline, ink label, X.
+            const chip =
+              'inline-flex min-h-9 max-w-full items-center gap-1 rounded-full border border-line bg-surface pl-3.5 text-small text-fg'
+            return updateFilter && keys ? (
+              <button
+                key={entry}
+                type="button"
+                onClick={() => removeFilters(keys)}
+                aria-label={t('filter.remove', 'Remove filter: {label}', {label: entry})}
+                className={cn(
+                  chip,
+                  'hover:border-fg-subtle hover:bg-surface-sunken pr-2.5 transition-colors',
+                )}
+                data-testid="empty-state-remove-filter"
+              >
+                <span className="truncate">{entry}</span>
+                <X className="size-icon-xs text-fg-muted shrink-0" aria-hidden />
+              </button>
+            ) : (
+              <span key={entry} className={cn(chip, 'pr-3.5')}>
+                <span className="truncate">{entry}</span>
+              </span>
+            )
+          })}
+        </Row>
+        {updateFilter && removableKeys.length > 0 && relaxableSummary.length > 1 && (
+          <Button
+            color={removeAllColor}
+            size={removeAllSize}
+            className="mt-2"
+            onClick={() => removeFilters(removableKeys)}
+            data-testid="empty-state-remove-all"
+          >
+            {t('profile_grid.remove_all_extra', 'Remove all {count} extra filters', {
+              count: relaxableSummary.length,
+            })}
+          </Button>
+        )}
+      </Col>
+    )
 
   // Masonry: cards are only as tall as their content, so a sparse profile stays short instead of
   // padding itself out with empty space. Round-robin (rather than CSS `columns`, which fills the
@@ -420,7 +539,8 @@ export const ProfileGrid = (props: {
         <div
           ref={gridRef}
           className={cn(
-            'grid auto-rows-fr items-stretch gap-4 py-4',
+            // `group/grid`: lets a card fade while another one's press menu is open (`ProfilePreview`).
+            'group/grid grid auto-rows-fr items-stretch gap-4 py-4',
             isReloading && 'animate-pulse opacity-80',
           )}
           style={{gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`}}
@@ -430,7 +550,10 @@ export const ProfileGrid = (props: {
       ) : (
         <div
           ref={gridRef}
-          className={cn('flex items-start gap-4 py-4', isReloading && 'animate-pulse opacity-80')}
+          className={cn(
+            'group/grid flex items-start gap-4 py-4',
+            isReloading && 'animate-pulse opacity-80',
+          )}
         >
           {columns.map((column, columnIndex) => (
             <Col key={columnIndex} className="min-w-0 flex-1 gap-4">
@@ -466,7 +589,9 @@ export const ProfileGrid = (props: {
           </Row>
         )}
 
-      {reachedEnd && !isLoadingMore && !isReloading && other_profiles.length > 0 && (
+      {/* Not hidden while the search reruns, for the same reason as the empty state below: pressing
+          one of its chips reruns the search, and the block blinked out and back. */}
+      {reachedEnd && !isLoadingMore && other_profiles.length > 0 && (
         <Col
           className="items-center gap-2 border-t border-line px-4 pb-12 pt-8 text-center"
           data-testid="people-grid-end"
@@ -482,6 +607,10 @@ export const ProfileGrid = (props: {
               'Loosen a filter to see more people, or get notified when someone new matches.',
             )}
           </p>
+          {/* A search that found fewer than ten people is nearly the empty state, so it gets the same
+              way out: the extra filters, each one press from being dropped. A longer list has
+              shown plenty, and the sentence above is enough. */}
+          {other_profiles.length < FEW_RESULTS && relaxableFilters('secondary', 'sm')}
           <GetNotifiedButton
             filters={filters}
             locationFilterProps={locationFilterProps}
@@ -501,13 +630,26 @@ export const ProfileGrid = (props: {
           <AccountOnHoldNotice reason={user.banReason} className="max-w-xl" />
         </Col>
       ) : (
+        // Not hidden while the search reruns (`isReloading`): pressing a chip below reruns it, and
+        // taking the whole block away until the answer came back showed a blank page for a moment
+        // and then the same block again, one chip shorter. It stays put; the chips come from the
+        // filters, so the one pressed is gone at once, and cards replace the block if any are found.
         !isLoadingMore &&
-        !isReloading &&
         other_profiles.length === 0 && (
-          <Col className="items-center gap-3 py-16 px-4 text-center">
-            <div className="rounded-full bg-surface-sunken p-4">
-              <SearchX className="size-icon-lg text-fg-subtle" />
-            </div>
+          // The empty state is something to act on, not a report. What changed:
+          //  - the filters it suggests dropping are buttons that drop them, with one button for all of
+          //    them. They were a wall of gold dashed chips that looked pressable and were not;
+          //  - all of them are listed (a cap of eight with "Show all" was tried and dropped);
+          //  - the labels are sentence case in the help colour, not tracked-out capitals;
+          //  - the icon stands bare, without a tinted disc behind it;
+          //  - the rest of the search is one quiet line of text, not a second set of chips.
+          <Col
+            // 8px above on a phone, 64px from `sm`: with 64px the block started a third of the way
+            // down a small screen, under a toolbar that already separates it from the search.
+            className="items-center gap-3 px-4 pb-6 pt-2 text-center sm:py-16"
+            aria-busy={isReloading}
+          >
+            <SearchX className="size-icon-lg text-fg-subtle" aria-hidden />
             <p className="text-lead font-medium text-fg">
               {t('profile_grid.no_profiles', 'No profiles found')}
             </p>
@@ -523,41 +665,15 @@ export const ProfileGrid = (props: {
                   )}
             </p>
             {isRadiusNarrow && <p className="max-w-md text-fg-muted">{relaxRadiusHint}</p>}
-            {relaxableSummary.length > 0 && (
-              <Col className="mt-1 max-w-md gap-2 items-center">
-                <div className="text-caption uppercase tracking-wide text-fg-subtle">
-                  {t('profile_grid.try_removing', 'Try removing')}
-                </div>
-                <Row className="flex-wrap justify-center gap-1.5">
-                  {relaxableSummary.map((entry) => (
-                    <span
-                      key={entry}
-                      className="rounded-full border border-dashed border-accent bg-accent-soft px-2.5 py-1 text-caption text-accent-fg"
-                    >
-                      {entry}
-                    </span>
-                  ))}
-                </Row>
-              </Col>
-            )}
+            {relaxableFilters('primary', 'lg')}
             {coreSummary.length > 0 && (
-              <Col className="mt-1 max-w-md gap-2 items-center">
-                <div className="text-caption uppercase tracking-wide text-fg-subtle">
-                  {relaxableSummary.length > 0
-                    ? t('profile_grid.rest_of_search', 'Rest of your search')
-                    : t('profile_grid.searched_for', 'Your search')}
-                </div>
-                <Row className="flex-wrap justify-center gap-1.5">
-                  {coreSummary.map((entry) => (
-                    <span
-                      key={entry}
-                      className="rounded-full border border-line bg-surface px-2.5 py-1 text-caption text-fg-muted"
-                    >
-                      {entry}
-                    </span>
-                  ))}
-                </Row>
-              </Col>
+              <p className="mt-2 max-w-md text-small text-fg-muted">
+                {relaxableSummary.length > 0
+                  ? t('profile_grid.rest_of_search', 'Rest of your search')
+                  : t('profile_grid.searched_for', 'Your search')}
+                {': '}
+                <span className="text-fg">{coreSummary.join(', ')}</span>
+              </p>
             )}
             <GetNotifiedButton
               filters={filters}
@@ -566,7 +682,13 @@ export const ProfileGrid = (props: {
               refreshBookmarkedSearches={refreshBookmarkedSearches}
               editingSavedSearchId={editingSavedSearchId}
               onSaved={onSavedSearch}
-              color="primary"
+              // One filled button per screen: when "Remove all extra filters" is above, that is the
+              // step most likely to find someone, and this one is the outline beside it.
+              color={
+                updateFilter && removableKeys.length > 0 && relaxableSummary.length > 1
+                  ? 'secondary'
+                  : 'primary'
+              }
               size="lg"
               className="mt-1"
             />
@@ -727,21 +849,76 @@ export function ProfilePreview(props: {
 
   const config = CARD_SIZE_CONFIG[cardSize ?? 'medium']
 
+  // Opening a profile, in three quiet steps instead of the old shrink to 94%, dimmed text and 4px
+  // gold arc circling the border (three signals for one fact, and the arc half-drawn looked like a
+  // broken border):
+  //   `isPressed`  the finger or button is down: the card gives by a hair, and lets go on release.
+  //   `isLoading`  the tap has been taken and the profile is on its way: nothing changes yet.
+  //   `showRing`   it is still on its way 300ms later: a thin line runs along the card's top edge
+  //                and the other cards step back. A profile that opens at once shows none of it.
+  // (`showRing` keeps its name from the ring it used to mean.)
+  const [isPressed, setIsPressed] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [showRing, setShowRing] = useState(false)
   const ringTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const pointerStartRef = useRef<{x: number; y: number} | null>(null)
 
   // Touch has no hover, so the actions can't hide behind one — a press and hold reveals them.
+  // It opens a menu at the finger, as a hold on a chat message does (`PressMenu`). It used to show
+  // the three buttons in the card's header, which on a phone cut the name down to "Rafae…".
   const {
     containerRef: cardRef,
     revealed: showActions,
+    setRevealed: setShowActions,
     longPressedRef,
     start: startLongPress,
     move: moveLongPress,
     cancel: clearLongPress,
     handlers: longPressHandlers,
   } = useLongPressReveal<HTMLDivElement>()
+
+  /** Where the pointer last went down, in viewport coordinates: the press menu opens there. */
+  const pressPointRef = useRef({x: 0, y: 0})
+  /** The row of hide, save and message buttons: the press menu's items act through them. */
+  const actionsRef = useRef<HTMLDivElement>(null)
+  // Each item clicks the card's own button, which stays mounted on a phone though it is not drawn.
+  // The buttons own what these actions do (the save request and its rollback, the hide and its
+  // undo, the whole message composer); a second copy of that here would drift from them.
+  const clickAction = (testId: string) => () => {
+    const el = actionsRef.current?.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+    ;(el?.matches('button') ? el : el?.querySelector<HTMLElement>('button'))?.click()
+  }
+  const pressMenuItems: DropdownItem[] = [
+    ...(onHide
+      ? [
+          {
+            name: t('profile_grid.menu_hide', 'Hide from my search'),
+            icon: <EyeSlashIcon className="size-icon-sm" aria-hidden />,
+            onClick: clickAction('hide-profile-button'),
+          },
+        ]
+      : []),
+    ...(hasStar !== undefined
+      ? [
+          {
+            name: hasStar
+              ? t('star_button.unsave', 'Unsave profile')
+              : t('star_button.save', 'Save profile'),
+            icon: <BookmarkIcon className="size-icon-sm" aria-hidden />,
+            onClick: clickAction('star-profile-button'),
+          },
+        ]
+      : []),
+    ...(user
+      ? [
+          {
+            name: t('send_message.button_label', 'Message'),
+            icon: <EnvelopeIcon className="size-icon-sm" aria-hidden />,
+            onClick: clickAction('message-profile-button'),
+          },
+        ]
+      : []),
+  ]
 
   const headline = showHeadline !== false ? profile.headline?.trim() : undefined
   const bioText = useMemo(() => {
@@ -779,6 +956,11 @@ export function ProfilePreview(props: {
       return
     }
     pointerStartRef.current = {x: e.clientX, y: e.clientY}
+    pressPointRef.current = {x: e.clientX, y: e.clientY}
+    // A press on the card while its menu is open puts the menu away, like a press anywhere else
+    // (the hook only handles presses outside the card). Holding again reopens it at the new spot.
+    if (showActions) setShowActions(false)
+    setIsPressed(true)
 
     startLongPress(e)
   }
@@ -786,10 +968,24 @@ export function ProfilePreview(props: {
   // A press that turns into a scroll is not a hold.
   const handlePointerMove = (e: React.PointerEvent) => {
     moveLongPress(e)
+    // Nor a press: let the card go as soon as the finger is scrolling the page.
+    const start = pointerStartRef.current
+    if (
+      isPressed &&
+      start &&
+      (Math.abs(e.clientX - start.x) > 10 || Math.abs(e.clientY - start.y) > 10)
+    )
+      setIsPressed(false)
+  }
+
+  const handlePointerCancel = () => {
+    clearLongPress()
+    setIsPressed(false)
   }
 
   const handlePointerUp = (e: React.PointerEvent) => {
     clearLongPress()
+    setIsPressed(false)
 
     // The hold already did something — don't also navigate or run the press feedback.
     if (longPressedRef.current) {
@@ -817,7 +1013,7 @@ export function ProfilePreview(props: {
         setIsLoading(true)
         ringTimeoutRef.current = setTimeout(() => {
           setShowRing(true)
-        }, 500)
+        }, 300)
       }
     }
     pointerStartRef.current = null
@@ -934,24 +1130,37 @@ export function ProfilePreview(props: {
       className={cn(
         'relative overflow-hidden rounded-card bg-surface',
         fillHeight && 'h-full',
-        isLoading && 'scale-[0.94] transition-transform duration-80 ease-out',
-        !isLoading && 'transition-transform duration-120 ease-in',
+        // The press: 98.5%, enough to feel like a button going down and too little to move the
+        // text against its neighbours. It was 94%, held for as long as the profile took to load.
+        isPressed && !showActions && 'scale-[0.985] transition-transform duration-80 ease-out',
+        !isPressed && 'transition-transform duration-120 ease-in',
+        // While one card's press menu is open, the others step back: they fade to 40% and the held
+        // card stays as it is, which puts it in front without moving it. (It first grew and took a
+        // shadow instead; Martin preferred dimming the rest.) The fade eases over `--duration-fast`,
+        // and with reduced motion it switches without easing.
+        // The same when a profile is taking a moment to open (`showRing`): that card stays, the rest fade.
+        'motion-safe:transition-[transform,opacity] motion-safe:duration-(--duration-fast)',
+        !showActions && 'group-has-[[data-press-open]]/grid:opacity-40',
+        !showRing && 'group-has-[[data-opening]]/grid:opacity-40',
       )}
       data-testid="people-profile-results"
+      data-press-open={showActions || undefined}
+      data-opening={(isLoading && showRing) || undefined}
     >
       <Link
         href={`/${user.username}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerCancel={clearLongPress}
+        onPointerCancel={handlePointerCancel}
         onClick={handleClick}
         onContextMenu={handleContextMenu}
         className={cn(
           'relative overflow-hidden rounded-card bg-surface person-card',
           // Stops the hold from turning into a text selection / iOS link callout.
           'select-none [-webkit-touch-callout:none]',
-          !showRing && 'border border-line',
+          // Always: the border used to come off to make room for the ring that circled the card.
+          'border border-line',
           'transition-all duration-120 ease-in',
           'hover:border-line ',
           'relative z-10 cursor-pointer group block rounded-card overflow-hidden bg-transparent h-full',
@@ -959,15 +1168,13 @@ export function ProfilePreview(props: {
         )}
       >
         {/* Phase 1: Dim overlay */}
-        {isLoading && (
-          <div className="absolute inset-0 bg-page/32 rounded-card z-20 pointer-events-none" />
-        )}
+        {/* Gone, with the 50% opacity on the content below: washed out, the name and bio of the
+            card just tapped read as disabled, which is the opposite of "this one is opening". */}
         <Col
           className={cn(
             'relative w-full rounded-card transition-opacity duration-75',
             config.padding,
             config.gap,
-            isLoading && 'opacity-50',
           )}
         >
           <Row className="items-start gap-3">
@@ -1017,11 +1224,24 @@ export function ProfilePreview(props: {
             {/* The score owns the top-right corner; the actions slot in to its left (with a wider
                 gap than sits between the actions themselves). With no score the actions take the
                 corner themselves. */}
-            <Row className="relative shrink-0 items-center gap-2.5">
+            {/* `self-stretch` with no score: the row then holds nothing in the flow, so it was a
+                zero-height box at the top of the header and the actions, centred on it, hung from
+                the card's top edge. Stretched, it is as tall as the avatar and they centre beside the
+                name, as they do next to a score. */}
+            <Row
+              className={cn(
+                'relative shrink-0 items-center gap-2.5',
+                !compatibilityScore && 'self-stretch',
+              )}
+            >
               {/* Hidden until asked for: hover on desktop, a press and hold on touch. They stay
                   clickable while invisible on desktop only — hovering is what uncovers them there,
                   whereas on touch an invisible button is just a trap in the corner of the card. */}
+              {/* On touch the hold no longer draws this row at all: it opens the press menu below,
+                  whose items click these buttons. So the row is shown on hover from `lg` up and
+                  nowhere else. */}
               <Row
+                ref={actionsRef}
                 className={cn(
                   'items-center gap-1 transition-opacity',
                   // From `lg` the row floats over the end of the name instead of sitting beside it:
@@ -1029,17 +1249,17 @@ export function ProfilePreview(props: {
                   // names were cut ("Marcus Ade…") beside an empty gap. The card-coloured backing
                   // covers the name's tail while the buttons are shown.
                   'lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:bg-surface lg:pl-2',
+                  // The backing fades in over 24px instead of starting at a hard edge, which cut
+                  // whatever it landed on in half: "Rafael Mendes 3" and a sliver of the 6.
+                  'lg:before:absolute lg:before:inset-y-0 lg:before:right-full lg:before:w-6',
+                  'lg:before:bg-linear-to-r lg:before:from-transparent lg:before:to-surface',
                   compatibilityScore ? 'lg:right-full lg:mr-2.5' : 'lg:right-0',
-                  showActions
-                    ? 'opacity-100'
-                    : [
-                        // Out of the flow below `lg`, not only invisible: the three buttons kept
-                        // their 90px while hidden, and on a phone the name beside them was cut to
-                        // one word next to an empty gap.
-                        'max-lg:hidden',
-                        'opacity-0 pointer-events-none lg:pointer-events-auto',
-                        'lg:group-hover:opacity-100 lg:group-focus-within:opacity-100',
-                      ],
+                  // Out of the flow below `lg`, not only invisible: the three buttons kept
+                  // their 90px while hidden, and on a phone the name beside them was cut to
+                  // one word next to an empty gap.
+                  'max-lg:hidden',
+                  'opacity-0 pointer-events-none lg:pointer-events-auto',
+                  'lg:group-hover:opacity-100 lg:group-focus-within:opacity-100',
                 )}
               >
                 {onHide && (
@@ -1056,7 +1276,7 @@ export function ProfilePreview(props: {
                     isStarred={hasStar}
                     refresh={refreshStars}
                     size={'size-icon-sm'}
-                    className={cn(compactIconButton, 'hover:border-accent hover:bg-accent-soft')}
+                    className={compactIconButton}
                   />
                 )}
                 {user && (
@@ -1092,25 +1312,31 @@ export function ProfilePreview(props: {
         </Col>
       </Link>
 
+      {/* Outside the link: its taps must not count as presses on the card. */}
+      <PressMenu
+        open={showActions}
+        onClose={() => setShowActions(false)}
+        point={pressPointRef.current}
+        items={pressMenuItems}
+        className="w-56"
+        testId="profile-card-press-menu"
+      />
+
       {/* Phase 2: Animated ring - appears after 200ms */}
+      {/* Now a line, after 300ms: 2px along the card's top edge in the ink colour, a third of the
+          width, sliding left to right (`card-opening` in globals.css). One moving element, as the
+          guidelines ask of anything that waits. With reduced motion it is a still line. */}
       {isLoading && showRing && (
         <div
-          className="absolute inset-0 z-20 pointer-events-none rounded-card overflow-hidden"
-          style={{
-            padding: '4px',
-            WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-            WebkitMaskComposite: 'xor',
-            maskComposite: 'exclude',
-          }}
+          // `inset-x-6`: clear of the rounded corners, where the line bent and looked thicker.
+          // `bg-fg/15`: a faint track the whole width, so there is a line to see at every moment. The
+          // bar alone spent the ends of each pass off the edge, and on a quick look (or in a
+          // screenshot) the card showed nothing at all.
+          className="bg-fg/15 pointer-events-none absolute inset-x-6 top-0 z-20 h-0.5 overflow-hidden"
+          role="progressbar"
+          aria-label={t('profile_grid.opening', 'Opening profile')}
         >
-          <div
-            className="absolute inset-[-200%] animate-spin"
-            style={{
-              background:
-                'conic-gradient(from 0deg, var(--color-surface), var(--color-surface), var(--color-accent))',
-              animationDuration: '1s',
-            }}
-          />
+          <div className="card-opening-bar bg-fg h-full w-1/3" />
         </div>
       )}
     </div>

@@ -140,7 +140,17 @@ export function PageBase(props: {
         <main
           id="main-content"
           tabIndex={-1}
-          className={cn('flex flex-1 flex-col lg:mt-6 xl:px-2', colStart, colSpan, restClassName)}
+          className={cn(
+            'flex flex-1 flex-col lg:mt-6 xl:px-2',
+            // At least one screen tall, so the footer starts below the fold: on a page with a few
+            // lines of content (blog, leaderboard, members, notifications, contact) it used to rise
+            // into the first screen and fill two thirds of it. Not in the native apps, which have no
+            // footer: there it would only make a short page scroll past its end.
+            !hideFooter && 'min-h-screen in-[.native-app]:min-h-0',
+            colStart,
+            colSpan,
+            restClassName,
+          )}
         >
           {children}
         </main>

@@ -1,4 +1,3 @@
-import {CheckCircleIcon} from '@heroicons/react/24/outline'
 import {ChevronLeftIcon, ChevronRightIcon, PlusIcon, XMarkIcon} from '@heroicons/react/24/solid'
 import {buildArray} from 'common/util/array'
 import {uniq} from 'lodash'
@@ -6,7 +5,7 @@ import Image from 'next/image'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
 import {Col} from 'web/components/layout/col'
-import {fieldBox, fieldFocus, fieldHelp} from 'web/components/widgets/form-field'
+import {fieldBox, fieldFocus, fieldHelp, fieldText} from 'web/components/widgets/form-field'
 import {isVideo, uploadImage} from 'web/lib/firebase/storage'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -37,6 +36,7 @@ export const AddPhotosWidget = (props: {
   // The order shown is the order stored: the first photo is the profile picture, so `pinned_url` is
   // just a mirror of `urls[0]` rather than something the member picks separately.
   const urls = uniq(buildArray(pinned_url, photo_urls))
+  const isEmpty = urls.length === 0
 
   const commitOrder = (newUrls: string[]) => {
     setPhotoUrls(newUrls)
@@ -59,9 +59,10 @@ export const AddPhotosWidget = (props: {
     setDraggedIndex(index)
   }
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files
-    if (!files) return
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => uploadFiles(e.target.files)
+
+  const uploadFiles = async (files: FileList | null) => {
+    if (!files?.length || uploadingImages) return
     setUploadingImages(true)
     onUpload?.(true)
 
@@ -89,15 +90,9 @@ export const AddPhotosWidget = (props: {
   }
 
   return (
-    <Col className="gap-2">
-      <input
-        id="photo-upload"
-        type="file"
-        onChange={handleFileChange}
-        multiple // Allows multiple files to be selected
-        className={'hidden'}
-        disabled={uploadingImages}
-      />
+    // `w-full`: the form's field column is `items-start`, which shrank this to its content, so the
+    // two-column phone grid collapsed to the width of the "Add photos" caption.
+    <Col className="w-full gap-2">
       {/* Two to a row on a phone, where one fixed 200px tile per row left a third of the width empty
           and made six photos a 3,000px scroll. Each tile is then as wide as its column. From `sm`
           up the tiles are 200px and wrap. */}
@@ -108,10 +103,13 @@ export const AddPhotosWidget = (props: {
             <div
               key={url}
               className={cn(
-                'relative rounded-field border-2 p-2',
+                // No frame of its own: the photo sits straight on the card. A bordered, padded tile
+                // around a bordered textarea, inside the bordered card, was three nested outlines.
+                'relative flex flex-col gap-2 sm:w-50',
                 // The ink outline, the same "selected" edge as a chosen pill. It was green, the
                 // success colour, which says "this went well", not "this one is chosen".
-                isProfilePic ? 'border-line-strong' : 'border-line',
+                // Now the same edge on every tile: the check mark alone marks the profile picture.
+                // Now no edge at all: a "Profile picture" label names it instead.
                 draggedIndex === index && 'opacity-50',
               )}
               onDragOver={(e: React.DragEvent) => handleDragOver(e, index)}
@@ -122,7 +120,7 @@ export const AddPhotosWidget = (props: {
                   DOM order, so a control left outside this wrapper ends up *under* the image. They
                   are siblings of the draggable element, not children, so pressing one never starts
                   a drag. */}
-              <div className="relative">
+              <div className="relative overflow-hidden rounded-media">
                 {/* Only the media itself is the drag handle: making the whole card draggable would
                     swallow text selection inside the description textarea. */}
                 <div
@@ -158,59 +156,66 @@ export const AddPhotosWidget = (props: {
                   )}
                 </div>
 
+                {/* Named in words rather than a check mark, which was easy to miss and needed a
+                    sentence of help text to explain. Bottom-left, where the first photo has no
+                    "move earlier" arrow to collide with. */}
                 {isProfilePic && (
-                  <CheckCircleIcon
-                    className="bg-surface absolute left-1 top-1 size-icon-lg rounded-full text-fg shadow-sm"
-                    title={t('add_photos.profile_picture_badge', 'This is your profile picture')}
-                  />
+                  <span className="bg-surface/80 text-fg text-caption pointer-events-none absolute bottom-2 left-2 rounded-full px-2 py-0.5 font-medium backdrop-blur-xs">
+                    {t('add_photos.profile_picture_label', 'Profile picture')}
+                  </span>
                 )}
                 <OverlayButton
                   label={t('add_photos.remove_photo', 'Remove photo')}
-                  className="right-1 top-1"
+                  className="right-2 top-2"
                   onClick={() => commitOrder(urls.filter((u) => u !== url))}
                 >
-                  <XMarkIcon className="size-icon" />
+                  <XMarkIcon className="size-icon-sm" />
                 </OverlayButton>
 
                 {/* Drag-and-drop is mouse-only, so the same reordering is reachable by tap and by
                     keyboard through these two arrows. Ends are omitted rather than disabled — a
-                    greyed-out control floating over a photo is just noise. */}
+                    greyed-out control floating over a photo is just noise. In the bottom corners,
+                    not mid-height, where they sat on the subject's face. */}
                 {index > 0 && (
                   <OverlayButton
                     label={t('add_photos.move_earlier', 'Move photo earlier')}
-                    className="left-1 top-1/2 -translate-y-1/2"
+                    className="bottom-2 left-2"
                     onClick={() => moveTo(index, index - 1)}
                   >
-                    <ChevronLeftIcon className="size-icon" />
+                    <ChevronLeftIcon className="size-icon-sm" />
                   </OverlayButton>
                 )}
                 {index < urls.length - 1 && (
                   <OverlayButton
                     label={t('add_photos.move_later', 'Move photo later')}
-                    className="right-1 top-1/2 -translate-y-1/2"
+                    className="bottom-2 right-2"
                     onClick={() => moveTo(index, index + 1)}
                   >
-                    <ChevronRightIcon className="size-icon" />
+                    <ChevronRightIcon className="size-icon-sm" />
                   </OverlayButton>
                 )}
               </div>
 
               <textarea
                 aria-label={`description for image ${index}`}
-                placeholder={t('add_photos.add_description', 'Add description')}
+                placeholder={t('add_photos.add_caption', 'Add caption')}
                 value={image_descriptions?.[url] ?? ''}
                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
                   e.stopPropagation()
                   const v = e.target.value
                   setDescription(url, v)
                 }}
-                rows={3}
+                // One line that grows with the text (`field-sizing-content`; browsers without it keep
+                // one line and scroll). Three empty rows made the box nearly as tall as the photo.
+                rows={1}
                 // The shared field box, at the field text size: 16px also stops iOS zooming the page on focus.
                 // (It was smaller text because it captions a thumbnail, not a form row.)
                 className={cn(
                   fieldBox,
                   fieldFocus,
-                  'scrollbar-subtle text-body placeholder:text-fg-subtle mt-2 w-full resize-none sm:w-50 overflow-y-auto px-3 py-2',
+                  fieldText,
+                  // 48px for one line, the field height everywhere else in the form.
+                  'scrollbar-subtle field-sizing-content min-h-12 max-h-32 w-full resize-none overflow-y-auto px-4 py-2.5',
                 )}
               />
             </div>
@@ -218,48 +223,78 @@ export const AddPhotosWidget = (props: {
         })}
         {/* After the photos, not before them: the first tile is the profile picture, and new photos
             are appended, so the way to add one sits where the next one will land. */}
-        <div className="relative" data-testid="profile-upload-photo">
+        {/* With no photos yet it spans the row and says why, rather than being one small tile in
+            an empty grid. Files can be dropped on it as well as picked. */}
+        <div
+          className={cn('relative', isEmpty && 'col-span-2 sm:w-full')}
+          data-testid="profile-upload-photo"
+          onDragOver={(e: React.DragEvent) => {
+            if (!e.dataTransfer.types.includes('Files')) return
+            e.preventDefault()
+            e.dataTransfer.dropEffect = 'copy'
+          }}
+          onDrop={(e: React.DragEvent) => {
+            if (!e.dataTransfer.files.length) return
+            e.preventDefault()
+            uploadFiles(e.dataTransfer.files)
+          }}
+        >
           {/* Dashed and captioned, matching the empty states elsewhere. A flat grey rectangle with a
               64px plus in it read as a failed image rather than an invitation — and this is the most
               valuable field on the form. `text-fg-subtle` was also an off-palette literal that does not
               flip with the theme. */}
           <label
             className={cn(
-              'border-fg-subtle text-fg-muted hover:border-line-strong hover:text-fg flex aspect-square w-full cursor-pointer flex-col sm:size-50 items-center justify-center gap-2 rounded-field border border-dashed transition-colors',
+              'border-fg-subtle text-fg-muted hover:border-line-strong hover:text-fg flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-media border border-dashed transition-colors',
+              // As tall as the photo part of a tile, so the grid's top rows line up.
+              isEmpty ? 'px-6 py-10 text-center' : 'aspect-square sm:size-50',
+              // One solid 2px edge on focus: the dashes turn solid and a 1px ring sits on the border.
+              'has-focus-visible:border-focus has-focus-visible:border-solid has-focus-visible:ring-1 has-focus-visible:ring-focus',
               uploadingImages && 'opacity-50 cursor-not-allowed',
             )}
             htmlFor="photo-upload"
           >
+            {/* Inside the tile and `sr-only` rather than `hidden`: a `display: none` input cannot be
+                tabbed to, so the main action on the step was out of keyboard reach. The tile shows
+                its focus through `has-focus-visible`. */}
+            <input
+              id="photo-upload"
+              type="file"
+              onChange={handleFileChange}
+              multiple // Allows multiple files to be selected
+              className="sr-only"
+              disabled={uploadingImages}
+            />
             {uploadingImages ? (
               <div className="border-accent size-10 animate-spin rounded-full border-b-2" />
             ) : (
               <>
-                <PlusIcon className="size-8" />
-                <span className="text-small">{t('profile.optional.add_photos', 'Add photos')}</span>
+                <PlusIcon className="size-icon-lg" />
+                <span className={cn(isEmpty ? 'text-body text-fg font-medium' : 'text-small')}>
+                  {t('profile.optional.add_photos', 'Add photos')}
+                </span>
+                {isEmpty && (
+                  <span className="text-small">
+                    {t(
+                      'add_photos.empty_hint',
+                      'Your photos are the first thing members see. Choose them, or drop them here.',
+                    )}
+                  </span>
+                )}
               </>
             )}
           </label>
         </div>
       </div>
+      {/* One line. The label on the photo says which is the profile picture, and the arrows show
+          how to reorder, so neither needs a sentence here any more. */}
       {urls.length ? (
-        <Col className={cn(fieldHelp, 'gap-1')}>
-          <span>
-            {t('add_photos.profile_picture_hint', 'The highlighted image is your profile picture')}
-            {'. '}
-            {t(
-              'add_photos.profile_picture_center_face_hint',
-              'Make sure your face is centered in it, since it appears on your profile card',
-            )}
-          </span>
-          {urls.length > 1 && (
-            <span>
-              {t(
-                'add_photos.reorder_hint',
-                'Drag a photo, or use the arrows on it, to reorder them. The first one is your profile picture.',
-              )}
-            </span>
+        <p className={fieldHelp}>
+          {t(
+            'add_photos.first_photo_hint',
+            'Center your face in the first photo: it is shown on your profile card.',
           )}
-        </Col>
+        </p>
       ) : null}
     </Col>
   )
@@ -282,7 +317,11 @@ const OverlayButton = (props: {
       className={cn(
         // Translucent canvas rather than a solid chip: the photo stays readable underneath, and
         // the blur keeps the icon legible over a busy one either way.
-        'bg-surface/70 text-fg hover:bg-surface absolute rounded-full p-1 shadow-sm backdrop-blur-xs transition-colors',
+        // `p-1.5` makes it 28px, the compact control height.
+        'bg-surface/70 text-fg hover:bg-surface absolute rounded-full p-1.5 backdrop-blur-xs transition-colors',
+        // The disc inverts on focus (the primary fill), so the state shows over any photo, not only where the
+        // ring happens to contrast with the picture behind it.
+        'focus-visible:bg-primary focus-visible:text-fg-on-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
         className,
       )}
     >

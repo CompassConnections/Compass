@@ -408,6 +408,10 @@ function AnswerCompatibilityQuestionModal(props: {
       // The answer screen is two aligned columns now (your answer / what you'd accept), which want
       // more room than the default `md` panel gave them.
       size="lg"
+      // The intro and "done" screens are short, so they are a compact dialog: as tall as their
+      // content and centred at every width. The questions keep the full-height bottom sheet on a
+      // phone, where the panel staying put from one question to the next matters more.
+      compact={showOnboarding || showCoreDone}
       onClose={() => {
         refreshCompatibilityAll()
         setQuestionIndex(0)

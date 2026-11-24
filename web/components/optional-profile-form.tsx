@@ -71,6 +71,7 @@ import {
   fieldWidth,
 } from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
+import {PlaceholderSizedTextarea} from 'web/components/widgets/placeholder-sized-textarea'
 import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {Slider} from 'web/components/widgets/slider'
 import {overlay} from 'web/components/widgets/surface'
@@ -1018,16 +1019,19 @@ export const OptionalProfileUserForm = (props: {
                 "2-3 sentences that describe you and what you are looking for (max 250 characters). You'll be able to create a long document later in the profile bio.",
               )}
             </label>
-            <Textarea
+            <PlaceholderSizedTextarea
               // The anchor the "Add a headline" link on the profile page lands on (see the effect
               // near the top of this component). A fixed id, because section ids are built from
               // translated titles.
               id="profile-headline"
               data-testid="headline"
+              // At least as tall as its placeholder at the current width (two lines on a desktop, five
+              // on a phone), so it does not shrink on the first keystroke. `min-h-12` lets the
+              // measured height go below the shared three-line floor.
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                 setProfile('headline', e.target.value)
               }
-              className={fieldTextareaAuto}
+              className={cn(fieldTextareaAuto, 'min-h-12')}
               value={profile['headline'] ?? undefined}
               maxLength={250}
               // An example in the voice of the people Compass is for (curious, evidence-minded, here
@@ -1051,7 +1055,7 @@ export const OptionalProfileUserForm = (props: {
               line, and an input scrolls them sideways out of sight. Two rows there from the start,
               one on wider screens, and it grows if the list runs longer. Enter is swallowed, since
               the keywords are separated by commas and a line break would end up inside one. */}
-            <Textarea
+            <PlaceholderSizedTextarea
               data-testid="keywords"
               rows={1}
               onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -1066,7 +1070,10 @@ export const OptionalProfileUserForm = (props: {
                   .filter(Boolean)
                 setProfile('keywords', keywords)
               }}
-              className={cn(fieldTextareaAuto, 'min-h-19 sm:min-h-12')}
+              // As tall as its placeholder at the current width (one line on a desktop, three on a
+              // phone): the box sizes itself to the placeholder while empty, so a fixed floor made it
+              // shrink on the first keystroke wherever the placeholder wrapped further.
+              className={cn(fieldTextareaAuto, 'min-h-12')}
               value={keywordsString}
               placeholder={t(
                 'profile.optional.keywords_placeholder',

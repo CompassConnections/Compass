@@ -219,7 +219,7 @@ function useTopics(): Topic[] {
           q: t('help.topics.profile.photos.q', 'How do I add or change photos?'),
           a: t(
             'help.topics.profile.photos.a',
-            'In your [profile editor](/profile), choose **Add photos**. Drag the photos or use the arrows to reorder them, and add a description to each if you like. The highlighted photo is your profile picture.',
+            'In your [profile editor](/profile), choose **Add photos**. Drag the photos or use the arrows to reorder them, and add a description to each if you like. The first photo is your profile picture.',
           ),
         },
         {

@@ -6,7 +6,6 @@ import {
   LetterButton,
   LetterParagraph,
   Muted,
-  palette,
   Signature,
   TextLink,
 } from 'email/utils'
@@ -48,11 +47,8 @@ export const WelcomeEmail = ({
       unsubscribeUrl={unsubscribeUrl}
       email={email ?? name}
       locale={locale}
-      variant="plain"
     >
-      <Heading align="left" style={{fontSize: '24px', lineHeight: '1.25', margin: '0 0 16px 0'}}>
-        {t('email.welcome.title', 'Welcome to Compass, {name}!', {name})}
-      </Heading>
+      <Heading>{t('email.welcome.title', 'Welcome to Compass, {name}!', {name})}</Heading>
 
       <LetterParagraph>
         {/* A new key rather than a reword of `email.welcome.intro`, since fr and de resolve ahead
@@ -83,7 +79,7 @@ export const WelcomeEmail = ({
           </LetterParagraph>
 
           <LetterButton href={verificationLink}>
-            {t('email.welcome.confirmButton', 'Confirm My Email')}
+            {t('email.welcome.confirmButton', 'Confirm my email')}
           </LetterButton>
         </>
       )}
@@ -133,7 +129,7 @@ export const WelcomeEmail = ({
           to hand back two or three profiles is the reciprocity turn, moved to day zero because it
           is cheap and it is the thing a new member actually wants.
 
-          No button here on purpose: "Confirm My Email" must stay the only button in this email, or
+          No button here on purpose: "Confirm my email" must stay the only button in this email, or
           the account never gets created and nothing else matters. (When the address is already
           verified there is no button at all, and the email is simply a letter.) */}
       <LetterParagraph>
@@ -143,19 +139,13 @@ export const WelcomeEmail = ({
         )}
       </LetterParagraph>
 
-      <Signature
-        title={t('email.welcome.signature_title', 'Founder, Compass')}
-        style={{fontSize: '16px', lineHeight: '1.5', margin: '24px 0 0 0'}}
-      />
+      <Signature title={t('email.welcome.signature_title', 'Founder, Compass')} />
 
       {/* The share seed. A P.S. rather than a section, because at this moment it is a thought to
           plant, not an action to demand — the real ask comes a week later once a saved search has
           fired. Framed as the reader's own upside, the same argument as the /about closing block:
           growth is a network effect they benefit from, never a favour to us. */}
-      <Muted
-        align="left"
-        style={{fontSize: '14px', lineHeight: '1.6', color: palette.ink600, margin: '24px 0 0 0'}}
-      >
+      <Muted>
         {t(
           'email.welcome.ps',
           'P.S.: If someone you know is looking for meaningful relationships, here’s your link: ',

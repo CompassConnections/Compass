@@ -1,7 +1,6 @@
-import {Section} from '@react-email/components'
 import {DOMAIN} from 'common/envs/constants'
 import {type User} from 'common/user'
-import {Actions, CTAButton, EmailShell, Eyebrow, Heading, Lead, Quote} from 'email/utils'
+import {EmailShell, Heading, LetterButton, Quote} from 'email/utils'
 import React from 'react'
 import {createT} from 'shared/locale'
 
@@ -38,29 +37,19 @@ export const NewEndorsementEmail = ({
       email={email ?? name}
       locale={locale}
     >
-      <Section style={{textAlign: 'center'}}>
-        <Eyebrow>{t('email.new_endorsement.badge', 'New endorsement')}</Eyebrow>
-      </Section>
-
-      <Heading style={{margin: '18px 0 12px 0'}}>
-        {t('email.new_endorsement.greeting', 'Hi {name},', {name})}
-      </Heading>
-
-      <Lead>
+      <Heading>
         {t('email.new_endorsement.message', '{fromUserName} endorsed you!', {
           fromUserName: fromUser.name,
         })}
-      </Lead>
+      </Heading>
 
       {/* Was a bordered quote box inside a bordered card. The endorsement is the only thing on this
           page that is somebody else's voice, and a rule says that more quietly than two rectangles do. */}
       <Quote>“{endorsementText}”</Quote>
 
-      <Actions>
-        <CTAButton href={endorsementUrl}>
-          {t('email.new_endorsement.viewButton', 'View endorsement')}
-        </CTAButton>
-      </Actions>
+      <LetterButton href={endorsementUrl} style={{margin: '0'}}>
+        {t('email.new_endorsement.viewButton', 'View endorsement')}
+      </LetterButton>
     </EmailShell>
   )
 }

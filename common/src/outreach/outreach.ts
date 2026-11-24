@@ -93,8 +93,14 @@ export const OUTREACH_MIN_DAYS_SINCE_SIGNUP = 7
 export type LocalDensity = {
   count: number
   city: string | null
-  /** A handful of the nearest, for the "link three profiles" version of the ask. */
+  /** A handful of the nearest, whatever their visibility: who the founder might point a member to. */
   nearby: {name: string; username: string}[]
+  /**
+   * The nearest whose profile is public, for the "link a few profiles" version of the ask. Only these
+   * may be offered for posting outside Compass: a link to a members-only profile shows an outsider a
+   * name and a sign-up wall. The count above still includes everyone.
+   */
+  nearbyPublic: {name: string; username: string}[]
 }
 
 /**

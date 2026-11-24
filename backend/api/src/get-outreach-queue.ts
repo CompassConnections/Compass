@@ -262,7 +262,9 @@ const toOutreachRow = (row: QueueQueryRow, adminId: string): OutreachRow => {
   // member, and the queue renders a hundred rows. The dashboard only needs the number; the messages
   // that actually quote names go through `getLocalDensity`.
   const localDensity: LocalDensity | null =
-    row.nearby_count === null ? null : {count: Number(row.nearby_count), city: row.city, nearby: []}
+    row.nearby_count === null
+      ? null
+      : {count: Number(row.nearby_count), city: row.city, nearby: [], nearbyPublic: []}
 
   return {
     user: {

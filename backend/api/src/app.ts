@@ -41,7 +41,6 @@ import {sendSearchNotifications} from 'api/send-search-notifications'
 import {setChannelTyping} from 'api/set-channel-typing'
 import {setOptionAlias} from 'api/set-option-alias'
 import {sweepUnfinishedSignups} from 'api/sweep-unfinished-signups'
-import {localSendTestEmail} from 'api/test'
 import {unhideProfile} from 'api/unhide-profile'
 import {updateCompatibilityQuestionPin} from 'api/update-compatibility-question-pin'
 import {updateConnectionInterests} from 'api/update-connection-interests'
@@ -970,77 +969,8 @@ internalOutreachJob(
   'Failed to sweep unfinished sign-ups (notice + retention job)...',
 )
 
-const responses = {
-  200: {
-    description: 'Request successful',
-    content: {
-      'application/json': {
-        schema: {
-          type: 'object',
-          properties: {
-            status: {type: 'string', example: 'success'},
-          },
-        },
-      },
-    },
-  },
-  401: {
-    description: 'Unauthorized (e.g., invalid or missing API key)',
-    content: {
-      'application/json': {
-        schema: {
-          type: 'object',
-          properties: {
-            error: {type: 'string', example: 'Unauthorized'},
-          },
-        },
-      },
-    },
-  },
-  500: {
-    description: 'Internal server error during request processing',
-    content: {
-      'application/json': {
-        schema: {
-          type: 'object',
-          properties: {
-            error: {type: 'string', example: 'Internal server error'},
-          },
-        },
-      },
-    },
-  },
-}
-
 // `/internal/send-search-notifications` is deliberately omitted from the public OpenAPI spec: it has no
 // external consumer, and documenting it only advertises the `x-api-key` header and the scheduler surface.
-
-// Local Endpoints
-if (IS_LOCAL) {
-  app.post(pathWithPrefix('/local/send-test-email'), async (req, res) => {
-    if (!IS_LOCAL) {
-      return res.status(401).json({error: 'Unauthorized'})
-    }
-
-    try {
-      const result = await localSendTestEmail()
-      return res.status(200).json(result)
-    } catch (err) {
-      return res.status(500).json({error: err})
-    }
-  })
-  swaggerDocument.paths['/local/send-test-email'] = {
-    post: {
-      summary: 'Send a test email',
-      description: 'Local endpoint to send a test email.',
-      tags: ['Local'],
-      requestBody: {
-        required: false,
-      },
-      responses: responses,
-    },
-  } as any
-}
 
 const rootPath = pathWithPrefix('/')
 app.get(

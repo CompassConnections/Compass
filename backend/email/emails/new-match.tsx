@@ -1,8 +1,7 @@
-import {Section} from '@react-email/components'
 import {DOMAIN} from 'common/envs/constants'
 import {type ProfileRow} from 'common/profiles/profile'
 import {type User} from 'common/user'
-import {Actions, CTAButton, EmailShell, Eyebrow, Heading, Lead} from 'email/utils'
+import {EmailShell, Heading, LetterButton} from 'email/utils'
 import React from 'react'
 
 import {jamesProfile, jamesUser, mockUser} from './functions/mock'
@@ -35,13 +34,7 @@ export const NewMatchEmail = ({
       unsubscribeUrl={unsubscribeUrl}
       email={email ?? name}
     >
-      <Section style={{textAlign: 'center'}}>
-        <Eyebrow>New match</Eyebrow>
-      </Section>
-
-      <Heading style={{margin: '18px 0 12px 0'}}>Hi {name},</Heading>
-
-      <Lead>{matchedWithUser.name} just matched with you!</Lead>
+      <Heading>{matchedWithUser.name} just matched with you!</Heading>
 
       {/*<Section style={imageContainer}>*/}
       {/*  <Link href={userUrl}>*/}
@@ -55,9 +48,9 @@ export const NewMatchEmail = ({
       {/*  </Link>*/}
       {/*</Section>*/}
 
-      <Actions>
-        <CTAButton href={userUrl}>View profile</CTAButton>
-      </Actions>
+      <LetterButton href={userUrl} style={{margin: '4px 0 0 0'}}>
+        View profile
+      </LetterButton>
     </EmailShell>
   )
 }

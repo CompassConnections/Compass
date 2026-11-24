@@ -1,7 +1,6 @@
-import {Section} from '@react-email/components'
 import {DOMAIN} from 'common/envs/constants'
 import {type User} from 'common/user'
-import {Actions, CTAButton, EmailShell, Eyebrow, Heading, Lead} from 'email/utils'
+import {EmailShell, Heading, LetterButton, LetterParagraph} from 'email/utils'
 import React from 'react'
 import {createT} from 'shared/locale'
 
@@ -56,39 +55,36 @@ export const CircleEmail = ({
       email={email ?? name}
       locale={locale}
     >
-      <Section style={{textAlign: 'center'}}>
-        <Eyebrow>
-          {requested
-            ? t('email.circle.requested.badge', 'Circle request')
-            : t('email.circle.added.badge', 'Added to a circle')}
-        </Eyebrow>
-      </Section>
-
-      <Heading style={{margin: '18px 0 12px 0'}}>
-        {t('email.circle.greeting', 'Hi {name},', {name})}
+      {/* The heading is the subject line: who did what. The paragraph under it then only has to say
+          what a circle is and what the reader can do, where it used to start by repeating the
+          heading word for word ("{name} asked to join your circle and…"). */}
+      <Heading>
+        {requested
+          ? t('email.circle.requested.preview', '{fromUserName} asked to join your circle', {
+              fromUserName: fromUser.name,
+            })
+          : t('email.circle.added.preview', '{fromUserName} added you to their circle', {
+              fromUserName: fromUser.name,
+            })}
       </Heading>
 
-      <Lead>
+      <LetterParagraph>
         {requested
           ? t(
-              'email.circle.requested.message',
-              '{fromUserName} asked to join your circle and see the parts of your profile you keep for it. You can add them or simply ignore the request.',
-              {fromUserName: fromUser.name},
+              'email.circle.requested.body',
+              'People in your circle see the parts of your profile you keep for it. You can add them or simply ignore the request.',
             )
           : t(
-              'email.circle.added.message',
-              '{fromUserName} added you to their circle, so you can now see the parts of their profile they keep for it.',
-              {fromUserName: fromUser.name},
+              'email.circle.added.body',
+              'You can now see the parts of their profile they keep for their circle.',
             )}
-      </Lead>
+      </LetterParagraph>
 
-      <Actions>
-        <CTAButton href={profileUrl}>
-          {requested
-            ? t('email.circle.requested.button', 'Open their profile to decide')
-            : t('email.circle.added.button', 'View their profile')}
-        </CTAButton>
-      </Actions>
+      <LetterButton href={profileUrl} style={{margin: '4px 0 0 0'}}>
+        {requested
+          ? t('email.circle.requested.button', 'Open their profile to decide')
+          : t('email.circle.added.button', 'View their profile')}
+      </LetterButton>
     </EmailShell>
   )
 }

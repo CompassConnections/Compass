@@ -26,7 +26,6 @@ import {CircleEmail, type CircleEmailKind} from '../circle'
 import {NewEndorsementEmail} from '../new-endorsement'
 import {NewMessageEmail, type NewMessageStage} from '../new-message'
 import {ProposalCommentEmail} from '../proposal-comment'
-import {Test} from '../test'
 import {sendEmail} from './send-email'
 
 export const fromEmail = 'Compass <compass@compassmeet.com>'
@@ -343,7 +342,9 @@ export const sendShareCompassEmail = async (
   const t = createT(locale)
   console.log(`Sending email to ${privateUser.email} in ${locale ?? defaultLocale} (${toUser.id})`)
 
-  const profile = density ? undefined : await getProfile(toUser.id)
+  // Always fetched, even when `density` already carries the city and the count: the profile's
+  // visibility decides whether the share buttons post the profile or Compass.
+  const profile = await getProfile(toUser.id)
   const city = density ? (density.city ?? undefined) : (profile?.city ?? undefined)
   const nearbyCount = density
     ? density.count
@@ -362,7 +363,7 @@ export const sendShareCompassEmail = async (
         count: String(nearbyCount),
         city: city as string,
       })
-    : t('email.share.preview', "600 people in 6 months: here's how you help write what's next")
+    : t('email.share.preview.v2', 'How to bring more of your people to Compass')
 
   const token = await createUnsubscribeToken(toUser.id, notificationType)
   const unsubscribeUrlOneClick = getUnsubscribeUrlOneClick(token)
@@ -381,7 +382,8 @@ export const sendShareCompassEmail = async (
         nearbyCount={nearbyCount}
         city={city}
         nearbyRadiusKm={density ? OUTREACH_RADIUS_KM : undefined}
-        nearbyProfiles={density?.nearby}
+        nearbyProfiles={density?.nearbyPublic}
+        profileIsPublic={profile?.visibility === 'public'}
       />,
     ),
     headers: {
@@ -468,15 +470,5 @@ export const sendUnfinishedSignupEmail = async (
         locale={locale}
       />,
     ),
-  })
-}
-
-export const sendTestEmail = async (toEmail: string) => {
-  return await sendEmail({
-    from: 'Martin from Compass <martin@compassmeet.com>',
-    replyTo: 'hello@compassmeet.com',
-    subject: 'Test email from Compass',
-    to: toEmail,
-    html: await render(<Test name="Test User" />),
   })
 }

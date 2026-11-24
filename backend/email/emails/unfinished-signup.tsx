@@ -25,13 +25,13 @@ interface UnfinishedSignupEmailProps {
   email: string
   /** When the login was created — the date the notice quotes. */
   createdAt: Date
-  /** The "delete it now" link; also what the footer's unsubscribe points at, since deleting the login is the only way to receive nothing further. */
+  /** The "delete it now" link. There is no footer and no unsubscribe: this is sent once, to someone who is subscribed to nothing, and deleting the login is the way to end it. */
   deleteUrl: string
   locale?: string
 }
 
 export const UnfinishedSignupEmail = ({
-  email,
+  // `email` is not shown any more: it was only quoted in the footer, and this notice has none.
   createdAt,
   deleteUrl,
   locale,
@@ -51,19 +51,26 @@ export const UnfinishedSignupEmail = ({
         'email.unfinished_signup.preview',
         'A login was created on Compass with this address, but no profile',
       )}
-      unsubscribeUrl={deleteUrl}
-      email={email}
       locale={locale}
-      variant="plain"
     >
       {/*<Heading align="left" style={{fontSize: '24px', lineHeight: '1.25', margin: '0 0 16px 0'}}>*/}
       {/*  {t('email.unfinished_signup.title', 'You started a Compass account')}*/}
       {/*</Heading>*/}
 
+      {/* A greeting without a name, since there is none to use: this reader never got as far as giving
+          one. "Hello" rather than "Hi": they are not a member and may not remember signing in. */}
+      <LetterParagraph>{t('email.unfinished_signup.greeting', 'Hello,')}</LetterParagraph>
+
+      {/* The middle sentence says what Compass is, and only that. Someone who signed in weeks ago may
+          not remember the site, and a notice about "a login on Compass" that never says what Compass
+          is reads like phishing. It identifies; it does not sell: no benefits, no numbers, no urgency
+          (see the note at the top of this file on why a pitch here would be direct marketing).
+          A new key rather than a reword of `what_exists`, since fr and de resolve ahead of this
+          fallback and would otherwise keep serving the paragraph without it. */}
       <LetterParagraph>
         {t(
-          'email.unfinished_signup.what_exists',
-          'On {date}, you signed in to Compass with this address but did not finish creating a profile. Nothing is visible to anyone yet though.',
+          'email.unfinished_signup.what_exists.v2',
+          'On {date}, you signed in to Compass with this address but did not finish creating a profile. Our free directory would help you find a partner or friends by shared values, but your profile is not visible yet.',
           {date},
         )}
       </LetterParagraph>
@@ -82,7 +89,7 @@ export const UnfinishedSignupEmail = ({
       <LetterParagraph>
         {t(
           'email.unfinished_signup.or_not',
-          'If you would rather not, your login will be deleted automatically in {days} days. You can also',
+          'Otherwise, your login will be deleted automatically in {days} days. You can also',
           {days},
         )}{' '}
         <TextLink href={deleteUrl} style={{wordBreak: 'break-word'}}>
@@ -98,10 +105,7 @@ export const UnfinishedSignupEmail = ({
       {/*  )}*/}
       {/*</Muted>*/}
 
-      <Signature
-        title={t('email.signature_title', 'Founder, Compass')}
-        style={{fontSize: '16px', lineHeight: '1.5', margin: '24px 0 0 0'}}
-      />
+      <Signature title={t('email.signature_title', 'Founder, Compass')} />
     </EmailShell>
   )
 }

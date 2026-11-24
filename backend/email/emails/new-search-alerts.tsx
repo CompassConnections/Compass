@@ -1,20 +1,17 @@
-import {Img, Link, Section, Text} from '@react-email/components'
+import {Section} from '@react-email/components'
 import {DOMAIN} from 'common/envs/constants'
 import {FilterFields} from 'common/filters'
 import {formatFilters, locationType} from 'common/filters-format'
 import {MatchesType} from 'common/profiles/bookmarked_searches'
 import {type User} from 'common/user'
 import {
-  Actions,
-  avatarSrc,
-  CTAButton,
-  Divider,
   EmailShell,
-  fonts,
   Heading,
+  LetterButton,
+  LetterParagraph,
   Muted,
-  palette,
-  Paragraph,
+  Person,
+  SectionTitle,
 } from 'email/utils'
 import React from 'react'
 import {createT} from 'shared/locale'
@@ -52,147 +49,63 @@ export const NewSearchAlertsEmail = ({
       email={email ?? name}
       locale={locale}
     >
-      <Heading align="left" style={{fontSize: '26px'}}>
-        {t('email.search_alerts.greeting', 'Hi {name},', {name})}
+      {/* The heading is the subject line, and the list starts right under it. It used to be a
+          "Hi {name}," headline over a paragraph saying that people had joined and that Compass is a
+          gift from the community, which the note at the bottom says again. */}
+      <Heading style={{margin: '0'}}>
+        {t('email.search_alerts.subject', 'People aligned with your values just joined')}
       </Heading>
 
-      <Paragraph>
-        {t(
-          'email.search_alerts.intro',
-          'In the past 24 hours, new people joined Compass whose values and interests align with your saved searches. Compass is a gift from the community, and it comes alive when people like you take the step to connect with one another.',
-        )}
-      </Paragraph>
-
-      {/* One group per saved search: the search as a section heading, the people as cards under it.
+      {/* One group per saved search: the search as a section heading, the people as rows under it.
           It used to be a filled card wrapping filled chips — two nested surfaces for what is really a
-          label and a list. Same shape the about page uses for its own sections (`SectionLabel`): the
-          heading names the group, a hairline closes it, and the content sits on the sheet. */}
+          label and a list. Same shape the site uses for its own sections: the heading names the
+          group, a hairline closes it, and the content sits on the page.
+          The filters are listed as a sentence would list them, not with bullets: with commas, or
+          with semicolons when a filter has several values of its own ("Woman, Other gender; Age:
+          22-45"), since a comma could then be either kind of break. */}
       {(matches || []).map((match) => (
-        <Section key={match.id} style={{margin: '28px 0 0 0'}}>
-          <Text
-            className="cm-name"
-            style={{
-              fontFamily: fonts.heading,
-              fontSize: '18px',
-              fontWeight: 600,
-              color: palette.ink900,
-              lineHeight: '1.35',
-              margin: '0 0 4px 0',
-            }}
-          >
-            {formatFilters(
-              match.description.filters as Partial<FilterFields>,
-              match.description.location as locationType,
-              optionIdsToLabels,
-              measurementSystem,
-              t,
-            )?.join(' • ')}
-          </Text>
-
-          <div
-            style={{
-              borderTop: `1px solid ${palette.hairline}`,
-              margin: '0 0 14px 0',
-            }}
-          />
+        <Section key={match.id}>
+          <SectionTitle>
+            {joinFilters(
+              formatFilters(
+                match.description.filters as Partial<FilterFields>,
+                match.description.location as locationType,
+                optionIdsToLabels,
+                measurementSystem,
+                t,
+              ),
+            )}
+          </SectionTitle>
 
           {/* No pill and no border on the rows below. They used to be bordered chips inside a bordered
               card inside the sheet — three nested boundaries for a list of names. The avatar is the only
-              shape a member row needs; without it the name and handle carry themselves. */}
-          <div style={{fontSize: 0}}>
-            {match.matches.map((p) => (
-              <Link
-                key={p.username}
-                href={`https://${DOMAIN}/${p.username}`}
-                style={{
-                  display: 'inline-block',
-                  verticalAlign: 'top',
-                  marginRight: '22px',
-                  marginBottom: '14px',
-                  maxWidth: '100%',
-                  boxSizing: 'border-box',
-                  lineHeight: '1.2',
-                  textDecoration: 'none',
-                }}
-              >
-                <table
-                  role="presentation"
-                  cellPadding={0}
-                  cellSpacing={0}
-                  border={0}
-                  style={{borderCollapse: 'collapse'}}
-                >
-                  <tbody>
-                    <tr>
-                      {/* Always an avatar, falling back to the same initial placeholder the web app
-                          draws. Rendering the picture only when there is one left avatarless members
-                          sitting a line higher than their neighbours, since the row's height is the
-                          photo's. */}
-                      <td style={{paddingRight: '10px', verticalAlign: 'middle'}}>
-                        <Img
-                          src={avatarSrc(p.avatarUrl, p.name || p.username)}
-                          alt={`${p.username} avatar`}
-                          width={40}
-                          height={40}
-                          style={{
-                            width: '40px',
-                            height: '40px',
-                            borderRadius: '9999px',
-                            objectFit: 'cover',
-                            display: 'block',
-                            backgroundColor: palette.canvas200,
-                          }}
-                        />
-                      </td>
-                      <td style={{verticalAlign: 'middle'}}>
-                        <span
-                          className="cm-name"
-                          style={{
-                            display: 'block',
-                            fontFamily: fonts.body,
-                            color: palette.ink900,
-                            fontWeight: 600,
-                            fontSize: '14px',
-                            lineHeight: '1.3',
-                          }}
-                        >
-                          {p.name}
-                        </span>
-                        <span
-                          className="cm-accent"
-                          style={{
-                            display: 'block',
-                            fontFamily: fonts.body,
-                            color: palette.primary600,
-                            fontSize: '12px',
-                            lineHeight: '1.3',
-                          }}
-                        >
-                          @{p.username}
-                        </span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </Link>
-            ))}
-          </div>
+              shape a member row needs; without it the name and handle carry themselves.
+              One person per line: they were inline blocks that wrapped wherever the names ran out,
+              which lined nothing up. */}
+          {match.matches.map((p) => (
+            <Person
+              key={p.username}
+              href={`https://${DOMAIN}/${p.username}`}
+              avatarUrl={p.avatarUrl}
+              name={p.name || p.username}
+              meta={`@${p.username}`}
+              size={40}
+              style={{margin: '0 0 12px 0'}}
+            />
+          ))}
         </Section>
       ))}
 
-      <Actions style={{margin: '32px 0 0 0'}}>
-        <Paragraph style={{textAlign: 'center', marginBottom: '20px'}}>
-          {t(
-            'email.search_alerts.callToAction',
-            'If someone resonates with you, reach out. A simple hello can be the start of a meaningful friendship, collaboration, or relationship.',
-          )}
-        </Paragraph>
-        <CTAButton href={`https://${DOMAIN}/messages`}>
-          {t('email.search_alerts.startConversation', 'Start a Conversation')}
-        </CTAButton>
-      </Actions>
+      <LetterParagraph style={{margin: '28px 0 16px 0'}}>
+        {t(
+          'email.search_alerts.callToAction',
+          "If someone resonates with you, reach out! Mention a few things from their profile that caught your eye and you'll soon see if it's mutual.",
+        )}
+      </LetterParagraph>
 
-      <Divider />
+      <LetterButton href={`https://${DOMAIN}/messages`} style={{margin: '4px 0 0 0'}}>
+        {t('email.search_alerts.startConversation', 'Start a conversation')}
+      </LetterButton>
 
       <Muted>
         {t(
@@ -203,6 +116,9 @@ export const NewSearchAlertsEmail = ({
     </EmailShell>
   )
 }
+
+const joinFilters = (entries: string[] | null) =>
+  entries?.join(entries.some((e) => e.includes(',')) ? '; ' : ', ')
 
 const matchSamples = [
   {
@@ -229,8 +145,15 @@ const matchSamples = [
     id: 'ID search 2',
     description: {
       filters: {
-        genders: ['female'],
-        education: ['doctorate'],
+        genders: ['female', 'other'],
+        is_smoker: false,
+        pref_gender: ['male', 'other'],
+        // A retired filter, as an old saved search still carries it: it must not be shown.
+        wants_kids_strength: 2,
+        wants_kids_range_min: 3,
+        pref_relation_styles: ['relationship'],
+        pref_age_min: 22,
+        pref_age_max: 45,
         orderBy: 'created_time',
       },
       location: null,

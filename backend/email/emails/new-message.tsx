@@ -1,20 +1,14 @@
-import {Img, Link, Section, Text} from '@react-email/components'
 import {DEPLOYED_WEB_URL, DOMAIN, isAdminUserId} from 'common/envs/constants'
 import {type ProfileRow} from 'common/profiles/profile'
 import {type User} from 'common/user'
-import {ownImageUrlOrUndefined} from 'common/util/image-url'
 import {
-  Actions,
-  CTAButton,
-  Divider,
   EmailShell,
-  Eyebrow,
-  fonts,
   Heading,
-  Lead,
-  link,
+  LetterButton,
+  LetterParagraph,
   Muted,
-  palette,
+  Person,
+  TextLink,
 } from 'email/utils'
 import React from 'react'
 import {createT} from 'shared/locale'
@@ -60,18 +54,17 @@ export const NewMessageEmail = ({
   const messagesUrl = `https://${DOMAIN}/messages/${channelId}`
   const profileUrl = `https://${DOMAIN}/${fromUser.username}`
   // Every client renders <img> reliably, none of them render a CSS-generated placeholder — so an absent
-  // avatar falls back to the same asset the web app uses rather than to a broken image icon.
+  // avatar falls back to the same placeholder the web app uses rather than to a broken image icon.
   // Only a photo we host: a mail client loads it the moment the email is opened, so one on the
   // sender's own server would hand them the reader's IP and a read receipt (see `isOwnImageUrl`).
-  const avatarUrl = ownImageUrlOrUndefined(fromUser.avatarUrl)
+  // `Person` applies both rules, through `avatarSrc`.
   const t = createT(locale)
 
-  // Age and city are the two facts a reader can act on at a glance; anything more turns the card into a
-  // profile page and competes with the one button this email has.
-  const meta = isOngoing
-    ? ''
-    : [fromUserProfile?.age, fromUserProfile?.city].filter(Boolean).join(' · ')
-  const avatarSize = isOngoing ? 64 : 96
+  // Age and city are the two facts a reader can act on at a glance; anything more turns the row into a
+  // profile page and competes with the one button this email has. Written as "32, San Francisco": the
+  // handle and the middle dots it was joined with ("@james · 32 · San Francisco") are gone, since the
+  // name is right above it and the row links to the profile.
+  const meta = [fromUserProfile?.age, fromUserProfile?.city].filter(Boolean).join(', ')
 
   return (
     <EmailShell
@@ -83,23 +76,13 @@ export const NewMessageEmail = ({
       email={email ?? name}
       locale={locale}
     >
-      {/* A pill rather than a headline: it names the event in one glance, above the fold and above the
-          greeting, which is what the reader is scanning for when the subject line already said someone
-          wrote to them. */}
-      <Section style={{textAlign: 'center'}}>
-        <Eyebrow>{t('email.new_message.badge', 'New message')}</Eyebrow>
-      </Section>
-
-      <Heading style={{margin: '18px 0 12px 0'}}>
-        {t('email.new_message.greeting', 'Hi {name},', {name})}
-      </Heading>
-
-      {/* This line used to sit in a chat bubble nested inside the person card — a box inside a box, for a
-          sentence that is not actually a quote of anything. It is the lead, so it reads as the lead.
+      {/* The heading is the news. It used to be the third thing on the page, under a "New message"
+          badge and a "Hi {name}," headline, by which point the reader had been told twice that
+          something happened and not yet what.
           "Just messaged you!" is for a first hello; once the reader has written back, the same words
           would greet every message as if it were the first one. "Sent you a new message" rather than
           "replied": the sender may be reviving a thread that went quiet, or writing twice in a row. */}
-      <Lead>
+      <Heading>
         {/* An admin is named as one: on a platform for meeting people, a bare "Martin just messaged
             you!" reads as an approach, which is not what an admin's message is. */}
         {fromAdmin
@@ -119,116 +102,56 @@ export const NewMessageEmail = ({
                 creatorName,
               })
             : t('email.new_message.message', '{creatorName} just messaged you!', {creatorName})}
-      </Lead>
+      </Heading>
 
-      {/* The person sits straight on the sheet. This used to be a bordered card, with the greeting
-          above it and the button below it — a rectangle inside a rectangle for what is really just an
-          avatar and a name. The ring around the photo already separates it from the ground, so the box
-          was drawing a second boundary around a boundary. The avatar is the whole point either way: a
-          face converts where a name does not. The ring is a padded round div rather than a box-shadow,
-          which Gmail strips.
-          In an ongoing conversation the face is a reminder, not an introduction, so it is smaller and
-          loses the age/city line and the profile link: the reader already knows who this is. */}
-      <Section style={{textAlign: 'center', margin: '4px 0 0 0'}}>
-        {avatarUrl && (
-          <Link href={profileUrl} style={{textDecoration: 'none'}}>
-            <span
-              style={{
-                display: 'inline-block',
-                padding: '4px',
-                backgroundColor: palette.primary200,
-                borderRadius: '9999px',
-                lineHeight: '0',
-              }}
-            >
-              <Img
-                src={avatarUrl}
-                alt={creatorName}
-                width={avatarSize}
-                height={avatarSize}
-                style={{
-                  width: `${avatarSize}px`,
-                  height: `${avatarSize}px`,
-                  borderRadius: '9999px',
-                  objectFit: 'cover',
-                  display: 'block',
-                  border: `3px solid ${palette.canvas0}`,
-                }}
-              />
-            </span>
-          </Link>
-        )}
-
-        <Text
-          className="cm-name"
-          style={{
-            fontFamily: fonts.heading,
-            fontSize: '22px',
-            fontWeight: 600,
-            color: palette.ink900,
-            margin: '16px 0 0 0',
-            lineHeight: '1.2',
-            textAlign: 'center' as const,
-          }}
-        >
-          {creatorName}
-        </Text>
-
-        {!isOngoing && (
-          <Text
-            className="cm-accent"
-            style={{
-              fontFamily: fonts.body,
-              fontSize: '13px',
-              color: palette.primary600,
-              margin: '4px 0 0 0',
-              lineHeight: '1.4',
-              textAlign: 'center' as const,
-            }}
-          >
-            @{fromUser.username}
-            {meta ? ` · ${meta}` : ''}
-          </Text>
-        )}
-      </Section>
-
-      <Actions style={{margin: '26px 0 4px 0'}}>
-        <CTAButton href={messagesUrl}>
-          {isOngoing
-            ? t('email.new_message.ongoing.viewButton', 'Continue the conversation')
-            : t('email.new_message.viewButton', 'Read & reply')}
-        </CTAButton>
-
-        {!isOngoing && (
-          <Muted style={{marginTop: '14px'}}>
-            <Link href={profileUrl} style={link}>
-              {t('email.new_message.view_profile', 'View profile')}
-            </Link>
-          </Muted>
-        )}
-      </Actions>
-
-      {/* The nudge is about getting over the hump of a first reply. Someone who has already replied
-          does not need to be told that one sentence is enough; to them it reads as a form letter. */}
+      {/* The person sits straight on the page, as a photo beside a name. This used to be a bordered
+          card, then a centred 96px portrait in a gold ring — a rectangle and then a halo around what
+          is really just an avatar and a name. The face is the whole point either way: a face converts
+          where a name does not.
+          In an ongoing conversation the reader already knows who this is, and the heading has just
+          named them, so the row is left out rather than shrunk: an introduction to someone you are
+          already talking to is the form-letter tell. */}
       {!isOngoing && (
-        <Muted
-          style={{
-            fontFamily: fonts.heading,
-            fontSize: '16px',
-            fontStyle: 'italic',
-            marginTop: '24px',
-          }}
-        >
-          {t(
-            'email.new_message.nudge',
-            'One sentence back is usually all it takes to start something real.',
-          )}
-        </Muted>
+        <Person
+          href={profileUrl}
+          avatarUrl={fromUser.avatarUrl}
+          name={creatorName}
+          meta={meta}
+          style={{margin: '4px 0 20px 0'}}
+        />
       )}
 
-      <Divider />
+      {/* The nudge asks for a reply either way: look at who wrote, then answer, even if the answer is
+          no. Someone who has already replied does not need to be told; to them it reads as a form
+          letter. On a `.v2` key because it says something different from the old line ("One sentence
+          back is usually all it takes…"), which fr and de would otherwise keep serving.
+          A sentence like the others, above the button it is about. It was a centred italic serif line
+          under it, which is how a template sets a motto. */}
+      {!isOngoing && (
+        <LetterParagraph>
+          {t(
+            'email.new_message.nudge.v2',
+            "We encourage you to have a look at their profile and reply. A first message deserves an answer, whether you'd like to get to know them or only want to say you're not interested.",
+          )}
+        </LetterParagraph>
+      )}
 
-      <Muted>
+      <LetterButton
+        href={messagesUrl}
+        aside={
+          !isOngoing && (
+            <TextLink href={profileUrl}>
+              {t('email.new_message.view_profile', 'View profile')}
+            </TextLink>
+          )
+        }
+      >
+        {isOngoing
+          ? t('email.new_message.ongoing.viewButton', 'Continue the conversation')
+          : t('email.new_message.viewButton', 'Read & reply')}
+      </LetterButton>
+
+      <Muted style={{margin: '0'}}>
         {t(
           'email.new_message.daily_limit',
           "To avoid overloading your inbox, you'll receive at most one email per day per conversation. If {creatorName} sends more messages today, you won't be notified by email.",
@@ -240,10 +163,12 @@ export const NewMessageEmail = ({
         {t('email.new_message.app_prompt.v2', 'Want real-time notifications? Get the Compass app:')}{' '}
         {/* Our own /download rather than a store link. Mail is the one place where the
             device that opens it is genuinely unknowable — the same message gets read on a
-            laptop and on the phone it is about. */}
-        <Link href={`${DEPLOYED_WEB_URL}/download`} style={link}>
-          {t('email.new_message.app_link', 'Get the app')}
-        </Link>
+            laptop and on the phone it is about.
+            The address is the link text. It used to be a "Get the app" label, straight after a
+            sentence ending "Get the Compass app:". */}
+        <TextLink href={`${DEPLOYED_WEB_URL}/download`}>
+          {`${DEPLOYED_WEB_URL}/download`.replace(/^https?:\/\/(www\.)?/, '')}
+        </TextLink>
         {'.'}
       </Muted>
     </EmailShell>

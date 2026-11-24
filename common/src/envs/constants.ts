@@ -168,6 +168,7 @@ export const RESERVED_PATHS = new Set([
   'monitoring',
   'notifications',
   'og-test',
+  'opencollective',
   'organization',
   'patreon',
   'payments',

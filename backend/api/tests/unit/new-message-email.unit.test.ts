@@ -34,9 +34,11 @@ describe('NewMessageEmail', () => {
   it('introduces the sender when the reader has never written back', () => {
     const html = renderStage('opener')
     expect(html).toContain('James Carter just messaged you!')
-    expect(html).toContain('@james · 31 · Lyon')
+    // Age and city as a phrase; no handle and no middle dots (docs/ui-guidelines.md, section 7).
+    expect(html).toContain('31, Lyon')
+    expect(html).not.toContain('·')
     expect(html).toContain('View profile')
-    expect(html).toContain('One sentence back is usually all it takes')
+    expect(html).toContain('A first message deserves an answer')
     expect(html).toContain('Read &amp; reply')
     expect(html).not.toContain('sent you a new message')
   })
@@ -52,7 +54,7 @@ describe('NewMessageEmail', () => {
     expect(html).not.toContain('@james')
     expect(html).not.toContain('Lyon')
     expect(html).not.toContain('View profile')
-    expect(html).not.toContain('One sentence back')
+    expect(html).not.toContain('deserves an answer')
     // The daily-cap note still applies to every stage.
     expect(html).toContain('at most one email per day per conversation')
   })

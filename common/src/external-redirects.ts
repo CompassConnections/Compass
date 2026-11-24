@@ -7,6 +7,7 @@ import {
   instagramLink,
   kofiLink,
   liberapayLink,
+  openCollectiveLink,
   patreonLink,
   paypalLink,
   xLink,
@@ -32,6 +33,7 @@ export const EXTERNAL_REDIRECTS: Record<string, string> = {
   '/kofi': kofiLink,
   '/github': githubRepo,
   '/liberapay': liberapayLink,
+  '/opencollective': openCollectiveLink,
 }
 
 /**

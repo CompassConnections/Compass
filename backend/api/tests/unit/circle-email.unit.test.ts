@@ -21,7 +21,6 @@ const render = (kind: CircleEmailKind) =>
 describe('CircleEmail', () => {
   it('tells an owner who asked, what joining shows, and that they can ignore it', () => {
     const html = render('requested')
-    expect(html).toContain('Hi Ada,')
     expect(html).toContain('James Carter asked to join your circle')
     expect(html).toContain('the parts of your profile you keep for it')
     expect(html).toContain('simply ignore the request')
@@ -31,7 +30,7 @@ describe('CircleEmail', () => {
   it('tells a member who added them and what they can now see', () => {
     const html = render('added')
     expect(html).toContain('James Carter added you to their circle')
-    expect(html).toContain('you can now see the parts of their profile')
+    expect(html).toContain('You can now see the parts of their profile')
     expect(html).toContain('View their profile')
   })
 

@@ -1,7 +1,6 @@
-import {Section} from '@react-email/components'
 import {DOMAIN} from 'common/envs/constants'
 import {type User} from 'common/user'
-import {Actions, CTAButton, EmailShell, Eyebrow, Heading, Lead, Muted, Quote} from 'email/utils'
+import {EmailShell, Heading, LetterButton, LetterParagraph, Muted, Quote} from 'email/utils'
 import React from 'react'
 import {createT} from 'shared/locale'
 
@@ -13,7 +12,7 @@ interface ProposalCommentEmailProps {
   proposalId: number
   proposalTitle: string
   commentText: string
-  // 'for' | 'against' | 'question' | undefined — shown as a one-word label above the quote so the
+  // 'for' | 'against' | 'question' | undefined — shown as a short label above the quote so the
   // reader can tell a counter-argument from a supportive note before opening anything.
   stance?: string
   unsubscribeUrl: string
@@ -59,40 +58,30 @@ export const ProposalCommentEmail = ({
       email={email ?? name}
       locale={locale}
     >
-      <Section style={{textAlign: 'center'}}>
-        <Eyebrow>{t('email.proposal_comment.badge', 'New discussion')}</Eyebrow>
-      </Section>
-
-      <Heading style={{margin: '18px 0 12px 0'}}>
-        {t('email.proposal_comment.greeting', 'Hi {name},', {name})}
+      {/* Who did what, then which proposal, then what they said: three lines that each add one thing.
+          It used to be a "New discussion" badge, a greeting, and a lead carrying all three facts in
+          one sentence. */}
+      <Heading>
+        {t(
+          'email.proposal_comment.heading',
+          '{fromUserName} commented on a proposal you voted on',
+          {fromUserName: fromUser.name},
+        )}
       </Heading>
 
-      <Lead>
-        {t(
-          'email.proposal_comment.message',
-          '{fromUserName} added to the discussion on "{proposalTitle}", which you voted on.',
-          {fromUserName: fromUser.name, proposalTitle},
-        )}
-      </Lead>
+      {/* The title in the weight of a name: it is the thing the comment is about. */}
+      <LetterParagraph style={{fontWeight: 600}}>{proposalTitle}</LetterParagraph>
 
       {/* The stance and the comment are one block, not two: the label is the quote's caption, so it sits
           on the rule rather than in a box of its own. This is the double box that used to be here — a
           bordered quote card inside a bordered container — collapsed into a single quoted passage. */}
-      {stanceLabel && (
-        <Section style={{textAlign: 'left', margin: '0 0 10px 0'}}>
-          <Eyebrow>{stanceLabel}</Eyebrow>
-        </Section>
-      )}
+      <Quote label={stanceLabel}>“{commentText}”</Quote>
 
-      <Quote>“{commentText}”</Quote>
+      <LetterButton href={proposalUrl} style={{margin: '0'}}>
+        {t('email.proposal_comment.viewButton', 'Read the discussion')}
+      </LetterButton>
 
-      <Actions>
-        <CTAButton href={proposalUrl}>
-          {t('email.proposal_comment.viewButton', 'Read the discussion')}
-        </CTAButton>
-      </Actions>
-
-      <Muted style={{marginTop: '24px'}}>
+      <Muted>
         {t(
           'email.proposal_comment.change_vote',
           'You can change your vote at any time while voting is open.',

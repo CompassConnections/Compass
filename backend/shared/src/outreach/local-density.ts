@@ -8,6 +8,7 @@ type DensityRow = {
   city: string | null
   count: string
   nearby: {name: string; username: string}[] | null
+  nearby_public: {name: string; username: string}[] | null
 }
 
 /**
@@ -34,7 +35,7 @@ export const getLocalDensity = async (
         with me as (select city, city_latitude as lat, city_longitude as lon
                     from profiles
                     where user_id = $(userId))
-           , near as (select u.name, u.username
+           , near as (select u.name, u.username, p.visibility
                       from profiles p
                                join users u on u.id = p.user_id
                                cross join me
@@ -52,7 +53,14 @@ export const getLocalDensity = async (
         select me.city,
                (select count(*) from near)                                     as count,
                (select coalesce(jsonb_agg(to_jsonb(s)), '[]'::jsonb)
-                from (select * from near limit $(sampleSize)) s)               as nearby
+                from (select name, username from near limit $(sampleSize)) s)  as nearby,
+               -- The same sample among public profiles only: these are the ones an email may
+               -- suggest posting outside Compass. The count stays everyone.
+               (select coalesce(jsonb_agg(to_jsonb(s)), '[]'::jsonb)
+                from (select name, username
+                      from near
+                      where visibility = 'public'
+                      limit $(sampleSize)) s)                                  as nearby_public
         from me
         where me.lat is not null
           and me.lon is not null
@@ -62,5 +70,10 @@ export const getLocalDensity = async (
 
   if (!row) return null
 
-  return {count: Number(row.count), city: row.city, nearby: row.nearby ?? []}
+  return {
+    count: Number(row.count),
+    city: row.city,
+    nearby: row.nearby ?? [],
+    nearbyPublic: row.nearby_public ?? [],
+  }
 }

@@ -1,21 +1,18 @@
-import {ArrowRightIcon} from '@heroicons/react/24/outline'
-import {SparklesIcon} from '@heroicons/react/24/solid'
 import {ENV_CONFIG} from 'common/envs/constants'
 import {SHARE_VIDEO_AVAILABLE} from 'common/share/prompt'
 import Link from 'next/link'
 import {ReactNode, useEffect, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
+import {docFrame} from 'web/components/doc/doc-header'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {ShareAskReferralsBlock} from 'web/components/share-prompt'
-import {pageTitle} from 'web/components/widgets/headings'
+import {pageTitle, sectionTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {QRCode} from 'web/components/widgets/qr-code'
-import {Reveal} from 'web/components/widgets/reveal'
 import {ShareCompassButton} from 'web/components/widgets/share-compass-button'
-import {eyebrow} from 'web/components/widgets/surface'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useUser} from 'web/hooks/use-user'
@@ -36,6 +33,7 @@ import {cn} from 'web/lib/util/cn'
  * by rhythm and hairlines instead, the way `/about` and `/home` do it, so the eye can tell what
  * matters. The shared `eyebrow` token is imported rather than re-specified for the same reason those
  * pages share it: three slightly different small-caps labels look like a mistake, not a distinction.
+ * (The page no longer uses an eyebrow at all; its sections have plain headings.)
  */
 export default function ReferralsPage() {
   const user = useUser()
@@ -52,7 +50,7 @@ export default function ReferralsPage() {
   // `user` arrives after first paint, so the field starts on the logged-out URL and has to catch up.
   useEffect(() => setUrl(defaultUrl), [defaultUrl])
 
-  const title = t('referrals.title', `Invite someone to join Compass!`)
+  const title = t('referrals.title', `Invite someone to join Compass`)
 
   return (
     <PageBase trackPageView={'referrals'} className="col-span-10">
@@ -62,14 +60,19 @@ export default function ReferralsPage() {
           into a right-hand column: unconstrained, on a wide screen it drifted to the far edge of the
           viewport with a screen's width of nothing between it and the link it belongs to. Nothing on
           this page was full-bleed, so the cap costs nothing elsewhere. */}
-      <Col className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
+      {/* `docFrame`: the gutters and top and bottom space every page you read uses. The page had its
+          own (`px-4 pb-20`), plus a `pt-8` on the hero and an `mt-3` on its title on top of that. */}
+      <Col className={cn(docFrame, 'max-w-6xl')}>
         {user && <ConstellationHero />}
 
         {/* Invite and Martin's video as two columns from lg up. The hairline under the hero lives on
             this wrapper rather than on either section, so it spans both columns. */}
         <div
           className={cn(
-            user && 'border-line/70 mt-14 border-t pt-6',
+            // One step of space each side of the rule (`mt-10`, `pt-10`), the same between every pair
+            // of sections. It was `mt-14`, then `pt-6` here plus `pt-8` on the section inside it, and
+            // `mt-14 pt-14` before the list: three different gaps, all larger than anywhere else.
+            user && 'border-line mt-10 border-t pt-10',
             SHARE_VIDEO_AVAILABLE &&
               'lg:grid lg:grid-cols-[minmax(0,34rem)_auto] lg:items-start lg:gap-20',
           )}
@@ -88,15 +91,17 @@ export default function ReferralsPage() {
               )}
             >
               <div className="min-w-0 lg:flex-1">
-                <p className="text-fg-muted mt-3 max-w-xl text-body leading-relaxed">
+                <p className="text-fg-muted mt-2 max-w-xl text-body leading-relaxed">
                   {t('referrals.invite.body', 'Anyone who opens this link is credited to you.')}
                 </p>
 
-                <div className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="mt-5 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center">
                   <Input
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
-                    className="min-w-0 flex-1"
+                    // `flex-1` only in the row: stacked on a phone the column's main axis is vertical,
+                    // so `flex-1` shrank the field to a 22px sliver under a 48px button.
+                    className="min-w-0 shrink-0 sm:flex-1 sm:shrink"
                     aria-label={t('referrals.link_label', 'Your referral link')}
                   />
                   {/* Same share control and copy as the /about closing block — only the URL differs, carrying
@@ -121,7 +126,7 @@ export default function ReferralsPage() {
                   frame either way. */}
               <div
                 className={cn(
-                  'mt-7 flex flex-col items-start gap-4',
+                  'mt-6 flex flex-col items-start gap-3',
                   !SHARE_VIDEO_AVAILABLE &&
                     'lg:mt-0 lg:w-56 lg:shrink-0 lg:items-center lg:gap-0 lg:text-center',
                 )}
@@ -138,7 +143,9 @@ export default function ReferralsPage() {
                   width={250}
                   height={250}
                   className={cn(
-                    'h-auto w-62.5 max-w-full rounded-field',
+                    // 200px on a phone, down from 250: still scannable across a table, and the link,
+                    // the share button and the code now fit one screen together.
+                    'h-auto w-50 max-w-full rounded-field',
                     !SHARE_VIDEO_AVAILABLE && 'lg:w-40',
                   )}
                 />
@@ -162,7 +169,7 @@ export default function ReferralsPage() {
               after the link, so someone arriving from the prompt lands on the tools, not the video. */}
           {SHARE_VIDEO_AVAILABLE && (
             <Section
-              className="lg:mt-0 lg:border-t-0 lg:pt-8"
+              className="lg:mt-0 lg:border-t-0 lg:pt-0"
               // One line: the column is sized by this title, while the video below keeps its own
               // fixed width (see `ShareAskReferralsBlock`).
               titleClassName="lg:whitespace-nowrap"
@@ -180,32 +187,25 @@ export default function ReferralsPage() {
 }
 
 /** Eyebrow (optional), heading and the hairline that separates one block from the last. */
+// The eyebrow is gone: nothing passed one any more once the invited list got a real heading.
 function Section(props: {
-  label?: string
   title?: string
   titleClassName?: string
   first?: boolean
   className?: string
   children: ReactNode
 }) {
-  const {label, title, titleClassName, first, className, children} = props
+  const {title, titleClassName, first, className, children} = props
   return (
-    <section className={cn(first ? 'pt-8' : 'mt-14 border-t border-line/70 pt-14', className)}>
-      <Reveal>
-        {label && <p className={cn(eyebrow, 'text-accent-fg')}>{label}</p>}
-        {title && (
-          <h2
-            className={cn(
-              'font-heading text-fg max-w-3xl text-headline leading-[1.15] tracking-tight text-balance',
-              label && 'mt-3',
-              titleClassName,
-            )}
-          >
-            {title}
-          </h2>
-        )}
-        {children}
-      </Reveal>
+    <section className={cn(!first && 'border-line mt-10 border-t pt-10', className)}>
+      {/* No `Reveal`: a fade and slide on every section as it scrolls in is motion as decoration
+          (docs/ui-guidelines.md §7). */}
+      {title && (
+        // `sectionTitle`, the heading every section in the app takes. It was a hand-set
+        // `text-headline`, the size of a screen title, so the page read as two page titles.
+        <h2 className={cn(sectionTitle, 'mt-0 max-w-3xl', titleClassName)}>{title}</h2>
+      )}
+      {children}
     </section>
   )
 }
@@ -229,28 +229,31 @@ function ConstellationHero() {
   const empty = stats.total === 0
 
   return (
-    <section className="relative pt-8">
+    <section className="relative">
       <div className="relative">
         {/*<p className={cn(eyebrow, 'text-primary-700')}>*/}
         {/*  {t('referrals.hero.label', 'Your constellation')}*/}
         {/*</p>*/}
 
-        <h1 className={cn(pageTitle, 'mt-3 max-w-3xl')}>
+        <h1 className={cn(pageTitle, 'max-w-3xl')}>
           {empty ? (
             t('referrals.hero.empty', 'Your constellation starts with one person')
           ) : (
             <>
-              <span className="text-accent-fg tabular-nums">{stats.total}</span>{' '}
+              {/* In the headline's own ink. It was gold: one word of a headline picked out in colour
+                  (docs/ui-guidelines.md §2). */}
+              <span className="tabular-nums">{stats.total}</span>{' '}
               {t('referrals.hero.title', 'people are here because of you')}
             </>
           )}
         </h1>
 
         {empty ? (
-          <p className="text-fg-muted mt-4 max-w-xl text-body leading-relaxed">
+          // The size and spacing of the intro under any page title (`DocHeader`). It was body size.
+          <p className="text-fg-muted mt-5 max-w-xl text-lead/8">
             {t(
               'referrals.none_yet_note',
-              "Inviting like-minded people. They'll bring their circles with them.",
+              "Invite like-minded people. They'll bring their circles with them.",
             )}
           </p>
         ) : (
@@ -265,23 +268,26 @@ function ConstellationHero() {
             filled button; the leaderboard is a comparison against everyone else, which is worth
             offering and not worth pushing, so it is a quiet link beside it rather than a second
             button competing with the first. */}
-        <Row className="mt-8 flex-wrap items-center gap-x-6 gap-y-3">
+        <Row className="mt-6 flex-wrap items-center gap-x-6 gap-y-3">
+          {/* The label alone. It had a sparkle in front and an arrow behind that slid on hover:
+              "the pill is the whole statement" (docs/ui-guidelines.md §7). */}
+          {/* Outlined while there is nobody in it yet: then the page's one filled button is "Share
+              Compass" below, which is the thing to do next, and this one would open an empty sky. */}
           <Link
             href="/constellation"
-            className={cn(buttonClass('xl', 'primary'), 'group w-fit gap-2')}
+            className={cn(buttonClass('lg', empty ? 'secondary' : 'primary'), 'w-fit')}
           >
-            <SparklesIcon className="size-icon" />
             {t('referrals.cta.button', 'See your constellation')}
-            <ArrowRightIcon className="size-icon-sm transition-transform duration-200 ease-out group-hover:translate-x-1" />
           </Link>
 
           <Link
             href="/leaderboard"
-            className="text-fg-muted hover:text-fg group flex items-center gap-1.5 text-small font-medium"
+            className="text-fg decoration-fg-subtle/60 hover:decoration-fg text-small font-medium underline underline-offset-4 transition-colors"
           >
             {/*<TrophyIcon className="text-primary-700 h-4 w-4" />*/}
+            {/* Underlined, without the arrow: an arrow on every link is a habit, and the underline is
+                what says "link" on a phone. */}
             {t('referrals.cta.leaderboard', 'Who has invited the most people')}
-            <ArrowRightIcon className="size-icon-xs transition-transform duration-200 ease-out group-hover:translate-x-1" />
           </Link>
         </Row>
       </div>
@@ -327,12 +333,14 @@ function InvitedList() {
   if (!direct.length) return null
 
   return (
-    <Section label={t('referrals.invited.label', 'The people you invited')}>
-      <div className="mt-6 grid gap-x-10 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+    // A section heading like the one above it. It was an accent-coloured small-caps eyebrow with no
+    // heading under it, the only one on the page.
+    <Section title={t('referrals.invited.label', 'The people you invited')}>
+      <div className="mt-5 grid gap-x-10 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
         {direct.map((m) => (
           <Row key={m.username} className="min-w-0 items-center gap-2">
             <UserAvatarAndBadge user={{...m, avatarUrl: m.avatarUrl ?? undefined}} />
-            <span className="text-fg-subtle ml-auto shrink-0 text-caption tabular-nums">
+            <span className="text-fg-muted ml-auto shrink-0 text-caption tabular-nums">
               {new Date(m.joinedTime).toLocaleDateString()}
             </span>
           </Row>

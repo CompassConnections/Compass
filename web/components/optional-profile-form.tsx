@@ -180,7 +180,7 @@ function PrefMaxDistanceField(props: {
         {hasCity
           ? t(
               'profile.optional.max_distance_description',
-              'Leave this at "any distance" unless being far away is a real dealbreaker for you. A limit here hides you from everyone beyond it, and hides them from you, however well you match otherwise.',
+              'Leave this at "any distance" unless you only want to meet people who are currently close by. A limit here hides you from everyone beyond it, including the ones willing to relocate.',
             )
           : cityIsOnAnotherStep
             ? t(

@@ -657,7 +657,7 @@ export const ProfileGrid = (props: {
               {relaxableSummary.length > 0
                 ? t(
                     'profile_grid.relax_refinements',
-                    'Your search may be too narrow. Try removing some of the extra filters below. They rule out many people who could still be a great match.',
+                    'Your search may be too narrow. It rules out many people who could still be a great match.',
                   )
                 : t(
                     'profile_grid.relax_core',

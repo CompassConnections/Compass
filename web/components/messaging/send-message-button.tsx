@@ -459,7 +459,7 @@ export const SendMessageButton = (props: {
                     a consequence the server actually applies. */}
                   {t(
                     'send_message.guidance.v2',
-                    'Write about something {name} wrote: a value, a prompt answer, a cause. Not their looks, and not a message you’ve sent to anyone else. Copy-pasted openers put your account on hold, and accounts that comment on appearance are removed.',
+                    'Write about something {name} wrote, such as their values or prompt answers. Opening with copy-pastes or comments on appearance will put your account on hold.',
                     {name: firstName},
                   )}
                 </p>

@@ -49,10 +49,7 @@ export function TwoWayToggle(props: {
         <Col className="gap-0.5">
           <span className="font-medium">{t('filter.two_way.title', 'Two-way search')}</span>
           <span className="text-caption text-fg-muted">
-            {t(
-              'filter.two_way.description',
-              'Only show people who are looking for someone like you',
-            )}
+            {t('filter.two_way.description', 'Only show people looking for someone like you')}
           </span>
         </Col>
         {checked && <CheckIcon className="size-icon-sm shrink-0" strokeWidth={3} />}

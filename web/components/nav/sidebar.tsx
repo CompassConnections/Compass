@@ -73,10 +73,17 @@ export default function Sidebar(props: {
       aria-expanded={!collapsed}
       aria-controls="main-navigation"
       className={cn(
-        'shrink-0 rounded-control p-2 opacity-70 transition hover:opacity-100',
+        'shrink-0 rounded-control p-2 transition',
         // Collapsed, it floats bare over the page, so it takes the page's ink rather than the
         // always-light rail text.
-        collapsed ? 'text-fg hover:bg-surface-sunken' : 'text-fg-inverse hover:bg-fg-inverse/10',
+        // That did not hold in the light theme: the `nav` around it still carries `bg-surface-nav`,
+        // which turns `text-fg` white for everything inside it (tokens.css), whatever background is
+        // then forced on it. So the icon was white on the white page. The button now has a surface
+        // of its own, which is what restores the page's ink inside the rail's scope, and a hairline:
+        // a control floating over whatever scrolls under it needs an edge in both themes anyway.
+        collapsed
+          ? 'bg-surface text-fg ring-1 ring-line-control hover:bg-surface-sunken'
+          : 'text-fg-inverse opacity-70 hover:bg-fg-inverse/10 hover:opacity-100',
       )}
     >
       <LuPanelLeft className="size-icon" aria-hidden="true" />
@@ -95,7 +102,9 @@ export default function Sidebar(props: {
         className={cn(
           'flex flex-col',
           className,
-          'fixed! left-2 top-[calc(var(--tnh)+0.5rem)] sm:top-[calc(var(--tnh)+1.5rem)] z-40 p-0! bg-transparent!',
+          // `border-0!`: the rail's right-hand hairline in the dark theme (`dark:border-r`, from
+          // page-base) came along too, and stood as a short stroke beside the button.
+          'fixed! left-2 top-[calc(var(--tnh)+0.5rem)] sm:top-[calc(var(--tnh)+1.5rem)] z-40 p-0! bg-transparent! border-0!',
         )}
         style={style}
       >

@@ -1,29 +1,17 @@
-import {
-  ArrowsPointingOutIcon,
-  BellAlertIcon,
-  CodeBracketIcon,
-  DevicePhoneMobileIcon,
-  GlobeAltIcon,
-} from '@heroicons/react/24/outline'
 import {githubRepo, IS_IOS_APP_PUBLISHED} from 'common/constants'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
 import Link from 'next/link'
-import {ComponentType, SVGProps} from 'react'
-import {FaApple, FaGooglePlay} from 'react-icons/fa'
-import {buttonClass} from 'web/components/buttons/button'
+import {FaApple} from 'react-icons/fa'
 import {StoreBadge} from 'web/components/download/store-badge'
 import {Col} from 'web/components/layout/col'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
-import {pageTitle} from 'web/components/widgets/headings'
+import {pageTitle, sectionTitle} from 'web/components/widgets/headings'
 import {QRCode} from 'web/components/widgets/qr-code'
-import {Reveal} from 'web/components/widgets/reveal'
-import {IconChip, surface} from 'web/components/widgets/surface'
+import {surface} from 'web/components/widgets/surface'
 import {DOWNLOAD_PAGE, useAppDownload} from 'web/hooks/use-app-download'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
-
-type IconType = ComponentType<SVGProps<SVGSVGElement>>
 
 /**
  * The canonical install page: one URL that every phone, laptop, QR code and email footer can be
@@ -70,7 +58,6 @@ export default function DownloadPage() {
         <Hero />
         <WhatItAdds />
         <SameCompass />
-        <NoPhone />
       </Col>
     </PageBase>
   )
@@ -95,13 +82,16 @@ function Hero() {
 
       <div className="min-w-0">
         <h1 className={cn(pageTitle, 'mt-4 max-w-2xl')}>
-          {t('download.title', 'Compass, in your pocket.')}
+          {t('download.title', 'Compass, in your pocket')}
         </h1>
 
+        {/* `.v2`: names both things the page goes on to say, once. The old line ("Everything you
+            already have on the web, plus notifications…") was the first of four places that said
+            the app and the site are the same thing. */}
         <p className="text-fg-muted mt-5 max-w-xl text-lead leading-relaxed">
           {t(
-            'download.subtitle',
-            'The same profiles, the same messages, the same account. What the app adds is a notification that reaches you when someone writes.',
+            'download.subtitle.v2',
+            'The site you already use, with notifications when someone writes to you.',
           )}
         </p>
 
@@ -119,16 +109,19 @@ function Hero() {
           )}
         </div>
 
+        {/* What each store asks of the phone, as one quiet line under the badges. It was a panel of
+            three bordered rows (Android, iPhone, Browser) inside a tinted box further down: a card
+            for each item inside another card, with the store named a second time beside its own
+            badge. */}
+        <p className="text-fg-subtle mt-3 text-small">
+          {IS_IOS_APP_PUBLISHED
+            ? t('download.requirements', 'Android 6.0 or later, iOS 15 or later.')
+            : t('download.requirements_android', 'Android 6.0 or later.')}
+        </p>
+
         {/* The one place the iOS gap is stated plainly rather than papered over. Disappears on its
             own the moment `IOS_APP_URL` stops being a placeholder. */}
         {!IS_IOS_APP_PUBLISHED && <IosPending />}
-
-        <p className="text-fg-subtle mt-6 text-small">
-          {t(
-            'download.requirements',
-            'Free, no ads, no tracking beyond analytics. Android 6.0 and up; iPhone on iOS 15 and up.',
-          )}
-        </p>
       </div>
 
       {!onPhone && <QrPanel />}
@@ -148,7 +141,9 @@ function QrPanel() {
   const url = DEPLOYED_WEB_URL + DOWNLOAD_PAGE
 
   return (
-    <Reveal className="hidden lg:block">
+    // No entrance animation, here or below: every section of the page used to fade and slide up as
+    // it scrolled in, which is motion as decoration (docs/ui-guidelines.md §7).
+    <div className="hidden lg:block">
       <div className={cn(surface, 'w-72 shrink-0 p-7 text-center')}>
         <QRCode url={url} width={180} height={180} className="mx-auto rounded-field" />
         <p className="text-fg mt-5 text-small font-semibold">
@@ -161,7 +156,7 @@ function QrPanel() {
           )}
         </p>
       </div>
-    </Reveal>
+    </div>
   )
 }
 
@@ -173,9 +168,10 @@ function IosPending() {
     <div className="mt-5 flex max-w-xl items-start gap-3 rounded-card bg-page p-4">
       <FaApple className="text-fg-muted mt-0.5 size-icon shrink-0" aria-hidden />
       <p className="text-fg-muted text-small leading-relaxed">
+        {/* `.v2`: "then" where the sentence had an arrow. */}
         {t(
-          'download.ios_pending',
-          'The iPhone app is with Apple for review. Until it clears, open compassmeet.com in Safari and tap Share → Add to Home Screen. It behaves like an app, notifications included.',
+          'download.ios_pending.v2',
+          'The iPhone app is with Apple for review. Until it clears, open compassmeet.com in Safari, tap Share, then Add to Home Screen. It behaves like an app, notifications included.',
         )}
       </p>
     </div>
@@ -189,69 +185,68 @@ function IosPending() {
  *
  * The temptation on a page like this is a feature list of things the *product* does — search,
  * filters, profiles — but a visitor here already knows what Compass is; they are deciding whether
- * the app is worth an install over the tab they already have open. So every card is a delta.
+ * the app is worth an install over the tab they already have open. So every row is a delta.
+ *
+ * Rows between hairlines, name on the left and one sentence on the right. They were three columns,
+ * each with an icon in a tinted square over a bold title: the uniform icon-tile grid the guidelines
+ * list first among the things that look generated (docs/ui-guidelines.md §7), and the icons said
+ * nothing the titles did not.
  */
 function WhatItAdds() {
   const t = useT()
 
-  const cards: {icon: IconType; title: string; text: string}[] = [
+  const rows: {title: string; text: string}[] = [
     {
-      icon: BellAlertIcon,
-      title: t('download.adds.push.title', 'It tells you when someone writes'),
+      title: t('download.adds.push.title.v2', 'Notifications'),
       text: t(
-        'download.adds.push.text',
-        'A real notification on your lock screen, rather than email spams or a message you find next time you happen to open the tab.',
+        'download.adds.push.text.v2',
+        'Your phone tells you when someone writes. On the web you get an email, or you find the message the next time you open the tab.',
       ),
     },
     {
-      icon: DevicePhoneMobileIcon,
-      title: t('download.adds.home.title', 'One tap, already signed in'),
+      title: t('download.adds.home.title.v2', 'No signing in again'),
       text: t(
-        'download.adds.home.text',
-        'An icon on your home screen, no signing in again. Reading profiles on a phone stops feeling like reading a website.',
+        'download.adds.home.text.v2',
+        'An icon on your home screen that opens Compass with your account already there.',
       ),
     },
     {
-      icon: ArrowsPointingOutIcon,
       // Renamed off `...updates.*`: the copy changed from self-updating to full-screen, and a key
       // that still says "updates" is how fr/de end up translating a claim the page stopped making.
-      title: t('download.adds.screen.title', 'A larger screen'),
+      title: t('download.adds.screen.title.v2', 'The whole screen'),
       text: t(
-        'download.adds.screen.text',
-        'No browser URL nor navigation bar. The app spans your full screen for a smoother experience.',
+        'download.adds.screen.text.v2',
+        'No address bar and no browser buttons around the page.',
       ),
     },
   ]
 
   return (
-    <section className="border-line/70 mt-16 border-t pt-14 sm:mt-20 sm:pt-20">
-      <Reveal>
-        <h2 className="font-heading text-fg mt-0 max-w-3xl text-headline leading-[1.15] tracking-tight text-balance">
-          {t('download.adds.title', 'Three things the browser can’t do.')}
-        </h2>
-      </Reveal>
+    <section className={sectionClass}>
+      <h2 className={cn(sectionTitle, 'mt-0')}>
+        {t('download.adds.title.v2', 'What the app adds')}
+      </h2>
 
-      {/* Unframed, with a hairline rule on top — `FeatureCard` on `/about`, to the class. These three
-          are supporting notes under a heading that already states the claim, not peers of it, and
-          boxing them made three items of quite different weight look identical and forced all three
-          to the tallest one's height. The wider `gap-x-10` is what separates the columns once the
-          frames are gone. */}
-      <div className="mt-9 grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-3">
-        {cards.map((c, i) => (
-          <Reveal key={c.title} delay={i * 70}>
-            <div className="border-line h-full border-t pt-6">
-              <div className="mb-5">
-                <IconChip icon={c.icon} />
-              </div>
-              <h3 className="text-fg mb-2.5 font-bold">{c.title}</h3>
-              <p className="text-fg-muted text-small leading-relaxed">{c.text}</p>
-            </div>
-          </Reveal>
+      {/* Unframed, with a hairline rule on top of each. These are supporting notes under a heading
+          that already states the claim, not peers of it; boxing them made three items of quite
+          different weight look identical and forced all three to the tallest one's height. */}
+      <dl className="mt-6 max-w-3xl">
+        {rows.map((r) => (
+          <div
+            key={r.title}
+            className="border-line grid grid-cols-1 gap-x-10 gap-y-1 border-t py-5 sm:grid-cols-[13rem_minmax(0,1fr)]"
+          >
+            <dt className="text-fg text-body font-medium">{r.title}</dt>
+            <dd className="text-fg-muted m-0 text-body leading-relaxed">{r.text}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
     </section>
   )
 }
+
+/** One section rhythm for the page: a hairline, then the same space above every heading. */
+const sectionClass = 'border-line mt-14 border-t pt-12 sm:mt-16 sm:pt-14'
 
 // ─── The honest bit ───────────────────────────────────────────────────────────
 
@@ -262,143 +257,52 @@ function WhatItAdds() {
  * ground-up native client has spent exactly the credibility it is trying to accumulate. It is also
  * genuinely reassuring here — "same code, same account" is the answer to "do I now have two
  * Compasses that can disagree with each other".
+ *
+ * The page ends here. It used to go on to a closing card ("Not on a phone? Nothing is missing.")
+ * that said a third time that the site and the app are the same; that visitor now gets the last
+ * paragraph of this section and a plain link, which is the exit the card was for: someone on a
+ * desktop who is not going to pick up their phone is better sent to the product than left on an
+ * install page they have no use for.
  */
 function SameCompass() {
   const t = useT()
 
   return (
-    <section className="border-line/70 mt-16 border-t pt-14 sm:mt-20 sm:pt-20">
-      <Reveal>
-        <div className="lg:flex lg:items-start lg:justify-between lg:gap-12">
-          <div className="min-w-0">
-            <div className="mb-4">
-              <IconChip icon={CodeBracketIcon} />
-            </div>
+    <section className={sectionClass}>
+      <h2 className={cn(sectionTitle, 'mt-0 mb-4 max-w-2xl')}>
+        {t('download.same.title', 'Same Compass, in a native shell')}
+      </h2>
 
-            <h2 className="font-heading text-fg mt-0 mb-4 max-w-2xl text-title leading-[1.2] tracking-tight text-balance">
-              {t('download.same.title', 'It’s the same Compass, in a native shell.')}
-            </h2>
+      <div className="text-fg-muted max-w-2xl text-body leading-relaxed [&>p+p]:mt-4">
+        <p>
+          {t(
+            'download.same.p1.v2',
+            'Both apps wrap the web app you are reading now. Nothing is stored on the phone that isn’t on the site, and there is no second version that can drift from this one.',
+          )}
+        </p>
+        <p>
+          {t(
+            'download.same.p2',
+            'The shells are in the same public repository as everything else, so you can read exactly what the app asks your phone for before you let it.',
+          )}
+        </p>
+      </div>
 
-            <div className="text-fg-muted max-w-2xl text-body leading-relaxed [&>p+p]:mt-4">
-              <p>
-                {t(
-                  'download.same.p1',
-                  'Both apps wrap the same web app you are reading now. Same code, same account, same data: nothing is stored on the phone that isn’t on the site, and there is no second version that can drift from this one.',
-                )}
-              </p>
-              <p>
-                {t(
-                  'download.same.p2',
-                  'The shells are in the same public repository as everything else, so you can read exactly what the app asks your phone for before you let it.',
-                )}
-              </p>
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
-              <Link
-                href={githubRepo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-accent-fg hover:text-accent-fg inline-flex w-fit items-center text-small font-semibold transition-colors"
-              >
-                {t('download.same.link.source', 'Read the source')}
-              </Link>
-              <Link
-                href="/privacy"
-                className="text-accent-fg hover:text-accent-fg inline-flex w-fit items-center text-small font-semibold transition-colors"
-              >
-                {t('download.same.link.privacy', 'What we collect')}
-              </Link>
-            </div>
-          </div>
-
-          <PlatformRows />
-        </div>
-      </Reveal>
+      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+        <Link href={githubRepo} target="_blank" rel="noopener noreferrer" className={textLink}>
+          {t('download.same.link.source', 'Read the source')}
+        </Link>
+        <Link href="/privacy" className={textLink}>
+          {t('download.same.link.privacy', 'What we collect')}
+        </Link>
+        <Link href="/" className={textLink}>
+          {t('download.closing.cta', 'Browse members')}
+        </Link>
+      </div>
     </section>
   )
 }
 
-/**
- * The three places Compass runs, as rows rather than a sentence — the same visual `/about` uses for
- * the same list, deliberately, so the two pages agree on what this fact looks like.
- */
-function PlatformRows() {
-  const t = useT()
-
-  const rows: {icon: IconType; name: string; sub: string}[] = [
-    {
-      icon: FaGooglePlay,
-      name: t('download.rows.android', 'Android'),
-      sub: t('download.rows.android_sub', 'Google Play · 6.0 and up'),
-    },
-    {
-      icon: FaApple,
-      name: t('download.rows.ios', 'iPhone'),
-      sub: IS_IOS_APP_PUBLISHED
-        ? t('download.rows.ios_sub', 'App Store · iOS 15 and up')
-        : t('download.rows.ios_sub_pending', 'App Store · in review'),
-    },
-    {
-      icon: GlobeAltIcon,
-      name: t('download.rows.browser', 'Browser'),
-      sub: t('download.rows.browser_sub', 'Any device, nothing to install'),
-    },
-  ]
-
-  return (
-    <div className="bg-page mt-8 flex flex-col gap-2 rounded-card p-5 sm:p-6 lg:mt-0 lg:w-72 lg:shrink-0">
-      {rows.map((r) => (
-        <div
-          key={r.name}
-          className="border-line bg-surface flex items-center gap-3 rounded-field border p-3"
-        >
-          <r.icon className="text-accent-fg size-icon-sm shrink-0" />
-          <div className="min-w-0">
-            <div className="text-fg whitespace-nowrap text-small font-semibold">{r.name}</div>
-            <div className="text-fg-subtle text-caption">{r.sub}</div>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-// ─── Closing ──────────────────────────────────────────────────────────────────
-
-/**
- * The exit for the visitor this page cannot serve — someone on a desktop who is not going to pick
- * up their phone. Sending them away to the product is a better outcome than leaving them on an
- * install page they have no use for.
- */
-function NoPhone() {
-  const t = useT()
-
-  return (
-    <section className="border-line/70 mt-16 border-t pt-14 sm:mt-20 sm:pt-20">
-      <Reveal>
-        {/* Prose left, CTA right — the shape `/home`'s closing block uses. Stacked in one column
-            this left two thirds of a full-width card empty, which reads as an unfinished section
-            rather than a quiet one. */}
-        <div className={cn(surface, 'px-7 py-9 sm:px-12 sm:py-12')}>
-          <div className="lg:flex lg:items-center lg:justify-between lg:gap-12">
-            <div className="min-w-0">
-              <h2 className="font-heading text-fg text-title leading-[1.2] tracking-tight text-balance">
-                {t('download.closing.title', 'Not on a phone? Nothing is missing.')}
-              </h2>
-              <p className="text-fg-muted mt-3 max-w-xl text-body leading-relaxed">
-                {t(
-                  'download.closing.text',
-                  'Every profile, filter and conversation works the same in a browser. The app is a convenience, not the product.',
-                )}
-              </p>
-            </div>
-            <Link href="/" className={cn(buttonClass('xl', 'primary'), 'mt-6 shrink-0 lg:mt-0')}>
-              {t('download.closing.cta', 'Browse members')}
-            </Link>
-          </div>
-        </div>
-      </Reveal>
-    </section>
-  )
-}
+/** The link `MarkdownBody` draws, so a link here reads like one on the doc pages. */
+const textLink =
+  'font-medium text-accent-fg underline decoration-accent/35 underline-offset-2 transition-colors hover:decoration-accent'

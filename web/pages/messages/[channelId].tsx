@@ -884,24 +884,29 @@ export const PrivateChat = (props: {
                 things this says (stay on the platform, never send money) are worth saying before the
                 first reply, and worth nothing on the four-hundredth. */}
               {(messages?.length ?? 0) <= 3 && <ConversationSafetyTip className="mx-2 mb-2" />}
-              <CommentInputTextArea
-                editor={editor}
-                // Cap the composer at 40% of the *visible* viewport (the default max-h-[60vh] tracks the
-                // layout viewport, so with the keyboard up a long draft swallowed the whole feed).
-                maxHeight="max-h-[calc(var(--vvh)*0.4)]"
-                // A drag started in the composer stays in it rather than scrolling the transcript
-                // behind it.
-                overscrollContain
-                user={user}
-                submit={submitMessage}
-                isSubmitting={isSubmitting}
-                // Same as mobile: enter starts a new paragraph, sending goes through the send button
-                // (or ctrl/cmd+enter), so a multi-paragraph message never gets fired off half-written.
-                submitOnEnter={false}
-                replyTo={replyToUserInfo}
-                isEditing={!!editingMessage}
-                cancelEditing={cancelEditing}
-              />
+              {/* `p-px`: the composer's focus ring is drawn 1px outside its border, and the column it
+                  sits flush against is `overflow-hidden`, which cut the ring off on the left, right
+                  and bottom. */}
+              <div className="p-px">
+                <CommentInputTextArea
+                  editor={editor}
+                  // Cap the composer at 40% of the *visible* viewport (the default max-h-[60vh] tracks the
+                  // layout viewport, so with the keyboard up a long draft swallowed the whole feed).
+                  maxHeight="max-h-[calc(var(--vvh)*0.4)]"
+                  // A drag started in the composer stays in it rather than scrolling the transcript
+                  // behind it.
+                  overscrollContain
+                  user={user}
+                  submit={submitMessage}
+                  isSubmitting={isSubmitting}
+                  // Same as mobile: enter starts a new paragraph, sending goes through the send button
+                  // (or ctrl/cmd+enter), so a multi-paragraph message never gets fired off half-written.
+                  submitOnEnter={false}
+                  replyTo={replyToUserInfo}
+                  isEditing={!!editingMessage}
+                  cancelEditing={cancelEditing}
+                />
+              </div>
             </>
           )}
         </div>

@@ -91,6 +91,9 @@ const avatarFor = (n: ReferralTreeNode) =>
     AVATAR_PX,
   )
 
+/** Half the smallest width and height the frame may have, in drawing units. See `frame`. */
+const MIN_FRAME_HALF = 170
+
 type View = {scale: number; tx: number; ty: number}
 const IDENTITY: View = {scale: 1, tx: 0, ty: 0}
 const MIN_SCALE = 0.6
@@ -246,7 +249,18 @@ export function ReferralConstellation(props: {
         best = {theta, minX, minY, maxX, maxY}
       }
     }
-    return best
+    // Never frame tighter than this. With one star (a new member, nobody invited yet) the bounding
+    // box was the star itself, so it was scaled up to fill the screen: a portrait 760px across with
+    // the caption printed over it, and the dashed ring, pulse and halo that the caption describes
+    // all outside the picture. The floor is the ghost ring (r=104) with room around it.
+    const widen = (lo: number, hi: number) => {
+      const half = Math.max((hi - lo) / 2, MIN_FRAME_HALF)
+      const mid = (lo + hi) / 2
+      return [mid - half, mid + half]
+    }
+    const [minX, maxX] = widen(best.minX, best.maxX)
+    const [minY, maxY] = widen(best.minY, best.maxY)
+    return {theta: best.theta, minX, minY, maxX, maxY}
   }, [sky, aspect])
 
   const b = frame
@@ -490,7 +504,9 @@ export function ReferralConstellation(props: {
         >
           <defs>
             <radialGradient id="cn-core">
-              <stop offset="0%" stopColor="var(--cn-warm)" stopOpacity="0.5" />
+              {/* 0.16, down from 0.5: half-strength gold over cream was a warm halo; over navy it spread
+                  a grey-brown haze across the whole sky. */}
+              <stop offset="0%" stopColor="var(--cn-warm)" stopOpacity="0.16" />
               <stop offset="100%" stopColor="var(--cn-warm)" stopOpacity="0" />
             </radialGradient>
             {all.map((n) =>
@@ -705,7 +721,7 @@ export function ReferralConstellation(props: {
         {(view.scale !== 1 || view.tx !== 0 || view.ty !== 0) && (
           <button
             type="button"
-            className="bg-surface/80 text-fg-muted hover:text-fg absolute bottom-3 right-3 rounded-control px-2 py-1 text-caption backdrop-blur-sm"
+            className="bg-surface text-fg-muted hover:text-fg absolute bottom-3 right-3 rounded-control px-2 py-1 text-caption"
             onClick={() => setView(IDENTITY)}
           >
             {t('referrals.constellation.reset', 'Reset view')}
@@ -735,21 +751,26 @@ export function ReferralConstellation(props: {
 const constellationStyles = `
 .cn-wrap{
   /* light — the sky as dusk over cream, so it still sits inside a warm page */
-  --cn-sky1:#efe7db; --cn-sky2:#e2d6c4;
+  /* That was the old palette (cream page, clay accent). The sky is now a night sky in both themes:
+     the brand navy, lifted a little at the centre, with gold lines and white stars. In the light
+     theme it is a dark band on a light page, so whatever wraps this carries bg-surface-nav, which
+     turns the text roles inside it light (styles/tokens.css, "Dark bands"). */
+  /* Mixed from the tokens, not written as hex: no component-local copies of the palette. */
+  --cn-sky1:color-mix(in srgb,var(--color-surface-nav) 90%,var(--color-fg-inverse)); --cn-sky2:var(--color-surface-nav);
   /* Palette values point at the token (styles/tokens.css) instead of repeating its number. */
   --cn-line:var(--color-accent-fg);   /* primary-700 */
   --cn-warm:var(--color-accent);  /* primary-500 */
-  --cn-star:rgb(255 255 255);
+  --cn-star:var(--color-fg-inverse);
   --cn-dot:var(--color-accent);   /* primary-600 */
   --cn-ring:var(--color-accent-fg);
 }
 .dark .cn-wrap{
-  --cn-sky1:#241E15; --cn-sky2:#14110c;
+  --cn-sky1:color-mix(in srgb,var(--color-page) 93%,var(--color-fg-inverse)); --cn-sky2:var(--color-page);
   /* The primary ramp inverts in dark mode, so the light tints are the high steps here: 700 is the
      light theme's primary-300 and 800 its primary-200. --cn-line is primary-700 in both themes and
      needs no dark value. */
   --cn-warm:var(--color-accent-fg);
-  --cn-star:rgb(247 244 239);
+  --cn-star:var(--color-fg-inverse); /* was a warm cream, the old page colour */
   --cn-dot:var(--color-accent-fg);  /* primary-200 */
   --cn-ring:var(--color-accent-fg);
 }
@@ -761,7 +782,8 @@ const constellationStyles = `
 .cn-flows path{fill:none;stroke:color-mix(in srgb,var(--cn-warm) 85%,transparent);stroke-width:1.7;stroke-linecap:round;
   stroke-dasharray:5 460;animation:cn-travel 5.5s linear infinite}
 .cn-star{fill:color-mix(in srgb,var(--cn-warm) 30%,transparent)}
-.cn-star-root{fill:color-mix(in srgb,var(--cn-warm) 55%,transparent)}
+/* 90%, up from 55%: at 55% over navy the ring round your own photo was taupe, not gold. */
+.cn-star-root{fill:color-mix(in srgb,var(--cn-warm) 90%,transparent)}
 .cn-dot{fill:var(--cn-dot)}
 .cn-hit{fill:transparent;cursor:pointer}
 .cn-nodes g:hover .cn-star{fill:color-mix(in srgb,var(--cn-warm) 85%,transparent)}

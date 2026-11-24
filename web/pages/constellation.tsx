@@ -3,6 +3,7 @@ import Link from 'next/link'
 import {PageBase} from 'web/components/page-base'
 import {ReferralConstellation} from 'web/components/referrals/constellation'
 import {SEO} from 'web/components/SEO'
+import {screenTitle} from 'web/components/widgets/headings'
 import {LoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
@@ -47,7 +48,9 @@ export default function ConstellationPage() {
         )}
       />
 
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      {/* `bg-surface-nav text-fg`: the sky is navy in both themes, so this is a dark band and the
+          title, links and captions laid over it take the band's light text roles. */}
+      <div className="bg-surface-nav text-fg relative min-h-0 flex-1 overflow-hidden">
         {!data ? (
           <div className="flex h-full items-center justify-center">
             <LoadingIndicator />
@@ -56,13 +59,15 @@ export default function ConstellationPage() {
           <ReferralConstellation tree={data} fill />
         )}
 
+        {/* `lg:pl-14` on the header: with the rail collapsed, its toggle floats in the top-left corner
+            and sat on the first letter of the title. */}
         {/* Overlays. `pointer-events-none` on the containers so a drag that starts on the title
             still pans the sky underneath; the link opts back in. The gradient is a scrim, not a bar:
             text sitting directly on the sky lands on stars often enough to be hard to read, and a
             solid header would put back the horizontal band this layout exists to remove. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-baseline justify-between gap-3 bg-linear-to-b from-fg-inverse/70 via-fg-inverse/40 to-transparent px-4 py-3 pb-8 dark:from-black/60 dark:via-black/30">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-baseline justify-between gap-3 bg-linear-to-b from-surface-nav/80 via-surface-nav/40 to-transparent px-4 py-3 pb-8 lg:pl-14">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1 className="text-fg text-lead font-medium">{title}</h1>
+            <h1 className={screenTitle}>{title}</h1>
             {data && data.stats.total > 0 && (
               <span className="text-fg-subtle text-small">
                 {t(
@@ -87,7 +92,7 @@ export default function ConstellationPage() {
         </div>
 
         {data && (
-          <div className="text-fg-subtle pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-linear-to-t from-fg-inverse/70 via-fg-inverse/40 to-transparent px-4 pb-12 pt-10 text-center text-caption dark:from-black/60 dark:via-black/30">
+          <div className="text-fg-subtle pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-linear-to-t from-surface-nav/80 via-surface-nav/40 to-transparent px-4 pb-12 pt-10 text-center text-caption">
             {data.stats.total === 0
               ? t(
                   'constellation.empty',

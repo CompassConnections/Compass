@@ -654,6 +654,22 @@ The current pages say "for people who read" and mention effective altruists, rat
 The redesign should make the positioning the subject of the page instead of a clause in it, so the right visitor
 recognises themselves in the first screen and the wrong one leaves without signing up.
 
+**Fears the pages must answer.** Compass presents itself as a project (donations, volunteers, no investors), which
+is what makes "no ads, no hidden algorithm" believable. The same framing raises three doubts in a visitor who is
+deciding whether to spend an hour on a profile. Home and about must answer each one in plain words, with a fact
+and not a reassurance:
+
+- **Fear that it will vanish.** Nobody wants to invest hours in a profile on something that looks like one
+  person's side project that may be abandoned next year. The answer to give: Compass will not vanish. Hosting
+  costs about $100 a month, which is low, and the founder covers it from his own pocket, for good, whatever
+  donations come in. Say the figure: a number is what makes the promise checkable.
+- **Fear that it is empty.** "Small volunteer project" can read as "nobody is here", which is the real obstacle to
+  joining a directory. The answer to give is still open (see below): it has to be true for the visitor's own area,
+  and the empty-room email already admits that in some places it is not.
+- **Fear that nobody is accountable.** If something goes wrong (harassment, a data request), is there anyone to
+  answer? The answer to give: a named person, how to reach them, and what happens to a report. The exact wording is
+  open (see below).
+
 **Decided:**
 
 - **The home clips go.** `search-demo-*.mp4` in the hero (and `search-alert-*.mp4`) are screen recordings. They
@@ -681,6 +697,10 @@ recognises themselves in the first screen and the wrong one leaves without signi
   rebuilt around the positioning.
 - Small leftovers from phase 5 that belong here: the "Compass is early" band on home is a gold-tinted slab that
   reads close to the old cream.
+- For the three fears above: where each answer goes (home, about, or both), and the facts behind the two that are
+  not settled. For "empty": which number is shown, and what a visitor sees when few members are near them. For
+  "accountable": the contact to name, the response time to promise for a report or a data request, and whether a
+  legal entity is mentioned.
 
 **How it will be done:**
 

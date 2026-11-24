@@ -1,4 +1,4 @@
-import {hasSearchCriteria} from 'common/filters'
+import {hasSearchCriteria, pickKnownFilters} from 'common/filters'
 import {formatFilters} from 'common/filters-format'
 
 describe('hasSearchCriteria', () => {
@@ -48,9 +48,51 @@ describe('formatFilters', () => {
     expect(formatFilters(stale, null, {})).toEqual(['Woman'])
   })
 
+  it('labels the substance intention filters, not their raw keys', () => {
+    expect(
+      formatFilters(
+        {cannabis_intention: ['recreational'], psychedelics_intention: ['recreational']} as any,
+        null,
+        {},
+      ),
+    ).toEqual(['Psychedelics (intentions): Recreational', 'Cannabis (intentions): Recreational'])
+  })
+
+  it('drops the label where the value says what it is', () => {
+    expect(
+      formatFilters(
+        {
+          diet: ['veg', 'vegan'],
+          education_levels: ['masters'],
+          political_beliefs: ['progressive'],
+          mbti: ['intj'],
+        } as any,
+        null,
+        {},
+      ),
+    ).toEqual(['Masters', 'Vegetarian, Vegan', 'Progressive', 'INTJ'])
+  })
+
+  it('keeps the diet label for "Other" on its own', () => {
+    expect(formatFilters({diet: ['other']} as any, null, {})).toEqual(['Diet: Other'])
+  })
+
+  it('keeps the has-photos filter among the known ones', () => {
+    expect(pickKnownFilters({hasPhoto: true})).toEqual({hasPhoto: true})
+    expect(formatFilters({hasPhoto: true}, null, {})).toEqual(['Has photos'])
+  })
+
+  it('says "Doesn\'t drink" for a ceiling of zero drinks', () => {
+    expect(formatFilters({drinks_max: 0}, null, {})).toEqual(["Doesn't drink"])
+    expect(formatFilters({drinks_min: 0, drinks_max: 0}, null, {})).toEqual(["Doesn't drink"])
+    expect(formatFilters({drinks_max: 4}, null, {})).toEqual(['Drinks: up to 4 per month'])
+  })
+
+  it('names a country without a label', () => {
+    expect(formatFilters({country: 'France'} as any, null, {})).toEqual(['France'])
+  })
+
   it('names the kid-desire range by its answers', () => {
-    expect(formatFilters({wants_kids_range_min: 3}, null, {})).toEqual([
-      'Desire for kids: Leaning towards - Wants children',
-    ])
+    expect(formatFilters({wants_kids_range_min: 3}, null, {})).toEqual(['Kids: lean yes to yes'])
   })
 })

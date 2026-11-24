@@ -24,18 +24,22 @@ import {milesToKm} from 'common/measurement-utils'
 import {
   WANTS_KIDS_MAX_STRENGTH,
   WANTS_KIDS_MIN_STRENGTH,
-  WANTS_KIDS_STRENGTH_NAMES,
+  WANTS_KIDS_STRENGTH_SHORT_NAMES,
 } from 'common/wants-kids'
 import {capitalize} from 'lodash'
 
 const filterLabels: Record<string, string> = {
   geodbCityIds: '',
   location: '',
-  country: 'Country',
+  // No label: "France" says it is a country, as "English" says it is a language.
+  country: '',
   name: 'Searching',
   genders: '',
   pref_gender: 'Gender they seek',
-  education_levels: 'Education',
+  // No label on these four (education, diet, political views, MBTI): "Masters", "Vegetarian",
+  // "Progressive" and "INTJ" each say what they are. Exercise, last active and compatibility keep
+  // theirs, because "2–4 times a week" or "At least 70%" alone could be about anything.
+  education_levels: '',
   pref_age_max: 'Max age',
   pref_age_min: 'Min age',
   relationship_status: '',
@@ -54,15 +58,22 @@ const filterLabels: Record<string, string> = {
   neurotype: '',
   orderBy: '',
   hasPhoto: '',
-  diet: 'Diet',
-  political_beliefs: 'Political views',
+  // See `DIET_LABEL_FOR_OTHER` below for the one diet value that still gets the label.
+  diet: '',
+  political_beliefs: '',
   languages: '',
-  mbti: 'MBTI',
+  mbti: '',
   last_active: 'Active',
   compatibility_min: 'Compatibility',
-  Psychedelics_intention: 'Psychedelics (intentions)',
-  Cannabis_intention: 'Cannabis (intentions)',
+  // Lower case, as the filter keys are. They were written `Psychedelics_intention` and
+  // `Cannabis_intention`, which matched no filter, so the pill fell back to the raw key and read
+  // "Cannabis_intention: Recreational".
+  psychedelics_intention: 'Psychedelics (intentions)',
+  cannabis_intention: 'Cannabis (intentions)',
 }
+
+/** The diet filter's label, used only when the value would not make sense without it. */
+const DIET_LABEL_FOR_OTHER = 'Diet'
 
 export type locationType = {
   location: {
@@ -151,7 +162,10 @@ export function formatFilters(
     // A boolean filter that is off is not a filter; only `true` is worth a chip.
     if (typedKey === 'twoWay' && !value) return
 
-    const label = filterLabels[typedKey] ?? key
+    // "Other" alone names no diet, so that one selection keeps the label: "Diet: Other".
+    const isOnlyOtherDiet =
+      typedKey === 'diet' && Array.isArray(value) && value.length === 1 && value[0] === 'other'
+    const label = isOnlyOtherDiet ? DIET_LABEL_FOR_OTHER : (filterLabels[typedKey] ?? key)
 
     // Translate the label if it exists and we have a translation function
     let translatedLabel = label
@@ -324,7 +338,13 @@ export function formatFilters(
       drinksText = drinksMax === 0 ? '0' : `${translate('filter.age.up_to', 'up to')} ${drinksMax}`
     }
 
-    entries.push(`${drinksLabel}: ${drinksText} ${perMonth}`)
+    // A ceiling of zero is not a quantity: "Drinks: 0 per month" says "Doesn't drink" the long way.
+    // The same sentence the profile uses for that answer, and no label, since it needs none.
+    if (drinksMax === 0 && !drinksMin) {
+      entries.push(translate('profile.drinks_frequency_sentence.never', "Doesn't drink"))
+    } else {
+      entries.push(`${drinksLabel}: ${drinksText} ${perMonth}`)
+    }
   }
 
   // Kid-desire band, spelled out with the answers themselves rather than the raw 0-4 strengths,
@@ -332,14 +352,22 @@ export function formatFilters(
   const kidsMin = filters.wants_kids_range_min
   const kidsMax = filters.wants_kids_range_max
   if (kidsMin != null || kidsMax != null) {
-    const kidsLabel = translate('filter.label.wants_kids_range', filterLabels.wants_kids_range)
+    // "Kids: no to neutral". It read "Desire for kids: Does not want children - Neutral", which a
+    // filter pill cut off before the end of the range, the half that says what is being searched.
+    // So: the short label (as "Age:" beside it), the short answer names the slider's tick marks
+    // use, in lower case after the colon, and "to" rather than a hyphen between them.
+    const kidsLabel = translate('filter.pill.wants_kids', 'Kids')
     const answer = (v: number) =>
-      translate(`profile.wants_kids_${v}`, WANTS_KIDS_STRENGTH_NAMES[v] ?? String(v))
+      translate(
+        `filter.wants_kids.short.${v}`,
+        WANTS_KIDS_STRENGTH_SHORT_NAMES[v] ?? String(v),
+      ).toLowerCase()
     // An open end is spelled out as the answer it stops at rather than left implicit: "wants kids"
     // and "leans toward wanting kids or more" are the same set, and the first one reads.
     const lo = kidsMin ?? WANTS_KIDS_MIN_STRENGTH
     const hi = kidsMax ?? WANTS_KIDS_MAX_STRENGTH
-    const kidsText = lo === hi ? answer(lo) : `${answer(lo)} - ${answer(hi)}`
+    const kidsText =
+      lo === hi ? answer(lo) : `${answer(lo)} ${translate('filter.range.to', 'to')} ${answer(hi)}`
 
     entries.push(`${kidsLabel}: ${kidsText}`)
   }

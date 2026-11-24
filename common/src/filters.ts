@@ -138,6 +138,9 @@ export const initialFilters: Partial<FilterFields> = {
   mbti: undefined,
   pref_gender: undefined,
   shortBio: undefined,
+  // Was missing, and this list is what `pickKnownFilters` keeps: so "Has photos" was saved and then
+  // dropped before it reached the search, the filter count or its own checkbox, which never ticked.
+  hasPhoto: undefined,
   drinks_min: undefined,
   drinks_max: undefined,
   big5_openness_min: undefined,

@@ -519,6 +519,8 @@
   "filter.label.psychedelics_intention": "Psychedelika (Absicht)",
   "filter.label.wants_kids_range": "Kinderwunsch",
   "filter.label.wants_kids_strength": "Kinder",
+  "filter.pill.wants_kids": "Kinder",
+  "filter.range.to": "bis",
   "filter.last_active.3days": "Letzte 3 Tage",
   "filter.last_active.3months": "Letzte 3 Monate",
   "filter.last_active.any": "Jederzeit",

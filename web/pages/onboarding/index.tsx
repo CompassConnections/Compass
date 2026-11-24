@@ -1,5 +1,4 @@
 import {ArrowRightIcon, CheckIcon} from '@heroicons/react/24/outline'
-import Link from 'next/link'
 import Router from 'next/router'
 import {useState} from 'react'
 import {Button} from 'web/components/buttons/button'
@@ -7,7 +6,6 @@ import {HouseRulesList} from 'web/components/house-rules'
 import {Col} from 'web/components/layout/col'
 import {screenTitle} from 'web/components/widgets/headings'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
-import {linkClass} from 'web/components/widgets/site-link'
 import {StepProgress} from 'web/components/widgets/step-progress'
 import {surface} from 'web/components/widgets/surface'
 import {useT} from 'web/lib/locale'
@@ -152,17 +150,25 @@ function OnboardingScreen({
   )
 }
 
-function Step1NoHiddenAlgorithms({onNext, onSkip}: OnboardingStepProps) {
+/**
+ * Who is here, before what the product does.
+ *
+ * The other three screens explain mechanics and rules. This one describes how members talk to each
+ * other, in words taken from their own threads (paragraphs, precise questions, kind candour), so the
+ * right person recognises themselves and the wrong one leaves before signing up. It describes
+ * behaviour and names no group: the house rules comment explains why.
+ *
+ * It ends on moving to a call. An earlier draft was titled "Conversations here take days", which
+ * read as if long written exchanges were the goal. They are the way in: a call is where two people
+ * find out more, and sooner.
+ */
+function Step1HowMembersTalk({onNext, onSkip}: OnboardingStepProps) {
   const t = useT()
-  // One idea per step, said once. The first draft of these screens restated each point three times
-  // (body, bold closer, footer) and previewed the next two steps' topics — a reader on Reddit called
-  // it out as padding. Step 1 is only: nobody ranks or picks for you. How you find people is step 2,
-  // how a score is built is step 3.
   const content = (
     <p>
       {t(
-        'onboarding.step1.body1',
-        'Compass is a directory. Every member is listed, no profile is ranked or boosted, and there is no algorithm choosing for you.',
+        'onboarding.pace.body',
+        'We write in paragraphs. Expect questions like "what would our relationship look like to you?" and blunt answers given kindly. As soon as a few messages show there\'s something to explore, our members move to calls.',
       )}
     </p>
   )
@@ -170,7 +176,7 @@ function Step1NoHiddenAlgorithms({onNext, onSkip}: OnboardingStepProps) {
   return (
     <OnboardingScreen
       step={1}
-      title={t('onboarding.step1.title', 'No one decides who you see')}
+      title={t('onboarding.pace.title', "It's all about depth")}
       content={content}
       onNext={onNext}
       onSkip={onSkip}
@@ -179,24 +185,29 @@ function Step1NoHiddenAlgorithms({onNext, onSkip}: OnboardingStepProps) {
   )
 }
 
-function Step2SearchBeatsSwiping({
+function Step2NoHiddenAlgorithms({
   onNext,
   onSkip,
   onBack,
 }: OnboardingStepProps & {onBack: () => void}) {
   const t = useT()
+  // One idea per step, said once. The first draft of these screens restated each point three times
+  // (body, bold closer, footer) and previewed the next two steps' topics — a reader on Reddit called
+  // it out as padding. Step 2 is only: nobody ranks or picks for you, so you search. It used to be
+  // two screens (the directory, then the filters), which was one idea told twice. How a score is
+  // built is step 3.
   const content = (
     <>
       <p>
         {t(
-          'onboarding.step2.body1',
-          'Filter members by interests, values, location, and demographics, or search the words in their profiles.',
+          'onboarding.step1.body1',
+          'Compass is a directory. All members are listed without boost. Filter by values, interests and location, or search the words in profiles.',
         )}
       </p>
       <p>
         {t(
           'onboarding.step2.body2',
-          "Save a search and we'll notify you when someone new matches it.",
+          "Few people for you yet? Save a search and we'll tell you when someone new matches it.",
         )}
       </p>
     </>
@@ -205,7 +216,7 @@ function Step2SearchBeatsSwiping({
   return (
     <OnboardingScreen
       step={2}
-      title={t('onboarding.step2.title', 'Search for the people you want to meet')}
+      title={t('onboarding.step1.title', 'You decide who shows up')}
       content={content}
       onNext={onNext}
       onSkip={onSkip}
@@ -220,12 +231,14 @@ function Step3CompatibilityInspect({
   onBack,
 }: OnboardingStepProps & {onBack: () => void}) {
   const t = useT()
+  // No link to /compatibility-score here: on the native apps, following it and coming back can lose
+  // the visitor's place in this flow.
   const content = (
     <>
       <p>
         {t(
           'onboarding.step3.body1.v2',
-          'Your score with someone comes from the compatibility questions and from your profiles. On each question you set three things yourself:',
+          'Your score with someone comes from the compatibility questions and from your profiles. On each question you set:',
         )}
       </p>
       <Bullets
@@ -237,12 +250,9 @@ function Step3CompatibilityInspect({
       />
       <p>
         {t(
-          'onboarding.step3.body2.v2',
-          'Your profiles add the rest: children, distance, languages, lifestyle. On any profile you can open the breakdown and see, row by row, where you agree. The formula is open source, so you can read it and propose changes.',
-        )}{' '}
-        <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
-          {t('onboarding.step3.link', 'How the score is computed')}
-        </Link>
+          'onboarding.step3.body2.v3',
+          'You can open the breakdown on any profile and see where you agree. We help you screen out dealbreakers and give you something to talk about, but we can\'t pick "the one".',
+        )}
       </p>
     </>
   )
@@ -250,7 +260,7 @@ function Step3CompatibilityInspect({
   return (
     <OnboardingScreen
       step={3}
-      title={t('onboarding.step3.title', 'A compatibility score you can check')}
+      title={t('onboarding.step3.title', 'See why someone is at the top')}
       content={content}
       onNext={onNext}
       onSkip={onSkip}
@@ -269,26 +279,29 @@ function Step3CompatibilityInspect({
  */
 function Step4HowWeWrite({onNext, onSkip, onBack}: OnboardingStepProps & {onBack: () => void}) {
   const t = useT()
+  // The opening lines ask for directness, intent and honesty as things to do. The rules follow as
+  // titles only: their full texts name the same consequence twice, so the footer states it once.
   const content = (
     <>
       <p>
         {t(
           'onboarding.step4.rules.body1',
-          'Compass is for people who want a deep connection and are willing to work for it. We strictly envorce those rules:',
+          "Say early what you're looking for and list your dealbreakers. When you're not interested, say so instead of ghosting. Be authentic and describe yourself as you are!",
         )}
       </p>
-      <HouseRulesList dense />
+      {/*<p>{t('onboarding.step4.rules.lead', 'Rules for a first message:')}</p>*/}
+      <HouseRulesList dense titlesOnly />
     </>
   )
 
   return (
     <OnboardingScreen
       step={4}
-      title={t('onboarding.step4.rules.title', 'How we write to each other here')}
+      title={t('onboarding.step4.rules.title', 'What we ask of you')}
       content={content}
       footerText={t(
         'onboarding.step4.rules.footer',
-        'If you break these rules, we will BAN you. If that sounds like too much, there are faster apps.',
+        'Breaking those rules puts your account on hold for review.',
       )}
       onNext={onNext}
       onSkip={onSkip}
@@ -384,10 +397,10 @@ export default function OnboardingPage() {
   const renderStep = () => {
     switch (currentStep) {
       case 0:
-        return <Step1NoHiddenAlgorithms onNext={handleNext} onSkip={handleSkip} />
+        return <Step1HowMembersTalk onNext={handleNext} onSkip={handleSkip} />
       case 1:
         return (
-          <Step2SearchBeatsSwiping onNext={handleNext} onSkip={handleSkip} onBack={handleBack} />
+          <Step2NoHiddenAlgorithms onNext={handleNext} onSkip={handleSkip} onBack={handleBack} />
         )
       case 2:
         return (

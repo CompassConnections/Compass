@@ -38,7 +38,7 @@ export function useHouseRules(): HouseRule[] {
       ),
     },
     {
-      title: t('house_rules.once.title', 'Never send the same opener twice.'),
+      title: t('house_rules.once.title', "Don't send copy-pasted messages."),
       text: t(
         'house_rules.once.text',
         'A first message that matches one you already sent to someone else puts your account on hold for review.',
@@ -57,8 +57,19 @@ export function useHouseRules(): HouseRule[] {
 /**
  * The rules as a numbered list. Numbered rather than ticked: the onboarding's `Bullets` marks
  * things you get, and these are things you do.
+ *
+ * `titlesOnly` drops the sentence under each rule, for the onboarding screen, which states the
+ * consequence once in its footer.
  */
-export function HouseRulesList({className, dense}: {className?: string; dense?: boolean}) {
+export function HouseRulesList({
+  className,
+  dense,
+  titlesOnly,
+}: {
+  className?: string
+  dense?: boolean
+  titlesOnly?: boolean
+}) {
   const rules = useHouseRules()
   return (
     <ol className={cn(dense ? 'space-y-3' : 'space-y-5', className)}>
@@ -73,15 +84,21 @@ export function HouseRulesList({className, dense}: {className?: string; dense?: 
             {i + 1}
           </span>
           <div className="min-w-0">
-            <div className="font-semibold leading-snug text-fg">{rule.title}</div>
-            <div
-              className={cn(
-                'text-fg-muted leading-relaxed',
-                dense ? 'mt-0.5 text-small' : 'mt-1 text-small',
-              )}
-            >
-              {rule.text}
+            {/* Semibold sets a title apart from its sentence. Alone, four bold lines in a row are just
+                loud, so the titles drop to regular weight. */}
+            <div className={cn('leading-snug text-fg', !titlesOnly && 'font-semibold')}>
+              {rule.title}
             </div>
+            {!titlesOnly && (
+              <div
+                className={cn(
+                  'text-fg-muted leading-relaxed',
+                  dense ? 'mt-0.5 text-small' : 'mt-1 text-small',
+                )}
+              >
+                {rule.text}
+              </div>
+            )}
           </div>
         </li>
       ))}

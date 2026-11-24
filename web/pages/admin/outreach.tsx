@@ -17,13 +17,19 @@ import {groupBy, orderBy, partition} from 'lodash'
 import Link from 'next/link'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
+import {
+  AdminNotAuthorized,
+  AdminPage,
+  AdminSection,
+  adminTd,
+  adminTh,
+  adminTr,
+} from 'web/components/admin/admin-layout'
 import {OutreachStats} from 'web/components/admin/outreach-stats'
-import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
-import {NoSEO} from 'web/components/NoSEO'
-import {PageBase} from 'web/components/page-base'
 import {Input} from 'web/components/widgets/input'
 import {Select} from 'web/components/widgets/select'
+import {linkClass} from 'web/components/widgets/site-link'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
@@ -44,19 +50,21 @@ const STATUS_LABELS: Record<OutreachStatus, string> = {
 
 const CLOSED_REPLIED_LABEL = 'They replied: conversation closed'
 
+// Tier A is the one gold mark on the page: the members worth writing to first. The rest are neutral
+// tags, so the accent stays rare enough to find (docs/ui-guidelines.md §1).
 const TIER_CLASS: Record<string, string> = {
   A: 'bg-accent-soft text-accent-fg',
-  B: 'bg-page text-fg-muted',
-  C: 'bg-surface text-fg-subtle',
+  B: 'bg-surface-sunken text-fg',
+  C: 'bg-surface-sunken text-fg-muted',
 }
 
 // The ask-ready triggers read as an opportunity; `empty_room` is a warning that the normal ask would
-// land badly, so it must not look like the others.
+// land badly, so it must not look like the others — it takes the warning colour.
 const TRIGGER_CLASS: Record<OutreachTrigger, string> = {
-  search_alert_fired: 'bg-accent-soft text-accent-fg',
-  first_reply_received: 'bg-accent-soft text-accent-fg',
-  sent_first_message: 'bg-accent-soft text-accent-fg',
-  empty_room: 'bg-page text-fg-subtle',
+  search_alert_fired: 'bg-surface-sunken text-fg',
+  first_reply_received: 'bg-surface-sunken text-fg',
+  sent_first_message: 'bg-surface-sunken text-fg',
+  empty_room: 'bg-warning-soft text-warning-fg',
 }
 
 /**
@@ -91,7 +99,7 @@ export default function Outreach() {
   >({})
 
   const isAdmin = useAdmin()
-  if (!(isAdmin || IS_LOCAL)) return <p>Not authorized</p>
+  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
 
   const rows = (data?.rows ?? []).map((row) => ({...row, ...edits[row.user.id]}))
 
@@ -130,62 +138,55 @@ export default function Outreach() {
     await refresh()
   }
 
+  const readyCount = rows.filter(isAskReady).length
+
   return (
-    <PageBase className="col-span-10 p-2 sm:pt-0">
-      <Col className={'text-fg mx-4 my-4 gap-6'}>
-        <NoSEO />
-
-        <Row className={'items-baseline gap-3'}>
-          <div className={'text-accent-fg text-title'}>Outreach</div>
-          <div className={'text-fg-subtle text-small'}>
-            {rows.length} members · every open conversation, plus the {newMemberLimit} newest
-            members nobody has written to yet
-          </div>
+    <AdminPage
+      title="Outreach"
+      meta={
+        <>
           {/* The one number worth reading first: how many people an ask would land well on today. */}
-          <div className={'text-accent-fg text-small'}>
-            {rows.filter(isAskReady).length} ready to ask
-          </div>
-          <Select
-            size="sm"
-            className={'h-8 text-caption'}
-            value={newMemberLimitQ ?? '20'}
-            onChange={setNewMemberLimitQ}
-            options={['10', '20', '50', '100'].map((n) => ({value: n, label: `show ${n} new`}))}
-          />
-          <button className={'text-fg-subtle text-caption underline'} onClick={refresh}>
-            refresh
-          </button>
+          <span className="text-fg font-medium">{readyCount} ready to ask</span>, of {rows.length}{' '}
+          members: every open conversation, plus the {newMemberLimit} newest members nobody has
+          written to yet.{' '}
           {/* The stats live under the queue rather than above it — the queue is what the page is
-              opened to work, and a funnel table between the header and the first row is a screenful
-              of context in front of the first actionable member. */}
-          <a className={'text-fg-subtle text-caption underline'} href={'#outreach-stats'}>
-            stats
+              opened to work, and a funnel table between the header and the first row is a
+              screenful of context in front of the first actionable member. */}
+          <a className={cn('text-fg underline', linkClass)} href={'#outreach-stats'}>
+            See how it turns out
           </a>
-        </Row>
-
-        {STATUS_ORDER.map((status) => (
-          <OutreachSection
-            key={status}
-            label={STATUS_LABELS[status]}
-            rows={sortGroup(status, byStatus[status] ?? [])}
-            onSave={save}
-            onCreateSearch={createSearch}
-          />
-        ))}
-
-        {/* Last, and after everything still open: a closed conversation is a record, not a debt. */}
+        </>
+      }
+      onRefresh={refresh}
+      action={
+        <Select
+          size="sm"
+          value={newMemberLimitQ ?? '20'}
+          onChange={setNewMemberLimitQ}
+          options={['10', '20', '50', '100'].map((n) => ({value: n, label: `${n} new members`}))}
+        />
+      }
+    >
+      {STATUS_ORDER.map((status) => (
         <OutreachSection
-          label={CLOSED_REPLIED_LABEL}
-          rows={sortGroup('needs_reply', closedReplied)}
+          key={status}
+          label={STATUS_LABELS[status]}
+          rows={sortGroup(status, byStatus[status] ?? [])}
           onSave={save}
           onCreateSearch={createSearch}
         />
+      ))}
 
-        <div id={'outreach-stats'} className={'scroll-mt-4'}>
-          <OutreachStats />
-        </div>
-      </Col>
-    </PageBase>
+      {/* Last, and after everything still open: a closed conversation is a record, not a debt. */}
+      <OutreachSection
+        label={CLOSED_REPLIED_LABEL}
+        rows={sortGroup('needs_reply', closedReplied)}
+        onSave={save}
+        onCreateSearch={createSearch}
+      />
+
+      <OutreachStats id={'outreach-stats'} />
+    </AdminPage>
   )
 }
 
@@ -202,28 +203,23 @@ function OutreachSection(props: {
   if (!rows.length) return null
 
   return (
-    <Col className={'gap-2'}>
-      <Row className={'items-baseline gap-2'}>
-        <div className={'text-fg text-lead'}>{label}</div>
-        <div className={'text-fg-subtle text-small'}>{rows.length}</div>
-      </Row>
-
+    <AdminSection title={label} count={rows.length}>
       <div className={'overflow-x-auto'}>
-        <table className={'w-full min-w-240 text-small'}>
-          <thead className={'text-fg-subtle text-left text-caption uppercase'}>
+        <table className={'text-fg w-full min-w-240 text-small'}>
+          <thead>
             <tr>
-              <th className={'py-1 pr-3 font-normal'}>Member</th>
-              <th className={'py-1 pr-3 font-normal'}>Tier</th>
-              <th className={'py-1 pr-3 font-normal'}>Profile</th>
-              <th className={'py-1 pr-3 font-normal'}>Joined</th>
-              <th className={'py-1 pr-3 font-normal'}>Silence</th>
-              <th className={'py-1 pr-3 font-normal'}>Seen</th>
-              <th className={'py-1 pr-3 font-normal'}>Saved</th>
-              <th className={'py-1 pr-3 font-normal'}>Brought</th>
-              <th className={'py-1 pr-3 font-normal'}>Near</th>
-              <th className={'py-1 pr-3 font-normal'}>Ready</th>
-              <th className={'py-1 pr-3 font-normal'}>Stage</th>
-              <th className={'py-1 pr-3 font-normal'}>Next action</th>
+              <th className={adminTh}>Member</th>
+              <th className={adminTh}>Tier</th>
+              <th className={adminTh}>Profile</th>
+              <th className={adminTh}>Joined</th>
+              <th className={adminTh}>Silence</th>
+              <th className={adminTh}>Seen</th>
+              <th className={adminTh}>Saved search</th>
+              <th className={adminTh}>Brought</th>
+              <th className={adminTh}>Nearby</th>
+              <th className={adminTh}>Ready</th>
+              <th className={adminTh}>Stage</th>
+              <th className={adminTh}>Next action</th>
             </tr>
           </thead>
           <tbody>
@@ -238,7 +234,7 @@ function OutreachSection(props: {
           </tbody>
         </table>
       </div>
-    </Col>
+    </AdminSection>
   )
 }
 
@@ -266,22 +262,22 @@ function OutreachTableRow(props: {
   const days = (n: number | null) => (n === null ? '—' : `${n}d`)
 
   return (
-    <tr className={'border-line border-t align-middle'}>
-      <td className={'py-2 pr-3'}>
-        <Row className={'items-center gap-2'}>
+    <tr className={adminTr}>
+      <td className={adminTd}>
+        <Row className={'items-center gap-3'}>
           <UserAvatarAndBadge user={row.user} />
           {row.channelId !== null && (
             <Link
-              className={'text-accent-fg text-caption underline'}
+              className={cn('text-fg-muted text-caption underline', linkClass)}
               href={`/messages/${row.channelId}`}
             >
-              thread
+              Thread
             </Link>
           )}
         </Row>
       </td>
 
-      <td className={'py-2 pr-3'}>
+      <td className={adminTd}>
         <span className={cn('rounded-detail px-1.5 py-0.5 text-caption', TIER_CLASS[row.tier])}>
           {row.tier}
         </span>
@@ -289,24 +285,24 @@ function OutreachTableRow(props: {
 
       {/* The missing fields are the whole point of showing a percentage — they are what you'd tell
           them to go fix. */}
-      <td className={'py-2 pr-3'} title={row.completeness.missing.join(', ') || 'nothing missing'}>
-        <span className={cn(row.completeness.score < 0.35 && 'text-fg-subtle')}>
+      <td className={adminTd} title={row.completeness.missing.join(', ') || 'nothing missing'}>
+        <span className={cn('tabular-nums', row.completeness.score < 0.35 && 'text-fg-muted')}>
           {Math.round(row.completeness.score * 100)}%
         </span>
       </td>
 
-      <td className={'text-fg-subtle py-2 pr-3'}>{days(row.daysSinceSignup)}</td>
-      <td className={'py-2 pr-3'}>{days(row.daysSinceLastMessage)}</td>
-      <td className={'text-fg-subtle py-2 pr-3'}>{days(row.daysSinceLastOnline)}</td>
+      <td className={cn(adminTd, 'text-fg-muted tabular-nums')}>{days(row.daysSinceSignup)}</td>
+      <td className={cn(adminTd, 'tabular-nums')}>{days(row.daysSinceLastMessage)}</td>
+      <td className={cn(adminTd, 'text-fg-muted tabular-nums')}>{days(row.daysSinceLastOnline)}</td>
       {/* No saved search means no alert can ever fire for them, which is the one trigger that makes
           the product visibly work. The bell creates the search they described on their own profile. */}
-      <td className={'text-fg-subtle py-2 pr-3'}>
+      <td className={cn(adminTd, 'text-fg-muted tabular-nums')}>
         {row.savedSearchCount ? (
           row.savedSearchCount
         ) : (
           <button
             className={
-              'text-fg-subtle hover:text-accent-fg disabled:text-fg-subtle disabled:hover:text-fg-subtle'
+              'text-fg-muted hover:text-fg hover:bg-surface-sunken focus-visible:ring-focus -m-1 rounded-control p-1 outline-hidden transition-colors duration-150 focus-visible:ring-2 disabled:opacity-50'
             }
             disabled={creatingSearch}
             title={'Save the search they described in “who I’m looking for”'}
@@ -317,14 +313,14 @@ function OutreachTableRow(props: {
           </button>
         )}
       </td>
-      <td className={cn('py-2 pr-3', row.referredCount > 0 && 'text-accent-fg')}>
+      <td className={cn(adminTd, 'tabular-nums', row.referredCount > 0 && 'font-medium')}>
         {row.referredCount || '—'}
       </td>
 
       {/* The number Contact #3a would quote them, so it never has to be looked up separately — and so
           it is obvious before writing whether the honest number supports the ask or undercuts it. */}
       <td
-        className={'text-fg-subtle py-2 pr-3 whitespace-nowrap'}
+        className={cn(adminTd, 'text-fg-muted whitespace-nowrap')}
         title={row.localDensity?.city ?? 'no city set'}
       >
         {row.localDensity === null ? '—' : `${row.localDensity.count} within 50km`}
@@ -332,7 +328,7 @@ function OutreachTableRow(props: {
 
       {/* Kept on one line: the table already scrolls sideways, so wrapping badges only buys height —
           and on a phone a stack of four turns one member into a screenful. */}
-      <td className={'py-2 pr-3'}>
+      <td className={adminTd}>
         <Row className={'flex-nowrap gap-1'}>
           {row.triggers.map((trigger) => (
             <span
@@ -349,13 +345,12 @@ function OutreachTableRow(props: {
         </Row>
       </td>
 
-      <td className={'py-2 pr-3'}>
+      <td className={adminTd}>
         {/* An unset stage on a thread I have written in shows as 'Opened' rather than 'Not started'.
             Nothing is saved until it is changed by hand — the default is what the thread already
             proves, not a guess written back into the table. */}
         <Select
           size="sm"
-          className={'h-8 text-caption'}
           value={getEffectiveStage(row.stage, row.contacted)}
           onChange={(stage) => onSave(row.user.id, {stage})}
           options={OUTREACH_STAGES.map((stage) => ({
@@ -365,11 +360,12 @@ function OutreachTableRow(props: {
         />
       </td>
 
-      <td className={'py-2 pr-3'}>
+      <td className={adminTd}>
         <Input
-          className={'h-8! text-caption!'}
+          className={'w-56'}
           maxLength={MAX_NEXT_ACTION_LENGTH}
-          placeholder={'what you owe them'}
+          aria-label={`Next action for ${row.user.name}`}
+          placeholder={'What you owe them'}
           value={nextAction}
           onChange={(e) => setNextAction(e.target.value)}
           onBlur={() => {

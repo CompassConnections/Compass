@@ -1,15 +1,15 @@
+import {XMarkIcon} from '@heroicons/react/20/solid'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {OPTION_TABLES, OptionTableKey} from 'common/profiles/constants'
 import {OptionSummary} from 'common/profiles/options'
 import {useMemo, useState} from 'react'
+import {adminList, AdminNotAuthorized, AdminPage, adminRow} from 'web/components/admin/admin-layout'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
-import {NoSEO} from 'web/components/NoSEO'
-import {PageBase} from 'web/components/page-base'
 import {ChoicesToggleGroup} from 'web/components/widgets/choices-toggle-group'
+import {ConfirmModal} from 'web/components/widgets/confirm-modal'
 import {Input} from 'web/components/widgets/input'
-import {Title} from 'web/components/widgets/title'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {api} from 'web/lib/api'
@@ -41,6 +41,9 @@ export default function AdminOptions() {
   const [editText, setEditText] = useState('')
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  /** The two destructive actions wait here for their confirmation. */
+  const [mergeInto, setMergeInto] = useState<AdminOption | null>(null)
+  const [toDelete, setToDelete] = useState<AdminOption | null>(null)
 
   const {data, refresh} = useAPIGetter('get-options-admin', {table})
   const options = (data?.options ?? []) as AdminOption[]
@@ -68,39 +71,22 @@ export default function AdminOptions() {
     }
   }
 
+  // The one destructive action on the page, and it cannot be undone from here — the losing row is
+  // gone afterwards and only its alias remains. The count is in the confirmation because "12
+  // profiles" and "0 profiles" deserve different amounts of thought.
   const merge = (into: AdminOption) => {
     if (!from) return
-    // The one destructive action on the page, and it cannot be undone from here — the losing row is
-    // gone afterwards and only its alias remains. The count is in the prompt because "12 profiles"
-    // and "0 profiles" deserve different amounts of thought.
-    const ok = confirm(
-      `Merge "${from.name}" (${from.usageCount} profiles) into "${into.name}" (${into.usageCount} profiles)?\n\n` +
-        `"${from.name}" will stop existing. Everyone holding it will hold "${into.name}" instead, and ` +
-        `the name "${from.name}" will resolve to "${into.name}" from now on.`,
-    )
-    if (!ok) return
-
-    act(async () => {
+    return act(async () => {
       const result = await api('merge-options', {table, fromId: from.id, intoId: into.id})
       setFrom(null)
       return `Merged "${from.name}" into "${into.name}": ${result.moved} profiles gained it, ${result.alreadyHad} already had it. Aliases now resolving: ${result.aliases.join(', ') || 'none'}.`
     })
   }
 
-  const remove = (option: AdminOption) => {
-    // Deliberately harder to walk into than merge. Merge moves people to something that means the
-    // same thing; this takes the tag off every profile holding it and gives them nothing back, so the
-    // cost is spelled out and the alternative is named.
-    const ok = confirm(
-      option.usageCount > 0
-        ? `Delete "${option.name}"?\n\n` +
-            `${option.usageCount} profile(s) hold it and will simply lose it: they get nothing in its ` +
-            `place, and a search for it will no longer find them.\n\n` +
-            `If another option means the same thing, cancel and merge into it instead.`
-        : `Delete "${option.name}"? Nobody holds it.`,
-    )
-    if (!ok) return
-
+  // Deliberately harder to walk into than merge. Merge moves people to something that means the
+  // same thing; this takes the tag off every profile holding it and gives them nothing back, so the
+  // cost is spelled out in the confirmation and the alternative is named.
+  const remove = (option: AdminOption) =>
     act(async () => {
       const result = await api('delete-option', {
         table,
@@ -110,7 +96,6 @@ export default function AdminOptions() {
       if (from?.id === option.id) setFrom(null)
       return `Deleted "${result.name}", removed from ${result.removedFrom} profile(s). Its aliases went with it, so those names can be created again.`
     })
-  }
 
   const openEditor = (option: AdminOption, mode: 'alias' | 'rename') => {
     const open = editing?.id === option.id && editing.mode === mode
@@ -147,21 +132,23 @@ export default function AdminOptions() {
       return `"${alias}" no longer resolves to "${option.name}".`
     })
 
-  if (!(isAdmin || IS_LOCAL)) return <p>Not authorized</p>
+  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
 
   return (
-    <PageBase className="p-2 sm:pt-0">
-      <NoSEO />
-      <Col className="text-fg mx-4 my-4 gap-4">
-        <Title>Options</Title>
-        <p className="text-fg-muted text-small">
+    <AdminPage
+      title="Options"
+      meta={`${visible.length} of ${options.length} shown`}
+      intro={
+        <>
           Members create these themselves, so near-duplicates and awkward wording accumulate.
           Merging one into another moves everyone holding it; renaming fixes the wording in place.
           Both keep the old name as an alias, so typing it lands here instead of creating the
           duplicate again. Deleting keeps nothing: holders lose the tag outright, so merge instead
           wherever something means the same thing.
-        </p>
-
+        </>
+      }
+    >
+      <Col className="gap-4">
         <Row className="flex-wrap items-center gap-3">
           <ChoicesToggleGroup
             currentChoice={table}
@@ -177,18 +164,18 @@ export default function AdminOptions() {
             value={query}
             placeholder="Search names and aliases"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
-            className="w-64"
+            className="w-full sm:w-80"
             searchIcon
           />
-          <span className="text-fg-subtle text-small">
-            {visible.length} of {options.length}
-          </span>
         </Row>
 
+        {/* Sticky, because the option to merge into is usually a long scroll away from the one
+            being merged, and the instruction has to stay in view the whole way. */}
         {from && (
-          <Row className="border-accent bg-accent-soft items-center gap-3 rounded-field border px-3 py-2">
-            <span className="text-small">
-              Merging <b>{from.name}</b> ({from.usageCount}). Now pick what it should become.
+          <Row className="border-accent bg-accent-soft sticky top-2 z-10 flex-wrap items-center gap-3 rounded-field border px-4 py-3">
+            <span className="text-fg flex-1 text-small">
+              Merging <span className="font-medium">{from.name}</span> ({from.usageCount}{' '}
+              {from.usageCount === 1 ? 'profile' : 'profiles'}). Now pick what it should become.
             </span>
             <Button size="2xs" color="secondary" onClick={() => setFrom(null)}>
               Cancel
@@ -196,30 +183,34 @@ export default function AdminOptions() {
           </Row>
         )}
 
-        {message && <div className="text-small text-success-fg">{message}</div>}
+        {message && <div className="text-success-fg text-small">{message}</div>}
         {error && <div className="text-danger-fg text-small">{error}</div>}
 
-        <Col className="gap-1">
+        <div className={adminList}>
           {visible.map((option) => (
             <Row
               key={option.id}
               className={cn(
-                'border-line items-start justify-between gap-3 rounded-field border px-3 py-2',
-                from?.id === option.id && 'border-accent bg-accent-soft',
+                adminRow,
+                'items-start justify-between gap-3 px-2 py-3',
+                // "Selected" is the ink colour, not a second gold tint beside the banner above
+                // (docs/ui-guidelines.md §3).
+                from?.id === option.id && 'bg-surface-sunken',
               )}
             >
-              <Col className="min-w-0 gap-0.5">
+              <Col className="min-w-0 gap-1.5">
                 <Row className="items-baseline gap-2">
-                  <span className="font-medium">{option.name}</span>
-                  <span className="text-fg-subtle text-caption">
+                  <span className="text-fg font-medium">{option.name}</span>
+                  <span className="text-fg-muted text-caption">
                     {option.usageCount} {option.usageCount === 1 ? 'profile' : 'profiles'}
                   </span>
                 </Row>
                 {editing?.id === option.id && (
-                  <Row className="items-center gap-2 py-1">
+                  <Row className="flex-wrap items-center gap-2 py-1">
                     <Input
                       autoFocus
                       value={editText}
+                      aria-label={editing.mode === 'rename' ? 'New name' : 'New alias'}
                       placeholder={
                         editing.mode === 'rename'
                           ? 'New name'
@@ -235,18 +226,23 @@ export default function AdminOptions() {
                         }
                         if (e.key === 'Escape') setEditing(null)
                       }}
-                      className="text-small"
+                      className="w-full sm:w-80"
                     />
-                    <Button size="2xs" disabled={busy} onClick={() => submitEditor(option)}>
-                      {editing.mode === 'rename' ? 'Rename' : 'Add'}
+                    <Button
+                      size="lg"
+                      color="primary"
+                      disabled={busy}
+                      onClick={() => submitEditor(option)}
+                    >
+                      {editing.mode === 'rename' ? 'Rename' : 'Add alias'}
                     </Button>
-                    <Button size="2xs" color="secondary" onClick={() => setEditing(null)}>
+                    <Button size="lg" color="ghost" onClick={() => setEditing(null)}>
                       Cancel
                     </Button>
                   </Row>
                 )}
                 {editing?.id === option.id && editing.mode === 'rename' && (
-                  <span className="text-fg-subtle text-caption">
+                  <span className="text-fg-muted text-small">
                     &ldquo;{option.name}&rdquo; will keep resolving here, so nobody typing it
                     creates a duplicate.
                   </span>
@@ -258,18 +254,20 @@ export default function AdminOptions() {
                         key={alias}
                         type="button"
                         title="Remove this alias"
+                        aria-label={`Remove the alias ${alias}`}
                         disabled={busy}
                         onClick={() => removeAlias(option, alias)}
-                        className="bg-page text-fg-muted hover:text-danger-fg rounded-detail px-1.5 py-0.5 text-caption"
+                        className="bg-surface-sunken text-fg hover:text-danger-fg focus-visible:ring-focus inline-flex items-center gap-0.5 rounded-detail py-0.5 pr-1 pl-1.5 text-caption outline-hidden transition-colors duration-150 focus-visible:ring-2 disabled:opacity-50"
                       >
-                        {alias} ×
+                        {alias}
+                        <XMarkIcon className="size-icon-xs" aria-hidden />
                       </button>
                     ))}
                   </Row>
                 )}
               </Col>
 
-              <Row className="shrink-0 gap-2">
+              <Row className="shrink-0 flex-wrap justify-end gap-2">
                 <Button
                   size="2xs"
                   color="secondary"
@@ -284,10 +282,15 @@ export default function AdminOptions() {
                   disabled={busy}
                   onClick={() => openEditor(option, 'alias')}
                 >
-                  Alias
+                  Add alias
                 </Button>
                 {from && from.id !== option.id ? (
-                  <Button size="2xs" color="danger" disabled={busy} onClick={() => merge(option)}>
+                  <Button
+                    size="2xs"
+                    color="danger"
+                    disabled={busy}
+                    onClick={() => setMergeInto(option)}
+                  >
                     Merge into this
                   </Button>
                 ) : (
@@ -305,7 +308,7 @@ export default function AdminOptions() {
                         size="2xs"
                         color="danger-outline"
                         disabled={busy}
-                        onClick={() => remove(option)}
+                        onClick={() => setToDelete(option)}
                       >
                         Delete
                       </Button>
@@ -315,8 +318,34 @@ export default function AdminOptions() {
               </Row>
             </Row>
           ))}
-        </Col>
+        </div>
       </Col>
-    </PageBase>
+
+      <ConfirmModal
+        open={!!mergeInto}
+        setOpen={(open) => !open && setMergeInto(null)}
+        title={`Merge “${from?.name}” into “${mergeInto?.name}”?`}
+        confirmLabel="Merge"
+        tone="danger"
+        onConfirm={() => (mergeInto ? merge(mergeInto) : undefined)}
+      >
+        “{from?.name}” ({from?.usageCount} profiles) will stop existing. Everyone holding it will
+        hold “{mergeInto?.name}” ({mergeInto?.usageCount} profiles) instead, and the name “
+        {from?.name}” will resolve to “{mergeInto?.name}” from now on.
+      </ConfirmModal>
+
+      <ConfirmModal
+        open={!!toDelete}
+        setOpen={(open) => !open && setToDelete(null)}
+        title={`Delete “${toDelete?.name}”?`}
+        confirmLabel="Delete"
+        tone="danger"
+        onConfirm={() => (toDelete ? remove(toDelete) : undefined)}
+      >
+        {toDelete && toDelete.usageCount > 0
+          ? `${toDelete.usageCount} profile(s) hold it and will simply lose it: they get nothing in its place, and a search for it will no longer find them. If another option means the same thing, cancel and merge into it instead.`
+          : 'Nobody holds it.'}
+      </ConfirmModal>
+    </AdminPage>
   )
 }

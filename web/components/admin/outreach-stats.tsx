@@ -5,8 +5,7 @@ import {
   OutreachOutcomes,
   sumOutcomes,
 } from 'common/outreach/outreach'
-import {Col} from 'web/components/layout/col'
-import {Row} from 'web/components/layout/row'
+import {AdminSection, adminTd, adminTh, adminTr} from 'web/components/admin/admin-layout'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {cn} from 'web/lib/util/cn'
 
@@ -47,7 +46,7 @@ const COLUMNS: {key: keyof Omit<OutreachOutcomes, 'members'>; label: string; tit
  * members nobody has written to, and the hand-written stages against the automated sends, which is the
  * number that decides how much founder time the sequence is worth.
  */
-export function OutreachStats() {
+export function OutreachStats({id}: {id?: string}) {
   const {data} = useAPIGetter('get-outreach-stats', {})
   if (!data) return null
 
@@ -61,23 +60,26 @@ export function OutreachStats() {
   const written = sumOutcomes(active.filter((s) => s.stage !== 'not_started'))
 
   return (
-    <Col className={'gap-2'}>
-      <Row className={'items-baseline gap-3'}>
-        <div className={'text-fg text-lead'}>How it turns out</div>
-        <div className={'text-fg-subtle text-small'}>
+    <AdminSection
+      id={id}
+      title={'How it turns out'}
+      note={
+        <>
           {written.members} of {total.members} members written to
-          {excluded?.members ? ` · ${excluded.members} excluded` : ''}
-        </div>
-      </Row>
-
+          {excluded?.members ? `, ${excluded.members} excluded` : ''}. Every rate is lifetime
+          behaviour, not behaviour since the stage was set: a stage carries no timestamp of when it
+          began. Percentages are of that row’s members; hover a heading for what it counts.
+        </>
+      }
+    >
       <div className={'overflow-x-auto'}>
-        <table className={'w-full min-w-176 text-small'}>
-          <thead className={'text-fg-subtle text-left text-caption uppercase'}>
+        <table className={'text-fg w-full min-w-176 text-small'}>
+          <thead>
             <tr>
-              <th className={'py-1 pr-3 font-normal'}>Stage</th>
-              <th className={'py-1 pr-3 font-normal'}>Members</th>
+              <th className={adminTh}>Stage</th>
+              <th className={adminTh}>Members</th>
               {COLUMNS.map((c) => (
-                <th key={c.key} className={'py-1 pr-3 font-normal'} title={c.title}>
+                <th key={c.key} className={adminTh} title={c.title}>
                   {c.label}
                 </th>
               ))}
@@ -90,7 +92,7 @@ export function OutreachStats() {
                 key={row.stage}
                 label={OUTREACH_STAGE_LABELS[row.stage]}
                 // The baseline the rest of the table is read against: what members do with no help.
-                note={row.stage === 'not_started' ? 'baseline: nobody wrote to them' : undefined}
+                note={row.stage === 'not_started' ? 'Baseline: nobody wrote to them' : undefined}
                 outcomes={row}
               />
             ))}
@@ -98,7 +100,7 @@ export function OutreachStats() {
             {excluded?.members ? (
               <OutcomeRow
                 label={OUTREACH_STAGE_LABELS.excluded}
-                note={'outside outreach'}
+                note={'Outside outreach'}
                 outcomes={excluded}
                 dim
               />
@@ -110,12 +112,13 @@ export function OutreachStats() {
           {sends.length > 0 && (
             <tbody>
               <tr>
-                <td
-                  className={'text-fg-subtle pt-4 pb-1 text-caption uppercase'}
+                <th
+                  scope={'colgroup'}
+                  className={'text-fg pt-6 pb-2 text-left text-small font-medium'}
                   colSpan={COLUMNS.length + 2}
                 >
                   Automated sends
-                </td>
+                </th>
               </tr>
               {sends.map((row) => (
                 <OutcomeRow
@@ -128,13 +131,7 @@ export function OutreachStats() {
           )}
         </table>
       </div>
-
-      <div className={'text-fg-subtle text-caption'}>
-        Every rate is lifetime behaviour, not behaviour since the stage was set: a stage carries no
-        timestamp of when it began. Percentages are of that row’s members; hover a heading for what
-        it counts.
-      </div>
-    </Col>
+    </AdminSection>
   )
 }
 
@@ -148,12 +145,12 @@ function OutcomeRow(props: {
   const {label, note, outcomes, bold, dim} = props
 
   return (
-    <tr className={cn('border-line border-t', dim && 'text-fg-subtle')}>
-      <td className={cn('py-1.5 pr-3 whitespace-nowrap', bold && 'text-fg font-medium')}>
+    <tr className={cn(adminTr, dim && 'text-fg-muted')}>
+      <td className={cn(adminTd, 'whitespace-nowrap', bold && 'font-medium')}>
         {label}
-        {note && <span className={'text-fg-subtle ml-2 text-caption normal-case'}>{note}</span>}
+        {note && <span className={'text-fg-muted ml-2 text-caption'}>{note}</span>}
       </td>
-      <td className={cn('py-1.5 pr-3', bold && 'font-medium')}>{outcomes.members}</td>
+      <td className={cn(adminTd, 'tabular-nums', bold && 'font-medium')}>{outcomes.members}</td>
       {COLUMNS.map((c) => (
         <RateCell key={c.key} n={outcomes[c.key]} total={outcomes.members} />
       ))}
@@ -166,9 +163,9 @@ function RateCell(props: {n: number; total: number}) {
   const {n, total} = props
 
   return (
-    <td className={'py-1.5 pr-3 whitespace-nowrap'} title={`${n} of ${total}`}>
-      <span className={cn(n === 0 ? 'text-fg-subtle' : 'text-fg')}>{outcomeRate(n, total)}%</span>
-      <span className={'text-fg-subtle ml-1 text-caption'}>{n}</span>
+    <td className={cn(adminTd, 'whitespace-nowrap tabular-nums')} title={`${n} of ${total}`}>
+      <span className={cn(n === 0 ? 'text-fg-muted' : 'text-fg')}>{outcomeRate(n, total)}%</span>
+      <span className={'text-fg-muted ml-1 text-caption'}>({n})</span>
     </td>
   )
 }

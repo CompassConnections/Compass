@@ -13,12 +13,14 @@ import {
 import {IS_LOCAL} from 'common/hosting/constants'
 import Link from 'next/link'
 import {ComponentType} from 'react'
+import {
+  adminList,
+  AdminNotAuthorized,
+  AdminPage,
+  AdminSection,
+} from 'web/components/admin/admin-layout'
 import {ReviewCardTester} from 'web/components/admin/review-card-tester'
 import {Col} from 'web/components/layout/col'
-import {Row} from 'web/components/layout/row'
-import {NoSEO} from 'web/components/NoSEO'
-import {PageBase} from 'web/components/page-base'
-import {surface, surfaceHover} from 'web/components/widgets/surface'
 import {useAdmin} from 'web/hooks/use-admin'
 
 // The single list of admin tools. Adding a page here is what makes it reachable — the sidebar only ever
@@ -102,39 +104,34 @@ const ADMIN_PAGES: {
 export default function AdminHome() {
   const isAdmin = useAdmin()
 
-  if (!(isAdmin || IS_LOCAL)) return <p>Not authorized</p>
+  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
 
   return (
-    <PageBase className="p-2 sm:pt-0">
-      <NoSEO />
-      <Col className={'text-fg mx-4 my-4 gap-6'}>
-        <Col className={'gap-1'}>
-          <div className={'text-accent-fg text-title'}>Admin</div>
-          <div className={'text-fg-subtle text-small'}>Internal tools. Visible to admins only.</div>
-        </Col>
+    <AdminPage title="Admin" intro="Internal tools. Visible to admins only.">
+      {/* Rows between hairlines rather than a grid of identical cards: it is a list of tools, read
+          top to bottom, and ten matching boxes in two columns is the uniform card grid the
+          guidelines call out (docs/ui-guidelines.md §7). */}
+      <nav aria-label="Admin tools" className={adminList}>
+        {ADMIN_PAGES.map((page) => (
+          <Link
+            key={page.href}
+            href={page.href}
+            className="border-line hover:bg-surface-sunken focus-visible:ring-focus group flex items-start gap-4 border-b px-2 py-4 outline-hidden transition-colors duration-150 focus-visible:ring-2"
+          >
+            <page.icon className="text-fg-muted group-hover:text-fg mt-0.5 size-icon shrink-0 transition-colors duration-150" />
+            <Col className="min-w-0 gap-0.5">
+              <span className="text-fg font-medium">{page.name}</span>
+              <span className="text-fg-muted text-small">{page.description}</span>
+            </Col>
+          </Link>
+        ))}
+      </nav>
 
-        <div className={'grid gap-3 sm:grid-cols-2'}>
-          {ADMIN_PAGES.map((page) => (
-            <Link key={page.href} href={page.href} className={`${surface} ${surfaceHover} p-4`}>
-              <Row className={'items-start gap-3'}>
-                <page.icon className={'text-accent-fg mt-0.5 size-icon shrink-0'} />
-                <Col className={'gap-1'}>
-                  <div className={'text-fg font-medium'}>{page.name}</div>
-                  <div className={'text-fg-subtle text-small'}>{page.description}</div>
-                  <div className={'text-fg-subtle text-caption'}>{page.href}</div>
-                </Col>
-              </Row>
-            </Link>
-          ))}
-        </div>
-
-        {/* A control rather than a page: it does one thing on the device you are holding, and a
-            whole route for one button would be harder to find than the button. */}
-        <Col className={'gap-1'}>
-          <div className={'text-fg-subtle text-small'}>Diagnostics</div>
-          <ReviewCardTester />
-        </Col>
-      </Col>
-    </PageBase>
+      {/* A control rather than a page: it does one thing on the device you are holding, and a
+          whole route for one button would be harder to find than the button. */}
+      <AdminSection title="Diagnostics">
+        <ReviewCardTester />
+      </AdminSection>
+    </AdminPage>
   )
 }

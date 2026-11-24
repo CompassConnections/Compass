@@ -1,3 +1,4 @@
+import {ChevronDownIcon} from '@heroicons/react/20/solid'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {
   MEMBER_VALUE_PART_DESCRIPTIONS,
@@ -11,14 +12,13 @@ import {shortenNumber} from 'common/util/format'
 import dayjs from 'dayjs'
 import {orderBy} from 'lodash'
 import {useMemo, useState} from 'react'
+import {AdminNotAuthorized, AdminPage, adminTh} from 'web/components/admin/admin-layout'
+import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
-import {NoSEO} from 'web/components/NoSEO'
-import {PageBase} from 'web/components/page-base'
 import {ChoicesToggleGroup} from 'web/components/widgets/choices-toggle-group'
 import {Input} from 'web/components/widgets/input'
 import {Table} from 'web/components/widgets/table'
-import {Title} from 'web/components/widgets/title'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
 import {useAdmin} from 'web/hooks/use-admin'
@@ -59,7 +59,8 @@ const COLUMNS: Column[] = [
   {
     key: 'conversations',
     label: 'Convs',
-    title: 'Two-sided conversations · conversations they opened that got a reply / opened.',
+    title:
+      'Two-sided conversations. In brackets: conversations they opened that got a reply, of those they opened.',
     align: 'right',
   },
   {
@@ -77,7 +78,7 @@ const COLUMNS: Column[] = [
   {
     key: 'referrals',
     label: 'Referrals',
-    title: 'Members who joined from their link · of which wrote to someone.',
+    title: 'Members who joined from their link. In brackets: how many of them wrote to someone.',
     align: 'right',
   },
   {
@@ -144,63 +145,70 @@ export default function AdminMemberValue() {
 
   const shown = showAll ? visible : visible.slice(0, DEFAULT_LIMIT)
 
-  if (!(isAdmin || IS_LOCAL)) return <p>Not authorized</p>
+  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
 
   return (
-    <PageBase className="col-span-10 p-2 sm:pt-0">
-      <NoSEO />
-      <Col className="text-fg mx-4 my-4 gap-4">
-        <Title>Value for Compass</Title>
-        <p className="text-fg-muted max-w-3xl text-small">
+    <AdminPage
+      title="Value for Compass"
+      meta={
+        data
+          ? `${visible.length} of ${rows.length} members, computed at ${dayjs(data.computedAt).format('HH:mm')}`
+          : 'Computing. This reads every message, so it takes a moment.'
+      }
+      intro={
+        <>
           Members ranked by how much they advance the mission: deep connections formed, connections
           helped along for others, and the place kept alive. Every number is a measured behaviour
           and nothing is decrypted: message volume is read off the encrypted payload length. Threads
           with you are excluded from every conversation measure, so this scores the product, not
           your outreach. Hover a column header for its definition; click it to sort.
-        </p>
-
+        </>
+      }
+    >
+      <Col className="gap-4">
         <Row className="flex-wrap items-center gap-3">
+          <Input
+            value={query}
+            placeholder="Search name or username"
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
+            className="w-full sm:w-80"
+            searchIcon
+          />
           <ChoicesToggleGroup
             currentChoice={activeDays}
             choicesMap={ACTIVE_WINDOWS}
             setChoice={(choice) => setActiveDays(choice ?? 0)}
           />
-          <Input
-            value={query}
-            placeholder="Search name or username"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
-            className="w-64"
-            searchIcon
-          />
-          <span className="text-fg-subtle text-small">
-            {visible.length} of {rows.length}
-            {data && ` · computed ${dayjs(data.computedAt).format('HH:mm')}`}
-          </span>
         </Row>
-
-        {!data && (
-          <div className="text-fg-subtle text-small">Computing… this reads every message.</div>
-        )}
 
         {data && (
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="[&>thead]:font-normal">
               <thead>
                 <tr className="border-line border-b">
-                  <th className="text-fg-subtle font-normal">#</th>
-                  <th>Member</th>
+                  <th className={adminTh}>Rank</th>
+                  <th className={adminTh}>Member</th>
                   {COLUMNS.map((c) => (
                     <th
                       key={c.key}
                       title={c.title}
-                      onClick={() => setSort(c.key)}
-                      className={cn(
-                        'cursor-pointer select-none hover:underline',
-                        c.align === 'right' && 'text-right',
-                        sort === c.key && 'text-accent-fg',
-                      )}
+                      aria-sort={sort === c.key ? 'descending' : undefined}
+                      className={cn(adminTh, c.align === 'right' && 'text-right')}
                     >
-                      {c.label}
+                      <button
+                        type="button"
+                        onClick={() => setSort(c.key)}
+                        className={cn(
+                          'focus-visible:ring-focus inline-flex items-center gap-0.5 rounded-detail outline-hidden transition-colors duration-150 hover:text-fg focus-visible:ring-2',
+                          sort === c.key && 'text-fg',
+                        )}
+                      >
+                        {c.label}
+                        <ChevronDownIcon
+                          className={cn('size-icon-xs', sort !== c.key && 'invisible')}
+                          aria-hidden
+                        />
+                      </button>
                     </th>
                   ))}
                 </tr>
@@ -215,15 +223,17 @@ export default function AdminMemberValue() {
         )}
 
         {!showAll && visible.length > DEFAULT_LIMIT && (
-          <button
-            className="text-accent-fg self-start text-small hover:underline"
+          <Button
+            color="secondary"
+            size="sm"
+            className="self-start"
             onClick={() => setShowAll(true)}
           >
             Show all {visible.length}
-          </button>
+          </Button>
         )}
       </Col>
-    </PageBase>
+    </AdminPage>
   )
 }
 
@@ -236,12 +246,12 @@ function MemberRow(props: {row: MemberValueRow; rank: number; sort: SortKey}) {
       {Math.round((100 * input.inboundReplied) / input.inbound)}%
     </Tooltip>
   ) : (
-    <span className="text-fg-subtle">—</span>
+    <span className="text-fg-muted">—</span>
   )
 
   return (
     <tr className="border-line border-b">
-      <td className="text-fg-subtle tabular-nums">{rank}</td>
+      <td className="text-fg-muted tabular-nums">{rank}</td>
       <td>
         <UserAvatarAndBadge
           user={{
@@ -252,7 +262,7 @@ function MemberRow(props: {row: MemberValueRow; rank: number; sort: SortKey}) {
           }}
         />
       </td>
-      <Cell active={sort === 'score'} className="font-semibold">
+      <Cell active={sort === 'score'} className="text-fg font-medium">
         {value.score.toFixed(1)}
       </Cell>
       {MEMBER_VALUE_PARTS.map((part) => (
@@ -270,26 +280,26 @@ function MemberRow(props: {row: MemberValueRow; rank: number; sort: SortKey}) {
         {input.conversations}
         <Dim>
           {' '}
-          · {input.initiatedReplied}/{input.initiated}
+          ({input.initiatedReplied}/{input.initiated})
         </Dim>
       </Cell>
       <Cell active={sort === 'charsSent'}>{shortenNumber(input.charsSent)}</Cell>
       <Cell active={sort === 'replyRate'}>{replied}</Cell>
       <Cell active={sort === 'referrals'}>
         {input.referrals}
-        {input.referrals > 0 && <Dim> · {input.referralsActive}</Dim>}
+        {input.referrals > 0 && <Dim> ({input.referralsActive})</Dim>}
       </Cell>
       <Cell active={sort === 'bioLength'}>{input.bioLength}</Cell>
-      <td className={cn(sort === 'lastOnline' && 'text-accent-fg')}>
+      <td className={cn(sort === 'lastOnline' && 'font-medium')}>
         {row.lastOnlineTime ? (
           <Tooltip text={dayjs(row.lastOnlineTime).format('YYYY-MM-DD HH:mm')}>
             {dayjs(row.lastOnlineTime).fromNow()}
           </Tooltip>
         ) : (
-          <span className="text-fg-subtle">never</span>
+          <span className="text-fg-muted">Never</span>
         )}
       </td>
-      <td className={cn(sort === 'joined' && 'text-accent-fg')}>
+      <td className={cn('tabular-nums', sort === 'joined' && 'font-medium')}>
         {dayjs(row.joinedTime).format('YYYY-MM-DD')}
       </td>
     </tr>
@@ -299,12 +309,12 @@ function MemberRow(props: {row: MemberValueRow; rank: number; sort: SortKey}) {
 function Cell(props: {active: boolean; className?: string; children: React.ReactNode}) {
   const {active, className, children} = props
   return (
-    <td className={cn('text-right tabular-nums', active && 'text-accent-fg', className)}>
+    <td className={cn('text-right tabular-nums', active && 'font-medium', className)}>
       {children}
     </td>
   )
 }
 
 function Dim(props: {children: React.ReactNode}) {
-  return <span className="text-fg-subtle text-caption">{props.children}</span>
+  return <span className="text-fg-muted text-caption">{props.children}</span>
 }

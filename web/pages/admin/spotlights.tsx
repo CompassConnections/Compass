@@ -1,3 +1,4 @@
+import {CheckIcon} from '@heroicons/react/20/solid'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {
   AdminSpotlight,
@@ -13,14 +14,22 @@ import {
 import {groupBy} from 'lodash'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
+import {
+  AdminField,
+  adminList,
+  AdminNotAuthorized,
+  AdminPage,
+  adminRow,
+  AdminSection,
+} from 'web/components/admin/admin-layout'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
-import {NoSEO} from 'web/components/NoSEO'
-import {PageBase} from 'web/components/page-base'
 import {Content} from 'web/components/widgets/editor'
 import {ExpandingInput} from 'web/components/widgets/expanding-input'
+import {fieldWidth} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
+import {linkClass} from 'web/components/widgets/site-link'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {api} from 'web/lib/api'
@@ -48,66 +57,97 @@ export default function AdminSpotlights() {
   const isAdmin = useAdmin()
   const {data, refresh} = useAPIGetter('get-spotlights-admin', {})
 
-  if (!(isAdmin || IS_LOCAL)) return <p>Not authorized</p>
+  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
 
   const spotlights = data?.spotlights ?? []
   const candidates = data?.candidates ?? []
   const byStatus = groupBy(spotlights, 'status')
 
   return (
-    <PageBase className="col-span-10 p-2 sm:pt-0">
-      <NoSEO />
-      <Col className="text-fg mx-4 my-4 gap-8">
-        <Col className="gap-1">
-          <Row className="items-baseline gap-3">
-            <div className="text-accent-fg text-title">Member spotlights</div>
-            <div className="text-fg-subtle text-small">
-              {spotlights.length} card{spotlights.length === 1 ? '' : 's'} · {candidates.length}{' '}
-              waiting
-            </div>
-            <button className="text-fg-subtle text-caption underline" onClick={refresh}>
-              refresh
-            </button>
-          </Row>
-          <div className="text-fg-subtle max-w-3xl text-small">
-            Everything here is a <em>snapshot</em>. The card keeps the name, age, city, photo and
-            headline as they were when you captured them, so a member cannot edit the home page by
-            editing their profile. Use “re-capture” when they ask for an update.
+    <AdminPage
+      title="Member spotlights"
+      meta={`${spotlights.length} card${spotlights.length === 1 ? '' : 's'}, ${candidates.length} waiting for one`}
+      intro={
+        <>
+          Everything here is a snapshot. The card keeps the name, age, city, photo and headline as
+          they were when you captured them, so a member cannot edit the home page by editing their
+          profile. Use “Re-capture” when they ask for an update.
+        </>
+      }
+      onRefresh={refresh}
+    >
+      <AdminSection
+        title="Consented, no card yet"
+        count={candidates.length}
+        note="Members opt in from their settings, under Data & Privacy."
+      >
+        {candidates.length === 0 ? (
+          <div className="text-fg-muted text-small">Nobody new.</div>
+        ) : (
+          <div className={adminList}>
+            {candidates.map((c) => (
+              <CandidateRow key={c.userId} candidate={c} onCreated={refresh} />
+            ))}
           </div>
-        </Col>
+        )}
+      </AdminSection>
 
-        <Col className="gap-3">
-          <div className="text-fg text-lead font-semibold">Consented, no card yet</div>
-          {candidates.length === 0 ? (
-            <div className="text-fg-subtle text-small">
-              Nobody new. Members opt in from Settings → Data &amp; Privacy.
-            </div>
-          ) : (
-            candidates.map((c) => <CandidateRow key={c.userId} candidate={c} onCreated={refresh} />)
-          )}
-        </Col>
-
-        {STATUS_ORDER.map((status) => {
-          const rows = byStatus[status] ?? []
-          if (!rows.length) return null
-          return (
-            <Col key={status} className="gap-3">
-              <div>
-                <div className="text-fg text-lead font-semibold">
-                  {SPOTLIGHT_STATUS_LABELS[status]}{' '}
-                  <span className="text-fg-subtle text-small font-normal">({rows.length})</span>
-                </div>
-                <div className="text-fg-subtle text-small">{GROUP_NOTE[status]}</div>
-              </div>
+      {STATUS_ORDER.map((status) => {
+        const rows = byStatus[status] ?? []
+        if (!rows.length) return null
+        return (
+          <AdminSection
+            key={status}
+            title={SPOTLIGHT_STATUS_LABELS[status]}
+            count={rows.length}
+            note={GROUP_NOTE[status]}
+          >
+            <div className={adminList}>
               {rows.map((s) => (
                 <SpotlightRow key={s.id} spotlight={s} onChanged={refresh} />
               ))}
-            </Col>
-          )
-        })}
-      </Col>
-    </PageBase>
+            </div>
+          </AdminSection>
+        )
+      })}
+    </AdminPage>
   )
+}
+
+/** Name, age, and the username as a link to the profile. */
+function SpotlightName({
+  name,
+  age,
+  username,
+}: {
+  name: string
+  age?: number | null
+  username?: string | null
+}) {
+  return (
+    <div className="truncate">
+      <span className="text-fg font-medium">
+        {name}
+        {age ? `, ${age}` : ''}
+      </span>{' '}
+      {username && (
+        <a
+          className={cn('text-fg-muted text-small', linkClass)}
+          href={`/${username}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          @{username}
+        </a>
+      )}
+    </div>
+  )
+}
+
+/** The validator returns snake_case codes; say them as a sentence. */
+const draftErrorText = (error: string) => {
+  const text = error.replace(/_/g, ' ')
+  return text.charAt(0).toUpperCase() + text.slice(1) + '.'
 }
 
 /** Split "a, b, c" into chips, dropping blanks so a trailing comma is not a tag. */
@@ -160,78 +200,77 @@ function CandidateRow({
   }
 
   return (
-    <div className="border-line rounded-field border p-3">
-      <Row className="items-center gap-3">
+    <div className={adminRow}>
+      <Row className="items-center gap-4">
         <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">
-            {c.name}
-            {c.age ? `, ${c.age}` : ''}{' '}
-            <a className="text-accent-fg text-small font-normal underline" href={`/${c.username}`}>
-              @{c.username}
-            </a>
-          </div>
-          <div className="text-fg-subtle truncate text-small">
+          <SpotlightName name={c.name} age={c.age} username={c.username} />
+          <div className="text-fg-muted truncate text-small">
             {formatSpotlightLocation(c) ?? 'No location'}
-            {c.headline ? ` · ${c.headline}` : ''}
+            {c.headline ? `. ${c.headline}` : ''}
           </div>
-          {/* Only the yes is worth a chip. Nobody should have to read the absence of a badge as a
+          {/* Only the yes is worth a mark. Nobody should have to read the absence of a badge as a
               prohibition, but the presence of one is what tells a video shoot which profiles it may
               actually use — and that consent cannot be read off the profile page. */}
           {c.socialConsent && (
-            <div className="text-accent-fg mt-1 text-caption font-medium">
-              Social media OK: may be filmed for Instagram/TikTok
+            <div className="text-success-fg mt-1 inline-flex items-center gap-1 text-small font-medium">
+              <CheckIcon className="size-icon-sm" aria-hidden />
+              May be filmed for Instagram and TikTok
             </div>
           )}
         </div>
-        <Button color="secondary" size="xs" onClick={() => setOpen(!open)}>
+        <Button color={open ? 'ghost' : 'secondary'} size="xs" onClick={() => setOpen(!open)}>
           {open ? 'Cancel' : 'Write a card'}
         </Button>
       </Row>
 
       {open && (
-        <Col className="mt-3 gap-2">
+        <Col className="mt-5 gap-5">
           {c.bio ? (
             // Rendered as the member wrote it — headings, lists, emphasis and all. The quote gets
             // copied out of here by hand, and paragraph breaks are most of what makes a passage
-            // findable at a glance.
-            <div className="bg-page text-fg-muted max-h-96 overflow-y-auto rounded-detail p-3">
+            // findable at a glance. A rule marks it as the member's words, not a box in the row.
+            <div className="border-line-strong text-fg-muted max-h-96 overflow-y-auto border-l-2 pl-4">
               <Content content={c.bio} size="sm" />
             </div>
           ) : (
-            <div className="text-fg-subtle text-small">
+            <div className="text-fg-muted text-small">
               No bio text: there is nothing to quote, so this member is probably not a candidate
               yet.
             </div>
           )}
-          <ExpandingInput
-            className="w-full"
-            placeholder={`The passage to quote (${MIN_SPOTLIGHT_QUOTE_LENGTH}–${MAX_SPOTLIGHT_QUOTE_LENGTH} chars). Copy it from the bio above and cut it down`}
-            value={quote}
-            onChange={(e) => setQuote(e.target.value)}
-            rows={4}
-          />
-          <Row className="gap-2">
-            <Input
-              className="flex-1"
-              placeholder="Context, e.g. “on leaving academia” (optional)"
-              value={quoteContext}
-              onChange={(e) => setQuoteContext(e.target.value)}
+          <AdminField
+            label="Quote"
+            help={`${quote.trim().length}/${MAX_SPOTLIGHT_QUOTE_LENGTH} characters, at least ${MIN_SPOTLIGHT_QUOTE_LENGTH}. Copy it from the bio above and cut it down.`}
+          >
+            <ExpandingInput
+              className="w-full"
+              value={quote}
+              onChange={(e) => setQuote(e.target.value)}
+              rows={4}
             />
-            <Input
-              className="flex-1"
-              placeholder={`Tags, comma-separated (max ${MAX_SPOTLIGHT_TAGS})`}
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-            />
+          </AdminField>
+          <Row className="flex-wrap gap-4">
+            <AdminField label="Context (optional)" className="min-w-60 flex-1">
+              <Input
+                className="w-full"
+                placeholder="On leaving academia"
+                value={quoteContext}
+                onChange={(e) => setQuoteContext(e.target.value)}
+              />
+            </AdminField>
+            <AdminField
+              label="Tags"
+              help={`Comma-separated, up to ${MAX_SPOTLIGHT_TAGS}.`}
+              className="min-w-60 flex-1"
+            >
+              <Input className="w-full" value={tags} onChange={(e) => setTags(e.target.value)} />
+            </AdminField>
           </Row>
           <Row className="items-center gap-3">
-            <Button color="primary" size="xs" disabled={!!error || busy} onClick={create}>
+            <Button color="primary" size="sm" disabled={!!error || busy} onClick={create}>
               Create draft
             </Button>
-            <span className="text-fg-subtle text-caption">
-              {quote.trim().length}/{MAX_SPOTLIGHT_QUOTE_LENGTH}
-              {error ? ` · ${error.replace(/_/g, ' ')}` : ''}
-            </span>
+            {error && <span className="text-fg-muted text-small">{draftErrorText(error)}</span>}
           </Row>
         </Col>
       )}
@@ -268,48 +307,16 @@ function SpotlightRow({
   }
 
   return (
-    <div
-      className={cn(
-        'border-line rounded-field border p-3',
-        // Consent withdrawn while the card is live is the one state that needs to shout: the public
-        // endpoint has already stopped serving it, so the rail is silently short until someone retires it.
-        !s.consents && 'border-danger/50 bg-danger/4',
-      )}
-    >
-      <Row className="items-center gap-3">
+    <div className={adminRow}>
+      <Row className="flex-wrap items-center gap-4">
         <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">
-            {s.name}
-            {s.age ? `, ${s.age}` : ''}{' '}
-            {s.username && (
-              <a
-                className="text-accent-fg text-small font-normal underline"
-                href={`/${s.username}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                @{s.username}
-              </a>
-            )}
-          </div>
-          <div className="text-fg-subtle truncate text-small">
-            {formatSpotlightLocation(s) ?? 'No location'} · captured{' '}
-            {new Date(s.capturedTime).toLocaleDateString()}
-            {!s.consents && ' · CONSENT WITHDRAWN: hidden publicly, retire it'}
+          <SpotlightName name={s.name} age={s.age} username={s.username} />
+          <div className="text-fg-muted truncate text-small">
+            {formatSpotlightLocation(s) ?? 'No location'}. Captured{' '}
+            {new Date(s.capturedTime).toLocaleDateString()}.
           </div>
         </div>
-        <Row className="items-center gap-2">
-          <Input
-            type="number"
-            placeholder="rank"
-            defaultValue={s.featuredRank ?? ''}
-            disabled={busy}
-            onBlur={(e) => {
-              const raw = e.target.value.trim()
-              const next = raw === '' ? null : Number(raw)
-              if (next !== s.featuredRank) patch({id: s.id, featuredRank: next})
-            }}
-          />
+        <Row className="flex-wrap items-center gap-2">
           {s.status !== 'live' && (
             <Button
               color="secondary"
@@ -341,29 +348,51 @@ function SpotlightRow({
         </Row>
       </Row>
 
-      <Col className="mt-3 gap-2">
-        <ExpandingInput
-          className="w-full"
-          value={quote}
-          onChange={(e) => setQuote(e.target.value)}
-          rows={3}
-        />
-        <Row className="gap-2">
-          <Input
-            className="flex-1"
-            placeholder="Context (optional)"
-            value={quoteContext}
-            onChange={(e) => setQuoteContext(e.target.value)}
+      {/* Consent withdrawn while the card is live is the one state that needs to stand out: the
+          public endpoint has already stopped serving it, so the rail is silently short until someone
+          retires it. */}
+      {!s.consents && (
+        <div className="border-danger bg-danger-soft text-danger-fg mt-3 border-l-2 py-2 pl-3 text-small font-medium">
+          Consent withdrawn. The card is already hidden from the public; take it down.
+        </div>
+      )}
+
+      <Col className="mt-5 gap-5">
+        <AdminField label="Quote">
+          <ExpandingInput
+            className="w-full"
+            value={quote}
+            onChange={(e) => setQuote(e.target.value)}
+            rows={3}
           />
-          <Input
-            className="flex-1"
-            placeholder="Tags, comma-separated"
-            value={tags}
-            onChange={(e) => setTags(e.target.value)}
-          />
+        </AdminField>
+        <Row className="flex-wrap items-end gap-4">
+          <AdminField label="Context (optional)" className="min-w-60 flex-1">
+            <Input
+              className="w-full"
+              value={quoteContext}
+              onChange={(e) => setQuoteContext(e.target.value)}
+            />
+          </AdminField>
+          <AdminField label="Tags" className="min-w-60 flex-1">
+            <Input className="w-full" value={tags} onChange={(e) => setTags(e.target.value)} />
+          </AdminField>
+          <AdminField label="Rank" className={fieldWidth.short}>
+            <Input
+              className="w-full"
+              type="number"
+              defaultValue={s.featuredRank ?? ''}
+              disabled={busy}
+              onBlur={(e) => {
+                const raw = e.target.value.trim()
+                const next = raw === '' ? null : Number(raw)
+                if (next !== s.featuredRank) patch({id: s.id, featuredRank: next})
+              }}
+            />
+          </AdminField>
           <Button
             color="primary"
-            size="xs"
+            size="lg"
             disabled={
               busy ||
               !dirty ||
@@ -378,7 +407,7 @@ function SpotlightRow({
               })
             }
           >
-            Save
+            Save changes
           </Button>
         </Row>
       </Col>

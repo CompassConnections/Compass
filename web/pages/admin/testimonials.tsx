@@ -7,16 +7,22 @@ import {
 } from 'common/testimonials/testimonials'
 import {groupBy} from 'lodash'
 import {useState} from 'react'
+import {
+  AdminField,
+  AdminNotAuthorized,
+  AdminPage,
+  AdminSection,
+} from 'web/components/admin/admin-layout'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
-import {NoSEO} from 'web/components/NoSEO'
-import {PageBase} from 'web/components/page-base'
 import {TestimonialCard} from 'web/components/testimonials/testimonial-card'
 import {
   TestimonialModControls,
   TestimonialPatch,
 } from 'web/components/testimonials/testimonial-mod-controls'
+import {fieldWidth} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
+import {linkClass} from 'web/components/widgets/site-link'
 import {useAdminOrMod} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {api} from 'web/lib/api'
@@ -41,7 +47,7 @@ export default function AdminTestimonials() {
   const [edits, setEdits] = useState<Record<number, TestimonialPatch>>({})
   const [busyId, setBusyId] = useState<number | null>(null)
 
-  if (!(isMod || IS_LOCAL)) return <p>Not authorized</p>
+  if (!(isMod || IS_LOCAL)) return <AdminNotAuthorized />
 
   const rows: ModTestimonial[] = (data?.testimonials ?? []).map((row) => ({
     ...row,
@@ -61,69 +67,57 @@ export default function AdminTestimonials() {
   }
 
   return (
-    <PageBase className="col-span-10 p-2 sm:pt-0">
-      <NoSEO />
-      <Col className="text-fg mx-4 my-4 gap-8">
-        <Col className="gap-1">
-          <Row className="items-baseline gap-3">
-            <div className="text-accent-fg text-title">Testimonials</div>
-            <div className="text-fg-subtle text-small">{rows.length} total</div>
-            <button className="text-fg-subtle text-caption underline" onClick={refresh}>
-              refresh
-            </button>
-          </Row>
-          <div className="text-fg-subtle text-small">
-            Everything ever submitted. The same approve and reject buttons also sit on{' '}
-            <a className="text-accent-fg underline" href="/testimonials">
-              /testimonials
-            </a>
-            , which is usually the faster place to clear the queue.
-          </div>
-        </Col>
+    <AdminPage
+      title="Testimonials"
+      meta={`${rows.length} submitted in all`}
+      intro={
+        <>
+          Everything ever submitted. The same approve and reject buttons also sit on{' '}
+          <a className={cn('text-fg underline', linkClass)} href="/testimonials">
+            the testimonials page
+          </a>
+          , which is usually the faster place to clear the queue.
+        </>
+      }
+      onRefresh={refresh}
+    >
+      {rows.length === 0 && <div className="text-fg-muted text-small">Nothing submitted yet.</div>}
 
-        {rows.length === 0 && (
-          <div className="text-fg-subtle text-small">Nothing submitted yet.</div>
-        )}
+      {STATUS_ORDER.map((status) => {
+        const group = byStatus[status] ?? []
+        if (!group.length) return null
 
-        {STATUS_ORDER.map((status) => {
-          const group = byStatus[status] ?? []
-          if (!group.length) return null
-
-          return (
-            <Col key={status} className="gap-3">
-              <Col className="gap-0.5">
-                <Row className="items-baseline gap-2">
-                  <div className="text-fg text-lead">{TESTIMONIAL_STATUS_LABELS[status]}</div>
-                  <div className="text-fg-subtle text-small tabular-nums">{group.length}</div>
-                </Row>
-                <div className="text-fg-subtle text-caption">{GROUP_NOTE[status]}</div>
-              </Col>
-
-              <div className="columns-1 gap-5 lg:columns-2 xl:columns-3">
-                {group.map((row) => (
-                  <div key={row.id} className="mb-5 break-inside-avoid">
-                    <TestimonialCard
+        return (
+          <AdminSection
+            key={status}
+            title={TESTIMONIAL_STATUS_LABELS[status]}
+            count={group.length}
+            note={GROUP_NOTE[status]}
+          >
+            <div className="columns-1 gap-5 lg:columns-2 xl:columns-3">
+              {group.map((row) => (
+                <div key={row.id} className="mb-5 break-inside-avoid">
+                  <TestimonialCard
+                    testimonial={row}
+                    // A rejected or taken-down card should not look publishable at a glance.
+                    className={cn(
+                      (row.status === 'rejected' || row.status === 'hidden') && 'opacity-60',
+                    )}
+                  >
+                    <TestimonialModControls
                       testimonial={row}
-                      // A rejected or taken-down card should not look publishable at a glance.
-                      className={cn(
-                        (row.status === 'rejected' || row.status === 'hidden') && 'opacity-60',
-                      )}
-                    >
-                      <TestimonialModControls
-                        testimonial={row}
-                        onUpdate={moderate}
-                        busy={busyId === row.id}
-                      />
-                      <ModeratorNotes row={row} onSave={moderate} />
-                    </TestimonialCard>
-                  </div>
-                ))}
-              </div>
-            </Col>
-          )
-        })}
-      </Col>
-    </PageBase>
+                      onUpdate={moderate}
+                      busy={busyId === row.id}
+                    />
+                    <ModeratorNotes row={row} onSave={moderate} />
+                  </TestimonialCard>
+                </div>
+              ))}
+            </div>
+          </AdminSection>
+        )
+      })}
+    </AdminPage>
   )
 }
 
@@ -145,37 +139,39 @@ function ModeratorNotes({
   const [rank, setRank] = useState(row.featuredRank === null ? '' : String(row.featuredRank))
 
   return (
-    <Col className="border-line/70 mt-3 gap-2 border-t border-dashed pt-3">
-      <div className="text-fg-subtle text-caption">
-        {row.showAuthor ? 'Public' : 'Anonymous, written by'} {row.authorSnapshot.name}
+    <Col className="border-line mt-4 gap-3 border-t pt-4">
+      <div className="text-fg-muted text-caption">
+        {row.showAuthor ? 'Public, written by' : 'Anonymous, written by'} {row.authorSnapshot.name}
         {row.authorSnapshot.username ? ` (@${row.authorSnapshot.username})` : ''}
-        {row.authorId === null && ' · account deleted'}
+        {row.authorId === null && ', account since deleted'}
       </div>
 
-      <Row className="gap-2">
-        <Input
-          className="h-8! flex-1 text-caption!"
-          maxLength={MAX_MODERATOR_NOTE_LENGTH}
-          placeholder="internal note"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          onBlur={() => {
-            if (note !== (row.moderatorNote ?? '')) onSave(row.id, {moderatorNote: note || null})
-          }}
-        />
-        <Input
-          className="h-8! text-caption!"
-          type="number"
-          min={0}
-          max={1000}
-          placeholder="rank"
-          value={rank}
-          onChange={(e) => setRank(e.target.value)}
-          onBlur={() => {
-            const next = rank === '' ? null : Number(rank)
-            if (next !== row.featuredRank) onSave(row.id, {featuredRank: next})
-          }}
-        />
+      <Row className="items-end gap-3">
+        <AdminField label="Internal note" className="min-w-0 flex-1">
+          <Input
+            className="w-full"
+            maxLength={MAX_MODERATOR_NOTE_LENGTH}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            onBlur={() => {
+              if (note !== (row.moderatorNote ?? '')) onSave(row.id, {moderatorNote: note || null})
+            }}
+          />
+        </AdminField>
+        <AdminField label="Rank" className={fieldWidth.short}>
+          <Input
+            className="w-full"
+            type="number"
+            min={0}
+            max={1000}
+            value={rank}
+            onChange={(e) => setRank(e.target.value)}
+            onBlur={() => {
+              const next = rank === '' ? null : Number(rank)
+              if (next !== row.featuredRank) onSave(row.id, {featuredRank: next})
+            }}
+          />
+        </AdminField>
       </Row>
     </Col>
   )

@@ -1,178 +1,142 @@
-import {
-  ChartBarIcon,
-  InformationCircleIcon,
-  LifebuoyIcon,
-  ShieldCheckIcon,
-} from '@heroicons/react/24/outline'
-import {ComponentType, ReactNode, SVGProps} from 'react'
-import {GeneralButton} from 'web/components/buttons/general-button'
+import Link from 'next/link'
+import {docFrame} from 'web/components/doc/doc-header'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
-import {pageTitle} from 'web/components/widgets/headings'
+import {
+  FOOTER_COLUMNS,
+  FOOTER_LEGAL,
+  FOOTER_SOCIALS,
+  FooterLink,
+  isExternalHref,
+} from 'web/components/site-footer'
+import {itemTitle, pageTitle} from 'web/components/widgets/headings'
+import {DOWNLOAD_PAGE} from 'web/hooks/use-app-download'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type IconType = ComponentType<SVGProps<SVGSVGElement>>
-
-interface LinkItem {
-  url: string
-  label: string
-  primary?: boolean
-}
-
-interface SectionCardProps {
-  icon: IconType
-  title: string
-  description: string
-  links: LinkItem[]
-}
-
-// ─── Section Card ─────────────────────────────────────────────────────────────
-
-function SectionCard({icon: Icon, title, description, links}: SectionCardProps) {
-  return (
-    <div
-      className="
-        group relative overflow-hidden
-        bg-surface border-[1.5px] border-line rounded-card p-7
-        transition-all duration-120 ease-in
-       
-        hover:border-accent
-      "
-    >
-      {/* Icon */}
-      <div className="size-11 rounded-card bg-accent-soft border border-accent/30 flex items-center justify-center mb-5 shrink-0">
-        <Icon className="size-icon text-accent-fg" strokeWidth={1.8} />
-      </div>
-
-      {/* Title & description */}
-      <h2 className="text-fg mb-2">{title}</h2>
-      <p className="text-small text-fg-subtle leading-relaxed mb-6">{description}</p>
-
-      {/* Links */}
-      <div className="flex flex-wrap gap-2">
-        {links.map(({url, label, primary}) => (
-          <GeneralButton key={url} url={url} content={label} primary={primary} />
-        ))}
-      </div>
-    </div>
-  )
-}
-
-// ─── Section Label ────────────────────────────────────────────────────────────
-
-function SectionLabel({children}: {children: ReactNode}) {
-  return (
-    <div className="flex items-center gap-3 mb-4">
-      <span className="text-caption font-bold tracking-[1.2px] uppercase text-fg-subtle">
-        {children}
-      </span>
-      <div className="flex-1 h-px bg-surface-sunken" />
-    </div>
-  )
-}
-
-// ─── Divider ──────────────────────────────────────────────────────────────────
-
-function Divider() {
-  return (
-    <div className="h-px bg-linear-to-r from-transparent via-surface-sunken to-transparent my-8" />
-  )
-}
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
+/**
+ * The index of everything that is not a daily screen: what Compass is, how it is run, where to get
+ * help, the legal pages, and where it lives elsewhere.
+ *
+ * **It is the native apps' footer.** On the web the footer carries these links on every page and
+ * nothing links here; the apps have no footer, so their drawer opens this page instead (see
+ * `appOnly` in `page-base.tsx`). That is why it is built from the footer's own data
+ * (`FOOTER_COLUMNS`, `FOOTER_LEGAL`, `FOOTER_SOCIALS`): a page added to the footer shows up here
+ * without anyone remembering to add it twice. It used to keep a list of its own, which had drifted:
+ * no values, vote, FAQ, blog or release notes, and no way to reach the Discord or the source.
+ *
+ * What differs from the footer:
+ *  - "Get the app" is left out, since the reader this page exists for is in the app;
+ *  - three pages the footer has no room for are added to the organisation group (`EXTRA`).
+ *
+ * Rows between hairlines, a group name and its links. It was four cards in a grid, each with an icon
+ * in a tinted square, a description and a row of pill buttons: the uniform icon-tile grid
+ * (docs/ui-guidelines.md §7), with a filled primary button in every card, so the page had four main
+ * actions and none.
+ */
 export default function Organization() {
   const t = useT()
 
-  const sections: SectionCardProps[] = [
-    {
-      icon: InformationCircleIcon,
-      title: t('organization.about.title', 'About us'),
-      description: t(
-        'organization.about.desc',
-        'Who we are, our mission, and how the organization works.',
-      ),
+  const groups: {key: string; name: string; links: FooterLink[]}[] = [
+    ...FOOTER_COLUMNS.map((column) => ({
+      ...column,
       links: [
-        {url: '/about', label: t('about.seo.description', 'About Compass'), primary: true},
-        {url: '/constitution', label: t('organization.constitution', 'Our constitution')},
-        {url: '/careers', label: t('footer.careers', 'Careers')},
+        ...column.links.filter((link) => link.href !== DOWNLOAD_PAGE),
+        ...(EXTRA[column.key] ?? []),
       ],
-    },
+    })),
+    {key: 'organization.legal', name: 'Legal', links: FOOTER_LEGAL},
     {
-      icon: ChartBarIcon,
-      title: t('organization.proof.title', 'Proof & transparency'),
-      description: t(
-        'organization.proof.desc',
-        'Key numbers, progress, and what others say about us.',
-      ),
-      links: [
-        {url: '/stats', label: t('organization.stats', 'Key metrics & growth'), primary: true},
-        {url: '/testimonials', label: t('organization.testimonials', 'Member stories')},
-        {url: '/press', label: t('press.title', 'Press')},
-        {url: '/financials', label: t('organization.financials', 'Financial transparency')},
-      ],
-    },
-    {
-      icon: LifebuoyIcon,
-      title: t('organization.contactSection.title', 'Contact & support'),
-      description: t(
-        'organization.contactSection.desc',
-        'Need help or want to reach us? Start here.',
-      ),
-      links: [
-        {url: '/contact', label: t('organization.contact', 'Contact us'), primary: true},
-        {url: '/help', label: t('organization.help', 'Help & support center')},
-        // Member safety belongs here rather than under Trust & legal, where `/security` sits: that
-        // one is vulnerability disclosure for researchers, and the two words are close enough that
-        // filing them together sends people to the wrong page.
-        {url: '/safety', label: t('organization.safety', 'Safety guide')},
-      ],
-    },
-    {
-      icon: ShieldCheckIcon,
-      title: t('organization.trust.title', 'Trust & legal'),
-      description: t(
-        'organization.trust.desc',
-        'How we protect your data and the rules that govern the platform.',
-      ),
-      links: [
-        {url: '/security', label: t('organization.security', 'Security'), primary: true},
-        {url: '/terms', label: t('organization.terms', 'Terms and conditions')},
-        {url: '/privacy', label: t('organization.privacy', 'Privacy policy')},
-      ],
+      key: 'organization.elsewhere',
+      name: 'Elsewhere',
+      // The network names are proper nouns, so they are not translated (their keys are aria labels
+      // in the footer and say the same thing).
+      links: FOOTER_SOCIALS.map(({key, name, href}) => ({key, name, href})),
     },
   ]
 
   return (
-    <PageBase trackPageView={'organization'}>
+    <PageBase trackPageView={'organization'} className="col-span-8">
       <SEO
         title={t('organization.seo.title', 'Organization')}
         description={t('organization.seo.description', 'Organization')}
         url="/organization"
       />
 
-      <div className="max-w-4xl mx-auto px-6 py-12 pb-20">
+      <div className={cn(docFrame, 'max-w-6xl')}>
         {/* ── Page header ── */}
-        <div className="mb-10">
-          <h1 className={cn(pageTitle, 'mb-3')}>{t('organization.title', 'Organization')}</h1>
-          <p className="text-lead text-fg-subtle max-w-2xl leading-relaxed">
+        <header className="mb-10 max-w-xl">
+          <h1 className={cn(pageTitle, 'mb-5')}>{t('organization.title', 'Organization')}</h1>
+          <p className="text-lead/8 text-fg-muted">
+            {/* `.v2`: the page now also holds help, legal and the places Compass lives elsewhere,
+                which "how Compass is run, governed, and built" did not cover. */}
             {t(
-              'organization.subtitle',
-              'Everything about how Compass is run, governed, and built, transparently.',
+              'organization.subtitle.v2',
+              'How Compass is run, where to get help, and where else to find it.',
             )}
           </p>
-        </div>
-        <Divider />
-        <SectionLabel>{t('organization.sections.label', 'Explore')}</SectionLabel>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {sections.map((s) => (
-            <SectionCard key={s.title} {...s} />
+        </header>
+
+        <div className="max-w-3xl">
+          {groups.map((group) => (
+            <section
+              key={group.key}
+              className="border-line grid grid-cols-1 gap-x-10 gap-y-3 border-t py-6 sm:grid-cols-[13rem_minmax(0,1fr)]"
+            >
+              {/* `sm:pt-1.5` sets the group name on the first link's line: a link is a 40px row with its
+                  text centred, so its text starts lower than a heading at the top of the cell. */}
+              <h2 className={cn(itemTitle, 'my-0 sm:pt-1.5')}>{t(group.key, group.name)}</h2>
+              {/* Two columns from `sm`; one on a phone, where each link is a full-width row tall
+                  enough to tap (this page is mostly read in the apps). CSS columns, not a grid: they
+                  fill down and then across, so the reading order is the phone's and a group of three
+                  does not leave one link alone on a second row. */}
+              <ul className="m-0 list-none gap-x-8 p-0 sm:columns-2">
+                {group.links.map((link) => (
+                  <li key={link.href} className="m-0 break-inside-avoid p-0">
+                    <GroupLink href={link.href}>{t(link.key, link.name)}</GroupLink>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
         </div>
       </div>
     </PageBase>
+  )
+}
+
+/**
+ * Pages the footer leaves out for space and this page has room for. Keyed by the footer column they
+ * join.
+ */
+const EXTRA: Record<string, FooterLink[]> = {
+  'footer.organization': [
+    {key: 'organization.constitution', name: 'Constitution', href: '/constitution'},
+    {key: 'organization.members', name: 'Members and administrators', href: '/members'},
+    {key: 'organization.testimonials', name: 'Member stories', href: '/testimonials'},
+  ],
+}
+
+/** Ink, not gold: a page of thirty gold links would spend the accent on everything. Underlined at
+ *  rest, in a quieter grey that darkens to the text colour on hover and focus: with no underline a
+ *  link looked like any other line of text, and a phone, where this page is mostly read, has no
+ *  hover to reveal it. The `span` carries the underline so the 40px row stays the tap target. */
+const groupLink =
+  'group/link flex min-h-10 items-center rounded-detail text-body text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus'
+const groupLinkText =
+  'underline decoration-fg-subtle/60 underline-offset-4 transition-colors group-hover/link:decoration-fg group-focus-visible/link:decoration-fg'
+
+function GroupLink(props: {href: string; children: React.ReactNode}) {
+  const {href, children} = props
+  if (isExternalHref(href))
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={groupLink}>
+        <span className={groupLinkText}>{children}</span>
+      </a>
+    )
+  return (
+    <Link href={href} className={groupLink}>
+      <span className={groupLinkText}>{children}</span>
+    </Link>
   )
 }

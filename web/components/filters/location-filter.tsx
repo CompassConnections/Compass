@@ -5,12 +5,13 @@ import {formatDistance, kmToMiles, MeasurementSystem, milesToKm} from 'common/me
 import {Profile} from 'common/profiles/profile'
 import {buildArray} from 'common/util/array'
 import {uniqBy} from 'lodash'
-import {Globe} from 'lucide-react'
+import {Globe, MapPin, X} from 'lucide-react'
 import {useEffect, useState} from 'react'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {fieldBox} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
-import {SearchableSelect} from 'web/components/widgets/searchable-select'
+import {pillBase, pillUnselected} from 'web/components/widgets/pill'
 import {Slider} from 'web/components/widgets/slider'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
@@ -150,86 +151,162 @@ export function LocationFilter(props: {
   // search results
   const {cities, loading, query, setQuery} = useCitySearch()
 
-  const listedCities = uniqBy(buildArray(cities, lastCity, youCity), 'geodb_city_id').filter(
-    (c) => !location || location.id !== c.geodb_city_id,
-  )
+  // One field for both answers to "where?". There used to be a country dropdown above the city
+  // search, and they looked like two filters to combine when each in fact replaces the other: with
+  // "France" chosen, searching for a city dropped it without a word.
+  //
+  // The countries are the ones members actually live in (see `get-countries`), so every one offered
+  // is a value the `country` filter can match. A country widens the search to the whole country,
+  // which a circle drawn round one city cannot express however wide it is.
+  const {data: countryData} = useAPIGetter('get-countries', {})
+  const country = countryFilterProps?.country ?? undefined
+  const setCountry = (next: string | undefined) => {
+    countryFilterProps?.setCountry(next)
+    // Same either/or as in setCity: a country is a wider "where?" that supersedes the city.
+    if (next) setLocation(undefined)
+  }
+  const typed = query.trim().toLowerCase()
+  const matchingCountries =
+    countryFilterProps && typed
+      ? (countryData?.countries ?? [])
+          .map((c) => c.country)
+          .filter((name) => name.toLowerCase().includes(typed))
+          .slice(0, MAX_COUNTRY_RESULTS)
+      : []
+
+  // What is chosen, as the field shows it: the city, or else the country.
+  const selected = location?.name ?? country
+  // The search box is open when nothing is chosen, or once the chosen value has been pressed to
+  // change it. Choosing something closes it again.
+  const [editing, setEditing] = useState(false)
+  const showSearch = !selected || editing
+
+  // Shortcuts under an empty search box: your own city, and the last one searched. They were rows of
+  // the results list ("Grenoble, ARA" in bold with "France" at the far right), which read as a table
+  // and not as something to press.
+  const suggestedCities = uniqBy(
+    buildArray(youCity, lastCity.geodb_city_id !== DEFAULT_LAST_CITY.geodb_city_id && lastCity),
+    'geodb_city_id',
+  ).filter((c) => !location || location.id !== c.geodb_city_id)
+
+  const pickCity = (city: City | undefined) => {
+    setCity(city)
+    setQuery('')
+    setEditing(false)
+  }
 
   return (
     <Col className={cn('w-full gap-3')}>
-      {countryFilterProps && (
-        <CountrySelect
-          country={countryFilterProps.country}
-          setCountry={(country) => {
-            countryFilterProps.setCountry(country)
-            // Same either/or as in setCity: a country is a wider "where?" that supersedes the city.
-            if (country) setLocation(undefined)
-          }}
-        />
+      {showSearch ? (
+        <Row className="items-center gap-1">
+          <Input
+            value={query}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
+            placeholder={
+              countryFilterProps
+                ? t('filter.location.search_city_or_country', 'City or country')
+                : t('filter.location.search_city', 'Search city...')
+            }
+            className="w-full"
+            // Focused only when the chosen place was pressed to change it. It was focused whenever
+            // the section opened, which on a phone raised the keyboard over the suggestions.
+            autoFocus={editing}
+            // onBlur // TODO
+            searchIcon
+          />
+        </Row>
+      ) : (
+        // The chosen place, in the field's own shape and at its height (`h-12`, `rounded-control`,
+        // as the search `Input`). Pressing the name reopens the search to change it; the X clears
+        // it, which is what the "Set to Any City" row at the top of the results used to do.
+        <Row
+          // `pr-3.5` plus the button's own padding puts the X where the search field's clear X is.
+          className={cn(fieldBox, 'h-12 items-center gap-2 rounded-control pl-5 pr-3.5')}
+          data-testid="location-filter-selected"
+        >
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="text-fg flex min-w-0 flex-1 items-center gap-2 text-left"
+          >
+            {location ? (
+              <MapPin className="size-icon-sm text-fg-subtle shrink-0" aria-hidden />
+            ) : (
+              <Globe className="size-icon-sm text-fg-subtle shrink-0" aria-hidden />
+            )}
+            <span className="truncate">{selected}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setLocation(undefined)
+              countryFilterProps?.setCountry(undefined)
+              setQuery('')
+            }}
+            aria-label={t('filter.location.clear', 'Clear location')}
+            className="text-fg-subtle hover:bg-surface-sunken hover:text-fg shrink-0 rounded-full p-1.5 transition-colors"
+          >
+            {/* The same glyph as the search field's clear button (`Input`), which this stands in for. */}
+            <X className="size-icon-sm" aria-hidden />
+          </button>
+        </Row>
       )}
 
-      <Row className="items-center gap-1">
-        <Input
-          value={query}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
-          placeholder={t('filter.location.search_city', 'Search city...')}
-          className="w-full"
-          autoFocus
-          // onBlur // TODO
-          searchIcon
-        />
-      </Row>
+      {location && !editing && <DistanceSlider radius={radius} setRadius={setRadius} />}
 
-      {location && <DistanceSlider radius={radius} setRadius={setRadius} />}
+      {showSearch && typed === '' && suggestedCities.length > 0 && (
+        <Row className="flex-wrap gap-2">
+          {suggestedCities.map((city) => (
+            <button
+              key={city.geodb_city_id}
+              type="button"
+              onClick={() => pickCity(city)}
+              className={cn(pillBase, pillUnselected)}
+            >
+              {/* "Near me" only for your own city, and only where the question is where someone
+                  lives: under "Grew up" it would be the wrong word. */}
+              {countryFilterProps && city.geodb_city_id === youCity?.geodb_city_id
+                ? t('filter.location.near_me', 'Near me: {city}', {city: city.city})
+                : city.city}
+            </button>
+          ))}
+        </Row>
+      )}
 
-      <LocationResults
-        showAny={!!location && query === ''}
-        cities={listedCities}
-        onCitySelected={(city) => {
-          setCity(city)
-          setQuery('')
-        }}
-        loading={loading}
-        className="-mx-4"
-      />
+      {showSearch && typed !== '' && (
+        <Col className="-mx-4">
+          {/* Countries first: there are few of them, and a country is the wider answer. */}
+          {matchingCountries.map((name) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => {
+                setCountry(name)
+                setQuery('')
+                setEditing(false)
+              }}
+              className="hover:bg-accent-soft group flex cursor-pointer flex-row items-center justify-between gap-x-4 px-4 py-2 text-left transition-colors"
+            >
+              <span className="group-hover:text-fg font-semibold transition-colors">{name}</span>
+              <span className="text-fg-subtle group-hover:text-fg-muted text-small transition-colors">
+                {t('filter.location.whole_country', 'Whole country')}
+              </span>
+            </button>
+          ))}
+          <LocationResults
+            showAny={false}
+            cities={cities.filter((c) => !location || location.id !== c.geodb_city_id)}
+            onCitySelected={pickCity}
+            loading={loading}
+          />
+        </Col>
+      )}
     </Col>
   )
 }
 
-/**
- * Searchable dropdown over the countries members actually live in (see `get-countries`), so every
- * option is a value the `country` filter can match. A country widens the search to the whole country,
- * which a circle drawn round one city cannot express however wide it is. It is either/or with the
- * city: the parent clears whichever of the two was set before.
- */
-function CountrySelect(props: CountryFilterProps) {
-  const {country, setCountry} = props
-  const t = useT()
-  const {data} = useAPIGetter('get-countries', {})
-
-  const suggestions = (data?.countries ?? []).map((c) => ({id: c.country, label: c.country}))
-
-  return (
-    <SearchableSelect
-      value={country ?? ''}
-      onChange={(value) => setCountry(value || undefined)}
-      suggestions={suggestions}
-      placeholder={t('filter.country.any', 'Any country')}
-      clearLabel={t('filter.country.any', 'Any country')}
-      searchPlaceholder={t('filter.country.search', 'Search country...')}
-      icon={<Globe className="size-icon-sm shrink-0 text-fg-subtle" />}
-      parentClassName="w-full"
-      // Same pill as the city search `Input` right under it, so the two read as one field group.
-      triggerClassName={cn(
-        'text-fg text-body bg-surface h-12 w-full rounded-control border border-line px-4',
-        // Hover darkens the edge and open takes it to the focus colour, like every field. It was a
-        // gold hover and a translucent ring.
-        'transition-all duration-150 hover:border-fg-subtle',
-        'data-open:border-focus data-open:ring-1 data-open:ring-focus',
-      )}
-      panelClassName="bg-surface w-full rounded-card border border-line shadow-overlay"
-    />
-  )
-}
+/** Countries offered above the cities for one query: a short list, since few names match a search. */
+const MAX_COUNTRY_RESULTS = 4
 
 /**
  * The stops the radius slider offers, in the unit being displayed — so both systems get round

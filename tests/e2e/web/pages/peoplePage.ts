@@ -352,8 +352,9 @@ export class PeoplePage {
     await this.openFilters()
     await expect(this.locationDropdown).toBeVisible()
     await this.locationDropdown.click()
-    await expect(this.page.getByRole('textbox', {name: 'Search city...'})).toBeVisible()
-    await this.page.getByRole('textbox', {name: 'Search city...'}).fill(location)
+    // One field for city and country now ("Living" only; "Grew up" still searches cities).
+    await expect(this.page.getByRole('textbox', {name: 'City or country'})).toBeVisible()
+    await this.page.getByRole('textbox', {name: 'City or country'}).fill(location)
   }
 
   async setAgeRangeFilter(ageRange: MinMaxNumbers) {
@@ -498,8 +499,8 @@ export class PeoplePage {
     }
 
     if (advanced.photos) {
-      await this.advancedPhotos.click()
-      await this.page.getByRole('checkbox', {name: 'Has photos'}).click()
+      // A switch row in the list now, not a section holding a checkbox.
+      await this.page.getByRole('switch', {name: 'Has photos'}).click()
     }
   }
 

@@ -1,4 +1,5 @@
 import {hasSearchCriteria} from 'common/filters'
+import {formatFilters} from 'common/filters-format'
 
 describe('hasSearchCriteria', () => {
   it('rejects a search with nothing set', () => {
@@ -37,5 +38,19 @@ describe('hasSearchCriteria', () => {
 
   it('ignores empty values', () => {
     expect(hasSearchCriteria({genders: [], name: '', diet: undefined})).toBe(false)
+  })
+})
+
+describe('formatFilters', () => {
+  it('leaves out a filter the app no longer has', () => {
+    // `wants_kids_strength` was replaced by the range; old saved searches still carry it.
+    const stale = {genders: ['female'], wants_kids_strength: 2} as any
+    expect(formatFilters(stale, null, {})).toEqual(['Woman'])
+  })
+
+  it('names the kid-desire range by its answers', () => {
+    expect(formatFilters({wants_kids_range_min: 3}, null, {})).toEqual([
+      'Desire for kids: Leaning towards - Wants children',
+    ])
   })
 })

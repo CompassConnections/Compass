@@ -17,7 +17,7 @@ import {
   INVERTED_SUBSTANCE_INTENTION_CHOICES,
   LAST_ONLINE_CHOICES,
 } from 'common/choices'
-import {FilterFields, initialFilters} from 'common/filters'
+import {FilterFields, initialFilters, pickKnownFilters} from 'common/filters'
 import {collapseTransGenders, INCLUDING_TRANS_FALLBACK} from 'common/gender'
 import {hasKidsNames} from 'common/has-kids'
 import {milesToKm} from 'common/measurement-utils'
@@ -137,7 +137,11 @@ export function formatFilters(
     ageEntry = text
   }
 
-  Object.entries(filters).forEach(([key, value]) => {
+  // Only filters the app still has. A saved search outlives the code that wrote it, and a retired
+  // key has no label and no value names, so it used to fall through and print raw
+  // ("Wants_kids_strength: 2"). The search itself ignores such keys (`get-profiles`), so naming one
+  // here would also describe a filter that is not being applied.
+  Object.entries(pickKnownFilters(filters)).forEach(([key, value]) => {
     const typedKey = key as keyof FilterFields
 
     if (value === undefined || value === null) return

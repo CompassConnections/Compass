@@ -74,6 +74,37 @@ function ProfileBanner(props: {
   )
 }
 
+/**
+ * One quiet line above the grid that can be closed for good: the sort explanation, the press-and-hold
+ * hint.
+ *
+ * The X is part of the sentence, right after its last word, so it follows the text at any width. As
+ * a separate box beside the paragraph it sat at the far right edge of a wide screen, and again on a
+ * phone once the text wrapped and the paragraph filled the row.
+ */
+function DismissableGuidance(props: {
+  onDismiss: () => void
+  dismissLabel: string
+  className?: string
+  children: ReactNode
+}) {
+  const {onDismiss, dismissLabel, className, children} = props
+  return (
+    <p className={cn('guidance', className)}>
+      {children}
+      {/* `hover:bg-fg/10`, not the banner's `surface-sunken`: this X sits on the page, where
+          that fill is one step from the background and the hover did not show. */}
+      <button
+        onClick={onDismiss}
+        aria-label={dismissLabel}
+        className="text-fg-subtle hover:bg-fg/10 hover:text-fg -my-1 ml-1 inline-flex rounded-full p-1.5 align-middle transition-colors"
+      >
+        <XMarkIcon className="size-icon-sm" />
+      </button>
+    </p>
+  )
+}
+
 export function ProfilesHome() {
   const user = useUser()
   const you = useProfile()
@@ -120,6 +151,17 @@ export function ProfilesHome() {
     true,
     'profiles-home-show-early-banner',
     7 * DAY_MS,
+  )
+  // No expiry: the note explains one thing, and a member who has closed it has read it. `-v1` in the
+  // key so it can be shown again if the ordering ever changes enough to need explaining afresh.
+  const [sortNoteDismissed, setSortNoteDismissed] = usePersistentLocalState<boolean>(
+    false,
+    'profiles-home-sort-note-dismissed-v1',
+  )
+  // The press-and-hold hint, closed the same way and for as long.
+  const [pressHintDismissed, setPressHintDismissed] = usePersistentLocalState<boolean>(
+    false,
+    'profiles-home-press-hint-dismissed-v1',
   )
   const [highlightFilters, setHighlightFilters] = useState(false)
   const [highlightSort, setHighlightSort] = useState(false)
@@ -434,8 +476,11 @@ export function ProfilesHome() {
             )}
             {/* The order will sometimes put an 86 under a 75, and without a word about it that reads
                 as broken. Only under the compatibility sort — nowhere else is the score the order. */}
-            {filters.orderBy === 'compatibility_score' && (
-              <p className={'guidance'}>
+            {filters.orderBy === 'compatibility_score' && !sortNoteDismissed && (
+              <DismissableGuidance
+                onDismiss={() => setSortNoteDismissed(true)}
+                dismissLabel={t('profiles.dismiss', 'Dismiss')}
+              >
                 {/* The short form on a phone, where the full sentence took three lines above the
                     first profile. The link beside it leads to the whole explanation. */}
                 <span className="sm:hidden">
@@ -456,9 +501,26 @@ export function ProfilesHome() {
                 >
                   {t('compatibility.how_it_works', 'How the score works')}
                 </Link>
-              </p>
+              </DismissableGuidance>
+            )}
+            {/* On a touch screen the card's actions (hide, save, message) are behind a press and
+                hold, which nothing on the card says. Shown only where the pointer is a finger
+                (`pointer:coarse`): with a mouse the same actions appear on hover. Signed in only,
+                since a visitor has no actions to reach. Closed for good, like the note above. */}
+            {user && !pressHintDismissed && (
+              <DismissableGuidance
+                onDismiss={() => setPressHintDismissed(true)}
+                dismissLabel={t('profiles.dismiss', 'Dismiss')}
+                className="hidden [@media(pointer:coarse)]:block"
+              >
+                {t(
+                  'profiles.press_and_hold_hint',
+                  'Press and hold a card to hide, save or message.',
+                )}
+              </DismissableGuidance>
             )}
             <ProfileGrid
+              updateFilter={updateFilter}
               profiles={displayProfiles}
               loadMore={loadMore}
               isLoadingMore={isLoadingMore}

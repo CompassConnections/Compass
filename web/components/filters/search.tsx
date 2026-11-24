@@ -328,11 +328,21 @@ export const Search = forwardRef<
           <Row className="text-small text-fg-subtle col-start-1 row-start-2 min-w-0 items-center gap-2">
             {/* A person icon in place of the word: the count sits on a line of icon controls. The
                 word stays for screen readers (and for tests that read the text). */}
-            <p data-testid="people-profile-count" className="flex items-center gap-1">
-              <UserIcon className="size-icon-sm" aria-hidden />
-              {profileCount} <span className="sr-only">{peopleLabel(profileCount ?? 0)}</span>
-            </p>
-            {!filters.shortBio && (
+            {/* The icon alone does not say what is counted, and "12" beside the help mark could be
+                anything: the tooltip says it is the people this search finds. */}
+            <Tooltip
+              text={t('search.profile_count_tooltip', 'People matching your search and filters')}
+              className="flex"
+            >
+              <p data-testid="people-profile-count" className="flex items-center gap-1">
+                {profileCount} <span className="sr-only">{peopleLabel(profileCount ?? 0)}</span>
+                <UserIcon className="size-icon-sm" aria-hidden />
+              </p>
+            </Tooltip>
+            {/* Only with no filter set (the count on the Filters button, which includes the keyword
+                search). With filters on, a short list is explained by the filters, and pointing at
+                incomplete profiles there was advice for a different problem. */}
+            {!filters.shortBio && activeFilterCount === 0 && (
               <Tooltip
                 text={t(
                   'search.include_short_bios_tooltip',

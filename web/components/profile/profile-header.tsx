@@ -109,10 +109,9 @@ export function ProfileHeaderActions(props: {
             menuWidth={'w-52'}
             icon={
               <button className={cn(buttonClass('sm', 'quiet'), 'px-2')}>
-                <EllipsisHorizontalIcon
-                  className="size-icon-sm text-fg-subtle"
-                  aria-hidden="true"
-                />
+                {/* No colour of its own: it takes the `quiet` button's `text-fg`, like Card, Share
+                    and Edit beside it. */}
+                <EllipsisHorizontalIcon className="size-icon-sm" aria-hidden="true" />
               </button>
             }
             items={[

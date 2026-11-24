@@ -284,7 +284,9 @@ export const SendMessageButton = (props: {
       {/* `w-fit`: Tooltip's reference element is a plain span, so in a flex column it stretched to the
           full width and armed the tooltip across all the empty space beside the button. */}
       <Tooltip
-        className="w-fit"
+        // `flex`: as a block the wrapper is a line box around the button, 1px taller than it, which
+        // put this button half a pixel above the ones beside it.
+        className="flex w-fit"
         text={
           tooltipText ||
           (putAccent
@@ -352,13 +354,17 @@ export const SendMessageButton = (props: {
               messageButtonClicked()
             }}
             className={cn(
-              'relative border border-line-control',
-              buttonClass('xs', 'none'),
+              // The `quiet` button itself, as the save and hide buttons beside it: one hairline ring,
+              // `text-fg`, the same gold hover and transition (docs/ui-guidelines.md, "Controls in
+              // one row share one label colour"). It was written out by hand with a border and
+              // `fg-subtle`, which made it 38px and grey beside 36px ink ones.
+              'relative',
+              buttonClass('xs', 'quiet'),
               disabled && 'opacity-50 cursor-not-allowed',
               className,
-              putAccent
-                ? 'bg-success-soft border-success text-success-fg!'
-                : 'bg-surface border-line-control text-fg-subtle hover:border-accent hover:bg-accent-soft',
+              // Already messaged stays green on hover too.
+              putAccent &&
+                'bg-success-soft ring-success text-success-fg! hover:bg-success-soft hover:ring-success',
             )}
           >
             {putAccent && (
@@ -383,7 +389,9 @@ export const SendMessageButton = (props: {
             why the top of a long message and the image/emoji toolbar became unreachable. Keeping
             children at their natural height makes the panel itself overflow, which `overflow-y-auto`
             then scrolls. */}
-        <Col className={cn(MODAL_CLASS, 'h-auto! max-h-[85vh] overflow-hidden pb-5 gap-0!')}>
+        <Col
+          className={cn(MODAL_CLASS, '@container h-auto! max-h-[85vh] overflow-hidden pb-5 gap-0!')}
+        >
           {/* Split into a scrolling region and a pinned footer.
               Everything used to live in one scrolling column, so the progress bar and the send button
               — the two things telling you whether you may send yet — drifted off the bottom as soon as
@@ -391,137 +399,156 @@ export const SendMessageButton = (props: {
               `min-h-0` on the scroller is load-bearing: a flex child's default `min-height: auto`
               refuses to shrink below its content, so without it the region would grow past the panel
               and push the footer out again — the same class of bug as the `*:shrink-0` note. */}
-          <Col ref={scrollRef} className={'w-full flex-1 min-h-0 overflow-y-auto gap-4 *:shrink-0'}>
-            {/* Header. Follows the Compose Modal design: portrait, an uppercase "writing to" eyebrow,
+          {/* `scrollbar-subtle`: the browser's own bar was a bright stripe down the panel, drawn over
+              the right edge of the topic and editor boxes.
+              With a mouse (`pointer:fine`) the bar takes about 10px of width, so the scroller reaches
+              12px into the panel's padding and always keeps the bar's gutter
+              (`scrollbar-gutter: stable`), with 2px of its own padding: gutter plus padding is the
+              12px it borrowed, and the boxes end where the progress bar and the send button do,
+              whether or not there is anything to scroll. On touch the bar is drawn over the content
+              and takes no width, so there the scroller is left as it was. */}
+          {/* That per-pointer arithmetic is gone: a phone draws its bar over the content, where it
+              ran down the right edge of the message box. Now the scroller always reaches 14px into
+              the panel's padding and the content is a column of exactly the panel's inner width
+              (`100cqw` of the panel, which is the `@container` above), so the bar has a strip of its
+              own beside the boxes whether the device draws it over the content or gives it a gutter,
+              and the boxes still end where the progress bar and the send button do. */}
+          <div
+            ref={scrollRef}
+            className="scrollbar-subtle -mr-3.5 min-h-0 flex-1 self-stretch overflow-y-auto overflow-x-hidden"
+          >
+            <Col className="w-[100cqw] gap-4 *:shrink-0">
+              {/* Header. Follows the Compose Modal design: portrait, an uppercase "writing to" eyebrow,
               then the serif title and a hairline. The earlier full-bleed gradient band competed with
               the content it was introducing. */}
-            <Col className={'w-full'}>
-              <Row className={'items-center gap-3.5 mb-6'}>
-                {/* A plain <img> loads straight from the viewer's browser, so only a photo we host. */}
-                {isOwnImageUrl(profile.pinned_url) && (
-                  <img
-                    src={profile.pinned_url!}
-                    alt=""
-                    className={'size-13 rounded-full object-cover border border-line'}
-                    style={{width: 52, height: 52}}
-                  />
-                )}
-                <Col className={'gap-0.5'}>
-                  <span
-                    className={
-                      'text-accent-fg text-caption font-semibold uppercase tracking-[0.09em]'
-                    }
-                  >
-                    {t('send_message.writing_to', 'Writing to')}
-                  </span>
-                  <span className={'text-fg text-body font-semibold leading-tight'}>
-                    {toUser.name}
-                  </span>
-                </Col>
-              </Row>
+              <Col className={'w-full'}>
+                <Row className={'items-center gap-3.5 mb-6'}>
+                  {/* A plain <img> loads straight from the viewer's browser, so only a photo we host. */}
+                  {isOwnImageUrl(profile.pinned_url) && (
+                    <img
+                      src={profile.pinned_url!}
+                      alt=""
+                      className={'size-13 rounded-full object-cover border border-line'}
+                      style={{width: 52, height: 52}}
+                    />
+                  )}
+                  <Col className={'gap-0.5'}>
+                    <span
+                      className={
+                        'text-accent-fg text-caption font-semibold uppercase tracking-[0.09em]'
+                      }
+                    >
+                      {t('send_message.writing_to', 'Writing to')}
+                    </span>
+                    <span className={'text-fg text-body font-semibold leading-tight'}>
+                      {toUser.name}
+                    </span>
+                  </Col>
+                </Row>
 
-              <h2
-                className={
-                  'font-heading text-headline font-medium leading-[1.15] text-fg mt-0! mb-3'
-                }
-              >
-                {t('send_message.title', 'Start a meaningful conversation')}
-              </h2>
-              <p className={'text-fg-subtle text-body leading-[1.55] max-w-[92%]'}>
-                {/* The rules, not a mood. "Take a moment to write something genuine" was gentle
+                <h2
+                  className={
+                    'font-heading text-headline font-medium leading-[1.15] text-fg mt-0! mb-3'
+                  }
+                >
+                  {t('send_message.title', 'Start a meaningful conversation')}
+                </h2>
+                <p className={'text-fg-subtle text-body leading-[1.55] max-w-[92%]'}>
+                  {/* The rules, not a mood. "Take a moment to write something genuine" was gentle
                     enough to ignore, and the reports showed it being ignored. Each clause here names
                     a consequence the server actually applies. */}
-                {t(
-                  'send_message.guidance.v2',
-                  'Write about something {name} wrote: a value, a prompt answer, a cause. Not their looks, and not a message you’ve sent to anyone else. Copy-pasted openers put your account on hold, and accounts that comment on appearance are removed.',
-                  {name: firstName},
-                )}
-              </p>
-              <div className={'h-px bg-surface-sunken mt-6'} />
-            </Col>
+                  {t(
+                    'send_message.guidance.v2',
+                    'Write about something {name} wrote: a value, a prompt answer, a cause. Not their looks, and not a message you’ve sent to anyone else. Copy-pasted openers put your account on hold, and accounts that comment on appearance are removed.',
+                    {name: firstName},
+                  )}
+                </p>
+                <div className={'h-px bg-surface-sunken mt-6'} />
+              </Col>
 
-            {/* skipEmailVerification is dev-only and cannot be enabled in a production build; the API
+              {/* skipEmailVerification is dev-only and cannot be enabled in a production build; the API
               still rejects unverified senders. See web/lib/dev-flags.ts. */}
-            {onHold ? (
-              <AccountOnHoldNotice reason={'auto_rate_limit'} className="max-w-xl mt-2" />
-            ) : profileIssues ? (
-              <ProfileIncompleteNotice issues={profileIssues} className="max-w-xl mt-2" />
-            ) : firebaseUser?.emailVerified || skipEmailVerification ? (
-              <>
-                {/* Topics box: a 40% tint rather than solid canvas-100. At full strength the fill sat a
+              {onHold ? (
+                <AccountOnHoldNotice reason={'auto_rate_limit'} className="max-w-xl mt-2" />
+              ) : profileIssues ? (
+                <ProfileIncompleteNotice issues={profileIssues} className="max-w-xl mt-2" />
+              ) : firebaseUser?.emailVerified || skipEmailVerification ? (
+                <>
+                  {/* Topics box: a 40% tint rather than solid canvas-100. At full strength the fill sat a
                   whole step away from the modal's canvas-50 surface and read as a separate panel. The
                   border is what defines the box; the fill only needs to hint at it. Works in both
                   themes, since canvas-100 sits on the far side of canvas-50 either way. */}
-                {!!profile.keywords?.length && (
-                  <div className={'w-full bg-page/80 border border-line rounded-card p-4.5'}>
-                    <p className={'text-accent-fg mb-3 text-small font-semibold'}>
-                      {t('send_message.keywords_hint', `Insert some of {name}'s topics`, {
-                        name: firstName,
-                      })}
-                    </p>
-                    <div className={'flex flex-wrap gap-2'}>
-                      {profile.keywords.map((k) => (
-                        <button
-                          key={k}
-                          type={'button'}
-                          onClick={() => toggleChip(k)}
-                          // Same chip language as the filter rail, so selecting a topic here reads the
-                          // same as narrowing a search there.
-                          className={cn(
-                            'inline-flex items-center gap-1.5 text-small font-medium px-4 py-2 rounded-full border transition-colors duration-150 whitespace-nowrap',
-                            insertedChips.includes(k)
-                              ? 'bg-primary border-primary text-fg-on-primary'
-                              : 'bg-surface border-line text-fg-muted hover:bg-accent-soft hover:border-accent',
-                          )}
-                        >
-                          {insertedChips.includes(k) && (
-                            <CheckIcon className={'size-icon-xs'} strokeWidth={3} />
-                          )}
-                          {k}
-                        </button>
-                      ))}
+                  {!!profile.keywords?.length && (
+                    <div className={'w-full bg-page/80 border border-line rounded-card p-4.5'}>
+                      <p className={'text-accent-fg mb-3 text-small font-semibold'}>
+                        {t('send_message.keywords_hint', `Insert some of {name}'s topics`, {
+                          name: firstName,
+                        })}
+                      </p>
+                      <div className={'flex flex-wrap gap-2'}>
+                        {profile.keywords.map((k) => (
+                          <button
+                            key={k}
+                            type={'button'}
+                            onClick={() => toggleChip(k)}
+                            // Same chip language as the filter rail, so selecting a topic here reads the
+                            // same as narrowing a search there.
+                            className={cn(
+                              'inline-flex items-center gap-1.5 text-small font-medium px-4 py-2 rounded-full border transition-colors duration-150 whitespace-nowrap',
+                              insertedChips.includes(k)
+                                ? 'bg-primary border-primary text-fg-on-primary'
+                                : 'bg-surface border-line text-fg-muted hover:bg-accent-soft hover:border-accent',
+                            )}
+                          >
+                            {insertedChips.includes(k) && (
+                              <CheckIcon className={'size-icon-xs'} strokeWidth={3} />
+                            )}
+                            {k}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-                {/* No wrapper here. TextEditor already draws its own bordered shell
+                  )}
+                  {/* No wrapper here. TextEditor already draws its own bordered shell
                   (`border-line ... rounded-field` in editor.tsx), so adding one produced two nested
                   outlines. Restyle that single shell instead — `!` because cn just concatenates and
                   the base classes would otherwise win by stylesheet order. */}
-                {/* Plain wrapper purely so the effect above has something whose height it can observe;
+                  {/* Plain wrapper purely so the effect above has something whose height it can observe;
                   it stretches like any flex child, so it doesn't change the layout. */}
-                <div ref={editorWrapRef} className={'w-full'}>
-                  <CommentInputTextArea
-                    editor={editor}
-                    user={currentUser}
-                    submit={sendMessage}
-                    isSubmitting={!editor || submitting}
-                    isDisabled={!isReady}
-                    hideSubmitButton
-                    submitOnEnter={false}
-                    // max-h-none: let the editor grow and let the *modal* do the scrolling instead of
-                    // trapping the message in a ~25vh inner scroller. That inner box made it awkward to
-                    // scroll back to the top of a long message, and pushed the image/emoji toolbar —
-                    // which sits below it — out of reach on shorter windows.
-                    maxHeight={'max-h-none'}
-                    className={
-                      'rounded-card! border-[1.5px]! border-line! bg-surface/50! shadow-none! focus-within:border-accent! focus-within:ring-0!'
-                    }
-                  />
-                </div>
-              </>
-            ) : (
-              <EmailVerificationPrompt t={t} className="max-w-xl" />
-            )}
-            {error && (
-              <span
-                className={
-                  'text-danger-fg bg-danger-soft border border-danger/30 rounded-field px-3 py-2 text-small mt-2'
-                }
-              >
-                {error}
-              </span>
-            )}
-          </Col>
+                  <div ref={editorWrapRef} className={'w-full'}>
+                    <CommentInputTextArea
+                      editor={editor}
+                      user={currentUser}
+                      submit={sendMessage}
+                      isSubmitting={!editor || submitting}
+                      isDisabled={!isReady}
+                      hideSubmitButton
+                      submitOnEnter={false}
+                      // max-h-none: let the editor grow and let the *modal* do the scrolling instead of
+                      // trapping the message in a ~25vh inner scroller. That inner box made it awkward to
+                      // scroll back to the top of a long message, and pushed the image/emoji toolbar —
+                      // which sits below it — out of reach on shorter windows.
+                      maxHeight={'max-h-none'}
+                      className={
+                        'rounded-card! border-[1.5px]! border-line! bg-surface/50! shadow-none! focus-within:border-accent! focus-within:ring-0!'
+                      }
+                    />
+                  </div>
+                </>
+              ) : (
+                <EmailVerificationPrompt t={t} className="max-w-xl" />
+              )}
+              {error && (
+                <span
+                  className={
+                    'text-danger-fg bg-danger-soft border border-danger/30 rounded-field px-3 py-2 text-small mt-2'
+                  }
+                >
+                  {error}
+                </span>
+              )}
+            </Col>
+          </div>
 
           {/* Pinned footer — outside the scroller, so it is visible no matter how long the message is.
             Hidden once the account is on hold: there is nothing left to send until we've reviewed it. */}

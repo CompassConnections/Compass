@@ -1,6 +1,6 @@
 import {EyeIcon, EyeSlashIcon} from '@heroicons/react/24/outline'
 import {useMemo, useState} from 'react'
-import {compactIconButton} from 'web/components/buttons/button'
+import {buttonClass, compactIconButton} from 'web/components/buttons/button'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useHiddenProfiles} from 'web/hooks/use-hidden-profiles'
 import {api} from 'web/lib/api'
@@ -79,7 +79,11 @@ export function HideProfileButton(props: HideProfileButtonProps) {
       <button
         data-testid="hide-profile-button"
         className={cn(
-          'relative inline-flex items-center justify-center border bg-surface border-line-control text-fg-subtle hover:border-accent hover:bg-accent-soft',
+          // The `quiet` button itself, as the save and message buttons it sits with, so the three
+          // share one ring, colour, hover and transition. It was written out by hand, with a border
+          // where they have a ring and no transition, so its hover snapped while theirs faded.
+          'relative',
+          buttonClass('xs', 'quiet'),
           compactIconButton,
           className,
         )}
@@ -93,10 +97,11 @@ export function HideProfileButton(props: HideProfileButtonProps) {
             : t('profile_grid.hide_profile', 'Hide this profile'))
         }
       >
+        {/* No colour of their own: the icons take the button's, at rest and on hover. */}
         {hidden || eyeOff ? (
-          <EyeSlashIcon className={cn('size-icon-sm text-fg-subtle', iconClassName)} />
+          <EyeSlashIcon className={cn('size-icon-sm', iconClassName)} />
         ) : (
-          <EyeIcon className={cn('size-icon-sm text-fg-subtle', iconClassName)} />
+          <EyeIcon className={cn('size-icon-sm', iconClassName)} />
         )}
       </button>
     </Tooltip>

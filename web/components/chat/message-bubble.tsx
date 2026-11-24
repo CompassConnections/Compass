@@ -126,7 +126,9 @@ export function MessageBubble(props: {
                 ? // Your own messages: the dark band (slate, light text), so sent and received differ by
                   // more than side. It was a gold tint, which over the grey page came out beige.
                   // `bg-surface-inverse` also remaps the roles inside it, so links stay readable.
-                  'bg-surface-inverse dark:bg-surface-sunken items-end self-end rounded-r-none group-first:rounded-tr-media'
+                  // Now `bg-bubble-own`: the same slate and the same remap, in both themes. Dark mode
+                  // used `surface-sunken`, a shade off the other person's bubble (1.17:1).
+                  'bg-bubble-own items-end self-end rounded-r-none group-first:rounded-tr-media'
                 : 'bg-surface items-start self-start rounded-l-none group-first:rounded-tl-media',
           )}
           data-testid="conversation-message"

@@ -42,6 +42,7 @@ gold is 8.8:1, so anything gold takes a navy label, never a white one.
 | `surface`                               | Cards, sheets, inputs                                       | `#FFFFFF`            | `#15161A`                  |
 | `surface-sunken`                        | Hover rows, loading bars, tracks, neutral chips             | `#ECECEC`            | `#23242A`                  |
 | `surface-inverse`                       | Footer, dark bands, tooltips                                | `#272E3A`            | `#1B1C21`                  |
+| `bubble-own`                            | Your own messages in a conversation                         | `#272E3A`            | `#272E3A`                  |
 | `surface-nav`                           | Sidebar and the phone navigation drawer                     | `#001026`            | `rgb(10 10 12)` + hairline |
 | `fg`                                    | Text                                                        | `#001026`            | `#F4F4F5`                  |
 | `fg-muted`                              | Secondary text                                              | `#59616A`            | `#B4B4B9`                  |
@@ -52,7 +53,8 @@ gold is 8.8:1, so anything gold takes a navy label, never a white one.
 | `accent`                                | Highlight fill, border or icon. Not text on a light surface | `#C5AD81`            | `#C5AD81`                  |
 | `accent-soft`                           | Tinted background                                           | gold at 16%          | gold at 14%                |
 | `accent-fg`                             | The accent as text                                          | `#715B37`            | `#C5AD81`                  |
-| `line`                                  | Hairlines, dividers, control borders                        | navy at 12%          | white at 14%               |
+| `line`                                  | Hairlines, dividers, card edges                             | navy at 12%          | white at 14%               |
+| `line-control`                          | The edge of a field, select, hairline button or pill        | navy at 12%          | white at 34%               |
 | `line-strong`                           | Control outlines, selected state                            | `#001026`            | `#F4F4F5`                  |
 | `danger`, `danger-fg`, `danger-soft`    | Destructive: fill, text, tinted background                  | `#B41D1C`            | fill same, text `#F08A85`  |
 | `success`, `success-fg`, `success-soft` | Positive: fill, text, tinted background                     | `#3F7D5E`, `#2C6349` | text `#8FD0AE`             |
@@ -62,7 +64,7 @@ gold is 8.8:1, so anything gold takes a navy label, never a white one.
 All three text levels clear WCAG AA (4.5:1) on the page and on a card, in both themes. `fg-subtle` only just does on
 `surface-sunken`; use `fg` or `fg-muted` there.
 
-**A dark band is a small dark theme.** Inside anything with `bg-surface-inverse` or `bg-surface-nav` the ordinary roles resolve to
+**A dark band is a small dark theme.** Inside anything with `bg-surface-inverse`, `bg-bubble-own` or `bg-surface-nav` the ordinary roles resolve to
 values that work on the band: `text-fg-muted` is light, `border-line` is a light hairline, a `primary` button is
 white, `text-accent-fg` is gold, the focus ring is gold. So a component placed in the footer needs no "on dark"
 classes. A light surface nested inside a band gets the light values back.

@@ -77,7 +77,7 @@ export function Select<T extends string = string>(props: {
         aria-labelledby={props['aria-labelledby']}
         className={cn(
           // Matches Input: same border token, same hover, same single-line focus edge.
-          'group bg-surface text-fg border-line text-small inline-flex cursor-pointer items-center justify-between gap-2 self-start border text-left',
+          'group bg-surface text-fg border-line-control text-small inline-flex cursor-pointer items-center justify-between gap-2 self-start border text-left',
           'transition-colors duration-150 hover:border-fg-subtle focus:outline-hidden',
           // `data-focus` is keyboard focus only, so the edge does not linger after a pick with the
           // mouse. While the list is open the border alone holds the place.

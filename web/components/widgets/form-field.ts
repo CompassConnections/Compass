@@ -45,7 +45,7 @@ export const fieldWidth = {
 /** Surface, edge, corner and hover. The corner is `rounded-field` whether the field holds one line
  *  or twenty: a pill cannot hold a second line, so the multi-line fields set the shape. */
 export const fieldBox =
-  'bg-surface text-fg border border-line rounded-field transition-colors duration-150 hover:border-fg-subtle disabled:cursor-not-allowed disabled:opacity-50'
+  'bg-surface text-fg border border-line-control rounded-field transition-colors duration-150 hover:border-fg-subtle disabled:cursor-not-allowed disabled:opacity-50'
 
 /** Focus, on the control itself. One solid edge, and it beats hover. */
 export const fieldFocus =

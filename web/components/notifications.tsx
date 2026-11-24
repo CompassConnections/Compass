@@ -10,7 +10,7 @@ import {useCallback} from 'react'
 import {Col} from 'web/components/layout/col'
 import {SwitchSetting} from 'web/components/switch-setting'
 import {WithPrivateUser} from 'web/components/user/with-user'
-import {surface} from 'web/components/widgets/surface'
+import {sectionTitle} from 'web/components/widgets/headings'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
@@ -111,33 +111,36 @@ function LoadedNotificationSettings(props: {privateUser: PrivateUser}) {
   )
 
   return (
-    <Col className="mt-4 w-full gap-6">
-      <Col className={cn(surface, 'overflow-hidden')}>
-        <div className="border-line/70 border-b px-4 py-3">
-          <p className="text-fg font-medium">
-            {t('notifications.heading', 'Where do you want to be notified when someone')}
-          </p>
-        </div>
+    // Plain sections, like the General tab (`SettingsCard`): a heading, then rows between hairlines.
+    // Each group was a bordered card, the opt-out a third card of one row.
+    <Col className="mt-8 w-full gap-12">
+      <section>
+        <h2 className={cn(sectionTitle, 'mt-0 mb-1')}>
+          {t('notifications.heading', 'Where do you want to be notified when someone')}
+        </h2>
         <DestinationHeader />
-        <Col className="divide-line/70 divide-y">{socialNotificationTypes.map(renderOption)}</Col>
-      </Col>
+        <Col className="divide-line border-line divide-y border-b">
+          {socialNotificationTypes.map(renderOption)}
+        </Col>
+      </section>
 
-      <Col className={cn(surface, 'overflow-hidden')}>
-        <div className="border-line/70 border-b px-4 py-3">
-          <p className="text-fg font-medium">{t('notifications.section.other', 'Other updates')}</p>
-        </div>
+      <section>
+        <h2 className={cn(sectionTitle, 'mt-0 mb-1')}>
+          {t('notifications.section.other', 'Other updates')}
+        </h2>
         <DestinationHeader />
-        <Col className="divide-line/70 divide-y">{otherNotificationTypes.map(renderOption)}</Col>
-      </Col>
-
-      {/* Master switch: its own card so it doesn't read as just another "other update". The toggles
-          still line up with the columns above, so it needs no repeated header. */}
-      <Col className={cn(surface, 'overflow-hidden')}>
-        {renderOption({
-          type: 'opt_out_all',
-          question: t('notifications.question.opt_out_all', 'Opt out of all notifications?'),
-        })}
-      </Col>
+        <Col className="divide-line border-line divide-y border-b">
+          {otherNotificationTypes.map(renderOption)}
+          {/* Master switch: its own card so it doesn't read as just another "other update". The toggles
+              still line up with the columns above, so it needs no repeated header. */}
+          {/* Now the last row of this group: a card holding a single row was the page's third
+              container for one switch. It is still last, and the only question about everything. */}
+          {renderOption({
+            type: 'opt_out_all',
+            question: t('notifications.question.opt_out_all', 'Opt out of all notifications?'),
+          })}
+        </Col>
+      </section>
     </Col>
   )
 }
@@ -148,12 +151,13 @@ const OPTION_GRID = 'grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] items-center g
 const DestinationHeader = () => {
   const t = useT()
   return (
-    <div className={cn(OPTION_GRID, 'border-line/70 border-b px-4 py-2')}>
+    <div className={cn(OPTION_GRID, 'border-line border-b py-2')}>
       <span />
       {SHOWN_NOTIFICATION_DESTINATION_TYPES.map((destinationType) => (
         <span
           key={destinationType}
-          className="text-fg-subtle text-center text-caption font-medium uppercase tracking-wide"
+          // Sentence case: these were tracked capitals, and "IN THE APP" wrapped to two lines.
+          className="text-fg-muted text-center text-caption font-medium"
         >
           {t(
             `notifications.options.${destinationType}`,
@@ -221,7 +225,7 @@ const NotificationOption = (props: {
   if (!selected) return
 
   return (
-    <div className={cn(OPTION_GRID, 'hover:bg-page px-4 py-3 transition-colors')}>
+    <div className={cn(OPTION_GRID, 'py-3')}>
       <div className="text-fg-muted pr-2 text-small">{question}</div>
       {SHOWN_NOTIFICATION_DESTINATION_TYPES.map((destinationType) => (
         <div key={destinationType} className="flex justify-center">

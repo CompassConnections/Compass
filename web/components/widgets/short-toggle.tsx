@@ -15,9 +15,11 @@ export default function ShortToggle(props: {
   const {on, size, setOn, disabled, className, colorMode = 'primary', testId} = props
 
   const toggleBaseClasses =
-    'group relative inline-flex shrink-0 rounded-full border-2 border-transparent ring-offset-2 transition-colors duration-200 ease-in-out focus:outline-hidden focus-visible:ring-2'
+    'group relative inline-flex shrink-0 rounded-full border-2 border-transparent ring-offset-2 transition-colors duration-200 ease-in-out focus:outline-hidden focus-visible:ring-2 ring-focus'
   const toggleColorClasses = cn({
-    'ring-focus ring-offset-surface bg-accent': on && colorMode === 'primary',
+    // Ink when on, like a selected pill: "selected" is one colour across the app
+    // (docs/ui-guidelines.md §3). It was gold, beside navy pills on the same settings page.
+    'ring-focus ring-offset-surface bg-primary': on && colorMode === 'primary',
     'ring-warning ring-offset-surface bg-warning': on && colorMode === 'warning',
     // The off track is the control-outline colour at a quarter strength: visible on both the page and
     // a card without competing with the switches that are on.

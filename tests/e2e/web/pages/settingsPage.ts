@@ -61,7 +61,8 @@ export class SettingsPage {
 
   async toggleMeasurementSystem() {
     await expect(this.measurementSystemToggle).toBeVisible()
-    await this.measurementSystemToggle.click()
+    // Two pills now, not a switch: choose the other system by name.
+    await this.measurementSystemToggle.getByRole('radio', {checked: false}).click()
   }
 
   /**

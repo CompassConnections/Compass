@@ -60,13 +60,16 @@ export function ConnectionPreferencesSettings() {
   return (
     <>
       <SettingsRow
-        label={t('settings.connection_preferences.direct_messaging', 'Direct Messaging')}
+        label={t('settings.connection_preferences.direct_messaging', 'Direct messaging')}
         description={t(
           'settings.connection_preferences.dm_description',
           'Let anyone start a conversation with you immediately.',
         )}
       >
-        <Row className="items-center gap-3">
+        {/* Reversed below `sm`, where the control sits under the label on the left: the flash is
+            invisible most of the time but keeps its width, and in front of the switch it pushed
+            these two switches 65px in from every other one on the page. */}
+        <Row className="flex-row-reverse items-center justify-end gap-3 sm:flex-row">
           <SavedFlash field="allow_direct_messaging" saved={saved} />
           <SwitchSetting
             testId="settings-direct-message-toggle"
@@ -85,7 +88,10 @@ export function ConnectionPreferencesSettings() {
           'Allow people to privately signal interest. You are only notified if the interest is mutual.',
         )}
       >
-        <Row className="items-center gap-3">
+        {/* Reversed below `sm`, where the control sits under the label on the left: the flash is
+            invisible most of the time but keeps its width, and in front of the switch it pushed
+            these two switches 65px in from every other one on the page. */}
+        <Row className="flex-row-reverse items-center justify-end gap-3 sm:flex-row">
           <SavedFlash field="allow_interest_indicating" saved={saved} />
           <SwitchSetting
             testId="settings-private-interest-signal-toggle"

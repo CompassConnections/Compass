@@ -1,6 +1,6 @@
-import {CSSProperties, ReactNode} from 'react'
+import {ReactNode} from 'react'
 import {Col} from 'web/components/layout/col'
-import {surface} from 'web/components/widgets/surface'
+import {sectionTitle} from 'web/components/widgets/headings'
 import {cn} from 'web/lib/util/cn'
 
 /**
@@ -18,61 +18,35 @@ import {cn} from 'web/lib/util/cn'
  */
 
 /**
- * One group of related settings: icon, title, one-line description, then a divided list of rows.
+ * One group of related settings: a heading, then a list of rows divided by hairlines.
+ *
+ * It was a bordered card with an icon in a tinted circle, a title and a one-line tagline, six of
+ * them down the page, entering one after another with a fade: every section its own card, an icon
+ * chip on each, and a staggered entrance, three things on the guidelines' "looks generated" list
+ * (docs/ui-guidelines.md §7). The title was also stuck at 16px, because it had to fit a card header.
+ * It is `sectionTitle` now, the size of a section anywhere else, and the rows sit on the page.
+ *
+ * Still called `SettingsCard` so the callers and the history line up; it draws no card.
  *
  * `data-form-section` is what the section index reads to build itself (see `ProfileFormNav`), so the
- * markup stays the source of truth for what sections exist and in what order.
+ * markup stays the source of truth for what sections exist and in what order. (The settings page no
+ * longer shows that index: with three short sections it repeated the headings. The attribute stays
+ * for anything else that wants the list.)
  */
 export function SettingsCard(props: {
   id: string
   title: string
   description?: string
-  icon: ReactNode
-  /** `danger` tints the ring and the icon chip red. Reserved for irreversible actions. */
-  tone?: 'default' | 'danger'
   className?: string
-  style?: CSSProperties
   children: ReactNode
 }) {
-  const {id, title, description, icon, tone = 'default', className, style, children} = props
-  const isDanger = tone === 'danger'
+  const {id, title, description, className, children} = props
 
   return (
-    <section
-      id={id}
-      data-form-section={title}
-      style={style}
-      className={cn(
-        surface,
-        'animate-fade-up overflow-hidden',
-        // `red`, not `scarlet` — the latter is this theme's grey "no" token, not a red.
-        isDanger && 'ring-danger/30!',
-        className,
-      )}
-    >
-      {/* The icon is centred on the title line, not on the title-plus-description block: aligned to
-          the block it floats between the two lines, level with neither. The description then hangs
-          at `pl-12` (chip + gap) so it still starts on the title's left edge. */}
-      <header className="border-line/70 border-b px-4 py-4 sm:px-5">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden
-            className={cn(
-              'flex size-9 flex-none items-center justify-center rounded-card [&>svg]:size-icon',
-              isDanger
-                ? 'bg-danger/10 text-danger-fg'
-                : 'bg-accent/10 text-accent-fg dark:text-accent',
-            )}
-          >
-            {icon}
-          </span>
-          <h2 className="text-fg min-w-0 text-body font-semibold leading-tight">{title}</h2>
-        </div>
-        {description && (
-          <p className="text-fg-subtle mt-2 pl-12 text-small leading-snug">{description}</p>
-        )}
-      </header>
-      <Col className="divide-line/70 divide-y">{children}</Col>
+    <section id={id} data-form-section={title} className={cn('scroll-mt-24', className)}>
+      <h2 className={cn(sectionTitle, 'mt-0 mb-1')}>{title}</h2>
+      {description && <p className="text-fg-muted mb-1 text-small">{description}</p>}
+      <Col className="divide-line border-line divide-y border-b">{children}</Col>
     </section>
   )
 }
@@ -103,7 +77,8 @@ export function SettingsRow(props: {
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 px-4 py-4 sm:px-5',
+        // No side padding: the row sits on the page now, on the section heading's left edge.
+        'flex flex-col gap-3 py-4',
         !stacked && 'sm:flex-row sm:items-center sm:justify-between sm:gap-6',
         className,
       )}

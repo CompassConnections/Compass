@@ -1,12 +1,4 @@
-import {
-  ArrowDownTrayIcon,
-  ExclamationTriangleIcon,
-  EyeSlashIcon,
-  PaintBrushIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-  UserCircleIcon,
-} from '@heroicons/react/24/outline'
+import {ArrowDownTrayIcon} from '@heroicons/react/24/outline'
 import {CheckBadgeIcon} from '@heroicons/react/24/solid'
 import {PrivateUser} from 'common/src/user'
 import {updateEmail} from 'firebase/auth'
@@ -43,7 +35,8 @@ export const GeneralSettings = () => (
 )
 
 /** Cards enter in sequence rather than all at once, so the eye is led down the column. */
-const enter = (index: number) => ({animationDelay: `${index * 60}ms`})
+// const enter = (index: number) => ({animationDelay: `${index * 60}ms`})
+// Off: a staggered fade on every section is motion as decoration (docs/ui-guidelines.md §7).
 
 const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
   const {privateUser} = props
@@ -90,16 +83,15 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
 
   return (
     <>
-      <Col className="mt-4 w-full gap-6" data-settings-sections>
+      {/* Three sections, down from six cards. "People" held one row and "Connection preferences"
+          two; who can reach you, what Compass may show of you and whom you have hidden are one
+          subject, so they share Privacy. Exporting your data is something you do with your account,
+          and deleting it is that section's last row instead of a red-ringed "Danger Zone" card with
+          a red icon above a red button. */}
+      <Col className="mt-8 w-full gap-12" data-settings-sections>
         <SettingsCard
           id="settings-appearance"
-          icon={<PaintBrushIcon />}
           title={t('settings.section.appearance', 'Appearance & language')}
-          description={t(
-            'settings.section.appearance_description',
-            'How Compass looks and reads on this device.',
-          )}
-          style={enter(0)}
         >
           <SettingsRow
             htmlFor="locale-picker"
@@ -134,7 +126,8 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
           </SettingsRow>
 
           <SettingsRow
-            label={t('settings.general.measurement', 'Measurement System')}
+            // `units`, not `measurement`: the label changed from "Measurement System".
+            label={t('settings.general.units', 'Units')}
             description={t(
               'settings.general.measurement_description',
               'Used for heights and distances.',
@@ -144,32 +137,10 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
           </SettingsRow>
         </SettingsCard>
 
-        <SettingsCard
-          id="settings-privacy"
-          icon={<ShieldCheckIcon />}
-          title={t('settings.data_privacy.title', 'Data & Privacy')}
-          description={t(
-            'settings.data_privacy.card_description',
-            'Everything Compass holds about you is yours to take.',
-          )}
-          style={enter(1)}
-        >
+        <SettingsCard id="settings-privacy" title={t('settings.section.privacy', 'Privacy')}>
           <SpotlightConsentSetting />
           <DonorBadgeSetting />
-          <DataPrivacySettings />
-          <AnalyticsConsentSetting />
-        </SettingsCard>
-
-        <SettingsCard
-          id="settings-people"
-          icon={<EyeSlashIcon />}
-          title={t('settings.general.people', 'People')}
-          description={t(
-            'settings.people.card_description',
-            'Profiles you have chosen not to see.',
-          )}
-          style={enter(2)}
-        >
+          <ConnectionPreferencesSettings />
           <SettingsRow
             label={t('settings.hidden_profiles.title', 'Hidden profiles')}
             description={t(
@@ -178,38 +149,17 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
             )}
           >
             <Button
-              color={'secondary'}
+              color={'quiet'}
               onClick={() => setShowHiddenProfiles(true)}
               className="w-full sm:w-fit"
             >
               {t('settings.hidden_profiles.manage', 'Manage hidden profiles')}
             </Button>
           </SettingsRow>
+          <AnalyticsConsentSetting />
         </SettingsCard>
 
-        <SettingsCard
-          id="settings-connections"
-          icon={<SparklesIcon />}
-          title={t('settings.connection_preferences.title', 'Connection Preferences')}
-          description={t(
-            'settings.connection_preferences.description',
-            'Control how others can connect with you.',
-          )}
-          style={enter(3)}
-        >
-          <ConnectionPreferencesSettings />
-        </SettingsCard>
-
-        <SettingsCard
-          id="settings-account"
-          icon={<UserCircleIcon />}
-          title={t('settings.general.account', 'Account')}
-          description={t(
-            'settings.account.card_description',
-            'How you sign in and how we reach you.',
-          )}
-          style={enter(4)}
-        >
+        <SettingsCard id="settings-account" title={t('settings.general.account', 'Account')}>
           {/* The address itself, not just buttons that act on it. The old layout offered "Change
               email address" without ever saying what the current one was. */}
           <SettingsRow
@@ -233,7 +183,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
           >
             {!isChangingEmail ? (
               <Button
-                color={'secondary'}
+                color={'quiet'}
                 onClick={() => setIsChangingEmail(true)}
                 className="w-full sm:w-fit"
               >
@@ -271,7 +221,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
                   </Button>
                   <Button
                     type="button"
-                    color="secondary"
+                    color="quiet"
                     onClick={() => {
                       setIsChangingEmail(false)
                       reset()
@@ -308,7 +258,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
             <Button
               onClick={() => sendPasswordReset(privateUser?.email)}
               className="w-full sm:w-fit"
-              color={'secondary'}
+              color={'quiet'}
             >
               {t('settings.password.send_reset', 'Send password reset email')}
             </Button>
@@ -316,25 +266,18 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
 
           {/* Last in Account, so it is the row directly above the Danger Zone: the reversible option
               in view right before the irreversible one. */}
-          <PauseProfileSetting />
-        </SettingsCard>
+          <DataPrivacySettings />
 
-        <SettingsCard
-          id="settings-danger"
-          icon={<ExclamationTriangleIcon />}
-          tone="danger"
-          title={t('settings.danger_zone', 'Danger Zone')}
-          description={t(
-            'settings.danger_zone.description',
-            'Deleting your account removes your profile, messages and answers. This cannot be undone.',
-          )}
-          style={enter(5)}
-        >
+          {/* Last but one in Account, so it is the row directly above deleting the account: the
+              reversible option in view right before the irreversible one. */}
+          <PauseProfileSetting />
+
+          {/* One plain row. The button is the only red thing on it. */}
           <SettingsRow
             label={t('settings.delete_account', 'Delete account')}
             description={t(
-              'settings.delete_account.description',
-              'You’ll be asked why before anything is removed.',
+              'settings.delete_account.description.v2',
+              'Removes your profile, messages and answers, and cannot be undone. You’ll be asked why first.',
             )}
           >
             <DeleteAccountSurveyModal />
@@ -387,7 +330,7 @@ const DataPrivacySettings = () => {
       )}
     >
       <Button
-        color="secondary"
+        color="quiet"
         onClick={handleDownload}
         className="w-full sm:w-fit"
         disabled={isDownloading}

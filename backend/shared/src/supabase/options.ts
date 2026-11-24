@@ -2,6 +2,7 @@ import {APIErrors} from 'common/api/utils'
 import {OPTION_TABLES, OptionTableKey} from 'common/profiles/constants'
 import {normalizeOptionName} from 'common/profiles/option-name'
 import {OPTION_SIMILARITY_THRESHOLD, OptionSummary} from 'common/profiles/options'
+import {uniqBy} from 'lodash'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 
 interface CacheEntry {
@@ -111,6 +112,60 @@ export async function resolveOptionName(
   )
   if (!row) return null
   return {option: toOptionSummary(row), matchedOn: row.src === 0 ? 'name' : 'alias'}
+}
+
+/**
+ * Widens each keyword typed into profile search to every name that means the same thing, so that
+ * "EA", "effective altruist" and "Effective altruism" are one search.
+ *
+ * A keyword that is the name of an option, one of its aliases or one of its translations (in any of
+ * the three tables, in any casing) becomes that option's whole set of names; any other keyword comes
+ * back alone. One group per keyword, in the order given, the typed keyword always first.
+ *
+ * Read from the alias tables on every search rather than copied anywhere, which is what keeps it
+ * current: an alias added or an option merged counts from the next search on, with no `search_text`
+ * to rebuild.
+ */
+export async function expandSearchKeywords(
+  tx: SupabaseDirectClient,
+  keywords: string[],
+): Promise<string[][]> {
+  if (!keywords.length) return []
+
+  const rows = await tx.manyOrNone<{idx: string; name: string}>(
+    OPTION_TABLES.map(
+      (table) => `select k.idx, x.name
+       from unnest($(keywords)::text[]) with ordinality as k(term, idx)
+                cross join lateral (select o.id
+                                    from ${table} o
+                                    where lower(o.name) = lower(k.term)
+                                    union
+                                    select a.option_id
+                                    from ${table}_aliases a
+                                    where lower(a.alias) = lower(k.term)
+                                    union
+                                    select tr.option_id
+                                    from ${table}_translations tr
+                                    where lower(tr.name) = lower(k.term)) m
+                cross join lateral (select o.name
+                                    from ${table} o
+                                    where o.id = m.id
+                                    union all
+                                    select a.alias
+                                    from ${table}_aliases a
+                                    where a.option_id = m.id
+                                    union all
+                                    select tr.name
+                                    from ${table}_translations tr
+                                    where tr.option_id = m.id) x`,
+    ).join('\n       union all\n       '),
+    {keywords},
+  )
+
+  const groups = keywords.map((keyword) => [keyword])
+  // `with ordinality` counts from 1.
+  for (const row of rows ?? []) groups[Number(row.idx) - 1]?.push(row.name)
+  return groups.map((group) => uniqBy(group, (name) => name.toLowerCase()))
 }
 
 /**

@@ -53,6 +53,61 @@ describe('queries built at runtime', () => {
       expect((await search({name: 'sailing'})).count).toBe(0)
     })
 
+    it('matches a short keyword as a whole word only', async () => {
+      const setHeadline = (headline: string) =>
+        getTestDb().none(`update profiles set headline = $1 where user_id = $2`, [headline, MATCH])
+      const found = async (name: string) => (await search({name})).count
+
+      await setHeadline('A great idea, said the trainer')
+      expect(await found('ea')).toBe(0)
+      expect(await found('AI')).toBe(0)
+      // Longer keywords are still substrings.
+      expect(await found('train')).toBe(1)
+
+      await setHeadline('Working on ai safety with other EAs.')
+      expect(await found('EA')).toBe(1)
+      expect(await found('ea')).toBe(1)
+      expect(await found('AI')).toBe(1)
+
+      // The French "j'ai" is not the word "AI".
+      await setHeadline("J'ai lu ce livre")
+      expect(await found('AI')).toBe(0)
+    })
+
+    it("widens a keyword to the option it names and that option's aliases", async () => {
+      const pg = getTestDb()
+      const {id} = await pg.one(
+        `insert into causes (name) values ('Effective altruism') returning id`,
+      )
+      await pg.none(
+        `insert into causes_aliases (option_id, alias) values ($1, 'EA'), ($1, 'EAs'), ($1, 'Effective altruist')`,
+        [id],
+      )
+      const found = async (name: string) => (await search({name})).count
+      const keywords = ['EA', 'eas', 'effective altruist', 'Effective Altruism']
+
+      // Nothing on the profile yet.
+      for (const keyword of keywords) expect(await found(keyword)).toBe(0)
+
+      // Ticking the cause is found under every name for it.
+      const profile = await pg.one(`select id from profiles where user_id = $1`, [MATCH])
+      await pg.none(`insert into profile_causes (profile_id, option_id) values ($1, $2)`, [
+        profile.id,
+        id,
+      ])
+      for (const keyword of keywords) expect(await found(keyword)).toBe(1)
+
+      // So is writing any one of them in prose, without the cause ticked.
+      await pg.none(`delete from profile_causes where profile_id = $1`, [profile.id])
+      for (const headline of ['Proud EA', 'I met many EAs', 'An effective altruist at heart']) {
+        await pg.none(`update profiles set headline = $1 where user_id = $2`, [headline, MATCH])
+        for (const keyword of keywords) expect(await found(keyword)).toBe(1)
+      }
+
+      await pg.none(`update profiles set headline = 'I love the sea' where user_id = $1`, [MATCH])
+      for (const keyword of keywords) expect(await found(keyword)).toBe(0)
+    })
+
     it('filters by a matching and a non-matching value', async () => {
       expect((await search({genders: ['female']})).count).toBe(1)
       expect((await search({genders: ['male']})).count).toBe(0)

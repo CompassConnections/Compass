@@ -111,6 +111,7 @@ describe('loadProfiles', () => {
       map: jest.fn().mockResolvedValue([]),
       one: jest.fn().mockResolvedValue(0),
       oneOrNone: jest.fn().mockResolvedValue(null),
+      manyOrNone: jest.fn().mockResolvedValue([]),
     }
 
     jest.spyOn(supabaseInit, 'createSupabaseDirectClient').mockReturnValue(mockPg)
@@ -732,6 +733,7 @@ describe('loadProfiles and per-field visibility', () => {
       map: jest.fn().mockResolvedValue([]),
       one: jest.fn().mockResolvedValue(0),
       oneOrNone: jest.fn().mockResolvedValue(null),
+      manyOrNone: jest.fn().mockResolvedValue([]),
     }
     jest.spyOn(supabaseInit, 'createSupabaseDirectClient').mockReturnValue(mockPg)
     jest.spyOn(profilesModule, 'getProfileCols').mockResolvedValue(null)

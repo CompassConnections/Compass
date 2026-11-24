@@ -29,9 +29,11 @@ import {
 import {parseJsonContentToText} from 'common/util/parse'
 import {getWantsKidsRange} from 'common/wants-kids'
 import {compact} from 'lodash'
+import {isWholeWordKeyword, keywordPattern} from 'shared/helpers/search'
 import {log} from 'shared/monitoring/log'
 import {convertRow} from 'shared/profiles/supabase'
 import {createSupabaseDirectClient, pgp, SupabaseDirectClient} from 'shared/supabase/init'
+import {expandSearchKeywords} from 'shared/supabase/options'
 import {
   from,
   join,
@@ -644,6 +646,9 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
         .filter(Boolean)
     : []
   // console.debug('keywords:', keywords)
+  // Each keyword with the option names and aliases that mean the same thing: "EA" also searches for
+  // "Effective altruism". One small lookup, and only when something was typed.
+  const keywordGroups = await expandSearchKeywords(pg, keywords)
 
   // Compatibility is the default order now, and it needs someone to be compatible with. A signed-out
   // visitor, or a caller that never set `compatibleWithUserId`, gets newest-first rather than an error.
@@ -768,12 +773,14 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
         ON ${label}_translations.option_id = profile_${label}.option_id
           AND ${label}_translations.locale = $(locale)
       WHERE profile_${label}.profile_id = profiles.id
-        AND lower(COALESCE(${label}_translations.name, ${label}.name)) ILIKE '%' || lower($(word)) || '%'
+        AND COALESCE(${label}_translations.name, ${label}.name) ~* $(pattern)
     )`
   }
 
+  // `pattern` is one regular expression for the keyword and everything that means the same thing
+  // (`keywordPattern`): a whole word for a short keyword like "EA" or "AI", a substring otherwise.
   function getTextFieldClauseKeyword(field: string) {
-    return `lower(${field}) ilike '%' || lower($(word)) || '%'`
+    return `${field} ~* $(pattern)`
   }
 
   // TODO: support locales (right now it only maps to english labels)
@@ -871,7 +878,7 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     where(`not users.is_banned_from_posting`),
     // where(`data->>'userDeleted' != 'true' or data->>'userDeleted' is null`),
 
-    ...keywords.map((word) =>
+    ...keywordGroups.map((terms) =>
       where(
         [
           // Text field searches
@@ -881,7 +888,10 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
             whenVisible(fieldOfColumn(field), getTextFieldClauseKeyword(field)),
           ),
           // Full-text search
-          "search_tsv @@ phraseto_tsquery('english', $(word))",
+          // Short keywords are left out: the stemmer splits the French "j'ai" into "j" and "ai", which
+          // would bring back for "AI" exactly the profiles the whole-word pattern keeps out.
+          `exists (select 1 from unnest($(phrases)::text[]) as phrase
+                   where search_tsv @@ phraseto_tsquery('english', phrase))`,
           // Option table searches with translations
           whenVisible('interests', getOptionClauseKeyword('interests')),
           whenVisible('causes', getOptionClauseKeyword('causes')),
@@ -900,7 +910,11 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
             `EXISTS ( SELECT 1 FROM unnest(keywords) AS kw WHERE ${getTextFieldClauseKeyword('kw')} )`,
           ),
         ].join(' OR '),
-        {word, locale},
+        {
+          pattern: keywordPattern(terms),
+          phrases: terms.filter((term) => !isWholeWordKeyword(term)),
+          locale,
+        },
       ),
     ),
 

@@ -13,6 +13,14 @@
  * Bios embed the niche keywords the marketing copy promises ("stoicism", "sustainable living",
  * "neuroscience", "hiking", "meditation") so keyword-search demos return sensible results.
  *
+ * Six of them are also the fixture for alias search (docs/filters.md, "Keyword search"), each a
+ * different way of being found for "EA", "EAs", "effective altruist" or "effective altruism":
+ *   - in prose only: Maya ("effective altruism"), Priya ("EA"), Joon ("EAs"), Rafael ("effective altruist");
+ *   - ticked as a cause only, never written: Amina and Julien.
+ * All four keywords should return exactly those six. The other personas and the viewer are the
+ * controls: their bios are full of "great", "idea" and "year", which a substring match on "ea" finds.
+ * The aliases themselves are seeded by `seedOptionAliases` in seed-showcase.ts.
+ *
  * Photos are NOT in this repo by default — see `docs/marketing-visuals.md` (W0b) for the naming convention
  * and licensing rules. Missing files degrade to the default avatar with a warning.
  */
@@ -153,7 +161,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     headline: 'Cognitive scientist who reads too much Stoicism and hikes to think',
     bio: [
       'I spend my working hours on the neuroscience of attention, specifically what happens in the first 200 milliseconds after something grabs you. It has made me insufferable at parties and unexpectedly patient in traffic.',
-      'Outside the lab I read a lot of Stoicism, mostly Epictetus, mostly badly. I have a standing Sunday hiking habit that started as a way to think through problems and turned into the part of the week I protect hardest. I cook Nigerian food from my mother’s recipes and I am still not as good at it as she is.',
+      'Outside the lab I read a lot of Stoicism, mostly Epictetus, mostly badly. I have a standing Sunday hiking habit that started as a way to think through problems and turned into the part of the week I protect hardest. I cook Nigerian food from my mother’s recipes and I am still not as good at it as she is. I found effective altruism in grad school and it still decides where a tenth of my salary goes.',
       'I am looking for people who argue in good faith and change their minds out loud. Friendship or something more: I am genuinely open on that, and I would rather find out slowly.',
     ],
     keywords: ['neuroscience', 'stoicism', 'hiking', 'cooking'],
@@ -262,7 +270,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     headline: 'Climate modeller. Meditation twice a day. Will talk about soil for hours.',
     bio: [
       'I model regional climate for a living, which means I spend most days being carefully precise about uncertainty and most evenings being asked whether we are doomed. (Short answer: the question is badly posed.)',
-      'I have had a daily meditation practice since I was nineteen: Vipassana, twenty minutes, twice. It is the reason I can do the job without burning out. I also keep an allotment that is more ambition than vegetable.',
+      'I have had a daily meditation practice since I was nineteen: Vipassana, twenty minutes, twice. It is the reason I can do the job without burning out. I also keep an allotment that is more ambition than vegetable. I have been an EA since university, the unfashionable kind who gives to soil and sanitation.',
       'Here for collaborators and friends, mostly. I have more ideas than time and I like people who fix that problem for each other.',
     ],
     keywords: ['climate', 'meditation', 'soil', 'gardening'],
@@ -410,7 +418,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     is_smoker: false,
     drinks_per_month: 2,
     interests: ['Running', 'History', 'Sailing', 'Engineering'],
-    causes: ['Clean water', 'Rebuilding Beirut'],
+    causes: ['Clean water', 'Rebuilding Beirut', 'Effective altruism'],
     work: ['Engineering', 'Infrastructure'],
     links: {linkedin: 'aminahaddad', site: 'aminahaddad.eng'},
     photoCount: 3,
@@ -426,7 +434,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     headline: 'Game designer, amateur mycologist, host of a very small dinner party',
     bio: [
       'I design systems for a mid-size indie studio, mostly economies and progression, the invisible plumbing that makes a game feel fair. Before that I studied economics, which turns out to be the same job with worse graphics.',
-      'I forage mushrooms, seriously and carefully, and I run a monthly dinner for eight people who mostly did not know each other beforehand. Seating chart is the whole art form.',
+      'I forage mushrooms, seriously and carefully, and I run a monthly dinner for eight people who mostly did not know each other beforehand. Seating chart is the whole art form. About half the regulars are EAs from a reading group, which keeps the arguments well sourced.',
       'Open to friendship, collaboration, or dating. I have never found it useful to decide in advance. I am poly and clear about it from the start.',
     ],
     keywords: ['game design', 'mycology', 'foraging', 'economics'],
@@ -650,7 +658,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     headline: 'Open-source maintainer looking for collaborators, not users',
     bio: [
       'I maintain a mid-sized open-source database tool that about four thousand companies depend on and roughly nine people contribute to. The maths of that is the most interesting problem in my life right now.',
-      'I care a lot about how public digital goods get funded and governed (the Wikipedia question, basically). I read political economy for fun and I have a half-written essay about it that will probably stay half-written.',
+      'I care a lot about how public digital goods get funded and governed (the Wikipedia question, basically). I read political economy for fun and I have a half-written essay about it that will probably stay half-written. I would call myself an effective altruist with an asterisk: I give by the numbers and maintain by stubbornness.',
       'Here mostly for collaboration. If you have ever wanted to work on infrastructure that outlives its funding round, talk to me.',
     ],
     keywords: ['open source', 'databases', 'governance', 'political economy'],
@@ -764,7 +772,7 @@ export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
     is_smoker: false,
     drinks_per_month: 3,
     interests: ['Mountaineering', 'Vegan cooking', 'Climate science', 'Trail running'],
-    causes: ['Climate', 'Animal welfare'],
+    causes: ['Climate', 'Animal welfare', 'Effective altruism'],
     work: ['Science', 'Research'],
     links: {site: 'juliensarr.fr', github: 'jsarr'},
     photoCount: 3,

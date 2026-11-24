@@ -33,7 +33,8 @@ import {
  *
  * The one exception is the viewer account (`seedShowcaseViewer` below), which captures sign in as.
  *
- * Idempotent — ids are derived from the slug, and re-running skips personas that already exist.
+ * Idempotent — ids are derived from the slug, and re-running skips personas that already exist, apart
+ * from bringing their bio and ticked options up to date (`refreshShowcaseProfile`).
  */
 
 /**
@@ -131,6 +132,70 @@ async function linkOptions(
   }
 }
 
+/**
+ * Other names an option is searched by, written to `<table>_aliases`.
+ *
+ * Keyword search widens a typed keyword to every name of the option it refers to, so with these in
+ * place "EA", "EAs", "effective altruist" and "effective altruism" are one search. Which personas
+ * that search should find is listed at the top of `showcase-profiles.ts`.
+ */
+const OPTION_ALIASES: {table: 'interests' | 'causes' | 'work'; name: string; aliases: string[]}[] =
+  [{table: 'causes', name: 'Effective altruism', aliases: ['EA', 'EAs', 'Effective altruist']}]
+
+/** Runs on every seed and only ever adds, so it also reaches a database seeded before the aliases existed. */
+async function seedOptionAliases() {
+  const pg = createSupabaseDirectClient()
+  for (const {table, name, aliases} of OPTION_ALIASES) {
+    const [optionId] = await upsertOptionIds(pg, table, [name])
+    await pg.none(
+      `insert into ${table}_aliases (option_id, alias)
+       select $(optionId), unnest($(aliases)::text[])
+       on conflict do nothing`,
+      {optionId, aliases},
+    )
+  }
+  console.log(`[showcase] aliases in place for ${OPTION_ALIASES.map((o) => o.name).join(', ')}`)
+}
+
+/**
+ * Brings a persona that was seeded earlier up to date with its bio and its ticked options, which are
+ * the two things keyword search reads.
+ *
+ * Without this an edit to either never reaches a database that already has the persona, and the
+ * other way of picking one up, deleting the persona with SHOWCASE_SKIP and seeding again, also
+ * deletes their answers, conversations and votes, which `seed-content.ts` does not put back.
+ *
+ * Narrow on purpose: the bio is rewritten only when it differs, options are only ever added, and
+ * every other column is left as it is.
+ */
+async function refreshShowcaseProfile(
+  tx: SupabaseDirectClient,
+  profile: ShowcaseProfile,
+  userId: string,
+) {
+  const row = await tx.oneOrNone<{id: number}>(`select id from profiles where user_id = $1`, [
+    userId,
+  ])
+  if (!row) return
+
+  const updated = await tx.result(
+    `update profiles
+     set bio = $(bio:json), bio_length = $(bioLength)
+     where id = $(id) and bio is distinct from $(bio:json)::jsonb`,
+    {id: row.id, bio: toBioDoc(profile.bio), bioLength: profile.bio.join('\n\n').length},
+  )
+  if (updated.rowCount) debug('Showcase bio refreshed:', profile.slug)
+
+  for (const table of ['interests', 'causes', 'work'] as const) {
+    await tx.none(
+      `insert into profile_${table} (profile_id, option_id)
+       select $(profileId), unnest($(optionIds)::bigint[])
+       on conflict (profile_id, option_id) do nothing`,
+      {profileId: row.id, optionIds: await upsertOptionIds(tx, table, profile[table])},
+    )
+  }
+}
+
 async function seedShowcaseProfile(profile: ShowcaseProfile, userId: string) {
   const pg = createSupabaseDirectClient()
   const {photo_urls, pinned_url} = resolvePhotos(profile)
@@ -148,7 +213,10 @@ async function seedShowcaseProfile(profile: ShowcaseProfile, userId: string) {
   }
 
   return pg.tx(async (tx: any) => {
-    if (await getUser(userId, tx)) return false
+    if (await getUser(userId, tx)) {
+      await refreshShowcaseProfile(tx, profile, userId)
+      return false
+    }
 
     await insert(tx, 'users', {
       id: userId,
@@ -246,7 +314,8 @@ async function seedShowcaseProfile(profile: ShowcaseProfile, userId: string) {
  *    simply stay.
  *  - Re-seeding is otherwise a no-op for anyone who already exists, so edits to a persona — or portraits
  *    generated *after* the first seed, which is easy to do in that order — never take effect. Deleting
- *    and re-running is the way to pick them up.
+ *    and re-running is the way to pick them up. (The exceptions are the bio and newly ticked options,
+ *    which `refreshShowcaseProfile` applies on every seed.)
  *
  * `users` cascades to `profiles`, `private_users` and the join tables, so removal is clean.
  *
@@ -281,6 +350,8 @@ export async function seedShowcaseUsers() {
     }
   }
   console.log(`[showcase] ${created}/${wanted.length} personas created`)
+
+  await seedOptionAliases()
 
   await seedShowcaseViewer()
   return created

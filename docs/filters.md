@@ -63,3 +63,24 @@ Two toggles sit above the list, both of which write a whole search rather than o
   Implemented as extra
   WHERE clauses in `backend/api/src/get-profiles.ts` (`twoWayWhereClauses`), which costs one extra
   query to read your own profile and only when the toggle is on.
+
+## Keyword search
+
+The search box (`name`, comma-separated) is not a filter on one field: each keyword has to appear
+somewhere on the profile, in any field members can see (bio, headline, interests, causes, work,
+occupation, location, keywords…). Two rules decide what "appear" means, both in
+`backend/shared/src/helpers/search.ts`:
+
+- **Short keywords are whole words.** A keyword of three characters or fewer ("EA", "AI", "UX") only
+  matches as a word of its own, in any casing, with an optional plural "s". As a substring it is
+  noise: "ea" is in "great", "ai" in "said". An apostrophe before it is not a word boundary, so "AI"
+  does not match the French "j'ai". Longer keywords stay substring matches ("train" finds "trainer").
+- **A keyword means everything its option means.** A keyword that is the name of an interest, cause or
+  work option, one of its aliases (`<table>_aliases`) or one of its translations is widened to all of
+  that option's names (`expandSearchKeywords` in `backend/shared/src/supabase/options.ts`). With "EA",
+  "EAs" and "Effective altruist" as aliases of the cause "Effective altruism", typing any of the four
+  finds everyone who ticked the cause or wrote any of the four in prose.
+
+The alias tables are read on every search, so a new alias or a merged option counts from the next
+search on; nothing is copied or rebuilt. To make a new abbreviation searchable, add an alias row to
+the option it stands for. A concept with no option at all has nowhere to hang aliases yet.

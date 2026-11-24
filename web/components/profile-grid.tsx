@@ -26,7 +26,7 @@ import {
 import Link from 'next/link'
 import React, {useMemo, useRef, useState} from 'react'
 import {PiMagnifyingGlassBold} from 'react-icons/pi'
-import {Button} from 'web/components/buttons/button'
+import {Button, compactIconButton} from 'web/components/buttons/button'
 import {LocationFilterProps} from 'web/components/filters/location-filter'
 import GenderIcon from 'web/components/gender-icon'
 import {IconWithInfo} from 'web/components/icons'
@@ -1017,16 +1017,26 @@ export function ProfilePreview(props: {
             {/* The score owns the top-right corner; the actions slot in to its left (with a wider
                 gap than sits between the actions themselves). With no score the actions take the
                 corner themselves. */}
-            <Row className="shrink-0 items-center gap-2.5">
+            <Row className="relative shrink-0 items-center gap-2.5">
               {/* Hidden until asked for: hover on desktop, a press and hold on touch. They stay
                   clickable while invisible on desktop only — hovering is what uncovers them there,
                   whereas on touch an invisible button is just a trap in the corner of the card. */}
               <Row
                 className={cn(
                   'items-center gap-1 transition-opacity',
+                  // From `lg` the row floats over the end of the name instead of sitting beside it:
+                  // invisible but still in the flow, it reserved its 90px on every card at rest, and
+                  // names were cut ("Marcus Ade…") beside an empty gap. The card-coloured backing
+                  // covers the name's tail while the buttons are shown.
+                  'lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:bg-surface lg:pl-2',
+                  compatibilityScore ? 'lg:right-full lg:mr-2.5' : 'lg:right-0',
                   showActions
                     ? 'opacity-100'
                     : [
+                        // Out of the flow below `lg`, not only invisible: the three buttons kept
+                        // their 90px while hidden, and on a phone the name beside them was cut to
+                        // one word next to an empty gap.
+                        'max-lg:hidden',
                         'opacity-0 pointer-events-none lg:pointer-events-auto',
                         'lg:group-hover:opacity-100 lg:group-focus-within:opacity-100',
                       ],
@@ -1046,7 +1056,7 @@ export function ProfilePreview(props: {
                     isStarred={hasStar}
                     refresh={refreshStars}
                     size={'size-icon-sm'}
-                    className="size-icon-lg rounded-field! p-1! hover:border-accent hover:bg-accent-soft"
+                    className={cn(compactIconButton, 'hover:border-accent hover:bg-accent-soft')}
                   />
                 )}
                 {user && (
@@ -1055,7 +1065,7 @@ export function ProfilePreview(props: {
                       toUser={user}
                       profile={profile}
                       size={'size-icon-sm'}
-                      className={cn('p-1! size-icon-lg')}
+                      className={compactIconButton}
                       accentIfMessaged
                     />
                   </div>

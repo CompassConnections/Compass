@@ -7,6 +7,7 @@ import ReactMarkdown from 'react-markdown'
 import {Row} from 'web/components/layout/row'
 import {SendMessageButton} from 'web/components/messaging/send-message-button'
 import {Section} from 'web/components/profile/section'
+import {pillBase, pillDisabled, pillSelected, pillUnselected} from 'web/components/widgets/pill'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {shortenName} from 'web/components/widgets/user-link'
 import {useAdmin} from 'web/hooks/use-admin'
@@ -203,16 +204,17 @@ export function ConnectActions(props: {
                         onClick={() => handleInterestChange(type, !isSelected)}
                         aria-pressed={isSelected}
                         className={cn(
-                          'flex items-center gap-1.5 rounded-full border px-4 py-2 text-small transition-all',
+                          // The shared choice pill (36px, ink when selected, an edge that darkens on
+                          // hover). These were written out by hand: 38px with the border, and gold
+                          // both on hover and when selected, so the two states looked alike.
+                          pillBase,
                           // A muted, unmistakably inert style rather than a faded copy of the live one:
                           // 30% opacity reads as a rendering fault, not as "not available to you".
                           isDisabled
-                            ? 'border-line bg-page text-fg-subtle pointer-events-none'
-                            : isMutual
-                              ? 'border-accent bg-accent-soft text-fg font-medium '
-                              : isSelected
-                                ? 'border-accent bg-accent-soft text-accent-fg'
-                                : 'border-line bg-surface text-fg-muted hover:border-accent hover:bg-accent-soft',
+                            ? [pillDisabled, 'pointer-events-none']
+                            : isSelected
+                              ? pillSelected
+                              : pillUnselected,
                         )}
                       >
                         {/* No lock glyph: the muted style already says inert, and the tooltip says why.
@@ -220,7 +222,9 @@ export function ConnectActions(props: {
                         {isSelected && <CheckIcon className="size-icon-xs flex-none" />}
                         {t(`profile.relationship.${type}`, label)}
                         {isMutual && (
-                          <span className="bg-accent ml-0.5 rounded-full px-1.5 py-0.5 text-caption uppercase tracking-wide text-fg-inverse">
+                          // Gold with the navy label that goes on it (the pair a hovered primary
+                          // button uses), in sentence case: it was white on gold in tracked capitals.
+                          <span className="bg-primary-hover text-fg-on-primary-hover ml-0.5 rounded-full px-1.5 py-0.5 text-caption">
                             {t('profile.mutual', 'Mutual')}
                           </span>
                         )}

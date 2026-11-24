@@ -52,11 +52,11 @@ export const StarButton = (props: {
     <button
       data-testid="star-profile-button"
       className={cn(
-        'border border-line',
+        'border border-line-control',
         buttonClass('xs', 'none'),
         isStarred
           ? 'bg-accent-soft border-accent/30 text-accent-fg'
-          : 'bg-surface border-line text-fg-subtle hover:border-accent hover:bg-accent-soft',
+          : 'bg-surface border-line-control text-fg-subtle hover:border-accent hover:bg-accent-soft',
         className,
       )}
       onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
@@ -75,8 +75,8 @@ export const StarButton = (props: {
     <Tooltip
       text={
         isStarred
-          ? t('star_button.unsave', 'Unsave Profile')
-          : t('star_button.save', 'Save Profile')
+          ? t('star_button.unsave', 'Unsave profile')
+          : t('star_button.save', 'Save profile')
       }
       noTap
     >

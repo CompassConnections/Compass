@@ -34,12 +34,14 @@ export default function NewMessageButton() {
   return (
     <>
       <Button
-        className="h-fit gap-1 bg-surface mb-0!"
-        color={'accent'}
+        // The page's one primary action, beside its title (docs/ui-guidelines.md §3). It was the
+        // tinted `accent` pill on a white fill, with a gold label next to a navy title.
+        className="gap-1"
+        color={'primary'}
         onClick={() => setOpen(true)}
       >
         <PlusIcon className="size-icon" aria-hidden="true" />
-        {t('messages.new_message', 'New Message')}
+        {t('messages.new_message', 'New message')}
       </Button>
       <MessageModal open={open} setOpen={setOpen} />
     </>
@@ -104,7 +106,7 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
       >
         <Col className={'border-line gap-0.5 border-b px-5 pb-4 pt-5'}>
           <h2 className={'text-fg text-lead font-semibold'}>
-            {t('messages.new_message', 'New Message')}
+            {t('messages.new_message', 'New message')}
           </h2>
           <p className={'text-fg-subtle text-small'}>
             {t('messages.new_message_subtitle', 'Find someone to start a conversation with.')}

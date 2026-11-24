@@ -3,6 +3,7 @@ import {User} from 'common/user'
 import {groupBy, orderBy} from 'lodash'
 import {useEffect, useState} from 'react'
 import {toast} from 'react-hot-toast'
+import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {ProfileCommentInput, ProfileProfileCommentThread} from 'web/components/profile-comments'
@@ -80,12 +81,17 @@ export const ProfileCommentSection = (props: {
                       occurs and invisible until then. A solid accent pill asked for the click
                       harder than the endorsements below it asked to be read. */}
                   {!isCurrentUser && (
-                    <button
+                    // Now the shared `quiet` button: the dashed edge with a grey label read as a
+                    // disabled control, and its hover changed nothing but the label. `quiet` is still
+                    // a hairline, so it stays below the endorsements in weight.
+                    <Button
+                      color="quiet"
+                      size="sm"
+                      className="shrink-0"
                       onClick={() => setShowCommentInput(true)}
-                      className="border-line text-fg-subtle hover:border-line hover:text-fg-muted w-fit shrink-0 rounded-control border border-dashed px-5 py-2.5 text-small transition-colors"
                     >
                       {t('profile.comments.write_button', 'Write public endorsement')}
-                    </button>
+                    </Button>
                   )}
                   <div className="text-fg-subtle text-small">
                     {isCurrentUser

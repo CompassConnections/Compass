@@ -23,7 +23,7 @@ export class MessagesPage {
     this.messagesRow = page.getByTestId('messages-row')
     this.messagesUsername = page.getByTestId('messages-username')
     this.messagesTimestamp = page.getByTestId('messages-timestamp')
-    this.newMessageButton = page.getByRole('button', {name: 'New Message'})
+    this.newMessageButton = page.getByRole('button', {name: 'New message'})
     this.newMessageSearchUsers = page.getByRole('textbox', {name: 'Search users...'})
     this.newMessageSearchResults = page.getByTestId('search-results')
     this.newMessageSearchCreateButton = page.getByRole('button', {name: 'Create'})

@@ -47,13 +47,27 @@ const sizeClasses = {
   '2xl': 'min-h-14 px-8 py-3 text-lead font-semibold',
 }
 
+/**
+ * The shape of an icon-only action tucked into a dense row: the hide, save and message buttons on a
+ * profile card. A 28px circle (the compact control height, docs/ui-guidelines.md §3, with the control
+ * radius). Every such button takes its shape from here, so two of them side by side cannot differ.
+ *
+ * `min-h-0` is the part that is easy to lose: the sizes below carry a minimum height, which beats a
+ * `size-*` class and turned two of the three card buttons into 24 by 36px ovals beside a 24px square.
+ * Shape only, no colour: each button keeps its own states (saved, already messaged).
+ */
+export const compactIconButton = 'size-7 min-h-0 rounded-control p-1'
+
 export const baseButtonClasses =
   // 500ms (`--duration-slow`), not Tailwind's 150ms: the primary button changes from navy to gold on
   // hover, and a change that large reads as a flash rather than a response when it is quick.
   // `box-shadow` is in the list because the outline of a `secondary` or `quiet` button is a ring,
   // and a ring is drawn as a box-shadow: `transition-colors` leaves it out, so the edge snapped to
   // its hover colour while the fill and label were still fading towards theirs.
-  'font-md inline-flex items-center justify-center rounded-control ring-inset transition-[color,background-color,border-color,box-shadow] duration-(--duration-slow) ease-standard disabled:cursor-not-allowed text-center'
+  // `font-medium` (500, the weight for controls and labels, docs/ui-guidelines.md §2). It read
+  // `font-md`, which is not a class, so every button was drawn at the body weight of 400 and only
+  // the ones that added a weight of their own differed.
+  'font-medium inline-flex items-center justify-center rounded-control ring-inset transition-[color,background-color,border-color,box-shadow] duration-(--duration-slow) ease-standard disabled:cursor-not-allowed text-center'
 
 // The label changes with the fill: `fg-on-primary` is defined against the primary fill, and left on
 // `surface-sunken` it was white on pale grey in light mode and near-black on dark grey in dark.
@@ -81,7 +95,7 @@ export function buttonClass(size: SizeType, color: ColorType) {
     // page they act on; gold arrives on hover. It was written out by hand in a dozen places, each
     // with a slightly different border, padding and label colour.
     color === 'quiet' &&
-      'ring-1 ring-line bg-surface text-fg hover:ring-accent hover:bg-accent-soft hover:text-accent-fg disabled:text-fg-subtle disabled:bg-surface-sunken',
+      'ring-1 ring-line-control bg-surface text-fg hover:ring-accent hover:bg-accent-soft hover:text-accent-fg disabled:text-fg-subtle disabled:bg-surface-sunken',
     color === 'ghost' && 'text-fg-subtle hover:text-fg disabled:opacity-50 disabled:bg-transparent',
     color === 'danger' && [solid, 'bg-danger hover:bg-danger/85 text-fg-inverse'],
     // The `secondary` button in the danger colour, and nothing else: same outline, same quiet tint
@@ -89,8 +103,10 @@ export function buttonClass(size: SizeType, color: ColorType) {
     // which made it behave unlike every outline button beside it.
     color === 'danger-outline' && [outline, 'text-danger-fg hover:bg-danger-soft'],
     // It hardcodes `px-4 py-2 text-small`, which silently fights the `size` its callers pass.
+    // The `py-2` is gone: with the border it made every one of these 38px, off the height scale
+    // (docs/ui-guidelines.md §3). The vertical padding and the height now come from `size`.
     color === 'accent' &&
-      'w-fit border-line text-accent-fg bg-accent-soft hover:border-accent mb-4 rounded-full! border px-4 py-2 text-small transition-colors',
+      'w-fit border-line text-accent-fg bg-accent-soft hover:border-accent mb-4 rounded-full! border px-4 text-small transition-colors',
     // The sign-up button only, so "Join us" does not look like every other filled button.
     // See `--color-cta-soft` in tokens.css for its fill and label in each theme.
     color === 'signup' && [

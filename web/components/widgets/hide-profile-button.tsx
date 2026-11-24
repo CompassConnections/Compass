@@ -1,5 +1,6 @@
 import {EyeIcon, EyeSlashIcon} from '@heroicons/react/24/outline'
 import {useMemo, useState} from 'react'
+import {compactIconButton} from 'web/components/buttons/button'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useHiddenProfiles} from 'web/hooks/use-hidden-profiles'
 import {api} from 'web/lib/api'
@@ -78,7 +79,8 @@ export function HideProfileButton(props: HideProfileButtonProps) {
       <button
         data-testid="hide-profile-button"
         className={cn(
-          'relative inline-flex items-center justify-center border bg-surface border-line text-fg-subtle hover:border-accent hover:bg-accent-soft rounded-field size-icon-lg',
+          'relative inline-flex items-center justify-center border bg-surface border-line-control text-fg-subtle hover:border-accent hover:bg-accent-soft',
+          compactIconButton,
           className,
         )}
         disabled={submitting}

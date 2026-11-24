@@ -287,22 +287,26 @@ export const SendMessageButton = (props: {
         className="w-fit"
         text={
           tooltipText ||
-          (putAccent ? t('send_message.', 'Follow Up') : t('send_message.button_label', 'Message'))
+          (putAccent
+            ? t('send_message.follow_up', 'Follow up')
+            : t('send_message.button_label', 'Message'))
         }
         noTap
       >
         {text ? (
           <Button
-            // Solid fill, tight radius, an envelope leading the label: the one control in Connect
-            // that should read as a button at a glance. The `cta` glow is dropped — at this size it
+            // Solid fill, an envelope leading the label: the one control in Connect that should read
+            // as a button at a glance. It had a tighter radius of its own (`rounded-field!`); buttons
+            // are fully rounded (docs/ui-guidelines.md §3), so it takes the shared one. The `cta` glow is dropped — at this size it
             // haloed the button against the page instead of sitting on it.
-            className={cn(
-              'h-fit gap-2 rounded-field! px-5! py-3! text-body! font-semibold shadow-none!',
-              disabled && 'opacity-50 cursor-not-allowed',
-            )}
+            // `lg` for the height (48px) and the body-size label; it used to set its own padding
+            // and came out at 50px.
+            size="lg"
+            className={cn('gap-2 shadow-none!', disabled && 'opacity-50 cursor-not-allowed')}
             // `cta`, not `primary`: `primary` is the *tinted secondary* pill (see button.tsx), which
             // in the dark ramp is brown-on-brown and read as disabled on the one control that is the
             // whole point of the Connect section.
+            // (Since then `primary` has become the solid main-action fill, and `cta` is gone.)
             color={'primary'}
             onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
               e.preventDefault()
@@ -348,13 +352,13 @@ export const SendMessageButton = (props: {
               messageButtonClicked()
             }}
             className={cn(
-              'relative border border-line',
+              'relative border border-line-control',
               buttonClass('xs', 'none'),
               disabled && 'opacity-50 cursor-not-allowed',
               className,
               putAccent
                 ? 'bg-success-soft border-success text-success-fg!'
-                : 'bg-surface border-line text-fg-subtle hover:border-accent hover:bg-accent-soft',
+                : 'bg-surface border-line-control text-fg-subtle hover:border-accent hover:bg-accent-soft',
             )}
           >
             {putAccent && (

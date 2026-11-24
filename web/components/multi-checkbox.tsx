@@ -250,7 +250,9 @@ export const MultiCheckbox = (props: {
   return (
     <div className={cn('space-y-2', className)}>
       {searchable && (
-        <Row className="items-center gap-2">
+        // `flex-wrap`: the add button goes under the field when the two do not fit side by side (a
+        // phone, the filter rail) instead of taking its width from the field.
+        <Row className="flex-wrap items-center gap-2">
           <Input
             value={newLabel}
             placeholder={
@@ -270,7 +272,9 @@ export const MultiCheckbox = (props: {
               }
             }}
             // The medium field width, capped rather than fixed so it still fits the narrow filter rail.
-            className="w-full max-w-80"
+            // `shrink-0`: the button appears and grows as you type, and without this each letter took
+            // a little more of the field until it was a stub around the caret.
+            className="w-full max-w-80 shrink-0"
             searchIcon
           />
           {/* Only once there is something to add, and only when it is new. With an empty field the

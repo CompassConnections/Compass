@@ -1,8 +1,6 @@
-import {CheckIcon} from '@heroicons/react/24/outline'
 import {FilterFields} from 'common/filters'
-import {Row} from 'web/components/layout/row'
+import {FilterSwitchRow} from 'web/components/filters/filter-switch-row'
 import {useT} from 'web/lib/locale'
-import {cn} from 'web/lib/util/cn'
 
 export function IncompleteProfilesToggle(props: {
   filters: Partial<FilterFields>
@@ -15,35 +13,20 @@ export function IncompleteProfilesToggle(props: {
     return <></>
   }
 
-  const label = t('filter.short_bio_toggle', 'Include incomplete profiles')
-
-  const checked = filters.shortBio || false
-
   // Styled as a chip, matching the connection filter's OptionChip, so the whole rail reads as one
   // product. Still a real visually-hidden checkbox underneath, so keyboard and screen-reader
   // semantics are unchanged.
+  // No longer a chip: a chip is how this panel draws one choice among several, and unselected it was
+  // grey text in a hairline outline, which read as a disabled button. It is a switch row now, like
+  // "Has photos" above it, with a line saying what "incomplete" means (`get-profiles` leaves out a
+  // profile with a bio under the minimum length and no headline unless this is on).
   return (
-    <Row className="mr-2">
-      <label
-        className={cn(
-          'group relative inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-small font-medium transition-all duration-150',
-          'has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-1 has-focus-visible:ring-offset-surface',
-          checked
-            ? 'border-primary bg-primary text-fg-on-primary'
-            : 'border-line bg-surface text-fg-muted hover:border-accent hover:text-accent-fg',
-        )}
-      >
-        <input
-          type="checkbox"
-          className="sr-only"
-          checked={checked}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            updateFilter({shortBio: e.target.checked ? true : undefined})
-          }
-        />
-        {checked && <CheckIcon className="size-icon-xs shrink-0" strokeWidth={3} />}
-        <span className="whitespace-nowrap">{label}</span>
-      </label>
-    </Row>
+    <FilterSwitchRow
+      label={t('filter.short_bio_toggle', 'Include incomplete profiles')}
+      help={t('filter.short_bio_toggle.help', 'Short bio and no headline')}
+      on={filters.shortBio || false}
+      setOn={(on) => updateFilter({shortBio: on ? true : undefined})}
+      testId="advanced-incomplete-profiles"
+    />
   )
 }

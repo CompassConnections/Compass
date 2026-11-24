@@ -15,7 +15,10 @@ export default function ShortToggle(props: {
   const {on, size, setOn, disabled, className, colorMode = 'primary', testId} = props
 
   const toggleBaseClasses =
-    'group relative inline-flex shrink-0 rounded-full border-2 border-transparent ring-offset-2 transition-colors duration-200 ease-in-out focus:outline-hidden focus-visible:ring-2 ring-focus'
+    // `ring-offset-surface` here, for every state: it was only on the two "on" branches below, so a
+    // focused switch that was off drew its gap in Tailwind's default white, a pale band inside the
+    // ring in the dark theme.
+    'group relative inline-flex shrink-0 rounded-full border-2 border-transparent ring-offset-2 ring-offset-surface transition-colors duration-200 ease-in-out focus:outline-hidden focus-visible:ring-2 ring-focus'
   const toggleColorClasses = cn({
     // Ink when on, like a selected pill: "selected" is one colour across the app
     // (docs/ui-guidelines.md §3). It was gold, beside navy pills on the same settings page.

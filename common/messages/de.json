@@ -550,6 +550,7 @@
   "filter.selected": "Filter ausgewählt",
   "filter.selected_plural": "Filter ausgewählt",
   "filter.short_bio_toggle": "Kurze Bios einschließen",
+  "filter.short_bio_toggle.help": "Kurze Bio und keine Überschrift",
   "filter.show_age": "Alter",
   "filter.show_bio": "Bio",
   "filter.show_causes": "Anliegen",

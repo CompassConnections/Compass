@@ -975,18 +975,15 @@ function Filters(props: {
         </FilterSection>
 
         {/* HAS PHOTO */}
-        <FilterSection
-          title={t('filter.has_photo.title', 'Has photos')}
-          openFilter={openFilter}
-          setOpenFilter={setOpenFilter}
-          isActive={!!filters.hasPhoto}
-          selection={
-            // The section is already named "Has photos"; its value is just yes.
-            <span>{t('common.yes', 'Yes')}</span>
-          }
-        >
-          <HasPhotoFilter filters={filters} updateFilter={updateFilter} />
-        </FilterSection>
+        {/* A switch row, not a section: the section opened onto one checkbox with the section's own
+            name, and showed "Yes" as its value. */}
+        <HasPhotoFilter filters={filters} updateFilter={updateFilter} />
+
+        {/* INCOMPLETE PROFILES — lives here rather than pinned above the list: it is a rarely-changed
+            escape hatch, not something to weigh on every search. */}
+        {/* Directly under "Has photos", the other yes/no filter, and above the admin-only section so
+            the two switches sit together. It was in a padded column of its own at the very end. */}
+        <IncompleteProfilesToggle updateFilter={updateFilter} filters={filters} hidden={false} />
 
         {/* SEARCH AS MEMBER — admin only */}
         {isAdmin && (
@@ -1000,12 +997,6 @@ function Filters(props: {
             <SearchAsMemberFilter applyLookingForFilters={applyLookingForFilters} />
           </FilterSection>
         )}
-
-        {/* INCOMPLETE PROFILES — lives here rather than pinned above the list: it is a rarely-changed
-            escape hatch, not something to weigh on every search. */}
-        <Col className="px-3.5 py-2">
-          <IncompleteProfilesToggle updateFilter={updateFilter} filters={filters} hidden={false} />
-        </Col>
       </FilterGroup>
       {/* Display options are deliberately NOT here: they change how the grid renders, not who is in
           it. They live in the toolbar (`display-options-button.tsx`) so they stay reachable whether

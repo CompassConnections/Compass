@@ -550,6 +550,7 @@
   "filter.selected": "filtre sélectionné",
   "filter.selected_plural": "filtres sélectionnés",
   "filter.short_bio_toggle": "Inclure les profils incomplets",
+  "filter.short_bio_toggle.help": "Bio courte et sans accroche",
   "filter.show_age": "Âge",
   "filter.show_bio": "Bio",
   "filter.show_causes": "Causes",

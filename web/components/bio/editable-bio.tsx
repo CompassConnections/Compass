@@ -5,8 +5,9 @@ import {MAX_DESCRIPTION_LENGTH} from 'common/envs/constants'
 import {Profile, ProfileWithoutUser} from 'common/profiles/profile'
 import {richTextToString} from 'common/util/parse'
 import {tryCatch} from 'common/util/try-catch'
+import {Check} from 'lucide-react'
 import {useRouter} from 'next/router'
-import {useEffect, useState} from 'react'
+import {ReactNode, useEffect, useState} from 'react'
 import ReactMarkdown from 'react-markdown'
 import {Button} from 'web/components/buttons/button'
 import {linkifyUrls} from 'web/components/editor/autolink'
@@ -15,6 +16,7 @@ import {Row} from 'web/components/layout/row'
 import {TextEditor, useTextEditor} from 'web/components/widgets/editor'
 import {NewTabLink} from 'web/components/widgets/new-tab-link'
 import {ShowMore} from 'web/components/widgets/show-more'
+import {Tooltip} from 'web/components/widgets/tooltip'
 import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
@@ -34,7 +36,7 @@ export const BIO_PARAGRAPH_SPACING = 'prose-p:my-3!'
  */
 export const BIO_TEXT_SIZE = 'text-body!'
 
-export function BioTips({onClick}: {onClick?: () => void}) {
+export function BioTips({onClick, aside}: {onClick?: () => void; aside?: ReactNode}) {
   const t = useT()
   const tips = t(
     'profile.bio.tips_list',
@@ -59,9 +61,16 @@ export function BioTips({onClick}: {onClick?: () => void}) {
     <ShowMore
       labelClosed={t('profile.bio.tips', 'Tips')}
       labelOpen={t('profile.bio.hide_info', 'Hide info')}
+      aside={aside}
       // `text-fg-muted!`: these are tips on how to answer, so they take the help-text colour. `prose`
       // sets its own body colour (the primary one), which made the tips louder than the field's label.
-      className={'custom-link text-small text-fg-muted! prose prose-neutral dark:prose-invert'}
+      // `whitespace-normal`: the profile page's bio block is `whitespace-pre-line`, which rendered the
+      // line breaks the markdown list has between its items as blank lines.
+      // `max-w-none`: `prose` caps the block at 65ch, which stopped the count on the toggle's line
+      // 60px short of the editor's right edge on a wide screen.
+      className={
+        'custom-link text-small text-fg-muted! prose prose-neutral dark:prose-invert whitespace-normal max-w-none'
+      }
     >
       <p>
         {t(
@@ -115,29 +124,33 @@ export function EditableBio(props: {profile: Profile; onSave: () => void; onCanc
             setTextLength(e.getText().length)
           })
         }}
+        toolbarEnd={
+          !hideButtons && (
+            // Handed to the editor's format bar (`h-9` in sticky-format-menu.tsx), which pins them at
+            // its right end and scrolls the format buttons up to them. They used to be laid over the
+            // bar from here, and on a phone covered the buttons underneath. `pl-2 pr-2` clears the
+            // last format button and the editor's rounded corner. The buttons are the smallest size:
+            // at `xs` they are 32px in a 36px bar and touch its top border.
+            <Row className="shrink-0 items-center gap-2 pl-2 pr-2">
+              {onCancel && (
+                <Button size="2xs" color="secondary" onClick={onCancel}>
+                  {t('profile.bio.cancel', 'Cancel')}
+                </Button>
+              )}
+              <Button
+                size="2xs"
+                color="primary"
+                onClick={async () => {
+                  await saveBio()
+                  onSave()
+                }}
+              >
+                {t('profile.bio.save', 'Save')}
+              </Button>
+            </Row>
+          )
+        }
       />
-      {!hideButtons && (
-        // Sits on the editor's format bar (`h-9` in sticky-format-menu.tsx), so it takes the same height
-        // and centres in it; `right-3` clears the editor's rounded corner. The buttons are the
-        // smallest size: at `xs` they are 32px in a 36px bar and touch its top border.
-        <Row className="absolute bottom-0 right-3 h-9 items-center gap-2">
-          {onCancel && (
-            <Button size="2xs" color="secondary" onClick={onCancel}>
-              {t('profile.bio.cancel', 'Cancel')}
-            </Button>
-          )}
-          <Button
-            size="2xs"
-            color="primary"
-            onClick={async () => {
-              await saveBio()
-              onSave()
-            }}
-          >
-            {t('profile.bio.save', 'Save')}
-          </Button>
-        </Row>
-      )}
     </Col>
   )
 }
@@ -185,9 +198,11 @@ interface BaseBioProps {
   onBlur?: (editor: any) => void
   onEditor?: (editor: any) => void
   onClickTips?: () => void
+  /** Pinned at the right end of the format bar; the format buttons scroll up to it. */
+  toolbarEnd?: ReactNode
 }
 
-export function BaseBio({defaultValue, onBlur, onEditor, onClickTips}: BaseBioProps) {
+export function BaseBio({defaultValue, onBlur, onEditor, onClickTips, toolbarEnd}: BaseBioProps) {
   const t = useT()
   const editor = useTextEditor({
     // extensions: [StarterKit],
@@ -231,9 +246,56 @@ export function BaseBio({defaultValue, onBlur, onEditor, onClickTips}: BaseBioPr
               )}
         </p>
       )}
-      <BioTips onClick={onClickTips} />
-      <TextEditor editor={editor} toolbar="full" onBlur={() => onBlur?.(editor)} />
+      {/* The count shares the Tips line, at its right end: under the editor it would sit beneath the
+          Save and Cancel buttons that `EditableBio` pins to the format bar. It is in the line's flow,
+          not laid over it, so it drops under the toggle when the two do not fit: the open label is
+          "Informationen ausblenden" in German, which with the count is wider than a phone. */}
+      <BioTips onClick={onClickTips} aside={<BioCharCount textLength={textLength} />} />
+      <TextEditor editor={editor} toolbar="full" onBlur={() => onBlur?.(editor)}>
+        {toolbarEnd}
+      </TextEditor>
     </div>
+  )
+}
+
+/**
+ * How long the bio is against `MIN_BIO_LENGTH`, the length from which a profile appears in search by
+ * default and may send a first message. A plain count while short, the count with a check once there.
+ * Not a live region: it changes on every keystroke.
+ */
+function BioCharCount({textLength}: {textLength: number}) {
+  const t = useT()
+  const reached = textLength >= MIN_BIO_LENGTH
+  return (
+    // The tooltip says what the number is for. Without it "408 / 500" read as a limit being used up,
+    // the way a character count usually does, when it is the least we ask for.
+    <Tooltip
+      text={t(
+        'profile.bio.char_count_tooltip',
+        'A bio of at least {min} characters puts your profile in search results by default and lets you send a first message. Beyond that, you can write as much as you like.',
+        {min: MIN_BIO_LENGTH},
+      )}
+      placement="top-end"
+      // `ml-auto`: stays at the right end when it has wrapped under the toggle too.
+      className="ml-auto"
+      testId="bio-char-count"
+    >
+      {/* A `span`, not a `p`: it sits inside the tips' `prose` block, which gives paragraphs margins. */}
+      <span className="text-small text-fg-muted flex cursor-help items-center gap-1 tabular-nums">
+        {reached && (
+          <>
+            <Check className="text-success-fg size-icon-sm shrink-0" aria-hidden />
+            <span className="sr-only">{t('profile.bio.min_reached', 'Minimum reached:')}</span>
+          </>
+        )}
+        {reached
+          ? t('profile.bio.char_count', '{count} characters', {count: textLength})
+          : t('profile.bio.char_count_min', '{count} characters, {min} minimum', {
+              count: textLength,
+              min: MIN_BIO_LENGTH,
+            })}
+      </span>
+    </Tooltip>
   )
 }
 

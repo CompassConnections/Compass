@@ -30,34 +30,38 @@ export function StickyFormatMenu(props: {
   const [iframeOpen, setIframeOpen] = useState(false)
 
   return (
-    <Row className="text-fg-muted scrollbar-hide h-9 shrink-0 items-center overflow-x-auto border-t border-line bg-surface px-1">
-      {full && <FormatButtons editor={editor} />}
-      <UploadButton key={'upload-button'} upload={upload} />
-      {!hideEmbed && (
-        <ToolbarButton
-          key={'embed-button'}
-          label={t('sticky_format_menu.add_embed', 'Add embed')}
-          onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-            e.stopPropagation()
-            e.preventDefault()
-            setIframeOpen(true)
-          }}
-        >
-          <CodeBracketIcon className="size-icon" aria-hidden="true" />
-        </ToolbarButton>
-      )}
-      {EMOJI_ENABLED && (
-        <ToolbarButton
-          key={'emoji-button'}
-          label={t('sticky_format_menu.add_emoji', 'Add emoji')}
-          onClick={() => insertEmoji(editor)}
-        >
-          <FaceSmileIcon className="size-icon" />
-        </ToolbarButton>
-      )}
+    // Two rows, so that only the format buttons scroll: `children` (a composer's send button, the
+    // bio's Save and Cancel) stay pinned at the right end, and the buttons scroll up to them, never
+    // under them.
+    <Row className="text-fg-muted h-9 shrink-0 items-center border-t border-line bg-surface px-1">
+      <Row className="scrollbar-hide h-full min-w-0 flex-1 items-center overflow-x-auto">
+        {full && <FormatButtons editor={editor} />}
+        <UploadButton key={'upload-button'} upload={upload} />
+        {!hideEmbed && (
+          <ToolbarButton
+            key={'embed-button'}
+            label={t('sticky_format_menu.add_embed', 'Add embed')}
+            onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+              e.stopPropagation()
+              e.preventDefault()
+              setIframeOpen(true)
+            }}
+          >
+            <CodeBracketIcon className="size-icon" aria-hidden="true" />
+          </ToolbarButton>
+        )}
+        {EMOJI_ENABLED && (
+          <ToolbarButton
+            key={'emoji-button'}
+            label={t('sticky_format_menu.add_emoji', 'Add emoji')}
+            onClick={() => insertEmoji(editor)}
+          >
+            <FaceSmileIcon className="size-icon" />
+          </ToolbarButton>
+        )}
 
-      <EmbedModal editor={editor} open={iframeOpen} setOpen={setIframeOpen} />
-      <div className="grow" />
+        <EmbedModal editor={editor} open={iframeOpen} setOpen={setIframeOpen} />
+      </Row>
       {children}
     </Row>
   )

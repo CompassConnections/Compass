@@ -5,7 +5,7 @@ import {cn} from 'web/lib/util/cn'
 import {startSignup} from 'web/lib/util/signup'
 
 import {Col} from '../layout/col'
-import {Button} from './button'
+import {Button, buttonClass} from './button'
 
 /**
  * The one look both social buttons wear.
@@ -28,7 +28,7 @@ const SOCIAL_BUTTON_CLASSES = cn(
   // gap 10px: Apple's rendered button puts about a quarter of the control's height between mark and
   // label. `h-12` (48px) is the height `AuthSubmitButton` uses too, so the three sign-in buttons read
   // as one set — and it clears Apple's 44px floor.
-  'relative w-full flex items-center justify-center gap-2.5 px-4 h-12 whitespace-nowrap',
+  'relative w-full gap-2.5 whitespace-nowrap',
   // `rounded-xl`, matching `AuthSubmitButton` — the email button directly above these two. Apple
   // permits any radius from square to fully rounded, so the constraint here is ours: three sign-up
   // buttons stacked in a column look like three unrelated controls if only one of them is a pill.
@@ -39,12 +39,20 @@ const SOCIAL_BUTTON_CLASSES = cn(
   //
   // `leading-none` because Tailwind's arbitrary font sizes do not carry a line-height, and the height
   // is set by `h-12`, not by the text.
-  'rounded-card text-body leading-none font-bold',
-  'bg-black text-fg-inverse border border-black',
-  'dark:bg-white dark:text-black dark:border-white',
-  'transition-colors duration-150',
-  'hover:bg-surface-inverse dark:hover:bg-surface-sunken',
-  'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus',
+  'leading-none font-bold',
+  // The primary button, by construction: shape, height (`lg`, 48px), radius, focus ring, the 500ms
+  // transition and the hover (gold fill, dark label) all come from `buttonClass`, as they do for the
+  // email button above the pair. The three were written out separately: this pair went to a dark
+  // grey on hover in the dark theme with its label still dark, so "Sign up with Google" all but
+  // disappeared, and the email button lifted on hover while these did not.
+  buttonClass('lg', 'primary'),
+  // Two things are kept from before, both for Apple's rules (see above). At rest in the light theme
+  // the fill is true black, not the navy of `primary`: the button must be black, white or white with
+  // an outline. In the dark theme `primary` is already white. And on hover the label and the mark go
+  // to black in both themes, so the mark is never drawn in a third colour.
+  // `dark:hover:` is spelt out because `dark:bg-primary` otherwise outranks the plain `hover:` fill,
+  // and the pair stayed white under the pointer in the dark theme.
+  'bg-black dark:bg-primary dark:hover:bg-primary-hover hover:text-black',
   'disabled:opacity-70 disabled:cursor-not-allowed',
 )
 

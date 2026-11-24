@@ -1,4 +1,5 @@
 import {Children, InputHTMLAttributes, ReactNode} from 'react'
+import {buttonClass} from 'web/components/buttons/button'
 import {cn} from 'web/lib/util/cn'
 
 // Shared building blocks for the /register and /signin pages so the two stay in
@@ -106,6 +107,7 @@ export function AuthDivider({label}: {label: string}) {
 }
 
 /** Primary CTA, matching the home hero button (amber, shadow, hover lift). */
+// No longer amber, shadowed or lifting: it is the shared `primary` button now (see below).
 export function AuthSubmitButton({
   isLoading,
   badge,
@@ -121,8 +123,13 @@ export function AuthSubmitButton({
       type="submit"
       disabled={isLoading}
       className={cn(
-        'group relative w-full flex items-center justify-center h-12 px-4 text-body font-bold rounded-control text-fg-on-primary bg-primary transition-all duration-(--duration-slow) hover:bg-primary-hover hover:text-fg-on-primary-hover hover:-translate-y-0.5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus',
-        isLoading && 'opacity-70 cursor-not-allowed hover:translate-y-0',
+        // The shared primary button at `lg` (48px), as the Google and Apple buttons under it are
+        // (`SOCIAL_BUTTON_CLASSES`), so the three ways in look and hover alike. It was written out by
+        // hand and lifted 2px on hover, which the other two did not, and which the guidelines list
+        // among the things not to do.
+        buttonClass('lg', 'primary'),
+        'group relative w-full font-bold',
+        isLoading && 'opacity-70 cursor-not-allowed',
       )}
     >
       {children}

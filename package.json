@@ -134,6 +134,7 @@
     "tsx": "4.20.6",
     "typescript": "5.5.4",
     "typescript-eslint": "^8.32.0",
-    "wait-on": "9.0.4"
+    "wait-on": "9.0.4",
+    "write-excel-file": "4.1.1"
   }
 }

@@ -579,36 +579,50 @@ Also outside `web/`:
 
 All 41 signed-in pages were screenshotted and every button, field and heading measured. The control and
 heading inconsistencies are fixed (one field recipe in `form-field.ts`, one heading set in `headings.ts`, three
-control heights; see `docs/ui-guidelines.md`). What is left, not started:
+control heights; see `docs/ui-guidelines.md`). What is left, not started unless marked:
 
-1. **Markdown pages onto the doc layout.** Financials, Support, Members, Constitution and Security are plain
-   markdown with bold bulleted lists and no intro. Privacy, Terms and Safety have the layout with a table of
-   contents. Move the first group onto it so the legal and organisation area is one family.
-2. **Stats hero.** The navy block with gold numerals is the only such block in the app. Replace it with a row
-   of plain figures, like the About page's "12 members / 6 conversations".
-3. **Icon-tile card grids.** Help, Organization, Social and Download each use a grid of identical cards with an
-   icon in a tinted square on top, which is on the guidelines' "looks generated" list. Rows with a heading and
-   links would be lighter.
-4. **Short pages end abruptly.** Blog, Leaderboard, Members, Notifications and Contact have a few lines of
-   content and then the footer fills two thirds of the screen. Give the content area a minimum height so the
-   footer stays below the fold.
-5. **Events page order.** The "Why organize events?" card with ten grey chips sits above the events. Move it
-   below the list, or behind the "Create Event" button.
-6. **Contact page.** A bare editor with no intro, labels or visible submit button in the first screen.
-7. **Donate.** The embedded Open Collective widget brings its own blue buttons and font and cannot be
-   restyled. Consider a short Compass-styled intro with a link out.
-8. **Title case leftovers.** "Growth & Stats", "Current Members and Administrators", "Ways to Contribute
-   Financially", "Terms & Conditions", and the profile headings, against sentence case elsewhere.
-9. **Constellation page.** Still the warm cream background and gold ring of the old palette.
-10. **Stray control heights.** After the collapse to 28 / 36 / 48 / 56px these are still off the scale: "New
-    Message" and the profile goal chips (38px), "Share Compass" (40px), "Write public endorsement" (42px),
-    "Message {name}" (50px), the home hero buttons (52px). The importance and status tags (26 to 28px) are
-    tags, not buttons, and are fine.
-11. **Heading exceptions to decide.** The proposal page's title (25px, weight 500) and the constellation
-    overlay title (20px) are the only `h1`s not on `pageTitle` or `screenTitle`. Settings section headings are
-    16px `h2`s, smaller than `sectionTitle`.
-12. **Unused translations.** 146 keys in `fr.json` / `de.json` are referenced nowhere in the code and predate the
-    redesign (the 50 the redesign itself orphaned are already removed).
+1. **Markdown pages onto the doc layout.** Done. Constitution is on `DocPage` with the table of contents, like
+   Privacy, Terms and Safety. Financials, Support, Members and Security are on `GuidePage`: the same header and
+   typography, no table of contents, because a handful of short sections does not need one. Security moved from
+   JSX and `t()` keys to `public/md/security.md` with French and German siblings. The bold lead-ins on the
+   bulleted lists in Financials, Support and the Constitution's decision thresholds are gone; the Constitution's
+   numbered clause names stay bold, since they are what a clause is cited by.
+2. **Stats hero.** Dropped. The premise no longer holds: the FAQ's closing block and the home page's closing
+   band use the same navy surface, so it is the app's device for the one feature statement on a page, not a
+   one-off. The stats redesign also cut the band from five numbers to three and made the rest of the page plain
+   surfaces with bars in one colour, so the band is the only strong block there; a row of plain figures would
+   put the member count at the same weight as the charts under it.
+3. **Icon-tile card grids.** Done. Download is a hero, three rows between hairlines and one closing section,
+   with no icon tiles, no nested cards and no entrance animations. Organization is the native apps' stand-in
+   for the footer, so it is built from the footer's link data (`FOOTER_COLUMNS`), as groups of plain links.
+   Help had already been rebuilt without the tile grid, and there is no Social page any more (the channels are a
+   section of Contact).
+4. **Short pages end abruptly.** Done. `PageBase` gives `main` a minimum height of one screen whenever the
+   footer is shown, so the footer starts below the fold on every page, not only the five listed. Not in the
+   native apps, which have no footer.
+5. **Contact page.** Done before this pass: it has an intro, labelled fields and a visible send button.
+6. **Donate.** Done. The embedded Open Collective form is gone. The page is a short intro with the spent and
+   donated figures from `FINANCIALS`, one button that opens Open Collective in a new tab, and links to Support
+   and Financials.
+7. **Constellation page.** Done. The sky is a night sky in both themes (navy in light, near-black in dark) with
+   gold lines and white stars, the title and captions take the dark band's light text, and the gold glow at the
+   centre is turned down so it no longer hazes the navy.
+8. **Stray control heights.** Done except the home hero buttons (52px), which wait for the phase 6 redesign of
+   that page. "New Message" was 38px because the `accent` button colour set its own `py-2`; that is removed,
+   which also covers the other `accent` button (the option picker's). The connection chips and "Write public
+   endorsement" are 36px; "Share Compass" and "Message {name}" are 48px. The importance and status tags (26 to
+   28px) are tags, not buttons, and are fine.
+   Found on the way: the hide, save and message buttons on a profile card were 24px, two of them stretched to
+   36px tall. All three now take one shape, `compactIconButton` (28px), and float over the end of the name on
+   desktop so they no longer shorten it.
+9. **Heading exceptions.** Done. The proposal page's title and the constellation overlay title are on
+   `screenTitle`. Settings was redesigned around the heading problem: the six cards with icon circles are three
+   plain sections (Appearance, Privacy, Account) under `sectionTitle` headings with rows between hairlines, the
+   section index is gone, units are a pill choice like the theme, row actions are `quiet` buttons, and deleting
+   the account is the last row of Account. The Notifications tab follows the same sections. Switches are ink
+   when on, app-wide.
+10. **Unused translations.** Done. 204 more keys that nothing in the code referenced, as a literal or through a
+    built key such as `profile.language.${code}`, are removed from `fr.json` and `de.json`.
 
 ### Phase 6: redesign the home and about pages
 

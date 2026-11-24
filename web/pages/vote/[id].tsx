@@ -21,6 +21,7 @@ import {VoteEditedMarker} from 'web/components/votes/vote-edited-marker'
 import {VoteEditor} from 'web/components/votes/vote-editor'
 import {Creator, OwnAnonymousAuthor, STATUS_COLOR, Vote} from 'web/components/votes/vote-item'
 import {Content} from 'web/components/widgets/editor'
+import {screenTitle} from 'web/components/widgets/headings'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {Select} from 'web/components/widgets/select'
 import ShortToggle from 'web/components/widgets/short-toggle'
@@ -227,9 +228,7 @@ export default function VoteDetailPage({voteId: staticVoteId, meta}: Props) {
           ) : (
             <>
               <Row className="items-start justify-between gap-3">
-                <h1 className="font-heading font-medium text-title text-fg leading-snug">
-                  {typedVote.title}
-                </h1>
+                <h1 className={cn(screenTitle, 'min-w-0')}>{typedVote.title}</h1>
                 <Row className="items-center gap-2">
                   {typedVote.status && (
                     <span

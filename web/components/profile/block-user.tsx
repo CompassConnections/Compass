@@ -54,8 +54,20 @@ export const BlockUser = (props: {
   const onUnblock = () => unblockUser(userId, t).then(closeModal)
   const onBlock = () => blockUser(userId, t).then(closeModal)
   return (
-    <Col>
-      <Row className={'justify-between'}>
+    <Col className="gap-4">
+      {/* What the button does, before it is pressed: the tab used to be a lone red button. */}
+      <p className="text-small text-fg-muted">
+        {isBlocked
+          ? t(
+              'block_user.explain_unblock',
+              'They can show up in your search results and message you again.',
+            )
+          : t(
+              'block_user.explain',
+              'They are hidden from your search results and neither of you can message the other. You can unblock them later.',
+            )}
+      </p>
+      <Row className={'justify-end'}>
         {/*<Button onClick={closeModal} color={'gray-white'}>*/}
         {/*  {t('settings.action.cancel', 'Cancel')}*/}
         {/*</Button>*/}

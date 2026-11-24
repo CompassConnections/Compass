@@ -1,15 +1,17 @@
 import {User} from 'common/user'
 import {randomString} from 'common/util/random'
 import {useState} from 'react'
-import Textarea from 'react-expanding-textarea'
 import {toast} from 'react-hot-toast'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {SafetyLink} from 'web/components/safety-note'
 import {Checkbox} from 'web/components/widgets/checkbox'
+import {ExpandingInput} from 'web/components/widgets/expanding-input'
+import {fieldCol, fieldHelp, fieldLabel} from 'web/components/widgets/form-field'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => void}) => {
   const {user, closeModal} = props
@@ -55,8 +57,10 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
   return (
     <Col>
       {hasSubmitted ? (
-        <Col className={'gap-2'}>
-          <span>{t('report.user.thanks', 'Thank you for your report.')}</span>
+        <Col className={'gap-2 text-small text-fg-muted'}>
+          <span className="text-body font-medium text-fg">
+            {t('report.user.thanks', 'Thank you for your report.')}
+          </span>
           <span>
             {t('report.user.review_message', "We'll review the user and take action if necessary.")}
           </span>
@@ -68,7 +72,7 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
           </span>
           {/* Someone who has just reported a user is, more often than not, in the middle of the thing
               the guide describes — so this points at the recovery steps, not at the top of the page. */}
-          <span className={'text-fg-muted text-small'}>
+          <span>
             {t(
               'report.user.safety_prefix',
               'If they asked you for money, for intimate photos, or to move off Compass, ',
@@ -84,19 +88,18 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
         </Col>
       ) : (
         <>
-          <Row className={'mb-4'}>
-            <span>
-              {t(
-                'report.user.instructions',
-                'Please select the reason(s) for reporting this user and a link to the content.',
-              )}
-            </span>
-          </Row>
-          <Col className={'mb-4 ml-4 gap-3'}>
+          {/* One left edge for the question, the reasons, the details and the buttons. The reasons
+              used to be indented and the text box pulled back out by a negative margin, so the form
+              had three left edges in 300px. */}
+          <p className="mb-3 text-fg">
+            {t('report.user.prompt', 'What happened? Choose all that apply.')}
+          </p>
+          <Col className={'mb-4 gap-0.5'}>
             {reportTypes.map((reportType) => (
               <Checkbox
                 key={reportType}
                 label={reportType}
+                className="px-0"
                 checked={selectedReportTypes.includes(reportType)}
                 toggle={(checked) => {
                   if (checked) {
@@ -107,26 +110,43 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
                 }}
               />
             ))}
+          </Col>
 
-            <Textarea
-              placeholder={t(
-                'report.user.placeholder',
-                'Add more context and/or provide a link to the content',
+          {/* A labelled field, not a placeholder doing a label's job: the details are required to
+              send, and the placeholder that said so vanished with the first keystroke. */}
+          <Col className={cn(fieldCol, 'mb-4')}>
+            <label htmlFor="report-user-details" className={fieldLabel}>
+              {t('report.user.details_label', 'Details')}
+            </label>
+            <span className={fieldHelp}>
+              {t(
+                'report.user.details_help.v2',
+                'Add what a reviewer needs to know, and a link to the message or profile if you can.',
               )}
+            </span>
+            <ExpandingInput
+              id="report-user-details"
               rows={2}
-              className={'border-line bg-surface -ml-2 rounded-field border p-2'}
+              className="w-full py-2 leading-relaxed!"
               value={otherReportType}
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                 setOtherReportType(e.target.value)
               }
             />
           </Col>
-          <Row className={'justify-between'}>
+          {/* Says why the button is off. It was a grey pill with no reason given. On its own line:
+              beside the buttons it pushed "Report user" onto a second row. */}
+          {!canSubmit && !isSubmitting && (
+            <p className="mb-2 text-right text-small text-fg-muted">
+              {t('report.user.missing', 'Choose a reason and add details.')}
+            </p>
+          )}
+          <Row className={'items-center justify-end gap-2'}>
             <Button color={'ghost'} onClick={closeModal}>
               {t('settings.action.cancel', 'Cancel')}
             </Button>
             <Button disabled={!canSubmit} color={'danger'} onClick={reportUser}>
-              {t('report.user.submit', 'Report User')}
+              {t('report.user.submit', 'Report user')}
             </Button>
           </Row>
         </>

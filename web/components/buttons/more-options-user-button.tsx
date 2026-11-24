@@ -92,7 +92,7 @@ export function MoreOptionsUserButton(props: {user: User}) {
           {/* Tabs */}
           <div className="w-full">
             <UncontrolledTabs
-              className="mb-2"
+              className="mb-4"
               tabs={buildArray([
                 [
                   {

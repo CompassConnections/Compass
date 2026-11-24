@@ -54,8 +54,8 @@ faire Beteiligung zu gewährleisten.
 1. **Stimmrecht**: Ein Freiwilliger = eine Stimme.
 2. **Quorum**: Mindestens **40 %** der aktiven Freiwilligen müssen teilnehmen, damit eine Abstimmung gültig ist.
 3. **Entscheidungsschwellen**:
-   - **Einfache Mehrheit (50 % + 1)**: Laufende operative Entscheidungen.
-   - **Qualifizierte Mehrheit (2/3)**: Verfassungsänderungen, Aufnahme oder Entfernung von Mitgliedern, wesentliche
+   - Einfache Mehrheit (50 % + 1): Laufende operative Entscheidungen.
+   - Qualifizierte Mehrheit (2/3): Verfassungsänderungen, Aufnahme oder Entfernung von Mitgliedern, wesentliche
      Finanzentscheidungen und Änderungen des Projektumfangs.
 
 4. **Beratungsfrist**: Alle Vorschläge müssen mindestens **7 Tage** zur Diskussion offenstehen, bevor die Abstimmung

@@ -4,21 +4,21 @@ Consultez [ce tableau](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxf
 
 ## Dépenses
 
-- **Hébergement & Infrastructure** : {spent} $
-- **Développement** : 0 $ (entièrement réalisé par des bénévoles)
-- **Marketing** : 0 $ (la croissance est organique et portée par la communauté)
-- **Divers / Coûts privés** : 0 $
+- Hébergement et infrastructure : {spent} $
+- Développement : 0 $ (entièrement réalisé par des bénévoles)
+- Marketing : 0 $ (la croissance est organique et portée par la communauté)
+- Divers et coûts privés : 0 $
 
 ## Sources de financement
 
-- **Dons** : {donated} $
-- **Subventions** : 0 $
+- Dons : {donated} $
+- Subventions : 0 $
 
 ## Résumé financier
 
-- **Revenus totaux** : {donated} $
-- **Dépenses totales** : {spent} $
-- **Solde net** : -{deficit} $
+- Revenus totaux : {donated} $
+- Dépenses totales : {spent} $
+- Solde net : -{deficit} $
 
 ## Pourquoi Compass est économiquement efficace
 

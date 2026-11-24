@@ -14,9 +14,9 @@ Your contribution directly helps cover hosting, development, and community growt
 
 ## Why donate?
 
-- **Keep Compass sustainable** – cover server and infrastructure costs
-- **Protect independence** – ensure we never need ads, subscriptions, or data sales
-- **Empower contributors** – support ongoing development, moderation, and outreach
+- Keep Compass sustainable: cover server and infrastructure costs
+- Protect independence: ensure we never need ads, subscriptions, or data sales
+- Empower contributors: support ongoing development, moderation, and outreach
 
 ## Non-financial contributions
 

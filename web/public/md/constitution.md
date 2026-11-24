@@ -52,8 +52,8 @@ democratically, protect the integrity of the project, and ensure fair participat
 1. **Voting Power**: One Voting Member = one vote.
 2. **Quorum**: Minimum **40%** of active Voting Members must participate for a valid vote.
 3. **Decision Thresholds**:
-   - **Simple majority (50%+1)**: Day-to-day operational decisions.
-   - **Supermajority (2/3)**: Constitutional amendments, membership approvals/removals, major funding decisions, or
+   - Simple majority (50%+1): Day-to-day operational decisions.
+   - Supermajority (2/3): Constitutional amendments, membership approvals/removals, major funding decisions, or
      changes to project scope.
 
 4. **Deliberation Period**: All proposals open for discussion at least **7 days** before voting.

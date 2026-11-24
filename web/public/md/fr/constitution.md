@@ -49,8 +49,8 @@ Nous, la communauté de Compass, nous engageons à construire et maintenir ce pr
 1. **Pouvoir de vote** : Un Bénévole = un vote.
 2. **Quorum** : Au moins **40%** des Bénévoles actifs doivent participer pour qu’un vote soit valide.
 3. **Seuils de décision** :
-   - **Majorité simple (50%+1)** : Décisions opérationnelles quotidiennes.
-   - **Supermajorité (2/3)** : Modifications constitutionnelles, approbation/retrait de membres, décisions majeures de
+   - Majorité simple (50%+1) : Décisions opérationnelles quotidiennes.
+   - Supermajorité (2/3) : Modifications constitutionnelles, approbation/retrait de membres, décisions majeures de
      financement, changements de périmètre du projet.
 
 4. **Période de délibération** : Toutes les propositions doivent rester ouvertes à discussion pendant au moins **7 jours** avant le début du vote.

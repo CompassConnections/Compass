@@ -1,122 +1,47 @@
-import Link from 'next/link'
-import {Col} from 'web/components/layout/col'
+import {defaultLocale} from 'common/constants'
+import {GuidePage} from 'web/components/doc/guide-page'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
-import {screenTitle, sectionTitle} from 'web/components/widgets/headings'
-import {useT} from 'web/lib/locale'
-import {cn} from 'web/lib/util/cn'
+import {loadDocs} from 'web/lib/load-docs'
+import {useLocale, useT} from 'web/lib/locale'
+import {MarkdownDoc} from 'web/lib/markdown-doc'
 
-export default function SecurityPage() {
+type Props = {
+  /** Every locale's parsed page, keyed by locale code. */
+  docs: Record<string, MarkdownDoc>
+}
+
+/**
+ * How to report a vulnerability in the platform. A short page read top to bottom, so it takes the
+ * guide template. Markdown parsed at build time, like `/values`; it used to be JSX with every
+ * sentence behind a `t('security.…')` key.
+ *
+ * Two things about `public/md/security.md` that are deliberate:
+ *  - `/security` is where members guess "safety" lives, so the cross-link to `/safety` goes above
+ *    the fold, in the intro, rather than in a footer — this page is for vulnerability reports and
+ *    is no use to someone worried about the person they are talking to.
+ *  - That cross-link is set as a quote (the accent rule `MarkdownBody` gives a blockquote) rather
+ *    than a bordered card: it is an aside to the reader, and a box above the intro outweighed the
+ *    page.
+ */
+export const getStaticProps = async () => ({props: {docs: loadDocs('security')}})
+
+export default function SecurityPage({docs}: Props) {
   const t = useT()
-  const email = 'hello@compassmeet.com'
-  const mailto = `mailto:${email}?subject=${encodeURIComponent('Security vulnerability report')}`
+  const {locale} = useLocale()
+  const doc = docs[locale] ?? docs[defaultLocale]
 
   return (
-    <PageBase trackPageView={'security'} className={'relative p-2 sm:pt-0'}>
+    <PageBase trackPageView="security" className="col-span-8">
       <SEO
         title={t('security.seo.title', 'Security')}
         description={t(
           'security.seo.description',
           'Report security vulnerabilities to the Compass team',
         )}
-        url={`/security`}
+        url="/security"
       />
-      <Col className="max-w-3xl w-full mx-auto gap-6 custom-link mb-4">
-        <h1 className={cn(screenTitle)}>{t('security.title', 'Security')}</h1>
-        {/* `/security` is where members guess "safety" lives, so the cross-link goes above the fold
-            rather than in a footer — this page is for vulnerability reports and is no use to someone
-            worried about the person they are talking to. */}
-        {/* Set as a quote (the accent rule `MarkdownBody` gives a blockquote) rather than a bordered
-            card: it is an aside to the reader, and a box above the intro outweighed the page. */}
-        <aside className="border-l-2 border-accent pl-4 italic text-fg-muted">
-          {t(
-            'security.member_safety_prefix',
-            'Looking for advice on scams, fake profiles or meeting someone safely? That is the ',
-          )}
-          <Link href="/safety">{t('safety.title', 'safety guide')}</Link>
-          {t(
-            'security.member_safety_suffix',
-            '. This page is for reporting vulnerabilities in the platform itself.',
-          )}
-        </aside>
-        <p className="text-fg-muted">
-          {t(
-            'security.intro',
-            'We take the security of our community seriously. If you believe you have found a vulnerability or security issue, please report it responsibly so we can investigate and fix it quickly.',
-          )}
-        </p>
-
-        <section className="space-y-2">
-          <h2 className={sectionTitle}>{t('security.how.title', 'How to report')}</h2>
-          <p>
-            {t(
-              'security.how.text',
-              'Please do not open public GitHub issues for security reports. Instead, contact us directly via one of the following:',
-            )}
-          </p>
-          <ul className="list-disc ml-6 space-y-1">
-            <li>
-              {t('security.how.contact_prefix', 'Use the ')}
-              <Link href="/contact">{t('security.how.contact_form', 'contact form')}</Link>
-              {t('security.how.contact_suffix', ' and choose the security category if available.')}
-            </li>
-            <li>
-              {t('security.how.email_prefix', 'Email us at ')}
-              <a href={mailto}>{email}</a>.
-            </li>
-          </ul>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className={sectionTitle}>{t('security.include.title', 'What to include')}</h2>
-          <p>
-            {t(
-              'security.include.text',
-              'To help us triage and resolve the issue quickly, please include:',
-            )}
-          </p>
-          <ul className="list-disc ml-6 space-y-1">
-            <li>
-              {t('security.include.item1', 'A clear description of the issue and potential impact')}
-            </li>
-            <li>
-              {t(
-                'security.include.item2',
-                'Steps to reproduce (URLs, test accounts, exact requests/responses if applicable)',
-              )}
-            </li>
-            <li>
-              {t('security.include.item3', 'Any screenshots, videos, or proof-of-concept code')}
-            </li>
-            <li>
-              {t(
-                'security.include.item4',
-                'Your operating system, browser, and environment details',
-              )}
-            </li>
-          </ul>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className={sectionTitle}>{t('security.response.title', 'Our response')}</h2>
-          <p>
-            {t(
-              'security.response.text',
-              'We aim to acknowledge new security reports within a few business days and will keep you updated as we investigate and remediate. Timeframes may vary based on severity and complexity.',
-            )}
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className={sectionTitle}>{t('security.scope.title', 'Out of scope')}</h2>
-          <p>
-            {t(
-              'security.scope.text',
-              'Please avoid tests that could degrade service for other users (e.g., denial of service) or that involve accessing another user’s data without explicit permission.',
-            )}
-          </p>
-        </section>
-      </Col>
+      <GuidePage doc={doc} />
     </PageBase>
   )
 }

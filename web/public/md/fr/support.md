@@ -14,9 +14,9 @@ Votre contribution aide directement à couvrir l’hébergement, le développeme
 
 ## Pourquoi faire un don ?
 
-- **Maintenir Compass durable** – couvrir les coûts des serveurs et de l’infrastructure
-- **Protéger l’indépendance** – garantir que nous n’ayons jamais besoin de publicité, abonnements ou vente de données
-- **Soutenir les contributeurs** – financer le développement, la modération et la sensibilisation
+- Maintenir Compass durable : couvrir les coûts des serveurs et de l’infrastructure
+- Protéger l’indépendance : garantir que nous n’ayons jamais besoin de publicité, abonnements ou vente de données
+- Soutenir les contributeurs : financer le développement, la modération et la sensibilisation
 
 ## Contributions non financières
 

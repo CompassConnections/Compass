@@ -6,21 +6,21 @@ donating [here](/support).
 
 ## Expenses
 
-- **Hosting & Infrastructure**: ${spent}
-- **Development**: $0 (all volunteer-driven)
-- **Marketing**: $0 (growth is organic and community-led)
-- **Miscellaneous / Private Costs**: $0
+- Hosting and infrastructure: ${spent}
+- Development: $0 (all volunteer-driven)
+- Marketing: $0 (growth is organic and community-led)
+- Miscellaneous and private costs: $0
 
 ## Funding sources
 
-- **Donations**: ${donated}
-- **Grants**: $0
+- Donations: ${donated}
+- Grants: $0
 
 ## Financial summary
 
-- **Total Income**: ${donated}
-- **Total Expenses**: ${spent}
-- **Net Surplus**: -${deficit}
+- Total income: ${donated}
+- Total expenses: ${spent}
+- Net surplus: -${deficit}
 
 ## Why Compass is money-efficient
 

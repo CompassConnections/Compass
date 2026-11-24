@@ -15,9 +15,9 @@ Compass als Geschenk für alle weiter gedeiht.
 
 ## Warum spenden?
 
-- **Compass nachhaltig betreiben** – Server- und Infrastrukturkosten decken
-- **Unabhängigkeit schützen** – sicherstellen, dass wir niemals Werbung, Abos oder Datenverkauf benötigen
-- **Mitwirkende stärken** – laufende Entwicklung, Moderation und Outreach unterstützen
+- Compass nachhaltig betreiben: Server- und Infrastrukturkosten decken
+- Unabhängigkeit schützen: sicherstellen, dass wir niemals Werbung, Abos oder Datenverkauf benötigen
+- Mitwirkende stärken: laufende Entwicklung, Moderation und Outreach unterstützen
 
 ## Nicht-finanzielle Beiträge
 

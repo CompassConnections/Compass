@@ -9,7 +9,7 @@ import {cn} from 'web/lib/util/cn'
 
 /**
  * The template for a short markdown page that is read once, top to bottom: the bio guide, how to
- * support Compass, the financials, the member list. Title and intro on the left edge, one reading
+ * support Compass, the financials, the member list, how to report a vulnerability. Title and intro on the left edge, one reading
  * column, no rail (a handful of short sections does not need a table of contents).
  *
  * The other template is `DocPage`, for a document people jump into and link to by clause (terms,

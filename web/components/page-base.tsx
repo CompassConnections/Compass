@@ -28,6 +28,7 @@ import {Col} from 'web/components/layout/col'
 import {PrivateMessagesIcon} from 'web/components/messaging/messages-icon'
 import {BottomNavBar} from 'web/components/nav/bottom-nav-bar'
 import {InviteNavLabel} from 'web/components/nav/invite-nav-label'
+import {NewsNavLabel} from 'web/components/nav/news-nav-label'
 import {Item, NavGroups} from 'web/components/nav/sidebar-item'
 import {SiteFooter} from 'web/components/site-footer'
 import {SkipLink} from 'web/components/skip-link'
@@ -274,6 +275,7 @@ const News = {
   name: "What's new",
   href: '/news',
   icon: NewspaperIcon,
+  children: <NewsNavLabel />,
 }
 const Settings = {
   key: 'nav.settings',

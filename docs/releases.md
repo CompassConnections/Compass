@@ -137,8 +137,10 @@ across both stores.
 
 Every `CHANGELOG.md` entry must start with `## <version>` matching root `package.json` exactly — the
 awk in `scripts/release.sh` parses on that boundary, and a mismatch now means no release at all rather
-than a release with generated notes. See the header of `CHANGELOG.md` for the entry format, including
-the `<!--tech-->` marker that `/news` splits on.
+than a release with generated notes. See the header of `CHANGELOG.md` for the entry format (a bold title line,
+three to five highlights, then `<!--more-->` and `<!--tech-->`, which `/news`, Discord and Mastodon split
+on) and for the writing rules: the member-facing parts follow the copy rules and anti-patterns of
+[`ui-guidelines.md`](ui-guidelines.md) (no em dashes, no internals, no repository links, no filler).
 
 ### Promoting to production by hand
 

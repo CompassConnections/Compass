@@ -12,22 +12,92 @@ announced.
 
 Each entry:
 
-- Starts with `## <version>` (must match `package.json`'s `version` exactly) and ends at the next `## `
-  heading or a `---` separator line — `scripts/release.sh` parses on that boundary.
-- Has two parts, in order:
-  1. A **user-facing summary** — plain language, no internals. Shown by default on `/news`.
-  2. A **technical details** section — implementation-level notes. Collapsed behind a "Show technical
-     details" toggle on `/news`.
-- Separates those two parts with an HTML comment, `<!--tech-->`, alone on its own line. That exact marker
-  is what `web/pages/news.tsx` splits on. An entry without the marker (e.g. old releases before this
-  convention) just renders as-is on `/news`, with no expandable section — keep that in mind while
-  backfilling.
+- Starts with `## <version> — <date>` (the version must match `package.json`'s `version` exactly) and
+  ends at the next `## ` heading or a `---` separator line — `scripts/release.sh` parses on that
+  boundary. The heading itself is not part of the release body.
+- Has four parts, in order, separated by two HTML comments each alone on its own line. `/news` splits on
+  those exact markers (`web/lib/util/release-notes.ts`); Discord and Mastodon announce the first two
+  parts only.
+  1. A **title**: one bold line, `**Choose who sees each part of your profile**`. It names the release by
+     its main change, from the member's side, and is the headline of the release on `/news`. Sentence
+     case, no closing full stop, under about 60 characters.
+  2. **Highlights**: three to five bullets, each `- **Short name.** One or two sentences.` Only what a
+     member would notice without being told. These are what `/news` shows for a release.
+  3. `<!--more-->`, then **everything else a member can notice**, under `### Improvements`, `### Fixes`
+     and `### Trust & safety` (omit an empty one). Behind "All changes" on `/news`.
+  4. `<!--tech-->`, then the **technical details**: implementation notes for contributors, under their
+     own `###` headings, ending with the `**Full Changelog**` compare link. Behind "Technical details"
+     inside "All changes" on `/news`.
 - Ends with a **store release notes** block (see below) — the copy pasted into Play and App Store Connect
   when the build is promoted to production by hand.
 
-To edit an already-published release's notes to match this convention, use
-`gh release edit <tag> --notes-file <(sed ...)` or paste manually in the GitHub UI — `scripts/release.sh`
-only runs at tag-creation time, so it won't touch releases that already exist.
+A release without a title or markers still renders: no title line means the version is the heading, no
+`<!--more-->` means the whole summary shows, no `<!--tech-->` means no technical section.
+
+Template:
+
+```
+## <version> — <YYYY-MM-DD>
+
+**One line naming the main change**
+
+- **Short name.** What you can now do, in one or two sentences
+- **Short name.** ...
+
+<!--more-->
+
+### Improvements
+
+- ...
+
+### Fixes
+
+- ...
+
+<!--tech-->
+
+### Backend & API
+
+- ...
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/<previous>...<version>
+
+<!-- Store release notes ... (see below) -->
+```
+
+## Writing the member-facing parts
+
+The title, highlights and "All changes" are read by members, so they follow the copy rules of
+[`docs/ui-guidelines.md`](docs/ui-guidelines.md) (sections 5 and 7). The technical section is for
+contributors and may name files, tables and endpoints.
+
+- **Write what the member can now do or will notice**, in their words: "your profile", "the people you
+  trust", "messages". Not how it works: no server, client, API, endpoint, redaction, websocket, cache,
+  migration, recompute, table or file names.
+- **The test for each line: would a member notice this without being told?** If not, it belongs in the
+  technical section. Move it there; never delete it.
+- **Choose the highlights.** Three to five, best first. A release with one big change leads with it and
+  says the rest in "All changes". Twenty highlights is no highlights.
+- **No links to repository files** (`docs/…`, source files) above `<!--tech-->`: members cannot use them.
+  Links to pages of the site are fine, named by what they are ("open positions"), not by their path.
+- **No em dashes.** Use a full stop, a comma, a colon or parentheses.
+- **No emojis, no arrows (→), no ALL-CAPS labels, no middle-dot-joined strings.**
+- **No filler**: "seamless", "empower", "unlock", "actually", "real", "every", "now with", "enhanced",
+  "improved experience". If a line only says something got better, say what changed.
+- **Don't repeat the title in the first highlight** in slightly different words. The title names the
+  change; the highlights say what is in it.
+- **"Compatible" is not a label for people**: "people who fit you", "like-minded". The score keeps its
+  name where it is the thing being described.
+- **Sentence case** in the title and the headings. One line per bullet idea; no sub-bullets above
+  `<!--tech-->`.
+- **Images**: a highlight may carry one screenshot, `![What it shows](https://…)`, under its bullet. Use
+  an absolute URL (an image committed under `web/public/news/` and served from compassmeet.com), so it
+  shows on GitHub and `/news` alike. Discord and Mastodon drop images.
+
+To edit an already-published release's notes, use `gh release edit <tag> --notes-file <file>` with the
+entry's body (everything under the `##` heading) — `scripts/release.sh` only runs at tag-creation time,
+so it won't touch releases that already exist. Editing a release does not announce it again: the
+announcement workflows fire on `published` only.
 
 ## Store release notes
 
@@ -72,63 +142,51 @@ Enter or paste your release notes for fr-FR here
 
 ## 1.48.0 — 2026-11-15
 
-### New features
+**Choose who sees each part of your profile**
 
-- **You choose who sees each part of your profile.** Every field and section in the profile form has
-  its own audience: everyone, members, your circle, or only you. The profile-wide setting, now at the
-  top of the form, is the default for anything you haven't set individually. A hidden field is removed
-  on the server, so it is also left out of search filters and keyword search rather than merely not
-  drawn. Details in [docs/profile-visibility.md](docs/profile-visibility.md)
-- **Circles.** Add members one by one to the circle that can see what you keep for people you trust.
-  Someone you have already talked with can ask to be added; requests and additions arrive in-app, by
-  push and by email
-- **"View as"** in your own profile's menu previews what a visitor, a member or someone in your circle
-  sees, and a notice on your profile says who it is currently visible to
-- **Pause your profile** instead of deleting it. What used to be "disable" now lives in Settings, and
-  the delete-account dialog offers it as the gentler option
-- [/careers](https://www.compassmeet.com/careers): open positions, with an application form and a
-  list of what you have applied to
+- **An audience for each field.** Every field and section of your profile can be open to everyone, to
+  members, to your circle, or only to you. The setting at the top of the form is the default for the rest
+- **Circles.** Add the people you trust, one by one. Someone you have already talked with can ask to
+  join, and you hear about requests in the app, by push and by email
+- **View as.** The menu on your own profile shows it the way a visitor, a member or someone in your
+  circle sees it, and a notice on your profile says who can see it right now
+- **Pause instead of delete.** Step away without losing anything. Pausing lives in Settings, and the
+  delete-account dialog offers it first
+
+<!--more-->
 
 ### Improvements
 
-- The photo and video viewer swipes as a sliding strip: the next item follows your finger instead of
-  swapping in after the gesture
-- In the apps, a long press on an internal link no longer pops up its URL
-- On wide screens the profile details column scrolls with the page instead of inside its own box, and
-  the actions menu stays above the photos
-- Live updates come back by themselves after a long session: a tab in use reconnects and fetches what
-  it missed, and your own profile comment shows up as soon as you post it
-- The Help Center and the delete-account page are rewritten and reorganised, in English, French and
-  German
-- Online communities on a profile carry a caption, so the text reads as an answer rather than a stray
-  block of links
-- The block dialog closes once the block or unblock went through, and stays open to retry if it failed
-- Narrow pages are centred in the layout, and profile cards have a quieter hover
-- Members who voted on or wrote a proposal can now delete their account. Their ballots go with it;
-  the proposal stays, without an author
-- Saving your profile recomputes compatibility once rather than once per changed field
-- The feed carries whichever fields you made public; its separate visibility level is retired
-- The privacy policy and terms describe the new visibility model
+- Photos and videos swipe as a strip: the next one follows your finger
+- Live updates come back by themselves after a long session, and your own comment on a profile shows
+  up as soon as you post it
+- The Help Center and the delete-account page are rewritten, in English, French and German
+- On wide screens the profile details scroll with the page, and the actions menu stays above the photos
+- A field you hide is also left out of search filters and keyword search, so it cannot be found that way
+- Online communities on a profile carry a caption, so they read as an answer
+- The block dialog closes once it worked, and stays open so you can retry if it did not
+- Members who voted on or wrote a proposal can now delete their account. Their votes go with it; the
+  proposal stays, without an author
+- In the apps, a long press on a link no longer pops up its address
+- Narrow pages are centred, and profile cards have a quieter hover
+- [Open positions](https://www.compassmeet.com/careers), with an application form and a list of what you
+  have applied to
+- The privacy policy and terms describe who can see what
 
 ### Fixes
 
-- Removing or toggling a message reaction only affects your own, not everyone's on that emoji
-- A slow signed-out request could replace your own profile with the redacted version until reload
+- Removing a message reaction only removes yours, not everyone's on that emoji
+- Your own profile could briefly show as a signed-out visitor sees it, until you reloaded
 - Direct links to members-only profiles said endorsements were off
-- The data export no longer fails for an account without a profile, and includes every like and ship
-- A deleted member no longer lingers in other members' likes, ships and search alerts
-- Usernames containing `_` or `%` are matched exactly
+- The data export works for an account without a profile, and includes every like and ship
+- A deleted member no longer lingers in your likes, ships and search alerts
+- Usernames containing `_` or `%` are found exactly
 
 ### Trust & safety
 
-- Banned profiles are redacted by the server, not only by the browser
 - Banned and held accounts can no longer publish events, proposals or compatibility prompts
-- Only admins can un-hide a comment, so an author cannot reverse a removal by a moderator or by the
-  profile's owner
-- The referrer on an account is fixed after signup, so referral counts cannot be inflated
-- Event location links must be http(s), and sign-in redirects are validated before use
-- Error pages no longer leak database details, and the anonymous rate limit keys on the real client
-  address
+- Only moderators can bring back a hidden comment, so its author cannot undo a removal
+- Referral counts can no longer be inflated
 
 <!--tech-->
 
@@ -158,6 +216,11 @@ Enter or paste your release notes for fr-FR here
   proposals keep a null author. Ban events are no longer written to the non-existent `audit_events`
 - Staff checks for message and profile gates go through the shared `isStaff`; `messaging_status` is
   dropped from the first-message fields; the unused prompt answer-count RPC is removed
+- Banned profiles are redacted by the server, not only by the browser; event location links must be
+  http(s); sign-in redirects are validated before use; the anonymous rate limit keys on the real client
+  address. Only admins can un-hide a comment, and the referrer on an account is fixed after signup
+- The feed carries whichever fields are public; its separate visibility level is retired. Saving a
+  profile recomputes compatibility once rather than once per changed field
 - Reply-to on emails is hello@compassmeet.com; Gemini model list updated
 - API version 1.92.0 → 1.98.0
 
@@ -231,107 +294,102 @@ Enter or paste your release notes for fr-FR here
 
 ## 1.47.0 — 2026-11-02
 
-### New features
+**One overall compatibility score per pair**
 
-- **One overall compatibility score per pair.** It starts with the dealbreakers — who you're looking
-  for, connection type, monogamy, wanting children — and a pair that fails one gets no score at all.
-  Otherwise it blends weighted profile factors with the answers you've both given to the compatibility
-  questions, which stay the heaviest row. A block at the top of every profile opens the breakdown:
-  each factor with its weight, value and likely range, the rows still unknown because a field is
-  blank, and the dealbreaker when there is one. Pairs with no shared answers are scored on their
-  profiles alone, so every gender-compatible pair has a number
-- **Every score now shows its likely range**, not a bare percentage. Three shared answers and eighty
-  both used to read "72%"; the badge now draws the range as a whisker, with the estimate as a dot and
-  the count of shared answers in the tooltip
-- **Compatibility is the default order** of the people grid, ranked by the low end of each pair's
-  range so fuller profiles win ties. [/compatibility-score](https://www.compassmeet.com/compatibility-score)
-  walks through every factor, its weight, the aggregation, the evidence we lean on (including what
-  each study did not measure) and what is deliberately left out — in English, French and German
-- **A minimum-compatibility filter**, "at least 50 to 90%", in the Advanced group. It is saved with
-  your search, so an alert fires on new members above your bar instead of on everyone who clears the
-  dealbreakers
-- **Saved searches can be edited in place.** The pencil in a saved search's row loads it into the
-  filters column, "Get notified" becomes "Update search", and saving writes over the same search — so
-  its alert history survives. Deleting one asks for confirmation first. The Get notified button has
-  moved from the search bar into the filters column, with its label
-- **Proposals can be edited** by their author while voting is open. An "(edited)" marker opens the
-  full version history, so nobody votes on text that changed under them without knowing
-- **"Is typing" in 1-on-1 conversations**, and the browser tab title carries your unread count so a
-  background tab tells you when something arrived
-- **Block or unblock straight from a conversation's header.** The inbox gains Blocked, Banned and
-  Deleted accounts views so those threads stay out of your main list, and the thread menu drops mute
-  and report when the other side is gone
-- **The other person's profile beside the chat** on wide screens, so you can read what they wrote
-  without leaving the conversation
-- **A site footer** with link columns, socials and the language picker. FAQ, Organization and Contact
-  move there from the sidebar, which now has three bands: People, Messages, Notifications and Invite
-  pinned under your profile chip; Vote, What's New, Blog and About in the middle; Settings, Help and
-  the app links at the foot. On desktop the sidebar collapses to a single column with one click,
-  remembered per browser
-- **Online communities** on profiles: a free-text field for where you gather online besides Compass —
-  forums, group chats, servers, newsletters. Shown under Links and keyword-searchable
-- **Donation badges** for the members who help keep Compass free and independent
-- **A short video from Martin** asking long-time members to bring a few people in, shown at the
-  moments a member is most likely to share
-- **Sign-in buttons remember your last method** with a "Last used" badge, so you don't have to guess
-  which of three providers you used
-- [/values](https://www.compassmeet.com/values): the platform's values gathered from the about page,
-  FAQ, constitution and terms, ending with the rules we strongly enforce
+- **Dealbreakers, then the details.** The score checks who you're looking for, connection type,
+  monogamy and wanting children first, and a pair that fails one gets no score. Otherwise it blends
+  profile factors with the answers you have both given, which weigh the most
+- **A range, not a bare percentage.** Three shared answers and eighty no longer both read "72%". The badge
+  shows the likely range, and the block at the top of a profile opens the breakdown, factor by factor
+- **People who fit you come first.** The people grid is ordered by score by default, and a new filter
+  keeps only people above a minimum you pick, from 50 to 90%. Saved with your search, it sets the bar
+  for your alerts too
+- **First messages are reviewed before they reach anyone.** An opener needs your own profile written
+  first and at least 200 characters, and an automatic check reads both profiles and refuses a generic one
+- **Typing, blocking and the profile beside the chat.** See when the other person is typing, block or
+  unblock from the conversation's header, and on wide screens read their profile without leaving
+
+<!--more-->
 
 ### Improvements
 
-- Compatibility questions now come in the order the community marked important, on the prompts page
-  and in the answer dialog (random and newest stay available). "Keep answering" after onboarding no
-  longer replays the core questions you just answered. The answer matrix column is now "Accept from
-  them", with a tooltip saying what the ticks do to the score, and comparing answers uses a larger,
-  clearer modal
-- Search: a **Load more** button replaces infinite scroll by default ("Load more as I scroll" is an
-  option under Display). The end of the list says so and suggests which filters to relax; a very
-  narrow search radius gets a warning. The "People" heading above the grid is gone
+- The breakdown lists each factor with its weight, value and likely range, the ones still unknown
+  because a field is blank, and the dealbreaker when there is one
+- Pairs with no shared answers are scored on their profiles alone, so any two people whose genders fit
+  each other get a number
+- When sorting by score, people are ranked by the low end of their range, so fuller profiles win ties
+- The [compatibility score page](https://www.compassmeet.com/compatibility-score) walks through each
+  factor, its weight, how they add up, the studies behind them (including what each one did not
+  measure) and what is left out on purpose, in English, French and German
+- Saved searches can be edited in place: the pencil in a saved search's row loads it into the filters,
+  "Get notified" becomes "Update search", and saving keeps its alert history. Deleting one asks first
+- The Get notified button moves from the search bar into the filters column, with its label
+- The author of a proposal can edit it while voting is open. An "(edited)" marker opens every earlier
+  version, so nobody votes on text that changed without knowing
+- The browser tab title shows your unread count, so a background tab tells you when something arrived
+- The inbox has Blocked, Banned and Deleted accounts views, so those threads stay out of your main
+  list, and the thread menu drops mute and report when the other person is gone
+- A site footer with links, socials and the language picker. FAQ, Organization and Contact move there
+  from the sidebar
+- The sidebar has three groups: People, Messages, Notifications and Invite under your profile; Vote,
+  What's New, Blog and About in the middle; Settings, Help and the app links at the bottom. On desktop
+  it folds to a single column in one click, and your browser remembers it
+- Online communities on profiles: where you gather online besides Compass (forums, group chats,
+  servers, newsletters). Shown under Links and found by keyword search
+- Donation badges for the members who help keep Compass free and independent
+- A short video from Martin asking long-time members to bring a few people in, shown at the moments a
+  member is most likely to share
+- The sign-in buttons mark your last method "Last used", so you don't have to guess which of three
+  you used
+- A [values page](https://www.compassmeet.com/values) gathers the platform's values from the about page,
+  FAQ, constitution and terms, ending with the rules we strongly enforce
+- Compatibility questions come in the order the community marked important, on the prompts page and
+  in the answer dialog (random and newest stay available)
+- "Keep answering" after onboarding no longer replays the core questions you just answered
+- The answer column is now "Accept from them", with a tooltip saying what the ticks do to the score,
+  and comparing answers opens a larger, clearer window
+- Search shows a Load more button instead of loading as you scroll ("Load more as I scroll" is an
+  option under Display). The end of the list says so and suggests which filters to relax, and a very
+  small search radius gets a warning. The "People" heading above the grid is gone
 - Two-way search no longer reads a blank "interested in" as "anyone": a profile with no stated
-  preference now only passes a searcher of the opposite sex
-- The profile top bar is sticky and slides away while you scroll down, like the bottom nav on mobile,
-  which now hides on scroll too
-- New-message emails in an ongoing conversation no longer re-introduce the sender as if it were an
-  opener. The welcome and unfinished-signup emails are plain letters, and the welcome skips "confirm
-  your email" when Google or Apple already verified the address
-- Home page: a "Community facts" block replaces the "Looking for" chart, social proof counts members
-  rather than conversations, milestones land every 100 profiles, and the spotlight holds up to 100
-- The consent banner has a visible "No thanks" instead of a hidden "Other options"
-- The financials page formats its numbers for your locale
-- Location search copes with "City, Region" instead of returning nothing
-- A page no longer crashes in browsers that block site storage (cookies off, some embedded webviews)
-- The proposal page highlights your own vote without you having to write an argument first
-- Chat input and bio text sizes are standardised, which also stops iOS Safari zooming into the
-  composer
-- The primary colour ramp meets WCAG AA for text contrast
-- Android now requires Android 7.0 or later
+  preference only shows up for searchers of the opposite sex
+- The bar at the top of a profile stays in place and slides away while you scroll down. On phones the
+  bottom bar hides as you scroll too
+- New-message emails in an ongoing conversation no longer introduce the sender as if it were a first
+  message
+- The welcome and unfinished-signup emails are plain letters, and the welcome skips "confirm your
+  email" when Google or Apple already confirmed the address
+- Home page: a "Community facts" block replaces the "Looking for" chart, the member count shows members
+  rather than conversations, milestones come every 100 profiles, and the spotlight holds up to 100
+- The cookie banner has a visible "No thanks" instead of a hidden "Other options"
+- The financials page writes its numbers the way your language does
+- Location search understands "City, Region" instead of finding nothing
+- Pages no longer crash in browsers that block site storage (cookies off, some in-app browsers)
+- The proposal page shows your own vote without asking you to write an argument first
+- Text in the chat box and in bios is one size, which also stops iPhones zooming in on the chat box
+- Text in the main colour has enough contrast to read comfortably
+- In the iPhone app, a new message no longer pops up a notice inside the app; the unread badge shows it
+- The Android app needs Android 7.0 or later
 - 1,100+ members, and the counters say so
 
 ### Trust & safety
 
-- **First messages are reviewed before they reach anyone.** You need your own profile written first;
-  an opener must be at least 200 characters; an opener copied from one you already sent puts the
-  account on hold; and a model reads both profiles in full and refuses a generic one. A refusal shows
-  under the bubble: the check is new and in testing, the message can be edited and resent, and a
-  decision that seems unfair can be reported. Staff are exempt, replies are never checked, and group
-  conversations skip the opener rules. Details in [docs/first-messages.md](docs/first-messages.md)
-- **The auto-hold on new conversations trips earlier.** Beside the daily cap, three new conversations
-  within twenty minutes now puts the account on the same automatic hold, and one conversation can be
-  started with at most ten people
-- **Confirmed-abuse bans now remember the network.** Banning an account for confirmed abuse records
-  its signup IP (for 90 days) and device; a later signup from the same device is locked out, from the
-  same IP gets the "under review" hold with a report naming the earlier account. Shared VPN exits are
-  never recorded
-- **A security pass closed a long list of holes**, none of which we have any sign were used: ballots,
-  anonymous proposal authors, who starred whom, the like graph, saved searches, compatibility answers
-  and profile comments were all readable in bulk with the public key; the photo bucket could be
-  listed folder by folder; most phone photos kept their GPS metadata; an avatar could point at a
-  server that logged viewers' IP addresses; a push subscription could be redirected to another
-  member; a blocked member could still like, star or declare interest in the person who blocked
-  them; disabled and blocked profiles were only hidden in the browser; event attendee lists were
-  public; messages could be rewritten after leaving a chat or being blocked; and the contact form
-  trusted a client-supplied sender. All fixed; the technical notes have the full list
+- A refused first message shows why under the bubble. The check is new and still being tested: you
+  can edit and resend, and report a decision that seems unfair. Staff are exempt, replies are never
+  checked, and group conversations skip these rules
+- Sending an opener copied from one you already sent puts the account on hold
+- New conversations: besides the daily limit, starting three within twenty minutes puts the account on
+  the same automatic hold, and one conversation can include at most ten people
+- An account banned for confirmed abuse is remembered by its device and signup network (for 90 days).
+  A later signup from the same device is locked out; one from the same network is held for review.
+  Shared VPN addresses are never recorded
+- A security review closed a long list of holes, with no sign any were used. Among them: votes, who
+  wrote anonymous proposals, likes, stars, saved searches, answers and profile comments could be read in
+  bulk; photo folders could be listed; most phone photos kept their location; a profile picture could
+  point to a site that recorded who viewed it; push notifications could be redirected to another member;
+  a blocked member could still like, star or show interest in the person who blocked them; disabled and
+  blocked profiles were hidden only on screen; event guest lists were public; messages could be changed
+  after leaving a chat or being blocked; and the contact form trusted the sender it was given
 
 <!--tech-->
 
@@ -410,6 +468,13 @@ Enter or paste your release notes for fr-FR here
 - `get-member-value-ranking`: a member's contribution score from messaging patterns, profile
   completeness, community interactions and referrals, documented with the weights
 - Two-way gender clause: a blank preference passes only the opposite sex of the searcher
+- First-message rules and enforcement are described in `docs/first-messages.md`
+- The security pass, as first announced: ballots, anonymous proposal authors, who starred whom, the
+  like graph, saved searches, compatibility answers and profile comments were all readable in bulk
+  with the public key; the photo bucket could be listed folder by folder; most phone photos kept their
+  GPS metadata; an avatar could point at a server that logged viewers' IP addresses; a push
+  subscription could be redirected to another member; disabled and blocked profiles were only hidden
+  in the browser. None shows any sign of having been used
 - API version 1.80.0 → 1.92.0
 
 ### Web
@@ -440,6 +505,8 @@ Enter or paste your release notes for fr-FR here
 - The three localStorage readers (theme, font, …) guard against `SecurityError`
 - Admins see a "Private info" button in the profile options modal (signup IP, device, email)
 - Unprefixed Tailwind class tie-breaking follows stylesheet order; `HERO_SPLIT_BELOW_REM` retuned
+- The primary colour ramp meets WCAG AA for text contrast
+- Chat input and bio text sizes are standardised, which stops iOS Safari zooming into the composer
 - fr/de translations for all of the above (255 lines each)
 
 ### Android & iOS
@@ -492,19 +559,23 @@ Enter or paste your release notes for fr-FR here
 
 ## 1.46.0 — 2026-09-24
 
+**See when your profile is hidden from search, and why**
+
+- **A notice at the top of your profile.** If search leaves your profile out, the notice says so and
+  what to add. It follows the rule search applies; before, it warned from 250 characters, well past
+  where search stopped hiding anyone
+- **A simpler rule.** A headline or a bio of 100 characters is what it takes to show up, unless the
+  person searching chooses to include incomplete profiles. A job or interests no longer stand in for
+  saying something about yourself
+
+<!--more-->
+
 ### Improvements
 
-- **Your profile now tells you when it's hidden from search, and why.** A profile with no headline
-  and a bio under 100 characters is left out of search results by default (unless the searcher
-  includes incomplete profiles). The notice now sits at the top of your profile and matches the rule
-  search actually applies — before, it warned from 250 characters, well past where search stopped
-  hiding anyone
-- The rule itself is simpler: a headline or a 100-character bio is what counts. Listing a job or
-  interests no longer stands in for saying anything about yourself
-- The app asks for a store review when you leave a conversation someone has replied in, rather than
-  on the inbox list, where the next tap usually cancelled it before it appeared. Still at most three
-  times a year, and never in your first sessions
-- 900+ members, and the counters now say so
+- The app asks for a store review when you leave a conversation someone has replied in, rather than on
+  the inbox, where your next tap usually cancelled it before it appeared. Still at most three times a
+  year, and never in your first sessions
+- 900+ members, and the counters say so
 
 <!--tech-->
 
@@ -556,48 +627,49 @@ Enter or paste your release notes for fr-FR here
 
 ## 1.45.0 — 2026-09-11
 
-### New features
+**Compatibility questions, rewritten from scratch**
 
-- **The compatibility questions are rebuilt from scratch.** The inherited OKCupid corpus is gone,
-  replaced by a curated set of about 300 written for this — and they now arrive in a deliberate
-  order: films and sleep schedules first, addiction history and anger last, so nobody is asked for an
-  admission before they have any reason to give one
-- Every question is filed under a domain — kids & family, money, work, politics, religion, sex &
-  intimacy, health, and the rest — and **you can filter a profile's answers by one**. "What does this
-  person think about money" over a hundred answers is now one tap rather than a scroll
-- **You read someone's answer once you've answered the question yourself.** Until then the row shows
-  the question and a way to answer it
-- **A redesigned answer screen**: your own answer and what you'd accept sit side by side in two
-  aligned columns, and importance is a scale that fills as you hover, so you can see what a click
-  means before making it
-- Finishing the core questions now says so, and offers to keep going, instead of quietly closing
-- **A referral leaderboard** at [/leaderboard](https://www.compassmeet.com/leaderboard): who has
-  personally brought the most people to Compass, with your own row always on the page — highlighted
-  where you rank, or pinned to the bottom if you're further down
+- **About 300 new questions.** The set inherited from OKCupid is gone, replaced by questions written
+  for Compass. They come lightest first: films and sleep schedules early, addiction history and anger
+  last, so nobody is asked for an admission before they have any reason to give one
+- **Filter answers by topic.** Each question sits under a topic (kids and family, money, work,
+  politics, religion, sex and intimacy, health, and more). What someone thinks about money, out of a
+  hundred answers, is one tap away
+- **Answer first, then read.** You see someone's answer once you have answered that question yourself.
+  Until then the row shows the question and a way to answer it
+- **A clearer answer screen.** Your own answer and what you'd accept sit side by side, and importance
+  is a scale that fills as you hover, so you see what a click means before you make it
+- **A referral leaderboard.** The [leaderboard](https://www.compassmeet.com/leaderboard) shows who has
+  brought the most people to Compass. Your own row is always on the page: highlighted where you rank,
+  or pinned to the bottom if you are further down
+
+<!--more-->
 
 ### Improvements
 
-- Rarer interests, causes and jobs no longer vanish from a profile. Anything outside the most-used
-  slice — including an option someone had just created — was being dropped from the page entirely
-- Emails now show a member's initial where they have no photo, instead of a blank silhouette sitting
-  next to the members who do
-- You can start ten new conversations a day before the anti-spam limit trips, up from five — it was
+- Finishing the core questions says so and offers to keep going, instead of closing without a word
+- Community importance takes less room on a question, so it no longer wraps onto two lines on a phone
+- Rarer interests, causes and jobs stay on a profile. Anything outside the most used ones, including an
+  option someone had just created, was left off the page
+- Emails show a member's initial where they have no photo, instead of a blank silhouette next to the
+  members who do
+- You can start ten new conversations a day before the anti-spam limit stops you, up from five. It was
   catching people who were simply busy
-- The FAQ covers the iPhone app rather than the PWA workaround it replaced, and the platforms answer
-  now names both stores and the minimum OS versions
-- "Pause AI / Tech Skeptic" is just "Pause AI" — the two aren't the same position
-- Clearer contrast on profile notes
+- The FAQ covers the iPhone app instead of the add-to-home-screen workaround it replaced, and the
+  platforms answer names both stores and the oldest phone software they support
+- "Pause AI / Tech Skeptic" is now "Pause AI": the two are not the same position
+- Profile notes are easier to read, with clearer contrast
 
 ### Trust & safety
 
-- **An account on hold can still browse.** A provisional hold is not a verdict — nobody has looked at
-  it yet, and most turn out to be genuine — so it now takes away only what can hurt other people.
-  Every attempt to write says plainly that it's automatic, that a person will review it within a day,
-  and that nothing already written has been lost
-- Signups arriving through a commercial VPN network are held for that review. In the September 2026
-  audit those networks carried 12 of the 13 confirmed-abuse accounts; it is a signal, never proof, so
-  it buys a hold and a moderator's attention rather than a ban. Apple's Hide My Email is exempt —
-  that's privacy plumbing, the opposite of a fraud signal
+- An account on hold can still browse. A hold is automatic and not a verdict: nobody has looked at it
+  yet, and most turn out to be genuine, so it only takes away what can hurt other people. A short notice
+  sits above the people grid, and trying to write says that the hold is automatic, that a person will
+  review it within a day, and that nothing already written is lost
+- Signups through a commercial VPN are held for that review. In the September 2026 audit those
+  networks carried 12 of the 13 confirmed-abuse accounts. It is a signal, never proof, so it brings a
+  hold and a moderator's attention rather than a ban. Apple's Hide My Email is exempt: it protects
+  privacy and is no sign of fraud
 
 <!--tech-->
 
@@ -699,79 +771,78 @@ Enter or paste your release notes for fr-FR here
 
 ## 1.44.0 — 2026-09-08
 
-> Version numbers converge here: web, Android and iOS now share one number (see
-> [`docs/releases.md`](docs/releases.md)). The jump from `1.15.0` is the one-off cost of bringing the
-> root up to the mobile shells — nothing was released as `1.16.0`–`1.43.0`.
+**Compass arrives on iPhone and iPad**
 
-### New features
+- **Download page.** One page sends each device to the right store, with a QR code for anyone reading
+  on a laptop. The iOS app sits alongside Android and the web
+- **Two-way search.** Results only include people who would also be open to you, on gender, age,
+  distance, connection type and wanting kids. Anything someone left blank still passes. It is on by
+  default, and you can turn it off any time
+- **How far is too far.** Say it once, in "Who I'm looking for", and you are left out of searches
+  beyond that distance, instead of setting a radius on each search. No limit is the default
+- **Interests, causes and work you can find.** "Gaming", "gaming" and "GAMING" are one option now, and
+  the picker shows the most-used options and an existing match before offering to create a new one
+- **Safety guide.** A full page on meeting people safely, in English, French and German, linked from
+  help, onboarding and your messages
 
-- **Compass is on iPhone and iPad.** The iOS app is live on the App Store, alongside Android and the
-  web. A new download page gives every device the right store — with a QR code for anyone reading on a
-  laptop
-- **Two-way search**: results now only include people who would also be open to you, matching on gender,
-  age, distance, connection type and kid desire. Anything someone left blank still passes — silence
-  isn't a rejection. On by default, and you can turn it off any time
-- Say how far away is too far, once, in "Who I'm looking for" — and be left out of searches beyond that
-  instead of turning a radius dial on every search. No limit is the default
-- The kid-desire filter is now a band across the five answers rather than a single value that quietly
-  swept in everything above or below it
-- Filter by country
-- Interests, causes and work are searchable and no longer duplicated: "Gaming", "gaming" and "GAMING"
-  were three separate options, and typing "computer programming" found nothing. Search now ranks over
-  names, translations and former names, the picker leads with the most-used options, and it shows you an
-  existing option before offering to create a new one
-- **Your referral constellation**: a star map of who joined through your link, and who joined through
-  them
-- **Blog**: posts on Compass, with a listing and individual post pages
-- **Safety guide**: a full page on meeting people safely, in English, French and German, linked from
-  help, onboarding and the messages view
-- Search your conversations, and search members by name or username when starting a new message
-- A redesigned share panel with ready-made messages and LinkedIn and X support
-- Separate consent for being featured on Compass's own social media, nested under the existing spotlight
-  toggle — and worded honestly about what withdrawing it can and can't undo
-- Start signing up and never finish, and you now get one email about it, with a page to delete the
-  leftover login yourself
-- Fill your profile from a Setup Sheet link, alongside the existing Notion and Firefly imports
-- Admins now carry a visible badge
+<!--more-->
 
 ### Improvements
 
+- Search for interests, causes and work looks at names, translations and former names, so typing
+  "computer programming" finds it
+- The kid-desire filter is a band across the five answers, rather than a single value that quietly
+  included everything above or below it
+- Filter by country
+- Your referral constellation: a star map of who joined through your link, and who joined through them
+- A blog, with a list of posts and a page for each one
+- Search your conversations, and search members by name or username when starting a new message
+- A redesigned share panel with ready-made messages, and support for LinkedIn and X
+- Separate consent for being featured on Compass's own social media, under the spotlight setting, with
+  an honest note on what withdrawing it can and cannot undo
+- If you start signing up and never finish, you get one email about it, with a page to delete the
+  leftover login yourself
+- Fill your profile from a Setup Sheet link, alongside the Notion and Firefly imports
+- Admins carry a visible badge
 - Search returns up to 500 profiles instead of 100
 - Signing in is steadier: Google always offers the account chooser, cancelling a social sign-in no longer
-  looks like an error, and failures say what to actually do
-- Photos imported with your profile are rehosted on Compass instead of hotlinked, and the first one can
-  become your profile picture
-- The referral constellation loads its faces through the image optimiser — a star used to pull the full
-  ~1 MB original to draw a face a few dozen pixels across
-- Compass may ask you to rate it in the App Store or Play Store — at sensible moments, rarely, and
-  capped for good
-- Redesigned emails on one shared template, with dark-mode rendering fixed across mail clients
-- Clearer onboarding copy and button labels; shorter share and welcome emails
-- US locations read consistently as "USA" everywhere — search, storage and display
-- Better mobile keyboard and scroll behaviour: the view no longer jumps around the on-screen keyboard,
-  the chat composer and editor stop stealing drags, and the iOS bottom bar sits where it should
-- Home page spotlights are now a carousel and show six members
-- Proposal pages get proper link previews and search metadata
-- Upload failures explain what went wrong instead of failing silently
+  looks like an error, and failures say what to do
+- Photos imported with your profile are stored on Compass instead of linked from elsewhere, and the first
+  one can become your profile picture
+- The referral constellation loads faster: each face is a small image, not the full photo of about 1 MB
+- Compass may ask you to rate it in the App Store or Play Store, at sensible moments, rarely, and never
+  past a fixed limit
+- Emails are redesigned on one shared look, and display correctly in dark mode across mail apps
+- Clearer onboarding text and button labels, and shorter share and welcome emails
+- US locations read "USA" everywhere: in search, on profiles and in what is saved
+- On phones, the view no longer jumps around the on-screen keyboard, the chat box and editor stop
+  catching your scrolls, and the iOS bottom bar sits where it should
+- Spotlights on the home page are a carousel of six members
+- Proposal pages show a proper preview when shared, and are described properly for search engines
+- A failed upload says what went wrong instead of failing silently
 - The delete-account survey is down to six options
-- Admins can message members who have direct messages turned off
-- Profile write-up import reports backend errors instead of a generic failure
+- Admins can message members who have turned off direct messages
+- Importing your profile from a write-up says what went wrong instead of showing a generic failure
+- Web, Android and iOS now share one version number, which is why this release jumps from 1.15.0 to
+  1.44.0. There were no releases in between
 
 ### Trust & safety
 
-- Members-only profiles were reaching logged-out visitors in full — the page showed a placeholder while
-  the row itself travelled to the browser. Redaction now happens in the database function every browser
-  can reach, not in the component
-- Uploads are confined to per-user storage paths, enforced by the storage rules rather than by the
-  client picking a folder
-- Links you paste for profile import are fetched through a hardened fetcher with scheme, redirect and
-  size limits
-- The admin badge can't be forged, and staff names and usernames can't be impersonated
-- Outreach emails skip members who only just signed up
-- Logins that never became accounts are now tracked and swept, after one notice
-- iOS ships a privacy manifest, with tracking compliance checked in CI
+- Members-only profiles were reaching signed-out visitors in full. They are now kept from them
+- Each member's uploads go to their own folder, and nobody else can upload into it
+- Links you paste to import a profile are fetched with limits on the kind of link, redirects and size
+- The admin badge cannot be faked, and staff names and usernames cannot be impersonated
+- Members who have only just signed up are not sent outreach emails
+- Logins that never became accounts are removed, after one notice
+- The iPhone app declares the data it uses, as Apple requires
 
 <!--tech-->
+
+### Versioning
+
+> Version numbers converge here: web, Android and iOS now share one number (see
+> [`docs/releases.md`](docs/releases.md)). The jump from `1.15.0` is the one-off cost of bringing the
+> root up to the mobile shells — nothing was released as `1.16.0`–`1.43.0`.
 
 ### Database
 
@@ -783,6 +854,9 @@ Enter or paste your release notes for fr-FR here
 - `get_profile_by_user_id()` redacts `visibility = 'member'` rows for `anon` down to
   `user_id`/`visibility`/`disabled`; the two client reads that legitimately need the whole row moved to
   the authenticated `get-profile` endpoint
+- Members-only profiles were reaching logged-out visitors in full — the page showed a placeholder while
+  the row itself travelled to the browser. Redaction now happens in the database function every browser
+  can reach, not in the component
 - Options gained a canonical identity: `UNIQUE (lower(name))` replaces the misnamed `idx_*_name_ci`
   indexes, per-table `*_aliases` records the names that lose a merge, `usage_count` breaks ranking ties,
   and an `AFTER UPDATE OF name` trigger rebuilds holders' `search_text` on rename
@@ -807,9 +881,14 @@ Enter or paste your release notes for fr-FR here
   `JSONContent`), `rehostExternalImages` with username-based foldering, and an `error` field on cached
   results
 - `safeFetch` (`backend/api/src/helpers/safe-fetch.ts`) for user-supplied URLs; documented alongside
+- Links pasted for profile import are fetched through a hardened fetcher with scheme, redirect and size
+  limits
+- Uploads are confined to per-user storage paths, enforced by the storage rules rather than by the
+  client picking a folder
 - `normalizeCountry` applied across search, DB writes and display, with `UNITED_STATES` centralised in
   the GeoDB module
 - `OUTREACH_MIN_DAYS_SINCE_SIGNUP` shared by the `city-number` and `empty-room` jobs
+- Logins that never became accounts are tracked and swept, after one notice
 - Discord hooks on new releases and new proposals; report descriptions included in report notifications
 - API version 1.66.0 → 1.77.0
 
@@ -820,6 +899,8 @@ Enter or paste your release notes for fr-FR here
 - `optimizedImageUrl` addresses the Next image optimiser by hand for surfaces that must build a URL
   themselves (SVG `<image href>` in the constellation); media viewer switched to plain `<img>` where
   `next/image` blocked external hosts
+- The referral constellation loads its faces through the image optimiser — a star used to pull the full
+  ~1 MB original to draw a face a few dozen pixels across
 - Webview image loader (`next.config.ts`) routes app-build images through the deployed web app so static
   export keeps optimisation
 - Visual-viewport keyboard handling extended across components; `overscroll-behavior` containment in the
@@ -831,6 +912,8 @@ Enter or paste your release notes for fr-FR here
 - Compatibility answers fetch in one consolidated request with an explicit refresh
 - Locale and consent persist in `localStorage` for WKWebView; diagnostics generalised from Android-only
   to `NativeApp` with per-platform labels
+- Profile write-up import reports backend errors instead of a generic failure; proposal pages get link
+  previews and search metadata
 
 ### iOS
 
@@ -843,6 +926,7 @@ Enter or paste your release notes for fr-FR here
   `cap sync`; WebView debugging off by default for App Store builds
 - Privacy manifest plus `verify_ios_privacy.sh`; App Review replies documented in
   `docs/app-review-reply.md`
+- iOS ships a privacy manifest, with tracking compliance checked in CI
 - `MARKETING_VERSION` 1.44.0, `CURRENT_PROJECT_VERSION` 20
 
 ### Android
@@ -894,52 +978,59 @@ Enter or paste your release notes for fr-FR here
 
 ## 1.15.0 — 2026-08-17
 
-### New features
+**Proposals become discussions**
 
-- Testimonials: share your experience of Compass with a rating and a short write-up, browse everyone
+- **Arguments for and against.** Comment for or against a proposal, reply to others and edit your
+  comment (its history is kept). You hear when someone responds, and the strongest arguments on each
+  side show at the top
+- **Testimonials.** Share your experience of Compass with a rating and a short write-up, read everyone
   else's, and leave one on your way out if you delete your account
-- Proposals are now discussions — comment for or against, reply to others, edit your comment (with its
-  history kept), and get notified when someone responds. The strongest arguments on each side surface at
-  the top
-- Spotlight: the home page now features real members who opted in. Turn it on or off any time in settings
-- Search alerts: bookmark a search, get an email the moment a new member matches, and open the alert on
-  its own page to see who's new
-- Referrals page showing who joined through your link
-- Fill your profile from an existing write-up: paste a Notion page or Firefly profile link and Compass
-  drafts your answers from it
-- Reorder your profile photos by dragging them or with arrow buttons, and duplicates of your profile
-  picture are now prevented
-- Footnotes in profiles and posts, with tooltip previews and smooth scrolling between marker and note
-- Choose how the profile grid looks — masonry or uniform cards — from a new display-options button in the
-  search toolbar
-- Copy any chat message as plain text
-- Choose whether your profile is public or members-only right in the sign-up form, and control separately
-  whether it appears in Compass's public feeds
-- Analytics are now opt-in: a consent banner on first visit and a toggle in settings
+- **Spotlight.** The home page features members who chose to be shown. Turn it on or off any time in
+  settings
+- **Search alerts.** Bookmark a search and get an email as soon as a new member matches it. Each alert
+  has its own page showing who is new
+- **Fill your profile from a write-up.** Paste a Notion page or Firefly profile link and Compass drafts
+  your answers from it
+
+<!--more-->
 
 ### Improvements
 
-- Pressing Enter in a message now starts a new paragraph instead of sending — use the send button (or
-  Ctrl/Cmd+Enter). Same behavior on desktop and mobile, so half-written messages don't fly off
-- Profiles now store a birth date, so your age stays correct instead of going stale
+- A referrals page showing who joined through your link
+- Reorder your profile photos by dragging them or with arrow buttons. Your profile picture can no
+  longer be added twice
+- Footnotes in profiles and posts, with a preview on hover and smooth scrolling between the marker and
+  the note
+- Choose how the profile grid looks (masonry or uniform cards) from the display options button in the
+  search toolbar
+- Copy any chat message as plain text
+- Choose whether your profile is public or members-only in the sign-up form, and separately whether it
+  appears in Compass's public feeds
+- Analytics are opt-in: a consent banner on your first visit, and a setting to change it later
+- Pressing Enter in a message starts a new paragraph instead of sending. Use the send button (or
+  Ctrl/Cmd+Enter). It works the same on desktop and mobile, so half-written messages don't go out
+- Profiles store a birth date, so your age stays correct instead of going out of date
 - Conversations show when someone has left, instead of looking like an active chat with nobody in it
 - Pasting formatted text (from Markdown or another document) keeps its structure instead of collapsing
   into one block
-- Saved searches are easier to reuse: cleaner rows, and applying one restores both its filters and its
-  location
+- Saved searches have cleaner rows, and applying one restores both its filters and its location
 - Vote buttons show which way you voted, with much better contrast and screen-reader support
-- Redesigned the link preview card for profiles shared on social media
-- Profile previews no longer repeat bio scaffolding like "About me" headings and status notes
-- Privacy policy and terms of service are now available in French and German
-- Reorganized profile sections: height moved to demographics, age and location swapped
-- Clearer onboarding and compatibility copy, shorter share and welcome emails, and better username
+- A redesigned preview card for profiles shared on social media
+- Profile previews no longer repeat bio headings like "About me" or status notes
+- The privacy policy and terms of service are available in French and German
+- Height moved to demographics, and age and location swapped places on profiles
+- Clearer onboarding and compatibility text, shorter share and welcome emails, and better username
   suggestions from your email
 - Distances in miles are rounded, and US locations read more naturally
-- Emails now mention how many members are near you
-- Fixed a dropdown that closed before you could pick an option, a large gap under the Android header, and
-  chat jumping when scrolling to the newest message
-- Faster proposal pages and profile loading — fewer redundant lookups behind the scenes
-- Removed the Reddit link from the social page (account suspended)
+- Emails mention how many members are near you
+- Proposal pages and profiles load faster
+- The social page no longer links to Reddit, where the Compass account was suspended
+
+### Fixes
+
+- A dropdown closed before you could pick an option
+- A large gap showed under the header on Android
+- Chat jumped when scrolling to the newest message
 
 <!--tech-->
 
@@ -964,6 +1055,7 @@ Enter or paste your release notes for fr-FR here
   banned and disabled members excluded from the queue
 - New-member profiles announced on Discord via `newMemberDiscordMessage`, with referrer attribution
 - Batched creator lookups on vote pages and deduplicated concurrent `useProfileByUserId` requests
+  (faster proposal pages and profile loading — fewer redundant lookups behind the scenes)
 - API version 1.57.1 → 1.66.0
 
 ### Web
@@ -998,43 +1090,45 @@ Enter or paste your release notes for fr-FR here
 
 ## 1.14.0 — 2026-08-02
 
-### New features
+**A new look for home, profiles and settings**
 
-- Referral links are now editable — pick your own link, and the share button and QR code update with it
-- Redesigned settings: theme, font and language pickers, plus clearer account and privacy controls
-- Added exercise habits to profiles, with a matching filter
-- Profile form now has a section index — sticky on desktop, a collapsible bar on mobile
-- Long-press a profile card on touch devices to reveal its actions
-- Links you type in bios, comments and messages are detected automatically, and stay correct when edited
-- Emoji reactions on messages can now be toggled off
-- When no profiles match, the search page shows a summary of the filters you applied
-- The Filters button now shows how many filters are active
+- **Photos first.** A profile opens on a large hero photo, with a carousel you can swipe underneath
+- **Settings.** Pick your theme, font and language, with clearer account and privacy controls
+- **Your own referral link.** Choose the link yourself, and the share button and QR code follow it
+- **Find your way in the profile form.** A section index stays in view on desktop and folds into a bar
+  on mobile
+- **Exercise habits.** Say how you exercise on your profile, and filter by it
+
+<!--more-->
 
 ### Improvements
 
-- Redesigned the home, about, profile and press pages
-- New profile photo experience: a hero photo with a swipeable carousel underneath
-- Redesigned proposals: color-coded vote buttons, status indicators, and filters
-- Redesigned the new-message email with an avatar, profile link, and conversation context
-- Warmer welcome email with a founder's note and your referral link
-- Notifications from the same conversation now collapse into one instead of stacking up
-- Renamed "My Matches" to "Looking For" for clarity
-- Grouped "Background" fields (ethnicity, raised in) with cultural information; moved orientation above
-  languages; gave photos their own category in the optional profile form
-- Going back now restores your scroll position instead of jumping to the top
-- Better mobile keyboard handling: the bottom nav gets out of the way and the message view keeps its place
-- Compass links now open inside the app instead of bouncing out to the browser
-- The filters panel docks on desktop and slides over on mobile, remembering its state
-- More inclusive pronoun wording on profile connect and comment sections
-- Various typography and contrast polish across profiles, chat, and timestamps
-- Clearer, shorter FAQ introduction
+- The home, about, profile and press pages are redesigned
+- Long-press a profile card on a touch screen to show its actions
+- Links you type in bios, comments and messages are detected by themselves, and stay correct when you
+  edit them
+- You can take back an emoji reaction on a message
+- When no profiles match, the search page sums up the filters you applied
+- The Filters button shows how many filters are on
+- Proposals are redesigned, with color-coded vote buttons, a status for each one, and filters
+- The new-message email shows the sender's photo, a link to their profile and some of the conversation
+- A warmer welcome email, with a note from the founder and your referral link
+- Notifications from the same conversation collapse into one instead of stacking up
+- "My Matches" is renamed "Looking For"
+- Ethnicity and where you were raised sit with cultural background, orientation comes before languages,
+  and photos have their own part of the optional profile form
+- Going back returns you to where you were on the page, instead of the top
+- On phones, the bottom bar moves out of the way of the keyboard and the message view keeps its place
+- Compass links open inside the app instead of in the browser
+- The filters panel is docked on desktop and slides over on mobile, and remembers whether it was open
+- More inclusive pronoun wording where you connect with or comment on a profile
+- Type and contrast adjusted on profiles, in chat and on timestamps
+- A shorter, clearer introduction to the FAQ
 
 ### Trust & safety
 
-- Clearer explanation when an account is on hold, tailored to the reason
-- Moderators can act on a banned account directly from their profile
-- Staff accounts are exempt from the spam guard
-- Tightened database access so profile and activity data can no longer be pulled in bulk
+- When an account is on hold, it says why, in words that fit the reason
+- Profiles and activity can no longer be copied from Compass in bulk
 
 <!--tech-->
 
@@ -1055,6 +1149,8 @@ Enter or paste your release notes for fr-FR here
 - OpenAPI: centralized the `securitySchemes` definition and omitted internal endpoints from the public spec
 - `projection` defaults to `card` in the profiles schema
 - Backend support for `banReason` on ban actions
+- Moderators can act on a banned account directly from their profile
+- Staff accounts are exempt from the spam guard
 - API version bumped 1.51.0 → 1.57.1
 
 ### Web
@@ -1097,37 +1193,41 @@ Enter or paste your release notes for fr-FR here
 
 ## 1.13.0 — 2026-07-27
 
-### New features
+**Voice messages and a searchable FAQ**
 
-- Voice messages: record, transcribe, and play back audio directly in profiles and chats
-- Added a media creator tool for building profile photos/videos in-app
-- Added a searchable FAQ page with categories and deep links to individual answers
-- Signal is now a supported way to share contact info (phone number or signal.me link)
-- Finnish added to the list of profile languages
-- Sexual orientation is now its own profile field, with expanded gender options
-- Added neurotype and other accessibility fields to profiles
-- "Get Notified" button on saved searches — get alerted as soon as a new match appears
-- Redesigned notifications: clearer settings and empty states explaining what triggers an alert
+- **Voice messages.** Record audio on your profile and in chats. It is transcribed, and others can play
+  it back
+- **FAQ.** Search the questions, browse them by category, and link straight to one answer
+- **Media creator.** Make profile photos and videos without leaving Compass
+- **More ways to describe yourself.** Sexual orientation is its own field, gender has more options, and
+  you can add your neurotype and other accessibility details
+- **Get notified.** A button on a saved search alerts you as soon as a new match appears
+
+<!--more-->
 
 ### Improvements
 
-- Redesigned the About page with growth stats and clearer help cards
-- Redesigned the sidebar for better accessibility and visual hierarchy
-- Saved profiles are now called "bookmarks" instead of "stars" throughout the app
-- Added a lightbox for viewing a profile's pinned photos/videos
-- Nudge to keep your account (instead of deleting it) when matches are scarce
-- Customizable share icon and a targeted share sheet for sending profiles to friends
-- Hint to help you center your face when uploading a profile picture
-- Tidied up filter labels; moved "relationship style", "raised in", and "causes" into clearer sections
-- Refined numeric-range and diet filters to handle edge cases better
-- Added a world map and demographic breakdowns to the `/stats` page
+- Share contact details through Signal, with a phone number or a signal.me link
+- Finnish is in the list of profile languages
+- Notifications are redesigned, with clearer settings and empty states that explain what triggers an
+  alert
+- The About page is redesigned, with growth numbers and clearer help cards
+- The sidebar is redesigned, easier to read and to use with assistive tools
+- Saved profiles are called "bookmarks" instead of "stars" throughout the app
+- Open a profile's pinned photos and videos full screen
+- A nudge to keep your account rather than delete it, when few people match you
+- A customizable share icon, and a share sheet for sending profiles to friends
+- A hint to center your face when you upload a profile picture
+- Tidier filter labels. "Relationship style", "raised in" and "causes" moved into clearer sections
+- Number range filters and the diet filter handle edge cases better
+- The stats page has a world map and demographic breakdowns
 
 ### Trust & safety
 
-- Added a spam guard that limits new conversations per day and auto-bans abusers
+- A limit on new conversations per day, and accounts that abuse it are banned automatically
 - Banned and disabled profiles no longer appear in search results
-- Added limitations for accounts flagged as suspicious
-- Added the ability to report a message channel
+- Accounts flagged as suspicious are limited in what they can do
+- You can report a conversation
 
 <!--tech-->
 
@@ -1178,3 +1278,847 @@ Enter or paste your release notes for fr-FR here
 ---
 
 <!-- Backfill older releases above this line, following the same two-section pattern and marker described at the top of this file. -->
+
+---
+
+## 1.12.0 — 2026-05-15
+
+**A redesigned profile page**
+
+- **Profile pages.** Profiles are laid out in cards, with more room and easier reading, and your pinned
+  photo leads the header
+- **Messages.** The messages page and conversations are redesigned, with clearer empty states and error
+  messages
+- **Act from the people page.** Message or star someone straight from their card
+- **Search more of a profile.** Search covers usernames and more of the text and choices on a profile
+- **A new look.** A new colour palette, dark mode colours, and icons in place of emojis
+
+<!--more-->
+
+### Improvements
+
+- Profiles appear with a short animation
+- Turning your profile's visibility on or off happens in one step, with a confirmation message
+- The notices about who can see your profile carry icons and a clearer style
+- A profile that is gone, because the account was deleted or never existed, shows one clear message
+- The send-message dialog has better spacing and clearer errors
+- The back button fits small screens better, and hides its label there
+- Search waits until you stop typing, so it keeps up with your input
+- The search box has a clear button and icons, and filter chips have a new style
+- Vote buttons have consistent colours
+- Emails have a new layout, with clearer spacing and type
+- The saved searches and saved people dialogs are redesigned
+- Images in posts open full screen
+- A checkbox to show or hide incomplete profiles
+- A "Pinned only" filter on the compatibility page
+- Unsubscribe from Compass emails in one click
+- Choose whether you get emails about platform updates
+- Home, email and notification wording is updated in French and German
+- An email inviting members to share Compass
+
+### Fixes
+
+- A field in the optional profile form was the wrong width
+- Shared profile previews could break on some links
+- A grammar error in the keywords hint
+
+<!--tech-->
+
+### Web & design system
+
+- Profile entry animation is `profile-appear`
+- The profile visibility toggle makes a direct API call with toast notifications instead of a modal
+- User page error handling consolidates account deletion and profile-not-found into a single fallback;
+  conditional rendering across profile sections streamlined
+- `SendMessage` modal refactored; `BackButton` uses router integration
+- Profile query includes user metadata and usernames in text fields; full-text indexing improved for
+  the new text and choice fields
+- Search filter updates are debounced
+- Color palette overhauled and color token naming updated across the codebase; vote button colors set
+  to explicit RGB values
+- Emoji icons replaced with Lucide React components
+- Image lightbox added to `RichContent`
+- `ShortBioToggle` replaced with a reusable `IncompleteProfilesToggle` using a new `Checkbox` component
+
+### Emails & notifications
+
+- Email unsubscribe token support with a one-click unsubscribe endpoint and `List-Unsubscribe` header;
+  `List-Unsubscribe` handling improved and the unsubscribe URL uses path-based tokens
+- `ShareCompassEmail` component for user engagement outreach
+
+### Infrastructure
+
+- Migrated backend from VM to Cloud Run, removing the Load Balancer for a simpler, more scalable deployment
+- Added service account and IAM roles for Cloud Run API runtime
+- Simplified Docker CMD by removing `tsconfig-paths/register`
+- Added `robots.txt` to disallow all web crawlers
+
+### LLM Profile Extraction
+
+- Added async profile extraction with caching and processing state
+- Added progress bar and UI feedback during extraction
+- Added validation and normalization of extracted profile fields (`validateProfileFields`)
+- Added support for `psychedelics_intention` and `cannabis_intention` fields
+- Removed LinkedIn from extraction prompts for consistency
+
+### Testing & Tooling
+
+- Restructured E2E tests using a POM/Fixture app class pattern (thanks @O-Bots!)
+- Added coverage for auth, settings, social, and organization pages
+- Added CodeRabbit configuration for automated PR reviews
+- Integrated Sentry for Android app version and build tracking
+
+### Bug Fixes
+
+- Fixed max pool size in session mode
+- Fixed input width in optional profile form
+- Fixed URL encoding issues with `amp;` prefixes in OG profile parameters
+- Fixed hoursFromNow type handling in admin journeys API
+- Fixed grammar in keywords hint text
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.11.0...1.12.0
+
+---
+
+## 1.11.0 — 2026-04-02
+
+**Fill in your profile from a link or a text**
+
+- **Profile auto-fill.** Paste a link or some text about yourself, and Compass fills in your profile
+  for you to review
+- **Pinned questions.** Pin the compatibility questions that matter most to you
+- **Show your interest.** Let someone know you would like to connect, and hear about it when someone
+  does the same for you
+- **Your cards, your way.** Choose the size of profile cards, which details they show, and browse
+  photos right on the card
+- **Videos.** Add mp4 videos to your profile
+
+<!--more-->
+
+### Improvements
+
+- Two new profile fields on substances: cannabis and psychedelics
+- Keyword search covers compatibility questions and answers, including free answers
+- Sort compatibility questions by how important the community finds them, or by how many people
+  answered
+- New filters: has photos, and online now
+- The stats page shows the gender ratio, the number of messages and the supporting members
+- A short explanation of the Big Five personality traits
+- Members must be at least 18
+- Dark mode looks better and follows your theme more closely
+- The animated ring behaves better while you drag
+- Your profile page shows a preview of your profile card
+- Headlines on profiles are shown in quotation marks
+- Clearer wording, spacing and layout in many places
+- Profile links shared from Compass open straight in the Android app
+
+### Fixes
+
+- Tooltips did not open on a tap on mobile
+- The emoji list could appear while scrolling
+- Long conversations did not always load older messages or scroll properly
+- New choices on profiles did not show up right after you created or edited your profile
+- Some new members could not find their profile right after signing up
+- Signing in from the sign-up page by mistake did not log you in
+- Some profile photos did not show in link previews
+- The search box did not always show what you typed
+- During sign-up you could not change your display name after clicking next
+
+<!--tech-->
+
+### Android App
+
+- Added Android App Links support — profile share URLs (e.g. `compassmeet.com/Martin`) now open directly in the app
+- Improved deep link handling with pending link consumption on cold start
+- Added WebView debugging toggle tied to build type (debug/release)
+- Improved build scripts and Android configurations for WebView handling
+
+### Infrastructure
+
+- Upgraded Next.js 14 → 16 and React 18 → 19
+- Improved Sentry error capture with additional context
+- Added structured logger with configurable log levels
+- Added error boundary
+- Added skip links for accessibility
+- Migrated apex domain redirect logic to middleware
+- Fixed Vercel not deploying when only common packages changed
+- Discord notification on event creation
+- Pinned compatibility questions: backend support and UI integration
+
+### Bug Fixes
+
+- Fixed messaging pagination and scrolling
+- Fixed global choices not refreshing after profile creation/edit
+- Fixed profile not found on some signups
+- Fixed user not logging in when accidentally using the sign-up page
+- Fixed `.webp` not rendering in OG images — now converted to `.jpg` on upload
+- Fixed cached user key
+- Fixed search input value not updating
+- Fixed sign-up flow: unable to edit display name after clicking next (#32)
+
+### Tests (by @O-Bots)
+
+- Added database checks to onboarding flow (#34)
+- Completed test suite for onboarding (#35)
+- Organized test structure and fixed non-descriptive errors (#38)
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.10.0...1.11.0
+
+---
+
+## 1.10.0 — 2026-02-22
+
+**Events, hidden profiles and your data**
+
+- **Events.** An events page lists what is coming up, with dates in your own format and the time zone
+  on each card
+- **Hide a profile.** Hide someone you do not want to see again. Hidden profiles are listed in Settings,
+  where you can bring them back
+- **Download your data.** Get a copy of everything you have on Compass, messages included
+- **A guided start.** New members are walked through their first steps after signing up
+- **Two new profile fields.** Say where you grew up, and share your Big Five personality traits
+
+<!--more-->
+
+### Improvements
+
+- You can edit your bio from the profile editor
+- Profile cards show work, interests and short bios by default, in a cleaner layout
+- Instagram can be added to your profile, and links on a profile are easier to manage
+- Messages from members who deleted their account still show in your conversations
+- Deleting your account asks why you are leaving, with clearer wording in every language
+- Filters, saved searches, buttons, tooltips, profile fields, compatibility prompts and referral
+  invitations are translated into French and German
+- Times like "2 hours ago" read in your language, and your language is picked from your browser when
+  you sign up
+- Keyword examples in search are shown in your language
+- Compatibility answers can be found by keyword search
+- The age filter only offers ages that make sense together, and the minimum cannot go above the
+  maximum
+- Filters read more clearly, and the reset button is easier to find
+- Cancelling an event asks you to confirm
+- You need a verified email to send messages. If you ask for the verification email again too soon,
+  you are told to wait, and the page refreshes once your email is verified
+- Pages written as text have a back button, the menu bar stays out of the way during sign-up, and
+  dialogs fit better on mobile
+- Loading indicators on the profile page and elsewhere, and more consistent buttons
+- The socials and organization pages are reworked
+- Leftover spaces at the end of profile answers are trimmed
+
+### Fixes
+
+- Interests showed as codes instead of names in saved searches and emails
+- Several translations were inconsistent
+- Several mobile layout and scrolling problems
+- The logo did not load in conversations
+- The verification page did not always refresh after you verified your email
+- The people list could keep loading forever
+- Hiding a profile did not always take effect
+- HEIC photos did not show
+- Downloads did not work in the Android app
+- Some screens flashed briefly while loading
+- Several alignment and spacing problems
+
+<!--tech-->
+
+- Profiles & moderation:
+  - Add `hidden_profiles` table; hidden profiles persisted in storage
+  - Add reason tracking for user deletion (with unit tests)
+  - Data export includes DMs parsing fixes
+  - Remove deprecated profile fields
+
+- i18n, filters & search:
+  - Add multi-lingual support for `fromNow()`
+  - Add language mapping based on signup locale
+  - Add language filter support in `useFilters`
+  - Add translation support for compatibility prompts
+  - Refactor `useFilters` initialization logic
+  - Remove impossible min/max age combinations
+  - Store option IDs instead of labels for search consistency
+
+- Events, onboarding & messaging:
+  - Locale-aware date formatting in event creation
+  - Onboarding E2E foundations & tests
+  - Fix logo loading in `/messages/[id]`
+
+- Testing & quality improvements:
+  - Add onboarding E2E tests
+  - Refactor unit tests to use `sqlMatch`
+  - Add environment tests
+  - Improve test documentation
+  - Add pre-commit hooks (Husky, lint-staged, Prettier)
+  - Enforce lint + type checks
+  - Remove test files cleanup
+  - Improve debug logging in scripts
+  - Added/Updated Documentation by @O-Bots in https://github.com/CompassConnections/Compass/pull/27
+  - Adding onboarding E2E foundations and first tests by @O-Bots in https://github.com/CompassConnections/Compass/pull/30
+  - Add pretty formatting by @MartinBraquet in https://github.com/CompassConnections/Compass/pull/29
+
+- Dev & infrastructure improvements:
+  - Add local Supabase for DB isolation
+  - Add Firebase storage to emulator
+  - Add `run_local_emulated.sh` and improve local scripts
+  - Add optional environment variable logging
+  - Improve migration cleanup & timestamp handling
+  - Add database indices
+  - Upgrade Java & dependencies
+  - Install from lock file
+
+- Performance & stability fixes:
+  - Fix `/get-channel-memberships` and `/get-channel-seen-time` over-calling
+  - Fix profile list infinite loading
+  - Fix hidden profile updates
+  - Fix HEIC photo rendering
+  - Fix Android download issues
+  - Fix flash UI issues
+  - Fix multiple UI alignment & padding bugs
+  - Multiple API releases & rollbacks to stabilize deployments
+
+- Platform releases:
+  - Multiple Android releases
+  - Multiple API releases
+  - API Version bumps (including 1.8.0 → 1.11.1)
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.9.0...1.10.0
+
+---
+
+## 1.9.0 — 2026-01-15
+
+**Compass in French and German**
+
+- **French and German.** The whole site is available in French and German, with a language picker even
+  before you sign in
+- **On Google Play.** The Android app is out of testing and available to everyone on Google Play
+
+<!--more-->
+
+### Improvements
+
+- Settings show which version of Compass you are using
+- A press page for journalists
+- On mobile, swipe left or right to open and close the side menu
+
+### Fixes
+
+- Your profile is found right after you create it
+
+<!--tech-->
+
+### Web
+
+- Add open / close mobile sidebar on left / right swipe
+
+### Testing
+
+- Add unit tests for `continue` in /create-profile by @O-Bots in https://github.com/CompassConnections/Compass/pull/24
+- Add more API endoints unit tests by @O-Bots in https://github.com/CompassConnections/Compass/pull/25
+- Adding/Updating API unit tests by @O-Bots in https://github.com/CompassConnections/Compass/pull/26
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.8.0...1.9.0
+
+---
+
+## 1.8.0 — 2025-12-13
+
+**Work areas, causes and interests on profiles**
+
+- **Work areas, causes and interests.** Three new profile fields say what you work on, the causes you
+  care about, and what you enjoy
+- **Faster profiles.** Compatibility scores are ready ahead of time, so profiles open faster
+- **Results count.** The people grid shows how many profiles match your search
+- **Photo captions.** A description can sit below your profile photos
+
+<!--more-->
+
+### Improvements
+
+- The compatibility questions load bit by bit, so the page opens quickly
+- A "new" badge marks the newest search filters
+- A clearer icon for relationship status
+- Profile photos are shown square
+- No compatibility score is shown when one of you has not answered any question yet
+
+<!--tech-->
+
+### Backend & API
+
+- Pre compute compatibility scores for faster profile lookup
+- Add git info to backend API
+- Add auto API deploy
+
+### Testing
+
+- Add backend API unit tests by @O-Bots in https://github.com/CompassConnections/Compass/pull/21
+- Add firebase emulator, Add registration script, Add signup spec by @n3c777 in https://github.com/CompassConnections/Compass/pull/22
+- Add API unit tests for `create-*` endpoints by @O-Bots in https://github.com/CompassConnections/Compass/pull/23
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.7.0...1.8.0
+
+---
+
+## 1.7.0 — 2025-11-23
+
+**Languages, MBTI and relationship status**
+
+- **Languages.** Say which languages you speak, and find people who speak yours
+- **MBTI.** Add your MBTI type to your profile, and filter people by it
+- **Relationship status.** Share your relationship status, and filter by it
+- **All the compatibility questions on one page.** Browse every question in one place, and skip the ones
+  you do not want to answer yet
+
+<!--more-->
+
+### Improvements
+
+- A "Get it on Google Play" link points to the Android app
+- The search filters are easier to read and use
+- The Android app picks up updates by itself, without a new download from the store
+
+### Fixes
+
+- A message you send shows up in the conversation straight away
+- Compatibility questions no longer move on before you are done with them
+
+<!--tech-->
+
+### Mobile
+
+- Add live updates for the webview Android app
+
+### Testing
+
+- Add database seeding script and backend testing folder structure by @O-Bots in https://github.com/CompassConnections/Compass/pull/18
+- Clean and set up backend unit tests by @O-Bots in https://github.com/CompassConnections/Compass/pull/20
+- Test/e2e login auth by @n3c777 in https://github.com/CompassConnections/Compass/pull/19
+
+### New Contributors
+
+- @n3c777 made their first contribution in https://github.com/CompassConnections/Compass/pull/19
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.6.0...1.7.0
+
+---
+
+## 1.6.0 — 2025-11-08
+
+**Compass on Android**
+
+- **An Android app.** Compass comes as an Android app, with push notifications and sign-in with your
+  Google account
+- **Edit, delete and react to messages.** Change or remove a message you sent, and react to any message
+  with an emoji
+- **A settings page.** Verify your email, change your password or email, or delete your account, all in
+  one place
+- **Turn off your profile.** Take your profile out of view without deleting your account
+- **Religion.** Add your religion to your profile, and filter people by it
+
+<!--more-->
+
+### Improvements
+
+- Politics on a profile can carry more detail
+- Proposals show their status
+- A what's new page lists the latest changes
+- Tapping a message notification opens that conversation
+- In the Android app, the back button goes back one page instead of closing the app
+
+### Fixes
+
+- Tapping someone's photo now opens their profile on mobile
+- Moving from one profile to another shows the right person
+
+### Trust & safety
+
+- Profiles no longer show the exact time someone was last online
+
+<!--tech-->
+
+### Mobile
+
+- The Android app is a WebView wrapper around the web build, with FCM push notifications and native
+  Google Sign In
+
+### Testing
+
+- Setting up test file structure by @O-Bots in https://github.com/CompassConnections/Compass/pull/16
+- Added further playwright structure by @O-Bots in https://github.com/CompassConnections/Compass/pull/17
+
+### New Contributors
+
+- @O-Bots made their first contribution in https://github.com/CompassConnections/Compass/pull/16
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.5.0...1.6.0
+
+---
+
+## 1.5.0 — 2025-10-25
+
+**Push notifications for messages, and many more filters**
+
+- **Push notifications.** Add Compass to your phone's home screen and you get a notification when someone
+  writes to you, even with the app closed
+- **More filters.** Narrow your search by politics, diet, education level, drinking, smoking, how much
+  someone wants kids, relationship style and romantic type
+- **Easier to read.** Text and controls have more contrast
+- **Help and security pages.** Two new pages: where to get help, and how Compass keeps your account
+  safe
+
+<!--more-->
+
+### Improvements
+
+- Compass can be installed from the browser to your home screen, like an app
+- The stats page counts proposals, votes and compatibility prompts
+- A message warns you when your bio is short
+
+### Trust & safety
+
+- Chat messages are stored encrypted
+
+<!--tech-->
+
+### Backend & API
+
+- Chat messages encrypted with AES
+- Progressive web app ("WPA" in the original notes): `manifest.json` and a service worker
+- Push subscriptions for mobile notifications (`save-subscription`, `push_subscriptions` table)
+- Show all endpoints in the API Swagger UI
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.4.0...1.5.0
+
+---
+
+## 1.4.0 — 2025-10-18
+
+**Save profiles and vote on how Compass is run**
+
+- **Save profiles.** Bookmark a profile to come back to it later
+- **Proposals and votes.** A new page where members put forward proposals for Compass and vote on them
+- **20 core prompts.** A starter set of 20 compatibility prompts covering what matters most when getting
+  to know someone
+- **Romantic style and politics.** Say whether you are monogamous, polyamorous or something else, and
+  add your political views
+
+<!--more-->
+
+### Improvements
+
+- The stats page shows its numbers in boxes
+- Relationship questions always show when the kind of connection you want includes a relationship
+- A profile's "About me" shows when the person was last online
+- The loading indicator is a turning compass
+- The location filter works by distance, so results are more accurate and come faster
+
+<!--tech-->
+
+### Backend & API
+
+- Move email links to our domain
+- Fix threading issue in email resend
+- Do not render protocol and subdomain in socials
+- Update keyword search placeholder names
+- Fix pagination for last active sorting
+- Make API calls authed and add rate limiting
+- Add webhook to report to Discord
+- Improve importance radio contrast
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.3.0...1.4.0
+
+---
+
+## 1.3.0 — 2025-10-13
+
+**A font made for reading, and a welcome email**
+
+- **New font.** Text is set in Atkinson Hyperlegible Next, a typeface designed to be easy to read
+- **Welcome email.** When you sign up, an email confirms your account and welcomes you
+- **Socials and organization pages.** Find where Compass is on social media, and who runs it
+- **Short bios hidden by default.** Profiles with a very short bio are left out of the results unless
+  you choose to see them
+
+<!--more-->
+
+### Improvements
+
+- A character count shows as you write your bio
+- The location list offers more places, and you can search a wider radius
+- The stats charts count profiles rather than accounts
+
+### Fixes
+
+- Messages show up straight away again, without reloading
+- Avatars show correctly again
+
+<!--tech-->
+
+### Backend & API
+
+- Upgrade geodb plan to increase radius and page limit by @MartinBraquet in
+  https://github.com/CompassConnections/Compass/pull/14
+- Add link to Stoat / Revolt
+- Show profile count instead of user count in charts
+- Increase number of locations in dropdown list
+- Add full backup for Supabase, Firebase Auth and Storage
+- Add temporary maintenance banner
+- Fix websockets issue preventing real-time message sync
+- Fix avatar URL
+- Add bio character count
+- Add stem vector search in bios
+- Increase geodb location limit
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.2.0...1.3.0
+
+---
+
+## 1.2.0 — 2025-10-07
+
+**Tips for writing your bio, and full account deletion**
+
+- **Bio tips.** A guide to writing a good bio, a starting template, and a warning while your bio is
+  still short
+- **Delete an answer.** You can remove a compatibility prompt you have answered
+- **More links on your profile.** Add your OkCupid, Calendly, and dating, friendship, connection or
+  work docs
+- **Deleting your account deletes everything.** Your profile, sign-in and photos are all removed
+
+<!--more-->
+
+### Improvements
+
+- The home page says more plainly what Compass is: a public good built to serve people, not profit
+- Bios show headings and lists properly in the profile grid
+- Age, city and gender are hidden on a profile when they are not filled in
+- The stats page charts community growth over time
+- Compatibility prompts come in a shuffled order
+- The FAQ covers donations (now also through Ko-fi), open source, the platforms Compass runs on, and
+  links a video on how the compatibility score is calculated
+
+### Fixes
+
+- Ages show correctly on profiles
+
+<!--tech-->
+
+### Backend & API
+
+- Improve home by @MartinBraquet in https://github.com/CompassConnections/Compass/pull/10
+- Fully delete profile in database and Firebase auth + storage by @MartinBraquet in
+  https://github.com/CompassConnections/Compass/pull/7
+- Discord message at each profile creation and at 50, 100, ... members; prod channels no longer
+  spammed from dev
+- Supabase backup VM to Firebase Storage, Firebase Storage backup script, Discord error hook
+- Resend email rate limit (2 per second) respected
+- Local dev works out of the box: env config cleaned, dev Supabase and Firebase keys fixed
+- Logos hosted by Compass; profile count logged
+
+### New contributors
+
+- @MartinBraquet made their first contribution in https://github.com/CompassConnections/Compass/pull/7
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.1.2...1.2.0
+
+---
+
+## 1.1.2 — 2025-09-17
+
+**Get an email when new people match a saved search**
+
+- **Saved searches.** Bookmark a set of filters and get an email when new profiles match it
+- **Several keywords at once.** Keyword search takes more than one word
+- **Message anyone.** Every member can write to every other member, for now
+- **Support page.** A new page explains how to help fund Compass, which stays free and ad-free
+
+<!--more-->
+
+### Improvements
+
+- Emails have a cleaner design with links back to the site
+- A profile without photos shows an avatar instead
+- Filters for kids show readable names, and the age slider only searches once you let go of it
+- Likes are no longer shown on profiles
+- Location is hidden on a profile when it is not filled in
+- The like button is smaller, the colours and fonts are reworked, and dialogs fit on a phone
+- Better link previews when you share a page
+
+### Fixes
+
+- Your username shows correctly when you open your profile right after signing up
+- The notifications page works again
+- Ages in filters are correct
+- Fixes to broken links and typos
+
+<!--tech-->
+
+### Backend & API
+
+- `bookmarked_searches` table and migration; `send-search-notifications` (internal, behind an API key)
+  matches users from the last 24 hours; React email templates
+- Rename "lover" to "profile" across code, endpoints and tables (`getLovers` becomes `loadProfiles`)
+- API docs, served at `/` instead of `/v0/`; age optional in API requests; empty `orderBy` allowed
+- `location` and `last_modification_time` columns
+- Free-text prompt answers removed for now, as not stored in the database
+- PostHog analytics; SEO and image cleanup
+- Next.js upgrades, package cleanup, `yarn clean-install`, `build_api.sh`, `source.sh`
+- Docs and README updates, GitHub org rename, PayPal and sponsor links updated
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.1.1...1.1.2
+
+---
+
+## 1.1.1 — 2025-09-11
+
+**Keyword search, an FAQ and a members page**
+
+- **Keyword search.** Search profiles by words in them
+- **FAQ and financials.** A new FAQ, including how the compatibility score works, and a page showing
+  how Compass is funded and spends its money
+- **Members page.** A page listing the people on Compass
+- **Simpler sign-in.** The sign-in and sign-up pages are clearer and quicker to get through
+
+<!--more-->
+
+### Improvements
+
+- Gender options are updated, and the gender someone is interested in is no longer shown on their
+  profile
+- You see a compatibility score even with someone who has no preferred gender
+- Your own profile no longer appears among the profiles you browse
+- A new, bookish font, a narrower sidebar and a better laid out share button
+- Emails have a footer with a working unsubscribe link
+- The site says more about Martin, who started Compass
+
+### Fixes
+
+- Location filtering returns the right people
+- The like button no longer stays stuck
+- Gender and connection type show correctly
+
+<!--tech-->
+
+### Backend & API
+
+- `reports` table
+- Supabase anon key moved to env
+- `geodbFetch` factored out
+- Signed-in profile view without the picture, showing the first lines of the bio
+
+### Tooling
+
+- Yarn install and lock-file fixes, sub lock files removed, `install.sh`, Vercel build fixed
+- Attempt at React icons in emails, rolled back
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.1.0...1.1.1
+
+---
+
+## 1.1.0 — 2025-09-09
+
+**Compass gets its name, messages and likes**
+
+- **A new name.** The app is now Compass, with a compass logo, simpler navigation and shorter pages
+- **Messages and likes.** Write to members directly, like their profiles, and get notified about it
+- **Compatibility prompts.** Answer prompts, say how much each one matters to you, and see how well you
+  fit each person
+- **Guided sign-up.** New members answer onboarding questions step by step, and can sign up with an
+  email and password
+
+<!--more-->
+
+### Improvements
+
+- Profiles are only visible to signed-in members
+- Every field when completing your profile is optional, and your username is fixed once chosen
+- Keyword search matches all the words you type, and your filters are kept in the page link
+- A constitution, terms of service and a privacy notice
+- The about page is shorter and clearer
+- A social style slider on your profile, and new connection types
+
+### Fixes
+
+- Sign-in and sign-up pages no longer hang while loading
+- A clear error when an email is already in use
+- Profiles load again on the home page
+
+### Trust & safety
+
+- You can block and report members
+
+<!--tech-->
+
+### Backend & API
+
+- Rebuilt on the manifold.love codebase (acknowledged in the repo): Express API on Google Cloud,
+  Supabase, Firebase; endpoints for messages, likes, ships, comments, notifications, block, ban and
+  report
+- Email sending
+- A `books` feature on the earlier Prisma stack, before the rebuild
+- License moved from MIT to AGPL; NOTICE added
+
+### Contributions
+
+- UI redesign: Add compass branding, improve navigation, & simplify content by @emilyokeefe in
+  https://github.com/CompassConnections/Compass/pull/1
+- Changed wording by @emilyokeefe in https://github.com/CompassConnections/Compass/pull/4
+- Added onboarding questions and worked on style by @emilyokeefe in
+  https://github.com/CompassConnections/Compass/pull/3
+- More concise wording on the about page by @emilyokeefe in
+  https://github.com/CompassConnections/Compass/pull/5
+
+### New contributors
+
+- @emilyokeefe made their first contribution in https://github.com/CompassConnections/Compass/pull/1
+
+### Tooling
+
+- Base tests, CI fixes, lint fixes, README badges, setup script, API deploy script
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.0.0...1.1.0
+
+---
+
+## 1.0.0 — 2025-08-04
+
+**Version 1.0**
+
+- **Same app, first major version.** Nothing changes for members since 0.1.0: this release moves the
+  version number to 1.0
+
+<!--tech-->
+
+### Tooling
+
+- Release workflow: `.github/workflows/cd.yml` and `scripts/release.sh`, to tag and publish
+  releases
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/0.1.0...1.0.0
+
+---
+
+## 0.1.0 — 2025-08-04
+
+**The first version**
+
+- **Create a profile.** Sign up with Google, verify your email, and describe yourself: photos, age,
+  gender, occupation, the connections you want, your core values, causes you care about, where you
+  sit between introvert and extrovert, and answers to prompts
+- **Browse and search.** See who else is here, search by keyword, and filter by age, connection type
+  and cause area
+- **Dark mode.** The site has a dark theme
+- **Your data, your call.** Edit your name and profile at any time, or delete your profile
+
+<!--more-->
+
+### Improvements
+
+- A manifesto, terms and privacy pages, and a "learn more" page about the project
+
+<!--tech-->
+
+### Overview
+
+- Next.js app with Prisma, Google auth and email verification, photos stored per user, query caching
+  and IP throttling; named IntentionalBond at the time of the tag
+- GitHub workflow, issue templates, contributing guide, code of conduct, security policy and license
+
+**Full Changelog**: [0.1.0](https://github.com/CompassConnections/Compass/commits/0.1.0)

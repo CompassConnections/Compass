@@ -1,10 +1,25 @@
 import {withSentryConfig} from '@sentry/nextjs'
 import {EXTERNAL_REDIRECTS} from 'common/external-redirects'
 import {IS_LOCAL} from 'common/hosting/constants'
+import {readFileSync} from 'fs'
 import type {NextConfig} from 'next'
+import path from 'path'
 
 const isAppBuild = !!process.env.NEXT_PUBLIC_WEBVIEW
 console.log({isAppBuild})
+
+// The newest released version, for the unread dot on "What's new" in the sidebar. Read from the first
+// `## <version>` entry of CHANGELOG.md rather than from package.json, which carries the next, unreleased
+// version between releases (docs/releases.md). Landing that entry on main is what releases the version
+// and redeploys the web, so the two change together. Undefined (no dot) if the file cannot be read.
+function latestReleasedVersion(): string | undefined {
+  try {
+    const changelog = readFileSync(path.join(__dirname, '..', 'CHANGELOG.md'), 'utf8')
+    return changelog.match(/^## (\d+\.\d+\.\d+)\b/m)?.[1]
+  } catch {
+    return undefined
+  }
+}
 
 const nextConfig: NextConfig = {
   output: isAppBuild ? 'export' : undefined,
@@ -24,6 +39,7 @@ const nextConfig: NextConfig = {
   },
   env: {
     NEXT_PUBLIC_VERCEL_DEPLOYMENT_ID: process.env.VERCEL_DEPLOYMENT_ID,
+    NEXT_PUBLIC_LATEST_RELEASE: latestReleasedVersion(),
   },
   // Remove once confirmed that posthog.init works without it
   // rewrites: async () => {

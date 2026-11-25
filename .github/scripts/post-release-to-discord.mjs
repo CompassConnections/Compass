@@ -20,6 +20,8 @@ const MAX_CHARS = 2000
 // Release notes are a user-facing summary followed by a technical section separated by this marker (see
 // CHANGELOG.md and web/pages/news.tsx). Only the summary is worth announcing.
 const TECHNICAL_SECTION_MARKER = '<!--tech-->'
+// Ends the title and highlights; what follows ("All changes") stays on /news, behind the footer link.
+const MORE_MARKER = '<!--more-->'
 
 const NEWS_URL = 'https://compassmeet.com/news'
 
@@ -58,6 +60,7 @@ function summaryFor(body) {
   return unwrap(
     body
       .split(TECHNICAL_SECTION_MARKER)[0]
+      .split(MORE_MARKER)[0]
       .replace(/\*\*?Full Changelog\*\*?: \S+/g, '')
       .replace(
         /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/(\d+)/g,

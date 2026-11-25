@@ -21,6 +21,16 @@ const URL_WEIGHT = 23
 // Release notes are a user-facing summary followed by a technical section separated by this marker (see
 // CHANGELOG.md and web/pages/news.tsx). Only the summary is worth announcing.
 const TECHNICAL_SECTION_MARKER = '<!--tech-->'
+// Ends the title and highlights; what follows ("All changes") stays on /news, behind the footer link.
+const MORE_MARKER = '<!--more-->'
+
+// A release's headline is a first line that is bold and nothing else (see CHANGELOG.md).
+const TITLE_LINE = /^\s*\*\*([^*\n]+)\*\*[ \t]*(\n|$)/
+
+/** The release's one-line headline, or null for releases written before titles existed. */
+function extractTitle(body) {
+  return body.match(TITLE_LINE)?.[1].trim() ?? null
+}
 
 const NEWS_URL = 'https://compassmeet.com/news'
 const HASHTAGS = '#Compass #OpenSource'
@@ -51,9 +61,12 @@ function stripMarkdown(text) {
 
 /** The bullet lines of the user-facing summary, best first (release notes lead with new features). */
 function extractHighlights(body) {
-  const summary = body.split(TECHNICAL_SECTION_MARKER)[0]
+  const summary = body.split(TECHNICAL_SECTION_MARKER)[0].split(MORE_MARKER)[0]
 
+  // CHANGELOG.md hard-wraps bullets; fold the indented continuation lines back onto their bullet first,
+  // or only each bullet's first line would be kept.
   const highlights = summary
+    .replace(/\n[ \t]+(?![-*]\s)(?=\S)/g, ' ')
     .split('\n')
     .filter((line) => /^[-*]\s+/.test(line)) // top-level bullets only; indented ones are sub-details
     // A trailing colon means the detail lives in indented sub-bullets we are dropping, so drop it too.
@@ -66,14 +79,15 @@ function extractHighlights(body) {
   return summary
     .split('\n\n')
     .map((paragraph) => stripMarkdown(paragraph))
-    .filter((paragraph) => paragraph && !paragraph.startsWith('#'))
+    .filter((paragraph) => paragraph && !paragraph.startsWith('#') && paragraph !== extractTitle(body))
     .slice(0, 1)
 }
 
 function buildStatus(release) {
   const version = release.name?.trim() || release.tag_name
   const title = /compass/i.test(version) ? version : `Compass ${version}`
-  const header = `🧭 ${title} is out!`
+  const headline = extractTitle(release.body || '')
+  const header = `🧭 ${title} is out!` + (headline ? `\n\n${headline}` : '')
   const footer = `\n\nFull release notes: ${NEWS_URL}\n\n${HASHTAGS}`
 
   const highlights = extractHighlights(release.body || '')

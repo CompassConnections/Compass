@@ -10,7 +10,7 @@ import {SHOWCASE_PROFILES, SHOWCASE_VIEWER, ShowcaseProfile} from './showcase-pr
 /**
  * Seeds what the showcase personas have *done*, so a seeded database looks like a product in use
  * rather than a list of profiles: answered compatibility prompts, conversations, proposals with votes
- * and arguments, endorsements, starred profiles, events, testimonials and a saved search.
+ * and arguments, endorsements, starred profiles, events, referrals, testimonials and a saved search.
  *
  * Everything hangs off the personas in `showcase-profiles.ts`. The signed-in view is written around
  * the viewer account (`SHOWCASE_VIEWER`, Alex Morel), which is the one persona with a login: it has an
@@ -890,6 +890,43 @@ async function seedEvents(pg: SupabaseDirectClient) {
   console.log(`[content] ${EVENTS.length} events`)
 }
 
+// ─── Referrals ────────────────────────────────────────────────────────────────
+
+/**
+ * slug → the members who signed up through their link. Drives /leaderboard and /referrals.
+ *
+ * Shaped to exercise the board rather than to be fair: a clear leader, a tie for second (so two rows
+ * share a rank), a few with one, and people who referred nobody. The viewer is on it, tied, with a
+ * two-generation tree under them (alexmorel → joonpark → tomasleclerc) so their referral sky has an
+ * indirect member in it. Must stay a forest: nobody appears twice on the right, and no cycles.
+ */
+const REFERRALS: Record<string, string[]> = {
+  mayaokonkwo: [VIEWER, 'priyaraman', 'davidhirsch', 'sofiacosta'],
+  [VIEWER]: ['joonpark', 'ellenostrom'],
+  juliensarr: ['rafaelmendes', 'aminahaddad'],
+  priyaraman: ['marcusadeyemi'],
+  joonpark: ['tomasleclerc'],
+}
+
+/**
+ * Sets both columns, as signup does: `referred_by_user_id` is what the tree and the leaderboard walk,
+ * `referred_by_username` is the unresolved audit trail. Only fills profiles with no referrer yet, so a
+ * re-seed is a no-op and never overwrites a referral made by hand on the dev database.
+ */
+async function seedReferrals(pg: SupabaseDirectClient) {
+  let referred = 0
+  for (const [referrer, slugs] of Object.entries(REFERRALS)) {
+    const result = await pg.result(
+      `update profiles
+       set referred_by_user_id = $1, referred_by_username = $2
+       where user_id = any($3) and referred_by_user_id is null`,
+      [id(referrer), referrer, slugs.map(id)],
+    )
+    referred += result.rowCount
+  }
+  console.log(`[content] ${referred} referrals`)
+}
+
 // ─── Testimonials ─────────────────────────────────────────────────────────────
 
 const TESTIMONIALS: {by: string; headline: string; body: string; rating: number; rank?: number}[] =
@@ -1003,6 +1040,7 @@ export async function seedShowcaseContent() {
     ['proposals', seedProposals],
     ['endorsements and stars', seedEndorsementsAndStars],
     ['events', seedEvents],
+    ['referrals', seedReferrals],
     ['testimonials', seedTestimonials],
   ]
   for (const [name, run] of sections) {

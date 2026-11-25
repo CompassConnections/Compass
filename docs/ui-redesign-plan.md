@@ -635,24 +635,53 @@ product could have written.
 
 **Positioning to lean into** (to confirm with Martin before any copy is written):
 
-Must have:
+                      The list has two halves that are one value at two levels: the platform says what it does, and the members say
 
-- Evidence-based
-- Deep connections
-- A transparent algorithm
-- Ethically motivated
-- Analytical
-- Intellectually curious
+what they mean.
 
-Softer positioning (most of our members are):
+Must have, about the members (how they treat each other, drawn from how they write to each other on Compass):
+
+- **Direct.** Leads the list. Members say what they are looking for and what will not work, often in the second
+  message, and take a clear no without drama. Their own word for it is "forthright".
+- **They read before they write.** A first message answers what the profile says.
+- **Sincere and truth-seeking.** Their own words. They admit what they do not know and define vague terms ("what
+  would being friends look like to you?").
+- **Warm while blunt.** Candour is offered as a kindness. The page must not read colder than the members are.
+- **Ethically motivated.**
+- **Intellectually curious.**
+- **Open about the kind of connection.** Friend, partner or collaborator, and a no to one regularly becomes a yes
+  to another.
+
+Must have, about the platform:
+
+- **A transparent algorithm.** You set the weights and can read the source.
+- **Evidence-based.** Open scoring, live numbers, published books. Used for the platform, not as an adjective for
+  the people.
+
+Shown as numbers in "Who's here", never as adjectives (most of our members are):
 
 - Secular
 - Vegan
 - Altruists
 
+The same goes for "rationalist", "effective altruist" and "neurodivergent": true of the centre of the membership,
+and narrowing if used as labels.
+
+Words to avoid:
+
+- "Authentic", "meaningful". Any product can say them.
+- "Analytical" for the people. It reads cold. "Truth-seeking" and "direct" cover it.
+
+How to explain Compass to someone who does not know it (a working draft, not page copy):
+
+> Compass is for people who would rather be told the truth early than be flattered for three weeks. Profiles are
+> long and people read them. A first message is about what you wrote. Members say what they are looking for and
+> what won't work, and a no to dating regularly turns into a yes to friendship.
+
 The current pages say "for people who read" and mention effective altruists, rationalists and vegans in passing.
 The redesign should make the positioning the subject of the page instead of a clause in it, so the right visitor
-recognises themselves in the first screen and the wrong one leaves without signing up.
+recognises themselves in the first screen and the wrong one leaves without signing up. It should do so by showing
+members behaving this way, not by listing the adjectives above.
 
 **Fears the pages must answer.** Compass presents itself as a project (donations, volunteers, no investors), which
 is what makes "no ads, no hidden algorithm" believable. The same framing raises three doubts in a visitor who is
@@ -678,9 +707,17 @@ and not a reassurance:
 - **In the hero, a profile instead of the clip.** A made-up member who embodies the positioning, rendered with the
   real profile components, not a screenshot. It stays sharp at any size, follows light and dark, can be translated,
   and cannot drift from the product because it is the product.
-- **Below the hero, a coded animation driven by scroll** takes over what the clip was showing (search, filters,
-  results). Built from real components or simplified copies of them, and it must read as a still picture with
-  `prefers-reduced-motion` or without JavaScript.
+- **Below the hero, a coded animation driven by scroll** takes over what the clip was showing and carries the
+  positioning. Built from real components or simplified copies of them, and it must read as a still picture with
+  `prefers-reduced-motion` or without JavaScript. It walks through four steps, in this order:
+  1. **Search.** A query and a few filters narrow the results.
+  2. **View a profile.** One result opens, long enough to show there is something to read.
+  3. **Message them.** A first message that answers specific points of that profile, at least 200 characters like
+     a real one.
+  4. **Get a response.** A reply that is direct and warm: it says plainly what the person is and is not looking
+     for, and proposes what the connection could be.
+- **The example exchange is written for the page.** Both people are made up. It is modelled on how members write,
+  and never lifted from real private messages.
 - **The proposal screenshot on the about page goes too.** Either rebuilt in code from the vote components, or
   removed if the section works without it.
 - **The wording is rewritten**, in English first, then French and German. It follows the copy rules in
@@ -689,10 +726,13 @@ and not a reassurance:
 **Open, for Martin:**
 
 - Confirm or edit the positioning list above.
-- The one sentence a visitor should remember.
+- The one sentence a visitor should remember. Candidate: "For people who say what they mean", with its proof
+  beside it (the 200-character first message, long profiles).
 - Who the hero profile is: which of the traits above it shows, and how specific it may be (a secular vegan
   effective altruist is the honest centre of the membership, and also narrows who feels invited).
-- What the scroll animation walks through, in what order.
+- The text of the example exchange, and whether the profile the animation opens is the hero profile or a second
+  made-up member.
+- Whether "direct" holds across more conversations.
 - Whether about keeps its current sections (how it works, who it is for, who is behind it, what it costs) or is
   rebuilt around the positioning.
 - Small leftovers from phase 5 that belong here: the "Compass is early" band on home is a gold-tinted slab that

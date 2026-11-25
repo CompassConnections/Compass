@@ -220,9 +220,7 @@ runScript(async ({pg}) => {
     headline: profile?.headline ?? null,
     photoCount,
     pinnedUrl: profile?.pinned_url ?? null,
-    // Either column counts — a member who filled in a job title has said what they do, whichever field
-    // the form put it in.
-    occupation: profile?.occupation ?? profile?.occupation_title ?? null,
+    occupation: profile?.occupation_title ?? null,
     educationLevel: profile?.education_level ?? null,
     politicalBeliefs: profile?.political_beliefs ?? null,
     diet: profile?.diet ?? null,
@@ -353,7 +351,7 @@ runScript(async ({pg}) => {
       ),
       field(
         'Occupation',
-        [profile.occupation_title, profile.occupation, profile.company].filter(Boolean).join(' · '),
+        [profile.occupation_title, profile.company].filter(Boolean).join(' · '),
       ),
       field('Education', [profile.education_level, profile.university].filter(Boolean).join(' · ')),
       field('Languages', profile.languages),

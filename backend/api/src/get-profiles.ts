@@ -151,7 +151,6 @@ const textFields = [
   'users.username',
   'search_text',
   'headline',
-  'occupation',
   'occupation_title',
   'company',
   'university',

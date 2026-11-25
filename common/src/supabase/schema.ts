@@ -1648,7 +1648,6 @@ export type Database = {
           mbti: string | null
           neurotype: string[] | null
           neurotype_details: string | null
-          occupation: string | null
           occupation_title: string | null
           online_communities: string | null
           orientation: string[] | null
@@ -1671,14 +1670,12 @@ export type Database = {
           raised_in_geodb_city_id: string | null
           raised_in_lat: number | null
           raised_in_lon: number | null
-          raised_in_radius: number | null
           raised_in_region_code: string | null
           referred_by_user_id: string | null
           referred_by_username: string | null
           region_code: string | null
           relationship_status: string[] | null
           religion: string[] | null
-          religious_belief_strength: number | null
           religious_beliefs: string | null
           search_text: string | null
           search_tsv: unknown
@@ -1741,7 +1738,6 @@ export type Database = {
           mbti?: string | null
           neurotype?: string[] | null
           neurotype_details?: string | null
-          occupation?: string | null
           occupation_title?: string | null
           online_communities?: string | null
           orientation?: string[] | null
@@ -1764,14 +1760,12 @@ export type Database = {
           raised_in_geodb_city_id?: string | null
           raised_in_lat?: number | null
           raised_in_lon?: number | null
-          raised_in_radius?: number | null
           raised_in_region_code?: string | null
           referred_by_user_id?: string | null
           referred_by_username?: string | null
           region_code?: string | null
           relationship_status?: string[] | null
           religion?: string[] | null
-          religious_belief_strength?: number | null
           religious_beliefs?: string | null
           search_text?: string | null
           search_tsv?: unknown
@@ -1834,7 +1828,6 @@ export type Database = {
           mbti?: string | null
           neurotype?: string[] | null
           neurotype_details?: string | null
-          occupation?: string | null
           occupation_title?: string | null
           online_communities?: string | null
           orientation?: string[] | null
@@ -1857,14 +1850,12 @@ export type Database = {
           raised_in_geodb_city_id?: string | null
           raised_in_lat?: number | null
           raised_in_lon?: number | null
-          raised_in_radius?: number | null
           raised_in_region_code?: string | null
           referred_by_user_id?: string | null
           referred_by_username?: string | null
           region_code?: string | null
           relationship_status?: string[] | null
           religion?: string[] | null
-          religious_belief_strength?: number | null
           religious_beliefs?: string | null
           search_text?: string | null
           search_tsv?: unknown
@@ -2764,7 +2755,6 @@ export type Database = {
           mbti: string | null
           neurotype: string[] | null
           neurotype_details: string | null
-          occupation: string | null
           occupation_title: string | null
           online_communities: string | null
           orientation: string[] | null
@@ -2787,14 +2777,12 @@ export type Database = {
           raised_in_geodb_city_id: string | null
           raised_in_lat: number | null
           raised_in_lon: number | null
-          raised_in_radius: number | null
           raised_in_region_code: string | null
           referred_by_user_id: string | null
           referred_by_username: string | null
           region_code: string | null
           relationship_status: string[] | null
           religion: string[] | null
-          religious_belief_strength: number | null
           religious_beliefs: string | null
           search_text: string | null
           search_tsv: unknown

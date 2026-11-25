@@ -118,7 +118,6 @@ const NOT_PROFILE_CONTENT = [
   'geodb_city_id',
   'raised_in_lat',
   'raised_in_lon',
-  'raised_in_radius',
   'raised_in_geodb_city_id',
   'photo_urls',
   'pinned_url',

@@ -72,7 +72,7 @@ section headings (the full map is written in phase 1):
 | Photos              | `photos` (`pinned_url`, `photo_urls`, `image_descriptions`, avatar)                            |
 | Bio                 | `bio`                                                                                          |
 | Who I'm looking for | `pref_gender`, `pref_age`, `pref_max_distance`, `pref_relation_styles`, `pref_romantic_styles` |
-| Work                | `occupation`, `company`, `work`                                                                |
+| Work                | `occupation_title`, `company`, `work`                                                          |
 | Education           | `education_level`, `university`                                                                |
 | Relationships       | `relationship_status`, `orientation`                                                           |
 | Family              | `has_kids`, `wants_kids`                                                                       |

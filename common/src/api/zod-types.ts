@@ -143,7 +143,6 @@ export const profileSchema = z.object({
   exercise: z.string().optional().nullable(),
   links: z.record(linkValueSchema).optional(),
   mbti: z.string().optional().nullable(),
-  occupation: z.string().optional().nullable(),
   occupation_title: z.string().optional().nullable(),
   political_beliefs: z.array(z.string()).optional().nullable(),
   political_details: z.string().optional().nullable(),
@@ -159,7 +158,6 @@ export const profileSchema = z.object({
   raised_in_geodb_city_id: z.string().optional().nullable(),
   raised_in_lat: z.number().optional().nullable(),
   raised_in_lon: z.number().optional().nullable(),
-  raised_in_radius: z.number().optional().nullable(),
   raised_in_region_code: z.string().optional().nullable(),
   relationship_status: z.array(z.string()).optional().nullable(),
   // Standing consent for an admin to snapshot this profile into a home-page spotlight. Only ever
@@ -183,7 +181,6 @@ export const profileSchema = z.object({
   accessibility_notes: z.string().optional().nullable(),
   online_communities: z.string().optional().nullable(),
   religion: z.array(z.string()).optional().nullable(),
-  religious_belief_strength: z.number().optional().nullable(),
   religious_beliefs: z.string().optional().nullable(),
   twitter: z.string().optional().nullable(),
   university: z.string().optional().nullable(),

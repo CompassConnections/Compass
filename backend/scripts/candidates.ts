@@ -126,7 +126,7 @@ type Row = ProfileRow & {
  */
 const OFF_PLATFORM_TARGET_FIELDS = `name age gender pref_gender pref_age_min pref_age_max
    pref_relation_styles wants_kids_strength city country city_latitude city_longitude headline bio_text
-   occupation occupation_title company keywords diet political_beliefs political_details
+   occupation_title company keywords diet political_beliefs political_details
    religion languages mbti`
 
 /**
@@ -285,7 +285,6 @@ runScript(async ({pg}) => {
       row.headline ?? '',
       row.bio_text ?? '',
       row.political_details ?? '',
-      row.occupation ?? '',
       row.occupation_title ?? '',
       row.company ?? '',
       (row.keywords ?? []).join(' '),
@@ -445,7 +444,7 @@ runScript(async ({pg}) => {
         'Who',
         `${r.age ?? '?'}, ${r.city || 'no city'}${r.country ? `, ${r.country}` : ''}` +
           `${s.row.distance_km !== null ? ` (${s.row.distance_km} km)` : ''}` +
-          `${r.occupation_title || r.occupation ? ` — ${r.occupation_title || r.occupation}` : ''}` +
+          `${r.occupation_title ? ` — ${r.occupation_title}` : ''}` +
           `${r.company ? ` @ ${r.company}` : ''}`,
       ),
       field(

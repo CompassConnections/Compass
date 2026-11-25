@@ -46,7 +46,6 @@ type QueueQueryRow = {
   last_online_time: string | null
   bio_length: number | null
   headline: string | null
-  occupation: string | null
   occupation_title: string | null
   education_level: string | null
   political_beliefs: string[] | null
@@ -134,7 +133,6 @@ const QUEUE_SQL = `
          ua.last_online_time,
          p.bio_length,
          p.headline,
-         p.occupation,
          p.occupation_title,
          p.education_level,
          p.political_beliefs,
@@ -242,8 +240,7 @@ const toOutreachRow = (row: QueueQueryRow, adminId: string): OutreachRow => {
     headline: row.headline,
     photoCount: row.photo_urls?.length ?? 0,
     pinnedUrl: row.pinned_url,
-    // Either column counts — a member who filled in a job title has said what they do.
-    occupation: row.occupation ?? row.occupation_title,
+    occupation: row.occupation_title,
     educationLevel: row.education_level,
     politicalBeliefs: row.political_beliefs,
     diet: row.diet,

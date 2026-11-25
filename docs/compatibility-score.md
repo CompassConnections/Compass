@@ -113,8 +113,8 @@ profile from scoring like a good one on the point estimate while the wide range 
 `ethnicity`, `height_in_inches` (no stated preference; we will not score on them), `mbti` (weak validity;
 Big Five covers it), `neurotype`, `orientation` (gender preference already carries the match),
 `has_kids` (no preference field; revisit if one is added), `relationship_status` beyond the availability
-rule, grew-up location, `religious_belief_strength` (unused by the form), all free-text fields
-(`bio`, `keywords`, `occupation`, `university`, `online_communities`…).
+rule, grew-up location, all free-text fields
+(`bio`, `keywords`, `occupation_title`, `university`, `online_communities`…).
 
 ### Aggregation
 

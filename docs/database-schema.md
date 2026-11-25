@@ -80,7 +80,6 @@ CREATE TABLE profiles (
     looking_for_matches BOOLEAN DEFAULT TRUE NOT NULL,
     allow_direct_messaging BOOLEAN DEFAULT TRUE NOT NULL,
     allow_interest_indicating BOOLEAN DEFAULT TRUE NOT NULL,
-    occupation TEXT,
     occupation_title TEXT,
     photo_urls TEXT[],
     pinned_url TEXT,
@@ -96,13 +95,11 @@ CREATE TABLE profiles (
     raised_in_geodb_city_id TEXT,
     raised_in_lat NUMERIC(9, 6),
     raised_in_lon NUMERIC(9, 6),
-    raised_in_radius INTEGER,
     raised_in_region_code TEXT,
     referred_by_username TEXT,
     region_code TEXT,
     relationship_status TEXT[],
     religion TEXT[],
-    religious_belief_strength INTEGER,
     religious_beliefs TEXT,
     twitter TEXT,
     university TEXT,
@@ -150,8 +147,7 @@ CREATE TABLE profiles (
 - `looking_for_matches`: Whether user is actively seeking connections
 - `allow_direct_messaging`: Whether direct messaging is allowed
 - `allow_interest_indicating`: Whether other users can indicate interest
-- `occupation`: User's occupation
-- `occupation_title`: Specific job title
+- `occupation_title`: Job title
 - `photo_urls`: Array of URLs to uploaded photos
 - `pinned_url`: URL to pinned photo
 - `political_beliefs`: Array of political affiliations
@@ -163,13 +159,11 @@ CREATE TABLE profiles (
 - `raised_in_city`/`country`: Location where user was raised
 - `raised_in_geodb_city_id`: ID of birth city in geolocation database
 - `raised_in_lat`/`lon`: Geographic coordinates of birth city
-- `raised_in_radius`: Radius around birth location
 - `raised_in_region_code`: Region code of birth location
 - `referred_by_username`: Username of referring user
 - `region_code`: Current region code
 - `relationship_status`: Array indicating relationship preferences
 - `religion`: Array of religious affiliations
-- `religious_belief_strength`: Strength of religious beliefs (scale)
 - `religious_beliefs`: Detailed religious views
 - `twitter`: Twitter handle
 - `university`: University attended

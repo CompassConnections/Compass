@@ -36,7 +36,7 @@ export type RankingQueryRow = {
   last_online_time: string | null
   bio_length: number | null
   headline: string | null
-  occupation: string | null
+  occupation_title: string | null
   education_level: string | null
   political_beliefs: string[] | null
   diet: string[] | null
@@ -198,7 +198,7 @@ export const RANKING_SQL = `
          ua.last_online_time,
          p.bio_length,
          p.headline,
-         p.occupation,
+         p.occupation_title,
          p.education_level,
          p.political_beliefs,
          p.diet,
@@ -252,7 +252,7 @@ export const toRow = (row: RankingQueryRow): MemberValueRow => {
     headline: row.headline,
     photoCount: row.photo_urls?.length ?? 0,
     pinnedUrl: row.pinned_url,
-    occupation: row.occupation,
+    occupation: row.occupation_title,
     educationLevel: row.education_level,
     politicalBeliefs: row.political_beliefs,
     diet: row.diet,

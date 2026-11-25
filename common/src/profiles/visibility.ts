@@ -139,7 +139,7 @@ export const PROFILE_FIELDS = {
   pref_age: {section: 'seeking', columns: ['pref_age_min', 'pref_age_max']},
   pref_max_distance: {section: 'seeking', columns: ['pref_max_distance']},
   pref_relation_styles: {section: 'seeking', columns: ['pref_relation_styles']},
-  occupation: {section: 'work', columns: ['occupation', 'occupation_title']},
+  occupation: {section: 'work', columns: ['occupation_title']},
   company: {section: 'work', columns: ['company']},
   work: {section: 'work', columns: ['work', 'work_names']},
   education_level: {section: 'education', columns: ['education_level']},
@@ -152,7 +152,7 @@ export const PROFILE_FIELDS = {
   political_beliefs: {section: 'politics', columns: ['political_beliefs', 'political_details']},
   religion: {
     section: 'religion',
-    columns: ['religion', 'religious_beliefs', 'religious_belief_strength'],
+    columns: ['religion', 'religious_beliefs'],
   },
   causes: {section: 'morality', columns: ['causes', 'causes_names']},
   interests: {section: 'interests', columns: ['interests', 'interests_names']},
@@ -187,7 +187,6 @@ export const PROFILE_FIELDS = {
       'raised_in_country',
       'raised_in_lat',
       'raised_in_lon',
-      'raised_in_radius',
       'raised_in_geodb_city_id',
       // The free-text birthplace is no longer asked for by the form, but older profiles carry it;
       // it is the same answer as where someone grew up, so it follows that field.

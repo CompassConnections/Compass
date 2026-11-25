@@ -235,23 +235,8 @@ export function ProfileInfo(props: {
               so that even the shortest hero (no tagline, no keywords) still has room for it above
               the rule. The small negative shift lets the glyph's cap height, not its empty line-box
               top, sit level with the eyebrow. */}
-          <div
-            style={{
-              position: 'absolute',
-              right: '0%',
-              top: 0,
-              transform: 'translateY(-22%)',
-              fontFamily: "'Cormorant Garamond', serif",
-              fontSize: 'clamp(5rem, 10vw, 11rem)',
-              fontWeight: 500,
-              color: 'color-mix(in srgb, var(--color-accent) 4%, transparent)',
-              lineHeight: 1,
-              userSelect: 'none',
-              pointerEvents: 'none',
-            }}
-          >
-            {user.name?.charAt(0).toUpperCase()}
-          </div>
+          {/* Removed: a watermark of the initial, at 4% of the accent, was too faint to read as a
+              decision and showed as a stray glyph above the photo. */}
           <div className="animate-profile-appear relative min-w-0">
             <ProfileHero
               user={user}

@@ -55,6 +55,9 @@ for var in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY DATABASE_URL; 
   fi
 done
 
+# Showcase portraits are gitignored; pull any missing ones from the assets repo. Non-fatal offline.
+npx tsx tests/e2e/utils/fetch-showcase-portraits.ts
+
 echo ""
 echo "  Starting isolated web app..."
 echo "  Useful links:"

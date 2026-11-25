@@ -26,6 +26,9 @@ WEB_DIR=web
 # shared `.env`, matching Next.js' own precedence. A missing file is silently skipped.
 DOTENV_FILES=(-e .env.local -e .env)
 
+# Showcase portraits are gitignored; pull any missing ones from the assets repo. Non-fatal offline.
+npx tsx tests/e2e/utils/fetch-showcase-portraits.ts
+
 if [ "$ENVIRONMENT" = "prod" ]; then
   npx dotenv "${DOTENV_FILES[@]}" -- npx concurrently \
     -n API,NEXT,TS \

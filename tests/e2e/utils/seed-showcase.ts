@@ -13,6 +13,7 @@ import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/
 import {insert} from 'shared/supabase/utils'
 import {getUser} from 'shared/utils'
 
+import {fetchMissingShowcasePortraits} from './fetch-showcase-portraits'
 import {
   SHOWCASE_PROFILES,
   SHOWCASE_VIEWER,
@@ -332,6 +333,9 @@ const SKIPPED = (process.env.SHOWCASE_SKIP ?? '')
 
 /** Seeds every showcase persona. Returns how many were newly created. */
 export async function seedShowcaseUsers() {
+  // Before anything reads the photo dir: `resolvePhotos` only records a URL for a file on disk.
+  await fetchMissingShowcasePortraits()
+
   if (SKIPPED.length) {
     const pg = createSupabaseDirectClient()
     for (const slug of SKIPPED) {

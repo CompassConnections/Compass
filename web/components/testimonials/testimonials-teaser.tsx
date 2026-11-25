@@ -40,7 +40,7 @@ export function TestimonialsTeaser({count = 3}: {count?: number}) {
 
   return (
     <Col className="gap-5">
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((testimonial) => (
           <TestimonialCard key={testimonial.id} testimonial={testimonial} />
         ))}

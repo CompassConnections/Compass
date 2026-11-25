@@ -18,13 +18,18 @@ export function RatingStars({
   return (
     // One label for the group rather than five icons the screen reader has to count.
     <div className={cn('flex gap-0.5', className)} role="img" aria-label={`${rating} out of 5`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <StarSolid
-          key={n}
-          aria-hidden
-          className={cn(SIZES[size], n <= rating ? 'text-accent-fg' : 'text-fg-inverse')}
-        />
-      ))}
+      {/* An unfilled star is an outline in `fg-subtle`, as in the input: it carries meaning (four of
+          five, not four of four), so it needs 3:1 against the page. */}
+      {[1, 2, 3, 4, 5].map((n) => {
+        const Icon = n <= rating ? StarSolid : StarOutline
+        return (
+          <Icon
+            key={n}
+            aria-hidden
+            className={cn(SIZES[size], n <= rating ? 'text-accent-fg' : 'text-fg-subtle')}
+          />
+        )
+      })}
     </div>
   )
 }
@@ -68,13 +73,13 @@ export function RatingStarsInput({
             onBlur={() => setHovered(null)}
             onClick={() => onChange(value === n ? null : n)}
             className={cn(
-              'rounded-field p-0.5 transition-transform duration-100',
+              'rounded-field p-0.5 transition-transform duration-(--duration-instant)',
               'focus-visible:ring-focus focus-visible:outline-hidden focus-visible:ring-2',
               filled ? 'scale-105' : 'hover:scale-105',
             )}
           >
             <Icon
-              className={cn(SIZES[size], filled ? 'text-accent-fg' : 'text-fg-inverse')}
+              className={cn(SIZES[size], filled ? 'text-accent-fg' : 'text-fg-subtle')}
               aria-hidden
             />
           </button>

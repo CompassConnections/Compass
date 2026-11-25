@@ -94,9 +94,9 @@ export default function AdminTestimonials() {
             count={group.length}
             note={GROUP_NOTE[status]}
           >
-            <div className="columns-1 gap-5 lg:columns-2 xl:columns-3">
+            <div className="columns-1 gap-x-10 lg:columns-2 xl:columns-3">
               {group.map((row) => (
-                <div key={row.id} className="mb-5 break-inside-avoid">
+                <div key={row.id} className="mb-8 break-inside-avoid">
                   <TestimonialCard
                     testimonial={row}
                     // A rejected or taken-down card should not look publishable at a glance.

@@ -1,7 +1,11 @@
 import {HeartIcon} from '@heroicons/react/24/solid'
+import {defaultLocale} from 'common/constants'
 import {PublicTestimonial} from 'common/testimonials/testimonials'
 import Link from 'next/link'
 import {ReactNode} from 'react'
+import {itemTitle} from 'web/components/widgets/headings'
+import {linkClass} from 'web/components/widgets/site-link'
+import {useIsClient} from 'web/hooks/use-is-client'
 import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -10,34 +14,51 @@ import {RatingStars} from './rating-stars'
 
 /**
  * A testimonial written on the way out, after saying they found someone here, is the only one that is
- * also an outcome — so it gets the warm treatment and the badge, and everything else stays quiet. If
- * every card were highlighted none of them would be.
+ * also an outcome — so it gets the badge, and everything else stays quiet. If every card were
+ * highlighted none of them would be. The badge is the whole highlight: it used to come with a gold
+ * tint and ring as well, which on a wall with several of them was gold as a tint on everything.
  */
 const isFoundSomeone = (t: PublicTestimonial) => t.source === 'deletion_survey'
 
 function MonthYear({iso}: {iso: string}) {
-  const {locale} = useLocale()
+  const {locale: userLocale} = useLocale()
+  // The default locale until mounted: the page is built statically in English, and formatting in the
+  // reader's locale on the first client render ("Oktober" against the server's "October") is a
+  // hydration mismatch that took down the German and French pages. Same fix as the press page.
+  const locale = useIsClient() ? userLocale : defaultLocale
   // Month and year, never a day. A testimonial is not a status update, and an exact date invites the
   // reader to work out how long ago it was instead of reading it.
   return (
-    <time dateTime={iso} className="text-fg-subtle text-caption">
+    <time dateTime={iso} className="text-caption text-fg-muted">
       {new Date(iso).toLocaleDateString(locale, {month: 'long', year: 'numeric'})}
     </time>
   )
 }
 
+/**
+ * The heart alone: the page header carries the one line that says what it means, so spelling it out
+ * again on every card was the same sentence repeated down the wall. The label stays for screen
+ * readers and as a tooltip.
+ */
 export function FoundSomeoneBadge() {
   const t = useT()
+  const label = t('testimonials.badge.found_someone', 'Found someone on Compass')
   return (
-    <span className="bg-accent-soft text-accent-fg dark:bg-surface-inverse/40 dark:text-accent inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-semibold">
-      <HeartIcon className="size-icon-xs" aria-hidden />
-      {t('testimonials.badge.found_someone', 'Found someone on Compass')}
-    </span>
+    <HeartIcon
+      className="size-icon-sm text-accent-fg"
+      role="img"
+      aria-label={label}
+      title={label}
+    />
   )
 }
 
 /**
  * One card on the wall.
+ *
+ * Not a box: a quote under a hairline, because the places it appears (the wall, the teaser, the admin
+ * queue) are all lists, and a list is rows between hairlines rather than a stack of cards
+ * (docs/ui-guidelines.md §3).
  *
  * `break-inside-avoid` is load-bearing: the wall is a CSS-columns masonry, and without it a card is
  * free to split across the column boundary mid-sentence.
@@ -61,38 +82,32 @@ export function TestimonialCard({
   return (
     <figure
       className={cn(
-        'break-inside-avoid rounded-card p-6 transition-shadow duration-200',
-        // The quiet card and the warm one differ by ring and tint only — same radius, same padding, same
-        // type. A second card shape would read as a different kind of content rather than a highlight.
-        featured ? 'bg-accent-soft ring-accent/50 ring-1' : 'bg-surface ring-line/70 ring-1',
+        'break-inside-avoid border-t border-line pt-6',
+        // The quiet card and the found-someone one differ by the badge only — same rule, same spacing,
+        // same type. A second card shape would read as a different kind of content rather than a
+        // highlight.
         className,
       )}
     >
-      {featured && (
-        <div className="mb-3">
-          <FoundSomeoneBadge />
+      {/* The heart rides on the stars' line rather than taking a line of its own above them. */}
+      {(featured || rating !== null) && (
+        <div className="mb-3 flex items-center gap-3">
+          {rating !== null && <RatingStars rating={rating} />}
+          {featured && <FoundSomeoneBadge />}
         </div>
       )}
 
-      {rating !== null && <RatingStars rating={rating} className="mb-3" />}
+      {headline && <div className={cn(itemTitle, 'mb-2')}>{headline}</div>}
 
-      {headline && (
-        <div className="text-fg mb-2 text-body font-semibold leading-snug">{headline}</div>
-      )}
-
-      <blockquote className="text-fg relative text-body leading-relaxed">
-        {/* Decorative only — the real quotation is the <blockquote>, and a screen reader announcing a
-            stray glyph before every card is noise. */}
-        <span
-          aria-hidden
-          className="text-accent/15 pointer-events-none absolute -left-1 -top-6 select-none font-serif text-display leading-none"
-        >
-          &ldquo;
-        </span>
-        <p className="relative whitespace-pre-line">{body}</p>
+      {/* The oversized decorative quotation mark that sat behind the text is gone: the <blockquote> is
+          the quotation, and a faint glyph on every card was decoration repeated down the wall. */}
+      <blockquote className="text-body leading-relaxed text-fg">
+        <p className="whitespace-pre-line">{body}</p>
       </blockquote>
 
-      <figcaption className="border-line/70 mt-5 flex items-center gap-3 border-t pt-4">
+      {/* No rule above the author: the card already sits under one, and a divider inside a block
+          between dividers is one too many. */}
+      <figcaption className="mt-5 flex items-center gap-3">
         {author ? (
           <>
             <Avatar
@@ -104,7 +119,7 @@ export function TestimonialCard({
             <div className="min-w-0 flex-1">
               <div className="text-fg truncate text-small font-medium">
                 {author.username ? (
-                  <Link href={`/${author.username}`} className="hover:text-accent-fg">
+                  <Link href={`/${author.username}`} className={linkClass}>
                     {author.name}
                   </Link>
                 ) : (
@@ -116,11 +131,11 @@ export function TestimonialCard({
           </>
         ) : (
           <>
-            <div className="bg-page text-fg-subtle flex size-8 shrink-0 items-center justify-center rounded-full text-caption font-semibold">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-caption font-medium text-fg-muted">
               ?
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-fg-subtle truncate text-small font-medium italic">
+              <div className="truncate text-small font-medium text-fg-muted">
                 {t('testimonials.anonymous', 'A member, anonymously')}
               </div>
               <MonthYear iso={createdTime} />

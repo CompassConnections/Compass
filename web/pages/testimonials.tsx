@@ -1,4 +1,5 @@
-import {ChatBubbleBottomCenterTextIcon, HeartIcon, StarIcon} from '@heroicons/react/24/outline'
+import {HeartIcon} from '@heroicons/react/24/solid'
+import {defaultLocale} from 'common/constants'
 import {ModTestimonial, PublicTestimonial} from 'common/testimonials/testimonials'
 import {typedAPICall} from 'common/util/api'
 import {keyBy} from 'lodash'
@@ -13,13 +14,13 @@ import {
   TestimonialPatch,
 } from 'web/components/testimonials/testimonial-mod-controls'
 import {WriteTestimonialButton} from 'web/components/testimonials/write-testimonial-modal'
-import {pageTitle} from 'web/components/widgets/headings'
-import {Reveal} from 'web/components/widgets/reveal'
-import {eyebrow, surface} from 'web/components/widgets/surface'
+import {pageTitle, sectionTitle} from 'web/components/widgets/headings'
+import {pillBase, pillSelectedWhenChecked, pillUnselected} from 'web/components/widgets/pill'
 import {useAdminOrMod} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
+import {useIsClient} from 'web/hooks/use-is-client'
 import {api} from 'web/lib/api'
-import {useT} from 'web/lib/locale'
+import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 import {isNativeMobile} from 'web/lib/util/webview'
 
@@ -30,14 +31,14 @@ type Props = {
   initialTestimonials?: PublicTestimonial[]
 }
 
-// ─── Hero ─────────────────────────────────────────────────────────────────────
+// ─── Header ───────────────────────────────────────────────────────────────────
 
 /**
- * One dark band, the same device the stats page opens with, so the two proof pages read as a pair.
- * The numbers underneath the headline are the part that is not a claim: a count, an average and how
- * many of these were written by someone on their way out because it worked.
+ * Title and intro on the page, left-aligned, with the page's one primary action beside them
+ * (docs/ui-guidelines.md §3). The title used to sit inside the dark band, which made the band a
+ * centred header card in all but alignment.
  */
-function Hero({
+function Header({
   count,
   averageRating,
   foundSomeoneCount,
@@ -47,88 +48,95 @@ function Hero({
   foundSomeoneCount: number
 }) {
   const t = useT()
+  return (
+    <Row className="mb-12 flex-wrap items-start justify-between gap-x-10 gap-y-6 md:flex-nowrap">
+      <div className="min-w-0 max-w-2xl">
+        <h1 className={cn(pageTitle, 'mb-4')}>{t('testimonials.title', 'What members say')}</h1>
+        <p className="text-lead leading-relaxed text-fg-muted">
+          {t('testimonials.intro', 'Published unedited.')}
+        </p>
+        <HeaderStats count={count} averageRating={averageRating} />
+        {/* A key to the heart, not part of the intro: it shows the mark itself rather than describing
+            it, and only when there is a hearted testimonial on the wall to explain. */}
+        {foundSomeoneCount > 0 && (
+          <p className="mt-4 flex items-start gap-1.5 text-small text-fg-muted">
+            <HeartIcon className="mt-0.5 size-icon-xs shrink-0 text-accent-fg" aria-hidden />
+            {t('testimonials.heart_note', 'Written by people who found their person')}
+          </p>
+        )}
+      </div>
+      <WriteTestimonialButton size="md" className="shrink-0" />
+    </Row>
+  )
+}
+
+/**
+ * The numbers are the part that is not a claim: a count and an average. How many were written by
+ * someone on their way out because it worked is on the heart pill, so it is not said twice.
+ *
+ * One line under the intro. They used to fill a dark band of their own, the stats page's device,
+ * which for two or three small figures took more room than the first quotes did.
+ */
+function HeaderStats({count, averageRating}: {count: number; averageRating: number | null}) {
+  const t = useT()
+  // The reader's decimal separator ("4,5" in German and French), but only once mounted: the page is
+  // built statically in the default locale, and formatting in another on the first client render is
+  // a hydration mismatch. Same guard as the card's date.
+  const {locale: userLocale} = useLocale()
+  const locale = useIsClient() ? userLocale : defaultLocale
 
   const stats = [
     {
-      value: count > 0 ? count.toLocaleString() : null,
+      value: count > 0 ? count.toLocaleString(locale) : null,
       label: t('testimonials.hero.stat_stories', 'Stories'),
-      icon: ChatBubbleBottomCenterTextIcon,
     },
     {
-      value: averageRating === null ? null : averageRating.toFixed(1),
+      value:
+        averageRating === null
+          ? null
+          : averageRating.toLocaleString(locale, {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            }),
       label: t('testimonials.hero.stat_rating', 'Average rating'),
-      icon: StarIcon,
-    },
-    {
-      value: foundSomeoneCount > 0 ? foundSomeoneCount.toLocaleString() : null,
-      label: t('testimonials.hero.stat_found', 'Found someone here'),
-      icon: HeartIcon,
     },
   ].filter((s) => s.value !== null)
 
+  if (!stats.length) return null
+
   return (
-    <div className="relative overflow-hidden rounded-media bg-surface-inverse px-6 py-12 sm:px-12 sm:py-16">
-      <div className="relative max-w-2xl">
-        {}
-        <h1 className={cn(pageTitle, 'text-fg-inverse')}>
-          {t('testimonials.hero.title', 'What happens when people actually meet')}
-        </h1>
-        <p className="mt-5 max-w-xl text-lead leading-relaxed text-fg-inverse/70">
-          {t(
-            'testimonials.hero.subtitle',
-            'Unedited, written by members. The ones marked with a heart were written by people deleting their account because they found who they were looking for.',
-          )}
-        </p>
-
-        <Row className="mt-8 flex-wrap items-center gap-3">
-          <WriteTestimonialButton />
-          <a
-            href="#wall"
-            className="rounded-field px-4 py-2 text-small font-medium text-fg-inverse/70 underline-offset-4 transition-colors hover:text-fg-inverse hover:underline"
-          >
-            {t('testimonials.hero.read', 'Read the stories')}
-          </a>
-        </Row>
-      </div>
-
-      {stats.length > 0 && (
-        <div className="relative mt-10 flex flex-wrap gap-x-12 gap-y-6 border-t border-fg-inverse/10 pt-8">
-          {stats.map((s) => (
-            <div key={s.label}>
-              <Row className="items-center gap-1.5">
-                <s.icon className="text-accent/70 size-icon-sm" aria-hidden />
-                {}
-                <span className="text-accent text-headline font-black leading-none tracking-tight tabular-nums">
-                  {s.value}
-                </span>
-              </Row>
-              <div className="mt-1.5 text-caption font-medium uppercase tracking-wide text-fg-inverse/50">
-                {s.label}
-              </div>
-            </div>
-          ))}
+    <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
+      {stats.map((s) => (
+        <div key={s.label} className="flex items-baseline gap-2">
+          <dd className="order-first font-heading text-title font-semibold leading-none tabular-nums text-fg">
+            {s.value}
+          </dd>
+          <dt className="text-small text-fg-muted">{s.label}</dt>
         </div>
-      )}
-    </div>
+      ))}
+    </dl>
   )
 }
 
 // ─── States ───────────────────────────────────────────────────────────────────
 
+/** The wall's own columns and hairlines, so nothing moves when the quotes arrive. */
 function WallSkeleton() {
   return (
-    <div className="columns-1 gap-5 sm:columns-2 lg:columns-3" aria-hidden>
-      {[220, 320, 180, 260, 200, 300].map((h, i) => (
-        <div
-          key={i}
-          className={cn(surface, 'mb-5 animate-pulse break-inside-avoid p-6')}
-          style={{height: h}}
-        >
+    <div className={wallColumns} aria-hidden>
+      {[5, 8, 4, 6, 5, 7].map((lines, i) => (
+        <div key={i} className={cn(wallItem, 'animate-pulse')}>
           <div className="h-3 w-24 rounded-detail bg-surface-sunken" />
           <div className="mt-5 space-y-2.5">
-            <div className="h-3 w-full rounded-detail bg-page" />
-            <div className="h-3 w-11/12 rounded-detail bg-page" />
-            <div className="h-3 w-4/5 rounded-detail bg-page" />
+            {Array.from({length: lines}).map((_, j) => (
+              <div
+                key={j}
+                className={cn(
+                  'h-3 rounded-detail bg-surface-sunken',
+                  j === lines - 1 ? 'w-3/5' : 'w-full',
+                )}
+              />
+            ))}
           </div>
         </div>
       ))}
@@ -136,22 +144,24 @@ function WallSkeleton() {
   )
 }
 
+/** An invitation, not a blank space: what is missing and the one thing that fills it. */
 function EmptyWall() {
   const t = useT()
   return (
-    <Col className={cn(surface, 'items-center gap-4 px-6 py-16 text-center')}>
-      <ChatBubbleBottomCenterTextIcon className="text-accent/40 size-12" aria-hidden />
-      <div className="text-fg text-lead font-semibold">
+    <Col className="max-w-xl items-start gap-3 border-t border-line pt-8">
+      <h2 className={sectionTitle}>
         {t('testimonials.empty.title', 'No stories on the wall yet')}
-      </div>
-      <p className="text-fg-subtle max-w-md text-small leading-relaxed">
+      </h2>
+      <p className="text-body leading-relaxed text-fg-muted">
         {t(
           'testimonials.empty.body',
           'Someone has to go first. If Compass has been worth your time, a few sentences from you are worth more than anything we could write about ourselves.',
         )}
       </p>
       <WriteTestimonialButton
+        color="secondary"
         size="md"
+        className="mt-2"
         label={t('testimonials.empty.cta', 'Write the first one')}
       />
     </Col>
@@ -160,7 +170,11 @@ function EmptyWall() {
 
 // ─── Filter ───────────────────────────────────────────────────────────────────
 
-function FilterTabs({
+/**
+ * A one-of-two choice, so a row of pills (`pill.ts`), the same object as every other choice in the
+ * app. It used to be a segmented track, a second selection language (docs/ui-guidelines.md §3).
+ */
+function FilterPills({
   value,
   onChange,
   counts,
@@ -170,31 +184,45 @@ function FilterTabs({
   counts: Record<Filter, number>
 }) {
   const t = useT()
-  const tabs: {key: Filter; label: string}[] = [
+  // The second pill is the heart itself, the mark the header's one line explains, not a third
+  // wording of "found someone". Its name stays for screen readers.
+  const options: {key: Filter; label: string; icon?: boolean}[] = [
     {key: 'all', label: t('testimonials.filter.all', 'All stories')},
-    {key: 'found_someone', label: t('testimonials.filter.found', 'Found someone here')},
+    {key: 'found_someone', label: t('testimonials.filter.found', 'Found someone here'), icon: true},
   ]
 
   return (
-    <Row className="bg-page w-fit gap-1 rounded-card p-1" role="tablist">
-      {tabs.map((tab) => (
+    <Row
+      className="flex-wrap gap-2"
+      role="radiogroup"
+      aria-label={t('testimonials.filter.label', 'Show')}
+    >
+      {options.map((option) => (
         <button
-          key={tab.key}
-          role="tab"
-          aria-selected={value === tab.key}
-          onClick={() => onChange(tab.key)}
-          className={cn(
-            'rounded-control px-3.5 py-1.5 text-small font-medium transition-colors',
-            value === tab.key ? 'bg-surface text-fg ' : 'text-fg-subtle hover:text-fg',
-          )}
+          key={option.key}
+          type="button"
+          role="radio"
+          aria-checked={value === option.key}
+          onClick={() => onChange(option.key)}
+          aria-label={`${option.label} (${counts[option.key]})`}
+          className={cn(pillBase, pillUnselected, pillSelectedWhenChecked)}
         >
-          {tab.label}
-          <span className="text-fg-subtle ml-1.5 text-caption tabular-nums">{counts[tab.key]}</span>
+          {option.icon ? <HeartIcon className="size-icon-sm" aria-hidden /> : option.label}
+          {/* No dimming: the count is a label in its own right and needs the label's contrast. */}
+          <span className="tabular-nums">{counts[option.key]}</span>
         </button>
       ))}
     </Row>
   )
 }
+
+/**
+ * The wall is a list, so its quotes sit between hairlines rather than each in its own box
+ * (docs/ui-guidelines.md §3). CSS columns keep it a masonry: quotes differ a lot in length, and a grid
+ * would leave a hole under every short one. The hairline is on the card itself (`TestimonialCard`).
+ */
+const wallColumns = 'columns-1 gap-x-10 sm:columns-2 lg:columns-3'
+const wallItem = 'mb-10 break-inside-avoid'
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -284,7 +312,7 @@ export default function TestimonialsPage({initialTestimonials}: Props) {
   }
 
   return (
-    <PageBase trackPageView={'testimonials'} className="col-span-10 p-2 sm:pt-0">
+    <PageBase trackPageView={'testimonials'}>
       <SEO
         title={t('testimonials.seo.title', 'Testimonials')}
         description={t(
@@ -293,18 +321,18 @@ export default function TestimonialsPage({initialTestimonials}: Props) {
         )}
         url="/testimonials"
       />
-      <Col className="mx-auto w-full max-w-6xl gap-10 px-4 py-6 sm:px-6 sm:py-10">
-        <Hero
+      <div className="mx-auto w-full max-w-6xl px-5 pb-24 pt-12 sm:px-8">
+        <Header
           count={approved.length}
           averageRating={averageRating}
           foundSomeoneCount={foundSomeone.length}
         />
 
         {isMod && pending.length > 0 && (
-          <ModerationStrip pending={pending} busyId={busyId} onUpdate={moderate} />
+          <ModerationQueue pending={pending} busyId={busyId} onUpdate={moderate} />
         )}
 
-        <Col id="wall" className="scroll-mt-8 gap-6">
+        <Col id="wall" className="scroll-mt-8 gap-8">
           {loading ? (
             <WallSkeleton />
           ) : approved.length === 0 ? (
@@ -312,22 +340,18 @@ export default function TestimonialsPage({initialTestimonials}: Props) {
           ) : (
             <>
               {foundSomeone.length > 0 && (
-                <FilterTabs
+                <FilterPills
                   value={filter}
                   onChange={setFilter}
                   counts={{all: approved.length, found_someone: foundSomeone.length}}
                 />
               )}
 
-              <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
-                {shown.map((testimonial, i) => (
-                  <Reveal
-                    key={testimonial.id}
-                    // Stagger only the first screenful; past that everything is revealed on scroll
-                    // anyway and a growing delay just makes late cards feel broken.
-                    delay={Math.min(i, 5) * 60}
-                    className="mb-5 break-inside-avoid"
-                  >
+              {/* No staggered fade-in per card: a reveal on every item of a list is on the
+                  guidelines' list of generated-looking motion (§4), and these are read, not shown. */}
+              <div className={wallColumns}>
+                {shown.map((testimonial) => (
+                  <div key={testimonial.id} className={wallItem}>
                     <TestimonialCard testimonial={testimonial}>
                       {modById[testimonial.id] && (
                         <TestimonialModControls
@@ -337,7 +361,7 @@ export default function TestimonialsPage({initialTestimonials}: Props) {
                         />
                       )}
                     </TestimonialCard>
-                  </Reveal>
+                  </div>
                 ))}
               </div>
             </>
@@ -345,12 +369,12 @@ export default function TestimonialsPage({initialTestimonials}: Props) {
         </Col>
 
         {approved.length > 0 && <ClosingCta />}
-      </Col>
+      </div>
     </PageBase>
   )
 }
 
-// ─── Moderation strip ─────────────────────────────────────────────────────────
+// ─── Moderation queue ─────────────────────────────────────────────────────────
 
 /**
  * Pending testimonials, at the top of the page, for moderators only.
@@ -358,8 +382,11 @@ export default function TestimonialsPage({initialTestimonials}: Props) {
  * Deliberately on the public page rather than only in `/admin`: reviewing one is a ten-second judgment
  * that should happen where the moderator already is, and a queue that lives somewhere else is a queue
  * that grows.
+ *
+ * Marked off by a warning-coloured left rule rather than a tinted, dashed box: it is a section of the
+ * page with a different audience, not a card (docs/ui-guidelines.md §3).
  */
-function ModerationStrip({
+function ModerationQueue({
   pending,
   busyId,
   onUpdate,
@@ -371,20 +398,18 @@ function ModerationStrip({
   const t = useT()
 
   return (
-    <Col className="gap-4 rounded-card border border-dashed border-warning/60 bg-warning-soft/60 p-5 dark:bg-warning-soft/10">
-      <Row className="items-baseline gap-2">
-        <div className="text-fg font-semibold">
-          {t('testimonials.mod.queue_title', 'Waiting for review')}
-        </div>
-        <div className="text-fg-subtle text-small tabular-nums">{pending.length}</div>
-        <div className="text-fg-subtle text-caption">
-          {t('testimonials.mod.queue_note', 'Only moderators can see this.')}
-        </div>
+    <section className="mb-14 border-l-2 border-warning pl-5 sm:pl-8">
+      <Row className="flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className={sectionTitle}>{t('testimonials.mod.queue_title', 'Waiting for review')}</h2>
+        <span className="text-small tabular-nums text-fg-muted">{pending.length}</span>
       </Row>
+      <p className="mt-1 text-small text-fg-muted">
+        {t('testimonials.mod.queue_note', 'Only moderators can see this.')}
+      </p>
 
-      <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
+      <div className={cn(wallColumns, 'mt-6')}>
         {pending.map((testimonial) => (
-          <div key={testimonial.id} className="mb-5 break-inside-avoid">
+          <div key={testimonial.id} className={wallItem}>
             <TestimonialCard testimonial={testimonial}>
               <TestimonialModControls
                 testimonial={testimonial}
@@ -396,27 +421,32 @@ function ModerationStrip({
           </div>
         ))}
       </div>
-    </Col>
+    </section>
   )
 }
 
 // ─── Closing CTA ──────────────────────────────────────────────────────────────
 
+/**
+ * The ask again, for whoever read to the end. Left-aligned under a hairline, and `secondary`: the
+ * page's one primary button is beside the title.
+ */
 function ClosingCta() {
   const t = useT()
   return (
-    <Col className={cn(surface, 'bg-accent-soft items-center gap-4 px-6 py-12 text-center')}>
-      <p className={cn(eyebrow, 'text-accent-fg')}>{t('testimonials.cta.eyebrow', 'Your turn')}</p>
-      <div className="text-fg max-w-lg text-title font-semibold leading-tight">
-        {t('testimonials.cta.title', 'Has Compass been worth your time?')}
+    <Row className="mt-6 flex-wrap items-end justify-between gap-x-10 gap-y-5 border-t border-line pt-10">
+      <div className="max-w-xl">
+        <h2 className={cn(sectionTitle, 'mb-3')}>
+          {t('testimonials.cta.title', 'Has Compass been worth your time?')}
+        </h2>
+        <p className="text-body leading-relaxed text-fg-muted">
+          {t(
+            'testimonials.cta.body',
+            'Write your honest opinion and help others decide whether to join.',
+          )}
+        </p>
       </div>
-      <p className="text-fg-subtle max-w-md text-small leading-relaxed">
-        {t(
-          'testimonials.cta.body',
-          'A few honest sentences from you will do more for the next person deciding whether to join than anything we could say ourselves.',
-        )}
-      </p>
-      <WriteTestimonialButton className="mt-2" />
-    </Col>
+      <WriteTestimonialButton color="secondary" size="md" />
+    </Row>
   )
 }

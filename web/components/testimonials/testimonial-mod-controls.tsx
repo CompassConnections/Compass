@@ -1,10 +1,4 @@
-import {
-  ArrowUturnLeftIcon,
-  CheckIcon,
-  EyeSlashIcon,
-  StarIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline'
+import {CheckIcon, EyeSlashIcon, StarIcon, XMarkIcon} from '@heroicons/react/24/outline'
 import {
   ModTestimonial,
   TESTIMONIAL_STATUS_LABELS,
@@ -14,6 +8,7 @@ import {ReactNode} from 'react'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
+import {Button} from '../buttons/button'
 import {Row} from '../layout/row'
 
 /** Any subset of the moderator-settable fields. Omitted keys are left alone by the endpoint. */
@@ -23,23 +18,30 @@ export type TestimonialPatch = {
   moderatorNote?: string | null
 }
 
+// The soft roles already flip with the theme, so no `dark:` overrides (docs/ui-guidelines.md §1).
+// `fg-muted`, not `fg-subtle`, on the sunken fill: `fg-subtle` only just clears AA there.
 const STATUS_PILL: Record<TestimonialStatus, string> = {
-  pending: 'bg-warning-soft text-warning-fg dark:bg-warning-soft/40 dark:text-warning-fg',
-  approved: 'bg-success-soft text-success-fg dark:bg-success-soft/40 dark:text-success-fg',
-  rejected: 'bg-page text-fg-subtle',
-  hidden: 'bg-page text-fg-subtle',
+  pending: 'bg-warning-soft text-warning-fg',
+  approved: 'bg-success-soft text-success-fg',
+  rejected: 'bg-surface-sunken text-fg-muted',
+  hidden: 'bg-surface-sunken text-fg-muted',
 }
 
 export function TestimonialStatusPill({status}: {status: TestimonialStatus}) {
   return (
     <span
-      className={cn('rounded-full px-2 py-0.5 text-caption font-semibold', STATUS_PILL[status])}
+      className={cn('rounded-full px-2.5 py-0.5 text-caption font-medium', STATUS_PILL[status])}
     >
       {TESTIMONIAL_STATUS_LABELS[status]}
     </span>
   )
 }
 
+/**
+ * One moderation action: the shared `Button` at the compact height, for an action tucked inside a
+ * dense row (docs/ui-guidelines.md §3). It was a hand-rolled pill with a green "go" fill; the decision
+ * that moves the card on is the `primary` one, and green is for "this went well", not for a choice.
+ */
 function ModAction({
   onClick,
   disabled,
@@ -54,21 +56,16 @@ function ModAction({
   children: ReactNode
 }) {
   return (
-    <button
-      type="button"
+    <Button
+      size="2xs"
+      color={tone === 'go' ? 'primary' : 'secondary'}
       onClick={onClick}
       disabled={disabled}
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-caption font-medium',
-        'transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        tone === 'go' && 'bg-success text-fg-inverse hover:bg-success',
-        tone === 'stop' && 'text-fg-muted hover:bg-page ring-line ring-1',
-        tone === 'neutral' && 'text-fg-muted hover:bg-page ring-line ring-1',
-      )}
+      className="gap-1.5"
     >
       {icon}
       {children}
-    </button>
+    </Button>
   )
 }
 
@@ -103,14 +100,15 @@ export function TestimonialModControls({
   return (
     <Row
       className={cn(
-        'border-line/70 mt-4 flex-wrap items-center gap-2 border-t border-dashed pt-3',
+        // No rule of its own: the card already sits under one (docs/ui-guidelines.md §3).
+        'mt-4 flex-wrap items-center gap-2',
         className,
       )}
     >
       <TestimonialStatusPill status={status} />
 
       {testimonial.source === 'deletion_survey' && (
-        <span className="text-fg-subtle text-caption">
+        <span className="text-caption text-fg-muted">
           {t('testimonials.mod.from_deletion', 'from the deletion survey')}
         </span>
       )}
@@ -156,7 +154,7 @@ export function TestimonialModControls({
         <ModAction
           tone="stop"
           disabled={busy}
-          icon={<ArrowUturnLeftIcon className="size-icon-xs" />}
+          icon={<XMarkIcon className="size-icon-xs" />}
           onClick={() => onUpdate(id, {status: 'rejected'})}
         >
           {t('testimonials.mod.reject', 'Reject')}

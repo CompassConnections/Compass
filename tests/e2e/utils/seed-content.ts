@@ -923,6 +923,21 @@ const TESTIMONIALS: {by: string; headline: string; body: string; rating: number;
     },
   ]
 
+/**
+ * A parting testimonial: written in the deletion survey by someone leaving because they found who they
+ * were looking for, so the wall has a hearted story to show. Seeded as `delete-me` leaves it once the
+ * account is gone: `author_id` is null (the `on delete set null`), the name and handle survive as a
+ * snapshot, and there is no avatar, since the photos go with the account. The API drops the handle for
+ * a null author, so the card shows the name without a profile link.
+ */
+const PARTING_TESTIMONIAL = {
+  name: 'Lena Brandt',
+  username: 'lenabrandt',
+  headline: 'Leaving, for the best reason',
+  body: 'I searched for someone who reads philosophy and wants a quiet life in the country. We wrote long messages for a month before we met, and we have not needed the site since. Thank you for making it easy to be specific.',
+  rating: 5,
+}
+
 async function seedTestimonials(pg: SupabaseDirectClient) {
   const existing = await pg.one<{count: number}>(`select count(*)::int as count from testimonials`)
   if (existing.count > 0) {
@@ -951,7 +966,15 @@ async function seedTestimonials(pg: SupabaseDirectClient) {
       ],
     )
   }
-  console.log(`[content] ${TESTIMONIALS.length} testimonials`)
+  const parting = PARTING_TESTIMONIAL
+  await pg.none(
+    `insert into testimonials
+       (author_id, author_name, author_username, author_avatar_url, headline, body, rating,
+        show_author, source, status, created_time, moderated_time)
+     values (null, $1, $2, null, $3, $4, $5, true, 'deletion_survey', 'approved', $6, $6)`,
+    [parting.name, parting.username, parting.headline, parting.body, parting.rating, ago(12)],
+  )
+  console.log(`[content] ${TESTIMONIALS.length + 1} testimonials`)
 }
 
 // ─── Entry point ──────────────────────────────────────────────────────────────

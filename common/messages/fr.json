@@ -1603,7 +1603,7 @@
   "leaderboard.cta_join": "Rejoindre Compass",
   "leaderboard.signed_out.title": "Toute personne ici peut figurer à ce classement",
   "leaderboard.signed_out.body": "Chaque nom ci-dessus est un membre qui a invité quelqu’un. Inscrivez-vous, partagez votre lien, et la première personne que vous amenez vous y place.",
-  "leaderboard.constellation_link": "Voir votre propre constellation",
+  "leaderboard.constellation_link": "Voir qui vous avez amené",
   "constellation.title": "Votre constellation",
   "constellation.seo": "Toutes les personnes présentes sur Compass grâce à vous, et toutes celles qu’elles ont amenées à leur tour.",
   "constellation.subtitle": "{total} personnes, dont {direct} invitées par vous, sur {generations} générations",

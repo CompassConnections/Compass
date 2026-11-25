@@ -1,6 +1,7 @@
 import {ArrowRightIcon} from '@heroicons/react/24/outline'
 import {TrophyIcon} from '@heroicons/react/24/solid'
 import {ReferralLeaderboardEntry} from 'common/referrals'
+import {countBy, uniq, uniqBy} from 'lodash'
 import Link from 'next/link'
 import {ReactNode} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
@@ -62,6 +63,8 @@ export default function LeaderboardPage() {
   // pinning a second one below the fold — never both, which would read as two different people.
   const youInList = !!data?.you && data.entries.some((e) => e.userId === data.you?.userId)
 
+  const tied = tiedRanks([...(data?.entries ?? []), ...(data?.you ? [data.you] : [])])
+
   return (
     <PageBase trackPageView={'referral leaderboard'} className="col-span-10">
       <SEO
@@ -81,13 +84,9 @@ export default function LeaderboardPage() {
 
           {!!data?.totalReferrers && (
             <p className="text-fg-subtle mt-3 text-small">
-              {t(
-                'leaderboard.total_referrers',
-                '{count} members have brought at least one person.',
-                {
-                  count: data.totalReferrers.toLocaleString(),
-                },
-              )}
+              {t('leaderboard.total_referrers', '{count} members welcomed people on board.', {
+                count: data.totalReferrers.toLocaleString(),
+              })}
             </p>
           )}
         </header>
@@ -100,7 +99,7 @@ export default function LeaderboardPage() {
           authResolved && <EmptyBoard signedOut={signedOut} />
         ) : (
           <>
-            <Podium entries={podium} youId={user?.id} />
+            <Podium entries={podium} youId={user?.id} tied={tied} />
 
             {!!rest.length && (
               <ol className="border-line/70 mt-10 list-none border-t pl-0">
@@ -110,6 +109,7 @@ export default function LeaderboardPage() {
                     entry={entry}
                     topCount={topCount}
                     isYou={entry.userId === user?.id}
+                    tied={tied}
                   />
                 ))}
               </ol>
@@ -123,7 +123,7 @@ export default function LeaderboardPage() {
                   {t('leaderboard.your_place', 'Your place')}
                 </p>
                 <ol className="border-line/70 mt-2 list-none border-t pl-0">
-                  <BoardRow entry={data.you} topCount={topCount} isYou />
+                  <BoardRow entry={data.you} topCount={topCount} isYou tied={tied} />
                 </ol>
               </div>
             )}
@@ -135,7 +135,7 @@ export default function LeaderboardPage() {
         )}
 
         {authResolved && (
-          <div className="border-line/70 mt-14 flex flex-wrap items-center gap-4 border-t pt-10">
+          <div className="mt-10 flex flex-wrap items-center gap-4">
             {/* A signed-out reader has no invite link to get — sending them to `/referrals` would
                 hand them the logged-out share URL, which credits nobody. Signing up is the step that
                 actually puts them on this board. */}
@@ -153,7 +153,7 @@ export default function LeaderboardPage() {
                 href="/constellation"
                 className="text-fg-subtle hover:text-fg text-small underline underline-offset-4"
               >
-                {t('leaderboard.constellation_link', 'See your own constellation')}
+                {t('leaderboard.constellation_link', "See who you've brought")}
               </Link>
             )}
           </div>
@@ -164,32 +164,34 @@ export default function LeaderboardPage() {
 }
 
 /**
- * Per-rank accent, for the three positions that get one.
+ * The leader's accent. Only first place gets one.
  *
- * Gold, silver and bronze read as a podium in every culture that has ever televised one, which is
- * worth more here than palette purity — but they are pulled towards the site's warm ramp (amber
- * rather than yellow, stone rather than blue-grey) so the block still belongs to this page. Beyond
- * third there is no accent at all: a fourth colour would imply a fourth tier that does not exist.
+ * There used to be gold, silver and bronze, but the board ranks with ties (`rank()`), so "the second
+ * card" and "second place" are not the same thing: two members on 2 are both silver and nobody is
+ * bronze. A medal per position paints that wrong, and a medal per rank leaves gaps. One accent for
+ * whoever is at the top — tied or not — is always true.
  */
-const RANK_ACCENT: Record<number, {ring: string; badge: string; bar: string; glow: string}> = {
-  1: {
-    ring: 'ring-warning/70',
-    badge: 'bg-accent text-warning-fg',
-    bar: 'bg-accent',
-    glow: '',
-  },
-  2: {
-    ring: 'ring-line/80',
-    badge: 'bg-surface-sunken text-fg',
-    bar: 'bg-surface-sunken',
-    glow: '',
-  },
-  3: {
-    ring: 'ring-warning/60',
-    badge: 'bg-accent text-warning-fg',
-    bar: 'bg-accent',
-    glow: '',
-  },
+const LEADER = {
+  ring: 'ring-accent',
+  badge: 'bg-accent text-fg-on-accent',
+}
+
+/**
+ * Ranks shared by more than one entry, so a tie can be shown as one (`=2`) rather than left for the
+ * reader to work out from two equal counts. Taken over the whole board including the reader's own
+ * pinned row, which can tie with someone listed.
+ */
+function tiedRanks(entries: ReferralLeaderboardEntry[]) {
+  const counts = countBy(uniqBy(entries, 'userId'), 'rank')
+  return new Set(
+    Object.entries(counts)
+      .filter(([, n]) => n > 1)
+      .map(([rank]) => Number(rank)),
+  )
+}
+
+function rankLabel(rank: number, tied: Set<number>) {
+  return tied.has(rank) ? `=${rank}` : `${rank}`
 }
 
 /**
@@ -199,17 +201,30 @@ const RANK_ACCENT: Record<number, {ring: string; badge: string; bar: string; glo
  * CSS `order` moves the leader to the centre only once there is a row to centre them in. Doing it the
  * other way round (silver first in the DOM) would hand a screen reader the board out of rank order to
  * satisfy a layout that does not exist at that width.
+ *
+ * Lift follows rank, not position, so two members tied on 2 stand at the same height.
  */
-function Podium({entries, youId}: {entries: ReferralLeaderboardEntry[]; youId?: string}) {
+function Podium(props: {entries: ReferralLeaderboardEntry[]; youId?: string; tied: Set<number>}) {
+  const {entries, youId, tied} = props
   const orders = ['sm:order-2', 'sm:order-1', 'sm:order-3']
-  const lifts = ['sm:-mt-6', 'sm:mt-4', 'sm:mt-8']
+
+  // The month of the latest referral is the one thing the count cannot say — still bringing people,
+  // or a standing record? — but only when the cards differ on it. Three identical dates are noise.
+  const month = (e: ReferralLeaderboardEntry) =>
+    new Date(e.latestReferralTime).toLocaleDateString(undefined, {month: 'short', year: 'numeric'})
+  const showDates = uniq(entries.map(month)).length > 1
 
   return (
     <ol className="mt-10 flex list-none flex-col gap-4 pl-0 sm:flex-row sm:items-end sm:gap-5">
       {entries.map((entry, i) => (
-        <li key={entry.userId} className={cn('min-w-0 flex-1', orders[i], lifts[i])}>
+        <li key={entry.userId} className={cn('min-w-0 flex-1', orders[i])}>
           <Reveal delay={i * 60}>
-            <PodiumCard entry={entry} place={i + 1} isYou={entry.userId === youId} />
+            <PodiumCard
+              entry={entry}
+              label={rankLabel(entry.rank, tied)}
+              latest={showDates ? month(entry) : undefined}
+              isYou={entry.userId === youId}
+            />
           </Reveal>
         </li>
       ))}
@@ -217,23 +232,26 @@ function Podium({entries, youId}: {entries: ReferralLeaderboardEntry[]; youId?: 
   )
 }
 
-function PodiumCard(props: {entry: ReferralLeaderboardEntry; place: number; isYou: boolean}) {
-  const {entry, place, isYou} = props
+function PodiumCard(props: {
+  entry: ReferralLeaderboardEntry
+  label: string
+  latest?: string
+  isYou: boolean
+}) {
+  const {entry, label, latest, isYou} = props
   const t = useT()
-  const accent = RANK_ACCENT[place]
-  const first = place === 1
+  const first = entry.rank === 1
 
   return (
     <Link
       href={`/${entry.username}`}
       className={cn(
-        // No `overflow-hidden`: the halo is now the avatar's own shadow, and the card would clip its
-        // top third against the padding above the avatar. There is nothing else here to contain.
-        'relative flex flex-col items-center gap-3 rounded-card px-4 text-center',
-        'bg-surface ring-1',
-        accent.ring,
-        first ? 'py-7' : 'py-6',
-        isYou && 'ring-2',
+        'relative flex flex-col items-center gap-3 rounded-card px-4 text-center ring-1',
+        first ? 'py-7' : 'py-5',
+        first ? LEADER.ring : 'ring-line/80',
+        // The reader's card is tinted, the same treatment as their row in the list below, so "you"
+        // reads the same wherever you are on the board.
+        isYou ? 'bg-accent-soft/70' : 'bg-surface',
       )}
     >
       {/* The halo is a shadow cast by the avatar, not a blob placed behind it.
@@ -242,59 +260,54 @@ function PodiumCard(props: {entry: ReferralLeaderboardEntry; place: number; isYo
           showing, and against a 48px one it was a smear the avatar sat off-centre inside. A shadow on
           a `rounded-full` wrapper is by construction concentric with the circle it belongs to and
           scales with it, so #1 and #3 get the same halo at their own sizes. */}
-      <div className={cn('relative inline-block rounded-full', accent.glow)}>
+      <div className="relative inline-block rounded-full">
         <Avatar
           username={entry.username}
           avatarUrl={entry.avatarUrl}
           size={first ? 'xl' : 'lg'}
           noLink
-          className={cn('ring-2 ring-offset-2 ring-offset-surface', accent.ring)}
+          className={cn(
+            // Transparent, not the card's colour: the reader's card is a translucent tint, and a tinted
+            // offset laid over it would show as a darker band around the avatar.
+            'ring-2 ring-offset-2 ring-offset-transparent',
+            first ? LEADER.ring : 'ring-line/80',
+          )}
         />
         <span
           className={cn(
-            'absolute -bottom-1 -right-1 flex size-icon-lg items-center justify-center rounded-full text-small font-bold tabular-nums',
-            accent.badge,
+            'absolute -bottom-1 -right-1 flex h-icon-lg min-w-icon-lg items-center justify-center rounded-full px-1 text-small font-semibold tabular-nums',
+            first ? LEADER.badge : 'bg-surface-sunken text-fg',
           )}
         >
-          {first ? <TrophyIcon className="size-icon-sm" /> : place}
+          {first && !label.startsWith('=') ? <TrophyIcon className="size-icon-sm" /> : label}
         </span>
       </div>
 
-      <div className="relative min-w-0 w-full">
-        <p className="text-fg truncate font-medium">{entry.name}</p>
-        <p className="text-fg-subtle truncate text-caption">@{entry.username}</p>
+      <div className="min-w-0 w-full">
+        <Row className="min-w-0 items-baseline justify-center gap-2">
+          <span className="text-fg truncate font-medium">{entry.name}</span>
+          {isYou && (
+            <span className="text-accent-fg shrink-0 text-caption font-semibold">
+              {t('leaderboard.you', 'You')}
+            </span>
+          )}
+        </Row>
+        <p className="text-fg-muted truncate text-caption">@{entry.username}</p>
       </div>
 
-      <div className="relative">
-        <span
-          className={cn(
-            'font-heading text-fg tabular-nums leading-none',
-            first ? 'text-headline' : 'text-headline',
-          )}
-        >
-          {entry.direct.toLocaleString()}
-        </span>
-        <span className="text-fg-subtle mt-1 block text-caption">
+      <div>
+        <p className="text-fg-muted text-small">
+          <span className="font-heading text-fg mr-1.5 text-title tabular-nums leading-none">
+            {entry.direct.toLocaleString()}
+          </span>
           {t('leaderboard.invited', 'invited')}
-        </span>
-        {/* The date of the most recent of them, which is the one thing the count cannot say: whether
-            this is someone still bringing people or a standing record from two years ago. Podium
-            only — on a fifty-row list it would be a column of dates nobody reads. */}
-        <span className="text-fg-subtle mt-1 block text-caption">
-          {t('leaderboard.latest', 'latest {date}', {
-            date: new Date(entry.latestReferralTime).toLocaleDateString(undefined, {
-              month: 'short',
-              year: 'numeric',
-            }),
-          })}
-        </span>
+        </p>
+        {latest && (
+          <p className="text-fg-muted mt-1 text-caption">
+            {t('leaderboard.latest', 'latest {date}', {date: latest})}
+          </p>
+        )}
       </div>
-
-      {isYou && (
-        <span className="bg-accent-soft text-accent-fg relative rounded-full px-2 py-0.5 text-caption font-semibold">
-          {t('leaderboard.you', 'You')}
-        </span>
-      )}
     </Link>
   )
 }
@@ -305,16 +318,24 @@ function PodiumCard(props: {entry: ReferralLeaderboardEntry; place: number; isYo
  * The bar is the only thing here that is not already in the number beside it, and that is the point —
  * a column of integers tells you the order but not the distance, and on a referral board the distance
  * between first and twentieth is most of the story.
+ *
+ * The count sits at the end of the bar rather than at the far edge of the row: on a wide screen that
+ * put several hundred pixels between a name and its number. The bar is capped for the same reason.
  */
-function BoardRow(props: {entry: ReferralLeaderboardEntry; topCount: number; isYou: boolean}) {
-  const {entry, topCount, isYou} = props
+function BoardRow(props: {
+  entry: ReferralLeaderboardEntry
+  topCount: number
+  isYou: boolean
+  tied: Set<number>
+}) {
+  const {entry, topCount, isYou, tied} = props
   const t = useT()
   const pct = topCount > 0 ? Math.max(4, Math.round((entry.direct / topCount) * 100)) : 0
 
   return (
     <li
       className={cn(
-        'border-line/70 border-b transition-colors',
+        'border-line/70 border-b transition-colors last:border-b-0',
         isYou ? 'bg-accent-soft/70' : 'hover:bg-surface',
       )}
     >
@@ -328,7 +349,7 @@ function BoardRow(props: {entry: ReferralLeaderboardEntry; topCount: number; isY
             isYou ? 'text-accent-fg font-semibold' : 'text-fg-subtle',
           )}
         >
-          {entry.rank}
+          {rankLabel(entry.rank, tied)}
         </span>
 
         <Avatar username={entry.username} avatarUrl={entry.avatarUrl} size="sm" noLink />
@@ -337,24 +358,22 @@ function BoardRow(props: {entry: ReferralLeaderboardEntry; topCount: number; isY
           <Row className="items-baseline gap-2">
             <span className="text-fg truncate text-small font-medium">{entry.name}</span>
             {isYou && (
-              <span className="text-accent-fg shrink-0 text-caption font-semibold uppercase tracking-wide">
+              <span className="text-accent-fg shrink-0 text-caption font-semibold">
                 {t('leaderboard.you', 'You')}
               </span>
             )}
           </Row>
           {/* The bar lives under the name rather than in its own column so it can have the full width
               of the row on a phone, where a fourth column would be about twelve pixels wide. */}
-          <div className="bg-surface-sunken/60 mt-1.5 h-1.5 w-full overflow-hidden rounded-full">
-            <div
-              className={cn('h-full rounded-full', RANK_ACCENT[entry.rank]?.bar ?? 'bg-accent')}
-              style={{width: `${pct}%`}}
-            />
-          </div>
+          <Row className="mt-1 max-w-72 items-center gap-2.5">
+            <div className="bg-surface-sunken h-1.5 flex-1 overflow-hidden rounded-full">
+              <div className="bg-fg-subtle h-full rounded-full" style={{width: `${pct}%`}} />
+            </div>
+            <span className="text-fg shrink-0 text-small font-semibold tabular-nums">
+              {entry.direct.toLocaleString()}
+            </span>
+          </Row>
         </div>
-
-        <span className="text-fg shrink-0 text-small font-semibold tabular-nums">
-          {entry.direct.toLocaleString()}
-        </span>
       </Link>
     </li>
   )

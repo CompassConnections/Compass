@@ -35,10 +35,10 @@ web/
 - **State that should survive navigation**: use `usePersistentInMemoryState` /
   `usePersistentLocalState` instead of `useState`. localStorage stores strings — convert back to `Date` on
   load.
-- **Styling**: Tailwind utilities. Tokens live in `styles/tokens.css` (no `tailwind.config.js`). Prefer the role
-  tokens (`bg-surface`, `text-fg`, `border-line`, ...) over ramp steps (`bg-canvas-50`, `text-ink-900`) — don't hardcode
-  colors. Merge a `className` prop into a component's own classes with `cn()` from `lib/util/cn`, not `clsx()`. Read [`../docs/ui-guidelines.md`](../docs/ui-guidelines.md) before building or restyling UI: it lists the
-  palette, which tokens are low-contrast or broken and how to use them, and the "looks AI-generated" anti-patterns.
+- **Styling**: Tailwind utilities. Tokens live in `styles/tokens.css` (no `tailwind.config.js`). Use the role
+  tokens (`bg-surface`, `text-fg`, `border-line`, ...); palette steps (`bg-red-500`, `text-ink-900`) no longer exist
+  and fail lint — don't hardcode colors. Merge a `className` prop into a component's own classes with `cn()` from `lib/util/cn`, not `clsx()`. Read [`../docs/ui-guidelines.md`](../docs/ui-guidelines.md) before building or restyling UI: it lists the
+  roles, the shared components and recipes to build from, and the "looks AI-generated" anti-patterns.
 - **Check visual changes in the browser**: after any change to how something looks (a component, page, style or
   token), run the `ui-check` skill before calling it done. It screenshots the real signed-in page through the
   Playwright MCP browser and has the `ui-reviewer` agent judge the result against the UI guidelines.

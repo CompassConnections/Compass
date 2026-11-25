@@ -25,7 +25,7 @@ where the values come from is in [`design/hungry-minds-style.md`](design/hungry-
   (`#272E3A`).
 - **Pill controls.** Buttons, chips, toggles and single-line inputs are fully rounded. Filled navy for the primary
   action, a 1px outline for the secondary one, bare text for the third.
-- **The primary button turns gold on hover**, with a dark label, over 300ms.
+- **The primary button turns gold on hover**, with a dark label, over 500ms (`--duration-slow`).
 - **Hairlines, not shadows.** Surfaces separate by contrast and a 1px border. Only floating things (menus, modals)
   cast a shadow.
 - **Dark mode is near-black**, not navy: page `rgb(10 10 12)`, neutral greys, a white primary button with a dark
@@ -53,6 +53,7 @@ gold is 8.8:1, so anything gold takes a navy label, never a white one.
 | `accent`                                | Highlight fill, border or icon. Not text on a light surface | `#C5AD81`            | `#C5AD81`                  |
 | `accent-soft`                           | Tinted background                                           | gold at 16%          | gold at 14%                |
 | `accent-fg`                             | The accent as text                                          | `#715B37`            | `#C5AD81`                  |
+| `fg-on-accent`                          | The label on an `accent` fill                               | navy                 | navy                       |
 | `line`                                  | Hairlines, dividers, card edges                             | navy at 12%          | white at 14%               |
 | `line-control`                          | The edge of a field, select, hairline button or pill        | navy at 12%          | white at 34%               |
 | `line-strong`                           | Control outlines, selected state                            | `#001026`            | `#F4F4F5`                  |
@@ -63,6 +64,10 @@ gold is 8.8:1, so anything gold takes a navy label, never a white one.
 
 All three text levels clear WCAG AA (4.5:1) on the page and on a card, in both themes. `fg-subtle` only just does on
 `surface-sunken`; use `fg` or `fg-muted` there.
+
+Two sets of colours sit outside the roles, each for one job: `ramp-1` to `ramp-5`, a sequential gold ramp for data
+(the member heatmap), and `cta-soft`, `cta-soft-hover` and `cta-soft-ink`, the fill and label of the sign-up button.
+`error` is an old name for `danger`; write `danger`.
 
 **A dark band is a small dark theme.** Inside anything with `bg-surface-inverse`, `bg-bubble-own` or `bg-surface-nav` the ordinary roles resolve to
 values that work on the band: `text-fg-muted` is light, `border-line` is a light hairline, a `primary` button is
@@ -81,16 +86,19 @@ classes. A light surface nested inside a band gets the light values back.
   `web/components/widgets/surface.tsx`; a card uses `surface` from the same file. Don't re-type either.
 - **Forms** take their label, help text, sub-label and control widths from `web/components/widgets/form-field.ts`,
   and choice pills from `web/components/widgets/pill.ts`. A field reads label (strongest), help (quieter), control.
-- **Go through the shared components** (`Button`, `Card`, `Surface`, `Input`, `Select`, the toggle groups). The new
-  shapes and colours will be switched there, once. A hand-rolled button or card is one more thing to find later.
+- **Go through the shared components** (`Button`, `Card`, `Input`, `Select`, the toggle groups, the `surface` and
+  `overlay` recipes). Shapes and colours are defined there, once. A hand-rolled button or card is one more thing to
+  find later.
 - **No native `<select>`.** Every dropdown is `Select` from `web/components/widgets/select.tsx`. The browser draws a
   native select's open list itself (system grey, blue highlight, its own font), and no styling reaches it. `Select`
   takes `options`, `value` and `onChange(value)`, and has three sizes: `md` is a form field the height of `Input`, `sm`
   is the pill for toolbars and beside a caption ("Order by:"), and `toolbar` is that pill at 48px for a toolbar that
-  holds a search bar (never `h-12` on a call site). Its list is the `overlay` panel, like every menu.
+  holds a search bar (never `h-12` on a call site). `toolbar-compact` is `sm` on a phone and `toolbar` from the `sm`
+  breakpoint up. Its list is the `overlay` panel, like every menu.
 - **No new `dark:` overrides for colour.** Pick the token that already flips with the theme.
-- **No new colours.** For buttons, use the `primary`, `secondary`, `ghost`, `danger`, `danger-outline` and `accent`
-  variants. The ones marked legacy in `button.tsx` (`green`, `gray`, `blue`, …) are being removed.
+- **No new colours.** For buttons, use the variants in `web/components/buttons/button.tsx`: `primary`, `secondary`
+  (the default), `quiet`, `ghost`, `danger`, `danger-outline` and `accent`. `signup` is for the sign-up button only.
+  The colour-named variants (`green`, `gray`, `blue`, …) are gone.
 - **Lint enforces the roles.** A palette-step colour (`text-ink-600`, `bg-red-500`), an off-scale radius
   (`rounded-lg`) or an off-scale text size (`text-sm`) fails `yarn lint`. Solid `white` and `black` are allowed for
   things that must not follow the theme: a scrim over a photo, a QR code, a third-party sign-in button.
@@ -127,10 +135,10 @@ tell.
 
 - The faces stay: Newsreader for headings (`font-heading`), Atkinson Hyperlegible Next for everything else.
 - Use the named scale in `web/styles/tokens.css`, a 1.25 ratio on a 16px base: `text-caption`, `text-body`,
-  `text-lead`, `text-title`, `text-headline`, `text-display`. Not arbitrary `text-xl`/`text-2xl` guesses, and never
+  `text-lead`, `text-title`, `text-headline`, `text-page-title`, `text-display`. Not arbitrary `text-xl`/`text-2xl` guesses, and never
   `text-[Npx]`. For dense interface text use `text-small` (14px, identical to the old `text-sm`).
-- Weight with restraint: 400 for text and headings, 500 for controls and labels, 600 only for emphasis that carries
-  meaning. Bold everywhere reads as generated.
+- Weight with restraint: 400 for text, 500 for controls and labels, 600 for headings and for emphasis that carries
+  meaning. Nothing heavier. Bold everywhere reads as generated.
 - Sentence case on buttons and labels. No uppercase labels: they run long in German and French.
 - Line length under ~80 characters for body copy.
 - Do not accent a single word in a headline with italics/color/bold — that's a generic tell, not an emphasis technique.
@@ -164,8 +172,8 @@ tell.
   | structure | none      | Page sections, sidebar, table rows, dividers                                                 |
   | detail    | `0.25rem` | Checkboxes, tags, focus outlines, inline code: things a bigger radius would turn into a blob |
 
-  `rounded-full` also stays for avatars and dots. Existing components keep their current radius until the redesign
-  switches them together (section 1). In new code, never add a tenth radius: pick the closest of these.
+  `rounded-full` also stays for avatars and dots. Never add another radius: pick the closest of these. Lint
+  rejects the rest (section 1).
 
 - Don't put the same soft grey drop-shadow under every card. Cards have no shadow: separate them with the
   page/surface contrast and a hairline border. Shadows are for things that float above the page (menus, modals,
@@ -177,7 +185,7 @@ tell.
 
   | Property    | Value                                                                                |
   | ----------- | ------------------------------------------------------------------------------------ |
-  | Surface     | `bg-surface`, 1px `border-line`                                                      |
+  | Surface     | `bg-surface`, 1px `border-line-control`                                              |
   | Corner      | `rounded-field`, for one line or twenty (a pill cannot hold a second line)           |
   | Height      | 48px for a single line; multi-line grows from its content                            |
   | Text        | `text-body` (16px) in `text-fg`. 16px also stops iOS zooming the page on focus       |
@@ -329,7 +337,7 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
 1. Before building any new screen, write a short token/layout plan: which role from section 1 each area takes (page,
    surface, inverse band, the one accent), what the type scale looks like here, and a one-paragraph layout concept
    (ASCII wireframe is fine).
-2. Check that plan against Section 7 below — if it matches a generic default, revise it and note what changed.
+2. Check that plan against Section 7 below. If it matches a generic default, revise it and note what changed.
 3. Then build.
 4. Before calling a screen done, check: focus states visible? Responsive at mobile width? Reduced-motion respected? Does
    any card/button share identical shadow/radius/spacing with everything else by default rather than by choice?
@@ -338,21 +346,19 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
 
 Reject any of these unless there's a specific reason for this exact screen:
 
-- Warm cream background + serif display + terracotta/clay accent. This was Compass's palette until the redesign
 - Gold or navy used as a tint on everything. The accent works because it is rare
 - Pill buttons with a drop shadow, a gradient fill or an icon in a circle beside the label. The pill is the whole
   statement
-- Near-black background + single bright acid-green or vermilion accent
+- A focus ring left behind by a mouse click, or drawn as two rings
 - Every card: same radius, same soft grey shadow, same padding, arranged in a uniform grid
 - Gradient washes used as decoration rather than meaning something
-- Tracked-out ALL-CAPS eyebrow labels above every heading
 - Cards nested in cards, or a list where every item is its own card
 - Browser-default controls showing through: a native select's list, the default focus outline
-- A focus ring left behind by a mouse click, or drawn as two rings
+- Tracked-out ALL-CAPS eyebrow labels above every heading
 - Meta info joined with middle dots, or "WORD — fragment" style labels
 - A monospace face used for labels that aren't actually technical/data values
 - Arrow (→) tacked onto every link or button
 - Fade-slide-up entrance on every section, hover-lift on every card
 - Texts that are slight repetitions / variations
 - Emojis (if really necessary, use React icons)
-- No —
+- Em dashes in copy (section 5)

@@ -57,7 +57,7 @@ export function FaqItem({
             aria-hidden
             strokeWidth={2}
             className={cn(
-              'mt-0.5 size-icon shrink-0 text-fg-muted transition-[color,rotate] duration-200 ease-out group-hover:text-fg motion-reduce:transition-none',
+              'mt-0.5 size-icon shrink-0 text-fg-muted transition-[color,rotate] duration-(--duration-fast) ease-out group-hover:text-fg motion-reduce:transition-none',
               open && 'rotate-180 text-fg',
             )}
           />
@@ -68,7 +68,7 @@ export function FaqItem({
         id={`${item.id}-panel`}
         role="region"
         className={cn(
-          'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none',
+          'grid transition-[grid-template-rows] duration-(--duration-base) ease-out motion-reduce:transition-none',
           open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
         )}
       >

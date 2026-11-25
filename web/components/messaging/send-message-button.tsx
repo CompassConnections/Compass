@@ -494,7 +494,7 @@ export const SendMessageButton = (props: {
                             // Same chip language as the filter rail, so selecting a topic here reads the
                             // same as narrowing a search there.
                             className={cn(
-                              'inline-flex items-center gap-1.5 text-small font-medium px-4 py-2 rounded-full border transition-colors duration-150 whitespace-nowrap',
+                              'inline-flex items-center gap-1.5 text-small font-medium px-4 py-2 rounded-full border transition-colors duration-(--duration-fast) whitespace-nowrap',
                               insertedChips.includes(k)
                                 ? 'bg-primary border-primary text-fg-on-primary'
                                 : 'bg-surface border-line text-fg-muted hover:bg-accent-soft hover:border-accent',
@@ -558,7 +558,9 @@ export const SendMessageButton = (props: {
               <div className={'w-full flex items-center gap-3.5'}>
                 <div className={'h-1 flex-1 rounded-full bg-surface-sunken overflow-hidden'}>
                   <div
-                    className={'h-full rounded-full transition-all duration-200 ease-out'}
+                    className={
+                      'h-full rounded-full transition-all duration-(--duration-fast) ease-out'
+                    }
                     style={{background: barColor, width: `${pct}%`}}
                   />
                 </div>
@@ -590,7 +592,7 @@ export const SendMessageButton = (props: {
                 onClick={sendMessage}
                 disabled={!isReady || submitting}
                 className={cn(
-                  'w-full rounded-control px-5 py-4 text-body font-semibold transition-colors duration-150',
+                  'w-full rounded-control px-5 py-4 text-body font-semibold transition-colors duration-(--duration-fast)',
                   isReady
                     ? 'bg-accent text-fg-inverse hover:bg-accent cursor-pointer'
                     : 'bg-surface-sunken text-fg-subtle cursor-not-allowed',

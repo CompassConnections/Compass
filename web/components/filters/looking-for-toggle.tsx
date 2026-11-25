@@ -27,7 +27,7 @@ export function LookingForToggle(props: {
     <Row className="w-full">
       <label
         className={cn(
-          'group relative flex w-full cursor-pointer select-none items-center justify-between gap-2 rounded-field border px-3.5 py-2.5 text-small transition-all duration-150',
+          'group relative flex w-full cursor-pointer select-none items-center justify-between gap-2 rounded-field border px-3.5 py-2.5 text-small transition-all duration-(--duration-fast)',
           // One solid edge for keyboard focus (no offset, which drew a second ring), in the focus colour.
           'has-focus-visible:border-focus has-focus-visible:ring-1 has-focus-visible:ring-focus',
           checked

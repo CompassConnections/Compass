@@ -302,7 +302,7 @@ function OutreachTableRow(props: {
         ) : (
           <button
             className={
-              'text-fg-muted hover:text-fg hover:bg-surface-sunken focus-visible:ring-focus -m-1 rounded-control p-1 outline-hidden transition-colors duration-150 focus-visible:ring-2 disabled:opacity-50'
+              'text-fg-muted hover:text-fg hover:bg-surface-sunken focus-visible:ring-focus -m-1 rounded-control p-1 outline-hidden transition-colors duration-(--duration-fast) focus-visible:ring-2 disabled:opacity-50'
             }
             disabled={creatingSearch}
             title={'Save the search they described in “who I’m looking for”'}

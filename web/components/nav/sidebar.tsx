@@ -208,7 +208,7 @@ export default function Sidebar(props: {
         {user === null && (
           <SignUpButton
             className={cn(
-              'mt-4 py-3! transition-[opacity,visibility] duration-200',
+              'mt-4 py-3! transition-[opacity,visibility] duration-(--duration-fast)',
               (pageCtaVisible || onRegisterPage) && 'invisible opacity-0',
             )}
             text={t('nav.sign_up', 'Join us')}

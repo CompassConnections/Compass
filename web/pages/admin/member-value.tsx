@@ -199,7 +199,7 @@ export default function AdminMemberValue() {
                         type="button"
                         onClick={() => setSort(c.key)}
                         className={cn(
-                          'focus-visible:ring-focus inline-flex items-center gap-0.5 rounded-detail outline-hidden transition-colors duration-150 hover:text-fg focus-visible:ring-2',
+                          'focus-visible:ring-focus inline-flex items-center gap-0.5 rounded-detail outline-hidden transition-colors duration-(--duration-fast) hover:text-fg focus-visible:ring-2',
                           sort === c.key && 'text-fg',
                         )}
                       >

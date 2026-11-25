@@ -73,7 +73,7 @@ export function CompassLoadingIndicator(props: {
       <div
         ref={compassRef}
         className={cn(
-          'inline-block transition-transform duration-700 ease-in-out',
+          'inline-block transition-transform duration-(--duration-slow) ease-in-out',
           // getSizeClass(size),
           spinnerClassName,
         )}

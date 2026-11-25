@@ -152,7 +152,7 @@ const focusRingDark =
   'rounded-detail focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-inverse'
 
 const linkClass = cn(
-  'text-body text-fg-inverse/70 transition-colors duration-150 hover:text-fg-inverse',
+  'text-body text-fg-inverse/70 transition-colors duration-(--duration-fast) hover:text-fg-inverse',
   focusRingDark,
 )
 
@@ -223,7 +223,7 @@ export function SiteFooter(props: {className?: string}) {
                     aria-label={t(key, name)}
                     title={t(key, name)}
                     className={cn(
-                      'flex size-10 items-center justify-center rounded-field text-fg-inverse/70 transition-colors duration-150 hover:text-fg-inverse',
+                      'flex size-10 items-center justify-center rounded-field text-fg-inverse/70 transition-colors duration-(--duration-fast) hover:text-fg-inverse',
                       focusRingDark,
                     )}
                   >

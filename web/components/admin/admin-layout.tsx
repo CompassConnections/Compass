@@ -193,7 +193,7 @@ export function MemberPicker(props: {
               <button
                 key={u.id}
                 type="button"
-                className="hover:bg-surface-sunken focus-visible:ring-focus flex items-center gap-3 rounded-field px-3 py-2 text-left outline-hidden transition-colors duration-150 focus-visible:ring-2"
+                className="hover:bg-surface-sunken focus-visible:ring-focus flex items-center gap-3 rounded-field px-3 py-2 text-left outline-hidden transition-colors duration-(--duration-fast) focus-visible:ring-2"
                 onClick={() => setPicked(u)}
               >
                 <Avatar username={u.username} avatarUrl={u.avatarUrl} size="xs" noLink />

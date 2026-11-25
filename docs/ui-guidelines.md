@@ -306,9 +306,19 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
   rather than spreading small effects everywhere.
 - Motion should communicate cause and effect: it responds to what the user just did, or draws attention to something
   that actually changed.
-- Define a custom easing curve/duration token instead of relying on Tailwind's default `transition` / `ease-in-out`.
-  Two durations cover almost everything: about 150ms for small state changes (hover, press, toggle) and about 300ms
-  for things that move or appear.
+- **Four durations, and lint rejects a numbered one** (`duration-200`). They are tokens in `tokens.css`, used as
+  `duration-(--duration-fast)`:
+
+  | Token                | Value | Use                                                                            |
+  | -------------------- | ----- | ------------------------------------------------------------------------------ |
+  | `--duration-instant` | 75ms  | Getting out of the way: a modal or menu closing, a tooltip arriving, a press   |
+  | `--duration-fast`    | 150ms | Small state changes: hover on a row, a toggle, a menu or modal opening         |
+  | `--duration-base`    | 300ms | Things that move or appear: a drawer, an accordion, an image fading in         |
+  | `--duration-slow`    | 500ms | A large change that would flash if quick: a button's hover fill, a bar filling |
+
+  Leaving is quicker than arriving. The timings inside one drawing (a chart's entrance, a keyframe animation) may
+  stay local, like its coordinates (section 1).
+
 - Always respect `prefers-reduced-motion`.
 
 ## 5. Copy & microcopy

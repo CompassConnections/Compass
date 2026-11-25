@@ -146,7 +146,7 @@ export default function LeaderboardPage() {
               {signedOut
                 ? t('leaderboard.cta_join', 'Join Compass')
                 : t('leaderboard.cta', 'Get your invite link')}
-              <ArrowRightIcon className="size-icon-sm transition-transform duration-200 ease-out group-hover:translate-x-1" />
+              <ArrowRightIcon className="size-icon-sm transition-transform duration-(--duration-fast) ease-out group-hover:translate-x-1" />
             </Link>
             {!signedOut && (
               <Link

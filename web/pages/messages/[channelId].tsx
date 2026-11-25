@@ -757,7 +757,7 @@ export const PrivateChat = (props: {
             data-testid="conversation"
           >
             <div
-              className="relative px-1 pb-4 pt-1 transition-all duration-100"
+              className="relative px-1 pb-4 pt-1 transition-all duration-(--duration-instant)"
               ref={innerDiv}
               style={{
                 transform: isSafari ? 'translate3d(0, 0, 0)' : 'none',

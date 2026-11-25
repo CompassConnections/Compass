@@ -259,10 +259,10 @@ export function MobileSidebar(props: {
         <Dialog as="div" className="fixed inset-0 z-50 flex" onClose={setSidebarOpen}>
           <Transition.Child
             as={Fragment}
-            enter="transition-opacity ease-linear duration-300"
+            enter="transition-opacity ease-linear duration-(--duration-base)"
             enterFrom="opacity-0"
             enterTo="opacity-100"
-            leave="transition-opacity ease-linear duration-300"
+            leave="transition-opacity ease-linear duration-(--duration-base)"
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
@@ -271,10 +271,10 @@ export function MobileSidebar(props: {
           </Transition.Child>
           <Transition.Child
             as={Fragment}
-            enter="transition ease-in-out duration-300 transform"
+            enter="transition ease-in-out duration-(--duration-base) transform"
             enterFrom="-translate-x-full"
             enterTo="translate-x-0"
-            leave="transition ease-in-out duration-300 transform"
+            leave="transition ease-in-out duration-(--duration-base) transform"
             leaveFrom="translate-x-0"
             leaveTo="-translate-x-full"
           >

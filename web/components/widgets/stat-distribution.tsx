@@ -118,7 +118,7 @@ export function DistRow({
             with, length alone carries the order. */}
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-sunken">
           <div
-            className="h-full rounded-full bg-accent-fg transition-[width] duration-700 ease-out"
+            className="h-full rounded-full bg-accent-fg transition-[width] duration-(--duration-slow) ease-out"
             style={{width: `${widthPct}%`}}
           />
         </div>
@@ -147,7 +147,7 @@ export function DistRow({
           only lever that moves each theme the same direction. */}
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunken/50">
         <div
-          className="h-full rounded-full bg-accent/75 transition-[width] duration-700 ease-out"
+          className="h-full rounded-full bg-accent/75 transition-[width] duration-(--duration-slow) ease-out"
           // The bar shortens the ranking gently down the list — the top value stays at the fill's own
           // strength and each lower row loses a little (this multiplies with the 75% above), so the
           // order reads even where two counts are close.

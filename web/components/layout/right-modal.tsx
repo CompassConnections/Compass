@@ -25,10 +25,10 @@ export function RightModal(props: {
       >
         <Transition.Child
           as={Fragment}
-          enter="ease-linear duration-150"
+          enter="ease-linear duration-(--duration-fast)"
           enterFrom="opacity-0"
           enterTo="opacity-100"
-          leave="ease-linear duration-75"
+          leave="ease-linear duration-(--duration-instant)"
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
@@ -44,10 +44,10 @@ export function RightModal(props: {
 
         <Transition.Child
           as={Fragment}
-          enter="ease-in sm:ease-out duration-150"
+          enter="ease-in sm:ease-out duration-(--duration-fast)"
           enterFrom="opacity-0 sm:scale-95"
           enterTo="opacity-100 sm:scale-100"
-          leave="ease-out sm:ease-in duration-75"
+          leave="ease-out sm:ease-in duration-(--duration-instant)"
           leaveFrom="opacity-100 sm:scale-100"
           leaveTo="opacity-0 sm:scale-95"
         >

@@ -380,7 +380,7 @@ function PostRow({post: p, onChanged}: {post: AdminBlogPost; onChanged: () => vo
         <Row className="shrink-0 flex-wrap justify-end gap-2">
           {p.status === 'published' && (
             <a
-              className="text-fg ring-line-control hover:bg-surface-sunken focus-visible:ring-focus inline-flex min-h-9 items-center rounded-control px-3.5 text-small font-medium ring-1 outline-hidden transition-colors duration-150 ring-inset focus-visible:ring-2"
+              className="text-fg ring-line-control hover:bg-surface-sunken focus-visible:ring-focus inline-flex min-h-9 items-center rounded-control px-3.5 text-small font-medium ring-1 outline-hidden transition-colors duration-(--duration-fast) ring-inset focus-visible:ring-2"
               href={`/blog/${p.slug}`}
             >
               Open

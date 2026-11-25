@@ -46,7 +46,7 @@ export function StepProgress({
           <div
             key={i}
             className={cn(
-              'h-1 flex-1 rounded-full transition-colors duration-300 ease-out',
+              'h-1 flex-1 rounded-full transition-colors duration-(--duration-base) ease-out',
               i < current ? 'bg-primary' : 'bg-surface-sunken',
             )}
           />

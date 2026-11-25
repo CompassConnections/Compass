@@ -353,7 +353,7 @@ export function WorldHeatmap({
               at zero) before it runs. `tabular-nums` keeps the line from jittering as digits change. */}
           <p
             className={cn(
-              'text-caption tabular-nums text-fg-muted transition-opacity duration-300',
+              'text-caption tabular-nums text-fg-muted transition-opacity duration-(--duration-base)',
               blank ? 'opacity-0' : 'opacity-100',
             )}
           >
@@ -544,7 +544,7 @@ export function WorldHeatmap({
           {remaining > 0 && (
             <span
               className={cn(
-                'px-1.5 py-1 text-small text-fg-subtle transition-opacity duration-300',
+                'px-1.5 py-1 text-small text-fg-subtle transition-opacity duration-(--duration-base)',
                 'motion-reduce:transition-none!',
                 blank ? 'opacity-0' : 'opacity-100',
               )}

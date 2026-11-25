@@ -144,6 +144,11 @@ export default tseslint.config(
             message:
               'Use the named type scale: text-caption, text-small, text-body, text-lead, text-title, text-headline, text-display.',
           },
+          {
+            selector: `${node}=/(^|[\\s:])duration-([0-9]+|\\[[0-9.]+m?s\\])([\\s!]|$)/]`,
+            message:
+              'Use a duration token: duration-(--duration-instant), duration-(--duration-fast), duration-(--duration-base) or duration-(--duration-slow). See styles/tokens.css.',
+          },
         ]),
       ],
     },

@@ -59,7 +59,7 @@ export function CopyLinkOrShareButton(props: {
         onClick={onClick}
         className={cn(
           'text-fg-subtle hover:text-accent-fg gap-2',
-          isSuccess && 'duration-25',
+          isSuccess && 'duration-(--duration-instant)',
           className,
         )}
         disabled={!url}
@@ -120,7 +120,7 @@ export const CopyLinkRow = (props: {
   return (
     <button
       className={cn(
-        'border-line flex select-none items-center justify-between rounded-control border px-4 py-2 text-small transition-colors duration-700',
+        'border-line flex select-none items-center justify-between rounded-control border px-4 py-2 text-small transition-colors duration-(--duration-slow)',
         bgPressed ? 'bg-accent-soft text-accent-fg transition-none' : 'bg-surface text-fg-subtle',
         'disabled:h-9 disabled:animate-pulse',
         linkBoxClassName,

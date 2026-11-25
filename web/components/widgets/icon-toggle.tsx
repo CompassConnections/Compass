@@ -16,7 +16,7 @@ export default function IconToggle(props: {
       onChange={setOn}
       className={cn(
         on ? 'bg-accent' : 'bg-surface',
-        'relative inline-flex h-6 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
+        'relative inline-flex h-6 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-(--duration-fast) ease-in-out',
         className,
       )}
     >
@@ -24,12 +24,14 @@ export default function IconToggle(props: {
       <span
         className={cn(
           on ? 'translate-x-4' : 'translate-x-0',
-          'bg-surface pointer-events-none relative inline-block size-icon transform rounded-full shadow-sm ring-0 transition duration-200 ease-in-out',
+          'bg-surface pointer-events-none relative inline-block size-icon transform rounded-full shadow-sm ring-0 transition duration-(--duration-fast) ease-in-out',
         )}
       >
         <span
           className={cn(
-            on ? 'opacity-0 duration-100 ease-out' : 'opacity-100 duration-200 ease-in',
+            on
+              ? 'opacity-0 duration-(--duration-instant) ease-out'
+              : 'opacity-100 duration-(--duration-fast) ease-in',
             'absolute inset-0 flex h-full w-full items-center justify-center transition-opacity',
           )}
           aria-hidden="true"
@@ -38,7 +40,9 @@ export default function IconToggle(props: {
         </span>
         <span
           className={cn(
-            on ? 'opacity-100 duration-200 ease-in' : 'opacity-0 duration-100 ease-out',
+            on
+              ? 'opacity-100 duration-(--duration-fast) ease-in'
+              : 'opacity-0 duration-(--duration-instant) ease-out',
             'absolute inset-0 flex h-full w-full items-center justify-center transition-opacity',
           )}
           aria-hidden="true"

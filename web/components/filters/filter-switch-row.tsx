@@ -25,7 +25,7 @@ export function FilterSwitchRow(props: {
   return (
     <label
       className={cn(
-        'flex w-full cursor-pointer flex-row items-center justify-between gap-3 rounded-card px-3.5 py-3 transition-colors duration-150',
+        'flex w-full cursor-pointer flex-row items-center justify-between gap-3 rounded-card px-3.5 py-3 transition-colors duration-(--duration-fast)',
         'hover:bg-surface-sunken/60',
         on ? 'text-fg' : 'text-fg-muted hover:text-fg',
       )}

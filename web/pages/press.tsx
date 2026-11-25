@@ -247,7 +247,7 @@ function ItemCTA({medium, className}: {medium: Medium; className?: string}) {
     >
       {action[medium]}
       <ArrowUpRightIcon
-        className="size-icon-sm transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="size-icon-sm transition-transform duration-(--duration-fast) ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         strokeWidth={2}
       />
     </span>

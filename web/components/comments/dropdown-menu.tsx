@@ -208,10 +208,10 @@ export const AnimationOrNothing = (props: {
   return props.animate ? (
     <Transition
       as={Fragment}
-      enter="transition ease-out duration-100"
+      enter="transition ease-out duration-(--duration-instant)"
       enterFrom="transform opacity-0 scale-95"
       enterTo="transform opacity-100 scale-100"
-      leave="transition ease-in duration-75"
+      leave="transition ease-in duration-(--duration-instant)"
       leaveFrom="transform opacity-100 scale-100"
       leaveTo="transform opacity-0 scale-95"
       show={props.show}

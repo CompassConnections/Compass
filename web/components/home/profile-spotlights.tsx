@@ -220,7 +220,7 @@ function RailArrow({
       aria-label={label}
       className={cn(
         'border-line text-fg-muted flex size-10 items-center justify-center rounded-full border',
-        'transition-[opacity,color,border-color,background-color] duration-200',
+        'transition-[opacity,color,border-color,background-color] duration-(--duration-fast)',
         'focus-visible:ring-focus focus:outline-hidden focus-visible:ring-2',
         disabled
           ? 'cursor-default opacity-30'
@@ -359,7 +359,7 @@ function SpotlightCard({spotlight: s}: {spotlight: PublicSpotlight}) {
         'dark:ring-line',
         // Hover is a ring colour change, not a lift and a deeper shadow: a card that jumps while the
         // rail is drifting reads as a glitch, and the ring says "this is a link" just as well.
-        'transition-(--tw-ring-color) duration-200 ease-out',
+        'transition-(--tw-ring-color) duration-(--duration-fast) ease-out',
         'hover:ring-2 hover:ring-focus/50',
       )}
     >
@@ -416,7 +416,7 @@ function SpotlightCard({spotlight: s}: {spotlight: PublicSpotlight}) {
           {s.username && (
             // Shown outright on touch, where there is no hover to reveal it and the card would
             // otherwise look like a static quote rather than a door into a profile.
-            <div className="text-accent-fg text-caption mt-1 font-semibold transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100">
+            <div className="text-accent-fg text-caption mt-1 font-semibold transition-opacity duration-(--duration-fast) sm:opacity-0 sm:group-hover:opacity-100">
               {t('home.spotlights.read', 'Read their profile')}
             </div>
           )}

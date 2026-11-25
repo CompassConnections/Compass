@@ -16,7 +16,7 @@ export const SHARE_CTA_BUTTON_CLASS = cn(
   // where it appears. It was `py-2.5 text-small`, 40px, a height no other control has.
   // Weight 500, like every other button label; at 600 it sat beside 500 buttons on /referrals.
   'inline-flex min-h-12 items-center gap-2 rounded-card px-6 py-2 text-body font-medium',
-  'transition-all duration-200 ease-out',
+  'transition-all duration-(--duration-fast) ease-out',
   'bg-primary text-fg-on-primary hover:bg-primary-hover hover:text-fg-on-primary-hover transition-colors duration-(--duration-slow)',
   '',
 )

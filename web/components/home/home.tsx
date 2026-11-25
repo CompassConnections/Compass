@@ -61,14 +61,14 @@ function Band({className, children}: {className?: string; children: ReactNode}) 
 // Pills now, like every other button: the page-local `rounded-lg` described above predates the
 // redesign, and left the home page as the one place where buttons were rectangles.
 const heroPrimary =
-  'items-center justify-center px-7 py-3 rounded-control border border-cta-soft bg-cta-soft text-cta-soft-ink font-semibold text-body hover:bg-cta-soft-hover hover:border-cta-soft-hover transition-colors duration-150'
+  'items-center justify-center px-7 py-3 rounded-control border border-cta-soft bg-cta-soft text-cta-soft-ink font-semibold text-body hover:bg-cta-soft-hover hover:border-cta-soft-hover transition-colors duration-(--duration-fast)'
 /**
  * A 1px `ink-800` outline (about 10:1 on the canvas) rather than the old 2px `canvas-200` one, which
  * was about 1.1:1 and read as a disabled button. Hover tints the fill instead of changing colour, so it
  * does not compete with the amber headline above it.
  */
 const heroSecondary =
-  'inline-flex items-center justify-center px-7 py-3 rounded-control border border-line-strong bg-transparent text-fg font-semibold text-body hover:bg-surface-inverse/5 transition-colors duration-150'
+  'inline-flex items-center justify-center px-7 py-3 rounded-control border border-line-strong bg-transparent text-fg font-semibold text-body hover:bg-surface-inverse/5 transition-colors duration-(--duration-fast)'
 
 /** Same ring on the always-dark open-source strip, where the offset has to match the espresso. */
 const focusRingDark =
@@ -639,7 +639,7 @@ function OpenSourceStrip({
   const [[primary], secondary] = partition(badges, (b) => b.primary)
 
   const badgeClass = cn(
-    'inline-flex items-center justify-center gap-2 px-5 rounded-control text-body font-semibold border transition-colors duration-200 ease-out',
+    'inline-flex items-center justify-center gap-2 px-5 rounded-control text-body font-semibold border transition-colors duration-(--duration-fast) ease-out',
     focusRingDark,
   )
 

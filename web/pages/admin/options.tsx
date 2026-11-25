@@ -257,7 +257,7 @@ export default function AdminOptions() {
                         aria-label={`Remove the alias ${alias}`}
                         disabled={busy}
                         onClick={() => removeAlias(option, alias)}
-                        className="bg-surface-sunken text-fg hover:text-danger-fg focus-visible:ring-focus inline-flex items-center gap-0.5 rounded-detail py-0.5 pr-1 pl-1.5 text-caption outline-hidden transition-colors duration-150 focus-visible:ring-2 disabled:opacity-50"
+                        className="bg-surface-sunken text-fg hover:text-danger-fg focus-visible:ring-focus inline-flex items-center gap-0.5 rounded-detail py-0.5 pr-1 pl-1.5 text-caption outline-hidden transition-colors duration-(--duration-fast) focus-visible:ring-2 disabled:opacity-50"
                       >
                         {alias}
                         <XMarkIcon className="size-icon-xs" aria-hidden />

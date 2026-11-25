@@ -1055,7 +1055,7 @@ export function FilterSection(props: {
   return (
     <Col
       className={cn(
-        'rounded-card border transition-colors duration-150',
+        'rounded-card border transition-colors duration-(--duration-fast)',
         isOpen ? 'border-line bg-surface' : 'border-transparent hover:bg-surface-sunken/60',
         className,
       )}
@@ -1094,7 +1094,7 @@ export function FilterSection(props: {
           )}
           <ChevronDownIcon
             className={cn(
-              'size-icon-sm shrink-0 transition-transform duration-200',
+              'size-icon-sm shrink-0 transition-transform duration-(--duration-fast)',
               isOpen ? 'rotate-180 text-fg' : 'text-fg-subtle',
             )}
           />
@@ -1122,7 +1122,7 @@ function FilterGroup(props: {
     <Col>
       <button
         className={cn(
-          'flex w-full flex-row items-center justify-between rounded-card px-3.5 py-3 outline-hidden transition-all duration-150 focus-visible:ring-2 focus-visible:ring-focus',
+          'flex w-full flex-row items-center justify-between rounded-card px-3.5 py-3 outline-hidden transition-all duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-focus',
           isOpen
             ? // Ink, like an open section: the group's name in bold on the sunken grey. It was a gold
               // tint with a gold label.
@@ -1137,7 +1137,7 @@ function FilterGroup(props: {
         </Row>
         <ChevronDownIcon
           className={cn(
-            'size-icon-sm shrink-0 transition-transform duration-200',
+            'size-icon-sm shrink-0 transition-transform duration-(--duration-fast)',
             isOpen ? 'rotate-180 text-fg' : 'text-fg-subtle',
           )}
         />

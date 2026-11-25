@@ -78,7 +78,7 @@ export function Select<T extends string = string>(props: {
         className={cn(
           // Matches Input: same border token, same hover, same single-line focus edge.
           'group bg-surface text-fg border-line-control text-small inline-flex cursor-pointer items-center justify-between gap-2 self-start border text-left',
-          'transition-colors duration-150 hover:border-fg-subtle focus:outline-hidden',
+          'transition-colors duration-(--duration-fast) hover:border-fg-subtle focus:outline-hidden',
           // `data-focus` is keyboard focus only, so the edge does not linger after a pick with the
           // mouse. While the list is open the border alone holds the place.
           'data-open:border-focus data-focus:border-focus data-focus:ring-1 data-focus:ring-focus',
@@ -101,7 +101,7 @@ export function Select<T extends string = string>(props: {
         </span>
         <ChevronDown
           aria-hidden
-          className="size-icon-sm shrink-0 opacity-60 transition-transform duration-150 group-data-open:rotate-180"
+          className="size-icon-sm shrink-0 opacity-60 transition-transform duration-(--duration-fast) group-data-open:rotate-180"
         />
       </ListboxButton>
       <ListboxOptions
@@ -112,7 +112,7 @@ export function Select<T extends string = string>(props: {
         className={cn(
           overlay,
           'text-fg text-small z-50 max-h-72! min-w-(--button-width) p-1.5 focus:outline-hidden',
-          'origin-top transition duration-100 ease-out data-closed:scale-95 data-closed:opacity-0',
+          'origin-top transition duration-(--duration-instant) ease-out data-closed:scale-95 data-closed:opacity-0',
           menuClassName,
         )}
       >

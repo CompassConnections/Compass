@@ -128,7 +128,7 @@ function SavedFlash(props: {field: string; saved: {field: string; at: number} | 
     <span
       aria-hidden={!visible}
       className={cn(
-        'text-fg-subtle flex items-center gap-1 text-caption transition-opacity duration-300',
+        'text-fg-subtle flex items-center gap-1 text-caption transition-opacity duration-(--duration-base)',
         visible ? 'opacity-100' : 'opacity-0',
       )}
     >

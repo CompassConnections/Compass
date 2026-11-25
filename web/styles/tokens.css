@@ -151,11 +151,14 @@
        large    56px  h-14  the one oversized call to action (`2xl`)
      Anything else (32, 34, 38, 40, 44, 46) is a stray: move it to the nearest step. */
 
-  /* Motion. Used as `duration-(--duration-fast)`. */
+  /* Motion. Used as `duration-(--duration-fast)`. These four are the whole set: lint rejects a
+     numbered `duration-200`. Components had fourteen values between 25ms and 700ms. */
+  /* Getting out of the way: a modal or menu closing, a tooltip arriving, feedback under a finger. */
+  --duration-instant: 75ms;
   --duration-fast: 150ms; /* small state changes: hover on a row, press, toggle */
   --duration-base: 300ms; /* things that move or appear */
-  /* A button changing colour on hover. The primary goes from navy to gold, a large change that
-     reads as a flash when it is quick; the reference takes 600ms over it. */
+  /* A large change that reads as a flash when it is quick: a button changing colour on hover (the
+     primary goes from navy to gold; the reference takes 600ms over it), a bar filling to its value. */
   --duration-slow: 500ms;
 }
 

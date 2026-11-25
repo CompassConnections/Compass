@@ -193,7 +193,7 @@ export function StatBand() {
             {armed && settled && <span aria-hidden className="sb-zero-glow" />}
             <span
               className={cn(
-                'relative inline-block origin-left transition-colors duration-700',
+                'relative inline-block origin-left transition-colors duration-(--duration-slow)',
                 armed && settled && 'sb-zero-stuck',
                 priceLit ? 'text-fg' : 'text-fg/40',
               )}

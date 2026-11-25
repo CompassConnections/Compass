@@ -1132,8 +1132,10 @@ export function ProfilePreview(props: {
         fillHeight && 'h-full',
         // The press: 98.5%, enough to feel like a button going down and too little to move the
         // text against its neighbours. It was 94%, held for as long as the profile took to load.
-        isPressed && !showActions && 'scale-[0.985] transition-transform duration-80 ease-out',
-        !isPressed && 'transition-transform duration-120 ease-in',
+        isPressed &&
+          !showActions &&
+          'scale-[0.985] transition-transform duration-(--duration-instant) ease-out',
+        !isPressed && 'transition-transform duration-(--duration-fast) ease-in',
         // While one card's press menu is open, the others step back: they fade to 40% and the held
         // card stays as it is, which puts it in front without moving it. (It first grew and took a
         // shadow instead; Martin preferred dimming the rest.) The fade eases over `--duration-fast`,
@@ -1161,7 +1163,7 @@ export function ProfilePreview(props: {
           'select-none [-webkit-touch-callout:none]',
           // Always: the border used to come off to make room for the ring that circled the card.
           'border border-line',
-          'transition-all duration-120 ease-in',
+          'transition-all duration-(--duration-fast) ease-in',
           'hover:border-line ',
           'relative z-10 cursor-pointer group block rounded-card overflow-hidden bg-transparent h-full',
           'text-fg-muted',
@@ -1172,7 +1174,7 @@ export function ProfilePreview(props: {
             card just tapped read as disabled, which is the opposite of "this one is opening". */}
         <Col
           className={cn(
-            'relative w-full rounded-card transition-opacity duration-75',
+            'relative w-full rounded-card transition-opacity duration-(--duration-instant)',
             config.padding,
             config.gap,
           )}

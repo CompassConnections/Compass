@@ -46,7 +46,7 @@ export function SidebarItem(props: {item: Item; currentPage?: string}) {
 
   const sidebarClass = cn(
     'group relative flex items-center gap-3 rounded-control px-3 py-2 text-small font-medium',
-    'outline-hidden transition-colors duration-150',
+    'outline-hidden transition-colors duration-(--duration-fast)',
     // Active is an accent-washed pill, not the same neutral fill as hover — the two used to be
     // near-identical, so the current page barely stood out. Hover is the rail's own text colour at
     // a tenth strength, which works whatever the inverse surface is.

@@ -216,7 +216,7 @@ export const CompatibilityScoreBar = (props: {
             />
             <div
               className={cn(
-                'absolute left-0 top-1/2 -translate-y-1/2 rounded-full transition-[width] duration-500',
+                'absolute left-0 top-1/2 -translate-y-1/2 rounded-full transition-[width] duration-(--duration-slow)',
                 compact ? 'h-0.5' : 'h-1',
                 low
                   ? compact
@@ -241,7 +241,7 @@ export const CompatibilityScoreBar = (props: {
               ))}
             <div
               className={cn(
-                'ring-surface absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 transition-[left] duration-500',
+                'ring-surface absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 transition-[left] duration-(--duration-slow)',
                 compact ? 'size-2' : 'size-icon-xs',
                 low ? (compact ? 'bg-danger' : 'bg-danger') : compact ? 'bg-accent' : 'bg-accent',
               )}
@@ -258,7 +258,7 @@ export const CompatibilityScoreBar = (props: {
           >
             <div
               className={cn(
-                'h-full rounded-full transition-[width] duration-500',
+                'h-full rounded-full transition-[width] duration-(--duration-slow)',
                 low
                   ? compact
                     ? 'bg-danger/60'
@@ -336,7 +336,7 @@ export const CompatibilityRing = (props: {
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={circumference * (1 - score)}
-            className="text-accent transition-[stroke-dashoffset] duration-500"
+            className="text-accent transition-[stroke-dashoffset] duration-(--duration-slow)"
           />
         </svg>
         <span

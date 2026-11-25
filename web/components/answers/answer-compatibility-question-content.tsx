@@ -176,7 +176,7 @@ export function AnswerCompatibilityQuestionContent(props: {
                   same number into something that visibly moves every time you answer one. */}
               <div className="bg-surface-sunken h-1 min-w-0 flex-1 overflow-hidden rounded-full">
                 <div
-                  className="bg-accent h-full rounded-full transition-[width] duration-500 ease-out"
+                  className="bg-accent h-full rounded-full transition-[width] duration-(--duration-slow) ease-out"
                   style={{width: `${(((index ?? 0) + 1) / (total || 1)) * 100}%`}}
                 />
               </div>
@@ -379,7 +379,7 @@ export const AnswerMatrix = (props: {
   const labelClass =
     'font-dm-sans text-caption uppercase tracking-[0.14em] sm:text-caption truncate'
   const cellClass =
-    'group flex min-w-0 items-center gap-2.5 rounded-card border px-2.5 py-2.5 text-left text-small outline-hidden transition-all duration-150 focus-visible:ring-2 sm:text-small'
+    'group flex min-w-0 items-center gap-2.5 rounded-card border px-2.5 py-2.5 text-left text-small outline-hidden transition-all duration-(--duration-fast) focus-visible:ring-2 sm:text-small'
   // Shape is what says single-choice vs multi-choice before any color does: a round radio on the
   // left, a hard-cornered checkbox on the right, both with a 2px edge so the empty state is clearly
   // a control waiting to be ticked rather than a faint outline.
@@ -566,7 +566,7 @@ export const ImportanceScale = (props: {value: number; setValue: (value: number)
               onFocus={() => setHovered(v)}
               onBlur={() => setHovered(-1)}
               className={cn(
-                'ring-focus flex-1 rounded-field border outline-hidden transition-all duration-150 focus-visible:ring-2',
+                'ring-focus flex-1 rounded-field border outline-hidden transition-all duration-(--duration-fast) focus-visible:ring-2',
                 heights[i],
                 filled ? cn(fills[i], previewing && 'opacity-70') : 'border-line bg-surface',
               )}

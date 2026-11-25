@@ -116,9 +116,9 @@ export default function AdminHome() {
           <Link
             key={page.href}
             href={page.href}
-            className="border-line hover:bg-surface-sunken focus-visible:ring-focus group flex items-start gap-4 border-b px-2 py-4 outline-hidden transition-colors duration-150 focus-visible:ring-2"
+            className="border-line hover:bg-surface-sunken focus-visible:ring-focus group flex items-start gap-4 border-b px-2 py-4 outline-hidden transition-colors duration-(--duration-fast) focus-visible:ring-2"
           >
-            <page.icon className="text-fg-muted group-hover:text-fg mt-0.5 size-icon shrink-0 transition-colors duration-150" />
+            <page.icon className="text-fg-muted group-hover:text-fg mt-0.5 size-icon shrink-0 transition-colors duration-(--duration-fast)" />
             <Col className="min-w-0 gap-0.5">
               <span className="text-fg font-medium">{page.name}</span>
               <span className="text-fg-muted text-small">{page.description}</span>

@@ -116,10 +116,10 @@ export function SharePanel(props: {
               <Transition
                 as={Fragment}
                 show={open}
-                enter="transition-opacity ease-out duration-200"
+                enter="transition-opacity ease-out duration-(--duration-fast)"
                 enterFrom="opacity-0"
                 enterTo="opacity-100"
-                leave="transition-opacity ease-in duration-150"
+                leave="transition-opacity ease-in duration-(--duration-fast)"
                 leaveFrom="opacity-100"
                 leaveTo="opacity-0"
               >
@@ -138,10 +138,10 @@ export function SharePanel(props: {
             <Transition
               as={Fragment}
               show={open}
-              enter="transition ease-out duration-200"
+              enter="transition ease-out duration-(--duration-fast)"
               enterFrom={isMobile ? `opacity-0 ${sheetOffset}` : 'opacity-0 scale-95'}
               enterTo={isMobile ? 'opacity-100 translate-y-0' : 'opacity-100 scale-100'}
-              leave="transition ease-in duration-150"
+              leave="transition ease-in duration-(--duration-fast)"
               leaveFrom={isMobile ? 'opacity-100 translate-y-0' : 'opacity-100 scale-100'}
               leaveTo={isMobile ? `opacity-0 ${sheetOffset}` : 'opacity-0 scale-95'}
             >

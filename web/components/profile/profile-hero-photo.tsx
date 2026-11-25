@@ -214,7 +214,7 @@ function GalleryArrow(props: {direction: 'back' | 'forward'; label: string; onCl
         '[@media(hover:none)]:hidden',
         // Only while the pointer is over the strip, or the button itself has keyboard focus: at rest
         // the photos are unobstructed.
-        'opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover/gallery:opacity-100',
+        'opacity-0 transition-opacity duration-(--duration-fast) focus-visible:opacity-100 group-hover/gallery:opacity-100',
         direction === 'back' ? 'left-3' : 'right-3',
       )}
     >

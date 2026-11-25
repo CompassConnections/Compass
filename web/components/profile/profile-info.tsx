@@ -175,7 +175,7 @@ export function ProfileInfo(props: {
               them — stays on screen all the way down the page. */}
           <div
             className={cn(
-              'flex min-w-0 items-center gap-2.5 transition-opacity duration-200',
+              'flex min-w-0 items-center gap-2.5 transition-opacity duration-(--duration-fast)',
               scrolledPastHero ? 'opacity-100' : 'pointer-events-none opacity-0',
             )}
             aria-hidden={!scrolledPastHero}

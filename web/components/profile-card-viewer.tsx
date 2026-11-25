@@ -31,7 +31,7 @@ export const ProfileCardViewer = (props: {
         width={width}
         height={height}
         alt={t('profile_card.alt', "{username}'s profile card", {username: user.username})}
-        className={`rounded-card ring-1 ring-line/60 dark:ring-line/40 transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        className={`rounded-card ring-1 ring-line/60 dark:ring-line/40 transition-opacity duration-(--duration-base) ${loaded ? 'opacity-100' : 'opacity-0'}`}
         onLoad={() => setLoaded(true)}
         priority
         loading="eager"

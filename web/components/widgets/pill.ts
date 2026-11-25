@@ -6,7 +6,7 @@
  * `aria-checked`, so any control using them must set that attribute.
  */
 export const pillBase =
-  'inline-flex min-h-9 cursor-pointer select-none items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-small font-medium outline-hidden transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 focus-visible:ring-offset-surface has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-1 has-focus-visible:ring-offset-surface'
+  'inline-flex min-h-9 cursor-pointer select-none items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-small font-medium outline-hidden transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 focus-visible:ring-offset-surface has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-1 has-focus-visible:ring-offset-surface'
 
 export const pillUnselected =
   'border-line-control bg-surface text-fg-muted hover:border-fg-subtle hover:text-fg'

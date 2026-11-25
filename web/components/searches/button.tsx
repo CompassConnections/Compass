@@ -348,7 +348,6 @@ export function BookmarkStarButton(props: {
     <>
       <button
         onClick={() => setOpen(true)}
-        color="gray-outline"
         // size={'xs'}
         className={cn(buttonClass('sm', 'quiet'), className)}
       >

@@ -527,6 +527,8 @@ export type Database = {
       deleted_users: {
         Row: {
           deleted_time: string
+          follow_up_email: string | null
+          follow_up_sent_time: string | null
           id: string
           reason_category: string | null
           reason_details: string | null
@@ -534,6 +536,8 @@ export type Database = {
         }
         Insert: {
           deleted_time?: string
+          follow_up_email?: string | null
+          follow_up_sent_time?: string | null
           id?: string
           reason_category?: string | null
           reason_details?: string | null
@@ -541,6 +545,8 @@ export type Database = {
         }
         Update: {
           deleted_time?: string
+          follow_up_email?: string | null
+          follow_up_sent_time?: string | null
           id?: string
           reason_category?: string | null
           reason_details?: string | null

@@ -178,10 +178,12 @@ export default function ProfileHero(props: {
               Colour is off the brand ramp on purpose: as `primary-800` these were near-cream in dark
               mode, so the thing meant to be read last was as bright as the tagline, and amber stopped
               meaning anything by being used twice. */}
+      {/* Sentence case at `text-small`, no tracking: these are the member's own words, not labels,
+              and uppercase runs long in German and French (docs/ui-guidelines.md §2). */}
       {profile.keywords && profile.keywords.length > 0 && (
         <Row className="max-w-3xl flex-wrap gap-x-6 gap-y-2.5" data-testid="profile-keywords">
           {profile.keywords.map(capitalizePure).map((tag, i) => (
-            <span key={i} className="text-fg-muted microcaps">
+            <span key={i} className="text-fg-muted text-small">
               {tag.trim()}
             </span>
           ))}
@@ -331,8 +333,10 @@ export default function ProfileHero(props: {
               they are read once and passed over instead of competing with the tagline. */}
           {/* The eyebrow needs air under it: at display size the name's own line box provides
               almost none, and 8px read as the two lines being one block. */}
-          <Col className="gap-4">
-            <ProfilePrimaryInfo profile={profile} eyebrow />
+          {/* Now under the name, in sentence case: the name is what you read first and this line
+              qualifies it. Above it, in tracked capitals, it was the fourth uppercase row in the
+              hero and read as a label. */}
+          <Col className="gap-3">
             {/* The badge is a sibling of the link, not part of it: on the card view the whole name
                 is a link to the profile, and a badge that navigates when you reach for its tooltip
                 is a badge people learn not to touch. Sized up from its default 10px, which next to
@@ -353,6 +357,7 @@ export default function ProfileHero(props: {
                 <DonorBadge amountCents={donorAmountCents} className="px-2 py-1 text-caption" />
               )}
             </div>
+            <ProfilePrimaryInfo profile={profile} />
           </Col>
 
           {!splitHero && heroDetails}

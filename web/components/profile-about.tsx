@@ -282,14 +282,15 @@ function DottedList(props: {items: string[]}) {
  * warm ramp, at 10px — 2.15:1 in light and 3.0:1 in dark, under AA either way for text that small.
  * The value was `ink-900`, which in dark (#F7F4EF) is within a percent of the name's white, so a
  * third-tier fact was rendering at the brightest value on the page. Only the name keeps that now.
+ *
+ * The label is sentence case in `fg-subtle`, like the labels in the Details rail ("Work",
+ * "Education"). It was tracked capitals.
  */
 function HeroFact(props: {label: string; children: ReactNode}) {
   const {label, children} = props
   return (
     <div className="min-w-0">
-      <div className="text-fg-subtle microcaps" style={{marginBottom: '7px'}}>
-        {label}
-      </div>
+      <div className="text-small text-fg-subtle mb-1">{label}</div>
       <div className="text-body text-fg font-dm-sans">{children}</div>
     </div>
   )

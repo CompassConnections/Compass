@@ -338,6 +338,8 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
 - No em dashes in copy. Use a full stop, a comma, a colon or parentheses. A lone "—" as an empty-value placeholder
   is fine.
 - No section label above a heading that says the same thing in fewer words.
+- No "thing" or "things" in copy. It stands in for a word the writer did not look for. Name what is meant: "the
+  same commitment", not "the same thing"; "the hard questions", not "the hard things".
 - No filler marketing language ("seamless," "empower," "unlock", "actually", "real", "every") unless it's genuinely
   doing work in
   that sentence.
@@ -372,3 +374,4 @@ Reject any of these unless there's a specific reason for this exact screen:
 - Texts that are slight repetitions / variations
 - Emojis (if really necessary, use React icons)
 - Em dashes in copy (section 5)
+- "Thing" or "things" in copy (section 5)

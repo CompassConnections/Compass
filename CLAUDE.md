@@ -149,3 +149,6 @@ Mobile: [`android/README.md`](android/README.md), [`ios/README.md`](ios/README.m
 [`docs/ios.md`](docs/ios.md) (iOS plan and remaining manual steps),
 [`docs/app-store-reviews.md`](docs/app-store-reviews.md) (when to ask for a store review),
 [`docs/share-prompt.md`](docs/share-prompt.md) (when to show the share-or-donate video).
+In progress: [`docs/spaces-and-home-roadmap.md`](docs/spaces-and-home-roadmap.md) (order of work, open checklist
+and copy drafts for spaces and the home and about redesign), [`docs/spaces.md`](docs/spaces.md) (the Vegan and
+Impact spaces), phase 6 of [`docs/ui-redesign-plan.md`](docs/ui-redesign-plan.md) (home and about pages).

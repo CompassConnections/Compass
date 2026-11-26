@@ -633,24 +633,45 @@ how they are built. Home and about decide whether a visitor signs up, so they ge
 visuals and wording together, not another token pass. The aim is a page that catches a visitor and that no other
 product could have written.
 
-**Positioning to lean into** (to confirm with Martin before any copy is written):
+**Positioning to lean into**:
 
-                      The list has two halves that are one value at two levels: the platform says what it does, and the members say
+The list has two halves that are one value at two levels: the platform says what it does, and the members say
 
 what they mean.
 
-Must have, about the members (how they treat each other, drawn from how they write to each other on Compass):
+Must have, about the members:
 
 - **Direct.** Leads the list. Members say what they are looking for and what will not work, often in the second
   message, and take a clear no without drama. Their own word for it is "forthright".
+- **They talk about the fit itself, early.** Members
+  ask each other outright whether their values, the way they live and what they want from life would go
+  together: children, where to live, how they spend money and time, what kind of relationship. Most people find
+  this out over months, as it unfolds. Here it is one of the first conversations, so a mismatch is cheap and what follows starts on known ground.
 - **They read before they write.** A first message answers what the profile says.
 - **Sincere and truth-seeking.** Their own words. They admit what they do not know and define vague terms ("what
   would being friends look like to you?").
 - **Warm while blunt.** Candour is offered as a kindness. The page must not read colder than the members are.
 - **Ethically motivated.**
 - **Intellectually curious.**
-- **Open about the kind of connection.** Friend, partner or collaborator, and a no to one regularly becomes a yes
+- **Open about the kind of connection.** Friend or partner, and a no to one regularly becomes a yes
   to another.
+
+What members are leaving behind (a concern most of them voice):
+
+- **On other apps they cannot find anyone to talk to.** In a member's words: "Apps are even worse! Bunch of
+  normies talking about their kids, travel, hiking, church." What they describe is every profile saying the same
+  four subjects and nothing about what the person thinks, so there is no one to recognise and nothing to answer.
+  The feeling behind it is being out of place, more than looking down on anyone.
+- **On the page this is shown, never said.** No "normies", no list of what other people talk about, no line about
+  other apps. Children, travel, hiking and faith are fine subjects, and plenty of members have them. The
+  difference to show is that a profile here goes past them: what the person believes, what they changed their
+  mind about, what they will not compromise on.
+- **What it asks of the pages:**
+  - the members in the hero rotation and in "Who's here" are picked for profiles that say something only that
+    person would say;
+  - the made-up profiles of the animation do the same, and none of their headlines is a list of hobbies;
+  - "Who's here" names the unusual make-up of the membership in numbers, which tells this visitor they would
+    not be the odd one out.
 
 Must have, about the platform:
 
@@ -662,26 +683,14 @@ Shown as numbers in "Who's here", never as adjectives (most of our members are):
 
 - Secular
 - Vegan
-- Altruists
+- Impact / altruist
+- Neurodivergent
 
-The same goes for "rationalist", "effective altruist" and "neurodivergent": true of the centre of the membership,
-and narrowing if used as labels.
-
-Words to avoid:
-
-- "Authentic", "meaningful". Any product can say them.
-- "Analytical" for the people. It reads cold. "Truth-seeking" and "direct" cover it.
-
-How to explain Compass to someone who does not know it (a working draft, not page copy):
-
-> Compass is for people who would rather be told the truth early than be flattered for three weeks. Profiles are
-> long and people read them. A first message is about what you wrote. Members say what they are looking for and
-> what won't work, and a no to dating regularly turns into a yes to friendship.
-
-The current pages say "for people who read" and mention effective altruists, rationalists and vegans in passing.
-The redesign should make the positioning the subject of the page instead of a clause in it, so the right visitor
-recognises themselves in the first screen and the wrong one leaves without signing up. It should do so by showing
-members behaving this way, not by listing the adjectives above.
+> Compass is a place to find a partner, a friend or a collaborator, for people who would rather hear the truth
+> early than be flattered. You write a long profile, and the people who write to you have read it: a first
+> message has to answer what you wrote. Then members do something unusual. They ask each other, plainly and
+> early, whether their values and the lives they want would fit, instead of finding out over months. Often the
+> answer is no, said kindly, and a no to dating regularly becomes a yes to friendship.
 
 **Fears the pages must answer.** Compass presents itself as a project (donations, volunteers, no investors), which
 is what makes "no ads, no hidden algorithm" believable. The same framing raises three doubts in a visitor who is
@@ -704,47 +713,465 @@ and not a reassurance:
 - **The home clips go.** `search-demo-*.mp4` in the hero (and `search-alert-*.mp4`) are screen recordings. They
   were recorded in the old cream theme, weigh megabytes, cannot follow the theme or the language, and go stale with
   every UI change.
-- **In the hero, a profile instead of the clip.** A made-up member who embodies the positioning, rendered with the
-  real profile components, not a screenshot. It stays sharp at any size, follows light and dark, can be translated,
-  and cannot drift from the product because it is the product.
+- **In the hero, a profile instead of the clip.** A real member's profile, rendered with the real profile
+  components, not a screenshot. It stays sharp at any size, follows light and dark, and cannot drift from the
+  product because it is the product.
+  - **One member per day, the same for every visitor.** The page is static and rebuilt once a day; each rebuild
+    takes the next spotlighted member in turn. No single person becomes the face of Compass, and nothing
+    rotates in front of the reader.
+  - **Chosen on the server, never in the browser.** A member picked at load would either flash in after the
+    text or shift the layout, and would be missing from the HTML a search engine reads. Picked at build, the
+    profile is in the served page from the first byte.
+  - **Not a carousel.** Sliding heroes are a known bad practice: visitors rarely see past the first slide and
+    the movement pulls the eye from the button.
+  - A member who withdraws consent or leaves is gone at the next rebuild, and a rebuild is triggered when
+    consent changes so it does not wait a day.
+  - On a space landing page the turn is taken among members of that space only.
 - **Below the hero, a coded animation driven by scroll** takes over what the clip was showing and carries the
-  positioning. Built from real components or simplified copies of them, and it must read as a still picture with
-  `prefers-reduced-motion` or without JavaScript. It walks through four steps, in this order:
+  positioning. It must read as a still picture with `prefers-reduced-motion` or without JavaScript.
+  **It is built from the real components, never from copies,** so it cannot drift from what a signed-in member
+  sees:
+  - the result card, the profile sections, the filter chips, the message composer with its counter and the
+    conversation bubbles are the ones the app renders, given made-up data as props;
+  - a component that fetches its own data is first split into the part that fetches and the part that draws,
+    and both the app and the animation use the part that draws. This refactor is part of the work, and is the
+    first thing to scope when the build starts;
+  - the 200-character minimum and the check on Sam's message come from the same constant and the same function
+    the composer uses (`common/src/moderation/first-message.ts`), and a unit test fails if Sam's message would
+    be refused by the current rules;
+  - the animation's four stills are in the screenshot checks, so a change to a shared component shows up there;
+  - only the motion between the steps is written for the page.
+
+  It walks through four steps, in this order:
   1. **Search.** A query and a few filters narrow the results.
   2. **View a profile.** One result opens, long enough to show there is something to read.
   3. **Message them.** A first message that answers specific points of that profile, at least 200 characters like
      a real one.
   4. **Get a response.** A reply that is direct and warm: it says plainly what the person is and is not looking
-     for, and proposes what the connection could be.
+     for, asks about the one point where their lives might not fit, and proposes what the connection could be.
+
 - **The example exchange is written for the page.** Both people are made up. It is modelled on how members write,
   and never lifted from real private messages.
 - **The proposal screenshot on the about page goes too.** Either rebuilt in code from the vote components, or
   removed if the section works without it.
 - **The wording is rewritten**, in English first, then French and German. It follows the copy rules in
   `docs/ui-guidelines.md` (no em dashes, no near-repetitions, no slogans that any product could use).
+- **The main home page has a section listing the spaces** (Vegan and Impact to start, see
+  [`spaces.md`](spaces.md)), so a visitor from one of those groups who lands on the general page finds the
+  door made for them. Each entry links to that space's landing page. This is where "vegan" and "impact" may
+  appear as labels: the rest of the main page stays broad, and "Who's here" keeps them as numbers.
+- **Each space gets its own landing page** (`/vegan`, `/impact`), a derivation of the home page: same
+  structure and components, with the hero profile, the example exchange, the numbers and the wording rewritten
+  for that group. A visitor who arrives there should feel the platform is for them, so the page does not present
+  the other spaces or the general directory, and its sign-up button carries the space into onboarding. The home
+  page is therefore built so that its sections take their content as props, not as hard-coded copy.
+- **The photographs are of real members who agreed, never stock.** Stock faces are the dating-site cliché and
+  imply members who are not there. They come from the existing spotlights (`profile_spotlights`, with the
+  member's `spotlight_consent`, whose wording already covers these pages), read live, so a member who withdraws consent or leaves disappears from the page.
+  Where they go:
+  1. **The hero,** as the profile above, a different member each day.
+  2. **"Who's here":** a row of four to six member cards (photo, first name, city, headline) beside the numbers.
+     On the main home page the row is mixed; on a space landing page it shows only
+     members of that space.
+  3. **Beside the last sign-up button:** one member, with their photo and a quote of their own.
+  4. **Not in the scroll animation.** Its messages are written for the page, and a real face beside an invented
+     message puts words in a real person's mouth. The people in it are made up, with AI-generated
+     portraits (below), and the block says so.
 
-**Open, for Martin:**
+  A placement with too few consenting members is left out, not filled. A line under the row says they are
+  members, shown with their permission.
 
-- Confirm or edit the positioning list above.
-- The one sentence a visitor should remember. Candidate: "For people who say what they mean", with its proof
-  beside it (the 200-character first message, long profiles).
-- Who the hero profile is: which of the traits above it shows, and how specific it may be (a secular vegan
-  effective altruist is the honest centre of the membership, and also narrows who feels invited).
-- The text of the example exchange, and whether the profile the animation opens is the hero profile or a second
-  made-up member.
-- Whether "direct" holds across more conversations.
-- Whether about keeps its current sections (how it works, who it is for, who is behind it, what it costs) or is
-  rebuilt around the positioning.
-- Small leftovers from phase 5 that belong here: the "Compass is early" band on home is a gold-tinted slab that
-  reads close to the old cream.
-- For the three fears above: where each answer goes (home, about, or both), and the facts behind the two that are
-  not settled. For "empty": which number is shown, and what a visitor sees when few members are near them. For
-  "accountable": the contact to name, the response time to promise for a report or a data request, and whether a
-  legal entity is mentioned.
+**Page layout.** Six blocks, in this order. Numbers, names and wording in the
+sketch are placeholders, except the hero text, which is the one decided below.
+
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│ 1. HERO                                                              │
+│                                        ┌──────────────────────────┐  │
+│  For people who talk about             │ [photo]  Name, 31        │  │
+│  what matters first.                   │          Lisbon          │  │
+│                                        │ Headline in their words  │  │
+│  Members read your profile             │ ──────────────────────── │  │
+│  before they write. Then you…          │ Bio, first lines…        │  │
+│                                        │ Interests · Causes       │  │
+│  [Write your profile]                  └──────────────────────────┘  │
+│                                         A real member, with their OK │
+├──────────────────────────────────────────────────────────────────────┤
+│ 2. HOW IT GOES (scroll animation; made-up people, AI portraits)      │
+│                                                                      │
+│  1 Search          ┌──────────────────────────────────────────────┐  │
+│  2 Read a profile  │  one stage, whose content changes per step:  │  │
+│  3 Write           │  filters → profile → 200-char message →      │  │
+│  4 Get a reply     │  direct, warm reply                          │  │
+│                    └──────────────────────────────────────────────┘  │
+├──────────────────────────────────────────────────────────────────────┤
+│ 3. WHO'S HERE                                                        │
+│                                                                      │
+│   1,040 members      44% veg or vegan      62% secular               │
+│                                                                      │
+│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐                        │
+│  │photo │ │photo │ │photo │ │photo │ │photo │                        │
+│  │Ana   │ │Tom   │ │Mira  │ │Jo    │ │Sam   │                        │
+│  │Berlin│ │Lyon  │ │Leeds │ │Ghent │ │Turin │                        │
+│  └──────┘ └──────┘ └──────┘ └──────┘ └──────┘                        │
+│   Members of Compass, shown with their permission.                   │
+├──────────────────────────────────────────────────────────────────────┤
+│ 4. WHY YOU CAN RELY ON IT (four facts, one line each)                │
+│                                                                      │
+│  We earn nothing by keeping you here.                                │
+│                                                                      │
+│  Nothing is hidden   It will still   People are here   A person      │
+│  no ads, open code   be here         and they answer   answers for it│
+│                      $100 a month    [number]         [named contact]│
+│                                                     The full account │
+├──────────────────────────────────────────────────────────────────────┤
+│ 5. SPACES                                                            │
+│  ┌───────────────────────────┐  ┌───────────────────────────┐        │
+│  │ The Vegan space           │  │ The Impact space          │        │
+│  │ one line, count           │  │ one line, count           │        │
+│  │ Visit the Vegan space     │  │ Visit the Impact space    │        │
+│  └───────────────────────────┘  └───────────────────────────┘        │
+│                                                        All spaces    │
+├──────────────────────────────────────────────────────────────────────┤
+│ 6. LAST CALL                                                         │
+│                                                                      │
+│  [photo]  "A quote in a member's own words."        [Write your      │
+│           Name, city                                  profile]       │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+**The hero text (decided).**
+
+- Headline: "For people who talk about what matters first."
+- Under it: "Members read your profile before they write. Then you talk it through together: whether your values
+  and the lives you each want fit. For a life partner or close friends."
+- Three facts beside the button: "First messages are 200 characters at least." "An open directory: you search it
+  yourself with full control." "No ads, no investors."
+- Button: "Write your profile".
+
+**The numbers in "Who's here" (confirmed).** Three or four per page, each one a sentence a visitor could repeat.
+
+| Page      | Numbers                                                                                                                                                                |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main home | Members and countries. Share who are atheist or agnostic. Share who are vegetarian or vegan. The share of first messages that get a reply.                             |
+| `/vegan`  | Vegans on Compass and their countries. Share looking for a relationship. Once the new fields fill up: median years vegan, and the share who are vegan for the animals. |
+| `/impact` | Members of the space. How they split across the four paths (work, giving, time, preparing). How many are verified.                                                     |
+
+- **"X% of first messages get a reply" is the behaviour number on the main page.** The positioning is about how
+  members write to each other, and this figure proves it better than any demographic. Definition: of the
+  conversations opened between 14 days and 3 months ago, the share in which the person written to has sent at
+  least one message. The 14 days keep recent, still unanswered messages from pulling it down; the 3 months keep
+  the figure about Compass as it is now. Conversations in which either person has since been banned are left
+  out. It is added to `/stats`
+  (it is not there yet), computed on the server like the other counts, and its real value is checked before the
+  copy is written around it.
+- **Already available** from `/stats`: members, countries, secular share, vegetarian or vegan share, what people
+  look for. The path split and the verified count exist once the Impact space does.
+- **Not available at launch:** years vegan and reasons, since those fields are new and empty. The vegan page
+  starts with two or three numbers and gains the others when enough members have answered.
+- **Every share is of the members who answered that field.** The page does not need to say so.
+- **A number is hidden, not shown small.** Each one has a floor (for example fewer than 50 answers, or a count
+  that reads as empty), below which the page drops it. All are read live, never pasted in.
+- **Left out on purpose:** education level, which can read as a boast, and MBTI.
+
+**Links to the about page from home.** Home has one button, sign-up, repeated in the hero and in block 6.
+About is linked, quietly, in three places and never as a second button:
+
+- "About" in the sidebar, and in the bottom bar on a phone, where it already is today. The page adds no top
+  navigation bar: the sketch above is the content area beside the existing sidebar;
+- one text link at the end of block 4, after the four facts ("The full account"), which is where a doubt is
+  raised and a visitor wants more;
+- the footer.
+
+Not in the hero: a second choice beside the button lowers sign-ups, and the visitor who needs about will find
+it in the sidebar. The about page itself ends with the same sign-up button, so sending someone there does
+not lose them.
+
+**How much room the hero profile takes.** Starting sizes, to adjust on real screenshots:
+
+| Screen  | Layout                                         | Profile                                                                          |
+| ------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| Desktop | Two columns: text about 55%, profile 45%       | 420 to 480 px wide, at most 560 px tall, so the whole hero fits the first screen |
+| Tablet  | Two columns down to about 900 px, then stacked | As desktop, narrower (360 px minimum)                                            |
+| Phone   | Stacked: text and button first, profile under  | Full width less the gutters; at most 70% of the screen height                    |
+
+- **The sentence and the sign-up button always come first.** On a phone they are fully visible without
+  scrolling, and the top of the profile (photo, name, headline) shows beneath them in the last quarter of the
+  screen, enough to say there is a person there and to invite the scroll.
+- **It is an excerpt, never the whole profile.** Photo, name and place, headline, four or five lines of the
+  bio, one row of interests and causes. The bio fades out at the foot of the card, which says there is more
+  without making the hero taller.
+- **The photo does not dominate.** A portrait at full card width would take the whole phone screen, so it is
+  cropped to at most 40% of the card's height (or shown small beside the name on a phone). The words are what
+  the page sells.
+- **The card keeps one size whichever member is shown,** so the daily change never shifts the layout.
+
+Why six and in this order:
+
+- **The open algorithm is not a block of its own.** The hero and the animation already say "200 characters" and
+  "no ads, no investors". A separate strip repeated both at the same depth, so its content is the first of the
+  four facts of block 4, under the line "We earn nothing by keeping you here."
+- **Spaces come after the reliability facts.** They matter only to a vegan or impact-minded visitor, and placed
+  mid-page they interrupted everyone else between "who is here" and "can I rely on it".
+
+What each block is for:
+
+| #   | Block                  | Job                                                                               | People shown                    |
+| --- | ---------------------- | --------------------------------------------------------------------------------- | ------------------------------- |
+| 1   | Hero                   | The one sentence, its proof, and a real profile to recognise                      | One real member, rotating       |
+| 2   | How it goes            | Search, read, write, get a reply: the positioning shown in use                    | Made up, AI-generated portraits |
+| 3   | Who's here             | Numbers, then faces                                                               | Four to six real members        |
+| 4   | Why you can rely on it | The incentive, then one fact against each fear: vanish, empty, nobody accountable | None                            |
+| 5   | Spaces                 | A door for the vegan or impact-minded visitor on the general page                 | None                            |
+| 6   | Last call              | A member's own words beside the sign-up button                                    | One real member                 |
+
+**The scroll animation, frame by frame (block 2).** Everyone in it is made up: Sam, who is searching, Nora, and the two other
+women on the result cards.
+
+_Their faces_ are AI-generated portraits, made like the showcase set in `web/public/images/showcase/` (fully
+synthetic, no real person depicted, generated by `scripts/generate-showcase-portraits.ts`):
+
+- **New portraits, not existing ones under new names.** None of the current showcase personas fits the story
+  (none is vegan, none is Nora). Nora, Inès and Maud are added as entries to the script and generated in the
+  same style, so a face never appears in two places with two biographies.
+- **Nora needs several:** the pinned photo for her card and the conversation, and two or three more for her
+  profile in step 2.
+- **Sam has no portrait.** The story is seen from Sam's side, and a conversation shows no avatar beside one's
+  own messages (to confirm against the real message component). Sam's gender is therefore stated nowhere, so
+  more visitors can read themselves into the searcher
+- The files are served to visitors, so unlike the capture-only showcase set they must be committed or fetched at
+  build time, not left to the seed.
+
+_Which story it tells._ Nora is interested, and says so, and in the same message raises the one point where
+their lives might not fit. They settle enough of it to book a call. This was chosen over the two alternatives:
+
+- **A kind no that becomes a friendship** is true to the members, but as the one story on a sign-up page it
+  tells a visitor looking for a partner that this is where they get turned down. The friendship turn is carried
+  elsewhere: the working explanation, and the member quote of block 6.
+- **A smooth romantic yes** is what every dating product shows, and shows none of what is particular here.
+
+The chosen path shows directness, the fit conversation and warmth, and still ends well.
+
+**Step 1: Search.** Caption beside the stage: "Search for what matters to you."
+
+- Frame 1a. The search bar is empty, placeholder "Search profiles". Filters already set as chips:
+  "Relationship", "Women", "27 to 36", "Within 100 km of Lyon". Result count: "214 people".
+- Frame 1b. "vegan" is typed into the search bar, letter by letter. The count drops to "9 people".
+- Frame 1c. Three cards settle in:
+  - "Nora, 31 · Lyon" / "Nurse, giving a tenth of what I earn. Vegan since a summer on a dairy farm. Looking for an honest life partner."
+  - "Inès, 29 · Grenoble" / "Maths teacher, hospice volunteer. Left the church at nineteen and kept the questions."
+  - "Maud, 34 · Geneva" / "Left finance for a seed library. No regrets so far."
+
+**Step 2: Read a profile.** Caption: "Profiles are long. People read them."
+
+- Frame 2a. Nora's card opens into her profile. Header: "Nora, 31 · Lyon", headline as above, and "84% compatible
+  with you".
+- Frame 2b. The page scrolls slowly through her text, long enough to show there is something to read:
+  - "About me. I'm a nurse, finishing a degree in public health in the evenings, because I want to work on what
+    keeps people out of hospital in the first place. I give a tenth of what I earn to malaria prevention, and
+    have done since my first pay. I read non-fiction, mostly psychology, because I want to get better at being close to people. I run in the hills on Sundays."
+  - "Why I'm vegan. I spent a summer on my uncle's dairy farm when I was twenty-two. I liked him, and I liked
+    the cows, and by August I could not put the two together any more."
+  - "What I'm looking for. One person, for the long run, who is as set on doing some good with their life as I
+    am. It does not have to be the same cause. I want to leave the city within a year, for somewhere with a
+    garden. I'm fairly sure I want children."
+  - "What won't work. Someone who ignores discomfort until it gets unbearable."
+- Frame 2c. Two lines are highlighted as if marked by the reader: the dairy farm sentence, and "leave the city
+  within a year".
+
+**Step 3: Write.** Caption: "A first message answers what they wrote."
+
+- Frame 3a. The message box opens under her profile.
+- Frame 3b. Sam's message is typed, and the counter passes 200 and turns to a tick:
+
+  > Hi Nora. I stopped eating animals after
+  > reading Animal Liberation and what you wrote about the summer on your uncle's dairy farm moved me.
+  > I also read that you want to leave the city within a year. I would love that too, but my work keeps me in
+  > Lyon for two more. Would that be a problem for you?
+
+- Frame 3c. The message is sent and appears as the first bubble of a conversation.
+
+**Step 4: Get a reply.** Caption: "The hard questions come first."
+
+- Frame 4a. Nora's reply:
+
+  > Thank you for taking the time to read my profile. Two years is longer than I had in mind, but I can do it for the
+  > right person. And I really like that you asked straight away. I'm also fairly sure I want
+  > children, and your profile says you are unsure. I don't need an answer today, but is the
+  > question open for you? If it is, I'd like to talk properly!
+
+- Frame 4b. Sam: "It is open, and I'd love to talk it through! Thursday at 8?"
+- Frame 4c. Nora: "Thursday works! Here is the link: meet.google.com/xxx-xxxx-xxx"
+- Frame 4d. The conversation holds, with one closing line under the stage: "Most couples get to this months later."
+
+Rules for building it:
+
+- **The link is visibly a placeholder** (`xxx-xxxx-xxx`), so it can never be someone's real room. It is plain
+  text, not clickable, and uses no Google logo.
+- **Sam's message is over 200 characters,** like a real first message, and the counter shows the same rule the
+  product enforces.
+- **The transitions are smooth: one continuous scene, never a cut between four slides.**
+  - Each step grows out of the one before. The search results stay while Nora's card expands into her profile;
+    the message box rises from the foot of that profile; the sent message becomes the first bubble of the
+    conversation.
+  - Progress follows the scroll and eases, so it neither jumps when a step boundary is crossed nor lags behind
+    the finger. Scrolling back up plays it in reverse.
+  - Typed text appears at a steady, readable pace once its frame is reached, and is complete if the reader
+    scrolls past quickly. Nothing is ever left half typed.
+  - Only position, scale and opacity are animated, so it holds 60 frames a second on a mid-range phone. No
+    layout shift: the stage keeps one size from the first frame to the last.
+  - The step list beside the stage moves its highlight with the same easing.
+- **Without motion or JavaScript,** the block is four still pictures, one per step, each showing its last frame.
+- **On a space landing page** the same four steps run with that space's people. On `/vegan` both are vegan
+  already, so step 1 has no keyword search: frame 1b is dropped, the search bar stays empty, and the filters
+  alone lead from the count to the three cards. The rest of the story holds.
+- The words above are a draft in English. They are reviewed as text, then translated, before any layout.
+
+**On a phone** everything stacks in the same order: the hero text first with the profile under it, the member
+row scrolling sideways, the step list of the animation above its stage, the two space cards and the three facts
+one under the other.
+
+**A space landing page** (`/vegan`, `/impact`) is the same six blocks with different content:
+
+| Block       | On the space page                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| Hero        | The space's wording (see [`spaces.md`](spaces.md)); the rotation holds only members of that space |
+| How it goes | The made-up exchange is between two members of the space                                          |
+| Who's here  | The space's numbers, and only its members in the row                                              |
+| Spaces      | Replaced by "how this space stays vegan"; exact text in [`spaces.md`](spaces.md) §9.3             |
+| Last call   | A quote from a member of the space; the button carries the space into sign-up                     |
+
+Block 4 is the same on every page.
+
+**The about page (accepted).**
+
+_Its job._ Home makes a visitor want to join in thirty seconds. About is for the one who clicked "About" to
+check before giving an hour to a profile: what is this exactly, who answers for it, will it last. It is the
+long version, read by the sceptical, and it is where the three fears get their full answers.
+
+_What is there today_ (`web/pages/about.tsx`, 1,500 lines, seventeen blocks):
+
+| Today                                                                          | Verdict                                                                                                     |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Header, stat band                                                              | Keep the sentence, drop the band. The numbers go into the text where they prove something.                  |
+| How it works (four steps, four statistics)                                     | Keep the content. It is the best part. Lose the step-and-stat grid.                                         |
+| "Who Compass is for" (house rules)                                             | Move. This is the positioning, and home now carries it.                                                     |
+| Saved-search spotlight (three steps and a phone clip)                          | Fold into how it works, as one paragraph and one real email. The clip goes with the other recordings.       |
+| Four feature cards (keyword search, personality, free, public good)            | Cut. Icon, title, one line, four times: the most generated-looking block, and each claim is made elsewhere. |
+| Who's here (five bars)                                                         | Keep and extend, with the unflattering numbers too.                                                         |
+| Testimonials teaser                                                            | Move to home, where the member quote of block 6 does this job.                                              |
+| "Your profile is a web page, and you can turn it off"                          | Keep and extend: it is out of date. Per-field audiences, "My circle" and export exist now.                  |
+| Mission and Vision statements                                                  | Cut as blocks. Any organisation has them. One sentence of each survives inside the founder's text.          |
+| Vote evidence, repository activity                                             | Keep. Real ballots and real commits are what no template can produce.                                       |
+| Founder, costs, platforms                                                      | Keep. The founder moves to the top.                                                                         |
+| Press                                                                          | Keep, one line.                                                                                             |
+| Help cards (suggest, develop, Discord, donate), share strip with benefit cards | Reduce to a short list of links. The share pitch belongs on `/referrals`.                                   |
+
+_What home no longer says and about must._ The new home has six blocks and drops four subjects it carries
+today:
+
+- **What a profile contains** (the thirteen field chips, "twenty minutes", every field optional).
+- **How the compatibility score works** (your answer, the answers you accept, how much it matters; the link to
+  the source).
+- **"Compass is early"**, the honest statement of size. Home keeps one fact against the "empty" fear; the full
+  account is here.
+- **Press.**
+
+_What exists in the product and is on neither page:_
+
+- per-field visibility and "My circle" ([`profile-visibility.md`](profile-visibility.md));
+- saving your own profile as PDF, Word, Markdown, text or JSON ([`profile-export.md`](profile-export.md));
+- spaces, once built ([`spaces.md`](spaces.md));
+- blocking, hiding and reporting, and what happens to a report;
+- deleting an account;
+- the public API and the three languages (one clause today).
+
+Events stay off the page until there are some.
+
+_The page, as a letter with evidence._ One column of prose in the first person, signed and dated, with real
+artefacts set beside it. Ten parts, of deliberately unequal length:
+
+1. **What Compass is.** The working explanation above, as the opening paragraph. No stat band.
+2. **Why I started it.** Martin, in the first person, with his photograph: where the idea came from, what he
+   tried before, what he wanted and could not find. Short. A person at the top of the page is the first answer
+   to "nobody is accountable". See his answer in the FAQ too if helpful to re-write.
+3. **How it works, exactly.** The reference part, in the order a member meets it:
+   - writing a profile: what is in it, that every field is optional, about twenty minutes;
+   - searching: an open directory, the filters, the free-text search over what people wrote;
+   - how people are ranked for you: the three inputs of the score, shown on one real question, with the link to
+     the code;
+   - the first message: 200 characters, about the person, and where that is enforced;
+   - when nobody fits yet: the saved search and the email it sends, shown as that email;
+   - spaces: what they are and who they are for.
+
+   **Each rule comes with its reason,** in a sentence beside it. A rule without one reads as arbitrary, and the
+   reason is what a careful reader is checking for. Only real reasons are used; where the honest answer is "we
+   chose it and have not measured it", the page says that.
+
+   | Rule                                           | Its reason, as far as it is known today                                                                                                               |
+   | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | A first message is 200 characters at least     | Generic openers and comments on looks are what members report most ([`first-messages.md`](first-messages.md)).                                        |
+   | It has to say something about the person       | A message anchored on what someone wrote cannot be pasted twenty times, which is what changes a bulk sender's behaviour.                              |
+   | You need a bio and some answers before writing | So the person you write to can read you back before they answer.                                                                                      |
+   | Profiles are long, and every field is optional | [Martin to state: what a long profile lets a reader do that a short one does not.]                                                                    |
+   | An open directory, with no feed chosen for you | Nothing is gained here by deciding who you see, so nothing does. [Martin to confirm the wording.]                                                     |
+   | You set what matters and how much              | Two people can give the same answer and care about it very differently, so the score needs both ([`compatibility-score.md`](compatibility-score.md)). |
+   | One important mismatch sinks a score           | It is built that way on purpose, so a dealbreaker is not averaged away by ten small agreements.                                                       |
+
+4. **What you control.** Who sees your profile and each field of it, who can find you, "My circle", blocking
+   and hiding, taking your profile with you as a file, deleting your account. Written as answers to the
+   questions a careful person asks.
+5. **Who is here, honestly.** The full composition, including what does not flatter: the gender split, how few
+   members most cities have, where they are concentrated. Then what Compass does about it (the saved search).
+   Link to `/stats`.
+6. **Who decides.** The constitution in two sentences, one real proposal with its real tally (no pic), who may vote and
+   how one becomes a voting member, the commit activity.
+7. **What it costs and who pays.** The whole budget, the chart of donations against what the founder covered,
+   the promise that hosting is paid whatever comes in, with the monthly figure. Link to the books.
+8. **If something goes wrong.** Who reads a report and how fast, what happens to the person reported, how to ask
+   for your data or its deletion, a name and an address to write to, and the legal status as it really is.
+9. **What Compass is not good at yet.** A plain list, kept current. No other product writes this section, and it
+   does more for trust than any claim above it.
+10. **Where it runs, press, and how to help.** Browser, Android, iPhone, three languages, the API. The press
+    line. Then five links in a sentence: suggest, read the code, join the Discord, donate, tell someone.
+
+_Part 9, a first draft of the list._ Each line states the limit, then what is being done or what the member can
+do. Figures are read live where a figure is named; the ones below are to be checked, not copied.
+
+- **There may be few people for you.** Members are spread across more than fifty countries with no single hub, so
+  most cities have a handful. Save a search and we email you the day someone who fits joins.
+- **It takes effort before it gives anything.** A profile worth reading takes twenty minutes or more, and a
+  first message cannot be a "hey". Some people leave at that step, and that is the trade.
+- **Nobody checks that members are who they say.** There is no identity or photo check. Reports are read by a
+  person, and the Impact space has its own verification, but a profile is a self-description.
+- **One person does most of it.** The founder writes most of the code and reads the reports. Answers can take a
+  day or two, and a week when he is away.
+
+Rules for the section: no line is softened into a selling point, each ends on a fact or an action and not on a
+promise, and a line is removed the week it stops being true.
+
+_How it avoids looking generated._ The current page reads that way less from its words than from its shape:
+every section has an icon, a heading, three parallel lines and a reveal on scroll. So:
+
+- **Prose, not tiles.** No card grids, no icon beside each heading, no three-up rows of title and one line. If a
+  part needs a list, it is a list.
+- **A voice.** First person where Martin speaks, "we" where the volunteers act, never "Compass believes".
+  Signed, with a "last updated" date.
+- **Artefacts in place of illustrations.** Each visual is the real object: the ledger rows, a ballot with its
+  tally, the lines of the scoring code, the alert email, the visibility control itself. Nothing drawn to
+  decorate.
+- **Uneven on purpose.** Part 2 is a paragraph, part 3 is long, part 9 is a short list. Sections of equal
+  height are what a template produces.
+- **Specifics over adjectives.** Dates, amounts, names, counts. "Hosting costs about $100 a month", not
+  "sustainably funded".
+- **It admits limits** (parts 5 and 9), which generated copy never does.
+- **An editorial layout:** a text column of readable width with a margin for figures and notes on desktop, a
+  short table of contents at the top, and no entrance animation.
+- **Headings say the content,** as questions or plain statements ("Who decides?"), not slogans in title case.
 
 **How it will be done:**
 
-1. Agree the positioning and the page outline in this doc before writing code.
+1. Agree the positioning and the page outline in this doc before writing code. Done.
 2. Write the copy as plain text, reviewed on its own, before it is set in a layout.
 3. Build the hero profile and the scroll animation as components under `web/components/home/`.
 4. Remove the videos, their posters and the loading code in `search-demo.tsx`, and the capture steps for them in

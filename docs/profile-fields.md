@@ -232,27 +232,33 @@ Add the field to the profile edit form. Free-text companion fields use `<Input p
 **"Show more" in the form** uses the same pattern as the filter (§9) but reads `profile.my_field` to decide whether to
 expand by default.
 
-### 12. `web/components/profile-about.tsx`
+### 12. `web/lib/profile/profile-details.ts` and `web/components/profile-about.tsx`
 
-Add a display component following existing patterns (e.g., `Religion`, `Orientation`):
+The row's words go in `profile-details.ts`, as a builder that returns a `DetailRow` (or null when there is
+nothing to show), following `religionRow` or `orientationRow`. Add it to `getDetailRows` (or
+`getPersonalityRows`) at its place in the page order. The profile page and the profile export
+(docs/profile-export.md) both read these builders, so the field appears in both:
 
-```tsx
-function MyField(props: {profile: Profile}) {
-  const {profile} = props
-  const t = useT()
+```ts
+export function myFieldRow(profile: Profile, t: Translate): DetailRow | null {
   const values = (profile as any).my_field as string[] | null | undefined
   const details = (profile as any).my_field_details as string | null | undefined
   if (!values?.length && !details) return null
-  const text = values
-    ?.map((v) => t(`profile.my_field.${v}`, INVERTED_MY_CHOICES[v] ?? v))
-    .join(', ')
-  return (
-    <Col>
-      <span className="font-semibold">{t('profile.my_field_label', 'My Field')}</span>
-      {text && <span>{text}</span>}
-      {details && <span className="text-ink-600 italic">"{details}"</span>}
-    </Col>
-  )
+  return {
+    key: 'my_field',
+    title: t('profile.my_field_label', 'My Field'),
+    text: values?.length ? formatChoiceList(values, 'my_field', INVERTED_MY_CHOICES, t) : null,
+    details: details ? `"${details}"` : undefined,
+  }
+}
+```
+
+Then a one-line component in `profile-about.tsx`, placed in `ProfileAbout`'s list:
+
+```tsx
+function MyField(props: {profile: Profile}) {
+  const t = useT()
+  return <DetailRowView row={myFieldRow(props.profile, t)} />
 }
 ```
 
@@ -312,6 +318,7 @@ Translation key naming: values use the DB value (e.g., `gray-asexual`, not `gray
 | `*-filter.tsx` (new)        | ✓                   | ✓                     | —              |
 | `filters.tsx`               | ✓                   | ✓                     | —              |
 | `optional-profile-form.tsx` | ✓                   | ✓                     | ✓              |
+| `profile-details.ts`        | ✓                   | ✓                     | ✓              |
 | `profile-about.tsx`         | ✓                   | ✓                     | ✓              |
 | `use-filters.ts`            | if self-referential | if self-referential   | —              |
 | `userInformation.ts`        | ✓                   | ✓                     | ✓              |

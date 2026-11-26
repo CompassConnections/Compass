@@ -1,0 +1,15 @@
+[
+  {
+    "origin": [
+      "https://www.compassmeet.com",
+      "https://compassmeet.com",
+      "https://dev.compassmeet.com",
+      "http://localhost:3000",
+      "https://localhost",
+      "capacitor://localhost"
+    ],
+    "method": ["GET"],
+    "responseHeader": ["Content-Type"],
+    "maxAgeSeconds": 3600
+  }
+]

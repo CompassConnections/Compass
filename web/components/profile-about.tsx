@@ -1,39 +1,8 @@
-import {
-  INVERTED_CANNABIS_CHOICES,
-  INVERTED_DIET_CHOICES,
-  INVERTED_EDUCATION_CHOICES,
-  INVERTED_EXERCISE_CHOICES,
-  INVERTED_LANGUAGE_CHOICES,
-  INVERTED_MBTI_CHOICES,
-  INVERTED_NEUROTYPE_CHOICES,
-  INVERTED_ORIENTATION_CHOICES,
-  INVERTED_POLITICAL_CHOICES,
-  INVERTED_PSYCHEDELICS_CHOICES,
-  INVERTED_RELATIONSHIP_STATUS_CHOICES,
-  INVERTED_RELIGION_CHOICES,
-  INVERTED_ROMANTIC_CHOICES,
-  INVERTED_SUBSTANCE_INTENTION_CHOICES,
-  SUBSTANCE_PREFERENCE_ABOUT,
-} from 'common/choices'
-import {MAX_INT, MIN_INT} from 'common/constants'
-import {drinksFrequency} from 'common/drinks'
-import {
-  collapseTransGenders,
-  convertGender,
-  convertGenderPlural,
-  Gender,
-  INCLUDING_TRANS_FALLBACK,
-} from 'common/gender'
-import {getGoogleMapsUrl, getLocationText} from 'common/geodb'
-import {MAX_KIDS_CHOICE} from 'common/has-kids'
-import {formatDistance, formatHeight, MeasurementSystem} from 'common/measurement-utils'
+import {formatHeight, MeasurementSystem} from 'common/measurement-utils'
 import {Profile} from 'common/profiles/profile'
 import {Socials} from 'common/socials'
 import {UserActivity} from 'common/user'
-import {WANTS_KIDS_STRENGTH_NAMES} from 'common/wants-kids'
 import React, {ReactNode} from 'react'
-import {FaHeart} from 'react-icons/fa'
-import {TbBulb, TbCheck, TbMoodSad, TbUsers} from 'react-icons/tb'
 import {Col} from 'web/components/layout/col'
 import {CustomLink} from 'web/components/links'
 import {UserHandles} from 'web/components/user/user-handles'
@@ -41,11 +10,39 @@ import {Tooltip} from 'web/components/widgets/tooltip'
 import {useChoicesContext} from 'web/hooks/use-choices'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {useLocale, useT} from 'web/lib/locale'
-import {getSeekingConnectionText} from 'web/lib/profile/seeking'
+import {
+  alcoholRow,
+  BIG5_KEYS,
+  big5Traits,
+  cannabisRow,
+  childrenRow,
+  DetailRow,
+  DetailsContext,
+  dietRow,
+  DOT_SEPARATOR,
+  educationRow,
+  ethnicityRow,
+  exerciseRow,
+  genderIdentityRow,
+  getConnectionGoals,
+  heightRow,
+  languagesRow,
+  mbtiRow,
+  neurotypeRow,
+  orientationRow,
+  politicsRow,
+  psychedelicsRow,
+  raisedInRow,
+  religionRow,
+  smokingRow,
+  workRow,
+} from 'web/lib/profile/profile-details'
 import {cn} from 'web/lib/util/cn'
-import {convertRace} from 'web/lib/util/convert-types'
-import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
 import {fromNow} from 'web/lib/util/time'
+
+// The words of every row are built in `web/lib/profile/profile-details.ts`, shared with the profile
+// export. These are re-exported for the callers that have always imported them from here.
+export {DOT_SEPARATOR, getCompactSeekingText, getSeekingText} from 'web/lib/profile/profile-details'
 
 export default function ProfileAbout(props: {
   profile: Profile
@@ -176,30 +173,42 @@ function AboutRow(props: {
 export function useConnectionGoals(profile: Profile) {
   const t = useT()
   const {measurementSystem} = useMeasurementSystem()
-  const seekingText = getCompactSeekingText(profile, t, measurementSystem)
-  const relationship_status = profile.relationship_status ?? []
-  const relationshipTypes = profile.pref_relation_styles ?? []
+  return getConnectionGoals(profile, t, measurementSystem)
+}
 
-  if (relationship_status.length === 0 && !seekingText) return null
+/**
+ * What every row needs besides the profile and `t`: the reader's units, their language for sorting,
+ * and the option labels for profiles fetched without `*_names`.
+ */
+function useDetailsContext(): DetailsContext {
+  const {measurementSystem} = useMeasurementSystem()
+  const {locale} = useLocale()
+  const choices = useChoicesContext()
+  return {measurementSystem, locale, choices}
+}
 
-  const relationshipText =
-    relationship_status.length > 0
-      ? formatChoiceList(
-          relationship_status,
-          'relationship_status',
-          INVERTED_RELATIONSHIP_STATUS_CHOICES,
-          t,
+/** A Details row from its builder, laid out by `AboutRow`. Nothing to show renders nothing. */
+function DetailRowView(props: {row: DetailRow | null; testId?: string}) {
+  const {row, testId} = props
+  if (!row) return null
+  return (
+    <AboutRow
+      testId={testId}
+      title={row.title}
+      text={
+        row.href && row.text ? (
+          <CustomLink href={row.href} className={'hover:text-accent-fg'}>
+            {row.text}
+          </CustomLink>
+        ) : (
+          row.text
         )
-      : null
-
-  let romanticStyles: string[] | undefined
-  if (relationshipTypes?.includes('relationship')) {
-    romanticStyles = profile.pref_romantic_styles
-      ?.map((style) => t(`profile.romantic.${style}`, INVERTED_ROMANTIC_CHOICES[style]))
-      .filter(Boolean)
-  }
-
-  return {seekingText, relationshipText, romanticStyles}
+      }
+      details={row.detailItems ? <DottedList items={row.detailItems} /> : row.details}
+    >
+      {row.note && <div className={'text-small text-fg-subtle mt-2'}>{row.note}</div>}
+    </AboutRow>
+  )
 }
 
 /**
@@ -238,8 +247,6 @@ export function ProfileConnectionGoals(props: {profile: Profile}) {
     </div>
   )
 }
-
-export const DOT_SEPARATOR = ' · '
 
 /**
  * A run of fragments joined by middots, with the middots stepped back from the words.
@@ -325,418 +332,90 @@ function SeekingAndRelationship(props: {profile: Profile}) {
   )
 }
 
-/**
- * The genders someone is looking for, as plural labels. A gender chosen together with its trans
- * counterpart is one label, "women (including trans)", rather than "women, women (trans)".
- */
-function seekingGenderLabels(prefGender: string[], t: any): string[] {
-  return collapseTransGenders(prefGender).map(({gender, includingTrans}) => {
-    const label = t(`profile.gender.plural.${gender}`, convertGenderPlural(gender as Gender))
-    return includingTrans
-      ? t('profile.gender.including_trans', INCLUDING_TRANS_FALLBACK, {gender: label})
-      : label
-  })
-}
-
-export function getSeekingText(profile: Profile, t: any, short?: boolean | undefined) {
-  const prefGender = profile.pref_gender
-  const min = profile.pref_age_min
-  const max = profile.pref_age_max
-  const seekingGenderText = stringOrStringArrayToText({
-    text:
-      !prefGender?.length || (prefGender?.includes('male') && prefGender?.includes('female'))
-        ? [t('profile.gender.plural.people', 'people')]
-        : seekingGenderLabels(prefGender, t).map((label) => label.toLowerCase()),
-    preText: t('common.with', 'with'),
-    asSentence: true,
-    capitalizeFirstLetterOption: false,
-    t: t,
-  })
-
-  const noMin = (min ?? MIN_INT) <= 18
-  const noMax = (max ?? MAX_INT) >= 99
-
-  const ageRangeText =
-    noMin && noMax
-      ? t('profile.age_any', 'of any age')
-      : min == max
-        ? t('profile.age_exact', 'exactly {min} years old', {min})
-        : noMax
-          ? t('profile.age_older_than', 'older than {min}', {min})
-          : noMin
-            ? t('profile.age_younger_than', 'younger than {max}', {max})
-            : t('profile.age_between', 'between {min} - {max} years old', {
-                min,
-                max,
-              })
-
-  return `${getSeekingConnectionText(profile, t, short)} ${seekingGenderText} ${ageRangeText}`
-}
-
-/**
- * The same facts as `getSeekingText`, as three middot-separated fragments:
- * `Relationship · men · 30-40`.
- *
- * The sentence form ("Relationship with men between 30 - 40 years old") reads fine in prose but poorly
- * as a value in a labelled column, where the label already supplies the grammar and the connecting
- * words are just length.
- */
-export function getCompactSeekingText(
-  profile: Profile,
-  t: any,
-  measurementSystem: MeasurementSystem = 'imperial',
-) {
-  const prefGender = profile.pref_gender
-  const min = profile.pref_age_min
-  const max = profile.pref_age_max
-
-  const connection = capitalizeFirst(getSeekingConnectionText(profile, t, true))
-
-  // An unconstrained preference is dropped rather than spelled out. "People" and "any age" restate the
-  // absence of a filter, which every reader already assumes — printing them spends two of the three
-  // slots on nothing. Capitalized when present so each fragment reads as its own fact rather than as
-  // one sentence broken by dots.
-  const anyGender =
-    !prefGender?.length || (prefGender.includes('male') && prefGender.includes('female'))
-
-  const genderText = anyGender
-    ? null
-    : seekingGenderLabels(prefGender, t).map(capitalizeFirst).join(', ')
-
-  const noMin = (min ?? MIN_INT) <= 18
-  const noMax = (max ?? MAX_INT) >= 99
-
-  const ageText =
-    noMin && noMax
-      ? null
-      : min == max
-        ? `${min}`
-        : noMax
-          ? t('profile.age_min_compact', '{min}+', {min})
-          : noMin
-            ? t('profile.age_max_compact', 'under {max}', {max})
-            : t('profile.age_range_compact', '{min}-{max}', {min, max})
-
-  // Only ever present when the member set a ceiling: no limit is the default, and "any distance"
-  // would restate the absence of a constraint in a slot meant for facts.
-  const distanceText = profile.pref_max_distance
-    ? t('profile.max_distance_compact', 'Within {distance}', {
-        // Nearest 10, matching the profile form: the member picked "2000 miles" off a list, so
-        // showing a reader "3219 km" reports a precision the answer never had.
-        distance: formatDistance(profile.pref_max_distance, measurementSystem, 10),
-      })
-    : null
-
-  return [connection, genderText, ageText, distanceText].filter(Boolean).join(DOT_SEPARATOR)
-}
-
-function capitalizeFirst(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1)
-}
+// `seekingGenderLabels`, `getSeekingText` and `getCompactSeekingText` moved to
+// `web/lib/profile/profile-details.ts` with the rest of the row text, so the export uses them too.
 
 function Education(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const educationLevel = profile.education_level
-  const university = profile.university
-
-  let text = ''
-
-  if (educationLevel) {
-    text += capitalizeAndRemoveUnderscores(
-      t(`profile.education.${educationLevel}`, INVERTED_EDUCATION_CHOICES[educationLevel]),
-    )
-  }
-  if (university) {
-    if (educationLevel) text += ` ${t('profile.at', 'at')} `
-    text += capitalizeAndRemoveUnderscores(university)
-  }
-  if (text.length === 0) return null
-
-  return <AboutRow title={t('profile.education', 'Education')} text={text} />
+  return <DetailRowView row={educationRow(props.profile, t)} />
 }
 
 function OccupationAndWork(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const choices = useChoicesContext()
-  const {locale} = useLocale()
-
-  const occupation_title = profile.occupation_title
-  const company = profile.company
-  const workAreas = profile.work
-    ?.map((id, i) => profile.work_names?.[i] ?? choices?.['work']?.[id])
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b, locale)) as string[]
-
-  if (!company && !occupation_title && !workAreas?.length) return null
-
-  const occupationText = `${
-    occupation_title ? capitalizeAndRemoveUnderscores(occupation_title) : ''
-  }${occupation_title && company ? ` ${t('profile.at', 'at')} ` : ''}${
-    company ? capitalizeAndRemoveUnderscores(company) : ''
-  }`
-
-  const workText = workAreas?.join(' · ')
-
-  return <AboutRow title={t('profile.work', 'Work')} text={occupationText} details={workText} />
+  const ctx = useDetailsContext()
+  return <DetailRowView row={workRow(props.profile, t, ctx)} />
 }
 
 function Politics(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const politicalBeliefs = profile.political_beliefs
-  const politicalDetails = profile.political_details
-
-  if (!politicalBeliefs || politicalBeliefs.length === 0) return null
-
-  return (
-    <AboutRow
-      title={t('profile.politics', 'Politics')}
-      text={formatChoiceList(politicalBeliefs, 'political', INVERTED_POLITICAL_CHOICES, t)}
-      details={politicalDetails ? `"${politicalDetails}"` : undefined}
-    />
-  )
+  return <DetailRowView row={politicsRow(props.profile, t)} />
 }
 
 function Religion(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const religion = profile.religion
-  const religiousBeliefs = profile.religious_beliefs
-
-  if (!religion || religion.length === 0) return null
-
-  return (
-    <AboutRow
-      title={t('profile.religion', 'Religion')}
-      text={formatChoiceList(religion, 'religion', INVERTED_RELIGION_CHOICES, t)}
-      details={religiousBeliefs ? `"${religiousBeliefs}"` : undefined}
-    />
-  )
+  return <DetailRowView row={religionRow(props.profile, t)} />
 }
 
 function GenderIdentity(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const p = profile
-  const gender = p.gender
-  const genderDetails = p.gender_details
-
-  if (!gender || !genderDetails) return null
-
-  const text = t(`profile.gender.${gender}`, convertGender(gender as Gender))
-
-  return (
-    <AboutRow
-      title={t('profile.gender_identity', 'Gender Identity')}
-      text={text}
-      details={`"${genderDetails}"`}
-    />
-  )
+  return <DetailRowView row={genderIdentityRow(props.profile, t)} />
 }
 
 function Orientation(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const p = profile as any
-  const orientation = p.orientation as string[] | null | undefined
-  const orientationDetails = p.orientation_details as string | null | undefined
-
-  if (!orientation?.length && !orientationDetails) return null
-
-  const orientationText = orientation?.length
-    ? formatChoiceList(orientation, 'orientation', INVERTED_ORIENTATION_CHOICES, t)
-    : null
-
-  return (
-    <AboutRow
-      title={t('profile.orientation', 'Orientation')}
-      text={orientationText}
-      details={orientationDetails ? `"${orientationDetails}"` : undefined}
-    />
-  )
+  return <DetailRowView row={orientationRow(props.profile, t)} />
 }
 
 function Neurotype(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const p = profile as any
-  const neurotype = p.neurotype as string[] | null | undefined
-  const neurotypeDetails = p.neurotype_details as string | null | undefined
-
-  if (!neurotype?.length && !neurotypeDetails) return null
-
-  const neurotypeText = neurotype?.length
-    ? formatChoiceList(neurotype, 'neurotype', INVERTED_NEUROTYPE_CHOICES, t)
-    : null
-
-  return (
-    <AboutRow
-      title={t('profile.neurotype', 'Neurotype')}
-      text={neurotypeText}
-      details={neurotypeDetails ? `"${neurotypeDetails}"` : undefined}
-    />
-  )
+  return <DetailRowView row={neurotypeRow(props.profile, t)} />
 }
 
 function Ethnicity(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const ethnicity = profile.ethnicity?.filter((r) => r !== 'other')
-
-  if (!ethnicity || ethnicity.length === 0) return null
-
-  const text = ethnicity.map((r: any) => t(`profile.race.${r}`, convertRace(r))).join(', ')
-
-  return <AboutRow title={t('profile.ethnicity', 'Ethnicity')} text={text} />
+  return <DetailRowView row={ethnicityRow(props.profile, t)} />
 }
 
 function Height(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const {measurementSystem} = useMeasurementSystem()
-
-  if (profile.height_in_inches == null) return null
-
-  return (
-    <AboutRow
-      testId="profile-height"
-      title={t('profile.optional.height', 'Height')}
-      text={formatProfileValue('height_in_inches', profile.height_in_inches, measurementSystem, t)}
-    />
-  )
+  const ctx = useDetailsContext()
+  return <DetailRowView testId="profile-height" row={heightRow(props.profile, t, ctx)} />
 }
 
 function Smoker(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const isSmoker = profile.is_smoker
-  if (isSmoker == null) return null
-  const text = isSmoker ? t('profile.smokes', 'Smokes') : t('profile.doesnt_smoke', "Doesn't smoke")
-  return <AboutRow title={t('profile.smoking', 'Smoking')} text={text} />
+  return <DetailRowView row={smokingRow(props.profile, t)} />
 }
 
 function Drinks(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  // The word the form offers, not the number behind it: "10 drinks per month" was a precision nobody
-  // gave. See `common/drinks`.
-  const frequency = drinksFrequency(profile.drinks_per_month)
-  if (!frequency) return null
-
-  const text = t(`profile.drinks_frequency.${frequency.key}`, frequency.label)
-  return <AboutRow title={t('profile.alcohol', 'Alcohol')} text={text} />
+  // The word the form offers, not the number behind it: see `alcoholRow`.
+  return <DetailRowView row={alcoholRow(props.profile, t)} />
 }
 
 function Diet(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const diet = profile.diet
-
-  if (!diet || diet.length === 0) return null
-
-  return (
-    <AboutRow
-      title={t('profile.diet', 'Diet')}
-      text={formatChoiceList(diet, 'diet', INVERTED_DIET_CHOICES, t)}
-    />
-  )
+  return <DetailRowView row={dietRow(props.profile, t)} />
 }
 
 function Exercise(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const exercise = profile.exercise
-
-  if (!exercise) return null
-
-  return (
-    <AboutRow
-      title={t('profile.exercise', 'Exercise')}
-      text={t(`profile.exercise.${exercise}`, INVERTED_EXERCISE_CHOICES[exercise] ?? exercise)}
-    />
-  )
+  return <DetailRowView row={exerciseRow(props.profile, t)} />
 }
 
 function LanguagesSection(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const languages = profile.languages
-
-  if (!languages || languages.length === 0) return null
-
-  return (
-    <AboutRow
-      title={t('profile.languages', 'Languages')}
-      text={formatChoiceList(languages, 'language', INVERTED_LANGUAGE_CHOICES, t)}
-    />
-  )
+  return <DetailRowView row={languagesRow(props.profile, t)} />
 }
 
 function Cannabis(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const cannabis = profile.cannabis
-  if (!cannabis) return null
-
-  const parts = t(`profile.cannabis.${cannabis}`, INVERTED_CANNABIS_CHOICES[cannabis])
-
-  const showIntentions =
-    cannabis !== 'never_not_interested' && (profile.cannabis_intention?.length ?? 0) > 0
-  const prefText = formatPartnerPreferences(profile.cannabis_pref, t)
-
-  return (
-    <AboutRow
-      title={t('profile.cannabis', 'Cannabis')}
-      text={parts}
-      details={
-        showIntentions && (
-          <DottedList
-            items={profile.cannabis_intention!.map((i) =>
-              t(`profile.substance_intention.${i}`, INVERTED_SUBSTANCE_INTENTION_CHOICES[i]),
-            )}
-          />
-        )
-      }
-    >
-      {prefText && <div className={'text-small text-fg-subtle mt-2'}>{prefText}</div>}
-    </AboutRow>
-  )
+  return <DetailRowView row={cannabisRow(props.profile, t)} />
 }
 
 function Psychedelics(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-  const psychedelics = profile.psychedelics
-  if (!psychedelics) return null
-
-  const parts = t(
-    `profile.psychedelics.${psychedelics}`,
-    INVERTED_PSYCHEDELICS_CHOICES[psychedelics],
-  )
-
-  const showIntentions =
-    psychedelics !== 'never_not_interested' && (profile.psychedelics_intention?.length ?? 0) > 0
-  const prefText = formatPartnerPreferences(profile.psychedelics_pref, t)
-
-  return (
-    <AboutRow
-      title={t('profile.psychedelics', 'Psychedelics')}
-      text={parts}
-      details={
-        showIntentions && (
-          <DottedList
-            items={profile.psychedelics_intention!.map((i) =>
-              t(`profile.substance_intention.${i}`, INVERTED_SUBSTANCE_INTENTION_CHOICES[i]),
-            )}
-          />
-        )
-      }
-    >
-      {prefText && <div className={'text-small text-fg-subtle mt-2'}>{prefText}</div>}
-    </AboutRow>
-  )
+  return <DetailRowView row={psychedelicsRow(props.profile, t)} />
 }
 
 // function WantsKids(props: {profile: Profile}) {
@@ -782,40 +461,7 @@ function LastOnline(props: {lastOnlineTime?: string}) {
 
 function Children(props: {profile: Profile}) {
   const t = useT()
-  const {profile} = props
-
-  const hasKidsText =
-    typeof profile.has_kids === 'number'
-      ? profile.has_kids == 0
-        ? t('profile.has_kids.doesnt_have_kids', 'Does not have children')
-        : profile.has_kids > 1
-          ? t('profile.has_kids_many', 'Has {count} kids', {
-              // The form's top option is "4+", stored as 4, so 4 is printed the way it was picked.
-              count:
-                profile.has_kids === MAX_KIDS_CHOICE ? `${MAX_KIDS_CHOICE}+` : profile.has_kids,
-            })
-          : t('profile.has_kids_one', 'Has {count} kid', {
-              count: profile.has_kids,
-            })
-      : null
-
-  const wantsKidsStrength = profile.wants_kids_strength
-  // Same five answers the profile form offers and the search panel filters on, from one place —
-  // three ladders of the same strings drifted apart every time one of them was reworded.
-  const wantsKidsText =
-    wantsKidsStrength != null && wantsKidsStrength >= 0
-      ? t(`profile.wants_kids_${wantsKidsStrength}`, WANTS_KIDS_STRENGTH_NAMES[wantsKidsStrength])
-      : null
-
-  if (!hasKidsText && !wantsKidsText) return null
-
-  return (
-    <AboutRow
-      title={t('profile.children', 'Children')}
-      text={hasKidsText}
-      details={wantsKidsText}
-    />
-  )
+  return <DetailRowView row={childrenRow(props.profile, t)} />
 }
 
 // function HasKids(props: {profile: Profile}) {
@@ -850,18 +496,7 @@ function Children(props: {profile: Profile}) {
 
 function RaisedIn(props: {profile: Profile}) {
   const t = useT()
-  const locationText = getLocationText(props.profile, 'raised_in_')
-  if (!locationText) return null
-  return (
-    <AboutRow
-      title={t('profile.raised_in', 'Raised In')}
-      text={
-        <CustomLink href={getGoogleMapsUrl(locationText)} className={'hover:text-accent-fg'}>
-          {locationText}
-        </CustomLink>
-      }
-    />
-  )
+  return <DetailRowView row={raisedInRow(props.profile, t)} />
 }
 
 /**
@@ -938,13 +573,7 @@ export function hasBigFive(profile: Profile) {
   return BIG5_KEYS.some((key) => profile[key] != null)
 }
 
-const BIG5_KEYS = [
-  'big5_openness',
-  'big5_conscientiousness',
-  'big5_extraversion',
-  'big5_agreeableness',
-  'big5_neuroticism',
-] as const
+// `BIG5_KEYS` lives in `web/lib/profile/profile-details.ts`.
 
 /** Whether the Accessibility card has anything to show. Shared with its call site, as with `hasPersonality`. */
 export function hasAccessibility(profile: Profile) {
@@ -1030,15 +659,15 @@ function MBTI(props: {profile: Profile}) {
   const {profile} = props
   const t = useT()
 
-  if (!profile.mbti) return null
+  const row = mbtiRow(profile, t)
+  if (!row) return null
 
-  const mbtiType = profile.mbti ? INVERTED_MBTI_CHOICES[profile.mbti] : null
   // const mbtiTypeName = mbtiType ? t(`profile.mbti.${mbtiType}`, MBTI_TYPE_NAMES[mbtiType]) : null
 
   return (
     <AboutRow
-      title={t('profile.mbti', 'MBTI')}
-      text={mbtiType}
+      title={row.title}
+      text={row.text}
       // details={mbtiTypeName ?? undefined}
     />
   )
@@ -1048,38 +677,7 @@ function Big5Traits(props: {profile: Profile}) {
   const t = useT()
   const {profile} = props
 
-  const traits = [
-    {
-      key: 'big5_openness',
-      icon: <TbBulb className="size-icon" />,
-      label: t('profile.big5_openness', 'Openness'),
-      value: profile.big5_openness,
-    },
-    {
-      key: 'big5_conscientiousness',
-      icon: <TbCheck className="size-icon" />,
-      label: t('profile.big5_conscientiousness', 'Conscientiousness'),
-      value: profile.big5_conscientiousness,
-    },
-    {
-      key: 'big5_extraversion',
-      icon: <TbUsers className="size-icon" />,
-      label: t('profile.big5_extraversion', 'Extraversion'),
-      value: profile.big5_extraversion,
-    },
-    {
-      key: 'big5_agreeableness',
-      icon: <FaHeart className="size-icon" />,
-      label: t('profile.big5_agreeableness', 'Agreeableness'),
-      value: profile.big5_agreeableness,
-    },
-    {
-      key: 'big5_neuroticism',
-      icon: <TbMoodSad className="size-icon" />,
-      label: t('profile.big5_neuroticism', 'Neuroticism'),
-      value: profile.big5_neuroticism,
-    },
-  ]
+  const traits = big5Traits(profile, t)
 
   const hasAnyTraits = traits.some((trait) => trait.value !== null && trait.value !== undefined)
 
@@ -1185,36 +783,8 @@ const renderAgreementScale = (value: number, t: ReturnType<typeof useT>) => {
   return ''
 }
 
-const capitalizeAndRemoveUnderscores = (str: string) => {
-  const withSpaces = str.replace(/_/g, ' ')
-  return withSpaces.charAt(0).toUpperCase() + withSpaces.slice(1)
-}
-
-function formatChoiceList(
-  values: string[] | null | undefined,
-  namespace: string,
-  invertedChoices: Record<string, string>,
-  t: ReturnType<typeof useT>,
-): string {
-  if (!values?.length) return ''
-  return values.map((v) => t(`profile.${namespace}.${v}`, invertedChoices[v] ?? v)).join(', ')
-}
-
-function formatPartnerPreferences(
-  prefs: string[] | null | undefined,
-  t: ReturnType<typeof useT>,
-): string | undefined {
-  if (!prefs?.length) return undefined
-  const items = prefs.map((p) =>
-    t(
-      `profile.substance_pref_viewer.${p}`,
-      SUBSTANCE_PREFERENCE_ABOUT[p as keyof typeof SUBSTANCE_PREFERENCE_ABOUT],
-    ),
-  )
-  const formatted =
-    items.length > 1 ? `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}` : items[0]
-  return `${t('profile.pref_you', 'Prefers you')} ${formatted}`
-}
+// `formatChoiceList`, `formatPartnerPreferences` and `capitalizeAndRemoveUnderscores` moved to
+// `web/lib/profile/profile-details.ts`.
 
 // export const RELATIONSHIP_ICONS = {
 //   single: FiUser,

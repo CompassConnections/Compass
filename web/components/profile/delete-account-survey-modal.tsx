@@ -19,6 +19,7 @@ import {
 import {HeartBurst} from '../widgets/heart-burst'
 import {Title} from '../widgets/title'
 import {DonateBeforeDelete} from './donate-before-delete'
+import {ExportProfileModal} from './export-profile-modal'
 import {PauseInsteadOfDelete} from './pause-instead-of-delete'
 import {shouldShowStayPitch, StayInsteadOfDelete} from './stay-instead-of-delete'
 import {
@@ -322,6 +323,10 @@ export function DeleteAccountSurveyModal() {
           )}
         </div>
 
+        {/* Deleting takes the profile with it, so the copy is offered here, once a reason is in.
+            It skips the export's own "what is it for?" question: this dialog already asked. */}
+        {selectedReason && <ExportBeforeDelete />}
+
         {/* Error message display */}
         {deleteError && (
           <div className="rounded-field">
@@ -332,5 +337,24 @@ export function DeleteAccountSurveyModal() {
         )}
       </Col>
     </ConfirmationButton>
+  )
+}
+
+function ExportBeforeDelete() {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="text-small text-fg-muted">
+      {t('delete_survey.export.text', 'Want a copy of your profile?')}{' '}
+      <button
+        type="button"
+        className="text-fg hover:text-accent-fg focus-visible:ring-focus rounded-detail px-0.5 underline underline-offset-2 outline-hidden focus-visible:no-underline focus-visible:ring-1"
+        onClick={() => setOpen(true)}
+        data-testid="delete-survey-export"
+      >
+        {t('delete_survey.export.button', 'Export it first')}
+      </button>
+      <ExportProfileModal open={open} setOpen={setOpen} initialReason="leaving" />
+    </div>
   )
 }

@@ -14,6 +14,7 @@ import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import MeasurementSystemToggle from 'web/components/measurement-system-toggle'
 import {DeleteAccountSurveyModal} from 'web/components/profile/delete-account-survey-modal'
+import {ExportProfileModal} from 'web/components/profile/export-profile-modal'
 import {AnalyticsConsentSetting} from 'web/components/settings/analytics-consent-setting'
 import {DonorBadgeSetting} from 'web/components/settings/donor-badge-setting'
 import HiddenProfilesModal from 'web/components/settings/hidden-profiles-modal'
@@ -264,6 +265,8 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
             </Button>
           </SettingsRow>
 
+          <ExportProfileSetting />
+
           {/* Last in Account, so it is the row directly above the Danger Zone: the reversible option
               in view right before the irreversible one. */}
           <DataPrivacySettings />
@@ -288,6 +291,30 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
       {/* Hidden profiles modal */}
       <HiddenProfilesModal open={showHiddenProfiles} setOpen={setShowHiddenProfiles} />
     </>
+  )
+}
+
+/**
+ * The profile as a readable file (PDF, Word, Markdown, text, JSON), as opposed to the row below it,
+ * which is every piece of account data as raw JSON. See docs/profile-export.md.
+ */
+const ExportProfileSetting = () => {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  return (
+    <SettingsRow
+      label={t('settings.export_profile', 'Export your profile')}
+      description={t(
+        'settings.export_profile.description',
+        'Save your profile as a PDF, a Word file, Markdown, text or JSON, to keep, print or use elsewhere.',
+      )}
+    >
+      <Button color="quiet" onClick={() => setOpen(true)} className="w-full sm:w-fit">
+        <ArrowDownTrayIcon className="mr-2 size-icon-sm" aria-hidden />
+        {t('settings.export_profile.button', 'Export profile')}
+      </Button>
+      <ExportProfileModal open={open} setOpen={setOpen} />
+    </SettingsRow>
   )
 }
 

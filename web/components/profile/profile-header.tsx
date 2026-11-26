@@ -1,8 +1,13 @@
-import {EllipsisHorizontalIcon, EyeIcon, PencilIcon} from '@heroicons/react/24/outline'
+import {
+  ArrowDownTrayIcon,
+  EllipsisHorizontalIcon,
+  EyeIcon,
+  PencilIcon,
+} from '@heroicons/react/24/outline'
 import {Profile} from 'common/profiles/profile'
 import {User} from 'common/user'
 import Router from 'next/router'
-import React from 'react'
+import React, {useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {MoreOptionsUserButton} from 'web/components/buttons/more-options-user-button'
 import DropdownMenu from 'web/components/comments/dropdown-menu'
@@ -10,6 +15,7 @@ import {Row} from 'web/components/layout/row'
 import {SendMessageButton} from 'web/components/messaging/send-message-button'
 import {ViewProfileCardButton} from 'web/components/photos-modal'
 import {AUDIENCE_ICONS} from 'web/components/profile/audience-chip'
+import {ExportProfileModal} from 'web/components/profile/export-profile-modal'
 import {
   useViewAsControl,
   useViewAsNames,
@@ -50,6 +56,7 @@ export function ProfileHeaderActions(props: {
   const t = useT()
   const viewAsControl = useViewAsControl()
   const viewAsNames = useViewAsNames()
+  const [exportOpen, setExportOpen] = useState(false)
 
   let tooltipText = undefined
   if (!profile.allow_direct_messaging) {
@@ -138,6 +145,13 @@ export function ProfileHeaderActions(props: {
                     },
                   ]
                 : []),
+              // A copy of the profile as a file. It asks what the copy is for first, and offers the
+              // share link instead where a link does the job better (docs/profile-export.md).
+              {
+                name: t('profile.header.menu.export', 'Export profile'),
+                icon: <ArrowDownTrayIcon className="size-icon-sm" aria-hidden />,
+                onClick: () => setExportOpen(true),
+              },
               // Pausing the profile used to be the last item here. It moved to Settings (the row above
               // the Danger Zone) and into the delete-account dialog: next to Share and Edit it was one
               // click from taking yourself out of search by accident. A paused profile says so at
@@ -145,6 +159,7 @@ export function ProfileHeaderActions(props: {
             ]}
           />
         </Tooltip>
+        <ExportProfileModal open={exportOpen} setOpen={setExportOpen} />
       </Row>
     )
   }

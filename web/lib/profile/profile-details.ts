@@ -1,0 +1,616 @@
+import {
+  INVERTED_CANNABIS_CHOICES,
+  INVERTED_DIET_CHOICES,
+  INVERTED_EDUCATION_CHOICES,
+  INVERTED_EXERCISE_CHOICES,
+  INVERTED_LANGUAGE_CHOICES,
+  INVERTED_MBTI_CHOICES,
+  INVERTED_NEUROTYPE_CHOICES,
+  INVERTED_ORIENTATION_CHOICES,
+  INVERTED_POLITICAL_CHOICES,
+  INVERTED_PSYCHEDELICS_CHOICES,
+  INVERTED_RELATIONSHIP_STATUS_CHOICES,
+  INVERTED_RELIGION_CHOICES,
+  INVERTED_ROMANTIC_CHOICES,
+  INVERTED_SUBSTANCE_INTENTION_CHOICES,
+  SUBSTANCE_PREFERENCE_ABOUT,
+} from 'common/choices'
+import {MAX_INT, MIN_INT} from 'common/constants'
+import {drinksFrequency} from 'common/drinks'
+import {
+  collapseTransGenders,
+  convertGender,
+  convertGenderPlural,
+  Gender,
+  INCLUDING_TRANS_FALLBACK,
+} from 'common/gender'
+import {getGoogleMapsUrl, getLocationText} from 'common/geodb'
+import {MAX_KIDS_CHOICE} from 'common/has-kids'
+import {formatDistance, formatHeight, MeasurementSystem} from 'common/measurement-utils'
+import {Profile} from 'common/profiles/profile'
+import {WANTS_KIDS_STRENGTH_NAMES} from 'common/wants-kids'
+import {getSeekingConnectionText} from 'web/lib/profile/seeking'
+import {convertRace} from 'web/lib/util/convert-types'
+import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
+
+/**
+ * The words the profile page shows for each Details and Personality row, without the markup.
+ *
+ * These used to be computed inside the row components in `web/components/profile-about.tsx`. They
+ * live here now so that the page and the profile export (`web/lib/profile-export/`) read the same
+ * labels from the same code: a field reworded or added here changes both at once. The components
+ * only lay the rows out.
+ *
+ * Every builder returns null when the member has nothing to show for that row, exactly as the
+ * component used to return null.
+ */
+
+/** `t` as `useT()` returns it. Typed loosely, like the existing helpers in this folder. */
+export type Translate = (key: string, fallback: string, params?: Record<string, any>) => string
+
+export type DetailsContext = {
+  measurementSystem: MeasurementSystem
+  locale: string
+  /** Option id → label, from `useChoicesContext()`. Only a fallback for profiles without `*_names`. */
+  choices?: {
+    work?: Record<string, string>
+    interests?: Record<string, string>
+    causes?: Record<string, string>
+  } | null
+}
+
+export type DetailRow = {
+  /** Stable id, also the key of the row in the JSON export. */
+  key: string
+  title: string
+  /** The value. Absent when the row only has details (orientation details without a choice). */
+  text?: string | null
+  /** The quieter line under the value. */
+  details?: string | null
+  /** A set of short items shown as a run under the value (substance intentions). */
+  detailItems?: string[]
+  /** Short tags under the value (romantic styles under connection goals). */
+  tags?: string[]
+  /** A further line under everything else (what they prefer in a partner, for substances). */
+  note?: string | null
+  /** Where the value links to (the map for where someone was raised). */
+  href?: string
+}
+
+export const DOT_SEPARATOR = ' · '
+
+const capitalizeFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+const capitalizeAndRemoveUnderscores = (str: string) => {
+  const withSpaces = str.replace(/_/g, ' ')
+  return withSpaces.charAt(0).toUpperCase() + withSpaces.slice(1)
+}
+
+export function formatChoiceList(
+  values: string[] | null | undefined,
+  namespace: string,
+  invertedChoices: Record<string, string>,
+  t: Translate,
+): string {
+  if (!values?.length) return ''
+  return values.map((v) => t(`profile.${namespace}.${v}`, invertedChoices[v] ?? v)).join(', ')
+}
+
+function formatPartnerPreferences(
+  prefs: string[] | null | undefined,
+  t: Translate,
+): string | undefined {
+  if (!prefs?.length) return undefined
+  const items = prefs.map((p) =>
+    t(
+      `profile.substance_pref_viewer.${p}`,
+      SUBSTANCE_PREFERENCE_ABOUT[p as keyof typeof SUBSTANCE_PREFERENCE_ABOUT],
+    ),
+  )
+  const formatted =
+    items.length > 1 ? `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}` : items[0]
+  return `${t('profile.pref_you', 'Prefers you')} ${formatted}`
+}
+
+const quoted = (s: string | null | undefined) => (s ? `"${s}"` : undefined)
+
+/**
+ * The genders someone is looking for, as plural labels. A gender chosen together with its trans
+ * counterpart is one label, "women (including trans)", rather than "women, women (trans)".
+ */
+function seekingGenderLabels(prefGender: string[], t: Translate): string[] {
+  return collapseTransGenders(prefGender).map(({gender, includingTrans}) => {
+    const label = t(`profile.gender.plural.${gender}`, convertGenderPlural(gender as Gender))
+    return includingTrans
+      ? t('profile.gender.including_trans', INCLUDING_TRANS_FALLBACK, {gender: label})
+      : label
+  })
+}
+
+export function getSeekingText(profile: Profile, t: any, short?: boolean | undefined) {
+  const prefGender = profile.pref_gender
+  const min = profile.pref_age_min
+  const max = profile.pref_age_max
+  const seekingGenderText = stringOrStringArrayToText({
+    text:
+      !prefGender?.length || (prefGender?.includes('male') && prefGender?.includes('female'))
+        ? [t('profile.gender.plural.people', 'people')]
+        : seekingGenderLabels(prefGender, t).map((label) => label.toLowerCase()),
+    preText: t('common.with', 'with'),
+    asSentence: true,
+    capitalizeFirstLetterOption: false,
+    t: t,
+  })
+
+  const noMin = (min ?? MIN_INT) <= 18
+  const noMax = (max ?? MAX_INT) >= 99
+
+  const ageRangeText =
+    noMin && noMax
+      ? t('profile.age_any', 'of any age')
+      : min == max
+        ? t('profile.age_exact', 'exactly {min} years old', {min})
+        : noMax
+          ? t('profile.age_older_than', 'older than {min}', {min})
+          : noMin
+            ? t('profile.age_younger_than', 'younger than {max}', {max})
+            : t('profile.age_between', 'between {min} - {max} years old', {
+                min,
+                max,
+              })
+
+  return `${getSeekingConnectionText(profile, t, short)} ${seekingGenderText} ${ageRangeText}`
+}
+
+/**
+ * The same facts as `getSeekingText`, as three middot-separated fragments:
+ * `Relationship · men · 30-40`.
+ *
+ * The sentence form ("Relationship with men between 30 - 40 years old") reads fine in prose but poorly
+ * as a value in a labelled column, where the label already supplies the grammar and the connecting
+ * words are just length.
+ */
+export function getCompactSeekingText(
+  profile: Profile,
+  t: any,
+  measurementSystem: MeasurementSystem = 'imperial',
+) {
+  const prefGender = profile.pref_gender
+  const min = profile.pref_age_min
+  const max = profile.pref_age_max
+
+  const connection = capitalizeFirst(getSeekingConnectionText(profile, t, true))
+
+  // An unconstrained preference is dropped rather than spelled out. "People" and "any age" restate the
+  // absence of a filter, which every reader already assumes — printing them spends two of the three
+  // slots on nothing. Capitalized when present so each fragment reads as its own fact rather than as
+  // one sentence broken by dots.
+  const anyGender =
+    !prefGender?.length || (prefGender.includes('male') && prefGender.includes('female'))
+
+  const genderText = anyGender
+    ? null
+    : seekingGenderLabels(prefGender, t).map(capitalizeFirst).join(', ')
+
+  const noMin = (min ?? MIN_INT) <= 18
+  const noMax = (max ?? MAX_INT) >= 99
+
+  const ageText =
+    noMin && noMax
+      ? null
+      : min == max
+        ? `${min}`
+        : noMax
+          ? t('profile.age_min_compact', '{min}+', {min})
+          : noMin
+            ? t('profile.age_max_compact', 'under {max}', {max})
+            : t('profile.age_range_compact', '{min}-{max}', {min, max})
+
+  // Only ever present when the member set a ceiling: no limit is the default, and "any distance"
+  // would restate the absence of a constraint in a slot meant for facts.
+  const distanceText = profile.pref_max_distance
+    ? t('profile.max_distance_compact', 'Within {distance}', {
+        // Nearest 10, matching the profile form: the member picked "2000 miles" off a list, so
+        // showing a reader "3219 km" reports a precision the answer never had.
+        distance: formatDistance(profile.pref_max_distance, measurementSystem, 10),
+      })
+    : null
+
+  return [connection, genderText, ageText, distanceText].filter(Boolean).join(DOT_SEPARATOR)
+}
+
+/**
+ * Connection goals, shared by the Details rail, the hero callout and the export.
+ * Returns null when the member has nothing to show for connection goals.
+ */
+export function getConnectionGoals(
+  profile: Profile,
+  t: Translate,
+  measurementSystem: MeasurementSystem,
+) {
+  const seekingText = getCompactSeekingText(profile, t, measurementSystem)
+  const relationship_status = profile.relationship_status ?? []
+  const relationshipTypes = profile.pref_relation_styles ?? []
+
+  if (relationship_status.length === 0 && !seekingText) return null
+
+  const relationshipText =
+    relationship_status.length > 0
+      ? formatChoiceList(
+          relationship_status,
+          'relationship_status',
+          INVERTED_RELATIONSHIP_STATUS_CHOICES,
+          t,
+        )
+      : null
+
+  let romanticStyles: string[] | undefined
+  if (relationshipTypes?.includes('relationship')) {
+    romanticStyles = profile.pref_romantic_styles
+      ?.map((style) => t(`profile.romantic.${style}`, INVERTED_ROMANTIC_CHOICES[style]))
+      .filter(Boolean)
+  }
+
+  return {seekingText, relationshipText, romanticStyles}
+}
+
+export function connectionGoalsRow(
+  profile: Profile,
+  t: Translate,
+  ctx: DetailsContext,
+): DetailRow | null {
+  const goals = getConnectionGoals(profile, t, ctx.measurementSystem)
+  if (!goals) return null
+  return {
+    key: 'connection_goals',
+    title: t('profile.connection_goals', 'Connection Goals'),
+    text: goals.seekingText,
+    details: goals.relationshipText,
+    tags: goals.romanticStyles?.length ? goals.romanticStyles : undefined,
+  }
+}
+
+export function educationRow(profile: Profile, t: Translate): DetailRow | null {
+  const educationLevel = profile.education_level
+  const university = profile.university
+
+  let text = ''
+
+  if (educationLevel) {
+    text += capitalizeAndRemoveUnderscores(
+      t(`profile.education.${educationLevel}`, INVERTED_EDUCATION_CHOICES[educationLevel]),
+    )
+  }
+  if (university) {
+    if (educationLevel) text += ` ${t('profile.at', 'at')} `
+    text += capitalizeAndRemoveUnderscores(university)
+  }
+  if (text.length === 0) return null
+
+  return {key: 'education', title: t('profile.education', 'Education'), text}
+}
+
+export function workRow(profile: Profile, t: Translate, ctx: DetailsContext): DetailRow | null {
+  const occupation_title = profile.occupation_title
+  const company = profile.company
+  const workAreas = profile.work
+    ?.map((id, i) => profile.work_names?.[i] ?? ctx.choices?.['work']?.[id])
+    .filter(Boolean)
+    .sort((a, b) => a!.localeCompare(b!, ctx.locale)) as string[]
+
+  if (!company && !occupation_title && !workAreas?.length) return null
+
+  const occupationText = `${
+    occupation_title ? capitalizeAndRemoveUnderscores(occupation_title) : ''
+  }${occupation_title && company ? ` ${t('profile.at', 'at')} ` : ''}${
+    company ? capitalizeAndRemoveUnderscores(company) : ''
+  }`
+
+  return {
+    key: 'work',
+    title: t('profile.work', 'Work'),
+    text: occupationText,
+    details: workAreas?.join(DOT_SEPARATOR),
+  }
+}
+
+export function childrenRow(profile: Profile, t: Translate): DetailRow | null {
+  const hasKidsText =
+    typeof profile.has_kids === 'number'
+      ? profile.has_kids == 0
+        ? t('profile.has_kids.doesnt_have_kids', 'Does not have children')
+        : profile.has_kids > 1
+          ? t('profile.has_kids_many', 'Has {count} kids', {
+              // The form's top option is "4+", stored as 4, so 4 is printed the way it was picked.
+              count:
+                profile.has_kids === MAX_KIDS_CHOICE ? `${MAX_KIDS_CHOICE}+` : profile.has_kids,
+            })
+          : t('profile.has_kids_one', 'Has {count} kid', {
+              count: profile.has_kids,
+            })
+      : null
+
+  const wantsKidsStrength = profile.wants_kids_strength
+  // Same five answers the profile form offers and the search panel filters on, from one place —
+  // three ladders of the same strings drifted apart every time one of them was reworded.
+  const wantsKidsText =
+    wantsKidsStrength != null && wantsKidsStrength >= 0
+      ? t(`profile.wants_kids_${wantsKidsStrength}`, WANTS_KIDS_STRENGTH_NAMES[wantsKidsStrength])
+      : null
+
+  if (!hasKidsText && !wantsKidsText) return null
+
+  return {
+    key: 'children',
+    title: t('profile.children', 'Children'),
+    text: hasKidsText,
+    details: wantsKidsText,
+  }
+}
+
+export function politicsRow(profile: Profile, t: Translate): DetailRow | null {
+  const politicalBeliefs = profile.political_beliefs
+  if (!politicalBeliefs || politicalBeliefs.length === 0) return null
+  return {
+    key: 'politics',
+    title: t('profile.politics', 'Politics'),
+    text: formatChoiceList(politicalBeliefs, 'political', INVERTED_POLITICAL_CHOICES, t),
+    details: quoted(profile.political_details),
+  }
+}
+
+export function religionRow(profile: Profile, t: Translate): DetailRow | null {
+  const religion = profile.religion
+  if (!religion || religion.length === 0) return null
+  return {
+    key: 'religion',
+    title: t('profile.religion', 'Religion'),
+    text: formatChoiceList(religion, 'religion', INVERTED_RELIGION_CHOICES, t),
+    details: quoted(profile.religious_beliefs),
+  }
+}
+
+export function dietRow(profile: Profile, t: Translate): DetailRow | null {
+  const diet = profile.diet
+  if (!diet || diet.length === 0) return null
+  return {
+    key: 'diet',
+    title: t('profile.diet', 'Diet'),
+    text: formatChoiceList(diet, 'diet', INVERTED_DIET_CHOICES, t),
+  }
+}
+
+export function exerciseRow(profile: Profile, t: Translate): DetailRow | null {
+  const exercise = profile.exercise
+  if (!exercise) return null
+  return {
+    key: 'exercise',
+    title: t('profile.exercise', 'Exercise'),
+    text: t(`profile.exercise.${exercise}`, INVERTED_EXERCISE_CHOICES[exercise] ?? exercise),
+  }
+}
+
+export function smokingRow(profile: Profile, t: Translate): DetailRow | null {
+  const isSmoker = profile.is_smoker
+  if (isSmoker == null) return null
+  return {
+    key: 'smoking',
+    title: t('profile.smoking', 'Smoking'),
+    text: isSmoker ? t('profile.smokes', 'Smokes') : t('profile.doesnt_smoke', "Doesn't smoke"),
+  }
+}
+
+export function alcoholRow(profile: Profile, t: Translate): DetailRow | null {
+  // The word the form offers, not the number behind it: "10 drinks per month" was a precision nobody
+  // gave. See `common/drinks`.
+  const frequency = drinksFrequency(profile.drinks_per_month)
+  if (!frequency) return null
+  return {
+    key: 'alcohol',
+    title: t('profile.alcohol', 'Alcohol'),
+    text: t(`profile.drinks_frequency.${frequency.key}`, frequency.label),
+  }
+}
+
+function substanceRow(
+  key: 'cannabis' | 'psychedelics',
+  title: string,
+  value: string | null | undefined,
+  labels: Record<string, string>,
+  intentions: string[] | null | undefined,
+  prefs: string[] | null | undefined,
+  t: Translate,
+): DetailRow | null {
+  if (!value) return null
+  const showIntentions = value !== 'never_not_interested' && (intentions?.length ?? 0) > 0
+  return {
+    key,
+    title,
+    text: t(`profile.${key}.${value}`, labels[value]),
+    detailItems: showIntentions
+      ? intentions!.map((i) =>
+          t(`profile.substance_intention.${i}`, INVERTED_SUBSTANCE_INTENTION_CHOICES[i]),
+        )
+      : undefined,
+    note: formatPartnerPreferences(prefs, t),
+  }
+}
+
+export function cannabisRow(profile: Profile, t: Translate): DetailRow | null {
+  return substanceRow(
+    'cannabis',
+    t('profile.cannabis', 'Cannabis'),
+    profile.cannabis,
+    INVERTED_CANNABIS_CHOICES,
+    profile.cannabis_intention,
+    profile.cannabis_pref,
+    t,
+  )
+}
+
+export function psychedelicsRow(profile: Profile, t: Translate): DetailRow | null {
+  return substanceRow(
+    'psychedelics',
+    t('profile.psychedelics', 'Psychedelics'),
+    profile.psychedelics,
+    INVERTED_PSYCHEDELICS_CHOICES,
+    profile.psychedelics_intention,
+    profile.psychedelics_pref,
+    t,
+  )
+}
+
+export function orientationRow(profile: Profile, t: Translate): DetailRow | null {
+  const p = profile as any
+  const orientation = p.orientation as string[] | null | undefined
+  const orientationDetails = p.orientation_details as string | null | undefined
+
+  if (!orientation?.length && !orientationDetails) return null
+
+  return {
+    key: 'orientation',
+    title: t('profile.orientation', 'Orientation'),
+    text: orientation?.length
+      ? formatChoiceList(orientation, 'orientation', INVERTED_ORIENTATION_CHOICES, t)
+      : null,
+    details: quoted(orientationDetails),
+  }
+}
+
+export function languagesRow(profile: Profile, t: Translate): DetailRow | null {
+  const languages = profile.languages
+  if (!languages || languages.length === 0) return null
+  return {
+    key: 'languages',
+    title: t('profile.languages', 'Languages'),
+    text: formatChoiceList(languages, 'language', INVERTED_LANGUAGE_CHOICES, t),
+  }
+}
+
+/** Only when the member wrote something of their own about it: see the order note in `ProfileAbout`. */
+export function genderIdentityRow(profile: Profile, t: Translate): DetailRow | null {
+  const gender = profile.gender
+  const genderDetails = profile.gender_details
+  if (!gender || !genderDetails) return null
+  return {
+    key: 'gender_identity',
+    title: t('profile.gender_identity', 'Gender Identity'),
+    text: t(`profile.gender.${gender}`, convertGender(gender as Gender)),
+    details: quoted(genderDetails),
+  }
+}
+
+export function ethnicityRow(profile: Profile, t: Translate): DetailRow | null {
+  const ethnicity = profile.ethnicity?.filter((r) => r !== 'other')
+  if (!ethnicity || ethnicity.length === 0) return null
+  return {
+    key: 'ethnicity',
+    title: t('profile.ethnicity', 'Ethnicity'),
+    text: ethnicity.map((r: any) => t(`profile.race.${r}`, convertRace(r))).join(', '),
+  }
+}
+
+export function raisedInRow(profile: Profile, t: Translate): DetailRow | null {
+  const locationText = getLocationText(profile, 'raised_in_')
+  if (!locationText) return null
+  return {
+    key: 'raised_in',
+    title: t('profile.raised_in', 'Raised In'),
+    text: locationText,
+    href: getGoogleMapsUrl(locationText),
+  }
+}
+
+export function heightRow(profile: Profile, t: Translate, ctx: DetailsContext): DetailRow | null {
+  if (profile.height_in_inches == null) return null
+  return {
+    key: 'height',
+    title: t('profile.optional.height', 'Height'),
+    text: formatHeight(profile.height_in_inches, ctx.measurementSystem),
+  }
+}
+
+export function neurotypeRow(profile: Profile, t: Translate): DetailRow | null {
+  const p = profile as any
+  const neurotype = p.neurotype as string[] | null | undefined
+  const neurotypeDetails = p.neurotype_details as string | null | undefined
+
+  if (!neurotype?.length && !neurotypeDetails) return null
+
+  return {
+    key: 'neurotype',
+    title: t('profile.neurotype', 'Neurotype'),
+    text: neurotype?.length
+      ? formatChoiceList(neurotype, 'neurotype', INVERTED_NEUROTYPE_CHOICES, t)
+      : null,
+    details: quoted(neurotypeDetails),
+  }
+}
+
+export function mbtiRow(profile: Profile, t: Translate): DetailRow | null {
+  if (!profile.mbti) return null
+  return {key: 'mbti', title: t('profile.mbti', 'MBTI'), text: INVERTED_MBTI_CHOICES[profile.mbti]}
+}
+
+export const BIG5_KEYS = [
+  'big5_openness',
+  'big5_conscientiousness',
+  'big5_extraversion',
+  'big5_agreeableness',
+  'big5_neuroticism',
+] as const
+
+export type Big5Key = (typeof BIG5_KEYS)[number]
+
+export function big5Traits(profile: Profile, t: Translate) {
+  const labels: Record<Big5Key, string> = {
+    big5_openness: t('profile.big5_openness', 'Openness'),
+    big5_conscientiousness: t('profile.big5_conscientiousness', 'Conscientiousness'),
+    big5_extraversion: t('profile.big5_extraversion', 'Extraversion'),
+    big5_agreeableness: t('profile.big5_agreeableness', 'Agreeableness'),
+    big5_neuroticism: t('profile.big5_neuroticism', 'Neuroticism'),
+  }
+  return BIG5_KEYS.map((key) => ({key, label: labels[key], value: profile[key]}))
+}
+
+/** The Big Five as one text row, for the export. The page draws them as five small bars instead. */
+export function big5Row(profile: Profile, t: Translate): DetailRow | null {
+  const traits = big5Traits(profile, t).filter((trait) => trait.value != null)
+  if (!traits.length) return null
+  return {
+    key: 'big5',
+    title: t('profile.big5', 'Big Five'),
+    text: traits.map((trait) => `${trait.label} ${trait.value}`).join(', '),
+  }
+}
+
+/** The Details rows in the order the page shows them. See the order note in `ProfileAbout`. */
+export function getDetailRows(profile: Profile, t: Translate, ctx: DetailsContext): DetailRow[] {
+  return [
+    connectionGoalsRow(profile, t, ctx),
+    workRow(profile, t, ctx),
+    educationRow(profile, t),
+    childrenRow(profile, t),
+    politicsRow(profile, t),
+    religionRow(profile, t),
+    dietRow(profile, t),
+    exerciseRow(profile, t),
+    smokingRow(profile, t),
+    alcoholRow(profile, t),
+    cannabisRow(profile, t),
+    psychedelicsRow(profile, t),
+    orientationRow(profile, t),
+    languagesRow(profile, t),
+    genderIdentityRow(profile, t),
+    ethnicityRow(profile, t),
+    raisedInRow(profile, t),
+    heightRow(profile, t, ctx),
+  ].filter((row): row is DetailRow => row != null)
+}
+
+/** The Personality rows in the order the page shows them. */
+export function getPersonalityRows(profile: Profile, t: Translate): DetailRow[] {
+  return [neurotypeRow(profile, t), mbtiRow(profile, t), big5Row(profile, t)].filter(
+    (row): row is DetailRow => row != null,
+  )
+}

@@ -47,6 +47,18 @@ export type GroupShareKey = keyof typeof GROUP_SHARES
 /** Profiles matching a `GROUP_SHARES` entry, against the profiles that answered that field at all. */
 export type GroupShare = {count: number; base: number}
 
+/**
+ * The window "X% of first messages get a reply" is measured over, in days since the conversation was
+ * opened. Younger conversations are left out because the person written to may simply not have answered
+ * yet, which would pull the figure down for no reason; older ones because the figure should describe
+ * Compass as it is now. Shared so the query and any copy that names the window cannot drift apart.
+ */
+export const REPLY_RATE_MIN_AGE_DAYS = 14
+export const REPLY_RATE_MAX_AGE_DAYS = 90
+
+/** Conversations in the reply-rate window (`base`), and those in which the person written to answered. */
+export type ReplyRate = {replied: number; base: number}
+
 /** One bar of a distribution: a raw stored value (e.g. `'bachelors'`) and how many profiles have it. */
 export type DistributionItem = {value: string; count: number}
 
@@ -73,6 +85,13 @@ export type Stats = {
   messages: number
   /** Message channels that carry at least one message — empty channels aren't conversations. */
   conversations: number
+  /**
+   * How many first messages got an answer: of the one-to-one conversations opened between
+   * `REPLY_RATE_MIN_AGE_DAYS` and `REPLY_RATE_MAX_AGE_DAYS` ago, those in which the person written to
+   * has sent at least one message. Conversations with a banned member on either side are left out.
+   * Omitted when too few conversations fall in the window to publish a percentage.
+   */
+  firstMessageReplies?: ReplyRate
   /** Proposals on /vote. Counted server-side: `votes` is not readable by the client roles. */
   proposals: number
   /** Ballots cast across all proposals. Counted server-side: `vote_results` is not readable by the

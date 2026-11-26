@@ -7,6 +7,9 @@ import {
   GROUP_SHARES,
   GroupShare,
   GroupShareKey,
+  REPLY_RATE_MAX_AGE_DAYS,
+  REPLY_RATE_MIN_AGE_DAYS,
+  ReplyRate,
 } from 'common/stats'
 import {HOUR_MS} from 'common/util/time'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
@@ -22,6 +25,9 @@ const CACHE_DURATION_MS = HOUR_MS
 // people is noise, and naming the one member in a rare category is the kind of soft de-anonymisation a
 // public transparency page should not do. Mirrors the spirit of MIN_COUNTRIES on the frontend.
 const MIN_RESPONSES = 4
+// Below this many conversations in the window the reply rate is not published: one answer more or less
+// would move the percentage by several points.
+const MIN_REPLY_RATE_CONVERSATIONS = 20
 // The long tail past this is dropped — these are small fixed enums, so the head carries the shape.
 const TOP_PER_FIELD = 7
 
@@ -89,6 +95,58 @@ async function groupShare(
   return {count: row.count, base: row.base}
 }
 
+// "X% of first messages get a reply". A conversation is opened by whoever sent its first message, and
+// counts as answered once anyone else has written in it. Only message metadata is read (sender, channel,
+// time, visibility); nothing is decrypted.
+//   - `system_status` rows are not something a member wrote, so they neither open nor answer.
+//   - Only two-person channels: in a group, "the person written to" has no meaning.
+//   - A channel with a banned member on either side is left out. Spam that nobody answers, and the
+//     conversations of someone removed for how they wrote, say nothing about how members reply.
+//   - `is distinct from` rather than `<>`: a message whose author has since deleted their account has a
+//     null `user_id`, and in a two-person channel it can only be the other person's.
+async function firstMessageReplyRate(pg: SupabaseDirectClient): Promise<ReplyRate | null> {
+  const row = await pg.one(
+    `with firsts as (
+       select distinct on (channel_id)
+              channel_id, user_id as opener, created_time as opened_time
+       from private_user_messages
+       where visibility != 'system_status'
+       order by channel_id, created_time, id
+     ),
+     eligible as (
+       select f.channel_id, f.opener
+       from firsts f
+       where f.opener is not null
+         and f.opened_time < now() - make_interval(days => $1)
+         and f.opened_time >= now() - make_interval(days => $2)
+         and (select count(*)
+              from private_user_message_channel_members m
+              where m.channel_id = f.channel_id) = 2
+         and not exists (
+           select 1
+           from private_user_message_channel_members m
+             join users u on u.id = m.user_id
+           where m.channel_id = f.channel_id
+             and u.is_banned_from_posting
+         )
+     )
+     select count(*)::int as base,
+            count(*) filter (
+              where exists (
+                select 1
+                from private_user_messages r
+                where r.channel_id = e.channel_id
+                  and r.visibility != 'system_status'
+                  and r.user_id is distinct from e.opener
+              )
+            )::int as replied
+     from eligible e`,
+    [REPLY_RATE_MIN_AGE_DAYS, REPLY_RATE_MAX_AGE_DAYS],
+  )
+  if (row.base < MIN_REPLY_RATE_CONVERSATIONS) return null
+  return {replied: row.replied, base: row.base}
+}
+
 // Age is the one numeric field, so it is bucketed into ordinal ranges rather than grouped raw, and kept
 // in age order instead of by size — a histogram, not a ranking.
 async function ageDistribution(pg: SupabaseDirectClient): Promise<Distribution | null> {
@@ -153,6 +211,7 @@ export const stats: APIHandler<'stats'> = async (_, _auth) => {
     compatibilityCounts,
     demographicResults,
     groupShareResults,
+    replyRate,
   ] = await Promise.all([
     pg.one(`SELECT COUNT(*)::int as count FROM users`),
     pg.one(`SELECT COUNT(*)::int as count FROM profiles`),
@@ -219,6 +278,7 @@ export const stats: APIHandler<'stats'> = async (_, _auth) => {
         groupShare(pg, GROUP_SHARES[key].field, GROUP_SHARES[key].values),
       ),
     ),
+    firstMessageReplyRate(pg),
   ])
 
   const groupShares: Partial<Record<GroupShareKey, GroupShare>> = {}
@@ -262,6 +322,8 @@ export const stats: APIHandler<'stats'> = async (_, _auth) => {
     upcomingEvents: eventsCount.count,
     messages: messagesCount.count,
     conversations: conversationCount.count,
+    // Left off the payload, not sent as null, when the window holds too few conversations.
+    ...(replyRate ? {firstMessageReplies: replyRate} : {}),
     proposals: voteCounts.proposals,
     ballots: voteCounts.ballots,
     compatibilityPrompts: compatibilityCounts.prompts,

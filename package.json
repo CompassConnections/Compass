@@ -20,6 +20,7 @@
     "db:push:dev": "./scripts/db_push_dev.sh",
     "dev": "./scripts/run_local.sh dev",
     "dev:db:reset": "./scripts/dev_db_reset.sh",
+    "dev:db:seed": "./scripts/dev_db_seed.sh",
     "dev:isolated": "./scripts/run_local_isolated.sh",
     "emulate": "firebase emulators:start --only auth,storage --project compass-57c3c",
     "postinstall": "./scripts/post_install.sh",

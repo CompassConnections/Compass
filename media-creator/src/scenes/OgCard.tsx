@@ -1,264 +1,316 @@
 import React from 'react'
-import {AbsoluteFill, Img, staticFile} from 'remotion'
+import {AbsoluteFill} from 'remotion'
 import '../components/BrandFonts'
-import {colors, fonts} from '../theme'
+import {CompassMark} from '../components/CompassMark'
+import {brand, fonts} from '../theme'
 
-// The default social preview card — what WhatsApp, X, Slack, LinkedIn etc. show for a shared
-// compassmeet.com link. 1200×630 (the 1.91:1 `summary_large_image` slot).
+// The social preview cards: what WhatsApp, X, Slack, LinkedIn and Facebook show for a shared
+// compassmeet.com link. 1200×630, the 1.91:1 `summary_large_image` slot. One component, three
+// cards (README, "Social preview card"):
 //
-// Rendered as a still, uploaded to R2, and pulled into web/public/images at build time; the meta
-// tags live in web/pages/_app.tsx. See the README for the full loop.
+//   default  og-card-v2.jpg          every page that sets no image of its own
+//   vegan    og-card-vegan-v1.jpg    /vegan
+//   impact   og-card-impact-v1.jpg   /impact
+//
+// Rendered as stills, uploaded to R2, and pulled into web/public/images at build time. The meta
+// tags read OG_CARD and OG_SPACE_CARDS in common/src/hosting/constants.ts.
 //
 // Design notes, since a preview card is read in under a second at thumbnail size:
-//  - It deliberately shares the amber rules, warm cream canvas and serif voice of the per-profile
-//    card (web/pages/api/og/profile.tsx) so a shared profile and a shared home link look related.
-//  - No faces, no photo grid, no stacked cards — those read as a swiping app at a glance, which is
-//    the opposite of the pitch.
-//  - Copy is the home page's own (web/components/home/home.tsx), so the card cannot promise
-//    something the landing page does not say.
+//  - The sentence is the page's own hero headline (web/components/home/home-content.ts), in the
+//    site's display face (Newsreader 600, tracking-tight, the `displayTitle` of the home hero), with
+//    the same gold curve under the same marked words. A card cannot promise what its page does not
+//    say; if a headline changes, re-render and bump the file name.
+//  - "Find a partner and close friends" stands on one line on every card, at one size on all three.
+//    That line is the widest thing on the card, so it sets the headline size, and the dial on the
+//    right is as large as what is left beside it.
+//  - The compass mark in its dial is the one piece of imagery. No faces, no photos: those read as a
+//    swiping app at a glance, which is the opposite of the pitch.
+//  - Navy and gold, the site's tokens (web/styles/tokens.css), on the light grey page colour: navy
+//    text, gold only as the curve and the lines. Flat ground, hairlines, no gradient,
+//    no grain, no glow.
 
-const EYEBROW = 'FREE DIRECTORY · NO ADS · NO ALGORITHMS'
-const HEADLINE_TOP = "Don't Swipe."
-const HEADLINE_BOTTOM = 'Search.'
-const SUBHEAD = 'Find your people based on your values and interests.'
+export type OgCardVariant = 'default' | 'vegan' | 'impact'
+
+/**
+ * `light` ships (Martin's choice, 2026-11-29): light grey ground, navy text, gold as the curve and
+ * lines alone, never as text, since gold on a light ground is 2.2:1. `navy` is kept as the
+ * alternative: navy ground, white headline, gold curve, ticks and small accents.
+ */
+export type OgCardSurface = 'navy' | 'light'
+
+export type OgCardProps = {variant: OgCardVariant; surface: OgCardSurface}
+
+/** The headline's first line, the same on every card. */
+const FIRST_LINE = 'Find a partner and close friends'
+
+/**
+ * The rest of each headline, a line per string, and the words of it that get the curve (exactly as
+ * they stand in it). Then the line under the headline, broken by hand at a sentence end so that it
+ * never leaves one word alone on its second line.
+ */
+const COPY: Record<OgCardVariant, {lines: string[]; mark: string; sub: [string, string]}> = {
+  default: {
+    lines: ['who say what they want.'],
+    mark: 'say what they want',
+    sub: ['Long written profiles. First messages of a paragraph.', 'Free, no ads, no investors.'],
+  },
+  vegan: {
+    // Straight apostrophe, as the home page writes it (`vegan.hero.headline`).
+    lines: ["who can't ignore", 'the suffering of animals.'],
+    mark: 'suffering of animals',
+    sub: ['Everyone is vegan. Long written profiles.', 'Free, no ads, no investors.'],
+  },
+  impact: {
+    lines: ['who do good.'],
+    mark: 'do good',
+    sub: [
+      'They dedicate their lives to others.',
+      'Long written profiles. Free, no ads, no investors.',
+    ],
+  },
+}
+
 const DOMAIN = 'compassmeet.com'
-const FOOTNOTE = 'Non-profit · Open source'
+const FOOTNOTE = 'Non-profit, open source'
 
-// Paper grain. Inline SVG turbulence rather than an image file: it costs no asset, and at 3.5%
-// opacity it is what keeps the flat cream from looking like a screenshot of a blank div.
-const GRAIN = `data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">
-     <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" /></filter>
-     <rect width="200" height="200" filter="url(#n)" />
-   </svg>`,
-)}`
+const SURFACES = {
+  navy: {
+    ground: brand.navy,
+    headline: brand.white,
+    sub: brand.onDarkMuted,
+    curve: brand.gold,
+    line: brand.onDarkLine,
+    domain: brand.white,
+    footnote: brand.onDarkMuted,
+    ring: brand.onDarkLine,
+    ringInner: 'rgba(255, 255, 255, 0.24)',
+    tickCardinal: brand.gold,
+    tick: 'rgba(197, 173, 129, 0.5)', // the gold at half, for the minor bearings
+    disc: brand.logoPaper,
+    discEdge: 'transparent',
+  },
+  light: {
+    ground: brand.page,
+    headline: brand.navy,
+    sub: brand.grey600,
+    curve: brand.gold,
+    line: brand.onLightLine,
+    domain: brand.navy,
+    footnote: brand.grey600,
+    ring: brand.onLightLine,
+    ringInner: 'rgba(0, 16, 38, 0.2)',
+    tickCardinal: brand.gold,
+    tick: 'rgba(197, 173, 129, 0.7)',
+    // White with a hairline, not the logo's cream: on the light grey the cream disc had no edge and
+    // read as a smudge. On white, the cream face shows as it does on any white tab bar.
+    disc: brand.white,
+    discEdge: brand.onLightLine,
+  },
+} as const
 
-// A hairline amber rule, top and bottom — the same device the per-profile card uses.
-const Rule: React.FC<{edge: 'top' | 'bottom'}> = ({edge}) => (
-  <div
-    style={{
-      position: 'absolute',
-      [edge]: 0,
-      left: 0,
-      right: 0,
-      height: 6,
-      background: `linear-gradient(90deg, ${colors.amberDeep} 0%, ${colors.amber} 45%, ${colors.amberBright} 100%)`,
-    }}
-  />
-)
+type Surface = (typeof SURFACES)[OgCardSurface]
 
-// The compass rose inside concentric rings and bearing ticks: the brand mark doubling as the one
-// piece of imagery, and a nod to orientation rather than romance.
-const RoseDial: React.FC = () => {
-  const outer = 440
-  const middle = 372
-  const disc = 300
+// The grid. One margin all round, so the text, the dial and the strip sit in the same frame.
+const MARGIN = 64
+const HEADLINE_SIZE = 58
+const HEADLINE_LEADING = 1.08
+const SUB_SIZE = 32
+const DIAL = 208
+const STRIP_TEXT = 26
+
+/**
+ * One line of the headline, with the curve under the marked words when the line holds them. The
+ * curve is the home hero's (`HeroHeadline` in web/components/home/home-hero.tsx): the same path,
+ * stretched to the words' width, in `em` so it follows the type. Its stroke is about twice the
+ * site's, because at a thumbnail's size the site's 3px line is under one pixel and disappears.
+ */
+const HeadlineLine: React.FC<{text: string; mark: string; s: Surface}> = ({text, mark, s}) => {
+  const at = text.indexOf(mark)
+  if (at < 0) return <div>{text}</div>
+  return (
+    <div>
+      {text.slice(0, at)}
+      <span style={{position: 'relative', display: 'inline-block', whiteSpace: 'nowrap'}}>
+        {mark}
+        <svg
+          viewBox="0 0 540 10"
+          preserveAspectRatio="none"
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 'calc(100% - 0.06em)',
+            width: '100%',
+            height: '0.16em',
+            overflow: 'visible',
+          }}
+        >
+          <path
+            d="M4 7 C 130 2, 310 1.5, 536 5.5"
+            fill="none"
+            stroke={s.curve}
+            strokeWidth={5.5}
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
+      {text.slice(at + mark.length)}
+    </div>
+  )
+}
+
+/**
+ * The compass mark inside two rings and sixteen bearing ticks. The mark sits on a disc of its own
+ * paper colour, the cream of its face: the artwork is navy-blue on that cream, and set straight on
+ * the navy ground its rose (#1D384B) all but vanished (1.5:1). On the disc it reads as the logo
+ * does everywhere else.
+ * Note (2026-11-29): that is the navy surface. On the light surface, which ships, the disc is white
+ * with a hairline edge (`disc`, `discEdge` in SURFACES).
+ */
+const Dial: React.FC<{size: number; s: Surface}> = ({size, s}) => {
+  const middle = Math.round(size * 0.86)
+  const disc = Math.round(size * 0.72)
   const ticks = 16
 
-  const ring = (size: number, color: string): React.CSSProperties => ({
+  const ring = (d: number, color: string): React.CSSProperties => ({
     position: 'absolute',
-    width: size,
-    height: size,
+    width: d,
+    height: d,
     borderRadius: '50%',
-    border: `1px solid ${color}`,
+    border: `1.5px solid ${color}`,
+    boxSizing: 'border-box',
   })
 
   return (
     <div
       style={{
-        position: 'absolute',
-        top: 56,
-        right: 44,
-        width: outer,
-        height: outer,
+        position: 'relative',
+        flexShrink: 0,
+        width: size,
+        height: size,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      {/* Warm glow, so the dial sits in light rather than on top of the canvas */}
-      <div
-        style={{
-          position: 'absolute',
-          width: outer + 160,
-          height: outer + 160,
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${colors.amberPale} 0%, rgba(243,228,206,0) 68%)`,
-        }}
-      />
-
-      <div style={ring(outer, colors.canvas200)} />
-      <div style={ring(middle, colors.amberPale)} />
-
-      {/* Bearing ticks around the outer ring, N/E/S/W longer than the rest */}
+      <div style={ring(size, s.ring)} />
+      <div style={ring(middle, s.ringInner)} />
+      {/* Bearing ticks on the outer ring, N/E/S/W longer than the rest */}
       {Array.from({length: ticks}).map((_, i) => {
         const cardinal = i % 4 === 0
+        const length = cardinal ? 22 : 11
         return (
           <div
             key={i}
             style={{
               position: 'absolute',
-              width: 1.5,
-              height: cardinal ? 18 : 9,
-              background: cardinal ? colors.amber : colors.canvas200,
-              transform: `rotate(${(360 / ticks) * i}deg) translateY(${-outer / 2 + 1}px)`,
-              transformOrigin: 'center center',
+              width: cardinal ? 3 : 2,
+              height: length,
+              borderRadius: 1,
+              background: cardinal ? s.tickCardinal : s.tick,
+              transform: `rotate(${(360 / ticks) * i}deg) translateY(${-size / 2 + length / 2}px)`,
             }}
           />
         )
       })}
-
       <div
         style={{
-          // Positioned on purpose: every sibling above is either absolute or transformed, which
-          // puts them in the positioned-painting layer. A static disc would paint underneath them
-          // and the glow would wash the logo out to a ghost.
           position: 'relative',
           width: disc,
           height: disc,
           borderRadius: '50%',
-          overflow: 'hidden',
+          background: s.disc,
+          border: `1.5px solid ${s.discEdge}`,
+          boxSizing: 'border-box',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: `0 24px 60px ${colors.amberDeep}22, 0 0 0 8px ${colors.creamGlow}`,
         }}
       >
-        <Img src={staticFile('logo.svg')} style={{width: disc, height: disc}} />
+        <CompassMark
+          size={Math.round(disc * 0.8)}
+          ink={brand.logoInk}
+          paper={brand.logoPaper}
+          red={brand.logoRed}
+        />
       </div>
     </div>
   )
 }
 
-export const OgCard: React.FC = () => {
+export const OgCard: React.FC<OgCardProps> = ({variant, surface}) => {
+  const s = SURFACES[surface]
+  const copy = COPY[variant]
+
   return (
     <AbsoluteFill
       style={{
-        background: `linear-gradient(145deg, ${colors.creamGlow} 0%, ${colors.cream} 52%, ${colors.canvas100} 100%)`,
+        background: s.ground,
+        padding: MARGIN,
+        display: 'flex',
+        flexDirection: 'column',
       }}
     >
-      {/* Warm light from the upper right, where the dial sits */}
-      <AbsoluteFill
+      <div
         style={{
-          background: `radial-gradient(70% 90% at 82% 18%, ${colors.amberPale}88 0%, rgba(243,228,206,0) 70%)`,
-        }}
-      />
-      {/* A cool counterweight from the logo's blue, low enough to read as shadow, not as color */}
-      <AbsoluteFill
-        style={{
-          background: `radial-gradient(55% 60% at 6% 96%, ${colors.logoBlue}14 0%, rgba(29,56,75,0) 72%)`,
-        }}
-      />
-
-      <RoseDial />
-
-      <AbsoluteFill
-        style={{
-          padding: '74px 72px 64px',
+          flex: 1,
           display: 'flex',
-          flexDirection: 'column',
+          alignItems: 'center',
           justifyContent: 'space-between',
         }}
       >
-        <div style={{display: 'flex', flexDirection: 'column', maxWidth: 660}}>
-          <div
-            style={{
-              fontFamily: fonts.body,
-              fontSize: 17,
-              fontWeight: 600,
-              letterSpacing: 2.6,
-              color: colors.amberEmber,
-            }}
-          >
-            {EYEBROW}
-          </div>
-
-          <div
-            style={{
-              fontFamily: fonts.heading,
-              fontSize: 92,
-              fontWeight: 600,
-              lineHeight: 1.03,
-              letterSpacing: -1.5,
-              color: colors.ink,
-              marginTop: 26,
-            }}
-          >
-            <div>{HEADLINE_TOP}</div>
-            <div style={{color: colors.amberDeep}}>{HEADLINE_BOTTOM}</div>
-          </div>
-
-          <div
-            style={{
-              fontFamily: fonts.heading,
-              fontSize: 33,
-              fontWeight: 400,
-              lineHeight: 1.38,
-              color: colors.ink600,
-              marginTop: 28,
-              // Tuned so the line breaks after "based on" into two balanced lines rather than
-              // leaving "interests." alone on the second.
-              maxWidth: 470,
-            }}
-          >
-            {SUBHEAD}
-          </div>
-        </div>
-
         <div style={{display: 'flex', flexDirection: 'column'}}>
-          <div style={{height: 1, background: colors.canvas200, marginBottom: 22}} />
           <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
+              fontFamily: fonts.heading,
+              fontSize: HEADLINE_SIZE,
+              fontWeight: 600,
+              lineHeight: HEADLINE_LEADING,
+              // tracking-tight, as the site's `displayTitle`
+              letterSpacing: '-0.025em',
+              color: s.headline,
+              whiteSpace: 'nowrap',
             }}
           >
-            <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
-              <div style={{width: 9, height: 9, borderRadius: '50%', background: colors.amber}} />
-              <div
-                style={{
-                  fontFamily: fonts.wordmark,
-                  fontSize: 32,
-                  fontWeight: 500,
-                  letterSpacing: '0.03em',
-                  color: colors.ink,
-                }}
-              >
-                {DOMAIN}
-              </div>
-            </div>
-            <div
-              style={{
-                fontFamily: fonts.body,
-                fontSize: 20,
-                fontWeight: 500,
-                color: colors.ink500,
-              }}
-            >
-              {FOOTNOTE}
-            </div>
+            <div>{FIRST_LINE}</div>
+            {copy.lines.map((line) => (
+              <HeadlineLine key={line} text={line} mark={copy.mark} s={s} />
+            ))}
+          </div>
+
+          <div
+            style={{
+              fontFamily: fonts.text,
+              fontSize: SUB_SIZE,
+              fontWeight: 400,
+              lineHeight: 1.35,
+              color: s.sub,
+              marginTop: 34,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <div>{copy.sub[0]}</div>
+            <div>{copy.sub[1]}</div>
           </div>
         </div>
-      </AbsoluteFill>
 
-      <AbsoluteFill
-        style={{
-          backgroundImage: `url("${GRAIN}")`,
-          opacity: 0.035,
-          mixBlendMode: 'multiply',
-        }}
-      />
-      {/* Barely-there vignette: keeps the corners from glowing brighter than the headline */}
-      <AbsoluteFill
-        style={{
-          background:
-            'radial-gradient(85% 85% at 50% 45%, rgba(0,0,0,0) 58%, rgba(30,26,20,0.07) 100%)',
-        }}
-      />
+        <Dial size={DIAL} s={s} />
+      </div>
 
-      <Rule edge="top" />
-      <Rule edge="bottom" />
+      <div style={{display: 'flex', flexDirection: 'column'}}>
+        <div style={{height: 1.5, background: s.line, marginBottom: 20}} />
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            fontFamily: fonts.text,
+            fontSize: STRIP_TEXT,
+          }}
+        >
+          <div style={{fontWeight: 600, color: s.domain}}>{DOMAIN}</div>
+          <div style={{fontWeight: 400, color: s.footnote}}>{FOOTNOTE}</div>
+        </div>
+      </div>
     </AbsoluteFill>
   )
 }

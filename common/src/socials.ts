@@ -1,5 +1,6 @@
 import {discordLink} from 'common/constants'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
+import {type SpaceSlug} from 'common/spaces'
 
 export const SITE_ORDER = [
   'site', // personal site
@@ -164,13 +165,51 @@ type Translate = (key: string, fallback: string, vars?: Record<string, string | 
  * addressed to a timeline. Keeping one string for both networks is what stops them drifting apart
  * again, which is how X ended up pitching "open-source alternative to dating apps" while the share
  * sheet pitched a searchable directory.
+ *
+ * Since 2026-11-29 (docs/positioning.md §6) it says what a member writes there rather than listing
+ * filters, and a member posting their own profile gets their own words (`own`): "a profile worth
+ * reading" about oneself is self-praise in the third person. `.v2` keys, since fr and de resolve
+ * ahead of the English fallback.
  */
-export function getShareProfilePostText(t: Translate) {
+export function getShareProfilePostText(t: Translate, own = false) {
+  if (own) return getOwnProfileShareText(t)
   return t(
-    'share_profile.post.text',
-    'A profile worth seeing on Compass, a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.',
+    'share_profile.post.text.v2',
+    'A profile worth reading on Compass, where people write at length about who they are and what has to match, to find a life partner and close friends. Free, no ads.',
   )
 }
+
+/**
+ * The message the OS share sheet carries with a profile, and what its "Copy message" copies. One
+ * place for it since 2026-11-29: it was typed out in `ShareProfileButton`, the profile card modal
+ * and the profile panel beside a chat, and the copies could drift.
+ */
+export function getShareProfileText(t: Translate, own = false) {
+  if (own) return getOwnProfileShareText(t)
+  return t(
+    'share_profile.share.text.v2',
+    "Thought you'd want to read this profile on Compass. People there write at length about who they are and what has to match, to find a life partner and close friends. It's free, with no ads.",
+  )
+}
+
+/** The title of that share sheet, which a mail app uses as the subject. */
+export function getShareProfileTitle(t: Translate, own = false) {
+  return own
+    ? t('share_profile.own.title', 'My profile on Compass')
+    : t('share_profile.share.title.v2', 'A profile worth reading on Compass')
+}
+
+/**
+ * What a member says when the profile they share is their own: the share sheet and a post alike,
+ * since in both they speak of themselves. Used wherever the sharer is known to be the profile's
+ * owner (their own profile page, the soft gate, the export dialog, the card of their own profile,
+ * "Post your profile" in the share email).
+ */
+const getOwnProfileShareText = (t: Translate) =>
+  t(
+    'share_profile.own.text',
+    "I wrote down who I am, what I'm looking for and what has to match. It's on Compass, a free directory of long profiles to find a life partner and close friends.",
+  )
 
 /** X's composer, pre-filled. Split out so the profile and the whole-site shares can't drift apart. */
 const getXIntentUrl = (text: string, url: string) =>
@@ -181,11 +220,15 @@ export function getXShareProfileUrl(
   username?: string,
   /** Overrides the bare profile URL — pass the referrer-tagged link so an X share is credited too. */
   url?: string,
+  /** The sharer is the profile's owner: the post speaks of their own profile. */
+  own = false,
 ) {
   // X counts every link as 23 characters regardless of length, so the blurb plus the handle plus the
   // link sits around 210 of the 280 — room left for whatever the sharer types in front of it.
+  // Measured 2026-11-29: the English blurbs run 160 to 180 characters, which leaves about 65 for the
+  // sharer's own words; keep a translation under about 195, which still leaves 45.
   return getXIntentUrl(
-    getShareProfilePostText(t) + '\n\n@compassmeet',
+    getShareProfilePostText(t, own) + '\n\n@compassmeet',
     url ?? `${DEPLOYED_WEB_URL}/${username || ''}`,
   )
 }
@@ -203,9 +246,11 @@ export function getLinkedInShareProfileUrl(
   username?: string,
   /** Overrides the bare profile URL — pass the referrer-tagged link so the share is credited. */
   url?: string,
+  /** The sharer is the profile's owner: the post speaks of their own profile. */
+  own = false,
 ) {
   return getLinkedInShareUrl(
-    getShareProfilePostText(t),
+    getShareProfilePostText(t, own),
     url ?? `${DEPLOYED_WEB_URL}/${username || ''}`,
   )
 }
@@ -241,11 +286,31 @@ const getFacebookShareUrl = (url: string) =>
  * Not `about.share.text`: that one is the message you send a friend directly, opening "Hi! Reaching out
  * about something I care about" and running two paragraphs. A timeline is not a friend, so this keeps
  * the same beats — what Compass is, and that it improves as people join — in one post-shaped sentence.
+ *
+ * Note of 2026-11-29: /about has no share button any more. `ShareCompassButton` is on /referrals, in
+ * the share prompt, on the onboarding soft gate and in the panel before deleting an account; the
+ * share email posts this text too. The friend message now opens "Hi! I think you'd like Compass", and
+ * this post carries the three facts of docs/positioning.md §6 (long written profiles, searching
+ * yourself, a first message of a paragraph) rather than the growth line.
+ *
+ * With `space`, the post about that space, for a link that opens the space's page (/referrals, when
+ * the member invites to one of their spaces): the button says "Share the Vegan space", so the post
+ * names it too.
  */
-export function getShareCompassPostText(t: Translate) {
+export function getShareCompassPostText(t: Translate, space?: SpaceSlug) {
+  if (space === 'vegan')
+    return t(
+      'vegan.share.post_text',
+      'The Vegan space on Compass: long written profiles from vegans looking for a life partner and close friends. A first message has to be a paragraph. Free, no ads, no investors.',
+    )
+  if (space === 'impact')
+    return t(
+      'impact.share.post_text',
+      'The Impact space on Compass: long written profiles from people who give their work, money or time to others, looking for a life partner and close friends. Free, no ads.',
+    )
   return t(
-    'about.share.post_text',
-    'Compass is a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm. It gets better with every person who joins.',
+    'about.share.post_text.v2',
+    'Compass: long written profiles to find a life partner and close friends. You search them yourself, and a first message has to be a paragraph. Free, no ads, no investors.',
   )
 }
 
@@ -253,12 +318,17 @@ export function getXShareCompassUrl(
   t: Translate,
   /** The link to post — pass the referrer-tagged one so the share is credited to the sharer. */
   url?: string,
+  /** The space the link opens, if any: the post is then about that space. */
+  space?: SpaceSlug,
 ) {
-  return getXIntentUrl(getShareCompassPostText(t) + '\n\n@compassmeet', url ?? DEPLOYED_WEB_URL)
+  return getXIntentUrl(
+    getShareCompassPostText(t, space) + '\n\n@compassmeet',
+    url ?? DEPLOYED_WEB_URL,
+  )
 }
 
-export function getLinkedInShareCompassUrl(t: Translate, url?: string) {
-  return getLinkedInShareUrl(getShareCompassPostText(t), url ?? DEPLOYED_WEB_URL)
+export function getLinkedInShareCompassUrl(t: Translate, url?: string, space?: SpaceSlug) {
+  return getLinkedInShareUrl(getShareCompassPostText(t, space), url ?? DEPLOYED_WEB_URL)
 }
 
 /** Link only, like the profile one — see `getFacebookShareProfileUrl` on why it carries no text. */

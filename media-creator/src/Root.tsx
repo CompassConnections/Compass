@@ -1,7 +1,8 @@
 import {Composition, Still} from 'remotion'
 import {FORMATS} from './theme'
 import {Intro, INTRO_DURATION} from './scenes/Intro'
-import {OgCard} from './scenes/OgCard'
+import {OgCard, OgCardProps} from './scenes/OgCard'
+import {OgCardV1} from './scenes/OgCardV1'
 import {
   calculateProfileScrollMetadata,
   PROFILE_SCROLL_DURATION,
@@ -125,7 +126,40 @@ export const RemotionRoot: React.FC = () => {
       {/* The default social preview card. A Still, not a Composition — there is no timeline, and
           `remotion still` is the only way it is ever rendered:
             npm run still:og   -> out/compass-og-card.jpg */}
-      <Still id="OgCard" component={OgCard} width={FORMATS.og.width} height={FORMATS.og.height} />
+      {/* Note (2026-11-29): there are now three cards, one per page that has a headline of its
+          own, all on the light surface (Martin chose it over navy). `npm run still:og` renders:
+            OgCard       -> out/og-card-v2.jpg         (the default)
+            OgCardVegan  -> out/og-card-vegan-v1.jpg   (/vegan)
+            OgCardImpact -> out/og-card-impact-v1.jpg  (/impact)
+          The navy surface is still in OgCard.tsx: `surface: 'navy'` renders it. */}
+      <Still
+        id="OgCard"
+        component={OgCard}
+        width={FORMATS.og.width}
+        height={FORMATS.og.height}
+        defaultProps={{variant: 'default', surface: 'light'} as OgCardProps}
+      />
+      <Still
+        id="OgCardVegan"
+        component={OgCard}
+        width={FORMATS.og.width}
+        height={FORMATS.og.height}
+        defaultProps={{variant: 'vegan', surface: 'light'} as OgCardProps}
+      />
+      <Still
+        id="OgCardImpact"
+        component={OgCard}
+        width={FORMATS.og.width}
+        height={FORMATS.og.height}
+        defaultProps={{variant: 'impact', surface: 'light'} as OgCardProps}
+      />
+      {/* The first card (og-card-v1.jpg), kept so it can be rebuilt; nothing uploads it any more. */}
+      <Still
+        id="OgCardV1"
+        component={OgCardV1}
+        width={FORMATS.og.width}
+        height={FORMATS.og.height}
+      />
     </>
   )
 }

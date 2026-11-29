@@ -1,3 +1,5 @@
+import {type SpaceSlug} from 'common/spaces'
+
 export const IS_WEBVIEW_DEV_PHONE = process.env.NEXT_PUBLIC_WEBVIEW_DEV_PHONE === '1'
 export const IS_LOCAL_ANDROID =
   IS_WEBVIEW_DEV_PHONE || process.env.NEXT_PUBLIC_LOCAL_ANDROID === '1'
@@ -42,12 +44,36 @@ export const PNG_LOGO = 'https://www.compassmeet.com/icons/icon-512x512.png'
  * Absolute and hardcoded to prod (like PNG_LOGO above) because crawlers resolve it from wherever
  * the page is served — a preview deployment linking to its own ephemeral URL would rot.
  */
+// Note (2026-11-29): the redesign shipped as `-v2` (navy and gold on light grey, the current home headline). The
+// `-v1` file stays in the bucket and in the build for links already shared.
 export const OG_CARD = {
-  url: 'https://www.compassmeet.com/images/og-card-v1.jpg',
+  url: 'https://www.compassmeet.com/images/og-card-v2.jpg',
   type: 'image/jpeg',
   width: '1200',
   height: '630',
-  alt: "Compass: Don't Swipe. Search. Find your people based on your values and interests.",
-} as const
+  // What the card says, word for word.
+  alt: 'Compass: Find a partner and close friends who say what they want. Long written profiles. First messages of a paragraph. Free, no ads, no investors.',
+  // alt: "Compass: Don't Swipe. Search. Find your people based on your values and interests.",
+}
+
+export type OgCard = typeof OG_CARD
+
+/**
+ * The cards of the space pages, `/vegan` and `/impact`, by space slug: the same design as OG_CARD
+ * with the space's own headline (media-creator `OgCardVegan`, `OgCardImpact`). Same hosting and
+ * same versioning rule: a redesign ships under the next `-vN`.
+ */
+export const OG_SPACE_CARDS: Record<SpaceSlug, OgCard> = {
+  vegan: {
+    ...OG_CARD,
+    url: 'https://www.compassmeet.com/images/og-card-vegan-v1.jpg',
+    alt: "Compass: Find a partner and close friends who can't ignore the suffering of animals. Everyone is vegan. Long written profiles. Free, no ads, no investors.",
+  },
+  impact: {
+    ...OG_CARD,
+    url: 'https://www.compassmeet.com/images/og-card-impact-v1.jpg',
+    alt: 'Compass: Find a partner and close friends who do good. They dedicate their lives to others. Long written profiles. Free, no ads, no investors.',
+  },
+}
 
 // console.log('IS_LOCAL_ANDROID', IS_LOCAL_ANDROID)

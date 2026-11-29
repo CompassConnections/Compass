@@ -174,43 +174,81 @@ re-run the capture after any profile-UI change so the measurements track the pag
 
 ## Stills
 
-### Social preview card (`OgCard`)
+### Social preview cards (`OgCard`)
 
-The default link preview — what WhatsApp, X, Slack, LinkedIn and friends show for a shared
-compassmeet.com link. 1200×630, the 1.91:1 `summary_large_image` slot. A `<Still>`, not a
-`<Composition>`: there is no timeline.
+The link previews: what WhatsApp, X, Slack, LinkedIn and Facebook show for a shared compassmeet.com
+link. 1200×630, the 1.91:1 `summary_large_image` slot. `<Still>`s, not `<Composition>`s: there is no
+timeline.
+
+One component, `src/scenes/OgCard.tsx`, renders the three cards:
+
+| Still          | File (`out/`)           | Where it shows                                       |
+| -------------- | ----------------------- | ---------------------------------------------------- |
+| `OgCard`       | `og-card-v2.jpg`        | Every page that sets no image of its own (`OG_CARD`) |
+| `OgCardVegan`  | `og-card-vegan-v1.jpg`  | `/vegan` (`OG_SPACE_CARDS.vegan`)                    |
+| `OgCardImpact` | `og-card-impact-v1.jpg` | `/impact` (`OG_SPACE_CARDS.impact`)                  |
 
 ```bash
-npm run still:og        # -> out/compass-og-card.jpg  (~80 KB, well under WhatsApp's ceiling)
+npm run still:og        # renders all three into out/ (about 70 to 85 KB each)
 ```
 
-It covers every page that does not set its own image; pages that do (a profile) get the separate
-per-profile card generated at runtime by `web/pages/api/og/profile.tsx`. The two deliberately share
-a visual language — warm cream canvas, amber rules, serif voice — so a shared profile and a shared
-home link look like they come from the same place.
+The design, the same grid on all three:
 
-Publishing it is the usual R2 loop, plus one extra rule:
+- **Left, the sentence:** the page's own hero headline (`web/components/home/home-content.ts`) in
+  Newsreader 600, tracking-tight, as the home hero sets it, with the same gold curve under the same
+  marked words. "Find a partner and close friends" is always one line, and the headline is one size
+  on all three cards: that line is the widest thing on the card, so it sets the size (58px).
+- **Under it, one line of smaller text** in Atkinson Hyperlegible Next, the site's body face, broken
+  by hand onto two lines at a sentence end.
+- **Right, the compass mark in its dial:** two rings and sixteen gold bearing ticks around the mark,
+  drawn inline from `web/public/favicon.svg` (`src/components/CompassMark.tsx`) on a white disc with a
+  hairline edge. (On the navy surface the disc is the logo's own cream, since its navy-blue rose all
+  but vanished on navy.)
+- **Bottom strip:** a hairline, then `compassmeet.com` and "Non-profit, open source".
+- **Colours:** the site's tokens (`web/styles/tokens.css`, mirrored as `brand` in `src/theme.ts`).
+  The `surface` prop is `light` (light grey ground, navy text, gold only as the curve and lines,
+  never as text, since gold on a light ground is 2.2:1) or `navy` (navy ground, white headline, gold
+  curve and ticks). The three cards ship `light`; `navy` stays in the code as the alternative.
+
+Pages with an image of their own (a profile) get the per-profile card generated at runtime by
+`web/pages/api/og/profile.tsx` instead.
+
+Publishing is the usual R2 loop, plus one rule:
 
 ```bash
 npm run still:og
-npm run upload:media    # uploads it as images/og-card-v1.jpg alongside the clips
-                        # then re-deploy: the web build pulls it into web/public/images
+npm run upload:media    # uploads og-card-v2.jpg, og-card-vegan-v1.jpg and og-card-impact-v1.jpg
+                        # to images/ alongside the home portraits
+                        # then deploy: the web build pulls them into web/public/images
 ```
 
-> **The filename is versioned, and a redesign must bump the version.** WhatsApp and X cache a
-> preview image _by URL_ and effectively never revalidate it. Overwriting `og-card-v1.jpg` leaves
-> everyone who already shared a link looking at the old card indefinitely. To ship a new design,
-> bump `-v1` to `-v2` in all three places at once: `scripts/upload-media.sh`,
-> `web/scripts/fetch-media.mjs`, and `OG_CARD` in `common/src/hosting/constants.ts` (which is what
-> the meta tags in `web/pages/_app.tsx` read).
+`upload:media` uploads only what the site uses: these three cards, the five portraits of the home
+page's example (`images/home/`, made by `npx tsx scripts/generate-showcase-portraits.ts` from the repo
+root), and Martin's portrait on the About page (`images/about/martin-braquet.jpg`, a photo put in
+`web/public/images/about/` by hand). Since 2026-11-29 it no longer uploads the hero search clip, the about-page alert clip, their
+posters or the vote card: the site stopped using them and the build no longer pulls them. Their
+copies stay in the bucket, and the render scripts for them are still here.
 
-Copy on the card is the home page's own wording (`web/components/home/home.tsx`), so the preview
-cannot promise something the landing page does not say. If the home headline changes, re-render.
+Upload before the change that lists the files is merged: `web/scripts/fetch-media.mjs` fails the
+build when a file it lists is missing from the bucket.
+
+> **The filenames are versioned, and a redesign must bump the version.** WhatsApp and X cache a
+> preview image _by URL_ and effectively never revalidate it. Overwriting a card leaves everyone who
+> already shared a link looking at the old one indefinitely. To ship a new design of a card, bump its
+> `-vN` in all three places at once: `scripts/upload-media.sh`, `web/scripts/fetch-media.mjs`, and
+> `OG_CARD` or `OG_SPACE_CARDS` in `common/src/hosting/constants.ts` (which the meta tags in
+> `web/pages/_app.tsx` and `web/components/spaces/space-page.tsx` read). Keep the old file in
+> `fetch-media.mjs`, as `og-card-v1.jpg` still is, so links shared with the old URL keep resolving.
+> The first card's source is kept as `src/scenes/OgCardV1.tsx` (the `OgCardV1` still).
+
+Copy on each card is its page's own wording, so the preview cannot promise something the page does
+not say. If a headline changes, re-render under the next version.
 
 #### Fonts
 
-This is the one scene that uses the real web faces — Newsreader for the headline, DM Sans for the
-eyebrow, Cormorant Garamond for the wordmark — rather than the system stack the videos use.
+The cards are the only scenes that use the real web faces, rather than the system stack the videos
+use: Newsreader for the headline and Atkinson Hyperlegible Next for the rest. (DM Sans and Cormorant
+Garamond are still fetched for the first card, `OgCardV1`.)
 
 The woff2 files live in `public/fonts/` and are **not committed** (`.gitignore`), like the hero clips
 and `public/logo.svg`. Fetch them with:
@@ -243,7 +281,8 @@ media-creator/
     ├── theme.ts            brand colors / fonts / output FORMATS
     ├── components/         Background, Logo, BrandFonts, reusable animations
     ├── scenes/Intro.tsx    the intro video (shared by both formats)
-    └── scenes/OgCard.tsx   the default social preview card (a still)
+    ├── scenes/OgCard.tsx   the social preview cards (stills: default, Vegan, Impact)
+    └── scenes/OgCardV1.tsx the first card, og-card-v1.jpg (kept to rebuild it)
 ```
 
 ## Adding another video

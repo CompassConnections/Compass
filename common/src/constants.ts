@@ -133,5 +133,8 @@ export type LocaleTuple = {
   [K in keyof typeof LOCALES]: [K, (typeof LOCALES)[K]]
 }[keyof typeof LOCALES]
 
+// The site description: search results, link previews, and the fallback of the home page. Its words
+// are those of docs/positioning.md §6 (2026-11-29), shared with the footer and the share messages,
+// and its French and German live under `home.seo.description.v2`.
 export const OG_DESCRIPTION =
-  'The free directory for curious, analytical people who want to do good. Search by values and intentions for a life partner or close friends. No ads, no swipes.'
+  'The free directory to find a life partner and close friends. Members write long profiles, and a first message must be a paragraph. No ads, no investors.'

@@ -27,6 +27,31 @@ export const colors = {
   amberEmber: '#855022', // primary-700 — text-safe amber on cream
 } as const
 
+// Note (2026-11-29): the web palette above is no longer the site's. The site moved to navy and gold
+// (web/styles/tokens.css); `colors` is kept for the video scenes, which still use it. The social
+// preview cards (scenes/OgCard.tsx) use `brand` below instead.
+//
+// The current web tokens, read from web/styles/tokens.css, plus the logo's own three colours from
+// web/public/favicon.svg. Keep in sync with those two files.
+export const brand = {
+  navy: '#001026', // --navy: text, primary actions, the dark ground
+  gold: '#C5AD81', // --gold: the accent. Never text on a light surface (2.2:1 on white)
+  white: '#FFFFFF', // --white
+  page: '#F5F5F5', // --color-page: the light grey page
+  slate: '#272E3A', // --color-surface-inverse: footer and dark bands
+  grey600: '#59616A', // --grey-600, `fg-muted` on a light surface
+  // On a dark band (tokens.css §4): `fg-muted` and `line` as white at an opacity.
+  onDarkMuted: 'rgba(255, 255, 255, 0.72)',
+  onDarkLine: 'rgba(255, 255, 255, 0.14)',
+  // `line` on a light surface: navy at 12%.
+  onLightLine: 'rgba(0, 16, 38, 0.12)',
+
+  // The logo artwork (web/public/favicon.svg, light-mode classes).
+  logoInk: '#1D384B',
+  logoPaper: '#F6EDDF',
+  logoRed: '#E94734',
+} as const
+
 // System-font stack only — no network fetch at render time, so renders are reproducible offline.
 export const fonts = {
   display: '"Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif',
@@ -37,6 +62,9 @@ export const fonts = {
   // public/fonts (`npm run fonts`) and blocks the render until they are ready.
   heading: '"Newsreader", Georgia, serif', // h1–h6 on the site
   body: '"DM Sans", "Segoe UI", sans-serif', // body copy
+  // Note (2026-11-29): the site's body face is now Atkinson Hyperlegible Next (`--font-main` in
+  // web/styles/globals.css); DM Sans above is kept for the old card (scenes/OgCardV1.tsx).
+  text: '"Atkinson Hyperlegible Next", "Segoe UI", sans-serif', // body copy on the site today
   wordmark: '"Cormorant Garamond", Georgia, serif', // the `.logo` wordmark
 } as const
 

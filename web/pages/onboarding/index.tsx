@@ -166,9 +166,10 @@ function Step1HowMembersTalk({onNext, onSkip}: OnboardingStepProps) {
   const t = useT()
   const content = (
     <p>
+      {/* Starts at "Expect": its first sentence, "We write in paragraphs", is now the title. */}
       {t(
-        'onboarding.pace.body',
-        'We write in paragraphs. Expect questions like "what would our relationship look like to you?" and blunt answers given kindly. As soon as a few messages show there\'s something to explore, our members move to calls.',
+        'onboarding.pace.body.v2',
+        'Expect questions like "what would our relationship look like to you?" and blunt answers given kindly. As soon as a few messages show there\'s something to explore, our members move to calls.',
       )}
     </p>
   )
@@ -176,7 +177,8 @@ function Step1HowMembersTalk({onNext, onSkip}: OnboardingStepProps) {
   return (
     <OnboardingScreen
       step={1}
-      title={t('onboarding.pace.title', "It's all about depth")}
+      // The first words of its own text, in place of "It's all about depth", a word any app uses.
+      title={t('onboarding.pace.title.v2', 'We write in paragraphs')}
       content={content}
       onNext={onNext}
       onSkip={onSkip}
@@ -251,7 +253,7 @@ function Step3CompatibilityInspect({
       <p>
         {t(
           'onboarding.step3.body2.v3',
-          'You can open the breakdown on any profile and see where you agree. We help you screen out dealbreakers and give you something to talk about, but we can\'t pick "the one".',
+          'You can open the breakdown on profiles and see where you agree. We help you screen out dealbreakers and give you something to talk about, but we can\'t pick "the one".',
         )}
       </p>
     </>
@@ -285,8 +287,8 @@ function Step4HowWeWrite({onNext, onSkip, onBack}: OnboardingStepProps & {onBack
     <>
       <p>
         {t(
-          'onboarding.step4.rules.body1',
-          "Say early what you're looking for and list your dealbreakers. When you're not interested, say so instead of ghosting. Be authentic and describe yourself as you are!",
+          'onboarding.step4.rules.body1.v2',
+          "Say early what you're looking for: what has to match, and where you're happy to differ. When you're not interested, say so instead of ghosting. Be authentic and describe yourself as you are!",
         )}
       </p>
       {/*<p>{t('onboarding.step4.rules.lead', 'Rules for a first message:')}</p>*/}
@@ -358,7 +360,7 @@ function Step4HowWeWrite({onNext, onSkip, onBack}: OnboardingStepProps & {onBack
 //   return (
 //     <OnboardingScreen
 //       step={4}
-//       title={t('onboarding.step4.title', 'Meeting people you have not met yet.')}
+//       title={t('onboarding.step4.title', 'Meeting people you have not met yet')}
 //       content={content}
 //       footerText={t(
 //         'onboarding.step4.footer',

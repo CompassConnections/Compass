@@ -17,6 +17,9 @@ const FACES: {family: string; file: string; style?: string}[] = [
   {family: 'Newsreader', file: 'fonts/Newsreader-Italic-latin.woff2', style: 'italic'},
   {family: 'DM Sans', file: 'fonts/DMSans-latin.woff2'},
   {family: 'Cormorant Garamond', file: 'fonts/CormorantGaramond-500-latin.woff2'},
+  // The site's body face since the navy and gold redesign: the line under the headline of the
+  // social preview cards (scenes/OgCard.tsx).
+  {family: 'Atkinson Hyperlegible Next', file: 'fonts/AtkinsonHyperlegibleNext-latin.woff2'},
 ]
 
 const handle = delayRender('Loading Compass brand fonts')

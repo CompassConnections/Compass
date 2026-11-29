@@ -3,6 +3,8 @@ import {ENV_CONFIG} from 'common/envs/constants'
 import {
   getFacebookShareProfileUrl,
   getLinkedInShareProfileUrl,
+  getShareProfileText,
+  getShareProfileTitle,
   getXShareProfileUrl,
 } from 'common/socials'
 import {buttonClass} from 'web/components/buttons/button'
@@ -27,6 +29,17 @@ export const useProfileShareUrl = (username: string) => {
     : `https://${ENV_CONFIG.domain}/${username}`
 }
 
+/**
+ * Whether the signed-in member is the owner of `username`'s profile, so that a share of it speaks of
+ * their own profile (`share_profile.own.*`) rather than calling it "a profile worth reading". Read
+ * here rather than passed by each caller: the soft gate, the export dialog and the header of one's
+ * own profile all share the owner's profile, and the header of anyone else's never does.
+ */
+export const useIsOwnProfile = (username: string) => {
+  const currentUser = useUser()
+  return !!currentUser && currentUser.username === username
+}
+
 export const ShareProfileButton = (props: {
   username: string
   className?: string
@@ -45,25 +58,25 @@ export const ShareProfileButton = (props: {
   const {username, className, showSocials = true, triggerClassName, label, mobileSheet} = props
   const t = useT()
   const shareUrl = useProfileShareUrl(username)
+  const own = useIsOwnProfile(username)
 
   return (
     <SharePanel
       triggerClassName={triggerClassName ?? cn(buttonClass('sm', 'quiet'), 'gap-1.5', className)}
       mobileSheet={mobileSheet}
       url={shareUrl}
-      xShareUrl={showSocials ? getXShareProfileUrl(t, username, shareUrl) : undefined}
-      linkedinUrl={showSocials ? getLinkedInShareProfileUrl(t, username, shareUrl) : undefined}
+      xShareUrl={showSocials ? getXShareProfileUrl(t, username, shareUrl, own) : undefined}
+      linkedinUrl={showSocials ? getLinkedInShareProfileUrl(t, username, shareUrl, own) : undefined}
       facebookUrl={showSocials ? getFacebookShareProfileUrl(username, shareUrl) : undefined}
       eventTrackingName="shareprofile"
       trackingProps={{username}}
       // Same three-beat framing as the /about "Share Compass" message, trimmed to one line for a
       // single-profile share: what Compass is, and why this profile is worth a look.
+      // Since 2026-11-29 the text lives in `common/socials.ts` (`getShareProfileText`), the one place
+      // the profile card and the panel beside a chat read it from too.
       shareData={{
-        title: t('share_profile.share.title', 'A profile worth seeing on Compass'),
-        text: t(
-          'share_profile.share.text',
-          'Thought you might want to see this profile on Compass, a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.',
-        ),
+        title: getShareProfileTitle(t, own),
+        text: getShareProfileText(t, own),
       }}
     >
       {triggerClassName ? (
@@ -73,7 +86,12 @@ export const ShareProfileButton = (props: {
         </>
       ) : (
         <>
-          <ShareIcon strokeWidth={'2.5'} className="hidden h-4.5 sm:inline" aria-hidden="true" />
+          {/* `size-icon-xs`, the size of the icon beside the label on Card and Edit. */}
+          <ShareIcon
+            strokeWidth={'2.5'}
+            className="hidden size-icon-xs sm:inline"
+            aria-hidden="true"
+          />
           <div className="text-small">{label ?? t('button.share.label', 'Share')}</div>
         </>
       )}

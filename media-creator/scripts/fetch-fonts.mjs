@@ -17,6 +17,8 @@
  *
  * Only Newsreader, DM Sans and Cormorant Garamond are fetched, and only their `latin` subset —
  * that is all the card sets. The video scenes deliberately use the system stack instead.
+ * (2026-11-29: and Atkinson Hyperlegible Next, the site's body face, which the redesigned cards set
+ * under the headline.)
  */
 import {mkdir, readFile, writeFile} from 'node:fs/promises'
 import {dirname, join} from 'node:path'
@@ -54,6 +56,12 @@ const FONTS = [
   {
     file: 'CormorantGaramond-500-latin.woff2',
     family: 'Cormorant+Garamond:wght@500',
+    style: 'normal',
+  },
+  // The site's body face (`--font-main`), for the line under the cards' headline.
+  {
+    file: 'AtkinsonHyperlegibleNext-latin.woff2',
+    family: 'Atkinson+Hyperlegible+Next:wght@400;500;600',
     style: 'normal',
   },
 ]

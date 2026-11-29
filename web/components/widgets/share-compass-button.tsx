@@ -4,6 +4,7 @@ import {
   getLinkedInShareCompassUrl,
   getXShareCompassUrl,
 } from 'common/socials'
+import {type SpaceSlug} from 'common/spaces'
 import {SHARE_CTA_BUTTON_CLASS} from 'web/components/widgets/share-cta-button'
 import {SharePanel} from 'web/components/widgets/share-panel'
 import {useT} from 'web/lib/locale'
@@ -20,6 +21,12 @@ import {useT} from 'web/lib/locale'
  *
  * The copy is held here rather than at each call site because both pages want the identical message —
  * only the URL differs, carrying the sharer's `?referrer=` tag.
+ *
+ * Note of 2026-11-29: /about no longer has this button. It is on /referrals, in the share prompt
+ * (`share-prompt.tsx`), on the onboarding soft gate for a members-only profile, and in the panel
+ * before deleting an account (`donate-before-delete.tsx`). The copy is still held here for all four.
+ * With `space` (/referrals, when the link opens one of the member's spaces) the message and the post
+ * are about that space.
  */
 export function ShareCompassButton(props: {
   /** The link to share — pass the referrer-tagged one so the share is credited to the sharer. */
@@ -37,8 +44,10 @@ export function ShareCompassButton(props: {
    * rather than the main ask and must not outweigh the button above it.
    */
   triggerClassName?: string
+  /** The space the link opens, if it opens one: the message and the post then name that space. */
+  space?: SpaceSlug
 }) {
-  const {url, label, className, trackingProps, mobileSheet, triggerClassName} = props
+  const {url, label, className, trackingProps, mobileSheet, triggerClassName, space} = props
   const t = useT()
 
   return (
@@ -46,16 +55,17 @@ export function ShareCompassButton(props: {
       className={className}
       triggerClassName={triggerClassName ?? SHARE_CTA_BUTTON_CLASS}
       url={url}
-      copyMessage={getShareCompassText(t)}
-      xShareUrl={getXShareCompassUrl(t, url)}
-      linkedinUrl={getLinkedInShareCompassUrl(t, url)}
+      copyMessage={getShareCompassText(t, space)}
+      xShareUrl={getXShareCompassUrl(t, url, space)}
+      linkedinUrl={getLinkedInShareCompassUrl(t, url, space)}
       facebookUrl={getFacebookShareCompassUrl(url)}
       eventTrackingName="sharecompass"
       trackingProps={trackingProps}
       mobileSheet={mobileSheet}
       shareData={{
-        title: t('about.share.title', 'Compass: Find your people'),
-        text: getShareCompassText(t),
+        // A new key since 2026-11-29, like the message below: fr and de resolve ahead of the English.
+        title: t('about.share.title.v2', "Compass, a site I think you'd like"),
+        text: getShareCompassText(t, space),
       }}
     >
       <ShareIcon className="size-icon-sm" strokeWidth={2} aria-hidden="true" />
@@ -72,9 +82,27 @@ export function ShareCompassButton(props: {
  * friends, so it carries the same three beats as /about's ShareStrip — what Compass is, how it works,
  * and why bringing someone is in the sharer's own interest, not a favour. The closing line is mutual on
  * purpose: the receiver reads it, but the sender has to feel it too.
+ *
+ * Note of 2026-11-29: the ShareStrip on /about is gone, and the wording is the one of
+ * docs/positioning.md §6 (`.v2` key). The first paragraph says what Compass is and how it works in the
+ * terms no other app can print (long written profiles, searching yourself, a first message of a
+ * paragraph); the second keeps the mutual line in one sentence the friend can follow. A space's
+ * message is one paragraph: it names the space and who is in it, and leaves the case for passing it
+ * on to the general one.
  */
-const getShareCompassText = (t: ReturnType<typeof useT>) =>
-  t(
-    'about.share.text',
-    "Hi! Reaching out about something I care about: Compass, a free directory for finding your people, fully searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.\n\nIt gets better with every person who joins. Even if a friend isn't who you're looking for, they bring their world with them: their circles, the thoughtful people you'd never have met otherwise. So whether you join or simply pass it along, you're widening the circle for both of us.",
+const getShareCompassText = (t: ReturnType<typeof useT>, space?: SpaceSlug) => {
+  if (space === 'vegan')
+    return t(
+      'vegan.share.text',
+      "Hi! I think you'd like the Vegan space on Compass, a free site to find a life partner and close friends. Everyone in the space is vegan. People write long profiles about who they are and what has to match, and a first message has to be a paragraph about what the other person wrote.",
+    )
+  if (space === 'impact')
+    return t(
+      'impact.share.text',
+      "Hi! I think you'd like the Impact space on Compass, a free site to find a life partner and close friends. It's for people who give their work, their money or their time to others. People write long profiles about who they are and what has to match, and a first message has to be a paragraph about what the other person wrote.",
+    )
+  return t(
+    'about.share.text.v2',
+    "Hi! I think you'd like Compass. It's a free site to find a life partner and close friends, without swiping: people write long profiles about who they are and what has to match, and you search them yourself. A first message has to be a paragraph about what the other person wrote.\n\nNo ads, no investors, run by volunteers. The more people write a profile, the better the search gets for both of us, so pass it on if someone comes to mind.",
   )
+}

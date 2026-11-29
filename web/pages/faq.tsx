@@ -1,4 +1,4 @@
-import {defaultLocale, OG_DESCRIPTION, supportedLocales} from 'common/constants'
+import {defaultLocale, supportedLocales} from 'common/constants'
 import fs from 'fs'
 import Head from 'next/head'
 import path from 'path'
@@ -54,7 +54,11 @@ export default function Faq({docs}: Props) {
     <PageBase trackPageView="faq">
       <SEO
         title={t('faq.seo.title', 'FAQ')}
-        description={t('faq.seo.description', OG_DESCRIPTION)}
+        // Its own description since 2026-11-29, not the site's (docs/positioning.md §6).
+        description={t(
+          'faq.seo.description.v2',
+          'Short answers about Compass: who it is for, how the compatibility score works, whether it is free, who started it, and how your data is kept.',
+        )}
         url="/faq"
       />
       {/* Structured data for rich results. Always the default-locale document: the pre-rendered HTML

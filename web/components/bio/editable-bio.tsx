@@ -212,9 +212,10 @@ export function BaseBio({defaultValue, onBlur, onEditor, onClickTips, toolbarEnd
     // which are usually a single paragraph, but it makes a multi-paragraph bio render as one
     // undifferentiated wall of text. `!` because it has to beat `prose-p:my-0` on the same element.
     className: cn(BIO_PARAGRAPH_SPACING, BIO_TEXT_SIZE),
+    // What you're looking for is left out: the "Looking for" row above the bio already holds it.
     placeholder: t(
-      'profile.bio.placeholder',
-      "Tell us all the details about yourself and what you're looking for!",
+      'profile.bio.placeholder.v2',
+      "Who you are, what has to match, where you're happy to differ, and what someone should know first.",
     ),
   })
   // Subscribe to the text length; the editor no longer re-renders us per keystroke (see editor.tsx).

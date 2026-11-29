@@ -78,6 +78,9 @@ export function SEO<P extends Record<string, string | undefined>>(props: {
         <>
           <meta name="twitter:card" content="summary_large_image" key="twitter-card" />
           <meta name="twitter:image" content={imageUrl} key="twitter-image" />
+          {/*Restated with the image (2026-11-29): _app.tsx sets this to the default card's alt, and
+             without it here a page with its own image (a profile, a space) kept that text on X.*/}
+          <meta name="twitter:image:alt" content={imageAlt ?? title} key="twitter-image-alt" />
         </>
       )}
     </Head>

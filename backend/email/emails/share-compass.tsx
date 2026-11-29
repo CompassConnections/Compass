@@ -91,8 +91,10 @@ export const ShareCompassEmail = ({
   // What the two buttons post. Their own profile link is referrer-tagged too, as the site's share
   // panel does it (`web/components/widgets/share-profile-button.tsx`).
   const ownProfileUrl = profileUrl(toUser.username)
+  // Their own profile, so the post speaks of it as theirs (`share_profile.own.text`), not as "a
+  // profile worth reading".
   const xShareUrl = profileIsPublic
-    ? getXShareProfileUrl(t, toUser.username, ownProfileUrl)
+    ? getXShareProfileUrl(t, toUser.username, ownProfileUrl, true)
     : getXShareCompassUrl(t, referralUrl)
   const facebookShareUrl = profileIsPublic
     ? getFacebookShareProfileUrl(toUser.username, ownProfileUrl)

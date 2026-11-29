@@ -1,11 +1,12 @@
 import {Profile} from 'common/profiles/profile'
+import {getShareProfileText, getShareProfileTitle} from 'common/socials'
 import {User} from 'common/user'
 import {useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Modal} from 'web/components/layout/modal'
 import {ShareCTAButton} from 'web/components/widgets/share-cta-button'
-import {useProfileShareUrl} from 'web/components/widgets/share-profile-button'
+import {useIsOwnProfile, useProfileShareUrl} from 'web/components/widgets/share-profile-button'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -73,8 +74,6 @@ export const ViewProfileCardButton = (props: {
   const {user, profile, width, height} = props
   const [open, setOpen] = useState<boolean>(false)
   const t = useT()
-  // Hooks run before the guard below, so the empty-username fallback is only ever a placeholder.
-  const shareUrl = useProfileShareUrl(user?.username ?? '')
   if (!user || !profile) return
   return (
     <>
@@ -91,20 +90,49 @@ export const ViewProfileCardButton = (props: {
         </svg>
         {t('share_profile.view_profile_card', 'Card')}
       </button>
+      <ProfileCardModal
+        user={user}
+        profile={profile}
+        width={width}
+        height={height}
+        open={open}
+        setOpen={setOpen}
+      />
+    </>
+  )
+}
+
+/**
+ * The profile card, with its share button, in a modal. Opened by `ViewProfileCardButton`, and from
+ * the menu of the profile panel beside a chat, which has no Card button of its own.
+ */
+export const ProfileCardModal = (props: {
+  user: User
+  profile: Profile
+  width?: number
+  height?: number
+  open: boolean
+  setOpen: (open: boolean) => void
+}) => {
+  const {user, profile, width, height, open, setOpen} = props
+  const t = useT()
+  const shareUrl = useProfileShareUrl(user.username)
+  // The card of one's own profile, from its header's Card button: the share speaks of it as theirs.
+  const own = useIsOwnProfile(user.username)
+  return (
+    <>
       <Modal open={open} setOpen={setOpen} size={'lg'} className={''}>
         <Col className="gap-4 bg-page/75 rounded-card justify-center">
           <ProfileCardViewer user={user} profile={profile} width={width} height={height} />
           {/* One primary share action rather than the former X / LinkedIn / share trio: the OS share
               sheet already covers every destination those two buttons hard-coded, so the row was three
-              controls competing to be the same thing. Same CTA styling as the /about closing block. */}
+              controls competing to be the same thing. Same CTA styling as the /about closing block.
+              (2026-11-29: that block is gone; the CTA look is `ShareCompassButton`'s, on /referrals.) */}
           <div className="flex justify-center pb-4">
             <ShareCTAButton
               url={shareUrl}
-              shareTitle={t('share_profile.share.title', 'A profile worth seeing on Compass')}
-              shareText={t(
-                'share_profile.share.text',
-                'Thought you might want to see this profile on Compass, a free directory for finding your people, searchable by values, interests, and demographics. No ads, no swiping, no dubious algorithm.',
-              )}
+              shareTitle={getShareProfileTitle(t, own)}
+              shareText={getShareProfileText(t, own)}
               label={t('button.share.label', 'Share')}
               copiedLabel={t('copy_link_button.link_copied', 'Link copied!')}
             />

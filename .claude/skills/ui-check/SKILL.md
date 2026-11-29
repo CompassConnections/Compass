@@ -64,6 +64,9 @@ Spawn the `ui-reviewer` agent with:
 - the route and what each screenshot shows, saying that both widths are there;
 - the screenshot paths;
 - the changed files;
+- for a public page (home, about, how-it-works, a space page, an info page): that its role is in
+  `docs/page-roles.md`, which the reviewer reads before judging. Read it yourself first too: a fix that makes
+  the page do another page's job is not a fix;
 - the result of the copy check (clean, or the warnings you left in and why).
 
 Do not tell it what you think of the result, and do not describe the change as working. It returns

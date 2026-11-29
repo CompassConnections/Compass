@@ -120,12 +120,19 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
 - **Scripts that mutate backend state or schema are run by the human, not Claude.** One exception: Claude may
   run `yarn db:push:dev` while developing, to try a migration on the dev database. Never anything against prod.
 - When editing files, do NOT remove comments or commented-out code.
+- **Security reviews**: start from `vulnerability-notes.md` at the repo root, a local file kept out of git
+  (`.git/info/exclude`) with the open findings from the last review. Update it when you finish: remove what
+  is fixed and add what you find. It may be missing on a fresh clone.
+- **Before reviewing or editing a public page** (home, about, how-it-works, a space page, FAQ, help and the
+  other info pages), read [`docs/page-roles.md`](docs/page-roles.md): what each page is for, what it must not
+  hold, and the facts several pages state. Check a suggestion against the page's role before making it.
 
 ## Docs
 
 Architecture and patterns: [`docs/knowledge.md`](docs/knowledge.md),
 [`docs/architecture.md`](docs/architecture.md), [`docs/development.md`](docs/development.md).
 Frontend: [`docs/ui-guidelines.md`](docs/ui-guidelines.md) (design tokens, palette, anti-patterns),
+[`docs/page-roles.md`](docs/page-roles.md) (what each public page is for, and the facts they must agree on),
 [`docs/next-js.md`](docs/next-js.md), [`docs/react.md`](docs/react.md), [`docs/filters.md`](docs/filters.md).
 Database: [`docs/database-schema.md`](docs/database-schema.md),
 [`docs/database-migrations.md`](docs/database-migrations.md),
@@ -151,4 +158,6 @@ Mobile: [`android/README.md`](android/README.md), [`ios/README.md`](ios/README.m
 [`docs/share-prompt.md`](docs/share-prompt.md) (when to show the share-or-donate video).
 In progress: [`docs/spaces-and-home-roadmap.md`](docs/spaces-and-home-roadmap.md) (order of work, open checklist
 and copy drafts for spaces and the home and about redesign), [`docs/spaces.md`](docs/spaces.md) (the Vegan and
-Impact spaces), phase 6 of [`docs/ui-redesign-plan.md`](docs/ui-redesign-plan.md) (home and about pages).
+Impact spaces), phase 6 of [`docs/ui-redesign-plan.md`](docs/ui-redesign-plan.md) (home and about pages),
+[`docs/positioning.md`](docs/positioning.md) (draft: what sets Compass apart in terms another app cannot copy, and
+the wording each page should carry).

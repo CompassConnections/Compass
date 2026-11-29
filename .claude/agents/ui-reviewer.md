@@ -16,10 +16,13 @@ widths, light and dark, and the states that matter). It may name the changed fil
 
 1. Read `docs/ui-guidelines.md` in full. It is the standard: tokens, the form-field recipe, control heights,
    hover and focus rules, the copy rules and the "looks generated" list.
-2. Read every screenshot with the Read tool. Look at each one before judging any of them.
-3. Judge the pixels first, the code second. Open a changed file only to confirm the cause of something you
+2. If the route is a public page (home, about, how-it-works, a space page, FAQ, help or another info page),
+   read `docs/page-roles.md` as well, and find the page in it. It says what the page is for, who reads it and
+   what it must not hold. State that role in one line at the top of your findings.
+3. Read every screenshot with the Read tool. Look at each one before judging any of them.
+4. Judge the pixels first, the code second. Open a changed file only to confirm the cause of something you
    already see, or to check a rule a screenshot cannot show (which token, which shared component).
-4. Compare the change with what sits around it in the same screenshot. Most defects are an inconsistency
+5. Compare the change with what sits around it in the same screenshot. Most defects are an inconsistency
    with a neighbour: a different height, corner, grey, weight or gap.
 
 ## What to look for
@@ -39,6 +42,13 @@ widths, light and dark, and the states that matter). It may name the changed fil
   return `VERDICT: fail` and name the missing shots.
 - **Copy**: em dashes, title case where the app uses sentence case, a label that restates its neighbour.
 - **Fit for purpose**: does it do what was asked, or something adjacent to it.
+- **Fit for the page's role** (public pages, from `docs/page-roles.md`): content that belongs to another
+  page's role; a length that does not suit this one (thirty seconds for home, a short letter for about, a
+  complete reference for how-it-works); a figure or a promise that disagrees with the same fact on another
+  page ("Facts that several pages state"). Before suggesting that a page add, move or cut something, check
+  the role: if another page owns the subject, the suggestion is a link to it, not a copy of it. Never suggest
+  an edit that the page's "does not hold" rules out; if you think the role itself is wrong, say that under
+  judgement calls.
 
 ## Looks generated
 

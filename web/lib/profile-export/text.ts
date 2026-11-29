@@ -160,7 +160,12 @@ export function toMarkdown(data: ProfileExport): string {
   const gallery = () => {
     if (data.photos.length < 2) return
     heading(data.labels.photos)
-    out.push(data.photos.slice(1).map((url) => `![](${url})`).join(' '))
+    out.push(
+      data.photos
+        .slice(1)
+        .map((url) => `![](${url})`)
+        .join(' '),
+    )
   }
   if (anchor === null) gallery()
   for (const section of data.sections) {

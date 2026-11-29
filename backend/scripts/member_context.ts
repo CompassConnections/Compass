@@ -349,10 +349,7 @@ runScript(async ({pg}) => {
         'Age range wanted',
         [profile.pref_age_min, profile.pref_age_max].filter((v) => v !== null).join('–'),
       ),
-      field(
-        'Occupation',
-        [profile.occupation_title, profile.company].filter(Boolean).join(' · '),
-      ),
+      field('Occupation', [profile.occupation_title, profile.company].filter(Boolean).join(' · ')),
       field('Education', [profile.education_level, profile.university].filter(Boolean).join(' · ')),
       field('Languages', profile.languages),
       field('Diet', profile.diet),

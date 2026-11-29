@@ -79,7 +79,9 @@ function extractHighlights(body) {
   return summary
     .split('\n\n')
     .map((paragraph) => stripMarkdown(paragraph))
-    .filter((paragraph) => paragraph && !paragraph.startsWith('#') && paragraph !== extractTitle(body))
+    .filter(
+      (paragraph) => paragraph && !paragraph.startsWith('#') && paragraph !== extractTitle(body),
+    )
     .slice(0, 1)
 }
 

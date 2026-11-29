@@ -66,7 +66,8 @@ The content and its order follow the profile page: name; place, age and gender; 
 causes; links and online communities; accessibility; answered compatibility prompts (skipped ones are
 left out). If Details is hidden from the chosen audience, the photos follow the next section shown
 (`galleryAnchor` in `model.ts`). Plain text has no pictures, so it lists every photo's URL there. Every file ends with the link to
-the live profile and the export date, and the PDF and Word files add a QR code to it.
+the live profile and the export date, and the PDF and Word files add a QR code to it. Like every QR code
+the site draws, it is made for a Compass address only (`compassUrl`).
 
 ## How it is built
 

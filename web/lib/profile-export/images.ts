@@ -1,5 +1,6 @@
 import {debug} from 'common/logger'
 import qrcode from 'qrcode-generator'
+import {compassUrl} from 'web/lib/util/compass-url'
 
 /**
  * Pictures for the Word and PDF exports, as JPEG or PNG bytes those formats can embed.
@@ -72,8 +73,13 @@ export async function loadPhotos(urls: string[]) {
  * Level M: printed at a few centimetres there is no logo in the middle to make room for.
  */
 export async function qrCodePng(url: string, size = 240): Promise<EmbeddedImage | null> {
+  // To Compass's own addresses only, like every QR code the site draws (`compassUrl`). The export
+  // builds this address itself, so this is a guard and not something a member can run into; without
+  // a code the file still has the link in words.
+  const href = compassUrl(url)
+  if (!href) return null
   const qr = qrcode(0, 'M')
-  qr.addData(url)
+  qr.addData(href)
   qr.make()
   const count = qr.getModuleCount()
   const quiet = 4

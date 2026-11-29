@@ -68,4 +68,19 @@ describe('QRCode', () => {
     // A referral link for a member whose username isn't ASCII still has to scan to the right place.
     expect(() => render('https://www.compassmeet.com/?referrer=zoé')).not.toThrow()
   })
+
+  it('draws nothing for an address that is not Compass', () => {
+    // The code carries the Compass mark: one that opens another site is a phishing poster.
+    expect(render('https://example.org/?referrer=alice')).toBe('')
+    expect(render('https://compassmeet.com@example.org/')).toBe('')
+    expect(render('not a link')).toBe('')
+  })
+
+  it('encodes the canonical address, not the text that was typed', () => {
+    // A browser reads `\@example.org` as a path on our site; an older parser reads our host as a
+    // user name. The canonical form has one reading, and is what the label reports.
+    expect(render('https://compassmeet.com\\@example.org')).toContain(
+      'aria-label="QR code for https://compassmeet.com/@example.org"',
+    )
+  })
 })

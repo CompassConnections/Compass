@@ -1,5 +1,6 @@
 import qrcode from 'qrcode-generator'
 import {useMemo} from 'react'
+import {compassUrl} from 'web/lib/util/compass-url'
 
 /**
  * A QR code, drawn here rather than fetched as a PNG from someone else's server.
@@ -36,6 +37,13 @@ import {useMemo} from 'react'
  * is the floor. `/referrals` renders at 144 and `/download` at 180, so both clear it, but don't
  * shrink either without re-running the check. A shorter URL is the real lever if you ever need a
  * smaller code: fewer characters means a lower version means fatter modules.
+ *
+ * **Only Compass's own addresses** (2026-11-29). The code carries the Compass mark, so it is drawn
+ * for the production site, the dev site and a local machine, and for nothing else: any other
+ * address renders nothing. The check is here and not in the callers, so that no page can draw a
+ * Compass code to someone else's site, and `/referrals`, whose field a member can edit, says why
+ * the code is gone. See `compassUrl` for what counts and why the canonical address is what is
+ * encoded.
  */
 
 /** Modules of clear space around the code. Four is the spec minimum. */
@@ -63,12 +71,17 @@ export function QRCode(props: {
 }) {
   const {url, className, width = 200, height = 200, logo = true} = props
 
+  // Ours, in its canonical form, or nothing (see the note above and `compassUrl`).
+  const href = useMemo(() => compassUrl(url), [url])
+
   const {count, modules} = useMemo(() => {
+    if (!href) return {count: 0, modules: []}
     // qrcode-generator's default byte encoder is Latin-1, so a non-ASCII character would be
     // encoded as a single byte and come back mangled from any scanner decoding UTF-8. Percent-
     // encoding first sidesteps that and is what a URL should look like anyway — but only when
     // there is something to encode, or an already-escaped URL would get its `%`s doubled.
-    const payload = /[^\x20-\x7e]/.test(url) ? encodeURI(url) : url
+    // (The canonical address is already escaped; the test stays for whatever a parser lets through.)
+    const payload = /[^\x20-\x7e]/.test(href) ? encodeURI(href) : href
 
     const qr = qrcode(0, 'H')
     qr.addData(payload)
@@ -82,7 +95,9 @@ export function QRCode(props: {
       }
     }
     return {count: n, modules: dark}
-  }, [url])
+  }, [href])
+
+  if (!href) return null
 
   const size = count + QUIET * 2
 
@@ -107,7 +122,7 @@ export function QRCode(props: {
       height={height}
       className={className}
       role="img"
-      aria-label={`QR code for ${url}`}
+      aria-label={`QR code for ${href}`}
       shapeRendering="geometricPrecision"
     >
       {/* The quiet zone is this rect's margin, so it has to be painted — a transparent code on a

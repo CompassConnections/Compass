@@ -39,6 +39,8 @@ Firebase console → Project settings → iOS app and drop it in `ios/App/App/`.
 
 - **Local-asset mode (default)** — the app ships the synced web build and loads it from the bundle.
   This is what releases use, and what keeps us out of App Store guideline 4.2 ("repackaged website").
+  Media the app does not need (web-only assets, leftovers of an earlier web build in `web/public/`) is
+  removed from the export before the sync, by `web/scripts/prune-webview-media.mjs`.
 - **Dev mode** — the app loads `http://localhost:3000` (Simulator) or your LAN IP (real device) so
   changes to `/web` show up without a rebuild:
   ```bash

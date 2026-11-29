@@ -92,6 +92,10 @@ yarn install
 yarn build-web-view
 ```
 
+The export copies `web/public/` as it is, so after the build `web/scripts/prune-webview-media.mjs` removes
+from `web/out/` the downloaded media the app does not need (web-only assets such as the share video, and
+files left behind by an earlier web build). What it keeps is driven by `ASSETS` in `web/scripts/fetch-media.mjs`.
+
 ### Local mode
 
 If you want the webview to load from your local web version of Compass, run the web app.

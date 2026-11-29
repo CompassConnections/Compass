@@ -85,12 +85,21 @@ done
 # Web-only media: played from the deployed site, never bundled (see WEB_ONLY in
 # web/scripts/fetch-media.mjs). A copy left in public/ by an earlier web build would otherwise ride
 # into out/ and from there into both app packages.
-rm -f out/videos/share-ask-v1.mp4
+# Note (2026-11-29): this never worked here. It ran before `yarn build`, and the static export
+# deletes out/ and copies public/ into it again, so the file came straight back. The removal now
+# happens after the build (prune-webview-media.mjs below), which covers this file and every other
+# media-store file the app does not need.
+# rm -f out/videos/share-ask-v1.mp4
 
 # rename proxy to _proxy
 mv proxy.ts _proxy.ts
 
 yarn build
+
+# After the export, before `cap sync` copies out/ into the apps: remove the media the app does not
+# need (web-only assets, and files the code no longer uses that an earlier web build left in
+# public/). Driven by ASSETS in web/scripts/fetch-media.mjs; see the header of the prune script.
+node scripts/prune-webview-media.mjs
 
 # The dynamic-route templates are what the native shells resolve extension-less URLs onto (see
 # NextExportRouter in ios/, and Capacitor's WebViewLocalServer on Android). If a page in SSG_PAGES

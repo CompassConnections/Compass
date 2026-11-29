@@ -344,14 +344,27 @@ export const PrivateChat = (props: {
     fetchMessages().then(() => clearPendingOpener(channelId))
   }, [pendingOpener?.status, channelId])
 
+  // In a 1-on-1 the box names who you are writing to; a group chat, or someone whose name is not
+  // known, keeps the generic line.
+  const replyToName =
+    isOneOnOne && members.length === 1 && members[0].name
+      ? getFirstName(members[0].name)
+      : undefined
+
   const editor = useTextEditor({
     key: `private-message-${channelId}-${user.id}`,
     size: 'sm',
     uploadFolder: 'messages',
-    placeholder: t('messages.input_placeholder', 'Send a message'),
+    placeholder: replyToName
+      ? t('messages.input_placeholder_reply', 'Reply to {name}', {name: replyToName})
+      : t('messages.input_placeholder', 'Send a message'),
+    // One line while empty, growing with the draft (the composer is `compact`, below).
+    nRowsMin: 1,
     // 16px to match the sent bubble (chat-message.tsx), and because iOS Safari zooms into any
     // focused field under 16px. `sm` is kept for its tighter spacing.
-    className: 'text-body!',
+    // `py-2.5`: one 26px line plus 10px above and below, which with the 1px border makes the
+    // empty composer the 48px of a one-line field.
+    className: 'text-body! py-2.5',
   })
 
   useEffect(() => {
@@ -494,12 +507,18 @@ export const PrivateChat = (props: {
     // off-screen: the header and composer are fixed rows, only the message list scrolls. `--vvo` is
     // added back because this page's document is locked, so the browser reveals the caret by panning
     // the visual viewport — without it the page stops that many px short of the keyboard.
+    // With the profile beside it, the two columns are page structure: one straight hairline between
+    // them (the panel's left edge) instead of a gap and a rounded card. The chat column carries the
+    // spacing on its own side of the line (`PANEL_GAP_REM`, as right padding), and `lg:-mt-2` takes
+    // back the page's 8px top margin so the line runs from the top of the page area to the bottom.
     <div
       ref={layoutRef}
-      className={cn('w-full', showProfilePanel && 'grid gap-4')}
+      className={cn('w-full', showProfilePanel && 'grid lg:-mt-2')}
       style={
         showProfilePanel
-          ? {gridTemplateColumns: `${Math.round(chatColumnPx)}px minmax(0, 1fr)`}
+          ? {
+              gridTemplateColumns: `${Math.round(chatColumnPx + PANEL_GAP_REM * rootFontPx)}px minmax(0, 1fr)`,
+            }
           : undefined
       }
     >
@@ -510,11 +529,23 @@ export const PrivateChat = (props: {
           url={`/messages/${channelId}`}
         />
       )}
-      <Col className="w-full overflow-hidden h-[calc(var(--vvh,100dvh)+var(--vvo,0px)-var(--hloss)-var(--bnv))] lg:h-[calc(100dvh-var(--hloss)-0.5rem)]">
+      <Col
+        className={cn(
+          'w-full overflow-hidden h-[calc(var(--vvh,100dvh)+var(--vvo,0px)-var(--hloss)-var(--bnv))]',
+          showProfilePanel
+            ? // `pr-4` is PANEL_GAP_REM: the room between the chat and the dividing line.
+              'pr-4 lg:h-[calc(100dvh-var(--hloss))]'
+            : 'lg:h-[calc(100dvh-var(--hloss)-0.5rem)]',
+        )}
+      >
         <Row
-          className={
-            'bg-surface border border-line h-14 shrink-0 items-center gap-2 rounded-card px-2'
-          }
+          className={cn(
+            'h-14 shrink-0 items-center gap-2 px-2',
+            // With the profile panel open the header holds only Back and the menu (the avatar and
+            // name are hidden below), and a card around those two read as an empty box. A plain row
+            // then; the card stays wherever it frames who the chat is with.
+            !showProfilePanel && 'bg-surface border border-line rounded-card',
+          )}
         >
           <BackButton className="self-stretch mr-2" />
           {/* With the profile panel open beside the chat, the avatar and name here only repeat it. */}
@@ -750,14 +781,24 @@ export const PrivateChat = (props: {
             chaining to the document and dragging the header/composer with it. */}
           <div
             ref={outerDiv}
-            className="relative h-full overflow-y-auto overscroll-contain"
+            className={cn(
+              'relative h-full overflow-y-auto overscroll-contain',
+              // Beside the profile panel the header is a plain row with no edge of its own, so a
+              // message scrolling up under it was cut off mid-line. Fade the top 1.5rem out instead.
+              // A mask rather than a gradient overlay: it needs no colour, so it holds on either theme.
+              showProfilePanel && 'mask-t-from-[calc(100%-1.5rem)]',
+            )}
             style={{
               transform: isSafari ? 'translate3d(0, 0, 0)' : 'none',
             }}
             data-testid="conversation"
           >
             <div
-              className="relative px-1 pb-4 pt-1 transition-all duration-(--duration-instant)"
+              className={cn(
+                'relative px-1 pb-4 transition-all duration-(--duration-instant)',
+                // As tall as the fade above, so the first message of a conversation rests clear of it.
+                showProfilePanel ? 'pt-6' : 'pt-1',
+              )}
               ref={innerDiv}
               style={{
                 transform: isSafari ? 'translate3d(0, 0, 0)' : 'none',
@@ -902,6 +943,8 @@ export const PrivateChat = (props: {
                   // Same as mobile: enter starts a new paragraph, sending goes through the send button
                   // (or ctrl/cmd+enter), so a multi-paragraph message never gets fired off half-written.
                   submitOnEnter={false}
+                  // One 48px line while empty, image and send on the right; grows with the draft.
+                  compact
                   replyTo={replyToUserInfo}
                   isEditing={!!editingMessage}
                   cancelEditing={cancelEditing}
@@ -915,7 +958,8 @@ export const PrivateChat = (props: {
         <ChatProfilePanel
           member={members[0]}
           loading={otherUsers === undefined}
-          className="lg:h-[calc(100dvh-var(--hloss)-0.5rem)]"
+          // Full height, like the chat column beside it: the page's top margin is taken back above.
+          className="lg:h-[calc(100dvh-var(--hloss))]"
         />
       )}
     </div>
@@ -927,6 +971,9 @@ export const PrivateChat = (props: {
 // beside it, and a ~3rem gutter so their messages stop short of the edge. That is the minimum: the
 // column also grows until sidebar plus chat cover half the window (see chatColumnPx).
 const CHAT_COLUMN_REM = 47
+// Between the chat and the hairline that divides it from the panel: the chat column's right padding
+// (`pr-4`), added to its grid track so the chat content keeps the width above. The panel's own
+// content is inset from the line by its own padding.
 const PANEL_GAP_REM = 1
 const PROFILE_PANEL_MIN_REM = 20
 

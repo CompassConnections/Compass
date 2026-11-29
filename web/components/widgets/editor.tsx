@@ -162,6 +162,12 @@ export function useTextEditor(props: {
   const simple = size === 'sm'
   const minRows = nRowsMin ?? (simple ? 2 : 3)
 
+  // Read through a ref so a placeholder that changes after the editor is built (the chat's "Reply to
+  // {name}", known only once the other member has loaded) still shows: the extension is configured
+  // once, at creation.
+  const placeholderRef = useRef(placeholder)
+  placeholderRef.current = placeholder
+
   const [content, setContent] = usePersistentLocalState<JSONContent | undefined>(
     undefined,
     getEditorLocalStorageKey(key ?? ''),
@@ -231,7 +237,7 @@ export function useTextEditor(props: {
     extensions: [
       ...editorExtensions(simple),
       Placeholder.configure({
-        placeholder,
+        placeholder: () => placeholderRef.current ?? '',
         emptyEditorClass:
           'before:content-[attr(data-placeholder)] before:text-fg-subtle before:float-left before:h-0 cursor-text',
       }),
@@ -247,6 +253,13 @@ export function useTextEditor(props: {
       editorProps: getEditorProps(),
     })
   }, [className])
+
+  useEffect(() => {
+    // An empty transaction, so the placeholder decoration is drawn again with the new text. Not a
+    // change to the draft: nothing is saved and nothing goes into the undo history.
+    if (!editor || editor.isDestroyed) return
+    editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false))
+  }, [placeholder, editor])
 
   const upload = useUploadMutation(editor, props.uploadFolder)
   if (!editor) return null
@@ -380,6 +393,14 @@ export function TextEditor(props: {
    * when the box is too short to scroll), which reads as the page being stuck.
    */
   overscrollContain?: boolean
+  /**
+   * The toolbar (image button, the caller's send button) sits on the right of the text, level with
+   * its last line, instead of in a hairline-separated row under it. With a one-row minimum
+   * (`nRowsMin: 1`) an empty box is then one 48px line, like an input, and it grows only as the
+   * text does. For the chat composer, which should take as little of the conversation's height as
+   * it can; the bio and comment boxes keep the row underneath.
+   */
+  inlineToolbar?: boolean
 }) {
   const {
     editor,
@@ -402,10 +423,49 @@ export function TextEditor(props: {
     // overflow scrolls inside it instead.
     maxHeight = 'max-h-[calc(var(--vvh,100dvh)*0.6)]',
     overscrollContain,
+    inlineToolbar,
   } = props
 
   const toolbarRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+
+  /**
+   * With `inlineToolbar`, whether the draft has outgrown one line. Beside a multi-line draft the
+   * toolbar became a column the whole height of the box, which on a phone took a third of the width
+   * from every line of text; from the second line on it moves under the text instead.
+   *
+   * Sticky until the draft is emptied: the text column widens when the toolbar leaves, so a draft
+   * that wrapped by a word would otherwise fit on one line again and send the toolbar back, over and
+   * over. The one-line state is the empty composer's; a draft only leaves it by growing.
+   */
+  const [wrapped, setWrapped] = useState(false)
+  useEffect(() => {
+    if (!inlineToolbar || !editor) return
+    const check = () => {
+      if (editor.isDestroyed) return
+      if (editor.isEmpty) return setWrapped(false)
+      const dom = editor.view.dom as HTMLElement
+      const style = getComputedStyle(dom)
+      const textHeight =
+        dom.getBoundingClientRect().height -
+        parseFloat(style.paddingTop) -
+        parseFloat(style.paddingBottom)
+      const firstBlock = dom.firstElementChild as HTMLElement | null
+      const lineHeight = firstBlock ? parseFloat(getComputedStyle(firstBlock).lineHeight) : NaN
+      const multiLine =
+        editor.state.doc.childCount > 1 || (!!lineHeight && textHeight > lineHeight * 1.5)
+      if (multiLine) setWrapped(true)
+    }
+    check()
+    editor.on('update', check)
+    const observer = new ResizeObserver(check)
+    if (contentRef.current) observer.observe(contentRef.current)
+    return () => {
+      editor.off('update', check)
+      observer.disconnect()
+    }
+  }, [editor, inlineToolbar])
+  const toolbarBeside = inlineToolbar && !wrapped
 
   /**
    * Keep what the user is looking at on screen while they type: the caret first, inside the editor's
@@ -569,6 +629,10 @@ export function TextEditor(props: {
         fieldBox,
         fieldFocusWithin,
         'w-full overflow-hidden',
+        // Text and toolbar side by side while the draft is one line; once it wraps, the toolbar
+        // goes under the text at the right (see `wrapped`).
+        toolbarBeside && 'flex items-end',
+        inlineToolbar && !toolbarBeside && 'flex flex-col',
         className,
       )}
     >
@@ -576,13 +640,26 @@ export function TextEditor(props: {
       {toolbar === 'minimal' && <FloatingFormatMenu editor={editor} />}
       <div
         ref={contentRef}
-        className={cn('overflow-auto', overscrollContain && 'overscroll-contain', maxHeight)}
+        className={cn(
+          'overflow-auto',
+          toolbarBeside && 'min-w-0 flex-1 self-stretch',
+          overscrollContain && 'overscroll-contain',
+          maxHeight,
+        )}
       >
         <EditorContent editor={editor} onBlur={onBlur} onChange={onChange} />
       </div>
 
-      <div ref={toolbarRef}>
-        <StickyFormatMenu editor={editor} hideEmbed={hideEmbed} full={toolbar === 'full'}>
+      <div
+        ref={toolbarRef}
+        className={cn(inlineToolbar && 'shrink-0', inlineToolbar && !toolbarBeside && 'self-end')}
+      >
+        <StickyFormatMenu
+          editor={editor}
+          hideEmbed={hideEmbed}
+          full={toolbar === 'full'}
+          inline={inlineToolbar}
+        >
           {children}
         </StickyFormatMenu>
       </div>

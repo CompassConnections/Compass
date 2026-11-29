@@ -1,6 +1,7 @@
 import 'web/lib/dayjs'
 
 import dayjs from 'dayjs'
+import {shortenedFromNow} from 'web/lib/util/shortenedFromNow'
 
 export function fromNow(
   time: number | string | Date,
@@ -15,6 +16,26 @@ export function fromNow(
     return t ? t('common.from-now.past_day', defaultPastDay) : defaultPastDay
   }
   return date.fromNow()
+}
+
+/**
+ * A timestamp for a dense list (the inbox): "3h" or "4d" inside a week, then the date as the locale
+ * writes it ("Nov 18", "18 nov."), with the year once it is not this one. Past a week a count of days
+ * or months says less than the date does.
+ */
+export function shortTimestamp(
+  time: number | string | Date,
+  t: any = undefined,
+  locale: string | null = null,
+) {
+  const date = dayjs(time)
+  const now = dayjs()
+  if (Math.abs(now.diff(date, 'day')) < 7) return shortenedFromNow(date.valueOf(), t)
+  return new Intl.DateTimeFormat(locale ?? 'default', {
+    day: 'numeric',
+    month: 'short',
+    ...(date.year() !== now.year() && {year: 'numeric'}),
+  }).format(date.toDate())
 }
 
 const FORMATTER = new Intl.DateTimeFormat('default', {

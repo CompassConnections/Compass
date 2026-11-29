@@ -115,7 +115,9 @@ export function MessageBubble(props: {
           className={cn(
             // ~80 characters of the 16px message text, plus padding. The chat column on
             // /messages/[channelId] is sized from this (CHAT_COLUMN_REM).
-            'rounded-media px-3 py-2 max-w-160',
+            // `rounded-field`, the radius the guidelines give a chat bubble (it was `rounded-media`, the
+            // photo radius, twice as round).
+            'rounded-field px-3 py-2 max-w-160',
             // Touch only: without these the hold also starts the browser's own text selection (and, on
             // iOS, its callout) underneath the menu.
             '[@media(pointer:coarse)]:select-none [@media(pointer:coarse)]:[-webkit-touch-callout:none]',
@@ -128,8 +130,10 @@ export function MessageBubble(props: {
                   // `bg-surface-inverse` also remaps the roles inside it, so links stay readable.
                   // Now `bg-bubble-own`: the same slate and the same remap, in both themes. Dark mode
                   // used `surface-sunken`, a shade off the other person's bubble (1.17:1).
-                  'bg-bubble-own items-end self-end rounded-r-none group-first:rounded-tr-media'
-                : 'bg-surface items-start self-start rounded-l-none group-first:rounded-tl-media',
+                  'bg-bubble-own items-end self-end rounded-r-none group-first:rounded-tr-field'
+                : // Their messages: `surface` on the `page` ground is close to invisible in dark mode,
+                  // so a hairline gives the bubble its edge.
+                  'bg-surface border border-line items-start self-start rounded-l-none group-first:rounded-tl-field',
           )}
           data-testid="conversation-message"
         >

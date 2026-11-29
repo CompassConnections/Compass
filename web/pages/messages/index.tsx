@@ -21,14 +21,15 @@ import {EmailVerificationPrompt} from 'web/components/messaging/email-verificati
 import NewMessageButton from 'web/components/messaging/new-message-button'
 import {MultipleOrSingleAvatars} from 'web/components/multiple-or-single-avatars'
 import {PageBase} from 'web/components/page-base'
-import {RelativeTimestamp} from 'web/components/relative-timestamp'
 import {SafetyLink} from 'web/components/safety-note'
 import {SEO} from 'web/components/SEO'
 import {Avatar} from 'web/components/widgets/avatar'
+import {DateTimeTooltip} from 'web/components/widgets/datetime-tooltip'
 import {screenTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {AdminBadge} from 'web/components/widgets/user-link'
 import {useFirebaseUser} from 'web/hooks/use-firebase-user'
+import {useIsClient} from 'web/hooks/use-is-client'
 import {useLastPrivateMessages} from 'web/hooks/use-last-private-messages'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {
@@ -38,9 +39,10 @@ import {
 import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
 import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
-import {useT} from 'web/lib/locale'
+import {useLocale, useT} from 'web/lib/locale'
 import {DisplayUser, MAX_DISPLAY_USERS} from 'web/lib/supabase/users'
 import {cn} from 'web/lib/util/cn'
+import {shortTimestamp} from 'web/lib/util/time'
 
 export default function MessagesPage() {
   useRedirectIfSignedOut()
@@ -157,7 +159,9 @@ export function MessagesContent(props: {currentUser: User}) {
   // card here, just on the way back out rather than the way in.
 
   return (
-    <>
+    // One reading column, the width of the notifications page. At the full page width a preview ran
+    // to one 200-character line and the time sat a screen away from the name it belongs to.
+    <Col className="mx-auto w-full max-w-3xl">
       <Row className="justify-between items-center mb-4">
         <h1 className={cn(screenTitle)}>{t('messages.title', 'Messages')}</h1>
         {/* Optical nudge: the heading font draws its capitals below the middle of its line box, so
@@ -198,7 +202,7 @@ export function MessagesContent(props: {currentUser: User}) {
           <Input
             value={query}
             placeholder={t('messages.search_placeholder', 'Search by name or username...')}
-            className="w-full max-w-md"
+            className="min-w-0 flex-1 basis-60"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
             searchIcon
             data-testid="messages-search"
@@ -220,7 +224,8 @@ export function MessagesContent(props: {currentUser: User}) {
           )}
         </Row>
       )}
-      <Col className={'w-full overflow-hidden gap-2'} data-testid="messages-table">
+      {/* No `overflow-hidden`: the rows bleed past the column by their own padding (see the row). */}
+      <Col className={'w-full'} data-testid="messages-table">
         {channels && listedRows?.length === 0 && view === 'all' && (
           <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
             <p className="text-fg-subtle text-small mb-1">
@@ -281,7 +286,7 @@ export function MessagesContent(props: {currentUser: User}) {
           </div>
         )}
       </Col>
-    </>
+    </Col>
   )
 }
 
@@ -304,82 +309,123 @@ export const MessageChannelRow = (props: {
   // Compass admin is in this conversation, which is true whether or not they were named first.
   const hasAdmin = !!otherUsers?.some((user) => isAdminUserId(user.id))
   return (
-    <Row
+    // A row between hairlines, and the whole row is the link: the avatar and the padding open the
+    // conversation too, so the area that answers to the pointer is the area that lights up. The
+    // negative margin lets the hover fill run past the text by the row's own padding, which keeps
+    // the avatars on the same left edge as the page title and the search field. The focus ring is
+    // drawn inside the row for the same reason: on a phone the row reaches both screen edges, and a
+    // ring outside it showed as two lines with no sides.
+    <Link
+      href={'/messages/' + channelId}
       className={
-        'items-center gap-3 bg-surface border border-line rounded-card p-3 transition-all hover:border-accent hover:bg-page'
+        'flex items-center gap-3 border-b border-line py-3 -mx-2 px-2 sm:-mx-3 sm:px-3 transition-colors duration-(--duration-fast) hover:bg-surface-sunken focus-visible:-outline-offset-2'
       }
       data-testid="messages-row"
     >
-      {otherUsers && otherUsers.length > 0 ? (
-        <MultipleOrSingleAvatars
-          size="md"
-          spacing={numOthers === 2 ? 0.3 : 0.15}
-          startLeft={numOthers === 2 ? 2.2 : 1.2}
-          avatars={otherUsers}
-          className={numOthers > 1 ? '-ml-2' : ''}
-        />
-      ) : (
-        <Avatar size="md" username="?" noLink />
-      )}
-      <Link className="w-full group" key={channelId} href={'/messages/' + channelId}>
-        <Col className={'gap-1'}>
-          <Row className={'items-center justify-between'}>
-            <span
-              className={
-                'font-medium text-fg text-small group-hover:text-accent-fg transition-colors'
-              }
-              data-testid="messages-username"
-            >
-              {otherUsers && otherUsers.length > 0 ? (
-                <span>
-                  {otherUsers
-                    .map((user) =>
-                      user.name
-                        ? user.name.split(' ')[0].trim()
-                        : t('messages.deleted_user', 'Deleted user'),
-                    )
-                    .slice(0, 2)
-                    .join(', ')}
-                  {otherUsers.length > 2 && (
-                    <>
-                      {` & ${otherUsers.length - 2}`}
-                      {t('messages.more', ' more')}
-                    </>
-                  )}
+      {/* Hidden from screen readers: the name line already says who this is, and inside a link each
+          face's alt text ("… avatar") would be read out as part of the link's name. */}
+      <div className="flex shrink-0" aria-hidden>
+        {otherUsers && otherUsers.length > 0 ? (
+          // A group is the two people the name line names, as two small faces half a face apart: 32px
+          // stepped 16px is 48px, the width of one large avatar, so the stack starts on the same left
+          // edge as a single face and the names of every row line up. Two, not three, and not larger:
+          // the stack paints its last face in front, so a third face covered the two that are named,
+          // and at a tighter step the ones behind showed as slivers. It used to be pulled left with a
+          // negative margin instead, which on a phone put the stack against the edge of the screen.
+          <MultipleOrSingleAvatars
+            size={numOthers > 1 ? 'sm' : 'lg'}
+            spacing={0.3}
+            startLeft={1.3}
+            avatars={otherUsers.slice(0, 2)}
+            noLink
+          />
+        ) : (
+          <Avatar size="lg" username="?" noLink />
+        )}
+      </div>
+      <Col className={'min-w-0 flex-1 gap-0.5'}>
+        <Row className={'items-baseline justify-between gap-3'}>
+          <span
+            className={cn(
+              'min-w-0 truncate text-body text-fg',
+              unseen ? 'font-semibold' : 'font-normal',
+            )}
+            data-testid="messages-username"
+          >
+            {otherUsers && otherUsers.length > 0 ? (
+              <span>
+                {otherUsers
+                  .map((user) =>
+                    user.name
+                      ? user.name.split(' ')[0].trim()
+                      : t('messages.deleted_user', 'Deleted user'),
+                  )
+                  .slice(0, 2)
+                  .join(', ')}
+                {otherUsers.length > 2 && (
+                  <>
+                    {` & ${otherUsers.length - 2}`}
+                    {t('messages.more', ' more')}
+                  </>
+                )}
+              </span>
+            ) : (
+              otherUserIds.length == 0 && (
+                <span className="italic text-fg-subtle">
+                  {t('messages.deleted_user', 'Deleted user')}
                 </span>
-              ) : (
-                otherUserIds.length == 0 && (
-                  <span className="italic text-fg-subtle">
-                    {t('messages.deleted_user', 'Deleted user')}
-                  </span>
-                )
-              )}
-              {hasAdmin && <AdminBadge className="ml-1.5" />}
-            </span>
-            <span className={'text-fg-subtle text-caption'} data-testid="messages-timestamp">
-              {lastMessage && <RelativeTimestamp time={lastMessage.createdTime} />}
-            </span>
-          </Row>
-          <Row className="items-center justify-between gap-1">
+              )
+            )}
+            {hasAdmin && <AdminBadge className="ml-1.5" />}
+          </span>
+          {/* Unread is told three times over, since the dot alone was easy to miss at the far end of
+              the row: the name is heavier, the time is in the text colour, and the dot sits beside
+              the time. `fg-muted`, not `fg-subtle`, for the quiet state: at caption size, and on the
+              sunken hover fill, `fg-subtle` falls under AA. */}
+          <Row className="shrink-0 items-center gap-1.5">
+            {unseen && (
+              <span className="bg-accent size-2 rounded-full">
+                <span className="sr-only">{t('messages.unread', 'Unread')}</span>
+              </span>
+            )}
             <span
-              className={cn(
-                'line-clamp-1 text-small',
-                unseen ? 'text-fg font-medium' : 'text-fg-subtle',
-              )}
+              className={cn('text-caption', unseen ? 'text-fg font-medium' : 'text-fg-muted')}
+              data-testid="messages-timestamp"
             >
-              {lastMessage && (
-                <>
-                  {lastMessage.userId == currentUser.id && (
-                    <span className="text-fg-subtle">{t('messages.you_prefix', 'You: ')}</span>
-                  )}
-                  {parseJsonContentToText(lastMessage.content)}
-                </>
-              )}
+              {lastMessage && <ShortTimestamp time={lastMessage.createdTime} />}
             </span>
-            {unseen && <div className="bg-accent size-2.5 rounded-full shrink-0" />}
           </Row>
-        </Col>
-      </Link>
-    </Row>
+        </Row>
+        <span
+          className={cn(
+            'line-clamp-2 break-words text-small',
+            unseen ? 'text-fg' : 'text-fg-muted',
+          )}
+        >
+          {lastMessage && (
+            <>
+              {lastMessage.userId == currentUser.id && (
+                <span className="text-fg-muted">{t('messages.you_prefix', 'You: ')}</span>
+              )}
+              {parseJsonContentToText(lastMessage.content)}
+            </>
+          )}
+        </span>
+      </Col>
+    </Link>
+  )
+}
+
+/** The time of the last message, short enough to share a line with the name: "3h" or "4d" inside a
+ *  week, then the date. The full date and time stay in the tooltip. */
+function ShortTimestamp(props: {time: number}) {
+  const {time} = props
+  const isClient = useIsClient()
+  const {locale} = useLocale()
+  const t = useT()
+  return (
+    <DateTimeTooltip className="whitespace-nowrap" time={time}>
+      {isClient ? shortTimestamp(time, t, locale) : <></>}
+    </DateTimeTooltip>
   )
 }

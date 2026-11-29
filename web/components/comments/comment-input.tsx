@@ -5,6 +5,7 @@ import {User} from 'common/user'
 import {useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
 import {BiRepost} from 'react-icons/bi'
+import {baseButtonClasses} from 'web/components/buttons/button'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useEvent} from 'web/hooks/use-event'
 import {useUser} from 'web/hooks/use-user'
@@ -136,6 +137,12 @@ export function CommentInputTextArea(props: {
   maxHeight?: string
   /** Passed through to TextEditor — see its own doc comment. */
   overscrollContain?: boolean
+  /**
+   * One line when empty, with the image and send buttons on the right of the text instead of in a
+   * row under it (TextEditor's `inlineToolbar`). Pair with `nRowsMin: 1` on the editor. The chat
+   * composer only.
+   */
+  compact?: boolean
 }) {
   const {
     user,
@@ -152,6 +159,7 @@ export function CommentInputTextArea(props: {
     isDisabled,
     maxHeight,
     overscrollContain,
+    compact,
   } = props
   const t = useT()
 
@@ -226,6 +234,7 @@ export function CommentInputTextArea(props: {
       overscrollContain={overscrollContain}
       className={className}
       hideEmbed
+      inlineToolbar={compact}
     >
       <Row className={''}>
         {user && !isSubmitting && submit && commentTypes.includes('repost') && (
@@ -240,7 +249,13 @@ export function CommentInputTextArea(props: {
           </Tooltip>
         )}
         {isEditing && (
-          <Row className="border-line bg-surface text-fg-muted items-center justify-between gap-2 border-t px-3 py-2 text-small">
+          <Row
+            className={cn(
+              'text-fg-muted items-center justify-between gap-2 text-small',
+              // Inline there is no row of its own to rule off: it is one more control beside send.
+              compact ? 'px-2' : 'border-line bg-surface border-t px-3 py-2',
+            )}
+          >
             {/*<span>Editing message</span>*/}
             <button
               type="button"
@@ -261,16 +276,37 @@ export function CommentInputTextArea(props: {
           commentTypes.includes('comment') && (
             <button
               data-testid="conversation-message-submit"
-              className="text-fg-subtle hover:text-fg-muted active:bg-surface-sunken disabled:text-fg-subtle px-4 transition-colors"
+              aria-label={t('comment.send', 'Send')}
+              className={cn(
+                // A round icon button: quiet while there is nothing to send, the primary fill once
+                // there is, so typing visibly arms it. Before, it was the same grey either way.
+                baseButtonClasses,
+                'shrink-0 p-0',
+                // The 36px control step beside a one-line field; the 28px compact step in the
+                // 36px toolbar row under a comment box.
+                // In the toolbar row, as far in from the right edge as the image button's icon is
+                // from the left, so the filled circle clears the field's rounded corner.
+                compact ? 'size-9' : 'ml-2 mr-3 size-7',
+                isDisabled || !editor || isEmpty
+                  ? 'text-fg-subtle'
+                  : 'bg-primary text-fg-on-primary hover:bg-primary-hover hover:text-fg-on-primary-hover',
+              )}
               disabled={isDisabled || !editor || isEmpty}
               onClick={() => submitWithTrailingLink('comment')}
             >
-              <PaperAirplaneIcon className="m-0 h-6 w-5.5 p-0" />
+              <PaperAirplaneIcon
+                className={compact ? 'size-icon-sm' : 'size-icon-xs'}
+                aria-hidden="true"
+              />
             </button>
           )}
 
         {submit && isSubmitting && (
-          <LoadingIndicator size={'md'} className={'px-4'} spinnerClassName="border-line-strong" />
+          <LoadingIndicator
+            size={'md'}
+            className={compact ? 'px-2' : 'px-4'}
+            spinnerClassName="border-line-strong"
+          />
         )}
       </Row>
     </TextEditor>

@@ -21,9 +21,14 @@ export function StickyFormatMenu(props: {
   hideEmbed?: boolean
   /** also show block-level formatting (headings, lists, quote) — for long-form fields like the bio */
   full?: boolean
+  /**
+   * Drawn beside the text rather than under it (`TextEditor`'s `inlineToolbar`): no hairline or fill
+   * of its own, and as tall as a one-line field so its buttons centre on that line.
+   */
+  inline?: boolean
   children?: React.ReactNode
 }) {
-  const {editor, hideEmbed, full, children} = props
+  const {editor, hideEmbed, full, inline, children} = props
   const upload = editor?.storage.upload.mutation
   const t = useT()
 
@@ -33,10 +38,17 @@ export function StickyFormatMenu(props: {
     // Two rows, so that only the format buttons scroll: `children` (a composer's send button, the
     // bio's Save and Cancel) stay pinned at the right end, and the buttons scroll up to them, never
     // under them.
-    <Row className="text-fg-muted h-9 shrink-0 items-center border-t border-line bg-surface px-1">
+    <Row
+      className={cn(
+        'text-fg-muted shrink-0 items-center px-1',
+        // 46px: with the field's 1px border above and below, the box stays at the 48px of a
+        // one-line field.
+        inline ? 'h-11.5 gap-0.5 pr-1.5' : 'h-9 border-t border-line bg-surface',
+      )}
+    >
       <Row className="scrollbar-hide h-full min-w-0 flex-1 items-center overflow-x-auto">
         {full && <FormatButtons editor={editor} />}
-        <UploadButton key={'upload-button'} upload={upload} />
+        <UploadButton key={'upload-button'} upload={upload} inline={inline} />
         {!hideEmbed && (
           <ToolbarButton
             key={'embed-button'}
@@ -241,8 +253,8 @@ function FormatButtons(props: {editor: Editor | null}) {
 
 const Divider = () => <div className="bg-surface-sunken mx-1 h-5 w-px shrink-0" />
 
-function UploadButton(props: {upload: UploadMutation}) {
-  const {upload} = props
+function UploadButton(props: {upload: UploadMutation; inline?: boolean}) {
+  const {upload, inline} = props
   const t = useT()
 
   return (
@@ -253,7 +265,12 @@ function UploadButton(props: {upload: UploadMutation}) {
     >
       <FileUploadButton
         onFiles={(files) => upload?.mutate(files)}
-        className="hover:text-fg-muted disabled:text-fg-subtle active:text-fg text-fg-subtle relative flex rounded-detail px-3 py-1 pl-4 transition-colors"
+        className={cn(
+          'hover:text-fg-muted disabled:text-fg-subtle active:text-fg text-fg-subtle relative flex rounded-detail py-1 transition-colors',
+          // Beside the send button there is no row edge to keep clear of, so the even padding of a
+          // toolbar button.
+          inline ? 'px-2' : 'px-3 pl-4',
+        )}
       >
         <Row className={'items-center justify-start gap-2'}>
           <PhotoIcon className="size-icon" aria-hidden="true" />

@@ -95,13 +95,15 @@ export function ChatProfilePanel(props: {
 // Scrolls on its own so reading the profile never moves the conversation beside it.
 // Its profile top bar slides away while scrolling down, as it does on the profile page, so the bar
 // doesn't sit over the top of the Details rail.
+// Page structure, not a card: a straight hairline on its left divides it from the chat, the whole
+// height of the page area, and nothing rounds it (docs/ui-guidelines.md, radius roles).
 function PanelShell(props: {className?: string; children: ReactNode}) {
   const ref = useRef<HTMLDivElement>(null)
   useHideOnScrollWithin(ref)
   return (
     <div
       ref={ref}
-      className={cn('min-w-0 overflow-y-auto rounded-card border border-line', props.className)}
+      className={cn('min-w-0 overflow-y-auto border-l border-line', props.className)}
       data-testid="chat-profile-panel"
     >
       {props.children}

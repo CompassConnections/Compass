@@ -81,8 +81,16 @@ export interface ShowcaseProfile {
   work: string[]
   /** Keys must be values of `SITE_ORDER` in `common/socials.ts`. */
   links: Record<string, string>
-  /** How many portraits to expect at `/images/showcase/<slug>-<n>.jpg`. */
+  /** How many portraits to expect at `/images/<photoDir>/<photoSlug>-<n>.jpg`. */
   photoCount: number
+  /**
+   * Where the portraits are, under `web/public/images`. `showcase` unless set: the people of the home
+   * page's animation keep theirs in `home`, under their first name (`nora-1.jpg`), and a persona made
+   * from one of them wears the same files, so that face has the one biography everywhere.
+   */
+  photoDir?: 'showcase' | 'home'
+  /** The file prefix, when it is not the slug. */
+  photoSlug?: string
 }
 
 /**
@@ -112,6 +120,11 @@ export const SHOWCASE_VIEWER: ShowcaseProfile = {
   bio: [
     'I translate technical documentation between French, English and Spanish, which is a stranger job than it sounds: most of the work is deciding what the original author actually meant.',
     'I climb and ski depending on the season, and I read more than is reasonable. Currently working through a stack of translated Japanese fiction and losing.',
+    // Long enough, with the paragraph below, to write to someone: a member needs a bio of
+    // `MIN_BIO_CHARS_TO_MESSAGE` characters (500) before the composer opens, and at 407 the viewer
+    // got the "Finish your profile" notice in place of the message field, in captures and in checks
+    // of the composer. `seedShowcaseViewer` warns if an edit takes it back under.
+    'What I value in people is curiosity that survives a disagreement: I would rather be told I am wrong, with reasons, than be agreed with politely. I am slow to reply during deadline weeks and quick the rest of the time.',
     'Here for friendship and collaboration mainly. Happy to be surprised.',
   ],
   keywords: ['translation', 'climbing', 'literature'],

@@ -1,4 +1,5 @@
 import {createHash} from 'crypto'
+import {parseJsonContentToText} from 'common/util/parse'
 import {recomputeAllCompatibilityScores} from 'shared/compatibility/compute-scores'
 import {encryptMessage} from 'shared/encryption'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
@@ -10,7 +11,8 @@ import {SHOWCASE_PROFILES, SHOWCASE_VIEWER, ShowcaseProfile} from './showcase-pr
 /**
  * Seeds what the showcase personas have *done*, so a seeded database looks like a product in use
  * rather than a list of profiles: answered compatibility prompts, conversations, proposals with votes
- * and arguments, endorsements, starred profiles, events, referrals, testimonials and a saved search.
+ * and arguments, endorsements, starred profiles, events, referrals, testimonials, blog posts and a
+ * saved search.
  *
  * Everything hangs off the personas in `showcase-profiles.ts`. The signed-in view is written around
  * the viewer account (`SHOWCASE_VIEWER`, Alex Morel), which is the one persona with a login: it has an
@@ -1014,6 +1016,148 @@ async function seedTestimonials(pg: SupabaseDirectClient) {
   console.log(`[content] ${TESTIMONIALS.length + 1} testimonials`)
 }
 
+// ─── Blog ─────────────────────────────────────────────────────────────────────
+
+/** A blog body: a line starting with `## ` becomes a heading, every other line a paragraph. */
+function article(...blocks: string[]) {
+  return {
+    type: 'doc',
+    content: blocks.map((block) =>
+      block.startsWith('## ')
+        ? {type: 'heading', attrs: {level: 2}, content: [{type: 'text', text: block.slice(3)}]}
+        : {type: 'paragraph', content: [{type: 'text', text: block}]},
+    ),
+  }
+}
+
+/**
+ * Posts for /blog and /admin/blog. Three published, so the list has a page to it and a newest post,
+ * plus one draft and one taken down, so the admin page shows every status.
+ *
+ * `author_id` is null on all of them: no seeded persona is an admin, and a post by a member would be
+ * wrong. A null author renders under the site name, which is what an editorial post is anyway.
+ * Published posts get a `notified_time`, as though the broadcast had gone out, so nobody re-sends one
+ * from the admin page against a seeded database.
+ */
+const BLOG_POSTS: {
+  slug: string
+  title: string
+  excerpt: string
+  status: 'draft' | 'published' | 'archived'
+  /** Days before the seed; for a draft, when it was last edited. */
+  daysAgo: number
+  blocks: string[]
+}[] = [
+  {
+    slug: 'why-there-is-no-swiping',
+    title: 'Why there is no swiping on Compass',
+    excerpt:
+      'A swipe asks you to judge a person in a second, from a photo. We built the opposite: you search for what matters to you, read, and choose.',
+    status: 'published',
+    daysAgo: 64,
+    blocks: [
+      'Most apps for meeting people are built around one gesture: a face appears, and you decide in under a second whether it stays. That gesture is very good at keeping people on an app. It is not good at helping them find someone they will still be talking to in a year.',
+      '## Search instead of a stack',
+      'On Compass there is no stack of cards and no algorithm deciding who you see next. You search the whole membership with the filters that matter to you: values, interests, where someone lives, whether they want children, what they are looking for. The results are the same for anyone who runs the same search.',
+      '## Reading takes longer, and that is the point',
+      'Profiles are written to be read. A good one takes a few minutes, and by the end you know whether you have something to say to that person. That is a better basis for a first message than a photo, and it is the reason first messages here have to be about the person you are writing to.',
+      'If you want to see how this works in practice, open the search page, set two or three filters you actually care about, and read the first profile that comes up all the way through.',
+    ],
+  },
+  {
+    slug: 'how-the-compatibility-score-works',
+    title: 'How the compatibility score works',
+    excerpt:
+      'Dealbreakers first, then a weighted mix of your answers and your profiles. Every part of it is written down, and you can see how any score was reached.',
+    status: 'published',
+    daysAgo: 31,
+    blocks: [
+      'Every pair of members on Compass has a compatibility score. We would rather you understood it than trusted it, so here is what goes into it.',
+      '## Dealbreakers come first',
+      'Some differences are not a matter of degree. If one of you wants children and the other is certain they do not, no amount of shared taste in books makes up for it. Those fields act as a gate: a pair that fails one does not get a high score, whatever else they share.',
+      '## Then the factors',
+      'Past the gate, the score combines several factors: your answers to the compatibility prompts, and the parts of your profiles that bear on a long-term connection, such as distance, languages, and how you each want to live. The prompts carry the most weight, because they are where you say the most about yourself.',
+      '## Nothing is hidden',
+      'The full method, with every weight, is on the compatibility score page. On any profile you can see which answers you share and where you differ. A score is a starting point for reading a profile, not a replacement for it.',
+    ],
+  },
+  {
+    slug: 'writing-a-first-message-worth-answering',
+    title: 'Writing a first message worth answering',
+    excerpt:
+      'The messages that get replies are about the person receiving them. A few things we have learned from watching which openers start conversations.',
+    status: 'published',
+    daysAgo: 9,
+    blocks: [
+      'The single best predictor of whether a first message gets an answer is whether it could only have been sent to that one person. "Hey, how are you?" could go to anyone, and it reads that way.',
+      '## Start from something they wrote',
+      'Pick one thing in their profile that you have a real reaction to: a book they love, a question they answered differently from you, a place they mention. Say what it made you think. A specific disagreement is often a better opener than a vague compliment.',
+      '## Ask one real question',
+      'One question they would enjoy answering beats three they could answer in a word. If you ask about something they care about, they will usually tell you more than you asked.',
+      '## Leave the photos out of it',
+      'Comments on how someone looks are the thing members report most. They also say nothing about why you, specifically, want to talk to this person. Compass checks first messages for this, and for openers pasted to many people at once.',
+      'Writing like this takes longer. It also means you send fewer messages and most of them are answered, which is a better trade than it sounds.',
+    ],
+  },
+  {
+    slug: 'introducing-spaces',
+    title: 'Introducing spaces',
+    excerpt:
+      'Some members want to meet people who share one commitment above all. Spaces are a way to find each other without leaving the rest of Compass.',
+    status: 'draft',
+    daysAgo: 2,
+    blocks: [
+      'Draft. Copy to come from docs/spaces-and-home-roadmap.md once the Vegan and Impact spaces are live.',
+      '## What a space is',
+      'A space is a part of Compass for members who share one commitment: the first two are for vegans and for people working on high-impact causes. Joining one is a choice you make on your profile, and you can leave at any time.',
+    ],
+  },
+  {
+    slug: 'what-we-changed-in-october',
+    title: 'What we changed in October',
+    excerpt: 'A round-up of the month: search alerts, faster profile pages, and a pause option.',
+    status: 'archived',
+    daysAgo: 45,
+    blocks: [
+      'Taken down after publication: superseded by the release notes, and kept so the slug stays claimed.',
+      'This month we added search alerts, so a saved search can tell you when someone new matches it, made profile pages load faster, and added a way to pause your profile while you are away.',
+    ],
+  },
+]
+
+async function seedBlogPosts(pg: SupabaseDirectClient) {
+  const existing = await pg.one<{count: number}>(`select count(*)::int as count from blog_posts`)
+  if (existing.count > 0) {
+    console.log('[content] blog posts already present, skipping')
+    return
+  }
+  for (const post of BLOG_POSTS) {
+    const content = article(...post.blocks)
+    // As `create-blog-post` stores it: the flattened text is what the reading time is computed from.
+    const contentText = parseJsonContentToText(content)
+    const time = ago(post.daysAgo)
+    const published = post.status === 'draft' ? null : time
+    await pg.none(
+      `insert into blog_posts
+         (slug, title, excerpt, content, content_text, status, author_id, published_time,
+          notified_time, created_time, updated_time)
+       values ($1, $2, $3, $4, $5, $6, null, $7, $7, $8, $9)`,
+      [
+        post.slug,
+        post.title,
+        post.excerpt,
+        content,
+        contentText,
+        post.status,
+        published,
+        ago(post.daysAgo + 3),
+        post.status === 'archived' ? ago(post.daysAgo - 10) : time,
+      ],
+    )
+  }
+  console.log(`[content] ${BLOG_POSTS.length} blog posts`)
+}
+
 // ─── Entry point ──────────────────────────────────────────────────────────────
 
 /**
@@ -1042,6 +1186,7 @@ export async function seedShowcaseContent() {
     ['events', seedEvents],
     ['referrals', seedReferrals],
     ['testimonials', seedTestimonials],
+    ['blog posts', seedBlogPosts],
   ]
   for (const [name, run] of sections) {
     try {

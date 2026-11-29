@@ -1,5 +1,6 @@
 import {createSomeNotifications} from 'shared/create-notification'
 
+import {seedCommunity} from './seed-community'
 import {seedShowcaseContent} from './seed-content'
 import {seedShowcaseUsers} from './seed-showcase'
 import {
@@ -18,8 +19,14 @@ import {
  * well, with lorem-ipsum bios and the default avatar; they made every screen look like a test
  * fixture, and the tests that need a throwaway member create their own through `seedUser()`.
  *
+ * Around them is a background membership (`seed-community.ts`): members with the facts a profile
+ * form asks for and nothing written, as thin profiles are in production. They are there for the
+ * numbers and the spaces, and stay out of the profile grid, which leaves out a profile with no bio
+ * and no headline.
+ *
  * The activity is in `seed-content.ts`: real compatibility prompts and everyone's answers,
- * conversations, proposals with votes and arguments, endorsements, events and testimonials.
+ * conversations, proposals with votes and arguments, endorsements, events, testimonials and blog
+ * posts.
  *
  * Used for both the local test stack (`yarn test:db:seed`) and the remote dev database
  * (`./scripts/dev_db_seed.sh`). The difference between them is Firebase: locally there is an Auth
@@ -49,6 +56,11 @@ async function seedNotifications() {
   // Prompts, answers, conversations, proposals and the rest. Before the test user below, so that
   // user is created into a database that already has prompts, as a real sign-up would be.
   await seedShowcaseContent()
+
+  // What the home page, the space pages and the about page read: enough members for their numbers
+  // to clear the floors below which they are hidden, the two spaces with members in each, and the
+  // members who consent to a spotlight. After the content, which it leaves alone.
+  await seedCommunity()
 
   // Used in some tests that require interaction with a permanent user. It signs in through the Auth
   // emulator, so without one there is nothing to create: against the remote dev database this would

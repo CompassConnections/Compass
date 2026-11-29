@@ -7,7 +7,7 @@
  * Identity consistency across a persona's photos comes from generating shot 1 from text, then passing that
  * image back as a reference for shots 2..N. Text alone drifts — same description, different face.
  *
- * Usage (needs GEMINI_API_KEY in the repo-root .env):
+ * Usage (needs GEMINI_API_KEY in the repo-root .env.local or .env):
  *
  *   npx tsx scripts/generate-showcase-portraits.ts                # all missing portraits
  *   npx tsx scripts/generate-showcase-portraits.ts --only priyaraman
@@ -15,6 +15,7 @@
  *   npx tsx scripts/generate-showcase-portraits.ts --dry-run      # print prompts, call nothing
  */
 
+import {VEGAN_PERSONAS} from '../tests/e2e/utils/space-personas'
 import {execFileSync} from 'child_process'
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'fs'
 import {join} from 'path'
@@ -26,10 +27,55 @@ import {
 } from '../tests/e2e/utils/showcase-profiles'
 
 /** The viewer account needs a face too — it shows up as the nav avatar in every signed-in capture. */
-const ALL_PROFILES = [...SHOWCASE_PROFILES, SHOWCASE_VIEWER]
+/**
+ * The made-up people of the home page's example ("How it goes", docs/ui-redesign-plan.md, phase 6):
+ * Nora, whom Sam writes to, and the two other women on the result cards. They are not showcase
+ * personas and are not seeded anywhere: only their portraits are needed, in the same style, as new
+ * faces, so a face never appears in two places with two biographies. Sam has no portrait.
+ *
+ * Unlike the showcase set these are served to visitors: they are written to `web/public/images/home/`
+ * and have to be uploaded where the build fetches them (web/scripts/fetch-media.mjs), then switched
+ * on with STORY_PORTRAITS_READY in web/components/home/how-it-goes-story.ts.
+ */
+const HOME_STORY_PEOPLE = [
+  {
+    slug: 'nora',
+    occupation_title: 'nurse',
+    city: 'Bristol',
+    country: 'United Kingdom',
+    age: 31,
+    photoCount: 3,
+  },
+  {
+    slug: 'ines',
+    occupation_title: 'research assistant at an NGO that brings clean water to sub-Saharan Africa',
+    city: 'Bath',
+    country: 'United Kingdom',
+    age: 29,
+    photoCount: 1,
+  },
+  {
+    slug: 'maud',
+    occupation_title: 'animal advocacy campaigner',
+    city: 'Cardiff',
+    country: 'United Kingdom',
+    age: 34,
+    photoCount: 1,
+  },
+] as unknown as ShowcaseProfile[]
+const HOME_STORY_SLUGS = new Set(HOME_STORY_PEOPLE.map((p) => p.slug))
+
+const ALL_PROFILES = [
+  ...SHOWCASE_PROFILES,
+  SHOWCASE_VIEWER,
+  // The members of the Vegan space (tests/e2e/utils/space-personas.ts), seeded like the others.
+  ...VEGAN_PERSONAS,
+  ...HOME_STORY_PEOPLE,
+]
 
 const REPO_ROOT = join(__dirname, '..')
 const OUT_DIR = join(REPO_ROOT, 'web/public/images/showcase')
+const HOME_OUT_DIR = join(REPO_ROOT, 'web/public/images/home')
 const MODEL = 'gemini-3-pro-image'
 const API = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`
 
@@ -54,11 +100,111 @@ const STYLE =
 interface PortraitSpec {
   /** Stable physical description — repeated in every shot so the reference has something to lock onto. */
   appearance: string
-  /** One scene per photo. Length must equal the persona's `photoCount`. */
-  scenes: string[]
+  /**
+   * One scene per photo. Length must equal the persona's `photoCount`. A scene given as an object
+   * replaces the default framing line (face large and in focus), for shots meant to be wide, side-on
+   * or not looking at the camera.
+   */
+  scenes: (string | {scene: string; framing: string})[]
+  /** Replaces STYLE for this persona, when the shared look comes out too polished. */
+  style?: string
 }
 
+/**
+ * A rougher register than STYLE: phone snapshots with the faults real photos have. STYLE's 50mm,
+ * shallow-focus look reads as AI-generated once it sits next to real members' photos.
+ */
+const SNAPSHOT_STYLE =
+  'An ordinary smartphone photo taken by a friend, not by a photographer. Everything mostly in focus, ' +
+  'no creamy background blur, no cinematic colour grading, flat slightly washed-out colours, a little ' +
+  'digital noise, slightly overexposed sky or highlights, a horizon that is not quite level, the subject ' +
+  'not centred. Real, imperfect person: uneven skin tone, a few spots and fine lines, an asymmetric ' +
+  'face, flyaway hairs, slightly crooked teeth, clothes creased and worn. Unremarkable, believable, the ' +
+  'kind of photo someone picks for a profile because they like it, not because it is beautiful. ' +
+  'Full-bleed digital photograph filling the entire frame: no white border, no film frame, no date ' +
+  'stamp, no timestamp, no watermark, no text or lettering anywhere in the image.'
+
 const PORTRAITS: Record<string, PortraitSpec> = {
+  hannekevos: {
+    appearance:
+      '34-year-old Dutch woman, fair skin, straight sandy-blond hair in a low ponytail, ' +
+      'tall and strong-shouldered, sun-lined face, steady unsmiling warmth',
+    scenes: [
+      'in a barn at an animal sanctuary near Utrecht, crouched beside an old goat with a hand on its neck, rubber boots, looking at the animal not the camera',
+    ],
+  },
+  leilanazari: {
+    appearance:
+      '28-year-old Iranian-British woman, light olive skin, long dark wavy hair, thick brows, ' +
+      'quick sceptical half-smile',
+    scenes: [
+      'at an indoor climbing wall in Edinburgh, chalk on her hands, sitting on a crash mat between climbs, laughing at someone off camera',
+    ],
+  },
+  beatrizlima: {
+    appearance:
+      '41-year-old Brazilian-Portuguese woman, warm brown skin, dark curly hair tied up in a scarf, ' +
+      'strong forearms, broad easy smile, a few grey hairs',
+    scenes: [
+      'in the tiny open kitchen of a twelve-seat restaurant in Porto, plating a dish at the pass, apron on, glancing up mid-task',
+    ],
+  },
+  noorjansen: {
+    appearance:
+      '30-year-old Dutch non-binary person, pale skin, short cropped dark hair, round face, ' +
+      'small silver earring, tired kind eyes',
+    scenes: [
+      'on a cold beach on the Belgian coast at dawn, wrapped in a towel robe after a swim, wet hair, holding a thermos',
+    ],
+  },
+  nora: {
+    appearance:
+      '31-year-old French woman, light olive skin, shoulder-length dark brown hair usually tied back, ' +
+      'no make-up, direct calm gaze, the look of someone who works shifts and runs on weekends',
+    scenes: [
+      'outdoors in a park or forest edge near Bristol on a mild afternoon, trees and leaves filling the background, smiling at the camera with a genuine, slightly lopsided smile, a plain jumper',
+      {
+        scene:
+          'running on a dirt path through trees on the hills above Bristol on a grey Sunday morning, in old running clothes, mid-stride, hair coming loose',
+        framing:
+          'WIDE SHOT taken by someone standing about fifteen metres away at the side of the path. Her whole body is in frame, head to shoes, and she takes up only about a third of the image height, with plenty of path and trees around her. She runs across the frame, seen from the side, looking ahead along the path, never at the camera. Not a close-up, not a medium shot.',
+      },
+      // She was on a hospital ward in Bristol, smiling at the camera among colleagues, until
+      // 2026-11-29: the picture is now of the clinic in Burkina Faso her profile speaks of on the
+      // Impact page. The file in use is NOT what this prompt gives on its own. It was made by hand
+      // from this scene: an edit pass with the same model took a painted sign off the wall, toned
+      // down the red stains, left one person on the bench, put thin clouds in the sky and cleared
+      // dark specks from her face, and ImageMagick then lowered the oranges and the contrast and
+      // added grain. A `--force` run overwrites it with a raw take that needs all of that again.
+      {
+        scene:
+          'standing in the doorway of a small rural health clinic (CSPS) in Burkina Faso, in creased, dusty light blue scrubs and a lanyard, writing on a clipboard held at waist height. Dull, grubby cream concrete walls with a faint band of red dust along the bottom, bare of any sign or lettering, a plain metal door and closed metal shutters, a corrugated metal roof, red laterite dirt ground, an old bicycle leaning against the wall, one person waiting alone on a bench further along, looking down. Harsh overhead midday sun with short hard-edged shadows, a pale sky with a few thin washed-out clouds',
+        framing:
+          'Taken by a colleague from about eight metres away, the camera tilted a few degrees and the building seen at an angle with part of the roof cut off. Her whole body is in frame, head to shoes, and she takes up about half of the image height, with the building around her. She looks down at the clipboard, never at the camera. Not a close-up, not a medium shot.',
+      },
+    ],
+    style: SNAPSHOT_STYLE,
+  },
+  ines: {
+    appearance:
+      '29-year-old French woman of Algerian descent, medium-brown skin, dark curly hair to her jaw, ' +
+      'round wire glasses, dry amused expression',
+    scenes: [
+      // She was a maths teacher in a Grenoble classroom until the story moved to the UK and her
+      // headline became her work for a clean water NGO. Her picture has to be made again for this.
+      'at a shared desk in a small charity office in Bath, a laptop open in front of her, a large map of Africa with coloured pins on the wall behind her, a mug in her hand, looking up from her work',
+    ],
+  },
+  maud: {
+    appearance:
+      '34-year-old Swiss woman, fair freckled skin, long auburn hair in a loose braid, ' +
+      'weathered hands, open unhurried face',
+    scenes: [
+      // She kept a seed library in Geneva until the story moved to the UK and her headline became
+      // animal advocacy. Her picture has to be made again for this.
+      'in a field at an animal sanctuary on a hillside outside Cardiff, crouching beside two rescued sheep, in a worn waterproof jacket, looking up at the camera',
+    ],
+  },
   mayaokonkwo: {
     appearance:
       '31-year-old Nigerian-British woman, medium-dark skin, long box braids often tied back, ' +
@@ -188,10 +334,17 @@ const PORTRAITS: Record<string, PortraitSpec> = {
 // ─── API ──────────────────────────────────────────────────────────────────────
 
 function loadApiKey() {
-  const env = readFileSync(join(REPO_ROOT, '.env'), 'utf8')
-  const key = env.match(/^GEMINI_API_KEY=(.+)$/m)?.[1]?.trim()
-  if (!key) throw new Error('GEMINI_API_KEY not found in .env')
-  return key
+  // .env.local first: that is where machine-only keys like this one usually live.
+  for (const file of ['.env.local', '.env']) {
+    const path = join(REPO_ROOT, file)
+    if (!existsSync(path)) continue
+    const key = readFileSync(path, 'utf8')
+      .match(/^GEMINI_API_KEY=(.+)$/m)?.[1]
+      ?.trim()
+      .replace(/^["']|["']$/g, '')
+    if (key) return key
+  }
+  throw new Error('GEMINI_API_KEY not found in .env.local or .env')
 }
 
 /** Returns raw JPEG bytes. `reference` locks the face for shots after the first. */
@@ -237,25 +390,32 @@ function compress(path: string) {
 const FRAMING =
   'Waist-up medium shot. The person is unmistakably the subject and their face is large and clearly visible, sharply in focus.'
 
-function firstShotPrompt(profile: ShowcaseProfile, spec: PortraitSpec, scene: string) {
+type Scene = PortraitSpec['scenes'][number]
+const sceneText = (s: Scene) => (typeof s === 'string' ? s : s.scene)
+const sceneFraming = (s: Scene, fallback: string) => (typeof s === 'string' ? fallback : s.framing)
+
+function firstShotPrompt(profile: ShowcaseProfile, spec: PortraitSpec, scene: Scene) {
   return [
     `Photograph of a ${spec.appearance}.`,
     `She/he/they work as a ${profile.occupation_title} and live in ${profile.city}, ${profile.country}.`,
-    `Scene: ${scene}.`,
-    FRAMING,
+    `Scene: ${sceneText(scene)}.`,
+    sceneFraming(scene, FRAMING),
     `They look their stated age of ${profile.age}, not older.`,
-    STYLE,
+    spec.style ?? STYLE,
   ].join(' ')
 }
 
-function followUpPrompt(spec: PortraitSpec, scene: string) {
+function followUpPrompt(spec: PortraitSpec, scene: Scene) {
   return [
     'Generate a new photograph of the exact same person shown in the reference image —',
     'same face, same bone structure, same hair, same age. Keep the identity strictly consistent.',
     `The person is a ${spec.appearance}.`,
-    `New scene, different day, different clothes: ${scene}.`,
-    'The person remains the clear subject of the frame, face visible and in focus.',
-    STYLE,
+    `New scene, different day, different clothes: ${sceneText(scene)}.`,
+    sceneFraming(
+      scene,
+      'The person remains the clear subject of the frame, face visible and in focus.',
+    ),
+    spec.style ?? STYLE,
   ].join(' ')
 }
 
@@ -274,6 +434,7 @@ async function main() {
 
   const apiKey = dryRun ? '' : loadApiKey()
   mkdirSync(OUT_DIR, {recursive: true})
+  mkdirSync(HOME_OUT_DIR, {recursive: true})
 
   for (const profile of targets) {
     const spec = PORTRAITS[profile.slug]
@@ -288,7 +449,8 @@ async function main() {
     let reference: Buffer | undefined
 
     for (let i = 0; i < spec.scenes.length; i++) {
-      const path = join(OUT_DIR, `${profile.slug}-${i + 1}.jpg`)
+      const outDir = HOME_STORY_SLUGS.has(profile.slug) ? HOME_OUT_DIR : OUT_DIR
+      const path = join(outDir, `${profile.slug}-${i + 1}.jpg`)
       const scene = spec.scenes[i]
       const prompt = i === 0 ? firstShotPrompt(profile, spec, scene) : followUpPrompt(spec, scene)
 

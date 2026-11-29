@@ -4,6 +4,7 @@ import {PrivateUser} from 'common/user'
 import {getDefaultNotificationPreferences} from 'common/user-notification-preferences'
 import {randomString} from 'common/util/random'
 import {isProd} from 'common/envs/is-prod'
+import {MIN_BIO_CHARS_TO_MESSAGE} from 'common/moderation/first-message'
 import {createHash} from 'crypto'
 import * as admin from 'firebase-admin'
 import {existsSync} from 'fs'
@@ -57,8 +58,7 @@ const EMULATOR_PROJECT_URL =
 const DEV_FIREBASE_PROJECT_ID = 'compass-57c3c'
 
 /** Portraits live in the web app's public dir so dev captures can load them same-origin. */
-const PHOTO_PUBLIC_DIR = join(__dirname, '../../../web/public/images/showcase')
-const PHOTO_URL_PREFIX = '/images/showcase'
+const PHOTO_PUBLIC_ROOT = join(__dirname, '../../../web/public/images')
 const DEFAULT_AVATAR = '/images/default-avatar.png'
 
 /**
@@ -70,14 +70,15 @@ const DEFAULT_AVATAR = '/images/default-avatar.png'
  * shows up twice. (The photo editor wraps the same call in `uniq`, which masks it while editing.)
  */
 function resolvePhotos(profile: ShowcaseProfile) {
+  const dir = profile.photoDir ?? 'showcase'
   const urls: string[] = []
   for (let i = 1; i <= profile.photoCount; i++) {
-    const file = `${profile.slug}-${i}.jpg`
-    if (existsSync(join(PHOTO_PUBLIC_DIR, file))) urls.push(`${PHOTO_URL_PREFIX}/${file}`)
+    const file = `${profile.photoSlug ?? profile.slug}-${i}.jpg`
+    if (existsSync(join(PHOTO_PUBLIC_ROOT, dir, file))) urls.push(`/images/${dir}/${file}`)
   }
   if (urls.length === 0) {
     console.warn(
-      `[showcase] no portraits found for ${profile.slug} in web/public/images/showcase: ` +
+      `[showcase] no portraits found for ${profile.slug} in web/public/images/${dir}: ` +
         `falling back to the default avatar. See docs/marketing-visuals.md (W0b).`,
     )
     return {photo_urls: [], pinned_url: DEFAULT_AVATAR}
@@ -197,7 +198,7 @@ async function refreshShowcaseProfile(
   }
 }
 
-async function seedShowcaseProfile(profile: ShowcaseProfile, userId: string) {
+export async function seedShowcaseProfile(profile: ShowcaseProfile, userId: string) {
   const pg = createSupabaseDirectClient()
   const {photo_urls, pinned_url} = resolvePhotos(profile)
   const bio = toBioDoc(profile.bio)
@@ -383,6 +384,16 @@ export async function seedShowcaseUsers() {
  */
 export async function seedShowcaseViewer() {
   const uid = showcaseUserId(SHOWCASE_VIEWER.slug)
+
+  // The viewer is the account captures and checks sign in as, and it has to be able to write to
+  // someone: under the minimum the composer shows the "Finish your profile" notice instead.
+  const bioChars = SHOWCASE_VIEWER.bio.join('\n\n').length
+  if (bioChars < MIN_BIO_CHARS_TO_MESSAGE) {
+    console.warn(
+      `[showcase] the viewer's bio is ${bioChars} characters, under the ${MIN_BIO_CHARS_TO_MESSAGE} ` +
+        `a member needs to write to anyone: lengthen SHOWCASE_VIEWER.bio in showcase-profiles.ts.`,
+    )
+  }
 
   // The login. Against a local stack that is the Auth emulator; against the remote dev database
   // there is no emulator, so the account is created in the dev Firebase project instead. Either way

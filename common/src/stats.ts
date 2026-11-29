@@ -1,4 +1,7 @@
 /** One row of the country breakdown. `country` is the display name stored on `profiles.country`. */
+import {type ImpactPath} from 'common/spaces'
+import {type Row} from 'common/supabase/utils'
+
 export type CountryCount = {
   country: string
   count: number
@@ -53,7 +56,7 @@ export type GroupShare = {count: number; base: number}
  * yet, which would pull the figure down for no reason; older ones because the figure should describe
  * Compass as it is now. Shared so the query and any copy that names the window cannot drift apart.
  */
-export const REPLY_RATE_MIN_AGE_DAYS = 14
+export const REPLY_RATE_MIN_AGE_DAYS = 7
 export const REPLY_RATE_MAX_AGE_DAYS = 90
 
 /** Conversations in the reply-rate window (`base`), and those in which the person written to answered. */
@@ -75,15 +78,83 @@ export type Distribution = {
   items: DistributionItem[]
 }
 
+/**
+ * The profile columns a member fills in their own words, besides the bio: the headline and the free
+ * line that goes with a choice ("in your own words" under religion, politics, gender, orientation,
+ * neurotype, diet, the reason for living for impact), plus the two notes that are text only
+ * (accessibility, online communities). Together with the bio, and with what a member writes under
+ * their answers to compatibility prompts (`compatibility_answers.explanation`, a table of its own,
+ * added in the query: `freeTextCharsSql` in `backend/api/src/stats.ts`), they are what "words per
+ * profile" counts on the home page.
+ *
+ * Not here, on purpose: what a member picks from a list, and the short labels they type that are
+ * names more than words of their own (job title, company, university, city). A free-text column
+ * added to `profiles` goes in this list too, or it is written and not counted.
+ */
+export const FREE_TEXT_PROFILE_FIELDS = [
+  'headline',
+  'religious_beliefs',
+  'political_details',
+  'gender_details',
+  'orientation_details',
+  'neurotype_details',
+  'diet_details',
+  'impact_details',
+  'accessibility_notes',
+  'online_communities',
+  // Checked against the table's columns, so a renamed or dropped one fails the build, not the query.
+] as const satisfies readonly (keyof Row<'profiles'>)[]
+
+/**
+ * Characters per word, for turning a length in characters into a number of words.
+ *
+ * What a member writes is measured in characters (`profiles.bio_length`, the length of each of
+ * `FREE_TEXT_PROFILE_FIELDS`, and the length of what they wrote under their prompt answers), and
+ * "words" is what a visitor can picture. English prose runs at five to six characters a word
+ * with its space (the home page's own example profile is at 5.0), German nearer seven. Six is on
+ * the high side for English, so the figure errs towards fewer words than were written, never more.
+ */
+export const FREE_TEXT_CHARS_PER_WORD = 6
+
+/**
+ * The average number of words a member wrote, from the average number of characters. To the
+ * nearest ten: it is an estimate, and "187 words" would claim a precision it does not have.
+ */
+export const averageFreeTextWords = (averageChars: number) =>
+  Math.round(averageChars / FREE_TEXT_CHARS_PER_WORD / 10) * 10
+
+/**
+ * The numbers of /stats, for all of Compass or for one space. Every figure that counts people counts
+ * the same people, the members of the scope: profiles that are neither paused (`profiles.disabled`)
+ * nor banned (`users.is_banned_from_posting`), and for a space only active memberships that pass its
+ * rule. A profile not filled in yet is a member; an account with no profile row is not. Activity
+ * totals are what those members did. The definition lives in `backend/api/src/stats.ts`
+ * (`MEMBER_SQL`, `membersOf`).
+ */
 export type Stats = {
+  /** The same number as `profiles`: everyone counted has a profile. Kept for older callers. */
   users: number
+  /** The member count: the people a member could come across, as defined above. */
   profiles: number
-  /** Members with a `user_activity.last_online_time` within the last 30 days. Aggregated server-side and
+  /**
+   * The mean number of characters a member wrote in their own words, per profile: the bio
+   * (`bio_length`) plus every one of `FREE_TEXT_PROFILE_FIELDS`, plus what they wrote under their
+   * answers to compatibility prompts (`compatibility_answers.explanation`). Over the profiles a search lists
+   * (a bio of `MIN_BIO_LENGTH` characters or a headline, shown to members), so an account that
+   * signed up and wrote nothing does not pull it down: it is the average of the profiles a member
+   * would read, not of everyone the count above counts. Shown in words (`averageFreeTextWords`).
+   * Absent from a response built before the field existed.
+   */
+  averageFreeTextChars?: number
+  /** Members (as defined above, so not a banned or paused account that still signs in) with a
+   *  `user_activity.last_online_time` within the last 30 days. Aggregated server-side and
    *  cached here so the client no longer reads the whole `user_activity` table for a count. */
   activeMembers: number
   upcomingEvents: number
+  /** Messages sent in the conversations counted in `conversations`. */
   messages: number
-  /** Message channels that carry at least one message — empty channels aren't conversations. */
+  /** Message channels that carry at least one message — empty channels aren't conversations — and
+   *  whose every member is a member of the scope (no banned or paused account in them). */
   conversations: number
   /**
    * How many first messages got an answer: of the one-to-one conversations opened between
@@ -92,14 +163,16 @@ export type Stats = {
    * Omitted when too few conversations fall in the window to publish a percentage.
    */
   firstMessageReplies?: ReplyRate
-  /** Proposals on /vote. Counted server-side: `votes` is not readable by the client roles. */
+  /** Proposals on /vote made by members. Counted server-side: `votes` is not readable by the client
+   *  roles. */
   proposals: number
-  /** Ballots cast across all proposals. Counted server-side: `vote_results` is not readable by the
-   *  client roles. */
+  /** Ballots cast by members across all proposals. Counted server-side: `vote_results` is not
+   *  readable by the client roles. */
   ballots: number
-  /** Compatibility prompts in the pool (core and member-written). */
+  /** Compatibility prompts in the pool written by members (the core ones are an admin's). A prompt
+   *  whose author deleted their account has no author any more, and is not counted. */
   compatibilityPrompts: number
-  /** Answers given to compatibility prompts, across all members. Counted server-side: SELECT on
+  /** Answers given to compatibility prompts by members. Counted server-side: SELECT on
    *  `compatibility_answers` is revoked from the client roles (answers are private to their author and
    *  whoever they are shown to), so a PostgREST count from the browser is refused. */
   compatibilityAnswers: number
@@ -122,13 +195,42 @@ export type Stats = {
    */
   groupShares: Partial<Record<GroupShareKey, GroupShare>>
   /**
-   * Daily new-profile counts for the member-growth charts — one row per UTC day the platform gained a
-   * profile, oldest first. `total` is all new profiles that day; `completed` is the subset with a
-   * filled-out bio or occupation. Aggregated server-side and cached with the rest of /stats so the
+   * Daily new members for the member-growth charts — one row per UTC day the scope gained a member
+   * (for a space, the day they joined it), oldest first. Over the same members as `profiles`, so the
+   * sum of `total` is the member count. `completed` is the subset a search lists by default: a bio of
+   * `MIN_BIO_LENGTH` characters or a headline, either one shown to members (`shownInSearchSql` in
+   * `backend/api/src/get-profiles.ts`). Aggregated server-side and cached with the rest of /stats so the
    * client never pulls one row per profile (which also keeps it under the PostgREST max-rows cap as the
    * member base grows). `day` is an ISO `YYYY-MM-DD` string.
    */
   memberGrowth: {day: string; total: number; completed: number}[]
+  /**
+   * The numbers of each space (docs/spaces.md), for its landing page. Counts of active members with
+   * a profile that is not paused or banned. Sent whole; the pages apply their own floors and drop a
+   * number that would read as empty.
+   */
+  spaces?: SpaceStats
+}
+
+export type SpaceStats = {
+  vegan: {
+    members: number
+    countries: number
+    /** Of the members who said what they are looking for, those looking for a relationship. */
+    seekingRelationship: GroupShare
+    /** `Stats.averageFreeTextChars`, over this space's members. Absent before the field existed. */
+    averageFreeTextChars?: number
+  }
+  impact: {
+    members: number
+    /** Members a keyword search of the space for "effective altruism" finds (aliases included). */
+    effectiveAltruists: number
+    /** `Stats.averageFreeTextChars`, over this space's members. Absent before the field existed. */
+    averageFreeTextChars?: number
+    /** Members per path; one member can be on several. */
+    paths: Record<ImpactPath, number>
+    verified: number
+  }
 }
 
 /**

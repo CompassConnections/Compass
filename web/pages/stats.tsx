@@ -1,13 +1,23 @@
 import {ArrowTrendingUpIcon} from '@heroicons/react/24/outline'
-import {type DemographicField, type Distribution, type Stats} from 'common/stats'
+import {isSpaceSlug, SPACE_SLUGS, type SpaceSlug} from 'common/spaces'
+import {
+  averageFreeTextWords,
+  type DemographicField,
+  type Distribution,
+  type ReplyRate,
+  type Stats,
+} from 'common/stats'
 import {countBy, maxBy, sumBy} from 'lodash'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
+import {useRouter} from 'next/router'
 import {useEffect, useState} from 'react'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import ChartMembers from 'web/components/widgets/charts'
 import {MIN_COUNTRIES} from 'web/components/widgets/country-spread'
 import {itemTitle, pageTitle, sectionTitle} from 'web/components/widgets/headings'
+import {pillBase, pillSelected, pillUnselected} from 'web/components/widgets/pill'
 import {Reveal} from 'web/components/widgets/reveal'
 import {DistributionBlock} from 'web/components/widgets/stat-distribution'
 import {
@@ -20,6 +30,8 @@ import {
 import {Section, surface} from 'web/components/widgets/surface'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {MIN_MEMBERS_SHOWN, MIN_PROFILE_WORDS_SHOWN, statsHref} from 'web/lib/marketing-stats'
+import {spaceName} from 'web/lib/spaces/labels'
 import {cn} from 'web/lib/util/cn'
 
 // The map pulls in the world-atlas geometry (~100KB) plus d3-geo; code-split it so it never weighs on the
@@ -64,72 +76,277 @@ function StatsSectionTitle({children}: {children: string}) {
   return <h2 className={cn(sectionTitle, 'mb-5 mt-0')}>{children}</h2>
 }
 
+// ─── Space filter ───────────────────────────────────────────────────────────────
+
+/**
+ * Whose numbers the page shows: all of Compass, or the members of one space. A row of pills, the
+ * shape of a one-of-a-few choice, but each is a link: the choice lives in the address, so a space's
+ * landing page can link straight to its own numbers and a filtered page can be shared.
+ */
+function SpaceFilter({space}: {space: SpaceSlug | undefined}) {
+  const t = useT()
+  const options = [
+    {key: 'all', label: t('stats.filter.all', 'All of Compass'), href: statsHref(), on: !space},
+    ...SPACE_SLUGS.map((slug) => ({
+      key: slug,
+      label: spaceName(slug, t),
+      href: statsHref(slug),
+      on: space === slug,
+    })),
+  ]
+  return (
+    <nav
+      aria-label={t('stats.filter.label', 'Show the numbers of')}
+      className="flex flex-wrap gap-2"
+    >
+      {options.map((o) => (
+        <Link
+          key={o.key}
+          href={o.href}
+          scroll={false}
+          aria-current={o.on ? 'page' : undefined}
+          className={cn(pillBase, o.on ? pillSelected : pillUnselected)}
+        >
+          {o.label}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
 // ─── Hero band ──────────────────────────────────────────────────────────────────
 
 /**
- * The headline numbers as one dark, rule-divided band rather than a row of identical tiles — the tiles
- * were the start of the "wall of same block" the rest of the page also fights. A single feature surface
- * with an amber glow reads as an opening statement; it appears exactly once, so it never becomes texture.
+ * The headline numbers as one dark band rather than a row of identical tiles — the tiles were the
+ * start of the "wall of same block" the rest of the page also fights. It appears exactly once, so it
+ * never becomes texture. The band is a small dark theme (`tokens.css`, "Dark bands"): `text-fg`,
+ * `text-fg-muted` and `border-line` resolve to light values on it, so nothing here is "on dark".
+ *
+ * Shared with the loading skeleton below, so the two are the same box on the same grid.
+ *
+ * Two statements, one on each side. At the left, who is here: the member count (the one gold
+ * element) and, beside it, three facts about it in one list: its growth this month, how many were
+ * active this month, how many have a complete profile. "Active this month" used to be a figure beside
+ * the reply rate; it is a part of the member count, so it reads as one ("85 active this month") with
+ * it. At the right, what a profile and a first message are like here: words per complete profile and
+ * the reply rate, up to two figures, or one, or none.
+ *
+ * Mobile: one column. The headline, its facts under the "Members" label, a hairline when figures
+ * follow, then each figure on a row of its own, so its label has the width to stay on one line (side
+ * by side, "of first messages get / a reply" broke in two). From `sm` up: one row of figures and one row
+ * of labels across the band. Each cell spans those rows as a subgrid, and every figure stands on the
+ * headline's line box (`bandFigureLine`), so the three figures share a baseline and the labels share
+ * theirs. The facts go beside the headline figure only when the band itself is wide enough for them
+ * and both figures on one line (`@4xl`, a container query: the sidebar takes a varying share of the
+ * window); in a narrower band they stay under the label, in a third row.
  */
+const bandBox = 'rounded-media bg-surface-inverse px-6 py-8 sm:px-10 sm:py-10'
+const bandGrid = (others: number) =>
+  cn(
+    'grid grid-cols-1 gap-y-7 sm:grid-rows-[auto_auto_auto] sm:gap-x-14 sm:gap-y-0',
+    // The headline takes what is left, so one figure or two sit at the right edge. With none, the
+    // headline is the whole band: no empty column.
+    others >= 2
+      ? 'sm:grid-cols-[1fr_auto_auto]'
+      : others === 1
+        ? 'sm:grid-cols-[1fr_auto]'
+        : 'sm:grid-cols-1',
+  )
+// Figure, then label, on screen, though the label (`dt`) comes first in the markup.
+const bandCell = 'flex flex-col sm:row-span-3 sm:grid sm:grid-rows-subgrid'
+// The headline cell has a second column in a wide band, for its facts beside the figure. The hairline
+// under it on a phone separates it from the figures below, so it is drawn only when there are some.
+const bandHeadlineCell = (others: number) =>
+  cn(
+    '@4xl:grid-cols-[auto_1fr] @4xl:gap-x-6',
+    others > 0 && 'border-b border-line pb-7 sm:border-b-0 sm:pb-0',
+  )
+// One line box for every figure: the headline's size, in the heading face (Newsreader, as the page
+// title above), lining figures. A smaller figure is a span inside it, so it sits on the same
+// baseline as the headline rather than on a line box of its own size.
+// On a phone each figure has a row of its own and no baseline to share, so a smaller figure keeps
+// its own line there: the headline's line box over it was empty space.
+const bandFigureLine = 'font-heading font-semibold leading-none lining-nums'
+const bandFigure = cn('order-1 sm:row-start-1 sm:text-display', bandFigureLine)
+const bandLabel = 'order-2 mt-2.5 text-small text-fg-muted sm:col-start-1 sm:row-start-2'
+// The headline's facts: under its label, or beside the figure in a wide band, with the last line on
+// the figure's baseline.
+const bandFacts = cn(
+  'order-3 mt-3 text-small text-fg-muted sm:col-start-1 sm:row-start-3',
+  '@4xl:col-start-2 @4xl:row-start-1 @4xl:mt-0 @4xl:self-baseline-last @4xl:whitespace-nowrap',
+)
+
+/** `text` with `figure` in it set apart: the number of a fact, in the text colour at weight 600. */
+function withFigure(text: string, figure: string) {
+  const at = text.indexOf(figure)
+  if (at < 0) return text
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="font-semibold text-fg">{figure}</span>
+      {text.slice(at + figure.length)}
+    </>
+  )
+}
+
 function HeroBand({
   members,
+  recent,
   active,
-  countries,
+  written,
+  averageChars,
+  replies,
 }: {
-  members: number | null
+  members: number | null | undefined
+  recent: number
   active: number | null | undefined
-  countries: number | null | undefined
+  written: number
+  averageChars: number | undefined
+  replies: ReplyRate | undefined
 }) {
   const t = useT()
-  // Three numbers, not five. Discussions and messages used to be here too, and again in the activity
-  // strip at the foot of the page with the same values; they belong there, with the other counts of
-  // what members do. The band says how many people there are and where.
-  const items = [
-    // The headline is shown to the last member: "1.1K" hides every signup between 1,050 and 1,149, and
-    // this is the one number people come back to watch move. The rest stay abbreviated.
-    {value: members, label: t('stats.highlight.members', 'Members'), exact: true},
-    {value: active, label: t('stats.highlight.active', 'Active this month')},
-    {
-      value: countries && countries > 1 ? countries : undefined,
-      label: t('stats.highlight.countries', 'Countries'),
-    },
-  ].filter((i) => !!i.value)
+  if (!members) return null
 
-  if (!items.length) return null
+  // Discussions and messages used to be here too, and again in the activity strip at the foot of
+  // the page with the same values; they belong there, with the other counts of what members do.
+  // Countries left for the map further down, which says "N countries and counting" itself.
+  // Each fact only when its count is there and above zero: a flat month omits "+0".
+  const facts = [
+    recent > 0 && {
+      key: 'recent',
+      // The momentum of the headline figure. It was a gold pill on the chart card; here it is one
+      // of the facts, so the number stays the one gold element.
+      figure: `+${recent.toLocaleString()}`,
+      text: t('about.growth.recent', '+{count} this month', {count: recent.toLocaleString()}),
+      icon: true,
+    },
+    !!active && {
+      key: 'active',
+      figure: active.toLocaleString(),
+      text: t('stats.highlight.active_count', '{count} active this month', {
+        count: active.toLocaleString(),
+      }),
+    },
+    // The chart's second line, counted the way the search lists profiles, so the band, the chart
+    // and the search agree.
+    written > 0 && {
+      key: 'written',
+      figure: written.toLocaleString(),
+      text: t('stats.highlight.written', '{count} with a complete profile', {
+        count: written.toLocaleString(),
+      }),
+    },
+  ].filter((f): f is {key: string; figure: string; text: string; icon?: boolean} => !!f)
+
+  const words = averageFreeTextWords(averageChars ?? 0)
+  const others = [
+    // Averaged over the profiles the search lists (`Stats.averageFreeTextChars`), hence "complete".
+    // Under the same floors as on the home page: a small count or a short average is left out.
+    members >= MIN_MEMBERS_SHOWN && words >= MIN_PROFILE_WORDS_SHOWN
+      ? {
+          label: t('stats.highlight.words', 'words per complete profile'),
+          value: words.toLocaleString(),
+        }
+      : null,
+    // Absent when the sample is too small, and on a space's tab.
+    replies && replies.base > 0
+      ? {
+          // Read as one sentence with its figure, like the home page's "62% of first messages get a reply".
+          label: t('stats.highlight.replies', 'of first messages get a reply'),
+          value: `${Math.round((replies.replied / replies.base) * 100)}%`,
+        }
+      : null,
+  ].filter((o): o is {label: string; value: string} => !!o)
 
   return (
-    <div className="relative overflow-hidden rounded-media bg-surface-inverse px-6 py-8 sm:px-10 sm:py-10">
-      {/* Mobile is a 2-column grid rather than a wrapping flex row: with flex-wrap the tiles are sized by
-          their digits, so the labels never line up and the last stat is left dangling at a different
-          x-offset than the one above it. The grid keeps every label on a shared baseline and gives the
-          headline number its own full-width row, which is where the emphasis belonged anyway. From `sm`
-          up it is a grid too, of the headline at its own width and the rest sharing what is left: the
-          flex row it used to be wrapped its last tile onto a second line and left the right third of the
-          band empty. `items-end` puts the labels of the small numbers on the headline's label line. */}
-      <div className="relative grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-[auto_1fr_1fr] sm:items-end sm:gap-x-14">
-        {items.map((item, i) => (
-          <div
-            key={item.label}
+    <div className="@container">
+      <dl className={cn(bandBox, bandGrid(others.length))}>
+        <div className={cn(bandCell, bandHeadlineCell(others.length))}>
+          {/* Sentence case, not tracked capitals: uppercase labels run long in German and French, and
+            "ACTIVE THIS MONTH" already wrapped on a phone in English. */}
+          <dt className={bandLabel}>{t('stats.highlight.members', 'Members')}</dt>
+          {/* Shown to the last member: "1.1K" hides every signup between 1,050 and 1,149, and this is
+            the one number people come back to watch move. The one gold element of the band. Its
+            last baseline is what the facts beside it align to. */}
+          <dd
             className={cn(
-              i === 0 &&
-                'col-span-2 border-b border-fg-inverse/10 pb-7 sm:col-span-1 sm:border-b-0 sm:border-r sm:border-fg-inverse/10 sm:pb-0 sm:pr-14',
+              bandFigure,
+              'text-display tracking-tight text-accent sm:self-baseline-last',
             )}
           >
-            <div
-              className={cn(
-                'font-black leading-none tracking-tight tabular-nums text-accent',
-                i === 0 ? 'text-display sm:text-display' : 'text-headline sm:text-headline',
-              )}
-            >
-              {typeof item.value !== 'number'
-                ? item.value
-                : 'exact' in item
-                  ? item.value.toLocaleString()
-                  : formatNumber(item.value)}
+            {members.toLocaleString()}
+          </dd>
+          {!!facts.length && (
+            <dd className={bandFacts}>
+              <ul className="m-0 list-none space-y-0.5 p-0">
+                {facts.map((f) => (
+                  <li key={f.key}>
+                    {withFigure(f.text, f.figure)}
+                    {f.icon && (
+                      <ArrowTrendingUpIcon
+                        className="ml-1 inline size-icon-xs align-baseline"
+                        strokeWidth={2.2}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          )}
+        </div>
+        {others.map((o) => (
+          <div key={o.label} className={bandCell}>
+            <dt className={bandLabel}>{o.label}</dt>
+            <dd className={cn(bandFigure, 'text-headline sm:self-end')}>
+              <span className="text-headline leading-none tracking-tight text-fg">{o.value}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+/**
+ * The band while the numbers load: the same box, grid and cells, each placeholder on a line of the
+ * loaded text's own size and line height, so the band does not grow when the numbers arrive. A
+ * space's tab has no reply rate, so its skeleton has one figure at the right, as its band will.
+ */
+function HeroBandSkeleton({others}: {others: number}) {
+  // Each bar sits at the top of a line of the loaded text's size and is shorter than it, so the line
+  // keeps the text's own height. The label bars are about as wide as the English labels, so the
+  // figures at the right do not move sideways when the numbers arrive.
+  const bar = 'inline-block rounded-detail bg-surface-sunken align-top'
+  const labelBars = ['w-40', 'w-44']
+  return (
+    <div aria-hidden className="@container">
+      <div className={cn(bandBox, bandGrid(others), 'animate-pulse')}>
+        <div className={cn(bandCell, bandHeadlineCell(others))}>
+          <div className={cn(bandFigure, 'text-display sm:self-baseline-last')}>
+            <span className={cn(bar, 'h-10 w-32')} />
+          </div>
+          <div className={bandLabel}>
+            <span className={cn(bar, 'h-3 w-20')} />
+          </div>
+          <div className={bandFacts}>
+            <div className="space-y-0.5">
+              {['w-28', 'w-36', 'w-44'].map((width) => (
+                <div key={width}>
+                  <span className={cn(bar, 'h-3', width)} />
+                </div>
+              ))}
             </div>
-            {/* Sentence case, not tracked capitals: uppercase labels run long in German and French, and
-                "ACTIVE THIS MONTH" already wrapped on a phone in English. */}
-            <div className="mt-2.5 text-small text-fg-inverse/70">{item.label}</div>
+          </div>
+        </div>
+        {labelBars.slice(0, others).map((width) => (
+          <div key={width} className={bandCell}>
+            <div className={cn(bandFigure, 'text-headline sm:self-end')}>
+              {/* On the baseline, where the smaller digits stand, not at the top of the line. */}
+              <span className={cn(bar, 'h-4 w-16 align-baseline sm:h-5')} />
+            </div>
+            <div className={bandLabel}>
+              <span className={cn(bar, 'h-3 max-w-full', width)} />
+            </div>
           </div>
         ))}
       </div>
@@ -149,26 +366,34 @@ function recentGrowth(memberGrowth: Stats['memberGrowth']): number {
   return sumBy(memberGrowth, (d) => (d.day > cutoffDay ? d.total : 0))
 }
 
-function ChartCard({memberGrowth}: {memberGrowth: Stats['memberGrowth']}) {
+function ChartCard({
+  memberGrowth,
+  // Read by the subtitle, commented out below.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  space,
+}: {
+  memberGrowth: Stats['memberGrowth']
+  space: SpaceSlug | undefined
+}) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const t = useT()
-  const recent = recentGrowth(memberGrowth)
   return (
     <div className={cn(surface, 'p-5 sm:p-6')}>
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        {/* No title of its own: the section heading above already says "Growth over time", and a
-            "Member growth" under it said it twice. This line says what the two series are. */}
-        <p className="text-small text-fg-muted">
-          {t('stats.chart.subtitle', 'Total & completed profiles over time')}
-        </p>
-        {/* The momentum badge from the about page's growth figure, in the same wording. Only when
-            positive: a flat month omits it rather than showing "+0". */}
-        {recent > 0 && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-caption font-semibold text-accent-fg ring-1 ring-accent/30">
-            <ArrowTrendingUpIcon className="size-icon-xs" strokeWidth={2.2} />
-            {t('about.growth.recent', '+{count} this month', {count: recent})}
-          </span>
-        )}
-      </div>
+      {/*<div className="mb-1">*/}
+      {/*  /!* No title of its own: the section heading above already says "Growth over time", and a*/}
+      {/*      "Member growth" under it said it twice. This line says what the two series are. *!/*/}
+      {/*  /!*<p className="text-small text-fg-muted">*!/*/}
+      {/*  /!*  /!* A space grows when members join it, which for most of them came after their profile. *!/*!/*/}
+      {/*  /!*  {space*!/*/}
+      {/*  /!*    ? t(*!/*/}
+      {/*  /!*        'stats.chart.subtitle_space',*!/*/}
+      {/*  /!*        'Members, and those with a complete profile, by the day they joined',*!/*/}
+      {/*  /!*      )*!/*/}
+      {/*  /!*    : t('stats.chart.subtitle', 'Members, and those with a complete profile, over time')}*!/*/}
+      {/*  /!*</p>*!/*/}
+      {/*  /!* The "+N this month" badge that sat here moved to the hero band, beside the headline*/}
+      {/*      number it is the momentum of. *!/*/}
+      {/*</div>*/}
       <ChartMembers memberGrowth={memberGrowth} />
     </div>
   )
@@ -448,7 +673,7 @@ function ageSegments(dist: Distribution | undefined): StatColumn[] {
   return dist.items.map((it) => ({label: it.value, value: it.count}))
 }
 
-function Demographics({stats}: {stats: Stats}) {
+function Demographics({stats, space}: {stats: Stats; space: SpaceSlug | undefined}) {
   const t = useT()
   const {demographics, countries, countryCount} = stats
   const hasBars = GROUPS.some((g) => g.fields.some((f) => demographics[f.field]))
@@ -464,7 +689,15 @@ function Demographics({stats}: {stats: Stats}) {
 
   return (
     <Section className={sectionGap}>
-      <StatsSectionTitle>{t('stats.demographics.label', "Who's on Compass")}</StatsSectionTitle>
+      <StatsSectionTitle>
+        {/* One whole sentence per space rather than the space's name dropped into one: a name
+            inserted into German or French would need its own case and gender. */}
+        {space === 'vegan'
+          ? t('stats.demographics.label_vegan', "Who's in the Vegan space")
+          : space === 'impact'
+            ? t('stats.demographics.label_impact', "Who's in the Impact space")
+            : t('stats.demographics.label', "Who's on Compass")}
+      </StatsSectionTitle>
       <p className="mb-6 max-w-2xl text-small leading-relaxed text-fg-muted">
         {t(
           'stats.demographics.subtitle',
@@ -536,10 +769,18 @@ function Demographics({stats}: {stats: Stats}) {
 
 export default function Stats() {
   const t = useT()
+  const router = useRouter()
+  // `?space=vegan` or `?space=impact`; anything else is all of Compass.
+  const space = isSpaceSlug(router.query.space) ? router.query.space : undefined
   const [statsData, setStatsData] = useState<Stats | undefined>(undefined)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // The query is empty until the router is ready, and loading before then would fetch the numbers
+    // of all of Compass for a page that asked for a space.
+    if (!router.isReady) return
+    let current = true
+    setLoading(true)
     async function load() {
       // No 'profiles' here: the anon/authenticated SELECT grant on that table was revoked (bulk-read
       // cap, migration 20260730_cap_profiles_users_reads.sql), so the PostgREST count threw and the
@@ -554,15 +795,20 @@ export default function Stats() {
       // roles, so the count was refused and "Prompts answered" silently dropped out of its panel. With
       // that, nothing on this page is counted through PostgREST any more — every number is one cached
       // /stats call, which is also the only shape that keeps working as table grants are tightened.
-      const [statsResult] = await Promise.allSettled([api('stats', {})])
+      const [statsResult] = await Promise.allSettled([api('stats', space ? {space} : {})])
 
-      if (statsResult.status === 'fulfilled') setStatsData(statsResult.value)
+      // A later pick of the filter wins over an answer still on its way.
+      if (!current) return
+      setStatsData(statsResult.status === 'fulfilled' ? statsResult.value : undefined)
 
       setLoading(false)
     }
 
     void load()
-  }, [])
+    return () => {
+      current = false
+    }
+  }, [router.isReady, space])
 
   return (
     <PageBase trackPageView={'stats'}>
@@ -572,43 +818,46 @@ export default function Stats() {
           'stats.seo.description',
           'Explore Compass platform growth metrics, member statistics, active discussions, and community engagement data.',
         )}
-        url="/stats"
+        url={statsHref(space)}
       />
 
       <div className="mx-auto w-full max-w-6xl px-5 pb-24 pt-12 sm:px-8">
         {/* ── Page header ── */}
         <div className="mb-10">
-          <h1 className={cn(pageTitle, 'mb-4')}>{t('stats.title', 'Growth & Stats')}</h1>
+          <h1 className={cn(pageTitle, 'mb-4')}>{t('stats.title.v2', 'Statistics')}</h1>
           <p className="max-w-2xl text-lead leading-relaxed text-fg-muted">
-            {t('stats.subtitle', "Here's exactly who we are and how we're growing.")}
+            {/* Whole sentences per space, as for the demographics heading. */}
+            {space === 'vegan'
+              ? t(
+                  'stats.subtitle_vegan',
+                  "Here's exactly who is in the Vegan space and how it's growing.",
+                )
+              : space === 'impact'
+                ? t(
+                    'stats.subtitle_impact',
+                    "Here's exactly who is in the Impact space and how it's growing.",
+                  )
+                : t('stats.subtitle', "Explore who we are and how we're growing.")}
           </p>
+          <div className="mt-6">
+            <SpaceFilter space={space} />
+          </div>
         </div>
 
         {/* ── Loading skeleton ── */}
-        {loading && (
-          <div className="rounded-media bg-surface-inverse px-6 py-8 sm:px-10 sm:py-10">
-            {/* The band's own grid and its three tiles, so nothing moves when the numbers arrive. */}
-            <div className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-[auto_1fr_1fr] sm:items-end sm:gap-x-14">
-              {Array.from({length: 3}).map((_, i) => (
-                <div
-                  key={i}
-                  className={cn('animate-pulse', i === 0 && 'col-span-2 sm:col-span-1 sm:pr-14')}
-                >
-                  <div className="h-10 w-24 rounded-detail bg-fg-inverse/10" />
-                  <div className="mt-3 h-3 w-16 rounded-detail bg-fg-inverse/10" />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {loading && <HeroBandSkeleton others={space ? 1 : 2} />}
 
         {!loading && (
           <>
             {/* ── Hero band ── */}
             <HeroBand
-              members={statsData?.profiles ?? null}
+              members={statsData?.profiles}
+              recent={recentGrowth(statsData?.memberGrowth ?? [])}
               active={statsData?.activeMembers}
-              countries={statsData?.countryCount}
+              // The same series the chart draws as its second line, so the two agree.
+              written={sumBy(statsData?.memberGrowth ?? [], 'completed')}
+              averageChars={statsData?.averageFreeTextChars}
+              replies={statsData?.firstMessageReplies}
             />
 
             {/* ── Growth over time ── straight after the headline number: the page is called "Growth &
@@ -616,12 +865,12 @@ export default function Stats() {
             {!!statsData?.memberGrowth?.length && (
               <Section className={sectionGap}>
                 <StatsSectionTitle>{t('stats.group.growth', 'Growth over time')}</StatsSectionTitle>
-                <ChartCard memberGrowth={statsData.memberGrowth} />
+                <ChartCard memberGrowth={statsData.memberGrowth} space={space} />
               </Section>
             )}
 
             {/* ── Who's on Compass (map, gender bar, age columns + demographic breakdowns) ── */}
-            {statsData && <Demographics stats={statsData} />}
+            {statsData && <Demographics stats={statsData} space={space} />}
 
             {/* ── Activity & participation ── */}
             <ActivitySection

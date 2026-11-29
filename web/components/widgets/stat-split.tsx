@@ -98,7 +98,7 @@ export function StatSplitBar({
                 {share >= MIN_SHARE_FOR_INSIDE_LABEL && (
                   <span
                     className={cn(
-                      'text-lead font-black leading-none tabular-nums sm:text-title/8',
+                      'text-lead font-semibold leading-none tabular-nums sm:text-title/8',
                       s.textClass,
                     )}
                   >
@@ -142,7 +142,7 @@ export function StatSplitBar({
                 <div className="text-small leading-tight text-fg-muted">
                   {s.label}
                   {!inside && (
-                    <span className="ml-1.5 font-bold tabular-nums text-fg">
+                    <span className="ml-1.5 font-semibold tabular-nums text-fg">
                       {Math.round(share * 100)}%
                     </span>
                   )}
@@ -199,7 +199,7 @@ export function StatColumns({
           return (
             <div key={c.label} className="flex min-w-0 flex-1 flex-col justify-end">
               <span
-                className="mb-1.5 text-center text-body font-black leading-none tabular-nums text-fg sm:text-lead/7"
+                className="mb-1.5 text-center text-body font-semibold leading-none tabular-nums text-fg sm:text-lead/7"
                 style={{
                   opacity: before ? 0 : 1,
                   transition: animate ? `opacity 400ms ${EASE} ${delay + 300}ms` : undefined,

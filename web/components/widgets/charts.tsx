@@ -383,7 +383,8 @@ export default function ChartMembers({memberGrowth}: {memberGrowth: Stats['membe
   if (!data.length) return null
 
   // Colors from palette. The second series is a warm neutral taupe rather than a second loud hue —
-  // "Completed" is a subset of "Total", so it reads as a quieter companion line, not a rival category.
+  // "With a complete profile" is a subset of "Total", so it reads as a quieter companion line, not a
+  // rival category. It counts the profiles the search lists (a bio of 500 characters or a headline).
   // `accent-fg` rather than `accent`: the gold is 2.2:1 on a white card, too faint for the line that is
   // the subject of the chart, and `accent-fg` is the colour of every other mark on /stats.
   const AMBER = 'var(--color-accent-fg)' // primary-500
@@ -434,11 +435,11 @@ export default function ChartMembers({memberGrowth}: {memberGrowth: Stats['membe
 
           <Legend content={<CustomLegend />} />
 
-          {/* Completed (warm neutral, behind) */}
+          {/* With a complete profile (warm neutral, behind) */}
           <Area
             type="monotone"
             dataKey="profilesCompletedCreations"
-            name={t('stats.with_bio', 'Completed')}
+            name={t('stats.with_profile', 'With a complete profile')}
             stroke={NEUTRAL}
             strokeWidth={2}
             // Dashed only once there is a line to dash. A series of one day is drawn as a single dot,

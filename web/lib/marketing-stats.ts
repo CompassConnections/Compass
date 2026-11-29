@@ -1,4 +1,5 @@
-import {DemographicField, GroupShareKey, Stats} from 'common/stats'
+import {type SpaceSlug} from 'common/spaces'
+import {averageFreeTextWords, DemographicField, GroupShareKey, Stats} from 'common/stats'
 
 /**
  * Turns the raw `stats` payload into the handful of claims the home and about pages make about who is on
@@ -82,5 +83,27 @@ export function baseOf(stats: Stats | undefined, field: DemographicField): numbe
   return stats?.demographics?.[field]?.base || undefined
 }
 
+/**
+ * A count of members below this reads as empty, and is left out. Shared by the home and space pages
+ * and the words-per-profile figure on /stats, which shows it under the same conditions.
+ */
+export const MIN_MEMBERS_SHOWN = 30
+/** An average profile shorter than this argues against "members write": the number is left out. */
+export const MIN_PROFILE_WORDS_SHOWN = 50
+
+/**
+ * The words per profile a page may print, from the live `averageFreeTextChars`: the average in words
+ * (`averageFreeTextWords`), or `undefined` when the figure is missing or under the floor. Every
+ * sentence that carries "{words}" has a version without it for that case. One path for the home,
+ * space, about and how-it-works pages, so they print the same number under the same condition.
+ */
+export function profileWordsShown(averageChars: number | undefined): number | undefined {
+  const words = averageFreeTextWords(averageChars ?? 0)
+  return words >= MIN_PROFILE_WORDS_SHOWN ? words : undefined
+}
+
 /** The age buckets that make up "between 25 and 44". The backend emits these labels verbatim. */
 export const CORE_AGE_BUCKETS = ['25–34', '35–44']
+
+/** The /stats page for all of Compass, or filtered to the members of one space. */
+export const statsHref = (space?: SpaceSlug) => (space ? `/stats?space=${space}` : '/stats')

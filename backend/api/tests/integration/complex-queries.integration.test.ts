@@ -212,6 +212,8 @@ describe('queries built at runtime', () => {
     ['get-spotlights', getSpotlights, {}],
     ['get-referral-leaderboard', getReferralLeaderboardHandler, {}],
     ['stats', stats, {}],
+    ['stats of the Vegan space', stats, {space: 'vegan'}],
+    ['stats of the Impact space', stats, {space: 'impact'}],
   ])('%s runs', async (_name, handler: any, props) => {
     await expect(handler(props, as(VIEWER), {} as any)).resolves.toBeDefined()
   })

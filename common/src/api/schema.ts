@@ -252,10 +252,11 @@ export const API = (_apiTypeCheck = {
     method: 'GET',
     authed: false,
     rateLimited: true,
-    props: z.object({}),
+    // `space`: the same numbers counted over the members of one space only (the /stats filter).
+    props: z.object({space: z.enum(SPACE_SLUGS).optional()}).strict(),
     cache: 'public, max-age=60',
     returns: {} as Stats,
-    summary: 'Get platform statistics',
+    summary: 'Get platform statistics, for all of Compass or for one space',
     tag: 'General',
   },
   /**

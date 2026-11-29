@@ -58,6 +58,7 @@ import {CompatibilityScore} from 'common/profiles/compatibility-score'
 import {MAX_COMPATIBILITY_QUESTION_LENGTH, OPTION_TABLES} from 'common/profiles/constants'
 import {OptionNameVerdict, OptionSummary} from 'common/profiles/options'
 import {Profile, ProfileRow, ProfileWithoutUser} from 'common/profiles/profile'
+import {type ReplyStats} from 'common/profiles/reply-stats'
 import {
   AdminSpotlight,
   HOME_SPOTLIGHT_LIMIT,
@@ -480,8 +481,15 @@ export const API = (_apiTypeCheck = {
       // Your own profile as a visitor, a member, or someone you approved would receive it. Ignored
       // for anyone else's profile.
       viewAs: z.enum(['public', 'member', 'connected']).optional(),
+      // Also attach `reply_stats`: how this member answers first messages (docs/first-messages.md,
+      // "Reply statistics"). Asked for by the profile page and the composer only, since it is one more
+      // query on every profile view.
+      withReplyStats: zBoolean.optional(),
     }),
-    returns: {} as {user: User | null | undefined; profile: ProfileWithoutUser | null | undefined},
+    returns: {} as {
+      user: User | null | undefined
+      profile: (ProfileWithoutUser & {reply_stats?: ReplyStats | null}) | null | undefined
+    },
     summary: 'Get full user and profile data by username, for signed-in members',
     tag: 'Users',
   },

@@ -295,7 +295,7 @@ function UserPageInner(props: ActiveUserPageProps) {
     [props.profile, user],
   )
 
-  const {profile: clientProfile, refreshProfile} = useProfileByUser(user)
+  const {profile: clientProfile, refreshProfile} = useProfileByUser(user, {withReplyStats: true})
   const [viewAs, setViewAs] = useState<ViewAsAudience | undefined>()
   const viewAsControl = useMemo(() => ({setViewAs}), [])
   const viewAsBar = <ViewAsBar value={viewAs} onChange={setViewAs} className="px-4 pb-6 sm:px-8" />

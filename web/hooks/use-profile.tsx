@@ -65,7 +65,12 @@ export const ProfileProvider = ({children}: {children: ReactNode}) => {
   return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>
 }
 
-export const useProfileByUser = (user: User | undefined) => {
+/**
+ * `withReplyStats` also asks for how the member answers first messages (`profile.reply_stats`, shown
+ * by the Connect section). Signed in only: the anonymous read never carries it.
+ */
+export const useProfileByUser = (user: User | undefined, opts: {withReplyStats?: boolean} = {}) => {
+  const {withReplyStats} = opts
   const userId = user?.id
   const currentUser = useUser()
   const signedIn = !!currentUser
@@ -86,9 +91,14 @@ export const useProfileByUser = (user: User | undefined) => {
       // with per-field visibility it no longer does — the anon RPC cannot redact field by field, so
       // it returns nothing but identity for any profile with a hidden field, while the API returns
       // the fields that are public (docs/profile-visibility.md). Both go through the API now.
-      const fetched = api(signedIn ? 'get-profile' : 'get-user-and-profile', {
-        username: user.username,
-      }).then((r) => r.profile ?? null)
+      const fetched = (
+        signedIn
+          ? api('get-profile', {
+              username: user.username,
+              ...(withReplyStats ? {withReplyStats: true} : {}),
+            })
+          : api('get-user-and-profile', {username: user.username})
+      ).then((r) => r.profile ?? null)
       fetched
         .then((profile) => {
           if (refresh !== latestRefresh.current) return

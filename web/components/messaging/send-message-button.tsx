@@ -23,6 +23,7 @@ import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
 import {EmailVerificationPrompt} from 'web/components/messaging/email-verification-prompt'
+import {MessageLengthMeter} from 'web/components/messaging/message-length-meter'
 import {usePrivateMessageMembershipsContext} from 'web/components/messaging/private-message-memberships-context'
 import {
   AccountOnHoldNotice,
@@ -33,6 +34,7 @@ import {
   profileIncompleteIssues,
   ProfileIncompleteNotice,
 } from 'web/components/moderation/profile-incomplete'
+import {ReplyStatsLine} from 'web/components/profile/reply-stats'
 import {useTextEditor} from 'web/components/widgets/editor'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
@@ -233,11 +235,17 @@ export const SendMessageButton = (props: {
   // A card hands us the `card` projection — a truncated `bio_snippet`, no `bio` — and the live
   // "mention something from their profile" check below needs the whole bio, or it would refuse a
   // message about something further down than the snippet reaches. Fetched once the modal opens,
-  // and only when the bio is missing: the profile page passes the full document already.
+  // and only when the bio or the reply figures are missing: the profile page passes both already.
   const {data: fullProfile} = useAPIGetter(
     'get-profile',
-    openComposeModal && profile.bio === undefined ? {username: toUser.username} : undefined,
+    openComposeModal && (profile.bio === undefined || profile.reply_stats === undefined)
+      ? {username: toUser.username, withReplyStats: true}
+      : undefined,
   )
+  // How they answer first messages, under their name in the header (docs/first-messages.md,
+  // "Reply statistics"). `null` from the server means too few to show; `undefined`, not asked yet.
+  const replyStats =
+    profile.reply_stats !== undefined ? profile.reply_stats : fullProfile?.profile?.reply_stats
   const bioDoc = (profile.bio ?? fullProfile?.profile?.bio) as JSONContent | null | undefined
   // The same function the API runs (`common/moderation/first-message.ts`), on the same inputs, so
   // what unlocks here is what the server accepts.
@@ -261,7 +269,6 @@ export const SendMessageButton = (props: {
       selector: ({editor}) => editor?.getText().trim() ?? '',
     }) ?? ''
   const charCount = draft.length
-  const pct = Math.min((charCount / MIN_CHARS) * 100, 100)
   const longEnough = charCount >= MIN_CHARS
   // Advisory, not a gate: the word-matching check is too blunt to refuse a message on (a paraphrase
   // of the bio shares none of its words). Length alone unlocks the button; a message that picks up
@@ -271,9 +278,7 @@ export const SendMessageButton = (props: {
   const isReady = longEnough
   const showReferenceWarning = longEnough && !anchored
   const firstName = toUser.name.split(' ')[0]
-  // Amber while short, green once it unlocks — the design's signal that the threshold is met. The
-  // green is the brand sage rather than the design's raw oklch, so it stays on-palette.
-  const barColor = isReady ? 'var(--color-success)' : 'var(--color-accent)'
+  // (The amber-to-green bar that shows this now lives in `MessageLengthMeter`.)
 
   // Symmetric: previously this only checked `blockedByUserIds`, so after *you* blocked someone their
   // profile still offered a Message button that then 403'd from the server.
@@ -443,6 +448,7 @@ export const SendMessageButton = (props: {
                     <span className={'text-fg text-body font-semibold leading-tight'}>
                       {toUser.name}
                     </span>
+                    <ReplyStatsLine stats={replyStats} className="mt-0.5" />
                   </Col>
                 </Row>
 
@@ -555,19 +561,7 @@ export const SendMessageButton = (props: {
           {(firebaseUser?.emailVerified || skipEmailVerification) && !onHold && !profileIssues && (
             <Col className={'w-full shrink-0 gap-3.5 pt-4'}>
               {/* Progress toward the minimum length, with the count beside it. */}
-              <div className={'w-full flex items-center gap-3.5'}>
-                <div className={'h-1 flex-1 rounded-full bg-surface-sunken overflow-hidden'}>
-                  <div
-                    className={
-                      'h-full rounded-full transition-all duration-(--duration-fast) ease-out'
-                    }
-                    style={{background: barColor, width: `${pct}%`}}
-                  />
-                </div>
-                <span className={'tabular-nums text-fg-subtle text-small whitespace-nowrap'}>
-                  {charCount} / {MIN_CHARS}
-                </span>
-              </div>
+              <MessageLengthMeter charCount={charCount} />
 
               {/* The brand amber ramp rather than Tailwind's amber-50: the ramp inverts in dark mode,
                   so the fill stays a tint of the surface and primary-700 stays legible on it. A raw

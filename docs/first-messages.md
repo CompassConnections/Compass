@@ -131,6 +131,39 @@ bubble, or shows the refusal under it with an "Edit and try again" that puts the
 composer. The recipient is only notified by `createPrivateUserMessageMain`, which runs after every
 check has passed, so a refused message never reaches them.
 
+## Reply statistics
+
+Beside the Message button at the foot of a profile (`ConnectActions`), and under the recipient's name
+in the composer that button opens (`send-message-button.tsx`), one quiet line says how the member answers
+first messages: "Replies to 67% of first messages, usually within 2 days". Nowhere else: not in the
+profile's top bar, not on search cards, not in the hero. It is read at the moment of deciding to write.
+
+- **Definition.** The one `/stats` uses for its site-wide figure, from the same SQL
+  (`answeredFirstMessagesCte` in `api/helpers/first-message-replies.ts`): conversations opened between
+  `REPLY_RATE_MIN_AGE_DAYS` (7) and `REPLY_RATE_MAX_AGE_DAYS` (90) days ago, two-person channels only,
+  `system_status` lines neither opening nor answering, no banned member on either side. For one member:
+  the first message came from the other person, and any message the member wrote after it is a reply, a
+  polite "no" included. The median is from the first message to the member's first reply, over the
+  conversations they answered. Only metadata is read; nothing is decrypted.
+- **Exclusions** (per member only, so `/stats` is unchanged): a block in either direction between the
+  member and the sender (`private_users.data.blockedUserIds`); a sender the member reported (`reports`,
+  reporter `user_id`, reported `content_owner_id`); a banned sender (the shared definition). An opener
+  moderation stopped needs no clause: a refused or held opener throws before it is stored. A message the
+  model review delivered with a #reports note ("flag") counts like any other.
+- **Minimums** (`common/profiles/reply-stats.ts`): nothing at all under
+  `MIN_FIRST_MESSAGES_FOR_REPLY_RATE` (5) first messages in the window; the rate alone under
+  `MIN_REPLIES_FOR_REPLY_TIME` (3) answered ones.
+- **Who sees what.** Computed by `get-profile` (`withReplyStats`, asked for by the profile page, the
+  "view as" preview and the composer), after every profile gate, for a signed-in reader. Others get the
+  percentage and the median; the owner sees, in the place of the Connect section, their counts ("You
+  replied to 4 of 6 first messages.", with a note behind an info icon that the last few days are not
+  counted yet, then on its own line "Other members see that you reply to 67% of first messages,
+  usually within 2 days.") or, under the
+  minimum, when the figure will appear.
+- **Cost.** One query per profile view, over the member's own channels only. Looking those up by member
+  needs `private_user_message_channel_members_user_id_idx` (migration `20261128155518`); without it the
+  membership table is scanned in full.
+
 ## Reports
 
 `ReportUser` offers "Generic or copy-pasted first message" and "Commented on my looks" as the first
@@ -161,6 +194,10 @@ that reference the profile, and the hold-to-unban ratio.
   `get-profile-gate.unit.test.ts` for the composer's preview of the profile gate.
 - `backend/shared/tests/unit/opener-review.unit.test.ts` for the verdict-to-action mapping, the
   prompt and the model's failure modes.
+- Reply statistics: `common/tests/unit/reply-stats.test.ts` (minimums, rounding),
+  `backend/api/tests/unit/get-profile-reply-stats.unit.test.ts` (who is sent what) and
+  `backend/api/tests/integration/first-message-replies.integration.test.ts` (the SQL: window edges,
+  exclusions, median, and the site-wide figure on the same definition).
 - E2E: `seedDbUser()` answers three prompts for every seeded member so they pass the gate, the
   sign-in fixtures expose the seeded headline so a spec can write an opener that refers to it, and
   the onboarding flow has one more `Continue` for the house-rules screen.

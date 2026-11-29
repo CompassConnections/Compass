@@ -18,9 +18,26 @@ It also helps people find you. Members search bios for words like “beekeeping�
 
 Friendship, a relationship: say which, and say what it would look like. “Open to anything” sounds generous, but it leaves the other person guessing. “Someone to hike with on Sundays, and maybe more” tells them whether to write.
 
-It is worth saying where you need to agree with someone and where you are happy to differ. Perhaps you can live with any politics but not with someone who is always late.
+## Say how much it matters
 
-Add the practical side if it matters to you: how far you would travel, whether you prefer a call or a walk, how much time you have.
+It is worth saying where you need to agree with someone and where you are happy to differ. Perhaps you can live with any politics but not with someone who is always late. Most profiles here sort what the writer wants into three grades:
+
+- **Has to match.** The few points you would not bend on: children, where you want to live, a commitment you have built your life around.
+- **Would like.** What would make you happy without being a condition: someone who also climbs, someone who would move to the country.
+- **Does not matter.** What you are glad to leave open: how they vote, their taste in music, a cause different from yours.
+
+A reader can act on that. A list of wishes all stated the same way leaves them guessing which ones you mean.
+
+## Say the awkward things first
+
+Some facts a partner would otherwise find out in the third month. Say them now:
+
+- your hours, if you work nights, weekends or shifts;
+- how much time alone you need;
+- a doubt about children, or about where you will live in a few years, and how far you would travel;
+- how you like to be contacted: some people answer a call within the hour and a text within the week.
+
+Nobody is put off by an honest line about your shifts. People are put off by finding it out late. And whoever writes to you anyway has already read it.
 
 ## Give people a way in
 
@@ -36,16 +53,30 @@ Then there is everything personal: health, family, what you are working on in yo
 
 ## How long it should be
 
-You need at least {minBioLength} characters before you can start a conversation, which is about one solid paragraph. Three or four paragraphs is plenty. Much longer than that is okay if you've done a lot of introspection, but consider writing a summary at the top since readers start to skim.
+You need at least {minBioLength} characters before you can start a conversation, which is about one solid paragraph. Here, 300 to 700 words is normal. Much longer than that is okay if you've done a lot of introspection, but consider writing a summary at the top since readers start to skim.
 
 Write the way you talk. Reading it aloud is the quickest test. Then come back in a few months to update it, because you will have changed.
 
 ## An example
 
-I’m Lily, and I measure what ends up in rivers for a living. It has made me bad company at picnics by the water.
+I’m Lily, and I measure what ends up in rivers for a living. It has made me bad company at picnics by the water. Ask me about the eels.
 
 Most Sundays I am at the climbing gym in the morning and cooking something too ambitious by the evening. I read slowly, mostly history, and I am on my third attempt at Middlemarch. I gave up my car two years ago and have been insufferable about trains ever since.
 
-I am here for friends first: people in or near Lyon who would rather walk for two hours than sit in a bar. If something more grows out of that, good. I do not mind if you lean more analytical, but it's important for me that my life partner cares about animal welfare.
+I am here for friends first: people in or near Lyon who would rather walk for two hours than sit in a bar. I would like one or two people I can call on a bad week, and to be that person for them. If something more grows out of that, good.
+
+What you should know first:
+
+- I need a slow, quiet morning at the weekend before I am any fun. Plan our walk for the afternoon.
+- I don’t know whether I want children. I’m thirty-four and I have stopped pretending otherwise.
+- I am terrible at texting. Call me, or better, suggest a time and a place and I will be there.
+
+How much it matters to me:
+
+- **Has to match:** you care about animal welfare. You don’t mind someone who is gone at dawn half the year.
+- **I’d like it:** you climb, or want to learn. You read history, or let me tell you about it on long walks.
+- **Doesn’t matter:** whether you lean more analytical than me, how you vote, what you do for a living, whether you can cook (I can, too ambitiously).
+
+I’m bad at small talk and good at long walks, so if we get along by message, let’s meet on a path rather than in a café.
 
 For starters, tell me which book you never finished, and why you are pretending you will.

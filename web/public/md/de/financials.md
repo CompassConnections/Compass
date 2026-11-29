@@ -2,7 +2,7 @@
 
 Sieh
 dir [diese Tabelle](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing)
-für die aktuellste Aufschlüsselung an. Du kannst Compass unterstützen, indem du [hier](/support) spendest.
+für die aktuellste Aufschlüsselung an. Du kannst Compass unterstützen, indem du [hier](/donate) spendest.
 
 ## Ausgaben
 
@@ -21,6 +21,9 @@ für die aktuellste Aufschlüsselung an. Du kannst Compass unterstützen, indem 
 - Gesamteinnahmen: {donated} $
 - Gesamtausgaben: {spent} $
 - Nettoergebnis: -{deficit} $
+
+Der Gründer, Martin Braquet, trägt den Fehlbetrag und führt die Konten persönlich, bis Compass als Verein ohne
+Gewinnabsicht eingetragen ist.
 
 ## Warum Compass besonders kosteneffizient ist
 

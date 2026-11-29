@@ -1,6 +1,6 @@
 # FAQ – Compass
 
-Compass is a free platform to find lasting relationships, such as a life partner. Our open directory is tailored to surface shared values and form deep bonds.
+Compass is a free, open directory of long written profiles, for finding a life partner and close friends.
 
 ## The basics
 
@@ -17,12 +17,12 @@ conversation than twenty openers. Most members spend their career leaving the wo
 
 ### Why is Compass different from other meeting apps?
 
-- Our community is radically different from a mainstream dating app. Our members are highly educated, transparent with their intentions, and are actively trying to improve the world. They don't play games. They have long profiles and will be honest from the start in their discussion to figure out whether a relationship would work.
+- Profiles are long and say what has to match and where the writer is happy to differ. A first message has to be a
+  paragraph about what the person wrote. So the first conversation is usually about whether your lives would fit.
 - The directory is open: you see all profiles, filter them and search freely. No algorithm chooses people for you.
 - You can save a search and be notified when someone new matches it, so there is no need to keep scrolling.
 - Values and ideas come first. Photos stay secondary.
-- A first message must react to something the person wrote, never a pasted opener, and you need a written profile
-  before you can send one.
+- A first message is never a pasted opener, and you need a written profile before you can send one.
 - You can even search by keyword if you're exclusively looking for someone sharing your niche interest.
 - Members tell us it is one of the
   few platforms where they have not run into scams or bots. Sign-ups from VPNs and from networks used by past abusers are held. Since everyone sees everyone else's profile, scams get reported quickly.
@@ -67,7 +67,7 @@ that a profile is real and what to do if something has gone wrong. To report or 
 ### Is Compass really free?
 
 Yes. There are no ads, no subscriptions and no paid tier, and the code is open source. Compass is funded by
-[donations](/support) and by the people who give their time to it: code, design, feedback, or simply spreading the
+[donations](/donate) and by the people who give their time to it: code, design, feedback, or simply spreading the
 word. All income and spending is published on the [financials page](/financials).
 
 ### How does governance work?
@@ -150,7 +150,7 @@ endpoints or suggest improvements.
 - Join the discussion on [Discord](https://discord.gg/8Vd7jzqjun).
 - Make and vote on [proposals](/vote).
 - Contribute code on [GitHub](https://github.com/CompassConnections/Compass).
-- [Donate](/support) to cover the infrastructure.
+- [Donate](/donate) to cover the infrastructure.
 
 ### Where can I follow what is happening?
 

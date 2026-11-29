@@ -129,10 +129,11 @@ Moderatoren.
 
 Einige Grenzen werden automatisch durchgesetzt:
 
-- **Mehr als 5 neue Unterhaltungen innerhalb von 24 Stunden setzen Ihr Konto vorübergehend aus.** Die Grenze
-  soll automatisierte Konten aufhalten und trifft gelegentlich auch ein echtes Mitglied. Ein Mensch prüft
-  jeden Fall, in der Regel innerhalb von 24 Stunden, und stellt Konten wieder her, die echt wirken. Nichts von
-  dem, was Sie geschrieben haben, geht dabei verloren.
+- **Mehr als 3 neue Unterhaltungen innerhalb von 20 Minuten oder mehr als 10 innerhalb von 24 Stunden
+  setzen Ihr Konto vorübergehend aus.** Die Grenze soll automatisierte Konten aufhalten und trifft
+  gelegentlich auch ein echtes Mitglied. Ein Mensch prüft jeden Fall, in der Regel innerhalb von 24 Stunden,
+  und stellt Konten wieder her, die echt wirken. Nichts von dem, was Sie geschrieben haben, geht dabei
+  verloren.
 - **Konten in Prüfung** sind eingeschränkt, bis eine moderierende Person sie angesehen hat.
 - **Die Entfernung wegen bestätigten Missbrauchs (Betrug, Spam, Belästigung) ist endgültig.** Es gibt keine
   Überprüfung, und wir sagen nicht, welches Signal das Konto auffällig gemacht hat.

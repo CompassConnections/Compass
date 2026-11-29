@@ -119,10 +119,10 @@ inside it. Reports go to human moderators.
 
 Some limits are enforced automatically:
 
-- **Starting more than 5 new conversations in 24 hours puts your account on hold.** The limit is there to
-  catch scripted accounts, and it sometimes catches a genuine member too. A person reviews each hold,
-  normally within 24 hours, and restores accounts that look genuine. Nothing you have written is lost during
-  a hold.
+- **Starting more than 3 new conversations within 20 minutes, or more than 10 within 24 hours, puts your
+  account on hold.** The limit is there to catch scripted accounts, and it sometimes catches a genuine member
+  too. A person reviews each hold, normally within 24 hours, and restores accounts that look genuine. Nothing
+  you have written is lost during a hold.
 - **Accounts under review** are limited until a moderator has looked at them.
 - **Removal for confirmed abuse (scams, spam, harassment) is permanent.** There is no review, and we do not
   say which signal identified the account.

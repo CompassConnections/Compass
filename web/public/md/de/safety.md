@@ -1,28 +1,19 @@
 # Sicher unterwegs auf Compass
 
-Compass ist ein offenes Verzeichnis: Du entscheidest, wen du kennenlernen willst, nicht ein Algorithmus.
-Der Preis dafür ist, dass einige wenige Menschen hier nicht die sind, für die sie sich ausgeben.
-
-Die Offenheit ist auch der Hauptgrund, warum es hier deutlich weniger Fake-Profile gibt als in einer
-typischen Swipe-App. Jedes Profil ist für alle Mitglieder sichtbar: Ein Konto, das sich für jemand
-anderen ausgibt, steht damit vor der ganzen Community gleichzeitig, statt privat einer Zielperson nach
-der anderen gezeigt zu werden. Menschen merken das und melden es, meist innerhalb weniger Tage.
-
-Diese Seite beschreibt, wie ein Betrug von innen aussieht, wie du prüfst, ob jemand echt ist, und wie ein
-erstes Treffen sicher wird, ohne freudlos zu sein. Einmal gelesen, erkennst du das meiste davon sofort.
-
-Wenn etwas hier nicht dem entspricht, was die App tut, ist das ein Bug: [Sag uns Bescheid](/contact), und wir
-korrigieren die Seite oder den Code.
+Compass ist ein offenes Verzeichnis: Du entscheidest, wen du kennenlernen willst, nicht ein Algorithmus,
+und einige wenige Menschen hier sind nicht die, für die sie sich ausgeben. Diese Seite beschreibt, wie ein
+Betrug von innen aussieht, wie du prüfst, ob jemand echt ist, wie ein erstes Treffen sicher wird, ohne
+freudlos zu sein, und was du tust, wenn etwas schiefgegangen ist.
 
 ## Das Wichtigste in Kürze
 
 Wenn du dir nur eines merkst:
 
 - **Bleib auf Compass**, bis du der Person vertraust. Wer schon nach wenigen Nachrichten auf WhatsApp oder
-  Telegram drängt, bittet dich, dorthin zu gehen, wo niemand hinsieht.
+  Telegram drängt, bittet dich, dorthin zu gehen, wo niemand ihn melden kann.
 - **Mach einen Live-Videoanruf**, bevor du echte Gefühle investierst, und auf jeden Fall, bevor ihr euch
   trefft. Das geht, ohne irgendjemandem deine Nummer zu geben, siehe
-  [Telefonieren, ohne deine Nummer herzugeben](/safety#die-ausreden-gegen-den-videoanruf).
+  [den Abschnitt zum Videoanruf](/safety#die-ausreden-gegen-den-videoanruf).
 - **Schick niemals Geld**, Krypto, Gutscheine oder Bankdaten an jemanden, den du nicht persönlich getroffen
   hast, egal wie gut die Geschichte ist und wie lange ihr schon schreibt.
 - **Trefft euch öffentlich**, komm auf eigenen Wegen hin und zurück, und behalte dein Getränk bei dir.
@@ -48,11 +39,10 @@ Außerhalb der Plattform gibt es nichts davon. Die erste Aufgabe eines Betrüger
 bringen, wo er nicht gemeldet werden kann.
 
 **Was tun.** Irgendwann Nummern zu tauschen ist völlig in Ordnung: Bei den meisten Verbindungen, aus denen
-etwas wird, passiert genau das. Entscheidend ist die Reihenfolge: erst der Videoanruf, dann die Nummer.
-Wenn jemand nicht ein paar Tage in der App weiterschreiben kann, nimm diese Ungeduld als Warnung.
-
-**Besonders vorsichtig**, wenn das Drängen im selben Atemzug mit einem Kompliment, einer Leidensgeschichte oder
-der Ausrede kommt, das Konto werde bald gelöscht.
+etwas wird, passiert genau das, und wer einen Signal- oder Instagram-Namen ins eigene Profil schreibt, hat
+sich entschieden, ihn zu teilen. Das Warnzeichen ist der Druck, schon in den ersten Nachrichten zu wechseln.
+Entscheidend ist die Reihenfolge: erst der Videoanruf, dann die Nummer. Wenn jemand nicht ein paar Tage in
+der App weiterschreiben kann, nimm diese Ungeduld als Warnung.
 
 ## Die Ausreden gegen den Videoanruf
 
@@ -69,43 +59,15 @@ winken oder deinen Benutzernamen zu sagen; ein vorproduzierter Clip oder ein man
 unerwarteten Anweisung nicht folgen. Ist der zweite Versuch wieder eine Ausrede, hör auf zu investieren. Es
 ist völlig in Ordnung, jemandem keine Aufmerksamkeit mehr zu schenken, der dir sein Gesicht nicht zeigen will.
 
-### Telefonieren, ohne deine Nummer herzugeben
+Compass hat keine eingebaute Anruffunktion. Nimm stattdessen einen Videoanruf-Link im Browser, etwa
+[Jitsi Meet](https://meet.jit.si), [Whereby](https://whereby.com), Google Meet oder Zoom: Einer von euch
+legt ihn an und fügt ihn in den Compass-Chat ein, und keine Telefonnummer wechselt den Besitzer. Wer den
+Raum anlegt, muss sich unter Umständen anmelden; wer beitritt, braucht bei Jitsi Meet und Whereby kein
+Konto. Installiere niemals etwas, um einen Anruf anzunehmen: Wer dich zu einem App-Download, zu AnyDesk
+oder TeamViewer lotst, will Zugriff auf dein Gerät.
 
-Compass hat noch keine eingebaute Anruffunktion, und jeder naheliegende Umweg (WhatsApp, Telegram,
-Signal, FaceTime) kostet dich eine Telefonnummer oder eine E-Mail-Adresse, also genau das, wovon diese
-Seite dir abrät, es früh herzugeben. Das ist nicht nötig. Nimm stattdessen einen Raum-Link im Browser:
-Einer von euch legt ihn an, fügt ihn hier in den Compass-Chat ein, und ihr trefft euch in einem Tab. Von
-dir wandert dabei nichts mit.
-
-- **[Jitsi Meet](https://meet.jit.si)**: kostenlos, auf beiden Seiten ohne Konto, läuft im Browser.
-  Meeting starten, dem Raum einen nicht erratbaren Namen geben, den Link hier in die Unterhaltung setzen.
-- **[Whereby](https://whereby.com)**: kostenlose Stufe, ebenfalls im Browser. Wer den Raum anlegt,
-  braucht ein Konto, wer beitritt nicht. Biete also an, ihn anzulegen.
-- **Google Meet oder Zoom**: in Ordnung, wenn du sie ohnehin nutzt, und ein Beitritt zeigt der anderen
-  Person deine E-Mail-Adresse nicht. Leg ein frisches Einzel-Meeting an, statt den Link deines
-  persönlichen Raums zu schicken, der dauerhaft offen bleibt.
-
-Vier Gewohnheiten, die das kostenlos machen:
-
-- **Stell vor dem Beitreten deinen Anzeigenamen auf einen Vornamen.** All diese Tools zeigen
-  standardmäßig den Namen deines Kontos, bei einem beruflichen Google-Konto oft vollen Namen und
-  Arbeitgeber.
-- **Mach den Link einmalig.** Ein erratbarer Raumname oder ein wiederverwendeter persönlicher Raum lässt
-  sich später von allen betreten, die den Link je hatten.
-- **Schau, was hinter dir ist**, bevor die Kamera angeht: ein Fenster mit wiedererkennbarer Aussicht, Post
-  auf dem Tisch, ein Paket mit deiner Adresse. Weichzeichner oder virtueller Hintergrund ist in jedem
-  dieser Tools ein Klick.
-- **Installiere niemals etwas, um einen Anruf anzunehmen.** Wer sagt „lad diese App runter, dann rufe ich
-  dich dort an" oder dich zu AnyDesk, TeamViewer oder einem „sicheren Anrufer" lotst, will Zugriff auf
-  dein Gerät. Aus demselben Grund ist ein Anruf-Link, der dein Google- oder
-  Facebook-Passwort verlangt, eine Phishing-Seite: Bei Jitsi und Whereby trittst du als Gast bei. Tab
-  schließen und das Konto melden.
-
-Und wenn auf einen kontofreien Browser-Link _„Video geht bei mir nur über WhatsApp"_ kommt, ist das wieder
-der Druck, die Plattform zu verlassen.
-
-**Hinweis.** Deepfake-Videoanrufe gibt es, und sie werden besser. Bei Spontaneität sind sie weiterhin schwach:
-seltsame Hände, Gesichter, die beim Wegdrehen zerfallen, Ton, der nicht zum Mund passt. Ein Videoanruf ist ein
+**Hinweis.** Deepfake-Videoanrufe gibt es. Bei Spontaneität sind sie weiterhin schwach (seltsame Hände,
+Gesichter, die beim Wegdrehen zerfallen, Ton, der nicht zum Mund passt), daher ist ein Videoanruf ein
 starkes Indiz, aber endgültig klärt es erst das Treffen in Person.
 
 ## Geld, in jeder Verkleidung
@@ -120,8 +82,7 @@ Die häufigsten Varianten:
   gesperrtes Handy. Dringend, einmalig und immer außerhalb der Reichweite der eigenen Konten.
 - **Der Anlagetipp.** Die Person verdient gut mit Krypto oder Forex und will es dir zeigen. Es gibt eine
   Plattform, eine App, einen „Mentor". Deine erste kleine Auszahlung funktioniert sogar: Genau das schafft das
-  Vertrauen für mehr. Diese Masche ist geduldig, läuft über Monate und ist die teuerste auf jeder
-  Kennenlernplattform; ihre Opfer sind meist finanziell versierte Menschen.
+  Vertrauen für mehr. Diese Masche ist geduldig und kann über Monate laufen.
 - **Die Reise.** Endlich will die Person dich besuchen, aber Flug, Visum oder eine Grenzgebühr müssen gedeckt
   werden. Ist die erste bezahlt, kommt immer eine weitere.
 - **Der Gefallen.** Nimm diese Überweisung entgegen und leite sie weiter. Lass ein Paket an deine Adresse
@@ -131,8 +92,7 @@ Die häufigsten Varianten:
   ursprüngliche Zahlung ist gestohlen oder wird zurückgeholt; der Teil, den du schickst, ist echt.
 
 **Was tun.** Sag einmal klar Nein. Rechne mit Widerstand: Ein Betrüger drängt weiter, wo ein ehrlicher Mensch
-es gut sein ließe. Schick niemals Geld, Krypto, Gutscheine, Prepaid-Karten, Bankzugangsdaten oder Kartendaten an
-jemanden, den du nicht persönlich getroffen hast. Nimm auch kein Geld an. Dann
+es gut sein ließe. Nimm auch kein Geld von der Person an. Dann
 [melde das Konto](/safety#melden-und-blockieren): Wer dich fragt, fragt viele andere, und durch eine Meldung
 erfahren wir davon.
 
@@ -150,9 +110,8 @@ weil es schön ist. Sein Zweck ist, so viel emotionale Schuld aufzubauen, dass d
 eine Kleinigkeit zwischen Liebenden wirkt.
 
 Das verwandte Muster ist die **geliehene Lebensgeschichte**: ein Profil, das verdächtig gut zu deinem passt, ein
-Beruf, der erklärt, warum kein Videoanruf und kein Treffen möglich ist (Offshore-Ingenieur, Chirurgin im
-Ausland, Soldat im Einsatz, Auftragnehmer in einem Land, in dem du nie warst), und eine kürzliche Tragödie (ein
-verstorbener Partner, ein Kind in Obhut), die früh kommt und dich einlädt, die helfende Person zu sein.
+Beruf, der zufällig Videoanruf und Treffen ausschließt, und eine kürzliche Tragödie (ein verstorbener Partner,
+ein Kind in Obhut), die früh kommt und dich einlädt, die helfende Person zu sein.
 
 **Was tun.** Verlangsame das Tempo absichtlich und schau, was passiert. Wer es ernst meint, kommt mit einer
 langsamen Woche gut klar. Ein Betrüger wird ungeduldig, macht dir dann ein schlechtes Gewissen und verschwindet.
@@ -172,11 +131,6 @@ Das meiste davon dauert zehn Minuten und kostet eine ehrliche Person nichts.
 - **Achte auf Sprachwechsel.** Flüssige Nachrichten, die plötzlich holprig werden, eine Zeitzone, die nicht zur
   Geschichte passt, oder ein Name, der an zwei Stellen anders geschrieben ist: Meist tippt dann mehr als eine
   Person.
-- **Sieh dir die Kompatibilitätsantworten an.** Auf Compass sind Antworten explizit und nachprüfbar. Ein Profil,
-  das nur aus Schmeichelei besteht und nichts enthält, dem man widersprechen könnte, ist ein Warnzeichen.
-
-Auch kluge Menschen fallen darauf herein: Das sind professionelle Operationen mit Skripten, Schichtplänen
-und Schulungsmaterial. Eine Checkliste schützt dich besser als das Bauchgefühl.
 
 ## Fotos, intime Bilder und Sextortion
 
@@ -208,7 +162,6 @@ Alles oben dient dazu, dass das Treffen in Person, um das es ja geht, gut verlä
 
 **Vorher:**
 
-- **Erst der Videoanruf**, jedes Mal. Man erfährt viel, wenn man jemanden sprechen sieht.
 - **Wähl den Ort selbst**, und mach ihn öffentlich, mit Personal und anderen Leuten: ein Café, eine Bar, bevor
   sie leer wird, ein belebter Park, ein Museum. Nicht die Wohnung der Person, nicht deine, kein Ort, den nur sie
   kennt, kein erstes Treffen in einer anderen Stadt.
@@ -216,14 +169,14 @@ Alles oben dient dazu, dass das Treffen in Person, um das es ja geht, gut verlä
   kannst. Halte das Geld für den Heimweg getrennt vom Rest des Abends bereit.
 - **Halte das erste Treffen kurz, und wenn möglich tagsüber.** Ein Kaffee, der nach vierzig Minuten enden kann,
   ist viel leichter zu verlassen als ein Abendessen mit Reservierung.
-- **Lass dich nicht zu Hause abholen**, und gib deine Adresse nicht heraus, bevor du der Person vertraust.
+- **Erzähl einer Person den Plan.** Schick ihr den Namen und den Profil-Link, Ort und Zeit, und wann du
+  zurück sein willst. Teile für den Abend deinen Live-Standort.
 
 **Währenddessen:**
 
 - **Behalte dein Getränk bei dir**, und hol dir ein neues, wenn du weggehst. K.-o.-Tropfen sind selten, aber
-  es gibt sie, und das reicht als Schutz. Wenn du dich weit betrunkener fühlst, als du getrunken hast, sag es
-  sofort dem Personal und bitte um Hilfe beim Gehen. Jedes Lokal nimmt das ernst.
-- **Halte dein Handy geladen und eigenes Geld bei dir.**
+  es gibt sie. Wenn du dich weit betrunkener fühlst, als du getrunken hast, sag es sofort dem Personal und
+  bitte um Hilfe beim Gehen.
 - **Geh, wenn du gehen willst.** Du brauchst keinen Grund: „Ich mach mich mal auf den Weg" reicht. Wer ein
   zweites Treffen wert ist, hat damit kein Problem.
 - **Vertrau dem Unbehagen.** Druck, an einen privaten Ort zu gehen, mehr zu trinken, ins Auto zu steigen, oder
@@ -232,37 +185,16 @@ Alles oben dient dazu, dass das Treffen in Person, um das es ja geht, gut verlä
 **Danach:** Schreib deiner Freundin oder deinem Freund, dass du zu Hause bist. Wenn es gut lief, ist das eine
 schöne Nachricht. Wenn nicht, weiß die Person bereits, wo du warst.
 
-## Sag jemandem Bescheid
-
-Bevor du jemanden Neues triffst, erzähl einer Person den Plan.
-
-Schick ihr den Namen und den Profil-Link, Ort und Zeit, und wann du zurück sein willst. Teile für den Abend
-deinen Live-Standort. Jedes Handy kann das von Haus aus. Vereinbart eine Check-in-Nachricht, und was passieren
-soll, wenn sie ausbleibt. Wenn du es nicht erklären magst, reicht „ich treffe jemanden Neues, hier ist der Ort";
-Details braucht niemand.
-
-Wenn du heute niemanden hast, dem du das schicken kannst, sag es uns: Du erreichst das Team über das
-[Kontaktformular](/contact), und jemand aus dem Community-Team kann die Person sein, die auf deinen Check-in
-wartet.
-
-## Compass-Events
-
-Events sind der Teil von Compass, der dich am ehesten mit Fremden in einen Raum bringt, also gelten dieselben
-Regeln. Geh zum Event selbst, komm und geh aus eigener Kraft, und behandle eine Einladung, danach
-woandershin zu gehen, wie ein erstes Treffen.
-
-Gastgeber sind Mitglieder, kein Personal. Ein Gastgeber, der außerhalb der Plattform Zahlung verlangt, vor der
-Zusage auf einer privaten Adresse besteht oder darauf drängt, dass du allein kommst, sollte uns gemeldet werden,
-bevor du hingehst.
+**Bei Compass-Events** sind Gastgeber Mitglieder, kein Personal. Ein Gastgeber, der außerhalb der Plattform
+Zahlung verlangt oder darauf drängt, dass du allein kommst, sollte uns gemeldet werden, bevor du hingehst.
 
 ## Melden und blockieren
 
 Meldungen sind privat: Die Person erfährt nie davon. Sie sind der einzige Weg, auf dem wir ein Muster über
 viele Mitglieder hinweg sehen, und damit ist Melden das Nützlichste, was du für alle anderen hier tun kannst.
 
-**Zum Melden oder Blockieren:** Öffne das Profil, nutze das Menü **⋯** oben und wähle **Melden** oder
-**Blockieren**. Blockieren beendet die Unterhaltung und macht euch füreinander unsichtbar. In einer Unterhaltung
-stehen dieselben Optionen im Menü **⋮** in der Kopfzeile.
+Wie du jemanden meldest oder blockierst, aus einem Profil oder einer Unterhaltung heraus, steht auf der
+[Hilfeseite](/help#safety-report).
 
 **Melde, wenn du siehst:** Bitten um Geld in jeder Form, ein Profil mit fremden Fotos, sofortiges Drängen in
 eine andere App, sexuellen Druck oder ungewollte explizite Bilder, Drohungen oder Erpressung, jemanden, der
@@ -271,10 +203,6 @@ unter 18 zu sein scheint, oder ein Konto, das eines von vielen zu sein scheint.
 **Bitte gib an**, was passiert ist, ungefähr wann, und welche Benutzernamen oder Links betroffen sind: Je
 konkreter die Meldung, desto schneller lässt sich handeln. Bei dringenden oder komplizierten Fällen schreib uns
 direkt über das [Kontaktformular](/contact).
-
-Wir prüfen Meldungen und entfernen Konten, die gegen die [Nutzungsbedingungen](/terms) verstoßen. Wiederholte
-und schwere Fälle werden gesperrt, und wir handeln auf Basis des Musters über mehrere Konten hinweg, nicht nur
-wegen der einen Nachricht, die du gesehen hast.
 
 ## Wenn etwas schiefgegangen ist
 
@@ -309,14 +237,8 @@ Was wir tun, und was nicht:
 - Blockierte Mitglieder können dir nicht schreiben und dich nicht sehen, und die Unterhaltungen eines entfernten
   Kontos zeigen einen Warnhinweis.
 - Wir führen keine Hintergrundüberprüfungen und keine Identitätsprüfung durch, und wir prüfen Mitglieder nicht
-  vor dem Beitritt. Ein offenes Verzeichnis kann nicht versprechen, dass alle darin sicher sind. Was wir dir
-  geben können, sind die Werkzeuge und die Informationen, um selbst zu entscheiden.
-- Die Sichtbarkeit deines Profils bestimmst du in den [Einstellungen](/settings): „nur für Mitglieder" ist ein
-  Schalter, und es verbirgt dich vollständig vor nicht angemeldeten Besuchern und vor Suchmaschinen.
-- Wie wir mit deinen Daten umgehen, steht in der [Datenschutzerklärung](/privacy); die Regeln, denen alle
-  zustimmen, in den [Nutzungsbedingungen](/terms); Schwachstellen der Plattform selbst gehen an die Seite
-  [Sicherheit](/security).
-
-Für alles andere (Fragen, Zweifel, ein Konto, bei dem du unsicher bist, oder ein erstes Treffen, zu dem du eine
-zweite Meinung möchtest) erreichst du uns über das [Kontaktformular](/contact) oder die [Hilfeseite](/help).
-Wir hören lieber früh von dir.
+  vor dem Beitritt. Ein Abzeichen „Verifiziert" in einem Space (der Impact-Space hat eines) bedeutet, dass
+  jemand aus der Moderation die Belege für die Angaben eines Mitglieds zu Arbeit, Spenden oder Ehrenamt
+  geprüft hat; es ist keine Identitätsprüfung und sagt nichts über den Charakter. Ein offenes Verzeichnis
+  kann nicht versprechen, dass alle darin sicher sind. Was wir dir geben können, sind die Werkzeuge und die
+  Informationen, um selbst zu entscheiden.

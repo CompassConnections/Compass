@@ -1,6 +1,6 @@
 # Finances
 
-Consultez [ce tableau](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing) pour le détail financier le plus récent. Vous pouvez soutenir Compass en faisant un don [ici](/support).
+Consultez [ce tableau](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing) pour le détail financier le plus récent. Vous pouvez soutenir Compass en faisant un don [ici](/donate).
 
 ## Dépenses
 
@@ -19,6 +19,8 @@ Consultez [ce tableau](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxf
 - Revenus totaux : {donated} $
 - Dépenses totales : {spent} $
 - Solde net : -{deficit} $
+
+Le fondateur, Martin Braquet, couvre le déficit et tient les comptes à titre personnel jusqu’à l’enregistrement de Compass comme association sans but lucratif.
 
 ## Pourquoi Compass est économiquement efficace
 

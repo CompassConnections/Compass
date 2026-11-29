@@ -18,9 +18,11 @@ type Props = {
  * to end and rewritten whenever the scams change. That last part matters more here than on a policy
  * page: the patterns in this guide have a shelf life, and updating one should be editing a paragraph.
  *
- * The section anchors are what the in-product nudges point at (`/safety#the-off-platform-push` from
- * the conversation banner, `/safety#if-something-has-gone-wrong` from the report flow), so renaming a
- * `##` heading here breaks those links — `slugify` derives the id from the heading text.
+ * The section anchors are what links into the guide point at: the report dialogs link to
+ * `/safety#if-something-has-gone-wrong` (through `SafetyLink` in `web/components/safety-note.tsx`, which
+ * holds each locale's anchor), while the conversation banner links to the top of the page. `/help`, the
+ * FAQ and the i18n JSON link to sections too, so renaming a `##` heading here breaks those links —
+ * `slugify` derives the id from the heading text.
  */
 export const getStaticProps = async () => {
   const dir = path.join(process.cwd(), 'public', 'md')
@@ -55,7 +57,7 @@ export default function SafetyPage({docs}: Props) {
         )}
         url="/safety"
       />
-      <DocPage doc={doc} meta={t('safety.updated', 'Last updated: September 2, 2026')} />
+      <DocPage doc={doc} meta={t('safety.updated', 'Last updated: November 29, 2026')} />
     </PageBase>
   )
 }

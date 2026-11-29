@@ -18,9 +18,26 @@ Cela aide aussi à vous trouver. Les membres cherchent dans les bios des mots co
 
 Une amitié, une relation amoureuse, quelqu’un avec qui monter un projet : dites ce que vous cherchez, et à quoi cela ressemblerait. « Ouvert à tout » paraît généreux, mais laisse l’autre deviner. « Quelqu’un avec qui cuisiner le dimanche, et peut-être plus » lui dit s’il doit vous écrire.
 
-Précisez aussi là où vous avez besoin d’être d’accord et là où la différence vous va très bien. Vous vous accommodez peut-être de toutes les opinions politiques, mais pas de quelqu’un qui est toujours en retard. Cette seule phrase épargne à deux personnes un mois embarrassant.
+## Dites à quel point cela compte
 
-Ajoutez le côté pratique s’il compte pour vous : jusqu’où vous iriez, si vous préférez un appel ou une promenade, le temps dont vous disposez.
+Précisez aussi là où vous avez besoin d’être d’accord et là où la différence vous va très bien. Vous vous accommodez peut-être de toutes les opinions politiques, mais pas de quelqu’un qui est toujours en retard. Ici, la plupart des profils rangent ce que leur auteur cherche en trois degrés :
+
+- **Doit correspondre.** Les quelques points sur lesquels vous ne céderiez pas : les enfants, l’endroit où vous voulez vivre, un engagement autour duquel vous avez construit votre vie.
+- **J’aimerais bien.** Ce qui vous ferait plaisir sans être une condition : quelqu’un qui grimpe aussi, quelqu’un qui partirait vivre à la campagne.
+- **Peu importe.** Ce que vous laissez volontiers ouvert : son vote, ses goûts musicaux, une cause différente de la vôtre.
+
+La personne qui vous lit peut agir là-dessus. Une liste de souhaits tous formulés de la même façon la laisse deviner lesquels comptent vraiment.
+
+## Dites d’abord ce qui est délicat
+
+Certaines choses, un partenaire ne les apprendrait qu’au bout de trois mois. Dites-les maintenant :
+
+- vos horaires, si vous travaillez de nuit, le week-end ou en équipes ;
+- le temps seul dont vous avez besoin ;
+- un doute sur les enfants, ou sur l’endroit où vous vivrez dans quelques années, et jusqu’où vous iriez ;
+- comment vous préférez être contacté : certaines personnes répondent à un appel dans l’heure et à un message dans la semaine.
+
+Personne n’est rebuté par une phrase honnête sur vos horaires. Ce qui rebute, c’est de l’apprendre tard. Et qui vous écrit malgré tout l’a déjà lue.
 
 ## Laissez une porte ouverte
 
@@ -38,16 +55,31 @@ Reste tout ce qui est personnel : la santé, la famille, ce sur quoi vous travai
 
 ## Quelle longueur viser
 
-Il vous faut au moins {minBioLength} caractères avant de pouvoir démarrer une conversation, soit un bon paragraphe. Trois ou quatre paragraphes suffisent largement. Bien au-delà, on commence à lire en diagonale.
+Il vous faut au moins {minBioLength} caractères avant de pouvoir démarrer une conversation, soit un bon paragraphe. Ici, 300 à 700 mots, c’est la norme. Bien au-delà, on commence à lire en diagonale.
 
 Écrivez comme vous parlez. Lire votre texte à voix haute est le test le plus rapide : ce que vous ne diriez jamais à quelqu’un assis en face de vous peut partir. Puis revenez-y dans quelques mois, car vous aurez changé et votre bio non.
 
 ## Un exemple
 
-Je m’appelle Lily et mon métier consiste à mesurer ce qui finit dans les rivières. Cela a fait de moi une mauvaise compagnie pour les pique-niques au bord de l’eau.
+Je m’appelle Lily et mon métier consiste à mesurer ce qui finit dans les rivières. Cela a fait de moi une mauvaise compagnie pour les pique-niques au bord de l’eau. Interrogez-moi sur les anguilles.
 
 Le dimanche, je suis presque toujours à la salle d’escalade le matin, et le soir je cuisine un plat trop ambitieux. Je lis lentement, surtout de l’histoire, et j’en suis à ma troisième tentative avec Les Misérables. J’ai renoncé à ma voiture il y a deux ans et je suis insupportable au sujet des trains depuis.
 
-Je suis ici d’abord pour des amitiés : des gens à Lyon ou tout près, qui préfèrent marcher deux heures plutôt que s’asseoir dans un bar. Si quelque chose de plus en sort, tant mieux. J’aimerais que nous soyons d’accord sur le fait qu’être à l’heure compte. Que nous ne votions pas pareil ne me dérange pas.
+Je suis ici d’abord pour des amitiés : des gens à Lyon ou tout près, qui préfèrent marcher deux heures plutôt que s’asseoir dans un bar. J’aimerais une ou deux personnes à appeler pendant une mauvaise semaine, et être cette personne pour elles. Si quelque chose de plus en sort, tant mieux.
+
+Ce qu’il faut savoir d’abord :
+
+- De mai à septembre, je suis sur la rivière quatre jours par semaine, souvent dès six heures du matin, donc mes soirées finissent tôt. En hiver, je suis toute à vous.
+- J’ai besoin d’une matinée lente et calme le week-end avant d’être de bonne compagnie. Prévoyons notre promenade l’après-midi.
+- Je ne sais pas si je veux des enfants. J’ai trente-quatre ans et j’ai arrêté de faire semblant de le savoir.
+- Je suis nulle par message. Appelez-moi, ou mieux, proposez une heure et un lieu et j’y serai.
+
+À quel point cela compte pour moi :
+
+- **Doit correspondre :** le bien-être animal compte pour vous. Quelqu’un qui part à l’aube la moitié de l’année ne vous dérange pas.
+- **J’aimerais bien :** vous grimpez, ou vous voulez apprendre. Vous lisez de l’histoire, ou vous me laissez vous en raconter pendant de longues marches.
+- **Peu importe :** que vous soyez plus analytique que moi, pour qui vous votez, votre métier, que vous sachiez cuisiner (moi oui, trop ambitieusement).
+
+Je suis mauvaise en bavardage et bonne en longues marches : si le courant passe par message, retrouvons-nous sur un chemin plutôt que dans un café.
 
 Dites-moi quel livre vous n’avez jamais fini, et pourquoi vous prétendez que vous le finirez.

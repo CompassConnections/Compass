@@ -54,7 +54,7 @@ from your search for connection, and three commitments keep it that way.
 
 **Free, for everyone, forever.** There is nothing to buy. No subscriptions, no paid tiers, no
 advertising, and no selling of your data or your attention. Every feature is available to every member.
-Compass runs on [donations](/support) and volunteer work, and a donation buys no advantage whatsoever
+Compass runs on [donations](/donate) and volunteer work, and a donation buys no advantage whatsoever
 (not visibility, not features, not moderation outcomes).
 
 **Open.** The code is [open source](https://github.com/CompassConnections/Compass), where every euro

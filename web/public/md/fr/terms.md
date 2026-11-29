@@ -126,10 +126,10 @@ humains.
 
 Certaines limites sont appliquées automatiquement :
 
-- **Démarrer plus de 5 nouvelles conversations en 24 heures met votre compte en attente.** Cette limite sert à
-  arrêter les comptes automatisés, et elle touche parfois aussi un membre authentique. Une personne examine
-  chaque cas, en principe sous 24 heures, et rétablit les comptes qui semblent authentiques. Rien de ce que
-  vous avez écrit n'est perdu pendant ce temps.
+- **Démarrer plus de 3 nouvelles conversations en 20 minutes, ou plus de 10 en 24 heures, met votre compte
+  en attente.** Cette limite sert à arrêter les comptes automatisés, et elle touche parfois aussi un membre
+  authentique. Une personne examine chaque cas, en principe sous 24 heures, et rétablit les comptes qui
+  semblent authentiques. Rien de ce que vous avez écrit n'est perdu pendant ce temps.
 - **Les comptes en cours d'examen** sont limités jusqu'à ce qu'un modérateur les ait regardés.
 - **L'exclusion pour abus confirmé (arnaque, spam, harcèlement) est définitive.** Il n'y a pas de réexamen, et
   nous ne disons pas quel signal a identifié le compte.

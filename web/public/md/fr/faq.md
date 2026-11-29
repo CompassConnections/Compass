@@ -1,6 +1,6 @@
 # FAQ – Compass
 
-Compass est une plateforme gratuite pour trouver des relations durables, par exemple un partenaire de vie. Notre annuaire ouvert est conçu pour faire ressortir les valeurs partagées et créer des liens profonds.
+Compass est un annuaire gratuit et ouvert de longs profils écrits, pour trouver un partenaire de vie et des amis proches.
 
 ## Les bases
 
@@ -19,6 +19,9 @@ véganes, ou un mélange des trois.
 
 ### En quoi Compass est-il différent des autres applications de rencontre ?
 
+- Les profils sont longs et disent ce qui doit correspondre et là où leur auteur accepte volontiers la différence. Un
+  premier message doit être un paragraphe sur ce que la personne a écrit. La première conversation porte donc le plus
+  souvent sur la question de savoir si vos vies iraient ensemble.
 - Vous cherchez par mots-clés, ce qui permet de trouver des personnes qui partagent un intérêt de niche (« minimalisme
   », « Système 1 / Système 2 », « cinéma indépendant »).
 - L’annuaire est ouvert : vous voyez tous les profils, vous les filtrez et vous cherchez librement. Aucun algorithme
@@ -26,8 +29,7 @@ véganes, ou un mélange des trois.
 - Vous pouvez enregistrer une recherche et être prévenu quand une nouvelle personne y correspond, sans avoir à faire
   défiler sans fin.
 - Les valeurs et les idées passent en premier. Les photos restent secondaires.
-- Un premier message doit réagir à ce que la personne a écrit, jamais un texte copié-collé, et il faut un profil
-  rédigé avant de pouvoir en envoyer un.
+- Un premier message n’est jamais un texte copié-collé, et il faut un profil rédigé avant de pouvoir en envoyer un.
 - Les inscriptions via VPN ou depuis des réseaux utilisés par d’anciens abuseurs sont retenues pour vérification
   humaine avant de pouvoir écrire à qui que ce soit. Comme tout le monde voit le profil de tout le monde, les arnaques
   sont vite signalées. Des membres nous disent que c’est l’une des rares plateformes où ils n’ont croisé ni arnaque ni
@@ -70,7 +72,7 @@ Restez sur Compass tant que vous ne faites pas confiance à la personne, passez 
 ### Compass est-il vraiment gratuit ?
 
 Oui. Il n’y a ni publicité, ni abonnement, ni formule payante, et le code est open source. Compass est financé par des
-[dons](/support) et par les personnes qui y consacrent du temps : code, design, retours, ou simplement
+[dons](/donate) et par les personnes qui y consacrent du temps : code, design, retours, ou simplement
 bouche-à-oreille. Toutes les recettes et dépenses sont publiées sur la [page des finances](/financials).
 
 ### Comment fonctionne la gouvernance ?
@@ -167,7 +169,7 @@ améliorations.
 - Rejoignez la discussion sur [Discord](https://discord.gg/8Vd7jzqjun).
 - Faites des [propositions](/vote) et votez.
 - Contribuez au code sur [GitHub](https://github.com/CompassConnections/Compass).
-- [Faites un don](/support) pour couvrir l’infrastructure.
+- [Faites un don](/donate) pour couvrir l’infrastructure.
 
 ### Où suivre ce qui se passe ?
 

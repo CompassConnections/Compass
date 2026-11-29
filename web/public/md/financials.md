@@ -2,7 +2,7 @@
 
 See [this spreadsheet](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing)
 for the most up-to-date breakdown of expenses and funding sources since creation. You can support Compass by
-donating [here](/support).
+donating [here](/donate).
 
 ## Expenses
 
@@ -21,6 +21,9 @@ donating [here](/support).
 - Total income: ${donated}
 - Total expenses: ${spent}
 - Net surplus: -${deficit}
+
+The founder, Martin Braquet, covers the shortfall and holds the accounts personally until Compass is registered as a
+non-profit association.
 
 ## Why Compass is money-efficient
 

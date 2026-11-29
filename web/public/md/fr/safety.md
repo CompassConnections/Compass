@@ -1,30 +1,19 @@
 # Rester en sécurité sur Compass
 
 Compass est un annuaire ouvert : c'est vous qui décidez qui vaut la peine d'être rencontré, pas un
-algorithme. La contrepartie, c'est qu'un petit nombre de personnes ici ne sont pas qui elles disent être.
-
-L'ouverture est aussi la raison principale pour laquelle il y a bien moins de faux profils ici que sur
-une application de swipe classique. Chaque profil est visible par tous les membres : un compte qui se
-fait passer pour quelqu'un d'autre est donc exposé à toute la communauté d'un coup, au lieu d'être
-montré en privé à une cible à la fois. Les gens le remarquent, et ils le signalent, en général en
-quelques jours.
-
-Cette page décrit à quoi ressemble une arnaque vue de l'intérieur, comment vérifier que quelqu'un est
-réel, et comment rendre une première rencontre sûre sans la rendre triste. Lisez-la une fois et vous
-reconnaîtrez l'essentiel au premier coup d'œil.
-
-Si quelque chose ici ne correspond pas à ce que fait l'application, c'est un bug : [dites-le-nous](/contact) et
-nous corrigerons la page ou le code.
+algorithme, et un petit nombre de personnes ici ne sont pas qui elles disent être. Cette page décrit à
+quoi ressemble une arnaque vue de l'intérieur, comment vérifier que quelqu'un est réel, comment rendre une
+première rencontre sûre sans la rendre triste, et que faire si quelque chose a mal tourné.
 
 ## L'essentiel en bref
 
 Si vous ne devez retenir qu'une chose :
 
 - **Restez sur Compass** tant que vous n'avez pas confiance. Quelqu'un qui insiste pour passer sur WhatsApp ou
-  Telegram dès les premiers messages vous demande d'aller là où personne ne regarde.
+  Telegram dès les premiers messages vous demande d'aller là où personne ne peut le signaler.
 - **Faites un appel vidéo en direct** avant d'investir de vrais sentiments, et certainement avant de vous
   rencontrer. Vous pouvez le faire sans donner votre numéro à qui que ce soit : voir
-  [appeler sans donner son numéro](/safety#le-refus-de-l-appel-video).
+  [la section sur l'appel vidéo](/safety#le-refus-de-l-appel-video).
 - **N'envoyez jamais d'argent**, de cryptomonnaie, de cartes cadeaux ni de coordonnées bancaires à quelqu'un que
   vous n'avez pas rencontré, quelle que soit la qualité de l'histoire, et depuis combien de temps vous vous
   parlez.
@@ -51,12 +40,10 @@ la plateforme, rien de tout cela n'existe. Le premier travail d'un escroc est to
 il ne peut pas être signalé.
 
 **Que faire.** Échanger un numéro n'a rien de problématique en soi : la plupart des relations qui vont quelque
-part le font. Ce qui compte, c'est l'ordre : appel vidéo d'abord, numéro ensuite. Si quelqu'un ne peut pas
-attendre quelques jours dans l'application pour continuer à vous parler, prenez cette impatience comme un
-avertissement.
-
-**Soyez particulièrement attentif si** cette pression arrive dans le même souffle qu'un compliment, une
-histoire malheureuse, ou une excuse selon laquelle son compte va bientôt être supprimé.
+part le font, et une personne qui affiche son identifiant Signal ou Instagram sur son profil a choisi de le
+partager. Ce qui doit alerter, c'est la pression pour partir dès les premiers messages. Ce qui compte, c'est
+l'ordre : appel vidéo d'abord, numéro ensuite. Si quelqu'un ne peut pas attendre quelques jours dans
+l'application pour continuer à vous parler, prenez cette impatience comme un avertissement.
 
 ## Le refus de l'appel vidéo
 
@@ -75,44 +62,16 @@ manipulé ne peut pas suivre une consigne imprévue. Si la deuxième tentative e
 d'investir. Il est raisonnable de ne plus accorder d'attention à quelqu'un qui ne veut pas vous montrer
 son visage.
 
-### Appeler sans donner son numéro
+Compass n'a pas d'appel intégré. Utilisez plutôt un lien d'appel vidéo dans le navigateur, comme
+[Jitsi Meet](https://meet.jit.si), [Whereby](https://whereby.com), Google Meet ou Zoom : l'un de vous le
+crée et le colle dans la conversation Compass, et aucun numéro de téléphone ne change de mains. La personne
+qui crée le salon peut avoir à se connecter ; avec Jitsi Meet et Whereby, celle qui le rejoint n'en a pas
+besoin. N'installez jamais rien pour prendre un appel : quelqu'un qui vous oriente vers une application à
+télécharger, AnyDesk ou TeamViewer cherche à accéder à votre appareil.
 
-Compass n'a pas encore d'appel intégré, et toutes les solutions évidentes (WhatsApp, Telegram, Signal,
-FaceTime) vous coûtent un numéro de téléphone ou une adresse e-mail, c'est-à-dire précisément ce que
-cette page vous répète de ne pas donner trop tôt. Ce n'est pas nécessaire. Utilisez plutôt un lien de
-salon dans le navigateur : l'un de vous le crée, le colle dans la conversation Compass, et vous vous y
-retrouvez dans un onglet. Rien de personnel ne circule avec ce lien.
-
-- **[Jitsi Meet](https://meet.jit.si)** : gratuit, aucun compte requis des deux côtés, fonctionne dans le
-  navigateur. Démarrez une réunion, donnez au salon un nom impossible à deviner, collez le lien ici.
-- **[Whereby](https://whereby.com)** : offre gratuite, également dans le navigateur. La personne qui crée
-  le salon a besoin d'un compte, celle qui rejoint non : proposez d'être celle qui le crée.
-- **Google Meet ou Zoom** : très bien si vous les utilisez déjà, et rejoindre ne montre pas votre adresse
-  e-mail à l'autre personne. Créez une réunion ponctuelle plutôt que d'envoyer le lien de votre salon
-  personnel, qui reste ouvert indéfiniment.
-
-Quatre habitudes pour que cela ne vous coûte rien :
-
-- **Mettez votre prénom comme nom affiché avant de rejoindre.** Tous ces outils affichent par défaut le
-  nom de votre compte : souvent, pour un compte Google professionnel, votre nom complet et votre
-  employeur.
-- **Faites en sorte que le lien serve une seule fois.** Un nom de salon devinable, ou un salon personnel
-  que vous réutilisez, peut être rejoint plus tard par quiconque a eu le lien un jour.
-- **Regardez ce qu'il y a derrière vous** avant d'allumer la caméra : une fenêtre avec une vue
-  reconnaissable, du courrier sur la table, un colis avec votre adresse. Le flou ou l'arrière-plan virtuel
-  est à un clic dans tous ces outils.
-- **N'installez jamais rien pour prendre un appel.** Quelqu'un qui dit « télécharge cette appli et je
-  t'appelle dessus », ou qui vous oriente vers AnyDesk, TeamViewer ou un « appelant sécurisé », cherche
-  à accéder à votre appareil. Pour la même raison, un lien d'appel qui exige votre mot de passe
-  Google ou Facebook est une page de phishing : Jitsi et Whereby permettent de rejoindre en invité. Fermez
-  l'onglet et signalez le compte.
-
-Et si un lien de navigateur sans compte reçoit pour réponse _« je ne peux faire de la vidéo que sur
-WhatsApp »_, c'est encore la pression pour quitter la plateforme.
-
-**À noter.** Les appels vidéo deepfake existent et progressent. Ils restent mauvais sur la spontanéité : mains
-étranges, visages qui se cassent quand la personne se tourne de profil, son en décalage avec la bouche. Un
-appel vidéo est une preuve forte, mais seule la rencontre en personne tranche.
+**À noter.** Les appels vidéo deepfake existent. Ils restent mauvais sur la spontanéité (mains étranges,
+visages qui se cassent quand la personne se tourne de profil, son en décalage avec la bouche) : un appel
+vidéo est donc une preuve forte, mais seule la rencontre en personne tranche.
 
 ## L'argent, sous tous ses déguisements
 
@@ -126,9 +85,7 @@ Les versions courantes :
   un téléphone coupé. Urgent, ponctuel, et toujours hors de portée de ses propres comptes.
 - **Le tuyau d'investissement.** La personne réussit bien en crypto ou en forex et veut vous montrer comment. Il
   y a une plateforme, une application, un « mentor ». Votre premier petit retrait fonctionne même : c'est ce qui
-  vous met en confiance pour la suite. Cette arnaque est patiente, peut durer des mois, et c'est la plus
-  coûteuse sur toutes les plateformes de rencontre ; ses victimes sont en général des gens à l'aise avec
-  l'argent.
+  vous met en confiance pour la suite. Cette arnaque est patiente et peut durer des mois.
 - **Le voyage.** La personne va enfin venir vous voir, mais il faut avancer le billet, le visa ou des frais de
   frontière. Une fois le premier payé, il y en a toujours un autre.
 - **Le service.** Recevez ce virement et transmettez-le. Laissez un colis arriver à votre adresse. Acceptez un
@@ -137,9 +94,8 @@ Les versions courantes :
   partie. Le paiement d'origine est volé ou sera annulé ; la part que vous renvoyez, elle, est bien réelle.
 
 **Que faire.** Dites non une fois, clairement. Attendez-vous à de l'insistance : un escroc continue de
-faire pression là où une personne sincère laisserait tomber. N'envoyez jamais d'argent, de crypto, de cartes cadeaux, de bons
-prépayés, d'identifiants bancaires ou de numéros de carte à quelqu'un que vous n'avez pas rencontré en
-personne. N'acceptez pas d'argent non plus. Puis [signalez le compte](/safety#signaler-et-bloquer) : la personne qui
+faire pression là où une personne sincère laisserait tomber. N'acceptez pas d'argent de sa part non plus.
+Puis [signalez le compte](/safety#signaler-et-bloquer) : la personne qui
 vous a demandé le demande à beaucoup d'autres, et c'est par un signalement que nous l'apprenons.
 
 Si vous avez déjà envoyé quelque chose, allez directement à
@@ -157,9 +113,8 @@ agréable. Le but est de créer assez de dette affective pour que la demande ult
 service entre gens qui s'aiment.
 
 Le schéma voisin est l'**histoire de vie empruntée** : un profil qui colle étrangement bien au vôtre, un métier
-qui explique pourquoi la personne ne peut ni appeler en vidéo ni vous rencontrer (ingénieur offshore, chirurgien
-à l'étranger, militaire en mission, contractant dans un pays où vous n'êtes jamais allé), et une tragédie
-récente (un conjoint décédé, un enfant placé) qui arrive tôt et vous invite à être celui ou celle qui aide.
+qui, comme par hasard, empêche l'appel vidéo ou la rencontre, et une tragédie récente (un conjoint décédé, un
+enfant placé) qui arrive tôt et vous invite à être celui ou celle qui aide.
 
 **Que faire.** Ralentissez volontairement le rythme et observez. Une personne sincère acceptera très bien
 une semaine plus lente. Un escroc s'agace, puis vous culpabilise, puis s'en va.
@@ -180,13 +135,6 @@ L'essentiel prend dix minutes, et ne coûte rien à une personne honnête.
 - **Surveillez les changements de langue.** Des messages fluides qui deviennent soudain maladroits, un fuseau
   horaire qui ne colle pas à l'histoire, ou un prénom orthographié différemment à deux endroits signifient en
   général que plusieurs personnes tapent.
-- **Regardez les réponses de compatibilité.** Sur Compass, les réponses sont explicites et inspectables. Un
-  profil fait uniquement de flatterie, sans rien d'assez précis pour être contredit, est un signal
-  d'alerte.
-
-Des gens intelligents se font avoir aussi : ce sont des opérations professionnelles, avec des scripts, des
-équipes en rotation et des supports de formation. Une liste de vérifications vous protège mieux que
-l'intuition.
 
 ## Photos, images intimes et sextorsion
 
@@ -217,7 +165,6 @@ Tout ce qui précède sert à ce que la rencontre en personne, qui est le but, s
 
 **Avant :**
 
-- **Appel vidéo d'abord**, à chaque fois. On apprend beaucoup en voyant quelqu'un parler.
 - **Choisissez le lieu vous-même**, et que ce soit un endroit public, avec du personnel et d'autres gens : un
   café, un bar avant qu'il ne se vide, un parc fréquenté, un musée. Pas chez la personne, pas chez vous, pas un
   endroit que seule elle connaît, pas une première rencontre dans une autre ville.
@@ -225,16 +172,14 @@ Tout ce qui précède sert à ce que la rencontre en personne, qui est le but, s
   que vous ne pouvez pas interrompre. Gardez de quoi rentrer, à part du reste de la soirée.
 - **Faites court, et de jour si possible.** Un café qui peut se terminer en quarante minutes est bien plus
   facile à quitter qu'un dîner avec réservation.
-- **Ne vous faites pas chercher chez vous**, et ne donnez pas votre adresse tant que vous n'avez pas
-  confiance.
+- **Racontez le plan à une personne.** Envoyez-lui le nom et le lien du profil, le lieu et l'heure, et l'heure
+  à laquelle vous comptez rentrer. Partagez votre position en direct pour la soirée.
 
 **Pendant :**
 
 - **Gardez votre verre avec vous**, et reprenez-en un neuf si vous vous éloignez. La soumission chimique est
-  rare mais elle existe, et cela suffit à l'éviter. Si vous vous sentez ivre bien au-delà de ce que vous avez bu,
-  dites-le immédiatement au personnel et demandez de l'aide pour partir : tous les établissements prennent cela
-  au sérieux.
-- **Gardez votre téléphone chargé et votre propre argent sur vous.**
+  rare mais elle existe. Si vous vous sentez ivre bien au-delà de ce que vous avez bu, dites-le immédiatement
+  au personnel et demandez de l'aide pour partir.
 - **Partez quand vous voulez partir.** Vous n'avez pas besoin de raison : « je vais y aller » suffit.
   Quelqu'un qui vaut un second rendez-vous le comprendra très bien.
 - **Faites confiance au malaise.** Une pression pour aller dans un endroit privé, pour boire davantage, pour
@@ -244,28 +189,9 @@ Tout ce qui précède sert à ce que la rencontre en personne, qui est le but, s
 **Après :** envoyez un message à votre ami pour dire que vous êtes rentré. Si ça s'est bien passé, c'est un
 message agréable à envoyer. Sinon, cette personne sait déjà où vous étiez.
 
-## Prévenez un ami
-
-Avant de rencontrer quelqu'un de nouveau, racontez le plan à une personne.
-
-Envoyez-lui le nom et le lien du profil, le lieu et l'heure, et l'heure à laquelle vous comptez rentrer.
-Partagez votre position en direct pour la soirée : tous les téléphones le font nativement. Convenez d'un
-message de contrôle, et de ce qu'elle doit faire s'il n'arrive pas. Si vous préférez ne pas vous expliquer,
-« je vois quelqu'un de nouveau, voilà où » suffit ; personne n'a besoin des détails.
-
-Si vous n'avez personne à qui l'envoyer aujourd'hui, dites-le-nous : vous pouvez écrire à l'équipe depuis le
-[formulaire de contact](/contact), et un membre de l'équipe communauté peut être la personne qui attend votre
-message.
-
-## Les événements Compass
-
-Les événements sont la partie de Compass la plus susceptible de vous mettre dans une pièce avec des inconnus :
-les mêmes règles s'appliquent. Allez à l'événement lui-même, arrivez et repartez par vos propres moyens, et
-traitez une invitation à aller ailleurs ensuite comme une première rencontre.
-
-Les hôtes sont des membres, pas du personnel. Un hôte qui demande un paiement en dehors de la plateforme, qui
-exige l'adresse d'un lieu privé avant que vous ne vous engagiez, ou qui insiste pour que vous veniez seul, mérite
-d'être signalé avant que vous n'y alliez.
+**Aux événements Compass,** les hôtes sont des membres, pas du personnel. Un hôte qui demande un paiement en
+dehors de la plateforme ou qui insiste pour que vous veniez seul mérite d'être signalé avant que vous n'y
+alliez.
 
 ## Signaler et bloquer
 
@@ -273,9 +199,8 @@ Les signalements sont privés : la personne n'apprend jamais que vous en avez fa
 pour nous de voir un schéma qui touche plusieurs membres, donc signaler est la chose la plus utile que vous
 puissiez faire pour tous les autres ici.
 
-**Pour signaler ou bloquer quelqu'un :** ouvrez son profil, utilisez le menu **⋯** en haut, et choisissez
-**Signaler** ou **Bloquer**. Bloquer met fin à la conversation et vous rend invisibles l'un pour l'autre. Dans
-une conversation, les mêmes options sont dans le menu **⋮** de l'en-tête.
+La marche à suivre pour signaler ou bloquer quelqu'un, depuis un profil ou une conversation, est sur la
+[page d'aide](/help#safety-report).
 
 **Signalez si vous voyez :** des demandes d'argent sous quelque forme que ce soit, un profil utilisant les
 photos de quelqu'un d'autre, une pression immédiate pour passer sur une autre application, une pression
@@ -285,10 +210,6 @@ de 18 ans, ou un compte qui semble faire partie d'une série.
 **Merci d'indiquer** ce qui s'est passé, à peu près quand, et les noms d'utilisateur ou liens concernés : plus
 le signalement est précis, plus vite il peut être traité. Si c'est urgent ou complexe, écrivez-nous directement
 via le [formulaire de contact](/contact).
-
-Nous examinons les signalements et supprimons les comptes qui enfreignent les [conditions](/terms). Les cas
-graves ou répétés sont bannis, et nous agissons sur le schéma d'ensemble, pas seulement sur le message que vous
-avez vu.
 
 ## Si quelque chose a mal tourné
 
@@ -325,14 +246,8 @@ Ce que nous faisons, et ce que nous ne faisons pas :
 - Les membres bloqués ne peuvent ni vous écrire ni vous voir, et les conversations d'un compte supprimé
   affichent un avertissement.
 - Nous ne faisons pas d'enquête d'antécédents ni de vérification d'identité, et nous ne filtrons pas les membres
-  avant leur inscription. Un annuaire ouvert ne peut pas promettre que tout le monde y est sûr. Ce que nous
-  pouvons vous donner, ce sont les outils et les informations pour décider vous-même.
-- La visibilité de votre profil vous appartient, dans les [paramètres](/settings) : le mode réservé aux membres
-  est à un interrupteur, et il vous cache entièrement des visiteurs non connectés et des moteurs de recherche.
-- Ce que nous faisons de vos données est dans la [politique de confidentialité](/privacy) ; les règles que tout
-  le monde accepte sont dans les [conditions](/terms) ; les vulnérabilités de la plateforme elle-même vont à la
-  page [sécurité](/security).
-
-Pour tout le reste (questions, doutes, un compte dont vous n'êtes pas sûr, ou une première rencontre sur
-laquelle vous aimeriez un second avis), écrivez-nous via le [formulaire de contact](/contact) ou la
-[page d'aide](/help). Nous préférons largement avoir de vos nouvelles tôt.
+  avant leur inscription. Un badge « Vérifié·e » dans un espace (l'espace Impact en a un) signifie qu'un
+  modérateur a examiné les justificatifs de ce qu'un membre déclare sur son travail, ses dons ou son
+  bénévolat ; ce n'est pas une vérification d'identité, et cela ne dit rien de son caractère. Un annuaire
+  ouvert ne peut pas promettre que tout le monde y est sûr. Ce que nous pouvons vous donner, ce sont les
+  outils et les informations pour décider vous-même.

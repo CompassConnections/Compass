@@ -18,6 +18,8 @@ Votre contribution aide directement à couvrir l’hébergement, le développeme
 - Protéger l’indépendance : garantir que nous n’ayons jamais besoin de publicité, abonnements ou vente de données
 - Soutenir les contributeurs : financer le développement, la modération et la sensibilisation
 
+Compass est géré sans but lucratif mais n’est pas encore une association enregistrée : pour l’instant, les dons vont à son fondateur, Martin Braquet, à titre personnel, sans reçu fiscal.
+
 ## Contributions non financières
 
 Les dons ne sont pas la seule manière d’aider. Vous pouvez aussi :

@@ -12,7 +12,7 @@ const OPEN_COLLECTIVE_DONATE = 'https://opencollective.com/compass-connection/do
 
 /**
  * A short intro and a link out to Open Collective, in the frame the markdown pages use
- * (`docFrame`), so it sits with `/support` and `/financials`.
+ * (`docFrame`), so it sits with `/contribute` and `/financials`.
  *
  * The page used to embed Open Collective's donation form in an iframe. The form brings its own blue
  * buttons and typeface and cannot be restyled from outside, so most of the page looked like another
@@ -57,13 +57,13 @@ export default function DonatePage() {
             )}
           </p>
 
-          {/* Through `MarkdownBody`, so the list and its links are drawn as they are on `/support`
+          {/* Through `MarkdownBody`, so the list and its links are drawn as they are on `/contribute`
               and `/financials` (gold dot, underlined link). A hand-built list here had the browser's
               bullets and plain links, on a page meant to sit with those two. */}
           <div className="mt-12 border-t border-line pt-8">
             <MarkdownBody className="text-fg">
               {[
-                `- [${t('donate.other_ways', 'Other ways to give, with money or with work')}](/support)`,
+                `- [${t('donate.other_ways', 'Other ways to give, with money or with work')}](/contribute)`,
                 `- [${t('donate.financials', 'What Compass has spent and received')}](/financials)`,
               ].join('\n')}
             </MarkdownBody>

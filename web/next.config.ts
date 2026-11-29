@@ -187,6 +187,9 @@ const nextConfig: NextConfig = {
       {source: '/charts', destination: '/stats', permanent: true},
       // The socials page was folded into the contact page.
       {source: '/social', destination: '/contact#elsewhere', permanent: true},
+      // The page on giving money or work moved: `/support` reads as a help centre. The apps, where
+      // this does not run, have `web/pages/support.tsx`.
+      {source: '/support', destination: '/contribute', permanent: true},
     ]
   },
 }

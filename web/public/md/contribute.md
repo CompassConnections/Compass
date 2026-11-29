@@ -18,6 +18,8 @@ Your contribution directly helps cover hosting, development, and community growt
 - Protect independence: ensure we never need ads, subscriptions, or data sales
 - Empower contributors: support ongoing development, moderation, and outreach
 
+Compass is run not for profit but is not a registered association yet, so for now donations go to its founder, Martin Braquet, personally, without a tax receipt.
+
 ## Non-financial contributions
 
 Donations aren’t the only way to help. You can also:

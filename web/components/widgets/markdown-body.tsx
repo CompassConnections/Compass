@@ -11,7 +11,7 @@ import {cn} from 'web/lib/util/cn'
  * (`text-ink-600`, `primary-*`, the leading scale) ever reached it. This maps the handful of node
  * types the markdown sources actually use onto those tokens instead.
  *
- * `a` goes through `CustomLink` — the sources link to `/news`, `/vote`, `/support`, `/settings` and a
+ * `a` goes through `CustomLink` — the sources link to `/news`, `/vote`, `/donate`, `/settings` and a
  * dozen other internal routes, and `CustomLink` is what keeps those as client-side navigations while
  * still opening external links in a new tab.
  *

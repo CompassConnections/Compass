@@ -111,7 +111,7 @@ just spoke is one tap away. Then
 - **Share Compass** — primary, the amber CTA, the same share panel as `/about` and `/referrals`
   (copy link, copy message, OS share sheet or X / LinkedIn) with the member's `?referrer=` link. It
   opens over the dialog without closing it.
-- **Donate** — secondary, outlined, links to `/support`.
+- **Donate** — secondary, outlined, links to `/donate`.
 - **Maybe later** — closes.
 
 Tracked: `share prompt shown`, `share prompt donate` and `share prompt founder profile` (both with

@@ -175,7 +175,7 @@ export function ShareAskActions(props: {source: 'prompt' | 'referrals'; onAction
         />
       )}
       <Link
-        href="/support"
+        href="/donate"
         className={cn(buttonClass('md', 'secondary'), 'gap-2 rounded-card py-2.5')}
         onClick={() => {
           track('share prompt donate', {source})

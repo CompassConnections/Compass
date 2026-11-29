@@ -210,13 +210,14 @@ Set on the version record rather than at app creation, and editable between rele
 
 | Field                         | Value                          | Note                                                     |
 | ----------------------------- | ------------------------------ | -------------------------------------------------------- |
-| **Support URL**               | `https://compassmeet.com/help` | **Not** `/support` — that route is the donations page    |
+| **Support URL**               | `https://compassmeet.com/help` | **Not** `/support` — that route leads to donations       |
 | **Marketing URL**             | `https://compassmeet.com`      | Optional                                                 |
 | **Version**                   | `1.42.0`                       | Must match `MARKETING_VERSION` in the uploaded build     |
 | **Copyright**                 | `2026 Martin Braquet`          | Year + rights holder; no legal entity, so the individual |
 | **Routing App Coverage File** | (empty)                        | Navigation apps only                                     |
 
-The Support URL is the one with a trap in it. `/support` renders `web/public/md/support.md`, which
+The Support URL is the one with a trap in it. `/support` redirects to `/contribute` (it was the page
+itself until 2026-11-28), which renders `web/public/md/contribute.md` and
 solicits donations — Open Collective, Liberapay, Ko-fi, PayPal. A reviewer following a "Support" link to
 a donation page is a plausible rejection on an app already under guideline 1.2 scrutiny. `/help` is the
 actual help page.

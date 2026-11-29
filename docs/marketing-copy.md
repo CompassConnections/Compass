@@ -431,7 +431,7 @@ New. Today this argument exists only as a help card reading "Every contribution 
 > The remaining $312 came out of the founder's pocket. There are no salaries, no marketing budget and no
 > private costs, and every line of it is published.
 >
-> → See the books `/financials` · Donate `/support`
+> → See the books `/financials` · Donate `/donate`
 
 Make it read from a constant JS dict so it doesn't duplicate across pages.
 

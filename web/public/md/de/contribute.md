@@ -19,6 +19,9 @@ Compass als Geschenk für alle weiter gedeiht.
 - Unabhängigkeit schützen: sicherstellen, dass wir niemals Werbung, Abos oder Datenverkauf benötigen
 - Mitwirkende stärken: laufende Entwicklung, Moderation und Outreach unterstützen
 
+Compass wird ohne Gewinnabsicht betrieben, ist aber noch kein eingetragener Verein: Vorerst gehen Spenden an den
+Gründer, Martin Braquet, persönlich, ohne Spendenbescheinigung.
+
 ## Nicht-finanzielle Beiträge
 
 Spenden sind nicht der einzige Weg zu helfen. Du kannst auch:

@@ -73,7 +73,7 @@ require no technical skills at all:
 - **Donate** — hosting and services cost real money; small amounts genuinely help.
 - **Code** — see [Development](#development) below to get a local copy running in a few minutes.
 
-[**Contribute in any way you can**](https://www.compassmeet.com/support) and help our community thrive!
+[**Contribute in any way you can**](https://www.compassmeet.com/contribute) and help our community thrive!
 
 ## Roadmap
 

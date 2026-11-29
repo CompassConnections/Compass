@@ -1,4 +1,8 @@
 /* eslint-disable no-restricted-syntax -- these are inputs to the merge function, not styling; it has to handle Tailwind's own class names too */
+import {readFileSync} from 'fs'
+import {uniq} from 'lodash'
+import {join} from 'path'
+import {displayTitle} from 'web/components/widgets/headings'
 import {cn} from 'web/lib/util/cn'
 
 describe('cn', () => {
@@ -20,6 +24,30 @@ describe('cn', () => {
     expect(cn('text-small text-fg', 'text-body')).toBe('text-fg text-body')
     expect(cn('text-small text-fg', 'text-accent-fg')).toBe('text-small text-accent-fg')
     expect(cn('text-caption', 'text-headline')).toBe('text-headline')
+  })
+
+  // The home page's title lost its size this way: `text-hero` was added to tokens.css but not to
+  // the list in cn.ts, so the first time the heading's classes went through `cn()`, `text-fg` took
+  // it for a colour and removed it, and the title fell back to the 2rem every h1 gets.
+  it('keeps the size of the home page title when a margin is merged in', () => {
+    expect(cn(displayTitle, 'mt-0')).toContain('text-hero')
+    expect(cn(displayTitle, 'mt-0')).toContain('text-fg')
+  })
+
+  // Every size in tokens.css, read from the file, so a size added there and forgotten in cn.ts
+  // fails here and not on a page.
+  it('knows every type size defined in tokens.css', () => {
+    const css = readFileSync(join(__dirname, '../../styles/tokens.css'), 'utf8')
+    const sizes = uniq(
+      [...css.matchAll(/^\s*--text-([a-z-]+?):/gm)]
+        .map((m) => m[1])
+        // Not the line heights that go with them (`--text-body--line-height`).
+        .filter((name) => !name.includes('--') && !name.startsWith('shadow')),
+    )
+    expect(sizes).toContain('hero')
+    for (const size of sizes) {
+      expect(cn(`text-${size} text-fg`)).toBe(`text-${size} text-fg`)
+    }
   })
 
   it('knows the radius, shadow and font roles', () => {

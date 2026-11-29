@@ -748,6 +748,36 @@
     }
   }
 
+  /* The line under "say what they want" in the home headline (and under the matching words of
+     each space page's headline): drawn once from left to right, a
+     moment after the page is there, then it stays. The path is one unit long (`pathLength`), so
+     the dash is the whole line and the offset uncovers it. It fades in over the first tenth:
+     a round cap at offset 1 is a dot, which would sit under the first word while the line waits. */
+  @keyframes hero-underline-draw {
+    from {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+
+  .hero-underline {
+    stroke-dasharray: 1;
+    animation: hero-underline-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-underline {
+      animation: none;
+    }
+  }
+
   /* Consent banner entrance. Short and small-travel on purpose — it appears in the corner of a page the
    reader is already looking at, so anything longer pulls attention off what they came for. */
   @keyframes consent-in {

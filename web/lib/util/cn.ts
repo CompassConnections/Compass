@@ -19,7 +19,17 @@ import {extendTailwindMerge} from 'tailwind-merge'
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['caption', 'small', 'body', 'lead', 'title', 'headline', 'page-title', 'display'],
+      text: [
+        'caption',
+        'small',
+        'body',
+        'lead',
+        'title',
+        'headline',
+        'page-title',
+        'hero',
+        'display',
+      ],
       spacing: ['icon-xs', 'icon-sm', 'icon', 'icon-lg'],
       radius: ['control', 'field', 'card', 'media', 'detail'],
       shadow: ['overlay'],

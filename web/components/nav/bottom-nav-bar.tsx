@@ -159,7 +159,8 @@ function NavBarItem(props: {
   }
 
   const currentBasePath = '/' + (currentPage?.split('/')[1] ?? '')
-  const isCurrentPage = currentBasePath === item.href.split('?')[0]
+  const isCurrentPage =
+    currentBasePath === item.href.split('?')[0] || !!item.alsoCurrentOn?.includes(currentBasePath)
 
   return (
     <Link

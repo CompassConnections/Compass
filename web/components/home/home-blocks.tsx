@@ -1,0 +1,556 @@
+import {supportEmail} from 'common/constants'
+import {formatSpotlightLocation, type PublicSpotlight} from 'common/profiles/spotlights'
+import {MIN_SPACE_COUNT_SHOWN, SPACES, type SpaceSlug} from 'common/spaces'
+import {type Stats} from 'common/stats'
+import {type PublicTestimonial} from 'common/testimonials/testimonials'
+import Image from 'next/image'
+import Link from 'next/link'
+import {type ReactNode, useRef} from 'react'
+import {Button} from 'web/components/buttons/button'
+import {type HomeContent} from 'web/components/home/home-content'
+import {useSpaceTagline} from 'web/components/spaces/space-directory-header'
+import {testimonialAnchor} from 'web/components/testimonials/testimonial-card'
+// import {Avatar} from 'web/components/widgets/avatar'
+import {itemTitle, screenTitle, sectionTitle} from 'web/components/widgets/headings'
+import {linkClass} from 'web/components/widgets/site-link'
+import {scrollEndFade, useScrollEndFade} from 'web/hooks/use-scroll-end-fade'
+import {trackSignUpCta} from 'web/hooks/use-signup-cta-visible'
+import {useUser} from 'web/hooks/use-user'
+import {useLocale, useT} from 'web/lib/locale'
+import {statsHref} from 'web/lib/marketing-stats'
+import {cn} from 'web/lib/util/cn'
+import {startSignup} from 'web/lib/util/signup'
+
+/**
+ * The blocks of the home page below the animation (docs/ui-redesign-plan.md, phase 6): who is here,
+ * why it can be relied on, the spaces, and the last call. Each takes its words as props, so a space's
+ * landing page is the same blocks with that space's content.
+ */
+
+/** One block of the page: a hairline above, the same vertical rhythm for all of them. */
+export function HomeBlock(props: {id?: string; className?: string; children: ReactNode}) {
+  const {id, className, children} = props
+  return (
+    <section id={id} className={cn('border-line border-t py-14 sm:py-20', className)}>
+      {children}
+    </section>
+  )
+}
+
+/**
+ * The one button of the page: sign-up, in the hero and again at the foot. Nothing else on the page
+ * is a button, so nothing competes with it. On a space's page it carries the space into onboarding.
+ * A signed-in member gets no button: they have a profile.
+ */
+export function WriteProfileButton(props: {space?: SpaceSlug; className?: string}) {
+  const {space, className} = props
+  const t = useT()
+  const user = useUser()
+  if (user) return null
+  return (
+    <Button
+      color="signup"
+      size="2xl"
+      className={className}
+      onClick={() => startSignup(space)}
+      ref={trackSignUpCta as any}
+      data-testid="home-write-profile"
+    >
+      {t('home.cta.write_profile', 'Write your profile')}
+    </Button>
+  )
+}
+
+/** Below these, block 4 makes its point about the saved search without the two counts. */
+// Switched off with the fact that reads them ("People are here, and they answer" in `RelyOnIt`).
+// const MIN_HERE_MEMBERS = 100
+// const MIN_HERE_ACTIVE = 30
+
+/** A member's first name: the row and the quote are introductions, not bylines. */
+const firstName = (name: string) => name.trim().split(/\s+/)[0]
+
+function MemberPhoto(props: {member: PublicSpotlight; sizes: string; className?: string}) {
+  const {member, sizes, className} = props
+  return (
+    <div className={cn('bg-surface-sunken relative overflow-hidden', className)}>
+      {member.photoUrl && (
+        <Image src={member.photoUrl} alt="" fill sizes={sizes} className="object-cover" />
+      )}
+    </div>
+  )
+}
+
+/**
+ * Block 3. The numbers first, each one a sentence a visitor could repeat, then four or five members
+ * with their photo, first name, city and headline. Numbers and no adjectives: "62% atheist or
+ * agnostic" tells a visitor they would not be the odd one out here, which "open-minded" never does.
+ * (That figure has since left the main page for "words per profile": a belief told the other 40%
+ * that they were the odd one out. The principle stands, with a number about what members do.)
+ * A number below its floor is absent, and so is the row when too few members consent to fill it.
+ */
+export function WhosHere(props: {
+  content: HomeContent['whosHere']
+  row: PublicSpotlight[]
+  /** On a space's landing page, the breakdown links to the numbers of that space. */
+  space?: SpaceSlug
+}) {
+  const {content, row, space} = props
+  const t = useT()
+  if (!content.numbers.length && !row.length) return null
+
+  return (
+    <HomeBlock id="whos-here">
+      <h2 className={sectionTitle}>{content.heading}</h2>
+
+      {!!content.numbers.length && (
+        <>
+          {/* Two columns even on a phone: one per row left half of each row empty and made the
+              numbers alone about 180px taller than they need to be. */}
+          <ul className="list-none pl-0 mt-8 grid grid-cols-2 gap-x-6 gap-y-5 sm:gap-x-10 lg:grid-cols-4">
+            {content.numbers.map((sentence) => (
+              <li key={sentence} className="border-line-strong border-l-2 pl-4">
+                <StatSentence sentence={sentence} />
+              </li>
+            ))}
+          </ul>
+          {/* Right under the numbers it breaks down. Below the member row it sat ~500px away on a
+              phone and read as a link about the members. */}
+          <p className="mt-6 text-body">
+            <Link href={statsHref(space)} className={cn('text-accent-fg', linkClass)}>
+              {t('home.whos_here.link', 'The full breakdown')}
+            </Link>
+          </p>
+        </>
+      )}
+
+      {!!row.length && (
+        <>
+          <MemberRow row={row} />
+          <p className="text-fg-muted mt-4 text-small">{content.rowNote}</p>
+        </>
+      )}
+    </HomeBlock>
+  )
+}
+
+/**
+ * Scrolls sideways on a phone, where five portraits side by side would be thumbnails. 144px cards
+ * there, so two fit whole and a sliver of the third says the row scrolls; snapping keeps a card from
+ * resting half cut at the left edge, and the right edge fades while there are members left to scroll
+ * to, thinning out as the last one comes in. From lg it is a grid with nothing to scroll.
+ *
+ * Also the row of faces in "Who is here" on the about page, with the same members: `className`
+ * replaces the space above it there.
+ */
+export function MemberRow({row, className}: {row: PublicSpotlight[]; className?: string}) {
+  const ref = useRef<HTMLUListElement>(null)
+  useScrollEndFade(ref)
+  return (
+    <ul
+      ref={ref}
+      className={cn(
+        'list-none pl-0 mt-12 flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none]',
+        'snap-x snap-mandatory scroll-px-4 sm:scroll-px-0',
+        '-mx-4 px-4 sm:mx-0 sm:px-0 lg:grid lg:snap-none lg:overflow-visible',
+        scrollEndFade,
+        'lg:[mask-image:none]',
+        row.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
+        className,
+      )}
+    >
+      {row.map((member) => (
+        <li key={member.id} className="w-36 shrink-0 snap-start sm:w-44 lg:w-auto">
+          <MemberCard member={member} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * A number and what it counts, the number set large. The sentence arrives whole and translated
+ * ("44% vegetarian or vegan"); its leading figure is lifted out here, so word order stays the
+ * translator's and a language that puts the figure elsewhere simply renders as a plain sentence.
+ */
+function StatSentence({sentence}: {sentence: string}) {
+  const match = sentence.match(/^([\d.,\s]*\d\s?%?)\s+(.*)$/)
+  // One figure per sentence. A sentence that carries several (the four paths of the Impact space)
+  // stays a sentence: lifting its first number would promote one path and bury the other three.
+  const severalFigures = !!match && /\d/.test(match[2])
+  if (!match || severalFigures) return <p className="text-fg text-body">{sentence}</p>
+  return (
+    <p className="text-fg-muted text-body">
+      <span className="font-heading text-fg block text-headline font-semibold">{match[1]}</span>
+      {match[2]}
+    </p>
+  )
+}
+
+function MemberCard({member}: {member: PublicSpotlight}) {
+  const location = formatSpotlightLocation({city: member.city, country: null})
+  const card = (
+    <article className="group">
+      <MemberPhoto
+        member={member}
+        sizes="(min-width: 1024px) 18vw, (min-width: 640px) 176px, 144px"
+        className="aspect-4/5 rounded-media"
+      />
+      <p className="text-fg mt-3 text-body font-semibold">{firstName(member.name)}</p>
+      {location && <p className="text-fg-muted text-small">{location}</p>}
+      {/* Two lines on a phone: under a 144px photo, three lines of grey were most of the reading
+          in the block, and the photo is meant to be the subject. */}
+      {member.headline && (
+        <p className="text-fg-muted mt-1.5 line-clamp-2 text-small sm:line-clamp-3">
+          {member.headline}
+        </p>
+      )}
+    </article>
+  )
+  if (!member.username) return card
+  return (
+    <Link
+      href={`/${member.username}`}
+      className="focus-visible:ring-focus block rounded-media focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
+    >
+      {card}
+    </Link>
+  )
+}
+
+/**
+ * Block 4, the same on every page. Compass presents itself as a project (donations, volunteers, no
+ * investors), which is what makes "no ads, no hidden algorithm" believable, and which raises three
+ * doubts in someone deciding whether to spend an hour on a profile: that it will vanish, that it is
+ * empty, that nobody answers for it. One fact against each, after the incentive that explains all of
+ * them. Facts and figures, not reassurance: a number is what makes a promise checkable.
+ */
+// `_props`: the numbers are passed in for the fourth fact, "People are here, and they answer", which
+// is switched off (it is the last, commented entry of `facts`). Its text is kept here as a comment
+// with the two floors above: to bring the fact back, take `{stats}` from the props again and
+// uncomment the three together.
+export function RelyOnIt(_props: {stats: Stats | null}) {
+  const t = useT()
+  // const {locale} = useLocale()
+
+  // const here =
+  //   // Both figures or neither: "0 of them here in the last month" under this heading would argue
+  //   // against it, and a number that reads as empty is left out, not shown small.
+  //   stats && stats.profiles >= MIN_HERE_MEMBERS && stats.activeMembers >= MIN_HERE_ACTIVE
+  //     ? t(
+  //         'home.rely.here.text',
+  //         '{members} members, {activeMembers} of them here in the last month. Where nobody near you fits yet, save your search and we email you the day someone does.',
+  //         {
+  //           members: stats.profiles.toLocaleString(locale),
+  //           activeMembers: stats.activeMembers.toLocaleString(locale),
+  //         },
+  //       )
+  //     : t(
+  //         'home.rely.here.text_no_numbers',
+  //         'Where nobody near you fits yet, save your search and we email you the day someone does.',
+  //       )
+
+  const facts = [
+    {
+      title: t('home.rely.hidden.title', 'We work in the open'),
+      text: t(
+        'home.rely.hidden.text',
+        'No ads, no investors, no paid tier. The scoring code and our financials are public.',
+      ),
+    },
+    {
+      title: t('home.rely.person.title', 'Our team is available'),
+      text: t(
+        'home.rely.person.text',
+        'We review reports and data requests within a business day. Write to {address}.',
+        {
+          address: supportEmail,
+        },
+      ),
+    },
+    {
+      title: t('home.rely.lasts.title', "We won't shut down"),
+      text: t(
+        'home.rely.lasts.text',
+        'Running Compass costs less than $100 a month. The founder pays it himself, whatever donations come in.',
+      ),
+    },
+    // {title: t('home.rely.here.title', 'People are here, and they answer'), text: here},
+  ]
+
+  const links = [
+    // {href: '/compatibility-score', label: t('home.rely.link.score', 'How the score works')},
+    // {href: '/financials', label: t('home.rely.link.books', 'The books')},
+    {href: '/about', label: t('home.rely.link.about', 'How we do it')},
+  ]
+
+  return (
+    <HomeBlock id="rely">
+      <h2 className={cn(sectionTitle, 'max-w-2xl')}>
+        {t('home.rely.heading', 'We earn nothing by keeping you here')}
+      </h2>
+      {/* As many columns as facts, so three fill the width instead of leaving a fourth empty. Three
+          go side by side from md (two then one would leave an orphan), with a wider gap from lg. */}
+      <dl
+        className={cn(
+          'mt-8 grid gap-x-10 gap-y-8',
+          facts.length === 4
+            ? 'sm:grid-cols-2 lg:grid-cols-4'
+            : 'md:grid-cols-3 lg:gap-x-16 xl:gap-x-24',
+        )}
+      >
+        {facts.map((fact) => (
+          <div key={fact.title}>
+            <dt className={itemTitle}>{fact.title}</dt>
+            <dd className="text-fg-muted mt-2 text-body">{fact.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-body">
+        {links.map((link) => (
+          <Link key={link.href} href={link.href} className={cn('text-accent-fg', linkClass)}>
+            {link.label}
+          </Link>
+        ))}
+      </p>
+    </HomeBlock>
+  )
+}
+
+/**
+ * Block 5 of the main page: a door for the vegan or impact-minded visitor who landed on the general
+ * page. The only place on it where "vegan" and "impact" appear as labels. The wording stays neutral
+ * here: non-vegans read this page, and the register of the vegan pages would read as an accusation
+ * from Compass itself (docs/spaces.md §9.2).
+ *
+ * Under each space, the faces of a few of its members and how many there are: who is behind the
+ * door, which an icon or a drawing could not say. Each is absent below its floor, as everywhere on
+ * the page; the title, the line and the link stand on their own.
+ */
+export function SpacesBlock(props: {
+  stats: Stats | null
+  faces: Record<SpaceSlug, PublicSpotlight[]> | undefined
+}) {
+  const {stats, faces} = props
+  const t = useT()
+  const {locale} = useLocale()
+  const fmt = (n: number) => n.toLocaleString(locale)
+  const veganLine = useSpaceTagline('vegan')
+  const impactLine = useSpaceTagline('impact')
+  const vegan = stats?.spaces?.vegan
+  const impact = stats?.spaces?.impact
+
+  const veganCount =
+    vegan && vegan.members >= MIN_SPACE_COUNT_SHOWN
+      ? vegan.countries >= 2
+        ? t('home.spaces.vegan.count', '{members} vegans across {countries} countries', {
+            members: fmt(vegan.members),
+            countries: fmt(vegan.countries),
+          })
+        : t('home.spaces.vegan.count_members', '{members} vegans', {members: fmt(vegan.members)})
+      : null
+  const impactCount =
+    impact && impact.members >= MIN_SPACE_COUNT_SHOWN
+      ? impact.verified > 0
+        ? t('home.spaces.impact.count', '{members} members, {verified} verified', {
+            members: fmt(impact.members),
+            verified: fmt(impact.verified),
+          })
+        : t('home.spaces.impact.count_members', '{members} members', {
+            members: fmt(impact.members),
+          })
+      : null
+
+  const cards = [
+    {
+      space: 'vegan' as const,
+      title: t('home.spaces.vegan.title', 'The Vegan space'),
+      line: veganLine,
+      count: veganCount,
+      link: t('home.spaces.vegan.link', 'Visit the Vegan space'),
+    },
+    {
+      space: 'impact' as const,
+      title: t('home.spaces.impact.title', 'The Impact space'),
+      line: impactLine,
+      count: impactCount,
+      link: t('home.spaces.impact.link', 'Visit the Impact space'),
+    },
+  ]
+  return (
+    <HomeBlock id="spaces">
+      <h2 className={sectionTitle}>{t('home.spaces.heading', 'Two spaces inside Compass')}</h2>
+      <p className="text-fg-muted mt-3 max-w-xl text-body">
+        {t('home.spaces.lead', 'A space is reserved for people who share the same way of living.')}
+      </p>
+      {/* A list of two, not two cards: each under a hairline, as on /spaces. Side by side from md,
+          so the block uses the page's width instead of a narrow column with half the page empty. */}
+      <ul className="list-none pl-0 mt-8 grid gap-x-12 md:grid-cols-2">
+        {cards.map((card) => {
+          const members = faces?.[card.space] ?? []
+          return (
+            <li key={card.space} className="border-line border-t py-6">
+              <h3 className={itemTitle}>{card.title}</h3>
+              <p className="text-fg-muted mt-1.5 text-body">{card.line}</p>
+              <SpaceFaces members={members} className="mt-5" />
+              {card.count && (
+                <p className={cn('text-fg text-small', members.length ? 'mt-3' : 'mt-4')}>
+                  {card.count}
+                </p>
+              )}
+              <p className="mt-3 text-body">
+                <Link
+                  href={SPACES[card.space].href}
+                  className={cn('text-accent-fg font-medium', linkClass)}
+                >
+                  {card.link}
+                </Link>
+              </p>
+            </li>
+          )
+        })}
+      </ul>
+      {/*<p className="mt-6 text-body">*/}
+      {/*  <Link href="/spaces" className={cn('text-accent-fg', linkClass)}>*/}
+      {/*    {t('home.spaces.all', 'All spaces')}*/}
+      {/*  </Link>*/}
+      {/*</p>*/}
+    </HomeBlock>
+  )
+}
+
+/**
+ * The faces of a few members of one space, under its name: on the home page's block 5 and on
+ * `/spaces`. Nothing when there are none (a space under its floor, see `MIN_SPACE_FACES`).
+ */
+export function SpaceFaces(props: {members: PublicSpotlight[]; className?: string}) {
+  const {members, className} = props
+  if (!members.length) return null
+  return (
+    // Decorative: the people are named on their profiles and on the space's page, and a
+    // screen reader gets the count below, which says the same thing in words.
+    <ul className={cn('list-none pl-0 flex gap-3', className)} aria-hidden>
+      {members.map((member) => (
+        <li key={member.id}>
+          <MemberPhoto
+            member={member}
+            sizes="80px"
+            // The field radius, not the media one: 2rem is half a 64px tile, which
+            // turned the photos into circles on a phone and squircles on a desktop.
+            // 80px only from lg: between md and lg the two columns are ~344px wide,
+            // and four 80px tiles with their gaps need 356.
+            className="size-16 rounded-field lg:size-20"
+          />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * Block 6. A member's own words beside the second and last sign-up button. Without a member to quote
+ * the line and the button stand alone: the placement is left out, never filled.
+ *
+ * Two kinds of words can stand there. A testimonial, where a moderator has cut one for the home page
+ * (`testimonial`, main page only): by this block the page has shown members' own profiles three
+ * times, and what it has not shown is a member saying how Compass compares. Otherwise a passage of a
+ * member's profile (`member`), which is also what a space's page always shows, so that the person
+ * quoted there is one of the space.
+ */
+export function LastCall(props: {
+  content: HomeContent['lastCall']
+  member: PublicSpotlight | null
+  testimonial?: PublicTestimonial | null
+  space?: SpaceSlug
+}) {
+  const {content, member, space} = props
+  // Never on a space's page, whatever is passed.
+  const testimonial = !space && props.testimonial?.homeExcerpt ? props.testimonial : null
+  const location = member ? formatSpotlightLocation({city: member.city, country: null}) : null
+  return (
+    <HomeBlock id="join" className="pb-24">
+      {/* The button's column only as wide as its line, the quote taking the rest: with fixed shares */}
+      {/* (3fr and 2fr), the right-aligned line left four times the side margin empty at 125% zoom. */}
+      {/* The quote stops at 42rem, under 80 characters a line; from 1600px the line takes the width */}
+      {/* beyond that on one line, rather than leaving it to the gap. */}
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-16">
+        {testimonial ? (
+          <TestimonialExcerpt testimonial={testimonial} />
+        ) : member ? (
+          <figure className="flex items-start gap-5">
+            <MemberPhoto
+              member={member}
+              sizes="96px"
+              className="size-20 shrink-0 rounded-full sm:size-24"
+            />
+            <div className="min-w-0">
+              <blockquote className="font-heading text-fg max-w-2xl text-title text-pretty">
+                “{member.quote}”
+              </blockquote>
+              <figcaption className="text-fg-muted mt-3 text-small">
+                {[firstName(member.name), location].filter(Boolean).join(', ')}
+              </figcaption>
+            </div>
+          </figure>
+        ) : (
+          <div />
+        )}
+        <div className="flex flex-col items-start gap-5 lg:items-end lg:text-right">
+          <p className={cn(screenTitle, 'text-balance lg:max-w-xs min-[1600px]:max-w-none')}>
+            {content.line}
+          </p>
+          <WriteProfileButton space={space} />
+        </div>
+      </div>
+    </HomeBlock>
+  )
+}
+
+/**
+ * A testimonial in the last block: the passage a moderator cut from it (`homeExcerpt`), who wrote it,
+ * and a link to the whole of it on the wall.
+ *
+ * The link is not optional. The passage leaves out part of what the member wrote, `[…]` says where,
+ * and the wall says its testimonials are published unedited: the reader has to be one click from
+ * the whole text, reservations included, for the cut not to be a way of hiding them.
+ *
+ * Laid out as the profile passage it replaces (same type; the photo is off for now), so the block
+ * is the same shape whichever of the two it holds.
+ */
+function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
+  const t = useT()
+  const {author} = testimonial
+  return (
+    <figure className="flex items-start gap-5">
+      {/* No photo for now: the words and the first name only. To show the author's profile picture
+          again, restore this and the `Avatar` import. */}
+      {/* No photo for an anonymous one: a placeholder face beside a quote is a face all the same. */}
+      {/*{author && (*/}
+      {/*  <Avatar*/}
+      {/*    username={author.username ?? undefined}*/}
+      {/*    avatarUrl={author.avatarUrl}*/}
+      {/*    size="xl"*/}
+      {/*    noLink*/}
+      {/*    className="size-20 sm:size-24"*/}
+      {/*  />*/}
+      {/*)}*/}
+      <div className="min-w-0">
+        <blockquote className="font-heading text-fg max-w-2xl text-title text-pretty">
+          “{testimonial.homeExcerpt}”
+        </blockquote>
+        <figcaption className="text-fg-muted mt-3 text-small">
+          {author
+            ? t('home.last_call.testimonial_by', '{name}, a member', {
+                name: firstName(author.name),
+              })
+            : t('testimonials.anonymous', 'A member, anonymously')}
+          <Link
+            href={`/testimonials#${testimonialAnchor(testimonial.id)}`}
+            className={cn('text-accent-fg mt-1 block w-fit', linkClass)}
+          >
+            {t('home.last_call.testimonial_full', 'Read it in full')}
+          </Link>
+        </figcaption>
+      </div>
+    </figure>
+  )
+}

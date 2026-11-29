@@ -11,6 +11,11 @@
  * already told apart from the text by its face and size.
  */
 
+/** The one sentence of the home page and of each space's landing page. Larger than any other title,
+ *  and used once per page. */
+export const displayTitle =
+  'font-heading text-hero font-semibold tracking-tight text-fg text-balance'
+
 /** The title of a page you read: about, help, FAQ, legal and organisation pages, the blog. */
 export const pageTitle =
   'font-heading text-page-title font-semibold leading-[1.08] tracking-tight text-fg text-balance'

@@ -42,7 +42,7 @@ export default function Sidebar(props: {
 
   const t = useT()
   const pageCtaVisible = useIsSignUpCtaVisible()
-  // Already on the sign-up page, where "Join us" would only link back to itself.
+  // Already on the sign-up page, where "Write your profile" would only link back to itself.
   const onRegisterPage = router.pathname === '/register'
 
   // Desktop only: the mobile sidebar is already a slide-out drawer with its own close gesture.
@@ -201,7 +201,8 @@ export default function Sidebar(props: {
           </Fragment>
         ))}
 
-        {/* `py-3` matches the hero's "Join us", so the two read as the same button.
+        {/* `py-3` matches the hero's "Write your profile", so the two read as the same button. Same label
+            too: one action, one verb, on the page and in the sidebar (ui-guidelines §5).
             Faded out while the page shows its own sign-up button, so the CTA is never on screen twice,
             and on /register itself.
             `invisible` rather than unmounting, so the rows below do not jump. */}
@@ -211,7 +212,7 @@ export default function Sidebar(props: {
               'mt-4 py-3! transition-[opacity,visibility] duration-(--duration-fast)',
               (pageCtaVisible || onRegisterPage) && 'invisible opacity-0',
             )}
-            text={t('nav.sign_up', 'Join us')}
+            text={t('home.cta.write_profile', 'Write your profile')}
           />
         )}
 
@@ -289,7 +290,7 @@ export const SignUpButton = (props: {
       onClick={startSignup}
       className={cn('w-full', className)}
     >
-      {text ?? t('home.sign_up', 'Join us')}
+      {text ?? t('home.cta.write_profile', 'Write your profile')}
     </Button>
   )
 }

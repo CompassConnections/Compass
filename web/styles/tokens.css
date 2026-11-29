@@ -207,6 +207,13 @@
   --text-page-title--line-height: 1.1;
   --text-display: clamp(3.052rem, 1.5rem + 5vw, 4.768rem); /* 49→76px — h1 */
   --text-display--line-height: 1;
+  /* The one sentence of the home page and the space pages. One step under `display` at the top
+     (61px), and down to the page-title size on a phone: the sentence is a dozen words, which
+     at `display` ran to five lines on a desktop and more on a phone. A gentle slope, so the top
+     size is only reached on a wide screen (about 1800px): at 1280 the sidebar and the profile
+     take half the width, and 61px there ran the sentence to five lines. */
+  --text-hero: clamp(1.953rem, 0.5rem + 3vw, 3.815rem); /* 31→61px */
+  --text-hero--line-height: 1.05;
 
   /* Radius by role (docs/ui-guidelines.md §3): controls are pills, cards and media are generously
      round, structure is square (`rounded-none`). */

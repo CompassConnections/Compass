@@ -32,7 +32,25 @@ coherent field combinations, real photos, real locations, populated interests/ca
 
 ## Home page
 
-### H1 — Hero search demo ✅
+### H1 — Hero search demo (removed)
+
+**Removed with the home redesign** (phase 6 of [`ui-redesign-plan.md`](ui-redesign-plan.md)). The hero now shows a
+real member's profile, and the search, read, write and reply steps are a coded scroll animation built from the real
+components (`web/components/home/how-it-goes.tsx`), so nothing here is recorded any more:
+`web/components/home/search-demo.tsx` is deleted and the four `search-demo` files are no longer fetched by
+`web/scripts/fetch-media.mjs`. The copies in R2 can be deleted. What follows is kept as the record of how the clip
+was made.
+
+The portraits of the three made-up people in the animation (Nora, Inès, Maud) come from
+`scripts/generate-showcase-portraits.ts --only nora` (then `ines`, `maud`), are written to `web/public/images/home/`,
+are uploaded to R2 by `media-creator/scripts/upload-media.sh` and fetched by `fetch-media.mjs`, and are switched on
+with `STORY_PORTRAITS_READY` in `web/components/home/how-it-goes-story.ts` (off, the cards show the monogram a member
+without a photo gets). Nora's three shots use a rougher phone-snapshot style (`SNAPSHOT_STYLE` in the script) and
+per-shot framing, because the shared style read as AI-generated; only `nora-1` is shown today.
+(Since then all three are shown: the first beside her name, the other two under her bio.) `nora-3` is the
+exception to "comes from the script": since 2026-11-29 it shows her at a clinic in Burkina Faso, and the file
+was finished by hand (edit passes with the same model, then a grain and colour pass in ImageMagick), as the
+comment on her third scene in the script records. A `--force` run would replace it with a raw take.
 
 The page said "Don't Swipe. / Search." and then never showed a search. It now does, directly under the
 hero: one real mobile session, filter to women → type `meditation` → 11 people narrow to 5, then to 2 →
@@ -199,6 +217,9 @@ Commands and env:
 ```bash
 npm run upload:media          # media-creator/ -> pushes both mp4s to R2 (AWS CLI; R2 is S3-compatible)
 ```
+
+Note (2026-11-29): `upload:media` no longer uploads these clips or their posters, since nothing uses them;
+it uploads the social preview cards and the home portraits (`media-creator/README.md`).
 
 | Variable                     | Where          | Purpose                                                      |
 | ---------------------------- | -------------- | ------------------------------------------------------------ |
@@ -435,169 +456,22 @@ nothing beneath it is worse than no section.
 in the browser. Fine at ~700 and identical to what `/stats` already does, but linear — past a few thousand
 members this wants an aggregate endpoint returning daily totals.
 
-### A4 — Search-alert demo video — **done** (pending R2 upload)
+### A4 — Search-alert demo video — **removed**
 
-"Get Notified About Searches" is the page's most distinctive claim and the only one with no proof at all.
-It is also the hardest to evidence with a still, because the whole point of it happens _later_. The clip:
+Removed with the about page redesign (phase 6 of [`ui-redesign-plan.md`](ui-redesign-plan.md)). The clip was
+a screen recording: it could follow neither the theme nor the language, weighed megabytes, and went stale
+with every change to the interface. The about page then showed the alert as the email it sends, drawn in the
+site's own tokens, inside "When nobody fits yet"; since 2026-11-27 that part is on `/how-it-works`
+(`web/components/how-it-works/alert-email.tsx`).
 
-1. `/people`, filtered down — Man, 24–40, atheist, vegan, near Grenoble.
-2. **Nobody matches.** Not a compromise — this is the premise. The app's own empty state says it:
-   "No profiles found", over the four facets just set and an offer to be told when that changes.
-3. Press **Get notified** — the full button the empty state puts in the middle of the page, where
-   someone who has just hit a dead end is already looking, not the icon-sized bell up in the toolbar.
-   The button relabels itself **Saved!** and that is the whole confirmation.
-4. **Three days pass** — the interstitial, the one beat the product does not render.
-5. The alert email, describing that saved search and the one person who has since joined.
-6. His profile, then the composer.
+What went with it: the `web/components/about/search-alert-demo.tsx` embed, and the two videos and two
+posters (`search-alert-{light,dark}.mp4`, `search-alert-poster-{light,dark}.jpg`) in the `ASSETS` list of
+`web/scripts/fetch-media.mjs`, so a build no longer fetches them. The capture steps that were documented
+here are gone for the same reason: nothing on the site uses their output.
 
-**Captured in two passes, and it has to be.** The saved search must _match_ Julien for the email to mean
-anything and _not_ match him for the "nobody fits yet" beat. Both cannot be true of one database at one
-moment. So the first half is shot while he does not exist and the second after he is seeded:
-
-```bash
-SHOWCASE_SKIP=juliensarr SHOWCASE=1 ./scripts/seed.sh
-npm run capture:alert -- --phase before        # and capture:alert:dark
-SHOWCASE=1 ./scripts/seed.sh
-npm run capture:alert -- --phase after         # merges both halves into manifest.json
-```
-
-Staging the empty state instead — the result card has a hide control — would have been one pass and a
-fiction, and an invisible one to anyone watching. This costs a seed run and stays true.
-
-**Tap markers are a coordinate painted onto a screenshot, so nothing may move between the two.** Plenty
-did: `pickFilter` scrolls each control to the centre of the panel before pressing it, and the location
-beat types a city and waits for a dropdown — all after the held frame was shot. Every marker in the
-filter sequence then sat high by the scroll delta, pointing at the group header above the control it
-meant. Both capture scripts now re-shoot the held frame immediately before measuring (`refreshLast`), so
-the frame _is_ the state the tap describes. It runs unconditionally: when nothing moved it rewrites
-identical pixels, and a marker that is silently right most of the time is how this survived several
-renders.
-
-**The save beat has a 2-second window.** The empty-state button is the one `GetNotifiedButton` that gets
-no `onSaved` callback (`profile-grid.tsx`), so nothing opens behind it — the only evidence the save
-happened is the button relabelling itself, and it reverts after 2000ms. The capture settles for 900ms and
-then asserts the label; the previous 2.5s wait predated this button and shot a "saved" frame pixel-
-identical to the one before it, so the clip reached its payoff and appeared to do nothing.
-
-**The filters are reset off camera first**, for the same reason as H1 but with sharper stakes: this clip
-is an argument that one _specific_ four-facet search matches nobody, and the email then lists those four
-facets back. Preferences inherited from the viewer's account would join the saved search silently, turn
-up in the email as criteria nothing on screen ever set, and make "no results" evidence about the account
-rather than about the search.
-
-`SHOWCASE_SKIP` (in `seed-showcase.ts`) **deletes** the named slugs before skipping them, rather than
-merely not inserting. It has to: seeding is otherwise a no-op for anyone who already exists, which also
-means edits to a persona — or portraits generated _after_ the first seed — never take effect. Delete and
-re-run is how you pick them up. That bit us: Julien's first seed predated his portraits, so his row
-pointed at `default-avatar.png` and the whole clip had a placeholder where his face should be.
-
-**Which database.** These run against the **local** stack (`yarn dev:isolated` + `./scripts/seed.sh`),
-not the remote dev DB. Deleting a persona is destructive, and the remote dev DB is shared.
-
-**The "wants kids" facet was dropped.** It was in the original brief, but the Relationship group renders
-only when the _signed-in viewer's own_ `pref_relation_styles` includes `'relationship'`, and the showcase
-viewer seeks friendship and collaboration (`filters.tsx`, `youSeekingRelationship`). Same class of
-constraint as H1's gender-filter note. Including it would have meant changing the viewer persona, which
-H1 is also captured as; the remaining four facets already narrow to exactly one person.
-
-Four things that bite when scripting the filter rail, none of which apply to H1:
-
-- **Filters are nested and collapsed groups are not in the DOM.** `FilterGroup` renders
-  `{isOpen && children}`, so looking for "Religion" before opening "Values & Beliefs" finds nothing at
-  all. Only gender and location are top level.
-- **Scope every query to `#headlessui-portal-root`.** `firstVisible()` is not enough here: the desktop
-  rail is not reliably `display: none` at this viewport, so Playwright calls it visible, clicks it, and
-  times out with the sheet's own overlay "intercepting pointer events".
-- **Section headers read as label-plus-selection** — "Living anywhere", "Any gender". So the location
-  section is "Living", never "Location", and anchoring a regex at the end matches nothing.
-- Groups _and_ sections are accordions, so each selection closes the previous one. Harmless — the
-  selections persist, and the folding reads as progress through a form.
-
-**The email needed a viewport meta.** Email HTML has none, because mail clients supply their own chrome —
-so a mobile browser falls back to a ~980px layout viewport and scales the whole thing down, rendering the
-body text at about 5px. With it, the template's `maxWidth: 600px` container reflows to the real 390px and
-reads at roughly 1:1, which is the entire reason this clip is on a phone.
-
-**The email now supports dark mode for real.** It was light-only, so the dark clip cut to a full-bleed
-white screen for four seconds. The first fix framed it in invented dark chrome; the better one was
-`DARK_MODE_CSS` in `emails/utils.tsx` — a `prefers-color-scheme` block with `!important` overrides hung
-off `cm-*` class hooks, since inline styles (which is what mail clients need) otherwise win. **This
-changes real sent email** in clients that honour the query — Apple Mail, iOS Mail, Outlook.com. Clients
-that ignore it keep the light version exactly as before, so it is additive. Only `new-search-alerts` uses
-it so far; the other templates could adopt it the same way.
-
-**The interstitial.** A dissolve alone said "something changed", not "days went by" — which left the email
-looking like it arrived the instant the search was saved, precisely the wrong idea about a feature whose
-point is that it works while you are not looking. So the saved-search screen recedes behind a scrim,
-three days tick across it, and the email arrives out of that. Synthesised in Remotion and injected by
-`calculateMetadata` rather than emitted by the capture script, so the manifest stays a pure record of what
-was photographed.
-
-**The scrim does not lift before the email arrives.** It used to, and the result was visible: the veil
-faded out, the saved-search screen returned at full strength for a few frames, and only then did the email
-begin dissolving in — so the clip appeared to bounce back to where it had just been. The scrim now holds
-through the handover and the email fades up over exactly the state the interstitial ended in. The gap is
-also a little shorter (54 frames), which brings the email forward.
-
-Its caption is light ink in **both** themes: the scrim has to be dark either way, or the screenshot
-behind it still reads as the live screen, and taking the ink from the theme put dark brown text on a dark
-scrim in light mode.
-
-This clip is **English-only**, unavoidably — its middle beat is a screenshot of an English email, and the
-interstitial says "3 days later". The hero clip has no text for the opposite reason: one render, every
-locale. The surrounding caption is translated normally.
-
-**Proving the match.** The profile beat used to scroll straight past the fields the search asked for, so
-the viewer had to take the match on trust. Two changes fixed that, and the first is nearly free:
-
-- **Pacing.** The two beats that carry the proof — the header (age, gender, city) and the details row
-  where religion and diet land together — hold for 96 frames instead of the scroll's 3. They are the only
-  moments in the clip meant to be _read_ rather than watched. That is exactly what per-frame `hold` in
-  the manifest is for.
-- **Spotlight.** The rest of the frame dims and each matching value gets a hand-drawn amber ellipse,
-  stroked on over about a third of a second and staggered so the eye is walked through them one at a
-  time. Geometry is measured off the live DOM, so a profile restyle moves the circles with it rather than
-  leaving them pointing at blank space.
-
-Two things that had to be got right:
-
-- **Measure the text, not the element.** `boundingBox()` returns the layout box, and in the details list
-  each value sits in a full-width row — circling that produced a flat oval spanning the whole card. A
-  `Range` over the text node gives the glyphs' own bounds.
-- **Frame both values together.** Centring on religion alone left diet at y≈762, half under the fixed
-  bottom nav. The script re-centres on the midpoint of the two against the viewport minus that nav.
-
-An earlier version captioned each circle with the criterion it satisfied ("✓ Vegan"). Dropped: the fields
-are about 25px apart, so every caption landed on the next value and buried what it was pointing at — and
-the criteria have just been read out in the email a beat earlier, so the labels were repetition as well as
-clutter. The circles alone carry it.
-
-**This is editorial annotation, not product UI**, and it is drawn to look like it. Compass has no
-"matches your search" highlighting on profiles; chrome implying otherwise would claim a feature that does
-not exist. A hand-drawn ring is unmistakably someone marking up a screen. (The tap indicator is different
-in kind — it depicts a finger, not a feature.)
-
-**Where it sits.** Inside "What makes us different", as a card in the column beside the three cards it
-is evidence for — "Keyword Search the Database", "Get Notified About Searches", "Personality-Centered".
-It first went in as a section of its own below the grid, which put the claim and its proof a full screen
-apart; that is the one arrangement in which the clip does no work. Two columns on desktop (cards stacked
-left, clip right, which the clip's phone aspect ratio suits); on mobile the cards simply stack above it.
-
-**Files**: `media-creator/scripts/capture-alert.mjs`, `media-creator/src/scenes/SearchAlert.tsx`
-(compositions `SearchAlertLight` / `SearchAlertDark`),
-`backend/email/emails/functions/render-search-alert.tsx` (`yarn --cwd=backend/email render:alert`), and
-the `web/components/about/search-alert-demo.tsx` embed. `TapIndicator` and `shotAt` are imported from
-`SearchDemo` rather than duplicated.
-
-```bash
-npm run capture:alert[:dark] -- --phase before|after
-npm run render:alert[:dark]    # -> out/compass-search-alert-{light,dark}.mp4  (2.5 MB, 31s, 916 frames)
-npm run still:alert[:dark]     # -> out/compass-alert-poster-{light,dark}.png  (frame 0)
-```
-
-**Still to do: `npm run upload:media`.** The four new assets are wired into `upload-media.sh` and into the
-`ASSETS` list in `web/scripts/fetch-media.mjs`, and they exist locally — but until they are in R2, a
-Vercel build will fail on them by design. Uploading is publishing, so it is Martin's call.
+Still in the repo, unused by the site: the capture and render code under `media-creator/`
+(`scripts/capture-alert.mjs`, `src/scenes/SearchAlert.tsx`), `backend/email/emails/functions/render-search-alert.tsx`,
+and the four objects in the R2 bucket. Delete them when the home clips go too.
 
 ### A5 — Stat band + country spread — **done**
 
@@ -678,12 +552,12 @@ as weak is.
 | A1  | Vote-tally screenshot          | —          | Claude ✅  |
 | A2  | Community photo                | —          | **Martin** |
 | A3  | Growth chart                   | —          | Claude ✅  |
-| A4  | Search-alert demo video        | W0c        | Claude ✅  |
+| A4  | Search-alert demo video        | W0c        | removed    |
 | A5  | Stat band + country spread     | —          | Claude ✅  |
 | A6  | Repo activity                  | —          | Claude ✅  |
 
-A4 is captured, rendered and mounted; the one step left is `npm run upload:media`, which is publishing
-and so Martin's. Until that runs, a Vercel build fails on the four missing assets — deliberately.
+A4 was captured, rendered and mounted, then removed with the about page redesign (see A4 above): the site
+no longer fetches its four assets.
 
 The home page is finished. On the about page, A2 needs a photo only Martin can supply; A6 covers the half
 of that claim that does not. H3 option 1 (real member photos, opt-in) stays available but is not blocking

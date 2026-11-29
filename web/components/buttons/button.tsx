@@ -107,7 +107,7 @@ export function buttonClass(size: SizeType, color: ColorType) {
     // (docs/ui-guidelines.md §3). The vertical padding and the height now come from `size`.
     color === 'accent' &&
       'w-fit border-line text-accent-fg bg-accent-soft hover:border-accent mb-4 rounded-full! border px-4 text-small transition-colors',
-    // The sign-up button only, so "Join us" does not look like every other filled button.
+    // The sign-up button only, so "Write your profile" does not look like every other filled button.
     // See `--color-cta-soft` in tokens.css for its fill and label in each theme.
     color === 'signup' && [
       'disabled:bg-surface-sunken bg-cta-soft hover:bg-cta-soft-hover text-cta-soft-ink',

@@ -1,7 +1,7 @@
 import {useSyncExternalStore} from 'react'
 
 /**
- * Lets the sidebar hide its "Join us" while the page shows its own sign-up button, so the same CTA is
+ * Lets the sidebar hide its "Write your profile" while the page shows its own sign-up button, so the same CTA is
  * never on screen twice.
  *
  * A page marks its sign-up buttons with `ref={trackSignUpCta}`; the sidebar reads `useIsSignUpCtaVisible`.

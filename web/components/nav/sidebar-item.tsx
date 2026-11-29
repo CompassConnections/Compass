@@ -9,6 +9,12 @@ export type Item = {
   children?: React.ReactNode
   trackingEventName?: string
   href?: string
+  /**
+   * Other first path segments on which this item is the current one. "People" uses it for the
+   * directories of the member's spaces while those have no item of their own: they are the same
+   * directory at another width, and without it nothing in the navigation would be lit there.
+   */
+  alsoCurrentOn?: string[]
   dataId?: string
   onClick?: () => void
   icon?: React.ComponentType<{className?: string}>
@@ -37,7 +43,9 @@ export function SidebarItem(props: {item: Item; currentPage?: string}) {
   const t = useT()
 
   const currentBasePath = '/' + (currentPage?.split('/')[1] ?? '')
-  const isCurrentPage = item.href != null && currentBasePath === item.href.split('?')[0]
+  const isCurrentPage =
+    item.href != null &&
+    (currentBasePath === item.href.split('?')[0] || !!item.alsoCurrentOn?.includes(currentBasePath))
 
   const onClick = () => {
     item.onClick?.()

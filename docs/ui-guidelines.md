@@ -135,13 +135,18 @@ tell.
 
 - The faces stay: Newsreader for headings (`font-heading`), Atkinson Hyperlegible Next for everything else.
 - Use the named scale in `web/styles/tokens.css`, a 1.25 ratio on a 16px base: `text-caption`, `text-body`,
-  `text-lead`, `text-title`, `text-headline`, `text-page-title`, `text-display`. Not arbitrary `text-xl`/`text-2xl` guesses, and never
+  `text-lead`, `text-title`, `text-headline`, `text-page-title`, `text-hero` (the home and space-page sentence only),
+  `text-display`. Not arbitrary `text-xl`/`text-2xl` guesses, and never
   `text-[Npx]`. For dense interface text use `text-small` (14px, identical to the old `text-sm`).
 - Weight with restraint: 400 for text, 500 for controls and labels, 600 for headings and for emphasis that carries
   meaning. Nothing heavier. Bold everywhere reads as generated.
 - Sentence case on buttons and labels. No uppercase labels: they run long in German and French.
 - Line length under ~80 characters for body copy.
 - Do not accent a single word in a headline with italics/color/bold — that's a generic tell, not an emphasis technique.
+  One exception, decided by Martin (2026-11-28): the headline of the home page and of each space page carries a thin
+  gold line under the words that say what the page is about ("say what they want", "suffering of animals", "do
+  good"), drawn once on load (`HeroHeadline` in `web/components/home/home-hero.tsx`). The words keep their colour
+  and weight. One per page, and only in that hero: no drawn underline, circle or highlight on another heading.
 - No tracked-out ALL-CAPS eyebrow labels above headings.
 - No unnecessary micro-labels above content that don't carry real information.
 
@@ -337,10 +342,16 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
   compatibility score page, the breakdown), since there it is a defined term, not a description of someone.
 - No em dashes in copy. Use a full stop, a comma, a colon or parentheses. A lone "—" as an empty-value placeholder
   is fine.
+- No full stop at the end of a heading, an item title, a label or a button, even when it is a whole sentence:
+  "Two spaces inside Compass", "Members keep it honest", "You will leave the Vegan space". Question marks stay.
+  The one exception is the hero headline of the home page and of each space's landing page (`displayTitle`): it
+  is the page's one sentence, set as a statement, and keeps its full stop. A heading that needs two sentences
+  keeps both full stops, but is usually a heading and a line of text under it. The check is for a heading as a
+  whole: the same heading with and without a full stop on two screens reads as two hands at work.
 - No section label above a heading that says the same thing in fewer words.
 - No "thing" or "things" in copy. It stands in for a word the writer did not look for. Name what is meant: "the
   same commitment", not "the same thing"; "the hard questions", not "the hard things".
-- No filler marketing language ("seamless," "empower," "unlock", "actually", "real", "every") unless it's genuinely
+- No filler marketing language ("seamless," "empower," "unlock", "actually", "real", "every", "here", "everyone", "anyone", "nothing", "nobody") unless it's genuinely
   doing work in
   that sentence.
 

@@ -19,6 +19,12 @@
  * build, never by the browser.
  *
  * Upload new renders with `npm run upload:media` from media-creator/.
+ *
+ * Note (2026-11-29): no hero clip is fetched any more; what is fetched is the list in ASSETS below.
+ * The app build (scripts/build_web_view.sh) also prunes its export with ASSETS:
+ * scripts/prune-webview-media.mjs removes from out/ every file in the media store's folders that
+ * the app does not need, so a web-only asset or a retired file left in public/ by an earlier build
+ * never reaches the app packages. When an asset is retired, just delete its line here.
  */
 
 import {createWriteStream} from 'node:fs'
@@ -26,7 +32,7 @@ import {mkdir, readFile, stat} from 'node:fs/promises'
 import {dirname, join} from 'node:path'
 import {Readable} from 'node:stream'
 import {pipeline} from 'node:stream/promises'
-import {fileURLToPath} from 'node:url'
+import {fileURLToPath, pathToFileURL} from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PUBLIC_DIR = join(HERE, '../public')
@@ -36,21 +42,32 @@ const PUBLIC_DIR = join(HERE, '../public')
  * into public/, they are still served same-origin off Vercel's CDN, so keeping them in R2 costs the
  * LCP nothing and keeps another ~270 KB of binaries out of git.
  */
-const ASSETS = [
-  {key: 'videos/search-demo-light.mp4', dest: 'videos/search-demo-light.mp4'},
-  {key: 'videos/search-demo-dark.mp4', dest: 'videos/search-demo-dark.mp4'},
-  {key: 'images/search-demo-poster-light.jpg', dest: 'images/search-demo-poster-light.jpg'},
-  {key: 'images/search-demo-poster-dark.jpg', dest: 'images/search-demo-poster-dark.jpg'},
-  {key: 'videos/search-alert-light.mp4', dest: 'videos/search-alert-light.mp4'},
-  {key: 'videos/search-alert-dark.mp4', dest: 'videos/search-alert-dark.mp4'},
-  {key: 'images/search-alert-poster-light.jpg', dest: 'images/search-alert-poster-light.jpg'},
-  {key: 'images/search-alert-poster-dark.jpg', dest: 'images/search-alert-poster-dark.jpg'},
-  {key: 'images/vote-tally-light.png', dest: 'images/vote-tally-light.png'},
-  {key: 'images/vote-tally-dark.png', dest: 'images/vote-tally-dark.png'},
+export const ASSETS = [
+  // The hero's search clip, the about page's alert clip and the vote screenshot are gone with the
+  // home and about redesign (docs/ui-redesign-plan.md, phase 6): both pages now draw those things
+  // from the real components. The portraits of the made-up people in the home page's example
+  // (STORY_PORTRAITS_READY in web/components/home/how-it-goes-story.ts). Nora's profile in step 2
+  // shows all three of hers.
+  {key: 'images/home/nora-1.jpg', dest: 'images/home/nora-1.jpg'},
+  {key: 'images/home/nora-2.jpg', dest: 'images/home/nora-2.jpg'},
+  {key: 'images/home/nora-3.jpg', dest: 'images/home/nora-3.jpg'},
+  {key: 'images/home/ines-1.jpg', dest: 'images/home/ines-1.jpg'},
+  {key: 'images/home/maud-1.jpg', dest: 'images/home/maud-1.jpg'},
+  // Martin's portrait on the About page (FOUNDER_PHOTO in web/components/about/about-founder.tsx).
+  // Not web-only: the About page is in the apps too, so it is bundled.
+  {key: 'images/about/martin-braquet.jpg', dest: 'images/about/martin-braquet.jpg'},
   // The default social preview card (see OG_CARD in common/hosting/constants.ts). The filename is
   // versioned because WhatsApp and X cache a preview by URL and never revalidate it — a redesign
   // ships as -v2 on both sides, it never overwrites -v1.
+  // Note (2026-11-29): the default is now og-card-v2.jpg (below). This v1 line stays on purpose:
+  // links already shared point at og-card-v1.jpg, and platforms that refetch a preview still find it.
   {key: 'images/og-card-v1.jpg', dest: 'images/og-card-v1.jpg'},
+  // The redesign (navy and gold on light grey): the default card, and one per space for /vegan and /impact
+  // (OG_CARD and OG_SPACE_CARDS in common/hosting/constants.ts). Upload them before merging the
+  // change that lists them: a file listed here and missing from the bucket fails the build.
+  {key: 'images/og-card-v2.jpg', dest: 'images/og-card-v2.jpg'},
+  {key: 'images/og-card-vegan-v1.jpg', dest: 'images/og-card-vegan-v1.jpg'},
+  {key: 'images/og-card-impact-v1.jpg', dest: 'images/og-card-impact-v1.jpg'},
   // Martin's share-or-donate ask (docs/share-prompt.md). ~50 MB, so web-only: the apps stream it from
   // the deployed site rather than carrying it in the bundle. Upload to R2 before enabling this line.
   {key: 'videos/share-ask-v1.mp4', dest: 'videos/share-ask-v1.mp4', webOnly: true},
@@ -60,12 +77,24 @@ const ASSETS = [
 ]
 
 /**
+ * The folders under public/ the assets above are written to. scripts/prune-webview-media.mjs treats
+ * them as the media store's: in each (not its subfolders), an app build keeps only what ASSETS lists
+ * for the app and what git tracks. Kept here rather than derived from ASSETS so a folder stays pruned
+ * after its last asset is retired; the prune script fails if an asset sits outside these.
+ */
+// images/about holds the founder's portrait on the About page.
+export const MEDIA_DIRS = ['images', 'images/about', 'images/home', 'videos']
+
+/**
  * The native build (`scripts/build_web_view.sh`, NEXT_PUBLIC_WEBVIEW=1) skips web-only assets: they
  * are served from the deployed site to every platform, and pulling them here would only put them in
  * the app packages.
  */
 const WEBVIEW_BUILD = process.env.NEXT_PUBLIC_WEBVIEW === '1'
 const NEEDED = ASSETS.filter((a) => !(WEBVIEW_BUILD && a.webOnly))
+// Note (2026-11-29): skipping them here keeps a fresh checkout clean, but not a machine where an
+// earlier web build already downloaded them into public/: the export copies public/ into out/ as it
+// is. scripts/prune-webview-media.mjs removes them from out/ after the app build.
 
 /**
  * On Vercel this comes from the project env. Locally it does not: this script runs in its own
@@ -160,7 +189,10 @@ async function main() {
   for (const asset of NEEDED) await download(asset, base)
 }
 
-main().catch((err) => {
-  console.error(`[media] ${err.message}`)
-  process.exit(1)
-})
+// Only when run as a script: scripts/prune-webview-media.mjs imports ASSETS from this file.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(`[media] ${err.message}`)
+    process.exit(1)
+  })
+}

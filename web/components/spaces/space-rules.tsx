@@ -1,0 +1,106 @@
+import {type SpaceSlug} from 'common/spaces'
+import {itemTitle, sectionTitle} from 'web/components/widgets/headings'
+import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
+
+/**
+ * "How this space stays vegan": who gets in, how it is kept honest, and who decides who can find
+ * you. The exact text is docs/spaces.md §9.3. It says what is true and no more ("we cannot check
+ * what anyone eats"), which on a platform that sells transparency reads as a strength.
+ *
+ * One block, two places: the space's landing page, and the explanation a member reopens from the
+ * header of the space directory.
+ */
+export function SpaceRules(props: {
+  space: SpaceSlug
+  /** On the landing page, where the reader is not a member yet, the Impact block is about trust. */
+  landing?: boolean
+  className?: string
+}) {
+  const {space, landing, className} = props
+  const t = useT()
+
+  const points =
+    space === 'vegan'
+      ? [
+          {
+            title: t('spaces.vegan.rules.entry.title', 'Only vegans get in'),
+            text: t(
+              'spaces.vegan.rules.entry.text',
+              'Your profile has to say you are vegan. If you change that, you leave the space.',
+            ),
+          },
+          {
+            title: t('spaces.vegan.rules.honest.title', 'Members keep it honest'),
+            text: t(
+              'spaces.vegan.rules.honest.text',
+              'We cannot check what anyone eats. If someone is not vegan, members can report it.',
+            ),
+          },
+          {
+            title: t('spaces.vegan.rules.find.title', 'You decide who can find you'),
+            text: t(
+              'spaces.vegan.rules.find.text',
+              'Meet only vegans, or stay open to everyone on Compass.',
+            ),
+          },
+        ]
+      : [
+          {
+            title: t('spaces.impact.rules.entry.title', 'Everyone made a commitment'),
+            text: t(
+              'spaces.impact.rules.entry.text',
+              'To join, each member confirms that helping others is a central part of their life, through their work, giving, time, or by preparing to.',
+            ),
+          },
+          {
+            title: t('spaces.impact.rules.verified.title', 'Verified means we checked'),
+            text: t(
+              'spaces.impact.rules.verified.text',
+              'A member with the Verified badge showed us proof, in private. Members without it are welcome too; you can choose to see only verified members.',
+            ),
+          },
+          {
+            title: t('spaces.impact.rules.honest.title', 'Members keep it honest'),
+            text: t(
+              'spaces.impact.rules.honest.text',
+              'If someone does not seem committed to helping others, anyone can report it.',
+            ),
+          },
+          {
+            title: t('spaces.impact.rules.find.title', 'You decide who can find you'),
+            text: t(
+              'spaces.impact.rules.find.text',
+              'Meet only people in this space, or stay open to everyone on Compass.',
+            ),
+          },
+        ]
+
+  const title =
+    space === 'vegan'
+      ? t('spaces.vegan.rules.title', 'How this space stays vegan')
+      : landing
+        ? t('spaces.impact.rules.title_landing', 'Who is in this space, and how we know.')
+        : t('spaces.impact.rules.title', 'How this space stays authentic')
+
+  return (
+    <div className={className}>
+      <h2 className={sectionTitle}>{title}</h2>
+      {/* A definition list, not a row of cards: three or four statements of one
+          object, each a sentence and its explanation. */}
+      <dl
+        className={cn(
+          'mt-5 grid gap-x-10 gap-y-6',
+          points.length === 4 ? 'sm:grid-cols-2' : 'md:grid-cols-3',
+        )}
+      >
+        {points.map((point) => (
+          <div key={point.title}>
+            <dt className={itemTitle}>{point.title}</dt>
+            <dd className="text-fg-muted mt-1.5 text-body">{point.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}

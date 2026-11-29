@@ -21,6 +21,7 @@ import ProfileHeroPhoto, {
 } from 'web/components/profile/profile-hero-photo'
 import {useProfilePhotos} from 'web/components/profile/profile-photos'
 import {ProfileConnectionGoals} from 'web/components/profile-about'
+import {SpaceLabels} from 'web/components/spaces/space-labels'
 import {DonorBadge} from 'web/components/widgets/donor-badge'
 import {linkClass} from 'web/components/widgets/site-link'
 import {AdminBadge} from 'web/components/widgets/user-link'
@@ -29,6 +30,7 @@ import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useElementSize} from 'web/hooks/use-element-size'
 import {useMinWidth} from 'web/hooks/use-min-width'
 import {usePauseProfile} from 'web/hooks/use-pause-profile'
+import {useProfile} from 'web/hooks/use-profile'
 import {useUser} from 'web/hooks/use-user'
 import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
@@ -64,8 +66,14 @@ export default function ProfileHero(props: {
   locked?: boolean
   /** Re-reads the profile after the owner resumes it from the paused notice. */
   refreshProfile?: () => void
+  /**
+   * In the panel beside a conversation (see ProfileInfo's prop of the same name): the name and the
+   * tagline a step down the type scale, so the panel does not outweigh the chat, and one photo with
+   * a count instead of a strip the panel is too narrow to show.
+   */
+  embedded?: boolean
 }) {
-  const {user, profile, isHiddenFromMe, simpleView, locked, refreshProfile} = props
+  const {user, profile, isHiddenFromMe, simpleView, locked, refreshProfile, embedded} = props
   const currentUser = useUser()
   const isCurrentUser = currentUser?.id === user.id
   const isMod = useAdminOrMod()
@@ -83,10 +91,25 @@ export default function ProfileHero(props: {
     !isNarrowerThan(effectiveAudience(profile, field), 'member')
   const hasBio = (profile.bio_length ?? 0) >= MIN_BIO_LENGTH
   const hasHeadline = profile.headline != null
-  const isFilteredFromSearch = !(
-    (hasBio && shownToMembers('bio')) ||
-    (hasHeadline && shownToMembers('headline'))
-  )
+  // The same test on the member's own copy of their profile (`useProfile`), which is always read
+  // signed in and whole. The `profile` this page is drawn from is, for a moment after it loads, the
+  // public copy: built for a signed-out reader, with the headline and the bio taken out wherever
+  // they are for members only. A member with a headline and a short bio opened their own page and
+  // was told, in red, that they had no headline and a bio too short, until the full read arrived
+  // half a second later (reported by a member). The notice now needs both copies to agree, so it
+  // waits for the member's own one and never speaks from the cut-down one.
+  const ownProfile = useProfile()
+  const ownIsFilteredFromSearch =
+    !!ownProfile &&
+    !(
+      ((ownProfile.bio_length ?? 0) >= MIN_BIO_LENGTH &&
+        !isNarrowerThan(effectiveAudience(ownProfile, 'bio'), 'member')) ||
+      (ownProfile.headline != null &&
+        !isNarrowerThan(effectiveAudience(ownProfile, 'headline'), 'member'))
+    )
+  const isFilteredFromSearch =
+    !((hasBio && shownToMembers('bio')) || (hasHeadline && shownToMembers('headline'))) &&
+    (!isCurrentUser || ownIsFilteredFromSearch)
   // Written, but hidden: the fix is a visibility choice, not more writing, so the notice says so.
   const filteredByVisibility = isFilteredFromSearch && (hasBio || hasHeadline)
 
@@ -96,7 +119,10 @@ export default function ProfileHero(props: {
   const bandSize = useElementSize(bandRef)
   const textSize = useElementSize(textRef)
   // Every photo up here instead of one; ProfileContent drops the strip under the bio to match.
-  const showGallery = useMinWidth(HERO_GALLERY_MIN_WIDTH_PX) && photos.visibleUrls.length > 1
+  // Not in the panel beside a chat: at its width the strip cut the second photo off as a sliver at
+  // the edge, which read as an overflow. There the one photo carries a count and opens the set.
+  const showGallery =
+    useMinWidth(HERO_GALLERY_MIN_WIDTH_PX) && !embedded && photos.visibleUrls.length > 1
   // Side by side, the text column beside the photo gets narrow well before the band does (the
   // profile panel beside a chat, a small laptop with the sidebar open): the tagline ends up a word
   // per line. Below this band width only the name and the line above it stay beside the photo, and
@@ -117,8 +143,14 @@ export default function ProfileHero(props: {
   const photoOrderClass =
     stacked === undefined ? 'md:order-last' : stacked ? undefined : 'order-last'
 
+  // In the panel: one line at the screen-title size, cut short rather than wrapped.
   const name = (
-    <span className="font-heading text-fg text-display font-normal tracking-tight">
+    <span
+      className={cn(
+        'font-heading text-fg font-normal tracking-tight',
+        embedded ? 'block min-w-0 max-w-full truncate text-headline' : 'text-display',
+      )}
+    >
       {user.name}
     </span>
   )
@@ -157,7 +189,10 @@ export default function ProfileHero(props: {
               the tagline looks accidentally indented. */}
       {profile.headline && (
         <div
-          className="font-heading text-fg text-title max-w-[38ch] font-normal italic leading-normal sm:max-w-[52ch]"
+          className={cn(
+            'font-heading text-fg max-w-[38ch] font-normal italic leading-normal sm:max-w-[52ch]',
+            embedded ? 'text-lead' : 'text-title',
+          )}
           data-testid="profile-headline"
           // Hangs the opening quote mark outside the text block. Local to this one line of type.
           style={{textIndent: '-0.38em'}}
@@ -165,6 +200,10 @@ export default function ProfileHero(props: {
           “{profile.headline}”
         </div>
       )}
+
+      {/* The spaces this member is in, as the reader may see them, with the Verified badge beside
+          the one it belongs to (docs/spaces.md §3, §5.2). */}
+      <SpaceLabels spaces={profile.spaces} linked />
 
       {/* Unboxed: the rail already established that an outline means "you can click this" (see the
               `Chip` docstring in profile-about), and nothing here is clickable. The border was also
@@ -312,6 +351,8 @@ export default function ProfileHero(props: {
               textHeight={textSize?.height}
               bandWidth={bandSize?.width}
               onClick={photos.isLocked ? undefined : () => photos.openAt(0)}
+              // The rest of the set is behind the count in the panel, where no strip shows them.
+              count={embedded ? photos.visibleUrls.length : undefined}
             />
           )
         )}

@@ -1,5 +1,6 @@
 import {ENV_CONFIG} from 'common/envs/constants'
 import {SHARE_VIDEO_AVAILABLE} from 'common/share/prompt'
+import {SPACES, type SpaceSlug} from 'common/spaces'
 import Link from 'next/link'
 import {ReactNode, useEffect, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
@@ -9,15 +10,19 @@ import {Row} from 'web/components/layout/row'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {ShareAskReferralsBlock} from 'web/components/share-prompt'
+import {spaceName, theSpaceName} from 'web/components/spaces/space-labels'
+import {ChoicesToggleGroup} from 'web/components/widgets/choices-toggle-group'
 import {pageTitle, sectionTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {QRCode} from 'web/components/widgets/qr-code'
 import {ShareCompassButton} from 'web/components/widgets/share-compass-button'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
+import {useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
+import {compassUrl} from 'web/lib/util/compass-url'
 
 /**
  * What one member has brought, and the tools to bring more.
@@ -39,16 +44,38 @@ export default function ReferralsPage() {
   const user = useUser()
   const t = useT()
 
+  // Where the link leads: Compass, or one of the spaces this member is in (Martin, 2026-11-29). A
+  // member of a space can invite to it, with a link to the space's own page that carries their
+  // `?referrer=` like the general one. The visitor lands on what the member wanted them to see, signs
+  // up from there into the space (`startSignup(space)`), and is credited to the member all the same,
+  // since the referrer is read on whatever page the visitor lands on (`SaveReferral`).
+  // Only their own spaces: nobody invites to a space they are not in.
+  const {memberships} = useSpaces()
+  const [chosen, setChosen] = useState<SpaceSlug | 'compass'>('compass')
+  // A space the member has since left is no longer a choice.
+  const target = memberships.some((m) => m.space === chosen) ? (chosen as SpaceSlug) : undefined
+  const path = target ? SPACES[target].href : '/'
+
   const defaultUrl = user
-    ? `https://${ENV_CONFIG.domain}/?referrer=${user.username}`
+    ? `https://${ENV_CONFIG.domain}${path}?referrer=${user.username}`
     : `https://${ENV_CONFIG.domain}/`
 
   // Editable: the share sheet and the QR code follow whatever is in the field, so a user can tweak the
   // link (a different landing path, an extra param) and still share exactly what they see.
-  const [url, setUrl] = useState(defaultUrl)
+  // The field shows the link the way a person would say it, "compassmeet.com/?referrer=alice", with
+  // no `https://` and no `www.` (Martin, 2026-11-29): the start of the field is what is seen in a
+  // narrow one, and it was spent on the part that never changes. What is shared and what the QR code
+  // encodes is still the whole address (`url` below), or a chat would not turn it into a link.
+  const [shown, setShown] = useState(shortAddress(defaultUrl))
 
   // `user` arrives after first paint, so the field starts on the logged-out URL and has to catch up.
-  useEffect(() => setUrl(defaultUrl), [defaultUrl])
+  useEffect(() => setShown(shortAddress(defaultUrl)), [defaultUrl])
+
+  const url = fullAddress(shown)
+
+  // The field can be edited, and the QR code is drawn for Compass's own addresses only
+  // (`compassUrl`): with anything else in the field there is no code, and a line says why.
+  const isOurs = !!compassUrl(url)
 
   const title = t('referrals.title', `Invite someone to join Compass`)
 
@@ -92,22 +119,75 @@ export default function ReferralsPage() {
             >
               <div className="min-w-0 lg:flex-1">
                 <p className="text-fg-muted mt-2 max-w-xl text-body leading-relaxed">
-                  {t('referrals.invite.body', 'Anyone who opens this link is credited to you.')}
+                  {t('referrals.invite.body', 'Newcomers from this link are credited to you.')}
                 </p>
+
+                {/* One of a few, so a row of pills (docs/ui-guidelines.md). Above the field it
+                    changes, and absent for a member of no space, who has one link. */}
+                {user && memberships.length > 0 && (
+                  <div
+                    className="mt-5"
+                    role="group"
+                    aria-labelledby="referral-target-label"
+                    data-testid="referral-target"
+                  >
+                    <p className="text-fg mb-2 text-small font-medium" id="referral-target-label">
+                      {t('referrals.target.label', 'Invite to')}
+                    </p>
+                    <ChoicesToggleGroup
+                      currentChoice={target ?? 'compass'}
+                      choicesMap={{
+                        [t('referrals.target.compass', 'Compass')]: 'compass',
+                        ...Object.fromEntries(
+                          memberships.map((m) => [spaceName(m.space, t), m.space]),
+                        ),
+                      }}
+                      setChoice={(choice) =>
+                        setChosen((choice ?? 'compass') as SpaceSlug | 'compass')
+                      }
+                      allowDeselect={false}
+                    />
+                    {target && (
+                      <p className="text-fg-muted mt-2 max-w-xl text-small" role="status">
+                        {t(
+                          'referrals.target.space_note',
+                          'Use this link to invite people who belong to {space}.',
+                          {space: theSpaceName(target, t)},
+                        )}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <div className="mt-5 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center">
                   <Input
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
+                    value={shown}
+                    onChange={(e) => setShown(e.target.value)}
+                    // An address typed or pasted whole is shortened like the one we wrote.
+                    onBlur={() => setShown(shortAddress(shown))}
                     // `flex-1` only in the row: stacked on a phone the column's main axis is vertical,
                     // so `flex-1` shrank the field to a 22px sliver under a 48px button.
                     className="min-w-0 shrink-0 sm:flex-1 sm:shrink"
                     aria-label={t('referrals.link_label', 'Your referral link')}
                   />
-                  {/* Same share control and copy as the /about closing block — only the URL differs, carrying
+                  {/* (2026-11-29: the /about closing block is gone; this is `ShareCompassButton`, also in
+                      the share prompt, the soft gate and the panel before deleting an account.)
+                      Same share control and copy as the /about closing block — only the URL differs, carrying
                       this user's ?referrer= tag so the share is credited to them. */}
                   <ShareCompassButton
                     url={url}
+                    // Named after what the link opens. Since 2026-11-29 the message and the post
+                    // that go with it name the space too (`space`); they were the general ones about
+                    // Compass either way.
+                    space={target}
+                    label={
+                      target
+                        ? t('referrals.share_space', 'Share {space}', {
+                            space: theSpaceName(target, t),
+                          })
+                        : undefined
+                    }
+                    trackingProps={target ? {space: target} : undefined}
                     // `self-start`: the row stacks on mobile, and a flex column stretches its children
                     // to full width by default — which turned the share button into a full-bleed bar wider
                     // than the heading above it. It should be the size of its own label.
@@ -155,11 +235,26 @@ export default function ReferralsPage() {
                     !SHARE_VIDEO_AVAILABLE && 'lg:mt-4 lg:max-w-56',
                   )}
                 >
-                  {t(
-                    'referrals.qr_caption',
-                    'Or let someone scan this, if they’re standing next to you.',
-                  )}
+                  {isOurs
+                    ? t(
+                        'referrals.qr_caption',
+                        'Or let someone scan this, if they’re standing next to you.',
+                      )
+                    : null}
                 </span>
+                {/* The code is gone, not greyed: a code that cannot be scanned still looks like one. */}
+                {!isOurs && (
+                  <p
+                    className="text-fg-muted max-w-sm text-small"
+                    role="status"
+                    data-testid="referral-qr-refused"
+                  >
+                    {t(
+                      'referrals.qr_refused',
+                      'No QR code for this link. A code is drawn only for a Compass address.',
+                    )}
+                  </p>
+                )}
               </div>
             </div>
           </Section>
@@ -184,6 +279,23 @@ export default function ReferralsPage() {
       </Col>
     </PageBase>
   )
+}
+
+/** An address as the field shows it: without the scheme and without `www.`. */
+const shortAddress = (address: string) =>
+  address
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+
+/**
+ * The whole address behind what the field shows. `https`, or `http` for a developer's own machine,
+ * which serves nothing else. Text that already names a scheme is left as it is.
+ */
+const fullAddress = (shown: string) => {
+  const text = shown.trim()
+  if (!text || /^[a-z][a-z0-9+.-]*:\/\//i.test(text)) return text
+  return `${/^(localhost|127\.0\.0\.1)(:|\/|$)/i.test(text) ? 'http' : 'https'}://${text}`
 }
 
 /** Eyebrow (optional), heading and the hairline that separates one block from the last. */

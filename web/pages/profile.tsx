@@ -2,21 +2,26 @@ import * as Sentry from '@sentry/node'
 import {APIError} from 'common/api/utils'
 import {debug} from 'common/logger'
 import {Profile, ProfileWithoutUser} from 'common/profiles/profile'
+import {isVeganDiet, SPACE_EXIT_CHOICE_CODE} from 'common/spaces'
 import {BaseUser, User} from 'common/user'
 import {filterDefined} from 'common/util/array'
 import {removeUndefinedProps} from 'common/util/object'
 import Router from 'next/router'
 import {useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
+import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
+import {Modal} from 'web/components/layout/modal'
 import {OptionalProfileUserForm} from 'web/components/optional-profile-form'
 import {PageBase} from 'web/components/page-base'
 import {ProfileFormNav, ProfileFormSectionBar} from 'web/components/profile-form-nav'
 import {RequiredProfileUserForm} from 'web/components/required-profile-form'
 import {SEO} from 'web/components/SEO'
+import {type FormSpaceJoins} from 'web/components/spaces/profile-form-notes'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {useProfileByUser} from 'web/hooks/use-profile'
 import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
+import {getSpacesSnapshot, refreshSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {updateProfile, updateUser} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
@@ -72,15 +77,31 @@ function ProfilePageInner(props: {user: User; profile: Profile}) {
     setBaseUser((prevState) => ({...prevState, [key]: value}))
   }
 
-  async function submitForm(finalProfile?: ProfileWithoutUser) {
+  // Unticking vegan as a member who is only findable inside the Vegan space, their last: the server
+  // refuses the save until it says what happens next (docs/spaces.md §4). The question is asked
+  // here and the same save sent again with the answer.
+  const [exitQuestion, setExitQuestion] = useState<ProfileWithoutUser | undefined>(undefined)
+  // Ticking vegan offers the Vegan space under the diet field. The tick is not saved at that moment
+  // and the space reads the saved profile, so the answer is kept here and sent with the save.
+  const [spaceJoins, setSpaceJoins] = useState<FormSpaceJoins>({})
+
+  async function submitForm(finalProfile?: ProfileWithoutUser, spaceExit?: 'open' | 'pause') {
     const {interests, causes, work, ...otherProfileProps} = finalProfile ?? profile
     const parsedProfile = removeUndefinedProps(otherProfileProps) as any
     debug('parsedProfile', parsedProfile)
+    const joinsVeganSpace = !!spaceJoins.vegan && isVeganDiet(parsedProfile.diet)
     // Interests, causes and work go in the same request as the rest of the profile. They used to be
     // three `update-options` calls alongside this one, and each of the four rebuilt the member's
     // compatibility scores after responding — four full recomputes per save.
     const promises: Promise<any>[] = filterDefined([
-      updateProfile({...parsedProfile, interests, causes, work}),
+      updateProfile({
+        ...parsedProfile,
+        interests,
+        causes,
+        work,
+        space_exit: spaceExit,
+        space_join: joinsVeganSpace ? 'vegan' : undefined,
+      }),
       baseUser && updateUser({name: baseUser.name, username: baseUser.username}),
     ])
     try {
@@ -88,6 +109,16 @@ function ProfilePageInner(props: {user: User; profile: Profile}) {
     } catch (error) {
       let message =
         'We ran into an issue saving your profile. Please try again or contact us if the issue persists.'
+      const firstDetail =
+        error instanceof APIError
+          ? Array.isArray(error.details)
+            ? error.details[0]
+            : error.details
+          : undefined
+      if (firstDetail?.context === SPACE_EXIT_CHOICE_CODE) {
+        setExitQuestion(finalProfile ?? profile)
+        return
+      }
       if (error instanceof APIError && error.message) {
         // The server writes these to be read by the person who typed the field ("This name is
         // reserved for Compass staff"), so show the message itself. `details` is metadata for the
@@ -105,6 +136,14 @@ function ProfilePageInner(props: {user: User; profile: Profile}) {
       toast.error(message)
       return
     }
+    // Awaited when a space was asked for, so the page they land on already knows they are in it
+    // and says so only if the server agreed.
+    if (joinsVeganSpace) {
+      await refreshSpaces()
+      if (getSpacesSnapshot()?.spaces.find((s) => s.space === 'vegan')?.membership) {
+        toast.success(t('spaces.vegan.joined', "You're in the Vegan space."))
+      }
+    } else void refreshSpaces()
     Router.push(`/${user.username}`)
   }
 
@@ -139,7 +178,52 @@ function ProfilePageInner(props: {user: User; profile: Profile}) {
               user={baseUser}
               buttonLabel={t('profile.save', 'Save')}
               onSubmit={submitForm}
+              spaceJoins={spaceJoins}
+              setSpaceJoins={setSpaceJoins}
             />
+            <Modal
+              open={!!exitQuestion}
+              setOpen={() => setExitQuestion(undefined)}
+              size="sm"
+              compact
+            >
+              <Col
+                className="bg-surface text-fg gap-5 rounded-card p-6"
+                data-testid="space-exit-modal"
+              >
+                <Col className="gap-1.5">
+                  <h2 className="font-heading text-title text-fg">
+                    {t('spaces.exit.title', 'You will leave the Vegan space')}
+                  </h2>
+                  <p className="text-small text-fg-muted">
+                    {t(
+                      'spaces.exit.text',
+                      'You chose to be found only by members of your space. Choose what happens next.',
+                    )}
+                  </p>
+                </Col>
+                <Col className="gap-2">
+                  {(['open', 'pause'] as const).map((exit) => (
+                    <Button
+                      key={exit}
+                      color={exit === 'open' ? 'primary' : 'secondary'}
+                      onClick={() => {
+                        const pending = exitQuestion
+                        setExitQuestion(undefined)
+                        void submitForm(pending, exit)
+                      }}
+                    >
+                      {exit === 'open'
+                        ? t('spaces.exit.open', 'Show me to everyone on Compass')
+                        : t('spaces.exit.pause', 'Pause my profile')}
+                    </Button>
+                  ))}
+                  <Button color="ghost" onClick={() => setExitQuestion(undefined)}>
+                    {t('common.cancel', 'Cancel')}
+                  </Button>
+                </Col>
+              </Col>
+            </Modal>
           </Col>
         </div>
       </Col>

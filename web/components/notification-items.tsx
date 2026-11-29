@@ -1,13 +1,22 @@
 import {
   BellIcon,
   ChatBubbleLeftIcon,
+  CheckBadgeIcon,
   HandThumbUpIcon,
   HeartIcon,
   SparklesIcon,
   StarIcon,
+  UserGroupIcon,
 } from '@heroicons/react/24/solid'
 import {ENV_CONFIG} from 'common/envs/constants'
 import {Notification} from 'common/notifications'
+import {
+  IMPACT_PATHS,
+  type ImpactPath,
+  isSpaceSlug,
+  SPACE_REJOIN_BLOCK_MONTHS,
+  SPACES,
+} from 'common/spaces'
 import {sortBy} from 'lodash'
 import Link from 'next/link'
 import {ReactNode, useState} from 'react'
@@ -21,6 +30,7 @@ import {MultiUserReactionModal} from './multi-user-reaction-link'
 import {RelativeTimestampNoTooltip} from './relative-timestamp'
 import {Avatar} from './widgets/avatar'
 import {Linkify} from './widgets/linkify'
+import {linkClass} from './widgets/site-link'
 import {UserLink} from './widgets/user-link'
 
 export function NotificationItem(props: {notification: Notification}) {
@@ -51,6 +61,12 @@ export function NotificationItem(props: {notification: Notification}) {
     return <ConnectionInterestMatchNotification {...params} />
   } else if (reason === 'referred_member_joined') {
     return <ReferralJoinedNotification {...params} />
+  } else if (reason === 'space_added') {
+    return <SpaceAddedNotification {...params} />
+  } else if (reason === 'space_removed') {
+    return <SpaceRemovedNotification {...params} />
+  } else if (reason === 'space_verification_approved' || reason === 'space_verification_declined') {
+    return <SpaceVerificationNotification {...params} />
   } else {
     return <BaseNotification {...params} />
   }
@@ -445,6 +461,185 @@ export function ReferralJoinedNotification(props: {
     >
       <NotificationUserLink name={sourceUserName} username={sourceUserUsername} />{' '}
       <span>{t('notifications.referral.joined', 'joined Compass from your link')}</span>
+    </NotificationFrame>
+  )
+}
+
+/** The space a notice is about. Undefined for a space the code no longer has: the row then falls
+ *  back to the plain notification. */
+const spaceOf = (notification: Notification) => {
+  const slug = notification.data?.space
+  return isSpaceSlug(slug) ? SPACES[slug] : undefined
+}
+
+/** The mark of a notice that comes from Compass and not from a member: no avatar to show. */
+function SpaceNotificationIcon(props: {icon: ReactNode}) {
+  return (
+    <div className="bg-surface-sunken text-fg-muted flex size-10 items-center justify-center rounded-full">
+      {props.icon}
+    </div>
+  )
+}
+
+/** A link inside a notice that has no single destination of its own. */
+function SpaceNotificationLink(props: {href: string; children: ReactNode}) {
+  return (
+    <Link href={props.href} className={cn('text-fg font-medium underline', linkClass)}>
+      {props.children}
+    </Link>
+  )
+}
+
+/**
+ * A moderator put this member in a space (docs/spaces.md §10). The notice says what the space is and
+ * that nothing else changed, and gives the two things they may want next: a look at it, and the way
+ * out. Two links, so the row itself is not one.
+ */
+export function SpaceAddedNotification(props: {
+  notification: Notification
+  highlighted: boolean
+  setHighlighted: (highlighted: boolean) => void
+  isChildOfGroup?: boolean
+}) {
+  const {notification, highlighted, setHighlighted, isChildOfGroup} = props
+  const t = useT()
+  const space = spaceOf(notification)
+  if (!space) return <BaseNotification {...props} />
+
+  const paths = ((notification.data?.paths ?? []) as string[]).filter((path): path is ImpactPath =>
+    (IMPACT_PATHS as readonly string[]).includes(path),
+  )
+  const pathNames: Record<ImpactPath, string> = {
+    work: t('spaces.path.work.short', 'work'),
+    giving: t('spaces.path.giving.short', 'giving'),
+    time: t('spaces.path.time.short', 'time'),
+    preparing: t('spaces.path.preparing.short', 'preparing'),
+  }
+
+  return (
+    <NotificationFrame
+      notification={notification}
+      isChildOfGroup={isChildOfGroup}
+      highlighted={highlighted}
+      setHighlighted={setHighlighted}
+      icon={<SpaceNotificationIcon icon={<UserGroupIcon className="size-icon" aria-hidden />} />}
+      subtitle={
+        <Row className="flex-wrap gap-x-4 gap-y-1">
+          <SpaceNotificationLink href={space.href}>
+            {t('notifications.space.see', 'See the space')}
+          </SpaceNotificationLink>
+          <SpaceNotificationLink href={`/settings?leaveSpace=${space.slug}`}>
+            {t('notifications.space.leave', 'Leave')}
+          </SpaceNotificationLink>
+        </Row>
+      }
+    >
+      {space.slug === 'vegan'
+        ? t(
+            'notifications.space.added.vegan',
+            "You're now in the Vegan space, a part of Compass reserved for vegans. Nothing else changes: everyone can still find you.",
+          )
+        : paths.length
+          ? t(
+              'notifications.space.added.impact',
+              "You're now in the Impact space, for people who give their work or money to others. I added you with: {paths}. Change them if I got it wrong.",
+              {paths: paths.map((path) => pathNames[path]).join(', ')},
+            )
+          : t(
+              'notifications.space.added.impact_no_paths',
+              "You're now in the Impact space, for people who give their work or money to others. Nothing else changes: everyone can still find you.",
+            )}
+    </NotificationFrame>
+  )
+}
+
+/** A moderator took this member out of a space. It says why, when they can come back, and where to
+ *  object; the row opens the contact page. */
+export function SpaceRemovedNotification(props: {
+  notification: Notification
+  highlighted: boolean
+  setHighlighted: (highlighted: boolean) => void
+  isChildOfGroup?: boolean
+}) {
+  const {notification, highlighted, setHighlighted, isChildOfGroup} = props
+  const t = useT()
+  const space = spaceOf(notification)
+  if (!space) return <BaseNotification {...props} />
+
+  return (
+    <NotificationFrame
+      notification={notification}
+      isChildOfGroup={isChildOfGroup}
+      highlighted={highlighted}
+      setHighlighted={setHighlighted}
+      icon={<SpaceNotificationIcon icon={<UserGroupIcon className="size-icon" aria-hidden />} />}
+      link="/contact"
+      subtitle={<span>{t('notifications.space.write_to_us', 'Write to us')}</span>}
+    >
+      {space.slug === 'vegan'
+        ? t(
+            'notifications.space.removed.vegan',
+            'You have been removed from the Vegan space, because your profile does not meet its rule. You can join again in {months} months. If this seems unfair to you, write to us and a person will read it.',
+            {months: SPACE_REJOIN_BLOCK_MONTHS},
+          )
+        : t(
+            'notifications.space.removed.impact',
+            'You have been removed from the Impact space. You can join again in {months} months. If this seems unfair to you, write to us and a person will read it.',
+            {months: SPACE_REJOIN_BLOCK_MONTHS},
+          )}
+    </NotificationFrame>
+  )
+}
+
+/** The answer to a verification request (docs/spaces.md §5.2). An approval opens the space, where the
+ *  badge now shows; a decline gives the reason and opens settings, where another can be sent. */
+export function SpaceVerificationNotification(props: {
+  notification: Notification
+  highlighted: boolean
+  setHighlighted: (highlighted: boolean) => void
+  isChildOfGroup?: boolean
+}) {
+  const {notification, highlighted, setHighlighted, isChildOfGroup} = props
+  const t = useT()
+  const space = spaceOf(notification)
+  if (!space) return <BaseNotification {...props} />
+  const approved = notification.reason === 'space_verification_approved'
+  const reason = String(notification.data?.reason ?? '')
+    .trim()
+    // The sentence ends with its own full stop.
+    .replace(/\.+$/, '')
+
+  return (
+    <NotificationFrame
+      notification={notification}
+      isChildOfGroup={isChildOfGroup}
+      highlighted={highlighted}
+      setHighlighted={setHighlighted}
+      icon={
+        <SpaceNotificationIcon
+          icon={
+            approved ? (
+              <CheckBadgeIcon className="size-icon" aria-hidden />
+            ) : (
+              <UserGroupIcon className="size-icon" aria-hidden />
+            )
+          }
+        />
+      }
+      link={approved ? space.href : '/settings'}
+    >
+      {approved
+        ? t('notifications.space.verification_approved', "You're verified in the Impact space.")
+        : reason
+          ? t(
+              'notifications.space.verification_declined',
+              'Your verification request was declined: {reason}. You can send another one.',
+              {reason},
+            )
+          : t(
+              'notifications.space.verification_declined_no_reason',
+              'Your verification request was declined. You can send another one.',
+            )}
     </NotificationFrame>
   )
 }

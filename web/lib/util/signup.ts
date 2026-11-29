@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/nextjs'
 import {debug} from 'common/logger'
 import {getProfileRowWithFrontendSupabase} from 'common/profiles/profile'
+import {isSpaceSlug, type SpaceSlug} from 'common/spaces'
 import Router from 'next/router'
 import toast from 'react-hot-toast'
 import {
@@ -122,8 +123,36 @@ export const googleSigninSignup = async () =>
 export const appleSigninSignup = async () =>
   socialSigninSignup(appleLogin, 'apple').catch(toastSocialFailure('Apple'))
 
-export async function startSignup() {
-  await Router.push('/register')
+/**
+ * The space a visitor is signing up into, carried from a space's landing page to the moment the
+ * profile is created (docs/spaces.md §7). Kept in localStorage like the referral: the way from
+ * `/register` through a provider's sign-in and back does not preserve a query parameter, and for a new
+ * account `signinSignupRedirect` ignores the redirect path altogether.
+ *
+ * A later sign-up from the general page clears it, so a visitor who looked at `/vegan` last week and
+ * joins from the home page today is not asked "are you vegan?".
+ */
+const SIGNUP_SPACE_KEY = 'signup-space'
+
+export function setSignupSpace(space: SpaceSlug | undefined) {
+  if (space) safeLocalStorage?.setItem(SIGNUP_SPACE_KEY, space)
+  else safeLocalStorage?.removeItem(SIGNUP_SPACE_KEY)
+}
+
+export function getSignupSpace(): SpaceSlug | undefined {
+  const value = safeLocalStorage?.getItem(SIGNUP_SPACE_KEY)
+  return isSpaceSlug(value) ? value : undefined
+}
+
+/**
+ * Starts sign-up, into `space` when it is given. Without one it starts a general sign-up, and says
+ * so by clearing any space left from an earlier visit. It is also what a click handler calls, so an
+ * event passed as the first argument counts as no space.
+ */
+export async function startSignup(space?: SpaceSlug | unknown) {
+  const slug = isSpaceSlug(space) ? space : undefined
+  setSignupSpace(slug)
+  await Router.push(slug ? `/register?space=${slug}` : '/register')
 }
 
 /**

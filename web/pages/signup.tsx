@@ -1,5 +1,6 @@
 import {LOCALE_TO_LANGUAGE} from 'common/choices'
 import {ProfileWithoutUser} from 'common/profiles/profile'
+import {isVeganDiet, type SpaceSlug} from 'common/spaces'
 import {BaseUser} from 'common/user'
 import {cleanDisplayName, cleanUsername} from 'common/util/clean-username'
 import {removeNullOrUndefinedProps} from 'common/util/object'
@@ -17,6 +18,8 @@ import {
 } from 'web/components/optional-profile-form'
 import {ProfileFormNav, ProfileFormSectionBar} from 'web/components/profile-form-nav'
 import {initialRequiredState, RequiredProfileUserForm} from 'web/components/required-profile-form'
+import {type FormSpaceJoins} from 'web/components/spaces/profile-form-notes'
+import {SpaceOnboarding, type SpaceSignup} from 'web/components/spaces/space-onboarding'
 import {AppToaster} from 'web/components/widgets/app-toaster'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {StepProgress} from 'web/components/widgets/step-progress'
@@ -29,7 +32,7 @@ import {getLocale} from 'web/lib/locale-cookie'
 import {track} from 'web/lib/service/analytics'
 import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
-import {clearOnboardingFlag} from 'web/lib/util/signup'
+import {clearOnboardingFlag, getSignupSpace, setSignupSpace} from 'web/lib/util/signup'
 
 export default function SignupPage() {
   const [step, setStep] = useState(0)
@@ -40,6 +43,16 @@ export default function SignupPage() {
   const {locale} = useLocale()
   const language = LOCALE_TO_LANGUAGE[locale]
   const t = useT()
+
+  // Sign-up from a space's landing page (docs/spaces.md §7): the space's own steps come first, before
+  // the name. `pendingSpace` is the space still to be confirmed; `spaceSignup` is the membership those
+  // steps produced, created with the profile. Read in an effect, since it lives in localStorage.
+  const [pendingSpace, setPendingSpace] = useState<SpaceSlug | undefined>(undefined)
+  const [spaceSignup, setSpaceSignup] = useState<SpaceSignup | undefined>(undefined)
+  useEffect(() => setPendingSpace(getSignupSpace()), [])
+  // An ordinary sign-up is offered a space too, under the field that makes it relevant (ticking
+  // vegan, picking causes): what the visitor answered there, sent with the profile.
+  const [spaceJoins, setSpaceJoins] = useState<FormSpaceJoins>({})
 
   const [baseUser, setBaseUser] = useState<BaseUser>(getInitialBaseUser())
 
@@ -107,6 +120,15 @@ export default function SignupPage() {
         locale,
         deviceToken,
         profile: otherProfileProps,
+        space: spaceSignup,
+        // The server checks each rule again; the diet is checked here as well so a tick left
+        // behind after unticking vegan is not sent.
+        alsoJoin: [
+          ...(spaceJoins.vegan && isVeganDiet(profile.diet) ? [{slug: 'vegan' as const}] : []),
+          ...(spaceJoins.impact?.length
+            ? [{slug: 'impact' as const, paths: spaceJoins.impact}]
+            : []),
+        ],
         interests,
         causes,
         work,
@@ -116,6 +138,7 @@ export default function SignupPage() {
       track('complete registration')
 
       clearOnboardingFlag()
+      setSignupSpace(undefined)
 
       // Stash the fresh profile data so the next page can use it immediately
       safeLocalStorage?.setItem('freshSignup', JSON.stringify(result))
@@ -163,20 +186,38 @@ export default function SignupPage() {
               so the only way to learn there were two was to finish the first. The bar is deliberately
               the same component as /onboarding — those three screens lead directly here, and a reader
               who has just watched a 3-segment bar fill should recognise this as the next one. */}
-            <StepProgress
-              current={step + 1}
-              total={TOTAL_STEPS}
-              label={t('common.step_progress', 'Step {current} of {total}', {
-                current: step + 1,
-                total: TOTAL_STEPS,
-              })}
-              // Step 2 puts the section bar directly under this. `mb-7` plus the form row's own top
-              // padding left 44px of empty page between the two, which read as the bar belonging to
-              // the form below rather than to the header above it.
-              className={isRest ? 'mb-4' : 'mb-7'}
-            />
+            {!(pendingSpace && !spaceSignup) && (
+              <StepProgress
+                current={step + 1}
+                total={TOTAL_STEPS}
+                label={t('common.step_progress', 'Step {current} of {total}', {
+                  current: step + 1,
+                  total: TOTAL_STEPS,
+                })}
+                // Step 2 puts the section bar directly under this. `mb-7` plus the form row's own top
+                // padding left 44px of empty page between the two, which read as the bar belonging to
+                // the form below rather than to the header above it.
+                className={isRest ? 'mb-4' : 'mb-7'}
+              />
+            )}
           </div>
-          {step === 0 ? (
+          {pendingSpace && !spaceSignup ? (
+            <SpaceOnboarding
+              space={pendingSpace}
+              profile={profileForm}
+              setProfile={setProfileState}
+              onDone={(signup) => {
+                setSpaceSignup(signup)
+                scrollTo(0, 0)
+              }}
+              onNotMember={() => {
+                // An ordinary sign-up from here on: nothing of the space is asked or registered.
+                setSignupSpace(undefined)
+                setPendingSpace(undefined)
+                scrollTo(0, 0)
+              }}
+            />
+          ) : step === 0 ? (
             // Card + centered, matching the /onboarding screens that lead directly here — two short
             // fields floating left in a wide column read as unfinished, not deliberate.
             <div className={cn(surface, 'mx-auto w-full max-w-md p-6 sm:p-10')}>
@@ -217,6 +258,9 @@ export default function SignupPage() {
                   // "Next" was true of a button with a step after it. This one ends the flow.
                   buttonLabel={t('signup.create_profile', 'Create profile')}
                   step={formStep}
+                  signupSpace={spaceSignup?.slug}
+                  spaceJoins={spaceJoins}
+                  setSpaceJoins={setSpaceJoins}
                   onStepDone={() => advanceToStep(step + 1)}
                   // Back through history rather than a jump, so the browser's Forward still leads
                   // to the last step afterwards.

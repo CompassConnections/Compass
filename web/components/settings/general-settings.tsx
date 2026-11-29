@@ -20,6 +20,7 @@ import {DonorBadgeSetting} from 'web/components/settings/donor-badge-setting'
 import HiddenProfilesModal from 'web/components/settings/hidden-profiles-modal'
 import {PauseProfileSetting} from 'web/components/settings/pause-profile-setting'
 import {SettingsCard, SettingsRow} from 'web/components/settings/settings-card'
+import {SpacesSettings} from 'web/components/settings/spaces-settings'
 import {SpotlightConsentSetting} from 'web/components/settings/spotlight-consent-setting'
 import {ThemePicker} from 'web/components/settings/theme-picker'
 import {WithPrivateUser} from 'web/components/user/with-user'
@@ -159,6 +160,8 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
           </SettingsRow>
           <AnalyticsConsentSetting />
         </SettingsCard>
+
+        <SpacesSettings />
 
         <SettingsCard id="settings-account" title={t('settings.general.account', 'Account')}>
           {/* The address itself, not just buttons that act on it. The old layout offered "Change

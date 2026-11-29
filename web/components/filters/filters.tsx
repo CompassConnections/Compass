@@ -1,9 +1,9 @@
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
-import {XMarkIcon} from '@heroicons/react/24/solid'
 import {FilterFields} from 'common/filters'
 import {formatFilters, SKIPPED_FORMAT_FILTERS_KEYS} from 'common/filters-format'
 import {Gender} from 'common/gender'
 import {Profile, ProfileRow} from 'common/profiles/profile'
+import {SPACES} from 'common/spaces'
 import {nullifyDictValues, removeNullOrUndefinedProps, sampleDictByPrefix} from 'common/util/object'
 import {ReactNode, useState} from 'react'
 import {
@@ -15,6 +15,7 @@ import {
 import {DietFilter, DietFilterText} from 'web/components/filters/diet-filter'
 import {EducationFilter, EducationFilterText} from 'web/components/filters/education-filter'
 import {ExerciseFilter, ExerciseFilterText} from 'web/components/filters/exercise-filter'
+import {FilterChip} from 'web/components/filters/filter-chip'
 import {HasPhotoFilter} from 'web/components/filters/has-photo-filter'
 import {IncompleteProfilesToggle} from 'web/components/filters/incomplete-profiles-toggle'
 import {InterestFilter, InterestFilterText} from 'web/components/filters/interest-filter'
@@ -30,6 +31,7 @@ import {
 import {ReligionFilter, ReligionFilterText} from 'web/components/filters/religion-filter'
 import {RomanticFilter, RomanticFilterText} from 'web/components/filters/romantic-filter'
 import {SearchAsMemberFilter} from 'web/components/filters/search-as-member-filter'
+import {VerifiedOnlyToggle} from 'web/components/filters/verified-only-toggle'
 import {
   getNoMinMaxWantsKids,
   WantsKidsFilter,
@@ -41,11 +43,13 @@ import {Row} from 'web/components/layout/row'
 import {NewBadge} from 'web/components/new-badge'
 import {ResetFiltersButton} from 'web/components/searches/button'
 import {GetNotifiedButton} from 'web/components/searches/get-notified-button'
+import {useDirectorySpace} from 'web/components/spaces/space-context'
 import {useAdmin} from 'web/hooks/use-admin'
 import {BookmarkedSearchesType} from 'web/hooks/use-bookmarked-searches'
 import {useChoicesContext, useEnsureChoiceLabels} from 'web/hooks/use-choices'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {useT} from 'web/lib/locale'
+import {spaceName} from 'web/lib/spaces/labels'
 import {cn} from 'web/lib/util/cn'
 import {DietType, RelationshipType, RomanticType} from 'web/lib/util/convert-types'
 
@@ -240,24 +244,7 @@ function SelectedFiltersSummary(props: {
       </Row>
       <Row className="flex-wrap gap-2">
         {selectedFilters.map((filter, idx) => (
-          <Row
-            key={idx}
-            // One line, always: a pill cannot hold a second one, and a long value ("Desire for
-            // kids: ...") used to wrap to three inside `rounded-full`. The full text is in the title.
-            // Ink label like every other outlined control; it was the accent, on six chips at once.
-            className="max-w-full min-w-0 items-center min-h-9 gap-0.5 text-fg pl-3.5 pr-1 rounded-full text-small bg-page border border-line"
-          >
-            <span className="truncate" title={filter.label}>
-              {filter.label}
-            </span>
-            <button
-              onClick={filter.onClear}
-              aria-label={t('filter.remove', 'Remove filter: {label}', {label: filter.label})}
-              className="text-fg-muted hover:text-fg hover:bg-surface-sunken focus-visible:ring-focus shrink-0 rounded-full p-2 outline-hidden transition-colors focus-visible:ring-2"
-            >
-              <XMarkIcon className="size-icon-xs" />
-            </button>
-          </Row>
+          <FilterChip key={idx} label={filter.label} onClear={filter.onClear} />
         ))}
       </Row>
       {/* The save-this-search button lives with the filters it saves, rather than as a bell in the
@@ -297,6 +284,7 @@ function Filters(props: {
   refreshBookmarkedSearches?: () => void
 }) {
   const t = useT()
+  const directorySpace = useDirectorySpace()
   const {
     filters,
     youProfile,
@@ -366,6 +354,9 @@ function Filters(props: {
       <Row className="justify-between px-4 pt-1">
         <TwoWayToggle filters={filters} updateFilter={updateFilter} hidden={!youProfile} />
       </Row>
+      {/* In a space that verifies its members, next to the other mode of the search. */}
+      {/* Moved below Location on 2026-11-28, as one row under the space's name: see
+          `VerifiedOnlyToggle`. */}
 
       {/* ALWAYS VISIBLE FILTERS */}
 
@@ -457,6 +448,17 @@ function Filters(props: {
           }}
         />
       </FilterSection>
+
+      {/* The space's own filters, under its name. One today, in a space that verifies its members;
+          the paths and the cause area go here when they become filters (docs/spaces.md). */}
+      {directorySpace && SPACES[directorySpace].verifiable && (
+        <>
+          <p className="px-3.5 pt-4 pb-1 text-small text-fg-subtle">
+            {spaceName(directorySpace, t)}
+          </p>
+          <VerifiedOnlyToggle filters={filters} updateFilter={updateFilter} />
+        </>
+      )}
 
       {/* Relationship criteria - shown whenever the member is looking for a relationship. Orientation
           and Has kids sit under Background instead: refinements, rarely dealbreakers on their own. */}
@@ -694,23 +696,26 @@ function Filters(props: {
           <InterestFilter filters={filters} updateFilter={updateFilter} label="interests" />
         </FilterSection>
 
-        <FilterSection
-          title={t('profile.optional.diet', 'Diet')}
-          label={t('filter.any_diet', 'Diet')}
-          openFilter={openFilter}
-          setOpenFilter={setOpenFilter}
-          isActive={hasAny(filters.diet || undefined)}
-          selection={
-            <DietFilterText
-              options={filters.diet as DietType[] | undefined}
-              // highlightedClass={
-              //   hasAny(filters.diet || undefined) ? 'text-primary-700' : 'text-ink-900'
-              // }
-            />
-          }
-        >
-          <DietFilter filters={filters} updateFilter={updateFilter} />
-        </FilterSection>
+        {/* Not inside the Vegan space, where the diet is the entry rule (docs/spaces.md §8). */}
+        {directorySpace !== 'vegan' && (
+          <FilterSection
+            title={t('profile.optional.diet', 'Diet')}
+            label={t('filter.any_diet', 'Diet')}
+            openFilter={openFilter}
+            setOpenFilter={setOpenFilter}
+            isActive={hasAny(filters.diet || undefined)}
+            selection={
+              <DietFilterText
+                options={filters.diet as DietType[] | undefined}
+                // highlightedClass={
+                //   hasAny(filters.diet || undefined) ? 'text-primary-700' : 'text-ink-900'
+                // }
+              />
+            }
+          >
+            <DietFilter filters={filters} updateFilter={updateFilter} />
+          </FilterSection>
+        )}
 
         <FilterSection
           title={t('profile.optional.exercise', 'Exercise')}

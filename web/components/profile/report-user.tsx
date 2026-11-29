@@ -9,6 +9,7 @@ import {SafetyLink} from 'web/components/safety-note'
 import {Checkbox} from 'web/components/widgets/checkbox'
 import {ExpandingInput} from 'web/components/widgets/expanding-input'
 import {fieldCol, fieldHelp, fieldLabel} from 'web/components/widgets/form-field'
+import {useSpaces} from 'web/hooks/use-spaces'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -16,6 +17,7 @@ import {cn} from 'web/lib/util/cn'
 export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => void}) => {
   const {user, closeModal} = props
   const t = useT()
+  const inSpaces = useSpaces().memberships.map((m) => m.space as string)
   // The first two are what members report most, and naming them is what makes the counts usable:
   // a pattern across reports is what gets an account removed, and "Other" hides the pattern.
   const reportTypes = [
@@ -25,6 +27,12 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
     t('report.user.type.inappropriate', 'Inappropriate or objectionable content'),
     t('report.user.type.violence', 'Violence or threats'),
     t('report.user.type.fraud', 'Fraudulent activity'),
+    // Inside a space, the reason that is the space's own (docs/spaces.md §4, §5.1): offered to its
+    // members. A moderator who upholds it removes the person from the space, not from Compass.
+    ...(inSpaces.includes('vegan') ? [t('report.user.type.not_vegan', 'Is not vegan')] : []),
+    ...(inSpaces.includes('impact')
+      ? [t('report.user.type.not_in_space', 'Does not belong in this space')]
+      : []),
     t('report.user.type.other', 'Other'),
   ]
   const [selectedReportTypes, setSelectedReportTypes] = useState<string[]>([])

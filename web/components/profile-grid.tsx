@@ -10,9 +10,10 @@ import {isFullyBanned} from 'common/moderation/ban'
 import {CompatibilityScore} from 'common/profiles/compatibility-score'
 import {Profile} from 'common/profiles/profile'
 import {CardSize, DisplayOptions, GridLayout} from 'common/profiles-rendering'
+import {type SpaceSlug} from 'common/spaces'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {parseJsonContentToText} from 'common/util/parse'
-import {clamp, difference, pick} from 'lodash'
+import {clamp, difference, omit, pick} from 'lodash'
 import {
   Brain,
   Briefcase,
@@ -26,6 +27,7 @@ import {
   Wine,
   X,
 } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 import React, {useMemo, useRef, useState} from 'react'
 import {PiMagnifyingGlassBold} from 'react-icons/pi'
@@ -41,6 +43,7 @@ import {ProfileAvatar} from 'web/components/profile/profile-avatar'
 import {ProfileLocation} from 'web/components/profile/profile-location'
 import {getSeekingText} from 'web/components/profile-about'
 import {GetNotifiedButton} from 'web/components/searches/get-notified-button'
+import {spaceCardText, VerifiedBadge} from 'web/components/spaces/space-labels'
 import {CompatibilityRing} from 'web/components/widgets/compatible-badge'
 import {DonorBadge} from 'web/components/widgets/donor-badge'
 import HideProfileButton from 'web/components/widgets/hide-profile-button'
@@ -52,6 +55,7 @@ import {useChoicesContext} from 'web/hooks/use-choices'
 import {ColumnCountOptions, useColumnCount} from 'web/hooks/use-column-count'
 import {useLongPressReveal} from 'web/hooks/use-long-press-reveal'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
+import {useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -328,6 +332,8 @@ export const ProfileGrid = (props: {
   onSavedSearch?: () => void
   /** Lets the empty state remove the filters it suggests dropping. Without it they are only listed. */
   updateFilter?: (newState: Partial<FilterFields>) => void
+  /** The space whose directory this is, if any: passed to each card. */
+  space?: SpaceSlug
 }) => {
   const {
     profiles,
@@ -349,6 +355,7 @@ export const ProfileGrid = (props: {
     editingSavedSearchId,
     onSavedSearch,
     updateFilter,
+    space,
   } = props
 
   const {cardSize, gridLayout, autoScroll} = displayOptions ?? {}
@@ -361,10 +368,14 @@ export const ProfileGrid = (props: {
   const {measurementSystem} = useMeasurementSystem()
 
   // Same summary the Saved Searches modal shows, so the empty state spells out what was searched.
+  // Without the space: in a space's directory it is the page the member is on, not a filter they
+  // set, and "Try removing: Impact space" offered to leave the space as a way to widen a search
+  // (Martin, 2026-11-28). The line with the size of the space stays, and "Everyone on Compass" in
+  // the header is the way out.
   const searchSummary = useMemo(
     () =>
       formatFilters(
-        filters,
+        omit(filters, 'space'),
         locationFilterProps?.location ? (locationFilterProps as unknown as locationType) : null,
         choicesIdsToLabels,
         measurementSystem,
@@ -522,6 +533,7 @@ export const ProfileGrid = (props: {
       onUndoHidden={onUndoHidden}
       displayOptions={displayOptions}
       fillHeight={isUniform}
+      space={space}
     />
   )
 
@@ -664,6 +676,9 @@ export const ProfileGrid = (props: {
                     'Your search may be too narrow. Try a wider age range or a larger area.',
                   )}
             </p>
+            {/* In a space, the honest size of the place (docs/spaces.md §8): nobody matching this
+                search is not the same as nobody here. The alert below does the rest. */}
+            {space && <SpaceSizeLine space={space} />}
             {isRadiusNarrow && <p className="max-w-md text-fg-muted">{relaxRadiusHint}</p>}
             {relaxableFilters('primary', 'lg')}
             {coreSummary.length > 0 && (
@@ -796,6 +811,30 @@ function ProfileDetailRail(props: {profile: Profile; className?: string}) {
   )
 }
 
+/** How many members the space has, where that is a number worth giving. */
+function SpaceSizeLine({space}: {space: SpaceSlug}) {
+  const t = useT()
+  const count = useSpaces().statusOf(space)?.memberCount
+  if (!count) return null
+  return (
+    <p className="max-w-md text-fg-muted" data-testid="space-size-line">
+      {space === 'vegan'
+        ? t('spaces.vegan.empty_count', 'The Vegan space has {count} members worldwide.', {count})
+        : t('spaces.impact.empty_count', 'The Impact space has {count} members worldwide.', {
+            count,
+          })}
+    </p>
+  )
+}
+
+/** The card's frame: a link to the profile, or a plain box for an `inert` card. */
+function CardFrame(props: React.ComponentProps<'div'> & {href?: string}) {
+  const {href, ...rest} = props
+  if (href)
+    return <Link href={href} {...(rest as Omit<React.ComponentProps<typeof Link>, 'href'>)} />
+  return <div {...rest} />
+}
+
 // Exported so a page that already knows exactly which profiles to show (the search-alert page) can
 // render the same card without the grid's loading, filtering and saved-search machinery.
 export function ProfilePreview(props: {
@@ -809,9 +848,27 @@ export function ProfilePreview(props: {
   displayOptions?: Partial<DisplayOptions>
   /** Stretch the card to its grid row — the uniform layout's equal tiles. */
   fillHeight?: boolean
+  /**
+   * Inside a space's directory: the card leads with what the space is about in place of the bio
+   * excerpt, and carries the Verified badge (docs/spaces.md §8.1).
+   */
+  space?: SpaceSlug
+  /**
+   * A picture of a card, for the home page's example search, whose people are made up: it is not a
+   * link (there is no profile behind it) and has no actions. Everything it draws is the same.
+   */
+  inert?: boolean
+  /**
+   * The photo as a panel down the card's left side, its full height, in place of the round avatar.
+   * Only for the home page's example, where the faces carry the scene; search results stay
+   * text-first.
+   */
+  photoPanel?: boolean
 }) {
   const {
     profile,
+    space,
+    inert,
     compatibilityScore,
     onHide,
     isHidden,
@@ -820,6 +877,7 @@ export function ProfilePreview(props: {
     hasStar,
     refreshStars,
     fillHeight,
+    photoPanel,
   } = props
 
   const {
@@ -848,6 +906,7 @@ export function ProfilePreview(props: {
   const t = useT()
 
   const config = CARD_SIZE_CONFIG[cardSize ?? 'medium']
+  const panelPhoto = photoPanel && showPhotos !== false ? profile.pinned_url : null
 
   // Opening a profile, in three quiet steps instead of the old shrink to 94%, dimmed text and 4px
   // gold arc circling the border (three signals for one fact, and the arc half-drawn looked like a
@@ -929,6 +988,10 @@ export function ProfilePreview(props: {
       .replace(/\s+/g, ' ')
       .trim()
   }, [profile.bio, profile.bio_snippet, showBio])
+  // Inside a space the member's own words about it take the bio's place; with none, the bio stays.
+  const spaceText = space ? spaceCardText(profile, space, t) : undefined
+  const excerpt = (showBio !== false && spaceText?.words) || bioText
+  const isVerifiedHere = !!space && !!profile.spaces?.some((s) => s.space === space && s.verified)
 
   // Keep the total amount of text roughly constant per card: the longer the headline, the fewer
   // bio lines we show. A card with no headline gives the whole budget to the bio, and vice versa.
@@ -938,9 +1001,9 @@ export function ProfilePreview(props: {
   const headlineLines = clamp(
     estimatedHeadlineLines,
     headline ? 1 : 0,
-    bioText ? config.maxHeadlineLines : config.maxHeadlineLines + 1,
+    excerpt ? config.maxHeadlineLines : config.maxHeadlineLines + 1,
   )
-  const bioLines = bioText
+  const bioLines = excerpt
     ? clamp(config.totalTextLines - headlineLines, MIN_BIO_LINES, config.maxBioLines)
     : 0
 
@@ -1085,6 +1148,16 @@ export function ProfilePreview(props: {
         </p>
       )}
 
+      {/* What the space is about, as one line of facts: years vegan and why, or the paths. */}
+      {!!spaceText?.facts && (
+        <p
+          className={cn('my-0 font-medium text-fg-muted', config.bioClass, config.textWidthClass)}
+          data-testid="people-profile-space-facts"
+        >
+          {spaceText.facts}
+        </p>
+      )}
+
       {!!bioLines && (
         <p
           className={cn(
@@ -1097,7 +1170,7 @@ export function ProfilePreview(props: {
           )}
           data-testid="people-profile-bio"
         >
-          {bioText}
+          {excerpt}
         </p>
       )}
 
@@ -1149,14 +1222,18 @@ export function ProfilePreview(props: {
       data-press-open={showActions || undefined}
       data-opening={(isLoading && showRing) || undefined}
     >
-      <Link
-        href={`/${user.username}`}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
-        onClick={handleClick}
-        onContextMenu={handleContextMenu}
+      <CardFrame
+        {...(inert
+          ? {}
+          : {
+              href: `/${user.username}`,
+              onPointerDown: handlePointerDown,
+              onPointerMove: handlePointerMove,
+              onPointerUp: handlePointerUp,
+              onPointerCancel: handlePointerCancel,
+              onClick: handleClick,
+              onContextMenu: handleContextMenu,
+            })}
         className={cn(
           'relative overflow-hidden rounded-card bg-surface person-card',
           // Stops the hold from turning into a text selection / iOS link callout.
@@ -1165,158 +1242,170 @@ export function ProfilePreview(props: {
           'border border-line',
           'transition-all duration-(--duration-fast) ease-in',
           'hover:border-line ',
-          'relative z-10 cursor-pointer group block rounded-card overflow-hidden bg-transparent h-full',
+          'relative z-10 group block rounded-card overflow-hidden bg-transparent h-full',
+          !inert && 'cursor-pointer',
           'text-fg-muted',
         )}
       >
         {/* Phase 1: Dim overlay */}
         {/* Gone, with the 50% opacity on the content below: washed out, the name and bio of the
             card just tapped read as disabled, which is the opposite of "this one is opening". */}
-        <Col
-          className={cn(
-            'relative w-full rounded-card transition-opacity duration-(--duration-instant)',
-            config.padding,
-            config.gap,
+        {/* Without a panel the wrapper is `contents`: the card lays out exactly as it always has. */}
+        <Row className={panelPhoto ? 'h-full' : 'contents'}>
+          {panelPhoto && (
+            <div className="bg-surface-sunken relative w-24 shrink-0 self-stretch sm:w-28">
+              <Image src={panelPhoto} fill sizes="7rem" alt="" className="object-cover" />
+            </div>
           )}
-        >
-          <Row className="items-start gap-3">
-            <ProfileAvatar
-              profile={profile}
-              sizePx={config.avatarPx}
-              hidePhoto={showPhotos === false}
-            />
-            {/* Stretch to the avatar's height and center: without a location, the name would
-                otherwise sit at the top with a void beneath it. */}
-            <Col className="min-w-0 flex-1 justify-center gap-0.5 self-stretch">
-              <Row className="min-w-0 items-baseline gap-2">
-                <h3
-                  className={cn(
-                    'main-font my-0 truncate font-medium text-fg dark:text-fg-inverse',
-                    config.nameClass,
-                  )}
-                  data-testid="people-profile-name"
-                >
-                  {user.name}
-                </h3>
-                <Row
-                  className={cn('shrink-0 items-center gap-1 text-fg-subtle', config.metaClass)}
-                  data-testid="people-profile-age-gender"
-                >
-                  {showAge !== false && !!profile.age && <span>{profile.age}</span>}
-                  {showGender !== false && profile.gender && (
-                    <GenderIcon gender={profile.gender as Gender} className="size-icon-xs" />
-                  )}
-                </Row>
-                {/* Compact on a card: the amount is the information, and the word "Supporter" is
-                    on the tooltip and the profile page. Comes with the list response, so no
-                    request per card. */}
-                {(profile.donor_past_year_cents ?? 0) > 0 && (
-                  <DonorBadge amountCents={profile.donor_past_year_cents!} compact />
-                )}
-              </Row>
-              {showCity !== false && (
-                <ProfileLocation
+          <Col
+            className={cn(
+              'relative w-full min-w-0 rounded-card transition-opacity duration-(--duration-instant)',
+              config.padding,
+              config.gap,
+            )}
+          >
+            <Row className="items-start gap-3">
+              {!panelPhoto && (
+                <ProfileAvatar
                   profile={profile}
-                  hideIcon
-                  noLink
-                  className={cn('text-fg-subtle', config.metaClass)}
+                  sizePx={config.avatarPx}
+                  hidePhoto={showPhotos === false}
                 />
               )}
-            </Col>
-            {/* The score owns the top-right corner; the actions slot in to its left (with a wider
+              {/* Stretch to the avatar's height and center: without a location, the name would
+                otherwise sit at the top with a void beneath it. */}
+              <Col className="min-w-0 flex-1 justify-center gap-0.5 self-stretch">
+                <Row className="min-w-0 items-baseline gap-2">
+                  <h3
+                    className={cn(
+                      'main-font my-0 truncate font-medium text-fg dark:text-fg-inverse',
+                      config.nameClass,
+                    )}
+                    data-testid="people-profile-name"
+                  >
+                    {user.name}
+                  </h3>
+                  <Row
+                    className={cn('shrink-0 items-center gap-1 text-fg-subtle', config.metaClass)}
+                    data-testid="people-profile-age-gender"
+                  >
+                    {showAge !== false && !!profile.age && <span>{profile.age}</span>}
+                    {showGender !== false && profile.gender && (
+                      <GenderIcon gender={profile.gender as Gender} className="size-icon-xs" />
+                    )}
+                  </Row>
+                  {/* Compact on a card: the amount is the information, and the word "Supporter" is
+                    on the tooltip and the profile page. Comes with the list response, so no
+                    request per card. */}
+                  {(profile.donor_past_year_cents ?? 0) > 0 && (
+                    <DonorBadge amountCents={profile.donor_past_year_cents!} compact />
+                  )}
+                  {isVerifiedHere && <VerifiedBadge compact />}
+                </Row>
+                {showCity !== false && (
+                  <ProfileLocation
+                    profile={profile}
+                    hideIcon
+                    noLink
+                    className={cn('text-fg-subtle', config.metaClass)}
+                  />
+                )}
+              </Col>
+              {/* The score owns the top-right corner; the actions slot in to its left (with a wider
                 gap than sits between the actions themselves). With no score the actions take the
                 corner themselves. */}
-            {/* `self-stretch` with no score: the row then holds nothing in the flow, so it was a
+              {/* `self-stretch` with no score: the row then holds nothing in the flow, so it was a
                 zero-height box at the top of the header and the actions, centred on it, hung from
                 the card's top edge. Stretched, it is as tall as the avatar and they centre beside the
                 name, as they do next to a score. */}
-            <Row
-              className={cn(
-                'relative shrink-0 items-center gap-2.5',
-                !compatibilityScore && 'self-stretch',
-              )}
-            >
-              {/* Hidden until asked for: hover on desktop, a press and hold on touch. They stay
-                  clickable while invisible on desktop only — hovering is what uncovers them there,
-                  whereas on touch an invisible button is just a trap in the corner of the card. */}
-              {/* On touch the hold no longer draws this row at all: it opens the press menu below,
-                  whose items click these buttons. So the row is shown on hover from `lg` up and
-                  nowhere else. */}
               <Row
-                ref={actionsRef}
                 className={cn(
-                  'items-center gap-1 transition-opacity',
-                  // From `lg` the row floats over the end of the name instead of sitting beside it:
-                  // invisible but still in the flow, it reserved its 90px on every card at rest, and
-                  // names were cut ("Marcus Ade…") beside an empty gap. The card-coloured backing
-                  // covers the name's tail while the buttons are shown.
-                  'lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:bg-surface lg:pl-2',
-                  // The backing fades in over 24px instead of starting at a hard edge, which cut
-                  // whatever it landed on in half: "Rafael Mendes 3" and a sliver of the 6.
-                  'lg:before:absolute lg:before:inset-y-0 lg:before:right-full lg:before:w-6',
-                  'lg:before:bg-linear-to-r lg:before:from-transparent lg:before:to-surface',
-                  compatibilityScore ? 'lg:right-full lg:mr-2.5' : 'lg:right-0',
-                  // Out of the flow below `lg`, not only invisible: the three buttons kept
-                  // their 90px while hidden, and on a phone the name beside them was cut to
-                  // one word next to an empty gap.
-                  'max-lg:hidden',
-                  'opacity-0 pointer-events-none lg:pointer-events-auto',
-                  'lg:group-hover:opacity-100 lg:group-focus-within:opacity-100',
+                  'relative shrink-0 items-center gap-2.5',
+                  !compatibilityScore && 'self-stretch',
                 )}
               >
-                {onHide && (
-                  <HideProfileButton
-                    hiddenUserId={profile.user_id}
-                    onHidden={onHide}
-                    stopPropagation
-                    eyeOff
-                  />
-                )}
-                {hasStar !== undefined && (
-                  <StarButton
-                    targetProfile={profile}
-                    isStarred={hasStar}
-                    refresh={refreshStars}
-                    size={'size-icon-sm'}
-                    className={compactIconButton}
-                  />
-                )}
-                {user && (
-                  <div data-testid="message-profile-button">
-                    <SendMessageButton
-                      toUser={user}
-                      profile={profile}
+                {/* Hidden until asked for: hover on desktop, a press and hold on touch. They stay
+                  clickable while invisible on desktop only — hovering is what uncovers them there,
+                  whereas on touch an invisible button is just a trap in the corner of the card. */}
+                {/* On touch the hold no longer draws this row at all: it opens the press menu below,
+                  whose items click these buttons. So the row is shown on hover from `lg` up and
+                  nowhere else. */}
+                <Row
+                  ref={actionsRef}
+                  className={cn(
+                    'items-center gap-1 transition-opacity',
+                    // From `lg` the row floats over the end of the name instead of sitting beside it:
+                    // invisible but still in the flow, it reserved its 90px on every card at rest, and
+                    // names were cut ("Marcus Ade…") beside an empty gap. The card-coloured backing
+                    // covers the name's tail while the buttons are shown.
+                    'lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:bg-surface lg:pl-2',
+                    // The backing fades in over 24px instead of starting at a hard edge, which cut
+                    // whatever it landed on in half: "Rafael Mendes 3" and a sliver of the 6.
+                    'lg:before:absolute lg:before:inset-y-0 lg:before:right-full lg:before:w-6',
+                    'lg:before:bg-linear-to-r lg:before:from-transparent lg:before:to-surface',
+                    compatibilityScore ? 'lg:right-full lg:mr-2.5' : 'lg:right-0',
+                    // Out of the flow below `lg`, not only invisible: the three buttons kept
+                    // their 90px while hidden, and on a phone the name beside them was cut to
+                    // one word next to an empty gap.
+                    'max-lg:hidden',
+                    'opacity-0 pointer-events-none lg:pointer-events-auto',
+                    'lg:group-hover:opacity-100 lg:group-focus-within:opacity-100',
+                  )}
+                >
+                  {!inert && onHide && (
+                    <HideProfileButton
+                      hiddenUserId={profile.user_id}
+                      onHidden={onHide}
+                      stopPropagation
+                      eyeOff
+                    />
+                  )}
+                  {!inert && hasStar !== undefined && (
+                    <StarButton
+                      targetProfile={profile}
+                      isStarred={hasStar}
+                      refresh={refreshStars}
                       size={'size-icon-sm'}
                       className={compactIconButton}
-                      accentIfMessaged
                     />
-                  </div>
+                  )}
+                  {!inert && user && (
+                    <div data-testid="message-profile-button">
+                      <SendMessageButton
+                        toUser={user}
+                        profile={profile}
+                        size={'size-icon-sm'}
+                        className={compactIconButton}
+                        accentIfMessaged
+                      />
+                    </div>
+                  )}
+                </Row>
+                {compatibilityScore && (
+                  <CompatibilityRing compatibility={compatibilityScore} sizePx={config.ringPx} />
                 )}
               </Row>
-              {compatibilityScore && (
-                <CompatibilityRing compatibility={compatibilityScore} sizePx={config.ringPx} />
-              )}
             </Row>
-          </Row>
 
-          {/* 2:1 split rather than a fixed-width rail: the text column is capped at its reading
+            {/* 2:1 split rather than a fixed-width rail: the text column is capped at its reading
               measure, so a rail pinned to the card's right edge would leave all the slack as a
               gutter down the middle. */}
-          {config.detailRail ? (
-            <Row className="gap-6">
-              <Col className={cn('min-w-0 flex-2', config.gap)}>{textBlock}</Col>
-              {/* Below lg the card is too narrow to split — the rail would squeeze both columns. */}
-              <ProfileDetailRail profile={profile} className="hidden min-w-0 flex-1 lg:flex" />
-            </Row>
-          ) : (
-            textBlock
-          )}
-        </Col>
-      </Link>
+            {config.detailRail ? (
+              <Row className="gap-6">
+                <Col className={cn('min-w-0 flex-2', config.gap)}>{textBlock}</Col>
+                {/* Below lg the card is too narrow to split — the rail would squeeze both columns. */}
+                <ProfileDetailRail profile={profile} className="hidden min-w-0 flex-1 lg:flex" />
+              </Row>
+            ) : (
+              textBlock
+            )}
+          </Col>
+        </Row>
+      </CardFrame>
 
       {/* Outside the link: its taps must not count as presses on the card. */}
       <PressMenu
-        open={showActions}
+        open={showActions && !inert}
         onClose={() => setShowActions(false)}
         point={pressPointRef.current}
         items={pressMenuItems}

@@ -9,6 +9,7 @@ import {
   SparklesIcon,
   TagIcon,
   TrophyIcon,
+  UserGroupIcon,
 } from '@heroicons/react/24/outline'
 import {IS_LOCAL} from 'common/hosting/constants'
 import Link from 'next/link'
@@ -98,6 +99,13 @@ const ADMIN_PAGES: {
     description:
       'Member cards on the logged-out home page. Members opt in; you write the card and set it live.',
     icon: SparklesIcon,
+  },
+  {
+    href: '/admin/spaces',
+    name: 'Spaces',
+    description:
+      'Verification requests waiting for a decision, adding a member to a space by hand, and the members of each space.',
+    icon: UserGroupIcon,
   },
 ]
 

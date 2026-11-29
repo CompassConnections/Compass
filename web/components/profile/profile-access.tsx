@@ -74,6 +74,8 @@ export function useFieldNames(): Record<ProfileFieldKey, string> {
     links: t('profile.field.links', 'Links'),
     online_communities: t('profile.field.online_communities', 'Online communities'),
     accessibility_notes: t('profile.field.accessibility_notes', 'Accessibility'),
+    impact: t('profile.field.impact', 'How I help others'),
+    spaces: t('profile.field.spaces', 'My spaces'),
     answers: t('profile.field.answers', 'Compatibility answers'),
     endorsements: t('profile.field.endorsements', 'Endorsements'),
   }
@@ -271,7 +273,7 @@ export function ProfilePreview(props: {
   fallback?: React.ReactNode
 }) {
   const {username, ownProfile, viewAs, children, fallback} = props
-  const {data} = useAPIGetter('get-profile', {username, viewAs})
+  const {data} = useAPIGetter('get-profile', {username, viewAs, withReplyStats: true})
 
   const viewer =
     viewAs === 'public' ? {} : {id: PREVIEW_MEMBER.id, isConnected: viewAs === 'connected'}

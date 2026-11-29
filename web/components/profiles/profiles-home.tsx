@@ -2,6 +2,7 @@ import {XMarkIcon} from '@heroicons/react/24/solid'
 import {debug} from 'common/logger'
 import {isFullyBanned} from 'common/moderation/ban'
 import {Profile} from 'common/profiles/profile'
+import {SPACES, type SpaceSlug} from 'common/spaces'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {DAY_MS} from 'common/util/time'
 import {isEqual} from 'lodash'
@@ -9,7 +10,7 @@ import {Lightbulb} from 'lucide-react'
 import {Compass as CompassIcon, TrendingUp} from 'lucide-react'
 import Link from 'next/link'
 import {useRouter} from 'next/router'
-import {ReactNode, useCallback, useEffect, useRef, useState} from 'react'
+import {ReactNode, useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
 import {Button} from 'web/components/buttons/button'
 import {FiltersElement, getActiveFilterCount} from 'web/components/filters/filters'
@@ -18,6 +19,12 @@ import {useFilters} from 'web/components/filters/use-filters'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {ProfileGrid, ProfileGridSkeleton} from 'web/components/profile-grid'
+import {DirectorySpaceContext} from 'web/components/spaces/space-context'
+import {
+  PeopleDirectoryHeader,
+  SpaceDirectoryHeader,
+  SpaceJoinLine,
+} from 'web/components/spaces/space-directory-header'
 import {linkClass} from 'web/components/widgets/site-link'
 import {useBookmarkedSearches} from 'web/hooks/use-bookmarked-searches'
 import {useDisplayOptions} from 'web/hooks/use-display-options'
@@ -105,7 +112,15 @@ function DismissableGuidance(props: {
   )
 }
 
-export function ProfilesHome() {
+/**
+ * The directory: the general one, or one space's when `space` is given (docs/spaces.md §8). The same
+ * search, filters and grid either way; a space adds its header, scopes the request, and has its
+ * cards lead with the space's own fields. Each has its own cached results, so moving between `/` and
+ * `/vegan` never shows one grid's profiles in the other.
+ */
+export function ProfilesHome(props: {space?: SpaceSlug} = {}) {
+  const {space} = props
+  const cacheSuffix = space ? `-${space}` : ''
   const user = useUser()
   const you = useProfile()
   const router = useRouter()
@@ -127,19 +142,35 @@ export function ProfilesHome() {
     raisedInLocationFilterProps,
   } = useFilters(you ?? undefined)
 
+  // What is searched here: the member's filters, inside this space when there is one. `space` is
+  // added here and never kept in the member's own filter state, which is shared with the general
+  // directory; it travels with a search saved from here, so that search's alerts stay in the space.
+  const verifiable = !!space && SPACES[space].verifiable
+  const scopedFilters = useMemo(
+    () =>
+      // Outside a space neither applies, whatever a saved search applied here may have carried.
+      space ? {...filters, space} : {...filters, space: undefined, verified_only: undefined},
+    [filters, space],
+  )
+  // "Verified only" means nothing outside a space that verifies: it is dropped rather than left
+  // counted among the active filters with no control to remove it.
+  useEffect(() => {
+    if (!verifiable && filters.verified_only) updateFilter({verified_only: undefined})
+  }, [verifiable, filters.verified_only])
+
   const {displayOptions, updateDisplayOptions} = useDisplayOptions()
 
   const [profiles, setProfiles] = usePersistentInMemoryState<Profile[] | undefined>(
     undefined,
-    PROFILES_CACHE_KEY,
+    PROFILES_CACHE_KEY + cacheSuffix,
   )
   const [getProfilesArgs, setGetProfilesArgs] = usePersistentInMemoryState<any>(
     undefined,
-    PROFILES_ARGS_CACHE_KEY,
+    PROFILES_ARGS_CACHE_KEY + cacheSuffix,
   )
   const [profileCount, setProfileCount] = usePersistentInMemoryState<number | undefined>(
     undefined,
-    PROFILE_COUNT_CACHE_KEY,
+    PROFILE_COUNT_CACHE_KEY + cacheSuffix,
   )
   const {bookmarkedSearches, refreshBookmarkedSearches} = useBookmarkedSearches(user?.id)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
@@ -219,7 +250,7 @@ export function ProfilesHome() {
       locale,
       // The grid only renders a card per profile; the full row is several times the size.
       projection: 'card',
-      ...filters,
+      ...scopedFilters,
     })
     if (!!profiles?.length && isEqual(getProfilesArgs, args)) {
       return
@@ -239,7 +270,7 @@ export function ProfilesHome() {
       .finally(() => {
         if (current === id.current) setIsReloading(false)
       })
-  }, [filters])
+  }, [scopedFilters])
 
   const {data: starredUsers, refresh: refreshStars} = useGetter('star', user?.id, getStars)
   const starredUserIds = starredUsers?.map((u) => u.id)
@@ -293,7 +324,7 @@ export function ProfilesHome() {
           after: lastProfile?.id.toString(),
           locale,
           projection: 'card',
-          ...filters,
+          ...scopedFilters,
         }) as any,
       )
       if (result.profiles.length === 0) {
@@ -308,7 +339,7 @@ export function ProfilesHome() {
     } finally {
       setIsLoadingMore(false)
     }
-  }, [profiles, filters, isLoadingMore, isExhausted, setProfiles])
+  }, [profiles, scopedFilters, isLoadingMore, isExhausted, setProfiles])
 
   const reachedEnd =
     isExhausted || (profileCount !== undefined && (profiles?.length ?? 0) >= profileCount)
@@ -360,205 +391,215 @@ export function ProfilesHome() {
   )
 
   return (
-    <div className={cn(showDockedFilters && 'lg:grid lg:grid-cols-12 lg:gap-4')}>
-      <Col className={cn(showDockedFilters && 'lg:col-span-9')}>
-        {showSignupBanner && user && (
-          <ProfileBanner
-            icon={<CompassIcon className="size-icon" />}
-            onDismiss={() => setShowSignupBanner(false)}
-            dismissLabel={t('profiles.dismiss', 'Dismiss')}
-          >
-            <p className="text-small text-fg">
-              {t(
-                'profiles.search_intention',
-                'Compass works best when you search with intention. Try using keywords or filters instead of scrolling.',
-              )}
-            </p>
-            <Row className="flex-wrap gap-2">
-              <Button
-                size="sm"
-                color="quiet"
-                onClick={() => {
-                  searchInputRef.current?.focus()
-                }}
-              >
-                {t('profiles.try_keyword_search', 'Try a keyword search')}
-              </Button>
-              <Button
-                size="sm"
-                color="quiet"
-                onClick={() => {
-                  setHighlightFilters(true)
-                  setTimeout(() => {
-                    setHighlightFilters(false)
-                    setOpenFiltersModal(true)
-                  }, 500)
-                }}
-              >
-                {t('profiles.show_filters', 'Show me the filters')}
-              </Button>
-              <Button
-                size="sm"
-                color="quiet"
-                onClick={() => {
-                  setHighlightSort(true)
-                  setTimeout(() => {
-                    setHighlightSort(false)
-                  }, 500)
-                }}
-              >
-                {t('profiles.sort_differently', 'Sort differently')}
-              </Button>
-            </Row>
-            <p className="text-caption text-fg-subtle">
-              {t(
-                'profiles.interactive_profiles',
-                'Profiles are interactive: click any card to learn more and reach out.',
-              )}
-            </p>
-          </ProfileBanner>
-        )}
-        {showEarlyBanner && !showSignupBanner && (
-          <ProfileBanner
-            icon={<TrendingUp className="size-icon" />}
-            onDismiss={() => setShowEarlyBanner(false)}
-            dismissLabel={t('profiles.dismiss', 'Dismiss')}
-          >
-            <p className="text-small text-fg">
-              {t(
-                'profiles.early_growth',
-                `Compass is in its early growth phase: 1100+ members and 100+ joining every month. Build a strong profile now and be visible as the community expands.`,
-              )}
-            </p>
-          </ProfileBanner>
-        )}
-        {/*{user && !profile && <Button className="mb-4 lg:hidden" onClick={() => Router.push('signup')}>Create a profile</Button>}*/}
-        {/* No "People" heading: the sidebar's active item already says where you are, and the grid starts higher without it. */}
-        {/*<Title className="mb-2! text-3xl">{t('profiles.title', 'People')}</Title>*/}
-        <Search
-          ref={searchInputRef}
-          openFilters={() => setOpenFiltersModal((open) => !open)}
-          openFiltersModal={openFiltersModal}
-          setOpenFiltersModal={setOpenFiltersModal}
-          suppressFiltersModal={isDesktop}
-          highlightFilters={highlightFilters}
-          highlightSort={highlightSort}
-          youProfile={you}
-          starredUsers={starredUsers ?? []}
-          refreshStars={refreshStars}
-          filters={filters}
-          updateFilter={updateFilter}
-          displayOptions={displayOptions}
-          updateDisplayOptions={updateDisplayOptions}
-          bookmarkedSearches={bookmarkedSearches}
-          refreshBookmarkedSearches={refreshBookmarkedSearches}
-          applySavedSearch={applySavedSearch}
-          editSavedSearch={(id, savedFilters, savedLocation) => {
-            editSavedSearch(id, savedFilters, savedLocation)
-            // Land them straight in the editor: the docked column on desktop, the slide-over on mobile.
-            setOpenFiltersModal(true)
-          }}
-          profileCount={profileCount}
-          activeFilterCount={activeFilterCount}
-          filtersElement={filtersElement}
-        />
-        {displayProfiles === undefined || compatibleProfiles === undefined ? (
-          <ProfileGridSkeleton cardSize={displayOptions.cardSize} />
-        ) : (
-          <>
-            {fromSignup && isClearedFilters && (
-              <p className={'guidance'}>
+    <DirectorySpaceContext.Provider value={space}>
+      <div className={cn(showDockedFilters && 'lg:grid lg:grid-cols-12 lg:gap-4')}>
+        <Col className={cn(showDockedFilters && 'lg:col-span-9')}>
+          {showSignupBanner && user && (
+            <ProfileBanner
+              icon={<CompassIcon className="size-icon" />}
+              onDismiss={() => setShowSignupBanner(false)}
+              dismissLabel={t('profiles.dismiss', 'Dismiss')}
+            >
+              <p className="text-small text-fg">
                 {t(
-                  'profiles.seeing_all_profiles',
-                  'You are seeing all profiles. Use search or filters to narrow it down.',
+                  'profiles.search_intention',
+                  'Compass works best when you search with intention. Try using keywords or filters instead of scrolling.',
                 )}
               </p>
-            )}
-            {/* The order will sometimes put an 86 under a 75, and without a word about it that reads
-                as broken. Only under the compatibility sort — nowhere else is the score the order. */}
-            {filters.orderBy === 'compatibility_score' && !sortNoteDismissed && (
-              <DismissableGuidance
-                onDismiss={() => setSortNoteDismissed(true)}
-                dismissLabel={t('profiles.dismiss', 'Dismiss')}
-              >
-                {/* The short form on a phone, where the full sentence took three lines above the
-                    first profile. The link beside it leads to the whole explanation. */}
-                <span className="sm:hidden">
-                  {t(
-                    'profiles.sorted_by_low_bound_short',
-                    'Sorted by the low end of our estimate.',
-                  )}
-                </span>
-                <span className="max-sm:hidden">
-                  {t(
-                    'profiles.sorted_by_low_bound',
-                    'Sorted by the low end of our compatibility estimate, so fuller profiles rank higher at the same score.',
-                  )}
-                </span>{' '}
-                <Link
-                  href="/compatibility-score"
-                  className={cn('text-accent-fg whitespace-nowrap', linkClass)}
+              <Row className="flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  color="quiet"
+                  onClick={() => {
+                    searchInputRef.current?.focus()
+                  }}
                 >
-                  {t('compatibility.how_it_works', 'How the score works')}
-                </Link>
-              </DismissableGuidance>
-            )}
-            {/* On a touch screen the card's actions (hide, save, message) are behind a press and
+                  {t('profiles.try_keyword_search', 'Try a keyword search')}
+                </Button>
+                <Button
+                  size="sm"
+                  color="quiet"
+                  onClick={() => {
+                    setHighlightFilters(true)
+                    setTimeout(() => {
+                      setHighlightFilters(false)
+                      setOpenFiltersModal(true)
+                    }, 500)
+                  }}
+                >
+                  {t('profiles.show_filters', 'Show me the filters')}
+                </Button>
+                <Button
+                  size="sm"
+                  color="quiet"
+                  onClick={() => {
+                    setHighlightSort(true)
+                    setTimeout(() => {
+                      setHighlightSort(false)
+                    }, 500)
+                  }}
+                >
+                  {t('profiles.sort_differently', 'Sort differently')}
+                </Button>
+              </Row>
+              <p className="text-caption text-fg-subtle">
+                {t(
+                  'profiles.interactive_profiles',
+                  'Profiles are interactive: click any card to learn more and reach out.',
+                )}
+              </p>
+            </ProfileBanner>
+          )}
+          {/* Not in a space's directory: the banner is about Compass as a whole, and a space page
+            does not bring up the rest unprompted (docs/spaces.md §7). */}
+          {showEarlyBanner && !showSignupBanner && !space && (
+            <ProfileBanner
+              icon={<TrendingUp className="size-icon" />}
+              onDismiss={() => setShowEarlyBanner(false)}
+              dismissLabel={t('profiles.dismiss', 'Dismiss')}
+            >
+              <p className="text-small text-fg">
+                {t(
+                  'profiles.early_growth',
+                  `Compass is in its early growth phase: 1100+ members and 100+ joining every month. Build a strong profile now and be visible as the community expands.`,
+                )}
+              </p>
+            </ProfileBanner>
+          )}
+          {/* Everyone or one of the member's spaces: the same row a space's header opens with. */}
+          {!space && <PeopleDirectoryHeader />}
+          {space ? <SpaceDirectoryHeader space={space} /> : <SpaceJoinLine />}
+          {/*{user && !profile && <Button className="mb-4 lg:hidden" onClick={() => Router.push('signup')}>Create a profile</Button>}*/}
+          {/* No "People" heading: the sidebar's active item already says where you are, and the grid starts higher without it. */}
+          {/* Except for a member who is also in a space: `PeopleDirectoryHeader` above gives them the
+              title, with the row of scopes at its right. */}
+          {/*<Title className="mb-2! text-3xl">{t('profiles.title', 'People')}</Title>*/}
+          <Search
+            ref={searchInputRef}
+            openFilters={() => setOpenFiltersModal((open) => !open)}
+            openFiltersModal={openFiltersModal}
+            setOpenFiltersModal={setOpenFiltersModal}
+            suppressFiltersModal={isDesktop}
+            highlightFilters={highlightFilters}
+            highlightSort={highlightSort}
+            youProfile={you}
+            starredUsers={starredUsers ?? []}
+            refreshStars={refreshStars}
+            filters={scopedFilters}
+            updateFilter={updateFilter}
+            displayOptions={displayOptions}
+            updateDisplayOptions={updateDisplayOptions}
+            bookmarkedSearches={bookmarkedSearches}
+            refreshBookmarkedSearches={refreshBookmarkedSearches}
+            applySavedSearch={applySavedSearch}
+            editSavedSearch={(id, savedFilters, savedLocation) => {
+              editSavedSearch(id, savedFilters, savedLocation)
+              // Land them straight in the editor: the docked column on desktop, the slide-over on mobile.
+              setOpenFiltersModal(true)
+            }}
+            profileCount={profileCount}
+            activeFilterCount={activeFilterCount}
+            filtersElement={filtersElement}
+          />
+          {displayProfiles === undefined || compatibleProfiles === undefined ? (
+            <ProfileGridSkeleton cardSize={displayOptions.cardSize} />
+          ) : (
+            <>
+              {fromSignup && isClearedFilters && (
+                <p className={'guidance'}>
+                  {t(
+                    'profiles.seeing_all_profiles',
+                    'You are seeing all profiles. Use search or filters to narrow it down.',
+                  )}
+                </p>
+              )}
+              {/* The order will sometimes put an 86 under a 75, and without a word about it that reads
+                as broken. Only under the compatibility sort — nowhere else is the score the order. */}
+              {filters.orderBy === 'compatibility_score' && !sortNoteDismissed && (
+                <DismissableGuidance
+                  onDismiss={() => setSortNoteDismissed(true)}
+                  dismissLabel={t('profiles.dismiss', 'Dismiss')}
+                >
+                  {/* The short form on a phone, where the full sentence took three lines above the
+                    first profile. The link beside it leads to the whole explanation. */}
+                  <span className="sm:hidden">
+                    {t(
+                      'profiles.sorted_by_low_bound_short',
+                      'Sorted by the low end of our estimate.',
+                    )}
+                  </span>
+                  <span className="max-sm:hidden">
+                    {t(
+                      'profiles.sorted_by_low_bound',
+                      'Sorted by the low end of our compatibility estimate, so fuller profiles rank higher at the same score.',
+                    )}
+                  </span>{' '}
+                  <Link
+                    href="/compatibility-score"
+                    className={cn('text-accent-fg whitespace-nowrap', linkClass)}
+                  >
+                    {t('compatibility.how_it_works', 'How the score works')}
+                  </Link>
+                </DismissableGuidance>
+              )}
+              {/* On a touch screen the card's actions (hide, save, message) are behind a press and
                 hold, which nothing on the card says. Shown only where the pointer is a finger
                 (`pointer:coarse`): with a mouse the same actions appear on hover. Signed in only,
                 since a visitor has no actions to reach. Closed for good, like the note above. */}
-            {user && !pressHintDismissed && (
-              <DismissableGuidance
-                onDismiss={() => setPressHintDismissed(true)}
-                dismissLabel={t('profiles.dismiss', 'Dismiss')}
-                className="hidden [@media(pointer:coarse)]:block"
+              {user && !pressHintDismissed && (
+                <DismissableGuidance
+                  onDismiss={() => setPressHintDismissed(true)}
+                  dismissLabel={t('profiles.dismiss', 'Dismiss')}
+                  className="hidden [@media(pointer:coarse)]:block"
+                >
+                  {t(
+                    'profiles.press_and_hold_hint',
+                    'Press and hold a card to hide, save or message.',
+                  )}
+                </DismissableGuidance>
+              )}
+              <ProfileGrid
+                updateFilter={updateFilter}
+                profiles={displayProfiles}
+                loadMore={loadMore}
+                isLoadingMore={isLoadingMore}
+                isReloading={isReloading}
+                reachedEnd={reachedEnd}
+                compatibilityScores={compatibleProfiles?.profileCompatibilityScores}
+                starredUserIds={starredUserIds}
+                refreshStars={refreshStars}
+                onHide={onHide}
+                hiddenUserIds={recentlyHiddenIds}
+                onUndoHidden={onUndoHidden}
+                displayOptions={displayOptions}
+                filters={scopedFilters}
+                locationFilterProps={locationFilterProps}
+                bookmarkedSearches={bookmarkedSearches}
+                refreshBookmarkedSearches={refreshBookmarkedSearches}
+                editingSavedSearchId={editingSavedSearchId}
+                onSavedSearch={stopEditingSavedSearch}
+                space={space}
+              />
+            </>
+          )}
+        </Col>
+        {showDockedFilters && (
+          <div className="hidden lg:flex lg:flex-col lg:col-span-3 lg:sticky lg:top-4 lg:h-fit text-small bg-surface rounded-card max-h-[calc(100vh-2rem)] overflow-y-auto">
+            <Row className="items-center justify-between px-6 pt-3">
+              <span className="font-medium text-fg">{t('search.filters', 'Filters')}</span>
+              <Button
+                size="2xs"
+                color="ghost"
+                onClick={() => setOpenFiltersModal(false)}
+                aria-label={t('common.close', 'Close')}
               >
-                {t(
-                  'profiles.press_and_hold_hint',
-                  'Press and hold a card to hide, save or message.',
-                )}
-              </DismissableGuidance>
-            )}
-            <ProfileGrid
-              updateFilter={updateFilter}
-              profiles={displayProfiles}
-              loadMore={loadMore}
-              isLoadingMore={isLoadingMore}
-              isReloading={isReloading}
-              reachedEnd={reachedEnd}
-              compatibilityScores={compatibleProfiles?.profileCompatibilityScores}
-              starredUserIds={starredUserIds}
-              refreshStars={refreshStars}
-              onHide={onHide}
-              hiddenUserIds={recentlyHiddenIds}
-              onUndoHidden={onUndoHidden}
-              displayOptions={displayOptions}
-              filters={filters}
-              locationFilterProps={locationFilterProps}
-              bookmarkedSearches={bookmarkedSearches}
-              refreshBookmarkedSearches={refreshBookmarkedSearches}
-              editingSavedSearchId={editingSavedSearchId}
-              onSavedSearch={stopEditingSavedSearch}
-            />
-          </>
+                <XMarkIcon className="size-icon" />
+              </Button>
+            </Row>
+            {filtersElement}
+          </div>
         )}
-      </Col>
-      {showDockedFilters && (
-        <div className="hidden lg:flex lg:flex-col lg:col-span-3 lg:sticky lg:top-4 lg:h-fit text-small bg-surface rounded-card max-h-[calc(100vh-2rem)] overflow-y-auto">
-          <Row className="items-center justify-between px-6 pt-3">
-            <span className="font-medium text-fg">{t('search.filters', 'Filters')}</span>
-            <Button
-              size="2xs"
-              color="ghost"
-              onClick={() => setOpenFiltersModal(false)}
-              aria-label={t('common.close', 'Close')}
-            >
-              <XMarkIcon className="size-icon" />
-            </Button>
-          </Row>
-          {filtersElement}
-        </div>
-      )}
-    </div>
+      </div>
+    </DirectorySpaceContext.Provider>
   )
 }

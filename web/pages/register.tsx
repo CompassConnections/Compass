@@ -1,9 +1,11 @@
 'use client'
 
 import {debug} from 'common/logger'
+import {isSpaceSlug} from 'common/spaces'
 import {createUserWithEmailAndPassword} from 'firebase/auth'
 import Link from 'next/link'
 import {useSearchParams} from 'next/navigation'
+import {useRouter} from 'next/router'
 import React, {Suspense, useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
 import {
@@ -33,11 +35,19 @@ import {
   googleSigninSignup,
   rememberSignInMethod,
   setOnboardingFlag,
+  setSignupSpace,
   type SignInMethod,
   signinSignupRedirect,
 } from 'web/lib/util/signup'
 
 export default function RegisterPage() {
+  // A link straight to sign-up from a space's page or from outreach (`/register?space=vegan`): the
+  // space is put where the rest of sign-up reads it, since the query does not survive the provider
+  // round trip (docs/spaces.md §7).
+  const spaceParam = useRouter().query.space
+  useEffect(() => {
+    if (isSpaceSlug(spaceParam)) setSignupSpace(spaceParam)
+  }, [spaceParam])
   return (
     <Suspense fallback={<div></div>}>
       <RegisterComponent />

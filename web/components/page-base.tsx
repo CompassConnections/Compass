@@ -21,8 +21,10 @@ import {
 import {IS_MAINTENANCE} from 'common/constants'
 import {isAdminId} from 'common/envs/constants'
 import {Profile} from 'common/profiles/profile'
+import {SPACES, type SpaceSlug} from 'common/spaces'
 import {User} from 'common/user'
 import {buildArray} from 'common/util/array'
+import {HandHeart, Sprout} from 'lucide-react'
 import {ReactNode, useState} from 'react'
 import {Col} from 'web/components/layout/col'
 import {PrivateMessagesIcon} from 'web/components/messaging/messages-icon'
@@ -32,13 +34,16 @@ import {NewsNavLabel} from 'web/components/nav/news-nav-label'
 import {Item, NavGroups} from 'web/components/nav/sidebar-item'
 import {SiteFooter} from 'web/components/site-footer'
 import {SkipLink} from 'web/components/skip-link'
+import {spaceName} from 'web/components/spaces/space-labels'
 import {AppToaster} from 'web/components/widgets/app-toaster'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useOnline} from 'web/hooks/use-online'
 import {useProfile} from 'web/hooks/use-profile'
+import {useSpaces} from 'web/hooks/use-spaces'
 import {useTracking} from 'web/hooks/use-tracking'
 import {useUser} from 'web/hooks/use-user'
 import {GoogleOneTapLogin} from 'web/lib/firebase/google-onetap-login'
+import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 import {isNativeApp} from 'web/lib/util/webview'
 
@@ -57,6 +62,11 @@ export function PageBase(props: {
    * would make a page scroll that is built not to. The footer is already absent in the native apps.
    */
   hideFooter?: boolean
+  /**
+   * The footer's content as wide as the home page and the space landing pages (90rem), so its
+   * columns line up with the blocks above it. Every other page keeps the narrower 72rem.
+   */
+  wideFooter?: boolean
 }) {
   const {
     trackPageView,
@@ -66,18 +76,21 @@ export function PageBase(props: {
     hideSidebar,
     hideBottomBar,
     hideFooter,
+    wideFooter,
   } = props
   const user = useUser()
   const isMobile = useIsMobile()
   const profile = useProfile()
 
+  const t = useT()
+  const spaceNav = useSpaceNav(t)
   const bottomNavOptions = user
-    ? getBottomNavigation(user, profile)
+    ? getBottomNavigation(user, profile, spaceNav)
     : getBottomSignedOutNavigation()
   // const [isModalOpen, setIsModalOpen] = useState(false)
-  const desktopSidebarOptions = getDesktopNavigation(user)
+  const desktopSidebarOptions = getDesktopNavigation(user, spaceNav)
 
-  const mobileSidebarOptions = getMobileSidebar(user, () => setIsAddFundsModalOpen(true))
+  const mobileSidebarOptions = getMobileSidebar(user, () => setIsAddFundsModalOpen(true), spaceNav)
 
   // eslint-disable-next-line react-hooks/rules-of-hooks
   if (trackPageView) useTracking(`view ${trackPageView}`, trackPageProps)
@@ -157,7 +170,7 @@ export function PageBase(props: {
         </main>
         {/* Its own grid row, spanning the ten page columns whatever `col-span` the page asked for, so
             it is the same width on a `col-span-8` page as on the `col-span-10` home. */}
-        {!hideFooter && <SiteFooter className="lg:col-start-2 lg:col-span-10" />}
+        {!hideFooter && <SiteFooter className="lg:col-start-2 lg:col-span-10" wide={wideFooter} />}
       </Col>
       {!hideBottomBar && (
         <BottomNavBar
@@ -334,9 +347,74 @@ const Invite = {
   children: <InviteNavLabel />,
 }
 
-function getBottomNavigation(user: User, profile: Profile | null | undefined) {
+/**
+ * The navigation of spaces (docs/spaces.md §7.2). There is no generic "Spaces" item: a member gets
+ * one item per space they are in, named after it. A vegan who has not joined gets the Vegan space
+ * too, leading to its page and the join prompt there. A member who chose "only my spaces" has no
+ * "People": their spaces take its place.
+ */
+type SpaceNav = {
+  items: Item[]
+  replacesPeople: boolean
+  /** The pages of the member's spaces, where "People" is lit while they have no item of their own. */
+  peopleAlsoOn: string[]
+}
+
+/**
+ * Off for now (Martin, 2026-11-29): "People", "Vegan space" and "Impact space" as three equal items
+ * read as three separate groups, when People already holds the members of the member's spaces. The
+ * row of scopes at the top of each directory (`DirectoryScope`) is how a member moves between them.
+ *
+ * One item survives while this is off: a member who chose "only my spaces" has no People page, so
+ * their first space still stands where People does. Their second space, if any, is in the row.
+ * Turn this on to bring back one item per space, and the Vegan space for a vegan who has not joined.
+ *
+ * Narrowed the same day (Martin): the item is "People" for everyone but a member who is in one
+ * space and found only inside it (`soleSpace`). That space is all of Compass to them, so its name
+ * stands where People does, and the root page draws its directory. A space-only member of two
+ * spaces has "People": their root holds everyone in at least one of their spaces (`ResolvedHome`
+ * in `pages/index.tsx`), and each space is in the row of scopes.
+ */
+const SPACES_IN_NAVIGATION: boolean = false
+
+const SPACE_ICONS: Record<SpaceSlug, Item['icon']> = {vegan: Sprout, impact: HandHeart}
+
+function useSpaceNav(t: ReturnType<typeof useT>): SpaceNav {
+  const {memberships, spaces, soleSpace} = useSpaces()
+  const inSpaces = memberships.map((m) => m.space)
+  // Only a space with a rule a profile can meet: everyone "can join" the Impact space, which is a
+  // statement to confirm, and offering it to every member would be the generic item again.
+  const eligible = spaces.filter((s) => s.canJoin && s.space === 'vegan').map((s) => s.space)
+  // const shown = SPACES_IN_NAVIGATION
+  //   ? [...inSpaces, ...eligible]
+  //   : isSpaceOnly
+  //     ? inSpaces.slice(0, 1)
+  //     : []
+  const shown = SPACES_IN_NAVIGATION ? [...inSpaces, ...eligible] : soleSpace ? [soleSpace] : []
+  const items: Item[] = shown.map((space) => ({
+    // Not a translation key of `nav.*`: the name is already translated, and `SidebarItem` falls
+    // back to `name` for a key it does not know.
+    key: `nav.space.${space}`,
+    name: spaceName(space, t),
+    href: SPACES[space].href,
+    icon: SPACE_ICONS[space],
+    // The root page draws a sole space's directory, so its item is the current one there too.
+    alsoCurrentOn: space === soleSpace ? ['/'] : undefined,
+  }))
+  return {
+    items,
+    // replacesPeople: isSpaceOnly,
+    replacesPeople: !!soleSpace,
+    peopleAlsoOn: SPACES_IN_NAVIGATION ? [] : inSpaces.map((space) => SPACES[space].href),
+  }
+}
+
+function getBottomNavigation(user: User, profile: Profile | null | undefined, spaceNav: SpaceNav) {
   return buildArray<Item>(
-    ProfilesSolid,
+    // One slot: a space-only member's first space stands where People does.
+    spaceNav.replacesPeople && spaceNav.items[0]
+      ? spaceNav.items[0]
+      : {...ProfilesSolid, alsoCurrentOn: spaceNav.peopleAlsoOn},
     NotifsSolid,
     {
       key: 'nav.profile',
@@ -351,8 +429,16 @@ function getBottomNavigation(user: User, profile: Profile | null | undefined) {
 const getBottomSignedOutNavigation = () => [Home, About, Signin]
 
 // Messages above Notifs: messaging is the thing itself, notifications are about it.
-const getDesktopNavigation = (user: User | null | undefined): NavGroups => ({
-  primary: user ? [Profiles, Messages, Notifs, Invite] : [],
+const getDesktopNavigation = (user: User | null | undefined, spaceNav: SpaceNav): NavGroups => ({
+  primary: user
+    ? buildArray<Item>(
+        !spaceNav.replacesPeople && {...Profiles, alsoCurrentOn: spaceNav.peopleAlsoOn},
+        ...spaceNav.items,
+        Messages,
+        Notifs,
+        Invite,
+      )
+    : [],
   secondary,
   utility: user ? buildArray(Settings, Help, isAdminId(user.id) && Admin) : [Help],
 })
@@ -364,8 +450,15 @@ const appOnly = [Faq, Organization, Contact]
 // The drawer behind the bottom bar's menu button. People, Messages, Notifs and Profile are already
 // on the bar itself, so only Invite is left of the daily-use band. Reading `isNativeApp()` here is
 // hydration-safe: the drawer only mounts once opened, long after the first client render.
-const getMobileSidebar = (user: User | null | undefined, _toggleModal: () => void): NavGroups => ({
-  primary: user ? [Invite] : [],
+const getMobileSidebar = (
+  user: User | null | undefined,
+  _toggleModal: () => void,
+  spaceNav: SpaceNav,
+): NavGroups => ({
+  // The spaces that did not get the bar's People slot.
+  primary: user
+    ? [...(spaceNav.replacesPeople ? spaceNav.items.slice(1) : spaceNav.items), Invite]
+    : [],
   secondary: isNativeApp() ? [...secondary, appOnly] : secondary,
   utility: user ? buildArray(Settings, Help, isAdminId(user.id) && Admin) : [Help],
 })

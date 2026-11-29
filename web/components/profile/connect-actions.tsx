@@ -6,6 +6,7 @@ import toast from 'react-hot-toast'
 import ReactMarkdown from 'react-markdown'
 import {Row} from 'web/components/layout/row'
 import {SendMessageButton} from 'web/components/messaging/send-message-button'
+import {ReplyStatsLine} from 'web/components/profile/reply-stats'
 import {Section} from 'web/components/profile/section'
 import {pillBase, pillDisabled, pillSelected, pillUnselected} from 'web/components/widgets/pill'
 import {Tooltip} from 'web/components/widgets/tooltip'
@@ -104,20 +105,36 @@ export function ConnectActions(props: {
 
   const connectionTypes = Object.entries(RELATIONSHIP_CHOICES)
   const noSharedTypes = connectionTypes.every(([, type]) => isTypeDisabled(type))
-  const hasSignalControls = !!profile.allow_interest_indicating && !noSharedTypes
+  // The same line covers the other ways to reach someone: no interest pills across it either.
+  const hasSignalControls =
+    !!profile.allow_interest_indicating && !noSharedTypes && profile.can_reach !== false
 
   return (
     <>
       {!props.hideMessageButton && (
         <Section id="connect" title={t('profile.connect.title', 'Connect')}>
-          {profile.allow_direct_messaging || matches.length > 0 || isAdmin ? (
-            <SendMessageButton
-              toUser={user}
-              profile={profile}
-              text={t('profile.connect.message_name', 'Message {name}', {
-                name: shortenName(user.name),
-              })}
-            />
+          {profile.can_reach === false ? (
+            // Readable by its link, not reachable: spaces decide who can write (docs/spaces.md §6).
+            <p className="text-fg-muted text-small" data-testid="space-only-notice">
+              {t(
+                'profile.connect.space_only',
+                'This member is only open to messages from people in their space.',
+              )}
+            </p>
+          ) : profile.allow_direct_messaging || matches.length > 0 || isAdmin ? (
+            // How they answer first messages sits beside the button, the one place on the page it
+            // is shown (not in the top bar, not on cards): it is read at the moment of deciding to
+            // write. Beside it on a wide screen, under it once the row runs out of room.
+            <Row className="flex-wrap items-center gap-x-5 gap-y-3">
+              <SendMessageButton
+                toUser={user}
+                profile={profile}
+                text={t('profile.connect.message_name', 'Message {name}', {
+                  name: shortenName(user.name),
+                })}
+              />
+              <ReplyStatsLine stats={profile.reply_stats} />
+            </Row>
           ) : (
             <p className="text-fg-subtle text-small">
               {t(

@@ -1,5 +1,6 @@
 import {ArrowRightIcon} from '@heroicons/react/24/outline'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
+import {SPACES} from 'common/spaces'
 import Link from 'next/link'
 import Router from 'next/router'
 import {Button} from 'web/components/buttons/button'
@@ -13,6 +14,7 @@ import {SHARE_CTA_BUTTON_CLASS} from 'web/components/widgets/share-cta-button'
 import {ShareProfileButton} from 'web/components/widgets/share-profile-button'
 import {surface} from 'web/components/widgets/surface'
 import {useProfile} from 'web/hooks/use-profile'
+import {useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -40,9 +42,11 @@ export default function SoftGatePage() {
   const user = useUser()
   const t = useT()
   const profile = useProfile()
+  const landingSpace = useSpaces().memberships.find((m) => m.source === 'landing')?.space
 
   const handleExplore = () => {
-    Router.push('/?fromSignup=true')
+    // A member who signed up from a space's page goes to that space's directory (docs/spaces.md §7).
+    Router.push(`${landingSpace ? SPACES[landingSpace].href : '/'}?fromSignup=true`)
   }
 
   const handleRefine = () => {
@@ -58,11 +62,13 @@ export default function SoftGatePage() {
 
   return (
     <PageBase trackPageView={'soft gate'}>
+      {/* `SEO` appends "| Compass" to the title itself, so the title is the bare sentence: it was
+          "Your profile is live - Compass", which rendered with Compass twice. */}
       <SEO
-        title={t('onboarding.soft-gate.seo.title', 'Your profile is live - Compass')}
+        title={t('onboarding.soft-gate.seo.title.v2', 'Your profile is live')}
         description={t(
-          'onboarding.soft-gate.seo.description',
-          'Get started with Compass - transparent connections without algorithms',
+          'onboarding.soft-gate.seo.description.v2',
+          'Your profile is live on Compass. Invite the people you would like to find there.',
         )}
       />
       <Col className="min-h-screen items-center justify-center px-5 py-10">

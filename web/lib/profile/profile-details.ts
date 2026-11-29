@@ -30,6 +30,15 @@ import {formatDistance, formatHeight, MeasurementSystem} from 'common/measuremen
 import {Profile} from 'common/profiles/profile'
 import {WANTS_KIDS_STRENGTH_NAMES} from 'common/wants-kids'
 import {getSeekingConnectionText} from 'web/lib/profile/seeking'
+import {
+  impactForText,
+  impactGivingLabel,
+  pathLabel,
+  veganActivismLabel,
+  veganForText,
+  veganReasonLabel,
+  veganScopeLabel,
+} from 'web/lib/spaces/labels'
 import {convertRace} from 'web/lib/util/convert-types'
 import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
 
@@ -175,6 +184,25 @@ export function getCompactSeekingText(
   t: any,
   measurementSystem: MeasurementSystem = 'imperial',
 ) {
+  const {connection, genderText, ageText, distanceText} = getSeekingParts(
+    profile,
+    t,
+    measurementSystem,
+  )
+  return [connection, genderText, ageText, distanceText].filter(Boolean).join(DOT_SEPARATOR)
+}
+
+/**
+ * The fragments `getCompactSeekingText` joins, apart: the kind of connection, the genders, the
+ * ages and the distance. Each but the first is null when the member set no limit on it. The hero
+ * draws them as separate label-and-value pairs rather than one middot-joined run
+ * (docs/ui-guidelines.md §3); the Details rail, the cards and the export keep the joined string.
+ */
+export function getSeekingParts(
+  profile: Profile,
+  t: any,
+  measurementSystem: MeasurementSystem = 'imperial',
+) {
   const prefGender = profile.pref_gender
   const min = profile.pref_age_min
   const max = profile.pref_age_max
@@ -216,7 +244,7 @@ export function getCompactSeekingText(
       })
     : null
 
-  return [connection, genderText, ageText, distanceText].filter(Boolean).join(DOT_SEPARATOR)
+  return {connection, genderText, ageText, distanceText}
 }
 
 /**
@@ -229,6 +257,7 @@ export function getConnectionGoals(
   measurementSystem: MeasurementSystem,
 ) {
   const seekingText = getCompactSeekingText(profile, t, measurementSystem)
+  const seekingParts = getSeekingParts(profile, t, measurementSystem)
   const relationship_status = profile.relationship_status ?? []
   const relationshipTypes = profile.pref_relation_styles ?? []
 
@@ -251,7 +280,7 @@ export function getConnectionGoals(
       .filter(Boolean)
   }
 
-  return {seekingText, relationshipText, romanticStyles}
+  return {seekingText, seekingParts, relationshipText, romanticStyles}
 }
 
 export function connectionGoalsRow(
@@ -377,6 +406,35 @@ export function dietRow(profile: Profile, t: Translate): DetailRow | null {
     key: 'diet',
     title: t('profile.diet', 'Diet'),
     text: formatChoiceList(diet, 'diet', INVERTED_DIET_CHOICES, t),
+    // The vegan fields explain the diet (docs/spaces.md §8.1): how long, why, how far it goes, and
+    // the member's own line last, quoted like the other free-text details.
+    details:
+      [
+        veganForText(profile.vegan_since, t),
+        ...(profile.vegan_reasons ?? []).map((r) => veganReasonLabel(r, t)),
+        profile.vegan_activism ? veganActivismLabel(profile.vegan_activism, t) : undefined,
+        ...(profile.vegan_scope ?? []).map((s) => veganScopeLabel(s, t)),
+        quoted(profile.diet_details),
+      ]
+        .filter(Boolean)
+        .join(', ') || undefined,
+  }
+}
+
+/** The Impact space's fields: the paths (from the membership), since when, how much, and why. */
+export function impactRow(profile: Profile, t: Translate): DetailRow | null {
+  const paths = profile.spaces?.find((s) => s.space === 'impact')?.paths ?? []
+  const facts = [
+    paths.map((p) => pathLabel(p, t)).join(', '),
+    impactForText(profile.impact_since, t),
+    profile.impact_giving ? impactGivingLabel(profile.impact_giving, t) : undefined,
+  ].filter(Boolean)
+  if (!facts.length && !profile.impact_details) return null
+  return {
+    key: 'impact',
+    title: t('profile.impact', 'Helping others'),
+    text: facts.join(', '),
+    details: quoted(profile.impact_details),
   }
 }
 
@@ -515,7 +573,7 @@ export function raisedInRow(profile: Profile, t: Translate): DetailRow | null {
   if (!locationText) return null
   return {
     key: 'raised_in',
-    title: t('profile.raised_in', 'Raised In'),
+    title: t('profile.raised_in', 'Raised in'),
     text: locationText,
     href: getGoogleMapsUrl(locationText),
   }
@@ -594,6 +652,7 @@ export function getDetailRows(profile: Profile, t: Translate, ctx: DetailsContex
     politicsRow(profile, t),
     religionRow(profile, t),
     dietRow(profile, t),
+    impactRow(profile, t),
     exerciseRow(profile, t),
     smokingRow(profile, t),
     alcoholRow(profile, t),

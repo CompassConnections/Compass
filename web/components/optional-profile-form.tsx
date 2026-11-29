@@ -37,6 +37,7 @@ import {isUrl} from 'common/parsing'
 import {ageFromBirthDate, MAX_PROFILE_AGE, MIN_PROFILE_AGE} from 'common/profiles/birth-date'
 import {Profile, ProfileWithoutUser} from 'common/profiles/profile'
 import {type ProfileSection} from 'common/profiles/visibility'
+import {isVeganDiet, type SpaceSlug} from 'common/spaces'
 import {BaseUser} from 'common/user'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {concatJSONContent, parseJsonContentToText} from 'common/util/parse'
@@ -59,6 +60,12 @@ import {AgeRangeField} from 'web/components/profile/age-range-field'
 import {BirthDateInput} from 'web/components/profile/birth-date-input'
 import {City, CityRow, profileToCity, useCitySearch} from 'web/components/search-location'
 import {SocialLinksSection} from 'web/components/social-links-section'
+import {
+  DietSpaceNotes,
+  type FormSpaceJoins,
+  ImpactSpaceNote,
+} from 'web/components/spaces/profile-form-notes'
+import {ImpactFields, VeganFields} from 'web/components/spaces/space-fields'
 import {VoiceAutofillSection} from 'web/components/voice-autofill-section'
 import {Carousel} from 'web/components/widgets/carousel'
 import {ChoicesToggleGroup, pillBase, pillColors} from 'web/components/widgets/choices-toggle-group'
@@ -77,6 +84,7 @@ import {Slider} from 'web/components/widgets/slider'
 import {overlay} from 'web/components/widgets/surface'
 import {ChoiceMap, useChoicesContext} from 'web/hooks/use-choices'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
+import {useSpaces} from 'web/hooks/use-spaces'
 import {api} from 'web/lib/api'
 import {useLocale, useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
@@ -262,6 +270,17 @@ export const OptionalProfileUserForm = (props: {
   onStepDone?: () => void
   /** Called when saving fails on a field that lives in another step, so the caller can show it. */
   onStepInvalid?: (step: ProfileFormStep) => void
+  /**
+   * Signup from a space's landing page: what that space's own steps already asked is not asked again
+   * here (docs/spaces.md §7, "Diet is asked once").
+   */
+  signupSpace?: SpaceSlug
+  /**
+   * Signup only: the spaces offered under the diet and causes fields, and what the visitor answered
+   * (docs/spaces.md §7.2). Without the setter nothing is offered, as on the profile page.
+   */
+  spaceJoins?: FormSpaceJoins
+  setSpaceJoins?: (joins: FormSpaceJoins) => void
 }) => {
   const {
     profile,
@@ -273,7 +292,11 @@ export const OptionalProfileUserForm = (props: {
     step,
     onStepDone,
     onStepInvalid,
+    signupSpace,
+    spaceJoins,
+    setSpaceJoins,
   } = props
+  const isInImpactSpace = !!useSpaces().statusOf('impact')?.membership
   // One step on screen, as opposed to the whole form or the long remainder of it.
   const isSingleStep = !!step && step !== 'rest'
 
@@ -1433,6 +1456,23 @@ export const OptionalProfileUserForm = (props: {
             setProfile={setProfile}
             label={'causes'}
           />
+          <ImpactSpaceNote
+            hasCauses={!!profile['causes']?.length}
+            isSignup={!!step}
+            spaceJoins={spaceJoins}
+            // Not offered to a visitor who is already signing up into this space.
+            setSpaceJoins={signupSpace === 'impact' ? undefined : setSpaceJoins}
+          />
+          {/* The Impact space's fields, asked only to its members: since when, why, how much. Not
+              during the sign-up from its landing page, where they had a screen of their own. */}
+          {isInImpactSpace && signupSpace !== 'impact' && (
+            <Col className={cn(fieldCol, 'mt-4')}>
+              <FieldLabel field="impact">
+                {t('profile.optional.impact', 'How I help others')}
+              </FieldLabel>
+              <ImpactFields profile={profile} setProfile={setProfile} nested />
+            </Col>
+          )}
 
           <Category section="interests" title={t('profile.optional.interests', 'Interests')} />
           <AddOptionEntry
@@ -1447,15 +1487,33 @@ export const OptionalProfileUserForm = (props: {
             title={t('profile.optional.category.lifestyle', 'Lifestyle')}
           />
 
-          <Col className={cn(fieldCol)}>
-            <FieldLabel field="diet">{t('profile.optional.diet', 'Diet')}</FieldLabel>
-            <MultiCheckbox
-              choices={DIET_CHOICES}
-              selected={profile['diet'] ?? []}
-              translationPrefix={'profile.diet'}
-              onChange={(selected) => setProfile('diet', selected)}
-            />
-          </Col>
+          {/* Not during a sign-up from the Vegan space: diet is already set to vegan there, and the
+              vegan fields were answered on their own screen. On the profile page afterwards this is
+              the ordinary field again, with vegan ticked and the vegan fields under it. */}
+          {signupSpace !== 'vegan' && (
+            <Col className={cn(fieldCol)}>
+              <FieldLabel field="diet">{t('profile.optional.diet', 'Diet')}</FieldLabel>
+              <MultiCheckbox
+                choices={DIET_CHOICES}
+                selected={profile['diet'] ?? []}
+                translationPrefix={'profile.diet'}
+                onChange={(selected) => setProfile('diet', selected)}
+              />
+              <DietSpaceNotes
+                diet={profile['diet']}
+                isSignup={!!step}
+                spaceJoins={spaceJoins}
+                setSpaceJoins={setSpaceJoins}
+              />
+              {/* The vegan fields explain the diet and share its audience (docs/spaces.md §8.1):
+                  shown to anyone whose diet passes the rule of the Vegan space. */}
+              {isVeganDiet(profile['diet']) && (
+                <div className="border-line mt-3 w-full border-l-2 pl-4">
+                  <VeganFields profile={profile} setProfile={setProfile} nested />
+                </div>
+              )}
+            </Col>
+          )}
 
           <Col className={cn(fieldCol)}>
             <FieldLabel field="exercise">{t('profile.optional.exercise', 'Exercise')}</FieldLabel>

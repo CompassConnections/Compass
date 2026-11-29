@@ -4,6 +4,7 @@ import {useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
 import {Button, ColorType, SizeType} from 'web/components/buttons/button'
 import {LocationFilterProps} from 'web/components/filters/location-filter'
+import {useDirectorySpace} from 'web/components/spaces/space-context'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {BookmarkedSearchesType} from 'web/hooks/use-bookmarked-searches'
 import {useIsClearedFilters} from 'web/hooks/use-is-cleared-filters'
@@ -44,6 +45,10 @@ export function GetNotifiedButton(props: {
   } = props
 
   const user = useUser()
+  // A search saved inside a space stays inside it: the space travels with the saved filters, so
+  // the alert it sends lists members of that space (docs/spaces.md §6).
+  const directorySpace = useDirectorySpace()
+  const toSave = directorySpace ? {...filters, space: directorySpace} : filters
   const t = useT()
   const isClearedFilters = useIsClearedFilters(filters)
   // An unfiltered search matches everyone who ever signs up, so it would fire on every signup and
@@ -91,8 +96,8 @@ export function GetNotifiedButton(props: {
     }
     setLoading(true)
     const save = isEditing
-      ? updateBookmarkedSearch(editingSavedSearchId, filters, locationFilterProps)
-      : submitBookmarkedSearch(filters, locationFilterProps, user?.id)
+      ? updateBookmarkedSearch(editingSavedSearchId, toSave, locationFilterProps)
+      : submitBookmarkedSearch(toSave, locationFilterProps, user?.id)
     save
       .then(() => {
         setBookmarked(true)

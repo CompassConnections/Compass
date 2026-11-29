@@ -1,4 +1,5 @@
 import {loadProfiles, profileQueryType} from 'api/get-profiles'
+import {scopeSearchToSearcher} from 'api/helpers/search-scope'
 import {
   buildStagingSnapshot,
   getChangedUserIds,
@@ -24,6 +25,7 @@ import {createT} from 'shared/locale'
 import {sendMobileNotifications, sendWebNotifications} from 'shared/mobile'
 import {log} from 'shared/monitoring/log'
 import {refreshProfileAges} from 'shared/profiles/refresh-ages'
+import {getProfileSpaces} from 'shared/spaces'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 import {insertNotificationToSupabase} from 'shared/supabase/notifications'
 
@@ -303,6 +305,17 @@ export const sendSearchNotifications = async () => {
     ),
     'id',
   )
+  // The spaces of the creators whose searches are scoped to one, in one query for the whole run: a
+  // saved search is replayed long after it was saved, so whether its creator may still search that
+  // space is decided now, not when they saved it (`scopeSearchToSearcher`).
+  const creatorSpaces = await getProfileSpaces(
+    pg,
+    uniq(
+      searches
+        .filter((row) => (row.search_filters as {space?: unknown} | null)?.space)
+        .map((row) => row.creator_id),
+    ),
+  )
 
   const alerts: Record<string, CreatorAlert> = {}
 
@@ -317,10 +330,23 @@ export const sendSearchNotifications = async () => {
       matchedSearchIds: [],
     }
 
-    for (const row of creatorSearches) {
-      if (typeof row.search_filters !== 'object') continue
+    for (const storedRow of creatorSearches) {
+      if (typeof storedRow.search_filters !== 'object') continue
+      // The stored filters are whatever the client sent (`search_filters` is not validated), and
+      // `loadProfiles` trusts its props: a space scope the creator is not in (they left it, or never
+      // joined) or someone else's compatibility scores is dropped here, as `getProfiles` refuses it.
+      const row: SearchRow = {
+        ...storedRow,
+        search_filters: scopeSearchToSearcher(
+          (storedRow.search_filters ?? {}) as Record<string, any>,
+          creatorId,
+          (creatorSpaces[creatorId] ?? []).map((s) => s.space),
+        ),
+      }
       // Saving one of these is now rejected, but rows predating that rule are still in the table and
       // would match every signup forever. Skipped rather than deleted: it is their row to remove.
+      // Checked after the scoping above, which can leave a search ("verified members of a space")
+      // with nothing else to narrow it.
       if (!hasSearchCriteria(row.search_filters as Partial<FilterFields>, row.location)) {
         log.info(`Skipping unfiltered saved search ${row.id} — it would match every new member`)
         continue

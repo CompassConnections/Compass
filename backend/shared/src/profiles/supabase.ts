@@ -2,6 +2,7 @@ import {OPTION_TABLES} from 'common/profiles/constants'
 import {type Profile, type ProfileRow} from 'common/profiles/profile'
 import {Row} from 'common/supabase/utils'
 import {type User} from 'common/user'
+import {findableBySql} from 'shared/spaces'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 
 export type ProfileAndUserRow = ProfileRow & {
@@ -112,6 +113,7 @@ export const getNearbyMemberCount = async (
           and profiles.looking_for_matches
           and not coalesce(users.is_banned_from_posting, false)
           and not coalesce(profiles.disabled, false)
+          and ${findableBySql(profile.user_id)}
           and profiles.city_latitude is not null
           and profiles.city_longitude is not null
           and calculate_earth_distance_km($(city_latitude), $(city_longitude), profiles.city_latitude,

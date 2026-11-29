@@ -1,5 +1,6 @@
 import {OptionTableKey} from 'common/profiles/constants'
 import {Profile, ProfileRow} from 'common/profiles/profile'
+import {type SpaceSlug} from 'common/spaces'
 import {filterDefined} from 'common/util/array'
 import {cloneDeep, pick} from 'lodash'
 
@@ -31,6 +32,11 @@ export type FilterFields = {
   // running the search; pairs with no row (a dealbreaker between them) never pass. Exists mostly so
   // a saved search, and the email alert built on it, can ask for more than the dealbreakers alone.
   compatibility_min: number | null | undefined
+  // A space's directory (docs/spaces.md §8). `space` is not a filter a member sets: the directory
+  // they are in adds it to the request, and to a search saved there, so that its alerts stay inside
+  // the space. `verified_only` is a real filter, offered in a space that verifies its members.
+  space: SpaceSlug | null | undefined
+  verified_only: boolean | null | undefined
   cannabis: string[] | null | undefined
   psychedelics: string[] | null | undefined
   // Scalar on the profile, multi-select as a filter — same shape as `cannabis` above.
@@ -115,6 +121,8 @@ export const initialFilters: Partial<FilterFields> = {
   wants_kids_range_max: undefined,
   twoWay: undefined,
   compatibility_min: undefined,
+  space: undefined,
+  verified_only: undefined,
   is_smoker: undefined,
   exercise: undefined,
   psychedelics: undefined,

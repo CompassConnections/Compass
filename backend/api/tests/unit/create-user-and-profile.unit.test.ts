@@ -223,7 +223,9 @@ describe('createUserAndProfile', () => {
         username: mockNewUserRow.username,
       })
       expect(emailHelpers.sendWelcomeEmail).toBeCalledTimes(1)
-      expect(emailHelpers.sendWelcomeEmail).toBeCalledWith(mockNewUserRow, mockPrivateUserRow)
+      expect(emailHelpers.sendWelcomeEmail).toBeCalledWith(mockNewUserRow, mockPrivateUserRow, {
+        mentionSpaces: true,
+      })
       expect(apiSetLastTimeOnline.setLastOnlineTimeUser).toBeCalledTimes(1)
       expect(apiSetLastTimeOnline.setLastOnlineTimeUser).toBeCalledWith(mockAuth.uid)
       expect(sendDiscordMessage).toBeCalledTimes(1)

@@ -1,5 +1,7 @@
 import {BirthDateString} from 'common/profiles/birth-date'
 import {OptionTableKey} from 'common/profiles/constants'
+import {type ReplyStats} from 'common/profiles/reply-stats'
+import {type ProfileSpace} from 'common/spaces'
 import {Row, run, SupabaseClient} from 'common/supabase/utils'
 import {User} from 'common/user'
 
@@ -41,6 +43,23 @@ export type Profile = ProfileWithoutUser & {
    * reaches its profile by several roads, asks for it separately. See `common/donations.ts`.
    */
   donor_past_year_cents?: number
+  /**
+   * The spaces this member is in, as the reader may see them (docs/spaces.md §3): attached by the
+   * profile endpoints from `space_members`, absent for a reader the member keeps them from.
+   */
+  spaces?: ProfileSpace[]
+  /**
+   * False when the reader may open this profile but not write to its owner, who is only open to
+   * people in their space (docs/spaces.md §6). Set by the single-profile endpoints for a signed-in
+   * reader; absent means no such limit.
+   */
+  can_reach?: boolean
+  /**
+   * How this member answers first messages (`common/profiles/reply-stats.ts`). Attached by
+   * `get-profile` when asked with `withReplyStats`, for a reader past every gate; null when there is
+   * not enough to show, absent when not asked for.
+   */
+  reply_stats?: ReplyStats | null
 }
 
 /**

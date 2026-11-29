@@ -1,13 +1,15 @@
 import {toUserAPIResponse} from 'common/api/user-types'
+import {isAdminId} from 'common/envs/constants'
 import {convertUser} from 'common/supabase/users'
 import {uniqBy} from 'lodash'
 import {constructPrefixTsQuery} from 'shared/helpers/search'
+import {findableBySql} from 'shared/spaces'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {from, limit, orderBy, renderSql, select, where} from 'shared/supabase/sql-builder'
 
 import {type APIHandler} from './helpers/endpoint'
 
-export const searchUsers: APIHandler<'search-users'> = async (props, _auth) => {
+export const searchUsers: APIHandler<'search-users'> = async (props, auth) => {
   const {term, page, limit} = props
 
   const pg = createSupabaseDirectClient()
@@ -15,7 +17,7 @@ export const searchUsers: APIHandler<'search-users'> = async (props, _auth) => {
   const offset = page * limit
   // const userId = auth?.uid
   // const searchFollowersSQL = getSearchUserSQL({ term, offset, limit, userId })
-  const searchAllSQL = getSearchUserSQL({term, offset, limit})
+  const searchAllSQL = getSearchUserSQL({term, offset, limit, viewerId: auth.uid})
   const [all] = await Promise.all([
     // pg.map(searchFollowersSQL, null, convertUser),
     pg.map(searchAllSQL, null, convertUser),
@@ -31,8 +33,9 @@ function getSearchUserSQL(props: {
   offset: number
   limit: number
   userId?: string // search only this user's followers
+  viewerId: string
 }) {
-  const {term} = props
+  const {term, viewerId} = props
 
   return renderSql(
     // userId
@@ -51,6 +54,13 @@ function getSearchUserSQL(props: {
                          where profiles.user_id = users.id
                            and profiles.disabled)`,
     ),
+    // Finding someone by name is finding them: the rule of docs/spaces.md §6 applies here as in
+    // the directory, or the recipient picker would list members who are only open to their space.
+    !isAdminId(viewerId) &&
+      where(
+        `not exists (select 1 from profiles
+                     where profiles.user_id = users.id and not ${findableBySql(viewerId)})`,
+      ),
     term
       ? [
           where(

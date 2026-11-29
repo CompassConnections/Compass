@@ -36,7 +36,17 @@ export const STAGING_SCHEMA = 'profile_snapshot_staging'
  * filter sees identical rows on both sides of the diff, so merely coming back online can never look
  * like a new match.
  */
-const SNAPSHOT_TABLES = ['profiles', 'users', 'profile_interests', 'profile_causes', 'profile_work']
+// `space_members` is here because who shares a space with whom decides who a search may list
+// (docs/spaces.md §6): read from `public` on both sides, someone who became findable by joining a
+// space would never count as a new match.
+const SNAPSHOT_TABLES = [
+  'profiles',
+  'users',
+  'profile_interests',
+  'profile_causes',
+  'profile_work',
+  'space_members',
+]
 
 /** Indexes to recreate on the copies — CTAS keeps no index from the source table. */
 const SNAPSHOT_INDEXES: Record<string, string[]> = {
@@ -45,6 +55,7 @@ const SNAPSHOT_INDEXES: Record<string, string[]> = {
   profile_interests: ['profile_id'],
   profile_causes: ['profile_id'],
   profile_work: ['profile_id'],
+  space_members: ['user_id'],
 }
 
 const MANY_TO_MANY_LABELS = ['interests', 'causes', 'work']

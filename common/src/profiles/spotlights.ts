@@ -21,6 +21,7 @@
  */
 
 import {type JSONContent} from '@tiptap/core'
+import {type SpaceSlug} from 'common/spaces'
 
 /**
  * `draft` is prepared and invisible. `live` is on the home page. `retired` was live and was pulled —
@@ -78,6 +79,12 @@ export type PublicSpotlight = {
   quoteContext: string | null
   tags: string[]
   capturedTime: IsoTimestamp
+  /**
+   * The spaces the member is in now, read live like the consent, so the home page can show a few
+   * faces under each space from the one list (docs/ui-redesign-plan.md, block 5). It reveals nothing
+   * the space's own landing page does not: that page already shows these same members by space.
+   */
+  spaces: SpaceSlug[]
 }
 
 /** The same row with the editorial state an admin needs. Never served publicly. */

@@ -86,6 +86,7 @@ import {createPrivateUserMessageChannel} from './create-private-user-message-cha
 import {createSpotlight} from './create-spotlight'
 import {createTestimonial} from './create-testimonial'
 import {createUserAndProfile} from './create-user-and-profile'
+import {decideSpaceVerification} from './decide-space-verification'
 import {deleteBookmarkedSearch} from './delete-bookmarked-search'
 import {deleteCompatibilityAnswer} from './delete-compatibility-answer'
 import {deleteDonation} from './delete-donation'
@@ -123,6 +124,9 @@ import {getProfiles} from './get-profiles'
 import {getReferralLeaderboardHandler} from './get-referral-leaderboard'
 import {getReferralTreeHandler} from './get-referral-tree'
 import {getSearchAlert} from './get-search-alert'
+import {getSpaceMembersAdmin} from './get-space-members-admin'
+import {getSpaceVerificationRequests} from './get-space-verification-requests'
+import {getSpaces} from './get-spaces'
 import {getSpotlights} from './get-spotlights'
 import {getSpotlightsAdmin} from './get-spotlights-admin'
 import {getSupabaseToken} from './get-supabase-token'
@@ -135,16 +139,20 @@ import {hasFreeLike} from './has-free-like'
 import {health} from './health'
 import {type APIHandler, typedEndpoint} from './helpers/endpoint'
 import {hideComment} from './hide-comment'
+import {joinSpace} from './join-space'
 import {leavePrivateUserMessageChannel} from './leave-private-user-message-channel'
+import {leaveSpace} from './leave-space'
 import {likeProfile} from './like-profile'
 import {llmExtractProfileEndpoint} from './llm-extract-profile'
 import {markAllNotifsRead} from './mark-all-notifications-read'
+import {proposeSpace} from './propose-space'
 import {removePinnedPhoto} from './remove-pinned-photo'
 import {repoStats} from './repo-stats'
 import {report} from './report'
 import {requestProfileAccess} from './request-profile-access'
 import {requestReviewPrompt} from './request-review-prompt'
 import {requestSharePrompt} from './request-share-prompt'
+import {requestSpaceVerification} from './request-space-verification'
 import {rsvpEvent} from './rsvp-event'
 import {searchLocationEndpoint} from './search-location'
 import {searchNearCity} from './search-near-city'
@@ -152,6 +160,7 @@ import {searchUsers} from './search-users'
 import {setCompatibilityAnswer} from './set-compatibility-answer'
 import {setLastOnlineTime} from './set-last-online-time'
 import {setProfileAccess} from './set-profile-access'
+import {setSpaceMemberAdmin} from './set-space-member-admin'
 import {shipProfiles} from './ship-profiles'
 import {starProfile} from './star-profile'
 import {stats} from './stats'
@@ -165,6 +174,7 @@ import {updateNotifSettings} from './update-notif-setting'
 import {updateOutreachContact} from './update-outreach-contact'
 import {updatePrivateUserMessageChannel} from './update-private-user-message-channel'
 import {updateProfileEndpoint} from './update-profile'
+import {updateSpacePaths} from './update-space-paths'
 import {updateSpotlight} from './update-spotlight'
 import {updateTestimonialStatus} from './update-testimonial-status'
 import {updateUserLocale} from './update-user-locale'
@@ -648,6 +658,11 @@ Commit: ${git.revision} (${git.commitDate})`,
         'The Compass blog: the public index and post reads, plus the admin endpoints that write and publish them',
     },
     {
+      name: 'Spaces',
+      description:
+        'Spaces: parts of Compass reserved for people who share one identity (Vegan, Impact). Joining, leaving, and the moderation tools',
+    },
+    {
       name: 'Spotlights',
       description:
         'Member spotlights on the home page: consent-gated, admin-curated snapshots of real profiles',
@@ -799,6 +814,16 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'update-user-locale': updateUserLocale,
   'update-private-user-message-channel': updatePrivateUserMessageChannel,
   'update-profile': updateProfileEndpoint,
+  'get-spaces': getSpaces,
+  'join-space': joinSpace,
+  'leave-space': leaveSpace,
+  'update-space-paths': updateSpacePaths,
+  'propose-space': proposeSpace,
+  'get-space-members-admin': getSpaceMembersAdmin,
+  'set-space-member-admin': setSpaceMemberAdmin,
+  'request-space-verification': requestSpaceVerification,
+  'get-space-verification-requests': getSpaceVerificationRequests,
+  'decide-space-verification': decideSpaceVerification,
   'update-compatibility-question-pin': updateCompatibilityQuestionPin,
   'get-pinned-compatibility-questions': getPinnedCompatibilityQuestions,
   'get-connection-interests': getConnectionInterestsEndpoint,

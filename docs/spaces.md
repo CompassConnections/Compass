@@ -1,6 +1,7 @@
 # Spaces: homes inside Compass, starting with Vegan and Impact
 
-**Status: draft for Martin to edit, nothing built.** The word is **space**, in the interface and in the code. This doc
+**Status: built on the branch `spaces-and-home`, not merged; where the build differs from this doc is listed in
+[`spaces-and-home-roadmap.md`](spaces-and-home-roadmap.md).** The word is **space**, in the interface and in the code. This doc
 supersedes the "how exclusive?" options of [`altruists-only.md`](altruists-only.md): instead of making the
 whole of Compass exclusive, it makes exclusive places inside it.
 
@@ -75,6 +76,10 @@ with the guideline above in mind.
   see it. For everyone else it is a profile field like the others, with its own audience in the
   visibility settings ([`profile-visibility.md`](profile-visibility.md)), `member` by default. A member
   who came from a landing page sees only their own spaces named this way, never a list of all spaces.
+- **Being in the Vegan space tells its members that you are vegan,** whatever your diet field's own
+  audience: the label above, and the space's directory, which lists only vegans. A member who joins
+  chooses that. Nobody is therefore placed in it without choosing (by the move of §10 or by a
+  moderator) while their diet is kept from members (`connected` or `only_me`); they can join themselves.
 
 ## 4. The vegan space
 
@@ -179,6 +184,10 @@ line of context:
   moderator are kept.
 - **Filter.** "Verified only" sits in the filter panel of the space directory, next to the other filters,
   and works like them: it is saved with a search and counted among the active filters.
+  It is one switch row under the space's name, below Location, built like "Has photos", with one quiet line
+  of explanation under its name;
+  not a card at the top beside "Two-way search", which gave it the weight of a mode of the search and
+  promoted hiding members who are not verified.
 - **Later.** If verified members become the majority, the space can require verification for new members.
   That is a separate decision.
 
@@ -237,7 +246,10 @@ The finding and writing checks live in the API, since the browser's Supabase cli
 anything it can read is public. Surfaces where a space-only member must not appear to someone outside
 their spaces:
 
-- the directory and every search, including saved searches and their email alerts;
+- the directory and every search, including saved searches and their email alerts. A saved search
+  is replayed long after it was saved, so the alert job drops its space scope (and "verified only")
+  when its creator is not in that space at the time of the run, the rule `get-profiles` answers 403
+  for (`backend/api/src/helpers/search-scope.ts`); a search with nothing else to narrow it is skipped;
 - the feed, stats pages, leaderboards, "new members near you" emails, and any "similar members" list;
 - the Postgres functions the web client calls directly.
 
@@ -296,8 +308,8 @@ who later found a hidden general directory would feel misled.
    from the header of the space directory.
 
 4. **One question, asked plainly:** "Are you also open to meeting people who are not vegan?" (or "who do
-   not live this way"). Two answers: (preselected) "No, only
-   vegans" and "Yes, show me to everyone on Compass". The answer sets "who can find me" and is recorded as data (§10).
+   not live this way"). Two answers: "Yes, show me to everyone on Compass", which is preselected, and "No, only
+   vegans". The answer sets "who can find me" and is recorded as data (§10).
 5. **Redirect to the space directory.** Members who answered yes get a quiet link there to the full
    directory. Members who answered no see no such link; the setting is in their preferences.
 6. **Emails** to members whose source is `landing` use the space's name and link back to the space
@@ -323,6 +335,18 @@ A space-only member of two spaces lands on the one they joined first, with a swi
 header. Signed out, the root URL is the general home page for everyone, since the visitor is not known yet;
 on a device where a space member has signed in before, it opens their space's landing page instead.
 
+**Since 2026-11-29 the root always holds all the people the member can find,** and the first sentence above
+no longer holds for a member of two spaces. Their root is "People": everyone in at least one of their
+spaces, which is what the server already returned to them from the general list. A line under the title
+says so, "Anyone who is in at least one of your spaces.", with a link to the setting. Each space keeps its
+own directory at its own address, reached from the row of scopes (§7.2). Nothing changes on the server, and
+nothing for a space-only member of one space: all they can find is that space, so its directory is still
+what the root draws.
+
+The signed-out redirect to a remembered space waits until the visitor is known to be signed out. It used to
+fire while the sign-in state was still loading, which on some devices sent a signed-in member from `/` to
+their space's page.
+
 The only way out is the member's own choice: switching "who can find me" to "everyone on Compass" in
 settings brings the general directory back.
 
@@ -342,6 +366,23 @@ it:
 | Space-only member, one space  | "Vegan space" only, in the place of "People"          |
 | Space-only member, two spaces | "Vegan space" and "Impact space"                      |
 
+**On the page: a row of scopes.** The sidebar's "People", "Vegan space" and "Impact space" read as three
+separate groups, when People already holds the members of the member's spaces, those found only there
+included. So the People page and each space's directory carry a row of pills for the other directories
+the member can switch to: "Vegan space · Impact space" on the People page, "Everyone · Impact space" in the
+Vegan space (`DirectoryScope`, 2026-11-29). The current directory is not in the row, since the title beside
+it names it. It lists the member's own
+spaces only, has no "Everyone" for a space-only member, and is not shown when there is one scope. It sits
+at the right of the directory's title, centred on it; on a phone it wraps under the title. The People page
+has a title ("People") only when the row is shown, so the pills are in the same place on every directory.
+
+**The space items of the sidebar are switched off for now** (`SPACES_IN_NAVIGATION` in `page-base.tsx`,
+2026-11-29): the row above does their job, and the table at the top of this section describes them as they
+were and would be again. While they are off, "People" stays lit on the directories of the member's spaces.
+One item remains: a member who is in one space and found only inside it has that space where "People"
+would be, since it is all of Compass to them. Everyone else has "People", a space-only member of two spaces
+included. In the row of scopes that member's root pill reads "People", not "Everyone".
+
 **Learning about a space after a general sign-up.** A vegan who joined from the main home page would
 otherwise never meet the vegans who are only findable inside the space. They are told at the moments when
 it is relevant, in this order of strength:
@@ -358,8 +399,35 @@ it is relevant, in this order of strength:
 4. **Settings,** in the "Spaces" section, which always lists the spaces they are eligible for.
 5. **The section of the main home page,** before sign-up.
 
+Three more, added 2026-11-29 after a review found that a general sign-up could finish without hearing of a
+space, the Impact space above all:
+
+6. **During sign-up itself.** Item 1 used to be switched off there, since there is no account to join
+   with. The vegan prompt is now a tick under the diet field ("Join the Vegan space when my profile is
+   created", ticked as soon as it is shown, for the member to untick), and the Impact prompt under the causes field opens the statement of §5.1
+   in a dialog. The answers travel with the profile (`alsoJoin` of `create-user-and-profile`) and the
+   memberships are created with the account, source `invited`, with who can find the member unchanged.
+   The profile form does the same while the vegan tick is not saved yet ("Join the Vegan space when I save
+   my profile", sent as `space_join` with `update-profile`). It had a "Join" button at that moment, which
+   the server could only refuse because it reads the saved profile; the member was then asked again in the
+   directory. The button remains for a member whose saved profile already says vegan.
+7. **The space label on a profile is a link** to that space's page. Meeting a member is how most people
+   come across a space, and the label was plain text.
+8. **The welcome email** says in one sentence that the two spaces exist, with a link to `/spaces`. It is
+   left out for a member who joined a space while signing up.
+9. **A member of a space can invite to it** from `/referrals` (2026-11-29). "Invite to" offers Compass and
+   each space they are in; picking a space turns the link into that space's page with their referrer
+   (`/vegan?referrer=<username>`), and the QR code and the share button follow. The visitor signs up from
+   the space's landing page, so into the space, and is credited to the member like any other referral.
+   Only the member's own spaces are offered. The field shows the link without `https://` and can be
+   edited; a QR code is drawn only while it holds a Compass address (production, dev or a local machine,
+   see `compassUrl` in `web/lib/util/compass-url.ts`), so nobody gets a code with the Compass mark that
+   opens another site.
+
 Limits: the directory line can be dismissed and does not come back, and there is one email at most.
-Joining stays the member's own act; nobody is enrolled by a prompt.
+Joining stays the member's own act; nobody is enrolled by a prompt. The nearest thing to an exception is the
+box shown when someone ticks vegan, which is ticked when it appears (Martin, 2026-11-29): it is in front of
+them, says what it does, and takes effect only when they create or save the profile.
 
 The same eligibility prompt applies to a member who came from a landing page and later qualifies for the
 other space. It names one space that fits them, which is not the same as showing them a list.
@@ -428,7 +496,19 @@ Outside the space, in the general directory, the card is the ordinary one with i
 - **One landing page per space,** derived from the home page: same structure and components, with the
   hero profile, the example exchange, the numbers and the wording rewritten for the group. Each is a
   static, indexable page with its own title and description (+ OG card and SEO), which also makes it the target for outreach
-  links and search. It shows real member counts only where they flatter.
+  links and search. It shows real member counts only where they flatter. Its "The full breakdown"
+  link goes to the numbers of that space, `/stats?space=<slug>`.
+- **`/stats` per space:** a row of pills (All of Compass, then each space) filters the whole page to
+  one space's members (`stats` endpoint, `space` prop). Every count is then over the members: their
+  profiles, the day they joined the space (the growth chart), and what they do (prompts and answers
+  they wrote, proposals and ballots, conversations between two members of the space). Upcoming events
+  stay Compass-wide. The page shows the numbers whatever their size, under the same respondent floor
+  per field as the Compass-wide page. Both scopes count the same people: a member is a profile that is
+  neither paused (`profiles.disabled`) nor banned (`users.is_banned_from_posting`), and a member of a
+  space is one with an active membership who passes its rule. Incomplete profiles and profiles not
+  looking for matches count; an account with no profile row does not. Activity totals are what those
+  members did. The definition is `MEMBER_SQL` and `membersOf` in `backend/api/src/stats.ts`. The growth
+  chart's second line ("with a complete profile") is the search's own test, `shownInSearchSql`.
 - **Reserve the slugs** (`vegan`, `vegans`, `impact`, `spaces`) against usernames, since
   profiles live at `/[username]`.
 
@@ -445,14 +525,24 @@ both the home page and the general directory today:
 | Member of the vegan space   | The vegan directory                              |
 | Signed in, not in the space | The landing page, with a join prompt if eligible |
 
-| Who opens `/`          | Gets                            |
-| ---------------------- | ------------------------------- |
-| Signed out             | The general home page           |
-| Member of no space     | The general directory, as today |
-| Open member of a space | The general directory, as today |
-| Space-only member      | Their space directory (§7.1)    |
+The join prompt stands in the hero, under the lead, where a visitor has "Write your profile" (2026-11-29).
+It was a box above the page, which on a phone pushed the photo off the top of the first screen. The Impact
+statement opens in a dialog from it.
+
+| Who opens `/`                 | Gets                                                      |
+| ----------------------------- | --------------------------------------------------------- |
+| Signed out                    | The general home page                                     |
+| Member of no space            | The general directory, as today                           |
+| Open member of a space        | The general directory, as today                           |
+| Space-only member, one space  | Their space directory (§7.1)                              |
+| Space-only member, two spaces | "People": everyone in at least one of their spaces (§7.1) |
 
 So an open vegan has two grids, `/` and `/vegan`, and a vegan-only member has one, reached from both.
+
+**`/vegan/home` and `/impact/home` show the landing page to everyone,** signed in or not, member or not, the
+way `/home` shows the general home page to a signed-in member. No directory and no join prompt: it is for
+seeing what a visitor sees. Nothing links to it, and its canonical address is the space's own (`/vegan`), so
+search engines keep one page.
 
 Why top-level and not `/spaces/vegan`: the plural in the URL tells the visitor there are other spaces.
 
@@ -461,10 +551,12 @@ Why top-level and not `/spaces/vegan`: the plural in the URL tells the visitor t
 The two places have different jobs:
 
 - **Settings manages a member's own spaces,** in a "Spaces" block of the Privacy section: who can find me,
-  the spaces they are in with a way to leave each, the verification request, and the spaces they are
-  eligible for with a join button. Everything about their own membership is there, so a member who came
-  from a landing page never has to open the list of all spaces to change it.
-- **`/spaces` is for discovering and joining.** Its cards carry the same join button, and for a space the
+  the spaces they are in with a way to leave each, and the verification request. Everything about their own
+  membership is there, so a member who came from a landing page never has to open the list of all spaces to
+  change it. It does not offer the spaces they are not in (it did until 2026-11-29, with a join button): an
+  "All spaces" link leads to them. A member of no space sees no setting, only a row that says to join a
+  space first, with a link to `/spaces`.
+- **`/spaces` is for discovering and joining.** Its cards carry the join button, and for a space the
   member is already in, a "Manage" link back to settings. It holds no settings of its own.
 
 The page:
@@ -551,6 +643,9 @@ hand, per space.
 
 - Vegans whose diet already passes the rule of §4 (write migration to move them automatically), and members whose profile plainly shows a path of §5.1
   (their work, a pledge, sustained volunteering, studies or a career change aimed at impact).
+- **Except vegans who keep their diet from other members** (`connected` or `only_me`, §3): being in the
+  space would tell its members what they chose not to show. The move script leaves them out and lists
+  them in its dry run; they are told of the space by the prompts of §7.2 and join themselves.
 - They are added to the space with source `moved`, and told in an in-app notice and one email: "You are now
   in the vegan space", what it is, and how to leave in one tap.
 - **"Who can find me" stays "everyone on Compass".** Being moved changes nothing about who sees them or
@@ -565,7 +660,8 @@ profile, lets a moderator add any member to any space:
   They are stored as the member's paths, exactly as if the member had picked them on joining.
 - **Vegan space:** nothing to pick. Existing vegans are moved by the migration above; the page serves for
   later cases. The member's diet must already pass the rule of §4, since the rule is checked on every read
-  and would remove them again; the page says so when it does not.
+  and would remove them again; the page says so when it does not. Their diet must also be shown to
+  members (§3): a member who keeps it narrower is refused with the reason, and has to join themselves.
 - **Adding is not verifying.** It gives membership and no badge. Verification stays the separate action of
   §5.2, offered on the same page as a second tick for the Impact space.
 - The page also removes a member from a space, and shows the source and date of each membership.

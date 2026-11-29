@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/node'
 import {type JSONContent} from '@tiptap/core'
 import {APIErrors, type APIHandler} from 'api/helpers/endpoint'
+import {mayScopeToSpace, mayUseCompatibilityOf} from 'api/helpers/search-scope'
 import {
   DIET_CHOICES,
   EDUCATION_CHOICES,
@@ -26,12 +27,14 @@ import {
   type ProfileFieldKey,
   redactProfileFor,
 } from 'common/profiles/visibility'
+import {isVeganDiet, type ProfileSpace, type SpaceSlug} from 'common/spaces'
 import {parseJsonContentToText} from 'common/util/parse'
 import {getWantsKidsRange} from 'common/wants-kids'
 import {compact} from 'lodash'
 import {isWholeWordKeyword, keywordPattern} from 'shared/helpers/search'
 import {log} from 'shared/monitoring/log'
 import {convertRow} from 'shared/profiles/supabase'
+import {findableBySql, getProfileSpaces, getSpaceMemberships, inSpaceSql} from 'shared/spaces'
 import {createSupabaseDirectClient, pgp, SupabaseDirectClient} from 'shared/supabase/init'
 import {expandSearchKeywords} from 'shared/supabase/options'
 import {
@@ -130,6 +133,13 @@ export type profileQueryType = {
   raised_in_lon?: number | undefined
   raised_in_radius?: number | undefined
   compatibleWithUserId?: string | undefined
+  /**
+   * Scope the search to one space's directory (docs/spaces.md §8). The searcher must be in it; the
+   * handler checks, since `loadProfiles` is also called by server code that has no searcher.
+   */
+  space?: SpaceSlug | undefined
+  /** Inside a verifiable space: only members a moderator verified. */
+  verified_only?: boolean | undefined
   skipId?: string | undefined
   orderBy?: string | undefined
   lastModificationWithin?: string | undefined
@@ -143,6 +153,29 @@ export type profileQueryType = {
   projection?: ProfileProjection | undefined
 } & {
   [K in OptionTableKey]?: string[] | undefined
+}
+
+/**
+ * SQL: the member shows this field to other members (`public` or `member`, the default), on the
+ * profiles table or on `alias` where a query names it otherwise.
+ */
+export const profileFieldVisibleSql = (field: ProfileFieldKey, alias = 'profiles') =>
+  `coalesce(${alias}.field_visibility ->> '${field}', 'member') in ('public', 'member')`
+
+/**
+ * SQL: the profile has something to show on a card, which is what a search lists unless the searcher
+ * asks for incomplete profiles too: a bio of `MIN_BIO_LENGTH` characters or a headline, either one
+ * shown to members. A profile with less is not one a member comes across.
+ *
+ * One definition, used by the search and by whatever counts "the profiles a member would find" (the
+ * average number of words per profile on the home page), so the two cannot disagree about who that is.
+ * Unqualified column names by default, as the search writes them; pass `alias` where the query joins
+ * profiles under another name.
+ */
+export const shownInSearchSql = (alias?: string) => {
+  const col = (name: string) => (alias ? `${alias}.${name}` : name)
+  const visible = (field: ProfileFieldKey) => profileFieldVisibleSql(field, alias ?? 'profiles')
+  return `(${col('bio_length')} >= ${MIN_BIO_LENGTH} AND ${visible('bio')}) OR (${col('headline')} IS NOT NULL AND ${visible('headline')})`
 }
 
 // Define all text fields to search
@@ -243,6 +276,12 @@ const PROFILE_CARD_COLS = [
   'languages',
   'mbti',
   'pref_relation_styles',
+  // Inside a space the card leads with what the space is about (docs/spaces.md §8.1).
+  'vegan_since',
+  'vegan_reasons',
+  'diet_details',
+  'impact_since',
+  'impact_details',
 ]
 
 /**
@@ -623,6 +662,8 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     raised_in_lon,
     raised_in_radius,
     compatibleWithUserId,
+    space,
+    verified_only,
     orderBy: orderByRequested = 'created_time',
     lastModificationWithin,
     userIds,
@@ -823,8 +864,7 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
   // field: they chose to show theirs to members, and that choice is theirs to make. (There was a
   // reciprocity rule here for a while — a filter on a field the searcher hides was dropped — and it
   // was removed for that reason.)
-  const visibleSql = (field: ProfileFieldKey) =>
-    `coalesce(profiles.field_visibility ->> '${field}', 'member') in ('public', 'member')`
+  const visibleSql = (field: ProfileFieldKey) => profileFieldVisibleSql(field)
 
   /** `clause`, counted only where the field it reads is visible to members. For the keyword OR-list. */
   const whenVisible = (field: ProfileFieldKey | undefined, clause: string) =>
@@ -1180,10 +1220,7 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     // joins here would tie this filter to joins that are only there to shape the output.
     // A bio or headline its owner keeps from members is no bio as far as the grid is concerned: the
     // card would be empty, which is what this filter exists to keep out.
-    !shortBio &&
-      where(
-        `(bio_length >= ${MIN_BIO_LENGTH} AND ${visibleSql('bio')}) OR (headline IS NOT NULL AND ${visibleSql('headline')})`,
-      ),
+    !shortBio && where(shownInSearchSql()),
 
     // About what the card will show, like the bio filter above: a photo kept from members is no photo
     // to a searcher who asked for profiles with one.
@@ -1209,6 +1246,26 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
                     ? '30 days'
                     : '90 days',
       }),
+
+    // Spaces (docs/spaces.md §6): a member who chose "only my spaces" is listed only to people who
+    // share a space with them, and a searcher who chose it is shown only those people. It sits with
+    // the block rule below because it is the same kind of rule, about the pair rather than the
+    // filters, and like it an administrator reads past it. The count query shares these filters.
+    userId && !isAdminId(userId) && where(findableBySql(userId)),
+
+    // One space's directory. The Vegan rule is checked again on every read, not only when a profile
+    // is saved (docs/spaces.md §4): a row whose diet no longer says vegan is not shown as a vegan.
+    space && where(inSpaceSql(space)),
+    space === 'vegan' &&
+      where(`profiles.diet @> array['vegan'] and not profiles.diet @> array['omnivore']`),
+    space &&
+      verified_only &&
+      where(
+        `exists (select 1 from space_members sm_v
+                 where sm_v.user_id = profiles.user_id and sm_v.space = $(space)
+                   and sm_v.removed_until is null and cardinality(sm_v.verified_paths) > 0)`,
+        {space},
+      ),
 
     // Exclude profiles that the requester has chosen to hide
     userId &&
@@ -1313,7 +1370,25 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
   // console.debug('query:', query)
 
   const viewerIsAdmin = !!userId && isAdminId(userId)
-  const profiles = (await pg.map(query, [], convertRow)).map((row) => {
+  const rows = await pg.map(query, [], convertRow)
+
+  // The spaces each member is in, shown as a label on their card. Members of the same space always
+  // see it; for everyone else it is a profile field with its own audience (`spaces`), which the
+  // redaction below applies. The Verified badge rides on a card only inside the space it belongs to
+  // (docs/spaces.md §5.2).
+  const spacesByUser = await getProfileSpaces(
+    pg,
+    rows.map((row) => row.user_id),
+  )
+  const viewerSpaces = userId
+    ? (await getSpaceMemberships(pg, userId)).map((m) => m.space as string)
+    : []
+  const cardSpaces = (ownerId: string, diet: string[] | null | undefined): ProfileSpace[] =>
+    (spacesByUser[ownerId] ?? [])
+      .filter((s) => s.space !== 'vegan' || isVeganDiet(diet))
+      .map((s) => ({...s, verified: s.verified && s.space === space}))
+
+  const profiles = rows.map((row) => {
     // Hidden means not sent: each row is cut down to what this searcher may read of it before
     // anything else looks at it (the bio snippet below is built from the redacted bio).
     const {viewer_approved, ...profile} = row as typeof row & {viewer_approved?: boolean}
@@ -1329,7 +1404,21 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     const user = canViewerSeePhotos(profile, viewer)
       ? profile.user
       : {...profile.user, avatarUrl: ''}
-    return {...redactProfileFor(profile, viewer), user}
+    // `spaces` is attached only where there is one: a member of no space carries no such key.
+    const spaces = cardSpaces(profile.user_id, profile.diet)
+    const redacted = redactProfileFor(
+      (spaces.length ? {...profile, spaces} : profile) as typeof profile & {
+        spaces?: ProfileSpace[]
+      },
+      viewer,
+    )
+    // Hidden from members in general, still shown to the people in the same space.
+    const shared = spaces.filter((s) => viewerSpaces.includes(s.space))
+    if (!redacted.spaces?.length) {
+      if (shared.length) redacted.spaces = shared
+      else delete redacted.spaces
+    }
+    return {...redacted, user}
   })
 
   if (projection === 'card') {
@@ -1354,12 +1443,23 @@ export const getProfiles: APIHandler<'get-profiles'> = async (props, auth) => {
   // Ordering by someone else's compatibility scores is an admin tool. For anyone else it would page
   // through another member's scores, skipping the block and visibility checks that
   // `compatible-profiles` applies. Checked outside the try so it answers 403 rather than an empty page.
-  if (
-    props.compatibleWithUserId &&
-    props.compatibleWithUserId !== auth.uid &&
-    !isAdminId(auth.uid)
-  ) {
+  // The rule lives in `helpers/search-scope`, shared with the saved-search alerts.
+  if (!mayUseCompatibilityOf(auth.uid, props.compatibleWithUserId)) {
     throw APIErrors.forbidden('Only admins can view compatibility scores for another member')
+  }
+  // A space's directory is for its members. Checked here, not in `loadProfiles`, which server code
+  // also calls on a member's behalf.
+  if (props.space && !isAdminId(auth.uid)) {
+    const memberships = await getSpaceMemberships(createSupabaseDirectClient(), auth.uid)
+    if (
+      !mayScopeToSpace(
+        auth.uid,
+        props.space,
+        memberships.map((m) => m.space),
+      )
+    ) {
+      throw APIErrors.forbidden('You are not in this space')
+    }
   }
   try {
     if (!props.skipId) props.skipId = auth.uid

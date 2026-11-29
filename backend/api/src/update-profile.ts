@@ -1,10 +1,13 @@
 import {APIErrors, APIHandler} from 'api/helpers/endpoint'
+import {assertCanJoinSpace} from 'api/helpers/spaces'
 import {setProfileOptions} from 'api/update-options'
 import {trimStrings} from 'common/parsing'
+import {isVeganDiet, SPACE_EXIT_CHOICE_CODE} from 'common/spaces'
 import {type Row} from 'common/supabase/utils'
 import {tryCatch} from 'common/util/try-catch'
 import {recomputeCompatibilityScoresForUser} from 'shared/compatibility/compute-scores'
 import {removePinnedUrlFromPhotoUrls} from 'shared/profiles/parse-photos'
+import {getSpaceMemberships, removeSpaceMember, upsertSpaceMember} from 'shared/spaces'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {updateProfile, updateUser} from 'shared/supabase/users'
 import {log} from 'shared/utils'
@@ -50,10 +53,62 @@ export const updateProfileEndpoint: APIHandler<'update-profile'> = async (parsed
   // off and written through `setProfileOptions` in the same transaction as the row. They used to be
   // separate `update-options` calls from the profile form, and since every one of those rebuilt the
   // compatibility cache after its response, one save ran the recompute four times in parallel.
-  const {interests, causes, work, ...profileFields} = parsedBody
+  const {interests, causes, work, space_exit, space_join, ...profileFields} = parsedBody
+
+  // Spaces (docs/spaces.md). Three things a profile save can do to a membership (the third, joining
+  // the Vegan space with the save that ticks vegan, is in the transaction below):
+  //
+  // "Only my spaces" needs a space. Without one the setting would hide the member from everyone, so
+  // it is refused rather than stored.
+  const memberships = await getSpaceMemberships(pg, auth.uid)
+  if (profileFields.discoverable_outside_spaces === false && memberships.length === 0) {
+    throw APIErrors.badRequest('Join a space before choosing to be found only in your spaces')
+  }
+  // Unticking vegan leaves the Vegan space (§4): the rule is the diet, so the membership cannot
+  // outlive it. The form says so before saving. If the member is space-only and this is their last
+  // space, the save must also say what happens next, and is refused until it does.
+  const leavesVeganSpace =
+    profileFields.diet !== undefined &&
+    !isVeganDiet(profileFields.diet) &&
+    memberships.some((m) => m.space === 'vegan')
+  const staysSpaceOnly =
+    profileFields.discoverable_outside_spaces ?? existingProfile.discoverable_outside_spaces
+  if (leavesVeganSpace && memberships.length === 1 && !staysSpaceOnly && !space_exit) {
+    throw APIErrors.badRequest(
+      'Choose what happens to your profile when you leave the Vegan space',
+      {
+        context: SPACE_EXIT_CHOICE_CODE,
+      },
+    )
+  }
+
   const {data, error} = await tryCatch(
     pg.tx(async (tx) => {
-      const updated = await updateProfile(auth.uid, profileFields, tx)
+      let updated = await updateProfile(auth.uid, profileFields, tx)
+      if (leavesVeganSpace) {
+        await removeSpaceMember(tx, {userId: auth.uid, space: 'vegan', exit: space_exit})
+        // The exit may have paused the profile or reopened it: return the row as it now stands.
+        updated =
+          (await tx.oneOrNone<Row<'profiles'>>('select * from profiles where user_id = $1', [
+            auth.uid,
+          ])) ?? updated
+      }
+      // Ticking vegan and joining the Vegan space in one save (§7.2). The rule is read from the row
+      // this transaction just wrote. A member who may not join (no vegan diet after all, or removed
+      // by a moderator) keeps their save and joins nothing.
+      if (space_join === 'vegan' && !memberships.some((m) => m.space === 'vegan')) {
+        const mayJoin = await assertCanJoinSpace(tx, {
+          userId: auth.uid,
+          space: 'vegan',
+          paths: [],
+        }).then(
+          () => true,
+          () => false,
+        )
+        if (mayJoin) {
+          await upsertSpaceMember(tx, {userId: auth.uid, space: 'vegan', source: 'invited'})
+        }
+      }
       if (interests !== undefined)
         await setProfileOptions(tx, existingProfile.id, auth.uid, 'interests', interests)
       if (causes !== undefined)

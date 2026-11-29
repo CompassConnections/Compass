@@ -11,6 +11,7 @@ import {
 import {debug} from 'common/logger'
 import {BanReason} from 'common/moderation/ban'
 import {trimStrings} from 'common/parsing'
+import {isVeganDiet, SPACES} from 'common/spaces'
 import {convertPrivateUser, convertUser} from 'common/supabase/users'
 import {PrivateUser} from 'common/user'
 import {getDefaultNotificationPreferences} from 'common/user-notification-preferences'
@@ -18,6 +19,7 @@ import {cleanDisplayName, impersonatesStaff} from 'common/util/clean-username'
 import {removeUndefinedProps} from 'common/util/object'
 import {sendWelcomeEmail} from 'email/functions/helpers'
 import * as admin from 'firebase-admin'
+import {uniqBy} from 'lodash'
 import {getIp, track} from 'shared/analytics'
 import {getBucket} from 'shared/firebase-utils'
 import {generateAvatarUrl} from 'shared/helpers/generate-and-update-avatar-urls'
@@ -26,12 +28,14 @@ import {isApplePrivateEmail} from 'shared/moderation/vpn-asns'
 import {isVpnTableComplete, lookupVpnNetwork} from 'shared/moderation/vpn-check'
 import {getReferrer, notifyReferrerOfSignup} from 'shared/outreach/referrals'
 import {removePinnedUrlFromPhotoUrls} from 'shared/profiles/parse-photos'
+import {upsertSpaceMember} from 'shared/spaces'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {updateUser} from 'shared/supabase/users'
 import {insert} from 'shared/supabase/utils'
 import {getUserByUsername, log} from 'shared/utils'
 
 import {APIHandler} from './helpers/endpoint'
+import {normalizePaths} from './helpers/spaces'
 import {validateUsername} from './validate-username'
 
 export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async (
@@ -46,6 +50,8 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
     username,
     name,
     profile,
+    space,
+    alsoJoin,
     interests,
     causes,
     work,
@@ -87,7 +93,7 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
 
   // The pg.tx() call wraps several database operations in a single atomic transaction,
   // ensuring they either all succeed or all fail together.
-  const {user, privateUser, newProfileRow, bannedMatch} = await pg.tx(async (tx) => {
+  const {user, privateUser, newProfileRow, bannedMatch, joinedSpace} = await pg.tx(async (tx) => {
     const existingUser = await tx.oneOrNone('select id from users where id = $1', [auth.uid])
     if (existingUser) {
       const existingProfile = await tx.oneOrNone('select id from profiles where user_id = $1', [
@@ -153,13 +159,57 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
       ? ((await getReferrer(profileData.referred_by_username, tx))?.id ?? null)
       : null
 
+    // Sign-up from a space's landing page (docs/spaces.md §7): the member is registered in the space
+    // in this same transaction, so there is never a moment where the profile exists outside it. The
+    // rule is checked here like anywhere else; a sign-up that does not meet it (the visitor answered
+    // "no" to "are you vegan?") simply creates an ordinary member.
+    const spacePaths = normalizePaths(space?.paths)
+    const joinsSpace =
+      !!space &&
+      (space.slug !== 'vegan' || isVeganDiet(profileData.diet)) &&
+      (!SPACES[space.slug].hasPaths || spacePaths.length > 0)
+
     const newProfileRow = await insert(tx, 'profiles', {
       user_id: auth.uid,
       ...profileData,
       referred_by_user_id: referredByUserId,
+      // "Only my spaces" is their answer to the onboarding question, and means nothing without a
+      // space, so it is never taken from the profile payload.
+      discoverable_outside_spaces: !(joinsSpace && space?.openToAll === false),
     })
 
     const profileId = newProfileRow.id
+
+    if (space && joinsSpace) {
+      await upsertSpaceMember(tx, {
+        userId: auth.uid,
+        space: space.slug,
+        source: 'landing',
+        paths: spacePaths,
+        onboardingOpenToAll: space.openToAll ?? true,
+      })
+    }
+
+    // Spaces joined from a prompt in the ordinary sign-up form (§7.2): the visitor ticked vegan, or
+    // picked causes, and said yes to the space offered there. Each rule is checked like anywhere
+    // else, so a tick left behind after unticking vegan joins nothing. `invited`: they accepted a
+    // prompt. Who can find them is not asked and stays everyone.
+    const alsoJoined = uniqBy(alsoJoin ?? [], 'slug')
+      .map((s) => ({slug: s.slug, paths: normalizePaths(s.paths)}))
+      .filter(
+        (s) =>
+          !(joinsSpace && s.slug === space?.slug) &&
+          (s.slug !== 'vegan' || isVeganDiet(profileData.diet)) &&
+          (!SPACES[s.slug].hasPaths || s.paths.length > 0),
+      )
+    for (const s of alsoJoined) {
+      await upsertSpaceMember(tx, {
+        userId: auth.uid,
+        space: s.slug,
+        source: 'invited',
+        paths: s.paths,
+      })
+    }
 
     await setProfileOptions(tx, profileId, auth.uid, 'interests', interests)
     await setProfileOptions(tx, profileId, auth.uid, 'causes', causes)
@@ -170,6 +220,7 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
       privateUser: convertPrivateUser(newPrivateUserRow),
       newProfileRow,
       bannedMatch,
+      joinedSpace: joinsSpace || alsoJoined.length > 0,
     }
   })
 
@@ -239,7 +290,8 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
       console.error('Failed to track create profile', e)
     }
     try {
-      await sendWelcomeEmail(user, privateUser)
+      // A member already in a space is not told that Compass "also has spaces".
+      await sendWelcomeEmail(user, privateUser, {mentionSpaces: !joinedSpace})
     } catch (e) {
       console.error('Failed to sendWelcomeEmail', e)
     }

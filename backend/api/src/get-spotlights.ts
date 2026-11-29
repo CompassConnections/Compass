@@ -27,15 +27,21 @@ export const getSpotlights: APIHandler<'get-spotlights'> = async (props) => {
   const pg = createSupabaseDirectClient()
 
   const rows = await pg.any<SpotlightQueryRow>(
-    `select ${SPOTLIGHT_COLUMNS_PREFIXED}
+    `select ${SPOTLIGHT_COLUMNS_PREFIXED},
+            array(select sm.space from space_members sm
+                  where sm.user_id = s.user_id and sm.removed_until is null
+                  order by sm.space) as spaces
      from profile_spotlights s
               join profiles p on p.user_id = s.user_id
      where s.status = 'live'
        and p.spotlight_consent
        and p.visibility = 'public'
+       and ($(space) is null or exists (
+         select 1 from space_members sm
+         where sm.user_id = s.user_id and sm.space = $(space) and sm.removed_until is null))
      order by s.featured_rank desc nulls last, s.created_time desc
      limit $(limit)`,
-    {limit: props.limit ?? HOME_SPOTLIGHT_LIMIT},
+    {limit: props.limit ?? HOME_SPOTLIGHT_LIMIT, space: props.space ?? null},
   )
 
   return {spotlights: rows.map(toPublicSpotlight)}

@@ -1,5 +1,9 @@
 import {APIErrors, assertCanWrite} from 'api/helpers/endpoint'
+import {isAdminId} from 'common/envs/constants'
+import {SPACE_ONLY_CODE} from 'common/spaces'
 import {filterDefined} from 'common/util/array'
+import {canReachUsers} from 'shared/spaces'
+import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {getPrivateUser, getUser} from 'shared/utils'
 
 /**
@@ -15,6 +19,24 @@ export const assertCanInteract = async (userId: string, otherIds: string[]) => {
   if (!user) throw APIErrors.unauthorized('Your account was not found')
   assertCanWrite(user)
   await assertNotBlocked(userId, otherIds)
+}
+
+/**
+ * Spaces (docs/spaces.md §6): a member who chose "only my spaces" can be written to only by people
+ * who share a space with them, and can write only to those people. For the writes that *open* a
+ * contact: a first conversation, a like, a declared interest. It is deliberately not part of
+ * `assertCanInteract`, which also guards writes inside a contact that already exists (approving
+ * someone you have talked to), and those survive a member going space-only.
+ *
+ * An administrator is exempt, as with blocks in search: support and moderation have to reach anyone.
+ */
+export const assertCanReach = async (userId: string, otherIds: string[]) => {
+  if (isAdminId(userId)) return
+  if (!(await canReachUsers(createSupabaseDirectClient(), userId, otherIds))) {
+    throw APIErrors.forbidden('This member is only open to messages from people in their space.', {
+      context: SPACE_ONLY_CODE,
+    })
+  }
 }
 
 /**

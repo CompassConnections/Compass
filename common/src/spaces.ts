@@ -1,0 +1,200 @@
+/**
+ * Spaces: parts of Compass reserved for people who share one identity (docs/spaces.md). They are
+ * defined here, in code: two rows do not need a table, and each one comes with a landing page, copy
+ * and an entry rule that a table could not hold anyway.
+ *
+ * This file is the single source for what a space is and who may be in it. Who can *find* whom is
+ * decided on the server (`backend/shared/src/spaces.ts`), from the rule stated in `canReach` below.
+ */
+
+export const SPACE_SLUGS = ['vegan', 'impact'] as const
+export type SpaceSlug = (typeof SPACE_SLUGS)[number]
+
+export const isSpaceSlug = (value: unknown): value is SpaceSlug =>
+  typeof value === 'string' && (SPACE_SLUGS as readonly string[]).includes(value)
+
+/** How a member came to be in a space (docs/spaces.md §3). */
+export const SPACE_SOURCES = ['landing', 'moved', 'invited', 'self'] as const
+export type SpaceSource = (typeof SPACE_SOURCES)[number]
+
+/** The four ways of belonging to the Impact space (docs/spaces.md §5.1). */
+export const IMPACT_PATHS = ['work', 'giving', 'time', 'preparing'] as const
+export type ImpactPath = (typeof IMPACT_PATHS)[number]
+
+export type SpaceDef = {
+  slug: SpaceSlug
+  /** Its landing page and its directory, at one top-level path (docs/spaces.md §9.1). */
+  href: string
+  /** English name, the fallback of the `spaces.<slug>.name` translation key. */
+  name: string
+  /** Whether members can ask for the Verified badge. Nothing proves a diet, so Vegan cannot. */
+  verifiable: boolean
+  /** Whether joining asks the member to pick paths. */
+  hasPaths: boolean
+}
+
+export const SPACES: Record<SpaceSlug, SpaceDef> = {
+  vegan: {slug: 'vegan', href: '/vegan', name: 'Vegan space', verifiable: false, hasPaths: false},
+  impact: {slug: 'impact', href: '/impact', name: 'Impact space', verifiable: true, hasPaths: true},
+}
+
+export const SPACE_LIST: SpaceDef[] = SPACE_SLUGS.map((slug) => SPACES[slug])
+
+/** Error code of a write refused because the two members cannot reach each other (docs/spaces.md §6). */
+export const SPACE_ONLY_CODE = 'SPACE_ONLY'
+
+/**
+ * Error code of a save that would take a space-only member out of their last space without saying
+ * what happens next: the client asks ("show me to everyone" or "pause my profile") and sends again.
+ */
+export const SPACE_EXIT_CHOICE_CODE = 'SPACE_EXIT_CHOICE_REQUIRED'
+
+/** How long a member removed by a moderator waits before they can join again. */
+export const SPACE_REJOIN_BLOCK_MONTHS = 3
+
+/**
+ * A count of members is shown only where it flatters: a space that reads as empty breaks its promise
+ * on the first visit (docs/spaces.md §2). Below this the pages leave the number out.
+ */
+export const MIN_SPACE_COUNT_SHOWN = 30
+
+/**
+ * "38 vegans on Compass only meet other vegans": the line shown in the general directory to an
+ * eligible member who has not joined. It gives a count and no names, and is not shown when the count
+ * is small enough to point at people.
+ */
+export const MIN_SPACE_ONLY_COUNT_SHOWN = 5
+
+/**
+ * The entry rule of the Vegan space: the diet says vegan and does not say omnivore. Other values
+ * beside vegan are fine: some members tick both vegan and vegetarian, and they belong.
+ */
+export const isVeganDiet = (diet: readonly string[] | null | undefined) =>
+  !!diet && diet.includes('vegan') && !diet.includes('omnivore')
+
+/**
+ * Whether a profile meets the entry rule of a space. The Impact space has no rule a profile can be
+ * tested against: joining it is a statement the member confirms, so everyone may make it.
+ */
+export const meetsSpaceRule = (
+  space: SpaceSlug,
+  profile: {diet?: readonly string[] | null} | null | undefined,
+) => (space === 'vegan' ? isVeganDiet(profile?.diet) : true)
+
+/** Vegan fields of the profile (docs/spaces.md §8.1). Label → stored value, like `common/choices`. */
+export const VEGAN_REASON_CHOICES = {
+  'For the animals': 'animals',
+  'For the environment': 'environment',
+  'For my health': 'health',
+  'Religion or culture': 'religion_culture',
+} as const
+
+export const VEGAN_ACTIVISM_CHOICES = {
+  'Quietly vegan': 'quiet',
+  'Involved in the community': 'community',
+  'Full-time advocate': 'advocate',
+} as const
+
+export const VEGAN_SCOPE_CHOICES = {
+  Food: 'food',
+  'Clothing and materials': 'clothing',
+  'Cosmetics and products tested on animals': 'cosmetics',
+  'Entertainment that uses animals': 'entertainment',
+} as const
+
+export const IMPACT_PATH_CHOICES = {
+  'Through my work': 'work',
+  'Through my giving': 'giving',
+  'Through my time': 'time',
+  "I'm preparing to": 'preparing',
+} as const satisfies Record<string, ImpactPath>
+
+export const IMPACT_GIVING_CHOICES = {
+  'Less than 5% of my income': 'under_5',
+  '5 to 10%': '5_to_10',
+  'More than 10%': 'over_10',
+} as const
+
+/** The earliest year the "since" fields accept. */
+export const MIN_SINCE_YEAR = 1930
+
+export const isSinceYear = (year: number, now = new Date()) =>
+  Number.isInteger(year) && year >= MIN_SINCE_YEAR && year <= now.getFullYear()
+
+/** "Vegan for 6 years": whole years since `since`, or undefined when it is unset or in the future. */
+export const yearsSince = (since: number | null | undefined, now = new Date()) => {
+  if (!since) return undefined
+  const years = now.getFullYear() - since
+  return years >= 0 ? years : undefined
+}
+
+/** A member's own membership of one space, as their settings and the admin page read it. */
+export type SpaceMembership = {
+  space: SpaceSlug
+  source: SpaceSource
+  joinedAt: string
+  paths: ImpactPath[]
+  verifiedPaths: ImpactPath[]
+  verifiedAt: string | null
+}
+
+/** One membership row as the admin page reads it, removed ones included. */
+export type SpaceMemberAdmin = SpaceMembership & {
+  userId: string
+  name: string
+  username: string
+  avatarUrl?: string
+  diet: string[] | null
+  verifiedVia: 'request' | 'manual' | null
+  verificationNote: string | null
+  /** Set when a moderator removed the member; they are not in the space until then. */
+  removedUntil: string | null
+}
+
+/**
+ * A space as shown on someone's profile or card: the label, the paths and the badge. `verified` is
+ * always sent with the profile page, and on a card only inside the space (docs/spaces.md §5.2); the
+ * server decides, so a consumer just renders what it gets.
+ */
+export type ProfileSpace = {
+  space: SpaceSlug
+  /** The member's picked paths together with the verified ones. Empty for the Vegan space. */
+  paths: ImpactPath[]
+  verified: boolean
+}
+
+/** Where a member stands with one space, for `/spaces`, settings and the navigation. */
+export type SpaceStatus = {
+  space: SpaceSlug
+  /** Active members. Left out when below `MIN_SPACE_COUNT_SHOWN`. */
+  memberCount?: number
+  /** Present when the caller is signed in and in the space. */
+  membership?: SpaceMembership
+  /** Signed in, not in the space, and meets its rule. */
+  canJoin: boolean
+  /** Set when a moderator removed the caller: they can join again after this date. */
+  removedUntil?: string
+  /** Whether the caller has a verification request waiting for a decision. */
+  verificationPending?: boolean
+  /**
+   * Members of the space who chose "only my spaces" and whom the caller therefore cannot find from
+   * outside. Sent only to a signed-in caller who can join, and only above `MIN_SPACE_ONLY_COUNT_SHOWN`.
+   */
+  spaceOnlyCount?: number
+}
+
+/**
+ * The rule of docs/spaces.md §6, in one place: A can find and write to B when they share a space, or
+ * when both are open. It is symmetric, so "can A reach B" and "can B reach A" are one question.
+ *
+ * A member is open unless they chose "only my spaces" *and* are in a space: the setting means nothing
+ * once the last space is left, so someone in no space is always open.
+ */
+export const canReach = (
+  a: {spaces: readonly string[]; discoverableOutsideSpaces: boolean},
+  b: {spaces: readonly string[]; discoverableOutsideSpaces: boolean},
+) => {
+  if (a.spaces.some((space) => b.spaces.includes(space))) return true
+  const isOpen = (m: typeof a) => m.discoverableOutsideSpaces || m.spaces.length === 0
+  return isOpen(a) && isOpen(b)
+}

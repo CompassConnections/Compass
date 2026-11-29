@@ -1,4 +1,5 @@
 import {getConnectionInterests} from 'api/get-connection-interests'
+import {assertCanReach} from 'api/helpers/blocks'
 import {APIErrors, APIHandler, assertCanWrite} from 'api/helpers/endpoint'
 import {addUsersToPrivateMessageChannel} from 'api/helpers/private-messages'
 import {isStaff, ownProfileGateIssues} from 'api/helpers/profile-gate'
@@ -94,6 +95,14 @@ export const createPrivateUserMessageChannel: APIHandler<
       status: 'success',
       channelId: Number(currentChannel.channel_id),
     }
+
+  // Spaces: a new conversation cannot be opened across the line of docs/spaces.md §6. Placed after
+  // the early return above on purpose, so a thread that already exists survives one of its members
+  // going space-only.
+  await assertCanReach(
+    creatorId,
+    userIds.filter((id) => id !== creatorId),
+  )
 
   // Admins and mods are exempt: they legitimately reach out to many members (support, moderation,
   // onboarding), and auto-banning the people who handle the review queue would be self-defeating.

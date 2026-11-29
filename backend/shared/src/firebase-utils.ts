@@ -34,6 +34,15 @@ export function getBucket() {
 export type Bucket = ReturnType<InstanceType<typeof Storage>['bucket']>
 
 /**
+ * The private bucket: files only their owner (through the storage rules) and the API (through the
+ * Admin SDK) can read. Nothing in it has a public URL; a moderator reads a file through a signed URL
+ * that expires.
+ */
+export function getPrivateBucket() {
+  return getStorage().bucket(ENV_CONFIG.firebaseConfig.privateBucket)
+}
+
+/**
  * Removes every object the account owns from the public bucket.
  *
  * Two prefixes, because uploads moved. Members' own uploads now land under `user-images/<uid>/`
@@ -63,6 +72,16 @@ export async function deleteUserFiles(username: string, userId: string) {
   const files = fileLists.flat()
 
   await bucket.file(`user-images/${userId}.png`).delete({ignoreNotFound: true})
+
+  // The private bucket too: what a member uploaded as evidence for a verification request
+  // (docs/spaces.md §5.2) is theirs, and goes with the account. Best-effort, so a project without the
+  // private bucket (the emulator) still deletes the rest.
+  try {
+    const [privateFiles] = await getPrivateBucket().getFiles({prefix: `private-images/${userId}/`})
+    await Promise.all(privateFiles.map((file) => file.delete({ignoreNotFound: true})))
+  } catch (error) {
+    debug(`Could not sweep the private bucket for user ${userId}`, error)
+  }
 
   if (files.length === 0) {
     debug(`No files found in bucket for user ${username}`)

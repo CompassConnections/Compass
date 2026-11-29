@@ -82,6 +82,14 @@ import {
 } from 'common/referrals'
 import {REVIEW_MOMENTS, ReviewTrigger} from 'common/reviews/prompt'
 import {SHARE_MOMENTS, SHARE_PLATFORMS, ShareTrigger} from 'common/share/prompt'
+import {MAX_VERIFICATION_FILES, type SpaceVerificationRequestAdmin} from 'common/space-verification'
+import {
+  IMPACT_PATHS,
+  SPACE_SLUGS,
+  type SpaceMemberAdmin,
+  type SpaceMembership,
+  type SpaceStatus,
+} from 'common/spaces'
 import {CountryCount, RepoStats, Stats} from 'common/stats' // mqp: very unscientific, just balancing our willingness to accept load
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {Row} from 'common/supabase/utils'
@@ -418,6 +426,28 @@ export const API = (_apiTypeCheck = {
         username: z.string().min(1),
         name: z.string().min(1),
         profile: profileSchema,
+        // Sign-up from a space's landing page (docs/spaces.md §7): the member is registered in the
+        // space in the same transaction as the profile. `openToAll` is their answer to "are you also
+        // open to meeting people outside this space?" and sets who can find them.
+        space: z
+          .object({
+            slug: z.enum(SPACE_SLUGS),
+            paths: z.array(z.enum(IMPACT_PATHS)).optional(),
+            openToAll: zBoolean.optional(),
+          })
+          .optional(),
+        // Spaces the visitor chose to join from a prompt in the ordinary sign-up form (ticking vegan,
+        // picking causes; docs/spaces.md §7.2), joined in the same transaction. Unlike `space` they
+        // ask nothing about who can find the member, which stays everyone.
+        alsoJoin: z
+          .array(
+            z.object({
+              slug: z.enum(SPACE_SLUGS),
+              paths: z.array(z.enum(IMPACT_PATHS)).optional(),
+            }),
+          )
+          .max(SPACE_SLUGS.length)
+          .optional(),
         interests: arraybeSchema.optional(),
         causes: arraybeSchema.optional(),
         work: arraybeSchema.optional(),
@@ -525,11 +555,198 @@ export const API = (_apiTypeCheck = {
     rateLimited: true,
     // The referrer is set once, at signup. Being editable afterwards would let a member credit
     // themselves or anyone else in the referral stats.
-    props: profileSchema.omit({referred_by_username: true}).partial(),
+    props: profileSchema
+      .omit({referred_by_username: true})
+      .partial()
+      .extend({
+        // What should happen when this save takes a space-only member out of their last space, by
+        // unticking vegan (docs/spaces.md §4). Without it such a save is refused with
+        // `SPACE_EXIT_CHOICE_REQUIRED`, so the change is never silent.
+        space_exit: z.enum(['open', 'pause']).optional(),
+        // Join the Vegan space with this save: the member ticked vegan and said yes to the space
+        // offered under the diet field, before the tick was saved (docs/spaces.md §7.2). The rule is
+        // checked against the profile as this save leaves it; a save that does not meet it joins
+        // nothing and is not refused.
+        space_join: z.literal('vegan').optional(),
+      }),
     returns: {} as ProfileRow,
     summary:
       'Update profile fields for the authenticated user. `interests`, `causes` and `work` (option ids or new names) are written in the same transaction, so a form save is one request and one compatibility recompute.',
     tag: 'Profiles',
+  },
+  // Spaces (docs/spaces.md). The spaces themselves are defined in `common/spaces`; these endpoints
+  // are about one member's place in them.
+  'get-spaces': {
+    method: 'GET',
+    authed: false,
+    rateLimited: true,
+    props: z.object({}).strict(),
+    returns: {} as {
+      spaces: SpaceStatus[]
+      /** The caller's "who can find me" setting. Absent when signed out. */
+      discoverableOutsideSpaces?: boolean
+    },
+    summary:
+      'Each space with its member count (where large enough to show) and, for a signed-in caller, where they stand with it: member, able to join, or not.',
+    tag: 'Spaces',
+  },
+  'join-space': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        space: z.enum(SPACE_SLUGS),
+        // Impact: the paths the member picks when confirming the statement. At least one.
+        paths: z.array(z.enum(IMPACT_PATHS)).max(IMPACT_PATHS.length).optional(),
+        // `invited` when the member accepted a prompt, `self` from settings or /spaces.
+        source: z.enum(['invited', 'self']).optional().default('self'),
+      })
+      .strict(),
+    returns: {} as {membership: SpaceMembership},
+    summary:
+      'Join a space the caller meets the rule of. Never changes who can find them. Refused for 3 months after a moderator removed them.',
+    tag: 'Spaces',
+  },
+  'leave-space': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        space: z.enum(SPACE_SLUGS),
+        // Required when the caller is space-only and this is their last space: be shown to everyone
+        // on Compass, or pause the profile. Without it such a call is refused with
+        // `SPACE_EXIT_CHOICE_REQUIRED` and nothing changes.
+        exit: z.enum(['open', 'pause']).optional(),
+      })
+      .strict(),
+    returns: {} as {status: 'success'},
+    summary: 'Leave a space, with immediate effect.',
+    tag: 'Spaces',
+  },
+  'update-space-paths': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        space: z.enum(SPACE_SLUGS),
+        paths: z.array(z.enum(IMPACT_PATHS)).min(1).max(IMPACT_PATHS.length),
+      })
+      .strict(),
+    returns: {} as {membership: SpaceMembership},
+    summary: 'Change the paths a member of the Impact space shows on their card.',
+    tag: 'Spaces',
+  },
+  'propose-space': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        whoFor: z.string().trim().min(3).max(300),
+        why: z.string().trim().min(10).max(2000),
+      })
+      .strict(),
+    returns: {} as {status: 'success'},
+    summary: 'Propose a new space from the /spaces page. Read by a person.',
+    tag: 'Spaces',
+  },
+  'get-space-members-admin': {
+    method: 'GET',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        space: z.enum(SPACE_SLUGS).optional(),
+        // One member's rows, for the admin tools on a profile.
+        userId: z.string().optional(),
+      })
+      .strict(),
+    returns: {} as {members: SpaceMemberAdmin[]},
+    summary: 'Members of the spaces with source, dates and verification. Admins only.',
+    tag: 'Spaces',
+  },
+  'set-space-member-admin': {
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        userId: z.string(),
+        space: z.enum(SPACE_SLUGS),
+        // `add` puts the member in the space (source `moved`) or updates their paths. `remove` takes
+        // them out and blocks rejoining for 3 months, as an upheld report does. `delete` takes them
+        // out with no block, to undo a mistake.
+        action: z.enum(['add', 'remove', 'delete']),
+        paths: z.array(z.enum(IMPACT_PATHS)).optional(),
+        // Verifying without a request (docs/spaces.md §5.2): the paths the moderator confirms. An
+        // empty array removes the verification; leaving it out changes nothing.
+        verifiedPaths: z.array(z.enum(IMPACT_PATHS)).optional(),
+        note: z.string().max(1000).optional(),
+        // Off for a correction that should not send the notice and email again.
+        notify: zBoolean.optional().default(true),
+      })
+      .strict(),
+    returns: {} as {status: 'success'},
+    summary:
+      'Add a member to a space by hand, verify them, or remove them. Admins only. Adding never changes who can find the member.',
+    tag: 'Spaces',
+  },
+  'request-space-verification': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        space: z.enum(SPACE_SLUGS),
+        // The path the evidence shows.
+        path: z.enum(IMPACT_PATHS),
+        evidenceUrl: z.string().trim().max(2000).optional(),
+        // Paths in the private bucket, under the caller's own `private-images/<uid>/verification/`.
+        evidenceFiles: z.array(z.string().max(500)).max(MAX_VERIFICATION_FILES).optional(),
+        // Free text: receipts do not show income, so the 10% is checked against what is stated.
+        statedIncome: z.string().trim().max(200).optional(),
+        note: z.string().trim().max(1000).optional(),
+      })
+      .strict(),
+    returns: {} as {status: 'success'},
+    summary:
+      'Ask for the Verified badge of a space, with one private piece of evidence (a link or uploaded files). Replaces a request still waiting.',
+    tag: 'Spaces',
+  },
+  'get-space-verification-requests': {
+    method: 'GET',
+    authed: true,
+    rateLimited: false,
+    props: z.object({}).strict(),
+    returns: {} as {
+      requests: SpaceVerificationRequestAdmin[]
+      count: number
+      /** How long the oldest request has waited, in days. Null when the queue is empty. */
+      oldestAgeDays: number | null
+    },
+    summary:
+      'Verification requests waiting for a decision, oldest first, with signed links to the evidence files. Admins only.',
+    tag: 'Spaces',
+  },
+  'decide-space-verification': {
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        requestId: z.coerce.number().int(),
+        approve: z.boolean(),
+        // Told to the member. Required to decline.
+        reason: z.string().trim().max(1000).optional(),
+      })
+      .strict(),
+    returns: {} as {status: 'success'},
+    summary:
+      'Approve or decline a verification request. Admins only. Either way the evidence is deleted and the member is told.',
+    tag: 'Spaces',
   },
   'get-profile-access': {
     method: 'GET',
@@ -1089,6 +1306,9 @@ export const API = (_apiTypeCheck = {
         raised_in_lon: z.coerce.number().optional(),
         raised_in_radius: z.coerce.number().optional(),
         compatibleWithUserId: z.string().optional(),
+        // One space's directory (docs/spaces.md §8). The caller must be in the space.
+        space: z.enum(SPACE_SLUGS).optional(),
+        verified_only: zBoolean.optional(),
         skipId: z.string().optional(),
         locale: z.string().optional(),
         orderBy: z
@@ -2238,6 +2458,8 @@ export const API = (_apiTypeCheck = {
     props: z
       .object({
         limit: z.coerce.number().int().min(1).max(HOME_SPOTLIGHT_LIMIT).optional(),
+        // Only members of this space, for its landing page (docs/spaces.md §9).
+        space: z.enum(SPACE_SLUGS).optional(),
       })
       .strict(),
     returns: {} as {spotlights: PublicSpotlight[]},

@@ -1623,7 +1623,9 @@ export type Database = {
           country: string | null
           created_time: string
           diet: string[] | null
+          diet_details: string | null
           disabled: boolean
+          discoverable_outside_spaces: boolean
           donor_badge_hidden: boolean
           drinks_per_month: number | null
           education_level: string | null
@@ -1639,6 +1641,9 @@ export type Database = {
           height_in_inches: number | null
           id: number
           image_descriptions: Json | null
+          impact_details: string | null
+          impact_giving: string | null
+          impact_since: number | null
           is_smoker: boolean | null
           keywords: string[] | null
           languages: string[] | null
@@ -1683,6 +1688,10 @@ export type Database = {
           spotlight_consent: boolean
           university: string | null
           user_id: string
+          vegan_activism: string | null
+          vegan_reasons: string[] | null
+          vegan_scope: string[] | null
+          vegan_since: number | null
           visibility: Database['public']['Enums']['profile_visibility']
           wants_kids_strength: number | null
         }
@@ -1713,7 +1722,9 @@ export type Database = {
           country?: string | null
           created_time?: string
           diet?: string[] | null
+          diet_details?: string | null
           disabled?: boolean
+          discoverable_outside_spaces?: boolean
           donor_badge_hidden?: boolean
           drinks_per_month?: number | null
           education_level?: string | null
@@ -1729,6 +1740,9 @@ export type Database = {
           height_in_inches?: number | null
           id?: never
           image_descriptions?: Json | null
+          impact_details?: string | null
+          impact_giving?: string | null
+          impact_since?: number | null
           is_smoker?: boolean | null
           keywords?: string[] | null
           languages?: string[] | null
@@ -1773,6 +1787,10 @@ export type Database = {
           spotlight_consent?: boolean
           university?: string | null
           user_id: string
+          vegan_activism?: string | null
+          vegan_reasons?: string[] | null
+          vegan_scope?: string[] | null
+          vegan_since?: number | null
           visibility?: Database['public']['Enums']['profile_visibility']
           wants_kids_strength?: number | null
         }
@@ -1803,7 +1821,9 @@ export type Database = {
           country?: string | null
           created_time?: string
           diet?: string[] | null
+          diet_details?: string | null
           disabled?: boolean
+          discoverable_outside_spaces?: boolean
           donor_badge_hidden?: boolean
           drinks_per_month?: number | null
           education_level?: string | null
@@ -1819,6 +1839,9 @@ export type Database = {
           height_in_inches?: number | null
           id?: never
           image_descriptions?: Json | null
+          impact_details?: string | null
+          impact_giving?: string | null
+          impact_since?: number | null
           is_smoker?: boolean | null
           keywords?: string[] | null
           languages?: string[] | null
@@ -1863,6 +1886,10 @@ export type Database = {
           spotlight_consent?: boolean
           university?: string | null
           user_id?: string
+          vegan_activism?: string | null
+          vegan_reasons?: string[] | null
+          vegan_scope?: string[] | null
+          vegan_since?: number | null
           visibility?: Database['public']['Enums']['profile_visibility']
           wants_kids_strength?: number | null
         }
@@ -2103,6 +2130,164 @@ export type Database = {
           },
         ]
       }
+      space_members: {
+        Row: {
+          id: number
+          joined_at: string
+          onboarding_open_to_all: boolean | null
+          paths: string[]
+          removed_until: string | null
+          source: string
+          space: string
+          user_id: string
+          verification_note: string | null
+          verified_at: string | null
+          verified_by: string | null
+          verified_paths: string[]
+          verified_via: string | null
+        }
+        Insert: {
+          id?: never
+          joined_at?: string
+          onboarding_open_to_all?: boolean | null
+          paths?: string[]
+          removed_until?: string | null
+          source: string
+          space: string
+          user_id: string
+          verification_note?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+          verified_paths?: string[]
+          verified_via?: string | null
+        }
+        Update: {
+          id?: never
+          joined_at?: string
+          onboarding_open_to_all?: boolean | null
+          paths?: string[]
+          removed_until?: string | null
+          source?: string
+          space?: string
+          user_id?: string
+          verification_note?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+          verified_paths?: string[]
+          verified_via?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'space_members_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'space_members_verified_by_fkey'
+            columns: ['verified_by']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      space_proposals: {
+        Row: {
+          created_time: string
+          id: number
+          user_id: string | null
+          who_for: string
+          why: string
+        }
+        Insert: {
+          created_time?: string
+          id?: never
+          user_id?: string | null
+          who_for: string
+          why: string
+        }
+        Update: {
+          created_time?: string
+          id?: never
+          user_id?: string | null
+          who_for?: string
+          why?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'space_proposals_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      space_verification_requests: {
+        Row: {
+          created_time: string
+          decided_at: string | null
+          decided_by: string | null
+          evidence_files: string[]
+          evidence_url: string | null
+          id: number
+          note: string | null
+          path: string
+          reason: string | null
+          space: string
+          stated_income: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_time?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          evidence_files?: string[]
+          evidence_url?: string | null
+          id?: never
+          note?: string | null
+          path: string
+          reason?: string | null
+          space: string
+          stated_income?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_time?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          evidence_files?: string[]
+          evidence_url?: string | null
+          id?: never
+          note?: string | null
+          path?: string
+          reason?: string | null
+          space?: string
+          stated_income?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'space_verification_requests_decided_by_fkey'
+            columns: ['decided_by']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'space_verification_requests_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       testimonials: {
         Row: {
           author_avatar_url: string | null
@@ -2113,6 +2298,7 @@ export type Database = {
           created_time: string
           featured_rank: number | null
           headline: string | null
+          home_excerpt: string | null
           id: number
           moderated_time: string | null
           moderator_id: string | null
@@ -2132,6 +2318,7 @@ export type Database = {
           created_time?: string
           featured_rank?: number | null
           headline?: string | null
+          home_excerpt?: string | null
           id?: never
           moderated_time?: string | null
           moderator_id?: string | null
@@ -2151,6 +2338,7 @@ export type Database = {
           created_time?: string
           featured_rank?: number | null
           headline?: string | null
+          home_excerpt?: string | null
           id?: never
           moderated_time?: string | null
           moderator_id?: string | null

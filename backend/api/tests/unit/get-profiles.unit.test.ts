@@ -1,3 +1,14 @@
+// Spaces (docs/spaces.md) are covered against real Postgres in tests/integration/spaces.integration.test.ts.
+// Plain functions, not `jest.fn`, so the suite's mock reset leaves them alone. Nobody is in a space, so who finds and writes to whom is as it was before spaces existed.
+jest.mock('shared/spaces', () => ({
+  canReachUsers: async () => true,
+  getProfileSpaces: async () => ({}),
+  getSpaceMemberships: async () => [],
+  findableBySql: () => 'true',
+  inSpaceSql: () => 'true',
+  openToEveryoneSql: () => 'true',
+  removeSpaceMember: async () => true,
+}))
 import * as profilesModule from 'api/get-profiles'
 import {MIN_BIO_LENGTH} from 'common/constants'
 import {Profile} from 'common/profiles/profile'
@@ -533,6 +544,27 @@ describe('loadProfiles', () => {
       expect(query).not.toContain('array_length(profile_work.work, 1)')
       expect(query).toContain('FROM profile_work')
       expect(query).toContain(`bio_length >= ${MIN_BIO_LENGTH}`)
+    })
+
+    // The rule for "a profile a member would come across" is one function, so the search and the
+    // average number of words per profile (stats) count the same profiles.
+    it('lists by default the profiles with a bio or a headline shown to members, and says so in one place', async () => {
+      ;(mockPg.map as jest.Mock).mockResolvedValue([])
+      ;(mockPg.one as jest.Mock).mockResolvedValue(0)
+
+      await profilesModule.loadProfiles({projection: 'card'})
+
+      const [query] = mockPg.map.mock.calls[0]
+      expect(query).toContain(profilesModule.shownInSearchSql())
+      expect(profilesModule.shownInSearchSql()).toBe(
+        `(bio_length >= ${MIN_BIO_LENGTH} AND coalesce(profiles.field_visibility ->> 'bio', 'member') in ('public', 'member')) OR (headline IS NOT NULL AND coalesce(profiles.field_visibility ->> 'headline', 'member') in ('public', 'member'))`,
+      )
+    })
+
+    it('writes the same rule over an aliased profiles table', () => {
+      expect(profilesModule.shownInSearchSql('p')).toBe(
+        `(p.bio_length >= ${MIN_BIO_LENGTH} AND coalesce(p.field_visibility ->> 'bio', 'member') in ('public', 'member')) OR (p.headline IS NOT NULL AND coalesce(p.field_visibility ->> 'headline', 'member') in ('public', 'member'))`,
+      )
     })
 
     it('keeps the work join for the full projection', async () => {

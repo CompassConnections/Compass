@@ -9,6 +9,7 @@ import {
 import {normalizeCountry} from 'common/geodb'
 import {effectiveAudience, type ProfileFieldKey} from 'common/profiles/visibility'
 import {compact} from 'lodash'
+import {openToEveryoneSql} from 'shared/spaces'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 
 type FeedQueryRow = {
@@ -66,6 +67,9 @@ export const getProfileFeed: APIHandler<'get-profile-feed'> = async ({country, l
      where (${FEED_FIELDS.map(publicSql).join(' or ')})
        and profiles.disabled != true
        and profiles.looking_for_matches = true
+       -- A list of members, with no viewer: someone who is only findable inside their spaces is not
+       -- in it, even with a public profile, which stays readable by its link (docs/spaces.md §6).
+       and ${openToEveryoneSql()}
        and not users.is_banned_from_posting
        and (users.data ->> 'userDeleted' is null or users.data ->> 'userDeleted' != 'true')
        -- Filtering by country reads the location, so it only matches where the location is public.

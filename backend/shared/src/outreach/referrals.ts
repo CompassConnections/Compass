@@ -13,6 +13,7 @@ import {
 import {getNotificationDestinationsForUser} from 'common/user-notification-preferences'
 import {sendMobileNotifications} from 'shared/mobile'
 import {log} from 'shared/monitoring/log'
+import {openToEveryoneSql} from 'shared/spaces'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 import {insertNotificationToSupabase} from 'shared/supabase/notifications'
 import {getPrivateUser} from 'shared/utils'
@@ -350,7 +351,10 @@ export const getReferralLeaderboard = async (
                               join users u on u.id = c.user_id
                               left join profiles rp on rp.user_id = u.id
                      where not u.is_banned_from_posting
-                       and coalesce(rp.disabled, false) = false)
+                       and coalesce(rp.disabled, false) = false
+                       -- A public board: a member who is only findable inside their spaces is not
+                       -- on it for anyone but themselves (docs/spaces.md §6).
+                       and (rp.user_id is null or u.id = $1 or ${openToEveryoneSql('rp')}))
      select user_id              as "userId",
             name,
             username,

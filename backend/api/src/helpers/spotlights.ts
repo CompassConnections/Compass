@@ -1,5 +1,6 @@
 import {type JSONContent} from '@tiptap/core'
 import {AdminSpotlight, PublicSpotlight, SpotlightStatus} from 'common/profiles/spotlights'
+import {isSpaceSlug} from 'common/spaces'
 
 /** The columns as they come back from `profile_spotlights`. */
 export type SpotlightQueryRow = {
@@ -21,6 +22,8 @@ export type SpotlightQueryRow = {
   captured_time: string
   created_time: string
   updated_time: string
+  /** Only on the public read, which joins `space_members`; absent elsewhere, read as none. */
+  spaces?: string[] | null
 }
 
 /** The same row joined to `profiles`, for the admin view where current consent matters. */
@@ -59,6 +62,7 @@ export const toPublicSpotlight = (row: SpotlightQueryRow): PublicSpotlight => ({
   quoteContext: row.quote_context,
   tags: row.tags ?? [],
   capturedTime: new Date(row.captured_time).toISOString(),
+  spaces: (row.spaces ?? []).filter(isSpaceSlug),
 })
 
 export const toAdminSpotlight = (row: SpotlightAdminQueryRow): AdminSpotlight => ({

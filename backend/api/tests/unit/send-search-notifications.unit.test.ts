@@ -281,6 +281,86 @@ describe('sendSearchNotifications', () => {
     expect(notificationModules.insertNotificationToSupabase).not.toBeCalled()
   })
 
+  /** A `space_members` row, as `getProfileSpaces` reads it. */
+  const membership = (space: string) => ({
+    user_id: CREATOR_ID,
+    space,
+    source: 'self',
+    joined_at: new Date(),
+    paths: [],
+    verified_paths: [],
+    verified_at: null,
+    removed_until: null,
+  })
+
+  it('drops the space scope of a search whose creator is not in that space', async () => {
+    const scoped = {
+      ...search(1),
+      search_filters: {genders: ['female'], space: 'impact', verified_only: true},
+    }
+    mockQueries([scoped])
+    mockPg.manyOrNone.mockResolvedValueOnce([]) // the creator is in no space
+    ;(profileModules.loadProfiles as jest.Mock)
+      .mockResolvedValueOnce({profiles: [profile('woman-1')]})
+      .mockResolvedValueOnce({profiles: []})
+
+    await searchNotificationModules.sendSearchNotifications()
+
+    expect(mockPg.manyOrNone).toHaveBeenNthCalledWith(
+      4,
+      expect.stringContaining('from space_members'),
+      {userIds: [CREATOR_ID]},
+    )
+    for (const [props] of (profileModules.loadProfiles as jest.Mock).mock.calls) {
+      expect(props).toMatchObject({genders: ['female']})
+      expect(props).not.toHaveProperty('space')
+      expect(props).not.toHaveProperty('verified_only')
+    }
+    // The email describes the search that was run, not the one that was stored.
+    const [, , matches] = (helperModules.sendSearchAlertsEmail as jest.Mock).mock.calls[0]
+    expect(matches[0].description.filters).toEqual({genders: ['female']})
+  })
+
+  it('skips a space-only search outright once its scope is dropped, rather than alerting on everyone', async () => {
+    mockQueries([{...search(1), search_filters: {space: 'impact', verified_only: true}}])
+    mockPg.manyOrNone.mockResolvedValueOnce([])
+
+    const result = await searchNotificationModules.sendSearchNotifications()
+
+    expect(profileModules.loadProfiles).not.toBeCalled()
+    expect(helperModules.sendSearchAlertsEmail).not.toBeCalled()
+    expect(result).toEqual({status: 'success', notified: 0, failed: 0})
+  })
+
+  it('keeps the space scope for a creator who is in that space', async () => {
+    mockQueries([{...search(1), search_filters: {space: 'impact', verified_only: true}}])
+    mockPg.manyOrNone.mockResolvedValueOnce([membership('impact')])
+    ;(profileModules.loadProfiles as jest.Mock)
+      .mockResolvedValueOnce({profiles: []})
+      .mockResolvedValueOnce({profiles: []})
+
+    await searchNotificationModules.sendSearchNotifications()
+
+    const [props] = (profileModules.loadProfiles as jest.Mock).mock.calls[0]
+    expect(props).toMatchObject({space: 'impact', verified_only: true})
+  })
+
+  it("drops someone else's compatibility scores from a stored search", async () => {
+    mockQueries([
+      {...search(1), search_filters: {genders: ['female'], compatibleWithUserId: 'someone-else'}},
+    ])
+    ;(profileModules.loadProfiles as jest.Mock)
+      .mockResolvedValueOnce({profiles: []})
+      .mockResolvedValueOnce({profiles: []})
+
+    await searchNotificationModules.sendSearchNotifications()
+
+    const [props] = (profileModules.loadProfiles as jest.Mock).mock.calls[0]
+    expect(props).not.toHaveProperty('compatibleWithUserId')
+    // No search is scoped to a space, so no membership is looked up.
+    expect(mockPg.manyOrNone).toBeCalledTimes(3)
+  })
+
   it('does not fail the run when the push fails, so the email is never re-sent', async () => {
     mockQueries([search(1)])
     ;(profileModules.loadProfiles as jest.Mock)

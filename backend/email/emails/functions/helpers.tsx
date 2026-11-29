@@ -5,6 +5,7 @@ import {debug} from 'common/logger'
 import {milesToKm} from 'common/measurement-utils'
 import {LocalDensity, OUTREACH_RADIUS_KM} from 'common/outreach/outreach'
 import {MatchesType} from 'common/profiles/bookmarked_searches'
+import {type ImpactPath, type SpaceSlug} from 'common/spaces'
 import {PrivateUser, User} from 'common/user'
 import {
   getNotificationDestinationsForUser,
@@ -13,6 +14,7 @@ import {
 import EmptyRoomEmail from 'email/empty-room'
 import NewSearchAlertsEmail from 'email/new-search-alerts'
 import ShareCompassEmail, {hasNearbyCount, NEARBY_RADIUS_MILES} from 'email/share-compass'
+import SpaceAddedEmail from 'email/space-added'
 import UnfinishedSignupEmail from 'email/unfinished-signup'
 import WelcomeEmail from 'email/welcome'
 import * as admin from 'firebase-admin'
@@ -122,7 +124,12 @@ export const sendNewMessageEmail = async (
   })
 }
 
-export const sendWelcomeEmail = async (toUser: User, privateUser: PrivateUser) => {
+export const sendWelcomeEmail = async (
+  toUser: User,
+  privateUser: PrivateUser,
+  /** `mentionSpaces: false` for a member who joined a space while signing up: they know. */
+  opts: {mentionSpaces?: boolean} = {},
+) => {
   if (!privateUser.email) return
   // Google and Apple sign-ins arrive with the address already verified by the provider, so asking
   // those members to "confirm your email" sends them to click a link that does nothing. Only a
@@ -151,6 +158,42 @@ export const sendWelcomeEmail = async (toUser: User, privateUser: PrivateUser) =
         unsubscribeUrl={UNSUBSCRIBE_URL}
         email={privateUser.email}
         verificationLink={verificationLink}
+        locale={locale}
+        mentionSpaces={opts.mentionSpaces}
+      />,
+    ),
+  })
+}
+
+/**
+ * Tells a member a moderator placed them in a space (docs/spaces.md §10): one email, from Martin,
+ * since he is the one who added them and the one a reply should reach.
+ */
+export const sendSpaceAddedEmail = async (
+  toUser: User,
+  privateUser: PrivateUser,
+  space: SpaceSlug,
+  paths: ImpactPath[],
+) => {
+  if (!privateUser.email) return
+  const locale = privateUser?.locale
+  const t = createT(locale)
+  const subject =
+    space === 'vegan'
+      ? t('email.space_added.vegan.subject', "You're in the new Vegan space on Compass")
+      : t('email.space_added.impact.subject', "You're in the new Impact space on Compass")
+
+  return await sendEmail({
+    from: 'Martin from Compass <martin@compassmeet.com>',
+    subject,
+    to: privateUser.email,
+    html: await render(
+      <SpaceAddedEmail
+        toUser={toUser}
+        space={space}
+        paths={paths}
+        unsubscribeUrl={UNSUBSCRIBE_URL}
+        email={privateUser.email}
         locale={locale}
       />,
     ),

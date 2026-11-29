@@ -1,3 +1,14 @@
+// Spaces (docs/spaces.md) are covered against real Postgres in tests/integration/spaces.integration.test.ts.
+// Plain functions, not `jest.fn`, so the suite's mock reset leaves them alone. Nobody is in a space, so who finds and writes to whom is as it was before spaces existed.
+jest.mock('shared/spaces', () => ({
+  canReachUsers: async () => true,
+  getProfileSpaces: async () => ({}),
+  getSpaceMemberships: async () => [],
+  findableBySql: () => 'true',
+  inSpaceSql: () => 'true',
+  openToEveryoneSql: () => 'true',
+  removeSpaceMember: async () => true,
+}))
 jest.mock('shared/supabase/init')
 jest.mock('shared/supabase/utils')
 jest.mock('common/util/try-catch')

@@ -1,4 +1,5 @@
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
+import {MIN_BIO_CHARS_TO_MESSAGE} from 'common/moderation/first-message'
 import {type User} from 'common/user'
 import {
   EmailShell,
@@ -21,6 +22,8 @@ interface WelcomeEmailProps {
   /** Absent when the address is already verified (Google, Apple): the confirm step is then left out. */
   verificationLink?: string
   locale?: string
+  /** False for a member who joined a space while signing up: the sentence would tell them nothing. */
+  mentionSpaces?: boolean
 }
 
 export const WelcomeEmail = ({
@@ -29,6 +32,7 @@ export const WelcomeEmail = ({
   email,
   verificationLink,
   locale,
+  mentionSpaces = true,
 }: WelcomeEmailProps) => {
   const name = toUser.name.split(' ')[0]
   const t = createT(locale)
@@ -61,7 +65,7 @@ export const WelcomeEmail = ({
             first and the page that convinced them read as one product. */}
         {t(
           'email.welcome.intro.v2',
-          'Compass is a free, public directory for finding your people, such as a life partner or friends. Profiles are written by hand and searchable by shared values. No swiping. No ads. It’s built by volunteers like me and funded by donations.',
+          'Compass is a free directory to find you a life partner and close friends. Profiles are written by hand and searchable by shared values. No swiping. No ads. It’s built by volunteers like me and funded by donations.',
         )}
       </LetterParagraph>
 
@@ -121,6 +125,44 @@ export const WelcomeEmail = ({
       {/*    'Your presence and participation are what make Compass possible. Thank you for helping us build an internet space that prioritizes depth, trust, and community over monetization.',*/}
       {/*  )}*/}
       {/*</Text>*/}
+
+      {/* What to do once the account exists. The profile is the first thing a new member can do, and
+          the bio length is the one rule they will meet first: their first message is refused until
+          the bio is long enough. Told here, with the same constant the API enforces, it is a step
+          they expected rather than a wall they hit. Search comes next, since nobody is pushed at
+          them. Plain text, no link: "Confirm my email" stays the only button (see below). */}
+      <LetterParagraph>
+        {t(
+          'email.welcome.profile_tip',
+          "Your profile doesn't have to be right today. Start with what you want and what you won't compromise on, then rewrite it as you learn what you're looking for. You can also get inspiration from other profiles. You need about {minChars} sentences in your bio before you can write to anyone.",
+          {minChars: Math.round(MIN_BIO_CHARS_TO_MESSAGE / 100)},
+        )}
+      </LetterParagraph>
+
+      <LetterParagraph>
+        {t(
+          'email.welcome.search_tip',
+          "Then search. Look for people by what matters to you. If no one fits yet, save the search and we'll email you when someone does.",
+        )}
+      </LetterParagraph>
+
+      {/* The spaces, in one sentence (2026-11-29). A member who signed up from the general home page
+          and never opened their profile form again had no way to learn they exist, and the members
+          of a space who chose to be found only there cannot be found by them. A text link, not a
+          button: "Confirm my email" stays the only button. Left out for a member who joined a
+          space while signing up. */}
+      {mentionSpaces && (
+        <LetterParagraph>
+          {t(
+            'email.welcome.spaces',
+            'We also have two exclusive spaces, one for vegans and one for people who dedicate their life to doing good. If you fit one of them, join it! Some of its members can be found only there: ',
+          )}
+          <TextLink href={`${DEPLOYED_WEB_URL}/spaces`}>
+            {t('email.welcome.spaces_link', 'see the spaces')}
+          </TextLink>
+          .
+        </LetterParagraph>
+      )}
 
       {/* The one ask this email makes, and deliberately not a share ask: on day zero the reader has
           had no experience of Compass yet, so asking them to recommend it costs credibility and

@@ -5,6 +5,13 @@ import {MAX_PREF_MAX_DISTANCE, MIN_PREF_MAX_DISTANCE} from 'common/max-distance'
 import {normalizeOrientations} from 'common/orientation'
 import {MAX_PROFILE_AGE, MIN_PROFILE_AGE, STORED_BIRTH_DATE_REGEX} from 'common/profiles/birth-date'
 import {AUDIENCES, PROFILE_FIELD_KEYS, type ProfileFieldKey} from 'common/profiles/visibility'
+import {
+  IMPACT_GIVING_CHOICES,
+  MIN_SINCE_YEAR,
+  VEGAN_ACTIVISM_CHOICES,
+  VEGAN_REASON_CHOICES,
+  VEGAN_SCOPE_CHOICES,
+} from 'common/spaces'
 import {arrify} from 'common/util/array'
 import {isOwnImageUrl} from 'common/util/image-url'
 import {z} from 'zod'
@@ -42,6 +49,17 @@ export const contentSchema: z.ZodType<JSONContent> = z.lazy(() =>
     }),
   ),
 )
+
+/** The stored values of a label → value choices map, as a non-empty tuple for `z.enum`. */
+const valuesOf = <T extends string>(choices: Record<string, T>) =>
+  Object.values(choices) as [T, ...T[]]
+
+/** "Vegan since", "Since": a plausible year, never one in the future (a year of slack for time zones). */
+const sinceYear = z
+  .number()
+  .int()
+  .min(MIN_SINCE_YEAR)
+  .max(new Date().getFullYear() + 1)
 
 export const dateSchema = z.union([z.string(), z.date(), z.number()]).pipe(z.coerce.date())
 
@@ -126,6 +144,23 @@ export const profileSchema = z.object({
   comments_enabled: zBoolean.optional(),
   company: z.string().optional().nullable(),
   diet: z.array(z.string()).optional().nullable(),
+  // The fields of the two first spaces (docs/spaces.md §8.1), all optional.
+  vegan_since: sinceYear.optional().nullable(),
+  vegan_reasons: z
+    .array(z.enum(valuesOf(VEGAN_REASON_CHOICES)))
+    .optional()
+    .nullable(),
+  diet_details: z.string().max(500).optional().nullable(),
+  vegan_activism: z.enum(valuesOf(VEGAN_ACTIVISM_CHOICES)).optional().nullable(),
+  vegan_scope: z
+    .array(z.enum(valuesOf(VEGAN_SCOPE_CHOICES)))
+    .optional()
+    .nullable(),
+  impact_since: sinceYear.optional().nullable(),
+  impact_details: z.string().max(2000).optional().nullable(),
+  impact_giving: z.enum(valuesOf(IMPACT_GIVING_CHOICES)).optional().nullable(),
+  // "Who can find me" (docs/spaces.md §3). False is refused by the server for a member of no space.
+  discoverable_outside_spaces: zBoolean.optional(),
   disabled: zBoolean.optional(),
   drinks_max: z.number().min(0).optional().nullable(),
   drinks_min: z.number().min(0).optional().nullable(),

@@ -155,8 +155,21 @@ export const PROFILE_FIELDS = {
     columns: ['religion', 'religious_beliefs'],
   },
   causes: {section: 'morality', columns: ['causes', 'causes_names']},
+  // The Impact space's fields: since when, why, and how much is given.
+  impact: {section: 'morality', columns: ['impact_since', 'impact_details', 'impact_giving']},
   interests: {section: 'interests', columns: ['interests', 'interests_names']},
-  diet: {section: 'lifestyle', columns: ['diet']},
+  // The vegan fields explain the diet, so they share its audience (docs/spaces.md §8.1).
+  diet: {
+    section: 'lifestyle',
+    columns: [
+      'diet',
+      'vegan_since',
+      'vegan_reasons',
+      'diet_details',
+      'vegan_activism',
+      'vegan_scope',
+    ],
+  },
   exercise: {section: 'lifestyle', columns: ['exercise']},
   smoking: {section: 'substances', columns: ['is_smoker']},
   drinking: {section: 'substances', columns: ['drinks_per_month']},
@@ -197,6 +210,10 @@ export const PROFILE_FIELDS = {
   links: {section: 'socials', columns: ['links']},
   online_communities: {section: 'socials', columns: ['online_communities']},
   accessibility_notes: {section: 'accessibility', columns: ['accessibility_notes']},
+  // The spaces a member is in, as labels on their profile and card. `spaces` is not a column: the
+  // API attaches it from `space_members` before redacting. Members of the same space always see it,
+  // whatever is chosen here (docs/spaces.md §3).
+  spaces: {section: 'other', columns: ['spaces']},
   answers: {section: 'other', columns: []},
   endorsements: {section: 'other', columns: []},
 } as const satisfies Record<string, FieldDef>
@@ -236,6 +253,8 @@ export const ALWAYS_SHOWN_COLUMNS: ReadonlySet<string> = new Set([
   // Derived by list endpoints, about the pair rather than about the profile.
   'compatibility_score',
   'last_online_time',
+  // Set by the profile endpoints: whether this viewer may write to the member (docs/spaces.md §6).
+  'can_reach',
   // Set by the redaction itself, below.
   'shares_more',
 ])
@@ -248,6 +267,9 @@ export const OWNER_ONLY_COLUMNS: ReadonlySet<string> = new Set([
   'search_text',
   'search_tsv',
   'field_visibility',
+  // "Who can find me". Other members learn its effect (they cannot find or write to the member),
+  // never the setting.
+  'discoverable_outside_spaces',
 ])
 
 const COLUMN_TO_FIELD: Record<string, ProfileFieldKey> = Object.fromEntries(
@@ -290,7 +312,14 @@ export const profileAudience = (profile: VisibilitySource): Audience =>
  * therefore only moves the fields that have no choice of their own.
  */
 export const effectiveAudience = (profile: VisibilitySource, field: ProfileFieldKey): Audience =>
-  parseFieldVisibility(profile.field_visibility)[field] ?? profileAudience(profile)
+  parseFieldVisibility(profile.field_visibility)[field] ??
+  (MEMBERS_BY_DEFAULT.has(field) ? 'member' : profileAudience(profile))
+
+/**
+ * Fields that start out for members even on a public profile, until their owner widens them. Being
+ * in a space says something a member may not want on a page search engines read (docs/spaces.md §3).
+ */
+const MEMBERS_BY_DEFAULT: ReadonlySet<ProfileFieldKey> = new Set<ProfileFieldKey>(['spaces'])
 
 /**
  * Who is reading. `isOwner` and `isAdmin` see everything (admins for moderation); `isConnected` is an

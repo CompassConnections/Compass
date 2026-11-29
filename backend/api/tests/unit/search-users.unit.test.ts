@@ -1,3 +1,14 @@
+// Spaces (docs/spaces.md) are covered against real Postgres in tests/integration/spaces.integration.test.ts.
+// Plain functions, not `jest.fn`, so the suite's mock reset leaves them alone. Nobody is in a space, so who finds and writes to whom is as it was before spaces existed.
+jest.mock('shared/spaces', () => ({
+  canReachUsers: async () => true,
+  getProfileSpaces: async () => ({}),
+  getSpaceMemberships: async () => [],
+  findableBySql: () => 'true',
+  inSpaceSql: () => 'true',
+  openToEveryoneSql: () => 'true',
+  removeSpaceMember: async () => true,
+}))
 import {AuthedUser} from 'api/helpers/endpoint'
 import {searchUsers} from 'api/search-users'
 import {toUserAPIResponse} from 'common/api/user-types'
@@ -62,6 +73,8 @@ describe('searchUsers', () => {
       expect(sqlBuilderModules.renderSql).toBeCalledWith(
         ['Select', 'From'],
         'Where',
+        // The spaces rule (docs/spaces.md §6), between the availability filter and the term.
+        'Where',
         ['Where', 'OrderBy'],
         'Limit',
       )
@@ -70,9 +83,9 @@ describe('searchUsers', () => {
       expect(sqlBuilderModules.select).toBeCalledWith('*')
       expect(sqlBuilderModules.from).toBeCalledTimes(1)
       expect(sqlBuilderModules.from).toBeCalledWith('users')
-      expect(sqlBuilderModules.where).toBeCalledTimes(2)
+      expect(sqlBuilderModules.where).toBeCalledTimes(3)
       expect(sqlBuilderModules.where).toHaveBeenNthCalledWith(
-        2,
+        3,
         sqlMatch("name_username_vector @@ websearch_to_tsquery('english', $1)"),
         [mockProps.term, 'ConstructPrefix'],
       )
@@ -122,6 +135,7 @@ describe('searchUsers', () => {
       expect(sqlBuilderModules.renderSql).toBeCalledWith(
         ['Select', 'From'],
         undefined,
+        undefined,
         'OrderBy',
         'Limit',
       )
@@ -158,6 +172,7 @@ describe('searchUsers', () => {
       ;(sqlBuilderModules.from as jest.Mock).mockReturnValue('From')
       ;(sqlBuilderModules.where as jest.Mock)
         .mockReturnValueOnce('AvailableWhere')
+        .mockReturnValueOnce('SpacesWhere')
         .mockReturnValueOnce('TermWhere')
       ;(searchHelpers.constructPrefixTsQuery as jest.Mock).mockReturnValue('ConstructPrefix')
       ;(sqlBuilderModules.orderBy as jest.Mock).mockReturnValue('OrderBy')
@@ -167,7 +182,7 @@ describe('searchUsers', () => {
 
       await searchUsers(mockProps, mockAuth, mockReq)
 
-      expect(sqlBuilderModules.where).toBeCalledTimes(2)
+      expect(sqlBuilderModules.where).toBeCalledTimes(3)
       expect(sqlBuilderModules.where).toHaveBeenNthCalledWith(
         1,
         sqlMatch('not users.is_banned_from_posting'),
@@ -176,6 +191,7 @@ describe('searchUsers', () => {
       expect(sqlBuilderModules.renderSql).toBeCalledWith(
         ['Select', 'From'],
         'AvailableWhere',
+        'SpacesWhere',
         ['TermWhere', 'OrderBy'],
         'Limit',
       )

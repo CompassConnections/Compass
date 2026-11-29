@@ -1,6 +1,7 @@
 import {isAdminId} from 'common/envs/constants'
 import {debug} from 'common/logger'
 import {ProfileRow} from 'common/profiles/profile'
+import {toReplyStats} from 'common/profiles/reply-stats'
 import {
   canViewerSeePhotos,
   isProfileVisibleTo,
@@ -8,11 +9,14 @@ import {
   redactMemberOnlyUser,
   redactProfileFor,
 } from 'common/profiles/visibility'
+import {isVeganDiet, type ProfileSpace} from 'common/spaces'
 import {convertUser} from 'common/supabase/users'
+import {canReachUsers, getProfileSpaces, getSpaceMemberships} from 'shared/spaces'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 
 import {isBlockedBetween} from './helpers/blocks'
 import {type APIHandler} from './helpers/endpoint'
+import {getFirstMessageReplyCounts} from './helpers/first-message-replies'
 import {isStaff} from './helpers/profile-gate'
 import {getProfileViewer} from './helpers/profile-visibility'
 
@@ -34,7 +38,12 @@ export type ViewAs = 'public' | 'member' | 'connected'
 /** Stands in for "some signed-in member who is not you" in a preview. Matches no real account. */
 const PREVIEW_VIEWER_ID = '__preview__'
 
-export async function getUserAndProfile(username: string, viewerId?: string, viewAs?: ViewAs) {
+export async function getUserAndProfile(
+  username: string,
+  viewerId?: string,
+  viewAs?: ViewAs,
+  opts: {withReplyStats?: boolean} = {},
+) {
   const pg = createSupabaseDirectClient()
 
   const user = await pg.oneOrNone(
@@ -138,9 +147,54 @@ export async function getUserAndProfile(username: string, viewerId?: string, vie
   const viewer = previewing
     ? {id: viewerId, isConnected: viewAs === 'connected'}
     : await getProfileViewer(viewerId, user.id)
+
+  // Spaces (docs/spaces.md). The labels are a profile field like the others, with one exception the
+  // redaction cannot know about: members of the same space always see the space they share. The
+  // profile page carries the Verified badge for every viewer who sees the label.
+  const realViewerId = previewing ? undefined : viewerId
+  const spaces = ((await getProfileSpaces(pg, [user.id]))[user.id] ?? []).filter(
+    (s) => s.space !== 'vegan' || isVeganDiet(profileRes.diet),
+  )
+  const viewerSpaces =
+    realViewerId && !isOwner
+      ? (await getSpaceMemberships(pg, realViewerId)).map((m) => m.space as string)
+      : []
+  const profile: typeof profileWithItems & {spaces?: ProfileSpace[]; can_reach?: boolean} =
+    redactProfileFor(spaces.length ? {...profileWithItems, spaces} : profileWithItems, viewer)
+  const shared = spaces.filter((s) => viewerSpaces.includes(s.space))
+  // A member of no space, or one who keeps it from this reader, carries no `spaces` key at all.
+  if (!profile.spaces?.length) {
+    if (shared.length) profile.spaces = shared
+    else delete profile.spaces
+  }
+
+  // Reading a page by its link and writing to its owner are separate questions (§6). Spaces decide
+  // the second: the page says so in place of the message button.
+  // Only ever sent as `false`: absent means no such limit, which is also what a preview of one's own
+  // profile gets, so "view as" stays exactly what that audience is sent.
+  const cannotReach =
+    !!realViewerId &&
+    !isOwner &&
+    !isAdminId(realViewerId) &&
+    !(await canReachUsers(pg, realViewerId, [user.id]))
+
+  // How this member answers first messages, for the Message button and the composer
+  // (docs/first-messages.md, "Reply statistics"). Only down here, past every gate above, so a reader
+  // who may not see the profile gets nothing; only to a signed-in reader (a preview as a visitor has
+  // none), and not where the reader cannot write to the member anyway. Another member gets the
+  // percentage and the median, the owner their own counts too; `toReplyStats` decides which.
+  const replyStats =
+    opts.withReplyStats && viewerId && !cannotReach
+      ? toReplyStats(await getFirstMessageReplyCounts(pg, user.id), isOwner)
+      : undefined
+
   return {
     user: canViewerSeePhotos(profileRes, viewer) ? user : redactMemberOnlyUser(user),
-    profile: redactProfileFor(profileWithItems, viewer),
+    profile: {
+      ...profile,
+      ...(cannotReach ? {can_reach: false} : {}),
+      ...(replyStats !== undefined ? {reply_stats: replyStats} : {}),
+    },
   }
 }
 
@@ -171,8 +225,11 @@ export const getUserAndProfileHandler: APIHandler<'get-user-and-profile'> = asyn
  * back. Declaring the requirement makes the wait happen and turns a silently empty profile into an
  * error.
  */
-export const getProfileHandler: APIHandler<'get-profile'> = async ({username, viewAs}, auth) => {
-  const result = await getUserAndProfile(username, auth.uid, viewAs)
+export const getProfileHandler: APIHandler<'get-profile'> = async (
+  {username, viewAs, withReplyStats},
+  auth,
+) => {
+  const result = await getUserAndProfile(username, auth.uid, viewAs, {withReplyStats})
   return {
     user: result?.user,
     profile: result?.profile,

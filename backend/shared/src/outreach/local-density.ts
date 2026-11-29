@@ -1,4 +1,5 @@
 import {LocalDensity, OUTREACH_RADIUS_KM} from 'common/outreach/outreach'
+import {findableBySql} from 'shared/spaces'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 
 /** How many nearby members to name. Three is what the "link three profiles" ask asks for. */
@@ -35,7 +36,24 @@ export const getLocalDensity = async (
         with me as (select city, city_latitude as lat, city_longitude as lon
                     from profiles
                     where user_id = $(userId))
-           , near as (select u.name, u.username, p.visibility
+           , near as (select u.name, u.username, p.visibility,
+                             -- Who may see where they live: the field's own choice, else the
+                             -- profile-wide default (docs/profile-visibility.md). Naming someone as
+                             -- "near you" says where they live, so the samples below go by this.
+                             coalesce(p.field_visibility ->> 'location', p.visibility::text)
+                                                                            as location_audience,
+                             -- A block either way (blockedUserIds is the authoritative side; see
+                             -- api/helpers/blocks.ts). Kept out of the samples, not the count, which
+                             -- has to stay the number the outreach dashboard shows.
+                             (exists (select 1
+                                      from private_users pu
+                                      where pu.id = $(userId)
+                                        and coalesce(pu.data -> 'blockedUserIds', '[]'::jsonb) ? p.user_id)
+                                 or exists (select 1
+                                            from private_users pu
+                                            where pu.id = p.user_id
+                                              and coalesce(pu.data -> 'blockedUserIds', '[]'::jsonb) ? $(userId)))
+                                                                            as blocked
                       from profiles p
                                join users u on u.id = p.user_id
                                cross join me
@@ -43,6 +61,8 @@ export const getLocalDensity = async (
                         and p.looking_for_matches
                         and not coalesce(u.is_banned_from_posting, false)
                         and not coalesce(p.disabled, false)
+                        -- Only the people this member could find in a search (docs/spaces.md §6).
+                        and ${findableBySql(userId, 'p')}
                         and p.city_latitude is not null
                         and p.city_longitude is not null
                         and calculate_earth_distance_km(me.lat, me.lon, p.city_latitude,
@@ -52,14 +72,23 @@ export const getLocalDensity = async (
                                                            p.city_longitude))
         select me.city,
                (select count(*) from near)                                     as count,
+               -- Named to the member, so only people whose location members may see.
                (select coalesce(jsonb_agg(to_jsonb(s)), '[]'::jsonb)
-                from (select name, username from near limit $(sampleSize)) s)  as nearby,
+                from (select name, username
+                      from near
+                      where not blocked
+                        and location_audience in ('public', 'member')
+                      limit $(sampleSize)) s)                                  as nearby,
                -- The same sample among public profiles only: these are the ones an email may
                -- suggest posting outside Compass. The count stays everyone.
+               -- Public means the location too: the email names them as living near the reader,
+               -- with a link to post outside Compass.
                (select coalesce(jsonb_agg(to_jsonb(s)), '[]'::jsonb)
                 from (select name, username
                       from near
                       where visibility = 'public'
+                        and location_audience = 'public'
+                        and not blocked
                       limit $(sampleSize)) s)                                  as nearby_public
         from me
         where me.lat is not null

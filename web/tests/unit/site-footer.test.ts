@@ -7,6 +7,7 @@ import {
   FOOTER_COLUMNS,
   FOOTER_LEGAL,
   FOOTER_SOCIALS,
+  footerLinksFor,
   isExternalHref,
   SiteFooter,
 } from 'web/components/site-footer'
@@ -53,6 +54,16 @@ describe('SiteFooter links', () => {
     for (const href of externals) {
       expect(html).toContain(`href="${href}" target="_blank"`)
     }
+  })
+
+  it("keeps the pages that need an account out of a visitor's footer", () => {
+    // No session in this render, as for a signed-out visitor and for the server.
+    const html = renderToStaticMarkup(createElement(SiteFooter))
+    const membersOnly = FOOTER_COLUMNS.flatMap((c) => c.links).filter((l) => l.membersOnly)
+    expect(membersOnly.map((l) => l.href)).toContain('/compatibility')
+    for (const link of membersOnly) expect(html).not.toContain(`href="${link.href}"`)
+    const forMember = FOOTER_COLUMNS.flatMap((c) => footerLinksFor(c.links, true))
+    expect(forMember.map((l) => l.href)).toContain('/compatibility')
   })
 
   it('carries the legal links in the server-rendered markup', () => {

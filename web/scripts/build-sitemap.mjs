@@ -42,6 +42,12 @@ const BASE_URL = 'https://www.compassmeet.com'
 const ROUTES = [
   '/',
   '/about',
+  '/how-it-works',
+  // The spaces (added 2026-11-29). Each space's own address is its landing page; `/vegan/home` and
+  // `/impact/home` are left out, since their canonical address is the space's own.
+  '/spaces',
+  '/vegan',
+  '/impact',
   '/members',
   '/events',
   '/compatibility',
@@ -57,7 +63,7 @@ const ROUTES = [
   '/donate',
   '/faq',
   '/help',
-  '/support',
+  '/contribute',
   '/contact',
   '/tips-bio',
   '/security',

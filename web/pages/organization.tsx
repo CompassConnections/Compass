@@ -7,10 +7,12 @@ import {
   FOOTER_LEGAL,
   FOOTER_SOCIALS,
   FooterLink,
+  footerLinksFor,
   isExternalHref,
 } from 'web/components/site-footer'
 import {itemTitle, pageTitle} from 'web/components/widgets/headings'
 import {DOWNLOAD_PAGE} from 'web/hooks/use-app-download'
+import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -27,7 +29,8 @@ import {cn} from 'web/lib/util/cn'
  *
  * What differs from the footer:
  *  - "Get the app" is left out, since the reader this page exists for is in the app;
- *  - three pages the footer has no room for are added to the organisation group (`EXTRA`).
+ *  - three pages the footer has no room for are added to the organisation group (`EXTRA`). Two
+ *    since 2026-11-28: the member stories moved into the footer itself.
  *
  * Rows between hairlines, a group name and its links. It was four cards in a grid, each with an icon
  * in a tinted square, a description and a row of pill buttons: the uniform icon-tile grid
@@ -36,12 +39,14 @@ import {cn} from 'web/lib/util/cn'
  */
 export default function Organization() {
   const t = useT()
+  // As in the footer: a signed-out reader does not get the links that need an account.
+  const signedIn = !!useUser()
 
   const groups: {key: string; name: string; links: FooterLink[]}[] = [
     ...FOOTER_COLUMNS.map((column) => ({
       ...column,
       links: [
-        ...column.links.filter((link) => link.href !== DOWNLOAD_PAGE),
+        ...footerLinksFor(column.links, signedIn).filter((link) => link.href !== DOWNLOAD_PAGE),
         ...(EXTRA[column.key] ?? []),
       ],
     })),
@@ -113,7 +118,7 @@ const EXTRA: Record<string, FooterLink[]> = {
   'footer.organization': [
     {key: 'organization.constitution', name: 'Constitution', href: '/constitution'},
     {key: 'organization.members', name: 'Members and administrators', href: '/members'},
-    {key: 'organization.testimonials', name: 'Member stories', href: '/testimonials'},
+    // "Member stories" is in the footer's community column since 2026-11-28, so it comes from there.
   ],
 }
 

@@ -1,8 +1,5 @@
-import {CodeBracketIcon, StarIcon, UserGroupIcon} from '@heroicons/react/24/outline'
-import {githubRepo} from 'common/constants'
-import {ComponentType, ReactNode, SVGProps} from 'react'
-import {buttonClass} from 'web/components/buttons/button'
-import {Reveal} from 'web/components/widgets/reveal'
+import {ReactNode} from 'react'
+import {AboutFigure} from 'web/components/about/about-layout'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useT} from 'web/lib/locale'
 
@@ -25,42 +22,33 @@ import {useT} from 'web/lib/locale'
  *
  * Renders nothing when the upstream call fails, and each number is independently omitted when only
  * that one is missing — a fabricated or zeroed count would undercut the exact claim being made.
+ *
+ * Since the about page became a letter with a margin (docs/ui-redesign-plan.md, phase 6) this is a
+ * figure in that margin: label and value pairs and the link to the source. The heading and the
+ * sentence it used to carry are now the page's own prose, and the icon tile beside each number is
+ * gone with the rest of the page's icons.
  */
 
-type IconType = ComponentType<SVGProps<SVGSVGElement>>
-
-function Metric({
-  icon: Icon,
-  value,
-  label,
-  live,
-}: {
-  icon: IconType
-  value: ReactNode
-  label: string
-  live?: boolean
-}) {
+function Metric({value, label}: {value: ReactNode; label: string}) {
   return (
-    <div className="flex items-center gap-3.5">
-      <div className="size-10 rounded-card bg-accent-soft ring-1 ring-accent/30 flex items-center justify-center shrink-0">
-        <Icon className="size-icon-sm text-accent-fg" strokeWidth={1.8} />
-      </div>
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 font-heading text-lead font-bold text-fg leading-tight tabular-nums">
+    // A label and its value on one line, with no rule between the pairs: the column lines them up
+    // (docs/ui-guidelines.md §3, "label-and-value pairs").
+    <div className="flex items-baseline justify-between gap-3">
+      <dt className="text-small text-fg-muted">{label}</dt>
+      <dd className="m-0 min-w-0">
+        <div className="flex items-center gap-2 text-small font-semibold tabular-nums text-fg">
           {/* The recency stat is the one signal that survives when the counts are still under their
               display floors, so it carries the "the project is alive" claim on its own. The pulse makes
               that read at a glance instead of asking the reader to parse a date. motion-safe so
-              reduced-motion visitors just get the static dot. */}
-          {live && (
-            <span className="relative flex size-2 shrink-0" aria-hidden>
-              <span className="absolute inline-flex h-full w-full rounded-full bg-accent/70 motion-safe:animate-ping" />
-              <span className="relative inline-flex size-2 rounded-full bg-accent" />
-            </span>
-          )}
+              reduced-motion visitors just get the static dot.
+              The pulse went with the redesign of the page as a letter: nothing on it moves by
+              itself, and a blinking dot in the margin pulled the eye from the paragraph beside it.
+              The dot stays, still.
+              The dot is gone too: still, it read as a "live" light beside a figure that may say
+              "9 days ago", and the accent is not for decoration. */}
           {value}
         </div>
-        <div className="text-caption text-fg-muted truncate">{label}</div>
-      </div>
+      </dd>
     </div>
   )
 }
@@ -68,12 +56,12 @@ function Metric({
 /** "3 days ago" / "today" — enough to show the project is alive without implying more precision. */
 function daysAgoLabel(date: Date, t: ReturnType<typeof useT>) {
   const days = Math.floor((Date.now() - date.getTime()) / (24 * 60 * 60 * 1000))
-  if (days <= 0) return t('about.repo.today', 'today')
-  if (days === 1) return t('about.repo.yesterday', 'yesterday')
-  return t('about.repo.days_ago', '{count} days ago', {count: days})
+  if (days <= 0) return t('about.decides.repo_today', 'today')
+  if (days === 1) return t('about.decides.repo_yesterday', 'yesterday')
+  return t('about.decides.repo_days_ago', '{count} days ago', {count: days})
 }
 
-export function RepoActivity({className}: {className?: string}) {
+export function RepoActivity() {
   const t = useT()
   const {data} = useAPIGetter('repo-stats', {})
 
@@ -91,25 +79,21 @@ export function RepoActivity({className}: {className?: string}) {
   // and the layout below treats one metric as its normal case, not a degenerate one.
   const CONTRIBUTORS_FLOOR = 10
   const STARS_FLOOR = 50
-  const metrics: {icon: IconType; value: ReactNode; label: string; live?: boolean}[] = []
+  const metrics: {value: ReactNode; label: string}[] = []
   if (data.contributors !== null && data.contributors >= CONTRIBUTORS_FLOOR)
     metrics.push({
-      icon: UserGroupIcon,
       value: data.contributors,
-      label: t('about.repo.contributors', 'Contributors'),
+      label: t('about.decides.repo_contributors', 'Contributors'),
     })
   if (data.stars !== null && data.stars >= STARS_FLOOR)
     metrics.push({
-      icon: StarIcon,
       value: data.stars,
-      label: t('about.repo.stars', 'GitHub stars'),
+      label: t('about.decides.repo_stars', 'GitHub stars'),
     })
   if (hasValidCommit)
     metrics.push({
-      icon: CodeBracketIcon,
       value: daysAgoLabel(lastCommit as Date, t),
-      label: t('about.repo.last_commit', 'Last change'),
-      live: true,
+      label: t('about.decides.repo_last_commit', 'Last change to the code'),
     })
 
   // Every count fell below its display floor and there is no commit date — nothing here earns a heading.
@@ -125,40 +109,16 @@ export function RepoActivity({className}: {className?: string}) {
     // Unframed, and at the page's one 24px heading size. Boxed, this sat directly under `VoteEvidence`'s box — two
     // identical rectangles closing the governance section, which is the shape the rest of the page just
     // shed. The rule-topped metric row below already gives the block its own edge.
-    <Reveal className={className}>
-      <p className="font-heading font-bold text-fg text-title leading-[1.2] tracking-tight mb-4 max-w-2xl text-balance">
-        {t(
-          'about.repo.claim',
-          'Community owned. No investors, no acquisition, nothing to sell you.',
-        )}
-      </p>
-      <p className="text-small text-fg-muted leading-relaxed max-w-2xl">
-        {t(
-          'about.repo.intro',
-          'The whole thing is built in public: every line of code, every change, open to read and to challenge.',
-        )}
-      </p>
-
+    <AboutFigure>
       {/* A footer bar, not a grid: the metric count is usually one (the counts sit below their display
-          floors), and one cell in a three-column grid reads as broken. Here the stats and the source
-          link share a rule-topped row that stays balanced whether one metric shows or three — the stats
-          settle to the left, the link to the right, and both wrap cleanly on a phone. */}
-      <div className="mt-7 border-t border-line pt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
-          {metrics.map((m) => (
-            <Metric key={m.label} icon={m.icon} value={m.value} label={m.label} live={m.live} />
-          ))}
-        </div>
-        <a
-          href={githubRepo}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClass('sm', 'secondary')}
-        >
-          {t('about.repo.link', 'Read the source')}
-        </a>
-      </div>
-    </Reveal>
+          floors), and one cell in a three-column grid reads as broken. In the margin that became a
+          short list of pairs under a hairline, which reads the same with one row or three. */}
+      <dl className="m-0 flex flex-col gap-2 border-t border-line pt-3">
+        {metrics.map((m) => (
+          <Metric key={m.label} value={m.value} label={m.label} />
+        ))}
+      </dl>
+    </AboutFigure>
     // </Section>
   )
 }

@@ -29,7 +29,7 @@ const answerId = (topic: Topic, item: {id: string}) => `${topic.id}-${item.id}`
  * The help center.
  *
  * Most people land here with one concrete problem, so the answers come first: the emergency line,
- * one sentence pointing at the pages that hold what this one does not (FAQ, safety guide, a person),
+ * one sentence pointing at the pages that hold what this one does not (how Compass works, FAQ, safety guide, a person),
  * then the topics. It used to open on three icon cards linking to those pages, which sent readers
  * away before they saw the answers underneath. The page closes on one block: how to report a bug
  * well and every way to reach us. The topic answers stay open rather than collapsed, for the reason
@@ -110,8 +110,8 @@ function Elsewhere() {
   return (
     <MarkdownBody className="mt-6 max-w-2xl">
       {t(
-        'help.elsewhere',
-        'How Compass works, how it is funded and how the score is computed are in the [FAQ](/faq). Scams, fake profiles and meeting in person are in the [safety guide](/safety). For anything else, [write to us](/contact).',
+        'help.elsewhere.v2',
+        'Every rule of Compass, with its reason, is on [How Compass works](/how-it-works). How it is funded and how the score is computed are in the [FAQ](/faq). Scams, fake profiles and meeting in person are in the [safety guide](/safety). For anything else, [write to us](/contact).',
       )}
     </MarkdownBody>
   )

@@ -423,6 +423,13 @@ Differences from the plan:
   plus an email for a request and for an approval that answers one. Being added without having asked
   sends no email. They follow the recipient's global opt-outs; there is no separate preference for
   them.
+- **Derived facts that are not fields.** The Activity row's dates (`created_time`,
+  `last_modification_time`) are `ALWAYS_SHOWN_COLUMNS`: whoever may open the profile sees them. The reply
+  figures beside the Message button (`profile.reply_stats`, docs/first-messages.md, "Reply statistics")
+  have no picker either; `get-profile` attaches them only when asked (`withReplyStats`), only past every
+  gate above (members-only, paused, banned, blocked, and not where spaces stop the reader writing), and
+  only to a signed-in reader, so the anonymous read and the static page never carry them. Another member
+  gets the percentage and the median; only the owner gets the counts behind them.
 
 Not covered:
 

@@ -9,30 +9,23 @@ import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
 import {cn} from 'web/lib/util/cn'
 
-export const StarButton = (props: {
-  targetProfile: Profile
-  isStarred: boolean
-  refresh: () => Promise<void>
-  hideTooltip?: boolean
-  className?: string
-  size?: string
-  onPointerDown?: () => void
-}) => {
-  const {
-    targetProfile,
-    refresh,
-    hideTooltip,
-    className,
-    size = 'size-icon-lg',
-    onPointerDown,
-  } = props
+/**
+ * Saving a profile to your people, and taking it back: the state, the request and the toast that
+ * says how it went. Shared by `StarButton` and by the menu of the profile panel beside a chat, which
+ * offers the same action as a menu item.
+ */
+export const useStarProfile = (
+  targetProfile: Profile,
+  initiallyStarred: boolean,
+  refresh: () => Promise<void>,
+) => {
   const targetId = targetProfile.user_id
-  const [isStarred, setIsStarred] = useState(props.isStarred)
+  const [isStarred, setIsStarred] = useState(initiallyStarred)
   const t = useT()
 
   useEffect(() => {
-    setIsStarred(props.isStarred)
-  }, [props.isStarred])
+    setIsStarred(initiallyStarred)
+  }, [initiallyStarred])
 
   const star = async () => {
     setIsStarred(!isStarred)
@@ -65,6 +58,29 @@ export const StarButton = (props: {
     })
     await refresh()
   }
+
+  return {isStarred, star}
+}
+
+export const StarButton = (props: {
+  targetProfile: Profile
+  isStarred: boolean
+  refresh: () => Promise<void>
+  hideTooltip?: boolean
+  className?: string
+  size?: string
+  onPointerDown?: () => void
+}) => {
+  const {
+    targetProfile,
+    refresh,
+    hideTooltip,
+    className,
+    size = 'size-icon-lg',
+    onPointerDown,
+  } = props
+  const t = useT()
+  const {isStarred, star} = useStarProfile(targetProfile, props.isStarred, refresh)
 
   const button = (
     <button

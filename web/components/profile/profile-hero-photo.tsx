@@ -1,4 +1,4 @@
-import {ArrowLeftIcon, ArrowRightIcon} from '@heroicons/react/24/outline'
+import {ArrowLeftIcon, ArrowRightIcon, PhotoIcon} from '@heroicons/react/24/outline'
 import {clamp} from 'lodash'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
@@ -34,8 +34,15 @@ export default function ProfileHeroPhoto(props: {
   className?: string
   /** Above the text rather than beside it; undefined leaves it to the `md` breakpoint. */
   stacked?: boolean
+  /**
+   * How many photos the set holds. Above one, a label over the corner says so and opens the set
+   * (`onClick`): where this photo stands in for a strip there is no room for (the panel beside a
+   * chat), the count is what says there are more.
+   */
+  count?: number
 }) {
-  const {url, textHeight, bandWidth, onClick, className, stacked} = props
+  const {url, textHeight, bandWidth, onClick, className, stacked, count} = props
+  const t = useT()
 
   const size = useHeroPhotoSize(textHeight, bandWidth)
 
@@ -60,6 +67,23 @@ export default function ProfileHeroPhoto(props: {
       style={{['--hero-photo-size' as string]: `${size ?? FALLBACK_SIZE}px`}}
     >
       <MediaTile url={url} priority sizes="(max-width: 768px) 100vw, 40vw" onClick={onClick} />
+      {onClick && count != null && count > 1 && (
+        <button
+          type="button"
+          onClick={onClick}
+          data-testid="profile-hero-photo-count"
+          // The same scrim and label as the gallery's arrows: a control over a photo, legible on
+          // any picture, in either theme.
+          className={cn(
+            'absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded-control px-3 py-1.5',
+            'bg-surface-inverse/70 text-fg-inverse text-caption font-medium hover:bg-surface-inverse/90',
+            'transition-colors duration-(--duration-fast) outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
+          )}
+        >
+          <PhotoIcon className="size-icon-xs" aria-hidden="true" />
+          {t('profile.photos.count', '{count} photos', {count})}
+        </button>
+      )}
     </div>
   )
 }

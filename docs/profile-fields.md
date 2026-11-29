@@ -262,6 +262,15 @@ function MyField(props: {profile: Profile}) {
 }
 ```
 
+The last row of the list, "Activity" ("Active 4 days ago · Updated 2 weeks ago · Joined 2 years ago",
+all three relative), is not a field and has no builder: it is the `Activity` component in `profile-about.tsx`, read
+from the last-online time, `profiles.last_modification_time` and `profiles.created_time`. It is drawn
+after hydration only (the dates are relative to now, and the page is statically generated), and the
+export leaves it out. `last_modification_time` moves on any write to the row except the daily age
+refresh, so a write that is not the member's own edit (a moderator removing a photo, an admin opening a
+member to search, renaming an interest the member holds) also reads as "Updated". The row therefore
+leaves "Updated" out when it is later than the member was last active, which no edit of theirs can be.
+
 ### 13. `web/components/filters/use-filters.ts`
 
 If the field reflects the viewer's own profile data (like `diet`, `religion`), add it to `yourFilters` and

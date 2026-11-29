@@ -7,6 +7,7 @@ import Link from 'next/link'
 import React, {ReactNode, useEffect, useRef, useState} from 'react'
 import {ProfileAnswers} from 'web/components/answers/profile-answers'
 import {ProfileBio} from 'web/components/bio/profile-bio'
+import {buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {SignUpButton} from 'web/components/nav/sidebar'
@@ -17,6 +18,7 @@ import ProfileHero from 'web/components/profile/profile-hero'
 import {HERO_GALLERY_MIN_WIDTH_PX} from 'web/components/profile/profile-hero-photo'
 import ProfilePhotoCarousel from 'web/components/profile/profile-photo-carousel'
 import {useProfilePhotos} from 'web/components/profile/profile-photos'
+import {OwnReplyStats} from 'web/components/profile/reply-stats'
 import {Section, SectionHeading} from 'web/components/profile/section'
 import ProfileAbout, {
   hasAccessibility,
@@ -36,6 +38,7 @@ import {useElementSize} from 'web/hooks/use-element-size'
 import {useGetter} from 'web/hooks/use-getter'
 import {useHiddenProfiles} from 'web/hooks/use-hidden-profiles'
 import {useMinWidth} from 'web/hooks/use-min-width'
+import {useProseCarriesRail} from 'web/hooks/use-prose-carries-rail'
 import {useCompatibilityQuestionGroups} from 'web/hooks/use-questions'
 import {useScrolledPast} from 'web/hooks/use-scrolled-past'
 import {useStickyRail} from 'web/hooks/use-sticky-rail'
@@ -158,14 +161,16 @@ export function ProfileInfo(props: {
         <div className="flex w-full items-center gap-2">
           {embedded ? (
             // Where Back sits on the full page: the panel's way out is to the full-width profile.
+            // The one action that matters here, so it is named, in the pill every other control in
+            // the bar has (it was an unlabelled expand icon in a rounded square).
             <Link
               href={`/${user.username}`}
-              className="border-line mr-3 flex items-center rounded-field border p-2.5 text-fg-subtle transition-colors hover:border-accent hover:bg-accent-soft"
+              className={cn(buttonClass('sm', 'secondary'), 'mr-3 shrink-0 gap-1.5')}
               title={t('messages.profile_panel.open_full', 'Open full profile')}
-              aria-label={t('messages.profile_panel.open_full', 'Open full profile')}
               data-testid="chat-profile-panel-expand"
             >
-              <ArrowsPointingOutIcon className="size-icon-sm" aria-hidden="true" />
+              <ArrowsPointingOutIcon className="size-icon-xs" aria-hidden="true" />
+              {t('messages.profile_panel.open_profile', 'Open profile')}
             </Link>
           ) : (
             <BackButton className={'max-sm:hidden sm:flex'} />
@@ -207,6 +212,7 @@ export function ProfileInfo(props: {
               refreshProfile={refreshProfile}
               isHiddenFromMe={isHiddenFromMe}
               isProfileVisible={!!isProfileVisible}
+              embedded={embedded}
             />
           </div>
         </div>
@@ -246,6 +252,7 @@ export function ProfileInfo(props: {
               isHiddenFromMe={isHiddenFromMe}
               locked={!isProfileVisible}
               refreshProfile={refreshProfile}
+              embedded={embedded}
             />
           </div>
         </div>
@@ -417,21 +424,20 @@ function RailBlocks(props: {
   profile: Profile
   userActivity?: UserActivity
   isCurrentUser: boolean
+  // The classes that split the rail into two columns, or none. See `railColumnsClass`.
+  columnsClass: string
 }) {
-  const {profile, userActivity, isCurrentUser} = props
+  const {profile, userActivity, isCurrentUser, columnsClass} = props
   const t = useT()
   // Two columns whenever two readable ones fit in the rail's own width, wherever it is: beside the
   // bio on a wide screen, full width under the bio, or in the profile panel beside a chat. Keyed to
   // the window it split by screen size alone, cutting the panel's narrow rail into slivers and
   // leaving a full-width rail under the bio in one long column. Until measured, the old window
   // breakpoint stands in.
-  const railRef = useRef<HTMLDivElement>(null)
-  const railSize = useElementSize(railRef)
-  const columnsClass = !railSize
-    ? '3xl:columns-2 3xl:gap-x-10'
-    : railSize.width >= RAIL_TWO_COLUMNS_MIN_PX
-      ? 'columns-2 gap-x-10'
-      : ''
+  // The rail used to measure its own width for this. `ProfileContent` now works the width out from
+  // the layout it picked and passes the classes down: it has to know the rail's height in the
+  // side-by-side layout before the browser paints (see useProseCarriesRail), and a width the rail
+  // measured for itself arrived one render too late for that.
 
   // Blocks are spaced apart rather than divided inside a shared panel — with no card there is nothing
   // for a divider to belong to, and whitespace is what separates the sections on the left too.
@@ -444,7 +450,7 @@ function RailBlocks(props: {
   // other had already moved on to interests. Splitting Details evenly on its own and starting the
   // rest under it keeps both: half the height, and one thing at a time across the rail.
   return (
-    <div ref={railRef}>
+    <div>
       {/* Full width because the block under it is: this heads both columns of Details, not one. */}
       <RailHeading>{t('profile.details', 'Details')}</RailHeading>
 
@@ -563,8 +569,24 @@ const RAIL_MIN_PX = 300
  * label and value squeeze against each other and the values wrap a word or two per line.
  */
 const RAIL_TWO_COLUMNS_MIN_PX = 2 * 400 + 40
+/**
+ * Three such columns. Only a rail that has the page to itself on a wide screen gets here (the one
+ * that gave up its column, see useProseCarriesRail): split in two it left each half some 800px wide,
+ * with a diet note running past a hundred characters a line and short values lost under long rules.
+ */
+const RAIL_THREE_COLUMNS_MIN_PX = 3 * 400 + 2 * 40
+const RAIL_COLUMN_GAP_PX = 40 // gap-x-10
 /** 650px bio track + 48px gap + 300px rail. */
 const DETAILS_BESIDE_BIO_MIN_PX = BIO_COLUMN_PX + RAIL_GAP_PX + RAIL_MIN_PX
+/** The space between the two prose blocks, and between each of them and the rail: gap-14. */
+const PROSE_GAP_PX = 56
+/**
+ * How far the rail may run past the end of the prose beside it. Further than this and the page reads
+ * as one column with a blank one next to it, so the rail takes the full width instead (see
+ * useProseCarriesRail). About a third of a laptop screen: a rail that ends a little after the prose
+ * is unremarkable, one that goes on for another screen is not.
+ */
+const RAIL_MAX_OVERHANG_PX = 320
 
 // Literal class strings (Tailwind only generates what it can read). The two-column set is the old
 // `lg:` set unprefixed; the window set is that same layout keyed to the `lg` breakpoint. Each set
@@ -631,16 +653,40 @@ function ProfileContent(props: {
   // old window breakpoint stands in, so the first paint matches the usual result.
   const contentRef = useRef<HTMLDivElement>(null)
   const contentSize = useElementSize(contentRef)
+  const wideEnough = !!contentSize && contentSize.width >= DETAILS_BESIDE_BIO_MIN_PX
+  // Width is not enough on its own: the prose also has to be tall enough to stand beside the rail.
+  // A reader may get no bio (none written, or not shared with them) and, signed out, no prompts or
+  // endorsements either, while the rail runs to a screen and a half — a full column of attributes
+  // next to an empty one. So the rail may overrun the prose by RAIL_MAX_OVERHANG_PX at most; past
+  // that it stacks exactly as on a narrow screen, where it has the width to split in two and comes
+  // out about half as tall. Measured rather than worked out from the profile, since what fills
+  // either column depends on who is reading. The first paint guesses from the bio.
+  const bioRef = useRef<HTMLDivElement>(null)
+  const restRef = useRef<HTMLDivElement>(null)
+  const railRef = useRef<HTMLDivElement>(null)
+  const {carries: proseCarriesRail, probing} = useProseCarriesRail([bioRef, restRef], railRef, {
+    enabled: wideEnough,
+    proseGap: PROSE_GAP_PX,
+    maxOverhang: RAIL_MAX_OVERHANG_PX,
+    initial: !!profile.bio,
+  })
   const layout = !contentSize
-    ? CONTENT_LAYOUT_BY_WINDOW
-    : contentSize.width >= DETAILS_BESIDE_BIO_MIN_PX
+    ? proseCarriesRail
+      ? CONTENT_LAYOUT_BY_WINDOW
+      : CONTENT_LAYOUT_STACKED
+    : wideEnough && proseCarriesRail
       ? CONTENT_LAYOUT_TWO_COLUMNS
       : CONTENT_LAYOUT_STACKED
   // The rail scrolls with the page until an edge reaches the viewport's, then holds — see
   // useStickyRail. 24px either side matches `top-6`.
-  const railRef = useRef<HTMLDivElement>(null)
-  useStickyRail(railRef, {enabled: layout !== CONTENT_LAYOUT_STACKED, top: 24, bottom: 24})
-  const twoColumns = layout === CONTENT_LAYOUT_TWO_COLUMNS
+  // `probing` is the side-by-side layout drawn for one commit to be measured, never painted: nothing
+  // outside this block should react to it.
+  useStickyRail(railRef, {
+    enabled: layout !== CONTENT_LAYOUT_STACKED && !probing,
+    top: 24,
+    bottom: 24,
+  })
+  const twoColumns = layout === CONTENT_LAYOUT_TWO_COLUMNS && !probing
   useEffect(() => {
     onTwoColumnsChange?.(twoColumns)
   }, [twoColumns, onTwoColumnsChange])
@@ -649,7 +695,7 @@ function ProfileContent(props: {
   // The rail keeps at least its 300px. Re-read whenever this block resizes, which a window resize or
   // a sidebar collapse both cause.
   const bioColumnPx =
-    !embedded && layout === CONTENT_LAYOUT_TWO_COLUMNS && contentSize && contentRef.current
+    !embedded && wideEnough && contentSize && contentRef.current
       ? Math.min(
           Math.max(
             BIO_COLUMN_PX,
@@ -657,6 +703,48 @@ function ProfileContent(props: {
           ),
           contentSize.width - RAIL_GAP_PX - RAIL_MIN_PX,
         )
+      : undefined
+  // The width the prose has beside the rail, kept when the rail gives up its column on a screen
+  // that had room for both: the prose stays a readable measure under a full-width rail instead of
+  // stretching to it (and the sign-up button with it), and is the same height in both layouts.
+  const proseMeasurePx = wideEnough ? Math.round(bioColumnPx ?? BIO_COLUMN_PX) : undefined
+  const proseStyle =
+    proseMeasurePx && layout === CONTENT_LAYOUT_STACKED ? {maxWidth: proseMeasurePx} : undefined
+  // Derived from the layout rather than measured on the rail, so it is right in the same render
+  // that moves the rail. Before anything is measured, a window breakpoint stands in: the one at
+  // which a rail beside the bio, or one under it, usually has the room.
+  const railWidthPx = !contentSize
+    ? undefined
+    : layout === CONTENT_LAYOUT_TWO_COLUMNS
+      ? contentSize.width - (proseMeasurePx ?? BIO_COLUMN_PX) - RAIL_GAP_PX
+      : contentSize.width
+  const railColumns =
+    railWidthPx == null
+      ? undefined
+      : railWidthPx >= RAIL_THREE_COLUMNS_MIN_PX
+        ? 3
+        : railWidthPx >= RAIL_TWO_COLUMNS_MIN_PX
+          ? 2
+          : 1
+  const railColumnsClass =
+    railColumns == null
+      ? layout === CONTENT_LAYOUT_STACKED
+        ? 'xl:columns-2 xl:gap-x-10'
+        : '3xl:columns-2 3xl:gap-x-10'
+      : railColumns === 3
+        ? 'columns-3 gap-x-10'
+        : railColumns === 2
+          ? 'columns-2 gap-x-10'
+          : ''
+  // Under a rail that is stacked and split, the signed-out button is as wide as the rail's first
+  // column, so it ends on the rule above it. At the prose measure it stopped part-way into the next
+  // column, lined up with nothing: that measure is for text, and signed out there may be none.
+  const signUpMaxWidthPx =
+    layout === CONTENT_LAYOUT_STACKED &&
+    railWidthPx != null &&
+    railColumns != null &&
+    railColumns > 1
+      ? Math.floor((railWidthPx - (railColumns - 1) * RAIL_COLUMN_GAP_PX) / railColumns)
       : undefined
   const heroShowsAllPhotos = useMinWidth(HERO_GALLERY_MIN_WIDTH_PX)
   const {answeredQuestions} = useCompatibilityQuestionGroups(user.id)
@@ -681,13 +769,19 @@ function ProfileContent(props: {
         ref={contentRef}
         className={cn('mt-10', layout.grid)}
         style={
-          bioColumnPx
+          bioColumnPx && layout === CONTENT_LAYOUT_TWO_COLUMNS
             ? {gridTemplateColumns: `${Math.round(bioColumnPx)}px minmax(${RAIL_MIN_PX}px, 1fr)`}
             : undefined
         }
         data-testid="profile-content"
       >
-        <Col className={cn('min-w-0 gap-14', layout.bio)}>
+        {/* `empty:hidden`: with nothing in it (no bio for this reader, no score, no photos) the
+            column is still a flex item when stacked, and its gap pushed the rail down by 56px. */}
+        <Col
+          ref={bioRef}
+          className={cn('min-w-0 gap-14 empty:hidden', layout.bio)}
+          style={proseStyle}
+        >
           {/* The number most readers come for, ahead of the prose it summarises. Renders nothing on
               your own profile or signed out. */}
           {/* Not in a "view as" preview either: the score is between two members, and the stand-in
@@ -708,7 +802,9 @@ function ProfileContent(props: {
           {/* The rest of the photos, sideways under the bio rather than as thumbnails beside the
               hero: here they are large enough to be looked at instead of counted. */}
           {/* On very wide windows the hero already shows every photo (ProfileHeroGallery). */}
-          {!heroShowsAllPhotos && (
+          {/* Not in the panel beside a chat either: there the hero photo carries the count and
+              opens the whole set, at every window width. */}
+          {!heroShowsAllPhotos && !embedded && (
             <ProfilePhotoCarousel
               urls={photos.visibleUrls.slice(1)}
               descriptions={profile.image_descriptions as Record<string, string>}
@@ -730,10 +826,15 @@ function ProfileContent(props: {
             scroll areas side by side made the wheel's target depend on the pointer, and the end of
             the rail was easy to miss. */}
         <div ref={railRef} className={layout.rail}>
-          <RailBlocks profile={profile} userActivity={userActivity} isCurrentUser={isCurrentUser} />
+          <RailBlocks
+            profile={profile}
+            userActivity={userActivity}
+            isCurrentUser={isCurrentUser}
+            columnsClass={railColumnsClass}
+          />
         </div>
 
-        <Col className={cn('min-w-0 gap-14', layout.rest)}>
+        <Col ref={restRef} className={cn('min-w-0 gap-14', layout.rest)} style={proseStyle}>
           {showCompatibilityPrompts && (
             <Section
               title={
@@ -779,9 +880,21 @@ function ProfileContent(props: {
               {!isCurrentUser && (
                 <ConnectActions user={user} profile={profile} hideMessageButton={embedded} />
               )}
+              {/* Where Connect sits for everyone else: the owner sees their own reply figures, with
+                  the counts nobody else is sent. Not in a "view as" preview, which shows what that
+                  audience gets instead (the Connect section, drawn as their reader). */}
+              {isCurrentUser && !viewAs && !embedded && profile.reply_stats?.own && (
+                <Section title={t('profile.reply_stats.own_title', 'Your replies')}>
+                  <OwnReplyStats stats={profile.reply_stats} />
+                </Section>
+              )}
             </Col>
           )}
-          {!currentUser && <SignUpButton text={t('profile.info.signup_to_see', signupMessage)} />}
+          {!currentUser && (
+            <div style={signUpMaxWidthPx ? {maxWidth: signUpMaxWidthPx} : undefined}>
+              <SignUpButton text={t('profile.info.signup_to_see', signupMessage)} />
+            </div>
+          )}
         </Col>
       </div>
       {/*<LikesDisplay*/}

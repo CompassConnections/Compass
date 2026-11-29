@@ -1,10 +1,11 @@
 import {EllipsisHorizontalIcon} from '@heroicons/react/24/outline'
 import {PrivateUser, User} from 'common/user'
 import {buildArray} from 'common/util/array'
+import Link from 'next/link'
 import Router from 'next/router'
 import {useState} from 'react'
 import {toast} from 'react-hot-toast'
-import {Button} from 'web/components/buttons/button'
+import {Button, buttonClass} from 'web/components/buttons/button'
 import {SimpleCopyTextButton} from 'web/components/buttons/copy-link-button'
 import {Col} from 'web/components/layout/col'
 import {Modal} from 'web/components/layout/modal'
@@ -22,11 +23,23 @@ import {cn} from 'web/lib/util/cn'
 
 import {Row} from '../layout/row'
 
-export function MoreOptionsUserButton(props: {user: User}) {
+export function MoreOptionsUserButton(props: {
+  user: User
+  /**
+   * Opened from somewhere else (the menu of the profile panel beside a chat): the modal only, with
+   * no button of its own.
+   */
+  open?: boolean
+  setOpen?: (open: boolean) => void
+}) {
   const {user} = props
   const {id: userId, name} = user
   const currentPrivateUser = usePrivateUser()
-  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [ownModalOpen, setOwnModalOpen] = useState(false)
+  const controlled = props.open !== undefined
+  const isModalOpen = controlled ? !!props.open : ownModalOpen
+  const setIsModalOpen = (open: boolean) =>
+    controlled ? props.setOpen?.(open) : setOwnModalOpen(open)
   const [privateInfo, setPrivateInfo] = useState<PrivateUser | null | undefined>(undefined)
   const isAdmin = useAdmin()
   const isTrusted = useTrusted()
@@ -54,17 +67,20 @@ export function MoreOptionsUserButton(props: {user: User}) {
 
   return (
     <>
-      <Tooltip text={t('more_options_user.more_options', 'More Options')} noTap>
-        <Button
-          data-testid="more-options-user"
-          color="quiet"
-          size="sm"
-          className="px-2"
-          onClick={() => setIsModalOpen(true)}
-        >
-          <EllipsisHorizontalIcon className={cn('size-icon shrink-0')} aria-hidden="true" />
-        </Button>
-      </Tooltip>
+      {!controlled && (
+        <Tooltip text={t('more_options_user.more_options', 'More Options')} noTap>
+          <Button
+            data-testid="more-options-user"
+            color="quiet"
+            size="sm"
+            className="px-2"
+            onClick={() => setIsModalOpen(true)}
+          >
+            {/* `size-icon-sm`, as the "…" on your own profile and the other icons in the bar. */}
+            <EllipsisHorizontalIcon className={cn('size-icon-sm shrink-0')} aria-hidden="true" />
+          </Button>
+        </Tooltip>
+      )}
 
       <Modal open={isModalOpen} setOpen={setIsModalOpen} size="md" compact>
         <Col className="items-center gap-5 rounded-card bg-surface px-4 pb-6 pt-6 text-fg sm:px-8">
@@ -145,6 +161,16 @@ export function MoreOptionsUserButton(props: {user: User}) {
                     <Button size="xs" color="secondary" onClick={loadPrivateInfo}>
                       {t('more_options_user.private_info', 'Private info')}
                     </Button>
+                  )}
+                  {/* Add to a space, verify or remove (docs/spaces.md §5.2 and §10): the admin page
+                    opens with this member already picked. */}
+                  {isAdmin && (
+                    <Link
+                      href={`/admin/spaces?user=${encodeURIComponent(user.username)}`}
+                      className={buttonClass('xs', 'secondary')}
+                    >
+                      {t('admin.spaces.profile_link', 'Spaces (admin)')}
+                    </Link>
                   )}
                 </Row>
                 {isAdmin && privateInfo !== undefined && <PrivateInfo privateUser={privateInfo} />}

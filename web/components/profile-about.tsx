@@ -8,6 +8,7 @@ import {CustomLink} from 'web/components/links'
 import {UserHandles} from 'web/components/user/user-handles'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useChoicesContext} from 'web/hooks/use-choices'
+import {useIsClient} from 'web/hooks/use-is-client'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {useLocale, useT} from 'web/lib/locale'
 import {
@@ -106,11 +107,11 @@ export default function ProfileAbout(props: {
       <Ethnicity profile={profile} />
       <RaisedIn profile={profile} />
       <Height profile={profile} />
-      {!isCurrentUser && (
-        <>
-          <LastOnline lastOnlineTime={userActivity?.last_online_time} />
-        </>
-      )}
+      {/* Your own "Active" would always say now, so the owner gets the other two facts only. */}
+      <Activity
+        profile={profile}
+        lastOnlineTime={isCurrentUser ? undefined : userActivity?.last_online_time}
+      />
     </div>
   )
 }
@@ -159,7 +160,10 @@ function AboutRow(props: {
       <div className="text-small text-fg-subtle">{title}</div>
       <div className="min-w-0">
         {text != null && text !== '' && <div className="text-body text-fg">{text}</div>}
-        {details && <div className="text-small mt-1 text-fg-subtle">{details}</div>}
+        {/* Capped: free text (a diet note, say) otherwise runs as long as the column is wide, and
+            a rail that has the full page width gives it far more than a readable line. `ch` is
+            the width of a zero, wider than this face's average letter: 50ch is some 70 characters. */}
+        {details && <div className="text-small mt-1 max-w-[50ch] text-fg-subtle">{details}</div>}
         {children}
       </div>
     </div>
@@ -225,20 +229,40 @@ export function ProfileConnectionGoals(props: {profile: Profile}) {
 
   if (!goals) return null
 
-  const {seekingText, relationshipText, romanticStyles} = goals
+  const {seekingParts, relationshipText, romanticStyles} = goals
 
   const status = [relationshipText, ...(romanticStyles ?? [])].filter(Boolean).join(DOT_SEPARATOR)
 
   return (
     <div
-      className="border-line mt-2 flex max-w-2xl flex-wrap gap-x-16 gap-y-6 border-t pt-6"
+      // A grid, not a wrapping row: with up to five pairs, a row that wraps put the second line's
+      // labels wherever the first line's widths left them. Two columns, each as wide as its longest
+      // value: the labels line up, and a value only wraps when the two together do not fit.
+      className="border-line mt-2 grid max-w-2xl grid-cols-[repeat(2,minmax(0,max-content))] gap-x-12 gap-y-6 border-t pt-6"
       data-testid="profile-connection-goals"
     >
       {/* Split back apart at render: `seekingText` is still consumed as one plain string by
           `SeekingAndRelationship`, so the builders keep returning strings. */}
-      <HeroFact label={t('profile.looking_for', 'Looking for')}>
-        <DottedList items={seekingText.split(DOT_SEPARATOR)} />
-      </HeroFact>
+      {/* One labelled fact per part rather than "Friendship · Women · 28-44" under one label: a
+          middot run is the meta string the guidelines reject, and the label says what each value
+          is. A part the member left open (any gender, any age, any distance) is left out, not
+          shown empty. */}
+      {seekingParts.connection && (
+        <HeroFact label={t('profile.looking_for', 'Looking for')}>
+          {seekingParts.connection}
+        </HeroFact>
+      )}
+      {seekingParts.genderText && (
+        <HeroFact label={t('profile.goals.open_to', 'Open to')}>{seekingParts.genderText}</HeroFact>
+      )}
+      {seekingParts.ageText && (
+        <HeroFact label={t('profile.goals.ages', 'Ages')}>{seekingParts.ageText}</HeroFact>
+      )}
+      {seekingParts.distanceText && (
+        <HeroFact label={t('profile.goals.distance', 'Distance')}>
+          {seekingParts.distanceText}
+        </HeroFact>
+      )}
       {status && (
         <HeroFact label={t('profile.status', 'Status')}>
           <DottedList items={status.split(DOT_SEPARATOR)} />
@@ -443,19 +467,101 @@ function Psychedelics(props: {profile: Profile}) {
 //   )
 // }
 
-function LastOnline(props: {lastOnlineTime?: string}) {
+/**
+ * A profile change this much later than the member was last here was not theirs: the column behind
+ * "Updated" also moves when a moderator, a space or a site-wide rename touches the row.
+ */
+const UPDATED_AFTER_ACTIVE_SLACK_MS = 60 * 60 * 1000
+
+/**
+ * When the member was last here, last changed their profile, and joined: "Active 4 days ago ·
+ * Updated 2 weeks ago · Joined 2 years ago". Each fact is left out when its date is missing.
+ *
+ * All three are relative. They were mixed at first ("Active 4 days ago", "Updated in October",
+ * "Member since March 2025"), which made one row speak in two ways about the same kind of fact;
+ * relative is what the first of them already was, and it is the question a reader has: how recent.
+ *
+ * "Updated" is `profiles.last_modification_time`, which a trigger moves on any change to the row
+ * except the daily age refresh (see `update_last_modification_time`), so not only on the member's own
+ * edits. It is therefore left out when it is later than the member was last active: "Active 4 days
+ * ago · Updated a day ago" said something that cannot have happened. "Joined" is
+ * `profiles.created_time`, written in the same transaction as the account. Both columns are sent to
+ * whoever may read the profile at all (`ALWAYS_SHOWN_COLUMNS`), so this asks for nothing more.
+ */
+function Activity(props: {profile: Profile; lastOnlineTime?: string}) {
   const t = useT()
   const {locale} = useLocale()
-  const {lastOnlineTime} = props
-  if (!lastOnlineTime) return null
+  const {profile, lastOnlineTime} = props
+  // Drawn after hydration only. The dates are in the statically generated page, which can be served
+  // for a while after it was built: "2 days ago" from the server and "3 days ago" from the browser,
+  // or a month in the server's time zone rather than the reader's, would be a hydration mismatch.
+  const isClient = useIsClient()
+  const updated = isClient ? profile.last_modification_time : undefined
+  const joined = isClient ? profile.created_time : undefined
+  const updatedAfterActive =
+    !!updated &&
+    !!lastOnlineTime &&
+    new Date(updated).getTime() - new Date(lastOnlineTime).getTime() > UPDATED_AFTER_ACTIVE_SLACK_MS
+
+  const facts = [
+    lastOnlineTime &&
+      t('profile.last_online', 'Active {time}', {
+        time: fromNow(lastOnlineTime, true, t, locale),
+      }),
+    updated &&
+      !updatedAfterActive &&
+      t('profile.updated_ago', 'Updated {time}', {time: fromNow(updated, true, t, locale)}),
+    joined && t('profile.joined_ago', 'Joined {time}', {time: fromNow(joined, true, t, locale)}),
+  ].filter((f): f is string => !!f)
+
+  if (!facts.length) return null
   return (
     <AboutRow
       testId="profile-about-last-online"
       title={t('profile.activity', 'Activity')}
-      text={t('profile.last_online', 'Active {time}', {
-        time: fromNow(lastOnlineTime, true, t, locale),
-      })}
+      text={<FactRun items={facts} />}
     />
+  )
+}
+
+/**
+ * Middot-joined like `DottedList`, but each fact wraps as a whole. The rail is about 200px wide on a
+ * desktop, so this run takes two or three lines there, and with every space a break the lines fell
+ * mid-fact ("Member since September" / "2025") with a dot left hanging at the end of one.
+ *
+ * Each fact is an inline block that carries the dot before it, in its left padding. The run is shifted
+ * left by one dot's width inside a clipping box, so the dot of whichever fact starts a line falls in
+ * the clipped strip: no line starts or ends on a separator. A fact wider than the whole line still
+ * wraps inside itself.
+ */
+function FactRun(props: {items: string[]}) {
+  const {items} = props
+  return (
+    <span className="block overflow-hidden">
+      <span className="-ml-4 block">
+        {items.map((item, i) => (
+          <React.Fragment key={i}>
+            {/* The space between facts is what lets them wrap apart, and what a screen reader
+                reads between them, since the dots are hidden from it. */}
+            {i > 0 && ' '}
+            {/* The dot sits in the fact's left padding rather than inline: a fact too wide for
+                the line wraps inside itself, and its second line has to start at the padding, not
+                in the clipped strip where the dot is. */}
+            <span className="relative inline-block pl-4">
+              <span
+                aria-hidden
+                // `w-3`, not the padding's `w-4`: the space before the fact adds about 4px on
+                // the left, and a dot centred in 12px of the 16px sits midway between the facts.
+                className="text-fg-subtle/50 absolute left-0 w-3 text-center select-none"
+              >
+                ·
+              </span>
+              {item}
+            </span>
+          </React.Fragment>
+        ))}
+      </span>
+    </span>
   )
 }
 

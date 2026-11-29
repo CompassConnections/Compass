@@ -88,6 +88,7 @@ import {Row} from 'common/supabase/utils'
 import {
   MAX_MODERATOR_NOTE_LENGTH,
   MAX_TESTIMONIAL_BODY_LENGTH,
+  MAX_TESTIMONIAL_EXCERPT_LENGTH,
   MAX_TESTIMONIAL_HEADLINE_LENGTH,
   MIN_TESTIMONIAL_BODY_LENGTH,
   ModTestimonial,
@@ -2163,7 +2164,12 @@ export const API = (_apiTypeCheck = {
     method: 'GET',
     authed: false,
     rateLimited: true,
-    props: z.object({}).strict(),
+    props: z
+      .object({
+        // Only the ones with an excerpt cut for the home page, for its last block.
+        placement: z.enum(['home']).optional(),
+      })
+      .strict(),
     returns: {} as {testimonials: PublicTestimonial[]},
     // The wall is the same for everyone and changes only when a moderator acts, so it is worth a real
     // cache. The cost is that a freshly approved testimonial can take a minute to appear publicly.
@@ -2216,9 +2222,13 @@ export const API = (_apiTypeCheck = {
         // Higher floats to the top of the wall; null returns it to plain reverse-chronological order.
         featuredRank: z.number().int().min(0).max(1000).nullable().optional(),
         moderatorNote: z.string().max(MAX_MODERATOR_NOTE_LENGTH).nullable().optional(),
+        // The cut shown on the home page; null takes the testimonial off it. Checked against the
+        // body by the handler: only the member's own words, in their order.
+        homeExcerpt: z.string().max(MAX_TESTIMONIAL_EXCERPT_LENGTH).nullable().optional(),
       })
       .strict(),
-    summary: 'Approve, reject, hide or feature a testimonial. Mods and admins only.',
+    summary:
+      'Approve, reject, hide or feature a testimonial, or set its home page excerpt. Mods and admins only.',
     tag: 'Testimonials',
   },
   'get-spotlights': {

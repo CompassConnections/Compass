@@ -11,15 +11,20 @@ import {createSupabaseDirectClient} from 'shared/supabase/init'
  *
  * Curated first (`featured_rank` descending), then newest. Nulls sort last so the default ordering,
  * before anyone has featured anything, is plain reverse-chronological.
+ *
+ * `placement: 'home'` narrows it to the ones a moderator has cut an excerpt from for the home page,
+ * in the same order, so the home page asks for the few it can use and not for the whole wall.
  */
-export const getTestimonials: APIHandler<'get-testimonials'> = async () => {
+export const getTestimonials: APIHandler<'get-testimonials'> = async (props) => {
   const pg = createSupabaseDirectClient()
 
   const rows = await pg.any<TestimonialQueryRow>(
     `select ${TESTIMONIAL_COLUMNS}
      from testimonials
      where status = 'approved'
+       and (not $(home) or home_excerpt is not null)
      order by featured_rank desc nulls last, created_time desc`,
+    {home: props.placement === 'home'},
   )
 
   return {testimonials: rows.map(toPublicTestimonial)}

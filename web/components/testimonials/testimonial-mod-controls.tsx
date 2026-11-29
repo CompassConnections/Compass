@@ -16,6 +16,8 @@ export type TestimonialPatch = {
   status?: TestimonialStatus
   featuredRank?: number | null
   moderatorNote?: string | null
+  /** The cut shown on the home page; null takes the testimonial off it. */
+  homeExcerpt?: string | null
 }
 
 // The soft roles already flip with the theme, so no `dark:` overrides (docs/ui-guidelines.md §1).

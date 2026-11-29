@@ -25,6 +25,7 @@ export type TestimonialQueryRow = {
   moderated_time: string | null
   featured_rank: number | null
   created_time: string
+  home_excerpt: string | null
 }
 
 /**
@@ -50,6 +51,7 @@ export const toPublicTestimonial = (row: TestimonialQueryRow): PublicTestimonial
         avatarUrl: row.author_avatar_url,
       }
     : null,
+  homeExcerpt: row.home_excerpt,
 })
 
 /** The same row with everything a moderator needs, including the author of an anonymous one. */
@@ -70,7 +72,8 @@ export const toModTestimonial = (row: TestimonialQueryRow): ModTestimonial => ({
 
 export const TESTIMONIAL_COLUMNS = `id, author_id, author_name, author_username, author_avatar_url,
                                     body, headline, rating, show_author, source, status,
-                                    moderator_note, moderated_time, featured_rank, created_time`
+                                    moderator_note, moderated_time, featured_rank, created_time,
+                                    home_excerpt`
 
 export type TestimonialInsert = {
   authorId: string

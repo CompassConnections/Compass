@@ -1,7 +1,11 @@
 import {IS_LOCAL} from 'common/hosting/constants'
 import {
+  getTestimonialExcerptError,
   MAX_MODERATOR_NOTE_LENGTH,
+  MAX_TESTIMONIAL_EXCERPT_LENGTH,
+  MIN_TESTIMONIAL_EXCERPT_LENGTH,
   ModTestimonial,
+  TESTIMONIAL_EXCERPT_CUT,
   TESTIMONIAL_STATUS_LABELS,
   TestimonialStatus,
 } from 'common/testimonials/testimonials'
@@ -20,6 +24,7 @@ import {
   TestimonialModControls,
   TestimonialPatch,
 } from 'web/components/testimonials/testimonial-mod-controls'
+import {ExpandingInput} from 'web/components/widgets/expanding-input'
 import {fieldWidth} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
 import {linkClass} from 'web/components/widgets/site-link'
@@ -34,7 +39,8 @@ const STATUS_ORDER: TestimonialStatus[] = ['pending', 'approved', 'hidden', 'rej
 
 const GROUP_NOTE: Record<TestimonialStatus, string> = {
   pending: 'Nobody has seen these yet. Approving one puts it on /testimonials.',
-  approved: 'Live on /testimonials. Featured ones sort to the top.',
+  approved:
+    'Live on /testimonials. Featured ones sort to the top. One with a home page excerpt also stands beside the last sign-up button of the home page: the first of them in this order.',
   hidden: 'Was live, then taken down. Restoring puts it straight back.',
   rejected: 'Never published. The author can write a new one.',
 }
@@ -110,6 +116,8 @@ export default function AdminTestimonials() {
                       busy={busyId === row.id}
                     />
                     <ModeratorNotes row={row} onSave={moderate} />
+                    {/* Only a published one can be on the home page. */}
+                    {row.status === 'approved' && <HomeExcerptField row={row} onSave={moderate} />}
                   </TestimonialCard>
                 </div>
               ))}
@@ -174,5 +182,61 @@ function ModeratorNotes({
         </AdminField>
       </Row>
     </Col>
+  )
+}
+
+const EXCERPT_ERROR: Record<NonNullable<ReturnType<typeof getTestimonialExcerptError>>, string> = {
+  too_short: `Not saved: at least ${MIN_TESTIMONIAL_EXCERPT_LENGTH} characters.`,
+  too_long: `Not saved: at most ${MAX_TESTIMONIAL_EXCERPT_LENGTH} characters.`,
+  not_verbatim: `Not saved: every passage has to be the member's own words, in the order they wrote them, with ${TESTIMONIAL_EXCERPT_CUT} between two passages where something is left out.`,
+}
+
+/**
+ * The cut of a testimonial that stands beside the last sign-up button of the home page.
+ *
+ * A testimonial is published whole on the wall, and that slot holds about sixty words, so the
+ * moderator copies the sentences that carry it. Copies, not writes: the check below (and the same one
+ * in the API) refuses anything that is not in the testimonial, so the home page cannot say under a
+ * member's name what the member did not say. Saved when the field is left, like the note above, and
+ * only when it passes; emptying it takes the testimonial off the home page.
+ */
+function HomeExcerptField({
+  row,
+  onSave,
+}: {
+  row: ModTestimonial
+  onSave: (id: number, patch: TestimonialPatch) => void
+}) {
+  const [excerpt, setExcerpt] = useState(row.homeExcerpt ?? '')
+  const trimmed = excerpt.trim()
+  const error = trimmed ? getTestimonialExcerptError(row.body, trimmed) : null
+
+  return (
+    <AdminField
+      label="Home page excerpt"
+      className="mt-3"
+      help={
+        <>
+          {trimmed.length}/{MAX_TESTIMONIAL_EXCERPT_LENGTH} characters. Copy the sentences to show
+          from the testimonial above, and put {TESTIMONIAL_EXCERPT_CUT} where you leave something
+          out between them. The home page links to the whole testimonial. Ask the member before
+          putting a cut of their words there.
+          {error && (
+            <span className="text-danger-fg mt-1 block font-medium">{EXCERPT_ERROR[error]}</span>
+          )}
+        </>
+      }
+    >
+      <ExpandingInput
+        className="w-full"
+        rows={3}
+        value={excerpt}
+        onChange={(e) => setExcerpt(e.target.value)}
+        onBlur={() => {
+          if (error) return
+          if (trimmed !== (row.homeExcerpt ?? '')) onSave(row.id, {homeExcerpt: trimmed || null})
+        }}
+      />
+    </AdminField>
   )
 }

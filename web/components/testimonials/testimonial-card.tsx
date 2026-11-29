@@ -53,6 +53,9 @@ export function FoundSomeoneBadge() {
   )
 }
 
+/** The id of a testimonial's card on the wall, for a link to it (`/testimonials#testimonial-12`). */
+export const testimonialAnchor = (id: number) => `testimonial-${id}`
+
 /**
  * One card on the wall.
  *
@@ -81,8 +84,11 @@ export function TestimonialCard({
 
   return (
     <figure
+      // What the home page's excerpt links to ("Read it in full"). The margin keeps the card clear of
+      // the top of the window when the link lands on it.
+      id={testimonialAnchor(testimonial.id)}
       className={cn(
-        'break-inside-avoid border-t border-line pt-6',
+        'break-inside-avoid border-t border-line pt-6 scroll-mt-24',
         // The quiet card and the found-someone one differ by the badge only — same rule, same spacing,
         // same type. A second card shape would read as a different kind of content rather than a
         // highlight.

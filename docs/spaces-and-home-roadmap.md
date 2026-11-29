@@ -1,7 +1,8 @@
 # Roadmap: spaces and the home and about redesign
 
-**Status: order agreed, the checklist below still open.** This doc only tracks the order and
-the progress. What each step contains lives in [`spaces.md`](spaces.md) and in phase 6 of
+**Status: steps 2 to 5, 7 and 8 are built on the branch `spaces-and-home`, not merged.** Step 1 (the copy)
+is used as drafted below and still waits for review; step 6 has its tools and has not been run. See
+"Where the build stands". This doc only tracks the order and the progress. What each step contains lives in [`spaces.md`](spaces.md) and in phase 6 of
 [`ui-redesign-plan.md`](ui-redesign-plan.md).
 
 ## Why this order
@@ -39,18 +40,83 @@ Notes on single steps:
   step 6 reaches members who will read it.
 - **Step 8** is last because joining the Impact space does not need it.
 
+## Where the build stands
+
+Built on the branch `spaces-and-home` (2026-11-26). Nothing is merged, so no box above is ticked.
+
+| #   | State                                                                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | The drafts below are in the code as English fallbacks. Not reviewed, not translated.                                                                                                             |
+| 2   | Built: three migrations, `common/src/spaces.ts`, the membership endpoints, the space directory with its header and cards.                                                                        |
+| 3   | Built, with `backend/api/tests/integration/spaces.integration.test.ts` covering each surface.                                                                                                    |
+| 4   | Built: `web/components/home/`. The page is served from the server with its members and numbers.                                                                                                  |
+| 5   | Built: `/vegan`, `/impact`, `/spaces`, the space steps of sign-up, the settings block, the join prompts.                                                                                         |
+| 6   | Tools only: `backend/scripts/2026-11-26-move-vegans-to-space.ts` (dry run by default), the notice, the email, and adding by hand from `/admin/spaces`. To be run by Martin after step 5 is live. |
+| 7   | Built: `web/pages/about.tsx` and `web/components/about/`, shortened on 2026-11-27 to seven parts; the manual moved to `/how-it-works` (`web/components/how-it-works/`).                          |
+| 8   | Built: the request form, the admin queue at `/admin/spaces`, `space-verification.integration.test.ts`.                                                                                           |
+
+**Where the build differs from the plan, or stops short of it:**
+
+- **The space fields are not filters yet** (reasons, activism, giving, paths). "Verified only" is one, in the
+  filter panel of the Impact directory; the diet filter is gone from the Vegan one; and a search saved inside
+  a space carries the space, so its alerts stay there.
+- **The empty state of a space directory** gives the space's worldwide count. It does not yet offer the
+  nearest people outside the space to open members.
+- **The hero profile is the member's spotlight** (photo, name, place, headline, their quoted passage and
+  tags), not their live profile rendered whole: the spotlight is what their consent covers.
+- **The page is rebuilt hourly,** and the browser drops a member who withdrew consent since. No rebuild is
+  triggered at the moment consent changes.
+- **The portraits of Nora, Inès and Maud are generated and in R2** (2026-11-26), fetched at build time and
+  switched on with `STORY_PORTRAITS_READY` in `web/components/home/how-it-goes-story.ts`. See the H1 note in
+  `marketing-visuals.md`.
+- **The animation's stills are not in the screenshot checks** as a named step, though `/`, `/vegan` and
+  `/impact` are in `web/scripts/ui-screenshots.mjs`, which captures with reduced motion and so captures them.
+- **The join prompt on ticking vegan** shows in the profile form, not during sign-up, where there is no
+  account yet. The Impact prompt shows to any member who has picked causes.
+- **"Is not vegan" and "Does not belong in this space"** are offered to a member of the space on any report,
+  not only when the person reported is in it too.
+- **The email to a member who may be eligible** is not built: `spaces.md` §10 has Martin write to them.
+- **Surfaces left as they are,** because the member put themselves there or a lookup needs their id: event
+  attendees, comments and endorsements they wrote, their own referral lists, testimonials, spotlights, and
+  the `get_display_users` lookup by id.
+- **French and German** are not written for any new key, and the dead `home.*` and `about.*` keys are still
+  in the message files. Both wait for the copy review.
+
+**The dev seed** (`./scripts/dev_db_seed.sh`, `yarn test:db:seed`) fills everything these pages read:
+`tests/e2e/utils/seed-community.ts` adds a background membership so every number clears its floor, puts
+members in both spaces (some findable only inside, some verified, one verification request waiting), gives
+twelve personas a live spotlight, and seeds answered first messages for the reply rate. The four vegan
+personas of `space-personas.ts` have no portraits yet and show the default avatar.
+
 ## Decided
 
 - **About is built together with the home page** (steps 4 and 7).
 - **Three languages at launch:** English, French and German. The copy below is reviewed in English first, then
   translated.
-- **The about page proposal of phase 6 is accepted,** its ten parts and their order.
+- **The about page proposal of phase 6 was accepted,** its ten parts and their order. Changed 2026-11-27, with
+  Martin: About is a short letter in seven headed parts (why, how it works, who is here, costs, who
+  decides, if something goes wrong, limits), and the manual (how it works exactly, what you control, where it
+  runs) is `/how-it-works`. The current outline is in phase 6 of `ui-redesign-plan.md`.
 - **A space-only member with a public profile stays visible to search engines.** That is what `public` means
   (`spaces.md` §6).
 - **"Direct" and "they talk about the fit early" hold** across the conversations Martin has read.
+- **Space onboarding, step 4:** "Yes, show me to everyone on Compass" is the preselected answer.
+- **The cost of running Compass** is stated as "less than $100 a month".
+- **The named contact** on the home page is Martin, the founder, at `hello@compassmeet.com`.
+- **A report and a data request are answered within a business day** (2026-11-27). Home says it in "We earn
+  nothing by keeping you here" and About in "If something goes wrong" and in the limits list; the two pages
+  must give the same delay. Before, About gave none, and its limits list said an answer waited when Martin
+  was away, which contradicted the home page.
+- **Verification requests** are answered within a day; the admin queue warns past that.
+- **The about page states** that Compass has no legal entity yet and is being prepared as a Belgian ASBL.
+  (It gave no number of days for reading a report or answering a data request until 2026-11-27; see the line
+  above.)
+- **The about page's worked example of the score** uses the live prompt "How far would you move for the right
+  partner?".
 - **Spotlight consent:** 10 members in total, and at least 5 per space. That fills the hero rotation, a member
   row of five and the closing quote on each page, with the same members appearing in more than one placement.
-  More consenting members would let the placements differ.
+  More consenting members would let the placements differ. The row on About takes members the home page
+  does not show that day first (`pickAboutRow`), so the two pages share nobody once 12 members consent.
 
 ## Still to do before the step it gates
 
@@ -63,10 +129,15 @@ Notes on single steps:
 
 To check in the code, when the step starts:
 
-- [ ] How sign-up carries a value such as the referral through the sign-in redirect (for `?space=`).
-- [ ] Whether the conversation view shows an avatar beside one's own messages (Sam has no portrait).
-- [ ] Every place a profile can surface, against the list in `spaces.md` §6.
-- [ ] The data model sketch of `spaces.md` §11.
+- [x] How sign-up carries a value such as the referral through the sign-in redirect (for `?space=`). In
+      localStorage, like the referral: a new account's redirect drops the path. `setSignupSpace` in
+      `web/lib/util/signup.ts`.
+- [x] Whether the conversation view shows an avatar beside one's own messages (Sam has no portrait). It
+      does not (`web/components/chat/chat-message.tsx`).
+- [x] Every place a profile can surface, against the list in `spaces.md` §6. The rule is in
+      `backend/shared/src/spaces.ts`; what was left alone is listed above.
+- [x] The data model sketch of `spaces.md` §11. Followed, with `onboarding_open_to_all` added to
+      `space_members` and a `space_proposals` table.
 
 ## Copy drafts, for review
 
@@ -82,8 +153,8 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
 - [ ] **Block 3, Who's here**
   - Heading: "Who you would be joining."
   - Under the four figures:
-    - "{members} members in {countries} countries"
-    - "{secular}% atheist or agnostic"
+    - "{members} members"
+    - "{words} words per profile, on average" (in place of "{secular}% atheist or agnostic" since 2026-11-27)
     - "{plantBased}% vegetarian or vegan"
     - "{replyRate}% of first messages get a reply"
   - Under the member row: "Members of Compass, shown with their permission."
@@ -93,7 +164,7 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
   - Heading: "We earn nothing by keeping you here."
   - "Nothing is hidden." / "No ads, no investors, no paid tier. You say what matters to you and how much, and
     people are ranked for you on that alone. The scoring code and the accounts are public."
-  - "It will still be here." / "Running Compass costs about $100 a month. The founder pays it himself, whatever
+  - "It will still be here." / "Running Compass costs less than $100 a month. The founder pays it himself, whatever
     donations come in."
   - "People are here, and they answer." / "{members} members, {activeMembers} of them here in the last month.
     Where nobody near you fits yet, save your search and we email you the day someone does."
@@ -107,22 +178,42 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
     only by each other."
   - First card: "The Vegan space" / "For people who can't ignore the suffering of animals." / link "Visit the
     Vegan space"
-  - Second card: "The Impact space" / "For people who give their work, their money or their time to others." /
+  - Second card: "The Impact space" / "for people who give their work or money to others." /
     link "Visit the Impact space"
+  - Under each card's line, three or four square photos of members of that space who consented to be shown
+    (spotlights, members not already shown higher on the page first), then one count line: "{members} vegans
+    in {countries} countries" and "{members} members, {verified} verified". The photos need at least three
+    consenting members of the space and the count at least 30 members (`MIN_SPACE_COUNT_SHOWN`); below its
+    floor each is left out, and the title, line and link stand alone. Faces, not icons or illustrations:
+    Compass has no illustration style, and stock pictures would imply members who are not there.
   - Link under the cards: "All spaces"
 
 - [ ] **Block 6, Last call**
-  - Line beside the member's quote: "Write what you would want read."
+  - Line beside the member's quote: "Find your people now" (was "Write what you would want read.", which
+    read two ways and repeated "Write" from the button under it).
   - Button: "Write your profile"
+  - On the main page the quote is a testimonial where a moderator has cut one for it, and a passage of a
+    member's profile otherwise. The space pages always quote a member of the space. See "The words beside the
+    last button" in [`ui-redesign-plan.md`](ui-redesign-plan.md).
+  - [ ] Ask the author of the one testimonial there is to approve the cut before it goes on the home page,
+        then paste it into "Home page excerpt" at `/admin/testimonials`. The cut proposed (his sentences,
+        one omission marked): "Reading the typical profile on other apps feels like I'm reading placeholder
+        text that could be true of anyone. The experience here on Compass is very different. […] We're not
+        all looking for the same things and we're not all compatible, but there's a lot more effort going in
+        than I've seen elsewhere."
 
 ### 2. The Vegan landing page (`/vegan`)
 
 - [ ] **Hero**
   - Headline: "For people who can't ignore the suffering of animals."
-  - Under it: "Here you don't have to explain it. Everyone in this space is vegan. They read your profile before
-    they write, and you talk early about whether the lives you each want fit. For a life partner or close friends."
-  - Three facts beside the button: "Only vegans can join." "You decide whether non-vegans can find you." "No
-    ads, no investors."
+  - Under it: "Here you don't have to explain it. Everyone in this space is vegan. Members write at length about
+    who they are and what has to match. They discuss early whether your values go together. When it doesn't fit,
+    they tell you kindly instead of going quiet." (The part after "vegan." is the main page's lead, as in the code
+    since 2026-11-28; see [`positioning.md`](positioning.md).)
+  - Three facts beside the button: the same three as on the main page (see the hero text in
+    [`ui-redesign-plan.md`](ui-redesign-plan.md)), from the one definition in `home-content.ts`. They replaced
+    "Only vegans can join." "You decide whether non-vegans can find you." "No ads, no investors.", which the
+    rules block further down the page says.
   - Button: "Write your profile"
 
 - [ ] **Animation variant**
@@ -132,19 +223,22 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
 
 - [ ] **Other blocks**
   - Who's here, heading: "The vegans you would be joining."
-  - Figures: "{veganMembers} vegans in {veganCountries} countries" / "{veganRelationship}% looking for a
-    relationship"
+  - Figures: "{veganMembers} vegans" / "{words} words per profile, on average" (in place of
+    "{veganRelationship}% looking for a relationship" since 2026-11-27)
   - The "how this space stays vegan" block: `spaces.md` §9.3.
-  - Last call, line beside the quote: "Dinner without the debate."
+  - Last call, line beside the quote: "Dinner without the debate"
 
 ### 3. The Impact landing page (`/impact`)
 
 - [ ] **Hero**
-  - Headline: "For people who give their work, their money or their time to others."
-  - Under it: "You built your life around doing some good, and you want someone who did too. Members here read
-    your profile before they write, and you talk early about whether the lives you each want fit. For a life partner or close friends."
-  - Three facts beside the button: "Each member has said how they act on it." "Verified members showed proof to
-    a person." "You decide who can find you."
+  - Headline: "for people who give their work or money to others."
+  - Under it: "You built your life around helping others, and you want someone who did too. Members write at
+    length about who they are and what has to match. They discuss early whether your values go together. When it
+    doesn't fit, they tell you kindly instead of going quiet." (As in the code since 2026-11-28; the part after
+    the first sentence is the main page's lead.)
+  - Three facts beside the button: the same three as on the main page, from the one definition in
+    `home-content.ts`. They replaced "Each member has said how they act on it." "Verified members showed proof
+    to a person." "You decide who can find you.", which the rules block further down the page says.
   - Button: "Write your profile"
 
 - [ ] **Lines to build the rest of the page from** (the counterpart of `spaces.md` §9.2)
@@ -167,11 +261,14 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
   - Steps 2 to 4 and the closing line are those of the main page.
 
 - [ ] **Other blocks**
-  - Who's here, heading: "The people you would be joining."
+  - Who's here, heading: "The people you would be joining"
   - Figures: "{impactMembers} members" / "{work} through their work, {giving} through giving, {time} through
     their time, {preparing} preparing" / "{verified} verified"
   - The trust block: `spaces.md` §9.3, under a new title, "Who is in this space, and how we know."
-  - Last call, line beside the quote: "Someone as set on it as you are."
+  - Last call, line beside the quote: "Payday without the argument" (the counterpart of the Vegan page's
+    "Dinner without the debate": an ordinary moment, and the friction that is gone from it. It was "Someone
+    as set on it as you are" in this draft and "Find your do-gooder" in the code, which named what members
+    are, against the wording rules above.)
 
 ### 4. The `/spaces` page
 
@@ -185,13 +282,13 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
 - [ ] **Cards**
   - "The Vegan space" / "For people who can't ignore the suffering of animals." / "The rule: your profile says
     you are vegan."
-  - "The Impact space" / "For people who give their work, their money or their time to others." / "The rule:
+  - "The Impact space" / "for people who give their work or money to others." / "The rule:
     you confirm that helping others is central to your life, and say how."
   - Status on a card: "You're in" with the link "Manage" / "You can join" with the button "Join the Vegan
     space" / "Not open to you yet" followed by the rule.
 
 - [ ] **Bottom**
-  - Heading: "How a space comes to exist."
+  - Heading: "How a space comes to exist"
   - Text: "A space is for an identity people name when asked who they are, that most of them look for in a
     partner, and that makes two strangers expect to get along. Age, or wanting children, do not qualify. Those
     are filters, and they stay in the search."
@@ -288,7 +385,7 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
   - Buttons: "See the Vegan space" / "Leave the space"
 
 - [ ] **Notice and email to a member moved into the Impact space**
-  - Notice: "You're now in the Impact space, for people who give their work, their money or their time to
+  - Notice: "You're now in the Impact space, for people who give their work or money to
     others. I added you with: {paths}. Change them if I got it wrong."
   - Subject: "You're in the new Impact space on Compass"
   - Body: "Hi {name}, Compass now has an Impact space, for people who have built their life around helping
@@ -307,12 +404,12 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
     or their time to others."
 
 - [ ] **Prompt when a member ticks vegan**
-  - "Compass has a Vegan space, reserved for vegans. Join it?"
-  - Under it: "Joining changes nothing about who can find you."
+  - "Compass has a space reserved for vegans. Join it?"
+  - Under it: "Non-vegans can still find you. You can change that in your settings."
   - Buttons: "Join" / "Not now"
 
 - [ ] **Prompt when a member picks a qualifying cause or kind of work**
-  - "Compass has a space for people who give their work, their money or their time to others."
+  - "Compass has a space for people who give their work or money to others."
   - Button: "See if it fits you"
 
 - [ ] **Line in the general directory, for an eligible member who has not joined**
@@ -337,11 +434,15 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
 ### 7. The "Spaces" block of settings
 
 - [ ] **Who can find me**
-  - Heading: "Who can find me"
-  - "Everyone on Compass" / "You appear in every search, and anyone can write to you."
-  - "Only my spaces" / "You appear only to members of your spaces, and only they can write to you. Your profile
-    page stays readable by its link, according to its visibility."
-  - If the profile is public and "Only my spaces" is chosen: "Your profile is public, so search engines can
+  - A switch, not two cards (Martin, 2026-11-28): on the cards the chosen one was marked only by a brighter
+    edge. The onboarding keeps the two cards, where the question is asked for the first time.
+  - Label: "Only my spaces can find me"
+  - Under it: "When this is on, only members of your spaces can find you and write to you, and you find only
+    them. Anyone with the link to your profile can still open it, as far as its visibility allows."
+  - Turning it on asks first: "Hide from the rest of Compass?" / "Members outside your spaces will no longer
+    find you or be able to write to you, and you will no longer find them. The conversations you already have
+    stay. You can turn this off at any time." / "Hide". Turning it off asks nothing. Both show "Saved".
+  - If the profile is public and the switch is on: "Your profile is public, so search engines can
     still list it. Make it members-only if you do not want that."
 
 - [ ] **My spaces**
@@ -360,7 +461,7 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
   - Fields: "Which path does it show?" / "A link" / "Or upload receipts" / "Your income that year, if you are
     showing receipts" / "A line of context"
   - Button: "Send"
-  - After sending: "Sent. We answer within [N] days."
+  - After sending: "Sent. We answer within a day."
   - Badge tooltip: "Compass checked that this member's work, giving, volunteering or preparation matches what
     they say."
 
@@ -383,8 +484,10 @@ The hero and the animation are drafted in phase 6. What follows is the rest.
 
 ### 9. About page
 
-Parts 1, 3 to 7 and 10 are written when step 7 starts, from the outline in phase 6. The three below need Martin
-first.
+Parts 1, 3 to 7 and 10 of the first outline are written when step 7 starts, from the outline in phase 6. The
+three below need Martin first. Since 2026-11-27 the page has seven headed parts: "Why I started it" is part 2,
+"If something goes wrong" part 7 and the limits list part 8 (see phase 6 of `ui-redesign-plan.md`); the
+numbers below are those of the first outline.
 
 - [ ] **Part 2, Why I started it.** A draft to rewrite, built only from what the current page already says:
 
@@ -403,6 +506,7 @@ first.
 
 - [ ] **Part 9, What Compass is not good at yet.** The list is drafted in phase 6. To check before it is used:
   - the current split between men and women;
-  - whether "a day or two" is the honest time to answer;
+  - whether "a day or two" is the honest time to answer (decided 2026-11-27: a business day for a report or
+    a data request, and no time given for anything else);
   - whether any identity or photo check exists;
   - the number of countries.

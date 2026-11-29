@@ -28,3 +28,10 @@ export const pillSelectedWhenChecked =
   'aria-checked:border-primary aria-checked:bg-primary aria-checked:text-fg-on-primary'
 export const pillSelectedSoftWhenChecked =
   'aria-checked:border-accent aria-checked:bg-accent-soft aria-checked:text-accent-fg'
+
+/**
+ * A tag: a keyword, an interest or a cause shown on someone's card. Read, never pressed, so it is
+ * quieter than a choice pill: caption size, a hairline, muted text.
+ */
+export const tag =
+  'rounded-full border border-line bg-page px-2.5 py-0.5 text-caption text-fg-muted'

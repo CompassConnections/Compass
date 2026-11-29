@@ -24,28 +24,28 @@ export function useHouseRules(): HouseRule[] {
   const t = useT()
   return [
     {
-      title: t('house_rules.read.title', 'React to what they wrote.'),
+      title: t('house_rules.read.title', 'React to what they wrote'),
       text: t(
         'house_rules.read.text',
         'Your first message must pick up something specific from the profile: a value, a vision for their relationship, a prompt answer, a cause.',
       ),
     },
     {
-      title: t('house_rules.values.title', 'Be curious about what they value.'),
+      title: t('house_rules.values.title', 'Be curious about what they value'),
       text: t(
         'house_rules.values.text',
         'Ask what matters to them, what they believe and what they want from a relationship, not only what they do on weekends.',
       ),
     },
     {
-      title: t('house_rules.once.title', "Don't send copy-pasted messages."),
+      title: t('house_rules.once.title', "Don't send copy-pasted messages"),
       text: t(
         'house_rules.once.text',
         'A first message that matches one you already sent to someone else puts your account on hold for review.',
       ),
     },
     {
-      title: t('house_rules.looks.title', 'Don’t open on looks.'),
+      title: t('house_rules.looks.title', 'Don’t open on looks'),
       text: t(
         'house_rules.looks.text',
         'Comments on someone’s appearance get reported, and openers about looks put your account on hold.',

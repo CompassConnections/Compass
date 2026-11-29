@@ -20,7 +20,9 @@ export function Checkbox(props: {
         <input
           id={label}
           type="checkbox"
-          className="border-line-strong bg-surface text-accent-fg focus:ring-focus size-icon rounded-detail hover:bg-surface-sunken"
+          // No colour of its own: a ticked box takes the ink colour from `globals.css`, like every
+          // other "selected" in the app (docs/ui-guidelines.md). It was gold, and so was its label.
+          className="border-line-strong bg-surface focus:ring-focus size-icon rounded-detail hover:bg-surface-sunken"
           checked={checked}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => toggle(e.target.checked)}
           disabled={disabled}
@@ -28,7 +30,7 @@ export function Checkbox(props: {
         <span
           className={cn(
             'ml-3 whitespace-nowrap font-medium',
-            disabled ? 'text-fg-subtle' : checked ? 'text-accent-fg' : 'text-fg-muted',
+            disabled ? 'text-fg-subtle' : checked ? 'text-fg' : 'text-fg-muted',
           )}
         >
           {label}

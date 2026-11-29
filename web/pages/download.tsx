@@ -113,11 +113,11 @@ function Hero() {
             three bordered rows (Android, iPhone, Browser) inside a tinted box further down: a card
             for each item inside another card, with the store named a second time beside its own
             badge. */}
-        <p className="text-fg-subtle mt-3 text-small">
-          {IS_IOS_APP_PUBLISHED
-            ? t('download.requirements', 'Android 6.0 or later, iOS 15 or later.')
-            : t('download.requirements_android', 'Android 6.0 or later.')}
-        </p>
+        {/*<p className="text-fg-subtle mt-3 text-small">*/}
+        {/*  {IS_IOS_APP_PUBLISHED*/}
+        {/*    ? t('download.requirements', 'Android 6.0 or later, iOS 15 or later.')*/}
+        {/*    : t('download.requirements_android', 'Android 6.0 or later.')}*/}
+        {/*</p>*/}
 
         {/* The one place the iOS gap is stated plainly rather than papered over. Disappears on its
             own the moment `IOS_APP_URL` stops being a placeholder. */}

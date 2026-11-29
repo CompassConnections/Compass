@@ -90,34 +90,32 @@ export function ConversationSafetyTip({className}: {className?: string}) {
 
   if (dismissed) return null
 
+  // A caption line, not a card: the composer right under it already carries a ring (it is focused on
+  // desktop, and the dark focus colour is gold), and a gold-edged, gold-tinted box on top of that
+  // made two highlighted objects where the screen has room for none. The text is capped at a
+  // readable measure; the dismiss button follows it on the same line.
   return (
-    <div
-      className={cn(
-        'relative rounded-card border border-accent/60 bg-accent-soft/60 px-3.5 py-3 pr-9',
-        'dark:border-accent/30 dark:bg-surface-inverse/20',
-        className,
-      )}
-    >
+    <div className={cn('flex items-start gap-2 px-1', className)}>
+      <ShieldCheckIcon className="mt-0.5 size-icon-sm shrink-0 text-fg-muted" aria-hidden="true" />
+      {/* `max-w-lg`: about 80 characters at caption size. (`80ch` counts zeros, which are wider than
+          the average letter, and let a line run to about 110.) */}
+      <p className="max-w-lg text-caption leading-relaxed text-fg-muted">
+        {t(
+          'safety.tip.new_conversation',
+          'New conversation? Keep it on Compass until you trust them, get on a video call before you meet, and never send money.',
+        )}{' '}
+        <SafetyLink source="conversation banner" />
+      </p>
       <button
         onClick={() => {
           setDismissed(true)
           track('dismiss safety tip')
         }}
         aria-label={t('common.dismiss', 'Dismiss')}
-        className="absolute right-1.5 top-1.5 rounded-full p-1.5 text-fg-subtle transition-colors hover:bg-page hover:text-fg-muted"
+        className="-mt-0.5 shrink-0 rounded-full p-1 text-fg-subtle outline-hidden transition-colors hover:bg-surface-sunken hover:text-fg-muted focus-visible:ring-2 focus-visible:ring-focus"
       >
-        <XMarkIcon className="size-icon-sm" />
+        <XMarkIcon className="size-icon-sm" aria-hidden="true" />
       </button>
-      <div className="flex items-start gap-2.5">
-        <ShieldCheckIcon className="mt-0.5 size-icon-sm shrink-0 text-accent-fg" />
-        <p className="text-caption leading-relaxed text-fg-muted">
-          {t(
-            'safety.tip.new_conversation',
-            'New conversation? Keep it on Compass until you trust them, get on a video call before you meet, and never send money, however good the reason sounds.',
-          )}{' '}
-          <SafetyLink source="conversation banner" />
-        </p>
-      </div>
     </div>
   )
 }

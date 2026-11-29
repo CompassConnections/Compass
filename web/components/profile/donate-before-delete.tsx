@@ -8,6 +8,8 @@ import Image from 'next/image'
 import {useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {Avatar} from 'web/components/widgets/avatar'
+import {fieldBox, fieldFocusWithin, fieldText} from 'web/components/widgets/form-field'
+import {pillBase, pillSelected, pillUnselected} from 'web/components/widgets/pill'
 import {ShareCompassButton} from 'web/components/widgets/share-compass-button'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useT} from 'web/lib/locale'
@@ -96,7 +98,13 @@ export function DonateBeforeDelete() {
         </Col>
       </div>
 
-      <Row className="flex-wrap items-stretch gap-2">
+      {/* One row of controls at one height (36px), in the site's own shapes (docs/ui-guidelines.md
+          §3): the amounts are choice pills, filled when chosen; the other amount is a pill-shaped
+          field with its dollar sign inside it; the button is the `md` primary. They were three
+          hand-drawn shapes: rounded rectangles with a gold edge for "chosen" and no fill at all for
+          "not chosen", which read as disabled on this tinted panel, a field of another radius with
+          its "$" left outside it, and a button a size taller than everything beside it. */}
+      <Row className="flex-wrap items-center gap-2">
         {PARTING_DONATION_PRESETS_USD.map((usd) => {
           const selected = !custom.trim() && preset === usd
           return (
@@ -108,29 +116,34 @@ export function DonateBeforeDelete() {
                 setPreset(usd)
                 setCustom('')
               }}
-              className={cn(
-                'rounded-field border px-5 text-body font-medium transition-colors',
-                selected
-                  ? 'border-accent bg-surface text-fg'
-                  : 'border-line text-fg-muted hover:border-accent',
-              )}
+              className={cn(pillBase, selected ? pillSelected : pillUnselected)}
             >
               ${usd}
             </button>
           )
         })}
-        <label className="text-fg-muted flex items-center gap-2 text-small">
+        <label
+          className={cn(
+            fieldBox,
+            fieldFocusWithin,
+            // A pill like the amounts beside it, and their height: it is one more choice in this
+            // row, not a field of a form.
+            'flex h-9 w-28 cursor-text items-center gap-1 rounded-control px-3.5',
+          )}
+        >
           <span className="sr-only">
             {t('delete_survey.donate.custom_label', 'Another amount in dollars')}
           </span>
-          <span aria-hidden>$</span>
+          <span aria-hidden className="text-fg-subtle">
+            $
+          </span>
           <input
             type="text"
             inputMode="numeric"
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
             placeholder={t('delete_survey.donate.custom_placeholder', 'Other')}
-            className="border-line bg-surface focus:border-accent focus:ring-focus w-24 rounded-field px-3 py-2.5 text-body"
+            className={cn(fieldText, 'min-w-0 flex-1 border-0 bg-transparent p-0 focus:ring-0')}
             data-testid="donate-before-delete-custom"
           />
         </label>
@@ -142,14 +155,14 @@ export function DonateBeforeDelete() {
             href={partingDonationUrl(amount)}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(buttonClass('xl', 'primary'), 'w-fit')}
+            className={cn(buttonClass('md', 'primary'), 'w-fit')}
             onClick={() => track('delete survey donate', {amount})}
             data-testid="donate-before-delete-link"
           >
             {t('delete_survey.donate.cta', 'Donate ${amount}', {amount: String(amount)})}
           </a>
         ) : (
-          <span className={cn(buttonClass('xl', 'primary'), 'w-fit opacity-50')} aria-disabled>
+          <span className={cn(buttonClass('md', 'primary'), 'w-fit opacity-50')} aria-disabled>
             {t('delete_survey.donate.cta_empty', 'Donate')}
           </span>
         )}

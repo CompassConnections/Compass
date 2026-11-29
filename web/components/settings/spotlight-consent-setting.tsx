@@ -95,8 +95,10 @@ export function SpotlightConsentSetting() {
     </span>
   ) : null
 
+  // One block, not two rows: the section draws a hairline between its children, and a line between
+  // this setting and the one that depends on it cut the second off from the first.
   return (
-    <>
+    <div>
       <SettingsRow
         label={t('settings.spotlight.label', 'Let Compass feature your profile')}
         description={t(
@@ -120,9 +122,14 @@ export function SpotlightConsentSetting() {
 
       {/* Only offered once the parent is on — an off parent makes this consent inert, and a live
           switch that changes nothing is worse than no switch. */}
+      {/* Marked as a part of the setting above by a quiet rule and an indent, and nothing else. It
+          was a filled box with a gold edge between two hairlines: a card inside a list, which the
+          guidelines rule out ("mark them with a coloured left rule or a heading, not another
+          box"), and gold on something that is not the one highlight of the page. The rule is as
+          tall as the text and stops short of the hairline under the block. */}
       {consent && (
         <SettingsRow
-          className="border-accent/30 bg-surface/50 border-l-2 pl-6 sm:pl-8"
+          className="border-line mb-4 border-l-2 py-0 pl-4"
           label={t('settings.spotlight.social.label', '…including on our social media')}
           description={t(
             'settings.spotlight.social.description',
@@ -140,6 +147,6 @@ export function SpotlightConsentSetting() {
           </Row>
         </SettingsRow>
       )}
-    </>
+    </div>
   )
 }

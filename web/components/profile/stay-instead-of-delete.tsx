@@ -55,7 +55,7 @@ export function StayInsteadOfDelete() {
       <Col className="gap-2.5">
         <Point
           icon={<BellAlertIcon className="size-icon" />}
-          title={t('delete_survey.stay.alerts_title', 'We come to you.')}
+          title={t('delete_survey.stay.alerts_title', 'We come to you')}
           body={t(
             'delete_survey.stay.alerts_body',
             'Save a search and we notify you as soon as someone new matches it. You never have to check back.',
@@ -63,7 +63,7 @@ export function StayInsteadOfDelete() {
         />
         <Point
           icon={<EyeIcon className="size-icon" />}
-          title={t('delete_survey.stay.visible_title', 'You stay findable.')}
+          title={t('delete_survey.stay.visible_title', 'You stay findable')}
           body={t(
             'delete_survey.stay.visible_body',
             'The next person who joins can find you. If your profile is gone, you are invisible to everyone who arrives after today.',
@@ -71,7 +71,7 @@ export function StayInsteadOfDelete() {
         />
         <Point
           icon={<HeartIcon className="size-icon" />}
-          title={t('delete_survey.stay.timing_title', 'Timing is the whole game.')}
+          title={t('delete_survey.stay.timing_title', 'Timing is the whole game')}
           body={t(
             'delete_survey.stay.timing_body',
             'Two people who would have been a great match miss each other for one reason: they were here at different times. Staying is what makes the overlap possible.',

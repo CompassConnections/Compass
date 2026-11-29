@@ -58,8 +58,13 @@ export function OutletLogo({
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-card bg-page ring-1 ring-line',
-        size === 'md' ? 'h-16 w-32 p-4' : 'h-12 w-24 p-3',
+        // White in both themes, not the page colour: the marks are drawn for a light ground, and
+        // on the dark page the navy half of the DH mark all but vanished (docs/ui-guidelines.md,
+        // "solid white for things that must not follow the theme").
+        'flex shrink-0 items-center justify-center bg-white ring-1 ring-line',
+        // The small tile has a small radius: at 48px tall with the card radius it was a full pill,
+        // the shape and height of a button, and a row of four read as four buttons.
+        size === 'md' ? 'h-16 w-32 rounded-card p-4' : 'h-12 w-24 rounded-detail p-3',
         className,
       )}
     >

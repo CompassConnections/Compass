@@ -582,7 +582,7 @@ export default function PressPage() {
         {/* ── Page header ── */}
         <div className="mb-10">
           <h1 className={cn(pageTitle, 'mb-5 max-w-3xl')}>
-            {t('press.headline', 'Compass in the press.')}
+            {t('press.headline', 'Compass in the press')}
           </h1>
           <p className="max-w-2xl text-lead leading-relaxed text-fg-muted sm:text-lead/7">
             {t('press.subtitle', 'Latest news and media coverage about Compass')}

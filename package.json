@@ -90,7 +90,7 @@
     "@types/react": "19.2.3",
     "@types/react-dom": "19.2.3",
     "jest": "^29",
-    "lodash": "4.17.23",
+    "lodash": "4.18.1",
     "pg-query-stream/pg": "8.x",
     "prosemirror-model": "1.x",
     "react": "19.2.3",
@@ -102,7 +102,7 @@
   "dependencies": {},
   "devDependencies": {
     "@eslint/js": "^9.39.0",
-    "@faker-js/faker": "10.1.0",
+    "@faker-js/faker": "10.5.0",
     "@next/eslint-plugin-next": "16.1.6",
     "@playwright/test": "1.58.2",
     "@testing-library/dom": "^10.0.0",

@@ -73,6 +73,9 @@ export const NewSearchAlertsEmail = ({
                 optionIdsToLabels,
                 measurementSystem,
                 t,
+                // Spelled out for a reader who is not looking at the filter panel: "Looking for
+                // someone like you" for the two-way search, "Speaking English" for a language.
+                {inWords: true},
               ),
             )}
           </SectionTitle>

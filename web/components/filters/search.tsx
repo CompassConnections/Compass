@@ -1,4 +1,4 @@
-import {QuestionMarkCircleIcon, UserIcon} from '@heroicons/react/24/outline'
+import {UserIcon} from '@heroicons/react/24/outline'
 import {XMarkIcon} from '@heroicons/react/24/solid'
 import {DisplayUser} from 'common/api/user-types'
 import {FilterFields, OriginLocation} from 'common/filters'
@@ -342,16 +342,16 @@ export const Search = forwardRef<
             {/* Only with no filter set (the count on the Filters button, which includes the keyword
                 search). With filters on, a short list is explained by the filters, and pointing at
                 incomplete profiles there was advice for a different problem. */}
-            {!filters.shortBio && activeFilterCount === 0 && (
-              <Tooltip
-                text={t(
-                  'search.include_short_bios_tooltip',
-                  'To list incomplete profiles, go to Filters > Advanced > Include incomplete profiles',
-                )}
-              >
-                <QuestionMarkCircleIcon className="size-icon" />
-              </Tooltip>
-            )}
+            {/*{!filters.shortBio && activeFilterCount === 0 && (*/}
+            {/*  <Tooltip*/}
+            {/*    text={t(*/}
+            {/*      'search.include_short_bios_tooltip',*/}
+            {/*      'To list incomplete profiles, go to Filters > Advanced > Include incomplete profiles',*/}
+            {/*    )}*/}
+            {/*  >*/}
+            {/*    <QuestionMarkCircleIcon className="size-icon" />*/}
+            {/*  </Tooltip>*/}
+            {/*)}*/}
           </Row>
         )}
       </div>

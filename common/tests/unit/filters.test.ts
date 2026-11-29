@@ -42,6 +42,20 @@ describe('hasSearchCriteria', () => {
 })
 
 describe('formatFilters', () => {
+  // The alert email reads the list cold, so two entries are spelled out there; the chips keep theirs.
+  // The language is spelled out in both since 2026-11-28; only the two-way entry differs.
+  it('spells out the language everywhere, and the two-way search in words for the email only', () => {
+    const search = {twoWay: true, languages: ['english']} as any
+    expect(formatFilters(search, null, {})).toEqual(['Two-way search', 'Speaking English'])
+    expect(formatFilters({languages: ['english', 'french']} as any, null, {})).toEqual([
+      'Speaking English, French',
+    ])
+    expect(formatFilters(search, null, {}, undefined, undefined, {inWords: true})).toEqual([
+      'Looking for someone like you',
+      'Speaking English',
+    ])
+  })
+
   it('leaves out a filter the app no longer has', () => {
     // `wants_kids_strength` was replaced by the range; old saved searches still carry it.
     const stale = {genders: ['female'], wants_kids_strength: 2} as any

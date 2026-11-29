@@ -21,6 +21,7 @@ import {FilterFields, initialFilters, pickKnownFilters} from 'common/filters'
 import {collapseTransGenders, INCLUDING_TRANS_FALLBACK} from 'common/gender'
 import {hasKidsNames} from 'common/has-kids'
 import {milesToKm} from 'common/measurement-utils'
+import {isSpaceSlug, SPACES} from 'common/spaces'
 import {
   WANTS_KIDS_MAX_STRENGTH,
   WANTS_KIDS_MIN_STRENGTH,
@@ -46,6 +47,9 @@ const filterLabels: Record<string, string> = {
   has_kids: '',
   wants_kids_range: 'Desire for kids',
   twoWay: '',
+  // "Vegan space" and "Verified only" each say what they are.
+  space: '',
+  verified_only: '',
   is_smoker: '',
   exercise: 'Exercise',
   pref_relation_styles: '',
@@ -120,7 +124,20 @@ export function formatFilters(
   choicesIdsToLabels: Record<string, any>,
   measurementSystem?: 'metric' | 'imperial',
   t?: (key: string, fallback: string) => string,
+  /**
+   * `inWords` is for a place where the list is read cold, away from the filter panel: the alert
+   * email. There a filter's name on its own does not say what it does ("Two-way search"), and a bare
+   * value does not say what it is a value of ("English"), so the entry is spelled out: "Looking for
+   * someone like you", "Speaking English". The chips in the app keep the short forms, which sit
+   * beside the controls that explain them.
+   *
+   * The language is "Speaking English" everywhere since 2026-11-28 (Martin), the chips included: a
+   * bare "English" among "Grenoble" and "Age: 25-45" does not say what it is a value of there
+   * either. `inWords` now only changes the two-way entry.
+   */
+  opts: {inWords?: boolean} = {},
 ): string[] | null {
+  const {inWords} = opts
   const entries: string[] = []
 
   // Helper function to translate UI text
@@ -161,6 +178,7 @@ export function formatFilters(
     if (initialFilters[typedKey] === value) return
     // A boolean filter that is off is not a filter; only `true` is worth a chip.
     if (typedKey === 'twoWay' && !value) return
+    if (typedKey === 'verified_only' && !value) return
 
     // "Other" alone names no diet, so that one selection keeps the label: "Diet: Other".
     const isOnlyOtherDiet =
@@ -190,7 +208,17 @@ export function formatFilters(
       )
     else if (key === 'hasPhoto')
       stringValue = value && translate('filter.has_photo.title', 'Has photos')
-    else if (key === 'twoWay') stringValue = translate('filter.two_way.title', 'Two-way search')
+    else if (key === 'twoWay')
+      stringValue = inWords
+        ? translate('filter.two_way.in_words', 'Looking for someone like you')
+        : translate('filter.two_way.title', 'Two-way search')
+    else if (key === 'verified_only')
+      stringValue = translate('spaces.directory.verified_only', 'Verified only')
+    else if (key === 'space')
+      stringValue = translate(
+        `spaces.${value}.name`,
+        isSpaceSlug(value) ? SPACES[value].name : String(value),
+      )
     else if (key === 'compatibility_min')
       stringValue = translate('filter.compatibility.at_least', 'At least {value}%').replace(
         '{value}',
@@ -257,6 +285,12 @@ export function formatFilters(
         )
       }
       stringValue = value.join(', ')
+      // "Speaking English", with no colon: a sentence fragment, not a label and its value.
+      if (key === 'languages')
+        stringValue = translate('filter.languages.speaking', 'Speaking {languages}').replace(
+          '{languages}',
+          String(stringValue),
+        )
     }
 
     if (!label) {

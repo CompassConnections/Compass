@@ -10,6 +10,7 @@ import {removeNullOrUndefinedProps} from 'common/util/object'
 import {getWantsKidsRange} from 'common/wants-kids'
 import {debounce, isEqual, mapValues, omit, omitBy, uniq} from 'lodash'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {profileCityId} from 'web/components/search-location'
 import {useIsLooking} from 'web/hooks/use-is-looking'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
@@ -45,6 +46,12 @@ const normalize = (f: Partial<FilterFields>) =>
  * "Living" section searches and re-renders cities by that id, so a location without one lands in the
  * filter as a point the UI can't show or edit.
  *
+ * That last condition was a bug and is gone (2026-11-28, reported by a member): a profile can have a
+ * city with its coordinates and no `geodb_city_id`, and for those "Who I'm looking for" applied the
+ * age, the gender and the rest but silently no distance, so the limit set in the profile did nothing
+ * to the member's own search. The "Living" section shows a location by its name and replaces it
+ * whole when another is picked, so it needs no real city id; `profileCityId` supplies a stand-in.
+ *
  * Separate from `getLookingForFilters` because a location is not a filter field but its own piece of
  * state — the `location`/`radius` pair the "Living" section owns, which an effect then writes into
  * the filters as `lat`/`lon`/`radius`.
@@ -53,12 +60,12 @@ export const getLookingForLocation = (
   profile: ProfileRow | undefined | null,
 ): {location: OriginLocation; radius: number} | undefined => {
   const radius = profile?.pref_max_distance
-  if (!radius || !profile?.geodb_city_id) return undefined
+  if (!radius || !profile) return undefined
   if (profile.city_latitude == null || profile.city_longitude == null) return undefined
 
   return {
     location: {
-      id: profile.geodb_city_id,
+      id: profileCityId(profile),
       name: profile.city,
       lat: profile.city_latitude,
       lon: profile.city_longitude,

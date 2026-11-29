@@ -19,6 +19,17 @@ export type City = {
   longitude: number
 }
 
+/**
+ * The id a profile's city goes by in a search. The city's own (`geodb_city_id`) where the profile has
+ * one; otherwise one made from its coordinates, which is all a search by distance needs. Not every
+ * profile with a city has the id: it is written when a city is picked from the search box of the
+ * profile form, and a city that reached the profile another way (an import, the seed, an older
+ * form) has its name and coordinates only.
+ */
+export const profileCityId = (
+  profile: Pick<ProfileRow, 'geodb_city_id' | 'city_latitude' | 'city_longitude'>,
+) => profile.geodb_city_id ?? `profile-city:${profile.city_latitude},${profile.city_longitude}`
+
 export function profileToCity(profile: ProfileRow): City {
   return {
     geodb_city_id: profile.geodb_city_id!,

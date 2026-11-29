@@ -19,7 +19,14 @@ import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-sta
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
-import {City, CityRow, originToCity, profileToCity, useCitySearch} from '../search-location'
+import {
+  City,
+  CityRow,
+  originToCity,
+  profileCityId,
+  profileToCity,
+  useCitySearch,
+} from '../search-location'
 
 export function LocationFilterText(props: {
   location: OriginLocation | undefined | null
@@ -122,7 +129,12 @@ export function LocationFilter(props: {
 
   const {location, setLocation, radius, setRadius} = props.locationFilterProps
 
-  const youCity = youProfile && profileToCity(youProfile)
+  // Under the id the "Who I'm looking for" search gives the member's city (`profileCityId`), so the
+  // shortcut and that search are one city here, also for a profile whose city has no id of its own.
+  const youCity =
+    youProfile && youProfile.city_latitude != null && youProfile.city_longitude != null
+      ? {...profileToCity(youProfile), geodb_city_id: profileCityId(youProfile)}
+      : undefined
 
   const t = useT()
 

@@ -65,7 +65,10 @@ function parseMessage(data: RawData): ClientMessage {
 
 // Off until the store apps that predate `identify` have aged out: they can't authenticate, so turning
 // this on stops their live updates. See docs/websocket-auth.md.
-const enforceTopicAuth = () => process.env.WS_ENFORCE_TOPIC_AUTH === 'true'
+// Now on by default (2026-11-29): with it off, anyone could subscribe to another member's notifications
+// and typing topics. Store apps that predate `identify` lose live updates, nothing else.
+// `WS_ENFORCE_TOPIC_AUTH=false` turns it back off in an emergency.
+const enforceTopicAuth = () => process.env.WS_ENFORCE_TOPIC_AUTH !== 'false'
 
 async function identify(ws: HeartbeatWebSocket, token: string | undefined) {
   let uid: string | undefined

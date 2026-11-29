@@ -167,7 +167,15 @@ describe('websocket server', () => {
     })
   })
 
-  it('keeps today’s behaviour for old clients until enforcement is on', async () => {
+  it('enforces by default', async () => {
+    const client = await connect()
+    await client.send({type: 'subscribe', topics: [secret]})
+    broadcast(secret, {notification: 'private'})
+    expect(await flush(client)).toEqual([])
+  })
+
+  it('lets old clients through when enforcement is switched off', async () => {
+    process.env.WS_ENFORCE_TOPIC_AUTH = 'false'
     const client = await connect()
     await client.send({type: 'subscribe', topics: [secret]})
     broadcast(secret, {notification: 'private'})

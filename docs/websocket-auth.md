@@ -39,3 +39,11 @@ by design, including the unread count in the tab title, until they are looked at
 
 A refused topic is dropped and still acked as a success. Older clients have nothing handling a failed ack,
 and the current client subscribes before its token is verified, then again once it is.
+
+## Enforcement
+
+Topic auth is on by default since 2026-11-29 (`enforceTopicAuth` in `backend/shared/src/websockets/server.ts`).
+Before that it was opt-in, which let anyone subscribe to another member's `user-notifications/<uid>` and
+typing topics. Store apps that predate `identify` now get no private live updates; they still work, and
+pick up changes on their next fetch. In an emergency, setting `WS_ENFORCE_TOPIC_AUTH=false` on the Cloud
+Run service turns it off again.

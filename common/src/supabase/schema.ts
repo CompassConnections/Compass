@@ -2918,7 +2918,9 @@ export type Database = {
           country: string | null
           created_time: string
           diet: string[] | null
+          diet_details: string | null
           disabled: boolean
+          discoverable_outside_spaces: boolean
           donor_badge_hidden: boolean
           drinks_per_month: number | null
           education_level: string | null
@@ -2934,6 +2936,9 @@ export type Database = {
           height_in_inches: number | null
           id: number
           image_descriptions: Json | null
+          impact_details: string | null
+          impact_giving: string | null
+          impact_since: number | null
           is_smoker: boolean | null
           keywords: string[] | null
           languages: string[] | null
@@ -2978,6 +2983,10 @@ export type Database = {
           spotlight_consent: boolean
           university: string | null
           user_id: string
+          vegan_activism: string | null
+          vegan_reasons: string[] | null
+          vegan_scope: string[] | null
+          vegan_since: number | null
           visibility: Database['public']['Enums']['profile_visibility']
           wants_kids_strength: number | null
         }[]

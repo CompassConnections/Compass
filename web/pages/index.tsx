@@ -13,7 +13,7 @@ import {ProfilesHome} from 'web/components/profiles/profiles-home'
 import {SEO} from 'web/components/SEO'
 import {getRememberedHomeSpace, rememberHomeSpace, useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
-import {getHomeStaticProps, type HomeData} from 'web/lib/home/home-data'
+import {EMPTY_HOME, getHomeStaticProps, type HomeData} from 'web/lib/home/home-data'
 import {useLocale, useT} from 'web/lib/locale'
 import {MIN_MEMBERS_SHOWN, profileWordsShown} from 'web/lib/marketing-stats'
 import {getLastSignInMethod} from 'web/lib/util/signup'
@@ -27,9 +27,13 @@ import {getLastSignInMethod} from 'web/lib/util/signup'
 // The visitor's page is built on the server with the members and numbers it shows (see
 // `web/lib/home/home-data.ts`), and rebuilt on a timer. A signed-in member gets the directory instead,
 // decided in the browser as before.
+//
+// The mobile app's build removes this export (`SSG_PAGES` in `scripts/build_web_view.sh`), so the page
+// gets no `home` there: it starts from `EMPTY_HOME` and the browser reads the members and numbers
+// from the API (`useLiveHome`).
 export const getStaticProps = getHomeStaticProps()
 
-export default function ProfilesPage({home}: {home: HomeData}) {
+export default function ProfilesPage({home = EMPTY_HOME}: {home?: HomeData}) {
   const user = useUser()
   const maybeMember = useMaybeMember()
   const t = useT()

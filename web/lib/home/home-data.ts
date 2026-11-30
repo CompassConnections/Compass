@@ -5,6 +5,7 @@ import {type PublicTestimonial} from 'common/testimonials/testimonials'
 import {DAY_MS} from 'common/util/time'
 import {compact, sortBy} from 'lodash'
 import {api} from 'web/lib/api'
+import {isNativeMobile} from 'web/lib/util/webview'
 
 /**
  * What the home page and the space landing pages are built from (docs/ui-redesign-plan.md, phase 6):
@@ -52,6 +53,21 @@ const noSpaceFaces = (): Record<SpaceSlug, PublicSpotlight[]> =>
     SpaceSlug,
     PublicSpotlight[]
   >
+
+/**
+ * A page built with nothing: what `getHomeData` returns with the API down, and what a page gets in
+ * the mobile app, where `scripts/build_web_view.sh` strips `getStaticProps` from `pages/index.tsx`
+ * and no `home` prop arrives at all. The browser then fills the page from the API (`useLiveHome`).
+ * One object, so that it is stable across renders.
+ */
+export const EMPTY_HOME: HomeData = {
+  hero: null,
+  row: [],
+  quote: null,
+  spaceFaces: noSpaceFaces(),
+  testimonial: null,
+  stats: null,
+}
 
 /**
  * Who goes where today. Each day takes the next member in turn for the hero, so no single person
@@ -212,7 +228,31 @@ export const getHomeData = async (space?: SpaceSlug): Promise<HomeData> => {
   return {...pickHomeMembers(spotlights), testimonial: pickHomeTestimonial(testimonials), stats}
 }
 
-export const getHomeStaticProps = (space?: SpaceSlug) => async () => ({
-  props: {home: await getHomeData(space)},
-  revalidate: HOME_REVALIDATE_SECONDS,
-})
+export const getHomeStaticProps = (space?: SpaceSlug) => async () => {
+  // The mobile app is a static export (`output: 'export'`), where a page rebuilt on a timer fails the
+  // build ("ISR cannot be used with output: export") and members picked on the day of the build
+  // would stay in the app until its next release. So nothing is built in: the page starts empty and
+  // the browser fills it from the API (`useLiveHome`). The same guard as `/news` and `/testimonials`.
+  if (isNativeMobile()) return {props: {home: EMPTY_HOME}}
+  return {props: {home: await getHomeData(space)}, revalidate: HOME_REVALIDATE_SECONDS}
+}
+
+/**
+ * `getStaticProps` of the about page: its row of members (`getMemberRow`), rebuilt on the home
+ * page's timer. No row in the mobile app's build, for the reasons given in `getHomeStaticProps`:
+ * the browser fills it in (`useLiveMemberRow`).
+ */
+export const getMemberRowStaticProps = async () => {
+  if (isNativeMobile()) return {props: {row: [] as PublicSpotlight[]}}
+  return {props: {row: await getMemberRow()}, revalidate: HOME_REVALIDATE_SECONDS}
+}
+
+/**
+ * `getStaticProps` of `/spaces`: the faces under each space (`getSpaceFaces`), rebuilt on the home
+ * page's timer. None in the mobile app's build, as above: the browser fills them in
+ * (`useLiveSpaceFaces`).
+ */
+export const getSpaceFacesStaticProps = async () => {
+  if (isNativeMobile()) return {props: {faces: noSpaceFaces()}}
+  return {props: {faces: await getSpaceFaces()}, revalidate: HOME_REVALIDATE_SECONDS}
+}

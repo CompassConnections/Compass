@@ -17,7 +17,7 @@ import {useLiveSpaceFaces} from 'web/hooks/use-live-space-faces'
 import {useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
-import {getSpaceFaces, HOME_REVALIDATE_SECONDS} from 'web/lib/home/home-data'
+import {getSpaceFacesStaticProps} from 'web/lib/home/home-data'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 import {promptSignIn} from 'web/lib/util/signup'
@@ -36,10 +36,7 @@ import {promptSignIn} from 'web/lib/util/signup'
  * picked when the page is built and checked again in the browser, by the home page's own rules
  * (`web/lib/home/home-data.ts`); a space with too few of them shows none.
  */
-export const getStaticProps = async () => ({
-  props: {faces: await getSpaceFaces()},
-  revalidate: HOME_REVALIDATE_SECONDS,
-})
+export const getStaticProps = getSpaceFacesStaticProps
 
 export default function SpacesPage(props: {faces: Record<SpaceSlug, PublicSpotlight[]>}) {
   const t = useT()

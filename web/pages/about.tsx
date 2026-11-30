@@ -11,7 +11,7 @@ import {AboutWhoDecides} from 'web/components/about/about-who-decides'
 import {AboutWhoIsHere} from 'web/components/about/about-who-is-here'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
-import {getMemberRow, HOME_REVALIDATE_SECONDS} from 'web/lib/home/home-data'
+import {getMemberRowStaticProps} from 'web/lib/home/home-data'
 import {useT} from 'web/lib/locale'
 
 /**
@@ -19,10 +19,7 @@ import {useT} from 'web/lib/locale'
  * the same timer: a face picked in the browser would flash in after the text. Only the row: the
  * figures of the page are read live in the browser from `/stats`, as before.
  */
-export const getStaticProps = async () => ({
-  props: {row: await getMemberRow()},
-  revalidate: HOME_REVALIDATE_SECONDS,
-})
+export const getStaticProps = getMemberRowStaticProps
 
 /**
  * The about page: a letter with evidence (docs/ui-redesign-plan.md, phase 6, "The about page").

@@ -16,10 +16,10 @@ import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {OwnVisibilityNotice, ProfileAccessBar} from 'web/components/profile/profile-access'
 import ProfileHeroPhoto, {
-  HERO_GALLERY_MIN_WIDTH_PX,
-  ProfileHeroGallery,
+  ProfileHeroPhotos,
+  useHeroFit,
 } from 'web/components/profile/profile-hero-photo'
-import {useProfilePhotos} from 'web/components/profile/profile-photos'
+import {ProfilePhotos} from 'web/components/profile/profile-photos'
 import {ProfileConnectionGoals} from 'web/components/profile-about'
 import {SpaceLabels} from 'web/components/spaces/space-labels'
 import {DonorBadge} from 'web/components/widgets/donor-badge'
@@ -31,6 +31,7 @@ import {useElementSize} from 'web/hooks/use-element-size'
 import {useMinWidth} from 'web/hooks/use-min-width'
 import {usePauseProfile} from 'web/hooks/use-pause-profile'
 import {useProfile} from 'web/hooks/use-profile'
+import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
 import {useUser} from 'web/hooks/use-user'
 import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
@@ -48,8 +49,8 @@ import ProfilePrimaryInfo from './profile-primary-info'
  * No call to action here on purpose: reaching out belongs to the top bar (always reachable) and the
  * Connect section at the end, not to the moment someone is still deciding who they are looking at.
  *
- * One photo shares the band, matched to the height of the text beside it; the rest run as a
- * carousel underneath, where they get room to be seen.
+ * The photos share the band at the height of the text beside it, as many as fit whole in upload
+ * order; the rest go in rows under the bio, where they get room to be seen.
  */
 export default function ProfileHero(props: {
   user: User
@@ -72,14 +73,15 @@ export default function ProfileHero(props: {
    * a count instead of a strip the panel is too narrow to show.
    */
   embedded?: boolean
+  /** The profile's photos, shared with the rows under the bio (see `useProfilePhotos`). */
+  photos: ProfilePhotos
 }) {
-  const {user, profile, isHiddenFromMe, simpleView, locked, refreshProfile, embedded} = props
+  const {user, profile, isHiddenFromMe, simpleView, locked, refreshProfile, embedded, photos} =
+    props
   const currentUser = useUser()
   const isCurrentUser = currentUser?.id === user.id
   const isMod = useAdminOrMod()
   const t = useT()
-
-  const photos = useProfilePhotos(profile)
 
   const {data: donorBadge} = useAPIGetter('get-donor-badge', locked ? undefined : {userId: user.id})
   const donorAmountCents = donorBadge?.amountCents ?? 0
@@ -118,11 +120,6 @@ export default function ProfileHero(props: {
   const textRef = useRef<HTMLDivElement>(null)
   const bandSize = useElementSize(bandRef)
   const textSize = useElementSize(textRef)
-  // Every photo up here instead of one; ProfileContent drops the strip under the bio to match.
-  // Not in the panel beside a chat: at its width the strip cut the second photo off as a sliver at
-  // the edge, which read as an overflow. There the one photo carries a count and opens the set.
-  const showGallery =
-    useMinWidth(HERO_GALLERY_MIN_WIDTH_PX) && !embedded && photos.visibleUrls.length > 1
   // Side by side, the text column beside the photo gets narrow well before the band does (the
   // profile panel beside a chat, a small laptop with the sidebar open): the tagline ends up a word
   // per line. Below this band width only the name and the line above it stay beside the photo, and
@@ -142,6 +139,25 @@ export default function ProfileHero(props: {
   // Right of the text side by side, above it when stacked.
   const photoOrderClass =
     stacked === undefined ? 'md:order-last' : stacked ? undefined : 'order-last'
+
+  // As many photos as fit whole beside the text (or across the band, stacked); the rest go under the
+  // bio. Not in the panel beside a chat: there the one photo carries a count and opens the set, and
+  // nothing shows under the bio.
+  const heroFit = useHeroFit({
+    // Every photo the hero could take, in upload order: what it shows is a prefix of these.
+    photos: photos.allPhotos,
+    ready: photos.shapesReady,
+    textHeight: textSize?.height,
+    textWidth: textSize?.width,
+    bandWidth: bandSize?.width,
+    stacked,
+    split: splitHero,
+    textGap: (splitHero ? HERO_SPLIT_GAP_REM : HERO_GAP_REM) * rootFontPx(),
+  })
+  const {setHeroCount} = photos
+  useSafeLayoutEffect(() => {
+    if (!embedded && !locked) setHeroCount(Math.max(1, heroFit.count))
+  }, [embedded, locked, heroFit.count, setHeroCount])
 
   // In the panel: one line at the screen-title size, cut short rather than wrapped.
   const name = (
@@ -331,16 +347,7 @@ export default function ProfileHero(props: {
               : cn('flex-row items-start', splitHero ? 'gap-8' : 'gap-18'),
         )}
       >
-        {showGallery ? (
-          <ProfileHeroGallery
-            className={photoOrderClass}
-            stacked={stacked}
-            urls={photos.visibleUrls}
-            textHeight={textSize?.height}
-            bandWidth={bandSize?.width}
-            onSelect={photos.isLocked ? undefined : photos.openAt}
-          />
-        ) : (
+        {embedded ? (
           photos.visibleUrls.length > 0 && (
             <ProfileHeroPhoto
               // Right of the text on desktop, above it when stacked: a photo is what you look at
@@ -350,15 +357,25 @@ export default function ProfileHero(props: {
               url={photos.visibleUrls[0]}
               textHeight={textSize?.height}
               bandWidth={bandSize?.width}
-              onClick={photos.isLocked ? undefined : () => photos.openAt(0)}
-              // The rest of the set is behind the count in the panel, where no strip shows them.
-              count={embedded ? photos.visibleUrls.length : undefined}
+              onClick={photos.isLocked ? undefined : () => photos.openUrl(photos.visibleUrls[0])}
+              // The rest of the set is behind the count in the panel, where no rows show them.
+              count={photos.visibleUrls.length}
             />
           )
+        ) : (
+          <ProfileHeroPhotos
+            // Right of the text on desktop, above it when stacked: a photo is what you look at
+            // first either way, and on a wide screen the name should still open the line.
+            className={photoOrderClass}
+            stacked={stacked}
+            photos={photos.heroPhotos}
+            height={heroFit.height}
+            onSelect={photos.isLocked ? undefined : photos.openUrl}
+          />
         )}
 
-        {/* Beside the gallery the text takes its natural width first (`flex-auto`) and the photos
-            get what is left, rather than the two splitting the row evenly. */}
+        {/* The text takes the width it can use up to its cap (`flex-1`, `max-w-3xl`) and the photos
+            what is left, so the text's width never depends on how many photos fit beside it. */}
         <Col
           ref={textRef}
           className={cn(
@@ -366,7 +383,7 @@ export default function ProfileHero(props: {
             stacked === undefined ? 'md:max-w-3xl' : !stacked && 'max-w-3xl',
             // Split, this column is only the name, so it keeps its own width and the photos follow
             // straight after it instead of the row's spare width opening a gap between them.
-            splitHero ? 'flex-initial' : showGallery ? 'flex-auto' : 'flex-1',
+            splitHero ? 'flex-initial' : 'flex-1',
           )}
         >
           {/* Place, age, height, gender read as an eyebrow above the name rather than a line under
@@ -406,8 +423,6 @@ export default function ProfileHero(props: {
       </div>
 
       {splitHero && <Col className="gap-7">{heroDetails}</Col>}
-
-      {photos.lightbox}
     </Col>
   )
 }
@@ -422,6 +437,10 @@ const HERO_STACK_BELOW_REM = 32
  * to the small split photo on ordinary laptop widths where the full layout fit fine.)
  */
 const HERO_SPLIT_BELOW_REM = 45
+
+/** The gap between the text and the photos (`gap-18`), and the narrower one when split (`gap-8`). */
+const HERO_GAP_REM = 4.5
+const HERO_SPLIT_GAP_REM = 2
 
 const rootFontPx = () =>
   typeof window === 'undefined'

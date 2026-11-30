@@ -3,26 +3,46 @@ import {isIdentityOnlyProfile} from 'common/profiles/visibility'
 import {buildArray} from 'common/util/array'
 import {uniq} from 'lodash'
 import Image from 'next/image'
-import {useState} from 'react'
+import {CSSProperties, ReactNode, useState} from 'react'
 import {MediaModal} from 'web/components/media-modal'
+import {
+  clampAspect,
+  FALLBACK_ASPECT,
+  packPhotoRows,
+  PhotoRowItem,
+} from 'web/components/profile/photo-layout'
+import {usePhotoShapes} from 'web/hooks/use-photo-shapes'
 import {useUser} from 'web/hooks/use-user'
 import {isVideo} from 'web/lib/firebase/storage'
 import {cn} from 'web/lib/util/cn'
 
+export type ProfilePhotos = ReturnType<typeof useProfilePhotos>
+
+/** A photo as placed on the page: its url, its place in upload order and its (clamped) shape. */
+export type PlacedPhoto = PhotoRowItem & {url: string}
+
 /**
- * Shared state for the two places a profile's photos appear: the hero portrait and the carousel
- * under the bio.
+ * Shared state for the two places a profile's photos appear: the hero and the rows under the bio.
  *
- * They are one set, not two — clicking either opens the same lightbox at the right index — so the
- * urls and the lightbox live here rather than being duplicated on both sides.
+ * They are one set, not two — clicking either opens the same lightbox, on the photo that was clicked
+ * — so the urls, their shapes, the split between the two places and the lightbox live here, once, in
+ * `ProfileInfo`, and both sides read the same split: no photo shows twice and none is dropped. The
+ * hero decides how many it takes (`setHeroCount`, from what fits beside the text); the rest go under
+ * the bio, in rows (`rows`).
+ *
+ * `embedded` (the panel beside a chat) keeps to one photo in the hero, with nothing under the bio.
  */
-export function useProfilePhotos(profile: Profile) {
+export function useProfilePhotos(profile: Profile, options?: {embedded?: boolean}) {
+  const embedded = !!options?.embedded
   const currentUser = useUser()
   const [index, setIndex] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  // One until the hero has measured itself and every shape is known, on the server too: the first
+  // photo is the one that is always in the hero.
+  const [heroCount, setHeroCount] = useState(1)
 
   // `photo_urls` holds the full ordered list including the profile picture, so without the dedupe
-  // the first photo showed up twice in the carousel.
+  // the first photo showed up twice under the bio.
   const urls = uniq(buildArray(profile.pinned_url, profile.photo_urls))
 
   // A members-only profile shows a signed-out visitor its display name and nothing else, so there is
@@ -34,22 +54,47 @@ export function useProfilePhotos(profile: Profile) {
   const isLocked = !currentUser && isIdentityOnlyProfile(profile)
   const visibleUrls = isLocked ? [] : urls
 
-  const safeIndex = Math.min(index, Math.max(0, visibleUrls.length - 1))
+  const shapes = usePhotoShapes(visibleUrls)
+  const placed: PlacedPhoto[] = visibleUrls.map((url, i) => ({
+    url,
+    index: i,
+    // Until the whole set is known everything under the bio is a placeholder at one shape, so the
+    // placeholders hold still and the photos land once, in their final places.
+    aspect: shapes.ready || i === 0 ? clampAspect(shapes.aspects[url]) : FALLBACK_ASPECT,
+  }))
+
+  const shownInHero = embedded ? 1 : Math.min(heroCount, visibleUrls.length)
+  const heroPhotos = placed.slice(0, shownInHero)
+  const rows = embedded ? [] : packPhotoRows(placed.slice(shownInHero))
+  // The order the lightbox pages in: as the photos are laid out on the page, hero first, then the
+  // rows left to right, top to bottom. In the panel the rest are not on the page, so upload order.
+  const pageOrder = embedded ? visibleUrls : [...heroPhotos, ...rows.flat()].map((p) => p.url)
+
+  const safeIndex = Math.min(index, Math.max(0, pageOrder.length - 1))
 
   return {
     urls,
     visibleUrls,
     isLocked,
+    /** Every shape is known (or given up on): the layout can commit to where photos go. */
+    shapesReady: shapes.ready,
+    /** Every visible photo with its shape, in upload order. */
+    allPhotos: placed,
+    heroPhotos,
+    /** Set by the hero, from how many photos fit whole beside the text. */
+    setHeroCount,
+    /** The photos the hero did not take, grouped into rows for under the bio. */
+    rows,
     /** Opens the lightbox on one photo of the set — same set from either component. */
-    openAt: (i: number) => {
-      setIndex(i)
+    openUrl: (url: string) => {
+      setIndex(Math.max(0, pageOrder.indexOf(url)))
       setLightboxOpen(true)
     },
     lightbox: (
       /* The whole set goes to the modal, not just the tile that was clicked, so it can page through
          them and show each one's description. */
       <MediaModal
-        urls={visibleUrls}
+        urls={pageOrder}
         index={safeIndex}
         setIndex={setIndex}
         descriptions={profile.image_descriptions as Record<string, string>}
@@ -61,10 +106,50 @@ export function useProfilePhotos(profile: Profile) {
 }
 
 /**
+ * The box a profile photo is drawn in: a button when clicking it opens the lightbox, so the photo can
+ * be reached and opened from the keyboard too (the click used to sit on the image alone, which never
+ * takes focus); a plain box otherwise. The ring is for the keyboard only (`focus-visible`).
+ */
+export function PhotoFrame(props: {
+  onClick?: () => void
+  /** What the button says to a screen reader: the caption, or which photo it opens. */
+  label: string
+  className?: string
+  style?: CSSProperties
+  children: ReactNode
+}) {
+  const {onClick, label, className, style, children} = props
+  if (!onClick) {
+    return (
+      <div className={className} style={style}>
+        {children}
+      </div>
+    )
+  }
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className={cn(
+        // One solid edge on focus: the tile's hairline turns to the focus colour and a 1px ring sits
+        // on it, rather than a ring drawn outside a hairline of another colour (two edges).
+        'block cursor-pointer p-0 outline-hidden focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus',
+        className,
+      )}
+      style={style}
+    >
+      {children}
+    </button>
+  )
+}
+
+/**
  * A photo filling its box, reporting its intrinsic aspect ratio once decoded.
  *
- * Both callers size the box from that ratio, so the box starts at a fallback shape and settles when
- * the ratio arrives. `naturalWidth` is the intrinsic size, unaffected by the CSS stretching it here.
+ * A caller may size the box from that ratio (the home page's photo strip), so the box starts at a
+ * fallback shape and settles when the ratio arrives. The profile page reads every shape up front
+ * instead (`usePhotoShapes`), so its tiles are placed once and do not move as photos load. `naturalWidth` is the intrinsic size, unaffected by the CSS stretching it here.
  */
 export function MediaTile(props: {
   url: string

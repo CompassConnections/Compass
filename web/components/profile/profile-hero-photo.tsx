@@ -1,14 +1,15 @@
-import {ArrowLeftIcon, ArrowRightIcon, PhotoIcon} from '@heroicons/react/24/outline'
+import {PhotoIcon} from '@heroicons/react/24/outline'
 import {clamp} from 'lodash'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useState} from 'react'
+import {fitHeroPhotos} from 'web/components/profile/photo-layout'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
-import {MediaTile} from './profile-photos'
+import {MediaTile, PhotoFrame, PlacedPhoto} from './profile-photos'
 
 const MIN_SIZE = 200
-/** A square as tall as a long text column would leave nothing beside it. */
+/** A first photo as tall as a long text column would leave nothing beside it. */
 const MAX_WIDTH_RATIO = 0.46
 const FALLBACK_SIZE = 300
 /**
@@ -19,7 +20,9 @@ const FALLBACK_SIZE = 300
 const SETTLE_PX = 8
 
 /**
- * The single hero photo, square, sized to the height of the text beside it.
+ * The single hero photo, square, sized to the height of the text beside it. Only in the panel beside
+ * a chat (`embedded`), where it stands in for the whole set; the profile page itself uses
+ * `ProfileHeroPhotos`, which keeps each photo's own shape.
  *
  * Square rather than the photo's own shape: it makes the band the same at every profile regardless
  * of what people upload, and the crop is centred, which is where faces are.
@@ -72,8 +75,7 @@ export default function ProfileHeroPhoto(props: {
           type="button"
           onClick={onClick}
           data-testid="profile-hero-photo-count"
-          // The same scrim and label as the gallery's arrows: a control over a photo, legible on
-          // any picture, in either theme.
+          // A scrim and label for a control over a photo, legible on any picture, in either theme.
           className={cn(
             'absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded-control px-3 py-1.5',
             'bg-surface-inverse/70 text-fg-inverse text-caption font-medium hover:bg-surface-inverse/90',
@@ -88,191 +90,182 @@ export default function ProfileHeroPhoto(props: {
   )
 }
 
-/** Above this window width the hero shows every photo, and the strip under the bio goes away. */
-export const HERO_GALLERY_MIN_WIDTH_PX = 1600
-
-/** Same floor and ceiling as the strip under the bio. */
-const MIN_ASPECT = 4 / 5
-const MAX_ASPECT = 16 / 9
-
-/** The square's side: the height of the text beside it, within bounds. */
-function useHeroPhotoSize(textHeight: number | undefined, bandWidth: number | undefined) {
+/**
+ * The height of the hero's photos beside the text: the height of the text, within bounds. The first
+ * photo's width (`height × firstAspect`) stays under `MAX_WIDTH_RATIO` of the band; a shape that would
+ * pass it lowers the row rather than being cropped further. A square (`firstAspect` 1) is the size of
+ * the panel's single photo.
+ */
+function useHeroPhotoSize(
+  textHeight: number | undefined,
+  bandWidth: number | undefined,
+  firstAspect = 1,
+) {
   const [size, setSize] = useState<number | null>(null)
 
   useSafeLayoutEffect(() => {
     if (!textHeight || !bandWidth) return
-    const target = clamp(textHeight, MIN_SIZE, bandWidth * MAX_WIDTH_RATIO)
+    const target = clamp(textHeight, MIN_SIZE, (bandWidth * MAX_WIDTH_RATIO) / firstAspect)
     setSize((prev) => (prev != null && Math.abs(prev - target) < SETTLE_PX ? prev : target))
-  }, [textHeight, bandWidth])
+  }, [textHeight, bandWidth, firstAspect])
 
   return size
 }
 
 /**
- * Every photo in the hero, as one sideways strip at the height the single square would have had.
+ * The photos in the hero, whole and in upload order, in one row at a fixed height.
  *
- * Only on very wide windows: there the space right of the text was empty, and the photos further
- * down sat under the bio, a long scroll away from the first. Each keeps its own shape (within the
- * same bounds as the strip it replaces) since they no longer need to match a square.
+ * Beside the text the row is as tall as the text column (see `useHeroFit`); above it, stacked, it is
+ * the stacked height. Each tile keeps its own shape within the 4:5–16:9 limits, so nothing is cropped
+ * more than a trim, and only as many photos show as fit whole: the rest go under the bio. Nothing
+ * scrolls sideways, and no photo is cut off at the edge (the strip this replaced did both, and only
+ * on very wide windows showed more than one photo).
  */
-export function ProfileHeroGallery(props: {
-  urls: string[]
-  textHeight: number | undefined
-  bandWidth: number | undefined
-  onSelect?: (index: number) => void
-  className?: string
-  /** Full width above the text, at the stacked photo's height, instead of beside it. */
+export function ProfileHeroPhotos(props: {
+  photos: PlacedPhoto[]
+  /** From `useHeroFit`; undefined until the band is measured, when CSS sizes the one photo. */
+  height: number | undefined
+  /** Above the text rather than beside it; undefined leaves it to the `md` breakpoint. */
   stacked?: boolean
+  onSelect?: (url: string) => void
+  className?: string
 }) {
-  const {urls, textHeight, bandWidth, onSelect, className, stacked} = props
-  const size = useHeroPhotoSize(textHeight, bandWidth) ?? FALLBACK_SIZE
-  // Stacked there is no text beside it to match, so it takes the height the single stacked photo
-  // would have (40% of the viewport), capped so a tall window doesn't make it a wall of photo.
-  const tileHeight = stacked ? STACKED_GALLERY_HEIGHT : size
-
+  const {photos, height, stacked, onSelect, className} = props
   const t = useT()
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const [canScroll, setCanScroll] = useState({back: false, forward: false})
+  if (photos.length === 0) return null
 
-  const measure = useCallback(() => {
-    const el = scrollRef.current
-    if (!el) return
-    // 4px of slack, so a sub-pixel layout at either end does not leave an arrow that does nothing.
-    const back = el.scrollLeft > 4
-    const forward = el.scrollWidth - el.clientWidth - el.scrollLeft > 4
-    setCanScroll((prev) =>
-      prev.back === back && prev.forward === forward ? prev : {back, forward},
-    )
-  }, [])
-
-  useEffect(() => {
-    const el = scrollRef.current
-    if (!el) return
-    measure()
-    el.addEventListener('scroll', measure, {passive: true})
-    // The tiles too, not just the strip: each one takes its real shape only once its photo has
-    // loaded, which changes how far there is to scroll without changing the strip's own box.
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    for (const child of Array.from(el.children)) observer.observe(child)
-    return () => {
-      el.removeEventListener('scroll', measure)
-      observer.disconnect()
-    }
-  }, [measure, urls.length])
-
-  // Most of a screenful, so the photo cut off at the edge is the first one fully in view after.
-  const scrollByPage = (direction: 1 | -1) => {
-    const el = scrollRef.current
-    if (!el) return
-    el.scrollBy({left: direction * el.clientWidth * 0.8, behavior: 'smooth'})
-  }
+  // Two or more beside the text sit against the band's right edge, in line with the Details rail
+  // below; the leftover width opens between the text and the photos. A lone photo follows the text
+  // directly, as it always has: pinned to the far margin it read as a second column with a gutter of
+  // dead space between the two. Stacked, the row starts at the left like the text under it.
+  const alignEnd = stacked === false && photos.length > 1
 
   return (
     <div
-      // At least as wide as the square it replaces; the text column gives up width before it does.
       className={cn(
-        'group/gallery relative min-w-0 self-start',
-        // In a column `flex-1` would set its *height* from a zero basis, so stacked it is just full width.
-        stacked ? 'w-full flex-none' : 'flex-1',
+        'flex flex-none gap-3 self-start',
+        stacked === undefined && 'max-w-full',
+        alignEnd && 'ml-auto',
         className,
       )}
-      style={stacked ? undefined : {minWidth: size}}
+      data-testid="profile-hero-photos"
+      style={{['--hero-photo-size' as string]: `${height ?? FALLBACK_SIZE}px`}}
     >
-      <div
-        ref={scrollRef}
-        // Scroll overrides match ProfilePhotoCarousel, where the reasons are written down.
-        className="scrollbar-visible flex snap-x gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-auto! pb-2"
-        data-testid="profile-hero-gallery"
-      >
-        {urls.map((url, i) => (
-          <GalleryTile
-            key={url}
-            url={url}
-            height={tileHeight}
-            priority={i === 0}
-            onClick={onSelect && (() => onSelect(i))}
+      {photos.map((photo) => (
+        <PhotoFrame
+          key={photo.url}
+          onClick={onSelect && (() => onSelect(photo.url))}
+          // The hero opens the page's order, so its photos are 1, 2, ... as in the lightbox.
+          label={t('profile.photos.open', 'Open photo {n}', {n: photo.index + 1})}
+          className={cn(
+            // `rounded-media`, the radius for photos, as in the rows under the bio. (The panel's
+            // single square keeps the card radius it has always had.)
+            'border-line relative flex-none overflow-hidden rounded-media border',
+            // Before the band is measured (and on the server) only the first photo is here: stacked
+            // on a phone at the stacked height, beside the text from `md` at the fallback size.
+            height == null && 'h-[min(40dvh,22rem)] max-w-full md:h-(--hero-photo-size)',
+          )}
+          style={
+            height == null ? {aspectRatio: photo.aspect} : {height, width: height * photo.aspect}
+          }
+        >
+          <MediaTile
+            url={photo.url}
+            // The first photo is the one the page opens on, and its place never changes.
+            priority={photo.index === 0}
+            sizes={
+              height == null
+                ? '(max-width: 768px) 100vw, 40vw'
+                : `${Math.round(height * photo.aspect)}px`
+            }
           />
-        ))}
-      </div>
-      {canScroll.back && (
-        <GalleryArrow
-          direction="back"
-          label={t('profile.photos.previous', 'Previous photos')}
-          onClick={() => scrollByPage(-1)}
-        />
-      )}
-      {canScroll.forward && (
-        <GalleryArrow
-          direction="forward"
-          label={t('profile.photos.next', 'More photos')}
-          onClick={() => scrollByPage(1)}
-        />
-      )}
+        </PhotoFrame>
+      ))}
     </div>
   )
 }
 
 /**
- * A round button over the edge of the strip, shown only while there is somewhere to go that way.
+ * Height of the hero's photo row, and how many photos fit in it whole.
  *
- * For a mouse: a sideways strip is awkward to scroll with a wheel, and the cut-off photo at the edge
- * is the only other sign there is more. Hidden where there is no hover — a finger swipes the strip
- * directly, and the button would sit on top of the photo it is trying to reveal.
+ * Beside the text: the row is the text column's height (within `MIN_SIZE` and the 46% cap on the
+ * first photo's width, see `useHeroPhotoSize`). The first photo takes its width out of the text's,
+ * as the single square always did; the others only use what the text does not want once it is at
+ * its `max-w-3xl` cap. So the text column's width never depends on how many photos fit, and adding
+ * one cannot make the text taller and the row with it.
+ *
+ * Stacked: the row is `min(40dvh, 22rem)` tall and may fill the band's width.
+ *
+ * The count stays at one until every shape is known (`ready`), so photos do not hop between the hero
+ * and the rows under the bio as their shapes arrive one at a time.
  */
-function GalleryArrow(props: {direction: 'back' | 'forward'; label: string; onClick: () => void}) {
-  const {direction, label, onClick} = props
-  const Icon = direction === 'back' ? ArrowLeftIcon : ArrowRightIcon
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      data-testid={`profile-hero-gallery-${direction}`}
-      className={cn(
-        // Centred on the photos rather than on the box, which is 8px taller for the scrollbar.
-        'absolute top-[calc(50%-4px)] z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full',
-        'bg-surface-inverse/70 text-fg-inverse hover:bg-surface-inverse/90',
-        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
-        '[@media(hover:none)]:hidden',
-        // Only while the pointer is over the strip, or the button itself has keyboard focus: at rest
-        // the photos are unobstructed.
-        'opacity-0 transition-opacity duration-(--duration-fast) focus-visible:opacity-100 group-hover/gallery:opacity-100',
-        direction === 'back' ? 'left-3' : 'right-3',
-      )}
-    >
-      <Icon className="size-icon" strokeWidth={2} aria-hidden="true" />
-    </button>
-  )
+export function useHeroFit(p: {
+  photos: PlacedPhoto[]
+  ready: boolean
+  textHeight: number | undefined
+  /** Only read when `split`: the text column is then the name alone, at its own width. */
+  textWidth: number | undefined
+  bandWidth: number | undefined
+  stacked: boolean | undefined
+  split: boolean
+  /** The gap between the text and the photos, in px. */
+  textGap: number
+}): {height: number | undefined; count: number} {
+  const {photos, ready, textHeight, textWidth, bandWidth, stacked, split, textGap} = p
+  const firstAspect = photos[0]?.aspect ?? 1
+  const besideText = useHeroPhotoSize(textHeight, bandWidth, firstAspect)
+  const stackedHeight = useStackedHeight(bandWidth)
+
+  if (photos.length === 0 || stacked === undefined || !bandWidth) {
+    return {height: undefined, count: photos.length ? 1 : 0}
+  }
+
+  const aspects = (ready ? photos : photos.slice(0, 1)).map((photo) => photo.aspect)
+  const fit = stacked
+    ? fitHeroPhotos({
+        aspects,
+        height: stackedHeight ?? FALLBACK_SIZE,
+        firstMaxWidth: bandWidth,
+        rowWidth: () => bandWidth,
+      })
+    : fitHeroPhotos({
+        aspects,
+        height: besideText ?? FALLBACK_SIZE,
+        firstMaxWidth: bandWidth * MAX_WIDTH_RATIO,
+        rowWidth: (firstWidth) => {
+          // What the text column takes: split, the name at its own measured width; otherwise all it
+          // can get beside the first photo, up to `max-w-3xl`.
+          const textColumn = split
+            ? (textWidth ?? bandWidth)
+            : Math.min(TEXT_MAX_REM * rootFontPx(), bandWidth - textGap - firstWidth)
+          return bandWidth - textGap - textColumn
+        },
+      })
+  return fit
 }
 
-const STACKED_GALLERY_HEIGHT = 'min(40dvh, 22rem)'
+/** The text column's cap (`max-w-3xl`). */
+const TEXT_MAX_REM = 48
 
-function GalleryTile(props: {
-  url: string
-  height: number | string
-  priority?: boolean
-  onClick?: () => void
-}) {
-  const {url, height, priority, onClick} = props
-  const [aspect, setAspect] = useState<number | null>(null)
+const rootFontPx = () =>
+  typeof window === 'undefined'
+    ? 16
+    : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
 
-  return (
-    <div
-      className={cn(
-        'border-line relative flex-none snap-start overflow-hidden rounded-card border',
-        onClick && 'cursor-pointer',
-      )}
-      style={{height, aspectRatio: clamp(aspect ?? MIN_ASPECT, MIN_ASPECT, MAX_ASPECT)}}
-    >
-      <MediaTile
-        url={url}
-        priority={priority}
-        sizes={`${Math.round((typeof height === 'number' ? height : 352) * MAX_ASPECT)}px`}
-        onAspect={setAspect}
-        onClick={onClick}
-      />
-    </div>
-  )
+/**
+ * `min(40dvh, 22rem)` in px, for the stacked row: as tall as a photo above the text can be without
+ * pushing everything that says who this is below the fold on a phone, and capped so a tall window
+ * doesn't make it a wall of photo.
+ *
+ * Read again only when the band's width changes (a rotation, a resize), not on every change of the
+ * window's height: on a phone that changes as the address bar slides away while scrolling, and the
+ * row would resize, or drop a photo, under the reader's thumb.
+ */
+function useStackedHeight(bandWidth: number | undefined) {
+  const [height, setHeight] = useState<number | null>(null)
+  useSafeLayoutEffect(() => {
+    if (!bandWidth) return
+    setHeight(Math.min(window.innerHeight * 0.4, 22 * rootFontPx()))
+  }, [bandWidth])
+  return height
 }

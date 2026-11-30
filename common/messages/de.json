@@ -2698,6 +2698,7 @@
   "profile.photos.previous": "Vorherige Fotos",
   "profile.photos.next": "Weitere Fotos",
   "profile.photos.count": "{count} Fotos",
+  "profile.photos.open": "Foto {n} öffnen",
   "select.no_answer": "Keine Angabe",
   "select.placeholder": "Auswählen…",
   "delete_survey.export.button": "Vorher exportieren",

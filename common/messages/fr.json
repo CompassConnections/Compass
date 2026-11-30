@@ -2697,6 +2697,7 @@
   "profile.photos.previous": "Photos précédentes",
   "profile.photos.next": "Plus de photos",
   "profile.photos.count": "{count} photos",
+  "profile.photos.open": "Ouvrir la photo {n}",
   "select.no_answer": "Pas de réponse",
   "select.placeholder": "Sélectionner…",
   "delete_survey.export.button": "Exportez-le d’abord",

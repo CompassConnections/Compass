@@ -15,9 +15,8 @@ import {CompatibilityOverview} from 'web/components/profile/compatibility-overvi
 import {ConnectActions} from 'web/components/profile/connect-actions'
 import {ProfileHeaderActions} from 'web/components/profile/profile-header'
 import ProfileHero from 'web/components/profile/profile-hero'
-import {HERO_GALLERY_MIN_WIDTH_PX} from 'web/components/profile/profile-hero-photo'
-import ProfilePhotoCarousel from 'web/components/profile/profile-photo-carousel'
-import {useProfilePhotos} from 'web/components/profile/profile-photos'
+import {ProfilePhotoRows} from 'web/components/profile/profile-photo-rows'
+import {ProfilePhotos, useProfilePhotos} from 'web/components/profile/profile-photos'
 import {OwnReplyStats} from 'web/components/profile/reply-stats'
 import {Section, SectionHeading} from 'web/components/profile/section'
 import ProfileAbout, {
@@ -37,7 +36,6 @@ import {shortenName} from 'web/components/widgets/user-link'
 import {useElementSize} from 'web/hooks/use-element-size'
 import {useGetter} from 'web/hooks/use-getter'
 import {useHiddenProfiles} from 'web/hooks/use-hidden-profiles'
-import {useMinWidth} from 'web/hooks/use-min-width'
 import {useProseCarriesRail} from 'web/hooks/use-prose-carries-rail'
 import {useCompatibilityQuestionGroups} from 'web/hooks/use-questions'
 import {useScrolledPast} from 'web/hooks/use-scrolled-past'
@@ -123,6 +121,10 @@ export function ProfileInfo(props: {
   // In the two-column layout the top bar scrolls away with the page instead of sticking: the Details
   // rail pins at the top of the viewport there, and a bar stuck over it would hide its heading.
   const [twoColumns, setTwoColumns] = useState(false)
+
+  // One set of photos for the hero and the rows under the bio: they split it between them, and one
+  // lightbox pages through it in the order the page shows it (see useProfilePhotos).
+  const photos = useProfilePhotos(profile, {embedded})
 
   // const isCurrentUser = currentUser?.id === user.id
 
@@ -253,6 +255,7 @@ export function ProfileInfo(props: {
               locked={!isProfileVisible}
               refreshProfile={refreshProfile}
               embedded={embedded}
+              photos={photos}
             />
           </div>
         </div>
@@ -266,6 +269,7 @@ export function ProfileInfo(props: {
             fromSignup={fromSignup}
             embedded={embedded}
             onTwoColumnsChange={setTwoColumns}
+            photos={photos}
             // likesGiven={likesGiven ?? []}
             // likesReceived={likesReceived ?? []}
             // ships={ships ?? []}
@@ -274,6 +278,7 @@ export function ProfileInfo(props: {
         ) : (
           <MembersOnlyPanel name={user.name} />
         )}
+        {photos.lightbox}
       </div>
       {/*{areCompatible &&*/}
       {/*  ((!fromProfilePage && !isCurrentUser) ||*/}
@@ -622,6 +627,8 @@ function ProfileContent(props: {
   embedded?: boolean
   // Told whether the rail currently sits beside the prose; see ProfileInfo's `twoColumns`.
   onTwoColumnsChange?: (twoColumns: boolean) => void
+  // Shared with the hero; see ProfileInfo.
+  photos: ProfilePhotos
   // likesGiven: LikeData[]
   // likesReceived: LikeData[]
   // ships: ShipData[]
@@ -636,6 +643,7 @@ function ProfileContent(props: {
     fromSignup,
     embedded,
     onTwoColumnsChange,
+    photos,
     // likesGiven,
     // likesReceived,
     // ships,
@@ -646,7 +654,6 @@ function ProfileContent(props: {
   const isCurrentUser = currentUser?.id === user.id
   const t = useT()
 
-  const photos = useProfilePhotos(profile)
   // Details sits beside the bio only when the bio still gets its full ~80-character measure (the
   // 650px track) next to the 300px rail; narrower, it drops under the bio. Measured on this block,
   // not the window, so the profile panel beside a chat follows the same rule. Until measured, the
@@ -746,7 +753,6 @@ function ProfileContent(props: {
     railColumns > 1
       ? Math.floor((railWidthPx - (railColumns - 1) * RAIL_COLUMN_GAP_PX) / railColumns)
       : undefined
-  const heroShowsAllPhotos = useMinWidth(HERO_GALLERY_MIN_WIDTH_PX)
   const {answeredQuestions} = useCompatibilityQuestionGroups(user.id)
   // In a "view as" preview the answers and endorsements are still fetched with the owner's own
   // session, so the two sections are left out here when the previewed audience would not get them.
@@ -799,20 +805,19 @@ function ProfileContent(props: {
             </Section>
           )}
 
-          {/* The rest of the photos, sideways under the bio rather than as thumbnails beside the
+          {/* The rest of the photos, in rows under the bio rather than as thumbnails beside the
               hero: here they are large enough to be looked at instead of counted. */}
-          {/* On very wide windows the hero already shows every photo (ProfileHeroGallery). */}
-          {/* Not in the panel beside a chat either: there the hero photo carries the count and
-              opens the whole set, at every window width. */}
-          {!heroShowsAllPhotos && !embedded && (
-            <ProfilePhotoCarousel
-              urls={photos.visibleUrls.slice(1)}
-              descriptions={profile.image_descriptions as Record<string, string>}
-              indexOffset={1}
-              onSelect={photos.openAt}
-            />
-          )}
-          {photos.lightbox}
+          {/* Only those the hero did not take: on a wide band it shows as many as fit beside the
+              text, and the rows hold the rest, so no photo is shown twice. */}
+          {/* Not in the panel beside a chat: there the hero photo carries the count and opens the
+              whole set, at every window width (`rows` is empty there). */}
+          <ProfilePhotoRows
+            rows={photos.rows}
+            ready={photos.shapesReady}
+            firstPosition={photos.heroPhotos.length + 1}
+            descriptions={profile.image_descriptions as Record<string, string>}
+            onSelect={photos.isLocked ? undefined : photos.openUrl}
+          />
         </Col>
 
         {/* Pinned beside the prose. Taller than the viewport, it travels with the page until its

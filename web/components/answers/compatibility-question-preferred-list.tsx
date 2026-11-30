@@ -237,7 +237,8 @@ function Legend(props: {compared: boolean}) {
 /**
  * What each person wrote about the prompt, after the grid — the options say *what*, these say
  * *why*, and that is usually the part worth starting a conversation from. Same serif italic as the
- * explanation on the profile itself.
+ * explanation on the profile itself, and now the same `fg` and `max-w-lg` too: it was `fg-muted`,
+ * quieter here than the same sentence on the profile, and ran the full width of the dialog.
  */
 function ComparisonNotes(props: {sides: ComparedSide[]; tones: Tone[]}) {
   const {sides, tones} = props
@@ -263,7 +264,7 @@ function ComparisonNotes(props: {sides: ComparedSide[]; tones: Tone[]}) {
               {side.isYou ? t('answers.comparison.you', 'You') : side.name}
             </span>
           </Row>
-          <div className="text-body font-heading text-fg-muted whitespace-pre-line italic">
+          <div className="text-body font-heading text-fg max-w-lg whitespace-pre-line italic">
             <Linkify text={`“${side.answer.explanation!.trim()}”`} />
           </div>
         </Col>

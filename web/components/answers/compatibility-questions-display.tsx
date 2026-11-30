@@ -11,7 +11,7 @@ import {Profile} from 'common/profiles/profile'
 import {Row as rowFor} from 'common/supabase/utils'
 import {User} from 'common/user'
 import {shortenNumber} from 'common/util/format'
-import {keyBy, sortBy} from 'lodash'
+import {keyBy, some, sortBy} from 'lodash'
 import {PinIcon} from 'lucide-react'
 import {RefObject, useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
@@ -184,7 +184,7 @@ export function CompatibilityQuestionsDisplay(props: {
         // read one: "what does this person think about money" over a hundred answered prompts.
         if (!matchesCategory(question, category)) return false
         // A covered answer must not be findable by its own text either, so a locked prompt is searched
-        // by its question alone.
+        // by its question alone. That holds for its note too: the row only says that one exists.
         const isHidden = isPromptHiddenUntilYouAnswer(comparedAnswer, {
           isCurrentUser,
           fromProfilePage,
@@ -235,6 +235,20 @@ export function CompatibilityQuestionsDisplay(props: {
     searchTerm,
     sort,
   ])
+
+  // Whether the reciprocity rule needs stating at all: over the full set, not the page or the search
+  // results, so the line above the list does not come and go while the reader searches or pages.
+  const hasHiddenAnswers = useMemo(
+    () =>
+      some(answers, (a) =>
+        isPromptHiddenUntilYouAnswer(questionIdToComparedAnswer[a.question_id], {
+          isCurrentUser,
+          fromProfilePage,
+          currentUser,
+        }),
+      ),
+    [answers, currentUser, fromProfilePage, isCurrentUser, questionIdToComparedAnswer],
+  )
 
   // Only the prompts this member has actually answered can appear in the list, so offering a domain
   // they have nothing in would be a filter that empties the page.
@@ -406,6 +420,21 @@ export function CompatibilityQuestionsDisplay(props: {
         </span>
       ) : (
         <>
+          {/* The reciprocity rule, said once for the whole list. Each hidden row used to repeat it,
+              with a "Hidden" label and its own sentence, so on a member who answered many prompts
+              the reader has not, the same three lines drowned the answers they could read. Only
+              when something is actually hidden, so the line never explains a rule that is not in
+              play: `isPromptHiddenUntilYouAnswer` already rules out your own profile, a signed-out
+              reader and the comparison of two other people. */}
+          {hasHiddenAnswers && (
+            <p className="text-small text-fg-muted">
+              {t(
+                'answers.display.reciprocity_rule',
+                "You see {name}'s answer to a prompt once you have answered it yourself.",
+                {name: shortenName(user.name)},
+              )}
+            </p>
+          )}
           <Col ref={listRef} className="scroll-mt-24">
             {shownAnswers.map((answer) => {
               return (
@@ -726,13 +755,22 @@ export function CompatibilityAnswerBlock(props: {
         </div>
       )}
       {/* Free text the member wrote themselves — the only sentence in the block that is theirs, so it
-          keeps the serif italic the tagline uses. The keyline it used to hang off is gone. */}
-      {answer?.explanation && !isHiddenUntilYouAnswer && (
+          keeps the serif italic the tagline uses. The keyline it used to hang off is gone.
+          In `fg`, as the tagline is: it was `fg-subtle`, the quietest step there is, which put the
+          one sentence the member wrote below the question (boilerplate) and level with a caption.
+          The face already tells it apart from the chosen option above it, so it needs no dimming.
+          Trimmed, because a note saved with a trailing space or line break pushed the closing quote
+          away from the last word, or onto a line of its own.
+          `max-w-lg`: it is a sentence to read, and across the full column a long one ran past
+          100 characters a line. The tagline is capped for the same reason. Not `max-w-prose`: `ch`
+          is the width of a zero, and this italic is narrower, so 65ch still held 93 characters.
+          32rem holds about 80. */}
+      {answer?.explanation?.trim() && !isHiddenUntilYouAnswer && (
         <div
-          className="text-body font-heading text-fg-subtle italic"
+          className="text-body font-heading text-fg max-w-lg italic"
           data-testid="profile-compatibility-question-answer-explanation"
         >
-          <Linkify text={`“${answer.explanation}”`} />
+          <Linkify text={`“${answer.explanation.trim()}”`} />
         </div>
       )}
       {distinctPreferredAnswersText.length > 0 && !isHiddenUntilYouAnswer && (
@@ -759,28 +797,22 @@ export function CompatibilityAnswerBlock(props: {
         </div>
       )}
       {/* Takes the place of the answer, so the row still has a value under its question — here the
-          value is what the reader has to do to see it. */}
-      {isHiddenUntilYouAnswer && (
-        <Row
-          className="mt-1 flex-wrap items-center gap-x-3 gap-y-2"
+          value is what the reader has to do to see it.
+          Now only a tease, and only when there is a note: that the member wrote one, never a word
+          of it, since a note is often the part worth answering for. A hidden row without one has
+          nothing under its question. The "Answer yourself" button sits in the badge slot, where
+          "Fits" goes on a readable row, and the rule is stated once above the list. It was a
+          "Hidden" label, the sentence "Answer this prompt to see {name}'s answer" and the button,
+          repeated on every hidden row. */}
+      {isHiddenUntilYouAnswer && answer?.explanation?.trim() && (
+        <div
+          className="text-small text-fg-muted mt-1"
           data-testid="profile-compatibility-question-hidden"
         >
-          <span className="text-fg-muted text-small font-medium">
-            {t('answers.display.hidden', 'Hidden')}
-          </span>
-          <span className="text-body text-fg-muted">
-            {t('answers.display.answer_to_reveal', "Answer this prompt to see {name}'s answer", {
-              name: shortenName(user.name),
-            })}
-          </span>
-          <AnswerCompatibilityQuestionButton
-            user={currentUser}
-            otherQuestions={[question]}
-            refreshCompatibilityAll={refreshComparedAnswers ?? (() => {})}
-            size="sm"
-            singlePrompt
-          />
-        </Row>
+          {t('answers.display.added_note', '{name} added a note', {
+            name: shortenName(user.name),
+          })}
+        </div>
       )}
       {!isAnswered && (
         <Row className="flex-wrap gap-2 mt-0">
@@ -879,9 +911,10 @@ function CompatibilityDisplay(props: {
   refreshAnswer2?: () => void
   currentUserIsComparedProfile: boolean
   currentUser: User | null | undefined
-  // This prompt's answer is covered until the reader answers it themselves: the block already carries
-  // the nudge, so the badge row drops its duplicate button, and the comparison modal — reachable from
-  // the importance badge, which stays visible — shows the nudge instead of their accepted answers.
+  // This prompt's answer is covered until the reader answers it themselves: the comparison modal —
+  // reachable from the importance badge, which stays visible — shows the nudge instead of their
+  // accepted answers. The badge row keeps its "Answer yourself" button, the row's one way to answer:
+  // it was dropped here while the block carried a button of its own, which is gone.
   isHiddenUntilYouAnswer?: boolean
   className?: string
 }) {
@@ -922,15 +955,13 @@ function CompatibilityDisplay(props: {
       <ImportanceButton importance={importanceScore} onClick={() => setOpen(true)} />
 
       {showCreateAnswer || answerCompatibility === undefined || !answer2 ? (
-        isHiddenUntilYouAnswer ? null : (
-          <AnswerCompatibilityQuestionButton
-            user={currentUser}
-            otherQuestions={[question]}
-            refreshCompatibilityAll={refreshAnswer2 ?? (() => {})}
-            size="sm"
-            singlePrompt
-          />
-        )
+        <AnswerCompatibilityQuestionButton
+          user={currentUser}
+          otherQuestions={[question]}
+          refreshCompatibilityAll={refreshAnswer2 ?? (() => {})}
+          size="sm"
+          singlePrompt
+        />
       ) : (
         <>
           {/* Still a button, still opens the comparison modal — only the weight changed. Outlined
@@ -985,7 +1016,10 @@ function CompatibilityDisplay(props: {
             </h2>
           </Col>
           <Col className={cn('w-full min-h-0 flex-1 gap-1 pb-4 pr-1', SCROLLABLE_MODAL_CLASS)}>
-            {!answer2 && isHiddenUntilYouAnswer ? (
+            {/* On `isHiddenUntilYouAnswer` alone. It was `!answer2 && …`, and a prompt the reader
+                skipped is a hidden row whose `answer2` exists (importance -1): the badge opened the
+                whole comparison there, their answer and their note included. */}
+            {isHiddenUntilYouAnswer ? (
               <Col className="items-start gap-3">
                 <div className="text-fg-muted text-small">
                   {t(

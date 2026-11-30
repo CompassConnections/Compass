@@ -30,7 +30,7 @@ import {cn} from 'web/lib/util/cn'
  * What differs from the footer:
  *  - "Get the app" is left out, since the reader this page exists for is in the app;
  *  - three pages the footer has no room for are added to the organisation group (`EXTRA`). Two
- *    since 2026-11-28: the member stories moved into the footer itself.
+ *    since 2026-11-28: the testimonials moved into the footer itself.
  *
  * Rows between hairlines, a group name and its links. It was four cards in a grid, each with an icon
  * in a tinted square, a description and a row of pill buttons: the uniform icon-tile grid
@@ -118,7 +118,7 @@ const EXTRA: Record<string, FooterLink[]> = {
   'footer.organization': [
     {key: 'organization.constitution', name: 'Constitution', href: '/constitution'},
     {key: 'organization.members', name: 'Members and administrators', href: '/members'},
-    // "Member stories" is in the footer's community column since 2026-11-28, so it comes from there.
+    // "Testimonials" is in the footer's community column since 2026-11-28, so it comes from there.
   ],
 }
 

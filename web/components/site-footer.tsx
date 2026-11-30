@@ -94,7 +94,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       // The page's own title key, so the row and the page it opens cannot be named differently.
       {key: 'spaces.page.title', name: 'Spaces', href: '/spaces'},
-      {key: 'organization.testimonials', name: 'Member stories', href: '/testimonials'},
+      {key: 'organization.testimonials', name: 'Testimonials', href: '/testimonials'},
       // {key: 'social.discord', name: 'Discord', href: discordLink},
       {key: 'nav.vote', name: 'Vote', href: '/vote'},
       {key: 'footer.donate', name: 'Donate', href: '/donate'},

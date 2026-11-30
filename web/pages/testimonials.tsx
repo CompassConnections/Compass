@@ -88,7 +88,7 @@ function HeaderStats({count, averageRating}: {count: number; averageRating: numb
   const stats = [
     {
       value: count > 0 ? count.toLocaleString(locale) : null,
-      label: t('testimonials.hero.stat_stories', 'Stories'),
+      label: t('testimonials.hero.stat_stories', 'Testimonials'),
     },
     {
       value:

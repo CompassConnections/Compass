@@ -15,6 +15,7 @@ import {
   type ImpactPath,
   isSpaceSlug,
   SPACE_REJOIN_BLOCK_MONTHS,
+  spaceAddedText,
   SPACES,
 } from 'common/spaces'
 import {sortBy} from 'lodash'
@@ -509,12 +510,6 @@ export function SpaceAddedNotification(props: {
   const paths = ((notification.data?.paths ?? []) as string[]).filter((path): path is ImpactPath =>
     (IMPACT_PATHS as readonly string[]).includes(path),
   )
-  const pathNames: Record<ImpactPath, string> = {
-    work: t('spaces.path.work.short', 'work'),
-    giving: t('spaces.path.giving.short', 'giving'),
-    time: t('spaces.path.time.short', 'time'),
-    preparing: t('spaces.path.preparing.short', 'preparing'),
-  }
 
   return (
     <NotificationFrame
@@ -534,21 +529,7 @@ export function SpaceAddedNotification(props: {
         </Row>
       }
     >
-      {space.slug === 'vegan'
-        ? t(
-            'notifications.space.added.vegan',
-            "You're now in the Vegan space, a part of Compass reserved for vegans. Nothing else changes: everyone can still find you.",
-          )
-        : paths.length
-          ? t(
-              'notifications.space.added.impact',
-              "You're now in the Impact space, for people who give their work or money to others. I added you with: {paths}. Change them if I got it wrong.",
-              {paths: paths.map((path) => pathNames[path]).join(', ')},
-            )
-          : t(
-              'notifications.space.added.impact_no_paths',
-              "You're now in the Impact space, for people who give their work or money to others. Nothing else changes: everyone can still find you.",
-            )}
+      {spaceAddedText(t, space.slug, paths)}
     </NotificationFrame>
   )
 }

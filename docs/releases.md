@@ -210,6 +210,10 @@ across both stores.
   `cd-mastodon.yml` and `cd-discord.yml`. A version with no entry is skipped without a tag, which is
   what lets the version bump in step 4 be a silent no-op.
 - **Web** — any push to `main`; Vercel deploys it. Not tied to the version number at all.
+- **API** — raise `version` in `backend/api/package.json`, push to `main`; `cd-backend.yml` deploys to
+  Cloud Run after the migrations. It compares the version before the push with the one after, so the
+  commit raising it can be anywhere in the push. `gh workflow run cd-backend.yml` deploys `main` as it
+  stands, for a release a push failed to ship.
 - **Android** — raise `versionCode` in `android/app/build.gradle`, push to `main`; `cd-android.yml`
   builds the signed AAB and uploads to Play. `cd-android.yml` skips unless the counter actually went
   up, so a version-only bump ships nothing.

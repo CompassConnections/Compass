@@ -9,12 +9,15 @@ import {
   MIN_SPACE_ONLY_COUNT_SHOWN,
   SPACE_LIST,
   SPACE_REJOIN_BLOCK_MONTHS,
+  spaceAddedText,
   SPACES,
   type SpaceSlug,
   type SpaceSource,
   type SpaceStatus,
 } from 'common/spaces'
 import {sendSpaceAddedEmail} from 'email/functions/helpers'
+import {createT} from 'shared/locale'
+import {sendMobileNotifications, sendWebNotifications} from 'shared/mobile'
 import {log} from 'shared/monitoring/log'
 import {getSpaceMemberCounts, getSpaceMemberships, upsertSpaceMember} from 'shared/spaces'
 import {type SupabaseDirectClient} from 'shared/supabase/init'
@@ -167,8 +170,15 @@ export const dietHiddenFromMembers = (profile: {
 }) => isNarrowerThan(effectiveAudience(profile, 'diet'), 'member')
 
 /**
+ * How a member placed in a space is told, beside the notice in the app, which is always written.
+ * The admin page keeps the default: one email and no push. A move script that places many members at
+ * once can choose the quieter pair, a push and no email.
+ */
+export type SpaceAddedChannels = {email?: boolean; push?: boolean}
+
+/**
  * Puts a member in a space on a moderator's decision (docs/spaces.md §10), and tells them: a notice
- * in the app and one email. It never touches "who can find me". Sent before returning rather than in
+ * in the app and one email, unless `channels` says otherwise. It never touches "who can find me". Sent before returning rather than in
  * a continuation, which the production API does not reliably run to the end.
  *
  * Refuses (400) to place someone in the Vegan space who keeps their diet from members
@@ -176,9 +186,16 @@ export const dietHiddenFromMembers = (profile: {
  */
 export const addMemberAsModerator = async (
   pg: SupabaseDirectClient,
-  props: {userId: string; space: SpaceSlug; paths: ImpactPath[]; notify: boolean},
+  props: {
+    userId: string
+    space: SpaceSlug
+    paths: ImpactPath[]
+    notify: boolean
+    channels?: SpaceAddedChannels
+  },
 ) => {
   const {userId, space, paths, notify} = props
+  const {email = true, push = false} = props.channels ?? {}
   const before = await getSpaceMemberships(pg, userId)
   // Someone already in the space chose it; only a new placement needs their diet shown to members.
   if (space === 'vegan' && !before.some((m) => m.space === space)) {
@@ -212,11 +229,55 @@ export const addMemberAsModerator = async (
   }
   await insertNotificationToSupabase(notification, pg)
 
-  try {
-    const [user, privateUser] = await Promise.all([getUser(userId), getPrivateUser(userId)])
-    if (user && privateUser) await sendSpaceAddedEmail(user, privateUser, space, paths)
-  } catch (error) {
-    // The membership and the notice stand; a moderator can write to them by hand.
-    log.error(`Failed to email ${userId} about the ${space} space`, {error})
+  if (email) {
+    try {
+      const [user, privateUser] = await Promise.all([getUser(userId), getPrivateUser(userId)])
+      if (user && privateUser) await sendSpaceAddedEmail(user, privateUser, space, paths)
+    } catch (error) {
+      // The membership and the notice stand; a moderator can write to them by hand.
+      log.error(`Failed to email ${userId} about the ${space} space`, {error})
+    }
   }
+
+  if (push) {
+    try {
+      await pushSpaceAdded(pg, userId, space, paths)
+    } catch (error) {
+      // The notice in the app is the record; the push is only the nudge to go and read it.
+      log.error(`Failed to push ${userId} about the ${space} space`, {error})
+    }
+  }
+}
+
+/**
+ * The push that goes with the notice above, to the member's browsers and phones: the name of the
+ * space as its title, the sentence of the notice as its body, and the space as what it opens. It
+ * has no preference of its own, so it follows the member's global opt-out of pushes (`mobile`), as
+ * the circle notifications do. A member with no device registered simply gets none.
+ */
+const pushSpaceAdded = async (
+  pg: SupabaseDirectClient,
+  userId: string,
+  space: SpaceSlug,
+  paths: ImpactPath[],
+) => {
+  const privateUser = await getPrivateUser(userId)
+  if (!privateUser) return
+  if (privateUser.notificationPreferences?.opt_out_all?.includes('mobile')) return
+
+  const t = createT(privateUser.locale)
+  const payload = {
+    title: t(`spaces.${space}.name`, SPACES[space].name),
+    body: spaceAddedText(t, space, paths),
+    url: SPACES[space].href,
+    // One per space: a second push about the same space replaces the first in the tray.
+    collapseKey: `space-added-${space}`,
+  }
+  // Each on its own: a browser subscription that fails must not cost the phone its push.
+  try {
+    await sendWebNotifications(pg, userId, JSON.stringify(payload))
+  } catch (error) {
+    log.error(`Failed to send the ${space} space web push to ${userId}`, {error})
+  }
+  await sendMobileNotifications(pg, userId, payload)
 }

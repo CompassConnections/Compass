@@ -651,6 +651,16 @@ hand, per space.
   what they see: they gain the space directory, and keep the general one.
 - **Martin picks the paths of a member moved into the Impact space** when adding them (below), so their card in the space
   shows paths from the first day. The notice tells them which were picked, and they can change them.
+- **The two move scripts tell members more quietly** (2026-11-30): the notice in the app and a push to
+  their browsers and phones, no email. Many members are placed at once, and a push respects the
+  member's own choice to turn pushes off. `EMAIL=1` adds the email back. Adding by hand from the admin
+  page still sends the notice and the email.
+- **Members whose profile mentions effective altruism are moved by a script too**
+  (`backend/scripts/2026-11-30-move-effective-altruists-to-impact-space.ts`), on Martin's decision,
+  as the people most likely to be on a path of §5.1. A mention is not a path: the script reads only
+  what the member shows to other members, its dry run prints the words around each mention so that
+  Martin can leave out who should not be moved, and it adds them with no paths, which they pick
+  themselves afterwards. Members who only write "EA" are listed and not moved.
 
 **The tool for it: adding a member to a space by hand.** An admin page, also reachable from a member's
 profile, lets a moderator add any member to any space:

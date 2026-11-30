@@ -128,6 +128,40 @@ export const yearsSince = (since: number | null | undefined, now = new Date()) =
   return years >= 0 ? years : undefined
 }
 
+/**
+ * What a member reads when a moderator, or a move script, placed them in a space (docs/spaces.md
+ * §10). One wording for the notice in the app and for the push, which is why it lives here and takes
+ * the caller's `t`: the web's `useT()` or the backend's `createT(locale)`.
+ */
+export const spaceAddedText = (
+  t: (key: string, fallback: string, formatter?: any) => string,
+  space: SpaceSlug,
+  paths: readonly ImpactPath[],
+) => {
+  if (space === 'vegan') {
+    return t(
+      'notifications.space.added.vegan',
+      "You're now in the Vegan space. Everyone can still find you but you can now see people who are only looking for vegans.",
+    )
+  }
+  const pathNames: Record<ImpactPath, string> = {
+    work: t('spaces.path.work.short', 'work'),
+    giving: t('spaces.path.giving.short', 'giving'),
+    time: t('spaces.path.time.short', 'time'),
+    preparing: t('spaces.path.preparing.short', 'preparing'),
+  }
+  return paths.length
+    ? t(
+        'notifications.space.added.impact',
+        "You're now in the Impact space, for people who give their work or money to others. Change that if we got it wrong.",
+        {paths: paths.map((path) => pathNames[path]).join(', ')},
+      )
+    : t(
+        'notifications.space.added.impact_no_paths',
+        "You're now in the Impact space, for people who give their work or money to others. Everyone can still find you but you can now see people who are only looking within that space.",
+      )
+}
+
 /** A member's own membership of one space, as their settings and the admin page read it. */
 export type SpaceMembership = {
   space: SpaceSlug

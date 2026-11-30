@@ -4,18 +4,20 @@
 //   cd backend/scripts && ENVIRONMENT=PROD npx tsx 2026-11-26-move-vegans-to-space.ts          # dry run
 //   cd backend/scripts && ENVIRONMENT=PROD APPLY=1 npx tsx 2026-11-26-move-vegans-to-space.ts  # for real
 //   ... LIMIT=20 APPLY=1 ...                                                                   # a first batch
+//   ... EMAIL=1 APPLY=1 ...                                                                    # with the email too
 //
 // Who: every member whose diet already passes the rule of the space (says vegan, does not say
 // omnivore), whose profile is not paused or banned, and who has no row in `space_members` for the
 // space yet. It is safe to run again: a member who was moved and then left has no row either, so a
 // second test leaves out anyone who already received the notice (its id is fixed per member).
 //
-// What each one gets, exactly as when a moderator adds a member by hand from /admin/spaces: the
-// membership with source `moved`, one notice in the app and one email from Martin. "Who can find me"
-// is not touched: they gain the space directory and keep the general one.
+// What each one gets: the membership with source `moved`, one notice in the app and one push to their
+// browsers and phones (none for a member who turned pushes off, or has no device registered). No
+// email, unless EMAIL=1 adds the one from Martin that /admin/spaces sends; PUSH=0 leaves the push out.
+// "Who can find me" is not touched: they gain the space directory and keep the general one.
 //
-// Defaults to a dry run, and deliberately so: an email cannot be unsent. The dry run prints the count
-// and the first names on the list.
+// Defaults to a dry run, and deliberately so: a push or an email cannot be unsent. The dry run prints
+// the count, the first names on the list and what each would receive.
 //
 // Prerequisites, in order:
 //   1. The three `2026112612*` migrations are applied (merging to main does this).
@@ -25,7 +27,8 @@
 // This writes to `space_members` and `user_notifications` only. It does not update `profiles`, so no
 // member's `last_modification_time` moves.
 //
-// The members of the Impact space are not moved by a script: Martin adds them one by one from
+// The Impact space has its own script, for the members whose profile mentions effective altruism
+// (2026-11-30-move-effective-altruists-to-impact-space.ts). Everyone else Martin adds one by one from
 // /admin/spaces, picking their paths (docs/spaces.md §10).
 //
 // Left out, and listed in both runs: vegans who keep their diet from other members (only approved
@@ -41,6 +44,8 @@ import {runScript} from './run-script'
 
 const APPLY = process.env.APPLY === '1'
 const LIMIT = process.env.LIMIT ? Number(process.env.LIMIT) : undefined
+const EMAIL = process.env.EMAIL === '1'
+const PUSH = process.env.PUSH !== '0'
 
 runScript(async ({pg}) => {
   const candidates = await pg.manyOrNone<{
@@ -85,6 +90,9 @@ runScript(async ({pg}) => {
 
   debug(`${members.length} vegans to move into the Vegan space`)
   debug(
+    `Each gets: a notice in the app, ${PUSH ? 'a push' : 'no push'}, ${EMAIL ? 'an email' : 'no email'}`,
+  )
+  debug(
     members
       .slice(0, 20)
       .map((m) => `${m.name} (@${m.username})`)
@@ -104,6 +112,7 @@ runScript(async ({pg}) => {
         space: 'vegan',
         paths: [],
         notify: true,
+        channels: {email: EMAIL, push: PUSH},
       })
       moved++
     } catch (error) {

@@ -2,6 +2,8 @@ name: Backend Deploy
 on:
   push:
     branches: [main, master]
+  # Deploys `main` as it stands, whatever the version: for a release that a push failed to ship.
+  workflow_dispatch:
 
 # One run at a time, so migrations and deploys land in push order.
 concurrency: cd-backend
@@ -27,11 +29,17 @@ jobs:
           current=$(jq -r '.version' backend/api/package.json)
           echo "version=$current" >> $GITHUB_OUTPUT
 
+      # The version before the push, not before the last commit: a push can hold many commits, and the one
+      # raising the version is not always the last. A `before` that cannot be read (a manual run, a new
+      # branch, a force push) counts as changed.
       - name: Read previous version
         id: previous
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          if git show HEAD^:backend/api/package.json >/dev/null 2>&1; then
-            previous=$(git show HEAD^:backend/api/package.json | jq -r '.version')
+          # An empty `before` must not reach `git show`: ":path" names the index, which is HEAD's own copy.
+          if [ -n "$BEFORE" ] && git show "$BEFORE:backend/api/package.json" >/dev/null 2>&1; then
+            previous=$(git show "$BEFORE:backend/api/package.json" | jq -r '.version')
           else
             previous="none"
           fi

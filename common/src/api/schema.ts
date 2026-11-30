@@ -34,6 +34,7 @@ import {ChatMessage} from 'common/chat-message'
 import {COMMENT_TYPES, type ProfileComment} from 'common/comment'
 import {
   AdminDonation,
+  DONATION_PROVIDERS,
   DonorBadge,
   MAX_DONATION_NOTE_LENGTH,
   MAX_DONATION_USD,
@@ -44,6 +45,14 @@ import {
   MAX_CONTACT_SUBJECT_LENGTH,
 } from 'common/envs/constants'
 import {FeedItem, MAX_FEED_LIMIT} from 'common/feed/feed'
+import {
+  AdminExpense,
+  EXPENSE_CATEGORIES,
+  MAX_EXPENSE_LABEL_LENGTH,
+  MAX_EXPENSE_NOTE_LENGTH,
+  MAX_EXPENSE_USD,
+  PublicFinancials,
+} from 'common/financials'
 import {MemberValueRanking} from 'common/member-value'
 import {BAN_REASONS, MAX_CHANNEL_MEMBERS} from 'common/moderation/ban'
 import {ProfileGateIssues} from 'common/moderation/first-message'
@@ -2586,6 +2595,22 @@ export const API = (_apiTypeCheck = {
       'The past-year donation total shown as a supporter badge on a profile. Zero if hidden.',
     tag: 'Donations',
   },
+  'get-financials': {
+    method: 'GET',
+    authed: false,
+    rateLimited: true,
+    props: z.object({}).strict(),
+    returns: {} as PublicFinancials,
+    // Everything the money pages draw (`/financials`, `/donate`, About), in one request: the
+    // totals, every expense, every gift without names, and the supporters. Fetched in the browser
+    // (the pages are static, and so are the apps), identical for every visitor, so the CDN holds
+    // it. The same window as `get-donor-badge`: one switch takes a member off the badge and off the
+    // list, and off both within minutes.
+    cache: 'public, max-age=300, stale-while-revalidate=600',
+    summary:
+      'The public accounts: totals, every expense, every gift without names, and the members who gave and did not hide it.',
+    tag: 'Donations',
+  },
   'get-donations-admin': {
     method: 'GET',
     authed: true,
@@ -2601,15 +2626,75 @@ export const API = (_apiTypeCheck = {
     rateLimited: false,
     props: z
       .object({
-        userId: z.string(),
+        // Null or absent: a gift made without an account. It counts in the accounts and is on no
+        // profile and no list.
+        userId: z.string().nullable().optional(),
         // Dollars on the wire because that is what the admin typed; cents in the table.
         amountUsd: z.number().positive().max(MAX_DONATION_USD),
+        // What the payment provider kept. Never more than the amount (checked in the handler and
+        // by the table).
+        feeUsd: z.number().min(0).max(MAX_DONATION_USD).optional(),
+        provider: z.enum(DONATION_PROVIDERS).nullable().optional(),
         donatedAt: z.coerce.date().optional(),
         note: z.string().trim().max(MAX_DONATION_NOTE_LENGTH).nullable().optional(),
       })
       .strict(),
     returns: {} as {donation: AdminDonation},
-    summary: 'Record a donation a member made, by hand. Admins only.',
+    summary:
+      'Record a donation by hand, from a member or from someone without an account. Admins only.',
+    tag: 'Donations',
+  },
+  'update-donation': {
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        id: z.number().int(),
+        // A member to attach a guest gift to an account later, or null to detach it.
+        userId: z.string().nullable().optional(),
+        feeUsd: z.number().min(0).max(MAX_DONATION_USD).optional(),
+        provider: z.enum(DONATION_PROVIDERS).nullable().optional(),
+      })
+      .strict(),
+    returns: {} as {donation: AdminDonation},
+    summary: 'Change the member, provider or fee of a recorded donation. Admins only.',
+    tag: 'Donations',
+  },
+  'get-expenses-admin': {
+    method: 'GET',
+    authed: true,
+    rateLimited: false,
+    props: z.object({}).strict(),
+    returns: {} as {expenses: AdminExpense[]},
+    summary: 'Every recorded expense, newest first. Admins only.',
+    tag: 'Donations',
+  },
+  'create-expense': {
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        label: z.string().trim().min(1).max(MAX_EXPENSE_LABEL_LENGTH),
+        category: z.enum(EXPENSE_CATEGORIES),
+        amountUsd: z.number().positive().max(MAX_EXPENSE_USD),
+        // A calendar day, `YYYY-MM-DD`, as on the receipt.
+        spentOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        note: z.string().trim().max(MAX_EXPENSE_NOTE_LENGTH).nullable().optional(),
+      })
+      .strict(),
+    returns: {} as {expense: AdminExpense},
+    summary: 'Record an expense by hand, for the public accounts. Admins only.',
+    tag: 'Donations',
+  },
+  'delete-expense': {
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z.object({id: z.number().int()}).strict(),
+    returns: {} as {success: true},
+    summary: 'Remove an expense entered by mistake. Admins only.',
     tag: 'Donations',
   },
   'delete-donation': {

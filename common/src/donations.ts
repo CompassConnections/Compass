@@ -11,11 +11,44 @@ import {YEAR_MS} from 'common/util/time'
  * Rows are entered by hand from /admin/donations — there is no payment webhook — and the member can
  * take the badge off their profile from Settings → Data & Privacy (`profiles.donor_badge_hidden`).
  *
+ * Since 2026-11-29 the same table is also the record of every gift for the public accounts
+ * (`common/src/financials.ts`, `get-financials`): a row may have no member (a gift made without an
+ * account), and carries the payment provider and the fee it kept. `amount_cents` stays what the
+ * donor gave, which is what the badge and the supporter list show; what reached Compass is the
+ * amount minus the fee.
+ *
  * Amounts are integer cents end to end; only the display layer turns them into dollars.
  */
 
 /** How far back the badge looks. */
 export const DONOR_BADGE_WINDOW_MS = YEAR_MS
+
+/**
+ * Where a gift can come in. Open Collective, PayPal and GitHub Sponsors are the ways `/donate`
+ * offers; the others are kept so a gift through an old link (the short links in
+ * `common/src/external-redirects.ts` still land) can be recorded as what it was.
+ */
+export const DONATION_PROVIDERS = [
+  'open-collective',
+  'paypal',
+  'github-sponsors',
+  'ko-fi',
+  'liberapay',
+  'patreon',
+  'other',
+] as const
+export type DonationProvider = (typeof DONATION_PROVIDERS)[number]
+
+/** How each provider is written. Names, so only "Other" is translated where a page shows it. */
+export const DONATION_PROVIDER_NAMES: Record<DonationProvider, string> = {
+  'open-collective': 'Open Collective',
+  paypal: 'PayPal',
+  'github-sponsors': 'GitHub Sponsors',
+  'ko-fi': 'Ko-fi',
+  liberapay: 'Liberapay',
+  patreon: 'Patreon',
+  other: 'Other',
+}
 
 /** Sanity ceiling on a single hand-entered donation, in dollars. A typo, not a policy. */
 export const MAX_DONATION_USD = 1_000_000
@@ -31,14 +64,39 @@ export type DonorBadge = {
   amountCents: number
 }
 
-/** One donation as the admin page sees it. */
-export type AdminDonation = {
-  id: number
-  userId: string
+/**
+ * One member on the public list of supporters (`get-financials`, shown on `/financials` and
+ * `/donate`).
+ *
+ * Unlike the badge, the amount is the all-time total (decided 2026-11-29): the list sits with the
+ * accounts since creation, and a member who gave once, two years ago, still gave. The same switch
+ * as the badge takes a member off it (`profiles.donor_badge_hidden`).
+ */
+export type PublicDonor = {
   name: string
   username: string
   avatarUrl: string | null
+  /** Every recorded donation, summed. */
+  totalCents: number
+  /** The calendar year (UTC) of their first recorded donation. */
+  firstYear: number
+  /** Whether their profile badge shows right now: a donation inside `DONOR_BADGE_WINDOW_MS`. */
+  badgeCurrent: boolean
+}
+
+/** One donation as the admin page sees it. */
+export type AdminDonation = {
+  id: number
+  /** Null for a gift made without an account; the three below are null with it. */
+  userId: string | null
+  name: string | null
+  username: string | null
+  avatarUrl: string | null
+  /** What the donor gave. */
   amountCents: number
+  /** What the payment provider kept, never more than the amount. */
+  feeCents: number
+  provider: DonationProvider | null
   /** ISO timestamp. */
   donatedAt: string
   note: string | null

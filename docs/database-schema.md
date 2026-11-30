@@ -393,17 +393,25 @@ CREATE TABLE profile_comments (
 
 ### Donations Table
 
-One row per donation a member made to Compass, entered by hand from `/admin/donations` (there is no
-payment webhook). The profile page shows a **supporter badge** with the sum of a member's donations
-over the trailing 365 days, computed at read time by `get-donor-badge`; the member can hide it with
+One row per gift to Compass, entered by hand from `/admin/donations` (there is no payment webhook).
+Since 2026-11-29 it is the record of every gift in the public accounts (`get-financials`, `/financials`),
+so a row may have no member (`user_id` null: a gift made without an account), and each records the
+provider it came through and the fee that provider kept. `amount_cents` is what the donor gave; what
+reached Compass is `amount_cents - fee_cents`.
+
+The profile page shows a **supporter badge** with the sum of a member's donations over the trailing 365
+days, computed at read time by `get-donor-badge`. The public list of supporters on `/financials` and
+`/donate` (part of `get-financials`) shows each member's all-time total. One switch hides both:
 `profiles.donor_badge_hidden` (Settings → Data & Privacy). Rules and helpers live in
-`common/src/donations.ts`.
+`common/src/donations.ts` and `common/src/financials.ts`.
 
 ```sql
 CREATE TABLE donations (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  user_id TEXT REFERENCES users (id) ON DELETE SET NULL, -- null: a gift without an account
   amount_cents INT NOT NULL CHECK (amount_cents > 0),
+  fee_cents INT NOT NULL DEFAULT 0, -- CHECK (fee_cents >= 0 AND fee_cents <= amount_cents)
+  provider TEXT, -- 'open-collective', 'paypal', 'github-sponsors', ... (DONATION_PROVIDERS)
   donated_at TIMESTAMPTZ NOT NULL DEFAULT now (),
   note TEXT,
   admin_id TEXT REFERENCES users (id) ON DELETE SET NULL,
@@ -413,6 +421,35 @@ CREATE TABLE donations (
 
 RLS is on and `anon`/`authenticated` have no grants: only the API reads it, so the opt-out is always
 honoured.
+
+**When the donor deletes their account** the gift stays in the accounts, anonymous: `user_id` is set to
+null by the foreign key (it was `ON DELETE CASCADE` until 2026-11-29, which made the public totals shrink),
+and the trigger `users_forget_deleted_donor` (a `BEFORE DELETE` on `users`, function
+`forget_deleted_donor`) clears `note`, which may name the donor. A trigger rather than a line in
+`delete-me`, so it holds on every path that deletes a `users` row. Deleting an admin's account sets
+`admin_id` to null here and on `expenses`, and removes no row.
+
+### Expenses Table
+
+Every bill Compass paid, for the public accounts (`get-financials`, `/financials`), entered by hand from
+`/admin/expenses`. The migration that created it inserted the bills from 2025-08-11 to 2026-10-01, which
+were in a spreadsheet until then.
+
+```sql
+CREATE TABLE expenses (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  spent_on DATE NOT NULL, -- the day charged, as on the receipt
+  label TEXT NOT NULL, -- the receipt's words, 1 to 200 characters
+  category TEXT NOT NULL, -- 'api-hosting', 'database', 'app-stores', 'location-data', 'domain'
+  amount_cents INT NOT NULL CHECK (amount_cents > 0),
+  note TEXT,
+  admin_id TEXT REFERENCES users (id) ON DELETE SET NULL,
+  created_time TIMESTAMPTZ NOT NULL DEFAULT now ()
+);
+```
+
+RLS is on and `anon`/`authenticated` have no grants, like `donations`: the browser's Supabase client is
+anon-only, so the accounts go out through the API.
 
 ## Governance Tables
 

@@ -80,6 +80,7 @@ import {createComment} from './create-comment'
 import {createCompatibilityQuestion} from './create-compatibility-question'
 import {createDonation} from './create-donation'
 import {createEvent} from './create-event'
+import {createExpense} from './create-expense'
 import {createOutreachSearch} from './create-outreach-search'
 import {createPrivateUserMessage} from './create-private-user-message'
 import {createPrivateUserMessageChannel} from './create-private-user-message-channel'
@@ -90,6 +91,7 @@ import {decideSpaceVerification} from './decide-space-verification'
 import {deleteBookmarkedSearch} from './delete-bookmarked-search'
 import {deleteCompatibilityAnswer} from './delete-compatibility-answer'
 import {deleteDonation} from './delete-donation'
+import {deleteExpense} from './delete-expense'
 import {deleteMe} from './delete-me'
 import {deleteUnfinishedSignup} from './delete-unfinished-signup'
 import {getBlogPost} from './get-blog-post'
@@ -103,6 +105,8 @@ import {getCurrentPrivateUser} from './get-current-private-user'
 import {getDonationsAdmin} from './get-donations-admin'
 import {getDonorBadge} from './get-donor-badge'
 import {getEvents} from './get-events'
+import {getExpensesAdmin} from './get-expenses-admin'
+import {getFinancials} from './get-financials'
 import {getMe} from './get-me'
 import {getMemberValueRanking} from './get-member-value-ranking'
 import {getMyJobApplications} from './get-my-job-applications'
@@ -169,6 +173,7 @@ import {transcribeAudio} from './transcribe-audio'
 import {unsubscribe} from './unsubscribe'
 import {updateBlogPost} from './update-blog-post'
 import {updateBookmarkedSearch} from './update-bookmarked-search'
+import {updateDonation} from './update-donation'
 import {updateEvent} from './update-event'
 import {updateMe} from './update-me'
 import {updateNotifSettings} from './update-notif-setting'
@@ -772,9 +777,14 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'create-spotlight': createSpotlight,
   'update-spotlight': updateSpotlight,
   'get-donor-badge': getDonorBadge,
+  'get-financials': getFinancials,
   'get-donations-admin': getDonationsAdmin,
   'create-donation': createDonation,
   'delete-donation': deleteDonation,
+  'update-donation': updateDonation,
+  'get-expenses-admin': getExpensesAdmin,
+  'create-expense': createExpense,
+  'delete-expense': deleteExpense,
   'get-profile-answers': getProfileAnswers,
   'get-profile-comments': getProfileComments,
   'get-profile-feed': getProfileFeed,

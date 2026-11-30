@@ -1,4 +1,5 @@
 import {
+  BanknotesIcon,
   ChartBarIcon,
   ChatBubbleBottomCenterTextIcon,
   EnvelopeIcon,
@@ -90,8 +91,14 @@ const ADMIN_PAGES: {
     href: '/admin/donations',
     name: 'Donations',
     description:
-      'Record what a member donated. Their profile then shows a supporter badge with the past-year total.',
+      'Record every gift, with or without an account, with its provider and fee. A member’s profile then shows a supporter badge with the past-year total.',
     icon: HeartIcon,
+  },
+  {
+    href: '/admin/expenses',
+    name: 'Expenses',
+    description: 'Record every bill Compass pays, for the public accounts on /financials.',
+    icon: BanknotesIcon,
   },
   {
     href: '/admin/spotlights',

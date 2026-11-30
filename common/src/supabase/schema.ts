@@ -560,27 +560,33 @@ export type Database = {
           amount_cents: number
           created_time: string
           donated_at: string
+          fee_cents: number
           id: number
           note: string | null
-          user_id: string
+          provider: string | null
+          user_id: string | null
         }
         Insert: {
           admin_id?: string | null
           amount_cents: number
           created_time?: string
           donated_at?: string
+          fee_cents?: number
           id?: never
           note?: string | null
-          user_id: string
+          provider?: string | null
+          user_id?: string | null
         }
         Update: {
           admin_id?: string | null
           amount_cents?: number
           created_time?: string
           donated_at?: string
+          fee_cents?: number
           id?: never
           note?: string | null
-          user_id?: string
+          provider?: string | null
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -720,6 +726,47 @@ export type Database = {
           {
             foreignKeyName: 'events_participants_user_id_fkey'
             columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      expenses: {
+        Row: {
+          admin_id: string | null
+          amount_cents: number
+          category: string
+          created_time: string
+          id: number
+          label: string
+          note: string | null
+          spent_on: string
+        }
+        Insert: {
+          admin_id?: string | null
+          amount_cents: number
+          category: string
+          created_time?: string
+          id?: never
+          label: string
+          note?: string | null
+          spent_on: string
+        }
+        Update: {
+          admin_id?: string | null
+          amount_cents?: number
+          category?: string
+          created_time?: string
+          id?: never
+          label?: string
+          note?: string | null
+          spent_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'expenses_admin_id_fkey'
+            columns: ['admin_id']
             isOneToOne: false
             referencedRelation: 'users'
             referencedColumns: ['id']

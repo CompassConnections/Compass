@@ -118,6 +118,54 @@ describe('deleteMe', () => {
     expect(row).toEqual({author_id: null, body: testimonialBody})
   })
 
+  // The public accounts must not change after the fact (docs/money-pages.md): the gift stays, as a
+  // gift without an account, and the admin note, which may name the donor, goes. Enforced by the
+  // foreign key and a trigger on `users`, so it holds for every path that deletes the row.
+  it("keeps the member's gifts in the accounts, without the member or the note", async () => {
+    const pg = getTestDb()
+    await pg.none(
+      `insert into donations (user_id, amount_cents, fee_cents, provider, note, admin_id)
+       values ($1, 2500, 145, 'paypal', 'From the receipt: Jane', $2)`,
+      [LEAVING, OTHER],
+    )
+
+    await deleteAccount()
+
+    const gift = await pg.one(
+      `select user_id, amount_cents, fee_cents, provider, note, admin_id from donations`,
+    )
+    expect(gift).toEqual({
+      user_id: null,
+      amount_cents: 2500,
+      fee_cents: 145,
+      provider: 'paypal',
+      note: null,
+      admin_id: OTHER,
+    })
+  })
+
+  it('keeps the gifts and expenses an admin recorded when the admin leaves', async () => {
+    const pg = getTestDb()
+    await pg.none(
+      `insert into donations (user_id, amount_cents, note, admin_id) values ($1, 1000, 'Kept', $2)`,
+      [OTHER, LEAVING],
+    )
+    await pg.none(
+      `insert into expenses (spent_on, label, category, amount_cents, admin_id)
+       values ('2026-09-01', 'Cloud 1 month', 'api-hosting', 2000, $1)`,
+      [LEAVING],
+    )
+
+    await deleteAccount()
+
+    expect(await pg.one(`select user_id, note, admin_id from donations`)).toEqual({
+      user_id: OTHER,
+      note: 'Kept',
+      admin_id: null,
+    })
+    expect(await count(`expenses where admin_id is null and label = 'Cloud 1 month'`)).toBe(1)
+  })
+
   it('removes the member from likes and ships by others', async () => {
     const pg = getTestDb()
     await pg.none(`insert into profile_likes (creator_id, target_id) values ($1, $2)`, [

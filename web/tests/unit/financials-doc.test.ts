@@ -6,7 +6,7 @@ import {parseDoc} from 'web/lib/markdown-doc'
  * `/financials` places its tables after the sections it finds by position (`web/pages/financials.tsx`),
  * since a section's id is the slug of its translated heading. So the three locale files must keep
  * the same sections in the same order. A translation that drops or reorders a section would put the
- * expenses table under the wrong heading. And no amount is typed in them (decided 2026-11-29): every
+ * expenses table under the wrong heading, or the fixed anchor `#supporters` on the wrong section. And no amount is typed in them (decided 2026-11-29): every
  * figure comes from `get-financials`.
  */
 
@@ -35,11 +35,13 @@ describe.each(['financials', 'contribute'])('%s.md lists', (page) => {
 describe('financials.md and its translations', () => {
   const en = read('en')
 
-  it('has expenses, funding, balance and what is free, in that order', () => {
+  // The balance left the markdown on 2026-11-30: it opens the page as figures (the funding bar),
+  // and the sentence on who holds the accounts went with it. The supporters became a section.
+  it('has expenses, funding, supporters and what is free, in that order', () => {
     expect(en.sections.map((s) => s.id)).toEqual([
       'expenses',
       'funding',
-      'balance',
+      'supporters',
       'what-compass-gets-for-free',
     ])
   })

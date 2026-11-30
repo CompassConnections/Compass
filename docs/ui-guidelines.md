@@ -240,8 +240,12 @@ tell.
   label column and a value: the column lines the rows up, so spacing is enough (about 10px a side). Hairlines are
   for lists of objects with their own content and actions, not for the fields of one object. Only the section
   heading keeps its rule.
-- **A page starts with its title and intro, left-aligned on the page.** No centred header card, and no divider
-  drawn inside a block that already sits between dividers.
+- **A page starts with its title and intro, the text left-aligned, the block centred on the footer's axis.** The
+  frame of a page you read is as wide as what it holds and sits `mx-auto` in the page column, as the footer's own
+  container does (`aboutPage`, `GuidePage`): a 36rem column held to the left of a wide frame left the right half
+  of a desktop screen empty. The text inside keeps one left edge; no centred text, no centred header card, and no
+  divider drawn inside a block that already sits between dividers. A page with a margin (About, `/financials`,
+  `/donate`) centres the column and the margin together.
 - **Focus is one solid edge.** A field's border turns to `focus` and a 1px ring in the same colour sits on it, so it
   reads as a single 2px line. Don't pair a solid border with a wider translucent ring: that draws two rings. The
   focus colour must also win over hover, so a focused field doesn't show a gold border inside a navy ring: where the

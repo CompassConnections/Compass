@@ -122,9 +122,9 @@ Definitions:
 
 The pages are static (the apps are a static export) and read `get-financials` in the browser, like the member
 numbers on About. While the request is in flight, or if it fails, no figure is shown and no sentence has a
-hole: About's first paragraph and the intro of `/donate` have a wording without figures, the monthly line
-and the chart are left out, and `/financials` is its prose alone, with one line saying the figures could not be
-loaded if the request failed.
+hole: About's first paragraph has a wording without figures, the intro of `/donate` names none, the funding
+bar, the monthly line, the row of supporters and the chart are left out, and `/financials` is its prose
+alone, with one line saying the figures could not be loaded if the request failed.
 
 ## The supporter list
 
@@ -137,53 +137,109 @@ loaded if the request failed.
   (`web/components/settings/donor-badge-setting.tsx`) says it covers both.
 - **Guests and private donors** get one closing line without a count. With no member listed, the line says
   that everyone so far gave that way. On a failed request there is no line at all.
-- `SupporterList` (`web/components/financials/supporter-list.tsx`): `full` on `/financials` at the fixed
-  anchor `#supporters`; `recent` on `/donate`, the six most recent, linking there.
+- `SupporterList` (`web/components/financials/supporter-list.tsx`): `full` on `/financials`, in the
+  Supporters section at the fixed anchor `#supporters`, with one line saying the heart marks a gift in the
+  past year; `recent` on `/donate`, the faces of the six most recent and the number of gifts so far
+  (`summary.giftCount`), as one link there. No count of guest or hidden donors anywhere.
+
+## Layout
+
+Since 2026-11-30 the three pages sit centred on the footer's axis, like About. `/contribute` is one column
+(`GuidePage`, whose frame is the 36rem measure plus padding, `mx-auto`; the other one-column guide pages,
+`/security`, `/members` and `/tips-bio`, moved with it). `/financials` and `/donate` have a margin from `xl`
+on About's terms (16rem, a 3rem gutter): `/donate` uses `aboutColumns` itself; `/financials` uses
+`GuidePage`'s `aside`, whose first column is 44rem for the tables while its prose keeps the 36rem measure.
+Both pages are `col-span-10` in `PageBase`, so the two columns fit at 1280px. Below `xl` the margin's content
+follows the intro in the one column.
+
+The funding bar (`FundingBar`, `web/components/financials/funding-bar.tsx`) is the one object for the
+balance on About, `/financials` (to the cent) and `/donate`. It was About's `CostsChart`.
 
 ## `/financials`
 
 `web/pages/financials.tsx`; prose only in `web/public/md/{,fr/,de/}financials.md`.
 
-- Under the title: the last expense and the last gift. Under the intro: spent, received, and what the founder
-  paid.
+- Under the title: the last expense and the last gift. Then the intro.
+- **The balance as figures**: the funding bar to the cent (spent, covered by donations, paid by the founder)
+  and who holds the accounts until Compass is a registered association. From `xl` it is the margin, sticky,
+  with links to Expenses, Funding and Supporters under it; below, it follows the intro without the links.
 - **Expenses**: the record so far (every dollar to hosting and infrastructure; nothing on development,
-  marketing or private costs), the monthly average, the table by category and year, then every expense, one row
-  each. The link to the cost projections.
-- **Funding**: given, kept by the providers, received in N gifts; every gift, one row each, without names;
-  then the supporters.
-- **Balance**: spent, received, "Shortfall, paid by the founder", and who holds the accounts until Compass is a
-  registered association.
+  marketing or private costs); the spend by month as bars, with the monthly average as a dashed line and
+  stated in the caption (`MonthlySpendChart`, from `spendByMonth` in `common/src/financials.ts`, computed
+  from the expense rows: the `get-financials` response did not change); the table by category and year;
+  every expense, by year, one line a row (date, receipt, a short category, amount), the latest year open
+  and the earlier ones folded with their subtotal; then the link to the cost projections, below the tables.
+- **Funding**: given, kept by the providers, received in N gifts; every gift, by year like the expenses,
+  without names.
+- **Supporters**: its own section, at the fixed anchor `#supporters` (`GuidePage`'s `anchors`), the list's
+  first sentence in the markdown, then the list.
 - **What Compass gets for free**: Resend's free plan, and all the work.
-- The figures are components placed after their section by `GuidePage`'s `after` slot (and `afterLede`).
-  The page finds the sections by position, so the three locale files keep the same four sections in the same
-  order; `web/tests/unit/financials-doc.test.ts` checks that, and that no locale types a figure.
+- The figures are components placed after their section by `GuidePage`'s `after` slot (and the failure line
+  by `afterLede`, the summary by `aside`). The page finds the sections by position, so the three locale
+  files keep the same four sections in the same order; `web/tests/unit/financials-doc.test.ts` checks that,
+  and that no locale types a figure.
 
 ## `/donate`
 
 `web/pages/donate.tsx`.
 
-- One primary button, Open Collective (it publishes the money).
-- The costs so far and the share donations covered, and "A month of Compass costs about $N", from the API.
+- The intro, without figures: no ads, no subscriptions, no salaries, and what the costs are.
+- The funding bar, rounded to the dollar: in the margin from `xl`, between the intro and the button below.
+- One primary button, Open Collective (it publishes the money), with an arrow for leaving for a new tab
+  (and the words for a screen reader). Beside it, as a suggested amount, "A month of Compass costs about $N",
+  from the API.
+- The note under the button: Open Collective publishes what comes in and what is spent; until Compass is a
+  registered association a gift goes to the founder personally, without a tax receipt, and so far every dollar
+  has paid for hosting and infrastructure, with the link to the accounts.
 - **Other ways to pay**, one line: PayPal and GitHub Sponsors.
-- **Where your gift goes**: the founder personally, no tax receipt (moved from `/contribute`), and that so far
-  every dollar paid for hosting and infrastructure.
-- **Want it on your profile?**: send your username (email from the address you gave with, or a message to an
-  admin) and the badge and the listing follow; optional, switched off in settings.
-- A row of recent supporters linking to `/financials#supporters`.
+- The row of recent supporters with the number of gifts so far, linking to `/financials#supporters`: in the
+  margin from `xl`, under the ways to pay below.
+- **Want it on your profile?**: a signed-in member gets one link that opens an email to the support address
+  with their username in it; a guest keeps the whole explanation (email from the address you gave with, or a
+  message to an admin; optional, switched off in settings).
 
 ## `/contribute`
 
 `web/pages/contribute.tsx`, text in `web/public/md/{,fr/,de/}contribute.md`.
 
-- The money half is two sentences linking to `/donate` and `/financials`. No provider list.
+- The money half is two sentences linking to `/donate` and `/financials`, and a `secondary` button to
+  `/donate`. No provider list, and no `primary` button: the primary is on `/donate`.
 - The claim (decided 2026-11-29): so far every dollar went to hosting and infrastructure; a gift may also fund
   community growth (outreach) later. Development and moderation stay volunteer work. `/financials` states it as
   the record so far, not as a promise.
-- Work half: the four ways, and the ClickUp access procedure in one sentence.
-- **Acknowledgements**: supporters (link), code contributors (GitHub contributors page), and a line saying
-  translations are welcome with a link to the task list (no translator is credited by name: decided
-  2026-11-29). The English page is the source: the Vercel and Firebase lines of `/financials` and the
+- Work half: five rows between hairlines (`GuidePage`'s `listRows`), each saying how to start: the repository,
+  the suggestion form, `/referrals` for spreading the word, an admin, Discord or the hello address for design
+  and moderation, and the task list for translations. One sentence that no contribution is too small, the
+  ClickUp procedure (take a task, assign it, ask an admin once for edit access), and a `secondary` button to
+  the task list.
+- **Acknowledgements**: supporters (link) and code contributors (GitHub contributors page), then one plain
+  line of thanks. Translations moved to the rows on 2026-11-30, still one line crediting no translator by name
+  (decision 6). The English page is the source: the Vercel and Firebase lines of `/financials` and the
   manifold.love line here were cut from it on 2026-11-30, and the translations follow.
+
+## The design pass of 2026-11-30
+
+Reviewed with Martin and approved as a list. What changed, and why:
+
+- **Width and axis** (Martin's addition): the three pages sat in a 36rem column held to the left of the
+  content area, leaving the right half of a desktop screen empty. They now use the margin where they have one
+  and are centred on the footer's axis (see Layout). The rule in `ui-guidelines.md` §3 says so.
+- **`/financials`**: spent, received and the founder's share were stated three times (a sentence under the
+  intro, the funding figures, a Balance section about 4,000px down). The balance now opens the page once, as
+  the funding bar; the sentence and the Balance section are gone, and the sentence on who holds the accounts
+  went into the summary. The ledgers are grouped by year with subtotals (24 rows of two lines had become a
+  wall, growing by about 25 a year); the category is a short column, since the receipt already names the
+  provider. A chart of the spend by month makes "less than $100 a month" checkable at a glance. Supporters
+  became a section, the heart is explained in words, and the cost projections moved below the tables, since
+  the link sat between the claim and its evidence.
+- **`/donate`**: the legal fact moved from a section below the button into the note under it, so a donor who
+  clicks has read it; the "Where your gift goes" section is gone. The monthly cost sits beside the button as a
+  suggested amount instead of reading as a second intro; the figures of the old intro are the funding bar.
+  "Opens in a new tab" became an arrow on the button. The supporters are a tight row of faces with the number
+  of gifts, near the button.
+- **`/contribute`**: each half ends in a visible next step; the four bullets became five rows that say how to
+  start; the "no contribution is too small" paragraph is one sentence; the bold in the intro and the bold
+  sign-off are gone, with the closing sentence that repeated the intro's promise.
 
 ## Also touched
 

@@ -9,17 +9,15 @@ Jusqu’ici, chaque dollar est allé à l’hébergement et à l’infrastructur
 marketing ou en coûts privés : le travail est fait par des bénévoles, et les nouveaux membres viennent de membres qui
 parlent de Compass.
 
-Pour ce qu’il coûterait avec plus de membres, voyez [les projections de coûts selon le nombre de membres](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing).
-
 ## Financement
 
 Les dons sont le seul revenu : pas de subventions, pas d’investisseurs, pas de publicité. Les services de paiement
 prélèvent des frais sur chaque don.
 
-## Bilan
+## Soutiens
 
-Le fondateur, Martin Braquet, couvre le déficit et tient les comptes à titre personnel jusqu’à l’enregistrement de
-Compass comme association sans but lucratif.
+Les membres qui ont donné et ont choisi de l’afficher, avec ce que chacun a donné au total, le don le plus récent en
+premier.
 
 ## Ce que Compass reçoit gratuitement
 

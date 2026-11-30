@@ -4,6 +4,7 @@ import {
   formatWholeUsd,
   LedgerExpense,
   LedgerGift,
+  spendByMonth,
   summarizeLedger,
 } from 'common/financials'
 
@@ -82,6 +83,48 @@ describe('summarizeLedger', () => {
 
   it('counts a month of a single expense as one month', () => {
     expect(summarizeLedger([expenses[0]], []).monthlyAverageCents).toBe(1200)
+  })
+})
+
+describe('spendByMonth', () => {
+  const months = spendByMonth(expenses)
+
+  it('has one entry per calendar month, from the first expense to the last, oldest first', () => {
+    // March 2025 to February 2026, as the monthly average counts them.
+    expect(months).toHaveLength(12)
+    expect(months[0].month).toBe('2025-03')
+    expect(months.at(-1)?.month).toBe('2026-02')
+    expect(months.map((m) => m.month)).toContain('2025-12')
+  })
+
+  it('sums the expenses of a month, and keeps a month without one at zero', () => {
+    expect(months.find((m) => m.month === '2025-05')?.cents).toBe(2550 + 3000)
+    expect(months.find((m) => m.month === '2025-04')?.cents).toBe(0)
+    expect(months.find((m) => m.month === '2026-02')?.cents).toBe(9900)
+  })
+
+  it('adds up to the total, and its mean is the monthly average', () => {
+    const total = months.reduce((a, m) => a + m.cents, 0)
+    expect(total).toBe(19525)
+    expect(Math.round(total / months.length)).toBe(
+      summarizeLedger(expenses, []).monthlyAverageCents,
+    )
+  })
+
+  it('does not depend on the order of the rows', () => {
+    expect(spendByMonth([...expenses].reverse())).toEqual(months)
+  })
+
+  it('crosses a year boundary without skipping or repeating a month', () => {
+    const span = spendByMonth([
+      {date: '2025-11-30', label: 'a', category: 'domain', amountCents: 100},
+      {date: '2026-02-01', label: 'b', category: 'domain', amountCents: 200},
+    ])
+    expect(span.map((m) => m.month)).toEqual(['2025-11', '2025-12', '2026-01', '2026-02'])
+  })
+
+  it('is empty without expenses', () => {
+    expect(spendByMonth([])).toEqual([])
   })
 })
 

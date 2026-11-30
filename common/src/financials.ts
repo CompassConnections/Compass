@@ -1,4 +1,4 @@
-import {groupBy, mapValues, maxBy, minBy, sumBy, uniq} from 'lodash'
+import {groupBy, mapValues, maxBy, minBy, range, sumBy, uniq} from 'lodash'
 
 import type {PublicDonor} from './donations'
 
@@ -193,6 +193,30 @@ export function summarizeLedger(
     lastExpenseDate,
     lastGiftDate: maxBy(gifts, (g) => g.date)?.date ?? null,
   }
+}
+
+/** One calendar month of spending: `month` is `YYYY-MM`. */
+export type MonthlySpend = {month: string; cents: number}
+
+/**
+ * Spent per calendar month, oldest first, from the month of the first expense to the month of the
+ * last, a month without an expense included at zero: the chart under "Expenses" on `/financials`
+ * draws one bar per month, and a missing month would close up the gap it should show.
+ *
+ * The same span as `monthlyAverageCents`, so the mean of these values is that average (before
+ * rounding) and the line the chart draws at the average sits where the bars say it should.
+ * Pure, so it has a unit test; the page computes it from the expense rows it already has, and the
+ * `get-financials` response is unchanged.
+ */
+export function spendByMonth(expenses: readonly LedgerExpense[]): MonthlySpend[] {
+  if (!expenses.length) return []
+  const byMonth = groupBy(expenses, (e) => e.date.slice(0, 7))
+  const first = monthIndex(minBy(expenses, (e) => e.date)!.date)
+  const last = monthIndex(maxBy(expenses, (e) => e.date)!.date)
+  return range(first, last + 1).map((i) => {
+    const month = `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`
+    return {month, cents: sumBy(byMonth[month] ?? [], 'amountCents')}
+  })
 }
 
 /** What `get-financials` sends: everything the money pages draw, in one request. */

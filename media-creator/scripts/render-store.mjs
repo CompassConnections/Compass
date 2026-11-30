@@ -5,6 +5,14 @@
  * device frame — except the last, which is a statement card and carries no device. Nothing here draws a
  * fake UI: the phone screens are `public/store/raw/*.png`, straight off localhost:3000.
  *
+ * ── Redrawn on 2026-11-29 ─────────────────────────────────────────────────────
+ * The set was amber on cream and espresso, and argued "Don't swipe. Search." The site is now navy and
+ * gold on light grey (web/styles/tokens.css) and its pitch is docs/positioning.md: say the number, show
+ * the object, name the rule. So the frames wear the site's colours and faces, in the manner of the
+ * social preview card (src/scenes/OgCard.tsx: flat ground, hairlines, the hero's gold curve under the
+ * words that carry the sentence), and each one shows one of the things only Compass can show. What
+ * changed and why is in docs/app-store-listing.md, "Store images".
+ *
  * ── Why a browser and not an image library ────────────────────────────────────
  * The frames are typography over a gradient with one photographic element, which is a layout problem,
  * and the layout has to re-solve itself at three quite different aspect ratios (0.56 for Play, 0.46 for
@@ -42,6 +50,10 @@
  * (web/styles/tokens.css `heading` / `dm-sans`), loaded from public/fonts/ so the render is offline and
  * deterministic. `npm run fonts` fetches them; render-store runs that check itself and says so if they
  * are missing rather than silently falling back to a system serif.
+ * Note (2026-11-29): the site's body face is now Atkinson Hyperlegible Next (`--font-main` in
+ * web/styles/globals.css), so that is what sits under the headlines here, and the "Compass" beside the
+ * mark is in Cormorant Garamond, the site's `.logo` face. Newsreader stays for the headlines. All
+ * three are in public/fonts/ from the same `npm run fonts`.
  *
  * Usage:
  *   node media-creator/scripts/render-store.mjs                  # every canvas, all frames
@@ -49,6 +61,7 @@
  *   node media-creator/scripts/render-store.mjs --target ipad
  *   node media-creator/scripts/render-store.mjs --only 1,5,8
  *   node media-creator/scripts/render-store.mjs --no-feature     # skip the Play feature graphic
+ *   node media-creator/scripts/render-store.mjs --no-spread      # frames 1 and 2 each on its own (below)
  *
  * Output -> media-creator/out/store/{play,ios,ipad}/NN-<key>.png, plus play/feature-graphic.png.
  */
@@ -63,8 +76,16 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const RAW_DIR = join(HERE, '../public/store/raw')
 const FONT_DIR = join(HERE, '../public/fonts')
 const WORK_DIR = join(HERE, '../public/store')
-const OUT_ROOT = join(HERE, '../out/store')
-const ICON = join(HERE, '../../web/public/icons/icon-512x512.png')
+// `--spread` writes a whole second set beside the first, so the two can be compared frame for frame
+// and either folder uploaded as it is. See SPREADS.
+// The other way round since Martin chose the spread (2026-11-29): it is the set, in out/store/, and
+// `--no-spread` writes the one with frames 1 and 2 each on its own to out/store-single/.
+const SPREAD = !process.argv.includes('--no-spread')
+const OUT_ROOT = join(HERE, SPREAD ? '../out/store' : '../out/store-single')
+// The mark alone, with no ground of its own (the five shapes of the favicon). It replaced
+// icons/icon-512x512.png here on 2026-11-29: that PNG is the mark on a cream tile, which was at home
+// on the cream frames and is a beige square on the light grey and navy ones.
+const MARK = join(HERE, '../../web/public/favicon.svg')
 
 const args = process.argv.slice(2)
 const argOf = (name, fallback) => {
@@ -81,21 +102,23 @@ const TARGET = argOf('target', 'all')
 const WITH_FEATURE = !args.includes('--no-feature')
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
-// Straight off web/styles/globals.css. Both themes are the app's own, so a screenshot's surround is the
-// same material as the screen inside it rather than a marketing skin bolted on.
+// Straight off web/styles/tokens.css, the same values as `brand` in src/theme.ts (this script is
+// plain Node and cannot import that file). Both themes are the app's own, so a screenshot's surround
+// is the same material as the screen inside it rather than a marketing skin bolted on.
+// Until 2026-11-29 this was the amber, cream and espresso of the old site.
 const C = {
-  canvas: '#EDE8E0', // canvas-100, the page background
-  card: '#F7F4EF', // canvas-50
-  tan: '#E8D5BC', // canvas-200
-  ink: '#1E1A14', // ink-900
-  inkMuted: '#6E6252', // ink-600
-  amber: '#C17F3E', // primary-500, the brand base
-  amberDeep: '#A6682E', // cta — the amber white text is allowed to sit on
-  espresso: '#2C2416', // canvas-950
-  espressoDeep: '#161210',
-  creamInk: '#F7F4EF',
-  creamMuted: '#BCAB95',
-  sage: '#6B8F71',
+  navy: '#001026', // --navy: text, primary actions, the dark ground
+  gold: '#C5AD81', // --gold: the accent. Never text on a light surface (2.2:1 on white)
+  goldDeep: '#715B37', // --gold-deep: the accent as text on a light surface
+  white: '#FFFFFF',
+  page: '#F5F5F5', // --color-page: the light grey page, and the ground of a light frame
+  pageDark: '#0A0A0C', // --black: the dark page, behind a dark capture
+  slate: '#272E3A', // --color-surface-inverse: the bezel on a navy frame
+  muted: '#59616A', // --grey-600, `fg-muted` on a light surface
+  onDarkMuted: 'rgba(255, 255, 255, 0.72)',
+  onDarkLine: 'rgba(255, 255, 255, 0.14)',
+  onLightLine: 'rgba(0, 16, 38, 0.12)',
+  logoPaper: '#F6EDDF', // the cream of the mark's face (web/public/favicon.svg)
 }
 
 // ─── Canvases ─────────────────────────────────────────────────────────────────
@@ -116,6 +139,14 @@ const TARGETS = {
     label: 'App Store 13" iPad',
     bleed: 0.18,
     minDeviceRatio: 0.42,
+    // In a spread the phone is sized off the width (0.9 of a frame on the phone canvases). Here that
+    // would be 1860px for a capture 1170px wide, and soft; 0.64 keeps it at the capture's own size.
+    spreadDevice: 0.64,
+    // And the two pulled-out pieces with it. The card is taller than wide, and at the phone canvases'
+    // 0.7 it reached up over the sub-line on this squat canvas; the quotation only has to stay wider
+    // than its marked passage, which does not wrap.
+    spreadCard: 0.46,
+    spreadQuote: 0.66,
   },
 }
 
@@ -139,56 +170,82 @@ const TARGETS = {
  * `<em>` in a headline renders amber — one emphasis per frame, on the word the frame is actually about.
  * Copy is the product's own, from web/components/home/home.tsx and web/pages/about.tsx, so the listing
  * and the site make the same claims in the same voice.
+ *
+ * ── The set since 2026-11-29 ──────────────────────────────────────────────────
+ * The order is still an argument, a different one: 1 is the home page's sentence over a member who
+ * does what it says; 2, 3 and 6 are the three differences of docs/positioning.md, each shown as the
+ * object (a profile at length, answers with how much each matters, an exchange about whether it would
+ * work); 4 and 5 are the two rules that produce them (you search, a first message is a paragraph); 7
+ * answers "and if nobody is there"; 8 is who owns the thing, in the words that answered the 2.3.7
+ * rejection.
+ * A browser who stops after three frames has had all three differences' worth of pitch but one.
+ *
+ * `<em>` no longer turns the words amber: it draws the home hero's gold curve under them (`withCurve`).
+ * `<br>` breaks a headline by hand where leaving it to the browser would strand a word.
+ * The marked words belong on the headline's last line: there is no room for the curve between two.
+ * `size` is the headline's size in `--u` when the default would run to a fourth line.
+ * Copy is the site's own again, from web/components/home/home-content.ts: frame 1 is the hero
+ * headline, 2 and 6 are captions of "How it goes", 4 and 5 are the hero's first two facts. The third
+ * fact ("Free. No ads, no investors.") is the one that may not appear here: see the rule above.
+ *
+ * Out of the set, with their captures still taken by capture-store.mjs:
+ *  - `filters`: a list of filters is what any app can print (docs/positioning.md, "The rule").
+ *  - `stats`: shot from production, which still wears the old design. It can come back, in place of
+ *    7 or as a ninth frame on the App Store, once the redesign is live there.
+ *
+ * No number of words per profile is printed. The site reads it live; a store image is frozen until the
+ * next upload, and the figure has to be confirmed before it is set in type.
  */
 const FRAMES = [
-  {
-    key: 'search',
-    shot: 'search.png',
-    theme: 'light',
-    headline: "Don't swipe. <em>Search.</em>",
-    sub: 'Read every profile, and search all of them by values, interests, or a word in a bio.',
-  },
-  {
-    key: 'filters',
-    shot: 'filters.png',
-    theme: 'light',
-    headline: 'Filter for what <em>matters</em>.',
-    sub: 'Over twenty filters — politics, religion, diet, languages, what someone is looking for.',
-  },
   {
     key: 'profile',
     shot: 'profile.png',
     theme: 'light',
-    headline: 'Twenty minutes to write. <em>Not two.</em>',
-    sub: 'A bio in their own words, prompt answers, causes, personality. Every field optional.',
+    headline: 'Find a partner<br>and close friends<br>who <em>say what they want</em>.',
+    sub: 'Long written profiles. First messages of a paragraph.',
+    size: 7.4,
   },
   {
     key: 'bio',
     shot: 'bio.png',
+    theme: 'light',
+    headline: 'Profiles are long.<br>People <em>read them</em>.',
+    sub: 'Members write at length about who they are, what has to match and what can differ.',
+  },
+  {
+    key: 'matters',
+    shot: 'matters.png',
     theme: 'dark',
-    headline: 'Written to be <em>read</em>.',
-    sub: 'Real prose and real photos. You see the whole profile before you decide anything.',
+    headline: 'Say how much<br>each thing <em>matters</em>.',
+    sub: 'Every question takes your answer, the answers you would accept, and how important it is to you.',
+  },
+  {
+    key: 'search',
+    shot: 'search.png',
+    theme: 'light',
+    headline: 'No feed.<br>You <em>search</em>.',
+    sub: 'Type a word and read the people who wrote it, or filter by what matters to you.',
   },
   {
     key: 'message',
     shot: 'message.png',
     theme: 'light',
-    headline: 'No <em>“hey”</em>.',
-    sub: 'A first message is 200 characters minimum. The composer waits until you have said something.',
+    headline: 'First messages<br>are <em>a paragraph</em>.',
+    sub: 'At least 200 characters, about what the person wrote. The button waits until then.',
+  },
+  {
+    key: 'conversation',
+    shot: 'conversation.png',
+    theme: 'dark',
+    headline: 'Whether it would work comes <em>first</em>.',
+    sub: 'People say early what they are here for. When it does not fit, they say so kindly.',
   },
   {
     key: 'alert',
     shot: 'alert.png',
     theme: 'light',
-    headline: 'Save the search. <em>We’ll email you.</em>',
-    sub: 'Nobody fits today? We tell you the day someone who does joins.',
-  },
-  {
-    key: 'stats',
-    shot: 'stats.png',
-    theme: 'light',
-    headline: 'Every number, <em>in public</em>.',
-    sub: 'Who is here, where they are, and how the place is run. Published, not curated.',
+    headline: 'Nobody fits yet?<br><em>Get notified</em>.',
+    sub: 'Keep the search. We tell you the day someone who matches it joins.',
   },
   {
     key: 'open',
@@ -201,10 +258,56 @@ const FRAMES = [
   },
 ]
 
+/**
+ * Two neighbouring frames drawn as one picture and cut down the middle. The default; `--no-spread`
+ * draws the two frames it replaces, from FRAMES, as they were.
+ *
+ * Both stores lay the screenshots out side by side with a narrow gap, so a thing that runs off the
+ * right edge of one frame and comes in at the left edge of the next reads as one object, and pulls
+ * the eye from the first frame into the second. Here that object is the phone, centred on the cut,
+ * with one member's bio in it.
+ *
+ * A bio is text, and the cut goes through every line of it. That is accepted, as it is on every
+ * listing that does this: what is in the phone is read as "a lot of writing", which is the claim. What
+ * has to be *read* is pulled out of the phone and stands whole on one side of the cut, larger than
+ * the phone's own type: on the left a piece of the app (`card`, an image from capture-store.mjs), on
+ * the right one sentence of the bio set as a quotation. Each half keeps its own headline, because a
+ * frame is also seen alone: opened full screen, or as the only one a search result shows.
+ *
+ * The quotation is the one place this script sets a member's words in type instead of showing a
+ * capture of them. So that it cannot drift from the profile, capture-store.mjs holds the same
+ * sentence (SPREAD_PASSAGE there) and fails the `bio` shot when the bio no longer contains it.
+ * `<em>` in it draws the pen's curve under a passage, as the home page marks Nora's profile.
+ *
+ * `replaces` names the two frames whose places and file names the halves take.
+ */
+const SPREADS = [
+  {
+    replaces: ['profile', 'bio'],
+    theme: 'light',
+    shot: 'bio.png',
+    left: {
+      headline: 'Find a partner<br>and close friends<br>who <em>say what they want</em>.',
+      sub: 'Long written profiles. First messages of a paragraph.',
+      size: 7.4,
+      card: 'card.png',
+    },
+    right: {
+      headline: 'Profiles are long.<br>People <em>read them</em>.',
+      sub: 'Members write at length about who they are, what has to match and what can differ.',
+      quote:
+        'I want kids. <em>I would rather say that early</em> than discover in year three that we wanted different lives.',
+      by: 'From Julien’s profile',
+    },
+  },
+]
+
 // ─── Fonts ────────────────────────────────────────────────────────────────────
 const FONT_FILES = {
   newsreader: 'Newsreader-latin.woff2',
   dmsans: 'DMSans-latin.woff2',
+  atkinson: 'AtkinsonHyperlegibleNext-latin.woff2',
+  cormorant: 'CormorantGaramond-500-latin.woff2',
 }
 
 const missingFonts = Object.values(FONT_FILES).filter((f) => !existsSync(join(FONT_DIR, f)))
@@ -238,11 +341,23 @@ const FONT_CSS = `
     font-weight: 400 500;
     font-display: block;
   }
+  @font-face {
+    font-family: 'Atkinson Hyperlegible Next';
+    src: url('${dataUri(join(FONT_DIR, FONT_FILES.atkinson), 'font/woff2')}') format('woff2');
+    font-weight: 400 600;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'Cormorant Garamond';
+    src: url('${dataUri(join(FONT_DIR, FONT_FILES.cormorant), 'font/woff2')}') format('woff2');
+    font-weight: 500;
+    font-display: block;
+  }
 `
 
-const ICON_URI = existsSync(ICON) ? dataUri(ICON, 'image/png') : null
+const ICON_URI = existsSync(MARK) ? dataUri(MARK, 'image/svg+xml') : null
 if (!ICON_URI)
-  console.warn(`warning: no app icon at ${ICON} — frames render without the brand mark`)
+  console.warn(`warning: no app icon at ${MARK} — frames render without the brand mark`)
 
 // ─── Geometry ─────────────────────────────────────────────────────────────────
 // The capture is 390x844 CSS px. The device frame adds a bezel all round, so its *outer* aspect is
@@ -309,8 +424,13 @@ const ROSE_PATH = (() => {
   return paths.find((d) => !/^M0 0h512v512H0z$/.test(d)) ?? null
 })()
 
+// Off since the redraw of 2026-11-29: the frames are flat, like the site and the social preview card
+// ("no gradient, no grain, no glow", src/scenes/OgCard.tsx), and the compass is on the frame as the
+// mark in the brand row and as the dial of the last frame. Kept for a set that wants it back.
+const WATERMARK = false
+
 function watermark(theme, width) {
-  if (!ROSE_PATH) return ''
+  if (!WATERMARK || !ROSE_PATH) return ''
   // Sized and offset so roughly three quarters of the rose is on canvas. An earlier pass cropped it
   // to a corner sliver, which at 6% opacity did not read as a compass at all — it read as a smudge,
   // and a smudge is worse than a clean gradient.
@@ -320,22 +440,69 @@ function watermark(theme, width) {
          style="width:${size}px;height:${size}px;
                 top:${-Math.round(size * 0.16)}px;right:${-Math.round(size * 0.2)}px;
                 opacity:${theme === 'dark' ? 0.06 : 0.05}">
-      <path d="${ROSE_PATH}" fill="${theme === 'dark' ? C.creamInk : C.espresso}"/>
+      <path d="${ROSE_PATH}" fill="${theme === 'dark' ? C.white : C.navy}"/>
     </svg>`
 }
 
 function backdrop(theme) {
-  return theme === 'dark'
-    ? `
-      background:
-        radial-gradient(ellipse 95% 52% at 50% -6%, rgba(193,127,62,0.34), transparent 66%),
-        radial-gradient(ellipse 80% 44% at 108% 92%, rgba(107,143,113,0.16), transparent 68%),
-        linear-gradient(178deg, ${C.espresso} 0%, ${C.espressoDeep} 100%);`
-    : `
-      background:
-        radial-gradient(ellipse 95% 52% at 50% -6%, rgba(193,127,62,0.30), transparent 64%),
-        radial-gradient(ellipse 80% 44% at 108% 92%, rgba(107,143,113,0.14), transparent 68%),
-        linear-gradient(178deg, ${C.card} 0%, ${C.canvas} 62%, #E4DDD2 100%);`
+  // One flat colour: the page's light grey, or the navy of the site's dark bands. The two radial
+  // glows and the vertical gradient of the old frames went with the amber.
+  return `background:${theme === 'dark' ? C.navy : C.page};`
+}
+
+/**
+ * The home hero's underline, under the words a headline marks with `<em>`.
+ *
+ * The same path as `HeroHeadline` (web/components/home/home-hero.tsx) and the social preview card,
+ * stretched to the words' width and sized in `em` so it follows the type. The stroke is the card's,
+ * about twice the site's: a store frame is first seen as a thumbnail a quarter of this size, where
+ * the site's 3px line would be under a pixel. Gold on both grounds; it is a line, not text, so the
+ * 2.2:1 of gold on light grey is no obstacle.
+ */
+const withCurve = (headline) =>
+  headline.replace(
+    /<em>(.*?)<\/em>/g,
+    (_, words) =>
+      `<span class="marked">${words}<svg viewBox="0 0 540 10" preserveAspectRatio="none" aria-hidden="true">` +
+      `<path d="M4 7 C 130 2, 310 1.5, 536 5.5" fill="none" stroke="${C.gold}" stroke-width="5.5" stroke-linecap="round"/>` +
+      `</svg></span>`,
+  )
+
+/**
+ * The compass mark inside two rings and sixteen bearing ticks: the dial of the social preview card
+ * (`Dial` in src/scenes/OgCard.tsx), in plain HTML. The mark sits on a disc, because its rose is
+ * navy-blue and all but vanishes on a navy ground: the cream of its own face on navy, white with a
+ * hairline on light grey.
+ */
+function dial(size, dark) {
+  const middle = Math.round(size * 0.86)
+  const disc = Math.round(size * 0.72)
+  const ring = (d, color) =>
+    `<div style="position:absolute;width:${d}px;height:${d}px;border-radius:50%;` +
+    `border:${Math.max(1.5, size / 140)}px solid ${color};box-sizing:border-box"></div>`
+  const ticks = Array.from({length: 16}, (_, i) => {
+    const cardinal = i % 4 === 0
+    const length = Math.round(size * (cardinal ? 0.105 : 0.053))
+    const color = cardinal ? C.gold : dark ? 'rgba(197, 173, 129, 0.5)' : 'rgba(197, 173, 129, 0.7)'
+    return (
+      `<div style="position:absolute;width:${Math.max(2, Math.round(size / (cardinal ? 70 : 104)))}px;` +
+      `height:${length}px;border-radius:1px;background:${color};` +
+      `transform:rotate(${(360 / 16) * i}deg) translateY(${-size / 2 + length / 2}px)"></div>`
+    )
+  }).join('')
+  return `
+    <div class="dial" style="position:relative;flex:none;width:${size}px;height:${size}px;
+                             display:flex;align-items:center;justify-content:center">
+      ${ring(size, dark ? C.onDarkLine : C.onLightLine)}
+      ${ring(middle, dark ? 'rgba(255, 255, 255, 0.24)' : 'rgba(0, 16, 38, 0.2)')}
+      ${ticks}
+      <div style="position:relative;width:${disc}px;height:${disc}px;border-radius:50%;
+                  background:${dark ? C.logoPaper : C.white};
+                  border:1.5px solid ${dark ? 'transparent' : C.onLightLine};box-sizing:border-box;
+                  display:flex;align-items:center;justify-content:center">
+        ${ICON_URI ? `<img src="${ICON_URI}" alt="" style="width:80%;height:80%"/>` : ''}
+      </div>
+    </div>`
 }
 
 /**
@@ -349,17 +516,21 @@ function backdrop(theme) {
 function frameHtml(frame, target) {
   const {width, height} = target
   const dark = frame.theme === 'dark'
-  const ink = dark ? C.creamInk : C.ink
-  const muted = dark ? C.creamMuted : C.inkMuted
+  const ink = dark ? C.white : C.navy
+  const muted = dark ? C.onDarkMuted : C.muted
   // The brand base is 2.7:1 on the light canvas, under AA even for display type. One ramp step down
   // clears it; the ramp inverts in dark mode, so there the *lighter* amber is the legible one. Same
   // reasoning as the `text-primary-600` note in web/components/home/home.tsx.
-  const accent = dark ? '#DCAB71' : C.amberDeep
+  // Now gold, with the same split and for the same reason: gold as text only on navy (8.8:1), and
+  // the deep gold of `accent-fg` on the light page (5.9:1).
+  const accent = dark ? C.gold : C.goldDeep
+  const line = dark ? C.onDarkLine : C.onLightLine
 
+  // The mark on a small disc and the name in the site's wordmark face, as in the site's header.
   const brand = ICON_URI
     ? `<div class="brand">
-         <img src="${ICON_URI}" alt=""/>
-         <span>Compass</span>
+         <span class="disc"><img src="${ICON_URI}" alt=""/></span>
+         <span class="name">Compass</span>
        </div>`
     : ''
 
@@ -367,8 +538,8 @@ function frameHtml(frame, target) {
     frame.kind === 'statement'
       ? `
       <div class="statement">
-        ${ICON_URI ? `<img class="mark" src="${ICON_URI}" alt=""/>` : ''}
-        <h1>${frame.headline}</h1>
+        ${dial(Math.round(width * 0.34), dark)}
+        <h1>${withCurve(frame.headline)}</h1>
         <p class="sub">${frame.sub}</p>
         <div class="badges">
           ${(frame.badges ?? []).map((b) => `<span>${b}</span>`).join('')}
@@ -378,7 +549,7 @@ function frameHtml(frame, target) {
       : `
       <div class="header">
         ${brand}
-        <h1>${frame.headline}</h1>
+        <h1>${withCurve(frame.headline)}</h1>
         <p class="sub">${frame.sub}</p>
       </div>
       <div class="stage">
@@ -404,7 +575,7 @@ body {
   position:relative;
   display:flex; flex-direction:column;
   ${backdrop(frame.theme)}
-  font-family:'DM Sans', system-ui, sans-serif;
+  font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;
   -webkit-font-smoothing:antialiased;
 }
 
@@ -425,39 +596,53 @@ body {
 }
 
 .brand {
-  display:flex; align-items:center; gap:calc(var(--u) * 1.5);
-  margin-bottom:calc(var(--u) * 1.4);
+  display:flex; align-items:center; gap:calc(var(--u) * 1.6);
+  margin-bottom:calc(var(--u) * 2);
 }
-.brand img {
-  width:calc(var(--u) * 5.2); height:calc(var(--u) * 5.2);
-  border-radius:calc(var(--u) * 1.3);
-  /* The icon is drawn on its own cream ground, so on a dark frame it arrives as a bright tile. The
-     ring turns that into a deliberate edge rather than a seam. */
-  box-shadow:0 0 0 1px rgba(${dark ? '247,244,239,0.16' : '44,36,22,0.10'});
+.brand .disc {
+  width:calc(var(--u) * 6.4); height:calc(var(--u) * 6.4);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  /* The mark's rose is navy-blue: on the navy frames it needs the cream of its own face under it,
+     and on the light ones a white disc with a hairline, as on the social preview card. */
+  background:${dark ? C.logoPaper : C.white};
+  box-shadow:0 0 0 1px ${dark ? 'transparent' : C.onLightLine};
 }
-.brand span {
-  font-size:calc(var(--u) * 2.4); font-weight:500;
-  letter-spacing:calc(var(--u) * 0.3);
-  text-transform:uppercase;
-  color:${accent};
+.brand .disc img { width:76%; height:76%; display:block; }
+.brand .name {
+  font-family:'Cormorant Garamond', Georgia, serif;
+  font-size:calc(var(--u) * 4.4); font-weight:500;
+  line-height:1;
+  color:${ink};
 }
 
 h1 {
   font-family:'Newsreader', Georgia, serif;
-  font-weight:700;
-  font-size:calc(var(--u) * 8.2);
-  line-height:1.04;
-  letter-spacing:calc(var(--u) * -0.13);
+  /* 600 and tight, the displayTitle of the home hero. It was 700 at 8.2 for headlines of two to
+     five words; the sentences are longer now and a frame may set its own size. */
+  font-weight:600;
+  font-size:calc(var(--u) * ${frame.size ?? 8});
+  /* The hero's leading, which leaves no room for a curve between two lines: mark words of the last
+     line only. Under "long" in "Profiles are long. / People read them." it cut through the g and sat
+     on the "th" below, at any leading that still read as one headline. */
+  line-height:1.1;
+  letter-spacing:-0.02em;
   color:${ink};
   text-wrap:balance;
 }
 h1 em { font-style:normal; color:${accent}; }
+/* The marked words stay on one line, since one curve cannot follow a line break. */
+h1 .marked { position:relative; display:inline-block; white-space:nowrap; }
+h1 .marked svg {
+  position:absolute; left:0; top:calc(100% - 0.07em);
+  width:100%; height:0.16em; overflow:visible;
+}
 
 .sub {
-  font-size:calc(var(--u) * 2.95);
-  line-height:1.45;
+  font-size:calc(var(--u) * 3.2);
+  line-height:1.4;
   color:${muted};
-  max-width:calc(var(--u) * 80);
+  max-width:calc(var(--u) * 82);
   text-wrap:pretty;
 }
 
@@ -478,23 +663,24 @@ h1 em { font-style:normal; color:${accent}; }
      cream backdrop simply vanishes against an espresso one — the screen ends up looking like a hole cut
      in the background rather than a phone sitting in front of it. The rim light is doing the work the
      drop shadow does on the light frames. */
-  background:${
-    dark
-      ? 'linear-gradient(158deg, #7A6650 0%, #43362４ 46%, #241C14 100%)'.replace('４', '4')
-      : `linear-gradient(158deg, #4A3B28 0%, ${C.espresso} 46%, #17120D 100%)`
-  };
+  /* Flat now, like everything else on the frame: navy on the light page, the footer's slate on navy
+     (navy on navy is the hole described above). */
+  background:${dark ? C.slate : C.navy};
   /* Two shadows, not one: a wide soft pool that lifts the device off the gradient, and a tight dark one
      under the top edge so the bezel reads as having thickness rather than as a printed outline. */
-  box-shadow:
-    0 calc(var(--u) * 4.2) calc(var(--u) * 8.6) calc(var(--u) * -2.2) rgba(20,14,8,${dark ? 0.72 : 0.4}),
-    0 calc(var(--u) * 1) calc(var(--u) * 2.2) rgba(20,14,8,${dark ? 0.5 : 0.18}),
-    inset 0 0 0 1px rgba(247,244,239,${dark ? 0.22 : 0.12});
+  /* One soft pool on the light frames, where a navy slab straight on light grey looked pasted on,
+     and a hairline rim on the navy ones, where a shadow has nothing to fall on. */
+  box-shadow:${
+    dark
+      ? `inset 0 0 0 1px rgba(255,255,255,0.22)`
+      : `0 calc(var(--u) * 3.6) calc(var(--u) * 7) calc(var(--u) * -2.4) rgba(0,16,38,0.34)`
+  };
 }
 .screen {
   width:100%; height:100%;
   border-radius:var(--radius);
   overflow:hidden;
-  background:${C.canvas};
+  background:${dark ? C.pageDark : C.page};
 }
 .screen img {
   width:100%; height:100%;
@@ -521,15 +707,8 @@ h1 em { font-style:normal; color:${accent}; }
      footer then occupies the space that nudge opens at the bottom. */
   padding-bottom:calc(var(--u) * 12);
 }
-.statement .mark {
-  width:calc(var(--u) * 20); height:calc(var(--u) * 20);
-  border-radius:calc(var(--u) * 5);
-  margin-bottom:calc(var(--u) * 2.6);
-  box-shadow:
-    0 calc(var(--u) * 2.6) calc(var(--u) * 6) calc(var(--u) * -1.4) rgba(20,14,8,0.6),
-    0 0 0 1px rgba(247,244,239,0.16);
-}
-.statement h1 { font-size:calc(var(--u) * 9); }
+.statement .dial { margin-bottom:calc(var(--u) * 4); }
+.statement h1 { font-size:calc(var(--u) * 9.4); }
 .statement .sub { max-width:calc(var(--u) * 72); }
 
 .badges {
@@ -539,11 +718,12 @@ h1 em { font-style:normal; color:${accent}; }
 }
 .badges span {
   font-size:calc(var(--u) * 2.45); font-weight:500;
-  color:${dark ? C.creamInk : C.ink};
+  color:${ink};
   padding:calc(var(--u) * 1.3) calc(var(--u) * 3);
   border-radius:999px;
-  background:rgba(${dark ? '247,244,239,0.07' : '255,255,255,0.55'});
-  box-shadow:inset 0 0 0 1px rgba(${dark ? '247,244,239,0.16' : '44,36,22,0.10'});
+  /* Hairline pills, the site's choice pill: no fill on navy, white on the light page. */
+  background:${dark ? 'transparent' : C.white};
+  box-shadow:inset 0 0 0 1.5px ${dark ? 'rgba(255,255,255,0.28)' : line};
 }
 .footer {
   margin-top:calc(var(--u) * 5.5);
@@ -562,13 +742,133 @@ h1 em { font-style:normal; color:${accent}; }
   content:'';
   display:block; width:calc(var(--u) * 9); height:2px;
   margin:0 auto calc(var(--u) * 3.4);
-  background:${dark ? 'rgba(247,244,239,0.22)' : 'rgba(44,36,22,0.18)'};
+  background:${line};
 }
 </style></head>
 <body>
 ${watermark(frame.theme, width)}
 ${body}
 </body></html>`
+}
+
+/**
+ * A spread's HTML: one page two frames wide, cut in two by the screenshot's clip.
+ *
+ * The styles are a frame's own, taken from `frameHtml` so that the two cannot drift: type, brand row,
+ * device, screen. What a spread adds is below them: two halves with a header each, the device placed
+ * by hand on the cut instead of in a stage, and the two pulled-out pieces.
+ */
+function spreadHtml(spread, target) {
+  const {width, height} = target
+  const css = frameHtml({theme: spread.theme, headline: '', sub: '', shot: spread.shot}, target)
+    .split('<style>')[1]
+    .split('</style>')[0]
+  const brand = ICON_URI
+    ? `<div class="brand">
+         <span class="disc"><img src="${ICON_URI}" alt=""/></span>
+         <span class="name">Compass</span>
+       </div>`
+    : ''
+  const half = (side, part) => `
+    <div class="half ${side}">
+      <div class="header">
+        ${brand}
+        <h1 style="font-size:calc(var(--u) * ${part.size ?? 8})">${withCurve(part.headline)}</h1>
+        <p class="sub">${part.sub}</p>
+      </div>
+    </div>`
+
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><style>
+${css}
+html, body { width:${width * 2}px; }
+body { display:block; }
+.half { position:absolute; top:0; left:0; width:${width}px; height:${height}px; }
+.half.right { left:${width}px; }
+
+/* On the cut, from just under the taller of the two headers to past the bottom edge. */
+.device {
+  position:absolute; z-index:1;
+  left:calc(${width}px - var(--device-w) / 2); top:var(--device-top);
+  margin:0;
+}
+
+/* The two pieces pulled out of the phone. Each stays on its own side of the cut. */
+.pulled {
+  position:absolute; z-index:3;
+  border-radius:calc(var(--u) * 3.2);
+  background:${C.white};
+  box-shadow:
+    0 0 0 1px ${C.onLightLine},
+    0 calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * -2) rgba(0,16,38,0.30);
+  overflow:hidden;
+}
+/* The card stands on the bottom margin: it is the top of a profile, portrait first, and taller than
+   it is wide, so where its top lands is whatever its height leaves. */
+.pulled.card { width:var(--card-w); left:calc(var(--u) * 6); bottom:calc(var(--u) * 6); }
+.pulled.card img { display:block; width:100%; }
+.pulled.quote {
+  width:var(--quote-w);
+  left:calc(${width * 2}px - var(--u) * 6 - var(--quote-w)); top:var(--quote-top);
+  padding:calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 4.4);
+}
+.quote blockquote {
+  font-family:'Newsreader', Georgia, serif;
+  font-style:italic; font-weight:400;
+  font-size:calc(var(--u) * 4.5); line-height:1.32;
+  color:${C.navy};
+  text-wrap:pretty;
+}
+.quote .marked { position:relative; display:inline-block; white-space:nowrap; }
+.quote .marked svg {
+  position:absolute; left:0; top:calc(100% - 0.12em);
+  width:100%; height:0.16em; overflow:visible;
+}
+.quote figcaption {
+  margin-top:calc(var(--u) * 3.2);
+  font-size:calc(var(--u) * 2.3); font-weight:600;
+  letter-spacing:0.08em; text-transform:uppercase;
+  color:${C.goldDeep};
+}
+</style></head>
+<body>
+${half('left', spread.left)}
+${half('right', spread.right)}
+<div class="device">
+  <div class="screen">
+    <img src="raw/${spread.theme}/${spread.shot}" alt=""/>
+  </div>
+</div>
+<div class="pulled card"><img src="raw/${spread.theme}/${spread.left.card}" alt=""/></div>
+<figure class="pulled quote">
+  <blockquote>“${withCurve(spread.right.quote)}”</blockquote>
+  <figcaption>${spread.right.by}</figcaption>
+</figure>
+</body></html>`
+}
+
+/**
+ * Where a spread's device and its two pulled-out pieces go, from the two measured headers.
+ *
+ * The device is sized off the frame's *width*, not fitted into the height left over as in a single
+ * frame: it is meant to be larger than one frame can hold, and it runs off the bottom at whatever
+ * point the canvas ends. The pieces are staggered, the quotation high and the card on the bottom
+ * margin, so the pair does not read as two columns of a table.
+ */
+function fitSpread({width, height, headerH, device = 0.9, card = 0.7, quote = 0.7}) {
+  const deviceW = Math.round(width * device)
+  const screenW = deviceW / DEVICE_W_RATIO
+  const below = height - headerH
+  return {
+    deviceW,
+    deviceH: Math.round(screenW * DEVICE_H_RATIO),
+    bezel: Math.round(screenW * BEZEL_RATIO),
+    radius: Math.round(screenW * 0.125),
+    deviceTop: Math.round(headerH),
+    cardW: Math.round(width * card),
+    quoteW: Math.round(width * quote),
+    quoteTop: Math.round(headerH + below * 0.2),
+  }
 }
 
 /**
@@ -580,6 +880,11 @@ ${body}
 function featureHtml() {
   const width = 1024
   const height = 500
+  // The social preview card's composition at Play's size (src/scenes/OgCard.tsx): the home headline on
+  // two lines with the curve, one line under it, the dial on the right, on the light page, which is
+  // the surface Martin chose for the card. The line under it stops before the card's "Free, no ads,
+  // no investors": Play has no rule against it, but one set of words for both stores is one less
+  // thing to get wrong, and the same graphic is the natural still for an App Store preview.
   return `<!doctype html>
 <html><head><meta charset="utf-8"><style>
 ${FONT_CSS}
@@ -588,40 +893,38 @@ html, body { width:${width}px; height:${height}px; overflow:hidden; }
 body {
   --u: ${width / 100}px;
   position:relative;
-  ${backdrop('dark')}
-  font-family:'DM Sans', system-ui, sans-serif;
+  ${backdrop('light')}
+  font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;
   -webkit-font-smoothing:antialiased;
-  display:flex; align-items:center; justify-content:center; gap:calc(var(--u) * 3.4);
-  padding:0 calc(var(--u) * 7);
+  display:flex; align-items:center; justify-content:space-between; gap:calc(var(--u) * 4);
+  padding:0 calc(var(--u) * 6.5);
 }
 .watermark { position:absolute; pointer-events:none; }
-.mark {
-  width:calc(var(--u) * 13); height:calc(var(--u) * 13);
-  border-radius:calc(var(--u) * 3.2);
-  box-shadow:0 calc(var(--u) * 1.2) calc(var(--u) * 3) rgba(20,14,8,0.55), 0 0 0 1px rgba(247,244,239,0.14);
-  flex:none;
-}
 .copy { position:relative; z-index:2; }
 h1 {
   font-family:'Newsreader', Georgia, serif;
-  font-weight:700; font-size:calc(var(--u) * 6.6); line-height:1.05;
-  letter-spacing:calc(var(--u) * -0.1);
-  color:${C.creamInk};
+  font-weight:600; font-size:calc(var(--u) * 5.1); line-height:1.1;
+  letter-spacing:-0.02em;
+  color:${C.navy};
+  white-space:nowrap;
 }
-h1 em { font-style:normal; color:#DCAB71; }
+h1 .marked { position:relative; display:inline-block; white-space:nowrap; }
+h1 .marked svg {
+  position:absolute; left:0; top:calc(100% - 0.07em);
+  width:100%; height:0.16em; overflow:visible;
+}
 p {
-  margin-top:calc(var(--u) * 1.6);
-  font-size:calc(var(--u) * 2.35); line-height:1.4; color:${C.creamMuted};
-  max-width:calc(var(--u) * 58);
+  margin-top:calc(var(--u) * 3);
+  font-size:calc(var(--u) * 2.5); line-height:1.4; color:${C.muted};
 }
 </style></head>
 <body>
-${watermark('dark', width)}
-${ICON_URI ? `<img class="mark" src="${ICON_URI}" alt=""/>` : ''}
+${watermark('light', width)}
 <div class="copy">
-  <h1>Don’t swipe. <em>Search.</em></h1>
-  <p>The open-source directory for finding your people. Searchable by values, readable end to end, yours to keep.</p>
+  <h1>${withCurve('Find a partner and close friends<br>who <em>say what they want</em>.')}</h1>
+  <p>Long written profiles. First messages of a paragraph.</p>
 </div>
+${dial(190, false)}
 </body></html>`
 }
 
@@ -652,8 +955,104 @@ for (const target of targets) {
     deviceScaleFactor: 1,
   })
 
+  // The spreads already drawn for this canvas: the second frame of a pair finds its file written.
+  const drawn = new Set()
+
   for (const [i, frame] of selected.entries()) {
     const n = String(FRAMES.indexOf(frame) + 1).padStart(2, '0')
+    const spread = SPREAD ? SPREADS.find((sp) => sp.replaces.includes(frame.key)) : undefined
+    if (spread) {
+      if (drawn.has(spread)) continue
+      drawn.add(spread)
+      const needed = [spread.shot, spread.left.card].filter(
+        (f) => !existsSync(join(RAW_DIR, spread.theme, f)),
+      )
+      if (needed.length) {
+        missingShots.push(...needed.map((f) => `${spread.theme}/${f}`))
+        console.warn(
+          `  – spread ${spread.replaces.join('+')}: missing ${needed.join(', ')}, skipped`,
+        )
+        continue
+      }
+      // Its own page, two frames wide; the two files are the two halves of one screenshot.
+      const wide = await browser.newPage({
+        viewport: {width: target.width * 2, height: target.height},
+        deviceScaleFactor: 1,
+      })
+      const htmlPath = join(
+        WORK_DIR,
+        `.frame-${target.dir}-spread-${spread.replaces.join('-')}.html`,
+      )
+      writeFileSync(htmlPath, spreadHtml(spread, target))
+      await wide.goto(`file://${htmlPath}`, {waitUntil: 'load'})
+      await wide.evaluate(() => document.fonts.ready)
+      const headerH = await wide.evaluate(() =>
+        Math.max(
+          ...Array.from(document.querySelectorAll('.header')).map(
+            (h) => h.getBoundingClientRect().height,
+          ),
+        ),
+      )
+      const g = fitSpread({
+        width: target.width,
+        height: target.height,
+        headerH,
+        device: target.spreadDevice,
+        card: target.spreadCard,
+        quote: target.spreadQuote,
+      })
+      await wide.evaluate((vars) => {
+        const s = document.body.style
+        s.setProperty('--device-w', `${vars.deviceW}px`)
+        s.setProperty('--device-h', `${vars.deviceH}px`)
+        s.setProperty('--bezel', `${vars.bezel}px`)
+        s.setProperty('--radius', `${vars.radius}px`)
+        s.setProperty('--device-top', `${vars.deviceTop}px`)
+        s.setProperty('--card-w', `${vars.cardW}px`)
+        s.setProperty('--quote-w', `${vars.quoteW}px`)
+        s.setProperty('--quote-top', `${vars.quoteTop}px`)
+      }, g)
+      // A pulled-out piece that crosses the cut is cut, and then neither frame can be read alone.
+      const crossing = await wide.evaluate(
+        (w) =>
+          Array.from(document.querySelectorAll('.pulled'))
+            .map((el) => [el.className, el.getBoundingClientRect()])
+            .filter(([, r]) => r.left < w && r.right > w)
+            .map(([name]) => name),
+        target.width,
+      )
+      if (crossing.length) console.warn(`  ! spread: ${crossing.join(', ')} crosses the cut`)
+      const spilling = await wide.evaluate(() => {
+        const q = document.querySelector('.pulled.quote').getBoundingClientRect()
+        return Array.from(document.querySelectorAll('.quote .marked')).some(
+          (m) => m.getBoundingClientRect().right > q.right - 8,
+        )
+      })
+      if (spilling) console.warn('  ! spread: the marked passage is wider than its card')
+      // The card is as tall as its capture makes it. On a squat canvas it can reach up into the type.
+      const overHeader = await wide.evaluate(
+        (h) => document.querySelector('.pulled.card').getBoundingClientRect().top < h - 8,
+        headerH,
+      )
+      if (overHeader)
+        console.warn('  ! spread: the card reaches into the header — lower spreadCard')
+      await wide
+        .evaluate(() =>
+          Promise.all(Array.from(document.images).map((im) => im.decode().catch(() => {}))),
+        )
+        .catch(() => {})
+      await wide.waitForTimeout(120)
+      for (const [side, key] of spread.replaces.entries()) {
+        const number = String(FRAMES.findIndex((f) => f.key === key) + 1).padStart(2, '0')
+        await wide.screenshot({
+          path: join(outDir, `${number}-${key}.png`),
+          clip: {x: side * target.width, y: 0, width: target.width, height: target.height},
+        })
+        console.log(`  ✓ ${number}-${key}.png (${side === 0 ? 'left' : 'right'} half of a spread)`)
+      }
+      await wide.close()
+      continue
+    }
     if (frame.shot && !existsSync(join(RAW_DIR, frame.theme, frame.shot))) {
       missingShots.push(`${frame.theme}/${frame.shot}`)
       console.warn(`  – ${n}-${frame.key}: no raw/${frame.theme}/${frame.shot} yet, skipped`)

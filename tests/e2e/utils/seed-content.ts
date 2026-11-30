@@ -212,6 +212,27 @@ const EXPLANATIONS: Record<string, Record<string, string>> = {
   },
 }
 
+/**
+ * The answer itself, for the answers above whose sentence says what it is. Every other answer is
+ * drawn from the person's slug (`pick`), and a drawn answer can contradict the sentence under it:
+ * Julien's came out as "No" above "Two, ideally", on the profile the store images are shot from, and
+ * his bio opens a paragraph with "I want kids". Keyed like EXPLANATIONS; the value is one of the
+ * prompt's options, word for word, and the seed stops if it is not.
+ */
+const ANSWERS: Record<string, Record<string, string>> = {
+  juliensarr: {
+    'Do you want children?': 'Yes, definitely',
+  },
+  mayaokonkwo: {
+    // "But I would still rather know." It was drawn as "They never truly pull apart".
+    'Which matters more when the two pull apart?': 'Honesty',
+  },
+  marcusadeyemi: {
+    // "Cooking properly and walking a lot." It was drawn as "It is not a priority".
+    'How do you look after your health?': 'Active by habit',
+  },
+}
+
 async function seedPromptsAndAnswers(pg: SupabaseDirectClient) {
   const existing = await pg.one<{count: number}>(
     `select count(*)::int as count from compatibility_prompts`,
@@ -252,7 +273,13 @@ async function seedPromptsAndAnswers(pg: SupabaseDirectClient) {
           : pick(3, person.slug, p.question, 'skip') === 0
       if (skip) continue
 
-      const choice = pick(p.options.length, person.slug, p.question)
+      const fixed = ANSWERS[person.slug]?.[p.question]
+      if (fixed !== undefined && !p.options.includes(fixed))
+        throw new Error(`[content] "${fixed}" is not an option of "${p.question}"`)
+      const choice =
+        fixed !== undefined
+          ? p.options.indexOf(fixed)
+          : pick(p.options.length, person.slug, p.question)
       // Accept your own answer plus, usually, a neighbour: people are rarely as strict as their own pick.
       const accepted = new Set([choice])
       if (pick(4, person.slug, p.question, 'wide') > 0)
@@ -1107,7 +1134,7 @@ const BLOG_POSTS: {
     status: 'draft',
     daysAgo: 2,
     blocks: [
-      'Draft. Copy to come from docs/spaces-and-home-roadmap.md once the Vegan and Impact spaces are live.',
+      'Draft. Copy to come once the Vegan and Impact spaces are live.',
       '## What a space is',
       'A space is a part of Compass for members who share one commitment: the first two are for vegans and for people working on high-impact causes. Joining one is a choice you make on your profile, and you can leave at any time.',
     ],

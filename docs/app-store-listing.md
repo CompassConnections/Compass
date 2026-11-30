@@ -188,6 +188,11 @@ rather than `08-free.png`; frame 7's caption reads "how the place is run". Re-re
 `node media-creator/scripts/render-store.mjs --only 7,8`. The file carries the same rule as a comment
 so the next person editing the copy sees it before Apple does.
 
+_Since 2026-11-29 the set is a different one (see [Store images](#store-images) below): frame 7 is the
+saved search, the statistics frame is out, and frame 8 keeps the wording above word for word. The rule
+is unchanged, and it is why the hero's third fact ("Free. No ads, no investors.") is the one line of the
+home page that no frame carries._
+
 **This is metadata only.** The rule covers what App Store Connect holds — listing text, screenshots,
 app previews — not the app itself. The hero eyebrow (`home.eyebrow.v3`, "Free forever · Open source"),
 the "Open Source & Free Forever" strip on the home page, the "$0 / Cost to join" stat in
@@ -197,6 +202,82 @@ metadata, so a captured screen must not have price wording in frame either. None
 store captures shoot search, filters, profiles, the composer, alerts and /stats, and never the home
 or about page — but that is now a constraint on which screens `capture-store.mjs` may shoot, not a
 coincidence.
+
+---
+
+## Store images
+
+Redrawn on 2026-11-29 for the redesign and for [positioning.md](positioning.md). **Rendered, not uploaded:**
+the files are in `media-creator/out/store/{play,ios,ipad}/`, and the set they replace is kept beside them
+in `media-creator/out/store-2026-08/`.
+
+**What changed in how they look.** Amber on cream and espresso became the site's navy and gold on light
+grey, flat, with the home hero's gold curve under the words that carry each headline, as on the social
+preview card. Newsreader headlines, Atkinson Hyperlegible Next under them, the mark on a disc beside
+"Compass" in the wordmark face. Every phone screen is a new capture of the redesigned app.
+
+**What changed in what they say.** The old set argued "Don't swipe. Search." and counted filters, which
+any app can print. The new one shows the three differences as objects and the two rules that produce them:
+
+| #   | File              | Headline                                                | Screen                                                         | Why it is there                                     |
+| --- | ----------------- | ------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------- |
+| 1   | `01-profile`      | Find a partner and close friends who say what they want | Top of Julien's profile ("…says so on the first date")         | The home headline, over a member who does it        |
+| 2   | `02-bio`          | Profiles are long. People read them.                    | His bio ("I want kids. I would rather say that early…")        | Difference 1: length, shown                         |
+| 3   | `03-matters`      | Say how much each thing matters.                        | His compatibility answers, each with its importance and "Fits" | Difference 2, and the idea no other app is built on |
+| 4   | `04-search`       | No feed. You search.                                    | The people list, searched for "garden"                         | Hero fact 1, with a word no filter holds            |
+| 5   | `05-message`      | First messages are a paragraph.                         | The composer at 0 / 200                                        | Hero fact 2: the rule, as the thing itself          |
+| 6   | `06-conversation` | Whether it would work comes first.                      | The viewer and Julien saying what each is here for             | Difference 3, as an exchange                        |
+| 7   | `07-alert`        | Nobody fits yet? Get notified.                          | An empty search and its "Get notified" button                  | The answer to "and if nobody is there"              |
+| 8   | `08-open`         | Built in the open.                                      | None: the dial, three badges                                   | Who owns it. The wording of the 2.3.7 reply, kept   |
+
+The Play feature graphic is the social preview card at 1024×500, without its price line.
+
+**Left out, on purpose**
+
+- **The filter sheet.** A list of filters is a claim another app can print. Its capture still exists.
+- **The statistics page.** It is shot from production, which still wears the old design. It can come back
+  as a ninth App Store frame once the redesign is live.
+- **A number of words per profile.** The site reads it live; an image is frozen until the next upload.
+  If the live average holds above about 200, frame 2's line can become "Several hundred words, in their
+  own voice." Martin confirms the figure first.
+- **"Free", "no ads", "no investors".** Guideline 2.3.7, above.
+
+**Still to do**
+
+- [ ] Upload: Play Console (phone screenshots and feature graphic), App Store Connect (6.9-inch iPhone
+      and 13-inch iPad). Apple reviews new screenshots with the next version.
+- [ ] Bring Nora's seeded profile (`tests/e2e/utils/space-personas.ts`) in step with the home page's
+      (`web/components/home/how-it-goes-story.ts`), with its "What has to match", "What I'd prefer" and
+      "What can differ" sections, then shoot frame 2 on her. Julien's bio says what he needs in prose;
+      hers would show the grading itself, which is the object positioning.md asks for. The seed's bio is
+      a list of paragraphs today and cannot hold headings or lists.
+- [ ] Portraits for the four vegan personas without one, so a search for "vegan" can be the search of
+      frame 4, as on the home page.
+- [ ] The app icon is still the mark on a cream tile, beside navy and gold frames
+      ([ui-redesign-plan.md](ui-redesign-plan.md) leaves it "a decision of its own").
+- [ ] The listing text above predates positioning.md too: "Social Connections", "Search by values, not
+      photos" and the short description are the old pitch.
+- [ ] French and German frames: the copy is English only, and both stores take a set per language.
+
+**Frames 1 and 2 are one picture** (Martin's choice, 2026-11-29), cut down the middle: the phone, with
+Julien's bio in it, stands on the cut and is larger than either frame could hold. The cut goes through
+every line of the bio, which then reads as "a lot of writing"; what has to be read is pulled out and
+stands whole on one side: the top of his profile (portrait, name, headline) on the left, one sentence of
+his bio as a quotation on the right. Each half keeps its headline, since a frame is also seen alone. So
+in the table above the screen of frames 1 and 2 is the same one, his bio, and `01-profile` and `02-bio`
+are its two halves. `render-store.mjs --no-spread` writes the set with the two frames each on its own, to
+`media-creator/out/store-single/`.
+
+The quotation is the one place a member's words are set in type and not captured, so
+`capture-store.mjs` holds the same sentence and fails its `bio` shot when the bio no longer contains it.
+
+**To redo them** (the local stack must be running, `yarn dev:isolated`, seeded):
+
+```bash
+node media-creator/scripts/capture-store.mjs --viewer                # light screens, as the seeded viewer
+node media-creator/scripts/capture-store.mjs --viewer --theme dark   # frames 3 and 6 are dark
+node media-creator/scripts/render-store.mjs                          # all three canvases
+```
 
 ---
 
@@ -218,7 +299,7 @@ Set on the version record rather than at app creation, and editable between rele
 
 The Support URL is the one with a trap in it. `/support` redirects to `/contribute` (it was the page
 itself until 2026-11-28), which renders `web/public/md/contribute.md` and
-solicits donations — Open Collective, Liberapay, Ko-fi, PayPal. A reviewer following a "Support" link to
+solicits donations (it links to `/donate`, which offers Open Collective, PayPal and GitHub Sponsors). A reviewer following a "Support" link to
 a donation page is a plausible rejection on an app already under guideline 1.2 scrutiny. `/help` is the
 actual help page.
 

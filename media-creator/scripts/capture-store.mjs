@@ -29,6 +29,12 @@
  * Public screens (profile pages, /stats) are captured either way, so a session-less run still produces
  * most of the set and says which shots it skipped.
  *
+ * Under `yarn dev:isolated` there is a second way in, with no window to sign into: `--viewer` signs in
+ * as the seeded viewer (tests/e2e/utils/showcase-profiles.ts, SHOWCASE_VIEWER_EMAIL) through the sign-in
+ * form, in a browser profile of its own (.auth-profile-viewer/), so the hand-made session above is left
+ * alone. That account also has what the `conversation` shot needs: seeded conversations with four of
+ * the personas (tests/e2e/utils/seed-content.ts).
+ *
  * ── No price wording in frame (App Store guideline 2.3.7) ────────────────────
  * A screenshot is metadata, so Apple's ban on price references applies to whatever is *inside* the
  * captured screen too, and "free" counts as a price. That rules out the home page (the hero eyebrow
@@ -49,10 +55,12 @@
  *
  * Usage:
  *   node media-creator/scripts/capture-store.mjs --login    # one-off, headed, sign in
+ *   node media-creator/scripts/capture-store.mjs --viewer   # dev:isolated: sign in as the seeded viewer
  *   node media-creator/scripts/capture-store.mjs                   # -> public/store/raw/light/
  *   node media-creator/scripts/capture-store.mjs --theme dark      # -> public/store/raw/dark/
  *   node media-creator/scripts/capture-store.mjs --only search,filters
  *   node media-creator/scripts/capture-store.mjs --persona priyaraman
+ *   node media-creator/scripts/capture-store.mjs --message-persona aminahaddad --query climate
  *
  * Borrows Playwright from the monorepo root by absolute path — this package stays Remotion-only, the
  * same trick capture-search.mjs and capture-profile.mjs use.
@@ -66,10 +74,14 @@ import pw from '../../node_modules/@playwright/test/index.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const RAW_ROOT = join(HERE, '../public/store/raw')
-const PROFILE_DIR = join(HERE, '../.auth-profile')
-
 const args = process.argv.slice(2)
 const LOGIN = args.includes('--login')
+// The seeded viewer of the isolated stack, in a profile of its own. Its credentials are the seed's
+// (tests/e2e/utils/showcase-profiles.ts), duplicated here for the same reason as SHOWCASE_NAMES below.
+const VIEWER = args.includes('--viewer')
+const VIEWER_EMAIL = 'viewer@compass.showcase'
+const VIEWER_PASSWORD = 'showcase-viewer-pass'
+const PROFILE_DIR = join(HERE, VIEWER ? '../.auth-profile-viewer' : '../.auth-profile')
 const argOf = (name, fallback) => {
   const i = args.indexOf(`--${name}`)
   return i === -1 ? fallback : args[i + 1]
@@ -98,8 +110,44 @@ const STATS_BASE = argOf('stats-base', 'https://www.compassmeet.com')
  * One person across all three, so the three frames read as one session rather than three unrelated
  * people. Overridable — `--persona <slug>` — because which persona photographs best is a taste call
  * and not worth a code edit.
+ *
+ * Note (2026-11-29): Julien, not Sofia, and four frames, not three: the top of his profile, his bio,
+ * his compatibility answers and the viewer's conversation with him. His headline ("wants a family and
+ * says so on the first date") and his bio ("I want kids. I would rather say that early…") are the
+ * pitch of docs/positioning.md in a member's own words, and the seeded conversation with him turns on
+ * exactly that point. The composer is shot on someone else (MESSAGE_PERSONA): it only opens on a
+ * person the viewer has not written to yet.
  */
-const PERSONA = argOf('persona', 'sofiacosta')
+const PERSONA = argOf('persona', 'juliensarr')
+
+/**
+ * Whose profile the composer is opened on. Must be someone the signed-in account has no conversation
+ * with, or the button opens that conversation instead of the first-message sheet.
+ */
+const MESSAGE_PERSONA = argOf('message-persona', 'sofiacosta')
+
+/**
+ * The word typed into the search box for the `search` shot.
+ *
+ * A word from a bio, not a filter: "garden" is in no list of options, and finding the three people who
+ * wrote it is the thing a filter cannot do. Chosen against the seed so that everyone it returns has a
+ * portrait; `assertPortraits` fails the run when that stops being true.
+ */
+const SEARCH_QUERY = argOf('query', 'garden')
+
+/**
+ * The two things the spread of render-store.mjs (SPREADS there) pulls out of the phone.
+ *
+ * SPREAD_PASSAGE is the sentence that script sets in type as a quotation. It is held here too so that
+ * the `bio` shot can check the bio still contains it, word for word: a quotation nobody wrote, on a
+ * store listing, is the failure this guards against. Change it in both files together.
+ *
+ * The `card` shot is the other one: the top of PERSONA's profile, cut out.
+ */
+const SPREAD_PASSAGE = argOf(
+  'passage',
+  'I want kids. I would rather say that early than discover in year three that we wanted different lives.',
+)
 
 /**
  * A keyword nobody in the database has, used to drive the results list to zero for the saved-search
@@ -149,6 +197,7 @@ const SHOWCASE_NAMES = [
   'Alex Morel',
   'Maya Okonkwo',
   'Tomas Leclerc',
+  'Tomás Leclerc',
   'Priya Raman',
   'David Hirsch',
   'Amina Haddad',
@@ -156,8 +205,18 @@ const SHOWCASE_NAMES = [
   'Sofia Costa',
   'Marcus Adeyemi',
   'Ellen Ostrom',
+  'Elle Nyström',
   'Rafael Mendes',
   'Julien Sarr',
+  // The members of the two spaces (tests/e2e/utils/space-personas.ts). Hand-authored like the ten
+  // above, but the first four have no portrait yet: see `assertPortraits`.
+  'Hanneke Vos',
+  'Leila Nazari',
+  'Beatriz Lima',
+  'Noor Jansen',
+  'Nora Girard',
+  'Inès Ferrand',
+  'Maud Keller',
 ]
 
 /**
@@ -261,9 +320,21 @@ async function assertNoConsentBanner(label) {
  * its aria-label — matching on visible text silently finds nothing and leaves the banner in.
  */
 async function dismissBanner() {
-  const dismiss = page.getByLabel('Dismiss', {exact: true})
-  if (await dismiss.count()) {
-    await dismiss
+  // By their text, since the redesign. The list now carries three dismissable notes with the same
+  // "Dismiss" label, and clicking the first one found closed whichever happened to be on top:
+  //  - the growth-phase banner goes (timely copy, a third of the screen);
+  //  - "Press and hold a card to hide, save or message." goes: a tip for someone using the app;
+  //  - "Sorted by the low end of our estimate. How the score works" stays. It is the list saying how
+  //    it is ordered, which is the last frame's claim ("No hidden ranking") made by the product.
+  // Each is closed for good in this browser profile (localStorage), so on a later run there is
+  // nothing to find and nothing happens.
+  for (const text of [/early growth phase/i, /Press and hold a card/i]) {
+    const note = page.getByText(text).first()
+    if (!(await note.count())) continue
+    await note
+      .locator(
+        'xpath=ancestor-or-self::*[.//button[@aria-label="Dismiss"]][1]//button[@aria-label="Dismiss"]',
+      )
       .first()
       .click({timeout: 5000})
       .catch(() => {})
@@ -308,8 +379,25 @@ async function go(url, {waitFor, settleMs = 1200} = {}) {
   await page.waitForTimeout(settleMs)
   // Photos are the whole point of using the showcase personas; a shot taken before they decode gets
   // grey boxes where the faces are.
+  // Only the images in the viewport, and never for longer than five seconds. Decoding every image of
+  // the document was fine while every page here was a short one; the signed-out home page now holds
+  // the whole scroll animation, and asking for all of its portraits at once at DPR 3 took the browser
+  // down ("Target page, context or browser has been closed") before a single shot was taken. A shot
+  // only ever shows the viewport anyway.
   await page
-    .evaluate(() => Promise.all(Array.from(document.images).map((i) => i.decode().catch(() => {}))))
+    .evaluate(() =>
+      Promise.race([
+        Promise.all(
+          Array.from(document.images)
+            .filter((i) => {
+              const r = i.getBoundingClientRect()
+              return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight
+            })
+            .map((i) => i.decode().catch(() => {})),
+        ),
+        new Promise((resolve) => setTimeout(resolve, 5000)),
+      ]),
+    )
     .catch(() => {})
   await page.waitForTimeout(400)
 }
@@ -343,6 +431,40 @@ async function assertShowcaseOnly(label) {
   console.log(`    showcase-only ✓ (${people.length} in frame: ${people.join(', ') || 'none'})`)
 }
 
+/**
+ * Fail the run if a card in frame shows the default avatar.
+ *
+ * `assertShowcaseOnly` is not enough since the space personas: four of them are hand-authored, pass
+ * the name check and have no portrait yet, so a list can be all showcase and still open on a grey
+ * silhouette. This reads the cards themselves.
+ */
+async function assertPortraits(label) {
+  const faceless = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('[data-testid="people-profile-name"]'))
+      .filter((el) => {
+        const r = el.getBoundingClientRect()
+        return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight
+      })
+      .filter((el) => {
+        // Up to the card: the nearest ancestor that also holds the headline.
+        let card = el
+        for (let i = 0; i < 6 && card.parentElement; i++) {
+          card = card.parentElement
+          if (card.querySelector('[data-testid="people-profile-headline"]')) break
+        }
+        return !card.querySelector('img')
+      })
+      .map((el) => el.textContent?.trim() ?? ''),
+  )
+  if (faceless.length) {
+    throw new Error(
+      `${label}: card(s) without a portrait in frame: ${faceless.join(', ')}. ` +
+        `Pass --query with a word whose first results all have photos.`,
+    )
+  }
+  console.log('    portraits ✓')
+}
+
 const wanted = (name) => ONLY.length === 0 || ONLY.includes(name)
 
 // ── Are we signed in? ─────────────────────────────────────────────────────────
@@ -352,7 +474,29 @@ await page.waitForTimeout(1500)
 await assertNoConsentBanner('home')
 // The logged-out home is the marketing page and renders the hero headline; the signed-in one renders
 // the people list. Matching on the search box is the least brittle tell.
-const signedIn = (await page.locator('input[placeholder*="Search"]').count()) > 0
+// Note (2026-11-29): no longer the search box. The signed-out home page now has one of its own, in
+// the scroll animation, so every run reported "signed in" and then failed on the first signed-in
+// screen. The directory header exists only on the people list.
+const hasSession = async () =>
+  (await page.locator('[data-testid="people-directory-header"]').count()) > 0
+let signedIn = await hasSession()
+if (!signedIn && VIEWER) {
+  // Through the form, as a person would: the session then lands in IndexedDB the way the app expects,
+  // and this needs no Firebase SDK. Fails quietly into the signed-out path below, which names what
+  // it skipped: against the shared dev database this account has no login (see "Auth" above).
+  await go(`${BASE}/signin`)
+  await page.fill('#email', VIEWER_EMAIL).catch(() => {})
+  await page.fill('#password', VIEWER_PASSWORD).catch(() => {})
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(5000)
+  await go(`${BASE}/`)
+  await page.waitForTimeout(1500)
+  signedIn = await hasSession()
+  if (!signedIn)
+    console.warn(
+      '    warning: could not sign in as the seeded viewer. Is this `yarn dev:isolated`?',
+    )
+}
 console.log(signedIn ? 'session: signed in' : 'session: SIGNED OUT (public screens only)')
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -370,10 +514,17 @@ if (wanted('profile')) {
 
 if (wanted('bio')) {
   console.log('\nbio — the same profile, scrolled to the prose')
+  // "The same profile" used to mean "whatever page the `profile` shot left open", so `--only bio`
+  // shot the people list, or failed on it. It opens the profile itself when it is not there already.
+  if (!new URL(page.url()).pathname.endsWith(`/${PERSONA}`)) {
+    await go(`${BASE}/${PERSONA}`, {waitFor: '[data-testid="profile-headline"]'})
+  }
   // "About Me" is the card that makes the twenty-minutes-to-write claim concrete. Centred rather than
   // scrollIntoViewIfNeeded, which stops as soon as the element is technically in the viewport and
   // parks it flush against an edge.
-  const about = page.getByText('About Me', {exact: true}).first()
+  // "About me" since the redesign, a heading in sentence case; matched on the role so that the same
+  // two words in someone's bio cannot be picked up instead.
+  const about = page.getByRole('heading', {name: /^about me$/i}).first()
   if (await about.count()) {
     // Scrolled to an exact offset rather than with `block: 'start'`, which parks the heading flush
     // against the viewport's top edge where the device frame's corner radius shaves the letters. 40px
@@ -388,7 +539,85 @@ if (wanted('bio')) {
     await page.waitForTimeout(900)
     console.warn('    warning: no "About Me" heading — fell back to a fixed scroll')
   }
+  // The quotation of the spread (see SPREAD_PASSAGE). Read off the page, not the seed, since the
+  // page is what the frame shows. A failure for the persona the passage was written from, a warning
+  // for any other, whose spread needs a passage of its own (`--passage`).
+  const quoted = await page.evaluate(
+    (passage) => document.body.innerText.replace(/\s+/g, ' ').includes(passage),
+    SPREAD_PASSAGE,
+  )
+  if (!quoted) {
+    const message = `the bio on screen does not contain the spread's quotation: "${SPREAD_PASSAGE}"`
+    if (PERSONA === 'juliensarr') throw new Error(`bio: ${message}`)
+    console.warn(`    warning: ${message}`)
+  } else {
+    console.log('    spread quotation ✓')
+  }
   await shoot('bio')
+}
+
+if (wanted('matters')) {
+  console.log(`\nmatters — ${PERSONA}'s compatibility answers, with how much each one matters`)
+  // The one screen that shows the idea docs/positioning.md says no other app is built on: for each
+  // question an answer, the answers the person would accept, and a chip saying how important it is.
+  // Public like the rest of the profile, though signed out there is no "Fits" / "Doesn't fit" beside
+  // each answer, which is the half that makes it about two people. Shot signed in when there is a
+  // session.
+  // The answers are fetched after the profile itself, so the heading is waited for by its text.
+  await go(`${BASE}/${PERSONA}`, {waitFor: 'text=Compatibility prompts'})
+  const prompts = page.getByRole('heading', {name: /^compatibility prompts$/i}).first()
+  if (await prompts.count()) {
+    await prompts.evaluate((el) =>
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 40),
+    )
+    await page.waitForTimeout(900)
+    await shoot('matters')
+  } else {
+    console.warn('    warning: no "Compatibility prompts" heading on this profile — skipped')
+  }
+}
+
+if (wanted('card')) {
+  console.log(`\ncard — the top of ${PERSONA}'s profile, cut out`)
+  // Not a screen: one piece of one, for the spread of render-store.mjs, which stands it beside the
+  // phone at a size where the name and the headline can be read in a thumbnail. From the top of the
+  // portrait to the bottom of the headline, the full width of the page, so it is the app's own
+  // pixels and spacing and nothing is redrawn. A public page: it needs no session, which is why it
+  // is this and not the person's card in the people list.
+  await go(`${BASE}/${PERSONA}`, {waitFor: '[data-testid="profile-headline"]'})
+  const box = await page.evaluate(() => {
+    const headline = document.querySelector('[data-testid="profile-headline"]')
+    const name = document.querySelector('[data-testid="profile-display-name-age"]')
+    if (!headline || !name) return null
+    const nameTop = name.getBoundingClientRect().top
+    // The portrait: the large image that ends above the name.
+    const portrait = Array.from(document.images)
+      .map((img) => img.getBoundingClientRect())
+      .filter((r) => r.width > 200 && r.bottom <= nameTop + 4)
+      .sort((x, y) => y.bottom - x.bottom)[0]
+    if (!portrait) return null
+    const margin = portrait.left
+    return {
+      top: portrait.top + window.scrollY - margin,
+      bottom: headline.getBoundingClientRect().bottom + window.scrollY + margin,
+    }
+  })
+  if (box) {
+    await parkPointer()
+    await quieten()
+    await page.waitForTimeout(400)
+    // `fullPage` so the clip is in page coordinates and the sticky bar at the top, which would
+    // otherwise lie over the first rows of the portrait, stays where the page begins.
+    await page.screenshot({
+      path: join(OUT_DIR, 'card.png'),
+      fullPage: true,
+      clip: {x: 0, y: Math.max(0, box.top), width: VIEWPORT.width, height: box.bottom - box.top},
+    })
+    shots.push('card.png')
+    console.log('  ✓ card.png')
+  } else {
+    console.warn('    warning: no portrait, name or headline found on this profile — skipped')
+  }
 }
 
 if (wanted('stats')) {
@@ -434,6 +663,10 @@ if (!signedIn) {
   process.exit(0)
 }
 
+// The people list renders once the session has resolved, which is after `networkidle` on a first
+// load: without this wait the run reached for the filter button on a page that did not have one yet.
+const PEOPLE_READY = '[data-testid="open-filters-button"]'
+
 const openFilterSheet = () =>
   firstVisible(page.locator('[data-testid="open-filters-button"]'), 'filter button')
 
@@ -462,19 +695,27 @@ async function resetFilters() {
 
 if (wanted('search')) {
   console.log('\nsearch — the people list, unfiltered')
-  await go(`${BASE}/`)
+  await go(`${BASE}/`, {waitFor: PEOPLE_READY})
   await dismissBanner()
   await resetFilters()
   // Newest first, so the ten showcase personas are the ten at the top and the faker tail is far below
   // the fold. Verified rather than assumed — see assertShowcaseOnly.
+  // Note (2026-11-29): the list now opens sorted by compatibility, and the shot is of a search in
+  // use, not of the unfiltered list: a word typed in the box and the people who wrote it. The two
+  // checks below are what keeps a faker account or a default avatar out of frame.
+  const searchBox = await firstVisible(page.locator('input[placeholder*="Search"]'), 'search box')
+  await searchBox.click()
+  await searchBox.type(SEARCH_QUERY, {delay: 45})
+  await page.waitForTimeout(3000)
   await page.waitForTimeout(800)
   await assertShowcaseOnly('search')
+  await assertPortraits('search')
   await shoot('search')
 }
 
 if (wanted('filters')) {
   console.log('\nfilters — the filter sheet, on the value fields')
-  await go(`${BASE}/`)
+  await go(`${BASE}/`, {waitFor: PEOPLE_READY})
   await dismissBanner()
   await (await openFilterSheet()).click()
   await page.waitForTimeout(1400)
@@ -488,8 +729,9 @@ if (wanted('filters')) {
   // closes the first. It is also the section that matches the frame's caption (politics, religion),
   // whereas Lifestyle puts Tobacco, Psychedelics and Cannabis at display size in a store listing, which
   // is a review conversation nobody needs to have over a filter category.
+  // Sentence case since the redesign ("Values & beliefs"), so matched without regard to case.
   const section = 'Values & Beliefs'
-  const header = page.getByText(section, {exact: true}).first()
+  const header = page.getByText(new RegExp(`^${section}$`, 'i')).first()
   if (await header.count()) {
     await header.click()
     await page.waitForTimeout(800)
@@ -521,7 +763,7 @@ if (wanted('filters')) {
 
 if (wanted('message')) {
   console.log('\nmessage — the composer and its 200-character floor')
-  await go(`${BASE}/${PERSONA}`)
+  await go(`${BASE}/${MESSAGE_PERSONA}`)
   // The CTA is "Message <first name>" inside the Connect section (profile/connect-actions.tsx).
   // Scoped to #connect deliberately: profile-header.tsx renders a second button with the same label
   // at the top of the page.
@@ -546,9 +788,35 @@ if (wanted('message')) {
   }
 }
 
+if (wanted('conversation')) {
+  console.log(`\nconversation — the exchange with ${PERSONA}`)
+  // Needs a conversation that already exists: this script never sends a message, to anyone. The
+  // seeded viewer has one with Julien (tests/e2e/utils/seed-content.ts) in which the two say what each
+  // is here for, which is the third difference of docs/positioning.md ("whether it would work is
+  // discussed first") as an exchange rather than as a claim. Found through the inbox by first name,
+  // because channel ids are whatever order the seed inserted them in.
+  await go(`${BASE}/messages`)
+  const firstName = await page
+    .locator('a[href^="/messages/"]')
+    .evaluateAll((links) => links.map((a) => [a.getAttribute('href'), a.textContent ?? '']))
+  const personaName = SHOWCASE_NAMES.find(
+    (n) => n.toLowerCase().replace(/[^a-z]/g, '') === PERSONA.toLowerCase(),
+  )
+  const first = (personaName ?? PERSONA).split(' ')[0]
+  const channel = firstName.find(([, text]) => text.startsWith(first))
+  if (channel) {
+    await go(`${BASE}${channel[0]}`)
+    // A conversation opens scrolled to its last message, which is where this one makes its point.
+    await page.waitForTimeout(800)
+    await shoot('conversation')
+  } else {
+    console.warn(`    warning: no conversation with ${first} in the inbox — skipped`)
+  }
+}
+
 if (wanted('alert')) {
   console.log(`\nalert — the saved-search offer on an empty result`)
-  await go(`${BASE}/`)
+  await go(`${BASE}/`, {waitFor: PEOPLE_READY})
   await dismissBanner()
   await resetFilters()
 
@@ -578,13 +846,13 @@ if (wanted('alert')) {
     )
   }
 
+  // Not scrolled any more (2026-11-29). The redesigned empty state fits under the search box with
+  // room to spare, so the shot holds the whole story from the top: the word that found nobody, the
+  // offer, the promise. Scrolling to the heading, as this did, pushed the search box out, hid the
+  // tab bar and pulled the site footer ("Compass dev" on a local build) into the bottom third.
   const cta = page.getByText(/No profiles found/i).first()
-  if (await cta.count()) {
-    await cta.evaluate((el) =>
-      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120),
-    )
-    await page.waitForTimeout(700)
-  }
+  if (!(await cta.count()))
+    console.warn('    warning: no "No profiles found" state on screen — check the shot')
   await quieten()
   await shoot('alert')
 }

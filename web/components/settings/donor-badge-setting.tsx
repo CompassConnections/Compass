@@ -9,7 +9,8 @@ import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 
 /**
- * The member's switch for the supporter badge (see `common/donations.ts`).
+ * The member's switch for the supporter badge (see `common/donations.ts`), and since 2026-11-29 for
+ * their name on the public list of supporters too (`get-financials`, on `/financials` and `/donate`).
  *
  * On by default: the badge appears once an admin records a donation, and this takes it off. Shown
  * to every member rather than only to donors, because knowing whether someone has donated would
@@ -46,10 +47,12 @@ export function DonorBadgeSetting() {
 
   return (
     <SettingsRow
-      label={t('settings.donor_badge.label', 'Show your supporter badge')}
+      // One switch for both the profile badge and the public list of supporters (docs/money-pages.md,
+      // decided 2026-11-29), so the wording names both, and the total each one shows.
+      label={t('settings.donor_badge.label.v2', 'Show your support')}
       description={t(
-        'settings.donor_badge.description',
-        'If you have donated to Compass in the past year, your profile shows a small badge with the total, as a thank-you and a nudge to others. Turn this off to keep your support private.',
+        'settings.donor_badge.description.v2',
+        'If you have donated to Compass, your profile shows a small badge with what you gave in the past year, and your name appears on the public list of supporters with your total. A thank-you, and a nudge to others. Turn this off to keep your support private.',
       )}
     >
       <Row className="items-center gap-3">

@@ -1,33 +1,29 @@
 # Finances
 
-Consultez [ce tableau](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing) pour le détail financier le plus récent. Vous pouvez soutenir Compass en faisant un don [ici](/donate).
+Chaque dépense et chaque don depuis les débuts de Compass, ligne par ligne, et les totaux qui en sont calculés. Si vous
+voulez partager la facture, vous pouvez [faire un don](/donate).
 
 ## Dépenses
 
-- Hébergement et infrastructure : {spent} $
-- Développement : 0 $ (entièrement réalisé par des bénévoles)
-- Marketing : 0 $ (la croissance est organique et portée par la communauté)
-- Divers et coûts privés : 0 $
+Jusqu’ici, chaque dollar est allé à l’hébergement et à l’infrastructure. Rien n’a été dépensé en développement, en
+marketing ou en coûts privés : le travail est fait par des bénévoles, et les nouveaux membres viennent de membres qui
+parlent de Compass.
 
-## Sources de financement
+Pour ce qu’il coûterait avec plus de membres, voyez [les projections de coûts selon le nombre de membres](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing).
 
-- Dons : {donated} $
-- Subventions : 0 $
+## Financement
 
-## Résumé financier
+Les dons sont le seul revenu : pas de subventions, pas d’investisseurs, pas de publicité. Les services de paiement
+prélèvent des frais sur chaque don.
 
-- Revenus totaux : {donated} $
-- Dépenses totales : {spent} $
-- Solde net : -{deficit} $
+## Bilan
 
-Le fondateur, Martin Braquet, couvre le déficit et tient les comptes à titre personnel jusqu’à l’enregistrement de Compass comme association sans but lucratif.
+Le fondateur, Martin Braquet, couvre le déficit et tient les comptes à titre personnel jusqu’à l’enregistrement de
+Compass comme association sans but lucratif.
 
-## Pourquoi Compass est économiquement efficace
+## Ce que Compass reçoit gratuitement
 
-Compass est entièrement construit par des bénévoles et contributeurs, ce qui signifie que chaque dollar donné va **directement dans l’infrastructure** (serveurs, hébergement, maintenance).
+La facture reste petite parce qu’une grande partie de ce sur quoi Compass repose ne coûte rien :
 
-- Pas de salaires.
-- Pas de budget marketing.
-- Pas de dépenses privées cachées.
-
-Cela garantit que les dons ne sont jamais dilués : 100% des fonds servent la mission de maintenir Compass opérationnel et accessible.
+- les e-mails partent par l’offre gratuite de Resend ;
+- et tout le travail, du code à la modération et à la traduction, est fait par des bénévoles.

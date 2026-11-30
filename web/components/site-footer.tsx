@@ -98,6 +98,9 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       // {key: 'social.discord', name: 'Discord', href: discordLink},
       {key: 'nav.vote', name: 'Vote', href: '/vote'},
       {key: 'footer.donate', name: 'Donate', href: '/donate'},
+      // "Contribute", not the page's title "Support Compass": beside the "Support & safety" column,
+      // which means help, "Support" would read as the help page.
+      {key: 'footer.contribute', name: 'Contribute', href: '/contribute'},
       {key: 'footer.source_code', name: 'Source code', href: githubRepo},
     ],
   },

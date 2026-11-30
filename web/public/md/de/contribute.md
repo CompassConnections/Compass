@@ -1,30 +1,16 @@
 # Compass unterstützen
 
-Compass ist und bleibt **kostenlos, werbefrei und gemeinschaftseigen**.
-Dein Beitrag hilft direkt dabei, Hosting, Entwicklung und Community-Wachstum zu finanzieren, und stellt sicher, dass
-Compass als Geschenk für alle weiter gedeiht.
+Compass ist und bleibt **kostenlos, werbefrei und gemeinschaftseigen**. Es lebt von zwei Arten von Hilfe: Geld, das
+die Server bezahlt, und Arbeit, von der alles andere abhängt.
 
-## Finanzielle Unterstützungsmöglichkeiten
+## Spenden
 
-- [Open Collective](https://opencollective.com/compass-connection), oder [direkt über Compass](/donate)
-- [Liberapay](https://liberapay.com/CompassConnections)
-- [Ko-fi](https://ko-fi.com/compassconnections)
-- [GitHub Sponsors](https://github.com/sponsors/CompassConnections) – erfordert ein GitHub-Konto
-- [Patreon](https://patreon.com/CompassMeet)
-- [PayPal](https://www.paypal.com/paypalme/CompassConnections)
+Bisher hat jeder an Compass gespendete Dollar Hosting und Infrastruktur bezahlt, und eine Spende kann später auch das
+Wachstum der Community (Outreach) finanzieren: Du kannst [spenden](/donate), und [die Finanzen](/financials)
+zeigen, wohin jeder Dollar gegangen ist. Entwicklung und Moderation sind ehrenamtlich, deshalb zählt die Hilfe unten
+genauso viel wie Geld.
 
-## Warum spenden?
-
-- Compass nachhaltig betreiben: Server- und Infrastrukturkosten decken
-- Unabhängigkeit schützen: sicherstellen, dass wir niemals Werbung, Abos oder Datenverkauf benötigen
-- Mitwirkende stärken: laufende Entwicklung, Moderation und Outreach unterstützen
-
-Compass wird ohne Gewinnabsicht betrieben, ist aber noch kein eingetragener Verein: Vorerst gehen Spenden an den
-Gründer, Martin Braquet, persönlich, ohne Spendenbescheinigung.
-
-## Nicht-finanzielle Beiträge
-
-Spenden sind nicht der einzige Weg zu helfen. Du kannst auch:
+## Mit deiner Zeit helfen
 
 - Den [Code oder die Dokumentation](https://github.com/CompassConnections/Compass) verbessern
 - Funktionen [vorschlagen](https://forms.gle/tKnXUMAbEreMK6FC6) und neue Builds testen
@@ -40,16 +26,16 @@ mit**!
 Die vollständige, offizielle Aufgabenliste findest
 du [hier auf ClickUp](https://sharing.clickup.com/90181043445/l/h/6-901810339879-1/bbfd32f4f4bf64b). Wenn du an einer
 Aufgabe arbeitest, weise sie dir einfach selbst zu und setze den Status auf „in progress“. Falls es zu dieser Aufgabe
-auch ein GitHub-Issue gibt, übernimm dieses ebenfalls.
+auch ein GitHub-Issue gibt, übernimm dieses ebenfalls. Bearbeitungszugriff auf ClickUp bekommst du einmalig von einem
+[Administrator](/members), hier auf Compass, auf [Discord](https://discord.gg/8Vd7jzqjun) oder unter
+[hello@compassmeet.com](mailto:hello@compassmeet.com).
 
-Um Bearbeitungszugriff auf den ClickUp-Workspace zu erhalten, muss dir ein Administrator einmalig manuell die
-Berechtigung erteilen. Nutze dafür einfach eine der folgenden Optionen:
+## Danksagungen
 
-- Sende hier auf Compass eine Direktnachricht an einen [Administrator](/members)
-- Frage oder schreibe einem Admin auf [Discord](https://discord.gg/8Vd7jzqjun)
-- Schreibe eine E-Mail an [hello@compassmeet.com](mailto:hello@compassmeet.com)
-- Erstelle ein Issue auf [GitHub](https://github.com/CompassConnections/Compass/issues)
+- Die [Unterstützer:innen](/financials#supporters), die die Rechnung mittragen.
+- [Alle, die Code beigetragen haben](https://github.com/CompassConnections/Compass/graphs/contributors).
+- Übersetzungen sind willkommen: eine neue Sprache oder eine bessere Formulierung in einer vorhandenen. Sieh dir [die Aufgabenliste](https://sharing.clickup.com/90181043445/l/h/6-901810339879-1/bbfd32f4f4bf64b) an.
 
-**Danke, dass du Teil dieser Mission bist.**
+**Danke, dass du Teil dieser Mission bist.**  
 Gemeinsam bauen wir eine Plattform für bedeutungsvolle menschliche Verbindungen, eine, die niemals von Profitinteressen
 oder Werbung vereinnahmt wird.

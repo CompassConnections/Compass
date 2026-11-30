@@ -1,38 +1,28 @@
 # Finanzen
 
-Sieh
-dir [diese Tabelle](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing)
-für die aktuellste Aufschlüsselung an. Du kannst Compass unterstützen, indem du [hier](/donate) spendest.
+Jede Ausgabe und jede Spende seit dem Start von Compass, Zeile für Zeile, und die daraus berechneten Summen. Wenn du
+die Rechnung mittragen möchtest, kannst du [spenden](/donate).
 
 ## Ausgaben
 
-- Hosting und Infrastruktur: {spent} $
-- Entwicklung: 0 $ (vollständig ehrenamtlich)
-- Marketing: 0 $ (Wachstum erfolgt organisch und community-getrieben)
-- Sonstiges und private Kosten: 0 $
+Bisher ist jeder Dollar in Hosting und Infrastruktur geflossen. Für Entwicklung, Marketing oder private Kosten wurde
+nichts ausgegeben: Die Arbeit machen Freiwillige, und neue Mitglieder kommen über Mitglieder, die von Compass erzählen.
 
-## Finanzierungsquellen
+Was es mit mehr Mitgliedern kosten würde, zeigen [die Kostenprognosen nach Mitgliederzahl](https://docs.google.com/spreadsheets/d/18GJr-xSi_ypkgQIxfwPTMaKgQsfLLTjrZBtYd-TeGbc/edit?usp=sharing).
 
-- Spenden: {donated} $
-- Fördermittel: 0 $
+## Finanzierung
 
-## Finanzielle Übersicht
+Spenden sind die einzige Einnahme: keine Fördermittel, keine Investoren, keine Werbung. Die Zahlungsdienste behalten
+bei jeder Spende eine Gebühr ein.
 
-- Gesamteinnahmen: {donated} $
-- Gesamtausgaben: {spent} $
-- Nettoergebnis: -{deficit} $
+## Bilanz
 
 Der Gründer, Martin Braquet, trägt den Fehlbetrag und führt die Konten persönlich, bis Compass als Verein ohne
 Gewinnabsicht eingetragen ist.
 
-## Warum Compass besonders kosteneffizient ist
+## Was Compass kostenlos bekommt
 
-Compass wird vollständig von Freiwilligen und Mitwirkenden aufgebaut. Das bedeutet, dass jeder gespendete Dollar
-**direkt in die Infrastruktur** fließt (Server, Hosting, Wartung).
+Die Rechnung bleibt klein, weil vieles, worauf Compass läuft, nichts kostet:
 
-- Keine Gehälter.
-- Kein Marketingbudget.
-- Keine versteckten privaten Ausgaben.
-
-So wird sichergestellt, dass Spenden nicht verwässert werden: 100 % der Mittel dienen der Mission, Compass am Laufen zu
-halten und für alle zugänglich zu machen.
+- E-Mails gehen über den kostenlosen Tarif von Resend;
+- und die gesamte Arbeit, vom Code bis zur Moderation und Übersetzung, leisten Freiwillige.

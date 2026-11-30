@@ -1,3 +1,4 @@
+import {ReactNode} from 'react'
 import {Components} from 'react-markdown'
 import {BackButton} from 'web/components/back-button'
 import {docFrame, DocHeader, docMeasure} from 'web/components/doc/doc-header'
@@ -30,12 +31,23 @@ import {cn} from 'web/lib/util/cn'
 export function GuidePage({
   doc,
   meta,
+  afterLede,
+  after,
   sampleLast,
   showBack,
 }: {
   doc: MarkdownDoc
   /** Optional line under the title, e.g. the date the page was last updated. */
   meta?: string
+  /**
+   * A component to draw after a section's text, keyed by the section's id: the tables and the
+   * supporter list on `/financials`. The prose stays in the markdown and the figures in a
+   * component, so a figure is computed once instead of typed into three locale files. Ids are
+   * slugs of the translated heading, so a page passing this looks them up in the doc it renders.
+   */
+  after?: Partial<Record<string, ReactNode>>
+  /** A component under the intro, before the first section: the opening figures of `/financials`. */
+  afterLede?: ReactNode
   /** Show the last section as a worked example in a card instead of as one more section. */
   sampleLast?: boolean
   /** The page is shown alone, without the app's navigation (opened from sign-up). */
@@ -55,6 +67,7 @@ export function GuidePage({
     >
       {showBack && <BackButton className="mb-6" />}
       <DocHeader doc={doc} meta={meta} />
+      {afterLede && <div className={cn(docMeasure, '-mt-6 mb-12')}>{afterLede}</div>}
 
       <div className={docMeasure}>
         {sections.map((s) => (
@@ -63,6 +76,7 @@ export function GuidePage({
             <MarkdownBody className="text-fg" components={guideComponents}>
               {s.body}
             </MarkdownBody>
+            {after?.[s.id]}
           </section>
         ))}
 

@@ -13,6 +13,7 @@ export const openCollectiveLink = 'https://opencollective.com/compass-connection
 export const liberapayLink = 'https://liberapay.com/CompassConnections'
 export const kofiLink = 'https://ko-fi.com/compassconnections'
 export const patreonLink = 'https://patreon.com/CompassMeet'
+export const githubSponsorsLink = 'https://github.com/sponsors/CompassConnections'
 export const discordLink = 'https://discord.gg/8Vd7jzqjun'
 export const stoatLink = 'https://stt.gg/YKQp81yA'
 export const redditLink = 'https://www.reddit.com/r/CompassConnect'
@@ -44,36 +45,11 @@ export const IOS_APP_ID = IS_IOS_APP_PUBLISHED
   : undefined
 
 /**
- * What Compass has cost and what it has been given, in USD, since launch.
- *
- * Lives here rather than in either page because the home strip and the about page both state it, and two
- * copies of a number that is the whole point of the transparency argument would be the one place it must
- * not drift. `/financials` reads the exact figures too: `web/public/md/{,fr/,de/}financials.md` carry `{spent}`,
- * `{donated}` and `{deficit}` placeholders rather than numbers, so updating `exact` here (and the
- * spreadsheet it links) is the whole update.
- *
- * Not queried live: unlike the member count there is no endpoint behind it, and inventing one to avoid a
- * constant would put a bookkeeping figure on a page-load path.
+ * What Compass has cost and what it has been given used to be two hand-typed numbers here
+ * (`FINANCIALS`). Since 2026-11-29 no amount is typed in the code: the accounts are the `expenses`
+ * and `donations` tables, read through `get-financials` (see `common/src/financials.ts` and
+ * docs/money-pages.md).
  */
-const SPENT_USD = 718.13
-const DONATED_USD = 241.7
-
-export const FINANCIALS = {
-  /** To the cent, for the line-by-line breakdown on /financials. */
-  exact: {
-    spent: SPENT_USD,
-    donated: DONATED_USD,
-    // Rounded to cents so float subtraction can't print 476.43000000000006.
-    deficit: Math.round((SPENT_USD - DONATED_USD) * 100) / 100,
-  },
-  /** Whole dollars, for the home strip and about page prose. */
-  spent: Math.round(SPENT_USD),
-  donated: Math.round(DONATED_USD),
-  /** Covered out of pocket by the founder — kept derived so it can never disagree with the two above. */
-  get deficit() {
-    return this.spent - this.donated
-  },
-}
 
 export const IS_MAINTENANCE = false // set to true to enable the maintenance mode banner
 

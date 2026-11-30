@@ -24,6 +24,18 @@ import {cn} from 'web/lib/util/cn'
 // reaction (`MESSAGE_REACTIONS_ENABLED`, docs/message-reactions.md). Existing ones still show. On a
 // touch screen the hold now opens `MessageBubble`'s menu, which is where "Add Reaction" would return.
 
+/**
+ * While one message's press menu is open, the rest of the thread steps back: everything else fades
+ * to 40% and the held message stays as it is, as the other cards do on the people grid
+ * (`ProfilePreview`). Keyed on the bubble's `data-press-open` inside the thread's `group/thread`
+ * (pages/messages/[channelId].tsx); the row that holds the open bubble is left out by `not-has`.
+ * The fade eases over `--duration-fast`, and with reduced motion it switches without easing.
+ */
+export const THREAD_STEP_BACK = cn(
+  'motion-safe:transition-opacity motion-safe:duration-(--duration-fast)',
+  'not-has-[[data-press-open]]:group-has-[[data-press-open]]/thread:opacity-40',
+)
+
 export function ChatMessageItem(props: {
   chats: ChatMessage[]
   currentUser: DisplayUser | undefined | null
@@ -139,7 +151,13 @@ function ChatMessageRow(props: {
     : []
 
   return (
-    <div className={cn('group group/message flex items-end gap-1', isMe && 'flex-row-reverse')}>
+    <div
+      className={cn(
+        'group group/message flex items-end gap-1',
+        isMe && 'flex-row-reverse',
+        THREAD_STEP_BACK,
+      )}
+    >
       <div className="group relative">
         <MessageBubble
           chat={chat}
@@ -245,7 +263,7 @@ export const SystemChatMessageItem = memo(function SystemChatMessageItem(props: 
     (chat.visibility === 'system_status' && chat.userId === compassUserId && chats.length === 1) ||
     totalUsers < 2
   return (
-    <Row className={cn('flex-row-reverse items-center gap-1')}>
+    <Row className={cn('flex-row-reverse items-center gap-1', THREAD_STEP_BACK)}>
       <Row className="grow" />
       <Col className={cn('grow-y justify-end pb-2')}>
         <RelativeTimestamp time={chat.createdTime} shortened className="text-caption" />
@@ -326,6 +344,7 @@ function MessageAvatar(props: {
       className={cn(
         beforeSameUser ? 'pointer-events-none invisible' : '',
         'grow-y justify-end pb-2 pr-1',
+        THREAD_STEP_BACK,
       )}
     >
       <Avatar avatarUrl={userAvatarUrl} username={username} size="xs" />

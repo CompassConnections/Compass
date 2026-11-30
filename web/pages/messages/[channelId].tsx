@@ -795,7 +795,9 @@ export const PrivateChat = (props: {
           >
             <div
               className={cn(
-                'relative px-1 pb-4 transition-all duration-(--duration-instant)',
+                // `group/thread`: lets the other messages fade while one's press menu is open
+                // (`THREAD_STEP_BACK` in chat-message.tsx).
+                'group/thread relative px-1 pb-4 transition-all duration-(--duration-instant)',
                 // As tall as the fade above, so the first message of a conversation rests clear of it.
                 showProfilePanel ? 'pt-6' : 'pt-1',
               )}

@@ -1,3 +1,4 @@
+import {THREAD_STEP_BACK} from 'web/components/chat/chat-message'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {OpenerReviewNote} from 'web/components/moderation/opener-review-note'
@@ -24,7 +25,7 @@ export function PendingOpenerBubble(props: {
   const refused = pending.status === 'rejected'
 
   return (
-    <Row className="mt-2 flex-row-reverse items-end justify-start gap-1">
+    <Row className={cn('mt-2 flex-row-reverse items-end justify-start gap-1', THREAD_STEP_BACK)}>
       <Col className="items-end gap-1 sm:max-w-[calc(100vw-6rem)] md:max-w-[70%]">
         <div
           className={cn(

@@ -17,6 +17,8 @@ const MENU_ITEM_CLASS =
  *
  * Portalled to the body and positioned `fixed`: the things that hold a press (a card, a message)
  * sit inside scroll containers and clipped boxes, either of which would cut the menu off.
+ *
+ * While it is open, a tap outside it only closes it and does nothing else (see the backdrop below).
  */
 export function PressMenu(props: {
   open: boolean
@@ -53,6 +55,25 @@ export function PressMenu(props: {
 
   return (
     <FloatingPortal>
+      {/* A tap anywhere outside the menu only puts it away: this invisible sheet over the whole
+          screen takes that tap, so it never reaches the card, link or button underneath (it used to
+          close the menu and open a profile in the same tap). It closes on the click, not on the
+          press, so it is still there when the click lands; a press that turns into a scroll closes
+          it too. Stopping the press here also keeps it from `useLongPressReveal`'s document
+          listener, which would otherwise close the menu first. */}
+      <div
+        aria-hidden
+        className="fixed inset-0 z-50"
+        data-testid={testId ? `${testId}-backdrop` : undefined}
+        onPointerDown={(e) => e.stopPropagation()}
+        onPointerCancel={onClose}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          onClose()
+        }}
+      />
       <div
         ref={refs.setFloating}
         style={floatingStyles}

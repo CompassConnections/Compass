@@ -95,6 +95,8 @@ export function MessageBubble(props: {
       <div
         ref={containerRef}
         className="flex"
+        // Marks the held message, so the rest of the thread can step back (`THREAD_STEP_BACK`).
+        data-press-open={revealed || undefined}
         {...handlers}
         onPointerDown={(e) => {
           // A press on the bubble while its menu is open puts the menu away, like a press anywhere

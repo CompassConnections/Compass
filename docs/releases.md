@@ -125,8 +125,59 @@ Then run `yarn bump 2.0.0` before writing the entry. It warns that the open mino
 `CHANGELOG.md` entry; that is expected here, since that minor is being skipped, not stranded. No dev
 build is lost: TestFlight builds on the skipped minor just stay in a train that never ships.
 
-The API keeps its own number (`backend/api/package.json`, reported by `/health`) and does not follow
-the product version. Raise its major only for a change that breaks existing clients.
+The API keeps its own number and its own rules, below.
+
+## The API version
+
+`version` in `backend/api/package.json`, reported by `/health` and in the API docs. It does not follow
+the product version, and `yarn bump` does not touch it. Unlike the product version, it is a contract,
+so it follows semver strictly from 1.101.0 onward.
+
+### Who the clients are
+
+A change to the API reaches every client at once, but the clients do not update at once:
+
+- **Store apps.** The Android and iOS shells bundle the web export, so an installed app runs the
+  client of the release it was built from, for weeks, and on some phones for good.
+- **Open web tabs.** Vercel and Cloud Run deploy separately, and a tab keeps the bundle it loaded,
+  so for a while after a merge the previous web release talks to the new API and the reverse.
+- **Third parties** calling the documented API.
+
+### What is a breaking change
+
+A request that one of those clients sends today stops working or starts meaning something else, or a
+response field it reads disappears or changes. In practice:
+
+- removing or renaming an endpoint, a prop or a returned field
+- a new required prop, or an optional prop becoming required
+- refusing input that used to pass: a narrower enum, a lower `max`, `.strict()` on a schema that
+  used to strip unknown keys
+- changing a field's type or meaning, an endpoint's method, or making a public endpoint `authed`
+- changing a websocket message's shape or an error code that clients branch on
+
+Not breaking, so a **minor**: a new endpoint, a new optional prop, a new returned field, accepting
+more than before. A bug fix nobody relied on is a **patch**. Withdrawing access a client never should
+have had, such as enforcing websocket topic auth, is a security fix and not a major, even though old
+clients notice; say what they lose in the changelog's technical section.
+
+### Avoid the break first
+
+A major is the last resort, not the way to make a break acceptable. Nothing in the clients reads the
+version, so raising it protects no installed app. Before breaking:
+
+- **Fold old input** instead of refusing it, as `normalizeGender` in `common/src/api/zod-types.ts`
+  does for the values cut from the gender list.
+- **Add beside, then remove.** Add the new field or endpoint next to the old one, mark the old one
+  `deprecation` in `common/src/api/schema.ts` with a `sunsetDate` (sent as the `Sunset` header), and
+  remove it once the oldest app build still in use no longer calls it. That removal is the major.
+- **Leave dropped columns out of the schema** without `.strict()`, so an old client still sending them
+  has them stripped rather than refused (as with `occupation` in 1.101.0).
+
+### Bumping it
+
+Raise it in the change that needs it, by hand: major for a breaking change, minor for an additive one,
+patch for a fix. One step per merge to `main`, at the highest level any change in it reaches, so a
+branch with ten additive changes is one minor, not ten.
 
 ### Between releases: dev builds
 

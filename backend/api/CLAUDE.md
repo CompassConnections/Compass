@@ -56,6 +56,10 @@ backend/api/
 - **WebSocket broadcasts**: import from `shared/websockets/helpers` (`broadcastUpdatedUser`, ...). Topics
   defined there are what `useApiSubscription` on the frontend can listen to.
 - **Logging**: `log.info / log.error` from `shared/monitoring/log`. Never `console.log`.
+- **Versioning**: `version` in `package.json` is strict semver. Installed store apps keep calling the API
+  with an old client for weeks, so prefer folding old input and deprecating over breaking. When a change to
+  `common/src/api/schema.ts`, a handler's response or a websocket message does break, raise the major.
+  Rules in [`../../docs/releases.md`](../../docs/releases.md#the-api-version).
 - **Transactions over multi-step state**: don't `sleep()` waiting for eventual consistency. Build atomic
   inserts (see `create-user-and-profile.ts` for the pattern).
 - **Test files**: `*.unit.test.ts` next to or under `tests/unit/`. Mock pg-promise with a fake `oneOrNone` /

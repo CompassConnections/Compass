@@ -2835,6 +2835,8 @@
   "about.who.heading": "Qui est ici",
   "about.who.kind": "Jusqu’ici, nous avons attiré beaucoup d’altruistes efficaces, de véganes et de personnes qui travaillent dans le secteur associatif.",
   "about.who.kind_replies": "Jusqu’ici, nous avons attiré beaucoup d’altruistes efficaces, de véganes et de personnes qui travaillent dans le secteur associatif. Les membres répondent à {pct} % des premiers messages.",
+  "about.who.kind_words": "Jusqu’ici, nous avons attiré beaucoup d’altruistes efficaces, de véganes et de personnes qui travaillent dans le secteur associatif. Les membres écrivent en moyenne {words} mots sur leur profil.",
+  "about.who.kind_words_replies": "Jusqu’ici, nous avons attiré beaucoup d’altruistes efficaces, de véganes et de personnes qui travaillent dans le secteur associatif. Les membres écrivent en moyenne {words} mots sur leur profil et répondent à {pct} % des premiers messages.",
   "about.who.size": "Notre communauté est petite, mais elle grandit vite. {members} personnes ont un profil aujourd’hui, et {active} d’entre elles ont été actives le mois dernier.",
   "about.who.size_plain": "Notre communauté est petite, mais elle grandit vite. La [page des statistiques](/stats) donne le nombre de membres.",
   "about.why.heading": "Pourquoi je l’ai lancé",

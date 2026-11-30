@@ -2836,6 +2836,8 @@
   "about.who.heading": "Wer hier ist",
   "about.who.kind": "Bisher sind viele effektive Altruist:innen, Veganer:innen und Menschen aus gemeinnützigen Organisationen zu uns gekommen.",
   "about.who.kind_replies": "Bisher sind viele effektive Altruist:innen, Veganer:innen und Menschen aus gemeinnützigen Organisationen zu uns gekommen. Mitglieder antworten auf {pct} % der ersten Nachrichten.",
+  "about.who.kind_words": "Bisher sind viele effektive Altruist:innen, Veganer:innen und Menschen aus gemeinnützigen Organisationen zu uns gekommen. Mitglieder schreiben im Schnitt {words} Wörter in ihr Profil.",
+  "about.who.kind_words_replies": "Bisher sind viele effektive Altruist:innen, Veganer:innen und Menschen aus gemeinnützigen Organisationen zu uns gekommen. Mitglieder schreiben im Schnitt {words} Wörter in ihr Profil und antworten auf {pct} % der ersten Nachrichten.",
   "about.who.size": "Unsere Community ist klein, wächst aber schnell. {members} Menschen haben heute ein Profil, und {active} davon waren im letzten Monat aktiv.",
   "about.who.size_plain": "Unsere Community ist klein, wächst aber schnell. Die [Statistikseite](/stats) zeigt die Mitgliederzahl.",
   "about.why.heading": "Warum ich es angefangen habe",

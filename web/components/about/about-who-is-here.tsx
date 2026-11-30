@@ -13,7 +13,7 @@ import {DistRow} from 'web/components/widgets/stat-distribution'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useLiveMemberRow} from 'web/hooks/use-live-member-row'
 import {useLocale, useT} from 'web/lib/locale'
-import {CORE_AGE_BUCKETS, groupShareOf, shareOf} from 'web/lib/marketing-stats'
+import {CORE_AGE_BUCKETS, groupShareOf, profileWordsShown, shareOf} from 'web/lib/marketing-stats'
 import {cn} from 'web/lib/util/cn'
 
 /** How many countries the margin lists. The whole list is on /stats. */
@@ -97,6 +97,10 @@ export function AboutWhoIsHere(props: {row: PublicSpotlight[]}) {
   const n = (value: number) => value.toLocaleString(locale)
 
   const reply = data?.firstMessageReplies
+  const replyPct =
+    reply && reply.base > 0 ? Math.round((reply.replied / reply.base) * 100) : undefined
+  // Under the same floor as the home page's figure (`profileWordsShown`): a short average is left out.
+  const words = profileWordsShown(data?.averageFreeTextChars)
 
   const age = shareOf(data, 'age', CORE_AGE_BUCKETS)
   // const secular = groupShareOf(data, 'secular')
@@ -138,19 +142,32 @@ export function AboutWhoIsHere(props: {row: PublicSpotlight[]}) {
                 'Our community is small but we are growing rapidly. The [statistics page](/stats) has the member count.',
               )}
         </AboutText>
-        {/* One paragraph: who has come, and that they answer. The reply rate is left out, and the
-            first half stands alone, where no conversation is old enough to count yet. */}
+        {/* One paragraph: who has come, how much they write and that they answer. Each figure is
+            left out on its own when missing (words under the floor, no conversation old enough to
+            count yet), and the first half stands alone when both are. */}
         <AboutText>
-          {reply && reply.base > 0
+          {words !== undefined && replyPct !== undefined
             ? t(
-                'about.who.kind_replies',
-                'So far we have drawn many effective altruists, vegans and non-profit workers. Members reply to {pct}% of first messages.',
-                {pct: Math.round((reply.replied / reply.base) * 100)},
+                'about.who.kind_words_replies',
+                'So far we have drawn many effective altruists, vegans and non-profit workers. Members write {words} words on average on their profile and reply to {pct}% of first messages.',
+                {words: n(words), pct: replyPct},
               )
-            : t(
-                'about.who.kind',
-                'So far we have drawn many effective altruists, vegans and non-profit workers.',
-              )}
+            : words !== undefined
+              ? t(
+                  'about.who.kind_words',
+                  'So far we have drawn many effective altruists, vegans and non-profit workers. Members write {words} words on average on their profile.',
+                  {words: n(words)},
+                )
+              : replyPct !== undefined
+                ? t(
+                    'about.who.kind_replies',
+                    'So far we have drawn many effective altruists, vegans and non-profit workers. Members reply to {pct}% of first messages.',
+                    {pct: replyPct},
+                  )
+                : t(
+                    'about.who.kind',
+                    'So far we have drawn many effective altruists, vegans and non-profit workers.',
+                  )}
         </AboutText>
       </AboutBlock>
 

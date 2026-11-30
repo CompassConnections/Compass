@@ -5,8 +5,9 @@
 
 ## Development Workflow
 
-- See the To Do section in the root [README.md](../README.md) for all the tasks. Some other tasks are in
-  this [todo.md](todo.md), but they are secondary and need to be migrated to the main README.
+- See the Roadmap section in the root [README.md](../README.md) for the open tasks and the link to the full
+  list. Some other tasks are in this [todo.md](todo.md), but they are secondary and need to be migrated to
+  the full list.
 
 ## Project Structure
 

@@ -54,7 +54,10 @@ test.describe('the people page', () => {
       await app.people.setDisplayFilter({filters: {Age: true}})
 
       const totalProfiles = await app.people.profileCountLocator.textContent()
-      const profile = await app.people.getProfileInfo()
+      // Not every profile gives an age (the seeded founder stand-in has none), so draw from those that do.
+      const profile = await app.people.getProfileInfo(
+        app.page.getByTestId('people-profile-age-gender').filter({hasText: /\d/}),
+      )
       const ageGender = await getCardAgeGender(profile)
       if (!ageGender) throw new Error('Age not found')
       const profileAge = parseInt(ageGender.match(/\d+/)?.[0] ?? '0')

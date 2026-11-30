@@ -525,12 +525,17 @@ export class PeoplePage {
     }
   }
 
-  async getProfileInfo() {
+  /**
+   * A random card from the grid. Pass `has` to draw only from cards that contain it, e.g. the cards
+   * that show an age: not every profile gives one.
+   */
+  async getProfileInfo(has?: Locator) {
     await expect(this.profileGrid).toBeVisible()
-    const totalResults = await this.profileResults.count()
+    const results = has ? this.profileResults.filter({has}) : this.profileResults
+    const totalResults = await results.count()
     if (totalResults === 0) throw Error('No profiles found')
     const chosenProfileNumber = Math.floor(Math.random() * totalResults)
-    const chosenProfile = await this.profileResults.nth(chosenProfileNumber)
+    const chosenProfile = await results.nth(chosenProfileNumber)
     return chosenProfile
   }
 

@@ -1,7 +1,7 @@
 import {sleep} from 'common/src/util/time'
 
 import {expect, test} from '../fixtures/signInFixture'
-import {getCardAgeGender, getCardName, getCardSeekingInfo, getCardStar} from '../pages/peoplePage'
+import {getCardAgeGender, getCardName, getCardStar} from '../pages/peoplePage'
 
 test.describe('the people page', () => {
   test('should be able to save/favorite people', async ({app, signedOutAccount: account}) => {
@@ -24,25 +24,29 @@ test.describe('the people page', () => {
       await app.people.clearFilters()
 
       const totalProfiles = await app.people.profileCountLocator.textContent()
+      await expect(totalProfiles).not.toBeNull()
       await app.people.setConnectionTypeFilter(['Collaboration', 'collaboration'])
       await app.people.setDisplayFilter({cardSize: 'Large'})
-      const filteredProfiles = await app.people.profileCountLocator.textContent()
 
-      await expect(totalProfiles).not.toBeNull()
-      await expect(filteredProfiles).not.toBeNull()
-      console.log(totalProfiles)
-      console.log(filteredProfiles)
-      await expect(Number(totalProfiles?.split(' ')[0])).not.toEqual(
-        Number(filteredProfiles?.split(' ')[0]),
-      )
+      // The count and the cards update some time after the filter is set, so both checks poll.
+      await expect
+        .poll(async () =>
+          Number((await app.people.profileCountLocator.textContent())?.split(' ')[0]),
+        )
+        .not.toEqual(Number(totalProfiles?.split(' ')[0]))
 
-      // The seeking line only renders on the Large card, which this test selects above.
-      const profile = await app.people.getProfileInfo()
-      if (!profile) throw new Error('No profile found')
-      const seeking = await getCardSeekingInfo(profile)
+      // The seeking line only renders on the Large card, which this test selects above. Every line
+      // is read at once rather than from a card picked by index: the grid is still re-rendering
+      // after the filter, and a card counted a moment ago (nth(5)) may be gone when it is read.
       // The line is a sentence ("Friendship and collaboration with people of any age"), so the
       // type is capitalised only when it comes first.
-      await expect(seeking).toMatch(/collaboration/i)
+      const seekingLines = app.page.getByTestId('people-profile-seeking')
+      await expect
+        .poll(async () => {
+          const lines = await seekingLines.allTextContents()
+          return lines.length > 0 && lines.every((line) => /collaboration/i.test(line))
+        })
+        .toBe(true)
     })
 
     /**

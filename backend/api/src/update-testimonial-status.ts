@@ -1,5 +1,8 @@
 import {APIErrors, APIHandler} from 'api/helpers/endpoint'
-import {getTestimonialExcerptError} from 'common/testimonials/testimonials'
+import {
+  getTestimonialExcerptError,
+  normalizeTestimonialExcerpt,
+} from 'common/testimonials/testimonials'
 import {throwErrorIfNotMod} from 'shared/helpers/auth'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 
@@ -21,7 +24,9 @@ export const updateTestimonialStatus: APIHandler<'update-testimonial-status'> = 
   await throwErrorIfNotMod(auth.uid)
 
   const {id, status, featuredRank, moderatorNote} = props
-  const homeExcerpt = props.homeExcerpt?.trim() || null
+  const homeExcerpt = props.homeExcerpt
+    ? normalizeTestimonialExcerpt(props.homeExcerpt) || null
+    : null
 
   const pg = createSupabaseDirectClient()
 

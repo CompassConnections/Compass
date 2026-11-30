@@ -5,6 +5,7 @@ import {
   MAX_TESTIMONIAL_EXCERPT_LENGTH,
   MIN_TESTIMONIAL_EXCERPT_LENGTH,
   ModTestimonial,
+  normalizeTestimonialExcerpt,
   TESTIMONIAL_EXCERPT_CUT,
   TESTIMONIAL_STATUS_LABELS,
   TestimonialStatus,
@@ -208,7 +209,7 @@ function HomeExcerptField({
   onSave: (id: number, patch: TestimonialPatch) => void
 }) {
   const [excerpt, setExcerpt] = useState(row.homeExcerpt ?? '')
-  const trimmed = excerpt.trim()
+  const trimmed = normalizeTestimonialExcerpt(excerpt)
   const error = trimmed ? getTestimonialExcerptError(row.body, trimmed) : null
 
   return (
@@ -219,8 +220,9 @@ function HomeExcerptField({
         <>
           {trimmed.length}/{MAX_TESTIMONIAL_EXCERPT_LENGTH} characters. Copy the sentences to show
           from the testimonial above, and put {TESTIMONIAL_EXCERPT_CUT} where you leave something
-          out between them. The home page links to the whole testimonial. Ask the member before
-          putting a cut of their words there.
+          out between them ([...] works too). A passage may start with a capital, and the excerpt
+          may end with a full stop. The home page links to the whole testimonial. Ask the member
+          before putting a cut of their words there.
           {error && (
             <span className="text-danger-fg mt-1 block font-medium">{EXCERPT_ERROR[error]}</span>
           )}

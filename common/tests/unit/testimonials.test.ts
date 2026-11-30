@@ -6,6 +6,7 @@ import {
   MAX_TESTIMONIAL_EXCERPT_LENGTH,
   MAX_TESTIMONIAL_HEADLINE_LENGTH,
   MIN_TESTIMONIAL_BODY_LENGTH,
+  normalizeTestimonialExcerpt,
   TESTIMONIAL_STATUSES,
 } from 'common/testimonials/testimonials'
 
@@ -126,5 +127,66 @@ describe('getTestimonialExcerptError', () => {
     expect(getTestimonialExcerptError(body, 'very different.')).toBe('too_short')
     const long = 'a'.repeat(MAX_TESTIMONIAL_EXCERPT_LENGTH + 1)
     expect(getTestimonialExcerptError(long, long)).toBe('too_long')
+  })
+})
+
+describe('normalizeTestimonialExcerpt', () => {
+  it('turns three typed full stops into the cut mark', () => {
+    expect(normalizeTestimonialExcerpt('One. [...] two')).toBe('One. […] two')
+    expect(normalizeTestimonialExcerpt('One. [ ... ] two. [...] three')).toBe(
+      'One. […] two. […] three',
+    )
+  })
+
+  it('trims, and leaves the cut mark and other brackets alone', () => {
+    expect(normalizeTestimonialExcerpt('  One. […] two  ')).toBe('One. […] two')
+    expect(normalizeTestimonialExcerpt('[sic] and ...')).toBe('[sic] and ...')
+  })
+})
+
+describe('getTestimonialExcerptError: quoting liberties', () => {
+  const body = `Reading the typical profile on other apps feels like I'm reading placeholder text that could be true of anyone.
+
+The experience here on Compass is very different. Although there aren't many people registered in my region yet (SE England, UK), the profiles I've seen on Compass all seem to be by bright, intelligent, motivated people.
+
+This is a dating app/site as I would want it to exist, and I hope that it gets the weight of numbers it needs to succeed.`
+
+  it('lets a passage capitalise its first letter, and the excerpt end with a full stop', () => {
+    expect(
+      getTestimonialExcerptError(
+        body,
+        "Reading the typical profile on other apps feels like I'm reading placeholder text that could be true of anyone. […] The profiles I've seen on Compass all seem to be by bright, intelligent, motivated people. This is a dating app/site as I would want it to exist.",
+      ),
+    ).toBeNull()
+  })
+
+  it('lets a passage that starts a sentence begin in lower case', () => {
+    expect(
+      getTestimonialExcerptError(body, 'the experience here on Compass is very different.'),
+    ).toBeNull()
+  })
+
+  it('still refuses a changed letter past the first, or an added full stop mid-excerpt', () => {
+    expect(
+      getTestimonialExcerptError(
+        body,
+        'The Experience here on Compass is very different. Although there',
+      ),
+    ).toBe('not_verbatim')
+    expect(
+      getTestimonialExcerptError(
+        body,
+        'This is a dating app/site as I would want it to exist. […] the weight of numbers it needs to succeed.',
+      ),
+    ).toBe('not_verbatim')
+  })
+
+  it('still refuses words that are not there, even with the closing full stop', () => {
+    expect(
+      getTestimonialExcerptError(
+        body,
+        'This is a dating app/site as I would always want it to exist.',
+      ),
+    ).toBe('not_verbatim')
   })
 })

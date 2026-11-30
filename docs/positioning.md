@@ -296,11 +296,12 @@ could print.
 **The same family, not reviewed here:** the welcome email (`email.welcome.intro.v2`), the share email
 (`email.share.opening.v2`, `email.share.circle`), the unfinished sign-up email, the press boilerplate
 (`press.boilerplate.text`, which already reads as this file asks and is the best model we have), the last
-line of the home page ("Find your people now"), the one-line description in `CLAUDE.md`,
-`AGENTS.md`, `.windsurf/` and `.github/copilot-instructions.md` ("deep, authentic 1-on-1 connections"), the
-store listing draft (`docs/app-store-listing.md`) and the store frames and intro video in `media-creator/`
-("Don't swipe. Search.", "Find your people."). `README.md` was in this list until 2026-11-29: it now opens
-on the home headline and the pitch sentence, and its role is in [`page-roles.md`](page-roles.md).
+line of the home page ("Find your people now"), the one-line description in `CLAUDE.md`, `AGENTS.md`,
+`.windsurf/` and `.github/copilot-instructions.md` ("deep, authentic 1-on-1 connections"), the intro video in
+`media-creator/` ("Don't swipe. Search.", "Find your people."). The store frames were redrawn on 2026-11-29
+and the store listing text rewritten on 2026-11-30, both from this file (`docs/app-store-listing.md`);
+neither is uploaded yet. `README.md` was in this list until 2026-11-29: it now opens on the home headline and
+the pitch sentence, and its role is in [`page-roles.md`](page-roles.md).
 
 #### What is wrong today
 

@@ -3,151 +3,212 @@
 Store metadata for the Google Play and App Store listings: title, short description, full description,
 and the iOS-only fields that have no Play equivalent.
 
-**Status: draft.** Nothing here is submitted yet. The iOS listing is a blocker in
-[ios.md](ios.md) §8 ("App Store Connect metadata"); the Play listing exists but predates the
-[marketing-copy.md](marketing-copy.md) rewrite and says none of this.
+**Status (2026-11-30): rewritten, not uploaded.** Both stores still show the earlier listing:
+"Compass: Social Connections", "Search friends and dates by values and personality" and a description
+that opens on "finding your people". That is the pitch the site dropped, and one of its statements is
+now false: it calls profiles "public pages by default", and they are members-only by default
+([profile-visibility.md](profile-visibility.md)). The copy below replaces it. Martin pastes it into the
+Play Console and App Store Connect: nothing in the repository uploads listing text.
 
-Companion to [marketing-copy.md](marketing-copy.md) (what the home and about pages say) and
-[marketing-visuals.md](marketing-visuals.md) (what they show). The rules there apply here, with one
-addition: **a store listing cannot render a live number.** `StatBand` and `MemberGrowth` re-query on
-every load; a store description is frozen until the next release. So every claim below is either
-structural (200-character minimum, open source, no ads) or deliberately unquantified ("hundreds of
-conversations", "growing every month"). Do not paste a member count in — it will be wrong within weeks
-and it is the comparison Compass loses anyway.
+It follows three files, and changes with them:
 
----
+- [positioning.md](positioning.md): a claim another app could print is not a difference. The listing says
+  the pitch of its §6 (long written profiles, what has to match, a first message of a paragraph, to find a
+  life partner and close friends) and names the rules the code enforces.
+- [page-roles.md](page-roles.md), "Facts that several pages state": the listing is in the rows of the
+  facts it states, typed by hand, since a store cannot read a constant.
+- [ui-guidelines.md](ui-guidelines.md) §5: no em dashes, no "thing", sentence case. So the section
+  headings of the description are plain lines, not capitals, as on the site.
 
-## Title — 27 / 30 characters
+One rule is the listing's own: **a store listing cannot render a live number.** The site reads its
+figures on each load; a store description is frozen until someone pastes a new one. So a claim below is
+either a rule (200 characters, 500 characters, less than $100 a month) or left without a figure ("still
+small", "many countries"). Do not paste a member count in: it will be wrong within weeks.
 
-```
-Compass: Social Connections
-```
-
-Play caps the title at 30 characters, App Store caps the name at 30. "Compass" alone is unsearchable —
-it collides with navigation apps, browsers and a dozen SaaS products — so the qualifier is load-bearing
-for store search, not decoration.
-
-Alternates, if the primary reads too close to something already listed:
-
-| Option                       | Chars |
-| ---------------------------- | ----- |
-| `Compass: Find Your People`  | 25    |
-| `Compass: Meet Your People`  | 25    |
-| `Compass — Deep Connections` | 26    |
+The one sentence that leans on a live figure is "Profiles run to several hundred words on average". On
+2026-11-30 the average was about 470 words (`averageFreeTextChars` of the `stats` endpoint, 2,812). If
+it falls under about 300, reword the sentence.
 
 ---
 
-## Short description
+## Title: 26 / 30 characters
 
 ```
-Search friends and dates by values and personality. Open source, no swiping.
+Compass: Partner & Friends
 ```
 
-This is Play's `short description` field (80 max), shown above the fold and the single highest-leverage
-string in the listing. It leads with the mechanism ("search... by values") because that is the one thing
-no competing listing can claim, and closes with the three-part free/open/no-swipe badge that the home
-page hero already carries (`home.eyebrow.v3`).
+Play caps the title at 30 characters and the App Store caps the name at 30. "Compass" alone cannot be
+found in a store: it collides with navigation apps, browsers and a dozen other products. So the words
+after the colon are what store search reads, and they are the pitch's own: a partner and friends.
 
-The App Store has no 80-character field. Its **subtitle** is 30 characters — see the mapping below.
+"Social Connections", the title since the first listing, said neither what Compass is for nor how it
+differs.
+
+**To decide: the word "dating".** It is what people type into a store, and the title is the field both
+stores weigh most. The site does not use it, and Compass is for close friends as much as for a partner.
+The title above leaves it out; the App Store keywords carry it, unseen. If store search matters more
+than the wording, the alternate is the first row:
+
+| Option                        | Chars |
+| ----------------------------- | ----- |
+| `Compass: Dating & Friends`   | 25    |
+| `Compass: Partners & Friends` | 27    |
+| `Compass: Long Profiles`      | 22    |
+
+On the App Store a new name ships with the next version and goes through review. The address in
+`IOS_APP_URL` (`common/src/constants.ts`) holds the old name as a slug; Apple resolves the link by its
+id, so it keeps working.
 
 ---
 
-## Full description — 2,751 / 4,000 characters
-
-Reads on both stores as-is except for one line, flagged after the block.
+## Short description: 77 / 80 characters
 
 ```
-Compass is a free, open-source directory for finding your people — friends, a partner, or collaborators — based on who they are, not how they look.
+Long written profiles to find a life partner and close friends. Free, no ads.
+```
 
-Most apps hand you a queue and an algorithm you never see. Compass hands you a search bar and the whole directory.
+Play's `short description`, shown above the fold: the one line most visitors read. It is the pitch
+sentence cut to its two ends, the object (long written profiles) and the purpose (a life partner and
+close friends), then the two facts about money that fit.
 
-SEARCH, DON'T SWIPE
-Read every profile. Filter by location, age, values, causes, politics, religion, diet, languages, education and personality — more than twenty filters. Or type a single word like "meditation" or "indie film": free-text search reads what people wrote in their bios, not just the boxes they ticked.
+The App Store has no such field. Its **subtitle** is 30 characters and may not mention price: see the
+mapping below.
 
-PROFILES THAT TAKE TWENTY MINUTES, NOT TWO
-A bio in your own words, answers to prompts, the causes you care about, and what kind of connection you are after — platonic, romantic, collaborative, or all three. Photos are optional and never the point. Every field is optional: what you leave blank stays blank.
+---
 
-ONE ALGORITHM, AND YOU SET THE WEIGHTS
-For each compatibility question you give three things: your answer, the answers you would accept from someone else, and how much it matters to you. Your score with someone is those three things compared. No engagement optimization, no hidden ranking, no paid boosts — and you can read the source code.
+## Full description: 3,201 / 4,000 characters on Play, 2,982 on the App Store
 
-NO "HEY"
-A first message is 200 characters minimum and requires a verified email address. You have to say something real about the person you are writing to before it will send.
+```
+Compass is a directory of long written profiles, for finding a life partner and close friends.
 
-SAVED SEARCHES INSTEAD OF SCROLLING
-Save a search and get an email the day someone new matches it. No daily allowance of people, no reason to open the app out of habit.
+Members write at length about who they are and what has to match. They ask each other early whether the lives they want would fit. When it doesn't fit, they say so kindly instead of going quiet.
 
-YOU CONTROL WHAT IS PUBLIC
-Compass is a directory, so profiles are public pages by default — that is what makes searching work at all. One tap makes yours members-only, and search engines are told not to index it. Hide profiles you would rather not see, block someone outright, report them to moderators, export everything we hold about you, or delete your account and its data for good. Messages are encrypted at rest. Your data is never sold — there is nobody to sell it to.
+Profiles are long, and people read them
+A profile is a bio in your own words, answers to prompts, the causes you care about, your work, and what you are looking for. Profiles run to several hundred words on average. Many members also say first what a partner would otherwise learn late: their hours, their doubts, where they plan to live. A first version takes about twenty minutes, and you leave out what is too private for you.
 
-FREE, AND STRUCTURALLY SO
-No ads, no subscriptions, no paid tiers, no venture capital, nobody on payroll. Compass runs on donations and publishes every expense. It is governed by a written constitution: proposals and ballots are public, and members who contribute can vote on them.
+You say how much each point matters
+Members write what has to match, what they would like and what can differ. The compatibility questions ask the same: each takes your answer, the answers you would accept from someone else, and how important it is to you. One important mismatch, such as where to live, sinks the score, and small agreements do not average it away. The score is a rough estimate: a high one makes someone worth reading, and we can't promise more.
 
-EARLY
-Compass launched in October 2025 and is growing every month. That has been enough to start hundreds of conversations, and not enough to guarantee somebody in your town. So save a search — and if you know someone who belongs here, bring them.
+No feed, you search
+You look at members when you want, in the order you choose. We don't pick a daily handful for you. There are more than twenty filters, and a search that reads what people wrote: type “garden” or “effective altruism” and you get the people whose profile mentions it.
 
-Available in English, French and German.
+First messages are a paragraph
+A first message is at least 200 characters and has to be about the person you are writing to. Before you write to someone, you verify your email address and your own bio reaches 500 characters, so that they can know you too. The first exchange is then usually about whether it would work.
 
-Source code: github.com/CompassConnections/Compass
+Nobody fits yet? Get notified
+Compass is still small and its members live in many countries, so you may find few people near you. Save a search and we email you the day someone who matches it joins. You don't have to come back and look.
+
+Spaces
+A space is a part of Compass for people who share one way of living. There are two today: a Vegan space, and an Impact space for people who made helping others central to their life. Members of a space can choose to be found only by each other.
+
+You decide who reads you
+Your profile is for members only unless you open it to the web. Each field can have an audience of its own: the web, members, the people you approved one by one, or only you. You can hide a profile, block or report someone, pause your profile, export it, or delete your account with your profile and your messages. Messages are stored encrypted.
+
+Free, with no ads and no paid tier
+Running Compass costs less than $100 a month, which its founder pays, and the accounts are public line by line. We earn no money by deciding who you see or by keeping you in the app.
+
+Built in the open
+The code is public, so you can read how the search and the score work. Members make proposals and vote on them in public. Volunteers build Compass, and it has no investors.
+
+In English, French and German. For adults only (18 and over).
+
 Website: compassmeet.com
+Code: github.com/CompassConnections/Compass
 ```
 
-**One platform-specific edit.** Apple's review guideline 2.3.10 forbids naming other mobile platforms in
-metadata, so the App Store version must not mention Android or Google Play. The block above already
-avoids it; if a "web, Android and iOS" line is ever added for Play, strip it for Apple.
+**The App Store cut is the same text without one paragraph:** the heading "Free, with no ads and no
+paid tier" and the two sentences under it. With that paragraph gone the text holds no word about price
+(see ["No price outside the description"](#no-price-outside-the-description-guideline-237) for why the
+cut is made although Apple allows price in this field). Nothing else differs between the two stores.
+
+It names no platform. Apple's guideline 2.3.10 forbids naming other mobile platforms in metadata; if a
+"web, Android and iPhone" line is ever added for Play, leave it out for Apple.
+
+**The order is that of the screenshots.** A visitor sees the frames, then reads: profiles (frames 1 and
+2), how much each point matters (3), the search (4), the first message and what the exchange is then
+about (5 and 6), the saved search (7), who runs it (8). The headings are the frames' own lines, or
+close to them. Spaces and "You decide who reads you" have no frame.
 
 ### Why each section is there
 
-| Section              | Source of truth                                                        |
-| -------------------- | ---------------------------------------------------------------------- |
-| Twenty-plus filters  | `web/components/filters/` — 25 filter components                       |
-| Free-text reads bios | The hero search demo, `marketing-visuals.md` H1                        |
-| Profile field list   | `home.profile.chip.*` in `web/components/home/home.tsx`                |
-| Compatibility score  | `common/src/profiles/compatibility-score.ts`                           |
-| 200-char minimum     | `MIN_CHARS`, `web/components/messaging/send-message-button.tsx`        |
-| Verified email gate  | `backend/api/src/create-private-user-message-channel.ts` (server-side) |
-| Saved-search alerts  | `NotifySpotlight`, `web/pages/about.tsx`                               |
-| Public vs. members   | marketing-copy.md, Section C                                           |
-| Encryption at rest   | FAQ, "Is my data safe?" — AES-256                                      |
-| Constitution / votes | `web/public/md/constitution.md`, `/vote`                               |
-| Launched Oct 2025    | FAQ, "How fast is Compass growing?"                                    |
-| Three languages      | `LOCALES` in `common/src/constants.ts` — en, fr, de                    |
+| Section                             | What it states                                                   | Source of truth                                                                                    |
+| ----------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Opening                             | The pitch, then the home lead                                    | [positioning.md](positioning.md) §6; `home.hero.lead.v2`, `about.opening.p2`                       |
+| Profiles are long                   | What a profile holds, its length, what members say first         | `/how-it-works`, "Writing a profile"; the live average, above                                      |
+| You say how much each point matters | Difference 2, and the three answers per question                 | `/how-it-works`, "How people are ranked for you"; [compatibility-score.md](compatibility-score.md) |
+| No feed, you search                 | Hero fact 1; more than twenty filters; the search reads the bio  | `/how-it-works`, "Searching"                                                                       |
+| First messages are a paragraph      | 200 characters, about the person                                 | `MIN_FIRST_MESSAGE_CHARS` (`common/src/moderation/first-message.ts`)                               |
+|                                     | A verified email address and a bio of 500 characters first       | `MIN_BIO_CHARS_TO_MESSAGE` (same file); [first-messages.md](first-messages.md)                     |
+| Nobody fits yet?                    | The limit said plainly, and the saved search that answers it     | About, "There may be few people for you"; `/how-it-works`, "If you don't find anyone"              |
+| Spaces                              | The Vegan and Impact spaces, and being found only inside one     | [spaces.md](spaces.md)                                                                             |
+| You decide who reads you            | Members-only by default, an audience per field, export, deletion | [profile-visibility.md](profile-visibility.md); `/how-it-works`, "What you control"                |
+|                                     | Messages are stored encrypted (AES-256, not end to end)          | `about.control.leave_note`                                                                         |
+| Free, with no ads and no paid tier  | Less than $100 a month, paid by the founder; public accounts     | [page-roles.md](page-roles.md), facts table; [money-pages.md](money-pages.md)                      |
+| Built in the open                   | Public code, proposals and votes, volunteers, no investors       | About, "Who decides"; `/vote`                                                                      |
+| Last lines                          | Three languages; adults only                                     | `LOCALES` in `common/src/constants.ts`; the profile form refuses an age under 18                   |
+
+When one of these rules changes, the listing changes with it, in the three languages.
+
+### What changed from the listing it replaces
+
+- **The purpose.** "Friends, a partner, or collaborators" became "a life partner and close friends".
+- **The lead.** "Search, don't swipe" and a count of filters were the argument; any app can print both.
+  The argument is now what members write and the two rules that produce it. The search keeps a section,
+  and the list of filters is gone from it.
+- **Profile visibility.** "Public pages by default" was false. The section now says members-only unless
+  the member opens the profile, and an audience per field.
+- **The first message.** The bio of 500 characters before writing to anyone was missing.
+- **Spaces** are new.
+- **Money.** "Runs on donations" became what the site states: it costs less than $100 a month and the
+  founder pays it. "Governed by a written constitution" became what About says: members make proposals
+  and vote on them in public.
+- **"Early".** The launch date and "hundreds of conversations" are gone. That Compass is small is said
+  where it helps the reader, in the section on the saved search.
+- **The form.** No em dashes, no capitals for headings, and none of the words positioning.md asks to stop
+  leaning on.
 
 ### Deliberately left out
 
-- **Events.** `upcomingEvents` is 0. A store listing that promises events and delivers an empty page is
-  a one-star review. Same call as marketing-copy.md.
-- **Member and country counts.** Frozen text, stale within weeks, and the comparison a visitor makes
-  against apps with millions of users is the one Compass loses. Composition persuades; size does not.
-- **The Linux / Wikipedia / Firefox line.** A vision claim a stranger cannot check, and store reviewers
-  read it as puffery.
-- **Any donation ask.** Both stores treat solicitation in a listing as a payments-policy risk. The
-  funding model is stated as a fact ("runs on donations"), never as a request.
+- **Events.** `upcomingEvents` is 0. A listing that promises events and delivers an empty page is a
+  one-star review.
+- **Member and country counts, the reply rate.** Frozen text, stale within weeks.
+- **Another app's name, or a comparison with one.** Apple forbids it in metadata, and the site never
+  names one.
+- **A donation ask.** Both stores treat solicitation in a listing as a payments-policy risk. Who pays is
+  stated as a fact, never as a request.
+- **The founder's story, the limits other than size, the arithmetic of the score.** About and
+  `/compatibility-score` own them.
+- **Collaborators.** Still a kind of connection a member can choose; no longer part of the pitch.
 
 ---
 
 ## Localised listings
 
-Play stores one listing per language, and the fields are the same three. The French cut lives in
-[app-store-listing.fr-FR.json](app-store-listing.fr-FR.json), shaped as a Play Developer API `Listing`
-resource — drop it straight into `edits.listings.update` (or paste field by field into the Play Console
-under _Grow > Store presence > Main store listing > fr-FR_).
+Play stores one listing per language, with the same three fields. The French and German cuts are
+[app-store-listing.fr-FR.json](app-store-listing.fr-FR.json) and
+[app-store-listing.de-DE.json](app-store-listing.de-DE.json), each shaped as a Play Developer API
+`Listing` resource: pass it to `edits.listings.update`, or paste field by field in the Play Console
+under _Grow > Store presence > Main store listing_.
 
-| Field              | Limit | fr-FR value                                                  | Chars |
-| ------------------ | ----- | ------------------------------------------------------------ | ----- |
-| `title`            | 30    | `Compass : Amis & Rencontres`                                | 27    |
-| `shortDescription` | 80    | Leads with the mechanism, closes on open source / no swiping | 80    |
-| `fullDescription`  | 4000  | Section-for-section mirror of the English block              | 3,281 |
+| Field              | Limit | fr-FR                                                                            | Chars | de-DE                                                                          | Chars |
+| ------------------ | ----- | -------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------ | ----- |
+| `title`            | 30    | `Compass : Partenaire & Amis`                                                    | 27    | `Compass: Partner & Freunde`                                                   | 26    |
+| `shortDescription` | 80    | De longs profils pour trouver un partenaire de vie et des amis proches. Gratuit. | 80    | Lange Profile, um Partner und enge Freunde zu finden. Kostenlos, ohne Werbung. | 78    |
+| `fullDescription`  | 4000  | Section for section, the English block                                           | 3,905 | Section for section, the English block                                         | 3,872 |
 
-Two deliberate departures from a literal translation:
+- **The wording is the site's.** A sentence that the site already says in French or German
+  (`common/messages/fr.json`, `de.json`) follows its wording there: the lead, the hero facts, the rules of
+  `/how-it-works`. A member who reads the listing and then the site meets the same words.
+- **"Vous" and "Sie",** as on the site.
+- **The App Store cut** is made the same way in each language: drop the paragraph headed
+  "Gratuit, sans publicité et sans formule payante" (French, 3,650 characters left) or
+  "Kostenlos, ohne Werbung und ohne Bezahlstufe" (German, 3,599 left).
+- **Both run close to the limit** (French 3,905, German 3,872 of 4,000). A sentence
+  added in English needs one taken out in these two.
+- **Titles.** The alternates with the word people search for are `Compass : Rencontres & Amis` (27) and
+  `Compass: Dating & Freunde` (25), to be chosen with the English one.
 
-- **Title.** "Social Connections" has no natural French equivalent that also works as a search term —
-  _rencontres sociales_ reads like a corporate event. `Amis & Rencontres` gives up the abstraction and
-  buys the two words French users actually search for.
-- **Short description.** The English plural ("friends and dates") does not fit 80 characters in French,
-  so it is singular: _ami ou partenaire_. Note the English string still reads "Open surce" — fix that
-  before either listing is submitted.
-
-The German listing is not written yet; the app ships `de`, so Play will fall back to English there.
+The App Store's own fields in French and German are in the mapping below.
 
 ---
 
@@ -165,18 +226,22 @@ Two things to hold on to:
   "donations", a currency figure, or a running-cost number. Anything that answers "what does this
   cost" is a price reference, including the answer "nothing".
 - **The description is the one exception.** Apple's own next step is "if you would like to advertise
-  changes to the app's price, consider including this information in the app description." The
-  FREE, AND STRUCTURALLY SO section above therefore stays exactly as it is — that argument is
-  load-bearing for the pitch and the description is where Apple has said to put it.
+  changes to the app's price, consider including this information in the app description." Even so, the
+  description on the App Store today holds no price wording: its first sentence reads "an open-source
+  directory" where Play's reads "a free, open-source directory", and the section "FREE, AND STRUCTURALLY
+  SO" is not in it (read from the public page on 2026-11-30). The rewrite of 2026-11-30 keeps to that.
+  Everything about money is in one paragraph, "Free, with no ads and no paid tier", which Play's
+  description has and the App Store's does not. Putting it back on the App Store is within Apple's
+  letter, and is Martin's call.
 
-| Field                      | Price talk? | Note                                                     |
-| -------------------------- | ----------- | -------------------------------------------------------- |
-| Name, Subtitle             | No          | Neither has ever mentioned it                            |
-| **Screenshots / previews** | **No**      | What got 1.42.0 (11) rejected                            |
-| Promotional text           | No          | Sits above the description but is not the description    |
-| Keywords                   | No          | Also where competitor brand names are banned, same 2.3.7 |
-| What's New                 | No          | Safer to treat it as promo copy than as description      |
-| **Description**            | **Yes**     | Explicitly allowed, and where Apple says to put it       |
+| Field                      | Price talk? | Note                                                      |
+| -------------------------- | ----------- | --------------------------------------------------------- |
+| Name, Subtitle             | No          | Neither has ever mentioned it                             |
+| **Screenshots / previews** | **No**      | What got 1.42.0 (11) rejected                             |
+| Promotional text           | No          | Sits above the description but is not the description     |
+| Keywords                   | No          | Also where competitor brand names are banned, same 2.3.7  |
+| What's New                 | No          | Safer to treat it as promo copy than as description       |
+| **Description**            | **Yes**     | Allowed, and where Apple says to put it; our cut has none |
 
 What to reply to Apple, and the order to change the fields in, is in
 [app-review-reply.md](app-review-reply.md#round-2--guideline-237-metadata-reply-this) — round 2.
@@ -255,8 +320,12 @@ The Play feature graphic is the social preview card at 1024×500, without its pr
       frame 4, as on the home page.
 - [ ] The app icon is still the mark on a cream tile, beside navy and gold frames
       ([ui-redesign-plan.md](ui-redesign-plan.md) leaves it "a decision of its own").
-- [ ] The listing text above predates positioning.md too: "Social Connections", "Search by values, not
-      photos" and the short description are the old pitch.
+- [x] The listing text above predates positioning.md too: "Social Connections", "Search by values, not
+      photos" and the short description are the old pitch. Rewritten on 2026-11-30, in English, French
+      and German.
+- [ ] Paste the new listing text: Play Console (title, short and full description, three languages),
+      App Store Connect (name, subtitle, promotional text, keywords and description; the name, the
+      subtitle and the description are reviewed with the next version).
 - [ ] French and German frames: the copy is English only, and both stores take a set per language.
 
 **Frames 1 and 2 are one picture** (Martin's choice, 2026-11-29), cut down the middle: the phone, with
@@ -390,28 +459,42 @@ room for a matching `compass-android` if Play reporting is ever unified.
 
 | Field                | Limit | Value                                                                 |
 | -------------------- | ----- | --------------------------------------------------------------------- |
-| **Name**             | 30    | `Compass: Social Connections` (27) — matches the Title above          |
-| **Subtitle**         | 30    | `Search by values, not photos` (28)                                   |
+| **Name**             | 30    | `Compass: Partner & Friends` (26), the Title above                    |
+| **Subtitle**         | 30    | `Long written profiles, no feed` (30)                                 |
 | **Promotional text** | 170   | See below — editable without a new build, so use it for what changes. |
-| **Description**      | 4000  | The full description above, minus any other-platform mention.         |
+| **Description**      | 4000  | The full description above, minus its one paragraph about money.      |
 | **Keywords**         | 100   | See below — comma-separated, **no spaces after commas** (they count). |
 
-**Promotional text** (149 chars) — sits above the description and can be updated between releases, so
-it is the only place a time-sensitive claim belongs. It is _not_ the description, so guideline 2.3.7
-applies to it: no price, and "free" counts as a price (see "No price outside the description" above).
-The earlier draft ended "no ads … Free forever, and open source" and has been cut back to the
-mechanism:
+**Subtitle.** Difference 1 and the hero's first fact, in the 30 characters the field has. It may not
+mention price, and it should not repeat the name: Apple indexes the two together.
+
+**Promotional text** (168 chars). It sits above the description and can be changed without a new
+build. It is _not_ the description, so guideline 2.3.7 applies to it: no price, and "free" counts as a
+price (see "No price outside the description" above). It is the pitch sentence, whole:
 
 ```
-New: search every profile by values, causes, politics and personality — no swiping, no hidden ranking, and every line of the source public on GitHub.
+Members write several hundred words about who they are and what has to match. You search them yourself, and a first message has to be a paragraph about what they wrote.
 ```
 
-**Keywords** (97 chars) — do not repeat words already in the name or subtitle; Apple indexes those
-separately. No competitor brand names (guideline 2.3.7).
+**Keywords** (100 chars). Comma-separated, no spaces. They do not repeat a word of the name or the
+subtitle, which Apple indexes on its own. No competitor's name and no price (guideline 2.3.7). "dating"
+is here because it is in no field a visitor reads.
 
 ```
-friendship,meetup,values,community,relationship,platonic,opensource,nonprofit,connect,intentional
+dating,relationship,friendship,values,vegan,altruism,serious,singles,love,match,meet,slow,opensource
 ```
+
+### The App Store fields in French and German
+
+For the French and German localisations of the App Store listing. The description of each is the Play
+`fullDescription` of the same language without its paragraph about money (see "Localised listings").
+
+| Field            | Limit | French                                                                                                                                                                | Chars | German                                                                                                                                                          | Chars |
+| ---------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Name             | 30    | `Compass : Partenaire & Amis`                                                                                                                                         | 27    | `Compass: Partner & Freunde`                                                                                                                                    | 26    |
+| Subtitle         | 30    | `De longs profils qu’on lit`                                                                                                                                          | 26    | `Lange Profile, kein Feed`                                                                                                                                      | 24    |
+| Promotional text | 170   | Les membres écrivent plusieurs centaines de mots sur qui ils sont et sur ce qui doit correspondre. C’est vous qui cherchez, et un premier message fait un paragraphe. | 165   | Mitglieder schreiben mehrere hundert Wörter darüber, wer sie sind und was passen muss. Sie suchen selbst, und eine erste Nachricht muss ein ganzer Absatz sein. | 159   |
+| Keywords         | 100   | `rencontre,relation,amitié,valeurs,végane,altruisme,sérieux,célibataire,amour,couple,opensource`                                                                      | 94    | `dating,beziehung,freundschaft,werte,vegan,altruismus,ernsthaft,singles,liebe,kennenlernen,opensource`                                                          | 100   |
 
 ---
 

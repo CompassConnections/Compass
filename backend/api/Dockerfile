@@ -14,8 +14,9 @@ RUN yarn install --frozen-lockfile --production && \
     yarn cache clean --force && \
     rm -rf /usr/local/share/.cache/yarn
 
-# Show installed packages
-RUN npm list || true
+# Show installed packages. Dev dependencies (the @types/*) are not installed with --production, so
+# leave them out, or npm reports each one as "missing".
+RUN npm list --omit=dev || true
 
 # Copy over typescript payload
 COPY dist ./

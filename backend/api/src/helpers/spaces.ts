@@ -254,13 +254,18 @@ export const addMemberAsModerator = async (
  * space as its title, the sentence of the notice as its body, and the space as what it opens. It
  * has no preference of its own, so it follows the member's global opt-out of pushes (`mobile`), as
  * the circle notifications do. A member with no device registered simply gets none.
+ *
+ * `to` leaves out one kind of device. It is for the script that sends this push again after a run
+ * where only the phones failed (`backend/scripts/2026-11-30-push-space-added-notice.ts`).
  */
-const pushSpaceAdded = async (
+export const pushSpaceAdded = async (
   pg: SupabaseDirectClient,
   userId: string,
   space: SpaceSlug,
   paths: ImpactPath[],
+  to: {web?: boolean; mobile?: boolean} = {},
 ) => {
+  const {web = true, mobile = true} = to
   const privateUser = await getPrivateUser(userId)
   if (!privateUser) return
   if (privateUser.notificationPreferences?.opt_out_all?.includes('mobile')) return
@@ -274,10 +279,12 @@ const pushSpaceAdded = async (
     collapseKey: `space-added-${space}`,
   }
   // Each on its own: a browser subscription that fails must not cost the phone its push.
-  try {
-    await sendWebNotifications(pg, userId, JSON.stringify(payload))
-  } catch (error) {
-    log.error(`Failed to send the ${space} space web push to ${userId}`, {error})
+  if (web) {
+    try {
+      await sendWebNotifications(pg, userId, JSON.stringify(payload))
+    } catch (error) {
+      log.error(`Failed to send the ${space} space web push to ${userId}`, {error})
+    }
   }
-  await sendMobileNotifications(pg, userId, payload)
+  if (mobile) await sendMobileNotifications(pg, userId, payload)
 }

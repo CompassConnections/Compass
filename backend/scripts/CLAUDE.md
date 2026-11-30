@@ -20,8 +20,10 @@ backend/scripts/
 
 ## The `runScript` pattern
 
-Every TS script lives inside `runScript`. It calls `initAdmin()`, loads secrets via dotenv from `.env`, and
-hands you a pg-promise client:
+Every TS script lives inside `runScript`. It loads secrets via dotenv from `.env`, then calls `initAdmin()`
+(in that order: against prod the path of the Firebase key comes from `.env`), and hands you a pg-promise
+client. A script that sends pushes calls `assertFirebaseAdmin()` before it changes anything: a push to a
+phone that fails is caught and logged, so a run with no Firebase app otherwise passes with no phone reached.
 
 ```ts
 import {runScript} from 'run-script'

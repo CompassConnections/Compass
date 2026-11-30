@@ -9,7 +9,8 @@
 //   ... EMAIL=1 APPLY=1 ...                                                                                        # with the email too
 //
 // Who: every member whose searchable profile text names effective altruism (in English, French,
-// German, Spanish, Italian or Portuguese), whose profile is not paused or banned, and who has no row
+// German, Spanish, Italian or Portuguese) or carries the abbreviation "EA" in capitals as a word of
+// its own, whose profile is not paused or banned, and who has no row
 // in `space_members` for the space yet. A member a moderator removed keeps their row, so they are not
 // put back. It is safe to run again: a member who was moved and then left has no row either, so a
 // second test leaves out anyone who already received the notice (its id is fixed per member).
@@ -25,9 +26,10 @@
 //     and EXCLUDE takes the usernames of those who should not be moved.
 //   - They are added with no paths. Their card in the space shows none until they pick their own
 //     from settings, and the notice is the one written for that case.
-//   - The bare abbreviation "EA" is too ambiguous to move anyone on. Those members are listed in the
-//     dry run, apart, and never moved: add the right ones from /admin/spaces, which tells them
-//     too (the notice, an email and a push).
+//   - The bare abbreviation "EA" moves a member too, on Martin's decision (2026-11-30). It is the
+//     more ambiguous of the two: it also stands for a game publisher, an early application, a
+//     job title. Those members are listed in the dry run apart, after the others and marked
+//     "EA only", so that they can be read one by one and the wrong ones passed to EXCLUDE.
 //
 // What each one gets: the membership with source `moved`, one notice in the app and one push to their
 // browsers and phones (none for a member who turned pushes off, or has no device registered). No
@@ -74,7 +76,8 @@ const excerpt = (text: string, pattern: RegExp) => {
 }
 
 runScript(async ({pg}) => {
-  // `mention` is what moves a member; `abbreviation` only lists them.
+  // Both move a member. They are asked for apart because the dry run prints them apart: the
+  // abbreviation alone is the one to read closely.
   const candidates = (pattern: string, caseSensitive: boolean, without?: string) =>
     pg.manyOrNone<Row>(
       `select p.user_id, u.name, u.username, p.search_text
@@ -100,14 +103,19 @@ runScript(async ({pg}) => {
     candidates(ABBREVIATION, true, MENTION),
   ])
 
+  // The second query leaves out anyone the first one found, so nobody is on the list twice. The
+  // members who spell it out come first, so a LIMIT batch starts with the surer ones.
+  const found = [
+    ...mentioning.map((m) => ({...m, abbreviationOnly: false})),
+    ...abbreviating.map((m) => ({...m, abbreviationOnly: true})),
+  ]
+
   // LIMIT applies after EXCLUDE, so a batch is always that many people who can be moved.
-  const [excluded, movable] = partition(mentioning, (m) =>
-    EXCLUDE.includes(m.username.toLowerCase()),
-  )
+  const [excluded, movable] = partition(found, (m) => EXCLUDE.includes(m.username.toLowerCase()))
   const members = LIMIT === undefined ? movable : movable.slice(0, LIMIT)
 
   const unknown = EXCLUDE.filter(
-    (username) => !mentioning.some((m) => m.username.toLowerCase() === username),
+    (username) => !found.some((m) => m.username.toLowerCase() === username),
   )
   if (unknown.length) {
     debug(`In EXCLUDE but not on the list (check the spelling): ${unknown.join(', ')}`)
@@ -118,18 +126,20 @@ runScript(async ({pg}) => {
     )
   }
 
-  debug(
-    `${abbreviating.length} members only write "EA": not moved, add the right ones from /admin/spaces (it sends the notice, an email and a push)`,
-  )
   const abbreviation = /(^|[^\p{L}\p{N}])EA([^\p{L}\p{N}]|$)/u
-  for (const m of abbreviating) {
-    debug(`  ${m.name} (@${m.username}): ${excerpt(m.search_text, abbreviation)}`)
-  }
+  const mention = new RegExp(MENTION, 'i')
+  const [byAbbreviation, byMention] = partition(members, (m) => m.abbreviationOnly)
 
   debug(`${members.length} members to move into the Impact space`)
-  const mention = new RegExp(MENTION, 'i')
-  for (const m of members) {
+  debug(`${byMention.length} name effective altruism:`)
+  for (const m of byMention) {
     debug(`  ${m.name} (@${m.username}): ${excerpt(m.search_text, mention)}`)
+  }
+  debug(
+    `${byAbbreviation.length} only write "EA" (read these closely, and pass the wrong ones to EXCLUDE):`,
+  )
+  for (const m of byAbbreviation) {
+    debug(`  [EA only] ${m.name} (@${m.username}): ${excerpt(m.search_text, abbreviation)}`)
   }
   debug(
     `Each gets: a notice in the app, ${PUSH ? 'a push' : 'no push'}, ${EMAIL ? 'an email' : 'no email'}`,
@@ -139,6 +149,9 @@ runScript(async ({pg}) => {
     debug('[dry run] nothing changed. Re-run with APPLY=1 to move them and send the notices.')
     return
   }
+
+  // Before the first member is moved: a push that fails is not sent again by a second run.
+  // if (PUSH) assertFirebaseAdmin()
 
   let moved = 0
   for (const member of members) {

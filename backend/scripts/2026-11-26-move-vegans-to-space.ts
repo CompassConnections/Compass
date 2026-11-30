@@ -40,7 +40,7 @@ import {addMemberAsModerator, dietHiddenFromMembers} from 'api/helpers/spaces'
 import {debug} from 'common/logger'
 import {partition} from 'lodash'
 
-import {runScript} from './run-script'
+import {assertFirebaseAdmin, runScript} from './run-script'
 
 const APPLY = process.env.APPLY === '1'
 const LIMIT = process.env.LIMIT ? Number(process.env.LIMIT) : undefined
@@ -103,6 +103,9 @@ runScript(async ({pg}) => {
     debug('[dry run] nothing changed. Re-run with APPLY=1 to move them and send the notices.')
     return
   }
+
+  // Before the first member is moved: a push that fails is not sent again by a second run.
+  if (PUSH) assertFirebaseAdmin()
 
   let moved = 0
   for (const member of members) {

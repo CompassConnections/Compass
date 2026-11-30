@@ -21,7 +21,7 @@ import ProfileHeroPhoto, {
 } from 'web/components/profile/profile-hero-photo'
 import {ProfilePhotos} from 'web/components/profile/profile-photos'
 import {ProfileConnectionGoals} from 'web/components/profile-about'
-import {SpaceLabels} from 'web/components/spaces/space-labels'
+import {SpaceLabels, VerifiedBadge} from 'web/components/spaces/space-labels'
 import {DonorBadge} from 'web/components/widgets/donor-badge'
 import {linkClass} from 'web/components/widgets/site-link'
 import {AdminBadge} from 'web/components/widgets/user-link'
@@ -217,9 +217,10 @@ export default function ProfileHero(props: {
         </div>
       )}
 
-      {/* The spaces this member is in, as the reader may see them, with the Verified badge beside
-          the one it belongs to (docs/spaces.md §3, §5.2). */}
-      <SpaceLabels spaces={profile.spaces} linked />
+      {/* The spaces this member is in, as the reader may see them (docs/spaces.md §3, §5.2). The
+          Verified badge is not here but beside the name (2026-11-30): it says something about the
+          person, and only the Impact space verifies, so there is never more than one. */}
+      <SpaceLabels spaces={profile.spaces} linked hideVerified />
 
       {/* Unboxed: the rail already established that an outline means "you can click this" (see the
               `Chip` docstring in profile-about), and nothing here is clickable. The border was also
@@ -410,6 +411,7 @@ export default function ProfileHero(props: {
               ) : (
                 name
               )}
+              {profile.spaces?.some((space) => space.verified) && <VerifiedBadge />}
               {isAdminUserId(user.id) && <AdminBadge className="px-2 py-1 text-caption" />}
               {donorAmountCents > 0 && (
                 <DonorBadge amountCents={donorAmountCents} className="px-2 py-1 text-caption" />

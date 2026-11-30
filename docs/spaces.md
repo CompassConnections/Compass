@@ -71,7 +71,8 @@ with the guideline above in mind.
   friendship or collaboration either, not only for dating.
 - Leaving a space is always possible, from settings, with immediate effect.
 - **A member's spaces are shown on their profile and card,** as a label per space ("Vegan space",
-  "Impact space", with the Verified badge beside it where it applies). Members of the same space always
+  "Impact space"). The Verified badge, where it applies, sits right of the name in the profile's hero
+  and beside the name on a card inside the space. Members of the same space always
   see it. For everyone else it is a profile field like the others, with its own audience in the
   visibility settings ([`profile-visibility.md`](profile-visibility.md)), `member` by default. A member
   who came from a landing page sees only their own spaces named this way, never a list of all spaces.

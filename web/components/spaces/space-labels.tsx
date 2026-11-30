@@ -57,8 +57,11 @@ export function SpaceLabels(props: {
   spaces: ProfileSpace[] | undefined
   className?: string
   linked?: boolean
+  /** Leave the Verified badge out, for a caller that shows it elsewhere (the profile hero, beside
+   * the name). */
+  hideVerified?: boolean
 }) {
-  const {spaces, className, linked} = props
+  const {spaces, className, linked, hideVerified} = props
   const t = useT()
   if (!spaces?.length) return null
   return (
@@ -83,7 +86,7 @@ export function SpaceLabels(props: {
               {spaceName(space.space, t)}
             </span>
           )}
-          {space.verified && <VerifiedBadge />}
+          {space.verified && !hideVerified && <VerifiedBadge />}
         </span>
       ))}
     </span>

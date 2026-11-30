@@ -39,18 +39,22 @@ export function DonorBadge(props: {
     >
       <span
         className={cn(
-          'bg-accent-soft text-fg ring-focus inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-caption font-semibold uppercase leading-none tracking-wide ring-1',
+          // No ring: an edge in the focus colour read as "selected" (navy in light, gold in dark),
+          // and was the darkest line on the card. The tint alone marks the chip. Sentence case and
+          // no tracking, like every label (docs/ui-guidelines.md §2), and no tabular figures: a
+          // lone amount has no column to line up with, and they made it look monospace.
+          'bg-accent-soft text-fg inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-caption font-medium leading-none',
           className,
         )}
         data-testid="donor-badge"
       >
         <HeartIcon className="text-accent-fg size-icon-xs" aria-hidden="true" />
         {compact ? (
-          <span className="tabular-nums">{amount}</span>
+          <span>{amount}</span>
         ) : (
           <>
             {t('badge.donor', 'Supporter')}
-            <span className="font-normal normal-case tabular-nums tracking-normal">· {amount}</span>
+            <span className="font-normal">{amount}</span>
           </>
         )}
       </span>

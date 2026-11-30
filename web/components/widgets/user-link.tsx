@@ -129,7 +129,7 @@ export function AdminBadge(props: {className?: string}) {
     >
       <span
         className={cn(
-          'bg-primary inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-caption font-semibold uppercase leading-none tracking-wide text-fg-on-primary',
+          'bg-primary inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-caption font-semibold leading-none text-fg-on-primary',
           props.className,
         )}
         data-testid="admin-badge"

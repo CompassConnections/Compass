@@ -96,6 +96,38 @@ positioned to catch — `yarn bump` when the version being left behind has no `C
 was never released, and bumping past it strands it), `yarn bump:build` when the current version is
 already tagged (its TestFlight train may be closed).
 
+### Which number to raise
+
+The product version is not an API contract. Nobody codes against it; members read it in What's New, the
+stores and `/news`. So semver's "breaking change" rule does not carry over, and the question is how big
+the change looks from a member's side:
+
+- **Major (`2.0.0`)** — a member opening the app would feel it is a different Compass: a new core
+  concept, a new way through the app, or a change in what Compass is for. The test is whether the
+  release deserves a "Compass 2" announcement. Also major: a release that makes installed apps stop
+  working until members update (see below).
+- **Minor (`1.50.0`)** — every ordinary release, with features, redesigns of single pages, fixes.
+  The default of `yarn bump`, and nearly every release.
+- **Patch (`1.49.1`)** — a fix shipped alone between releases, such as the one-platform hotfix in
+  [When drift is fine](#when-drift-is-fine).
+
+A major is spent once and cannot be taken back, since the version can never go down. Keep it for a
+release worth announcing as such; a high minor (`1.99.0`, `1.120.0`) is no reason to move on.
+
+**Forced updates.** The Android and iOS shells bundle the web export, so an installed old app keeps
+calling the live API. An API change that breaks old builds turns every installed app into a broken one
+until its member updates. Avoid it: keep the API backward compatible so old builds keep working, and
+the product major stays a signal about the product, not about compatibility.
+
+**Opening a major.** The next version is opened at the end of the previous release (step 4 of
+[the cycle](#the-cycle)), so the decision usually comes later, when the release turns out to be big.
+Then run `yarn bump 2.0.0` before writing the entry. It warns that the open minor has no
+`CHANGELOG.md` entry; that is expected here, since that minor is being skipped, not stranded. No dev
+build is lost: TestFlight builds on the skipped minor just stay in a train that never ships.
+
+The API keeps its own number (`backend/api/package.json`, reported by `/health`) and does not follow
+the product version. Raise its major only for a change that breaks existing clients.
+
 ### Between releases: dev builds
 
 Apple groups TestFlight builds into pre-release _trains_ keyed on `CFBundleShortVersionString`

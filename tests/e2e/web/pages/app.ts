@@ -57,7 +57,7 @@ export class App {
     await this.home.clickSettingsLink()
     await this.settings.clickDeleteAccountButton()
     await this.settings.fillDeleteAccountSurvey('Delete me')
-    await this.settings.clickDeleteAccountButton()
+    await this.settings.clickConfirmDeleteAccountButton()
     await this.home.verifyHomePageLinks()
   }
 

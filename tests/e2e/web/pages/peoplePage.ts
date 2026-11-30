@@ -1,4 +1,5 @@
 import {expect, Locator, Page} from '@playwright/test'
+import {escapeRegExp} from 'lodash'
 import {
   CannabisTuple,
   ConnectionTypeTuple,
@@ -554,26 +555,27 @@ export class PeoplePage {
 
   async messageProfile(displayName: string, message: string) {
     await expect(this.profileGrid).toBeVisible()
-    const profiles = await this.profileResults.all()
-
-    for (let i = 0; i < profiles.length; i++) {
-      const profileName = await profiles[i].getByTestId('people-profile-name').textContent()
-      if (profileName?.toLowerCase() === displayName.toLowerCase()) {
-        const card = profiles[i]
-        // Card actions are revealed on hover (opacity-0 until lg:group-hover), so hover the card
-        // before reaching for the button rather than relying on the click's implicit hover.
-        await card.hover()
-        await card.getByTestId('message-profile-button').click()
-        await expect(this.messageInput).toBeVisible()
-        await this.messageInput.fill(message)
-        // The modal composer passes `hideSubmitButton` and renders its own send control in a pinned
-        // footer, so this is `send-message-submit` — not the `conversation-message-submit` used by
-        // the in-conversation composer on the messages page.
-        await this.messageSubmit.click()
-        return
-      }
-    }
-    throw new Error(`No profile card found for ${displayName}`)
+    // Find the card by its name rather than walking a snapshot of the results: the search applies a
+    // moment after it is typed, and a card read from the unfiltered list is gone by the time its
+    // name is asked for, which left `textContent()` waiting until the test timed out.
+    const card = this.profileResults
+      .filter({
+        has: this.page
+          .getByTestId('people-profile-name')
+          .getByText(new RegExp(`^${escapeRegExp(displayName)}$`, 'i')),
+      })
+      .first()
+    await expect(card, `No profile card found for ${displayName}`).toBeVisible()
+    // Card actions are revealed on hover (opacity-0 until lg:group-hover), so hover the card
+    // before reaching for the button rather than relying on the click's implicit hover.
+    await card.hover()
+    await card.getByTestId('message-profile-button').click()
+    await expect(this.messageInput).toBeVisible()
+    await this.messageInput.fill(message)
+    // The modal composer passes `hideSubmitButton` and renders its own send control in a pinned
+    // footer, so this is `send-message-submit` — not the `conversation-message-submit` used by
+    // the in-conversation composer on the messages page.
+    await this.messageSubmit.click()
   }
 
   async verifySavedPerson(displayName: string | null | undefined) {

@@ -62,7 +62,7 @@ export class ProfilePage {
   constructor(public readonly page: Page) {
     this.startAnsweringButton = page.getByRole('button', {name: 'Start answering'})
     this.doThisLaterLink = page.getByRole('button', {name: 'Do this later'})
-    this.closeButton = page.getByRole('button', {name: 'Close'})
+    this.closeButton = page.getByRole('button', {name: 'Close', exact: true})
     this.shareButton = page.getByRole('button', {name: 'Share'})
     this.editProfileButton = page.getByTestId('profile-edit')
     this.profileOptionsDropdown = page.getByTestId('profile-options')

@@ -175,7 +175,9 @@ export class SignUpPage {
     this.socialPlatformSelectionField = page.getByRole('button', {name: 'Website'})
     this.socialPlatformSearchField = page.getByRole('textbox', {name: 'Search...'})
     this.addSocialPlatformField = page.getByRole('textbox', {name: 'URL'})
-    this.addSocialPlatformButton = page.locator('button').filter({hasText: 'Add'}).nth(3)
+    // By test id: it was the fourth button containing "Add" on the page, which broke whenever the form
+    // gained or lost another one.
+    this.addSocialPlatformButton = page.getByTestId('social-link-add')
     this.photoUploadButton = page.getByTestId('profile-upload-photo')
     this.saveButton = page.getByRole('button', {name: 'Save'})
   }

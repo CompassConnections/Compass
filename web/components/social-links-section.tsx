@@ -123,7 +123,12 @@ export function SocialLinksSection({profile, setProfile}: SocialLinksSectionProp
           data-protonpass-ignore="true"
           className="w-full"
         />
-        <Button color="secondary" onClick={addNewLink} disabled={!newLinkPlatform || !newLinkValue}>
+        <Button
+          color="secondary"
+          onClick={addNewLink}
+          disabled={!newLinkPlatform || !newLinkValue}
+          data-testid="social-link-add"
+        >
           <PlusIcon className="size-icon-lg" />
           <div className="sr-only">{t('common.add', 'Add')}</div>
         </Button>

@@ -16,18 +16,19 @@ export class HomePage {
     this.sidebar = page.getByTestId('sidebar')
     this.homePageLink = this.sidebar.locator('a[href="/home"]')
     this.profileLink = page.getByTestId('sidebar-username')
-    // The sign-up CTA reads "Join us" and may be the hero link or the sidebar button: the sidebar hides
-    // its copy while the page's own is on screen (see `use-signup-cta-visible`), so match whichever shows.
+    // The sign-up CTA reads "Write your profile" and may be the hero link or the sidebar button: the
+    // sidebar hides its copy while the page's own is on screen (see `use-signup-cta-visible`), so match
+    // whichever shows.
     this.signUpButton = page
-      .getByRole('link', {name: 'Join us'})
-      .or(page.getByRole('button', {name: 'Join us'}))
+      .getByRole('link', {name: 'Write your profile'})
+      .or(page.getByRole('button', {name: 'Write your profile'}))
       .filter({visible: true})
       .first()
     this.localePicker = page.getByTestId('footer-locale-picker')
     this.signInLink = page.locator('a[href="/signin"]').first()
     this.userMenuButton = page.getByTestId('sidebar-user-menu')
     this.signOutLink = page.getByText('Sign out', {exact: true})
-    this.closeButton = page.getByRole('button', {name: 'Close'})
+    this.closeButton = page.getByRole('button', {name: 'Close', exact: true})
   }
 
   get sidebarAbout() {
@@ -224,6 +225,8 @@ export class HomePage {
     await this.page.keyboard.press('Escape')
     await expect(this.signUpButton).not.toBeVisible()
     await expect(this.signInLink).not.toBeVisible()
-    await expect(this.localePicker).not.toBeVisible()
+    // The footer's language picker shows for members too (`site-footer.tsx` filters only its
+    // members-only links by sign-in), so its presence says nothing about being signed in.
+    // await expect(this.localePicker).not.toBeVisible()
   }
 }

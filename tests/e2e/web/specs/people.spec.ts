@@ -40,7 +40,9 @@ test.describe('the people page', () => {
       const profile = await app.people.getProfileInfo()
       if (!profile) throw new Error('No profile found')
       const seeking = await getCardSeekingInfo(profile)
-      await expect(seeking).toContain('Collaboration')
+      // The line is a sentence ("Friendship and collaboration with people of any age"), so the
+      // type is capitalised only when it comes first.
+      await expect(seeking).toMatch(/collaboration/i)
     })
 
     /**

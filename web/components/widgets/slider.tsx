@@ -229,7 +229,9 @@ const Track = (props: {className: string; children?: ReactNode}) => {
 
 const Thumb = (props: {className: string; label?: string}) => (
   <RxSlider.Thumb
-    aria-label={props.label}
+    // Spread only when set: Radix spreads its props after its own default label ("Minimum" /
+    // "Maximum" on a range), so an explicit `aria-label={undefined}` left every thumb unnamed.
+    {...(props.label ? {'aria-label': props.label} : {})}
     className={cn(
       'block size-icon cursor-grab active:cursor-grabbing rounded-full group-data-pointer/slider:ring-0! group-data-pointer/slider:ring-offset-0! outline-solid outline-4 outline-transparent transition-[color,background-color,border-color,box-shadow]',
       props.className,

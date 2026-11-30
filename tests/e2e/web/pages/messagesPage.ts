@@ -68,9 +68,7 @@ export class MessagesPage {
     await this.messageInput.fill(message)
     await expect(this.messageSubmit).toBeVisible()
     await this.messageSubmit.click()
-    const verified = await this.verifyMessage(message)
-    if (!verified)
-      throw new Error(`Message "${message}" was not found in conversation after sending`)
+    await this.verifyMessage(message)
   }
 
   async findMessageConversation(displayName: string) {
@@ -90,19 +88,20 @@ export class MessagesPage {
     }
   }
 
+  /**
+   * Waits for the message to show in the open conversation, and fails the test if it never does.
+   * Sending is a round trip to the API (moderation, notifications), so the bubble can take a few
+   * seconds to appear; a single check after a fixed sleep missed it.
+   */
   async verifyMessage(messageContent: string) {
     await expect(this.conversation).toBeVisible()
-    await sleep(1000)
-    const messageCount = (await this.conversationMessage.count()) > 0
-    if (messageCount) {
-      const messages = await this.conversationMessage.all()
-      for (let i = 0; i < messages.length; i++) {
-        const message = await messages[i].textContent()
-        if (message?.toLowerCase() === messageContent.toLowerCase()) return true
-      }
-      return false
-    } else {
-      throw new Error('There are no messages in this conversation')
-    }
+    await expect
+      .poll(
+        async () =>
+          (await this.conversationMessage.allTextContents()).map((text) => text.toLowerCase()),
+        {message: `Message "${messageContent}" never appeared in the conversation`},
+      )
+      .toContain(messageContent.toLowerCase())
+    return true
   }
 }

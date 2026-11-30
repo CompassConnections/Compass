@@ -17,6 +17,7 @@ export class SettingsPage {
   private readonly changeEmailButton: Locator
   private readonly sendPasswordResetButton: Locator
   private readonly deleteAccountButton: Locator
+  private readonly confirmDeleteAccountButton: Locator
   private readonly closeButton: Locator
   private readonly cancelButton: Locator
   private readonly deleteSurveyModal: Locator
@@ -40,8 +41,16 @@ export class SettingsPage {
     this.verifiedEmailLink = page.getByRole('button', {name: 'I verified my email'}) // Need method for this
     this.changeEmailButton = page.getByRole('button', {name: 'Change email address'})
     this.sendPasswordResetButton = page.getByRole('button', {name: 'Send password reset email'})
-    this.deleteAccountButton = page.getByRole('button', {name: 'Delete account'})
-    this.closeButton = page.getByRole('button', {name: 'Close'})
+    // The open button and the modal's confirm button share the label "Delete account", and the open
+    // button stays in the accessibility tree while the modal is up. Scope each to its container so
+    // neither resolves to both in strict mode.
+    this.deleteAccountButton = page
+      .locator('#settings-account')
+      .getByRole('button', {name: 'Delete account'})
+    this.confirmDeleteAccountButton = page
+      .getByRole('dialog')
+      .getByRole('button', {name: 'Delete account'})
+    this.closeButton = page.getByRole('button', {name: 'Close', exact: true})
     this.cancelButton = page.getByRole('button', {name: 'Cancel'})
     this.deleteSurveyModal = page.getByTestId('delete-survey-modal')
     this.deleteSurveyReasons = page.getByTestId('delete-account-survey-reasons')
@@ -175,6 +184,11 @@ export class SettingsPage {
   async clickDeleteAccountButton() {
     await expect(this.deleteAccountButton).toBeVisible()
     await this.deleteAccountButton.click()
+  }
+
+  async clickConfirmDeleteAccountButton() {
+    await expect(this.confirmDeleteAccountButton).toBeEnabled()
+    await this.confirmDeleteAccountButton.click()
   }
 
   async clickCloseButton() {

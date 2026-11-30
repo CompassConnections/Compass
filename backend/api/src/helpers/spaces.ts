@@ -171,8 +171,8 @@ export const dietHiddenFromMembers = (profile: {
 
 /**
  * How a member placed in a space is told, beside the notice in the app, which is always written.
- * The admin page keeps the default: one email and no push. A move script that places many members at
- * once can choose the quieter pair, a push and no email.
+ * The default is one email and no push. The admin page sends both, one member at a time. A move script
+ * that places many members at once chooses the quieter pair, a push and no email.
  */
 export type SpaceAddedChannels = {email?: boolean; push?: boolean}
 

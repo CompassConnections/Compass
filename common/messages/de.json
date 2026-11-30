@@ -2875,7 +2875,7 @@
   "admin.spaces.form.note": "Das Mitglied erhält eine Benachrichtigung und eine E-Mail und kann mit einem Tippen austreten. Ein Mitglied, das schon im Space ist, wird nicht noch einmal benachrichtigt.",
   "admin.spaces.form.note_help": "Worauf die Verifizierung beruht. Nur Admins sehen sie.",
   "admin.spaces.form.note_label": "Private Notiz (optional)",
-  "admin.spaces.form.notify": "Benachrichtigung und E-Mail senden",
+  "admin.spaces.form.notify": "Benachrichtigung, E-Mail und Push senden",
   "admin.spaces.form.paths": "Wege",
   "admin.spaces.form.paths_help": "Werden auf der Karte angezeigt, als hätte die Person sie selbst gewählt. Die Benachrichtigung nennt sie, und die Person kann sie ändern.",
   "admin.spaces.form.save": "Speichern",

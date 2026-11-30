@@ -27,9 +27,9 @@ describe('stats-badge', () => {
 
     expect(badge).toEqual({
       schemaVersion: 1,
-      label: '',
-      message: '1100+ members',
-      color: 'blue',
+      label: 'members',
+      message: '1100+',
+      color: 'C9B185',
       cacheSeconds: 3600,
     })
     expect(await statsBadge({badge: 'members'}, undefined, {} as any)).toEqual(badge)
@@ -42,9 +42,9 @@ describe('stats-badge', () => {
 
     expect(badge).toEqual({
       schemaVersion: 1,
-      label: '',
-      message: '110+ joining every month',
-      color: 'brightgreen',
+      label: 'joining every month',
+      message: '110+',
+      color: '001026',
       cacheSeconds: 3600,
     })
   })

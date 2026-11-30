@@ -82,32 +82,32 @@ describe('membershipBadges', () => {
 
   it('rounds the members down to the hundred and the arrivals down to the ten', () => {
     expect(badges(1179, 356)).toEqual({
-      members: '1100+ members',
-      joining: '110+ joining every month',
+      members: {label: 'members', count: '1100+'},
+      joining: {label: 'joining every month', count: '110+'},
     })
     expect(badges(1199, 359)).toEqual({
-      members: '1100+ members',
-      joining: '110+ joining every month',
+      members: {label: 'members', count: '1100+'},
+      joining: {label: 'joining every month', count: '110+'},
     })
     expect(badges(1200, 360)).toEqual({
-      members: '1200+ members',
-      joining: '120+ joining every month',
+      members: {label: 'members', count: '1200+'},
+      joining: {label: 'joining every month', count: '120+'},
     })
   })
 
   it('never rounds up, so the "+" stays true', () => {
     expect(badges(1099, 299)).toEqual({
-      members: '1000+ members',
-      joining: '90+ joining every month',
+      members: {label: 'members', count: '1000+'},
+      joining: {label: 'joining every month', count: '90+'},
     })
   })
 
   it('gives the exact arrivals under ten a month, not "0+"', () => {
-    expect(badges(1179, 29).joining).toBe('9 joining every month')
-    expect(badges(1179, 0).joining).toBe('0 joining every month')
+    expect(badges(1179, 29).joining.count).toBe('9')
+    expect(badges(1179, 0).joining.count).toBe('0')
   })
 
   it('gives the exact count under a hundred members', () => {
-    expect(badges(42, 30).members).toBe('42 members')
+    expect(badges(42, 30).members.count).toBe('42')
   })
 })

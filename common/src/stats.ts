@@ -245,9 +245,12 @@ export function monthlyJoiners(memberGrowth: Stats['memberGrowth'], now: Date): 
 export const MEMBERSHIP_BADGES = ['members', 'joining'] as const
 export type MembershipBadge = (typeof MEMBERSHIP_BADGES)[number]
 
+/** A badge's two halves: the words on the left and the figure on the right. */
+export type MembershipBadgeText = {label: string; count: string}
+
 /**
  * The membership as the README's two badges, for a place that cannot do the arithmetic itself:
- * "1100+ members" and "110+ joining every month" (`stats-badge` endpoint).
+ * "members | 1100+" and "joining every month | 110+" (`stats-badge` endpoint).
  *
  * Both figures are rounded down, the members to the hundred and the monthly arrivals to the ten, so
  * the "+" is always true. A figure too small to round is not printed as "0+": it is given exact
@@ -258,28 +261,34 @@ export type MembershipBadge = (typeof MEMBERSHIP_BADGES)[number]
 export function membershipBadges(
   stats: Pick<Stats, 'profiles' | 'memberGrowth'>,
   now: Date,
-): Record<MembershipBadge, string> {
+): Record<MembershipBadge, MembershipBadgeText> {
   const members = floor(stats.profiles, -2)
   const perMonth = monthlyJoiners(stats.memberGrowth, now)
   const joining = floor(perMonth, -1)
   return {
-    members: members > 0 ? `${members}+ members` : `${stats.profiles} members`,
-    joining:
-      joining > 0
-        ? `${joining}+ joining every month`
-        : `${Math.floor(perMonth)} joining every month`,
+    members: {
+      label: 'members',
+      count: members > 0 ? `${members}+` : `${stats.profiles}`,
+    },
+    joining: {
+      label: 'joining every month',
+      count: joining > 0 ? `${joining}+` : `${Math.floor(perMonth)}`,
+    },
   }
 }
 
 /**
  * What shields.io reads to draw a badge from our own data (its "endpoint" badge,
- * https://shields.io/badges/endpoint-badge). An empty `label` gives a badge with no left half.
+ * https://shields.io/badges/endpoint-badge). The `label` is the left half, drawn in `labelColor` (grey
+ * when left out), and the `message` the right half, drawn in `color`. An empty `label` gives a badge
+ * with no left half.
  */
 export type ShieldsBadge = {
   schemaVersion: 1
   label: string
   message: string
   color?: string
+  labelColor?: string
   /** How long shields.io may keep the badge before asking again, in seconds. */
   cacheSeconds?: number
 }

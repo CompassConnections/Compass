@@ -16,6 +16,7 @@ import {updateProfileEndpoint} from 'api/update-profile'
 import {ENV_CONFIG} from 'common/envs/constants'
 import {SPACE_EXIT_CHOICE_CODE, SPACE_ONLY_CODE} from 'common/spaces'
 import * as emails from 'email/functions/helpers'
+import * as mobile from 'shared/mobile'
 import {getLocalDensity} from 'shared/outreach/local-density'
 
 import {asAnon, getTestDb, resetDb, seedUser} from './helpers/db'
@@ -504,6 +505,8 @@ describe('the moderator tools', () => {
     expect(row).toMatchObject({space: 'impact', source: 'moved', paths: ['giving']})
     expect((await profileRow(OUTSIDER)).discoverable_outside_spaces).toBe(true)
     expect(emails.sendSpaceAddedEmail).toHaveBeenCalledTimes(1)
+    expect(mobile.sendWebNotifications).toHaveBeenCalledTimes(1)
+    expect(mobile.sendMobileNotifications).toHaveBeenCalledTimes(1)
     const notices = await getTestDb().one(
       `select count(*)::int as n from user_notifications where user_id = $1`,
       [OUTSIDER],
@@ -513,6 +516,7 @@ describe('the moderator tools', () => {
     // A correction of the paths is not news.
     await call(setSpaceMemberAdmin, {...add, paths: ['giving', 'work']}, adminId)
     expect(emails.sendSpaceAddedEmail).toHaveBeenCalledTimes(1)
+    expect(mobile.sendMobileNotifications).toHaveBeenCalledTimes(1)
   })
 
   it('verify without a request, adding the member if needed', async () => {

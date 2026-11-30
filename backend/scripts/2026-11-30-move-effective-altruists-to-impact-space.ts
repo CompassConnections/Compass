@@ -26,7 +26,8 @@
 //   - They are added with no paths. Their card in the space shows none until they pick their own
 //     from settings, and the notice is the one written for that case.
 //   - The bare abbreviation "EA" is too ambiguous to move anyone on. Those members are listed in the
-//     dry run, apart, and never moved: add the right ones from /admin/spaces.
+//     dry run, apart, and never moved: add the right ones from /admin/spaces, which tells them
+//     too (the notice, an email and a push).
 //
 // What each one gets: the membership with source `moved`, one notice in the app and one push to their
 // browsers and phones (none for a member who turned pushes off, or has no device registered). No
@@ -118,7 +119,7 @@ runScript(async ({pg}) => {
   }
 
   debug(
-    `${abbreviating.length} members only write "EA": not moved, add the right ones from /admin/spaces`,
+    `${abbreviating.length} members only write "EA": not moved, add the right ones from /admin/spaces (it sends the notice, an email and a push)`,
   )
   const abbreviation = /(^|[^\p{L}\p{N}])EA([^\p{L}\p{N}]|$)/u
   for (const m of abbreviating) {

@@ -17,8 +17,8 @@ import {
  * The moderator's tool for memberships (docs/spaces.md §5.2 and §10): add a member to a space by
  * hand, verify them without a request, or remove them.
  *
- * - Adding gives membership and no badge, tells the member (notice and email) and never changes who
- *   can find them.
+ * - Adding gives membership and no badge, tells the member (notice, email and push) and never changes
+ *   who can find them.
  * - Verifying is the separate tick: the paths the moderator confirms become the verified paths. If
  *   the member is not in the space yet, verifying adds them first.
  * - Removing is what an upheld report does: the member leaves the space, cannot join again for three
@@ -96,7 +96,14 @@ export const setSpaceMemberAdmin: APIHandler<'set-space-member-admin'> = async (
     throw APIErrors.badRequest('Tick at least one path')
   }
 
-  await addMemberAsModerator(pg, {userId, space, paths, notify})
+  // One member at a time, so they get every channel: the email and the push the move scripts send.
+  await addMemberAsModerator(pg, {
+    userId,
+    space,
+    paths,
+    notify,
+    channels: {email: true, push: true},
+  })
 
   if (verifiedPaths !== undefined) {
     await pg.none(

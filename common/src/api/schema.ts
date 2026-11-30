@@ -715,7 +715,7 @@ export const API = (_apiTypeCheck = {
         // empty array removes the verification; leaving it out changes nothing.
         verifiedPaths: z.array(z.enum(IMPACT_PATHS)).optional(),
         note: z.string().max(1000).optional(),
-        // Off for a correction that should not send the notice and email again.
+        // Off for a correction that should not send the notice, email and push again.
         notify: zBoolean.optional().default(true),
       })
       .strict(),

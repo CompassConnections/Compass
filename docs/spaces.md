@@ -654,7 +654,8 @@ hand, per space.
 - **The two move scripts tell members more quietly** (2026-11-30): the notice in the app and a push to
   their browsers and phones, no email. Many members are placed at once, and a push respects the
   member's own choice to turn pushes off. `EMAIL=1` adds the email back. Adding by hand from the admin
-  page still sends the notice and the email.
+  page sends the notice, the email and the push, so the members the effective-altruism script lists
+  apart (only "EA") and Martin adds one by one are told at least as well as the ones it moves.
 - **Members whose profile mentions effective altruism are moved by a script too**
   (`backend/scripts/2026-11-30-move-effective-altruists-to-impact-space.ts`), on Martin's decision,
   as the people most likely to be on a path of §5.1. A mention is not a path: the script reads only

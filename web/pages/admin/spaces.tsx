@@ -585,7 +585,7 @@ function MemberForm(props: {
 
         <Checkbox
           className="px-0"
-          label={t('admin.spaces.form.notify', 'Send the notice and email')}
+          label={t('admin.spaces.form.notify', 'Send the notice, email and push')}
           checked={draft.notify}
           toggle={(notify) => set({notify})}
         />

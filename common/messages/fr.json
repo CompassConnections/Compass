@@ -2874,7 +2874,7 @@
   "admin.spaces.form.note": "Le membre reçoit une notification et un e-mail, et peut partir en un geste. Un membre déjà dans l’espace n’est pas prévenu une seconde fois.",
   "admin.spaces.form.note_help": "Ce sur quoi repose la vérification. Seuls les admins la voient.",
   "admin.spaces.form.note_label": "Note privée (facultatif)",
-  "admin.spaces.form.notify": "Envoyer la notification et l’e-mail",
+  "admin.spaces.form.notify": "Envoyer la notification, l’e-mail et le push",
   "admin.spaces.form.paths": "Voies",
   "admin.spaces.form.paths_help": "Affichées sur sa carte comme si la personne les avait choisies. La notification les nomme, et elle peut les modifier.",
   "admin.spaces.form.save": "Enregistrer",

@@ -2,6 +2,7 @@ import {createSomeNotifications} from 'shared/create-notification'
 
 import {seedCommunity} from './seed-community'
 import {seedShowcaseContent} from './seed-content'
+import {seedMoney} from './seed-money'
 import {seedShowcaseUsers} from './seed-showcase'
 import {
   seedUser,
@@ -61,6 +62,10 @@ async function seedNotifications() {
   // to clear the floors below which they are hidden, the two spaces with members in each, and the
   // members who consent to a spotlight. After the content, which it leaves alone.
   await seedCommunity()
+
+  // Made-up gifts from guests and personas, for the money pages and /admin/donations. The expenses
+  // come with the migration that creates their table.
+  await seedMoney()
 
   // Used in some tests that require interaction with a permanent user. It signs in through the Auth
   // emulator, so without one there is nothing to create: against the remote dev database this would

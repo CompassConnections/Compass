@@ -15,4 +15,6 @@ export DATABASE_URL=$(echo "$STATUS_JSON" | jq -r '.DB_URL')
 
 cd tests/e2e/utils
 
-npx tsx seed-test-data.ts
+# The entry file, from tests/e2e/utils: the full seed by default. `seed-money-only.ts` seeds only the
+# made-up gifts of the money pages (docs/money-pages.md).
+npx tsx "${1:-seed-test-data.ts}"

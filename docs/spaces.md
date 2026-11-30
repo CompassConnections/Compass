@@ -654,14 +654,22 @@ hand, per space.
 - **The two move scripts tell members more quietly** (2026-11-30): the notice in the app and a push to
   their browsers and phones, no email. Many members are placed at once, and a push respects the
   member's own choice to turn pushes off. `EMAIL=1` adds the email back. Adding by hand from the admin
-  page sends the notice, the email and the push, so the members the effective-altruism script lists
-  apart (only "EA") and Martin adds one by one are told at least as well as the ones it moves.
+  page sends the notice, the email and the push, so the members Martin adds one by one are told at
+  least as well as the ones a script moves.
+- **The first run of the vegan script reached no phone** (2026-11-30): the members were moved and hold
+  their notice, but the script runner had no Firebase app against prod, so every push to a phone
+  failed (browser pushes do not go through Firebase and were sent). The runner is fixed, both move
+  scripts now stop before moving anyone when Firebase is not ready, and
+  `backend/scripts/2026-11-30-push-space-added-notice.ts` sends the push again to the members who
+  hold the notice: phones only by default, and not safe to run twice, since nothing records a push.
 - **Members whose profile mentions effective altruism are moved by a script too**
   (`backend/scripts/2026-11-30-move-effective-altruists-to-impact-space.ts`), on Martin's decision,
   as the people most likely to be on a path of §5.1. A mention is not a path: the script reads only
   what the member shows to other members, its dry run prints the words around each mention so that
   Martin can leave out who should not be moved, and it adds them with no paths, which they pick
-  themselves afterwards. Members who only write "EA" are listed and not moved.
+  themselves afterwards. Members who only write "EA" (in capitals, as a word of its own) are moved
+  too, on Martin's decision (2026-11-30, reversing the first version, which only listed them): the
+  dry run prints them apart, marked "EA only", as the abbreviation has other meanings.
 
 **The tool for it: adding a member to a space by hand.** An admin page, also reachable from a member's
 profile, lets a moderator add any member to any space:

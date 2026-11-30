@@ -42,6 +42,8 @@ export type HomeContent = {
     /** One caption per step: search, read, write, get a reply. */
     captions: [string, string, string, string]
     closing: string
+    /** Under the stage until the closing line takes its place: the story follows the scroll. */
+    scrollHint: string
     /** Says the people in it are made up. */
     disclaimer: string
     variant: 'main' | SpaceSlug
@@ -88,6 +90,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
       t('home.steps.reply.v2', 'Whether it would work comes first.'),
     ] as [string, string, string, string],
     closing: t('home.steps.closing', 'Most couples get to this months later.'),
+    scrollHint: t('home.steps.scroll_hint', 'Keep scrolling at your pace'),
     disclaimer: t(
       'home.steps.disclaimer',
       'The people in this example are made up, and so are their portraits.',
@@ -154,6 +157,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
           shared.captions[3],
         ],
         closing: shared.closing,
+        scrollHint: shared.scrollHint,
         disclaimer: shared.disclaimer,
         variant: 'vegan',
       },
@@ -207,6 +211,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
           shared.captions[3],
         ],
         closing: shared.closing,
+        scrollHint: shared.scrollHint,
         disclaimer: shared.disclaimer,
         variant: 'impact',
       },
@@ -266,6 +271,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
       heading: shared.howHeading,
       captions: shared.captions,
       closing: shared.closing,
+      scrollHint: shared.scrollHint,
       disclaimer: shared.disclaimer,
       variant: 'main',
     },

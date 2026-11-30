@@ -1,4 +1,6 @@
 import {MIN_FIRST_MESSAGE_CHARS} from 'common/moderation/first-message'
+import {sum} from 'lodash'
+import {ChevronDownIcon} from 'lucide-react'
 import {type ReactNode, useEffect, useRef, useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {MessageBubble} from 'web/components/chat/message-bubble'
@@ -82,10 +84,15 @@ function useMotionWelcome() {
  */
 const FRAMES = {
   searchEmpty: 0,
-  searchTyped: 0.3,
+  // Almost at once: the stage has already been in view, empty, for the screen of scroll that brings
+  // it into place, and the first scroll after that has to change something. At 0.3 it changed
+  // nothing for 0.4 of a screen, and visitors took the stage for a video that had not started.
+  searchTyped: 0.04,
   searchResults: 0.6,
   profileOpen: 1,
   // Read to the end, down to the photos under the bio, every passage Sam answers marked on the way.
+  // Its place in the order only: where the reading ends on the scroll depends on how long her
+  // profile is at this width, and is measured (`storyLayout`).
   profileRead: 1.8,
   // The message box rises, and the profile behind it goes back up to the passage it answers.
   composerOpen: 2,
@@ -103,40 +110,37 @@ type Frame = keyof typeof FRAMES
 const FRAME_ORDER = Object.keys(FRAMES) as Frame[]
 const STEP_COUNT = 4
 /**
- * How much of the page's scroll each step takes, relative to the others. Equal: Nora's profile is
- * twice as tall as it was, and rather than give step 2 more of the page it scrolls faster, which
- * is the point of it (the length is the message). Raise the second weight to slow the reading down.
+ * How much of the page's scroll each step takes, in screen heights. The steps are not equal: each
+ * gets what its scene needs. Step 2 is not here, since it is not counted in screens: her profile
+ * moves under the stage at the pace of the page, a pixel for a pixel of scroll, so the step is as
+ * long as the profile is (`storyLayout`). Until 2026-11-30 the four steps were equal (1.4 screens
+ * each) and the profile, twice as tall as the room it had, went by about twice as fast as the page;
+ * Martin asked for the pace of a normal page instead, so the length is now felt as a length.
+ *
+ * To tune by hand: a larger number is more scroll for that step, so its scene plays more slowly.
+ * The search has the least to show (a word and a few cards), the message and the conversation are
+ * read as they come.
  */
-const STEP_WEIGHTS = [1, 1, 1, 1]
-const TOTAL_WEIGHT = STEP_WEIGHTS.reduce((a, b) => a + b, 0)
-/** The page height one unit of weight takes, in screen heights. */
-const SCREENS_PER_WEIGHT = 1.4
+const SEARCH_SCREENS = 1
+const WRITE_SCREENS = 1.4
+const REPLY_SCREENS = 1.4
 /** The last frame of each step: what its still picture shows. */
 const STEP_LAST_FRAME: Frame[] = ['searchResults', 'profileRead', 'composerTyping', 'closing']
 /**
  * Where a click on a step's caption scrolls to, in progress units: late in the step, once its scene
  * has played out (the cards all in, the profile well into its text, the message typed, the reply
- * and the link).
+ * and the link). Step 2's is a share of the reading (`READING_LANDING`), which has no fixed place
+ * in the step.
  */
-const STEP_LANDING = [0.97, 1.62, 2.75, 3.92]
+const STEP_LANDING = [0.97, undefined, 2.75, 3.92]
+const READING_LANDING = 0.7
 
-/** The story's progress, 0 to 4, at a fraction of the track scrolled, 0 to 1, and back. */
-const progressAtFraction = (fraction: number) => {
-  let left = fraction * TOTAL_WEIGHT
-  for (let i = 0; i < STEP_COUNT; i++) {
-    if (left <= STEP_WEIGHTS[i]) return i + left / STEP_WEIGHTS[i]
-    left -= STEP_WEIGHTS[i]
-  }
-  return STEP_COUNT
-}
-const fractionAtProgress = (progress: number) => {
-  const step = Math.min(STEP_COUNT - 1, Math.floor(progress))
-  const before = STEP_WEIGHTS.slice(0, step).reduce((a, b) => a + b, 0)
-  return (before + (progress - step) * STEP_WEIGHTS[step]) / TOTAL_WEIGHT
-}
-
-const frameAt = (progress: number): Frame =>
-  [...FRAME_ORDER].reverse().find((frame) => progress >= FRAMES[frame]) ?? 'searchEmpty'
+/** The frame at `progress`; `profileRead` is where the reading ends in this layout. */
+const frameAt = (progress: number, profileRead: number): Frame =>
+  [...FRAME_ORDER]
+    .reverse()
+    .find((frame) => progress >= (frame === 'profileRead' ? profileRead : FRAMES[frame])) ??
+  'searchEmpty'
 
 const reached = (frame: Frame, at: Frame) => FRAMES[frame] >= FRAMES[at]
 
@@ -144,30 +148,72 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 const smooth = (x: number) => x * x * (3 - 2 * x)
 
 /**
- * The profile opens over this stretch of the scroll, as the results fade under it. The reading
- * then waits for `READING_PAUSE_PX` more of the page's scroll before the text starts to move
- * (Martin's request in docs/positioning.md): the visitor gets the top of her profile, photo, name,
- * headline, tags and what she is looking for, still, the way a real one opens. In pixels rather
- * than progress, so the pause is the same flick on a phone and on a tall screen.
+ * Step 2, in the order the scroll meets it. The profile opens over the first stretch, as the results
+ * fade under it. The reading then waits for `READING_PAUSE_PX` more of the page's scroll before the
+ * text starts to move (Martin's request in docs/positioning.md): the visitor gets the top of her
+ * profile, photo, name, headline, tags and what she is looking for, still, the way a real one opens.
+ * In pixels rather than screens, so the pause is the same flick on a phone and on a tall screen.
+ * Then the reading, a pixel of profile for a pixel of scroll, down to the photos under the bio; and
+ * the last of it stays for a moment before the message box rises.
  *
- * To tune the three by hand. Step 2 runs from progress 1 to 2, and one step is
- * `SCREENS_PER_WEIGHT` screens of scroll (1.4, so about 1260px on a 900px screen):
- * - the opening lasts `OPENING_TO - 1` of the step: 1.3 is 0.42 of a screen, 1.18 a quarter;
- * - the pause lasts `READING_PAUSE_PX` pixels of scroll, whatever the screen;
- * - the reading gets what is left before `FRAMES.profileRead` (1.8), and the whole profile has to
- *   pass in it. A longer opening or pause is taken from the reading, which then moves faster, and
- *   a pause too long for the room left is cut short (`LATEST_READING_FROM`). To
- *   lengthen them without that, raise the second entry of `STEP_WEIGHTS` (1.5 gives step 2 half as
- *   much scroll again; the page's height and the captions' jumps follow).
+ * To tune by hand: the opening lasts `OPENING_SCREENS` of a screen (0.14 is about 125px on a 900px
+ * screen), the pause `READING_PAUSE_PX` pixels, and the hold at the end `READ_HOLD_SCREENS` of a
+ * screen. None of them is taken from the reading any more: the step grows by what they ask, and the
+ * page's height and the captions' jumps follow.
  */
 const OPENING_FROM = FRAMES.profileOpen
-const OPENING_TO = 1.1
+const OPENING_SCREENS = 0.14
 const READING_PAUSE_PX = 160
+const READ_HOLD_SCREENS = 0.2
+
 /**
- * The latest the reading may start, whatever the pause: it keeps at least a quarter of the step to
- * scroll the profile in. A pause longer than the room left is cut short at this point.
+ * The story laid out on the scroll for one screen and one profile: how many pixels each step takes,
+ * and where step 2's own moments fall, in progress units (1 to 2).
  */
-const LATEST_READING_FROM = FRAMES.profileRead - 0.25
+type Layout = {
+  stepPx: number[]
+  /** The profile is open. */
+  openingTo: number
+  /** The pause is over and the text starts to move. */
+  readingFrom: number
+  /** The text has reached its end. */
+  profileRead: number
+}
+
+/**
+ * `screen` is the height of the screen and `overflow` how far the profile runs past the stage: the
+ * distance the reading has to cover, and so the scroll it is given.
+ */
+const storyLayout = (screen: number, overflow: number): Layout => {
+  const opening = OPENING_SCREENS * screen
+  const hold = READ_HOLD_SCREENS * screen
+  const read = opening + READING_PAUSE_PX + overflow + hold
+  return {
+    stepPx: [SEARCH_SCREENS * screen, read, WRITE_SCREENS * screen, REPLY_SCREENS * screen],
+    openingTo: 1 + opening / read,
+    readingFrom: 1 + (opening + READING_PAUSE_PX) / read,
+    profileRead: 2 - hold / read,
+  }
+}
+
+/** The story's progress, 0 to 4, at `px` of the track scrolled, and back. */
+const progressAtPx = (px: number, stepPx: number[]) => {
+  let left = Math.max(0, px)
+  for (let i = 0; i < STEP_COUNT; i++) {
+    if (left <= stepPx[i]) return stepPx[i] > 0 ? i + left / stepPx[i] : i
+    left -= stepPx[i]
+  }
+  return STEP_COUNT
+}
+const pxAtProgress = (progress: number, stepPx: number[]) => {
+  const step = Math.min(STEP_COUNT - 1, Math.floor(progress))
+  return sum(stepPx.slice(0, step)) + (progress - step) * stepPx[step]
+}
+
+const stepLanding = (i: number, layout: Layout) =>
+  STEP_LANDING[i] ??
+  layout.readingFrom + READING_LANDING * (layout.profileRead - layout.readingFrom)
+
 /**
  * How long the stage holds still at the end, in pixels of scroll, once the story has played out and
  * its closing line ("Most couples get to this months later.") is there: the track is this much
@@ -175,11 +221,8 @@ const LATEST_READING_FROM = FRAMES.profileRead - 0.25
  * moves on. Without it the line appeared as the stage was about to leave.
  */
 const END_PAUSE_PX = 300
-/** The scroll the story plays over: the track less the one screen it is pinned on and the end pause. */
-const storyDistance = (track: HTMLElement) =>
-  track.getBoundingClientRect().height - window.innerHeight - END_PAUSE_PX
-const openingProgress = (progress: number) =>
-  clamp01((progress - OPENING_FROM) / (OPENING_TO - OPENING_FROM))
+const openingProgress = (progress: number, openingTo: number) =>
+  clamp01((progress - OPENING_FROM) / (openingTo - OPENING_FROM))
 
 /**
  * Where the profile column sits, in pixels scrolled from its top, at `progress`: the one continuous
@@ -187,14 +230,10 @@ const openingProgress = (progress: number) =>
  * under a finger, down to the photos under the bio; as the message box rises it goes back up to
  * `anchorY`, the passage Sam's message answers.
  */
-const profileOffset = (
-  progress: number,
-  readingFrom: number,
-  overflow: number,
-  anchorY: number,
-) => {
+const profileOffset = (progress: number, layout: Layout, overflow: number, anchorY: number) => {
+  const {readingFrom, profileRead} = layout
   if (progress < FRAMES.composerOpen)
-    return clamp01((progress - readingFrom) / (FRAMES.profileRead - readingFrom)) * overflow
+    return clamp01((progress - readingFrom) / (profileRead - readingFrom)) * overflow
   const back = smooth(
     clamp01((progress - FRAMES.composerOpen) / (FRAMES.composerTyping - FRAMES.composerOpen)),
   )
@@ -237,10 +276,10 @@ const CARDS_IN_TO = 0.95
  * How far result card `i` of `count` has come in, 0 to 1. Each card takes a slice of the scroll and
  * the slices overlap, so the list builds up under the reader's scroll rather than playing on its own.
  */
-const cardProgress = (progress: number, i: number, count: number) => {
-  const span = CARDS_IN_TO - CARDS_IN_FROM
+const cardProgress = (progress: number, i: number, count: number, from = CARDS_IN_FROM) => {
+  const span = CARDS_IN_TO - from
   const each = span / (1 + (count - 1) * 0.5)
-  const start = CARDS_IN_FROM + i * each * 0.5
+  const start = from + i * each * 0.5
   return Math.min(1, Math.max(0, (progress - start) / each))
 }
 
@@ -713,29 +752,39 @@ function ScrollStory({story, content}: {story: Story; content: HomeContent['howI
   const [keywordCount, setKeywordCount] = useState(0)
   const [messageCount, setMessageCount] = useState(0)
   const [marks, setMarks] = useState(0)
+  const screenRef = useRef<HTMLDivElement>(null)
+  // Where everything falls on the scroll, for this screen and this profile. Read by the scroll
+  // loop and by the captions' jumps; the track's height is the same layout, as state, since it is
+  // drawn.
+  const layoutRef = useRef<Layout>(storyLayout(0, 0))
+  const [trackHeight, setTrackHeight] = useState<number>()
 
   useEffect(() => {
     let raf = 0
     let eased = 0
     let target = 0
-    // Where the reading starts, once the pause after the opening (`READING_PAUSE_PX`) is turned
-    // into progress units for this screen.
-    let readingFrom = OPENING_TO
+
+    // The layout depends on how tall the screen is and how long her profile is at this width, in
+    // this language, with its photos in: measured, and measured again when either changes.
+    const layOut = () => {
+      const column = profileScrollRef.current
+      // The screen's height from an element of `100vh`, not `window.innerHeight`: on a phone that
+      // one changes as the address bar slides away, and the track would change height (and the
+      // story jump) in the middle of a scroll.
+      const screen = screenRef.current?.offsetHeight || window.innerHeight
+      const stageHeight = column?.parentElement?.clientHeight ?? 0
+      const overflow = column ? Math.max(0, column.scrollHeight - stageHeight) : 0
+      const layout = storyLayout(screen, overflow)
+      layoutRef.current = layout
+      // One screen the stage is pinned on, plus each step's scroll, plus the pause on the last
+      // picture.
+      setTrackHeight(Math.round(screen + sum(layout.stepPx) + END_PAUSE_PX))
+    }
 
     const measure = () => {
       const track = trackRef.current
       if (!track) return
-      const rect = track.getBoundingClientRect()
-      const distance = storyDistance(track)
-      target = distance > 0 ? progressAtFraction(clamp01(-rect.top / distance)) : 0
-      const pxPerUnit = (distance * STEP_WEIGHTS[1]) / TOTAL_WEIGHT
-      // Never past `LATEST_READING_FROM`: the pause is in pixels and the step in screen heights, so on
-      // a short screen (or with a long pause) it would otherwise run into the end of the reading,
-      // and the profile would jump to its last line instead of scrolling there.
-      readingFrom = Math.min(
-        OPENING_TO + (pxPerUnit > 0 ? READING_PAUSE_PX / pxPerUnit : 0),
-        LATEST_READING_FROM,
-      )
+      target = progressAtPx(-track.getBoundingClientRect().top, layoutRef.current.stepPx)
       if (!raf) raf = requestAnimationFrame(tick)
     }
 
@@ -745,7 +794,8 @@ function ScrollStory({story, content}: {story: Story; content: HomeContent['howI
       eased += (target - eased) * 0.18
       if (Math.abs(target - eased) < 0.002) eased = target
       // Frames change rarely, so React re-renders rarely: the state setters bail out on an equal value.
-      setFrame(frameAt(eased))
+      const layout = layoutRef.current
+      setFrame(frameAt(eased, layout.profileRead))
       setStep(Math.min(STEP_COUNT - 1, Math.floor(eased)))
       const texts = storyRef.current
       setKeywordCount(typedCount(eased, KEYWORD_TYPING, texts.search.keyword.length))
@@ -758,14 +808,14 @@ function ScrollStory({story, content}: {story: Story; content: HomeContent['howI
         // Measured from the passage itself, so the profile can grow or change language and the
         // message box still rises under the words it answers.
         const anchorY = restingOffset(column, composerLayerRef.current?.offsetHeight ?? 0)
-        const y = profileOffset(eased, readingFrom, overflow, anchorY)
+        const y = profileOffset(eased, layout, overflow, anchorY)
         column.style.transform = `translate3d(0, ${-y}px, 0)`
         // Each passage is marked as the reading brings it up the stage, as a reader marks what
         // they mean to answer; read to the end, all of them are.
         const passed =
-          eased >= FRAMES.profileRead
+          eased >= layout.profileRead
             ? Infinity
-            : eased < readingFrom
+            : eased < layout.readingFrom
               ? 0
               : Array.from(column.querySelectorAll<HTMLElement>('mark')).filter(
                   (mark) => mark.offsetTop - y < stageHeight * MARK_LINE,
@@ -790,8 +840,8 @@ function ScrollStory({story, content}: {story: Story; content: HomeContent['howI
         // plays backwards exactly as it played forwards. Past `messageSent` the classes take the
         // profile away themselves, and the style is let go whatever they say.
         const shownByClass = profile.classList.contains('opacity-100')
-        const held = eased < OPENING_TO || (eased < FRAMES.messageSent && !shownByClass)
-        const o = openingProgress(eased)
+        const held = eased < layout.openingTo || (eased < FRAMES.messageSent && !shownByClass)
+        const o = openingProgress(eased, layout.openingTo)
         for (const el of [search, profile]) el.style.transition = held ? 'none' : ''
         // The results only fade: they stay where they are while the profile opens over them.
         // (They used to shrink by 3% as well, which read as the whole frame moving.)
@@ -801,33 +851,44 @@ function ScrollStory({story, content}: {story: Story; content: HomeContent['howI
       }
       // The result cards, likewise: each comes in with the scroll, and goes back out scrolling up.
       const cards = cardRefs.current
+      // Where nothing is typed (a space's page, where everyone already shares the keyword) the
+      // cards start where the typing would have, so the first scroll changes something there too.
+      const cardsFrom = texts.search.keyword ? CARDS_IN_FROM : KEYWORD_TYPING[0]
       cards.forEach((card, i) => {
         if (!card) return
-        const p = cardProgress(eased, i, cards.length)
+        const p = cardProgress(eased, i, cards.length, cardsFrom)
         card.style.opacity = String(p)
         card.style.transform = `translate3d(0, ${(1 - p) * 12}px, 0)`
       })
       raf = eased === target ? 0 : requestAnimationFrame(tick)
     }
 
-    measure()
+    const layOutAndMeasure = () => {
+      layOut()
+      measure()
+    }
+    layOutAndMeasure()
     window.addEventListener('scroll', measure, {passive: true})
-    window.addEventListener('resize', measure)
+    window.addEventListener('resize', layOutAndMeasure)
+    // Her profile grows as its photos and the web fonts come in, and changes with the language.
+    const profileSize = new ResizeObserver(layOutAndMeasure)
+    if (profileScrollRef.current) profileSize.observe(profileScrollRef.current)
     return () => {
       window.removeEventListener('scroll', measure)
-      window.removeEventListener('resize', measure)
+      window.removeEventListener('resize', layOutAndMeasure)
+      profileSize.disconnect()
       cancelAnimationFrame(raf)
     }
   }, [])
 
-  // The inverse of `measure`: the window scroll at which the story reaches `STEP_LANDING[i]`.
+  // The inverse of `measure`: the window scroll at which the story reaches the step's landing.
   const goToStep = (i: number) => {
     const track = trackRef.current
     if (!track) return
-    const distance = storyDistance(track)
+    const layout = layoutRef.current
     const trackTop = track.getBoundingClientRect().top + window.scrollY
     window.scrollTo({
-      top: trackTop + fractionAtProgress(STEP_LANDING[i]) * distance,
+      top: trackTop + pxAtProgress(stepLanding(i, layout), layout.stepPx),
       behavior: 'smooth',
     })
   }
@@ -842,17 +903,25 @@ function ScrollStory({story, content}: {story: Story; content: HomeContent['howI
   const showComposer = at('composerOpen') && !at('messageSent')
 
   return (
-    // The track is what gives the reader room to scroll while the stage stays put: about a screen and
-    // a half per step (the track's height less one screen, split over the four steps by their weights).
+    // The track is what gives the reader room to scroll while the stage stays put: the scroll each
+    // step takes (`storyLayout`), on top of the one screen the stage is pinned on.
     <div
       ref={trackRef}
       className="relative mt-6"
-      // Layout arithmetic from the constants above: one screen, plus each step's share, plus the
-      // pause on the last picture.
+      // Layout arithmetic, from the measured layout. For the one frame before it is measured, the
+      // same sum with her profile taken as two screens long.
       style={{
-        height: `calc(${100 + SCREENS_PER_WEIGHT * 100 * TOTAL_WEIGHT}vh + ${END_PAUSE_PX}px)`,
+        height:
+          trackHeight ??
+          `calc(${(1 + SEARCH_SCREENS + OPENING_SCREENS + 2 + READ_HOLD_SCREENS + WRITE_SCREENS + REPLY_SCREENS) * 100}vh + ${READING_PAUSE_PX + END_PAUSE_PX}px)`,
       }}
     >
+      {/* One screen tall and nothing else: the layout reads the screen's height from it. */}
+      <div
+        ref={screenRef}
+        aria-hidden
+        className="pointer-events-none invisible absolute top-0 left-0 h-[100vh] w-0"
+      />
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center gap-5 py-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center lg:gap-12">
         {/* On a phone the list is always two lines of caption tall, whatever the current step's
             takes: the stage is centred with it, so a caption of one line (step 1) followed by one of
@@ -948,15 +1017,34 @@ function ScrollStory({story, content}: {story: Story; content: HomeContent['howI
               />
             </div>
           </div>
-          <p
-            className={cn(
-              'font-heading text-fg mt-4 min-h-8 text-title',
-              layerMotion,
-              at('closing') ? 'opacity-100' : 'opacity-0',
-            )}
-          >
-            {content.closing}
-          </p>
+          {/* Under the stage, where the closing line comes: until it does, the place holds the hint
+              that the story follows the scroll. Visitors took the stage for a video and waited for
+              it to go on by itself, so the hint is there from the start (Martin's request), and
+              gives way to the closing line, which needs no more scrolling to be read. */}
+          <div className="relative mt-4 min-h-8">
+            <p
+              className={cn(
+                'font-heading text-fg text-title',
+                layerMotion,
+                at('closing') ? 'opacity-100' : 'opacity-0',
+              )}
+            >
+              {content.closing}
+            </p>
+            {/* Not read out: a screen reader gets the four steps as buttons, and is not waiting
+                for a picture to move. */}
+            <p
+              aria-hidden
+              className={cn(
+                'text-fg-muted pointer-events-none absolute inset-x-0 top-0 flex h-8 items-center gap-1.5 text-body',
+                layerMotion,
+                at('closing') ? 'opacity-0' : 'opacity-100',
+              )}
+            >
+              <ChevronDownIcon className="size-icon-sm animate-bounce" />
+              {content.scrollHint}
+            </p>
+          </div>
         </div>
       </div>
     </div>

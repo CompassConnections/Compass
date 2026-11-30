@@ -104,7 +104,11 @@ function useLiveHome(built: HomeData, space: SpaceSlug | undefined): HomeData {
 
     if (!live) return {...built, testimonial, stats: built.stats ?? stats ?? null}
     if (builtEmpty)
-      return {...pickHomeMembers(live.spotlights), testimonial, stats: stats ?? built.stats}
+      return {
+        ...pickHomeMembers(live.spotlights, Date.now(), {spaceFaces: !space, quote: !testimonial}),
+        testimonial,
+        stats: stats ?? built.stats,
+      }
     const stillThere = (id: number) => live.spotlights.some((s) => s.id === id)
     return {
       hero: built.hero && stillThere(built.hero.id) ? built.hero : null,

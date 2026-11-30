@@ -69,48 +69,120 @@ export const EMPTY_HOME: HomeData = {
   stats: null,
 }
 
+/** How many times one member may appear on the home page, when there are too few to fill it. */
+const MAX_HOME_APPEARANCES = 3
+
 /**
  * Who goes where today. Each day takes the next member in turn for the hero, so no single person
- * becomes the face of Compass and nothing rotates in front of the reader. The row and the quote
- * follow on from the hero, so with enough consenting members the three placements differ, and with
- * few the same members appear in more than one.
+ * becomes the face of Compass and nothing rotates in front of the reader. The quote follows on from
+ * the hero.
+ *
+ * The other placements are filled so that the page shows as many different people as it can
+ * (Martin, 2026-11-30). First every member appears once: those in no space fill the row of "Who
+ * you'd be joining", those in one space stand under that space, those in several fill what their
+ * spaces still lack, and anyone left over fills the row. Only then do the places still empty take
+ * a member a second time, and only after that a third. Nobody appears twice in one placement.
+ *
+ * `shown` says which placements the page draws, so that one it does not draw uses up nobody: the
+ * faces under the spaces are on the main page only, and the quote gives way to a testimonial there.
  */
 export const pickHomeMembers = (
   spotlights: PublicSpotlight[],
   now = Date.now(),
+  shown: {spaceFaces?: boolean; quote?: boolean} = {},
 ): Pick<HomeData, 'hero' | 'row' | 'quote' | 'spaceFaces'> => {
   // A face is the point of every placement: a spotlight without a photo is not shown here.
   const members = spotlights.filter((s) => !!s.photoUrl)
   if (!members.length) return {hero: null, row: [], quote: null, spaceFaces: noSpaceFaces()}
   const day = Math.floor(now / DAY_MS)
-  const at = (offset: number) => members[(day + offset) % members.length]
+  // The day's order: every pass below goes through members in it, so who comes first turns daily.
+  const start = day % members.length
+  const ordered = [...members.slice(start), ...members.slice(0, start)]
+  const hero = ordered[0]
+  const quote = ordered[1 % ordered.length]
+
+  const appearances = new Map<number, number>()
+  const appear = (s: PublicSpotlight) => appearances.set(s.id, (appearances.get(s.id) ?? 0) + 1)
+  appear(hero)
+  if (shown.quote ?? true) appear(quote)
+
+  type Placement = {members: PublicSpotlight[]; size: number}
   const rowSize = Math.min(MAX_MEMBER_ROW, members.length)
-  const picked = {
-    hero: at(0),
-    row: rowSize >= MIN_MEMBER_ROW ? Array.from({length: rowSize}, (_, i) => at(i + 2)) : [],
-    quote: at(1),
+  const row: Placement = {members: [], size: rowSize >= MIN_MEMBER_ROW ? rowSize : 0}
+  const spaces = Object.fromEntries(
+    SPACE_SLUGS.map((slug) => {
+      const inSpace = members.filter((s) => s.spaces?.includes(slug)).length
+      const size =
+        (shown.spaceFaces ?? true) && inSpace >= MIN_SPACE_FACES
+          ? Math.min(MAX_SPACE_FACES, inSpace)
+          : 0
+      return [slug, {members: [], size} as Placement]
+    }),
+  ) as Record<SpaceSlug, Placement>
+
+  // Puts into `placement` the members of `candidates` who have appeared fewer than `limit` times
+  // and are not in it yet, until it is full or `max` were put.
+  const fill = (
+    placement: Placement,
+    candidates: PublicSpotlight[],
+    limit: number,
+    max = Infinity,
+  ) => {
+    let put = 0
+    for (const s of candidates) {
+      if (placement.members.length >= placement.size || put >= max) return put
+      if ((appearances.get(s.id) ?? 0) >= limit) continue
+      if (placement.members.some((m) => m.id === s.id)) continue
+      placement.members.push(s)
+      appear(s)
+      put++
+    }
+    return put
   }
-  const shown = new Set([picked.hero, picked.quote, ...picked.row].map((s) => s.id))
-  return {...picked, spaceFaces: pickSpaceFaces(members, shown, day)}
+  const spacesOf = (s: PublicSpotlight) => s.spaces?.length ?? 0
+  const inNoSpace = ordered.filter((s) => spacesOf(s) === 0)
+  const onlyIn = (slug: SpaceSlug) =>
+    ordered.filter((s) => spacesOf(s) === 1 && s.spaces?.includes(slug))
+  const inSeveral = (slug: SpaceSlug) =>
+    ordered.filter((s) => spacesOf(s) > 1 && s.spaces?.includes(slug))
+
+  for (let limit = 1; limit <= MAX_HOME_APPEARANCES; limit++) {
+    fill(row, inNoSpace, limit)
+    for (const slug of SPACE_SLUGS) fill(spaces[slug], onlyIn(slug), limit)
+    // One at a time, space by space, so a member in two spaces does not all go to the first.
+    let put = 1
+    while (put > 0) {
+      put = 0
+      for (const slug of SPACE_SLUGS) put += fill(spaces[slug], inSeveral(slug), limit, 1)
+    }
+    fill(row, ordered, limit)
+  }
+
+  const spaceFaces = noSpaceFaces()
+  for (const slug of SPACE_SLUGS) {
+    // A space whose faces could not be filled to the floor is left out, as the row is.
+    if (spaces[slug].members.length >= MIN_SPACE_FACES) spaceFaces[slug] = spaces[slug].members
+  }
+  return {
+    hero,
+    row: row.members.length >= MIN_MEMBER_ROW ? row.members : [],
+    quote,
+    spaceFaces,
+  }
 }
 
 /**
- * Who stands under each space. Members not already shown higher on the page come first, so a
- * visitor scrolling down meets new faces; the ones already shown fill in only when a space has too
- * few others. Rotated by day like the hero, so the same member is not always first.
+ * Who stands under each space on `/spaces`, where nobody is shown higher on the page: the day's
+ * rotation and nothing else, so the same member is not always first.
  */
-const pickSpaceFaces = (members: PublicSpotlight[], shown: Set<number>, day: number) => {
+const pickSpaceFaces = (members: PublicSpotlight[], day: number) => {
   const faces = noSpaceFaces()
   for (const slug of SPACE_SLUGS) {
     const inSpace = members.filter((s) => s.spaces?.includes(slug))
     if (inSpace.length < MIN_SPACE_FACES) continue
     const start = day % inSpace.length
     const rotated = [...inSpace.slice(start), ...inSpace.slice(0, start)]
-    const ordered = [
-      ...rotated.filter((s) => !shown.has(s.id)),
-      ...rotated.filter((s) => shown.has(s.id)),
-    ]
-    faces[slug] = ordered.slice(0, MAX_SPACE_FACES)
+    faces[slug] = rotated.slice(0, MAX_SPACE_FACES)
   }
   return faces
 }
@@ -174,7 +246,6 @@ export const getMemberRow = async (): Promise<PublicSpotlight[]> => {
 export const pickSpaceFacesAlone = (spotlights: PublicSpotlight[], now = Date.now()) =>
   pickSpaceFaces(
     spotlights.filter((s) => !!s.photoUrl),
-    new Set(),
     Math.floor(now / DAY_MS),
   )
 
@@ -225,7 +296,14 @@ export const getHomeData = async (space?: SpaceSlug): Promise<HomeData> => {
           .then((r) => r.testimonials)
           .catch(() => [] as PublicTestimonial[]),
   ])
-  return {...pickHomeMembers(spotlights), testimonial: pickHomeTestimonial(testimonials), stats}
+  const testimonial = pickHomeTestimonial(testimonials)
+  return {
+    // A space's page draws no faces under the spaces, and the main page quotes no member when it
+    // has a testimonial (`LastCall`): neither may use up a member.
+    ...pickHomeMembers(spotlights, Date.now(), {spaceFaces: !space, quote: !testimonial}),
+    testimonial,
+    stats,
+  }
 }
 
 export const getHomeStaticProps = (space?: SpaceSlug) => async () => {

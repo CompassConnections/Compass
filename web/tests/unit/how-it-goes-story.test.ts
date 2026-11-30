@@ -6,6 +6,7 @@ import {
 } from 'common/moderation/first-message'
 import {type SpaceSlug} from 'common/spaces'
 import {type PublicTestimonial} from 'common/testimonials/testimonials'
+import {countBy} from 'lodash'
 import {
   NORA_PROFILE_TEXT_EN,
   NORA_PROFILE_TEXT_IMPACT_EN,
@@ -103,6 +104,89 @@ describe('who the home page shows', () => {
     const picked = pickHomeMembers([...shown, ...unseen], 0)
     expect(picked.hero?.id).toBe(1)
     expect(picked.spaceFaces.vegan.map((s) => s.id).sort((x, y) => x - y)).toEqual([8, 9, 10, 11])
+  })
+
+  it('shows everyone once before anyone twice, and nobody twice in one placement', () => {
+    // The shape of the consenting members on 2026-11-30: two in no space, two only vegan, two only
+    // impact, two in both.
+    const spacesOf: Record<number, SpaceSlug[]> = {
+      1: [],
+      2: [],
+      3: ['vegan'],
+      4: ['vegan'],
+      5: ['impact'],
+      6: ['impact'],
+      7: ['vegan', 'impact'],
+      8: ['vegan', 'impact'],
+    }
+    const all = Object.entries(spacesOf).map(([id, spaces]) => member(+id, undefined, spaces))
+    for (let day = 0; day < all.length; day++) {
+      const picked = pickHomeMembers(all, day * DAY, {quote: false})
+      const {vegan, impact} = picked.spaceFaces
+      const placements = [[picked.hero!], picked.row, vegan, impact]
+      for (const p of placements) expect(new Set(p.map((s) => s.id)).size).toBe(p.length)
+      expect(picked.row).toHaveLength(5)
+      expect(vegan).toHaveLength(4)
+      expect(impact).toHaveLength(4)
+      // Fourteen places for eight members: each of them appears, and none more than twice, but
+      // the hero on a day it is one of the two in both spaces: each space has four members for its
+      // four places, so it stands under both as well.
+      const counts = countBy(placements.flat(), (s) => s.id)
+      expect(Object.keys(counts)).toHaveLength(8)
+      for (const [id, count] of Object.entries(counts)) {
+        const heroInBoth = +id === picked.hero?.id && spacesOf[+id].length === 2
+        expect(count).toBeLessThanOrEqual(heroInBoth ? 3 : 2)
+      }
+      // Members in no space are in the row, and members of one space under it.
+      for (const id of [1, 2]) {
+        if (picked.hero?.id !== id) expect(picked.row.map((s) => s.id)).toContain(id)
+      }
+      for (const id of [3, 4]) {
+        if (picked.hero?.id !== id) expect(vegan.map((s) => s.id)).toContain(id)
+      }
+      for (const id of [5, 6]) {
+        if (picked.hero?.id !== id) expect(impact.map((s) => s.id)).toContain(id)
+      }
+      // A member in both spaces is not put under both while someone else could stand there.
+      expect(vegan.every((s) => s.spaces.includes('vegan'))).toBe(true)
+      expect(impact.every((s) => s.spaces.includes('impact'))).toBe(true)
+    }
+  })
+
+  it('shows a member a third time only once every member appears twice', () => {
+    const all = [1, 2, 3, 4, 5].map((id) => member(id, undefined, ['vegan', 'impact']))
+    const picked = pickHomeMembers(all, 0)
+    const shown = [
+      picked.hero!,
+      picked.quote!,
+      ...picked.row,
+      ...picked.spaceFaces.vegan,
+      ...picked.spaceFaces.impact,
+    ]
+    // Fifteen places for five members: three times each, every place filled.
+    expect(shown).toHaveLength(15)
+    expect(Object.values(countBy(shown, (s) => s.id))).toEqual([3, 3, 3, 3, 3])
+  })
+
+  it('leaves a place empty rather than show a member a fourth time', () => {
+    const all = [1, 2, 3, 4].map((id) => member(id, undefined, ['vegan', 'impact']))
+    const picked = pickHomeMembers(all, 0)
+    const shown = [
+      picked.hero!,
+      picked.quote!,
+      ...picked.row,
+      ...picked.spaceFaces.vegan,
+      ...picked.spaceFaces.impact,
+    ]
+    expect(Math.max(...Object.values(countBy(shown, (s) => s.id)))).toBe(3)
+  })
+
+  it('uses up nobody in placements the page does not draw', () => {
+    // A space's page: no faces under the spaces, so the row takes the members first.
+    const all = [1, 2, 3, 4, 5, 6, 7].map((id) => member(id, undefined, ['vegan']))
+    const picked = pickHomeMembers(all, 0, {spaceFaces: false})
+    expect(picked.spaceFaces.vegan).toEqual([])
+    expect(picked.row.map((s) => s.id)).toEqual([3, 4, 5, 6, 7])
   })
 
   it('drops faces of a space that are no longer live, and the space once under three', () => {

@@ -220,7 +220,7 @@ const stepLanding = (i: number, layout: Layout) =>
  * taller than the story needs, so the last picture stays for that much more scroll before the page
  * moves on. Without it the line appeared as the stage was about to leave.
  */
-const END_PAUSE_PX = 300
+const END_PAUSE_PX = 150
 const openingProgress = (progress: number, openingTo: number) =>
   clamp01((progress - OPENING_FROM) / (openingTo - OPENING_FROM))
 

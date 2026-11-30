@@ -99,7 +99,7 @@ import {
   type SpaceMembership,
   type SpaceStatus,
 } from 'common/spaces'
-import {CountryCount, RepoStats, ShieldsBadge, Stats} from 'common/stats' // mqp: very unscientific, just balancing our willingness to accept load
+import {CountryCount, MEMBERSHIP_BADGES, RepoStats, ShieldsBadge, Stats} from 'common/stats' // mqp: very unscientific, just balancing our willingness to accept load
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {Row} from 'common/supabase/utils'
 import {
@@ -288,9 +288,10 @@ export const API = (_apiTypeCheck = {
   },
   /**
    * Get the membership as a shields.io badge
-   * The member count and the monthly arrivals in one rounded sentence ("1100+ members and 110+
-   * joining every month"), in the JSON shields.io draws an "endpoint" badge from. The badge at the
-   * top of the repository's README reads it, so the figure there is live and never typed by hand.
+   * The member count ("1100+ members", `badge=members`, the default) or the monthly arrivals ("110+
+   * joining every month", `badge=joining`), rounded down, in the JSON shields.io draws an "endpoint"
+   * badge from. The two badges at the top of the repository's README read it, so the figures there
+   * are live and never typed by hand.
    *
    * @returns A shields.io endpoint-badge object
    */
@@ -298,10 +299,10 @@ export const API = (_apiTypeCheck = {
     method: 'GET',
     authed: false,
     rateLimited: true,
-    props: z.object({}),
+    props: z.object({badge: z.enum(MEMBERSHIP_BADGES).optional()}),
     cache: 'public, max-age=3600',
     returns: {} as ShieldsBadge,
-    summary: 'Get the member count and monthly arrivals as a shields.io badge',
+    summary: 'Get the member count or the monthly arrivals as a shields.io badge',
     tag: 'General',
   },
   /**

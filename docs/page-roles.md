@@ -136,9 +136,9 @@ to the repository ("read our public code").
   ways to help; the open tasks; the licence.
 - **It does not hold:** the full setup, the standards and the pull-request steps (`CONTRIBUTING.md`); the
   founder's story, the accounts and the details of governance (About and the pages it links to); finished
-  tasks (`CHANGELOG.md`); a member count typed by hand. The badge under the links ("1100+ members and 110+ joining every month") is
-  drawn by shields.io from the `stats-badge` endpoint (`backend/api/src/stats-badge.ts`), which rounds the
-  members down to the hundred and the monthly arrivals down to the ten (`membershipLine` in
+  tasks (`CHANGELOG.md`); a member count typed by hand. The two badges under the links ("1100+ members", "110+ joining every month")
+  are drawn by shields.io from the `stats-badge` endpoint (`backend/api/src/stats-badge.ts`), which rounds the
+  members down to the hundred and the monthly arrivals down to the ten (`membershipBadges` in
   `common/src/stats.ts`).
 - **It states facts from the table below,** typed by hand, since Markdown cannot read a constant. It is
   listed in their rows, and changes with them.

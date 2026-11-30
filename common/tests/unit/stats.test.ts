@@ -2,7 +2,7 @@ import {
   averageFreeTextWords,
   FREE_TEXT_CHARS_PER_WORD,
   FREE_TEXT_PROFILE_FIELDS,
-  membershipLine,
+  membershipBadges,
   MONTHLY_JOINERS_MONTHS,
   monthlyJoiners,
 } from 'common/stats'
@@ -76,26 +76,38 @@ describe('monthlyJoiners', () => {
   })
 })
 
-describe('membershipLine', () => {
-  const line = (profiles: number, joinedInWindow: number) =>
-    membershipLine({profiles, memberGrowth: [growthDay(10, joinedInWindow)]}, NOW)
+describe('membershipBadges', () => {
+  const badges = (profiles: number, joinedInWindow: number) =>
+    membershipBadges({profiles, memberGrowth: [growthDay(10, joinedInWindow)]}, NOW)
 
   it('rounds the members down to the hundred and the arrivals down to the ten', () => {
-    expect(line(1179, 356)).toBe('1100+ members and 110+ joining every month')
-    expect(line(1199, 359)).toBe('1100+ members and 110+ joining every month')
-    expect(line(1200, 360)).toBe('1200+ members and 120+ joining every month')
+    expect(badges(1179, 356)).toEqual({
+      members: '1100+ members',
+      joining: '110+ joining every month',
+    })
+    expect(badges(1199, 359)).toEqual({
+      members: '1100+ members',
+      joining: '110+ joining every month',
+    })
+    expect(badges(1200, 360)).toEqual({
+      members: '1200+ members',
+      joining: '120+ joining every month',
+    })
   })
 
   it('never rounds up, so the "+" stays true', () => {
-    expect(line(1099, 299)).toBe('1000+ members and 90+ joining every month')
+    expect(badges(1099, 299)).toEqual({
+      members: '1000+ members',
+      joining: '90+ joining every month',
+    })
   })
 
-  it('leaves the arrivals out under ten a month, not "0+"', () => {
-    expect(line(1179, 29)).toBe('1100+ members')
-    expect(line(1179, 0)).toBe('1100+ members')
+  it('gives the exact arrivals under ten a month, not "0+"', () => {
+    expect(badges(1179, 29).joining).toBe('9 joining every month')
+    expect(badges(1179, 0).joining).toBe('0 joining every month')
   })
 
   it('gives the exact count under a hundred members', () => {
-    expect(line(42, 30)).toBe('42 members and 10+ joining every month')
+    expect(badges(42, 30).members).toBe('42 members')
   })
 })

@@ -241,21 +241,34 @@ export function monthlyJoiners(memberGrowth: Stats['memberGrowth'], now: Date): 
   return joined / MONTHLY_JOINERS_MONTHS
 }
 
+/** The two badges at the top of the repository's README, one figure each (`stats-badge` endpoint). */
+export const MEMBERSHIP_BADGES = ['members', 'joining'] as const
+export type MembershipBadge = (typeof MEMBERSHIP_BADGES)[number]
+
 /**
- * The membership in one line, for a place that cannot do the arithmetic itself: the badge at the top
- * of the repository's README (`stats-badge` endpoint), "1100+ members and 110+ joining every month".
+ * The membership as the README's two badges, for a place that cannot do the arithmetic itself:
+ * "1100+ members" and "110+ joining every month" (`stats-badge` endpoint).
  *
  * Both figures are rounded down, the members to the hundred and the monthly arrivals to the ten, so
- * the "+" is always true. A figure too small to round is not printed as "0+": under a hundred members
- * the exact count stands, and under ten arrivals a month that half of the sentence is left out.
+ * the "+" is always true. A figure too small to round is not printed as "0+": it is given exact
+ * (whole arrivals, for the monthly average).
  *
  * English only: the README is.
  */
-export function membershipLine(stats: Pick<Stats, 'profiles' | 'memberGrowth'>, now: Date): string {
+export function membershipBadges(
+  stats: Pick<Stats, 'profiles' | 'memberGrowth'>,
+  now: Date,
+): Record<MembershipBadge, string> {
   const members = floor(stats.profiles, -2)
-  const joining = floor(monthlyJoiners(stats.memberGrowth, now), -1)
-  const membersPart = members > 0 ? `${members}+ members` : `${stats.profiles} members`
-  return joining > 0 ? `${membersPart} and ${joining}+ joining every month` : membersPart
+  const perMonth = monthlyJoiners(stats.memberGrowth, now)
+  const joining = floor(perMonth, -1)
+  return {
+    members: members > 0 ? `${members}+ members` : `${stats.profiles} members`,
+    joining:
+      joining > 0
+        ? `${joining}+ joining every month`
+        : `${Math.floor(perMonth)} joining every month`,
+  }
 }
 
 /**

@@ -14,7 +14,8 @@ person wrote. No ads, no investors.
 [iOS](https://apps.apple.com/app/compass-social-connections/id6804429364) ·
 [Discord](https://discord.gg/8Vd7jzqjun)
 
-[![Members and monthly arrivals, read live](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.compassmeet.com%2Fstats-badge)](https://www.compassmeet.com/stats)
+[![Members](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.compassmeet.com%2Fstats-badge%3Fbadge%3Dmembers)](https://www.compassmeet.com/stats)
+[![Monthly arrivals](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.compassmeet.com%2Fstats-badge%3Fbadge%3Djoining)](https://www.compassmeet.com/stats)
 
 <!-- The first two are one picture cut in two: keep them next to each other, in this order. -->
 <p align="center">

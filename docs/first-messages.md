@@ -137,6 +137,7 @@ Beside the Message button at the foot of a profile (`ConnectActions`), and under
 in the composer that button opens (`send-message-button.tsx`), one quiet line says how the member answers
 first messages: "Replies to 67% of first messages, usually within 2 days". Nowhere else: not in the
 profile's top bar, not on search cards, not in the hero. It is read at the moment of deciding to write.
+What the rate is today, and the plan for raising it, is in [`reply-rates.md`](reply-rates.md).
 
 - **Definition.** The one `/stats` uses for its site-wide figure, from the same SQL
   (`answeredFirstMessagesCte` in `api/helpers/first-message-replies.ts`): conversations opened between

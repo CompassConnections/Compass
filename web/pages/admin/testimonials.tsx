@@ -10,7 +10,7 @@ import {
   TESTIMONIAL_STATUS_LABELS,
   TestimonialStatus,
 } from 'common/testimonials/testimonials'
-import {groupBy} from 'lodash'
+import {groupBy, omit} from 'lodash'
 import {useState} from 'react'
 import {
   AdminField,
@@ -18,6 +18,7 @@ import {
   AdminPage,
   AdminSection,
 } from 'web/components/admin/admin-layout'
+import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {TestimonialCard} from 'web/components/testimonials/testimonial-card'
@@ -68,6 +69,10 @@ export default function AdminTestimonials() {
     try {
       await api('update-testimonial-status', {id, ...patch})
       await refresh()
+    } catch (e) {
+      // Take back the optimistic edit, so the card shows what is stored rather than what was refused.
+      setEdits((prev) => ({...prev, [id]: omit(prev[id], Object.keys(patch))}))
+      throw e
     } finally {
       setBusyId(null)
     }
@@ -187,58 +192,95 @@ function ModeratorNotes({
 }
 
 const EXCERPT_ERROR: Record<NonNullable<ReturnType<typeof getTestimonialExcerptError>>, string> = {
-  too_short: `Not saved: at least ${MIN_TESTIMONIAL_EXCERPT_LENGTH} characters.`,
-  too_long: `Not saved: at most ${MAX_TESTIMONIAL_EXCERPT_LENGTH} characters.`,
-  not_verbatim: `Not saved: every passage has to be the member's own words, in the order they wrote them, with ${TESTIMONIAL_EXCERPT_CUT} between two passages where something is left out.`,
+  too_short: `Can't save: at least ${MIN_TESTIMONIAL_EXCERPT_LENGTH} characters.`,
+  too_long: `Can't save: at most ${MAX_TESTIMONIAL_EXCERPT_LENGTH} characters.`,
+  not_verbatim: `Can't save: every passage has to be the member's own words, in the order they wrote them, with ${TESTIMONIAL_EXCERPT_CUT} between two passages where something is left out.`,
 }
 
 /**
  * The cut of a testimonial that stands beside the last sign-up button of the home page.
  *
- * A testimonial is published whole on the wall, and that slot holds about sixty words, so the
+ * A testimonial is published whole on the wall, and that slot holds about seventy words, so the
  * moderator copies the sentences that carry it. Copies, not writes: the check below (and the same one
  * in the API) refuses anything that is not in the testimonial, so the home page cannot say under a
- * member's name what the member did not say. Saved when the field is left, like the note above, and
- * only when it passes; emptying it takes the testimonial off the home page.
+ * member's name what the member did not say. Saved with its own button, not when the field is left
+ * like the note above: this one goes on the home page, so the moderator should see that it was saved,
+ * or why it was not. Emptying it and saving takes the testimonial off the home page.
  */
 function HomeExcerptField({
   row,
   onSave,
 }: {
   row: ModTestimonial
-  onSave: (id: number, patch: TestimonialPatch) => void
+  onSave: (id: number, patch: TestimonialPatch) => Promise<void>
 }) {
   const [excerpt, setExcerpt] = useState(row.homeExcerpt ?? '')
+  const [saving, setSaving] = useState(false)
+  // What the last press of the button came to; cleared by the next keystroke.
+  const [outcome, setOutcome] = useState<{ok: true} | {ok: false; message: string} | null>(null)
   const trimmed = normalizeTestimonialExcerpt(excerpt)
   const error = trimmed ? getTestimonialExcerptError(row.body, trimmed) : null
+  const changed = trimmed !== (row.homeExcerpt ?? '')
+
+  const save = async () => {
+    setSaving(true)
+    setOutcome(null)
+    try {
+      await onSave(row.id, {homeExcerpt: trimmed || null})
+      // Show the stored spelling, so a typed [...] turns into the mark the home page shows.
+      setExcerpt(trimmed)
+      setOutcome({ok: true})
+    } catch (e) {
+      setOutcome({ok: false, message: e instanceof Error ? e.message : 'Something went wrong.'})
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
-    <AdminField
-      label="Home page excerpt"
-      className="mt-3"
-      help={
-        <>
-          {trimmed.length}/{MAX_TESTIMONIAL_EXCERPT_LENGTH} characters. Copy the sentences to show
-          from the testimonial above, and put {TESTIMONIAL_EXCERPT_CUT} where you leave something
-          out between them ([...] works too). A passage may start with a capital, and the excerpt
-          may end with a full stop. The home page links to the whole testimonial. Ask the member
-          before putting a cut of their words there.
-          {error && (
-            <span className="text-danger-fg mt-1 block font-medium">{EXCERPT_ERROR[error]}</span>
+    <Col className="mt-3">
+      <AdminField
+        label="Home page excerpt"
+        help={
+          <>
+            {trimmed.length}/{MAX_TESTIMONIAL_EXCERPT_LENGTH} characters. Copy the sentences to show
+            from the testimonial above, and put {TESTIMONIAL_EXCERPT_CUT} where you leave something
+            out between them ([...] works too). A passage may start with a capital, and the excerpt
+            may end with a full stop. The home page links to the whole testimonial. Ask the member
+            before putting a cut of their words there.
+            {error && (
+              <span className="text-danger-fg mt-1 block font-medium">{EXCERPT_ERROR[error]}</span>
+            )}
+          </>
+        }
+      >
+        <ExpandingInput
+          className="w-full"
+          rows={3}
+          value={excerpt}
+          onChange={(e) => {
+            setExcerpt(e.target.value)
+            setOutcome(null)
+          }}
+        />
+      </AdminField>
+      <Row className="mt-2 items-center gap-3">
+        <Button
+          color="primary"
+          size="sm"
+          disabled={!changed || !!error}
+          loading={saving}
+          onClick={save}
+        >
+          {trimmed || !row.homeExcerpt ? 'Save excerpt' : 'Remove from home page'}
+        </Button>
+        <span className="text-small" role="status">
+          {outcome?.ok && <span className="text-fg-muted">Saved.</span>}
+          {outcome && !outcome.ok && (
+            <span className="text-danger-fg font-medium">Not saved: {outcome.message}</span>
           )}
-        </>
-      }
-    >
-      <ExpandingInput
-        className="w-full"
-        rows={3}
-        value={excerpt}
-        onChange={(e) => setExcerpt(e.target.value)}
-        onBlur={() => {
-          if (error) return
-          if (trimmed !== (row.homeExcerpt ?? '')) onSave(row.id, {homeExcerpt: trimmed || null})
-        }}
-      />
-    </AdminField>
+        </span>
+      </Row>
+    </Col>
   )
 }

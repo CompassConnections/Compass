@@ -43,7 +43,13 @@ anything it could read would be public. Only the API reads them.
 
 - **`expenses`**: `spent_on` (date), `label` (the receipt's words), `category` (one of `api-hosting`,
   `database`, `app-stores`, `location-data`, `domain`, checked by the table and mirrored by
-  `EXPENSE_CATEGORIES`), `amount_cents` (> 0), `note`, `admin_id`, `created_time`.
+  `EXPENSE_CATEGORIES`), `amount_cents` (> 0, always US cents), `note`, `admin_id`, `created_time`.
+  `api-hosting` is every hosting bill, the API's (Google Cloud) and the website's (Vercel): decided
+  2026-11-30, when the Vercel bills started, to bundle them rather than add a category, so no migration.
+  The key kept its old name; only its labels changed ("Hosting (Google Cloud, Vercel)", "Hosting" in the
+  ledger's category column, under the new translation keys `financials.category.api_hosting.v2` and
+  `financials.category_short.api_hosting.v2`). The table by category therefore shows Google Cloud and
+  Vercel as one row; the line-by-line ledger still tells them apart by each row's receipt label.
 - **`donations`**, which already held the gifts tied to a member for the supporter badge, now holds every
   gift: `user_id` is nullable (a gift made without an account), and `provider` (text, one of
   `DONATION_PROVIDERS`) and `fee_cents` (not null, default 0, never more than the amount) are new.
@@ -77,6 +83,9 @@ it.
 - Admin only (`throwErrorIfNotAdmin`): `create-donation` (with or without a member, with provider and fee),
   `update-donation` (provider, fee, and the member, to attach a guest gift to an account later),
   `delete-donation`, `get-donations-admin`, `create-expense`, `delete-expense`, `get-expenses-admin`.
+  `create-expense` takes the `amount` and a `currency`, `USD` (the default) or `EUR`; it also still takes
+  `amountUsd`, the amount's name before API 1.103.0, from a tab on the previous release. It converts
+  euros itself (below).
 - `web/hooks/use-financials.ts`: the one browser read, shared by every component of a page.
 
 Definitions:
@@ -89,8 +98,20 @@ Definitions:
 ## How Martin records the accounts
 
 - **An expense**: `/admin/expenses` (linked from `/admin`). The day it was charged, the label as the
-  receipt says it, what it paid for, the amount in dollars, an optional note for admins. It is public as soon
-  as it is saved. Deleting is for typos.
+  receipt says it, what it paid for, the amount and its currency (US dollars or euros, as on the receipt), an
+  optional note for admins. It is public as soon as it is saved. Deleting is for typos.
+- **A bill in euros** (since 2026-11-30): pick EUR beside the amount. The accounts stay in dollars, so
+  `create-expense` converts it on the server, at the latest European Central Bank reference rate at the moment
+  it is saved (the rate published that working day or the last one before it, not the rate of the day
+  charged), and rounds to the cent. The rate comes from Frankfurter
+  (`https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD`, free, no key; the request carries only the
+  two currencies), fetched with a 5-second timeout (`backend/api/src/helpers/eur-usd-rate.ts`). There is no
+  fallback rate and none is typed in the code: if the rate cannot be fetched or is not a positive number, the
+  form shows the error (try again, or enter the amount in dollars) and nothing is saved. With no column for
+  it, the conversion is kept in the admin note, after whatever was typed there: "Entered as 12.00 EUR at
+  1.0834 USD per EUR (ECB, 2026-11-28)". The toast after saving and the row in the list show the dollar
+  figure that was stored. The public pages show only dollars. The conversion and the note line are
+  `eurToUsdCents` and `eurConversionNote` in `common/src/financials.ts`.
 - **A gift**: `/admin/donations`. Pick "A member" (then the member) or "Someone without an account", type the
   amount, the fee from the provider's receipt, the provider and the date. A member's gift puts the badge on
   their profile and their name on the list at once, so check with them first. An existing row's pencil

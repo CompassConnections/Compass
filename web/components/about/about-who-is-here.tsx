@@ -1,12 +1,6 @@
 import {type PublicSpotlight} from 'common/profiles/spotlights'
 import {sumBy} from 'lodash'
-import {
-  AboutBlock,
-  AboutFigure,
-  AboutPart,
-  AboutText,
-  AboutWide,
-} from 'web/components/about/about-layout'
+import {AboutBlock, AboutFigure, AboutPart, AboutText, AboutWide,} from 'web/components/about/about-layout'
 import {useAboutPart} from 'web/components/about/about-parts'
 import {MemberRow} from 'web/components/home/home-blocks'
 import {DistRow} from 'web/components/widgets/stat-distribution'
@@ -149,7 +143,7 @@ export function AboutWhoIsHere(props: {row: PublicSpotlight[]}) {
           {words !== undefined && replyPct !== undefined
             ? t(
                 'about.who.kind_words_replies',
-                'So far we have drawn many effective altruists, vegans and non-profit workers. Members write {words} words on average on their profile and reply to {pct}% of first messages.',
+                'So far we have drawn many effective altruists, vegans and non-profit workers. Members reply to {pct}% of first messages.',
                 {words: n(words), pct: replyPct},
               )
             : words !== undefined

@@ -3,6 +3,7 @@ import {
   AdminExpense,
   EXPENSE_CATEGORIES,
   ExpenseCategory,
+  ExpenseCurrency,
   formatUsdCents,
   MAX_EXPENSE_LABEL_LENGTH,
   MAX_EXPENSE_NOTE_LENGTH,
@@ -23,7 +24,9 @@ import {
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {ChoicesToggleGroup} from 'web/components/widgets/choices-toggle-group'
 import {ConfirmModal} from 'web/components/widgets/confirm-modal'
+import {fieldCol, fieldLabel} from 'web/components/widgets/form-field'
 import {itemTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {Select} from 'web/components/widgets/select'
@@ -34,7 +37,7 @@ import {cn} from 'web/lib/util/cn'
 
 /** The categories as the admin reads them; the public page translates its own. */
 const CATEGORY_NAMES: Record<ExpenseCategory, string> = {
-  'api-hosting': 'API hosting (Google Cloud)',
+  'api-hosting': 'Hosting (Google Cloud, Vercel)',
   database: 'Database (Supabase)',
   'app-stores': 'App store accounts (Apple, Google Play)',
   'location-data': 'Location data (GeoDB)',
@@ -50,6 +53,10 @@ const usd = (cents: number) => formatUsdCents(cents, 'en')
  * Admins only (see `throwErrorIfNotAdmin`). Each bill is typed in from its receipt: the day it was
  * charged, the receipt's own words, what it paid for, the amount. A row is public as soon as it is
  * saved. Deleting is for typos.
+ *
+ * The amount is typed in dollars or in euros, as the receipt has it. Euros are converted by the API
+ * (`create-expense`) at the latest ECB rate, so the stored figure does not depend on the browser; the
+ * row's note keeps the euros and the rate, and the toast says the dollar figure that was saved.
  */
 export default function AdminExpenses() {
   const isAdmin = useAdmin()
@@ -104,26 +111,34 @@ function RecordExpense({onCreated}: {onCreated: () => void}) {
   const [label, setLabel] = useState('')
   const [category, setCategory] = useState<ExpenseCategory>('api-hosting')
   const [amount, setAmount] = useState('')
+  const [currency, setCurrency] = useState<ExpenseCurrency>('USD')
   const [date, setDate] = useState(todayInputValue)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const amountUsd = Number(amount)
-  const amountOk = Number.isFinite(amountUsd) && amountUsd > 0 && amountUsd <= MAX_EXPENSE_USD
+  const amountValue = Number(amount)
+  // The same ceiling in either currency: it catches a typo, it is not a policy.
+  const amountOk = Number.isFinite(amountValue) && amountValue > 0 && amountValue <= MAX_EXPENSE_USD
   const canSave = !!label.trim() && amountOk && !!date && !busy
 
   const save = async () => {
     setBusy(true)
     try {
-      await api('create-expense', {
+      const {expense} = await api('create-expense', {
         label: label.trim(),
         category,
-        amountUsd,
+        amount: amountValue,
+        currency,
         // The day as typed: a calendar day, so no time zone can move it.
         spentOn: date,
         note: note.trim() || null,
       })
-      toast.success(`Recorded ${usd(Math.round(amountUsd * 100))} for ${label.trim()}`)
+      // The dollar figure the API stored, which for euros is the converted one.
+      toast.success(
+        currency === 'EUR'
+          ? `Recorded ${usd(expense.amountCents)} (${amountValue.toFixed(2)} EUR) for ${expense.label}`
+          : `Recorded ${usd(expense.amountCents)} for ${expense.label}`,
+      )
       setLabel('')
       setAmount('')
       setNote('')
@@ -156,7 +171,10 @@ function RecordExpense({onCreated}: {onCreated: () => void}) {
             options={EXPENSE_CATEGORIES.map((c) => ({value: c, label: CATEGORY_NAMES[c]}))}
           />
         </AdminField>
-        <AdminField label="Amount in US dollars" className="w-full sm:w-48">
+        <AdminField
+          label={currency === 'EUR' ? 'Amount in euros' : 'Amount in US dollars'}
+          className="w-full sm:w-48"
+        >
           <Input
             className="w-full"
             type="number"
@@ -169,6 +187,19 @@ function RecordExpense({onCreated}: {onCreated: () => void}) {
             onChange={(e) => setAmount(e.target.value)}
           />
         </AdminField>
+        {/* Its own column rather than inside the amount's `AdminField`: that is a `<label>`, which
+            would hand every click on a pill to the amount input. `min-h-12` centres the 36px pills
+            on the 48px fields beside them. */}
+        <Col className={cn(fieldCol, 'w-auto')}>
+          <span className={fieldLabel}>Currency</span>
+          <ChoicesToggleGroup
+            className="min-h-12 items-center"
+            currentChoice={currency}
+            choicesMap={{USD: 'USD', EUR: 'EUR'} satisfies Record<string, ExpenseCurrency>}
+            setChoice={(c) => c && setCurrency(c)}
+            allowDeselect={false}
+          />
+        </Col>
         <AdminField label="Date charged" className="w-full sm:w-48">
           <Input
             className="w-full"
@@ -195,8 +226,12 @@ function RecordExpense({onCreated}: {onCreated: () => void}) {
           {!label.trim()
             ? 'Type the label first.'
             : !amountOk
-              ? 'Enter a positive dollar amount.'
-              : 'It shows on /financials as soon as it is saved.'}
+              ? currency === 'EUR'
+                ? 'Enter a positive amount in euros.'
+                : 'Enter a positive amount in dollars.'
+              : currency === 'EUR'
+                ? 'It is converted to dollars at the latest ECB rate and shows on /financials as soon as it is saved.'
+                : 'It shows on /financials as soon as it is saved.'}
         </span>
       </Row>
     </Col>

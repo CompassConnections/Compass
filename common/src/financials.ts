@@ -38,10 +38,52 @@ export const EXPENSE_CATEGORIES = [
 ] as const
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number]
 
-/** Sanity ceiling on a single hand-entered expense, in dollars. A typo, not a policy. */
+/**
+ * Sanity ceiling on a single hand-entered expense, in dollars. A typo, not a policy. Also the ceiling
+ * on the amount as typed in euros, before it is converted.
+ */
 export const MAX_EXPENSE_USD = 100_000
 export const MAX_EXPENSE_LABEL_LENGTH = 200
 export const MAX_EXPENSE_NOTE_LENGTH = 500
+
+/**
+ * The currencies a bill can be typed in at `/admin/expenses`. The accounts stay in US dollars: a bill
+ * in euros is converted by `create-expense` at the latest European Central Bank reference rate when it
+ * is saved, and the original amount and the rate go into its admin note (`eurConversionNote`).
+ */
+export const EXPENSE_CURRENCIES = ['USD', 'EUR'] as const
+export type ExpenseCurrency = (typeof EXPENSE_CURRENCIES)[number]
+
+/**
+ * An amount in euros, in US cents at `usdPerEur`. The euros are rounded to the cent first, as on the
+ * receipt, then the dollars to the nearest cent. The product of whole cents and a rate with a few
+ * decimals is exact in decimal but not in binary (3000 × 1.0835 is 3250.5, computed as
+ * 3250.4999999999995, which would round down), so it is fixed to six decimals before rounding, which
+ * a rate of up to six decimals leaves exact.
+ */
+export const eurToUsdCents = (amountEur: number, usdPerEur: number) => {
+  const eurCents = Math.round(amountEur * 100)
+  return Math.round(Number((eurCents * usdPerEur).toFixed(6)))
+}
+
+/**
+ * The line added to an expense's admin note when it was typed in euros, so the stored dollar figure
+ * can be checked against the receipt: "Entered as 12.00 EUR at 1.0834 USD per EUR (ECB, 2026-11-28)".
+ * The rate is written as the bank published it, unrounded; `rateDate` is the day it was published,
+ * not the day of the bill.
+ */
+export const eurConversionNote = (amountEur: number, usdPerEur: number, rateDate: string) =>
+  `Entered as ${(Math.round(amountEur * 100) / 100).toFixed(2)} EUR at ${usdPerEur} USD per EUR (ECB, ${rateDate})`
+
+/**
+ * The admin's own note followed by the conversion line, or the line alone. Joined with a full stop,
+ * as the admin list joins the category and the note, unless the note already ends a sentence.
+ */
+export const appendNoteLine = (note: string | null | undefined, line: string) => {
+  const own = note?.trim()
+  if (!own) return line
+  return /[.!?]$/.test(own) ? `${own} ${line}` : `${own}. ${line}`
+}
 
 /** One expense as the public pages see it. */
 export type LedgerExpense = {

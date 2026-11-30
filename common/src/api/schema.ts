@@ -48,6 +48,7 @@ import {FeedItem, MAX_FEED_LIMIT} from 'common/feed/feed'
 import {
   AdminExpense,
   EXPENSE_CATEGORIES,
+  EXPENSE_CURRENCIES,
   MAX_EXPENSE_LABEL_LENGTH,
   MAX_EXPENSE_NOTE_LENGTH,
   MAX_EXPENSE_USD,
@@ -2679,14 +2680,22 @@ export const API = (_apiTypeCheck = {
       .object({
         label: z.string().trim().min(1).max(MAX_EXPENSE_LABEL_LENGTH),
         category: z.enum(EXPENSE_CATEGORIES),
-        amountUsd: z.number().positive().max(MAX_EXPENSE_USD),
+        // The amount as on the receipt, in `currency`. One of `amount` and `amountUsd`, not both.
+        amount: z.number().positive().max(MAX_EXPENSE_USD).optional(),
+        // The amount's only name until euros were accepted (API 1.103.0), still taken from a tab on
+        // the previous release: the same as `amount` with `currency` 'USD'.
+        amountUsd: z.number().positive().max(MAX_EXPENSE_USD).optional(),
+        // A bill in euros is converted to dollars by the API at the latest ECB reference rate; the
+        // accounts are in dollars.
+        currency: z.enum(EXPENSE_CURRENCIES).default('USD'),
         // A calendar day, `YYYY-MM-DD`, as on the receipt.
         spentOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         note: z.string().trim().max(MAX_EXPENSE_NOTE_LENGTH).nullable().optional(),
       })
       .strict(),
     returns: {} as {expense: AdminExpense},
-    summary: 'Record an expense by hand, for the public accounts. Admins only.',
+    summary:
+      'Record an expense by hand, for the public accounts, in US dollars or in euros (converted at the latest ECB rate). Admins only.',
     tag: 'Donations',
   },
   'delete-expense': {

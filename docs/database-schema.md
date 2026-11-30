@@ -440,9 +440,9 @@ CREATE TABLE expenses (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   spent_on DATE NOT NULL, -- the day charged, as on the receipt
   label TEXT NOT NULL, -- the receipt's words, 1 to 200 characters
-  category TEXT NOT NULL, -- 'api-hosting', 'database', 'app-stores', 'location-data', 'domain'
-  amount_cents INT NOT NULL CHECK (amount_cents > 0),
-  note TEXT,
+  category TEXT NOT NULL, -- 'api-hosting' (all hosting: the API on Google Cloud, the website on Vercel), 'database', 'app-stores', 'location-data', 'domain'
+  amount_cents INT NOT NULL CHECK (amount_cents > 0), -- US cents; a bill typed in euros is converted by create-expense
+  note TEXT, -- admins only; for a bill typed in euros, ends with the euros, the ECB rate and its date
   admin_id TEXT REFERENCES users (id) ON DELETE SET NULL,
   created_time TIMESTAMPTZ NOT NULL DEFAULT now ()
 );

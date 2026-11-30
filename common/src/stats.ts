@@ -1,6 +1,8 @@
 /** One row of the country breakdown. `country` is the display name stored on `profiles.country`. */
 import {type ImpactPath} from 'common/spaces'
 import {type Row} from 'common/supabase/utils'
+import {DAY_MS} from 'common/util/time'
+import {floor, sumBy} from 'lodash'
 
 export type CountryCount = {
   country: string
@@ -210,6 +212,63 @@ export type Stats = {
    * number that would read as empty.
    */
   spaces?: SpaceStats
+}
+
+/**
+ * How many months "joining every month" is averaged over. One month alone swings too much to carry
+ * the words "every month": in November 2026 the last four 30-day windows held 83, 145, 128 and 102
+ * new members. Three months is long enough to be steady and short enough to describe Compass as it
+ * is now.
+ */
+export const MONTHLY_JOINERS_MONTHS = 3
+/** A month, in days, for that average: windows of equal length, whatever the calendar month. */
+const MONTHLY_JOINERS_DAYS_PER_MONTH = 30
+
+/**
+ * New members per month, averaged over the last `MONTHLY_JOINERS_MONTHS` months, from the daily
+ * rows of `Stats.memberGrowth`. Not rounded. It counts the members who are still here (the rows are
+ * over today's members), so someone who joined and left, or was banned, is not in it.
+ */
+export function monthlyJoiners(memberGrowth: Stats['memberGrowth'], now: Date): number {
+  const days = MONTHLY_JOINERS_MONTHS * MONTHLY_JOINERS_DAYS_PER_MONTH
+  // `day` is a UTC date as `YYYY-MM-DD`, which sorts as text. The window is the last `days` days,
+  // today included.
+  const before = new Date(now.getTime() - days * DAY_MS).toISOString().slice(0, 10)
+  const joined = sumBy(
+    memberGrowth.filter((row) => row.day > before),
+    'total',
+  )
+  return joined / MONTHLY_JOINERS_MONTHS
+}
+
+/**
+ * The membership in one line, for a place that cannot do the arithmetic itself: the badge at the top
+ * of the repository's README (`stats-badge` endpoint), "1100+ members and 110+ joining every month".
+ *
+ * Both figures are rounded down, the members to the hundred and the monthly arrivals to the ten, so
+ * the "+" is always true. A figure too small to round is not printed as "0+": under a hundred members
+ * the exact count stands, and under ten arrivals a month that half of the sentence is left out.
+ *
+ * English only: the README is.
+ */
+export function membershipLine(stats: Pick<Stats, 'profiles' | 'memberGrowth'>, now: Date): string {
+  const members = floor(stats.profiles, -2)
+  const joining = floor(monthlyJoiners(stats.memberGrowth, now), -1)
+  const membersPart = members > 0 ? `${members}+ members` : `${stats.profiles} members`
+  return joining > 0 ? `${membersPart} and ${joining}+ joining every month` : membersPart
+}
+
+/**
+ * What shields.io reads to draw a badge from our own data (its "endpoint" badge,
+ * https://shields.io/badges/endpoint-badge). An empty `label` gives a badge with no left half.
+ */
+export type ShieldsBadge = {
+  schemaVersion: 1
+  label: string
+  message: string
+  color?: string
+  /** How long shields.io may keep the badge before asking again, in seconds. */
+  cacheSeconds?: number
 }
 
 export type SpaceStats = {

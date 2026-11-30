@@ -164,6 +164,7 @@ import {setSpaceMemberAdmin} from './set-space-member-admin'
 import {shipProfiles} from './ship-profiles'
 import {starProfile} from './star-profile'
 import {stats} from './stats'
+import {statsBadge} from './stats-badge'
 import {transcribeAudio} from './transcribe-audio'
 import {unsubscribe} from './unsubscribe'
 import {updateBlogPost} from './update-blog-post'
@@ -853,6 +854,7 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   health: health,
   stats: stats,
   'repo-stats': repoStats,
+  'stats-badge': statsBadge,
   'unsubscribe/:token': unsubscribe,
   me: getMe,
   'get-user-and-profile': getUserAndProfileHandler,

@@ -140,6 +140,382 @@ Enter or paste your release notes for fr-FR here
 
 ---
 
+## 2.0.0 — 2026-11-30
+
+**Compass 2: spaces and a new look**
+
+- **Spaces.** Vegan and Impact are places inside Compass for people who share a way of living, each
+  with its own page, its own directory and its own sign-up. As a member of a space you choose whether
+  all of Compass can find you, or only your spaces
+- **Navy and gold throughout.** The site, the apps and the emails are redrawn as one design, in light
+  and dark, with the same buttons, fields and headings from page to page
+- **A home page about what members write.** It follows a first conversation from a profile to a reply,
+  with members and numbers taken live from Compass. About is a short letter, and how Compass works has
+  its own page
+- **Reply rates.** Beside the Message button and in the composer, you see how often and how fast a
+  member replies to first messages
+- **Export your profile.** Save it as PDF, Word, Markdown, text or JSON, or copy it formatted, the way
+  the audience you pick would see it
+
+<!--more-->
+
+### Improvements
+
+- Sign-up is a series of short steps, and you can skip any of them. In the profile form, pills replace
+  the number boxes and dropdowns
+- Gender, relationship status and orientation have shorter lists. An option that was removed moved to
+  the free-text details of the profiles that had it
+- One location field searches a city or a country
+- A keyword also finds the other names of an interest, cause or line of work, so "EA" and "effective
+  altruism" are one search. Short keywords match whole words only
+- People search fits two rows on a phone, with both saved lists behind one bookmark button, shorter
+  filter pills, and 24 profiles per page. Has photos and incomplete profiles are switches
+- A long press on a profile card opens its actions, the notes above the grid can be dismissed, and an
+  empty search offers to remove filters
+- In messages, actions appear on hover or on press and hold, where you can also select part of a
+  message to copy. The inbox shows short timestamps and the composer toolbar is compact. New reactions
+  can no longer be added; those already given still show
+- You pick how long to mute a conversation, and a muted one sends no push and no email
+- Profiles have a reworked top bar, an Activity row with when the member joined and last updated,
+  a photo count, and arrows on the photo strip. The bio is edited from a pencil and shows its length
+  against the minimum
+- The compatibility comparison says whose answer is accepted, and the prompts page has one toolbar
+  row with a "Pinned only" toggle
+- Stats open on the growth chart, group demographics in four blocks, and add the share of first
+  messages that get a reply, the words members write on their profile, and the figures for one space
+- Financials, Donate and Contribute read from the accounts: each expense and gift, the spending by
+  month, the balance as one bar, and the supporters. The ways to help moved to Contribute
+- Help, the FAQ, the safety guide, the bio tips, the terms and the privacy policy are rewritten in
+  plain sentences. The terms state the conversation limits, and the values page keeps six values
+- Contact takes an optional name, email and subject, and holds the social links
+- Emails read as plain letters. Search alerts spell out your filters in words, and a new-message email
+  says when the sender is an administrator
+- Settings are three sections, with units as pills
+- Onboarding is rewritten around how members talk to each other, with the house rules as titles
+- If you leave because Compass worked, the goodbye screen celebrates it
+- Testimonials are redesigned, and a moderator can quote one on the home page, in the member's own words
+- News gives each release a title and highlights, with the rest behind "All changes", and a dot in the
+  menu marks a release you have not read
+- The referral leaderboard shows ranks and ties
+- The not-found page offers ways out, and the download and organization pages are rebuilt as plain rows
+- Links shared from Compass carry new preview cards, one for each space
+- When Compass adds you to a space, you get a push as well as the email
+- French and German follow the new pages
+
+### Fixes
+
+- The has-photos filter was dropped before it reached the search
+- Saved-search descriptions no longer list filters that were retired
+- The location filter can start from a profile whose city is not in the list
+- A tap outside a profile card's menu only closes it, and no longer opens what lies under it
+- The constellation no longer collapses to a strip on wide screens
+- The other person's bubbles are visible in dark mode, and the composer's focus ring is no longer cut
+  at its sides
+- The collapsed sidebar toggle is visible in light mode
+- The auto-fill progress bar moves smoothly
+- A group of pills no longer stays lit after you clear a field that started empty
+- The email about joining a circle only goes to someone who asked to join
+
+### Trust & safety
+
+- A member who chose "only my spaces" cannot be found or written to from outside them
+- A report inside a space can say that someone does not belong there. A moderator who agrees removes
+  them from the space
+- Live notifications and typing indicators reach only the member they belong to
+- QR codes are drawn for Compass addresses only
+- An email that names a member near you does so only if they show their location and neither of you
+  blocked the other
+
+<!--tech-->
+
+### Backend & API
+
+- Spaces (Vegan, Impact; slugs and paths in `common/src/spaces.ts`): new `get-spaces`, `join-space`,
+  `leave-space`, `update-space-paths`, `propose-space` and `request-space-verification`, and the admin
+  `get-space-members-admin`, `set-space-member-admin`, `get-space-verification-requests` and
+  `decide-space-verification`, under a new `Spaces` OpenAPI tag. Verification evidence goes to the
+  private bucket under `private-images/<uid>/verification/`. Admins read it through expiring signed
+  URLs, and it is deleted on decision, on leaving the space and with the account
+- Who can find and write to a space-only member (`profiles.discoverable_outside_spaces = false`):
+  `shared/spaces.ts` holds `findableBySql`, `openToEveryoneSql`, `inSpaceSql` and `canReachUsers`.
+  `get-profiles`, `search-users`, the feed, the referral leaderboard, nearby counts and outreach density
+  filter on them. `assertCanReach` in `helpers/blocks.ts` guards new conversations, likes, ships and
+  connection interests (error context `SPACE_ONLY`). Admins are exempt
+- Spaces in existing endpoints: `create-user-and-profile` takes `space` and `alsoJoin`.
+  `update-profile` takes `space_exit` and `space_join`, and refuses a save that takes a space-only member
+  out of their last space with `SPACE_EXIT_CHOICE_REQUIRED`. `get-profiles` takes `space` and
+  `verified_only`, and cards carry `spaces`. `get-spotlights` and `stats` take `space`. New profile fields:
+  `vegan_since`, `vegan_reasons`, `diet_details`, `vegan_activism`, `vegan_scope`, `impact_since`,
+  `impact_details`, `impact_giving`. Saved-search alerts re-scope a stored space filter to the creator's
+  current spaces (`helpers/search-scope.ts`), and `space_members` joins the profile snapshot. A
+  moderator's add (`addMemberAsModerator`) sends the new `space-added` email and a push
+- Money ledger: the public `get-financials` (CDN-cached) sends every expense, every gift without names,
+  the totals (`summarizeLedger` in `common/financials.ts`) and the supporters. New admin endpoints:
+  `get-expenses-admin`, `create-expense`, `delete-expense` and `update-donation`. `create-donation`
+  takes a gift without an account (`userId` nullable), a `provider` (`DONATION_PROVIDERS`) and a
+  `feeUsd`. `create-expense` takes `amount` with `currency` `USD` or `EUR`. Euros are converted at the
+  latest ECB rate from Frankfurter (`helpers/eur-usd-rate.ts`), with no fallback rate. `amountUsd` is
+  still accepted
+- First-message replies: one definition for the site figure and the profile figure, in
+  `helpers/first-message-replies.ts` (`answeredFirstMessagesCte`). It counts two-person conversations
+  opened 7 to 90 days ago, with no banned member in them. `get-profile` takes `withReplyStats` and
+  returns `reply_stats` (`common/profiles/reply-stats.ts`): the rate from 5 first messages, the median
+  reply time from 3 replies, and the member's own counts for the owner only. `stats` returns
+  `firstMessageReplies`
+- `stats` counts per space and leaves out paused and banned accounts (`MEMBER_SQL`, `membersOf`). It
+  adds `averageFreeTextChars`, `compatibilityPrompts`, `compatibilityAnswers` and `spaces`.
+  `averageFreeTextChars` covers the bio, `FREE_TEXT_PROFILE_FIELDS` and prompt explanations, over the
+  profiles a search lists (`shownInSearchSql`). The new public `stats-badge` returns a shields.io
+  endpoint badge (`badge=members|joining`) for the README
+- Keyword search widens each keyword to the option's names, aliases and translations
+  (`expandSearchKeywords` in `shared/supabase/options.ts`) and matches them as one regex (`keywordPattern`
+  in `shared/helpers/search.ts`). Keywords of up to 3 characters match whole words. `get-profiles` pages
+  by 24 instead of 20. `hasPhoto` is no longer dropped by `pickKnownFilters`
+- Testimonials: `update-testimonial-status` takes `homeExcerpt` (40 to 600 characters).
+  `getTestimonialExcerptError` checks it against the body: the member's own words in their order, with
+  `[…]` (or `[...]`) for cuts. `get-testimonials` takes `placement: 'home'`
+- Websocket topic auth is on by default: only `WS_ENFORCE_TOPIC_AUTH=false` turns it off. Store builds
+  that predate `identify` lose live updates
+- Gender, relationship status and orientation go down to 5, 3 and 7 options. `profileSchema` folds old
+  gender and orientation values on the way in (`normalizeGender` and `normalizeGenders` in
+  `common/gender.ts`, `normalizeOrientations` in `common/orientation.ts`), so a client on the previous
+  release still saves
+- `occupation`, `religious_belief_strength` and `raised_in_radius` leave `profileSchema`, the card
+  columns, the outreach queue, the member-value ranking and the scripts. `occupation_title` is the one
+  job title. The `raised_in_radius` search parameter stays
+- Emails: every template is redesigned as a left-aligned letter built from `emails/utils.tsx`
+  (`EmailShell`, `Heading`, `LetterParagraph`, `LetterButton`, `TextLink`, `Quote`, `Person`, `Muted`).
+  The rules are in `backend/email/CLAUDE.md`. New-message subjects name an admin sender, and search
+  alerts spell out their filters. Circle emails go only in answer to a request; an unrequested add gets
+  the notification and push. The test email and `/local/send-test-email` are removed
+- A muted conversation (`notify_after_time`) no longer sends a push or email. `contact` takes optional
+  `name`, `email` and `subject`, posted to Discord as unverified. `me/delete` takes
+  `followUpEmailConsent` and keeps the address for members who leave because they found someone.
+  Outreach names a nearby member only when their location is visible to members and there is no block,
+  and share emails use `nearbyPublic`
+- Scripts: `2026-11-26-move-vegans-to-space.ts` and `2026-11-30-move-effective-altruists-to-impact-space.ts`
+  place members as `moved` and tell them by push rather than email.
+  `2026-11-24-export-compatibility-prompts-sheet.ts` exports the prompts to an .xlsx for review
+- Versioning rules in `backend/api/CLAUDE.md` (strict semver, fold old input, raise the major on a
+  break). Error messages and the API docs drop em dashes. `RESERVED_PATHS` adds `contribute`, `impact`,
+  `opencollective`, `spaces`, `vegan` and `vegans`. lodash 4.18.1 (api, shared, common), ws 8.21.0,
+  compression pinned to 1.8.2
+- API version 1.98.0 → 1.105.0
+
+### Database & deploys
+
+- Spaces: `space_members` (one row per member and space; `source` is `landing`, `moved`, `invited` or
+  `self`; Impact `paths` and `verified_paths`; `removed_until` for the 3-month block). Also
+  `space_proposals` and `space_verification_requests` (one pending request per member and space). All
+  three have RLS with no policy and anon and authenticated grants revoked. `profiles` gains
+  `discoverable_outside_spaces` (default true) and the eight space columns. `diet_details` and
+  `impact_details` join `rebuild_profile_search` and its trigger
+- Option cut: three `do`-block migrations rewrite `gender`, `pref_gender`, `relationship_status` and
+  `orientation` in `public.profiles`, the `profile_snapshot` and `profile_snapshot_staging` copies, and
+  `bookmarked_searches.search_filters`, with `trigger_update_last_mod_time` off. Old gender and
+  orientation labels are appended to `gender_details` or `orientation_details`. `open` becomes
+  `long_term` and `casual` is dropped. A saved filter made only of removed values is left as is (it
+  matches nobody) rather than widened. Compatibility scores need a "recompute all" after the gender
+  change
+- Ledger: an `expenses` table, whose category check mirrors `EXPENSE_CATEGORIES`. It is seeded with the
+  24 bills from 2025-08-11 to 2026-10-01, only when empty. `donations.user_id` becomes nullable with
+  `on delete set null`, so gifts outlive the account. New `provider` and `fee_cents` (at most
+  `amount_cents`), and a `users_forget_deleted_donor` trigger clears a deleted donor's notes
+- Smaller changes: `profiles.occupation`, `religious_belief_strength` and `raised_in_radius` are dropped,
+  after copying a leftover `occupation` into an empty `occupation_title`; the search function and
+  trigger are redefined without it. New columns `contact.name`, `contact.email`, `contact.subject`,
+  `deleted_users.follow_up_email`, `deleted_users.follow_up_sent_time` and `testimonials.home_excerpt`
+  (40 to 400, then 600 characters). New index `private_user_message_channel_members_user_id_idx`
+- `cd-backend.yml` compares the API version with `github.event.before`, so it covers the whole push
+  rather than `HEAD^`. An unreadable `before` counts as changed. `workflow_dispatch` deploys `main` by
+  hand. The API Docker build runs `npm list --omit=dev`
+- `backend/firebase/storage-cors.json` lets the site and app origins GET from the public bucket, for the
+  profile export. It is applied by hand with `gsutil cors set`. Release posts to Discord and Mastodon
+  stop at `<!--more-->` and lead with the release's bold title
+
+### Web
+
+- Tailwind CSS 4.3.5 through `@tailwindcss/postcss`. `tailwind.config.js` is deleted, along with
+  `autoprefixer` and `@tailwindcss/container-queries`. The palette, the role tokens (surface, fg,
+  primary, line, and a fill, text and tint for each status), the type, radius and shadow scales,
+  control heights and breakpoints are now theme variables in `styles/tokens.css`. Colour variables
+  hold whole colours and are read with `var()` and `color-mix()`, and custom CSS sits in the
+  utilities layer of `globals.css`
+- Role classes everywhere. `cn()` in `lib/util/cn.ts` (clsx plus `tailwind-merge`) replaces `clsx`,
+  with the caller's `className` last. `eslint.config.mjs` rejects palette steps, bracketed px/rem
+  sizes, literal colours, `shadow-[...]`, Tailwind's own radius and text sizes, and numbered
+  `duration-*`, which are replaced by four tokens (`--duration-instant`, `-fast`, `-base`, `-slow`).
+  New `control-outline` and own-bubble slate tokens; `use-theme-colors` is removed
+- One theme: navy and gold. The warm theme is removed and dark mode is near-black. The emails,
+  `manifest.json`, the app shell colours and the share image follow it
+- Shared controls. `Button` has the variants primary, secondary, quiet, ghost, danger,
+  danger-outline, accent and signup, on three control heights plus a compact step. Also
+  `widgets/form-field.ts`, `widgets/headings.ts`, `widgets/pill.ts` (shared by `ChoicesToggleGroup`
+  and `MultiCheckbox`), the overlay recipe in `widgets/surface.tsx`, a custom `Select` in place of
+  native selects, `AppToaster`, `ConfirmModal` in place of `confirm()`, and `PressMenu` with
+  `useLongPressReveal`. `alert-box`, `info-box`, `container` and `radio-toggle-group` are removed.
+  Em dashes are taken out of UI copy, markdown pages and the fr/de translations
+- Markdown pages are parsed at build time: `loadDocs` in `lib/load-docs.ts` reads
+  `public/md/<name>.md` and its translations in `getStaticProps`. `DocPage` renders constitution,
+  privacy, terms, safety, values and compatibility-score. The new `GuidePage` (with an `aside` for
+  `/financials`) renders tips-bio, members, financials, contribute and security. Both use
+  `doc/doc-header`, `doc/topic-index` and `doc/closing-band`. `MarkdownPageLoader` and `use-markdown`
+  are removed. `security.md` and `contribute.md` are new in en/fr/de, and `support.md` is removed
+- Home rebuilt in `components/home/`: `home-hero.tsx`, the scroll story `how-it-goes.tsx` driven by
+  `how-it-goes-story.ts`, `home-blocks.tsx`, and copy in `home-content.ts`. Data comes from
+  `lib/home/home-data.ts` (`getHomeStaticProps`, hourly revalidate, refreshed in the browser by
+  `useLiveHome`), with `use-scroll-end-fade`. `profile-spotlights` and `search-demo` are removed
+- `/about` is a letter in seven parts: `about/about-*.tsx` on `about-layout.tsx` and
+  `about-parts.ts`, a live member row (`use-live-member-row`, `getMemberRowStaticProps`) and words
+  per profile (`use-profile-words`). `platform-stats`, `search-alert-demo` and `section` are removed.
+  The new `/how-it-works` is built from `components/how-it-works/` (steps, `score-example`,
+  `alert-email`, control, where)
+- Money pages on the ledger. `/financials`, `/donate` and `/contribute` read `use-financials` and
+  share `financials/funding-bar`, `ledger-tables`, `monthly-spend-chart` and `supporter-list`.
+  `/donate` links to Open Collective in place of the embedded form. New `/admin/expenses` (entered
+  in euros). In the delete survey, `donate-before-delete.tsx` and `heart-burst.tsx` appear when a
+  member leaves because Compass worked
+- Spaces: `/vegan` and `/impact` (plus `/vegan/home` and `/impact/home`) run on `SpacePage`, and
+  there is a new `/spaces` page. `components/spaces/` has the directory header and `DirectoryScope`
+  for the people page, the `space-onboarding` sign-up steps, `space-fields`, `space-rules`,
+  `get-verified`, `impact-statement`, `who-can-find-me`, `profile-form-notes` and `space-labels`.
+  Also new: `settings/spaces-settings.tsx`, `use-spaces`, `use-live-space-faces`,
+  `lib/spaces/labels.ts`, `filters/filter-chip` and `verified-only-toggle`, space notifications in
+  `notification-items.tsx`, and `/admin/spaces`
+- Admin pages share one frame, `admin/admin-layout.tsx`: screen title, top-right action, counts,
+  section headings, table cells, a labelled field and the member picker. Lists are rows and
+  `journeys` is rebuilt. `/admin/testimonials` cuts a home page excerpt (up to 600 characters) with
+  its own save button
+- Profile export: `profile/export-profile-modal.tsx` asks what the export is for
+  (`lib/profile-export/reasons.ts`) and opens from the own-profile menu, Settings and the delete
+  dialog. `lib/profile-export/` builds one `model.ts`, redacted for the chosen audience, and renders
+  it as `pdf.tsx` (`@react-pdf/renderer`), `docx.ts` (`docx`), `text.ts` (text and Markdown),
+  `json.ts`, or `html.ts` for Copy formatted. `images.ts` embeds the photos and a QR code, and QR
+  codes are drawn only for Compass addresses (`lib/util/compass-url.ts`). The Details rows moved to
+  `lib/profile/profile-details.ts`, shared with `profile-about.tsx`. The PDF no longer fails past
+  ten pages
+- `/news`: `parseReleaseNotes` in `lib/util/release-notes.ts` splits an entry into title,
+  highlights, `<!--more-->` and `<!--tech-->` parts and strips HTML comments. `release-links.ts`
+  points relative links at GitHub, and the last two parts sit behind toggles. An unread dot comes
+  from `nav/news-nav-label.tsx` and `use-news-unread`, against `NEXT_PUBLIC_LATEST_RELEASE`, which
+  `next.config.ts` reads from `CHANGELOG.md`
+- Sign-up in `signup.tsx` runs as skippable steps: name, auto-fill, audience, basics, photos, card,
+  looking for, then the rest. In `optional-profile-form.tsx`, kids, alcohol, exercise, psychedelics
+  and cannabis are pills, with new `profile/age-range-field.tsx` and
+  `widgets/placeholder-sized-textarea.tsx`. `widgets/extraction-progress-bar.tsx` times itself
+  outside the form state. `add-photos.tsx` tiles, a pencil in place of the bio menu and a bio
+  character count
+- Profile page: a new top bar in `profile-header.tsx`, an Activity row in `profile-info.tsx`, and a
+  photo count plus previous/next arrows in `profile-hero-photo.tsx`. Also `use-prose-carries-rail`,
+  a dashed View as panel in `profile-access.tsx`, `profile/reply-stats.tsx` beside the Message
+  button, and `messaging/message-length-meter.tsx` in the composer
+- Messages: `chat/message-bubble.tsx` shows actions on hover and a press-and-hold menu (Copy text,
+  Select text, Edit, Delete). Deletes go through `delete-message-modal.tsx`, and reactions can no
+  longer be added. New `messaging/mute-chat-modal.tsx`. The inbox uses `shortTimestamp` in
+  `lib/util/time.ts`. The composer gets a compact toolbar and a reply placeholder with the other
+  member's name (`widgets/editor.tsx`, `editor/sticky-format-menu.tsx`)
+- People search: the toolbar fits two rows on a phone, with both saved lists behind one bookmark
+  (`searches/button.tsx`). `filters.tsx` keeps each section's name beside its value and marks
+  active filters in ink. `FilterSwitchRow` serves has-photos and incomplete profiles, and
+  `location-filter.tsx` takes a city or a country in one field. `profile-grid.tsx` cards open a
+  `PressMenu` on long press. The notes in `profiles-home.tsx` can be dismissed, and pages load 24
+  profiles instead of 20
+- `/stats`: growth chart first, demographics in four blocks, and figures per space.
+  `StatSplitBar`/`StatColumns` in `widgets/stat-split.tsx` replace `stat-donut`, alongside
+  `stat-base-note.tsx`, `use-enter-once` and `heatmap-fill-order.ts` for `world-heatmap.tsx`
+- Redirects and other pages. `/support` goes to `/contribute` (permanent in `next.config.ts`;
+  `pages/support.tsx` stays as a client redirect for the apps). `/social` is deleted and goes to
+  `/contact#elsewhere`. `contact.tsx` gets optional name, email and subject fields. The footer is
+  regrouped (`FOOTER_COLUMNS`, `FOOTER_LEGAL`) and `/organization` is built from it. Help, FAQ,
+  settings, download, testimonials, leaderboard, referrals, press, onboarding, 404 and the
+  constellation are restyled. `SEO.tsx` sets `twitter:image:alt`, and the space pages use
+  `OG_SPACE_CARDS`
+- Dependencies: next 16.1.7 to 16.4.5, nanoid 5.0.9 to 5.1.16, lodash 4.17.23 to 4.18.1, postcss
+  8.5.10 to 8.5.23, `@sentry/nextjs` pinned to 10.75.2. New: `tailwind-merge` 3.7.1,
+  `@react-pdf/renderer` 4.9.1, `docx` 9.16.0
+
+### Mobile
+
+- iOS deployment target 15.0 → 16.4 (`project.pbxproj` and `Podfile`), which Tailwind 4 needs
+  (`@property`, `color-mix()`, cascade layers)
+- `web/scripts/prune-webview-media.mjs` runs after the build in `scripts/build_web_view.sh` and removes
+  the media the apps do not need from the export. The earlier pre-build `rm` never took effect
+- Home, about, `/spaces` and the space pages are built with no members in the app build, and the
+  browser fills them in (`useLiveHome`, `useLiveMemberRow`, `useLiveSpaceFaces`)
+- `pages/support.tsx` stays as a client redirect to `/contribute`, since `next.config.ts` redirects do
+  not run in the static export
+- The Android notification icon accent goes from amber to navy
+- Android `versionCode` 195 → 201, iOS build 28 → 29, both on 2.0.0
+
+### Tooling, scripts & docs
+
+- `ui-check` skill (`.claude/skills/ui-check/SKILL.md`) and `ui-reviewer` agent
+  (`.claude/agents/ui-reviewer.md`). The skill screenshots the signed-in page through the
+  Playwright MCP browser and has an independent reviewer judge it against `ui-guidelines.md` and
+  the page's role, for up to three rounds. `scripts/check-ui-copy.mjs` checks added lines for em
+  dashes, arrows and emojis (errors) and for title case and filler words (warnings)
+- `yarn --cwd=web ui-screenshots` (`web/scripts/ui-screenshots.mjs`) captures the signed-out pages
+  in light and dark at two widths. `compare` diffs two sets pixel by pixel, and `conflicts` lists
+  elements carrying two classes for the same property
+- Showcase seed: the hand-written personas get real activity in place of faker accounts
+  (`tests/e2e/utils/seed-content.ts`): prompts and answers, conversations, proposals, endorsements,
+  events, testimonials and referrals. `seed-community.ts` and `space-personas.ts` add space members,
+  spotlights, a verification request and answered first messages, and `seed-money.ts` adds made-up
+  gifts. `fetch-showcase-portraits.ts` pulls missing portraits on `yarn dev`/`dev:isolated`, and
+  `generate-showcase-portraits.ts` is extended for the new personas
+- `yarn dev:db:seed` runs `scripts/dev_db_seed.sh`. It and `scripts/seed.sh` take an entry file
+  (`seed-money-only.ts` seeds the gifts alone)
+- `media-creator`: store images redrawn in the site's colours (`render-store.mjs`), shot from the
+  seeded viewer with `capture-store.mjs --viewer`. New social preview cards `OgCard`, `OgCardVegan`
+  and `OgCardImpact` (`og-card-v2.jpg`, `og-card-vegan-v1.jpg`, `og-card-impact-v1.jpg`), with
+  `CompassMark.tsx` and an updated `upload-media.sh`
+- E2E: page objects follow the current pages, `socialPage.ts` is removed, and slider thumbs are
+  named again. `.env.test` raises the API rate limits for the run. Seeded users get a minimum
+  preferred age of 19. The age and collaboration-filter tests in `people.spec.ts` are stabilised.
+  The `backend/shared` coverage ratchet goes up to 41/33/41/42. New web unit tests for `cn`,
+  release notes and links, profile export, `compass-url`, financials, `shortTimestamp`, the heatmap
+  fill order, the how-it-goes story and space faces
+- README rewritten around what the code enforces, with the setup detail moved to `CONTRIBUTING.md`.
+  `CLAUDE.md` and `web/CLAUDE.md` cover tokens, `cn()`, `ui-check` and page roles
+- New docs: `ui-redesign-plan.md`, `page-roles.md`, `positioning.md`, `spaces.md`,
+  `money-pages.md`, `profile-export.md`, `message-reactions.md`, and `people-map.md` (draft).
+  `spaces-and-home-roadmap.md` was added and retired within the release. `ui-guidelines.md` is
+  rewritten for the finished redesign. `releases.md` says which version number to raise and sets
+  the API's semver rules. `testing.md` covers the screenshot script. `ios.md`, `fdroid.md`,
+  `app-store-listing.md`, `marketing-visuals.md`, `first-messages.md`, `filters.md`,
+  `profile-fields.md`, `profile-visibility.md` and `database-schema.md` are updated
+- Root dev dependencies: `@faker-js/faker` 10.1.0 to 10.5.0, lodash 4.18.1, and `write-excel-file`
+  4.1.1 for the compatibility prompts export sheet
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/1.48.0...2.0.0
+
+<!-- Store release notes. Play: paste the tagged block whole (500 chars/language).
+     App Store Connect: paste each language into "What's New in This Version" without the tags.
+
+<en-US>
+• Spaces: Vegan and Impact, places inside Compass with their own directory
+• Choose whether all of Compass can find you, or only your spaces
+• A new navy and gold look, in light and dark
+• See how often and how fast a member replies to first messages
+• Export your profile as PDF, Word, Markdown or text
+• Sign up in short steps you can skip
+• Search a city or a country from one field
+• Simpler messages, filters and settings
+</en-US>
+<fr-FR>
+• Espaces : Végane et Impact, des lieux dans Compass avec leur propre annuaire
+• Choisissez qui peut vous trouver : tout Compass ou seulement vos espaces
+• Nouveau design bleu marine et or, en clair et en sombre
+• Voyez si un membre répond aux premiers messages, et en combien de temps
+• Exportez votre profil en PDF, Word, Markdown ou texte
+• Inscription en étapes courtes, que vous pouvez passer
+• Cherchez une ville ou un pays dans un seul champ
+• Messages, filtres et réglages simplifiés
+</fr-FR>
+-->
+
+---
+
 ## 1.48.0 — 2026-11-15
 
 **Choose who sees each part of your profile**

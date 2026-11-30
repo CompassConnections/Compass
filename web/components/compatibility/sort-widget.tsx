@@ -2,6 +2,7 @@ import {Profile} from 'common/profiles/profile'
 import {User} from 'common/user'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {Select} from 'web/components/widgets/select'
+import {shortenName} from 'web/components/widgets/user-link'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -37,7 +38,7 @@ export function CompatibilitySortWidget(props: {
     your_important: t('answers.sort.important_to_you', 'Important to you'),
     their_important: isCheckingOtherProfile
       ? t('answers.sort.important_to_them', 'Important to {name}', {
-          name: user.name,
+          name: shortenName(user.name),
         })
       : undefined,
     disagree: isCheckingOtherProfile

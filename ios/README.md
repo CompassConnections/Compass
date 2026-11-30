@@ -6,8 +6,8 @@ Capacitor wrapper that loads the Next.js static export into a WKWebView — the 
 The plan and the reasoning behind it live in [`../docs/ios.md`](../docs/ios.md). This file is the
 operational half: how to build, sign and ship.
 
-**No Mac is involved.** Everything local runs on Linux; the only macOS is the `macos-15` GitHub Actions
-runner that seeds the certificates and archives the build. The app went from `npx cap add ios` to a live
+**No Mac is involved.** Everything local runs on Linux; the only macOS is the GitHub Actions
+runners that seed the certificates (`macos-15`) and archive the build (`xcode-27`). The app went from `npx cap add ios` to a live
 App Store listing without anyone touching a Mac — see [`../docs/ios.md`](../docs/ios.md) §2.1 for the
 breakdown of what ran where.
 
@@ -75,8 +75,8 @@ npx cap open ios         # opens App.xcworkspace; Product → Run / Product → 
 ## 4. Releasing
 
 Push to `main` with a bumped `CURRENT_PROJECT_VERSION` in `App/App.xcodeproj/project.pbxproj` and
-[`.github/workflows/cd-ios.yml`](../.github/workflows/cd-ios.yml) builds a signed binary on a
-`macos-15` runner and uploads it to TestFlight. Exactly the Android flow, with
+[`.github/workflows/cd-ios.yml`](../.github/workflows/cd-ios.yml) builds a signed binary on an
+`xcode-27` runner and uploads it to TestFlight. Exactly the Android flow, with
 `CURRENT_PROJECT_VERSION` playing the part of `versionCode`.
 
 Keep `MARKETING_VERSION` in step with `versionName` in `android/app/build.gradle` **and** with `version`

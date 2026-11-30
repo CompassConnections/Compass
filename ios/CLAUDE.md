@@ -10,8 +10,8 @@ is in the [root CLAUDE.md](../CLAUDE.md).
 **Assume Linux, not a Mac.** This app was developed, signed, submitted and published without one. Work
 locally on Linux — `project.pbxproj`, `Info.plist` and `App.entitlements` are text, `yarn build-sync-ios`
 runs fine (`pod install` and `xcodebuild` just no-op), and the phone is debuggable over USB. The only
-macOS is the `macos-15` runner in `ios-certs.yml` (certificates, run once) and `cd-ios.yml` (archive +
-upload). Don't propose "open it in Xcode" as a step; there is no Xcode here.
+macOS is GitHub's runners: `macos-15` in `ios-certs.yml` (certificates, run once) and `xcode-27` in
+`cd-ios.yml` (archive + upload). Don't propose "open it in Xcode" as a step; there is no Xcode here.
 
 ## What's here vs not here
 

@@ -218,7 +218,7 @@ across both stores.
   builds the signed AAB and uploads to Play. `cd-android.yml` skips unless the counter actually went
   up, so a version-only bump ships nothing.
 - **iOS** — raise `CURRENT_PROJECT_VERSION` in `project.pbxproj`, push to `main`; `cd-ios.yml` builds
-  on a `macos-15` runner and uploads to TestFlight, under whatever `MARKETING_VERSION` is on disk. Same
+  on an `xcode-27` runner and uploads to TestFlight, under whatever `MARKETING_VERSION` is on disk. Same
   counter gate as Android. That runner is the only macOS in the pipeline — releasing iOS from a Linux
   box is just a commit. See [`../ios/README.md`](../ios/README.md) §4.
 

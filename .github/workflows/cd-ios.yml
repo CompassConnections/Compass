@@ -71,7 +71,10 @@ jobs:
 
   build-and-release:
     # macOS minutes bill at 10x Linux, hence the version gate above rather than building every push.
-    runs-on: macos-15
+    # The `xcode-27` image, not a `macos-*` one: from April 2027 App Store Connect only takes uploads
+    # built with the iOS 27 SDK (ITMS-90725), and GitHub keeps one Xcode major per image, so
+    # `macos-15` and `macos-26` stop at Xcode 26.
+    runs-on: xcode-27
     needs: check-version
     if: needs.check-version.outputs.should_build == 'true'
     timeout-minutes: 60

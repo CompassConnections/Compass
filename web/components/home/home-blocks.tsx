@@ -350,11 +350,15 @@ export function SpacesBlock(props: {
       : null
   const impactCount =
     impact && impact.members >= MIN_SPACE_COUNT_SHOWN
-      ? impact.verified > 0
-        ? t('home.spaces.impact.count', '{members} members, {verified} verified', {
-            members: fmt(impact.members),
-            verified: fmt(impact.verified),
-          })
+      ? // The effective altruists, not the verified members: "1 verified" under 74 members said that
+        // 73 were not, where this names who the space has drawn, as "vegans" does beside it. The
+        // same count as on the space's own page (`Stats.spaces.impact.effectiveAltruists`).
+        impact.effectiveAltruists > 0
+        ? t(
+            'home.spaces.impact.count_effective_altruists',
+            '{members} members, {count} effective altruists',
+            {members: fmt(impact.members), count: fmt(impact.effectiveAltruists)},
+          )
         : t('home.spaces.impact.count_members', '{members} members', {
             members: fmt(impact.members),
           })

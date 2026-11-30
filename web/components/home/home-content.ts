@@ -239,9 +239,8 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
                   ? t('impact.whos_here.effective_altruists', '{count} effective altruists', {
                       count: fmt(i.effectiveAltruists),
                     })
-                  : i.verified > 0
-                    ? t('impact.whos_here.verified', '{verified} verified', {verified: i.verified})
-                    : '',
+                  : // No fall-back to the verified count: a small one reads as "the rest are not".
+                    '',
                 wordsLine(i.averageFreeTextChars),
                 // t(
                 //   'impact.whos_here.paths',

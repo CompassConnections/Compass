@@ -64,6 +64,22 @@ export const REPLY_RATE_MAX_AGE_DAYS = 90
 /** Conversations in the reply-rate window (`base`), and those in which the person written to answered. */
 export type ReplyRate = {replied: number; base: number}
 
+/**
+ * The share of first messages answered is published only from this ratio up. Under it the figure is
+ * left off the `stats` payload, so every page that prints it (home, the space pages, about, /stats)
+ * drops it at once, an installed app included; the home page shows the share of members looking for
+ * a relationship in its place (`home-content.ts`). The per-member line on a profile is not concerned.
+ * See docs/reply-rates.md for the figure itself and the plan to raise it.
+ */
+export const MIN_REPLY_RATE_PUBLISHED = 0.5
+
+/**
+ * Whether a site-wide reply rate may be published. On the exact ratio, not the rounded percentage:
+ * 49.6% is under the floor although it would print as "50%".
+ */
+export const isReplyRatePublished = (rate: ReplyRate) =>
+  rate.base > 0 && rate.replied / rate.base >= MIN_REPLY_RATE_PUBLISHED
+
 /** One bar of a distribution: a raw stored value (e.g. `'bachelors'`) and how many profiles have it. */
 export type DistributionItem = {value: string; count: number}
 
@@ -162,7 +178,8 @@ export type Stats = {
    * How many first messages got an answer: of the one-to-one conversations opened between
    * `REPLY_RATE_MIN_AGE_DAYS` and `REPLY_RATE_MAX_AGE_DAYS` ago, those in which the person written to
    * has sent at least one message. Conversations with a banned member on either side are left out.
-   * Omitted when too few conversations fall in the window to publish a percentage.
+   * Omitted when too few conversations fall in the window to publish a percentage, and when under
+   * half of them were answered (`MIN_REPLY_RATE_PUBLISHED`).
    */
   firstMessageReplies?: ReplyRate
   /** Proposals on /vote made by members. Counted server-side: `votes` is not readable by the client
@@ -304,6 +321,11 @@ export type SpaceStats = {
   }
   impact: {
     members: number
+    /**
+     * Of the members who said what they are looking for, those looking for a relationship, as for
+     * the Vegan space. Absent from a response built before the field existed.
+     */
+    seekingRelationship?: GroupShare
     /** Members a keyword search of the space for "effective altruism" finds (aliases included). */
     effectiveAltruists: number
     /** `Stats.averageFreeTextChars`, over this space's members. Absent before the field existed. */

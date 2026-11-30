@@ -3064,6 +3064,7 @@
   "home.whos_here.members": "{members} Mitglieder",
   "home.whos_here.plant_based": "{pct} % vegetarisch oder vegan",
   "home.whos_here.profile_words": "{words} Wörter pro Profil im Durchschnitt",
+  "home.whos_here.relationship": "{pct} % suchen eine Beziehung",
   "home.whos_here.reply_rate": "{pct} % der ersten Nachrichten werden beantwortet",
   "home.whos_here.row_note": "Mitglieder von Compass, gezeigt mit ihrer Zustimmung.",
   "how_it_works.after.heading": "Nach der ersten Nachricht",

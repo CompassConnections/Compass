@@ -4,6 +4,7 @@ import {
   averageFreeTextWords,
   type DemographicField,
   type Distribution,
+  isReplyRatePublished,
   type ReplyRate,
   type Stats,
 } from 'common/stats'
@@ -248,8 +249,9 @@ function HeroBand({
           value: words.toLocaleString(),
         }
       : null,
-    // Absent when the sample is too small, and on a space's tab.
-    replies && replies.base > 0
+    // Absent when the sample is too small, when under half were answered
+    // (`MIN_REPLY_RATE_PUBLISHED`), and on a space's tab.
+    replies && isReplyRatePublished(replies)
       ? {
           // Read as one sentence with its figure, like the home page's "62% of first messages get a reply".
           label: t('stats.highlight.replies', 'of first messages get a reply'),

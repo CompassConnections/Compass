@@ -1,6 +1,13 @@
 import {type PublicSpotlight} from 'common/profiles/spotlights'
+import {isReplyRatePublished} from 'common/stats'
 import {sumBy} from 'lodash'
-import {AboutBlock, AboutFigure, AboutPart, AboutText, AboutWide,} from 'web/components/about/about-layout'
+import {
+  AboutBlock,
+  AboutFigure,
+  AboutPart,
+  AboutText,
+  AboutWide,
+} from 'web/components/about/about-layout'
 import {useAboutPart} from 'web/components/about/about-parts'
 import {MemberRow} from 'web/components/home/home-blocks'
 import {DistRow} from 'web/components/widgets/stat-distribution'
@@ -91,8 +98,12 @@ export function AboutWhoIsHere(props: {row: PublicSpotlight[]}) {
   const n = (value: number) => value.toLocaleString(locale)
 
   const reply = data?.firstMessageReplies
+  // Left out under `MIN_REPLY_RATE_PUBLISHED`, as on the home page: the API drops it from the
+  // payload, and the check here covers a payload cached from before.
   const replyPct =
-    reply && reply.base > 0 ? Math.round((reply.replied / reply.base) * 100) : undefined
+    reply && isReplyRatePublished(reply)
+      ? Math.round((reply.replied / reply.base) * 100)
+      : undefined
   // Under the same floor as the home page's figure (`profileWordsShown`): a short average is left out.
   const words = profileWordsShown(data?.averageFreeTextChars)
 

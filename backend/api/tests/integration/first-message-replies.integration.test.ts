@@ -270,4 +270,19 @@ describe('first-message reply figures', () => {
     expect(s.firstMessageReplies).toEqual({replied: 11, base: 22})
     expect(await countsFor()).toMatchObject({received: 22, replied: 11})
   })
+
+  // Under half answered, /stats publishes no figure at all (`MIN_REPLY_RATE_PUBLISHED`), so no page
+  // prints it. The member's own counts are not concerned.
+  it('leaves the site-wide figure off /stats when under half were answered', async () => {
+    const ids = await senders('h', 22)
+    for (const [i, id] of ids.entries())
+      await conversation(id, MEMBER, MID, i < 10 ? {replyAfterHours: 1} : {})
+
+    jest.resetModules()
+    jest.doMock('shared/supabase/init', () => supabaseInit)
+    const {stats} = await import('api/stats')
+    const s = (await stats({}, undefined as any, {} as any)) as Stats
+    expect(s.firstMessageReplies).toBeUndefined()
+    expect(await countsFor()).toMatchObject({received: 22, replied: 10})
+  })
 })

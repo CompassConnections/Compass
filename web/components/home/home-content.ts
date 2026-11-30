@@ -1,5 +1,5 @@
 import {type SpaceSlug} from 'common/spaces'
-import {type Stats} from 'common/stats'
+import {type GroupShare, isReplyRatePublished, type Stats} from 'common/stats'
 import {MIN_COUNTRIES} from 'web/components/widgets/country-spread'
 import {useLocale, useT} from 'web/lib/locale'
 import {groupShareOf, MIN_MEMBERS_SHOWN, profileWordsShown} from 'web/lib/marketing-stats'
@@ -100,13 +100,26 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
 
   // Measured across all of Compass, not per space: a space's own conversations are too few to give a
   // steady percentage, and the first-message rules it reflects are the same everywhere.
+  // The API leaves it off the payload under `MIN_REPLY_RATE_PUBLISHED` (half of first messages
+  // answered), and when the window holds too few conversations. The check is repeated here so a
+  // payload cached from before that floor cannot print a low figure.
   const replies = s?.firstMessageReplies
   const replyRate =
-    replies && replies.base > 0
+    replies && isReplyRatePublished(replies)
       ? t('home.whos_here.reply_rate', '{pct}% of first messages get a reply', {
           pct: Math.round((replies.replied / replies.base) * 100),
         })
       : ''
+  // What stands in the reply rate's place when it is not published: the share of members looking
+  // for a relationship, of those who said what they are looking for. Under `MIN_SHARE_BASE`
+  // answers it is left out too, and the row is one number shorter.
+  const replyRateOr = (seeking: GroupShare | undefined) =>
+    replyRate ||
+    (seeking && seeking.base >= MIN_SHARE_BASE
+      ? t('home.whos_here.relationship', '{pct}% looking for a relationship', {
+          pct: Math.round((seeking.count / seeking.base) * 100),
+        })
+      : '')
   // How much members write, on the main page and on a space's page alike (there over the space's
   // own members). An average under the floor is left out, like every other number here.
   const wordsLine = (averageChars: number | undefined) => {
@@ -172,7 +185,8 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
           //   ? t('vegan.whos_here.relationship', '{pct}% looking for a relationship', {pct: seeking})
           //   : '',
           shown ? wordsLine(v.averageFreeTextChars) : '',
-          replyRate,
+          // Back as the stand-in for the reply rate, over the space's own members.
+          replyRateOr(shown ? v.seekingRelationship : undefined),
         ].filter(Boolean),
         rowNote: t(
           'vegan.whos_here.row_note',
@@ -236,7 +250,8 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
                 // ),
               ]
             : []),
-          replyRate,
+          // The same stand-in as on the main and Vegan pages, over this space's own members.
+          replyRateOr(shown ? i.seekingRelationship : undefined),
         ].filter(Boolean),
         rowNote: t(
           'impact.whos_here.row_note',
@@ -291,7 +306,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
         plantBased && plantBased.base >= MIN_SHARE_BASE
           ? t('home.whos_here.plant_based', '{pct}% vegetarian or vegan', {pct: plantBased.pct})
           : '',
-        replyRate,
+        replyRateOr(s?.groupShares?.seekingRelationship),
       ].filter(Boolean),
       rowNote: t('home.whos_here.row_note', 'Members of Compass, shown with their permission.'),
     },

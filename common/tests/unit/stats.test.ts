@@ -2,6 +2,7 @@ import {
   averageFreeTextWords,
   FREE_TEXT_CHARS_PER_WORD,
   FREE_TEXT_PROFILE_FIELDS,
+  isReplyRatePublished,
   membershipBadges,
   MONTHLY_JOINERS_MONTHS,
   monthlyJoiners,
@@ -109,5 +110,25 @@ describe('membershipBadges', () => {
 
   it('gives the exact count under a hundred members', () => {
     expect(badges(42, 30).members.count).toBe('42')
+  })
+})
+
+describe('isReplyRatePublished', () => {
+  it('publishes a rate of half or more', () => {
+    expect(isReplyRatePublished({replied: 11, base: 22})).toBe(true)
+    expect(isReplyRatePublished({replied: 150, base: 178})).toBe(true)
+  })
+
+  it('hides a rate under half', () => {
+    expect(isReplyRatePublished({replied: 64, base: 178})).toBe(false)
+  })
+
+  // 49.6% would print as "50%": the floor is on what was measured, not on what is printed.
+  it('decides on the exact ratio, not the rounded percentage', () => {
+    expect(isReplyRatePublished({replied: 124, base: 250})).toBe(false)
+  })
+
+  it('hides an empty window', () => {
+    expect(isReplyRatePublished({replied: 0, base: 0})).toBe(false)
   })
 })

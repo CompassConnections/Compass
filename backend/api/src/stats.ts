@@ -9,6 +9,7 @@ import {
   GROUP_SHARES,
   GroupShare,
   GroupShareKey,
+  isReplyRatePublished,
   ReplyRate,
   SpaceStats,
 } from 'common/stats'
@@ -210,6 +211,8 @@ async function groupShare(
 // window, two-person channels only, no banned member on either side) is `answeredFirstMessagesCte`,
 // shared with the per-member figures on a profile so the two cannot drift apart. Only message metadata
 // is read; nothing is decrypted.
+//   - Left out (null) under `MIN_REPLY_RATE_CONVERSATIONS` conversations, and when under half of
+//     them were answered (`MIN_REPLY_RATE_PUBLISHED` in `common/stats.ts`).
 //   - Scoped to a space, only conversations whose members are all in it. For all of Compass the
 //     member rule (`MEMBER_SQL`) is not applied on top of the ban test: a conversation with a
 //     member who has since paused still says how members answer.
@@ -227,7 +230,10 @@ async function firstMessageReplyRate(
     REPLY_WINDOW_PARAMS,
   )
   if (row.base < MIN_REPLY_RATE_CONVERSATIONS) return null
-  return {replied: row.replied, base: row.base}
+  const rate = {replied: row.replied, base: row.base}
+  // Not published under `MIN_REPLY_RATE_PUBLISHED`. Decided here, not on each page, so the figure
+  // leaves every page together, a build already installed on a phone included.
+  return isReplyRatePublished(rate) ? rate : null
 }
 
 /**
@@ -299,6 +305,8 @@ const getSpaceStats = async (pg: SupabaseDirectClient): Promise<SpaceStats> => {
     ),
     pg.one(
       `select count(*)::int as members,
+              count(*) filter (where p.pref_relation_styles @> array['relationship'])::int as relationship,
+              count(*) filter (where cardinality(p.pref_relation_styles) > 0)::int as base,
               count(*) filter (where sm.paths || sm.verified_paths @> array['work'])::int as work,
               count(*) filter (where sm.paths || sm.verified_paths @> array['giving'])::int as giving,
               count(*) filter (where sm.paths || sm.verified_paths @> array['time'])::int as time,
@@ -324,6 +332,7 @@ const getSpaceStats = async (pg: SupabaseDirectClient): Promise<SpaceStats> => {
     },
     impact: {
       members: impact.members,
+      seekingRelationship: {count: impact.relationship, base: impact.base},
       effectiveAltruists,
       averageFreeTextChars: impact.chars,
       paths: {

@@ -3,8 +3,9 @@
 How often first messages on Compass get an answer, whether members think they should, and what to
 build if they do.
 
-Status as of 2026-11-30: **draft, nothing built**. The figures in §1 are measured; the survey in §3 and
-the measures in §4 are proposals to edit before any of it is run or coded.
+Status as of 2026-11-30: **draft, nothing built** but the publishing floor of §5. The figures in §1 are
+measured; the survey in §3 and the measures in §4 are proposals to edit before any of it is run or
+coded.
 
 How the rate is defined and where it is shown (the line beside the Message button, `/stats`, the home
 page) is in [`first-messages.md`](first-messages.md), "Reply statistics". This doc does not repeat it.
@@ -296,17 +297,14 @@ wait, with the condition that would bring them back:
 
 | Measure                                                             | Today        | Why it is watched                                                                       |
 | ------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------- |
-| First messages answered, site-wide                                  | 36%          | The published figure                                                                    |
+| First messages answered, site-wide                                  | 36%          | The published figure, once it reaches 50%                                               |
 | The same, among receivers online within 7 days of the message       | not measured | The rate a norm can move; the target belongs here                                       |
 | Share of first messages sent to someone not online in the next week | not measured | Group A's own number                                                                    |
 | Replies that are declines, and replies that become conversations    | not measured | A higher rate made only of declines is still worth having, but it is a different result |
 | Reports and blocks per hundred first messages                       | not measured | Pressure to answer must not raise them                                                  |
 | First messages sent per month                                       | about 65     | A norm that scares people off writing has failed                                        |
 
-The site-wide figure is also on the home page ("36% of first messages get a reply",
-`home-content.ts`), where a visitor deciding whether to join reads it. It was put there as honesty
-about what to expect and it stays; but a figure this low can cost sign-ups, so if it has not moved
-after groups A and B, test the home page with and without it before leaving it there for good.
+**The site-wide figure is published only from 50% up** (since 2026-11-30). A visitor deciding whether to join read "36% of first messages get a reply" on the home page, and a figure that low costs sign-ups before any of §4 has had a chance to move it. Under `MIN_REPLY_RATE_PUBLISHED` (`common/src/stats.ts`) the `stats` endpoint leaves `firstMessageReplies` off its payload, so the home page, the space pages, About and `/stats` all drop it together, a build already installed on a phone included. In its place the home page and the two space pages print the share of members looking for a relationship, each over its own members ("{pct}% looking for a relationship", `replyRateOr` in `home-content.ts`); About and `/stats` print nothing there. The figure comes back by itself the day the rate reaches half. The line on a member's own profile is not concerned, and neither is the report script, which reads the database and is how the rate is followed in the meantime.
 
 A decline sent through B1 is marked on the message row so the split in the fourth line can be
 counted without reading any text.

@@ -26,6 +26,7 @@ Font.registerHyphenationCallback((word) => [word])
 const INK = '#1a1a1a'
 const MUTED = '#666666'
 const RULE = '#dddddd'
+const FONT_SIZE = 10.5
 
 const styles = StyleSheet.create({
   page: {
@@ -33,10 +34,16 @@ const styles = StyleSheet.create({
     paddingBottom: 56,
     paddingHorizontal: 52,
     fontFamily: 'Helvetica',
-    fontSize: 10.5,
-    lineHeight: 1.45,
+    fontSize: FONT_SIZE,
     color: INK,
   },
+  // The line height sits on a wrapper and not on the page, and in points rather than unitless.
+  // react-pdf turns a unitless line height into points by multiplying it by the font size, and does
+  // that again each time it lays a node out anew. On the page it reaches the page number, which is
+  // laid out again on every page, so its height compounded until PDFKit refused it past page ten
+  // ("unsupported number: -8.98e+21"), and drew it off the page before that. Unitless on a wrapper,
+  // it compounds once more on the text inside (double spacing).
+  body: {lineHeight: `${FONT_SIZE * 1.45}pt`},
   header: {flexDirection: 'row', gap: 20, marginBottom: 18},
   headerText: {flex: 1},
   name: {fontFamily: 'Times-Roman', fontSize: 30, lineHeight: 1.1, marginBottom: 6},
@@ -191,111 +198,113 @@ function ProfileDocument(props: {
   return (
     <Document title={data.name} author={data.name} creator="Compass" producer="Compass">
       <Page size="A4" style={styles.page}>
-        <View style={styles.header}>
-          <View style={styles.headerText}>
-            <Text style={styles.name}>{data.name}</Text>
-            {data.summary.length > 0 && (
-              <Text style={styles.summary}>{data.summary.join(', ')}</Text>
-            )}
-            {data.headline && <Text style={styles.headline}>“{data.headline}”</Text>}
-            {data.keywords.length > 0 && (
-              <Text style={styles.keywords}>{data.keywords.join(', ')}</Text>
-            )}
+        <View style={styles.body}>
+          <View style={styles.header}>
+            <View style={styles.headerText}>
+              <Text style={styles.name}>{data.name}</Text>
+              {data.summary.length > 0 && (
+                <Text style={styles.summary}>{data.summary.join(', ')}</Text>
+              )}
+              {data.headline && <Text style={styles.headline}>“{data.headline}”</Text>}
+              {data.keywords.length > 0 && (
+                <Text style={styles.keywords}>{data.keywords.join(', ')}</Text>
+              )}
+            </View>
+            {cover && <Image style={styles.photo} src={toDataUrl(cover)} />}
           </View>
-          {cover && <Image style={styles.photo} src={toDataUrl(cover)} />}
-        </View>
 
-        {data.bio && (
-          <Section title={data.labels.about}>
-            {data.bio.blocks.map((block, i) => (
-              <BioBlock key={i} block={block} />
-            ))}
-          </Section>
-        )}
+          {data.bio && (
+            <Section title={data.labels.about}>
+              {data.bio.blocks.map((block, i) => (
+                <BioBlock key={i} block={block} />
+              ))}
+            </Section>
+          )}
 
-        {anchor === null && gallery}
-        {data.sections.map((section) => (
-          <React.Fragment key={section.key}>
-            <Section title={section.heading}>
-              {section.rows.map((row) => (
-                <View key={row.key} style={styles.row} wrap={false}>
-                  <Text style={styles.label}>{row.title}</Text>
-                  <Text style={styles.value}>{rowToText(row)}</Text>
+          {anchor === null && gallery}
+          {data.sections.map((section) => (
+            <React.Fragment key={section.key}>
+              <Section title={section.heading}>
+                {section.rows.map((row) => (
+                  <View key={row.key} style={styles.row} wrap={false}>
+                    <Text style={styles.label}>{row.title}</Text>
+                    <Text style={styles.value}>{rowToText(row)}</Text>
+                  </View>
+                ))}
+              </Section>
+              {section.key === anchor && gallery}
+            </React.Fragment>
+          ))}
+
+          {data.interests.length > 0 && (
+            <Section title={data.labels.interests}>
+              <Text>{data.interests.join(', ')}</Text>
+            </Section>
+          )}
+          {data.causes.length > 0 && (
+            <Section title={data.labels.causes}>
+              <Text>{data.causes.join(', ')}</Text>
+            </Section>
+          )}
+
+          {(data.links.length > 0 || data.onlineCommunities) && (
+            <Section title={data.labels.links}>
+              {data.links.map((link, i) => (
+                <View key={i} style={styles.row}>
+                  <Text style={styles.label}>{link.label}</Text>
+                  <Link src={link.url} style={[styles.value, styles.link]}>
+                    {link.url}
+                  </Link>
+                </View>
+              ))}
+              {data.onlineCommunities && (
+                <View style={styles.row}>
+                  <Text style={styles.label}>{data.labels.onlineCommunities}</Text>
+                  <Text style={styles.value}>{data.onlineCommunities}</Text>
+                </View>
+              )}
+            </Section>
+          )}
+
+          {data.accessibilityNotes && (
+            <Section title={data.labels.accessibility}>
+              <Text>{data.accessibilityNotes}</Text>
+            </Section>
+          )}
+
+          {data.answers.length > 0 && (
+            <Section title={data.labels.answers}>
+              {data.answers.map((a, i) => (
+                <View key={i} style={styles.answer} wrap={false}>
+                  <Text style={styles.question}>{a.question}</Text>
+                  <Text>{a.answer}</Text>
+                  <Text style={styles.meta}>
+                    {[
+                      a.acceptable.length
+                        ? `${data.labels.acceptable}: ${a.acceptable.join(', ')}`
+                        : '',
+                      `${data.labels.importance}: ${a.importance}`,
+                    ]
+                      .filter(Boolean)
+                      .join('. ')}
+                  </Text>
+                  {a.explanation && <Text style={styles.meta}>“{a.explanation}”</Text>}
                 </View>
               ))}
             </Section>
-            {section.key === anchor && gallery}
-          </React.Fragment>
-        ))}
+          )}
 
-        {data.interests.length > 0 && (
-          <Section title={data.labels.interests}>
-            <Text>{data.interests.join(', ')}</Text>
-          </Section>
-        )}
-        {data.causes.length > 0 && (
-          <Section title={data.labels.causes}>
-            <Text>{data.causes.join(', ')}</Text>
-          </Section>
-        )}
-
-        {(data.links.length > 0 || data.onlineCommunities) && (
-          <Section title={data.labels.links}>
-            {data.links.map((link, i) => (
-              <View key={i} style={styles.row}>
-                <Text style={styles.label}>{link.label}</Text>
-                <Link src={link.url} style={[styles.value, styles.link]}>
-                  {link.url}
+          <View style={styles.footer} wrap={false}>
+            {qr && <Image style={styles.qr} src={toDataUrl(qr)} />}
+            <View style={styles.footerText}>
+              <Text>
+                {data.labels.liveProfile}:{' '}
+                <Link src={data.url} style={styles.footerLink}>
+                  {data.url}
                 </Link>
-              </View>
-            ))}
-            {data.onlineCommunities && (
-              <View style={styles.row}>
-                <Text style={styles.label}>{data.labels.onlineCommunities}</Text>
-                <Text style={styles.value}>{data.onlineCommunities}</Text>
-              </View>
-            )}
-          </Section>
-        )}
-
-        {data.accessibilityNotes && (
-          <Section title={data.labels.accessibility}>
-            <Text>{data.accessibilityNotes}</Text>
-          </Section>
-        )}
-
-        {data.answers.length > 0 && (
-          <Section title={data.labels.answers}>
-            {data.answers.map((a, i) => (
-              <View key={i} style={styles.answer} wrap={false}>
-                <Text style={styles.question}>{a.question}</Text>
-                <Text>{a.answer}</Text>
-                <Text style={styles.meta}>
-                  {[
-                    a.acceptable.length
-                      ? `${data.labels.acceptable}: ${a.acceptable.join(', ')}`
-                      : '',
-                    `${data.labels.importance}: ${a.importance}`,
-                  ]
-                    .filter(Boolean)
-                    .join('. ')}
-                </Text>
-                {a.explanation && <Text style={styles.meta}>“{a.explanation}”</Text>}
-              </View>
-            ))}
-          </Section>
-        )}
-
-        <View style={styles.footer} wrap={false}>
-          {qr && <Image style={styles.qr} src={toDataUrl(qr)} />}
-          <View style={styles.footerText}>
-            <Text>
-              {data.labels.liveProfile}:{' '}
-              <Link src={data.url} style={styles.footerLink}>
-                {data.url}
-              </Link>
-            </Text>
-            <Text style={styles.footerDate}>{footerLines(data).date}</Text>
+              </Text>
+              <Text style={styles.footerDate}>{footerLines(data).date}</Text>
+            </View>
           </View>
         </View>
 

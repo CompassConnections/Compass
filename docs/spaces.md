@@ -1,7 +1,6 @@
 # Spaces: homes inside Compass, starting with Vegan and Impact
 
-**Status: built on the branch `spaces-and-home`, not merged; where the build differs from this doc is listed in
-[`spaces-and-home-roadmap.md`](spaces-and-home-roadmap.md).** The word is **space**, in the interface and in the code. This doc
+**Status: built on the branch `spaces-and-home`, not merged.** The word is **space**, in the interface and in the code. This doc
 supersedes the "how exclusive?" options of [`altruists-only.md`](altruists-only.md): instead of making the
 whole of Compass exclusive, it makes exclusive places inside it.
 

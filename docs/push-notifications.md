@@ -27,7 +27,9 @@ done on the device, by each platform's own means:
   `thread-id`, so iOS stacks a conversation's notifications together. Server-side only.
 - **Web**: the service worker (`web/public/service-worker.js`) reads the notification already showing for
   the tag and shows a new one with the last five messages, one per line (each cut short once there is more
-  than one), with `renotify` so it alerts again. The texts are kept in the notification's `data`.
+  than one), with `renotify` so it alerts again. The texts are kept in the notification's `data`. A click
+  brings forward a tab already on the conversation, or opens one, and only once: Chrome on a Linux desktop
+  has been seen to send one click per update of the notification.
 
 As before, nothing is shown while the app is on screen: the unread badge updates live.
 

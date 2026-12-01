@@ -25,15 +25,25 @@ function loadWorker() {
     }),
     getNotifications: jest.fn(async ({tag}: {tag: string}) => shown.filter((n) => n.tag === tag)),
   }
-  const clients = {openWindow: jest.fn(), claim: jest.fn()}
+  // The open tabs. Opening a page takes a moment and then adds its tab, as in a browser.
+  const tabs: {url: string; focus: jest.Mock}[] = []
+  const clients = {
+    openWindow: jest.fn(async (url: string) => {
+      await new Promise((resolve) => setTimeout(resolve, 5))
+      tabs.push({url: new URL(url, 'https://compass.test').href, focus: jest.fn()})
+    }),
+    matchAll: jest.fn(async () => [...tabs]),
+    claim: jest.fn(),
+  }
   const self = {
     addEventListener: (type: string, handler: (event: any) => void) => (handlers[type] = handler),
     registration,
     skipWaiting: jest.fn(),
     clients,
+    location: {origin: 'https://compass.test'},
   }
   const source = readFileSync(join(__dirname, '..', '..', 'public', 'service-worker.js'), 'utf8')
-  runInNewContext(source, {self, clients, console: {log: () => {}}})
+  runInNewContext(source, {self, clients, URL, console: {log: () => {}}})
 
   const push = async (payload: object) => {
     let done: Promise<unknown> = Promise.resolve()
@@ -48,7 +58,7 @@ function loadWorker() {
     })
     await done
   }
-  return {push, click, shown, clients, registration}
+  return {push, click, shown, clients, registration, tabs}
 }
 
 const message = (body: string, channelId = 1) => ({
@@ -150,5 +160,28 @@ describe('service worker push', () => {
     await worker.click({data: {url: '/messages/1', lines: ['Hi!']}})
 
     expect(worker.clients.openWindow.mock.calls).toEqual([['/search'], ['/messages/1']])
+  })
+
+  // Chrome on a Linux desktop sent one click per update of the notification, so a conversation with
+  // two messages opened in two tabs.
+  it('opens the conversation once when one click arrives as several events', async () => {
+    const worker = loadWorker()
+    const notification = {data: {url: '/messages/1', lines: ['Hi!', 'Are you free on Saturday?']}}
+
+    await Promise.all([worker.click(notification), worker.click(notification)])
+
+    expect(worker.clients.openWindow).toHaveBeenCalledTimes(1)
+    expect(worker.tabs).toHaveLength(1)
+  })
+
+  it('brings forward a tab already on the conversation instead of opening another', async () => {
+    const worker = loadWorker()
+
+    await worker.click({data: {url: '/messages/1', lines: ['Hi!']}})
+    await worker.click({data: {url: '/messages/1', lines: ['Hi!', 'Still there?']}})
+    await worker.click({data: {url: '/messages/2', lines: ['Hello']}})
+
+    expect(worker.clients.openWindow.mock.calls).toEqual([['/messages/1'], ['/messages/2']])
+    expect(worker.tabs[0].focus).toHaveBeenCalledTimes(1)
   })
 })

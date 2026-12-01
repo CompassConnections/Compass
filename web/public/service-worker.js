@@ -105,8 +105,52 @@ function notificationUrl(notification) {
   return (data && data.url) || '/'
 }
 
+// Whether a tab is on the page a notification opens: same origin and path, whatever the query or a
+// trailing slash.
+function isOnPage(client, target) {
+  try {
+    const url = new URL(client.url)
+    const path = (pathname) => pathname.replace(/\/+$/, '')
+    return url.origin === target.origin && path(url.pathname) === path(target.pathname)
+  } catch (_err) {
+    return false
+  }
+}
+
+// A tab already on the page is brought forward instead of opening the page a second time.
+async function focusOrOpen(url) {
+  let existing
+  try {
+    const target = new URL(url, self.location.origin)
+    const windows = await self.clients.matchAll({type: 'window', includeUncontrolled: true})
+    existing = windows.find((client) => isOnPage(client, target))
+  } catch (_err) {
+    // matchAll is missing or failed: open the page.
+  }
+  if (existing && existing.focus) return existing.focus()
+  return self.clients.openWindow(url)
+}
+
+// The page being opened for each URL, while that is under way. One click can reach this worker as
+// several events: a notification that was updated once per message has been seen to send one click
+// per update (Chrome on a Linux desktop), which opened the conversation in as many tabs as it held
+// messages. The events of one click arrive together, so they share the first one's open; a later
+// click finds the tab through focusOrOpen.
+const opening = new Map()
+
+function openOnce(url) {
+  let pending = opening.get(url)
+  if (!pending) {
+    const clear = () => opening.delete(url)
+    pending = focusOrOpen(url)
+    pending.then(clear, clear)
+    opening.set(url, pending)
+  }
+  return pending
+}
+
 // Handle notification clicks
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  event.waitUntil(clients.openWindow(notificationUrl(event.notification)))
+  event.waitUntil(openOnce(notificationUrl(event.notification)))
 })

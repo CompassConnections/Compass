@@ -93,3 +93,11 @@ export const NOTIFICATIONS_PER_PAGE = 30
 // }
 //
 // export type NotificationReason = any
+
+/**
+ * The push-notification tag of a private conversation: the web notification `tag`, the Android
+ * notification tag, and the APNs `thread-id`. The server sends it with each message push and the
+ * client uses it to find that conversation's notifications again, to merge a new message into them
+ * and to dismiss them once the conversation is read. See docs/push-notifications.md.
+ */
+export const messageNotificationTag = (channelId: number) => `channel-${channelId}`

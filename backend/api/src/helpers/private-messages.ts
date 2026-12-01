@@ -2,6 +2,7 @@ import {type JSONContent} from '@tiptap/core'
 import {APIErrors} from 'common/api/utils'
 import {ChatVisibility} from 'common/chat-message'
 import {debug} from 'common/logger'
+import {messageNotificationTag} from 'common/notifications'
 import {Json} from 'common/supabase/schema'
 import {User} from 'common/user'
 import {parseJsonContentToText} from 'common/util/parse'
@@ -193,7 +194,10 @@ const notifyOtherUserInChannelIfInactive = async (
     title: `${creator.name}`,
     body: textContent,
     url: `/messages/${channelId}`,
-    collapseKey: `channel-${channelId}`,
+    collapseKey: messageNotificationTag(channelId),
+    // Group this conversation's messages instead of replacing each with the next
+    // (docs/push-notifications.md).
+    conversation: true,
   }
   try {
     await sendWebNotifications(pg, receiverId, JSON.stringify(payload))

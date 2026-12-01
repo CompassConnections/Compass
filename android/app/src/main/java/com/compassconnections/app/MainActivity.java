@@ -65,6 +65,18 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
             this.context = context;
         }
 
+        /**
+         * Whether this build draws message notifications itself ({@link CompassMessagingService}).
+         * {@code web/lib/service/native-push.ts} sends it with the push token, and the server then
+         * sends message pushes to this device as data-only FCM messages. Asked of the native side
+         * rather than assumed by the web bundle, since a dev build can load a newer web bundle than
+         * its native code. See docs/push-notifications.md.
+         */
+        @JavascriptInterface
+        public boolean rendersMessageNotifications() {
+            return true;
+        }
+
         @JavascriptInterface
         public void downloadFile(String filename, String content) {
             try {

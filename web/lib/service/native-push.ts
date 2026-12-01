@@ -37,9 +37,17 @@ export default function NativePush() {
     PushNotifications.addListener('registration', async (token) => {
       debug('Device token:', token.value)
       try {
+        const platform = nativePlatform() === 'ios' ? 'ios' : 'android'
         const {data} = await api('save-subscription-mobile', {
           token: token.value,
-          platform: nativePlatform() === 'ios' ? 'ios' : 'android',
+          platform,
+          // Whether the native side draws message notifications itself, in which case the server
+          // sends it message pushes as data-only FCM messages (docs/push-notifications.md). Asked of
+          // the native code rather than assumed, since a dev build can load a newer web bundle than
+          // its native code, and an older build shows nothing for a data-only push.
+          ...(platform === 'android' && rendersMessageNotifications()
+            ? {rendersMessageNotifications: true}
+            : {}),
         })
         debug('Mobile subscription saved:', data)
         // Kept so sign-out can remove this device's row (see `removePushSubscription`).
@@ -75,4 +83,12 @@ export default function NativePush() {
   }, [user?.id, isApp])
 
   return null
+}
+
+function rendersMessageNotifications() {
+  try {
+    return window.AndroidBridge?.rendersMessageNotifications?.() === true
+  } catch {
+    return false
+  }
 }

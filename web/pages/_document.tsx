@@ -8,6 +8,8 @@ declare global {
   interface Window {
     AndroidBridge?: {
       downloadFile: (filename: string, content: string) => void
+      // Absent from builds older than CompassMessagingService. See web/lib/service/native-push.ts.
+      rendersMessageNotifications?: () => boolean
     }
   }
 }

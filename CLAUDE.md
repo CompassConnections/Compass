@@ -154,6 +154,8 @@ answered, the survey on whether they should be, and what to build if so), [`docs
 [`docs/load-testing.md`](docs/load-testing.md) (JMeter load tests),
 [`docs/logging-monitoring.md`](docs/logging-monitoring.md),
 [`docs/websocket-auth.md`](docs/websocket-auth.md) (who may subscribe to what, and turning enforcement on),
+[`docs/push-notifications.md`](docs/push-notifications.md) (how a conversation's message notifications are
+grouped on Android, iOS and the web, the Messages channel, and clearing them on read),
 [`docs/troubleshooting.md`](docs/troubleshooting.md).
 Mobile: [`android/README.md`](android/README.md), [`ios/README.md`](ios/README.md),
 [`docs/ios.md`](docs/ios.md) (iOS plan and remaining manual steps),

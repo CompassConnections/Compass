@@ -64,6 +64,7 @@ import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {clearPendingOpener, setPendingOpener, usePendingOpener} from 'web/lib/pending-openers'
 import {track} from 'web/lib/service/analytics'
+import {dismissMessageNotifications} from 'web/lib/service/message-notifications'
 import {useGroupedMessages, usePaginatedScrollingMessages} from 'web/lib/supabase/chat-messages'
 import {cn} from 'web/lib/util/cn'
 import {copyToClipboard} from 'web/lib/util/copy'
@@ -980,5 +981,7 @@ const PANEL_GAP_REM = 1
 const PROFILE_PANEL_MIN_REM = 20
 
 const setAsSeen = async (channelId: number) => {
+  // The conversation is read, so its push notifications have nothing left to say.
+  void dismissMessageNotifications(channelId)
   return api('set-channel-seen-time', {channelId})
 }

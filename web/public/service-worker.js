@@ -37,11 +37,52 @@ self.addEventListener('fetch', (_event) => {
   // );
 })
 
+// A conversation's notification holds its last few messages, one per line, the way messaging apps
+// show them. Each line is cut short once there is more than one. See docs/push-notifications.md.
+const MAX_MESSAGE_LINES = 5
+const MAX_LINE_LENGTH = 80
+
+function truncateLine(text) {
+  const line = String(text).replace(/\s+/g, ' ').trim()
+  return line.length > MAX_LINE_LENGTH ? line.slice(0, MAX_LINE_LENGTH - 1) + '…' : line
+}
+
+// The messages of the notification already showing for this tag, oldest first. A notification
+// shown before this merging existed holds its URL as data and a single message as body.
+function previousMessages(notification) {
+  if (!notification) return []
+  const lines = notification.data && notification.data.lines
+  if (Array.isArray(lines)) return lines
+  return notification.body ? [notification.body] : []
+}
+
+async function conversationNotificationOptions(options) {
+  let existing
+  try {
+    const open = await self.registration.getNotifications({tag: options.tag})
+    existing = open[open.length - 1]
+  } catch (_err) {
+    // getNotifications is missing or failed: show the message on its own.
+  }
+  const lines = [...previousMessages(existing), options.body].slice(-MAX_MESSAGE_LINES)
+  return {
+    ...options,
+    body: lines.length > 1 ? lines.map(truncateLine).join('\n') : lines[0],
+    data: {url: options.data, lines},
+    // A notification replacing another with the same tag is silent unless asked to alert again.
+    renotify: !!existing,
+  }
+}
+
 // Listen for push events
 self.addEventListener('push', (event) => {
   const data = event.data?.json() || {}
+  event.waitUntil(showPush(data))
+})
+
+async function showPush(data) {
   const title = data.title || 'Notification'
-  const options = {
+  let options = {
     body: data.body || 'You have a new message',
     icon: '/icons/icon-192x192.png',
     badge: '/icons/badge-72x72.png',
@@ -50,11 +91,22 @@ self.addEventListener('push', (event) => {
     // occupies one slot instead of stacking one entry per message.
     tag: data.collapseKey || undefined,
   }
-  event.waitUntil(self.registration.showNotification(title, options))
-})
+  // A private message is appended to its conversation's notification instead of replacing it.
+  if (data.conversation && options.tag) {
+    options = await conversationNotificationOptions(options)
+  }
+  return self.registration.showNotification(title, options)
+}
+
+// The URL a notification opens: its data is the URL itself, or {url, lines} for a conversation.
+function notificationUrl(notification) {
+  const data = notification.data
+  if (typeof data === 'string') return data
+  return (data && data.url) || '/'
+}
 
 // Handle notification clicks
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  event.waitUntil(clients.openWindow(event.notification.data))
+  event.waitUntil(clients.openWindow(notificationUrl(event.notification)))
 })

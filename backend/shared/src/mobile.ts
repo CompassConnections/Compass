@@ -82,40 +82,77 @@ export async function sendMobileNotifications(
   const subscriptions = await getMobileSubscriptionsFromDB(pg, userId)
   console.log('Sending mobile notifications to:', subscriptions.length, 'devices')
   for (const subscription of subscriptions) {
-    await sendPushToToken(pg, userId, subscription.token, payload)
+    await sendPushToToken(pg, userId, subscription.token, payload, {
+      rendersMessageNotifications: !!subscription.renders_message_notifications,
+    })
   }
 }
 
-interface PushPayload {
+export interface PushPayload {
   title: string
   body: string
   url: string
   data?: Record<string, string>
   imageUrl?: string
   // Notifications sharing a collapseKey replace each other instead of stacking, so a
-  // conversation only ever occupies one slot in the tray. See sendPushToToken.
+  // conversation only ever occupies one slot in the tray. See buildPushMessage.
   collapseKey?: string
+  // A message of a private conversation, whose collapseKey is the conversation's tag. Its
+  // notifications are grouped per conversation instead of replaced: merged into one notification on
+  // Android (by the app) and on the web (by the service worker), stacked under one thread on iOS.
+  // See docs/push-notifications.md.
+  conversation?: boolean
 }
 
-export async function sendPushToToken(
-  pg: SupabaseDirectClient,
-  userId: string,
+export interface PushTarget {
+  // The token's app draws message notifications itself (Android builds with CompassMessagingService),
+  // as saved by save-subscription-mobile. False for older Android builds and for iOS.
+  rendersMessageNotifications?: boolean
+}
+
+/**
+ * The FCM message for one token. One message carries both an `android` and an `apns` block; each
+ * platform ignores the other's.
+ *
+ * A conversation payload (`payload.conversation`) differs in three ways:
+ * - to a token whose app draws message notifications, the Android block is data-only: FCM displays
+ *   nothing, and the app's messaging service appends the message to the conversation's notification.
+ *   No collapseKey either, so the messages queued while the phone was offline all arrive. An older
+ *   Android build would show nothing for a data-only push, so every other token keeps getting a
+ *   notification message that replaces the previous one of the conversation;
+ * - on iOS, no `apns-collapse-id` (each message is its own notification) and a `thread-id`, which
+ *   stacks a conversation's notifications together;
+ * - the tag goes in `data` on both platforms, so the app can find the conversation's delivered
+ *   notifications again and dismiss them once it is read (iOS exposes only `data` for that).
+ */
+export function buildPushMessage(
   token: string,
   payload: PushPayload,
-) {
-  const message: TokenMessage = {
+  target: PushTarget = {},
+): TokenMessage {
+  const tag = payload.collapseKey
+  const conversation = !!payload.conversation && !!tag
+  const clientRendered = conversation && !!target.rendersMessageNotifications
+
+  const android: TokenMessage['android'] = clientRendered
+    ? // Data-only, so FCM hands the message to the app's service even in the background. High
+      // priority so it is delivered right away rather than batched for Doze.
+      {priority: 'high'}
+    : {
+        // FCM-side: if the device is offline, only the latest message of a conversation is delivered
+        collapseKey: payload.collapseKey,
+        notification: {
+          title: payload.title,
+          body: payload.body,
+          imageUrl: payload.imageUrl || undefined, // 👈 publicly accessible HTTPS URL
+          // Tray-side: a new notification replaces the previous one carrying the same tag
+          tag: payload.collapseKey,
+        },
+      }
+
+  return {
     token,
-    android: {
-      // FCM-side: if the device is offline, only the latest message of a conversation is delivered
-      collapseKey: payload.collapseKey,
-      notification: {
-        title: payload.title,
-        body: payload.body,
-        imageUrl: payload.imageUrl || undefined, // 👈 publicly accessible HTTPS URL
-        // Tray-side: a new notification replaces the previous one carrying the same tag
-        tag: payload.collapseKey,
-      },
-    },
+    android,
     // Without this block an iOS token gets a *data-only* push: nothing is displayed and APNs is
     // free to delay or drop it. The alert has to be spelled out here — the `android` block above is
     // ignored on iOS, and there is no cross-platform `notification` field we could share, because
@@ -126,12 +163,15 @@ export async function sendPushToToken(
         'apns-priority': '10',
         // The APNs analogue of collapseKey: a later notification replaces the earlier one carrying
         // the same id, so a conversation occupies one slot rather than stacking.
-        ...(payload.collapseKey ? {'apns-collapse-id': payload.collapseKey} : {}),
+        // Not for a conversation: each of its messages is its own notification, grouped by threadId.
+        ...(payload.collapseKey && !conversation ? {'apns-collapse-id': payload.collapseKey} : {}),
       },
       payload: {
         aps: {
           alert: {title: payload.title, body: payload.body},
           sound: 'default',
+          // Sent as `thread-id`: iOS stacks the notifications of one conversation together.
+          ...(conversation ? {threadId: tag} : {}),
         },
       },
       // Rich images additionally need a Notification Service Extension target to download and
@@ -140,8 +180,22 @@ export async function sendPushToToken(
     },
     data: {
       endpoint: payload.url,
+      ...(conversation ? {tag: tag!} : {}),
+      // What the app's messaging service draws the notification from (FCM data values are strings).
+      // Keys FCM reserves (`from`, `notification`, `message_type`, `google*`, `gcm*`) are avoided.
+      ...(clientRendered ? {style: 'messaging', title: payload.title, body: payload.body} : {}),
     },
   }
+}
+
+export async function sendPushToToken(
+  pg: SupabaseDirectClient,
+  userId: string,
+  token: string,
+  payload: PushPayload,
+  target: PushTarget = {},
+) {
+  const message = buildPushMessage(token, payload, target)
 
   try {
     // Fine to create at each call, as it's a cached singleton
@@ -176,7 +230,7 @@ export async function getMobileSubscriptionsFromDB(pg: SupabaseDirectClient, use
   try {
     const subscriptions = await pg.manyOrNone(
       `
-                select token
+                select token, renders_message_notifications
                 from push_subscriptions_mobile
                 where user_id = $1
       `,

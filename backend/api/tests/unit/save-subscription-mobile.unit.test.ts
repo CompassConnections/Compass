@@ -31,8 +31,10 @@ describe('saveSubscriptionMobile', () => {
       expect(result.success).toBeTruthy()
       expect(mockPg.none).toBeCalledTimes(1)
       expect(mockPg.none).toBeCalledWith(
-        sqlMatch('insert into push_subscriptions_mobile(token, platform, user_id)'),
-        [mockBody.token, 'android', mockAuth.uid],
+        sqlMatch(
+          'insert into push_subscriptions_mobile(token, platform, user_id, renders_message_notifications)',
+        ),
+        [mockBody.token, 'android', mockAuth.uid, false],
       )
     })
 
@@ -44,7 +46,12 @@ describe('saveSubscriptionMobile', () => {
 
       await saveSubscriptionMobile({token: 'iosToken', platform: 'ios'}, mockAuth, {} as any)
 
-      expect(mockPg.none).toBeCalledWith(expect.anything(), ['iosToken', 'ios', mockAuth.uid])
+      expect(mockPg.none).toBeCalledWith(expect.anything(), [
+        'iosToken',
+        'ios',
+        mockAuth.uid,
+        false,
+      ])
     })
 
     // The token used to be reassigned to whoever sent it, which let anyone holding another member's
@@ -67,9 +74,53 @@ describe('saveSubscriptionMobile', () => {
 
       await saveSubscriptionMobile({token: 'oldToken'}, mockAuth, {} as any)
 
-      expect(mockPg.none).toBeCalledWith(expect.anything(), ['oldToken', 'android', mockAuth.uid])
+      expect(mockPg.none).toBeCalledWith(expect.anything(), [
+        'oldToken',
+        'android',
+        mockAuth.uid,
+        false,
+      ])
     })
   })
+  // Android builds whose own service draws message notifications say so, and get message pushes
+  // as data-only FCM messages. Older builds, which would show nothing for those, do not.
+  describe('rendersMessageNotifications', () => {
+    it('stores the flag the client sends', async () => {
+      const mockAuth = {uid: '321'} as AuthedUser
+      ;(mockPg.none as jest.Mock).mockResolvedValue(null)
+
+      await saveSubscriptionMobile(
+        {token: 'newToken', platform: 'android', rendersMessageNotifications: true},
+        mockAuth,
+        {} as any,
+      )
+
+      expect(mockPg.none).toBeCalledWith(expect.anything(), [
+        'newToken',
+        'android',
+        mockAuth.uid,
+        true,
+      ])
+    })
+
+    // Sent on every launch: an app updated in place keeps its token, so the existing row must flip.
+    it('updates the flag of a token already saved', async () => {
+      const mockAuth = {uid: '321'} as AuthedUser
+      ;(mockPg.none as jest.Mock).mockResolvedValue(null)
+
+      await saveSubscriptionMobile(
+        {token: 'sameToken', rendersMessageNotifications: true},
+        mockAuth,
+        {} as any,
+      )
+
+      const sql = (mockPg.none as jest.Mock).mock.calls[0][0] as string
+      expect(sql).toMatch(
+        /do update set[^]*renders_message_notifications\s*=\s*excluded\.renders_message_notifications/,
+      )
+    })
+  })
+
   describe('when an error occurs', () => {
     it('should throw if token is invalid', async () => {
       const mockBody = {} as any

@@ -59,6 +59,16 @@
         <!--&lt;!&ndash;                android:value="@string/default_notification_channel_id" />&ndash;&gt;-->
         <!--        </service>-->
 
+        <!-- Receives every FCM message. It extends the push plugin's own service, which is removed
+             below so exactly one service gets them, and also draws message notifications (one per
+             conversation, each new message appended). See docs/push-notifications.md. -->
+        <service android:name=".CompassMessagingService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

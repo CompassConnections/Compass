@@ -4,4 +4,10 @@
     <string name="title_activity_main">Compass</string>
     <string name="package_name">com.compassconnections.app</string>
     <string name="custom_url_scheme">com.compassconnections.app</string>
+    <!-- Message notifications (MessageNotifications.java). The channel name and description show
+         in the app's notification settings. The self name is required by MessagingStyle but only
+         shown next to messages the person sent, which these notifications never hold. -->
+    <string name="messages_channel_name">Messages</string>
+    <string name="messages_channel_description">New messages in your conversations</string>
+    <string name="messages_self_name">You</string>
 </resources>

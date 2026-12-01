@@ -10,6 +10,9 @@ export const saveSubscriptionMobile: APIHandler<'save-subscription-mobile'> = as
   // Defaulted rather than required: Android builds shipped before iOS existed send only a token, and
   // 'android' is the truthful answer for every one of them. Everything newer sends its own platform.
   const platform = body.platform ?? 'android'
+  // Sent on every launch, so a row saved by an older build is updated once the app is updated (and
+  // set back to false if a dev build without the native service runs against the same token).
+  const rendersMessageNotifications = body.rendersMessageNotifications ?? false
 
   if (!token) {
     throw APIErrors.badRequest('Invalid subscription object')
@@ -25,12 +28,13 @@ export const saveSubscriptionMobile: APIHandler<'save-subscription-mobile'> = as
     // token it was.
     await pg.none(
       `
-                insert into push_subscriptions_mobile(token, platform, user_id)
-                values ($1, $2, $3)
-                on conflict(token) do update set platform = excluded.platform
+                insert into push_subscriptions_mobile(token, platform, user_id, renders_message_notifications)
+                values ($1, $2, $3, $4)
+                on conflict(token) do update set platform                      = excluded.platform,
+                                                 renders_message_notifications = excluded.renders_message_notifications
                 where push_subscriptions_mobile.user_id = excluded.user_id
       `,
-      [token, platform, userId],
+      [token, platform, userId, rendersMessageNotifications],
     )
     return {success: true}
   } catch (err) {

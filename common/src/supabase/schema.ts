@@ -1994,6 +1994,7 @@ export type Database = {
           created_at: string | null
           id: number
           platform: string
+          renders_message_notifications: boolean
           token: string
           user_id: string
         }
@@ -2001,6 +2002,7 @@ export type Database = {
           created_at?: string | null
           id?: number
           platform: string
+          renders_message_notifications?: boolean
           token: string
           user_id: string
         }
@@ -2008,6 +2010,7 @@ export type Database = {
           created_at?: string | null
           id?: number
           platform?: string
+          renders_message_notifications?: boolean
           token?: string
           user_id?: string
         }

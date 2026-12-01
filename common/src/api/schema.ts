@@ -2010,6 +2010,10 @@ export const API = (_apiTypeCheck = {
       // Optional because Android builds already in the wild do not send it; the handler defaults to
       // 'android', which is what those clients are. New clients send it explicitly.
       platform: z.enum(['ios', 'android']).optional(),
+      // True from Android builds whose own messaging service draws message notifications, so the
+      // server sends them message pushes as data-only FCM messages. Absent (false) from older Android
+      // builds and from iOS. See docs/push-notifications.md.
+      rendersMessageNotifications: z.boolean().optional(),
     }),
     summary: 'Save a mobile push subscription for the user',
     tag: 'Notifications',

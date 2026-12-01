@@ -35,7 +35,8 @@ Operational detail for all of it is in [`../ios/README.md`](../ios/README.md).
 - [x] Deep links moved onto `@capacitor/app`'s `appUrlOpen` + `getLaunchUrl()` (`web/pages/_app.tsx`).
       The Android `AndroidBridge` path is still there alongside it — see §4.1 for why it stays.
 - [x] `apns` block in `sendPushToToken` (`backend/shared/src/mobile.ts`), with `apns-collapse-id`
-      mirroring Android's `collapseKey`.
+      mirroring Android's `collapseKey`. Private messages have since dropped it for a `thread-id`, see
+      [push-notifications.md](push-notifications.md).
 - [x] Data export on iOS: `web/lib/util/download.ts` writes to Documents and opens the share sheet
       (`@capacitor/filesystem` + `@capacitor/share`) instead of the Android bridge.
 - [x] `npx cap add ios` — `ios/App/…` scaffolded, `@capacitor/ios` added to `web/package.json`.

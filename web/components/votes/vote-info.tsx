@@ -74,7 +74,9 @@ export function VoteComponent() {
   const [editor, setEditor] = useState<any>(null)
   const [isAnonymous, setIsAnonymous] = useState<boolean>(false)
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
-  const [statusFilter, setStatusFilter] = useState<string>('all')
+  // Undefined until the reader picks a chip: the list then opens on the proposals still taking
+  // votes, since those are the ones a visitor can act on. See `statusFilter` below.
+  const [chosenStatus, setStatusFilter] = useState<string>()
   const [query, setQuery] = useState<string>('')
 
   const isDescriptionEmpty = useEditorIsEmpty(editor)
@@ -93,6 +95,11 @@ export function VoteComponent() {
       Object.keys(STATUS_CHOICES).filter((status) => votes?.some((v: Vote) => v.status === status)),
     [votes],
   )
+
+  // Open proposals by default, or every proposal when none is open — an empty list behind a filter
+  // the reader never chose would read as "no proposals at all".
+  const statusFilter =
+    chosenStatus ?? (availableStatuses.includes('voting_open') ? 'voting_open' : 'all')
 
   // The description is tiptap JSON, so searching it means flattening it to text first. Done once per
   // batch of votes rather than inside the filter, or every keystroke would re-walk every document.

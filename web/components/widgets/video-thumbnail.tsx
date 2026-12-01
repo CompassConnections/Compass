@@ -10,8 +10,16 @@ import {cn} from 'web/lib/util/cn'
  * The `#t=` media fragment asks for the frame at that timestamp, and the seek on loadedmetadata
  * covers the browsers that load the metadata but ignore the fragment.
  */
-export function VideoThumbnail(props: {src: string; className?: string; onClick?: () => void}) {
-  const {src, className, onClick} = props
+export function VideoThumbnail(props: {
+  src: string
+  className?: string
+  onClick?: () => void
+  /** Classes for the button around the frame, which is what a border or a radius has to sit on. */
+  buttonClassName?: string
+  /** Lets a press and hold on it open the menu of what it sits in (`useLongPressReveal`). */
+  holdable?: boolean
+}) {
+  const {src, className, onClick, buttonClassName, holdable} = props
   const t = useT()
 
   return (
@@ -19,7 +27,11 @@ export function VideoThumbnail(props: {src: string; className?: string; onClick?
       type="button"
       onClick={onClick}
       aria-label={t('media.play_video', 'Play video')}
-      className="relative inline-block cursor-pointer align-middle leading-none"
+      data-holdable={holdable || undefined}
+      className={cn(
+        'relative inline-block cursor-pointer align-middle leading-none',
+        buttonClassName,
+      )}
     >
       <video
         src={firstFrameSrc(src)}

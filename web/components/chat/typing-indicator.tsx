@@ -15,16 +15,17 @@ export function TypingIndicator(props: {names: string[]}) {
 
   return (
     <Row className="mt-2 items-end" role="status">
+      {/* Their bubble, still being written: its ground, hairline and corners (`MessageBubble`, with
+          the top corner of a run's first message rounded). It was white with no edge on the near-white
+          page, `rounded-media`, and its dots `surface-sunken`, 1.2:1 against it: close to invisible. */}
       <div
-        className="bg-surface flex h-9 items-center gap-1 rounded-media rounded-bl-none px-4"
+        className="bg-surface border border-line flex h-9 items-center gap-1 rounded-field rounded-bl-none px-4"
         title={label}
       >
+        {/* `fg-muted`, 6.3:1 on the bubble in light and 8.8:1 in dark; at the animation's dimmest
+            (`.typing-dot`, 75% opacity) still 3.6:1 and 5.4:1. */}
         {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            aria-hidden
-            className="typing-dot bg-surface-sunken block size-2 rounded-full"
-          />
+          <span key={i} aria-hidden className="typing-dot bg-fg-muted block size-2 rounded-full" />
         ))}
       </div>
       <span className="sr-only">{label}</span>

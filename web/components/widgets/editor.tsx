@@ -100,7 +100,7 @@ export const IMAGE_NODE_CLASS = 'image'
  * `div.react-renderer.node-image`, and that div being block-level is enough to put each image on its
  * own line no matter how the `.image` wrapper inside it is displayed.
  */
-const imageRunClass = (size: 'sm' | 'md' | 'lg') =>
+const imageRunClass = (size: 'sm' | 'md' | 'lg', chat?: boolean) =>
   cn(
     '[&_.node-image]:my-0 [&_.node-image]:inline-block [&_.node-image]:align-top',
     '[&_.image]:my-0 [&_.image]:mb-1 [&_.image]:mr-1 [&_.image]:inline-block [&_.image]:align-top',
@@ -108,10 +108,39 @@ const imageRunClass = (size: 'sm' | 'md' | 'lg') =>
     '[&_.image_img]:my-0 [&_.image_img]:w-auto [&_.image_img]:max-w-full',
     '[&_.image_img]:object-contain',
     // The one place the height is set. Chat bubbles are narrow, so their images run shorter.
-    size === 'sm' ? '[&_.image_img]:h-[15vh]' : '[&_.image_img]:h-[30vh]',
+    chat ? chatMediaClass : size === 'sm' ? '[&_.image_img]:h-[15vh]' : '[&_.image_img]:h-[30vh]',
   )
 
-const proseClass = (size: 'sm' | 'md' | 'lg') =>
+/**
+ * Pictures and videos inside a chat bubble that also holds text (a message of pictures or videos
+ * only has no bubble at all: `MessagePictures`). Chat messages only; the composer and every other `Content` keep
+ * the run above.
+ *
+ * - A maximum height, not a fixed one: a picture keeps its natural size up to 20rem tall and the
+ *   bubble's width, and one wide enough to reach the bubble's edge scales down whole instead of
+ *   keeping its height with `object-contain` bands either side. The picture, not a short caption,
+ *   sets the bubble's width.
+ * - `rounded-detail` with a hairline: the bubble's 1rem radius less its 0.75rem side padding, so the
+ *   two corners run parallel, and an edge for a dark screenshot on your dark bubble (where
+ *   `border-line` is the band's light hairline) or a light one on theirs.
+ * - Even padding: 0.25rem above and below each picture on top of the bubble's 0.5rem, so a picture
+ *   sits 0.75rem from every edge, like the text does (padding plus half its leading). The button is a
+ *   block so it no longer rests on a text baseline, whose descender added half a line under every
+ *   picture; and an empty paragraph left at the end of an older message is not drawn.
+ */
+const chatMediaClass = cn(
+  '[&_.image]:my-1 [&_.image]:mr-1 [&_.image:not(:has(+.image))]:mr-0',
+  '[&_.image>button]:block',
+  '[&_.image_img]:h-auto [&_.image_img]:max-h-80',
+  '[&_.image_img]:rounded-detail [&_.image_img]:border [&_.image_img]:border-line',
+  // A video beside text keeps its size; it takes the pictures' frame, spacing and block button,
+  // and drops the typography plugin's own video margins (1.7em above and below).
+  '[&_button:has(>video)]:block [&_button:has(>video)]:my-1',
+  '[&_video]:my-0 [&_video]:rounded-detail [&_video]:border [&_video]:border-line',
+  '[&>p:empty:last-child]:hidden',
+)
+
+const proseClass = (size: 'sm' | 'md' | 'lg', chat?: boolean) =>
   cn(
     'prose dark:prose-invert max-w-none leading-relaxed',
     'prose-a:text-accent-fg prose-a:no-underline',
@@ -133,7 +162,7 @@ const proseClass = (size: 'sm' | 'md' | 'lg') =>
     // The quote is body-coloured: the plugin would otherwise give it its own grey.
     'text-fg-muted prose-blockquote:text-fg-muted',
     'break-anywhere',
-    imageRunClass(size),
+    imageRunClass(size, chat),
   )
 
 export const getEditorLocalStorageKey = (key: string) => `text ${key}`
@@ -672,8 +701,9 @@ function RichContent(props: {
   className?: string
   size?: 'sm' | 'md' | 'lg'
   footnotes?: boolean
+  chat?: boolean
 }) {
-  const {className, content, size = 'md', footnotes} = props
+  const {className, content, size = 'md', footnotes, chat} = props
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [lightboxUrl, setLightboxUrl] = useState('')
 
@@ -702,7 +732,7 @@ function RichContent(props: {
         className={cn(
           'ProseMirror custom-link',
           className,
-          proseClass(size),
+          proseClass(size, chat),
           String.raw`prose-p:empty:after:content-["\00a0"]`, // make empty paragraphs have height
         )}
       >
@@ -904,6 +934,8 @@ export function Content(props: {
   className?: string
   /** pair up `[a]`-style markers with the footnote block at the bottom (see editor/footnotes.ts) */
   footnotes?: boolean
+  /** pictures and videos as a chat message shows them (`chatMediaClass`) */
+  chat?: boolean
 }) {
   const {className, size = 'md', content} = props
   return typeof content === 'string' ? (

@@ -47,8 +47,11 @@ export function useLongPressReveal<T extends HTMLElement = HTMLElement>() {
     // Mouse users get the actions on hover, so holding the button down shouldn't hijack their click.
     if (e.pointerType === 'mouse') return
     // A press that lands on one of the revealed actions is that action's, not a fresh hold.
+    // A control marked `data-holdable` can still be held: a chat picture that is the whole message
+    // (`MessagePictures`) leaves nothing else to hold. Its own click checks `longPressedRef`.
     const target = e.target as HTMLElement | null
-    if (!target || target.closest('button, [role="button"]')) return
+    const control = target?.closest('button, [role="button"]')
+    if (!target || (control && !control.hasAttribute('data-holdable'))) return
 
     startRef.current = {x: e.clientX, y: e.clientY}
     cancel()

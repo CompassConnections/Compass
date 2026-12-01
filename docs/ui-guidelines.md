@@ -264,6 +264,15 @@ tell.
 - **A one-of-a-few choice is a row of pills** (`pill.ts`, `ChoicesToggleGroup`), the same object as the
   multi-choice pills. Not a segmented track: two selection languages on one form is one too many.
 - **Tooltips are `rounded-field`, not pills.** They wrap to several lines.
+- **Pictures in a conversation.** A message that is nothing but pictures or videos has no bubble
+  (`MessagePictures`): the picture is the message, takes the bubble's corners (square on the sender's lower side) and a `border-line`
+  hairline, and side alone says who sent it. One picture keeps its aspect ratio up to `max-h-80`; several form a
+  grid two across of cropped squares, an odd count ending on one tile across both columns, with the bubble's
+  corners on the grid's outside and `rounded-detail` inside. A picture in a bubble with text gets `rounded-detail`
+  (the bubble's radius less its padding) and the same hairline, which on `bubble-own` is the band's light one. Both
+  use a maximum height, never a fixed one, so a wide picture scales down whole instead of showing bands. A video
+  alone is a tile like a picture, with its play mark; beside text it stays in the bubble. The "… is typing" dots
+  sit in their bubble too: same ground, hairline and corners, dots in `fg-muted` that never fade below 3:1.
 - **Confirmations go through `ConfirmModal`** (`web/components/widgets/confirm-modal.tsx`), never the browser's
   `confirm()`. Use it for anything that cannot be undone or is costly to (leaving, deleting, cancelling). The title
   is the question and names the thing ("Leave this conversation?"), the body says what happens next, and the

@@ -5,6 +5,8 @@ import {ChatMessage} from 'common/chat-message'
 import {richTextToString} from 'common/util/parse'
 import {useRef, useState} from 'react'
 import {toast} from 'react-hot-toast'
+import {MessagePictures} from 'web/components/chat/message-pictures'
+import {mediaOnlyNodes} from 'web/components/chat/picture-only'
 import {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
@@ -41,8 +43,11 @@ export function MessageBubble(props: {
 }) {
   const {chat, isMe, ownerItems = [], onAddReaction} = props
   const t = useT()
-  const {containerRef, revealed, setRevealed, handlers} = useLongPressReveal<HTMLDivElement>()
+  const {containerRef, revealed, setRevealed, handlers, longPressedRef} =
+    useLongPressReveal<HTMLDivElement>()
   const [selectingText, setSelectingText] = useState(false)
+  // Set when the message is nothing but pictures and videos; a system notice always keeps its bubble.
+  const pictures = chat.visibility === 'system_status' ? null : mediaOnlyNodes(chat.content)
 
   const touchItems: DropdownItem[] = [
     {
@@ -119,35 +124,49 @@ export function MessageBubble(props: {
             // /messages/[channelId] is sized from this (CHAT_COLUMN_REM).
             // `rounded-field`, the radius the guidelines give a chat bubble (it was `rounded-media`, the
             // photo radius, twice as round).
-            'rounded-field px-3 py-2 max-w-160',
+            'max-w-160',
+            // A message of pictures or videos only has no bubble: no ground, no padding, and they
+            // take the bubble's corners themselves (`MessagePictures`).
+            !pictures && 'rounded-field px-3 py-2',
             // Touch only: without these the hold also starts the browser's own text selection (and, on
             // iOS, its callout) underneath the menu.
             '[@media(pointer:coarse)]:select-none [@media(pointer:coarse)]:[-webkit-touch-callout:none]',
             chat.visibility !== 'system_status' && '',
             chat.visibility === 'system_status'
               ? 'bg-surface italic'
-              : isMe
-                ? // Your own messages: the dark band (slate, light text), so sent and received differ by
-                  // more than side. It was a gold tint, which over the grey page came out beige.
-                  // `bg-surface-inverse` also remaps the roles inside it, so links stay readable.
-                  // Now `bg-bubble-own`: the same slate and the same remap, in both themes. Dark mode
-                  // used `surface-sunken`, a shade off the other person's bubble (1.17:1).
-                  'bg-bubble-own items-end self-end rounded-r-none group-first:rounded-tr-field'
-                : // Their messages: `surface` on the `page` ground is close to invisible in dark mode,
-                  // so a hairline gives the bubble its edge.
-                  'bg-surface border border-line items-start self-start rounded-l-none group-first:rounded-tl-field',
+              : pictures
+                ? // Side alone says whose pictures they are.
+                  isMe
+                  ? 'items-end self-end'
+                  : 'items-start self-start'
+                : isMe
+                  ? // Your own messages: the dark band (slate, light text), so sent and received differ by
+                    // more than side. It was a gold tint, which over the grey page came out beige.
+                    // `bg-surface-inverse` also remaps the roles inside it, so links stay readable.
+                    // Now `bg-bubble-own`: the same slate and the same remap, in both themes. Dark mode
+                    // used `surface-sunken`, a shade off the other person's bubble (1.17:1).
+                    'bg-bubble-own items-end self-end rounded-r-none group-first:rounded-tr-field'
+                  : // Their messages: `surface` on the `page` ground is close to invisible in dark mode,
+                    // so a hairline gives the bubble its edge.
+                    'bg-surface border border-line items-start self-start rounded-l-none group-first:rounded-tl-field',
           )}
           data-testid="conversation-message"
         >
-          <Content
-            size={'sm'}
-            content={chat.content}
-            key={chat.id}
-            // 16px rather than the 14px `sm` prose gives; `sm` is kept for its tighter
-            // spacing and shorter inline images. Font size only, so the line height
-            // stays the prose one.
-            className={cn('text-body!', 'text-fg!')}
-          />
+          {pictures ? (
+            <MessagePictures media={pictures} isMe={isMe} longPressedRef={longPressedRef} />
+          ) : (
+            <Content
+              size={'sm'}
+              content={chat.content}
+              key={chat.id}
+              // 16px rather than the 14px `sm` prose gives; `sm` is kept for its tighter
+              // spacing and shorter inline images. Font size only, so the line height
+              // stays the prose one.
+              className={cn('text-body!', 'text-fg!')}
+              // Pictures and videos as a message shows them: bigger, framed, evenly padded.
+              chat
+            />
+          )}
         </div>
         {revealed && (
           <FloatingPortal>

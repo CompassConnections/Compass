@@ -835,13 +835,16 @@
   }
 
   /* "… is typing" dots in a chat. Each dot hops in turn, so the three read as one wave travelling
-   left to right rather than three things blinking. */
+   left to right rather than three things blinking.
+   The resting opacity is the dimmest a dot ever gets, and it has to keep the dot at 3:1 against the
+   bubble (`fg-muted` at 75%: 3.6:1 in light, 5.4:1 in dark). It was 0.4, which on its own would
+   have taken even `fg-muted` down to 1.8:1. The hop carries the motion; the fade only helps it. */
   @keyframes typing-dot {
     0%,
     60%,
     100% {
       transform: translateY(0);
-      opacity: 0.4;
+      opacity: 0.75;
     }
     30% {
       transform: translateY(-4px);
@@ -866,7 +869,7 @@
     0%,
     60%,
     100% {
-      opacity: 0.4;
+      opacity: 0.75;
     }
     30% {
       opacity: 1;

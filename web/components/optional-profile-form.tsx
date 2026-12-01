@@ -832,7 +832,16 @@ export const OptionalProfileUserForm = (props: {
               setParsingEditor={setParsingEditor}
               isExtracting={isExtracting}
               isSubmitting={isSubmitting}
-              onExtract={handleLLMExtract}
+              onExtract={async () => {
+                const extracted = await handleLLMExtract()
+                // During signup the extracted fields sit on the screens that follow (the toast says
+                // so), so a successful extraction moves on to them rather than leaving the member to
+                // press Next over an emptied box. Voice stays put: a recording invites a follow-up.
+                if (step === 'autofill' && Object.keys(extracted).length > 0) {
+                  track('signup step done', {step, filled: true})
+                  onStepDone?.()
+                }
+              }}
             />
           </div>
           {extractionError && (

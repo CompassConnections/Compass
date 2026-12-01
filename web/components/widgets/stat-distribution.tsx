@@ -15,8 +15,8 @@ import {
 } from 'common/choices'
 import {DemographicField, Distribution} from 'common/stats'
 import {formatWholePercent} from 'common/util/format'
-import {StatBaseNote} from 'web/components/widgets/stat-base-note'
-import {statTitle} from 'web/components/widgets/stat-split'
+import {StatTitleRow} from 'web/components/widgets/stat-base-note'
+import {statTitleType} from 'web/components/widgets/stat-split'
 import {useLocale, useT} from 'web/lib/locale'
 import type {Translate} from 'web/lib/profile/profile-details'
 import {cn} from 'web/lib/util/cn'
@@ -186,18 +186,15 @@ export function DistributionBlock({
   field,
   title,
   dist,
-  commonBase,
   wide,
   limit,
   className,
 }: {
   field: DemographicField
-  /** Omitted when the surrounding group's heading already names the field. */
+  /** Omitted when the surrounding group's heading already names the field; that heading then carries
+   *  the base's info icon too. */
   title?: string
   dist: Distribution | undefined
-  /** The base most charts on the page share, stated once above them. The note here shows only when
-   *  this field's base differs from it. */
-  commonBase?: number
   /** Show only the most common `limit` values. The percentages are still of the whole base. */
   limit?: number
   /** Lay the rows out in several columns: for a field that has a group surface to itself. */
@@ -219,7 +216,16 @@ export function DistributionBlock({
 
   return (
     <div className={cn('flex flex-col', className)}>
-      {title && <h4 className={statTitle}>{title}</h4>}
+      {/* The members the percentages are out of sit behind an info icon at the right of the title. */}
+      {title && (
+        <StatTitleRow
+          as="h4"
+          title={title}
+          base={dist.base}
+          className="mb-4"
+          titleClassName={statTitleType}
+        />
+      )}
 
       {/* `gap-x-12` in the wide layout is the 24px padding on each side of a hairline in the divided
           groups, so these columns start at the same x as the ones in the groups above and below. */}
@@ -234,8 +240,6 @@ export function DistributionBlock({
           />
         ))}
       </div>
-
-      {dist.base !== commonBase && <StatBaseNote count={dist.base} />}
     </div>
   )
 }

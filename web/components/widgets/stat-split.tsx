@@ -1,5 +1,5 @@
 import {formatWholePercent} from 'common/util/format'
-import {StatBaseNote} from 'web/components/widgets/stat-base-note'
+import {StatTitleRow} from 'web/components/widgets/stat-base-note'
 import {surface} from 'web/components/widgets/surface'
 import {useEnterOnce} from 'web/hooks/use-enter-once'
 import {useLocale} from 'web/lib/locale'
@@ -42,8 +42,9 @@ export type SplitSegment = {
 
 // A title and nothing else. It used to lead with a tinted icon chip, the same one on every card of the
 // page; the chip said nothing the title did not, and twelve of them were texture.
-function StatHeader({title}: {title: string}) {
-  return <h3 className={statTitle}>{title}</h3>
+// The members the shares are out of sit behind an info icon at the right of the title.
+function StatHeader({title, base}: {title: string; base?: number}) {
+  return <StatTitleRow title={title} base={base} className="mb-4" titleClassName={statTitleType} />
 }
 
 /**
@@ -52,7 +53,8 @@ function StatHeader({title}: {title: string}) {
  * use. Weight 600 like every heading; `mt-0` because the global heading rule adds 1.5rem above, which
  * left each chart with twice the space over its title that it had beside it.
  */
-export const statTitle = 'mb-4 mt-0 font-heading text-body font-semibold leading-snug text-fg'
+export const statTitleType = 'mt-0 mb-0 font-heading text-body font-semibold leading-snug text-fg'
+export const statTitle = `mb-4 ${statTitleType}`
 
 export function StatSplitBar({
   title,
@@ -60,8 +62,7 @@ export function StatSplitBar({
   segments,
 }: {
   title: string
-  /** How many members the shares are out of; shown as the card's footnote. Leave it out when the page
-   *  already states that base for all its charts. */
+  /** How many members the shares are out of; shown behind an info icon beside the title. */
   base?: number
   segments: SplitSegment[]
 }) {
@@ -77,7 +78,7 @@ export function StatSplitBar({
 
   return (
     <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
-      <StatHeader title={title} />
+      <StatHeader title={title} base={base} />
 
       {/* Centred in whatever height the neighbouring card gives the row. */}
       <div ref={ref} className="flex flex-1 flex-col justify-center">
@@ -155,8 +156,6 @@ export function StatSplitBar({
           })}
         </div>
       </div>
-
-      {base !== undefined && <StatBaseNote count={base} />}
     </div>
   )
 }
@@ -172,8 +171,7 @@ export function StatColumns({
   columns,
 }: {
   title: string
-  /** How many members the shares are out of; shown as the card's footnote. Leave it out when the page
-   *  already states that base for all its charts. */
+  /** How many members the shares are out of; shown behind an info icon beside the title. */
   base?: number
   /** In the order they should read, left to right. Empty buckets are kept: the axis is ordinal. */
   columns: StatColumn[]
@@ -190,7 +188,7 @@ export function StatColumns({
 
   return (
     <div className={cn(surface, 'flex h-full flex-col p-5 sm:p-6')}>
-      <StatHeader title={title} />
+      <StatHeader title={title} base={base} />
 
       {/* At least `h-40`, and taller when the card is stretched to match a neighbour (beside the map on
           /stats), so the slack goes into the plot rather than under it. */}
@@ -238,8 +236,6 @@ export function StatColumns({
           </div>
         ))}
       </div>
-
-      {base !== undefined && <StatBaseNote count={base} />}
     </div>
   )
 }

@@ -9,7 +9,7 @@ import {
   type Stats,
 } from 'common/stats'
 import {formatWholePercent} from 'common/util/format'
-import {countBy, maxBy, sumBy} from 'lodash'
+import {sumBy} from 'lodash'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import {useRouter} from 'next/router'
@@ -21,6 +21,7 @@ import {MIN_COUNTRIES} from 'web/components/widgets/country-spread'
 import {itemTitle, pageTitle, sectionTitle} from 'web/components/widgets/headings'
 import {pillBase, pillSelected, pillUnselected} from 'web/components/widgets/pill'
 import {Reveal} from 'web/components/widgets/reveal'
+import {StatTitleRow} from 'web/components/widgets/stat-base-note'
 import {DistributionBlock} from 'web/components/widgets/stat-distribution'
 import {
   SplitSegment,
@@ -580,11 +581,9 @@ const GROUPS: {
 function DemographicGroup({
   group,
   demographics,
-  commonBase,
 }: {
   group: (typeof GROUPS)[number]
   demographics: Stats['demographics']
-  commonBase: number | undefined
 }) {
   const t = useT()
   // A field is absent when too few members answered it to publish; a group with none left is dropped.
@@ -594,11 +593,19 @@ function DemographicGroup({
 
   return (
     <div className="mt-10">
-      <h3 className={cn(itemTitle, 'mb-3 mt-0')}>
-        {alone
-          ? t(`stats.demographics.field.${fields[0].field}`, group.title)
-          : t(`stats.demographics.group.${group.key}`, group.title)}
-      </h3>
+      {/* A field alone in its group has no title of its own, so its base's info icon sits at the right
+          of the group heading, above the card's right padding. */}
+      <StatTitleRow
+        title={
+          alone
+            ? t(`stats.demographics.field.${fields[0].field}`, group.title)
+            : t(`stats.demographics.group.${group.key}`, group.title)
+        }
+        base={alone ? demographics[fields[0].field]?.base : undefined}
+        // The card's own padding on the right, so the icon lines up with the icons of the charts above.
+        className={cn('mb-3', alone && 'pr-5 sm:pr-6')}
+        titleClassName={cn(itemTitle, 'my-0')}
+      />
       <div
         className={cn(
           surface,
@@ -614,7 +621,6 @@ function DemographicGroup({
             // The group heading already names a field that has the surface to itself.
             title={alone ? undefined : t(`stats.demographics.field.${f.field}`, f.title)}
             dist={demographics[f.field]}
-            commonBase={commonBase}
             wide={alone}
             limit={f.limit}
           />
@@ -622,20 +628,6 @@ function DemographicGroup({
       </div>
     </div>
   )
-}
-
-/**
- * The base most of the charts share, so it can be said once above them instead of under every one.
- *
- * Fields are optional on a profile, so the bases can all differ; the line is only worth writing when
- * at least half the charts would otherwise repeat it. Below that there is no "usual" base, this
- * returns nothing, and every chart keeps its own footnote.
- */
-function commonBaseOf(demographics: Stats['demographics']): number | undefined {
-  const bases = Object.values(demographics).map((d) => d.base)
-  const top = maxBy(Object.entries(countBy(bases)), ([, n]) => n)
-  if (!top || top[1] < 2 || top[1] < bases.length / 2) return undefined
-  return Number(top[0])
 }
 
 // Gender is folded to man / woman / other for the split bar: three parts read at a glance where the full
@@ -689,10 +681,6 @@ function Demographics({stats, space}: {stats: Stats; space: SpaceSlug | undefine
   const hasCountries = (countries?.length ?? 0) >= MIN_COUNTRIES
   const gender = genderSegments(demographics.gender, t)
   const age = ageSegments(demographics.age)
-  const commonBase = commonBaseOf(demographics)
-  // The footnote a chart still needs: its own base, unless that is the one stated above.
-  const ownBase = (dist: Distribution | undefined) =>
-    dist && dist.base !== commonBase ? dist.base : undefined
 
   if (!hasBars && !hasCountries && !gender.length && !age.length) return null
 
@@ -745,7 +733,7 @@ function Demographics({stats, space}: {stats: Stats; space: SpaceSlug | undefine
             <Reveal delay={80}>
               <StatSplitBar
                 title={t('stats.demographics.field.gender', 'Gender')}
-                base={ownBase(demographics.gender)}
+                base={demographics.gender?.base}
                 segments={gender}
               />
             </Reveal>
@@ -754,7 +742,7 @@ function Demographics({stats, space}: {stats: Stats; space: SpaceSlug | undefine
             <Reveal delay={140}>
               <StatColumns
                 title={t('stats.demographics.field.age', 'Age')}
-                base={ownBase(demographics.age)}
+                base={demographics.age?.base}
                 columns={age}
               />
             </Reveal>
@@ -763,12 +751,7 @@ function Demographics({stats, space}: {stats: Stats; space: SpaceSlug | undefine
       </div>
 
       {GROUPS.map((g) => (
-        <DemographicGroup
-          key={g.key}
-          group={g}
-          demographics={demographics}
-          commonBase={commonBase}
-        />
+        <DemographicGroup key={g.key} group={g} demographics={demographics} />
       ))}
     </Section>
   )

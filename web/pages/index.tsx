@@ -16,7 +16,8 @@ import {useUser} from 'web/hooks/use-user'
 import {EMPTY_HOME, getHomeStaticProps, type HomeData} from 'web/lib/home/home-data'
 import {useLocale, useT} from 'web/lib/locale'
 import {MIN_MEMBERS_SHOWN, profileWordsShown} from 'web/lib/marketing-stats'
-import {getLastSignInMethod} from 'web/lib/util/signup'
+import {isMemberPending} from 'web/lib/member-hint'
+import {cn} from 'web/lib/util/cn'
 
 // To simulate downtime, you need the error to happen at runtime, not at build time.
 // That means the page must be server-rendered, not statically generated.
@@ -35,7 +36,6 @@ export const getStaticProps = getHomeStaticProps()
 
 export default function ProfilesPage({home = EMPTY_HOME}: {home?: HomeData}) {
   const user = useUser()
-  const maybeMember = useMaybeMember()
   const t = useT()
   const {locale} = useLocale()
   // The average length of a profile, from the stats the page is built with (`getStaticProps`), so
@@ -79,46 +79,52 @@ export default function ProfilesPage({home = EMPTY_HOME}: {home?: HomeData}) {
       {/* A visitor is the one case that must not wait for Firebase: the page is in the served HTML,
           for the reader and for a search engine. On a device where a member has signed in before
           (`useMaybeMember`), the loading mark is kept instead, so they do not see the visitor's
-          page flash before their directory. */}
-      {user === undefined && maybeMember ? (
-        <LoadingHome />
-      ) : (
-        <ResolvedHome user={user ?? null} signedOut={user === null} home={home} />
-      )}
+          page flash before their directory.
+          The served HTML holds both, and a class set on `<html>` before the first paint picks one
+          (`web/lib/member-hint.ts`): waiting for React to pick left the visitor's page on screen
+          until the JavaScript had loaded, which on a phone is the flash itself. */}
+      <Home user={user} home={home} />
     </>
   )
 }
 
 /**
- * Whether this device has signed in before, read before the first paint. False on the server and for
- * the first render, so the served HTML and the hydrated page agree; a layout effect then flips it
- * before anything is drawn. The hint is the remembered sign-in method, which outlives signing out:
- * a returning visitor who is signed out sees the loading mark for the moment Firebase takes to say so.
+ * Whether this device is probably a member's and Firebase has not said yet, read before the first
+ * paint. False on the server and for the first render, so the served HTML and the hydrated page
+ * agree; a layout effect then flips it before anything is drawn. The hint is the class the script in
+ * `<head>` puts on `<html>` when a member was signed in at this device's last visit, the same one
+ * the styles below are written against, so the two cannot disagree. Signing out removes it: a
+ * returning visitor gets their page at once.
+ *
+ * Until it flips, the choice is made in CSS. Once it has, the visitor's page is taken out of the
+ * tree rather than left hidden, so it does not keep running under the loading mark.
  */
 function useMaybeMember() {
   const [maybeMember, setMaybeMember] = useState(false)
-  useLayoutEffect(() => setMaybeMember(!!getLastSignInMethod()), [])
+  useLayoutEffect(() => setMaybeMember(isMemberPending()), [])
   return maybeMember
 }
 
-function LoadingHome() {
-  return (
-    <PageBase trackPageView={'loading'} className={'col-span-10 lg:mt-0! xl:px-0!'} hideFooter>
-      <HomeLoadingAnimation />
-    </PageBase>
-  )
-}
+// `<main>` with nothing but the loading mark in it: no top margin and no side padding, so the mark
+// has the whole content area and, from `lg` up, the page does not scroll. (On a phone it still does,
+// by the height the bottom bar reserves under the page.)
+const LOADING_MAIN = 'lg:mt-0! xl:px-0!'
+// The same, in the served HTML, for a device that is probably a member's: there the choice is the
+// browser's, by the class on `<html>`, before React has run.
+const MEMBER_PENDING_MAIN = 'in-[.maybe-member]:lg:mt-0! in-[.maybe-member]:xl:px-0!'
 
-function ResolvedHome(props: {
-  user: User | null
-  /**
-   * Firebase has answered, and nobody is signed in. `user` alone cannot say so: it is also null
-   * while the answer is awaited, on a device with no hint that a member uses it.
-   */
-  signedOut: boolean
+function Home(props: {
+  /** `undefined` while Firebase has not answered, `null` once it has said nobody is signed in. */
+  user: User | null | undefined
   home: HomeData
 }) {
-  const {user, signedOut, home} = props
+  const {user, home} = props
+  const maybeMember = useMaybeMember()
+  /**
+   * Firebase has answered, and nobody is signed in. `!user` alone cannot say so: it is also true
+   * while the answer is awaited, on a device with no hint that a member uses it.
+   */
+  const signedOut = user === null
   debug('user:', user)
   // A member who chose "only my spaces" gets their space's directory here, the one they joined
   // first, whatever brought them to `/` (docs/spaces.md §7.1). The page waits for the answer rather
@@ -150,15 +156,38 @@ function ResolvedHome(props: {
     }
   }, [user, signedOut, loaded, space])
 
-  if (user && !loaded) return <LoadingHome />
+  // Firebase has not answered. The page is the visitor's, unless the device is probably a member's.
+  const awaiting = user === undefined
+  // Nothing but the loading mark: a member is expected, or is here and their spaces are not.
+  const loadingOnly = (awaiting && maybeMember) || (!!user && !loaded)
 
+  // One `PageBase` and one loading mark for every state, at the same place in the tree. The mark in
+  // the served HTML is then the one React keeps through hydration, through Firebase's answer and
+  // through the wait for the member's spaces: it is drawn once and keeps turning, where a mark per
+  // state started again from nothing each time (it fades in after 300ms).
   return (
-    <PageBase trackPageView={'user profiles'} className={'col-span-10'} wideFooter={!user}>
-      <Col className="items-center">
-        <Col className={'w-full rounded-detail px-3 sm:px-4'}>
-          {user ? <ProfilesHome space={soleSpace} /> : <HomePage home={home} />}
+    <PageBase
+      trackPageView={loadingOnly ? 'loading' : 'user profiles'}
+      className={cn('col-span-10', awaiting ? MEMBER_PENDING_MAIN : loadingOnly && LOADING_MAIN)}
+      hideFooter={loadingOnly}
+      hideFooterWhileMemberPending
+      wideFooter={!user}
+    >
+      {(awaiting || loadingOnly) && (
+        // While Firebase is awaited the mark shows only on a member's device, by the class on
+        // `<html>`. `contents`, so the mark is laid out as a child of `<main>` as it expects.
+        <div className={awaiting ? 'hidden in-[.maybe-member]:contents' : 'contents'}>
+          <HomeLoadingAnimation withoutSlowNote={awaiting && !maybeMember} />
+        </div>
+      )}
+      {!loadingOnly && (
+        // Hidden on a member's device until Firebase answers, which is when the class goes.
+        <Col className="items-center in-[.maybe-member]:hidden">
+          <Col className={'w-full rounded-detail px-3 sm:px-4'}>
+            {user ? <ProfilesHome space={soleSpace} /> : <HomePage home={home} />}
+          </Col>
         </Col>
-      </Col>
+      )}
     </PageBase>
   )
 }

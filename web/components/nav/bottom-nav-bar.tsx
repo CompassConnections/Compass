@@ -48,6 +48,12 @@ export function BottomNavBar(props: {
       className={cn(
         'border-line text-fg-muted bg-surface fixed inset-x-0 bottom-0 z-50 flex select-none items-center justify-between border-t text-caption lg:hidden sidebar-nav bottom-nav',
         'safe-bottom',
+        // On a device that is probably a member's, until Firebase says who is there
+        // (`web/lib/member-hint.ts`): the tabs are a visitor's (Home, About, Sign in), in the served
+        // HTML and for as long as the account takes to load, and a member saw them swap for their
+        // own. Their places are kept empty instead, as the rail keeps the profile's. "More" stays:
+        // it is on both bars, and is the way out if the account is slow to arrive.
+        'in-[.maybe-member]:[&>a]:invisible',
       )}
     >
       {navigationOptions.map((item) => (

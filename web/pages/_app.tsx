@@ -6,7 +6,7 @@ import {Capacitor} from '@capacitor/core'
 import {Keyboard} from '@capacitor/keyboard'
 import {StatusBar} from '@capacitor/status-bar'
 import * as Sentry from '@sentry/node'
-import {OG_DESCRIPTION} from 'common/constants'
+import {defaultLocale, OG_DESCRIPTION} from 'common/constants'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
 import {getExternalRedirect} from 'common/external-redirects'
 import {IS_VERCEL, OG_CARD} from 'common/hosting/constants'
@@ -18,7 +18,7 @@ import Head from 'next/head'
 import {Router, useRouter} from 'next/router'
 import posthog from 'posthog-js'
 import {PostHogProvider} from 'posthog-js/react'
-import {useEffect, useState} from 'react'
+import {useEffect, useLayoutEffect, useState} from 'react'
 import {AuthProvider, AuthUser} from 'web/components/auth-context'
 import {ConsentBanner} from 'web/components/consent-banner'
 import {ErrorBoundary} from 'web/components/error-boundary'
@@ -123,7 +123,18 @@ function MyApp(props: AppProps<PageProps>) {
   }, [])
   const router = useRouter()
 
-  const [locale, setLocaleState] = useState<string>(getLocale())
+  // The first render is in the default language, because the served HTML is: the server knows no
+  // reader (no cookie, no `navigator`), and hydration compares the two. The reader's own language is
+  // put in by the layout effect, so before anything is drawn.
+  //
+  // It used to start from `getLocale()`. In German or French the first render then differed from
+  // the HTML wherever the language shows without a translation file: a number ("1.078" for
+  // "1,078" on the home page), a date, the language picker in the footer. React answers a failed
+  // hydration by throwing the served page away and drawing it again from nothing, so those readers
+  // got every such page built twice, and the home page's loading mark started over
+  // (`pages/index.tsx` keeps the served one).
+  const [locale, setLocaleState] = useState<string>(defaultLocale)
+  useLayoutEffect(() => setLocaleState(getLocale()), [])
   // console.log('_app locale', locale)
   const setLocale = (newLocale: string) => {
     debug('setLocale', newLocale)

@@ -4,7 +4,7 @@ import {debug} from 'common/logger'
 import {type PrivateUser, type User, type UserAndPrivateUser} from 'common/user'
 import {randomString} from 'common/util/random'
 import {onAuthStateChanged, onIdTokenChanged, User as FirebaseUser} from 'firebase/auth'
-import {createContext, ReactNode, useEffect, useState} from 'react'
+import {createContext, ReactNode, useEffect, useLayoutEffect, useState} from 'react'
 import {useEffectCheckEquality} from 'web/hooks/use-effect-check-equality'
 import {useStateCheckEquality} from 'web/hooks/use-state-check-equality'
 import {useWebsocketPrivateUser, useWebsocketUser} from 'web/hooks/use-user'
@@ -12,6 +12,7 @@ import {api} from 'web/lib/api'
 import {clearLocalStoragePreservingConsent} from 'web/lib/consent'
 import {auth} from 'web/lib/firebase/users'
 import {getLocale} from 'web/lib/locale-cookie'
+import {clearMemberPending, forgetMember, rememberMember} from 'web/lib/member-hint'
 import {identifyUser, setUserProperty} from 'web/lib/service/analytics'
 import {getPrivateUserSafe, getUserSafe} from 'web/lib/supabase/users'
 import {setCookie} from 'web/lib/util/cookie'
@@ -181,6 +182,10 @@ export function AuthProvider(props: {children: ReactNode; serverUser?: AuthUser}
     setUser(user)
     setPrivateUser(privateUser)
     setAuthLoaded(true)
+    // So the next load of this device knows, before it draws anything, that a member is probably
+    // signed in (`web/lib/member-hint.ts`). Written on every load and not at sign-in, so a session
+    // that began before the hint existed gets it too.
+    rememberMember()
     // generate auth token
     fbUser.getIdToken()
     const locale = getLocale()
@@ -195,6 +200,8 @@ export function AuthProvider(props: {children: ReactNode; serverUser?: AuthUser}
     clearUserCookie()
     setUser(null)
     setPrivateUser(undefined)
+    // Removed by name: the wipe below only happens when the cached user is found.
+    forgetMember()
     // Clear local storage only if we were signed in, otherwise we'll clear referral info
     if (safeLocalStorage?.getItem(CACHED_USER_KEY)) clearLocalStoragePreservingConsent()
   }
@@ -233,6 +240,14 @@ export function AuthProvider(props: {children: ReactNode; serverUser?: AuthUser}
       },
     )
   }, [])
+
+  // Firebase has answered, so nothing is "probably a member, not known yet" any more: the class the
+  // script in `<head>` may have put on `<html>` goes, and with it the styles written against it. A
+  // layout effect, so it is in the same paint as the page that `useUser()` now draws.
+  const authResolved = authUser !== undefined
+  useLayoutEffect(() => {
+    if (authResolved) clearMemberPending()
+  }, [authResolved])
 
   const uid = authUser ? authUser.user.id : authUser
   const username = authUser?.user.username

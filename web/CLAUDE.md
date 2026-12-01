@@ -35,6 +35,10 @@ web/
 - **State that should survive navigation**: use `usePersistentInMemoryState` /
   `usePersistentLocalState` instead of `useState`. localStorage stores strings — convert back to `Date` on
   load.
+- **Before Firebase answers** (`useUser() === undefined`, which is always the case in the served HTML): a page
+  built for a visitor must not show a member the visitor's version. A script in `<head>` puts `maybe-member` on
+  `<html>` when a member was signed in at the device's last visit, until Firebase answers; style against it
+  (`in-[.maybe-member]:hidden`) rather than wait for React. See `lib/member-hint.ts` and `pages/index.tsx`.
 - **Styling**: Tailwind utilities. Tokens live in `styles/tokens.css` (no `tailwind.config.js`). Use the role
   tokens (`bg-surface`, `text-fg`, `border-line`, ...); palette steps (`bg-red-500`, `text-ink-900`) no longer exist
   and fail lint — don't hardcode colors. Merge a `className` prop into a component's own classes with `cn()` from `lib/util/cn`, not `clsx()`. Read [`../docs/ui-guidelines.md`](../docs/ui-guidelines.md) before building or restyling UI: it lists the

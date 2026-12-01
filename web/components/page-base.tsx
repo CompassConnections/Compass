@@ -67,6 +67,14 @@ export function PageBase(props: {
    * columns line up with the blocks above it. Every other page keeps the narrower 72rem.
    */
   wideFooter?: boolean
+  /**
+   * `hideFooter`, done in CSS, on a device that is probably a member's and until Firebase says who
+   * is there (`web/lib/member-hint.ts`). For the home page, whose served HTML is the visitor's page
+   * with its footer, and which shows a member the loading state from the first paint, before React
+   * can set `hideFooter`. Everything `hideFooter` changes below has its counterpart in
+   * `MEMBER_PENDING`, so the two states are laid out alike and nothing moves when React takes over.
+   */
+  hideFooterWhileMemberPending?: boolean
 }) {
   const {
     trackPageView,
@@ -77,6 +85,7 @@ export function PageBase(props: {
     hideBottomBar,
     hideFooter,
     wideFooter,
+    hideFooterWhileMemberPending,
   } = props
   const user = useUser()
   const isMobile = useIsMobile()
@@ -109,6 +118,7 @@ export function PageBase(props: {
   // Always pinned to a page column: when the rail is collapsed it floats out of the grid, and an
   // auto-placed `main` would otherwise drop into the empty sidebar column.
   const colStart = COL_STARTS[colSpan] ?? 'lg:col-start-2'
+  const pending = hideFooterWhileMemberPending ? MEMBER_PENDING : undefined
 
   return (
     <>
@@ -141,13 +151,14 @@ export function PageBase(props: {
             viewport: a `hideFooter` page whose content has no height of its own (the constellation is
             absolutely positioned) was left with a sliver at the top. */}
         {hideSidebar ? (
-          <div className={cn('lg:flex', !hideFooter && 'lg:row-span-2')} />
+          <div className={cn('lg:flex', !hideFooter && 'lg:row-span-2', pending?.rail)} />
         ) : (
           <Sidebar
             navigationOptions={desktopSidebarOptions}
             className={cn(
               'sticky top-0 hidden self-start px-2 lg:flex sidebar-nav bg-surface-nav dark:border-r dark:border-line',
               !hideFooter && 'lg:row-span-2',
+              pending?.rail,
             )}
           />
         )}
@@ -161,6 +172,7 @@ export function PageBase(props: {
             // into the first screen and fill two thirds of it. Not in the native apps, which have no
             // footer: there it would only make a short page scroll past its end.
             !hideFooter && 'min-h-screen in-[.native-app]:min-h-0',
+            pending?.main,
             colStart,
             colSpan,
             restClassName,
@@ -170,7 +182,12 @@ export function PageBase(props: {
         </main>
         {/* Its own grid row, spanning the ten page columns whatever `col-span` the page asked for, so
             it is the same width on a `col-span-8` page as on the `col-span-10` home. */}
-        {!hideFooter && <SiteFooter className="lg:col-start-2 lg:col-span-10" wide={wideFooter} />}
+        {!hideFooter && (
+          <SiteFooter
+            className={cn('lg:col-start-2 lg:col-span-10', pending?.footer)}
+            wide={wideFooter}
+          />
+        )}
       </Col>
       {!hideBottomBar && (
         <BottomNavBar
@@ -180,6 +197,16 @@ export function PageBase(props: {
       )}
     </>
   )
+}
+
+// What `hideFooter` does, as classes that apply while `<html>` is marked as probably a member's
+// (`hideFooterWhileMemberPending`): no footer, so no second row for the rail to span (an empty one
+// is handed half the rail's height, and the page scrolls), and no screen-tall `<main>` to push a
+// footer below the fold. Important, since each one undoes a class of the same element.
+const MEMBER_PENDING = {
+  rail: 'in-[.maybe-member]:lg:row-span-1!',
+  main: 'in-[.maybe-member]:min-h-0!',
+  footer: 'in-[.maybe-member]:hidden!',
 }
 
 // Column 1 is the sidebar; the page columns are 2–11.

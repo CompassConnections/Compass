@@ -11,8 +11,16 @@ import {cn} from 'web/lib/util/cn'
 // so it is the only part that moves.
 //
 // All colours come from the theme roles, so it follows light and dark with no values of its own.
-export function HomeLoadingAnimation(props: {className?: string}) {
-  const {className} = props
+export function HomeLoadingAnimation(props: {
+  className?: string
+  /**
+   * Leaves out the line about the server. For the copy in the home page's served HTML, which a
+   * visitor never sees and a search engine reads: the mark is a drawing, the line is a sentence
+   * about a server on the page that says what Compass is.
+   */
+  withoutSlowNote?: boolean
+}) {
+  const {className, withoutSlowNote} = props
   const t = useT()
 
   return (
@@ -94,9 +102,11 @@ export function HomeLoadingAnimation(props: {className?: string}) {
           then there is something true to say: the API sleeps when idle and takes a few seconds to
           start. It replaces a heading ("Loading dashboard…", a word the product uses nowhere else)
           and four rotating lines of encouragement. */}
-      <p className="cl-slow">
-        {t('profiles.loading_dashboard_desc', 'The server is waking up, hang tight.')}
-      </p>
+      {!withoutSlowNote && (
+        <p className="cl-slow">
+          {t('profiles.loading_dashboard_desc', 'The server is waking up, hang tight.')}
+        </p>
+      )}
     </div>
   )
 }
@@ -124,7 +134,10 @@ const styles = `
 .cl-innerring{stroke:var(--color-fg)}
 .cl-heart{transform-box:fill-box;transform-origin:center;animation:cl-beat 1.8s ease-in-out infinite}
 .cl-heart-path{fill:var(--color-accent);stroke:var(--color-page);stroke-width:2;paint-order:stroke}
-.cl-slow{margin:0;max-width:min(340px,90vw);text-align:center;font-size:var(--text-small);
+/* Out of the flow, under the mark: the mark is then centred by itself, and stays where it is
+   whether this line is there or not (the home page's served HTML leaves it out). */
+.cl-slow{position:absolute;top:calc(50% + 64px + 1.5rem);left:50%;transform:translateX(-50%);
+  margin:0;width:max-content;max-width:min(340px,90vw);text-align:center;font-size:var(--text-small);
   color:var(--color-fg-muted);opacity:0;animation:cl-in .5s ease 4s both}
 @keyframes cl-in{to{opacity:1}}
 @keyframes cl-turn{to{transform:rotate(360deg)}}

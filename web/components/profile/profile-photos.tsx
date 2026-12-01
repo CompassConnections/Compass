@@ -30,7 +30,8 @@ export type PlacedPhoto = PhotoRowItem & {url: string}
  * hero decides how many it takes (`setHeroCount`, from what fits beside the text); the rest go under
  * the bio, in rows (`rows`).
  *
- * `embedded` (the panel beside a chat) keeps to one photo in the hero, with nothing under the bio.
+ * `embedded` (the panel beside a chat) keeps to one photo in the hero, and the rest go under the bio
+ * as on the full page.
  */
 export function useProfilePhotos(profile: Profile, options?: {embedded?: boolean}) {
   const embedded = !!options?.embedded
@@ -63,12 +64,14 @@ export function useProfilePhotos(profile: Profile, options?: {embedded?: boolean
     aspect: shapes.ready || i === 0 ? clampAspect(shapes.aspects[url]) : FALLBACK_ASPECT,
   }))
 
-  const shownInHero = embedded ? 1 : Math.min(heroCount, visibleUrls.length)
+  const shownInHero = Math.min(embedded ? 1 : heroCount, visibleUrls.length)
   const heroPhotos = placed.slice(0, shownInHero)
-  const rows = embedded ? [] : packPhotoRows(placed.slice(shownInHero))
+  // In the panel too: with only the hero photo and a count, the rest were one click away from a
+  // reader who had them under the bio on the full page.
+  const rows = packPhotoRows(placed.slice(shownInHero))
   // The order the lightbox pages in: as the photos are laid out on the page, hero first, then the
-  // rows left to right, top to bottom. In the panel the rest are not on the page, so upload order.
-  const pageOrder = embedded ? visibleUrls : [...heroPhotos, ...rows.flat()].map((p) => p.url)
+  // rows left to right, top to bottom.
+  const pageOrder = [...heroPhotos, ...rows.flat()].map((p) => p.url)
 
   const safeIndex = Math.min(index, Math.max(0, pageOrder.length - 1))
 

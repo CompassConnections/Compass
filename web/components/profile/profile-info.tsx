@@ -809,8 +809,8 @@ function ProfileContent(props: {
               hero: here they are large enough to be looked at instead of counted. */}
           {/* Only those the hero did not take: on a wide band it shows as many as fit beside the
               text, and the rows hold the rest, so no photo is shown twice. */}
-          {/* Not in the panel beside a chat: there the hero photo carries the count and opens the
-              whole set, at every window width (`rows` is empty there). */}
+          {/* In the panel beside a chat too: there the hero keeps to one photo, so all the others
+              are here. */}
           <ProfilePhotoRows
             rows={photos.rows}
             ready={photos.shapesReady}

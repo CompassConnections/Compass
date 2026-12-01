@@ -69,8 +69,8 @@ export default function ProfileHero(props: {
   refreshProfile?: () => void
   /**
    * In the panel beside a conversation (see ProfileInfo's prop of the same name): the name and the
-   * tagline a step down the type scale, so the panel does not outweigh the chat, and one photo with
-   * a count instead of a strip the panel is too narrow to show.
+   * tagline a step down the type scale, so the panel does not outweigh the chat, and one photo
+   * instead of a strip the panel is too narrow to show (the rest go under the bio).
    */
   embedded?: boolean
   /** The profile's photos, shared with the rows under the bio (see `useProfilePhotos`). */
@@ -141,8 +141,8 @@ export default function ProfileHero(props: {
     stacked === undefined ? 'md:order-last' : stacked ? undefined : 'order-last'
 
   // As many photos as fit whole beside the text (or across the band, stacked); the rest go under the
-  // bio. Not in the panel beside a chat: there the one photo carries a count and opens the set, and
-  // nothing shows under the bio.
+  // bio. Not in the panel beside a chat: there the hero keeps to one photo, and the rest go under the
+  // bio.
   const heroFit = useHeroFit({
     // Every photo the hero could take, in upload order: what it shows is a prefix of these.
     photos: photos.allPhotos,
@@ -359,8 +359,7 @@ export default function ProfileHero(props: {
               textHeight={textSize?.height}
               bandWidth={bandSize?.width}
               onClick={photos.isLocked ? undefined : () => photos.openUrl(photos.visibleUrls[0])}
-              // The rest of the set is behind the count in the panel, where no rows show them.
-              count={photos.visibleUrls.length}
+              // No count: the rest of the set is in the rows under the bio, as on the full page.
             />
           )
         ) : (

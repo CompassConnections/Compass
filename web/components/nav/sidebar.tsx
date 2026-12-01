@@ -268,10 +268,11 @@ export default function Sidebar(props: {
 }
 
 const logout = async () => {
-  // log out, and then reload the page, in case SSR wants to boot them out
-  // of whatever logged-in-only area of the site they might be in
+  // log out, then go home: nearly every page a member is on (their profile, messages, settings,
+  // other members-only profiles) was rendered for them and is a wall or an error once signed out,
+  // and no page redirects signed-out visitors on its own.
   await withTracking(firebaseLogout, 'sign out')()
-  await Router.replace(Router.asPath)
+  await Router.replace('/')
 }
 
 export const SignUpButton = (props: {

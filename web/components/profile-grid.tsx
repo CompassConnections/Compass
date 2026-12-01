@@ -29,7 +29,7 @@ import {
 } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, {useMemo, useRef, useState} from 'react'
+import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {PiMagnifyingGlassBold} from 'react-icons/pi'
 import {Button, compactIconButton} from 'web/components/buttons/button'
 import {DropdownItem} from 'web/components/comments/dropdown-menu'
@@ -100,6 +100,13 @@ type CardSizeConfig = {
 }
 
 const MIN_BIO_LINES = 2
+
+/**
+ * How long a finger has to rest on a card before it sinks under it. A scroll moves or is taken by
+ * the browser well within this, so the cards a scroll starts on stay still; a hold sinks the card
+ * on its way to the press menu (`LONG_PRESS_MS`, 400ms).
+ */
+const TOUCH_PRESS_DELAY_MS = 300
 
 /**
  * Below this search radius, the empty state singles out distance as the thing to widen first. The
@@ -912,6 +919,9 @@ export function ProfilePreview(props: {
   // gold arc circling the border (three signals for one fact, and the arc half-drawn looked like a
   // broken border):
   //   `isPressed`  the finger or button is down: the card gives by a hair, and lets go on release.
+  //                On touch only once the finger has stayed put for `TOUCH_PRESS_DELAY_MS`: a
+  //                finger landing on a card is as often the start of a scroll as a press, and
+  //                sinking every card the grid is scrolled by made them look pressed.
   //   `isLoading`  the tap has been taken and the profile is on its way: nothing changes yet.
   //   `showRing`   it is still on its way 300ms later: a thin line runs along the card's top edge
   //                and the other cards step back. A profile that opens at once shows none of it.
@@ -921,6 +931,21 @@ export function ProfilePreview(props: {
   const [showRing, setShowRing] = useState(false)
   const ringTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const pointerStartRef = useRef<{x: number; y: number} | null>(null)
+  /** Holds back the touch press feedback until the finger has stayed put (`isPressed` above). */
+  const pressTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const releasePress = () => {
+    if (pressTimeoutRef.current) {
+      clearTimeout(pressTimeoutRef.current)
+      pressTimeoutRef.current = null
+    }
+    setIsPressed(false)
+  }
+  useEffect(
+    () => () => {
+      if (pressTimeoutRef.current) clearTimeout(pressTimeoutRef.current)
+    },
+    [],
+  )
 
   // Touch has no hover, so the actions can't hide behind one — a press and hold reveals them.
   // It opens a menu at the finger, as a hold on a chat message does (`PressMenu`). It used to show
@@ -1023,7 +1048,15 @@ export function ProfilePreview(props: {
     // A press on the card while its menu is open puts the menu away, like a press anywhere else
     // (the hook only handles presses outside the card). Holding again reopens it at the new spot.
     if (showActions) setShowActions(false)
-    setIsPressed(true)
+    // A mouse button going down is a click on its way; a finger may be starting a scroll.
+    if (e.pointerType === 'mouse') setIsPressed(true)
+    else {
+      if (pressTimeoutRef.current) clearTimeout(pressTimeoutRef.current)
+      pressTimeoutRef.current = setTimeout(() => {
+        pressTimeoutRef.current = null
+        setIsPressed(true)
+      }, TOUCH_PRESS_DELAY_MS)
+    }
 
     startLongPress(e)
   }
@@ -1034,21 +1067,21 @@ export function ProfilePreview(props: {
     // Nor a press: let the card go as soon as the finger is scrolling the page.
     const start = pointerStartRef.current
     if (
-      isPressed &&
+      (isPressed || pressTimeoutRef.current) &&
       start &&
       (Math.abs(e.clientX - start.x) > 10 || Math.abs(e.clientY - start.y) > 10)
     )
-      setIsPressed(false)
+      releasePress()
   }
 
   const handlePointerCancel = () => {
     clearLongPress()
-    setIsPressed(false)
+    releasePress()
   }
 
   const handlePointerUp = (e: React.PointerEvent) => {
     clearLongPress()
-    setIsPressed(false)
+    releasePress()
 
     // The hold already did something — don't also navigate or run the press feedback.
     if (longPressedRef.current) {

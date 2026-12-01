@@ -233,41 +233,63 @@ export function ProfileConnectionGoals(props: {profile: Profile}) {
 
   const status = [relationshipText, ...(romanticStyles ?? [])].filter(Boolean).join(DOT_SEPARATOR)
 
+  const factCount = [
+    seekingParts.connection,
+    seekingParts.genderText,
+    seekingParts.ageText,
+    seekingParts.distanceText,
+    status,
+  ].filter(Boolean).length
+
   return (
-    <div
-      // A grid, not a wrapping row: with up to five pairs, a row that wraps put the second line's
-      // labels wherever the first line's widths left them. Two columns, each as wide as its longest
-      // value: the labels line up, and a value only wraps when the two together do not fit.
-      className="border-line mt-2 grid max-w-2xl grid-cols-[repeat(2,minmax(0,max-content))] gap-x-12 gap-y-6 border-t pt-6"
-      data-testid="profile-connection-goals"
-    >
-      {/* Split back apart at render: `seekingText` is still consumed as one plain string by
+    // The container is what decides whether the facts fit on one row: the hero is laid out
+    // differently on the profile page and in the home page story, so the viewport says little.
+    <div className="@container">
+      <div
+        // A grid, not a wrapping row: with up to five pairs, a row that wraps put the second line's
+        // labels wherever the first line's widths left them. Each column is as wide as its longest
+        // value: the labels line up, and a value only wraps when the columns together do not fit.
+        // All the facts share one row once the container is wide enough for that many; below it,
+        // two columns (three for five facts, so the second row is not a lone fact).
+        className={cn(
+          'border-line mt-2 grid max-w-2xl grid-cols-[repeat(2,minmax(0,max-content))] gap-x-12 gap-y-6 border-t pt-6',
+          factCount === 3 && '@md:grid-cols-[repeat(3,minmax(0,max-content))]',
+          factCount === 4 && '@xl:grid-cols-[repeat(4,minmax(0,max-content))]',
+          factCount === 5 &&
+            '@md:grid-cols-[repeat(3,minmax(0,max-content))] @2xl:grid-cols-[repeat(5,minmax(0,max-content))]',
+        )}
+        data-testid="profile-connection-goals"
+      >
+        {/* Split back apart at render: `seekingText` is still consumed as one plain string by
           `SeekingAndRelationship`, so the builders keep returning strings. */}
-      {/* One labelled fact per part rather than "Friendship · Women · 28-44" under one label: a
+        {/* One labelled fact per part rather than "Friendship · Women · 28-44" under one label: a
           middot run is the meta string the guidelines reject, and the label says what each value
           is. A part the member left open (any gender, any age, any distance) is left out, not
           shown empty. */}
-      {seekingParts.connection && (
-        <HeroFact label={t('profile.looking_for', 'Looking for')}>
-          {seekingParts.connection}
-        </HeroFact>
-      )}
-      {seekingParts.genderText && (
-        <HeroFact label={t('profile.goals.open_to', 'Open to')}>{seekingParts.genderText}</HeroFact>
-      )}
-      {seekingParts.ageText && (
-        <HeroFact label={t('profile.goals.ages', 'Ages')}>{seekingParts.ageText}</HeroFact>
-      )}
-      {seekingParts.distanceText && (
-        <HeroFact label={t('profile.goals.distance', 'Distance')}>
-          {seekingParts.distanceText}
-        </HeroFact>
-      )}
-      {status && (
-        <HeroFact label={t('profile.status', 'Status')}>
-          <DottedList items={status.split(DOT_SEPARATOR)} />
-        </HeroFact>
-      )}
+        {seekingParts.connection && (
+          <HeroFact label={t('profile.looking_for', 'Looking for')}>
+            {seekingParts.connection}
+          </HeroFact>
+        )}
+        {seekingParts.genderText && (
+          <HeroFact label={t('profile.goals.open_to', 'Open to')}>
+            {seekingParts.genderText}
+          </HeroFact>
+        )}
+        {seekingParts.ageText && (
+          <HeroFact label={t('profile.goals.ages', 'Ages')}>{seekingParts.ageText}</HeroFact>
+        )}
+        {seekingParts.distanceText && (
+          <HeroFact label={t('profile.goals.distance', 'Distance')}>
+            {seekingParts.distanceText}
+          </HeroFact>
+        )}
+        {status && (
+          <HeroFact label={t('profile.status', 'Status')}>
+            <DottedList items={status.split(DOT_SEPARATOR)} />
+          </HeroFact>
+        )}
+      </div>
     </div>
   )
 }
@@ -742,7 +764,9 @@ export function ProfilePersonality(props: {profile: Profile}) {
     // sits where "Work" does in Details.
     <Col
       className={cn(
-        'relative overflow-hidden rounded-detail',
+        // Not `overflow-hidden`: the box has no border or fill to round off, and clipping cut the
+        // Big Five tooltips in half whenever Big Five was the first row (no MBTI or neurotype above).
+        'relative',
         // No rule between rows, as in Details.
         '-mt-2.5',
       )}

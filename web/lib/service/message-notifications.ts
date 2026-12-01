@@ -1,7 +1,7 @@
 import {PushNotifications} from '@capacitor/push-notifications'
 import {debug} from 'common/logger'
 import {messageNotificationTag} from 'common/notifications'
-import {isNativeApp} from 'web/lib/util/webview'
+import {isAndroidApp, isNativeApp} from 'web/lib/util/webview'
 
 /**
  * Dismisses the push notifications of a conversation, once it is read in the app.
@@ -32,5 +32,22 @@ export async function dismissMessageNotifications(channelId: number) {
   } catch (err) {
     // iOS rejects getDeliveredNotifications until push registration has run in this session.
     debug('Could not dismiss message notifications', err)
+  }
+}
+
+/**
+ * Removes the Android app's conversation shortcuts and the senders' photos it keeps for message
+ * notifications, at sign-out, so the next member to use the phone does not see the previous one's
+ * conversations on the app icon or in the share sheet (docs/push-notifications.md). Never throws.
+ */
+export function clearConversations() {
+  try {
+    if (!isAndroidApp()) return
+    // Typed here as well as in pages/_document.tsx: the test build reaches this file without it.
+    const bridge = (window as Window & {AndroidBridge?: {clearConversations?: () => void}})
+      .AndroidBridge
+    bridge?.clearConversations?.()
+  } catch (err) {
+    debug('Could not clear conversation shortcuts', err)
   }
 }

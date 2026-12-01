@@ -37,6 +37,16 @@ describe('buildPushMessage', () => {
   })
 
   // An older Android build shows nothing for a data-only push, and iOS never sends the flag.
+  // The Android app shows the sender's photo; nothing else reads it, so nobody else is sent it.
+  it("sends the sender's photo only to an app that draws message notifications", () => {
+    const payload = {...conversationPayload, avatarUrl: 'https://example.com/alice.jpg'}
+
+    expect(buildPushMessage('token', payload, {rendersMessageNotifications: true}).data).toEqual(
+      expect.objectContaining({avatar: 'https://example.com/alice.jpg'}),
+    )
+    expect(buildPushMessage('token', payload).data).not.toHaveProperty('avatar')
+  })
+
   it('sends a conversation message to any other token as a notification grouped per conversation', () => {
     const message = buildPushMessage('token', conversationPayload)
 

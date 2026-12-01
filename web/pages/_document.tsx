@@ -10,6 +10,8 @@ declare global {
       downloadFile: (filename: string, content: string) => void
       // Absent from builds older than CompassMessagingService. See web/lib/service/native-push.ts.
       rendersMessageNotifications?: () => boolean
+      // Absent from builds older than the conversation shortcuts. See message-notifications.ts.
+      clearConversations?: () => void
     }
   }
 }

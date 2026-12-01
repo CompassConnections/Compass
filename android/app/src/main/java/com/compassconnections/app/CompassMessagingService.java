@@ -1,5 +1,6 @@
 package com.compassconnections.app;
 
+import android.graphics.Bitmap;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -41,6 +42,8 @@ public class CompassMessagingService extends MessagingService {
         if (MessageNotifications.isAppInForeground(this)) return;
 
         long sentTime = remoteMessage.getSentTime();
+        // Waits up to a few seconds for the sender's photo; without it the message shows anyway.
+        Bitmap avatar = Avatars.load(this, data.get("avatar"));
         try {
             MessageNotifications.show(
                     this,
@@ -49,7 +52,8 @@ public class CompassMessagingService extends MessagingService {
                     body,
                     data.get("endpoint"),
                     remoteMessage.getMessageId(),
-                    sentTime > 0 ? sentTime : System.currentTimeMillis());
+                    sentTime > 0 ? sentTime : System.currentTimeMillis(),
+                    avatar);
         } catch (RuntimeException e) {
             Log.e(TAG, "Failed to show message notification", e);
         }

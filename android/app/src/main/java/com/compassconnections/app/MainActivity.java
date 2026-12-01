@@ -77,6 +77,16 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
             return true;
         }
 
+        /**
+         * Removes the conversation shortcuts and cached sender photos of message notifications, at
+         * sign-out ({@code web/lib/service/message-notifications.ts}). See
+         * {@link MessageNotifications#clearConversations}.
+         */
+        @JavascriptInterface
+        public void clearConversations() {
+            MessageNotifications.clearConversations(context);
+        }
+
         @JavascriptInterface
         public void downloadFile(String filename, String content) {
             try {

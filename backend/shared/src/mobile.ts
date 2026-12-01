@@ -102,6 +102,10 @@ export interface PushPayload {
   // Android (by the app) and on the web (by the service worker), stacked under one thread on iOS.
   // See docs/push-notifications.md.
   conversation?: boolean
+  // The sender's photo, for a conversation message. Only the Android app that draws message
+  // notifications uses it (as the sender's picture and the conversation shortcut's icon); see
+  // docs/push-notifications.md.
+  avatarUrl?: string
 }
 
 export interface PushTarget {
@@ -184,6 +188,7 @@ export function buildPushMessage(
       // What the app's messaging service draws the notification from (FCM data values are strings).
       // Keys FCM reserves (`from`, `notification`, `message_type`, `google*`, `gcm*`) are avoided.
       ...(clientRendered ? {style: 'messaging', title: payload.title, body: payload.body} : {}),
+      ...(clientRendered && payload.avatarUrl ? {avatar: payload.avatarUrl} : {}),
     },
   }
 }

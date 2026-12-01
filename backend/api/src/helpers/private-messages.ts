@@ -198,6 +198,8 @@ const notifyOtherUserInChannelIfInactive = async (
     // Group this conversation's messages instead of replacing each with the next
     // (docs/push-notifications.md).
     conversation: true,
+    // Shown as the sender's picture by the Android app (docs/push-notifications.md).
+    avatarUrl: creator.avatarUrl,
   }
   try {
     await sendWebNotifications(pg, receiverId, JSON.stringify(payload))

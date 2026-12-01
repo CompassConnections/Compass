@@ -8,16 +8,26 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Process;
+import android.os.SystemClock;
 import android.service.notification.StatusBarNotification;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.Person;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.LocusIdCompat;
+import androidx.core.content.pm.ShortcutInfoCompat;
+import androidx.core.content.pm.ShortcutManagerCompat;
+import androidx.core.graphics.drawable.IconCompat;
 
+import java.util.ArrayList;
 import java.util.List;
+
 
 /**
  * Draws the notification of a private conversation, the way messaging apps do: one notification per
@@ -30,6 +40,12 @@ import java.util.List;
  *
  * <p>Posted on its own channel at high importance, so a message shows as a heads-up banner over
  * whatever app is open. The other notification types stay on FCM's default channel.
+ *
+ * <p>Each conversation also gets a long-lived shortcut, linked to its notification. From Android 11
+ * that is what makes it a conversation notification: the sender's photo large with the app icon as a
+ * badge in its corner, in the Conversations section above other notifications, with the option to
+ * mark it a priority conversation. The shortcuts also show on a long press of the app icon and in
+ * the share sheet; {@link #clearConversations} removes them at sign-out.
  */
 public final class MessageNotifications {
 
@@ -43,6 +59,17 @@ public final class MessageNotifications {
 
     /** The data value that marks a push as a conversation message for this class to draw. */
     public static final String STYLE_MESSAGING = "messaging";
+
+    /**
+     * How long {@link #show} waits for Android to list the notification it posted. A notification
+     * linked to a shortcut is posted only after Android checks the shortcut, which takes a moment; a
+     * second message arriving right behind the first (as the messages queued while the phone was
+     * offline do) would otherwise not find it among the active notifications and would replace it.
+     */
+    private static final long POST_WAIT_MS = 2000;
+
+    /** Marks each notification posted, so {@link #awaitPosted} can tell it from the one it replaces. */
+    private static final String EXTRA_POSTED_AT = "compass.posted_at";
 
     private MessageNotifications() {}
 
@@ -70,6 +97,7 @@ public final class MessageNotifications {
      * @param endpoint  the in-app path a tap opens ({@code /messages/<id>})
      * @param messageId the FCM message id, passed on a tap the way FCM's own notifications do
      * @param timestamp when the message was sent, in ms
+     * @param avatar    the sender's photo as a square ({@link Avatars#load}), or null to show none
      */
     public static Notification show(
             Context context,
@@ -78,7 +106,8 @@ public final class MessageNotifications {
             String body,
             @Nullable String endpoint,
             @Nullable String messageId,
-            long timestamp) {
+            long timestamp,
+            @Nullable Bitmap avatar) {
         ensureChannel(context);
         NotificationManager manager =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -91,10 +120,18 @@ public final class MessageNotifications {
             style = new NotificationCompat.MessagingStyle(self);
         }
         style.setGroupConversation(false);
-        Person from = new Person.Builder().setName(sender).setKey(tag).build();
+        IconCompat photo = avatar != null
+                ? IconCompat.createWithAdaptiveBitmap(Avatars.adaptive(avatar))
+                : null;
+        Person.Builder fromBuilder = new Person.Builder().setName(sender).setKey(tag);
+        if (photo != null) fromBuilder.setIcon(photo);
+        Person from = fromBuilder.build();
         style.addMessage(new NotificationCompat.MessagingStyle.Message(body, timestamp, from));
 
-        Notification notification = new NotificationCompat.Builder(context, CHANNEL_ID)
+        Intent open = openIntent(context, tag, endpoint, messageId);
+        ShortcutInfoCompat shortcut = publishShortcut(context, tag, sender, from, photo, open);
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_compass)
                 .setColor(ContextCompat.getColor(context, R.color.ic_notification_color))
                 .setContentTitle(sender)
@@ -107,11 +144,48 @@ public final class MessageNotifications {
                 .setWhen(timestamp)
                 .setShowWhen(true)
                 .setAutoCancel(true)
-                .setContentIntent(contentIntent(context, tag, endpoint, messageId))
-                .build();
+                .setContentIntent(contentIntent(context, tag, open));
+        Bundle marker = new Bundle();
+        marker.putLong(EXTRA_POSTED_AT, SystemClock.elapsedRealtimeNanos());
+        builder.addExtras(marker);
+        // Sets the shortcut id and locus id, which make it a conversation notification (Android 11+).
+        if (shortcut != null) builder.setShortcutInfo(shortcut);
+        // Below Android 11 there are no conversation notifications: the photo shows as the large icon.
+        // From 11 it would show twice, the conversation layout already drawing the sender's photo.
+        if (avatar != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            builder.setLargeIcon(Avatars.circle(avatar));
+        }
+        Notification notification = builder.build();
 
         manager.notify(tag, NOTIFICATION_ID, notification);
+        awaitPosted(manager, tag, notification.extras.getLong(EXTRA_POSTED_AT));
         return notification;
+    }
+
+    /**
+     * Waits, up to {@link #POST_WAIT_MS}, until the notification just posted is listed as active, so
+     * the next message of the conversation appends to it. Runs on the messaging service's background
+     * thread.
+     */
+    private static void awaitPosted(NotificationManager manager, String tag, long postedAt) {
+        long deadline = SystemClock.elapsedRealtime() + POST_WAIT_MS;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            try {
+                for (StatusBarNotification sbn : manager.getActiveNotifications()) {
+                    if (sbn.getId() == NOTIFICATION_ID
+                            && tag.equals(sbn.getTag())
+                            && sbn.getNotification().extras.getLong(EXTRA_POSTED_AT) == postedAt) {
+                        return;
+                    }
+                }
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (RuntimeException e) {
+                return;
+            }
+        }
     }
 
     /** The messaging style of the conversation's notification if one is showing, else null. */
@@ -134,24 +208,85 @@ public final class MessageNotifications {
     }
 
     /**
+     * Publishes the conversation's long-lived shortcut, or updates it with the sender's current name
+     * and photo. Returns null if the system refuses it; the notification is then a plain one.
+     * Pushing a shortcut past the launcher's limit drops the least recently used one.
+     */
+    @Nullable
+    static ShortcutInfoCompat publishShortcut(
+            Context context,
+            String tag,
+            String sender,
+            Person person,
+            @Nullable IconCompat photo,
+            Intent open) {
+        ShortcutInfoCompat shortcut = new ShortcutInfoCompat.Builder(context, tag)
+                .setShortLabel(sender)
+                .setLongLived(true)
+                .setPerson(person)
+                .setLocusId(new LocusIdCompat(tag))
+                .setIcon(photo != null
+                        ? photo
+                        : IconCompat.createWithResource(context, R.mipmap.ic_launcher))
+                .setIntent(open)
+                .build();
+        try {
+            ShortcutManagerCompat.pushDynamicShortcut(context, shortcut);
+            return shortcut;
+        } catch (RuntimeException e) {
+            Log.w("CompassApp", "Could not publish the conversation shortcut", e);
+            return null;
+        }
+    }
+
+    /**
+     * Removes every conversation shortcut and cached photo, so the next member to use this phone does
+     * not see the previous one's conversations on the app icon, in the share sheet or among the
+     * conversations in the system settings. Called at sign-out through {@code AndroidBridge}.
+     */
+    public static void clearConversations(Context context) {
+        try {
+            List<String> ids = new ArrayList<>();
+            for (ShortcutInfoCompat s : ShortcutManagerCompat.getShortcuts(
+                    context,
+                    ShortcutManagerCompat.FLAG_MATCH_DYNAMIC | ShortcutManagerCompat.FLAG_MATCH_CACHED)) {
+                ids.add(s.getId());
+            }
+            // Also removes them from the cache Android keeps of conversations it has shown.
+            if (!ids.isEmpty()) ShortcutManagerCompat.removeLongLivedShortcuts(context, ids);
+            ShortcutManagerCompat.removeAllDynamicShortcuts(context);
+        } catch (RuntimeException e) {
+            Log.w("CompassApp", "Could not remove the conversation shortcuts", e);
+        }
+        Avatars.clear(context);
+    }
+
+    /**
      * Opens the app the way a tap on an FCM notification does: the launch intent with
      * {@code google.message_id} and the data as string extras. The push plugin turns any intent
      * carrying {@code google.message_id} into {@code pushNotificationActionPerformed}, and
-     * {@code web/lib/service/native-push.ts} navigates to {@code data.endpoint}.
+     * {@code web/lib/service/native-push.ts} navigates to {@code data.endpoint}. The conversation's
+     * shortcut opens the same intent, so it too lands on the conversation.
      */
-    private static PendingIntent contentIntent(
+    private static Intent openIntent(
             Context context, String tag, @Nullable String endpoint, @Nullable String messageId) {
         Intent intent = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
         if (intent == null) intent = new Intent(context, MainActivity.class);
+        // A shortcut's intent needs an action; the launch intent has ACTION_MAIN.
+        if (intent.getAction() == null) intent.setAction(Intent.ACTION_MAIN);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra("google.message_id", messageId != null ? messageId : tag);
         if (endpoint != null) intent.putExtra("endpoint", endpoint);
         intent.putExtra("tag", tag);
+        return intent;
+    }
+
+    private static PendingIntent contentIntent(Context context, String tag, Intent open) {
         // One request code per conversation, so each notification keeps its own extras.
         return PendingIntent.getActivity(
                 context,
                 tag.hashCode(),
-                intent,
+                open,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 

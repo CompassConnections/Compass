@@ -495,6 +495,8 @@ export async function firebaseLogout() {
   // Imported lazily because web/lib/api imports this file.
   const {removePushSubscription} = await import('web/lib/service/push-logout')
   await removePushSubscription()
+  const {clearConversations} = await import('web/lib/service/message-notifications')
+  clearConversations()
   if (isNativeApp()) {
     await Promise.all([
       SocialLogin.logout({provider: 'google'}).catch((e) => debug('Google logout skipped', e)),

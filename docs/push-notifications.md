@@ -53,6 +53,33 @@ status-bar icon. The other pushes stay on FCM's default channel. The channel sho
 settings, where a member can lower it. Android never lets an app raise the importance of a channel that
 already exists, so changing it later means a new channel id.
 
+## The sender's photo and conversation shortcuts
+
+On Android a message notification shows the sender's photo, the way WhatsApp does. The server adds the
+sender's `avatarUrl` to the push data as `avatar`, only for tokens whose app draws message notifications.
+`Avatars.load` (in `CompassMessagingService`) downloads it with a 3-second timeout. It then scales it down to
+256 px, crops it square and caches it in the app's cache directory by URL, so a conversation costs one download.
+When the photo can't be had in time, the message shows without it.
+
+The photo becomes the icon of the sender's `Person`. Each conversation also gets a long-lived dynamic shortcut
+(id = the conversation's tag), linked to the notification with `setShortcutInfo`. From Android 11 the shortcut is what
+makes it a conversation notification: the photo large with the Compass icon as a badge in its corner, in the
+Conversations section above other notifications, and the option to make it a priority conversation. The photo is
+laid out as an adaptive icon, so the phone gives it its own icon shape. Below Android 11 the photo is the large
+icon instead.
+
+Android posts a notification linked to a shortcut only after checking the shortcut, which takes a moment. So
+`MessageNotifications.show` waits (up to 2 seconds, on the service's background thread) until the notification is
+listed as active: otherwise a second message arriving right behind the first, as the messages queued while the
+phone was offline do, would not find it and would replace it.
+
+The shortcuts also show on a long press of the app icon and in the share sheet, so sign-out removes them and the
+cached photos (`clearConversations` in `web/lib/service/message-notifications.ts`, through `AndroidBridge`). A
+shortcut opens the same intent as a tap on the notification, so it lands on the conversation.
+
+iOS and the web don't show the photo: iOS would need a Notification Service Extension and the Communication
+Notifications capability, and the web notification keeps the app icon.
+
 ## Clearing on read
 
 Since a conversation's notifications are merged or stacked, the messages already read would otherwise stay
@@ -64,8 +91,8 @@ by the tag in the push's `data` (the only part iOS exposes), on the web through 
 
 ## Testing
 
-- Server message: `backend/shared/tests/unit/push-message.unit.test.ts`.
+- Server message (including who gets the sender's photo): `backend/shared/tests/unit/push-message.unit.test.ts`.
 - Service worker merge: `web/tests/unit/service-worker-push.test.ts`.
-- Android notification: `android/app/src/androidTest/.../MessageNotificationsTest.java`, on an emulator or
+- Android notification (merging, channel, photo, conversation shortcut): `android/app/src/androidTest/.../MessageNotificationsTest.java`, on an emulator or
   device, from `android/`:
   `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.compassconnections.app.MessageNotificationsTest`.

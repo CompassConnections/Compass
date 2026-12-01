@@ -134,10 +134,10 @@ export function VoteCommentSection(props: {
                 // proposal list: `opacity-50` drags the label and its fill toward the page together
                 // and lands around 2:1, under AA.
                 className={cn(
-                  'rounded-full px-2.5 py-1 text-caption font-semibold transition-shadow',
+                  'rounded-full px-2.5 py-1 text-caption font-semibold ring-inset transition-shadow',
                   f.key === 'all' ? 'bg-surface-sunken text-fg-muted' : STANCE_COLOR[f.key],
                   activeFilter === f.key
-                    ? 'ring-2 ring-line-strong ring-offset-1 ring-offset-surface'
+                    ? 'ring-2 ring-line-strong'
                     : 'hover:ring-1 hover:ring-line',
                 )}
               >

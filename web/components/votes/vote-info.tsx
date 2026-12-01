@@ -314,10 +314,10 @@ export function VoteComponent() {
                 // at 2.0–3.0:1 in both themes. At full opacity the tinted pairs (`bg-*-100` /
                 // `text-*-700`) clear AA on their own.
                 className={cn(
-                  'rounded-full px-2.5 py-1 text-caption font-semibold transition-shadow',
+                  'rounded-full px-2.5 py-1 text-caption font-semibold ring-inset transition-shadow',
                   STATUS_COLOR[status],
                   statusFilter === status
-                    ? 'ring-2 ring-line-strong ring-offset-1 ring-offset-page'
+                    ? 'ring-2 ring-line-strong'
                     : 'hover:ring-1 hover:ring-line',
                 )}
               >

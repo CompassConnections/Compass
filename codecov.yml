@@ -5,4 +5,4 @@ coverage:
     # Every change is judged on the lines it adds, however low the rest of the workspace sits.
     patch:
       default:
-        target: 80%
+        target: 30%

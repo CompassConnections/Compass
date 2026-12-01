@@ -216,7 +216,8 @@ across both stores.
   stands, for a release a push failed to ship.
 - **Android** — raise `versionCode` in `android/app/build.gradle`, push to `main`; `cd-android.yml`
   builds the signed AAB and uploads to Play. `cd-android.yml` skips unless the counter actually went
-  up, so a version-only bump ships nothing.
+  up, so a version-only bump ships nothing. `gh workflow run cd-android.yml` builds `main` as it stands,
+  skipping that check, for a build a push failed to ship (Play refuses a `versionCode` it already has).
 - **iOS** — raise `CURRENT_PROJECT_VERSION` in `project.pbxproj`, push to `main`; `cd-ios.yml` builds
   on an `xcode-27` runner and uploads to TestFlight, under whatever `MARKETING_VERSION` is on disk. Same
   counter gate as Android. That runner is the only macOS in the pipeline — releasing iOS from a Linux

@@ -48,8 +48,9 @@ adb logcat | grep -E 'CompassApp|com.compassconnections.app|Capacitor'
 
 Push to `main` with a bumped `versionCode` in `app/build.gradle` triggers
 [`.github/workflows/cd-android.yml`](../.github/workflows/cd-android.yml), which builds the signed AAB and
-uploads to Play Console. Manual release: build a signed AAB in Android Studio and upload yourself. See
-[README.md](README.md) for keystore + Play API setup.
+uploads to Play Console. `gh workflow run cd-android.yml` (or "Run workflow" in the Actions tab) runs it
+on `main` without the version check, to retry a failed upload. Manual release: build a signed AAB in
+Android Studio and upload yourself. See [README.md](README.md) for keystore + Play API setup.
 
 ## Live updates (removed)
 

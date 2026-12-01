@@ -7,6 +7,10 @@ on:
     paths:
       - 'android/app/build.gradle'
       - '.github/workflows/cd-android.yml'
+  # Lets a failed upload be retried without another version bump: `gh workflow run cd-android.yml`, or
+  # "Run workflow" in the Actions tab. Play rejects a versionCode it already has, so this only helps
+  # when the last push's build never reached Play.
+  workflow_dispatch:
 
 jobs:
   check-version:
@@ -37,7 +41,10 @@ jobs:
       - name: Compare versionCodes
         id: version_check
         run: |
-          if [ "${{ steps.curr_version.outputs.curr_version }}" -gt "${{ steps.prev_version.outputs.prev_version }}" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Manual run. Building."
+            echo "should_build=true" >> $GITHUB_OUTPUT
+          elif [ "${{ steps.curr_version.outputs.curr_version }}" -gt "${{ steps.prev_version.outputs.prev_version }}" ]; then
             echo "should_build=true" >> $GITHUB_OUTPUT
           else
             echo "versionCode not increased. Skipping build."

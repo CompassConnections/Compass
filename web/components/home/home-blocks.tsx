@@ -2,7 +2,7 @@ import {supportEmail} from 'common/constants'
 import {formatSpotlightLocation, type PublicSpotlight} from 'common/profiles/spotlights'
 import {MIN_SPACE_COUNT_SHOWN, SPACES, type SpaceSlug} from 'common/spaces'
 import {type Stats} from 'common/stats'
-import {type PublicTestimonial} from 'common/testimonials/testimonials'
+import {localizeTestimonial, type PublicTestimonial} from 'common/testimonials/testimonials'
 import Image from 'next/image'
 import Link from 'next/link'
 import {type ReactNode, useRef} from 'react'
@@ -519,10 +519,16 @@ export function LastCall(props: {
  *
  * Laid out as the profile passage it replaces (same type; the photo is off for now), so the block
  * is the same shape whichever of the two it holds.
+ *
+ * In the reader's language where the passage has a translation (`localizeTestimonial`). The line
+ * under it then says "translated": these are no longer the member's own words, and the link leads
+ * to a card where the original is one click away.
  */
 function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
   const t = useT()
+  const {locale} = useLocale()
   const {author} = testimonial
+  const {homeExcerpt, excerptTranslated} = localizeTestimonial(testimonial, locale)
   return (
     <figure className="flex items-start gap-5">
       {/* No photo for now: the words and the first name only. To show the author's profile picture
@@ -539,7 +545,7 @@ function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
       {/*)}*/}
       <div className="min-w-0">
         <blockquote className="font-heading text-fg max-w-2xl text-title text-pretty">
-          “{testimonial.homeExcerpt}”
+          “{homeExcerpt}”
         </blockquote>
         <figcaption className="text-fg-muted mt-3 text-small">
           {author
@@ -547,6 +553,7 @@ function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
                 name: firstName(author.name),
               })
             : t('testimonials.anonymous', 'A member, anonymously')}
+          {excerptTranslated && <> ({t('testimonials.translation.tag', 'translated')})</>}
           <Link
             href={`/testimonials#${testimonialAnchor(testimonial.id)}`}
             className={cn('text-accent-fg mt-1 block w-fit', linkClass)}

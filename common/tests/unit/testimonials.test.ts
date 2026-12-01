@@ -2,6 +2,7 @@ import {
   getTestimonialDraftError,
   getTestimonialExcerptError,
   isPubliclyVisible,
+  localizeTestimonial,
   MAX_TESTIMONIAL_BODY_LENGTH,
   MAX_TESTIMONIAL_EXCERPT_LENGTH,
   MAX_TESTIMONIAL_HEADLINE_LENGTH,
@@ -188,5 +189,66 @@ This is a dating app/site as I would want it to exist, and I hope that it gets t
         'This is a dating app/site as I would always want it to exist.',
       ),
     ).toBe('not_verbatim')
+  })
+})
+
+describe('localizeTestimonial', () => {
+  const original = {
+    body: 'The profiles here are long. People read them before they write.',
+    headline: 'Early days',
+    homeExcerpt: 'The profiles here are long.',
+  }
+  const french = {
+    body: 'Les profils sont longs ici. Les gens les lisent avant d’écrire.',
+    headline: 'C’est le début',
+    homeExcerpt: 'Les profils sont longs ici.',
+  }
+
+  it('shows the translation to a reader in its language', () => {
+    expect(localizeTestimonial({...original, translations: {fr: french}}, 'fr')).toEqual({
+      ...french,
+      translated: true,
+      excerptTranslated: true,
+    })
+  })
+
+  it('shows what the member wrote where the language has no translation', () => {
+    const untranslated = {...original, translated: false, excerptTranslated: false}
+    expect(localizeTestimonial({...original, translations: {fr: french}}, 'de')).toEqual(
+      untranslated,
+    )
+    expect(localizeTestimonial({...original, translations: {fr: french}}, 'en')).toEqual(
+      untranslated,
+    )
+    expect(localizeTestimonial({...original, translations: {}}, 'fr')).toEqual(untranslated)
+  })
+
+  it('reads a testimonial from a page built before translations existed', () => {
+    expect(localizeTestimonial(original, 'fr').translated).toBe(false)
+  })
+
+  it('keeps the original headline and excerpt a translation leaves out', () => {
+    const translations = {fr: {body: french.body, headline: null, homeExcerpt: null}}
+    expect(localizeTestimonial({...original, translations}, 'fr')).toEqual({
+      body: french.body,
+      headline: original.headline,
+      homeExcerpt: original.homeExcerpt,
+      translated: true,
+      excerptTranslated: false,
+    })
+  })
+
+  it('gives no excerpt to a testimonial that has none, whatever its translation holds', () => {
+    const localized = localizeTestimonial(
+      {...original, homeExcerpt: null, translations: {fr: french}},
+      'fr',
+    )
+    expect(localized.homeExcerpt).toBeNull()
+    expect(localized.excerptTranslated).toBe(false)
+  })
+
+  it('ignores a translation with an empty body', () => {
+    const translations = {fr: {...french, body: '  '}}
+    expect(localizeTestimonial({...original, translations}, 'fr').translated).toBe(false)
   })
 })

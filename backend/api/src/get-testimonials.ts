@@ -1,6 +1,7 @@
 import {APIHandler} from 'api/helpers/endpoint'
 import {
   TESTIMONIAL_COLUMNS,
+  TESTIMONIAL_TRANSLATIONS_COLUMN,
   TestimonialQueryRow,
   toPublicTestimonial,
 } from 'api/helpers/testimonials'
@@ -14,12 +15,15 @@ import {createSupabaseDirectClient} from 'shared/supabase/init'
  *
  * `placement: 'home'` narrows it to the ones a moderator has cut an excerpt from for the home page,
  * in the same order, so the home page asks for the few it can use and not for the whole wall.
+ *
+ * Each comes with its translations in every language (`testimonial_translations`), not the
+ * reader's alone: the answer is cached under one key and built into pages served to all of them.
  */
 export const getTestimonials: APIHandler<'get-testimonials'> = async (props) => {
   const pg = createSupabaseDirectClient()
 
   const rows = await pg.any<TestimonialQueryRow>(
-    `select ${TESTIMONIAL_COLUMNS}
+    `select ${TESTIMONIAL_COLUMNS}, ${TESTIMONIAL_TRANSLATIONS_COLUMN}
      from testimonials
      where status = 'approved'
        and (not $(home) or home_excerpt is not null)

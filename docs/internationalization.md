@@ -24,3 +24,19 @@ you can use as first draft.
   `translate the markdown above to <new language>`.
 
 That's all, no code needed!
+
+### Testimonials
+
+A testimonial is a member's own text, stored in `testimonials` in the language it was written in, so the
+message files cannot translate it. Its translations are rows of `testimonial_translations`, one per testimonial
+and language: `body`, `headline` and `home_excerpt` (the passage shown on the home page).
+
+- `get-testimonials` sends every translation with each testimonial (`translations`, by locale), and
+  `localizeTestimonial` in `common/src/testimonials/testimonials.ts` picks the reader's. A language without a row
+  shows the original.
+- The home page marks a translated passage "(translated)". The card on `/testimonials` says "Translated by
+  Compass." and has a link that shows the original, since the wall says its testimonials are published unedited.
+- `home_excerpt` is a cut of the translated `body`, as the original's excerpt is of the original: the same
+  sentences, with `[…]` where something was left out. Leave it null when the testimonial is not on the home page.
+- There is no form for it yet. To add one, copy `backend/scripts/2026-12-01-testimonial-translation-fr.sql`, change
+  the username, the locale and the three texts, and run it on dev, then on prod.

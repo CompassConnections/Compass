@@ -5,6 +5,7 @@ import {
   PublicTestimonial,
   TestimonialSource,
   TestimonialStatus,
+  TestimonialTranslation,
 } from 'common/testimonials/testimonials'
 import {SupabaseDirectClient} from 'shared/supabase/init'
 
@@ -26,6 +27,8 @@ export type TestimonialQueryRow = {
   featured_rank: number | null
   created_time: string
   home_excerpt: string | null
+  /** By locale (`TESTIMONIAL_TRANSLATIONS_COLUMN`). Absent from a query that does not select it. */
+  translations?: Record<string, TestimonialTranslation> | null
 }
 
 /**
@@ -52,6 +55,7 @@ export const toPublicTestimonial = (row: TestimonialQueryRow): PublicTestimonial
       }
     : null,
   homeExcerpt: row.home_excerpt,
+  translations: row.translations ?? {},
 })
 
 /** The same row with everything a moderator needs, including the author of an anonymous one. */
@@ -74,6 +78,18 @@ export const TESTIMONIAL_COLUMNS = `id, author_id, author_name, author_username,
                                     body, headline, rating, show_author, source, status,
                                     moderator_note, moderated_time, featured_rank, created_time,
                                     home_excerpt`
+
+/**
+ * Every translation of a row of `testimonials`, as one object keyed by locale and shaped as
+ * `TestimonialTranslation`; `{}` for a testimonial with none. For a `select ... from testimonials`
+ * (the subquery names that table), beside `TESTIMONIAL_COLUMNS`.
+ */
+export const TESTIMONIAL_TRANSLATIONS_COLUMN = `(select coalesce(jsonb_object_agg(tt.locale, jsonb_build_object(
+                                                         'body', tt.body,
+                                                         'headline', tt.headline,
+                                                         'homeExcerpt', tt.home_excerpt)), '{}'::jsonb)
+                                                 from testimonial_translations tt
+                                                 where tt.testimonial_id = testimonials.id) as translations`
 
 export type TestimonialInsert = {
   authorId: string

@@ -1,8 +1,8 @@
 import {HeartIcon} from '@heroicons/react/24/solid'
 import {defaultLocale} from 'common/constants'
-import {PublicTestimonial} from 'common/testimonials/testimonials'
+import {localizeTestimonial, PublicTestimonial} from 'common/testimonials/testimonials'
 import Link from 'next/link'
-import {ReactNode} from 'react'
+import {ReactNode, useState} from 'react'
 import {itemTitle} from 'web/components/widgets/headings'
 import {linkClass} from 'web/components/widgets/site-link'
 import {useIsClient} from 'web/hooks/use-is-client'
@@ -68,6 +68,10 @@ export const testimonialAnchor = (id: number) => `testimonial-${id}`
  *
  * `children` is where the moderation strip injects its approve/reject row, so a moderator reviews the
  * exact card the public will see rather than a table row that approximates it.
+ *
+ * A reader in another language is shown the translation where there is one (`localizeTestimonial`).
+ * The wall says its testimonials are published unedited, so the card then says that this is our
+ * translation and gives the member's own words back at one click.
  */
 export function TestimonialCard({
   testimonial,
@@ -79,7 +83,11 @@ export function TestimonialCard({
   className?: string
 }) {
   const t = useT()
-  const {author, headline, body, rating, createdTime} = testimonial
+  const {locale} = useLocale()
+  const {author, rating, createdTime} = testimonial
+  const localized = localizeTestimonial(testimonial, locale)
+  const [showOriginal, setShowOriginal] = useState(false)
+  const {headline, body} = showOriginal ? testimonial : localized
   const featured = isFoundSomeone(testimonial)
 
   return (
@@ -110,6 +118,21 @@ export function TestimonialCard({
       <blockquote className="text-body leading-relaxed text-fg">
         <p className="whitespace-pre-line">{body}</p>
       </blockquote>
+
+      {localized.translated && (
+        <p className="mt-3 text-caption text-fg-muted">
+          {!showOriginal && <>{t('testimonials.translation.note', 'Translated by Compass.')} </>}
+          <button
+            type="button"
+            className={linkClass}
+            onClick={() => setShowOriginal((shown) => !shown)}
+          >
+            {showOriginal
+              ? t('testimonials.translation.show_translation', 'Show the translation')
+              : t('testimonials.translation.show_original', 'Show the original')}
+          </button>
+        </p>
+      )}
 
       {/* No rule above the author: the card already sits under one, and a divider inside a block
           between dividers is one too many. */}

@@ -3380,5 +3380,9 @@
   "stats.demographics.field.mbti": "MBTI",
   "home.story.country": "Vereinigtes Königreich",
   "skip_link.main": "Zum Hauptinhalt springen",
-  "skip_link.navigation": "Zur Navigation springen"
+  "skip_link.navigation": "Zur Navigation springen",
+  "testimonials.translation.tag": "übersetzt",
+  "testimonials.translation.note": "Von Compass übersetzt.",
+  "testimonials.translation.show_original": "Original anzeigen",
+  "testimonials.translation.show_translation": "Übersetzung anzeigen"
 }

@@ -1,5 +1,10 @@
 import {APIHandler} from 'api/helpers/endpoint'
-import {TESTIMONIAL_COLUMNS, TestimonialQueryRow, toModTestimonial} from 'api/helpers/testimonials'
+import {
+  TESTIMONIAL_COLUMNS,
+  TESTIMONIAL_TRANSLATIONS_COLUMN,
+  TestimonialQueryRow,
+  toModTestimonial,
+} from 'api/helpers/testimonials'
 import {throwErrorIfNotMod} from 'shared/helpers/auth'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 
@@ -16,7 +21,7 @@ export const getTestimonialsMod: APIHandler<'get-testimonials-mod'> = async (pro
   const pg = createSupabaseDirectClient()
 
   const rows = await pg.any<TestimonialQueryRow>(
-    `select ${TESTIMONIAL_COLUMNS}
+    `select ${TESTIMONIAL_COLUMNS}, ${TESTIMONIAL_TRANSLATIONS_COLUMN}
      from testimonials
      where $(status) is null or status = $(status)
      order by (status = 'pending') desc, featured_rank desc nulls last, created_time desc`,

@@ -52,6 +52,14 @@ export const MAX_TESTIMONIAL_EXCERPT_LENGTH = 600
 export const TESTIMONIAL_EXCERPT_CUT = '[…]'
 
 /**
+ * The ceilings of a translation (`testimonial_translations`), above the original's because a
+ * translation runs longer than its English. Mirrored by that table's CHECK constraints.
+ */
+export const MAX_TESTIMONIAL_TRANSLATION_BODY_LENGTH = 2500
+export const MAX_TESTIMONIAL_TRANSLATION_HEADLINE_LENGTH = 150
+export const MAX_TESTIMONIAL_TRANSLATION_EXCERPT_LENGTH = 900
+
+/**
  * Timestamps cross the wire as ISO-8601 strings rather than `Date`.
  *
  * The endpoint declares `returns` as a cast type rather than a Zod schema (the house style for
@@ -69,6 +77,21 @@ export type TestimonialAuthor = {
   avatarUrl: string | null
 }
 
+/**
+ * A testimonial's words in another language than the one it was written in (one row of
+ * `testimonial_translations`). Ours, not the member's: wherever one is shown, the page says so.
+ */
+export type TestimonialTranslation = {
+  body: string
+  /** Null when the testimonial has no headline, or when it was left untranslated. */
+  headline: string | null
+  /**
+   * The home page's passage in this language, a cut of this translation's `body`. Null when the
+   * testimonial has no excerpt, or when the excerpt was left untranslated.
+   */
+  homeExcerpt: string | null
+}
+
 /** One approved testimonial, as served to anyone. Never carries moderation state or a user id. */
 export type PublicTestimonial = {
   id: number
@@ -84,6 +107,51 @@ export type PublicTestimonial = {
    * is not shown there. Always the member's own words (`getTestimonialExcerptError`).
    */
   homeExcerpt: string | null
+  /**
+   * Its translations, by locale ("fr", "de"); none for most. All of them are sent, not the reader's
+   * alone: the pages that show testimonials are built once for every language, and the answer is
+   * cached under one key. Absent in a page built before the field existed.
+   */
+  translations?: Record<string, TestimonialTranslation>
+}
+
+/** What a reader in one language is shown of a testimonial (`localizeTestimonial`). */
+export type LocalizedTestimonial = {
+  body: string
+  headline: string | null
+  homeExcerpt: string | null
+  /** Whether `body` and `headline` are a translation, for the page to say so. */
+  translated: boolean
+  /** Whether `homeExcerpt` is a translation. */
+  excerptTranslated: boolean
+}
+
+/**
+ * The words of a testimonial for a reader in `locale`: its translation into that language where
+ * there is one, and what the member wrote otherwise.
+ *
+ * Each part falls back on its own. A translation without a headline keeps the member's, and one
+ * without an excerpt keeps the original passage: half a page in the reader's language is better
+ * than none, and the excerpt decides nothing but its own wording (whether the testimonial is on
+ * the home page stays with the original's `homeExcerpt`).
+ */
+export const localizeTestimonial = (
+  testimonial: Pick<PublicTestimonial, 'body' | 'headline' | 'homeExcerpt' | 'translations'>,
+  locale: string,
+): LocalizedTestimonial => {
+  const {body, headline, homeExcerpt} = testimonial
+  const translation = testimonial.translations?.[locale]
+  if (!translation?.body?.trim())
+    return {body, headline, homeExcerpt, translated: false, excerptTranslated: false}
+  // No excerpt in the original means none here either, whatever the translation's row holds.
+  const excerpt = homeExcerpt ? translation.homeExcerpt?.trim() || null : null
+  return {
+    body: translation.body,
+    headline: headline ? translation.headline?.trim() || headline : null,
+    homeExcerpt: excerpt ?? homeExcerpt,
+    translated: true,
+    excerptTranslated: !!excerpt,
+  }
 }
 
 /** The same row with everything a moderator needs, including who wrote an anonymous one. */

@@ -8,6 +8,7 @@ import {
   type ReplyRate,
   type Stats,
 } from 'common/stats'
+import {formatWholePercent} from 'common/util/format'
 import {countBy, maxBy, sumBy} from 'lodash'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -30,7 +31,7 @@ import {
 } from 'web/components/widgets/stat-split'
 import {Section, surface} from 'web/components/widgets/surface'
 import {api} from 'web/lib/api'
-import {useT} from 'web/lib/locale'
+import {useLocale, useT} from 'web/lib/locale'
 import {MIN_MEMBERS_SHOWN, MIN_PROFILE_WORDS_SHOWN, statsHref} from 'web/lib/marketing-stats'
 import {spaceName} from 'web/lib/spaces/labels'
 import {cn} from 'web/lib/util/cn'
@@ -52,10 +53,10 @@ const WorldHeatmap = dynamic(
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function formatNumber(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`
-  return n.toLocaleString()
+// Written as the reader's language writes it: "4.2K" in English, "4,2 k" in French. German does not
+// shorten thousands, so it gets "4200" rather than an abbreviation it would not use.
+function formatNumber(n: number, locale: string): string {
+  return n.toLocaleString(locale, {notation: 'compact', maximumFractionDigits: 1})
 }
 
 // ─── Section spacing ────────────────────────────────────────────────────────────
@@ -206,6 +207,7 @@ function HeroBand({
   replies: ReplyRate | undefined
 }) {
   const t = useT()
+  const {locale} = useLocale()
   if (!members) return null
 
   // Discussions and messages used to be here too, and again in the activity strip at the foot of
@@ -217,24 +219,24 @@ function HeroBand({
       key: 'recent',
       // The momentum of the headline figure. It was a gold pill on the chart card; here it is one
       // of the facts, so the number stays the one gold element.
-      figure: `+${recent.toLocaleString()}`,
-      text: t('about.growth.recent', '+{count} this month', {count: recent.toLocaleString()}),
+      figure: `+${recent.toLocaleString(locale)}`,
+      text: t('about.growth.recent', '+{count} this month', {count: recent.toLocaleString(locale)}),
       icon: true,
     },
     !!active && {
       key: 'active',
-      figure: active.toLocaleString(),
+      figure: active.toLocaleString(locale),
       text: t('stats.highlight.active_count', '{count} active this month', {
-        count: active.toLocaleString(),
+        count: active.toLocaleString(locale),
       }),
     },
     // The chart's second line, counted the way the search lists profiles, so the band, the chart
     // and the search agree.
     written > 0 && {
       key: 'written',
-      figure: written.toLocaleString(),
+      figure: written.toLocaleString(locale),
       text: t('stats.highlight.written', '{count} with a complete profile', {
-        count: written.toLocaleString(),
+        count: written.toLocaleString(locale),
       }),
     },
   ].filter((f): f is {key: string; figure: string; text: string; icon?: boolean} => !!f)
@@ -246,7 +248,7 @@ function HeroBand({
     members >= MIN_MEMBERS_SHOWN && words >= MIN_PROFILE_WORDS_SHOWN
       ? {
           label: t('stats.highlight.words', 'words per complete profile'),
-          value: words.toLocaleString(),
+          value: words.toLocaleString(locale),
         }
       : null,
     // Absent when the sample is too small, when under half were answered
@@ -255,7 +257,7 @@ function HeroBand({
       ? {
           // Read as one sentence with its figure, like the home page's "62% of first messages get a reply".
           label: t('stats.highlight.replies', 'of first messages get a reply'),
-          value: `${Math.round((replies.replied / replies.base) * 100)}%`,
+          value: formatWholePercent(Math.round((replies.replied / replies.base) * 100), locale),
         }
       : null,
   ].filter((o): o is {label: string; value: string} => !!o)
@@ -276,7 +278,7 @@ function HeroBand({
               'text-display tracking-tight text-accent sm:self-baseline-last',
             )}
           >
-            {members.toLocaleString()}
+            {members.toLocaleString(locale)}
           </dd>
           {!!facts.length && (
             <dd className={bandFacts}>
@@ -404,9 +406,13 @@ function ChartCard({
 // ─── Activity strip ──────────────────────────────────────────────────────────
 
 /** A ratio to one decimal ("3.3"), or nothing when either side is missing or zero. */
-function ratio(a: number | null | undefined, b: number | null | undefined): string | undefined {
+function ratio(
+  a: number | null | undefined,
+  b: number | null | undefined,
+  locale: string,
+): string | undefined {
   if (!a || !b) return undefined
-  return (a / b).toLocaleString(undefined, {maximumFractionDigits: 1})
+  return (a / b).toLocaleString(locale, {maximumFractionDigits: 1})
 }
 
 /**
@@ -436,9 +442,10 @@ function ActivitySection({
   ballots: number | null | undefined
 }) {
   const t = useT()
-  const perDiscussion = ratio(messages, discussions)
-  const perMember = ratio(answers, members)
-  const perProposal = ratio(ballots, proposals)
+  const {locale} = useLocale()
+  const perDiscussion = ratio(messages, discussions, locale)
+  const perMember = ratio(answers, members, locale)
+  const perProposal = ratio(ballots, proposals, locale)
   const panels = [
     {
       title: t('stats.group.conversations', 'Conversations'),
@@ -500,7 +507,7 @@ function ActivitySection({
                 <div key={r.label} className="flex flex-col-reverse justify-end">
                   <dt className="mt-1 text-caption text-fg-muted">{r.label}</dt>
                   <dd className="text-title font-semibold leading-none tabular-nums text-accent-fg">
-                    {formatNumber(r.value as number)}
+                    {formatNumber(r.value as number, locale)}
                   </dd>
                 </div>
               ))}

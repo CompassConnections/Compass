@@ -1,4 +1,4 @@
-import {useT} from 'web/lib/locale'
+import {useLocale, useT} from 'web/lib/locale'
 
 /**
  * How many members a /stats card's percentages are out of — the same quiet line at the foot of every
@@ -17,9 +17,12 @@ import {useT} from 'web/lib/locale'
  */
 export function StatBaseNote({count}: {count: number}) {
   const t = useT()
+  const {locale} = useLocale()
   return (
     <p className="mt-auto pt-4 text-caption leading-none tabular-nums text-fg-muted">
-      {t('stats.based_on', 'Based on {count} members', {count: count.toLocaleString()})}
+      {t('stats.based_on', 'Based on {count} members', {
+        count: count.toLocaleString(locale),
+      })}
     </p>
   )
 }

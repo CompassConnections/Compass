@@ -17,7 +17,8 @@ import {DemographicField, Distribution} from 'common/stats'
 import {formatWholePercent} from 'common/util/format'
 import {StatBaseNote} from 'web/components/widgets/stat-base-note'
 import {statTitle} from 'web/components/widgets/stat-split'
-import {useLocale} from 'web/lib/locale'
+import {useLocale, useT} from 'web/lib/locale'
+import type {Translate} from 'web/lib/profile/profile-details'
 import {cn} from 'web/lib/util/cn'
 
 /**
@@ -37,17 +38,20 @@ import {cn} from 'web/lib/util/cn'
 
 // value → English label, per field. Missing fields (age buckets are already human-readable) fall through
 // to the raw value. Same maps the search filters use, so a label never disagrees between the two places.
-const LABELS: Partial<Record<DemographicField, Record<string, string>>> = {
-  gender: INVERTED_GENDERS,
-  education_level: INVERTED_EDUCATION_CHOICES,
-  political_beliefs: INVERTED_POLITICAL_CHOICES,
-  religion: INVERTED_RELIGION_CHOICES,
-  diet: INVERTED_DIET_CHOICES,
-  ethnicity: INVERTED_RACE_CHOICES,
-  orientation: INVERTED_ORIENTATION_CHOICES,
-  pref_relation_styles: INVERTED_RELATIONSHIP_CHOICES,
-  relationship_status: INVERTED_RELATIONSHIP_STATUS_CHOICES,
-  languages: INVERTED_LANGUAGE_CHOICES,
+// The English label is the fallback; the label shown is the reader's language's, under the same
+// `profile.<namespace>.<value>` key a profile uses for that answer, so a value reads the same on a
+// profile and here.
+const LABELS: Partial<Record<DemographicField, [namespace: string, Record<string, string>]>> = {
+  gender: ['gender', INVERTED_GENDERS],
+  education_level: ['education', INVERTED_EDUCATION_CHOICES],
+  political_beliefs: ['political', INVERTED_POLITICAL_CHOICES],
+  religion: ['religion', INVERTED_RELIGION_CHOICES],
+  diet: ['diet', INVERTED_DIET_CHOICES],
+  ethnicity: ['race', INVERTED_RACE_CHOICES],
+  orientation: ['orientation', INVERTED_ORIENTATION_CHOICES],
+  pref_relation_styles: ['relationship', INVERTED_RELATIONSHIP_CHOICES],
+  relationship_status: ['relationship_status', INVERTED_RELATIONSHIP_STATUS_CHOICES],
+  languages: ['language', INVERTED_LANGUAGE_CHOICES],
 }
 
 function capitalize(s: string) {
@@ -69,15 +73,18 @@ function orderItems(field: DemographicField, items: Distribution['items']): Dist
 // Exported so the home and about pages label the same raw values the same way this card does — they name a
 // few of these distributions in prose, and a "Bachelor's" here against a "bachelors" there would be the
 // kind of drift the shared choices maps exist to prevent.
-export function labelFor(field: DemographicField, value: string): string {
+export function labelFor(field: DemographicField, value: string, t: Translate): string {
   // MBTI reads as the four-letter code plus its archetype — "INTJ" alone is jargon; "INTJ Architect"
   // tells the reader what it means without a second lookup.
   if (field === 'mbti') {
     const code = INVERTED_MBTI_CHOICES[value] ?? value.toUpperCase()
     const name = MBTI_TYPE_NAMES[code]
-    return name ? `${code} · ${name}` : code
+    return name ? `${code} · ${t(`profile.mbti.${code}`, name)}` : code
   }
-  return LABELS[field]?.[value] ?? capitalize(value)
+  const labels = LABELS[field]
+  const english = labels?.[1][value]
+  if (!labels || !english) return capitalize(value)
+  return t(`profile.${labels[0]}.${value}`, english)
 }
 
 // Exported so the compact mini-charts on the home and about pages (a single field's top values, with no
@@ -197,6 +204,7 @@ export function DistributionBlock({
   wide?: boolean
   className?: string
 }) {
+  const t = useT()
   if (!dist || !dist.items.length) return null
 
   // Most fields arrive count-sorted from the backend; education is re-laid into level order here.
@@ -219,7 +227,7 @@ export function DistributionBlock({
         {items.map((it) => (
           <DistRow
             key={it.value}
-            label={labelFor(field, it.value)}
+            label={labelFor(field, it.value, t)}
             pct={Math.max(1, Math.round((it.count / dist.base) * 100))}
             widthPct={Math.max(2, Math.round((it.count / dist.base) * 100))}
             stacked

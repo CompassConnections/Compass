@@ -1,6 +1,7 @@
 import {CountryCount} from 'common/stats'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
-import {useT} from 'web/lib/locale'
+import {useLocale, useT} from 'web/lib/locale'
+import {localizeCountryName} from 'web/lib/util/location'
 
 /**
  * Where members are, as a ranked bar list (A5 in docs/marketing-visuals.md).
@@ -28,16 +29,18 @@ function CountryBar({row, max}: {row: CountryCount; max: number}) {
   // Widths are relative to the largest country, not to the total. Against the total the long tail
   // collapses into slivers of identical apparent length and the ranking stops being readable.
   const pct = Math.max(2, Math.round((row.count / max) * 100))
+  const {locale} = useLocale()
+  const name = localizeCountryName(row.country, locale)
   return (
     <div className="flex items-center gap-3">
-      <div className="w-28 shrink-0 text-small text-fg-muted truncate" title={row.country}>
-        {row.country}
+      <div className="w-28 shrink-0 text-small text-fg-muted truncate" title={name}>
+        {name}
       </div>
       <div className="flex-1 h-2 rounded-full bg-surface-sunken overflow-hidden">
         <div className="h-full rounded-full bg-accent" style={{width: `${pct}%`}} />
       </div>
       <div className="w-10 shrink-0 text-right text-small text-fg-subtle tabular-nums">
-        {row.count}
+        {row.count.toLocaleString(locale)}
       </div>
     </div>
   )

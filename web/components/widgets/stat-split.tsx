@@ -1,6 +1,8 @@
+import {formatWholePercent} from 'common/util/format'
 import {StatBaseNote} from 'web/components/widgets/stat-base-note'
 import {surface} from 'web/components/widgets/surface'
 import {useEnterOnce} from 'web/hooks/use-enter-once'
+import {useLocale} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 /**
@@ -64,6 +66,7 @@ export function StatSplitBar({
   segments: SplitSegment[]
 }) {
   const [ref, state] = useEnterOnce<HTMLDivElement>()
+  const {locale} = useLocale()
   const data = segments.filter((s) => s.value > 0)
   const total = data.reduce((sum, s) => sum + s.value, 0)
 
@@ -102,7 +105,7 @@ export function StatSplitBar({
                       s.textClass,
                     )}
                   >
-                    {Math.round(share * 100)}%
+                    {formatWholePercent(Math.round(share * 100), locale)}
                   </span>
                 )}
               </div>
@@ -143,7 +146,7 @@ export function StatSplitBar({
                   {s.label}
                   {!inside && (
                     <span className="ml-1.5 font-semibold tabular-nums text-fg">
-                      {Math.round(share * 100)}%
+                      {formatWholePercent(Math.round(share * 100), locale)}
                     </span>
                   )}
                 </div>
@@ -176,6 +179,7 @@ export function StatColumns({
   columns: StatColumn[]
 }) {
   const [ref, state] = useEnterOnce<HTMLDivElement>()
+  const {locale} = useLocale()
   const total = columns.reduce((sum, c) => sum + c.value, 0)
   const max = Math.max(0, ...columns.map((c) => c.value))
 
@@ -205,7 +209,7 @@ export function StatColumns({
                   transition: animate ? `opacity 400ms ${EASE} ${delay + 300}ms` : undefined,
                 }}
               >
-                {Math.round((c.value / total) * 100)}%
+                {formatWholePercent(Math.round((c.value / total) * 100), locale)}
               </span>
               {/* Every column at the same strength: height and the figure above already say which is
                   the peak. The others used to step back to 40%, which put them near 2:1 against the

@@ -12,7 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 import {api} from 'web/lib/api'
-import {useT} from 'web/lib/locale'
+import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -47,8 +47,8 @@ function buildDailyRange(startStr: string, endStr: string) {
   return out
 }
 
-function formatDate(ts: number) {
-  return new Date(ts).toLocaleDateString('en-US', {
+function formatDate(ts: number, locale: string) {
+  return new Date(ts).toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
     year: '2-digit',
@@ -57,16 +57,16 @@ function formatDate(ts: number) {
 
 // ─── Custom Tooltip ───────────────────────────────────────────────────────────
 
-function CustomTooltip({active, payload, label}: any) {
+function CustomTooltip({active, payload, label, locale}: any) {
   if (!active || !payload?.length) return null
 
   const date = payload[0]?.payload?.date
-    ? new Date(payload[0].payload.date).toLocaleDateString('en-US', {
+    ? new Date(payload[0].payload.date).toLocaleDateString(locale, {
         month: 'long',
         day: 'numeric',
         year: 'numeric',
       })
-    : formatDate(label)
+    : formatDate(label, locale)
 
   return (
     <div
@@ -116,7 +116,7 @@ function CustomTooltip({active, payload, label}: any) {
               paddingLeft: '12px',
             }}
           >
-            {entry.value.toLocaleString()}
+            {entry.value.toLocaleString(locale)}
           </span>
         </div>
       ))}
@@ -190,6 +190,7 @@ export function MemberGrowth({
   plotClassName?: string
 } = {}) {
   const t = useT()
+  const {locale} = useLocale()
   const [data, setData] = useState<{dateTs: number; members: number}[]>([])
   const [failed, setFailed] = useState(false)
   // 'hidden' → <Area> not mounted; 'drawing' → recharts animates it in; 'done' → static, endpoint dot
@@ -255,7 +256,7 @@ export function MemberGrowth({
 
   const total = data[data.length - 1].members
   const monthYear = (ts: number) =>
-    new Date(ts).toLocaleDateString('en-US', {month: 'short', year: 'numeric'})
+    new Date(ts).toLocaleDateString(locale, {month: 'short', year: 'numeric'})
 
   // Trailing-30-day growth, shown as a momentum badge beside the total. Read from the real series (never
   // hardcoded), and rendered only when positive — a flat or empty period simply omits it rather than
@@ -270,7 +271,7 @@ export function MemberGrowth({
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 -mb-5 sm:-mb-10">
         <div className="flex items-baseline gap-2">
-          <span className="text-headline font-bold text-fg">{total.toLocaleString()}</span>
+          <span className="text-headline font-bold text-fg">{total.toLocaleString(locale)}</span>
           <span className="text-small text-fg-muted">
             {t('about.growth.label', 'members and counting')}
           </span>
@@ -351,6 +352,7 @@ export function MemberGrowth({
 export default function ChartMembers({memberGrowth}: {memberGrowth: Stats['memberGrowth']}) {
   const [chartHeight, setChartHeight] = useState(380)
   const t = useT()
+  const {locale} = useLocale()
 
   useEffect(() => {
     function applyHeight() {
@@ -413,7 +415,7 @@ export default function ChartMembers({memberGrowth}: {memberGrowth: Stats['membe
             type="number"
             scale="time"
             domain={['dataMin', 'dataMax']}
-            tickFormatter={formatDate}
+            tickFormatter={(ts) => formatDate(ts, locale)}
             tick={{fontSize: 11, fill: 'var(--color-fg-muted)', fontWeight: 500}}
             axisLine={{stroke: 'var(--color-line)'}} // canvas-300
             tickLine={{stroke: 'var(--color-line)'}}
@@ -424,12 +426,14 @@ export default function ChartMembers({memberGrowth}: {memberGrowth: Stats['membe
             tick={{fontSize: 11, fill: 'var(--color-fg-muted)', fontWeight: 500}}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}K` : v)}
+            tickFormatter={(v: number) =>
+              v.toLocaleString(locale, {notation: 'compact', maximumFractionDigits: 1})
+            }
             width={40}
           />
 
           <Tooltip
-            content={<CustomTooltip />}
+            content={<CustomTooltip locale={locale} />}
             cursor={{stroke: 'var(--color-accent)', strokeWidth: 1, strokeDasharray: '4 2'}}
           />
 

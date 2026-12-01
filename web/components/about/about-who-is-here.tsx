@@ -16,6 +16,7 @@ import {useLiveMemberRow} from 'web/hooks/use-live-member-row'
 import {useLocale, useT} from 'web/lib/locale'
 import {CORE_AGE_BUCKETS, groupShareOf, profileWordsShown, shareOf} from 'web/lib/marketing-stats'
 import {cn} from 'web/lib/util/cn'
+import {localizeCountryName} from 'web/lib/util/location'
 
 /** How many countries the margin lists. The whole list is on /stats. */
 const TOP_COUNTRIES = 3
@@ -54,12 +55,13 @@ function Bars(props: {title?: string; bars: Bar[]; caption?: string}) {
  */
 export function WhereMembersLive() {
   const t = useT()
+  const {locale} = useLocale()
   const {data} = useAPIGetter('stats', {})
   // Shares of the members who gave a country, so the bars add up with the rest of the list on /stats.
   const located = sumBy(data?.countries ?? [], 'count')
   const countries: Bar[] = located
     ? (data?.countries ?? []).slice(0, TOP_COUNTRIES).map((c) => ({
-        label: c.country,
+        label: localizeCountryName(c.country, locale),
         pct: Math.round((c.count / located) * 100),
       }))
     : []

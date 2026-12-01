@@ -15,8 +15,9 @@ import {statTitle} from 'web/components/widgets/stat-split'
 import {surface} from 'web/components/widgets/surface'
 import {useCountUp} from 'web/hooks/use-count-up'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
-import {useT} from 'web/lib/locale'
+import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
+import {localizeCountryName} from 'web/lib/util/location'
 import worldTopo from 'world-atlas/countries-110m.json'
 
 /**
@@ -203,6 +204,7 @@ export function WorldHeatmap({
   countryCount?: number
 }) {
   const t = useT()
+  const {locale} = useLocale()
   const mapRef = useRef<HTMLDivElement | null>(null)
   const [phase, setPhase] = useState<Phase>('static')
   // The highlighted country (an atlas shape name), shared by the map and the chips.
@@ -366,13 +368,17 @@ export function WorldHeatmap({
         </div>
         {/* Compact sequential legend: light = few, dark = many. */}
         <div className="hidden items-center gap-1.5 sm:flex">
-          <span className="text-caption text-fg-muted">Fewer</span>
+          <span className="text-caption text-fg-muted">
+            {t('stats.countries.legend_fewer', 'Fewer')}
+          </span>
           <div className="flex overflow-hidden rounded-full ring-1 ring-line">
             {RAMP.map((v) => (
               <span key={v} className="h-2.5 w-4" style={{background: `var(${v})`}} />
             ))}
           </div>
-          <span className="text-caption text-fg-muted">More</span>
+          <span className="text-caption text-fg-muted">
+            {t('stats.countries.legend_more', 'More')}
+          </span>
         </div>
       </div>
 
@@ -469,12 +475,16 @@ export function WorldHeatmap({
                 .join(', '),
             }}
           >
-            <div className="text-caption font-bold leading-tight text-fg-inverse">{tip.name}</div>
+            <div className="text-caption font-bold leading-tight text-fg-inverse">
+              {localizeCountryName(tip.name, locale)}
+            </div>
             {}
             <div className="text-caption font-semibold tabular-nums text-accent">
               {tip.count === 1
                 ? t('stats.countries.member_one', '1 member')
-                : t('stats.countries.members', '{count} members', {count: tip.count})}
+                : t('stats.countries.members', '{count} members', {
+                    count: tip.count.toLocaleString(locale),
+                  })}
             </div>
           </div>
         )}
@@ -513,8 +523,10 @@ export function WorldHeatmap({
                   className="size-2.5 rounded-detail ring-1 ring-inset ring-black/5"
                   style={{background: `var(${fillVar})`}}
                 />
-                <span className="text-fg-muted">{r.country}</span>
-                <span className="font-bold tabular-nums text-fg">{r.count.toLocaleString()}</span>
+                <span className="text-fg-muted">{localizeCountryName(r.country, locale)}</span>
+                <span className="font-bold tabular-nums text-fg">
+                  {r.count.toLocaleString(locale)}
+                </span>
               </>
             )
             // Only a country the map can point at is interactive; the rest stay plain text.

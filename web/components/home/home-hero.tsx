@@ -114,7 +114,7 @@ export function HomeHero(props: {
 
 /**
  * The headline, with a drawn line under the words that carry it ("say what they want", and on the
- * space pages "suffering of animals" and "do good"): one thin
+ * space pages "suffering of animals" and "take doing good seriously"): one thin
  * gold curve that draws itself from left to right once, a moment after the page is there, and
  * stays. The pen is the one that marks the passages of Nora's profile further down, where a member
  * does say what she wants.

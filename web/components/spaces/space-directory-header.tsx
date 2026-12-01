@@ -22,7 +22,7 @@ export const useSpaceTagline = (space: SpaceSlug) => {
   const t = useT()
   return space === 'vegan'
     ? t('spaces.vegan.tagline', "For people who can't ignore the suffering of animals.")
-    : t('spaces.impact.tagline', 'For people who give their work or money to others.')
+    : t('spaces.impact.tagline', 'For people who take doing good seriously.')
 }
 
 /**

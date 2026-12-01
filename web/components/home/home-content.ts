@@ -21,7 +21,7 @@ export type HomeContent = {
      * The words of the headline that get the drawn underline, exactly as they stand in it (the
      * hero finds them there, so a translation that words them differently just gets no line).
      * One passage per page: "say what they want" on the main page, "suffering of animals" on the
-     * Vegan one, "do good" on the Impact one.
+     * Vegan one, "take doing good seriously" on the Impact one.
      */
     headlineMark?: string
     /**
@@ -203,9 +203,12 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
     return {
       space,
       hero: {
-        headline: t('impact.hero.headline', 'Find a partner and close friends who do good.'),
-        headlineMark: t('impact.hero.headline_mark', 'do good'),
-        headlineBreak: t('impact.hero.headline_break', 'who do good'),
+        headline: t(
+          'impact.hero.headline',
+          'Find a partner and close friends who take doing good seriously.',
+        ),
+        headlineMark: t('impact.hero.headline_mark', 'take doing good seriously'),
+        headlineBreak: t('impact.hero.headline_break', 'who take'),
         lead: t(
           'impact.hero.lead.v2',
           "You built your life around helping others, and you want someone who did too. Members write at length about who they are and what has to match. They discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
@@ -257,7 +260,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
           'Members of the Impact space, shown with their permission.',
         ),
       },
-      lastCall: {line: t('impact.last_call.line', 'Payday without the argument')},
+      lastCall: {line: t('impact.last_call.line', 'Nobody here asks why you bother')},
     }
   }
 

@@ -9,6 +9,18 @@ export function formatPercent(zeroToOne: number) {
   return percent.toFixed(decimalPlaces) + '%'
 }
 
+// French and German put a space before the percent sign, as their sentences in `common/messages`
+// do ("{pct} %"). English does not.
+const SPACE_BEFORE_PERCENT = ['fr', 'de']
+
+/**
+ * A whole percentage beside a bar or a figure, written as the reader's language writes it: "65%" in
+ * English, "65 %" in French and German. The space does not break, so the sign never starts a line.
+ */
+export function formatWholePercent(pct: number, locale: string) {
+  return SPACE_BEFORE_PERCENT.includes(locale) ? `${pct}\u00a0%` : `${pct}%`
+}
+
 // returns a string no longer than 4 characters
 export function shortenNumber(num: number): string {
   if (num < 1e3) return Math.round(num).toString() // less than 1000

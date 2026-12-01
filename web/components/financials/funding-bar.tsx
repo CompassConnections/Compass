@@ -1,4 +1,5 @@
 import {formatUsdCents, formatWholeUsd, LedgerSummary} from 'common/financials'
+import {formatWholePercent} from 'common/util/format'
 import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -72,7 +73,7 @@ export function FundingBar({summary, cents}: {summary: LedgerSummary; cents?: bo
             <span aria-hidden className={cn('size-2 shrink-0 rounded-full', row.dot)} />
             <dt className="text-fg-muted">{row.label}</dt>
             <dd className="m-0 ml-auto whitespace-nowrap tabular-nums text-fg">
-              {usd(row.amount)} ({row.pct}%)
+              {usd(row.amount)} ({formatWholePercent(row.pct, locale)})
             </dd>
           </div>
         ))}

@@ -183,7 +183,9 @@ export function useStory(variant: StoryVariant) {
       : {}
   // Set in the west of England and south Wales: three cities within the search's sixty miles of
   // each other. (They were Lyon, Grenoble and Geneva.)
-  const nora = person('nora', 'Nora', 31, 'Bristol', 'United Kingdom', noraHeadline, {
+  // The country is ours to write, unlike a real member's, which is shown as it was stored.
+  const country = t('home.story.country', 'United Kingdom')
+  const nora = person('nora', 'Nora', 31, 'Bristol', country, noraHeadline, {
     ...noraSpaces,
     photo_urls: NORA_PHOTOS,
     keywords: [
@@ -205,7 +207,7 @@ export function useStory(variant: StoryVariant) {
       'Inès',
       29,
       'Bath',
-      'United Kingdom',
+      country,
       // The two cards Sam does not open say, like Nora's, what their owner does about the world:
       // the search is for people who act on it, and its results should read that way at a glance.
       t(
@@ -218,7 +220,7 @@ export function useStory(variant: StoryVariant) {
       'Maud',
       34,
       'Cardiff',
-      'United Kingdom',
+      country,
       t(
         'home.story.maud.headline',
         'Animal advocacy is my job, effective altruism my community. Vegan for ten years. Looking for a partner, in no hurry.',

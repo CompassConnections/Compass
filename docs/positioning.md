@@ -383,7 +383,7 @@ home lead and the three hero facts, shortened.
 - [x] **Vegan page:** title "Find a vegan partner and close friends"; description "Long written profiles
       from vegans looking for a life partner and close friends. Every member of this space is vegan. Free,
       with no ads and no investors."
-- [x] **Impact page:** title "Find a partner and close friends who do good" (the headline); description
+- [x] **Impact page:** title "Find a partner and close friends who take doing good seriously" (the headline); description
       "Long written profiles from people who give their work or money to others, looking for a life partner
       and close friends. Free, with no ads and no investors." To decide: whether the title should name
       effective altruism, which is what people search for. Shipped with "their work, money or time", the

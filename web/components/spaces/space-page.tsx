@@ -56,7 +56,10 @@ export function SpacePage(props: {space: SpaceSlug; home: HomeData; landing?: bo
           ),
         }
       : {
-          title: t('impact.seo.title.v2', 'Find a partner and close friends who do good'),
+          title: t(
+            'impact.seo.title.v2',
+            'Find a partner and close friends who take doing good seriously',
+          ),
           // Work, money or time: the three paths a member already acts on (docs/spaces.md §5.1).
           description: t(
             'impact.seo.description.v2',

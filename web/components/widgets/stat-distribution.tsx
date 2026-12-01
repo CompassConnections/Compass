@@ -14,8 +14,10 @@ import {
   MBTI_TYPE_NAMES,
 } from 'common/choices'
 import {DemographicField, Distribution} from 'common/stats'
+import {formatWholePercent} from 'common/util/format'
 import {StatBaseNote} from 'web/components/widgets/stat-base-note'
 import {statTitle} from 'web/components/widgets/stat-split'
+import {useLocale} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 /**
@@ -100,6 +102,7 @@ export function DistRow({
   /** Label and figure on one line, the bar full-width beneath. For narrow columns: see below. */
   stacked?: boolean
 }) {
+  const {locale} = useLocale()
   // The side-by-side row gives the label a fixed column, which is right beside prose (home, about) and
   // wrong in a third-of-the-page column: there the label took 112px, the track was left about 38px wide
   // (too short to compare two bars), and anything longer than "Bachelors" was cut to "Black/African
@@ -110,7 +113,9 @@ export function DistRow({
       <div>
         <div className="flex items-baseline justify-between gap-3">
           <span className="min-w-0 text-small text-fg-muted">{label}</span>
-          <span className="shrink-0 text-small font-semibold tabular-nums text-fg">{pct}%</span>
+          <span className="shrink-0 text-small font-semibold tabular-nums text-fg">
+            {formatWholePercent(pct, locale)}
+          </span>
         </div>
         {/* `accent-fg`, not `accent`: on /stats the bar is the data, not a garnish beside a sentence, and
             gold on white is 2.2:1. `accent-fg` is the deep gold in light and the gold in dark, so the
@@ -154,7 +159,9 @@ export function DistRow({
           style={{width: `${widthPct}%`, opacity: Math.max(0.45, 1 - rank * 0.11)}}
         />
       </div>
-      <div className="w-9 shrink-0 text-right text-caption tabular-nums text-fg-muted">{pct}%</div>
+      <div className="w-9 shrink-0 text-right text-caption tabular-nums text-fg-muted">
+        {formatWholePercent(pct, locale)}
+      </div>
     </div>
   )
 }

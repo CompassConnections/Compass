@@ -312,6 +312,6 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
       ].filter(Boolean),
       rowNote: t('home.whos_here.row_note', 'Members of Compass, shown with their permission.'),
     },
-    lastCall: {line: t('home.last_call.line', 'Find your people now')},
+    lastCall: {line: t('home.last_call.line', 'Your turn to say what you want')},
   }
 }

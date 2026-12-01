@@ -124,7 +124,9 @@ function PhotoTile(props: {
       {/* Secondary text in the caption role, not the accent: gold is for the one highlighted
           element on a page, and a caption under every photo would make it a tint. */}
       {ready && caption && (
-        <div className="text-fg-muted max-w-xs text-small leading-snug">{caption}</div>
+        <div className="text-fg-muted max-w-xs self-center text-center text-small leading-snug">
+          {caption}
+        </div>
       )}
     </Col>
   )

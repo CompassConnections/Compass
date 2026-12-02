@@ -40,6 +40,7 @@ import {markNotificationOpened} from 'web/hooks/use-review-prompt'
 import {markBackNavigation, useScrollRestoration} from 'web/hooks/use-scroll-restoration'
 import {useSuppressLinkLongPress} from 'web/hooks/use-suppress-link-long-press'
 import {updateStatusBar} from 'web/hooks/use-theme'
+import {useUnknownNativeRoute} from 'web/hooks/use-unknown-native-route'
 import {useVisualViewportVars} from 'web/hooks/use-visual-viewport-height'
 import {updateBackendLocale} from 'web/lib/api'
 import {getConsent} from 'web/lib/consent'
@@ -50,7 +51,11 @@ import {initTracking, trackPageView} from 'web/lib/service/analytics'
 import NativePush from 'web/lib/service/native-push'
 import WebPush from 'web/lib/service/web-push'
 import {cn} from 'web/lib/util/cn'
+import {isKnownRoute} from 'web/lib/util/known-routes'
+import {safeSessionStorage} from 'web/lib/util/local'
 import {isNativeApp, nativePlatform} from 'web/lib/util/webview'
+
+import Custom404 from './404'
 
 if (Capacitor.isNativePlatform()) {
   // Only runs on iOS/Android native
@@ -91,6 +96,9 @@ function printBuildInfo() {
 }
 
 const navigationHistory: string[] = []
+
+// The launch link already followed in this WebView session (see the `getLaunchUrl` effect).
+const LAUNCH_URL_KEY = 'app-launch-url-followed'
 
 function useTrackedHistory() {
   // asPath includes the query string, so back restores the previous page
@@ -219,6 +227,9 @@ function MyApp(props: AppProps<PageProps>) {
 
   useTrackedHistory()
   useScrollRestoration()
+  // An address from a newer release, which this app has no page for: shown as not found, or as
+  // "update to see this" when the app is behind (docs/app-updates.md).
+  const unknownRoute = useUnknownNativeRoute()
   useEffect(() => {
     // All this is to handle the back button on mobile when returning to the startup page
     // (router.back() does not go back to the startup / home page)
@@ -271,6 +282,15 @@ function MyApp(props: AppProps<PageProps>) {
         return
       }
       if (endpoint !== window.location.pathname) {
+        // A page this build does not have (a push or link from a newer release): render the
+        // not-found page under that address now. Left to Next, it fails to load the page and reloads
+        // the WebView at the address, which the shell answers with the home page, and the reload then
+        // replays the launch link below (docs/app-updates.md, "Forward compatibility: routes").
+        const pages = (window as any).__BUILD_MANIFEST?.sortedPages
+        if (isKnownRoute(endpoint, pages) === false) {
+          router.push('/404', endpoint)
+          return
+        }
         router.push(endpoint)
       }
     }
@@ -287,8 +307,16 @@ function MyApp(props: AppProps<PageProps>) {
     // in through a hand-written `AndroidBridge`, which was redundant with these two and, running
     // from `onCreate`, fired before `handleAppLink` was even defined on `window`.
     const listener = App.addListener('appUrlOpen', ({url}) => openLink(url))
+    // Once per WebView session: a reload (a hard navigation) runs this effect again, and Capacitor
+    // keeps answering with a link the app already followed, which sent the reloaded page back there.
+    // sessionStorage lives as long as the WebView, so a cold start still follows its link.
     App.getLaunchUrl()
-      .then((res) => openLink(res?.url))
+      .then((res) => {
+        const url = res?.url
+        if (!url || safeSessionStorage?.getItem(LAUNCH_URL_KEY) === url) return
+        safeSessionStorage?.setItem(LAUNCH_URL_KEY, url)
+        openLink(url)
+      })
       .catch((e) => debug('No launch url', e))
 
     return () => {
@@ -390,7 +418,7 @@ function MyApp(props: AppProps<PageProps>) {
                                 <ReviewPrompts />
                                 <SharePrompts />
                                 <SaveReferral />
-                                <Component {...pageProps} />
+                                {unknownRoute ? <Custom404 /> : <Component {...pageProps} />}
                               </PrivateMessageMembershipsProvider>
                             </UnseenMessageChannelsProvider>
                           </HiddenProfilesProvider>

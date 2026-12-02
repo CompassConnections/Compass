@@ -64,6 +64,8 @@
   "app_update.nudge.text": "Eine neuere Version von Compass ist verfügbar.",
   "app_update.required.text": "Diese Version der App wird nicht mehr unterstützt. Installieren Sie die neueste, um Compass weiter zu nutzen.",
   "app_update.required.title": "Aktualisieren Sie Compass, um fortzufahren",
+  "app_update.unknown_route.text": "Diese Seite braucht eine neuere Version der App. Aktualisieren Sie sie und öffnen Sie den Link dann erneut.",
+  "app_update.unknown_route.title": "Aktualisieren Sie Compass, um diese Seite zu sehen",
   "about.block.democratic.link_constitution": "Verfassung",
   "about.block.democratic.link_voted": "abgestimmt",
   "about.block.democratic.middle": " von der Gemeinschaft, während wir gleichzeitig keine Abweichungen durch unsere ",

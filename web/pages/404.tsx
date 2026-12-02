@@ -2,11 +2,13 @@ import {ArrowLeftIcon, HomeIcon, LifebuoyIcon} from '@heroicons/react/24/outline
 import Link from 'next/link'
 import {useRouter} from 'next/router'
 import {useEffect, useState} from 'react'
+import {UpdateToSeeThis} from 'web/components/app-update/update-to-see-this'
 import {Button, buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {Title} from 'web/components/widgets/title'
+import {useAppUpdate} from 'web/hooks/use-app-update'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -36,6 +38,12 @@ export function Custom404Content(props: {customText?: string}) {
   useEffect(() => {
     setCanGoBack(window.history.length > 1)
   }, [])
+
+  // In an app older than the latest release, a page it cannot find most likely exists in a newer
+  // one: a push or a link about something added since (docs/app-updates.md). Only the native apps
+  // ever set this; an up-to-date app and the web keep the not-found wording.
+  const {behindLatest} = useAppUpdate()
+  if (behindLatest) return <UpdateToSeeThis />
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center py-12">

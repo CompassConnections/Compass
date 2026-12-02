@@ -8,6 +8,7 @@ import {
   profileSchema,
   zBoolean,
 } from 'common/api/zod-types'
+import {AppVersions} from 'common/app-version'
 import {
   AdminBlogPost,
   BLOG_POST_STATUSES,
@@ -285,6 +286,30 @@ export const API = (_apiTypeCheck = {
     cache: 'public, max-age=3600',
     returns: {} as RepoStats,
     summary: 'Get open-source repository activity',
+    tag: 'General',
+  },
+  /**
+   * Get the supported versions of the Android and iOS apps
+   * Per platform: the minimum version that may still be used (below it the app blocks until the
+   * member updates), the recommended one (below it the app suggests updating) and the latest one in
+   * the store. The apps read it at start and on every resume; browsers never do. Served from
+   * constants in `common/src/app-version.ts`, so raising a threshold needs no new app build. See
+   * docs/app-updates.md.
+   *
+   * Clients must read it leniently: a field this client does not know is ignored, and a missing or
+   * malformed one must never block an app.
+   *
+   * @returns The thresholds for `android` and `ios`, each as `{minimum, recommended, latest}`
+   */
+  'app-versions': {
+    method: 'GET',
+    authed: false,
+    rateLimited: true,
+    props: z.object({}),
+    // Short: a raised minimum should reach a resumed app within a minute.
+    cache: 'public, max-age=60',
+    returns: {} as AppVersions,
+    summary: 'Get the minimum, recommended and latest versions of the Android and iOS apps',
     tag: 'General',
   },
   /**

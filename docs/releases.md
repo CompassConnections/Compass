@@ -69,7 +69,9 @@ possible; see [Between releases: dev builds](#between-releases-dev-builds) for w
    release: `cd.yml` runs `scripts/release.sh`, which tags `1.45.0`, creates the GitHub release from
    the entry, and fans out to Mastodon and Discord. Ship the final build with `yarn bump:build` in the
    same push if the last dev build isn't the one you want to promote.
-3. **Promote** in the Play and App Store Connect consoles by hand (below).
+3. **Promote** in the Play and App Store Connect consoles by hand (below). Once a store actually
+   offers the version, raise that platform's `latest` (and `recommended`, if members should move to
+   it) in `APP_VERSIONS`, [app-updates.md](app-updates.md#raising-them).
 4. **Open the next version**: `yarn bump` → `1.46.0` everywhere, push. Nothing builds and nothing is
    announced. Do this promptly — until it lands, no further dev build can go to TestFlight.
 
@@ -117,7 +119,10 @@ release worth announcing as such; a high minor (`1.99.0`, `1.120.0`) is no reaso
 **Forced updates.** The Android and iOS shells bundle the web export, so an installed old app keeps
 calling the live API. An API change that breaks old builds turns every installed app into a broken one
 until its member updates. Avoid it: keep the API backward compatible so old builds keep working, and
-the product major stays a signal about the product, not about compatibility.
+the product major stays a signal about the product, not about compatibility. When a break cannot be
+avoided, raise the platform's `minimum` app version so older builds show "Update Compass to continue"
+instead of failing ([app-updates.md](app-updates.md#raising-them)); builds from before 2.1.0 do not
+check it.
 
 **Opening a major.** The next version is opened at the end of the previous release (step 4 of
 [the cycle](#the-cycle)), so the decision usually comes later, when the release turns out to be big.

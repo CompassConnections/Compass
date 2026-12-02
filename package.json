@@ -11,6 +11,7 @@
     "web"
   ],
   "scripts": {
+    "app-update-dev": "./scripts/app_update_dev.sh",
     "build-sync-android": "./scripts/build_sync_android.sh",
     "build-sync-ios": "./scripts/build_sync_ios.sh",
     "build-web-view": "./scripts/build_web_view.sh",

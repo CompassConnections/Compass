@@ -1,0 +1,343 @@
+# App updates and forward compatibility
+
+The Android and iOS apps bundle a static export of the web build (`webDir: 'web/out'` in
+`capacitor.config.ts`), and live updates were removed in August 2026. A change to the web code
+therefore reaches app members only when they install a new store build, and an installed app keeps
+running the client of the release it was built from, for weeks or for good.
+
+That is how the Spaces announcement went wrong: members on old builds tapped the push and landed on a
+page their app did not have, and the in-app notice showed up as an empty row. This document covers the
+two things built so that it cannot happen again with future releases:
+
+1. **A forward-compatible client.** A notification of a kind the app does not know still shows, from
+   words the server sends; an address the app has no page for says so, and asks for an update when the
+   app is behind.
+2. **A minimum-version check.** The API declares, per platform, a minimum version (below it the app
+   blocks until updated), a recommended one (below it the app suggests updating) and the latest one in
+   the store.
+
+Neither can reach builds released before it (see [What it cannot do](#what-it-cannot-do)).
+
+## The thresholds
+
+They live in `APP_VERSIONS` in [`common/src/app-version.ts`](../common/src/app-version.ts), one entry per
+platform:
+
+| Field         | Below it, the app...                                                            |
+| ------------- | ------------------------------------------------------------------------------- |
+| `minimum`     | is replaced by a blocking "Update Compass to continue" screen                   |
+| `recommended` | shows a small "A newer version of Compass is available" card, dismissible       |
+| `latest`      | reads a page it cannot find as "Update Compass to see this", not as "not found" |
+
+Versions are the shared product version (root `package.json` `version`, Android `versionName`, iOS
+`MARKETING_VERSION`; see [releases.md](releases.md)), not the store build counters. They are compared
+numerically segment by segment, so `2.10.0` is above `2.9.0`, and a missing segment counts as 0.
+
+They started at `minimum: '0.0.0'`, `recommended: '0.0.0'`, `latest: '2.0.0'` on both platforms, so no
+released version is blocked or nudged.
+
+### The endpoint
+
+`GET /app-versions` (`'app-versions'` in `common/src/api/schema.ts`, handler
+`backend/api/src/get-app-versions.ts`), public, rate-limited, `Cache-Control: public, max-age=60`:
+
+```json
+{
+  "android": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.0.0"},
+  "ios": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.0.0"}
+}
+```
+
+Clients read it leniently (`readAppVersionPolicy`): an unknown field is ignored, and a field that is
+missing or not a version is dropped without blocking. Adding a field is therefore not a breaking change;
+removing or renaming one only switches that threshold off in apps that read it.
+
+### Raising them
+
+Edit `APP_VERSIONS` and merge to `main`; `cd-backend.yml` redeploys the API (raise the API `version` as
+for any change, [releases.md](releases.md#bumping-it)). No app build is needed: the apps ask on every
+start and resume, so a raised threshold reaches an open app the next time it comes to the foreground,
+within a minute of the deploy (the response cache).
+
+- **`latest`**: raise a platform's entry once its store actually offers the version, that is after
+  [promoting to production](releases.md#promoting-to-production-by-hand) and, on iOS, after review. It
+  only changes wording, so being late is harmless; being early tells members to install a version they
+  cannot get.
+- **`recommended`**: raise it to the version members should move to, once that version is in the store.
+- **`minimum`**: raise it only when older builds would really break, such as an API change that cannot
+  be made backward compatible ([releases.md](releases.md#avoid-the-break-first)). Never above `latest`
+  of the same platform: members would be blocked with nothing to install. Check both stores, since they
+  do not publish at the same moment.
+
+A dismissed nudge is remembered for the `recommended` value it was shown for; raising `recommended`
+shows it again.
+
+## What the app does
+
+All of it is in the web bundle, so it behaves the same in both shells.
+
+- `AppUpdateProvider` (`web/components/app-update/`) wraps the app in `pages/_app.tsx`, outside the error
+  boundary and every other provider. `useAppUpdateCheck` (`web/hooks/use-app-update.ts`) reads the
+  installed version with `App.getInfo()`, asks `app-versions`, and decides with `appUpdateStatus`. It
+  runs at start and again on Capacitor's `resume` event.
+- **Fails open.** Nothing shows until the API has answered with thresholds the app can read. No network,
+  an error, an unreadable response or a missing version from `App.getInfo()` never blocks: at start the
+  answer is "no update needed", and a failed re-check keeps the previous answer.
+- **Browsers are never checked.** The check starts only when `Capacitor.isNativePlatform()`.
+- **Blocked**: `RequiredUpdateScreen` is rendered _instead of_ the whole page tree, signed in or not, so
+  there is nothing behind it to navigate to or open a dialog over. The Android back button minimises the
+  app while blocked (`handleBack` in `_app.tsx`). Backgrounding and resuming re-checks, and the screen
+  stays until the API lowers the minimum or the member installs a newer build (which restarts the app).
+- **Nudged**: `UpdateNudge`, a small card at the top of the screen (the consent card sits at the bottom),
+  with "Update Compass" and "Not now".
+- **The store button** is a plain link to `ANDROID_APP_URL` or `IOS_APP_URL` (`common/src/constants.ts`).
+  A navigation off the app's origin is handed to the system by Capacitor (as `handleAppLink` already
+  relies on), which opens Play or the App Store. It needs no native code.
+
+### Android
+
+Two mechanisms now overlap, deliberately left as they are:
+
+- `MainActivity.checkForUpdates()` (unchanged) asks Play on every cold start and starts Play's own
+  _immediate_ update flow whenever any update is available (flexible if immediate is not allowed). The
+  member can back out of it, and nothing asks again until the next cold start. It does not know about
+  required versions.
+- The version check above, which a member cannot back out of once the minimum is raised.
+
+So a member on an old build may see Play's prompt first and, after dismissing it, the blocking screen.
+`web/lib/app-update.ts` declares an `AppUpdate` Capacitor plugin (`checkForUpdate`, `startUpdate`), but
+no native plugin of that name exists in `android/` and nothing calls it; the blocking screen does not
+use it.
+
+### iOS
+
+No system update prompt exists; the version check is the only mechanism.
+
+## Forward compatibility: notifications
+
+A build draws the kinds of notification it knew about (`NotificationItem` in
+`web/components/notification-items.tsx`); any other kind falls through to `BaseNotification`, which
+shows `title`, `sourceText` and a link to `sourceSlug`, and nothing else. The space notices were written
+with `sourceText: ''`, no title and no link, because the current client composes their words from
+`reason` and `data`. In a build from before Spaces that was an empty row.
+
+The rules now:
+
+1. **Every reason the server writes is listed in `NOTIFICATION_REASONS`** (`common/src/notifications.ts`),
+   and creators type their notification as `Notification`, whose `reason` must be one of them. What is
+   read back (a stored row, an API response) is a `StoredNotification`, whose `reason` is any string.
+   `insertNotificationToSupabase` and `bulkInsertNotifications` only accept that type.
+2. **Every reason has a fallback** in `common/src/notification-fallback.ts`: a title, and a text and link
+   where the notification has none. The map is a `Record<NotificationReason, ...>`, so adding a reason
+   without a fallback does not compile. Fallback text goes through `t()`, with entries in
+   `common/messages/{de,fr}.json`.
+3. **The server fills them in whenever it sends a notification**, in the reader's language and only
+   where the field is empty: `get-notifications` at read time (so rows written before a reason had a
+   fallback get one too), and the websocket broadcast (with the member's stored locale). The stored row
+   is unchanged. A notification that still has no title and no text is logged as a warning at insert.
+4. **The generic row shows it decently** (`BaseNotification`): the title, or the text when there is no
+   title, or "Something new on Compass" when there is neither; a bell instead of an avatar when no member
+   is behind it; and a link to `sourceSlug`, or to `isSeenOnHref` when there is none.
+5. A bulk announcement's broadcast carries only ids; the client now refetches the list on such a
+   broadcast instead of drawing a blank row (`web/hooks/use-notifications.ts`).
+
+Writing a new kind: add its reason to `NOTIFICATION_REASONS`, give it a fallback, and give it a renderer
+in `NotificationItem` if the generic row is not enough.
+
+## Forward compatibility: routes
+
+Push taps and deep links go through `handleAppLink` in `_app.tsx`, which does `router.push(path)`. What
+happens to a path the build does not have:
+
+- **One segment** (`/vegan` before Spaces): Next resolves it to `/[username]`, which looks the member up,
+  finds none, and shows the not-found page (`Custom404`, "profileNotFound").
+- **Deeper** (`/impact/members`): Next finds no page, fails to load one, and does a hard navigation. The
+  native shells have no 404 for a path the export lacks: Android's `WebViewLocalServer` answers every
+  extension-less path with `index.html` (`html5mode`, on by default), and iOS's `NextExportRouter` does
+  the same once it finds no file and no bracketed template. Next then renders the home page under the
+  unknown address.
+
+What the app does now:
+
+- `handleAppLink` checks the address against the build's page list first. For an address no page
+  serves, it renders the not-found page under that address (`router.push('/404', path)`) instead of
+  letting Next fail and reload the WebView.
+- A reload no longer replays the link the app was opened with: `getLaunchUrl` is followed once per
+  WebView session (a `sessionStorage` key). On Android, Capacitor's `getLaunchUrl` returns
+  `Bridge.intentUri`, set once from the intent that created the activity, so after any hard navigation
+  the reloaded page used to be sent back to that link. Read in the source, not reproduced: the test
+  phone's app was not opened from a link.
+- `useUnknownNativeRoute` (`web/hooks/use-unknown-native-route.ts`) compares the address with the page
+  shown, using the build's own page list (`__BUILD_MANIFEST.sortedPages`, `web/lib/util/known-routes.ts`).
+  When no page of the build serves the address, `_app.tsx` shows `Custom404` instead of the page. When it
+  cannot tell (no page list), it changes nothing. A known address the shell answered with the home page
+  (a reload on Android) is left as it was.
+- `Custom404Content` (`web/pages/404.tsx`) shows `UpdateToSeeThis` ("Update Compass to see this", with the
+  store button and a way home) when the app is behind `latest`. An up-to-date app, and the web, keep the
+  not-found wording, so a typo or a deleted profile still reads as not found.
+
+## What it cannot do
+
+- **Builds released before this change** (2.0.0 and earlier) have no version check and no unknown-route
+  handling. They cannot be blocked, nudged or told to update by any of this. The first build that can is
+  the one carrying this code (2.1.0 at the time of writing).
+- What does reach them is the server half: `get-notifications` and the broadcast now send titles, texts
+  and links, which their generic row already draws. A space notice shows in a 1.48.0 app now, though the
+  page it links to (`/vegan`) still does not exist there.
+- The server does not know which version a member runs. It cannot hold back a push or a notification
+  from apps that cannot open it; that is separate work.
+- An app offline at start is never blocked. Neither is one whose API call fails.
+
+## Testing it
+
+The check compares the installed binary's version with the API's thresholds, so there are two knobs:
+pretend to be another version (browser only), or move the thresholds (any API you run).
+
+### Moving the thresholds on a local API
+
+`getAppVersions` applies environment variables over `APP_VERSIONS` (`withAppVersionOverrides`):
+
+```
+APP_MINIMUM_VERSION_ANDROID   APP_RECOMMENDED_VERSION_ANDROID   APP_LATEST_VERSION_ANDROID
+APP_MINIMUM_VERSION_IOS       APP_RECOMMENDED_VERSION_IOS       APP_LATEST_VERSION_IOS
+```
+
+A value that is not a version is ignored. Set them in `.env.local` (which `yarn dev` loads before
+`.env`) or in the shell that runs `yarn dev`, and restart the API. They are read on every request. On a
+deployed API a variable that is set is simply the threshold for that platform; none is set today, and
+none should be except to force one on purpose.
+
+The response is cached for 60 seconds, by the WebView too, so after a change wait a minute before
+resuming the app.
+
+### In a desktop browser (development only)
+
+`web/lib/app-update-simulation.ts` lets a browser pretend to be an installed app, under `next dev` only.
+`process.env.NODE_ENV` is inlined at build time, so in `next build` (Vercel, and the static export inside
+the store apps, which also sets `NEXT_PUBLIC_WEBVIEW`) the code returns before reading anything and
+cannot change the version the check sees.
+
+1. `yarn dev`, then open `http://localhost:3000/?simulateApp=android@2.0.0` (or `ios@...`). The choice is
+   kept in localStorage; `?simulateApp=off` ends it.
+2. **Nudge**: restart with `APP_RECOMMENDED_VERSION_ANDROID=2.1.0`. The card shows at the top; "Not now"
+   hides it on every page and after a reload; raising the variable to `2.2.0` (restart, reload) shows it
+   again.
+3. **Block**: restart with `APP_MINIMUM_VERSION_ANDROID=2.1.0`. The page is replaced by "Update Compass to
+   continue", signed in or out, on any address. Remove the variable, restart, wait a minute, then switch
+   to another tab and back (the Capacitor web shim fires `resume` on `visibilitychange`): the app comes
+   back.
+4. **Update to see this**: restart with `APP_LATEST_VERSION_ANDROID=2.1.0`, then open
+   `/impact/no-such-page` and `/no-such-member`. Both show "Update Compass to see this". Without the
+   variable they show "Page not found". In a browser the dev server itself answers the unknown address
+   with the 404 page, so this checks the wording, not `useUnknownNativeRoute`.
+
+The browser cannot show the back button, the store app, or the shell answering an unknown address with
+the home page.
+
+### A real Android build against a local API
+
+In dev mode the app loads its web code from a dev server (`android/CLAUDE.md`, "Two run modes"), and
+that code calls a **local** API: `BACKEND_DOMAIN` is `LOCAL_BACKEND_DOMAIN`
+(`common/src/envs/constants.ts`), which is `10.0.2.2:8088` with `NEXT_PUBLIC_LOCAL_ANDROID=1` (the
+emulator's alias for the host), `$NEXT_PUBLIC_DEV_LAN_IP:8088` with `NEXT_PUBLIC_WEBVIEW_DEV_PHONE=1` (a
+phone on the LAN; it used to be a hard-coded `192.168.1.3` whatever the variable said), and
+`localhost:8088` otherwise. These are read when `next dev` compiles, so they belong in the shell that
+runs the web server; the page's own URL comes from `capacitor.config.ts` at sync time.
+
+The shortest route needs no LAN address: build the app against `localhost` and let `adb reverse`
+carry the device's ports 3000 and 8088 over USB. `scripts/app_update_dev.sh` (`yarn app-update-dev`)
+does that, for an emulator or a phone:
+
+```bash
+adb devices                                     # the serial, e.g. emulator-5554
+yarn app-update-dev install <serial>            # dev-mode sync, ./gradlew assembleDebug, install, adb reverse
+yarn app-update-dev web                         # terminal 1: next dev on :3000
+yarn app-update-dev api minimum                 # terminal 2: the API on :8088, minimum raised to 99.0.0
+```
+
+Open Compass on the device: the blocking screen. Stop the API and start it again with
+`api recommended` (the nudge), `api latest` ("Update Compass to see this" for an unknown address) or
+`api off` (normal), wait a minute for the cached response to expire, and bring the app back to the
+foreground. `web` and `api` refuse to start if 3000 or 8088 is taken, so stop your own `yarn dev`
+first. `install` refuses to replace an existing Compass install unless given `--replace`: the debug
+build is signed with the debug key, so it has to uninstall a store install first, which wipes its data
+and sign-in.
+
+What to check:
+
+1. `api off`: the app opens normally, no card, no block.
+2. `api recommended`: the card shows; "Not now" hides it; it stays hidden across pages and after
+   killing and reopening the app.
+3. `api minimum`, cold start: the blocking screen, with the installed version under the button. Then:
+   - `adb -s <serial> shell input keyevent KEYCODE_BACK` minimises the app, and reopening it shows the
+     same screen;
+   - Home, then reopening it, shows the same screen;
+   - a deep link does not get past it (`am start` below with a known address);
+   - "Update Compass" opens Play on the Compass listing.
+4. With the app open and past the gate, restart the API with `api minimum`, wait a minute, put the app
+   in the background and bring it back: the screen appears without a restart.
+5. `api off` again, wait a minute, background and resume: the screen lifts.
+6. `api latest`, then deep-link to addresses this build lacks (a debug build is not verified for App
+   Links, so name the activity):
+   ```bash
+   adb -s <serial> shell am start -a android.intent.action.VIEW \
+     -d "https://www.compassmeet.com/impact/no-such-page" -n com.compassconnections.app/.MainActivity
+   adb -s <serial> shell am start -a android.intent.action.VIEW \
+     -d "https://www.compassmeet.com/no-such-member" -n com.compassconnections.app/.MainActivity
+   ```
+   Both show "Update Compass to see this"; with `api off`, "Page not found".
+
+Back to normal:
+
+```bash
+yarn app-update-dev restore <serial>            # adb reverse removed, shell synced back to the bundled export
+adb -s <serial> uninstall com.compassconnections.app   # then install Compass from Play again
+```
+
+Notes from running it:
+
+- The 60-second cache is real: a cold start within a minute of the last answer reuses it, and only
+  the CORS preflight reaches the new API. Wait it out before judging a state change.
+- Pointing the device's 8088 at a different API process while the app is open drops its websocket,
+  and `next dev` then shows "Websocket message ... timed out" in its error overlay. That is the
+  switch, not the feature; Escape closes the overlay.
+- The Play prompt in `MainActivity.onCreate` never appears on a sideloaded debug build, since Play
+  has no update for an app it did not install. "Dismiss Play's prompt, then meet the block" cannot be
+  exercised this way; it needs a build installed from a Play testing track that is behind a newer one.
+- Dev mode does not exercise the shell's own fallback for an unknown address (Android answering it
+  with `index.html`), since the page comes from `next dev`. That path needs the bundled export
+  (`yarn build-sync-android`), which calls the deployed API, so only the not-found wording can be seen
+  there unless the build's `versionName` is set below `latest` locally (do not commit that).
+
+### iOS
+
+The same steps apply with the `_IOS` variables, `NEXT_PUBLIC_LOCAL_IOS=1` (Simulator, which reaches
+the host on `localhost`, so the API is `localhost:8088`) or `NEXT_PUBLIC_WEBVIEW_DEV_PHONE=1` with
+`NEXT_PUBLIC_DEV_LAN_IP` (a phone; the API follows the same address). `yarn app-update-dev` is
+Android-only (`adb`). There is no back button to check. Two limits:
+
+- A dev-mode build has to be built and installed from Xcode, so it needs a Mac; the iOS shell is
+  otherwise built in CI and installed through TestFlight, whose builds carry the static export and call
+  the deployed API (`ios/README.md`). Without a Mac, check the web side with `?simulateApp=ios@...` in a
+  browser and the rest on a TestFlight build.
+- The Simulator has no App Store app: the store button opens the App Store page in Safari there. Only a
+  phone shows it opening the App Store.
+
+### What was run
+
+On 2026-12-02, while building this:
+
+- Unit tests: `common/tests/unit/app-version.test.ts`, `notification-fallback.test.ts`,
+  `web/tests/unit/known-routes.test.ts`, `app-update-simulation.test.ts`,
+  `backend/api/tests/unit/get-app-versions.unit.test.ts` and `get-notifications.unit.test.ts`, with
+  `yarn typecheck` and lint on the touched files.
+- A real API process on its own port with each override, answering `app-versions` with the raised
+  thresholds.
+- The browser simulation, in headless Chrome at 390x844 in both themes and as both platforms: the
+  card, the blocking screen, "Update Compass to see this" for a deep and a single-segment address, and
+  "Page not found" for an up-to-date app.
+- Steps 1 to 6 above on an Android phone (Samsung, debug build 2.1.0, `adb reverse` to a dev server
+  and four API processes, one per state): all passed. The Play prompt was not exercised (see above).
+- Not run: the `yarn app-update-dev` script as a whole (the same commands were run by hand, on other
+  ports), anything on iOS, the bundled export, and the generic notification row, which needs a
+  signed-in member.

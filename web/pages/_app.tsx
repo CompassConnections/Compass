@@ -19,6 +19,7 @@ import {Router, useRouter} from 'next/router'
 import posthog from 'posthog-js'
 import {PostHogProvider} from 'posthog-js/react'
 import {useEffect, useLayoutEffect, useState} from 'react'
+import {AppUpdateProvider} from 'web/components/app-update/app-update-provider'
 import {AuthProvider, AuthUser} from 'web/components/auth-context'
 import {ConsentBanner} from 'web/components/consent-banner'
 import {ErrorBoundary} from 'web/components/error-boundary'
@@ -28,6 +29,7 @@ import {PrivateMessageMembershipsProvider} from 'web/components/messaging/privat
 import {ReviewPrompts} from 'web/components/review-prompts'
 import {SaveReferral} from 'web/components/save-referral'
 import {SharePrompts} from 'web/components/share-prompt'
+import {isAppUpdateRequired} from 'web/hooks/use-app-update'
 import {ChoicesProvider} from 'web/hooks/use-choices'
 import {useFontPreferenceManager} from 'web/hooks/use-font-preference'
 import {useHasLoaded} from 'web/hooks/use-has-loaded'
@@ -222,6 +224,12 @@ function MyApp(props: AppProps<PageProps>) {
     // (router.back() does not go back to the startup / home page)
     const handleBack = () => {
       debug('handleBack:', navigationHistory)
+      // The app is replaced by the "update to continue" screen: there is nothing to go back to, and
+      // navigating would only change the page hidden behind it (docs/app-updates.md).
+      if (Capacitor.isNativePlatform() && isAppUpdateRequired()) {
+        App.minimizeApp()
+        return
+      }
       if (navigationHistory.length > 2) {
         updateHistoryBack()
         router.back()
@@ -365,29 +373,33 @@ function MyApp(props: AppProps<PageProps>) {
             )}
           >
             <I18nContext.Provider value={{locale, setLocale}}>
-              <ErrorBoundary>
-                <AuthProvider serverUser={pageProps.auth}>
-                  <ProfileProvider>
-                    <ChoicesProvider>
-                      <PinnedQuestionIdsProvider>
-                        <HiddenProfilesProvider>
-                          <UnseenMessageChannelsProvider>
-                            <PrivateMessageMembershipsProvider>
-                              <ConsentBanner />
-                              <WebPush />
-                              <NativePush />
-                              <ReviewPrompts />
-                              <SharePrompts />
-                              <SaveReferral />
-                              <Component {...pageProps} />
-                            </PrivateMessageMembershipsProvider>
-                          </UnseenMessageChannelsProvider>
-                        </HiddenProfilesProvider>
-                      </PinnedQuestionIdsProvider>
-                    </ChoicesProvider>
-                  </ProfileProvider>
-                </AuthProvider>
-              </ErrorBoundary>
+              {/* Outside the error boundary and every other provider: a version too old to run
+                  replaces all of them, signed in or not (docs/app-updates.md). */}
+              <AppUpdateProvider>
+                <ErrorBoundary>
+                  <AuthProvider serverUser={pageProps.auth}>
+                    <ProfileProvider>
+                      <ChoicesProvider>
+                        <PinnedQuestionIdsProvider>
+                          <HiddenProfilesProvider>
+                            <UnseenMessageChannelsProvider>
+                              <PrivateMessageMembershipsProvider>
+                                <ConsentBanner />
+                                <WebPush />
+                                <NativePush />
+                                <ReviewPrompts />
+                                <SharePrompts />
+                                <SaveReferral />
+                                <Component {...pageProps} />
+                              </PrivateMessageMembershipsProvider>
+                            </UnseenMessageChannelsProvider>
+                          </HiddenProfilesProvider>
+                        </PinnedQuestionIdsProvider>
+                      </ChoicesProvider>
+                    </ProfileProvider>
+                  </AuthProvider>
+                </ErrorBoundary>
+              </AppUpdateProvider>
             </I18nContext.Provider>
             {/* Workaround for https://github.com/tailwindlabs/headlessui/discussions/666, to allow font CSS variable */}
             {/* The portal root itself now lives in `_document.tsx`, directly under <body>. It used to

@@ -94,6 +94,7 @@ import {deleteDonation} from './delete-donation'
 import {deleteExpense} from './delete-expense'
 import {deleteMe} from './delete-me'
 import {deleteUnfinishedSignup} from './delete-unfinished-signup'
+import {getAppVersions} from './get-app-versions'
 import {getBlogPost} from './get-blog-post'
 import {getBlogPosts} from './get-blog-posts'
 import {getBlogPostsAdmin} from './get-blog-posts-admin'
@@ -862,6 +863,7 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'rsvp-event': rsvpEvent,
   'update-event': updateEvent,
   health: health,
+  'app-versions': getAppVersions,
   stats: stats,
   'repo-stats': repoStats,
   'stats-badge': statsBadge,

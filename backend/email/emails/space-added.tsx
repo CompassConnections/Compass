@@ -58,6 +58,8 @@ export const SpaceAddedEmail = ({
   // Opens the settings on the "leave this space?" question: one tap from there, and never a link
   // that changes something merely by being opened (mail scanners follow links).
   const leaveUrl = `${DEPLOYED_WEB_URL}/settings?leaveSpace=${space}`
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const pathsText = pathsAsText(paths, t)
 
   return (
@@ -87,34 +89,28 @@ export const SpaceAddedEmail = ({
           <LetterParagraph>
             {t(
               'email.space_added.vegan.what',
-              'Compass now has a Vegan space: a directory where every member is vegan. Your profile says you are, so I added you.',
+              "I created an exclusive space for vegans. It's one of the most important values that guide my daily actions and I want more like-minded people to join Compass. It seems like you are sensitive to the ways animals are treated in our food system as well, so I added you!",
             )}
           </LetterParagraph>
           <LetterParagraph>
             {t(
               'email.space_added.vegan.unchanged',
-              'Nothing else has changed. Everyone on Compass can still find you and write to you, and you can still search everyone. If you would rather meet only vegans, you can choose that in your settings. If you would rather not be in the space, leaving takes one tap.',
+              'Everyone on Compass can still write to you, and you can still search everyone. If you just want to meet vegans, you can choose that in your settings. You can also leave the space.',
             )}
           </LetterParagraph>
         </>
       ) : (
         <>
           <LetterParagraph>
-            {pathsText
-              ? t(
-                  'email.space_added.impact.what',
-                  'Compass now has an Impact space, for people who have built their life around helping others. From your profile, that is you, so I added you, with: {paths}. Correct me if I read it wrong.',
-                  {paths: pathsText},
-                )
-              : t(
-                  'email.space_added.impact.what_no_paths',
-                  'Compass now has an Impact space, for people who have built their life around helping others. From your profile, that is you, so I added you. Correct me if I read it wrong.',
-                )}
+            {t(
+              'email.space_added.impact.what',
+              'I created an exclusive space for impact-driven people (effective altruists, non-profit workers, etc.). I have built my life around helping others and I want more like-minded people to join Compass. You seem to take doing good seriously, so I added you!',
+            )}
           </LetterParagraph>
           <LetterParagraph>
             {t(
               'email.space_added.impact.unchanged',
-              'Nothing else has changed: everyone on Compass can still find you and write to you. You can choose to meet only people in the space, ask for the Verified badge, or leave, all from your settings.',
+              'Everyone on Compass can still write to you, and you can still search everyone. You can also choose to meet only people in the space, ask for the Verified badge, or leave, all from your settings.',
             )}
           </LetterParagraph>
         </>

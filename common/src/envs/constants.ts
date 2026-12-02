@@ -75,7 +75,10 @@ export const IS_FIREBASE_EMULATOR = process.env.NEXT_PUBLIC_FIREBASE_EMULATOR ==
 if (IS_FIREBASE_EMULATOR) console.debug('Using Firebase emulator.')
 
 export const LOCAL_WEB_DOMAIN = `localhost:3000`
-export const LOCAL_BACKEND_DOMAIN = `${IS_WEBVIEW_DEV_PHONE ? '192.168.1.3' : IS_LOCAL_ANDROID ? '10.0.2.2' : 'localhost'}:8088`
+// A handset reaches the dev machine at its LAN address, the same one `capacitor.config.ts` loads the
+// page from (`NEXT_PUBLIC_DEV_LAN_IP`, default 192.168.1.3); the emulator at 10.0.2.2; the iOS
+// Simulator and a browser at localhost. See docs/app-updates.md, "Testing it".
+export const LOCAL_BACKEND_DOMAIN = `${IS_WEBVIEW_DEV_PHONE ? process.env.NEXT_PUBLIC_DEV_LAN_IP || '192.168.1.3' : IS_LOCAL_ANDROID ? '10.0.2.2' : 'localhost'}:8088`
 
 export const DOMAIN = IS_LOCAL ? LOCAL_WEB_DOMAIN : ENV_CONFIG.domain
 export const DEPLOYED_WEB_URL = `https://www.${PROD_CONFIG.domain}`

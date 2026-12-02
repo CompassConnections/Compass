@@ -57,7 +57,7 @@ import {
 import {MemberValueRanking} from 'common/member-value'
 import {BAN_REASONS, MAX_CHANNEL_MEMBERS} from 'common/moderation/ban'
 import {ProfileGateIssues} from 'common/moderation/first-message'
-import {Notification} from 'common/notifications'
+import {StoredNotification} from 'common/notifications'
 import {
   MAX_NEXT_ACTION_LENGTH,
   OUTREACH_STAGES,
@@ -1658,7 +1658,7 @@ export const API = (_apiTypeCheck = {
     method: 'GET',
     authed: true,
     rateLimited: false,
-    returns: [] as Notification[],
+    returns: [] as StoredNotification[],
     props: z
       .object({
         after: z.coerce.number().optional(),

@@ -1,4 +1,4 @@
-import {type Notification, NOTIFICATIONS_PER_PAGE} from 'common/notifications'
+import {NOTIFICATIONS_PER_PAGE, type StoredNotification} from 'common/notifications'
 import {type User} from 'common/user'
 import {first, groupBy, sortBy} from 'lodash'
 import {useEffect, useMemo} from 'react'
@@ -40,7 +40,7 @@ export function useGroupedNotifications(user: User, selectTypes?: string[]) {
 }
 
 function groupGeneralNotifications(
-  sortedNotifications: Notification[] | undefined,
+  sortedNotifications: StoredNotification[] | undefined,
   except: string[],
 ) {
   if (!sortedNotifications) return []
@@ -66,10 +66,9 @@ function groupGeneralNotifications(
 }
 
 function useNotifications(userId: string, count = 15 * NOTIFICATIONS_PER_PAGE) {
-  const [notifications, setNotifications] = usePersistentLocalState<Notification[] | undefined>(
-    undefined,
-    'notifications-' + userId,
-  )
+  const [notifications, setNotifications] = usePersistentLocalState<
+    StoredNotification[] | undefined
+  >(undefined, 'notifications-' + userId)
   const {locale} = useLocale()
   const fetchNotifications = () => {
     if (userId)
@@ -84,7 +83,15 @@ function useNotifications(userId: string, count = 15 * NOTIFICATIONS_PER_PAGE) {
     topics: [`user-notifications/${userId}`],
     onReconnect: fetchNotifications,
     onBroadcast: ({data}) => {
-      setNotifications((notifs) => [data.notification as Notification, ...(notifs ?? [])])
+      const notification = data.notification as Partial<StoredNotification> | undefined
+      // A bulk announcement broadcasts only `{templateId, notificationId}` (createUserNotifications
+      // in backend/shared/src/supabase/notifications.ts); prepended as it is, it drew a blank row
+      // until the next reload. Fetch the full list instead, which carries its text.
+      if (!notification?.id || !notification.createdTime) {
+        fetchNotifications()
+        return
+      }
+      setNotifications((notifs) => [notification as StoredNotification, ...(notifs ?? [])])
     },
   })
   return notifications
@@ -95,7 +102,7 @@ function useUnseenNotifications(userId: string, count = NOTIFICATIONS_PER_PAGE) 
   return notifs?.filter((n) => !n.isSeen)
 }
 
-const groupNotifications = (notifications: Record<string, Notification[]>) => {
+const groupNotifications = (notifications: Record<string, StoredNotification[]>) => {
   return Object.entries(notifications).map(([key, value]) => ({
     notifications: value,
     groupedById: key,
@@ -103,7 +110,7 @@ const groupNotifications = (notifications: Record<string, Notification[]>) => {
   }))
 }
 
-function groupNotificationsForIcon(notifications: Notification[]) {
+function groupNotificationsForIcon(notifications: StoredNotification[]) {
   const sortedNotifications = sortBy(notifications, (n) => -n.createdTime)
   const notificationGroupsByDayOrDayAndContract = groupBy(
     sortedNotifications,

@@ -43,5 +43,34 @@ describe('getNotifications', () => {
         expect.any(Function),
       )
     })
+
+    it('fills in the words an app that does not know the reason shows', async () => {
+      // A space notice as stored before it had a fallback: the client composed it from `reason`.
+      const stored = {
+        id: 'space-added-vegan-321',
+        userId: '321',
+        reason: 'space_added',
+        createdTime: 1,
+        isSeen: false,
+        sourceType: 'space',
+        sourceText: '',
+        isSeenOnHref: '/vegan',
+        data: {space: 'vegan', paths: []},
+      }
+      ;(mockPg.map as jest.Mock).mockResolvedValue([stored])
+
+      const [result] = (await getNotifications(
+        {limit: 10, locale: 'en'} as any,
+        {uid: '321'} as AuthedUser,
+        {} as any,
+      )) as any[]
+
+      expect(result).toMatchObject({
+        ...stored,
+        title: 'Vegan space',
+        sourceText: expect.stringMatching(/^You're now in the Vegan space/),
+        sourceSlug: '/vegan',
+      })
+    })
   })
 })

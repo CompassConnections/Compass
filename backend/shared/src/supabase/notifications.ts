@@ -1,6 +1,9 @@
+import {hasFallbackText, withNotificationFallback} from 'common/notification-fallback'
 import {Notification, NotificationTemplate} from 'common/notifications'
 import {Row} from 'common/supabase/utils'
 import {tryCatch} from 'common/util/try-catch'
+import {createT} from 'shared/locale'
+import {log} from 'shared/monitoring/log'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 import {bulkInsert} from 'shared/supabase/utils'
 import {broadcast} from 'shared/websockets/server'
@@ -9,6 +12,36 @@ import {broadcast} from 'shared/websockets/server'
  * Type for notification template translations
  */
 export type NotificationTemplateTranslation = Row<'notification_template_translations'>
+
+/**
+ * Sends a stored notification to the member's open apps, with the title, text and link an app that
+ * does not know its reason shows instead (common/src/notification-fallback.ts), in the member's
+ * language. Only the broadcast carries them; the row keeps what the caller wrote, and
+ * `get-notifications` fills them in again at read time.
+ *
+ * Warns when even the fallback leaves the notification with nothing to say: an app that cannot draw
+ * it would show an empty row (docs/app-updates.md).
+ */
+const broadcastNotification = async (notification: Notification, pg: SupabaseDirectClient) => {
+  let locale: string | undefined
+  try {
+    const row = await pg.oneOrNone<{locale: string | null}>(
+      `select data ->> 'locale' as locale from private_users where id = $1`,
+      [notification.userId],
+    )
+    locale = row?.locale ?? undefined
+  } catch (error) {
+    // The broadcast is a convenience for open tabs; it goes out in English rather than not at all.
+    log.warn('Could not read the locale for a notification broadcast', {error})
+  }
+  const withFallback = withNotificationFallback(notification, createT(locale))
+  if (!hasFallbackText(withFallback)) {
+    log.warn(
+      `Notification ${notification.id} (reason ${notification.reason ?? 'none'}) has no title or text, so an app that does not know its reason shows an empty row. Give the reason a fallback in common/src/notification-fallback.ts.`,
+    )
+  }
+  broadcast(`user-notifications/${notification.userId}`, {notification: withFallback})
+}
 
 /**
  * Insert a single notification to a single user.
@@ -46,7 +79,7 @@ export const insertNotificationToSupabase = async (
       [notification.userId, notification.id, notification],
     )
   }
-  broadcast(`user-notifications/${notification.userId}`, {notification})
+  await broadcastNotification(notification, pg)
 }
 
 /**
@@ -65,9 +98,7 @@ export const bulkInsertNotifications = async (
       data: n,
     })),
   )
-  notifications.forEach((notification) =>
-    broadcast(`user-notifications/${notification.userId}`, {notification}),
-  )
+  for (const notification of notifications) await broadcastNotification(notification, pg)
 }
 
 /**

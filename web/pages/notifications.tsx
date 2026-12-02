@@ -1,5 +1,5 @@
 import {BellIcon} from '@heroicons/react/24/outline'
-import {type Notification, NOTIFICATIONS_PER_PAGE} from 'common/notifications'
+import {NOTIFICATIONS_PER_PAGE, type StoredNotification} from 'common/notifications'
 import {type User} from 'common/src/user'
 import {range} from 'lodash'
 import {useEffect, useMemo, useState} from 'react'
@@ -140,7 +140,7 @@ function LoadedNotificationsContent(props: {user: User}) {
 }
 
 export type NotificationGroup = {
-  notifications: Notification[]
+  notifications: StoredNotification[]
   groupedById: string
   isSeen: boolean
 }
@@ -157,7 +157,7 @@ function RenderNotificationGroups(props: {
     <>
       <NotificationCard>
         {notificationGroups.map((notification) => {
-          return notification.notifications.map((notification: Notification) => (
+          return notification.notifications.map((notification: StoredNotification) => (
             <NotificationItem key={notification.id} notification={notification} />
           ))
         })}

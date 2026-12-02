@@ -9,14 +9,15 @@ import {
   UserGroupIcon,
 } from '@heroicons/react/24/solid'
 import {ENV_CONFIG} from 'common/envs/constants'
-import {Notification} from 'common/notifications'
+import {StoredNotification} from 'common/notifications'
 import {
   IMPACT_PATHS,
   type ImpactPath,
   isSpaceSlug,
-  SPACE_REJOIN_BLOCK_MONTHS,
   spaceAddedText,
+  spaceRemovedText,
   SPACES,
+  spaceVerificationText,
 } from 'common/spaces'
 import {sortBy} from 'lodash'
 import Link from 'next/link'
@@ -34,7 +35,7 @@ import {Linkify} from './widgets/linkify'
 import {linkClass} from './widgets/site-link'
 import {UserLink} from './widgets/user-link'
 
-export function NotificationItem(props: {notification: Notification}) {
+export function NotificationItem(props: {notification: StoredNotification}) {
   const {notification} = props
   const {sourceType, reason} = notification
 
@@ -73,34 +74,60 @@ export function NotificationItem(props: {notification: Notification}) {
   }
 }
 
+/**
+ * The row for a notification without a renderer of its own: an announcement, or a kind this build
+ * does not know because the server is newer than the app. It draws only what the server sent
+ * (`title`, `sourceText`, `sourceSlug`), which the server fills in for every kind it writes
+ * (common/src/notification-fallback.ts, docs/app-updates.md). Whatever is missing, the row still
+ * says something and still opens somewhere.
+ */
 export function BaseNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
 }) {
   const {notification, highlighted, setHighlighted} = props
+  const t = useT()
+  const title = notification.title?.trim()
+  const text = notification.sourceText?.trim()
+  // Notices from Compass itself have no member behind them, so no face to show.
+  const fromMember = !!(notification.sourceUserUsername || notification.sourceUserAvatarUrl)
   return (
     <NotificationFrame
       notification={notification}
       highlighted={highlighted}
       setHighlighted={setHighlighted}
-      icon={<AvatarNotificationIcon notification={notification} />}
-      subtitle={
-        <div className="line-clamp-5">
-          <Linkify text={notification.sourceText} />
-        </div>
+      icon={
+        fromMember ? (
+          <AvatarNotificationIcon notification={notification} />
+        ) : (
+          <SpaceNotificationIcon icon={<BellIcon className="size-icon" aria-hidden />} />
+        )
       }
-      link={notification.sourceSlug}
+      subtitle={
+        title && text ? (
+          <div className="line-clamp-5">
+            <Linkify text={text} />
+          </div>
+        ) : undefined
+      }
+      link={notification.sourceSlug || notification.isSeenOnHref}
     >
       <div className="line-clamp-3">
-        <span>{notification.title}</span>
+        {title ? (
+          <span>{title}</span>
+        ) : text ? (
+          <Linkify text={text} />
+        ) : (
+          <span>{t('notifications.fallback.untitled', 'Something new on Compass')}</span>
+        )}
       </div>
     </NotificationFrame>
   )
 }
 
 export function CommentOnProfileNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -139,7 +166,7 @@ export function CommentOnProfileNotification(props: {
 }
 
 export function CommentOnProposalNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -193,7 +220,7 @@ export function CommentOnProposalNotification(props: {
 }
 
 export function NewMatchNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -232,7 +259,7 @@ export function NewMatchNotification(props: {
 }
 
 function ProfileLikeNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -241,7 +268,7 @@ function ProfileLikeNotification(props: {
   const [open, setOpen] = useState(false)
   const t = useT()
   const {sourceUserName, sourceUserUsername} = notification
-  const relatedNotifications: Notification[] = notification.data?.relatedNotifications ?? [
+  const relatedNotifications: StoredNotification[] = notification.data?.relatedNotifications ?? [
     notification,
   ]
   const reactorsText =
@@ -279,7 +306,7 @@ function ProfileLikeNotification(props: {
 }
 
 function ProfileShipNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -288,7 +315,7 @@ function ProfileShipNotification(props: {
   const [open, setOpen] = useState(false)
   const t = useT()
   const {sourceUserName, sourceUserUsername} = notification
-  const relatedNotifications: Notification[] = notification.data?.relatedNotifications ?? [
+  const relatedNotifications: StoredNotification[] = notification.data?.relatedNotifications ?? [
     notification,
   ]
   const reactorsText =
@@ -335,7 +362,7 @@ function ProfileShipNotification(props: {
 }
 
 export function ConnectionInterestMatchNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -370,7 +397,7 @@ export function ConnectionInterestMatchNotification(props: {
  * alert's own page when it named several — the same destination the push notification opens.
  */
 export function SearchAlertNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -423,7 +450,7 @@ export function SearchAlertNotification(props: {
  * credit — and the subtitle names the tally, which is the part that makes a second share feel worth it.
  */
 export function ReferralJoinedNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -468,7 +495,7 @@ export function ReferralJoinedNotification(props: {
 
 /** The space a notice is about. Undefined for a space the code no longer has: the row then falls
  *  back to the plain notification. */
-const spaceOf = (notification: Notification) => {
+const spaceOf = (notification: StoredNotification) => {
   const slug = notification.data?.space
   return isSpaceSlug(slug) ? SPACES[slug] : undefined
 }
@@ -497,7 +524,7 @@ function SpaceNotificationLink(props: {href: string; children: ReactNode}) {
  * out. Two links, so the row itself is not one.
  */
 export function SpaceAddedNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -537,7 +564,7 @@ export function SpaceAddedNotification(props: {
 /** A moderator took this member out of a space. It says why, when they can come back, and where to
  *  object; the row opens the contact page. */
 export function SpaceRemovedNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -557,17 +584,7 @@ export function SpaceRemovedNotification(props: {
       link="/contact"
       subtitle={<span>{t('notifications.space.write_to_us', 'Write to us')}</span>}
     >
-      {space.slug === 'vegan'
-        ? t(
-            'notifications.space.removed.vegan',
-            'You have been removed from the Vegan space, because your profile does not meet its rule. You can join again in {months} months. If this seems unfair to you, write to us and a person will read it.',
-            {months: SPACE_REJOIN_BLOCK_MONTHS},
-          )
-        : t(
-            'notifications.space.removed.impact',
-            'You have been removed from the Impact space. You can join again in {months} months. If this seems unfair to you, write to us and a person will read it.',
-            {months: SPACE_REJOIN_BLOCK_MONTHS},
-          )}
+      {spaceRemovedText(t, space.slug)}
     </NotificationFrame>
   )
 }
@@ -575,7 +592,7 @@ export function SpaceRemovedNotification(props: {
 /** The answer to a verification request (docs/spaces.md §5.2). An approval opens the space, where the
  *  badge now shows; a decline gives the reason and opens settings, where another can be sent. */
 export function SpaceVerificationNotification(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   isChildOfGroup?: boolean
@@ -585,10 +602,6 @@ export function SpaceVerificationNotification(props: {
   const space = spaceOf(notification)
   if (!space) return <BaseNotification {...props} />
   const approved = notification.reason === 'space_verification_approved'
-  const reason = String(notification.data?.reason ?? '')
-    .trim()
-    // The sentence ends with its own full stop.
-    .replace(/\.+$/, '')
 
   return (
     <NotificationFrame
@@ -609,23 +622,12 @@ export function SpaceVerificationNotification(props: {
       }
       link={approved ? space.href : '/settings'}
     >
-      {approved
-        ? t('notifications.space.verification_approved', "You're verified in the Impact space.")
-        : reason
-          ? t(
-              'notifications.space.verification_declined',
-              'Your verification request was declined: {reason}. You can send another one.',
-              {reason},
-            )
-          : t(
-              'notifications.space.verification_declined_no_reason',
-              'Your verification request was declined. You can send another one.',
-            )}
+      {spaceVerificationText(t, approved, notification.data?.reason)}
     </NotificationFrame>
   )
 }
 
-const getSourceUrl = (notification: Notification) => {
+const getSourceUrl = (notification: StoredNotification) => {
   const {sourceSlug, sourceId} = notification
   if (sourceSlug) {
     return `${sourceSlug.startsWith('/') ? sourceSlug : '/' + sourceSlug}#${sourceId}`
@@ -652,7 +654,7 @@ export function NotificationUserLink(props: {
 }
 
 export function AvatarNotificationIcon(props: {
-  notification: Notification
+  notification: StoredNotification
   symbol?: string | ReactNode
 }) {
   const {notification, symbol} = props
@@ -682,17 +684,17 @@ export function AvatarNotificationIcon(props: {
 }
 
 export function MultipleAvatarIcons(props: {
-  notification: Notification
+  notification: StoredNotification
   symbol: ReactNode
   setOpen: (open: boolean) => void
 }) {
   const {notification, symbol, setOpen} = props
-  const relatedNotifications: Notification[] = sortBy(
+  const relatedNotifications: StoredNotification[] = sortBy(
     notification.data?.relatedNotifications ?? [notification],
     (n) => n.createdTime,
   )
 
-  const combineAvatars = (notifications: Notification[]) => {
+  const combineAvatars = (notifications: StoredNotification[]) => {
     const totalAvatars = notifications.length
     const maxToShow = Math.min(totalAvatars, 3)
     const avatarsToCombine = notifications.slice(totalAvatars - maxToShow, totalAvatars)
@@ -748,7 +750,7 @@ export function PrimaryNotificationLink(props: {text: string | undefined}) {
 
 // the primary skeleton for notifications
 export function NotificationFrame(props: {
-  notification: Notification
+  notification: StoredNotification
   highlighted: boolean
   setHighlighted: (highlighted: boolean) => void
   children: React.ReactNode

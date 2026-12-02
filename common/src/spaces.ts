@@ -162,6 +162,54 @@ export const spaceAddedText = (
       )
 }
 
+/**
+ * What a member reads when a moderator took them out of a space. Shared by the notice in the app and
+ * by the fallback the server sends with it (`common/src/notification-fallback.ts`).
+ */
+export const spaceRemovedText = (
+  t: (key: string, fallback: string, formatter?: any) => string,
+  space: SpaceSlug,
+) =>
+  space === 'vegan'
+    ? t(
+        'notifications.space.removed.vegan',
+        'You have been removed from the Vegan space, because your profile does not meet its rule. You can join again in {months} months. If this seems unfair to you, write to us and a person will read it.',
+        {months: SPACE_REJOIN_BLOCK_MONTHS},
+      )
+    : t(
+        'notifications.space.removed.impact',
+        'You have been removed from the Impact space. You can join again in {months} months. If this seems unfair to you, write to us and a person will read it.',
+        {months: SPACE_REJOIN_BLOCK_MONTHS},
+      )
+
+/**
+ * The answer to a verification request (docs/spaces.md §5.2), with the moderator's reason when a
+ * decline has one. Shared like `spaceRemovedText`.
+ */
+export const spaceVerificationText = (
+  t: (key: string, fallback: string, formatter?: any) => string,
+  approved: boolean,
+  declineReason: unknown,
+) => {
+  if (approved) {
+    return t('notifications.space.verification_approved', "You're verified in the Impact space.")
+  }
+  const reason = String(declineReason ?? '')
+    .trim()
+    // The sentence ends with its own full stop.
+    .replace(/\.+$/, '')
+  return reason
+    ? t(
+        'notifications.space.verification_declined',
+        'Your verification request was declined: {reason}. You can send another one.',
+        {reason},
+      )
+    : t(
+        'notifications.space.verification_declined_no_reason',
+        'Your verification request was declined. You can send another one.',
+      )
+}
+
 /** A member's own membership of one space, as their settings and the admin page read it. */
 export type SpaceMembership = {
   space: SpaceSlug

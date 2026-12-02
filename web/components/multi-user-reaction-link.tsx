@@ -1,11 +1,11 @@
-import {Notification} from 'common/notifications'
+import {StoredNotification} from 'common/notifications'
 import {Col} from 'web/components/layout/col'
 import {Modal} from 'web/components/layout/modal'
 
 import {UserAvatarAndBadge} from './widgets/user-link'
 
 export function MultiUserReactionModal(props: {
-  similarNotifications: Notification[]
+  similarNotifications: StoredNotification[]
   modalLabel: string
   open: boolean
   setOpen: (open: boolean) => void

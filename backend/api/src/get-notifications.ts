@@ -1,6 +1,8 @@
 import {APIHandler} from 'api/helpers/endpoint'
 import {defaultLocale} from 'common/constants'
-import {Notification} from 'common/notifications'
+import {withNotificationFallback} from 'common/notification-fallback'
+import {StoredNotification} from 'common/notifications'
+import {createT} from 'shared/locale'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 
 // Helper function to substitute placeholders in template text
@@ -67,7 +69,7 @@ export const getNotifications: APIHandler<'get-notifications'> = async (props, a
   )
 
   // Process notifications to apply template data substitution
-  const processedNotifications: Notification[] = rawNotifications.map((notif: any) => {
+  const processedNotifications: StoredNotification[] = rawNotifications.map((notif: any) => {
     if (notif.templateId) {
       // Apply template data substitution to title and sourceText
       const templateData = notif.templateData || {}
@@ -81,10 +83,18 @@ export const getNotifications: APIHandler<'get-notifications'> = async (props, a
         processedNotif.sourceText = substitutePlaceholders(processedNotif.sourceText, templateData)
       }
 
-      return processedNotif as Notification
+      return processedNotif as StoredNotification
     }
-    return notif as Notification
+    return notif as StoredNotification
   })
 
-  return processedNotifications
+  // The words an app shows for a notification it does not know (docs/app-updates.md). Filled in here,
+  // at read time and in the reader's language, rather than stored: rows written before a kind had a
+  // fallback get one too, and a member who changes language reads them in the new one.
+  const t = createT(locale)
+  return processedNotifications.map((notification) =>
+    notification && typeof notification === 'object'
+      ? withNotificationFallback(notification, t)
+      : notification,
+  )
 }

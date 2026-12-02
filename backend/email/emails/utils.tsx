@@ -584,6 +584,9 @@ const SOCIAL_LINKS = [
   // follow it here; four more ways to pay under every email was a row of logos, not a choice.
   // A heart, not Open Collective's own mark: the reader has to know this is where to give, and few
   // would recognise the logo. Drawn in the ink colour, so it is inverted on a dark ground like X.
+  // A hand holding the heart since 2026-12-02 (Martin): the heart alone, last in a row of logos, read
+  // as "like" (the like button is the same outline heart) or as one more network. It is Lucide's
+  // `hand-heart`, with the view box trimmed to 23 so it fills the square like the other marks.
   {path: 'opencollective', file: 'donate-icon.png', alt: 'Donate', invertOnDark: true},
 ]
 

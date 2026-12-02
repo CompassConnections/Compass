@@ -6,18 +6,17 @@ import {
   supportEmail,
   xLink,
 } from 'common/constants'
-import {IS_WEBVIEW} from 'common/hosting/constants'
 import Link from 'next/link'
-import {ComponentType, useEffect, useState} from 'react'
+import {ComponentType} from 'react'
 import {FaDiscord, FaGithub, FaInstagram, FaMastodon} from 'react-icons/fa'
 import {FaXTwitter} from 'react-icons/fa6'
 import {LanguagePicker} from 'web/components/language/language-picker'
 import SiteLogo from 'web/components/site-logo'
 import {DOWNLOAD_PAGE} from 'web/hooks/use-app-download'
+import {useIsNativeApp} from 'web/hooks/use-is-native-app'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
-import {isNativeApp} from 'web/lib/util/webview'
 
 /**
  * A footer link. `key` and `name` follow the sidebar's `Item` shape so the two can share translation
@@ -168,22 +167,7 @@ export const FOOTER_SOCIALS: {
 export const isExternalHref = (href: string) =>
   /^(https?:)?\/\//.test(href) || href.startsWith('mailto:')
 
-/**
- * Whether we're inside the native shell, settled in two steps so the server and the first client
- * render agree. `IS_WEBVIEW` is the build-time answer and is what the app's static export is built
- * with, so in production the footer is simply never in the app's markup. `isNativeApp()` is the
- * runtime answer, which additionally covers the dev mode where the shell loads the dev server over
- * the LAN: there the prerendered HTML says "web", and reading Capacitor during render would make the
- * hydration disagree with it. Reading it in an effect instead means that one mode shows the footer
- * for a frame and then drops it, which is the harmless version of the mismatch.
- */
-function useIsNativeApp() {
-  const [isApp, setIsApp] = useState(IS_WEBVIEW)
-  useEffect(() => {
-    setIsApp(isNativeApp())
-  }, [])
-  return isApp
-}
+// `useIsNativeApp` (web/hooks/use-is-native-app.ts) started here, and its comment moved with it.
 
 /** The home strip's ring, with the offset matched to the espresso so it stays visible here. */
 const focusRingDark =

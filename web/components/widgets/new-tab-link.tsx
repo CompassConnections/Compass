@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import {isNativeMobile} from 'web/lib/util/webview'
+import {useIsNativeApp} from 'web/hooks/use-is-native-app'
 
 interface NewTabLinkProps {
   href: string
@@ -10,7 +10,8 @@ interface NewTabLinkProps {
 
 export function NewTabLink({href, children, className, onClick}: NewTabLinkProps) {
   // New tabs don't work on native apps
-  const isNative = isNativeMobile()
+  // After mount, so the server's markup and the first client render agree (use-is-native-app.ts).
+  const isNative = useIsNativeApp()
   return (
     <Link
       href={href}

@@ -7,6 +7,7 @@ import {Button, ColorType, SizeType} from 'web/components/buttons/button'
 import DropdownMenu from 'web/components/comments/dropdown-menu'
 import {LanguagePicker} from 'web/components/language/language-picker'
 import {useAppDownload} from 'web/hooks/use-app-download'
+import {useIsNativeApp} from 'web/hooks/use-is-native-app'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {useProfile} from 'web/hooks/use-profile'
 import {useStoreReviewUrl} from 'web/hooks/use-review-prompt'
@@ -17,8 +18,6 @@ import {useT} from 'web/lib/locale'
 import {withTracking} from 'web/lib/service/analytics'
 import {cn} from 'web/lib/util/cn'
 import {startSignup} from 'web/lib/util/signup'
-import {isNativeMobile} from 'web/lib/util/webview'
-import {isNativeApp} from 'web/lib/util/webview'
 
 import SiteLogo from '../site-logo'
 import {ProfileSummary} from './profile-summary'
@@ -49,7 +48,9 @@ export default function Sidebar(props: {
   const [storedCollapsed, setCollapsed] = usePersistentLocalState(false, 'sidebar-collapsed-v1')
   const collapsed = !isMobile && storedCollapsed
 
-  const isApp = isNativeApp()
+  // After mount, not during render: in dev mode the shell loads pages the server rendered for a
+  // browser, and reading Capacitor here made every page fail hydration (web/hooks/use-is-native-app.ts).
+  const isApp = useIsNativeApp()
 
   // Resolved per device, so an iPhone gets the App Store and a Pixel gets Play without a
   // disambiguation page in between. Falls back to /download — which asks the question properly —
@@ -257,7 +258,7 @@ export default function Sidebar(props: {
         )}
         {/* Signed out, in the native app only. On the web the footer has the language picker, and
             here it sat under the Next.js dev badge and repeated it. The app has no footer. */}
-        {user === null && isNativeMobile() && (
+        {user === null && isApp && (
           <LanguagePicker
             className={'w-fit mx-3 mt-2 mb-2 bg-transparent border-fg-inverse/20 text-fg-inverse'}
           />

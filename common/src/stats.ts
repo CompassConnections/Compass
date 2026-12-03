@@ -71,7 +71,7 @@ export type ReplyRate = {replied: number; base: number}
  * a relationship in its place (`home-content.ts`). The per-member line on a profile is not concerned.
  * See docs/reply-rates.md for the figure itself and the plan to raise it.
  */
-export const MIN_REPLY_RATE_PUBLISHED = 0.5
+export const MIN_REPLY_RATE_PUBLISHED = 0.7
 
 /**
  * Whether a site-wide reply rate may be published. On the exact ratio, not the rounded percentage:

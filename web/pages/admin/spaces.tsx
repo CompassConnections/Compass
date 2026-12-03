@@ -51,8 +51,11 @@ import {cn} from 'web/lib/util/cn'
  * because members were promised an answer within a week), the form that adds a member to a space by
  * hand or verifies them without a request, and the members of each space.
  *
- * `?user=<username>` opens the form with that member picked: it is how the "Spaces (admin)" link on
- * a profile gets here.
+ * `?user=<username>` is how the "Spaces (admin)" link on a profile gets here. It puts that member
+ * first: one row per space, saying where they stand with it and holding everything a moderator can do
+ * there (add, edit paths and verification, remove, put back, delete the membership), and any
+ * verification request of theirs. The form follows it, with the member picked, and keeps them picked
+ * after a save.
  */
 
 const PATH_LABELS = invert(IMPACT_PATH_CHOICES) as Record<ImpactPath, string>
@@ -61,7 +64,10 @@ const SPACE_CHOICES = Object.fromEntries(SPACE_LIST.map((s) => [s.name, s.slug])
   SpaceSlug
 >
 
-/** What the form holds. `editing` is set when it was filled from an existing membership. */
+/**
+ * What the form holds. `editing` is set when it was filled from an existing membership, `restoring`
+ * when it was filled from one a moderator removed, to put the member back.
+ */
 type MemberDraft = {
   member: PickedMember | null
   space: SpaceSlug
@@ -70,6 +76,7 @@ type MemberDraft = {
   note: string
   notify: boolean
   editing: boolean
+  restoring: boolean
 }
 
 const EMPTY_DRAFT: MemberDraft = {
@@ -80,6 +87,7 @@ const EMPTY_DRAFT: MemberDraft = {
   note: '',
   notify: true,
   editing: false,
+  restoring: false,
 }
 
 const errorText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback)
@@ -100,23 +108,25 @@ export default function AdminSpaces() {
   const [draft, setDraft] = useState<MemberDraft>(EMPTY_DRAFT)
   const formRef = useRef<HTMLDivElement>(null)
 
-  // `?user=<username>`: the member a profile's admin link was opened from.
+  // `?user=<username>`: the member a profile's admin link was opened from. Kept with the username
+  // it was found for, so that a changed link never shows the member of the one before.
   const preselect = typeof router.query.user === 'string' ? router.query.user : undefined
+  const [found, setFound] = useState<{query: string; member: PickedMember} | null>(null)
+  const subject = found && found.query === preselect ? found.member : null
   useEffect(() => {
     if (!preselect || !allowed) return
     let cancelled = false
     api('get-profile', {username: preselect})
       .then(({user}) => {
         if (cancelled || !user) return
-        setDraft((d) => ({
-          ...d,
-          member: {
-            id: user.id,
-            name: user.name,
-            username: user.username,
-            avatarUrl: user.avatarUrl,
-          },
-        }))
+        const member = {
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          avatarUrl: user.avatarUrl,
+        }
+        setFound({query: preselect, member})
+        setDraft((d) => ({...d, member}))
       })
       .catch((e) => toast.error(errorText(e, 'Could not find that member')))
     return () => {
@@ -124,30 +134,106 @@ export default function AdminSpaces() {
     }
   }, [preselect, allowed])
 
+  // The subject's own rows, asked for by member: the lists below stop at 2000 rows, newest first.
+  const {data: subjectData, refresh: refreshSubject} = useAPIGetter(
+    'get-space-members-admin',
+    allowed && subject ? {userId: subject.id} : undefined,
+  )
+
   if (!allowed) return <AdminNotAuthorized />
 
   const requests = queue?.requests ?? []
   const members = memberData?.members ?? []
+  const refreshRows = () => {
+    refreshMembers()
+    refreshSubject()
+  }
   const refresh = () => {
     refreshQueue()
-    refreshMembers()
+    refreshRows()
   }
 
-  const edit = (m: SpaceMemberAdmin) => {
-    setDraft({
-      member: {id: m.userId, name: m.name, username: m.username, avatarUrl: m.avatarUrl},
-      space: m.space,
-      paths: m.paths,
-      verifiedPaths: m.verifiedPaths,
-      note: m.verificationNote ?? '',
-      // A correction of paths is not news to the member.
-      notify: false,
-      editing: true,
-    })
+  // An empty form still holds the member the page was opened for.
+  const emptyDraft: MemberDraft = {...EMPTY_DRAFT, member: subject}
+  const fillForm = (next: MemberDraft) => {
+    setDraft(next)
     formRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'})
   }
 
+  const fromRow = (m: SpaceMemberAdmin) => ({
+    member: {id: m.userId, name: m.name, username: m.username, avatarUrl: m.avatarUrl},
+    space: m.space,
+    paths: m.paths,
+    verifiedPaths: m.verifiedPaths,
+    note: m.verificationNote ?? '',
+  })
+
+  const edit = (m: SpaceMemberAdmin) =>
+    fillForm({
+      ...fromRow(m),
+      // A correction of paths is not news to the member.
+      notify: false,
+      editing: true,
+      restoring: false,
+    })
+
+  // Putting a removed member back is an addition that lifts the block: the form opens with what
+  // their row still holds, and they are told as for any addition.
+  const restore = (m: SpaceMemberAdmin) =>
+    fillForm({...fromRow(m), notify: true, editing: false, restoring: true})
+
   const late = (queue?.oldestAgeDays ?? 0) > VERIFICATION_ANSWER_DAYS
+
+  const queueSection = (
+    <AdminSection
+      title={t('admin.spaces.queue.title', 'Verification requests')}
+      count={requests.length}
+      note={t(
+        'admin.spaces.queue.note',
+        'Oldest first. Check that the evidence is theirs (the name, and the photo for a link, match the profile) and that it supports the path.',
+      )}
+    >
+      {late && (
+        <div className="border-danger bg-danger-soft text-danger-fg border-l-2 py-2 pl-3 text-small font-medium">
+          {VERIFICATION_ANSWER_DAYS === 1
+            ? t(
+                'admin.spaces.queue.late_one_day',
+                'The oldest request has waited {days} days. Members were promised an answer within a day. If this keeps happening, appoint a second moderator.',
+                {days: Math.floor(queue?.oldestAgeDays ?? 0)},
+              )
+            : t(
+                'admin.spaces.queue.late',
+                'The oldest request has waited {days} days. Members were promised an answer within {limit} days. If this keeps happening, appoint a second moderator.',
+                {days: Math.floor(queue?.oldestAgeDays ?? 0), limit: VERIFICATION_ANSWER_DAYS},
+              )}
+        </div>
+      )}
+      {requests.length === 0 ? (
+        <div className="text-fg-muted text-small">
+          {queue
+            ? t('admin.spaces.queue.empty', 'Nothing waiting.')
+            : t('admin.spaces.loading', 'Loading.')}
+        </div>
+      ) : (
+        <div className={adminList}>
+          {requests.map((r) => (
+            <RequestRow key={r.id} request={r} onDecided={refresh} />
+          ))}
+        </div>
+      )}
+    </AdminSection>
+  )
+
+  const formSection = (
+    <div ref={formRef} className="scroll-mt-4">
+      <MemberForm
+        draft={draft}
+        setDraft={setDraft}
+        onReset={() => setDraft(emptyDraft)}
+        onSaved={refreshRows}
+      />
+    </div>
+  )
 
   return (
     <AdminPage
@@ -166,47 +252,26 @@ export default function AdminSpaces() {
       )}
       onRefresh={refresh}
     >
-      <AdminSection
-        title={t('admin.spaces.queue.title', 'Verification requests')}
-        count={requests.length}
-        note={t(
-          'admin.spaces.queue.note',
-          'Oldest first. Check that the evidence is theirs (the name, and the photo for a link, match the profile) and that it supports the path.',
-        )}
-      >
-        {late && (
-          <div className="border-danger bg-danger-soft text-danger-fg border-l-2 py-2 pl-3 text-small font-medium">
-            {VERIFICATION_ANSWER_DAYS === 1
-              ? t(
-                  'admin.spaces.queue.late_one_day',
-                  'The oldest request has waited {days} days. Members were promised an answer within a day. If this keeps happening, appoint a second moderator.',
-                  {days: Math.floor(queue?.oldestAgeDays ?? 0)},
-                )
-              : t(
-                  'admin.spaces.queue.late',
-                  'The oldest request has waited {days} days. Members were promised an answer within {limit} days. If this keeps happening, appoint a second moderator.',
-                  {days: Math.floor(queue?.oldestAgeDays ?? 0), limit: VERIFICATION_ANSWER_DAYS},
-                )}
-          </div>
-        )}
-        {requests.length === 0 ? (
-          <div className="text-fg-muted text-small">
-            {queue
-              ? t('admin.spaces.queue.empty', 'Nothing waiting.')
-              : t('admin.spaces.loading', 'Loading.')}
-          </div>
-        ) : (
-          <div className={adminList}>
-            {requests.map((r) => (
-              <RequestRow key={r.id} request={r} onDecided={refresh} />
-            ))}
-          </div>
-        )}
-      </AdminSection>
-
-      <div ref={formRef} className="scroll-mt-4">
-        <MemberForm draft={draft} setDraft={setDraft} onSaved={refreshMembers} />
-      </div>
+      {subject ? (
+        <>
+          <MemberSpaces
+            subject={subject}
+            rows={subjectData?.members}
+            requests={requests.filter((r) => r.userId === subject.id)}
+            onAdd={(space) => fillForm({...emptyDraft, space})}
+            onEdit={edit}
+            onRestore={restore}
+            onChanged={refresh}
+          />
+          {formSection}
+          {queueSection}
+        </>
+      ) : (
+        <>
+          {queueSection}
+          {formSection}
+        </>
+      )}
 
       {SPACE_LIST.map((space) => {
         const rows = members.filter((m) => m.space === space.slug)
@@ -229,7 +294,8 @@ export default function AdminSpaces() {
                     key={`${m.userId}-${m.space}`}
                     member={m}
                     onEdit={() => edit(m)}
-                    onChanged={refreshMembers}
+                    onRestore={() => restore(m)}
+                    onChanged={refreshRows}
                   />
                 ))}
               </div>
@@ -279,8 +345,13 @@ function Fact(props: {label: string; children: React.ReactNode}) {
 }
 
 /** One request: who, which path, what they sent, and the two decisions. */
-function RequestRow(props: {request: SpaceVerificationRequestAdmin; onDecided: () => void}) {
-  const {request: r, onDecided} = props
+function RequestRow(props: {
+  request: SpaceVerificationRequestAdmin
+  /** The row's first line in place of the member's name, where the rows are one member's. */
+  title?: React.ReactNode
+  onDecided: () => void
+}) {
+  const {request: r, title, onDecided} = props
   const t = useT()
   const pathNames = usePathNames()
   const [declining, setDeclining] = useState(false)
@@ -313,7 +384,7 @@ function RequestRow(props: {request: SpaceVerificationRequestAdmin; onDecided: (
   return (
     <div className={adminRow}>
       <Row className="flex-wrap items-center justify-between gap-4">
-        <MemberName name={r.name} username={r.username} avatarUrl={r.avatarUrl} />
+        {title ?? <MemberName name={r.name} username={r.username} avatarUrl={r.avatarUrl} />}
         <span className="text-fg-muted text-small">
           {t('admin.spaces.queue.sent', 'Sent {date}, {days} days ago', {
             date: new Date(r.createdTime).toLocaleDateString(),
@@ -432,9 +503,11 @@ function RequestRow(props: {request: SpaceVerificationRequestAdmin; onDecided: (
 function MemberForm(props: {
   draft: MemberDraft
   setDraft: (draft: MemberDraft) => void
+  /** Empties the form. The page decides what empty is: it may keep a member picked. */
+  onReset: () => void
   onSaved: () => void
 }) {
-  const {draft, setDraft, onSaved} = props
+  const {draft, setDraft, onReset, onSaved} = props
   const t = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -444,6 +517,8 @@ function MemberForm(props: {
     setDraft({...draft, ...patch})
   }
 
+  // Filled from a row, active or removed: the form then states the verification, ticks or none.
+  const fromRow = draft.editing || draft.restoring
   const needsPath = space.hasPaths && draft.paths.length === 0 && draft.verifiedPaths.length === 0
 
   const submit = async () => {
@@ -457,23 +532,23 @@ function MemberForm(props: {
         action: 'add',
         paths: space.hasPaths ? draft.paths : undefined,
         // Left out for a plain addition, so it does not touch a verification the member may hold.
-        // Sent when editing, where an empty list is how a verification is removed.
+        // Sent when editing or putting back, where an empty list is how a verification is removed.
         verifiedPaths:
-          space.verifiable && (draft.editing || draft.verifiedPaths.length > 0)
+          space.verifiable && (fromRow || draft.verifiedPaths.length > 0)
             ? draft.verifiedPaths
             : undefined,
         note: draft.note.trim() || undefined,
         notify: draft.notify,
       })
+      const named = {name: draft.member.name, space: t(`spaces.${space.slug}.name`, space.name)}
       toast.success(
         draft.editing
           ? t('admin.spaces.form.saved', 'Saved')
-          : t('admin.spaces.form.added', 'Added {name} to the {space}', {
-              name: draft.member.name,
-              space: t(`spaces.${space.slug}.name`, space.name),
-            }),
+          : draft.restoring
+            ? t('admin.spaces.form.restored', 'Put {name} back in the {space}', named)
+            : t('admin.spaces.form.added', 'Added {name} to the {space}', named),
       )
-      setDraft(EMPTY_DRAFT)
+      onReset()
       onSaved()
     } catch (e) {
       // The API's own sentence: it is the one that says why the Vegan rule refused.
@@ -488,17 +563,26 @@ function MemberForm(props: {
       title={
         draft.editing
           ? t('admin.spaces.form.title_edit', 'Edit paths and verification')
-          : t('admin.spaces.form.title', 'Add a member')
+          : draft.restoring
+            ? t('admin.spaces.form.title_restore', 'Put a removed member back')
+            : t('admin.spaces.form.title', 'Add a member')
       }
-      note={t(
-        'admin.spaces.form.note',
-        'The member gets a notice and one email, and can leave in one tap. A member already in the space is not told again.',
-      )}
+      note={
+        draft.restoring
+          ? t(
+              'admin.spaces.form.note_restore',
+              'This lifts the block on joining again. The member is told as for an addition, and can leave in one tap.',
+            )
+          : t(
+              'admin.spaces.form.note',
+              'The member gets a notice and one email, and can leave in one tap. A member already in the space is not told again.',
+            )
+      }
     >
       <Col className="max-w-2xl gap-5">
         <MemberPicker
           picked={draft.member}
-          setPicked={(member) => set({member, editing: false})}
+          setPicked={(member) => set({member, editing: false, restoring: false})}
           label={t('admin.spaces.form.member', 'Member')}
         />
 
@@ -508,7 +592,8 @@ function MemberForm(props: {
             currentChoice={draft.space}
             choicesMap={SPACE_CHOICES}
             setChoice={(value) =>
-              value && set({space: value, paths: [], verifiedPaths: [], editing: false})
+              value &&
+              set({space: value, paths: [], verifiedPaths: [], editing: false, restoring: false})
             }
             allowDeselect={false}
           />
@@ -547,7 +632,7 @@ function MemberForm(props: {
                 {t('admin.spaces.form.verified_paths', 'Verified paths (optional)')}
               </span>
               <span className={fieldHelp}>
-                {draft.editing
+                {fromRow
                   ? t(
                       'admin.spaces.form.verified_help_edit',
                       'Gives the Verified badge. Untick them all to remove the verification.',
@@ -564,7 +649,7 @@ function MemberForm(props: {
                 translationPrefix="spaces.path"
               />
             </Col>
-            {(draft.verifiedPaths.length > 0 || draft.editing) && (
+            {(draft.verifiedPaths.length > 0 || fromRow) && (
               <AdminField
                 label={t('admin.spaces.form.note_label', 'Private note (optional)')}
                 help={t(
@@ -606,10 +691,12 @@ function MemberForm(props: {
           >
             {draft.editing
               ? t('admin.spaces.form.save', 'Save')
-              : t('admin.spaces.form.submit', 'Add to the space')}
+              : draft.restoring
+                ? t('admin.spaces.form.submit_restore', 'Put back in the space')
+                : t('admin.spaces.form.submit', 'Add to the space')}
           </Button>
-          {draft.editing && (
-            <Button color="ghost" size="sm" disabled={busy} onClick={() => setDraft(EMPTY_DRAFT)}>
+          {fromRow && (
+            <Button color="ghost" size="sm" disabled={busy} onClick={onReset}>
               {t('common.cancel', 'Cancel')}
             </Button>
           )}
@@ -624,12 +711,104 @@ function MemberForm(props: {
   )
 }
 
-/** One membership: how it came about, what it shows, and the three things a moderator can do to it. */
-function MemberRow(props: {member: SpaceMemberAdmin; onEdit: () => void; onChanged: () => void}) {
-  const {member: m, onEdit, onChanged} = props
+/**
+ * One member across the spaces, for a page opened from their profile: a row per space, in it or
+ * not, with what a moderator can do there, then any verification request of theirs still waiting.
+ */
+function MemberSpaces(props: {
+  subject: PickedMember
+  /** Their rows, removed ones included. Undefined while loading. */
+  rows: SpaceMemberAdmin[] | undefined
+  requests: SpaceVerificationRequestAdmin[]
+  onAdd: (space: SpaceSlug) => void
+  onEdit: (m: SpaceMemberAdmin) => void
+  onRestore: (m: SpaceMemberAdmin) => void
+  onChanged: () => void
+}) {
+  const {subject, rows, requests, onAdd, onEdit, onRestore, onChanged} = props
+  const t = useT()
+  return (
+    <AdminSection
+      title={t('admin.spaces.subject.title', 'Spaces of {name}', {name: subject.name})}
+      note={
+        <a className={linkClass} href={`/${subject.username}`} target="_blank" rel="noreferrer">
+          @{subject.username}
+        </a>
+      }
+    >
+      {!rows ? (
+        <div className="text-fg-muted text-small">{t('admin.spaces.loading', 'Loading.')}</div>
+      ) : (
+        <div className={adminList}>
+          {SPACE_LIST.map((space) => {
+            const name = t(`spaces.${space.slug}.name`, space.name)
+            const row = rows.find((m) => m.space === space.slug)
+            if (row) {
+              return (
+                <MemberRow
+                  key={space.slug}
+                  title={<span className="text-fg font-medium">{name}</span>}
+                  member={row}
+                  onEdit={() => onEdit(row)}
+                  onRestore={() => onRestore(row)}
+                  onChanged={onChanged}
+                />
+              )
+            }
+            return (
+              <div key={space.slug} className={adminRow}>
+                <Row className="flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                  <Col className="min-w-0 flex-1 basis-64 gap-1">
+                    <span className="text-fg font-medium">{name}</span>
+                    <div className="text-fg-muted text-small">
+                      {t('admin.spaces.subject.not_in', 'Not in this space.')}
+                    </div>
+                  </Col>
+                  <Button color="secondary" size="xs" onClick={() => onAdd(space.slug)}>
+                    {t('admin.spaces.form.submit', 'Add to the space')}
+                  </Button>
+                </Row>
+              </div>
+            )
+          })}
+          {requests.map((r) => (
+            <RequestRow
+              key={r.id}
+              title={
+                <span className="text-fg font-medium">
+                  {t('admin.spaces.subject.request', 'Verification request, {space}', {
+                    space: t(`spaces.${r.space}.name`, SPACES[r.space].name),
+                  })}
+                </span>
+              }
+              request={r}
+              onDecided={onChanged}
+            />
+          ))}
+        </div>
+      )}
+    </AdminSection>
+  )
+}
+
+/**
+ * One membership: how it came about, what it shows, and what a moderator can do to it. A removed one
+ * can be put back or deleted.
+ */
+function MemberRow(props: {
+  member: SpaceMemberAdmin
+  /** The row's first line in place of the member's name: the space, where the rows are one member's. */
+  title?: React.ReactNode
+  onEdit: () => void
+  onRestore: () => void
+  onChanged: () => void
+}) {
+  const {member: m, title, onEdit, onRestore, onChanged} = props
   const t = useT()
   const pathNames = usePathNames()
   const [confirming, setConfirming] = useState<'remove' | 'delete' | null>(null)
+  // Whether a removal sends its notice. Ticked each time the dialog opens: silence is the exception.
+  const [notifyRemoval, setNotifyRemoval] = useState(true)
   const spaceName = t(`spaces.${m.space}.name`, SPACES[m.space].name)
   const removed = !!m.removedUntil
 
@@ -642,7 +821,13 @@ function MemberRow(props: {member: SpaceMemberAdmin; onEdit: () => void; onChang
 
   const act = async (action: 'remove' | 'delete') => {
     try {
-      await api('set-space-member-admin', {userId: m.userId, space: m.space, action})
+      await api('set-space-member-admin', {
+        userId: m.userId,
+        space: m.space,
+        action,
+        // Only a removal has a notice; a deletion never tells the member.
+        notify: action === 'remove' ? notifyRemoval : undefined,
+      })
       onChanged()
     } catch (e) {
       toast.error(errorText(e, t('admin.spaces.error', 'That did not work')))
@@ -672,8 +857,8 @@ function MemberRow(props: {member: SpaceMemberAdmin; onEdit: () => void; onChang
   return (
     <div className={adminRow}>
       <Row className="flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <Col className="min-w-0 flex-1 gap-1">
-          <MemberName name={m.name} username={m.username} avatarUrl={m.avatarUrl} />
+        <Col className="min-w-0 flex-1 basis-64 gap-1">
+          {title ?? <MemberName name={m.name} username={m.username} avatarUrl={m.avatarUrl} />}
           <div className="text-fg-muted text-small">{facts.join('. ')}.</div>
           {m.verificationNote && (
             <div className="text-fg-muted text-small">
@@ -695,10 +880,22 @@ function MemberRow(props: {member: SpaceMemberAdmin; onEdit: () => void; onChang
             </Button>
           )}
           {!removed && (
-            <Button color="secondary" size="xs" onClick={() => setConfirming('remove')}>
+            <Button
+              color="secondary"
+              size="xs"
+              onClick={() => {
+                setNotifyRemoval(true)
+                setConfirming('remove')
+              }}
+            >
               {t('admin.spaces.members.remove', 'Remove ({months} months)', {
                 months: SPACE_REJOIN_BLOCK_MONTHS,
               })}
+            </Button>
+          )}
+          {removed && (
+            <Button color="secondary" size="xs" onClick={onRestore}>
+              {t('admin.spaces.members.restore', 'Put back')}
             </Button>
           )}
           <Button color="danger-outline" size="xs" onClick={() => setConfirming('delete')}>
@@ -717,11 +914,27 @@ function MemberRow(props: {member: SpaceMemberAdmin; onEdit: () => void; onChang
         confirmLabel={t('admin.spaces.members.remove_confirm', 'Remove')}
         onConfirm={() => act('remove')}
       >
-        {t(
-          'admin.spaces.members.remove_body',
-          'They leave the space, cannot join again for {months} months, and are told why. Their profile is untouched.',
-          {months: SPACE_REJOIN_BLOCK_MONTHS},
-        )}
+        <Col className="gap-3">
+          <div>
+            {notifyRemoval
+              ? t(
+                  'admin.spaces.members.remove_body',
+                  'They leave the space, cannot join again for {months} months, and are told why. Their profile is untouched.',
+                  {months: SPACE_REJOIN_BLOCK_MONTHS},
+                )
+              : t(
+                  'admin.spaces.members.remove_body_silent',
+                  'They leave the space and cannot join again for {months} months. They are not told. Their profile is untouched.',
+                  {months: SPACE_REJOIN_BLOCK_MONTHS},
+                )}
+          </div>
+          <Checkbox
+            className="px-0"
+            label={t('admin.spaces.members.remove_notify', 'Send the notice')}
+            checked={notifyRemoval}
+            toggle={setNotifyRemoval}
+          />
+        </Col>
       </ConfirmModal>
       <ConfirmModal
         open={confirming === 'delete'}

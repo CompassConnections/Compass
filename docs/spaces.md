@@ -689,6 +689,21 @@ profile, lets a moderator add any member to any space:
 - **Adding is not verifying.** It gives membership and no badge. Verification stays the separate action of
   §5.2, offered on the same page as a second tick for the Impact space.
 - The page also removes a member from a space, and shows the source and date of each membership.
+- **Opened from a profile** (`/admin/spaces?user=<username>`, the "Spaces (admin)" link), the page starts
+  with that member: one row per space, in it or not, with everything a moderator can do there. Not in the
+  space: add. In it: edit paths and verification (Impact), remove for three months, delete the
+  membership. Removed: put back (an addition that lifts the block; the form opens with the paths and
+  verification the row still holds, and the member is told as for any addition), or delete the
+  membership, which lifts the block without putting them back. A verification request of theirs still
+  waiting is shown there too. The form stays on that member after a save.
+- **Removing tells the member unless the moderator says otherwise.** The dialog that confirms a removal
+  has a tick, "Send the notice", on every time it opens. Unticked, the member leaves the space and is
+  blocked for three months as usual, and no notice is written; the dialog's sentence says "They are not
+  told" instead of "and are told why".
+- **Not possible from the page, or at all:** a reason of the moderator's own in the removal notice, a
+  block of another length than three months, changing a member's "who can find me" or pausing them on
+  removal (a member taken out of their last space is always shown to everyone again), and reading who
+  removed someone and when, which is not recorded.
 - Every addition sends the notice and email above, and never changes "who can find me".
 
 **Uncertain ones: asked.**

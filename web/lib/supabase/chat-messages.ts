@@ -5,6 +5,7 @@ import {HOUR_MS, MINUTE_MS} from 'common/util/time'
 import {forEach, last, minBy, orderBy, uniq, uniqBy} from 'lodash'
 import {Dispatch, SetStateAction, useEffect, useMemo, useRef, useState} from 'react'
 import {useEvent} from 'web/hooks/use-event'
+import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
 
 // export const getMessagesKey = (messages: ChatMessage[] | undefined) => {
 //   return messages
@@ -96,6 +97,13 @@ export const usePaginatedScrollingMessages = (
   const lastScrollTop = useRef(0)
   // The oldest message shown at the last render, to tell when older ones were added above it.
   const prevOldestId = useRef<number | undefined>(undefined)
+  // How far the top of the view is from the end of the list, noted at every scroll. What lies under
+  // the reader does not change when older messages are added above them, so this is what keeps
+  // their place.
+  const lastFromBottom = useRef<number | undefined>(undefined)
+  // Whether this render added older messages, and whether the reader's place was kept through it:
+  // found before paint (the layout effect below) for the effect that runs after it.
+  const olderLoaded = useRef<'held' | 'not-held' | false>(false)
   // A scroll-to-bottom we asked for that hasn't landed yet. Smooth scrolling takes a few hundred ms,
   // and `scrollTop` reads from the middle of that animation look exactly like "the user scrolled up".
   // That's the case when a channel is restored from localStorage: the cached messages trigger a smooth
@@ -136,6 +144,7 @@ export const usePaginatedScrollingMessages = (
       // the top, and that passes through the same stretch without anyone asking for history.
       const movedUp = el.scrollTop < lastScrollTop.current
       lastScrollTop.current = el.scrollTop
+      lastFromBottom.current = el.scrollHeight - el.scrollTop
       if (movedUp) loadOlderIfNearTop()
       if (!pendingScrollToBottom.current) return
       if (el.scrollHeight - el.clientHeight - el.scrollTop <= BOTTOM_TOLERANCE_PX) {
@@ -161,6 +170,37 @@ export const usePaginatedScrollingMessages = (
     }
   }, [])
 
+  // Older messages arrived: keep the reader on the message they were on. Before paint, so the list
+  // is never shown at the wrong place, and from the distance to the end of the list, which holds
+  // whether or not the browser has already moved the scroll itself (scroll anchoring does in Chrome
+  // and Firefox, not in Safari). It used to go to the top of what was loaded before, up to
+  // `LOAD_OLDER_WITHIN_PX` away from where the reader was.
+  useSafeLayoutEffect(() => {
+    // Older messages were added above the ones shown: the oldest is now an earlier one, and the
+    // one that was oldest is still there (it is not another conversation, nor a list cut back to its
+    // newest page). Told from the messages themselves, however many came.
+    const oldestId = last(messages)?.id
+    const wasOldestId = prevOldestId.current
+    prevOldestId.current = oldestId
+    const loadedOlder =
+      wasOldestId !== undefined &&
+      oldestId !== undefined &&
+      oldestId < wasOldestId &&
+      messages.some((m) => m.id === wasOldestId)
+
+    const el = outerDiv.current
+    if (!loadedOlder) {
+      olderLoaded.current = false
+    } else if (!el || lastFromBottom.current === undefined) {
+      olderLoaded.current = 'not-held'
+    } else {
+      debug('Loaded more messages, holding position')
+      pendingScrollToBottom.current = false
+      el.scrollTo({top: el.scrollHeight - lastFromBottom.current, left: 0, behavior: 'instant'})
+      olderLoaded.current = 'held'
+    }
+  }, [messages])
+
   useEffect(() => {
     const outerDivHeight = outerDiv?.current?.clientHeight ?? 0
     const innerDivHeight = innerDiv?.current?.clientHeight ?? 0
@@ -181,19 +221,10 @@ export const usePaginatedScrollingMessages = (
       })
     }
 
-    // Older messages were added above the ones shown: the oldest is now an earlier one, and the
-    // one that was oldest is still there (it is not another conversation, nor a list cut back to its
-    // newest page). Told from the messages themselves, however many came.
-    const oldestId = last(messages)?.id
-    const wasOldestId = prevOldestId.current
-    prevOldestId.current = oldestId
-    const loadedOlder =
-      wasOldestId !== undefined &&
-      oldestId !== undefined &&
-      oldestId < wasOldestId &&
-      messages.some((m) => m.id === wasOldestId)
-
-    if (loadedOlder && prevInnerDivHeight) {
+    if (olderLoaded.current === 'held') {
+      // The reader's place was kept before paint, above: nothing to follow.
+    } else if (olderLoaded.current === 'not-held' && prevInnerDivHeight) {
+      // No scroll position was ever noted (the list had not moved yet).
       debug('Loaded more messages, holding position')
       // Loaded more messages, scroll to old top position
       const height = innerDivHeight! - prevInnerDivHeight!

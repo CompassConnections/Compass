@@ -3,7 +3,7 @@ import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {millisToTs, tsToMillis} from 'common/supabase/utils'
 import {orderBy, uniq, uniqBy} from 'lodash'
 import {usePathname} from 'next/navigation'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useApiSubscription} from 'web/hooks/use-api-subscription'
 import {useIsPageVisible} from 'web/hooks/use-page-visible'
@@ -25,19 +25,21 @@ export function usePrivateMessages(channelId: number, limit: number, userId: str
   const key = `private-messages-${channelId}-${limit}-v1`
   const [messages, setMessages] = usePersistentLocalState<ChatMessage[] | undefined>(undefined, key)
 
-  // Whether the newest page has been fetched since this conversation was opened. The first fetch
-  // replaces what the device had kept, older pages included, so the stored copy goes back to one
-  // page at every opening and cannot hold on to messages deleted since. Later ones keep the older
-  // pages loaded by scrolling up (`mergeRefreshedMessages`).
-  const fetchedOnce = useRef(false)
-
   /**
    * Fetches the newest page, the messages after `id`, or the page before `beforeId`, and merges it
    * into the list. Resolves with how many messages came, which for `beforeId` says whether anything
    * older is left.
+   *
+   * A refresh of the newest page keeps the older pages loaded by scrolling up
+   * (`mergeRefreshedMessages`). With `opening`, the fetch made when the conversation is opened, it
+   * replaces what the device had kept instead, so the stored copy cannot hold on to messages
+   * deleted since. Decided by the request and not by which answer comes first: two answers can be
+   * applied before a render, and the second then starts from the same stored copy as the first
+   * (`useStateCheckEquality`).
    */
-  const fetchMessages = useCallback(
-    async (id?: number, beforeId?: number) => {
+  const load = useCallback(
+    async (props: {id?: number; beforeId?: number; opening?: boolean}) => {
+      const {id, beforeId, opening} = props
       const data = {channelId, limit, id, beforeId}
       const newMessages = await api('get-channel-messages', data)
       if (beforeId) {
@@ -57,20 +59,27 @@ export function usePrivateMessages(channelId: number, limit: number, userId: str
           ),
         )
       } else {
-        const keepOlderPages = fetchedOnce.current
-        fetchedOnce.current = true
         setMessages((prevMessages) =>
-          mergeRefreshedMessages(keepOlderPages ? prevMessages : undefined, newMessages, limit),
+          mergeRefreshedMessages(opening ? undefined : prevMessages, newMessages, limit),
         )
       }
       return newMessages.length
     },
     [channelId, limit],
   )
+  const fetchMessages = useCallback(
+    (id?: number, beforeId?: number) => load({id, beforeId}),
+    [load],
+  )
 
   useEffect(() => {
-    fetchedOnce.current = false
-    fetchMessages()
+    // The stored copy goes back to its newest page at every opening: older pages loaded last time
+    // are not shown again, and a refresh that lands beside the opening fetch has no more than a
+    // page to carry over.
+    setMessages((prevMessages) =>
+      prevMessages && prevMessages.length > limit ? prevMessages.slice(0, limit) : prevMessages,
+    )
+    load({opening: true})
   }, [channelId, limit])
 
   useApiSubscription({

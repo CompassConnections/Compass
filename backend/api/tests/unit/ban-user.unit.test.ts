@@ -77,6 +77,10 @@ describe('banUser', () => {
         isBannedFromPosting: false,
         banReason: null,
       })
+      // What tripped the automatic hold is forgotten with it, or the next hold's notice would name it.
+      expect(supabaseUsers.updatePrivateUser).toBeCalledWith(mockPg, mockUser.userId, {
+        holdCause: null,
+      })
     })
   })
   describe('the banned-networks list', () => {

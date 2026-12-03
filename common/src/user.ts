@@ -1,4 +1,4 @@
-import {BanReason} from 'common/moderation/ban'
+import {BanReason, HoldCause} from 'common/moderation/ban'
 
 import {notification_preferences} from './user-notification-preferences'
 
@@ -26,6 +26,8 @@ export type PrivateUser = {
   blockedUserIds: string[]
   blockedByUserIds: string[]
   locale?: string
+  // What tripped the automatic hold they are under, if any — see HOLD_CAUSES in common/moderation/ban.ts.
+  holdCause?: HoldCause | null
 }
 
 export type UserActivity = {

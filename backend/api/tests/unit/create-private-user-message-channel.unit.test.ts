@@ -31,7 +31,7 @@ import {sqlMatch} from 'common/test-utils'
 import * as utilArrayModules from 'common/util/array'
 import * as admin from 'firebase-admin'
 import * as supabaseInit from 'shared/supabase/init'
-import {updateUser} from 'shared/supabase/users'
+import {updatePrivateUser, updateUser} from 'shared/supabase/users'
 import * as sharedUtils from 'shared/utils'
 
 jest.mock('shared/supabase/init')
@@ -308,10 +308,17 @@ describe('createPrivateUserMessageChannel', () => {
       )
 
       expect(error.message).toContain(`past ${BURST_WINDOW_MINUTES} minutes`)
-      expect(error.details).toMatchObject({context: AUTO_BAN_UNDER_REVIEW_CODE})
+      expect(error.details).toMatchObject({
+        context: AUTO_BAN_UNDER_REVIEW_CODE,
+        holdCause: 'conversation_limit',
+      })
       expect(updateUser).toHaveBeenCalledWith(mockAuth.uid, {
         isBannedFromPosting: true,
         banReason: 'auto_rate_limit',
+      })
+      // Recorded so the notice names the limit, and nothing else, on later visits.
+      expect(updatePrivateUser).toHaveBeenCalledWith(expect.anything(), mockAuth.uid, {
+        holdCause: 'conversation_limit',
       })
       expect(sendDiscordMessage).toHaveBeenCalledWith(
         expect.stringContaining(

@@ -4,6 +4,8 @@ import {
   AUTO_BAN_UNDER_REVIEW_CODE,
   BanReason,
   BURST_WINDOW_MINUTES,
+  HoldCause,
+  isHoldCause,
   isPermanentBan,
   MAX_NEW_CHANNELS_PER_BURST,
   MAX_NEW_CHANNELS_PER_DAY,
@@ -12,18 +14,32 @@ import {ShieldCheck, ShieldX} from 'lucide-react'
 import Link from 'next/link'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {usePrivateUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 /**
- * True when an API error is an automatic hold — the new-conversation limits (burst or daily) or a
- * copy-pasted opener — which the backend tags with AUTO_BAN_UNDER_REVIEW_CODE. Anything else
+ * True when an API error is an automatic hold — the new-conversation limits (burst or daily), a
+ * copy-pasted opener or one the model review held — which the backend tags with
+ * AUTO_BAN_UNDER_REVIEW_CODE. Anything else
  * (deliberate admin ban, unrelated 403) is not.
  */
 export function isAutoBanUnderReviewError(e: unknown) {
   const details = (e as APIError)?.details
   const list = Array.isArray(details) ? details : details ? [details] : []
   return list.some((d) => d?.context === AUTO_BAN_UNDER_REVIEW_CODE)
+}
+
+/**
+ * What tripped the hold, when the refusal that placed it says so (`holdCause` beside
+ * AUTO_BAN_UNDER_REVIEW_CODE). Undefined for a refusal of a later attempt, which only knows the
+ * account is on hold; the notice then reads the stored cause.
+ */
+export function holdCauseOfError(e: unknown): HoldCause | undefined {
+  const details = (e as APIError)?.details
+  const list = Array.isArray(details) ? details : details ? [details] : []
+  const cause = list.find((d) => d?.context === AUTO_BAN_UNDER_REVIEW_CODE)?.holdCause
+  return isHoldCause(cause) ? cause : undefined
 }
 
 /**
@@ -34,6 +50,9 @@ export function isAutoBanUnderReviewError(e: unknown) {
  * - A provisional hold (`auto_rate_limit`, `under_review`, or an unknown/legacy null). Nobody has
  *   judged them yet, so we explain what happened, promise a human review with a timeframe, and
  *   reassure them that nothing is lost — most people who trip the automatic limit are genuine.
+ *   An automatic hold names the one thing that tripped it (`cause`, see HOLD_CAUSES): listing every
+ *   rule that might have tells a member who wrote mostly about someone's looks that they started too
+ *   many conversations. Only a scam-pattern hold stays vague, on purpose.
  * - A confirmed scam / spam / harassment ban (`confirmed_abuse`). That decision is final, so the
  *   copy is short and flat: no duration, no promise of a review that isn't coming, and no hint at
  *   what gave them away — naming the signal just teaches the next account to avoid it. The one line
@@ -42,12 +61,54 @@ export function isAutoBanUnderReviewError(e: unknown) {
  */
 export function AccountOnHoldNotice(props: {
   reason?: BanReason | null
+  /**
+   * What tripped an automatic hold, when the caller has it from the refusal itself
+   * (`holdCauseOfError`). Otherwise the one stored on the member's private user is used.
+   */
+  cause?: HoldCause | null
   className?: string
   compact?: boolean
 }) {
   const {reason, className, compact} = props
   const t = useT()
+  const privateUser = usePrivateUser()
+  const cause = props.cause ?? privateUser?.holdCause
   const permanent = isPermanentBan(reason)
+  const limits = {
+    burstLimit: MAX_NEW_CHANNELS_PER_BURST,
+    burstMinutes: BURST_WINDOW_MINUTES,
+    dayLimit: MAX_NEW_CHANNELS_PER_DAY,
+  }
+
+  // One paragraph per cause, each saying what happened and then why that pauses an account. The
+  // last one covers a hold placed before causes were recorded, and the moment before the private
+  // user has loaded.
+  const whyAutomatic =
+    cause === 'conversation_limit'
+      ? t(
+          'account_on_hold.why_conversation_limit',
+          "You started more than {burstLimit} new conversations within {burstMinutes} minutes or {dayLimit} within 24 hours. We pause accounts automatically when that happens: it's how we keep spam, scams and bulk messaging off Compass before anyone gets hurt.",
+          limits,
+        )
+      : cause === 'duplicate_opener'
+        ? t(
+            'account_on_hold.why_duplicate_opener',
+            "Your first message was nearly identical to one you had already sent someone else. A first message on Compass is written for the person it goes to, so we pause accounts automatically when one is reused: it's how we keep bulk messaging off Compass.",
+          )
+        : cause === 'opener_looks'
+          ? t(
+              'account_on_hold.why_opener_looks',
+              "Your first message said more about the other person's looks than about what they wrote. A first message on Compass is about something the person wrote, such as a value, an interest or a prompt answer, and one mostly about appearance pauses the account automatically: it is what members report most.",
+            )
+          : cause === 'opener_review'
+            ? t(
+                'account_on_hold.why_opener_review',
+                'Your first message was flagged by our automatic checks. We pause accounts automatically when that happens, so a person can look before anyone gets hurt.',
+              )
+            : t(
+                'account_on_hold.why_automatic',
+                "Our automatic checks paused your account, either for starting many new conversations in a short time or for a first message they flagged. It's how we keep spam, scams and bulk messaging off Compass before anyone gets hurt.",
+              )
 
   const title = permanent
     ? t('account_banned.title', 'This account has been closed')
@@ -58,15 +119,7 @@ export function AccountOnHoldNotice(props: {
   const why = permanent
     ? t('account_banned.why', 'This account has been permanently closed for violating our terms.')
     : reason === 'auto_rate_limit'
-      ? t(
-          'account_on_hold.why_rate_limit.v2',
-          "You started more than {burstLimit} new conversations within {burstMinutes} minutes or {dayLimit} within 24 hours, or sent a first message nearly identical to one you had already sent someone else. We pause accounts automatically for either: it's how we keep spam, scams and bulk messaging off Compass before anyone gets hurt.",
-          {
-            burstLimit: MAX_NEW_CHANNELS_PER_BURST,
-            burstMinutes: BURST_WINDOW_MINUTES,
-            dayLimit: MAX_NEW_CHANNELS_PER_DAY,
-          },
-        )
+      ? whyAutomatic
       : t(
           'account_on_hold.why',
           "We pause accounts automatically when activity looks like spam, scams or harassment, so we can check before anyone gets hurt. You won't be able to message others.",

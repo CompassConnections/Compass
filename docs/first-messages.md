@@ -78,7 +78,7 @@ tell a verbatim paste from a borderline case.
 
 After the deterministic checks, `reviewOpener()` sends the opener, the sender's profile (with
 account age) and the recipient's profile to the model in `shared/llm/gemini.ts` and asks for a
-JSON verdict: an engagement score, a looks-based flag, a scam score, a boundary flag, a
+JSON verdict: an engagement score, a mostly-about-looks flag, a scam score, a boundary flag, a
 contradicts-own-profile flag, and one sentence addressed to the sender. The message is fenced and
 the prompt says not to follow instructions inside it.
 
@@ -105,9 +105,18 @@ also links to the rules the message was checked against, the "Writing to someone
 
 `decideOpener()` maps the verdict to one of four actions, and the thresholds live beside it:
 
-- **hold** on a scam score at or above `SCAM_HOLD_THRESHOLD`, or a looks-based opener. Same
-  `auto_rate_limit` hold and #reports post as the other automatic holds; the sender is told their
-  message was flagged, not what gave it away.
+- **hold** on a scam score at or above `SCAM_HOLD_THRESHOLD`, or an opener mostly about looks. Same
+  `auto_rate_limit` hold and #reports post as the other automatic holds. A scam pattern is not named
+  to the sender ("flagged by our automatic checks"); looks are, see "What a held member is told"
+  below.
+
+  "Mostly about looks" is a comparison the prompt spells out for `looksBased`: the message says more
+  about the recipient's appearance or photos than about what they wrote. One compliment inside a
+  message that engages with the profile is not a hold; that message is scored on engagement like any
+  other, so it is delivered, or sent back if the rest is generic. A message about looks and nothing
+  else specific to the person is still a hold. The composer says the same above the editor
+  ("comments mostly on appearance").
+
 - **reject** when engagement is under `ENGAGEMENT_REJECT_THRESHOLD`: a 400 tagged
   `FIRST_MESSAGE_REJECTED_CODE` carrying the model's sentence, which the sender can act on.
 - **flag** on a moderate scam score, a boundary the recipient stated, or a claim that contradicts
@@ -127,6 +136,35 @@ who skip the review; no verdict; `shadow`; a `flag`) stores false. Only a stored
 receiver read "This message passed our first-message checks" beside it
 ([`closed-conversations.md`](closed-conversations.md), "The kind decline"). The verdict itself is still
 only logged.
+
+### What a held member is told
+
+Every automatic hold stores `ban_reason = 'auto_rate_limit'`, so the reason alone cannot say which
+rule was tripped, and a notice listing all of them tells a member who wrote mostly about someone's looks
+that they started too many conversations. `placeAutomaticHold()` (`shared/moderation/hold.ts`)
+therefore records a cause with the hold, one of `HOLD_CAUSES` in `common/src/moderation/ban.ts`:
+
+| Cause                | Placed by                                 | What the member reads                                         |
+| -------------------- | ----------------------------------------- | ------------------------------------------------------------- |
+| `conversation_limit` | the burst or daily new-conversation limit | the two limits, with their numbers                            |
+| `duplicate_opener`   | `findDuplicateOpener()`                   | the message was nearly identical to one sent to someone else  |
+| `opener_looks`       | the model review, `looksBased`            | the message said more about looks than about what they wrote  |
+| `opener_review`      | the model review, scam score              | the message was flagged by our automatic checks, nothing more |
+
+The cause reaches the member twice: as `holdCause` in the details of the refusal that placed the
+hold (`holdCauseOfError()`), and from `private_users.data.holdCause` on every later visit, which is
+where `AccountOnHoldNotice` reads it when its caller has none. It is on the private user because
+only the member should read it, and not a new `ban_reason` value because installed store apps lock
+a member out entirely on a reason they do not know. `ban-user` clears it whenever a moderator lifts
+or replaces the hold. A hold with no stored cause (placed before causes existed) gets a general
+paragraph that names both families, limits and flagged first messages.
+
+Looks are named and scams are not, for one reason each. The looks rule is public: the composer says
+above the editor that comments mostly on appearance put an account on hold, so naming it teaches nobody
+anything, and a genuine member can only write a better message next time if they know. A scam
+signal is exactly what the next account would avoid. The sender is given the fact only, in fixed
+translated words; the model's own sentence goes to #reports, since it may mention whatever else the
+model noticed.
 
 ### "Tell {name} a short "no" is a fine answer"
 

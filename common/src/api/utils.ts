@@ -27,6 +27,11 @@ export interface ErrorDetails {
   originalError?: string
   /** Suggested resolution or next steps */
   resolution?: string
+  /**
+   * What tripped an automatic account hold, beside `context: AUTO_BAN_UNDER_REVIEW_CODE`: one of
+   * HOLD_CAUSES in common/moderation/ban.ts.
+   */
+  holdCause?: string
 }
 
 /**

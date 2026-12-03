@@ -4,7 +4,7 @@ import {trackPublicEvent} from 'shared/analytics'
 import {throwErrorIfNotMod} from 'shared/helpers/auth'
 import {addBannedNetworksOf, removeBannedNetworksOf} from 'shared/moderation/banned-networks'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
-import {updateUser} from 'shared/supabase/users'
+import {updatePrivateUser, updateUser} from 'shared/supabase/users'
 import {log} from 'shared/utils'
 
 export const banUser: APIHandler<'ban-user'> = async (body, auth) => {
@@ -23,6 +23,13 @@ export const banUser: APIHandler<'ban-user'> = async (body, auth) => {
   // A confirmed abuser's signup IP and device are blocked for new signups; anything short of that
   // (unban, or downgraded back to a provisional hold) takes them off the list again.
   const pg = createSupabaseDirectClient()
+  // Whatever tripped an automatic hold no longer describes the account once a moderator has decided:
+  // lifted, or replaced by their own reason. Left in place, the next hold's notice could name it.
+  try {
+    await updatePrivateUser(pg, userId, {holdCause: null})
+  } catch (e) {
+    log.error('Could not clear the hold cause', {userId, error: String(e)})
+  }
   if (banReason === 'confirmed_abuse') await addBannedNetworksOf(pg, userId)
   else await removeBannedNetworksOf(pg, userId)
 }

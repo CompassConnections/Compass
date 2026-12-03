@@ -19,7 +19,7 @@ import {sqlMatch} from 'common/test-utils'
 import {User} from 'common/user'
 import {reviewOpener} from 'shared/moderation/opener-review'
 import {getDecryptedMessage} from 'shared/supabase/messages'
-import {updateUser} from 'shared/supabase/users'
+import {updatePrivateUser, updateUser} from 'shared/supabase/users'
 
 const doc = (text: string) => ({
   type: 'doc',
@@ -149,12 +149,16 @@ describe('assertAcceptableOpener', () => {
     ;(sendDiscordMessage as jest.Mock).mockResolvedValue(null)
 
     const error = await assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener)).catch((e) => e)
-    expect(error.details).toMatchObject({context: AUTO_BAN_UNDER_REVIEW_CODE})
+    expect(error.details).toMatchObject({
+      context: AUTO_BAN_UNDER_REVIEW_CODE,
+      holdCause: 'duplicate_opener',
+    })
     expect(error.message).toContain('nearly the same as one you already sent')
     expect(updateUser).toBeCalledWith('sender', {
       isBannedFromPosting: true,
       banReason: 'auto_rate_limit',
     })
+    expect(updatePrivateUser).toBeCalledWith(pg, 'sender', {holdCause: 'duplicate_opener'})
     expect(sendDiscordMessage).toBeCalledWith(
       expect.stringContaining('Auto-hold: copy-pasted opener'),
       'reports',
@@ -249,16 +253,62 @@ describe('assertAcceptableOpener', () => {
       const error = await assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener)).catch(
         (e) => e,
       )
-      expect(error.details).toMatchObject({context: AUTO_BAN_UNDER_REVIEW_CODE})
+      expect(error.details).toMatchObject({
+        context: AUTO_BAN_UNDER_REVIEW_CODE,
+        holdCause: 'opener_review',
+      })
       expect(error.message).not.toContain('Telegram')
+      expect(error.message).toContain('flagged by our automatic checks')
       expect(updateUser).toBeCalledWith('sender', {
         isBannedFromPosting: true,
         banReason: 'auto_rate_limit',
       })
+      expect(updatePrivateUser).toBeCalledWith(pg, 'sender', {holdCause: 'opener_review'})
       expect(sendDiscordMessage).toBeCalledWith(
         expect.stringContaining('Asks to move to Telegram'),
         'reports',
       )
+    })
+
+    // The rule is stated above the composer, so the sender is told which one they broke. Only the
+    // fact, though: the model's own sentence stays with the moderators.
+    it('holds the account on a message mostly about looks, and tells the sender that is why', async () => {
+      ;(reviewOpener as jest.Mock).mockResolvedValue({
+        ...verdict,
+        looksBased: true,
+        summary: 'Leads with her photos and says little about her profile.',
+      })
+      ;(sendDiscordMessage as jest.Mock).mockResolvedValue(null)
+      const error = await assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener)).catch(
+        (e) => e,
+      )
+      expect(error.details).toMatchObject({
+        context: AUTO_BAN_UNDER_REVIEW_CODE,
+        holdCause: 'opener_looks',
+      })
+      expect(error.message).toContain(
+        "more about the other person's looks than about what they wrote",
+      )
+      expect(error.message).not.toContain('photos')
+      expect(updatePrivateUser).toBeCalledWith(pg, 'sender', {holdCause: 'opener_looks'})
+      expect(sendDiscordMessage).toBeCalledWith(
+        expect.stringContaining('Leads with her photos'),
+        'reports',
+      )
+    })
+
+    it('still holds the account when the cause cannot be stored', async () => {
+      ;(reviewOpener as jest.Mock).mockResolvedValue({...verdict, looksBased: true})
+      ;(updatePrivateUser as jest.Mock).mockRejectedValueOnce(new Error('no row'))
+      ;(sendDiscordMessage as jest.Mock).mockResolvedValue(null)
+      const error = await assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener)).catch(
+        (e) => e,
+      )
+      expect(error.details).toMatchObject({context: AUTO_BAN_UNDER_REVIEW_CODE})
+      expect(updateUser).toBeCalledWith('sender', {
+        isBannedFromPosting: true,
+        banReason: 'auto_rate_limit',
+      })
     })
 
     it('delivers a flagged message and only tells the moderators', async () => {

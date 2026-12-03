@@ -9,6 +9,7 @@ import {
   AUTO_BAN_REVIEW_HOURS,
   AUTO_BAN_UNDER_REVIEW_CODE,
   BURST_WINDOW_MINUTES,
+  HoldCause,
   MAX_NEW_CHANNELS_PER_BURST,
   MAX_NEW_CHANNELS_PER_DAY,
 } from 'common/moderation/ban'
@@ -20,9 +21,9 @@ import {
 import {filterDefined} from 'common/util/array'
 import * as admin from 'firebase-admin'
 import {compact, uniq} from 'lodash'
+import {placeAutomaticHold} from 'shared/moderation/hold'
 import {getProfile} from 'shared/profiles/supabase'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
-import {updateUser} from 'shared/supabase/users'
 import {getPrivateUser, getUser} from 'shared/utils'
 
 export const createPrivateUserMessageChannel: APIHandler<
@@ -171,7 +172,7 @@ export const createPrivateUserMessageChannel: APIHandler<
         : null
 
   if (!creatorIsStaff && exceeded) {
-    await updateUser(creatorId, {isBannedFromPosting: true, banReason: 'auto_rate_limit'})
+    await placeAutomaticHold(pg, creatorId, 'conversation_limit')
     try {
       const message = `
       🔨 **Auto-ban: conversation spam** 🔨
@@ -190,6 +191,7 @@ export const createPrivateUserMessageChannel: APIHandler<
       `You've started too many new conversations in the past ${exceeded.window}, so your account is temporarily on hold. We do this automatically to protect our members from spam, scams and harassment. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine. Nothing you've written is lost.`,
       {
         context: AUTO_BAN_UNDER_REVIEW_CODE,
+        holdCause: 'conversation_limit' satisfies HoldCause,
         resolution: 'Contact us at /contact if you want to tell us about your account.',
       },
     )

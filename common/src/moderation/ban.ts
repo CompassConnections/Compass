@@ -38,6 +38,38 @@ export const BAN_REASONS = ['auto_rate_limit', 'under_review', 'confirmed_abuse'
 
 export type BanReason = (typeof BAN_REASONS)[number]
 
+/**
+ * What tripped an automatic hold (`ban_reason = 'auto_rate_limit'`), so the member is told what
+ * actually happened instead of a list of everything that might have:
+ *
+ * - `conversation_limit`: too many new conversations (burst or daily).
+ * - `duplicate_opener`: a first message copied from one sent to someone else.
+ * - `opener_looks`: the model review read the first message as saying more about the recipient's
+ *   looks than about what they wrote (one compliment in a message about the profile is not this).
+ *   Named to the member because the rule is public (the composer says it above the editor), so
+ *   naming it teaches nobody anything, and a genuine member can only do better next time if they
+ *   know.
+ * - `opener_review`: the model review saw a scam pattern. Deliberately not named any further.
+ *
+ * Kept beside `ban_reason` and not as new values of it: installed store apps treat a reason they do
+ * not know as a full lockout (`canBrowseWhileBanned`). It lives in `private_users.data.holdCause`,
+ * which only the member reads, set by `placeAutomaticHold` (`backend/shared/src/moderation/hold.ts`)
+ * and cleared by `ban-user`. It also rides on the refusal that placed the hold, as `holdCause` in the
+ * error details next to `AUTO_BAN_UNDER_REVIEW_CODE`.
+ */
+export const HOLD_CAUSES = [
+  'conversation_limit',
+  'duplicate_opener',
+  'opener_looks',
+  'opener_review',
+] as const
+
+export type HoldCause = (typeof HOLD_CAUSES)[number]
+
+export function isHoldCause(value: unknown): value is HoldCause {
+  return HOLD_CAUSES.includes(value as HoldCause)
+}
+
 /** Bans that are final: the decision is made and we don't invite the user to wait for a review. */
 export function isPermanentBan(reason: BanReason | null | undefined) {
   return reason === 'confirmed_abuse'

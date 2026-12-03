@@ -1,6 +1,7 @@
 import {PlusIcon} from '@heroicons/react/24/solid'
 import {DisplayUser} from 'common/api/user-types'
 import {APIError} from 'common/api/utils'
+import {HoldCause} from 'common/moderation/ban'
 import {ProfileGateIssues} from 'common/moderation/first-message'
 import {buildArray} from 'common/util/array'
 import {useRouter} from 'next/router'
@@ -9,6 +10,7 @@ import {Row} from 'web/components/layout/row'
 import {EmailVerificationPrompt} from 'web/components/messaging/email-verification-prompt'
 import {
   AccountOnHoldNotice,
+  holdCauseOfError,
   isAutoBanUnderReviewError,
 } from 'web/components/moderation/account-on-hold'
 import {
@@ -61,6 +63,8 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
   const [errorText, setErrorText] = useState<string>('')
   // The new-conversation limit auto-ban gets the full explanation panel instead of a red line.
   const [onHold, setOnHold] = useState(false)
+  // What tripped it, when this refusal is the one that placed the hold; the notice says that one thing.
+  const [holdCause, setHoldCause] = useState<HoldCause>()
   // The sender's own profile is not written yet: links to where that gets fixed, not a red line.
   // Asked the moment the modal opens (and again on every open, since they may just have fixed it),
   // so they hear it before picking anyone — not after. The API still refuses on create; that path
@@ -82,8 +86,10 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
       console.error(e)
       const issues = profileIncompleteIssues(e)
       if (issues) setProfileIssues(issues)
-      else if (isAutoBanUnderReviewError(e)) setOnHold(true)
-      else setErrorText(String(e))
+      else if (isAutoBanUnderReviewError(e)) {
+        setOnHold(true)
+        setHoldCause(holdCauseOfError(e))
+      } else setErrorText(String(e))
       return
     })
     if (!res) {
@@ -130,7 +136,7 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
         {onHold && (
           <div className={'px-5 pb-2'}>
             {/* compact: the modal is a fixed height, so keep this panel to its essentials. */}
-            <AccountOnHoldNotice reason={'auto_rate_limit'} compact />
+            <AccountOnHoldNotice reason={'auto_rate_limit'} cause={holdCause} compact />
           </div>
         )}
         {profileIssues && (

@@ -2,6 +2,7 @@ import {CheckIcon} from '@heroicons/react/24/outline'
 import {type JSONContent} from '@tiptap/core'
 import {useEditorState} from '@tiptap/react'
 import {MAX_COMMENT_LENGTH} from 'common/comment'
+import {HoldCause} from 'common/moderation/ban'
 import {
   MIN_FIRST_MESSAGE_CHARS,
   ProfileGateIssues,
@@ -28,6 +29,7 @@ import {usePrivateMessageMembershipsContext} from 'web/components/messaging/priv
 import {ShortNoWelcomeSwitch} from 'web/components/messaging/short-no-welcome-switch'
 import {
   AccountOnHoldNotice,
+  holdCauseOfError,
   isAutoBanUnderReviewError,
 } from 'web/components/moderation/account-on-hold'
 import {
@@ -87,6 +89,8 @@ export const SendMessageButton = (props: {
   // Set instead of `error` when the new-conversation limit auto-banned them: that case gets the
   // full explanation panel rather than a one-line red error, since the outcome deserves context.
   const [onHold, setOnHold] = useState(false)
+  // What tripped it, when this refusal is the one that placed the hold; the notice says that one thing.
+  const [holdCause, setHoldCause] = useState<HoldCause>()
   // The sender's own profile is not written yet (no bio, too few compatibility answers). Also a
   // panel, with links to where that gets fixed. Asked the moment the composer opens (and again on
   // every open, since they may just have fixed it), so the panel replaces the editor before a word
@@ -193,8 +197,10 @@ export const SendMessageButton = (props: {
     }).catch((e) => {
       const issues = profileIncompleteIssues(e)
       if (issues) setProfileIssues(issues)
-      else if (isAutoBanUnderReviewError(e)) setOnHold(true)
-      else setError(e.message)
+      else if (isAutoBanUnderReviewError(e)) {
+        setOnHold(true)
+        setHoldCause(holdCauseOfError(e))
+      } else setError(e.message)
       setSubmitting(false)
       return
     })
@@ -477,10 +483,12 @@ export const SendMessageButton = (props: {
                 <p className={'text-fg-subtle text-body leading-[1.55] max-w-[92%]'}>
                   {/* The rules, not a mood. "Take a moment to write something genuine" was gentle
                     enough to ignore, and the reports showed it being ignored. Each clause here names
-                    a consequence the server actually applies. */}
+                    a consequence the server actually applies. "Mostly" is the server's test too: a
+                    message is held when it says more about looks than about what the person wrote,
+                    not for one compliment (docs/first-messages.md). */}
                   {t(
-                    'send_message.guidance.v2',
-                    'Write about something {name} wrote, such as their values or prompt answers. Opening with copy-pastes or comments on appearance will put your account on hold.',
+                    'send_message.guidance.v3',
+                    'Write about something {name} wrote, such as their values or prompt answers. Opening with copy-pastes or comments mostly on appearance will put your account on hold.',
                     {name: firstName},
                   )}
                 </p>
@@ -490,7 +498,11 @@ export const SendMessageButton = (props: {
               {/* skipEmailVerification is dev-only and cannot be enabled in a production build; the API
               still rejects unverified senders. See web/lib/dev-flags.ts. */}
               {onHold ? (
-                <AccountOnHoldNotice reason={'auto_rate_limit'} className="max-w-xl mt-2" />
+                <AccountOnHoldNotice
+                  reason={'auto_rate_limit'}
+                  cause={holdCause}
+                  className="max-w-xl mt-2"
+                />
               ) : profileIssues ? (
                 <ProfileIncompleteNotice issues={profileIssues} className="max-w-xl mt-2" />
               ) : firebaseUser?.emailVerified || skipEmailVerification ? (

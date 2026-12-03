@@ -2,7 +2,7 @@ import {type JSONContent} from '@tiptap/core'
 import {APIError, APIErrors} from 'common/api/utils'
 import {sendDiscordMessage} from 'common/discord/core'
 import {duplicateOpenerDiscordMessage, openerReviewDiscordMessage} from 'common/discord/messages'
-import {AUTO_BAN_REVIEW_HOURS, AUTO_BAN_UNDER_REVIEW_CODE} from 'common/moderation/ban'
+import {AUTO_BAN_REVIEW_HOURS, AUTO_BAN_UNDER_REVIEW_CODE, HoldCause} from 'common/moderation/ban'
 import {
   DUPLICATE_OPENER_LOOKBACK_DAYS,
   DUPLICATE_OPENER_SAMPLE,
@@ -15,6 +15,7 @@ import {
 } from 'common/moderation/first-message'
 import {User} from 'common/user'
 import {richTextToString} from 'common/util/parse'
+import {placeAutomaticHold} from 'shared/moderation/hold'
 import {
   decideOpener,
   OPENER_REVIEW_MODE,
@@ -25,7 +26,6 @@ import {
 import {log} from 'shared/monitoring/log'
 import {SupabaseDirectClient} from 'shared/supabase/init'
 import {getDecryptedMessage} from 'shared/supabase/messages'
-import {updateUser} from 'shared/supabase/users'
 
 /**
  * Whether this would be the first message in the channel. Who wrote it does not matter: in a 1:1
@@ -208,13 +208,14 @@ const DAY_MS = 24 * 60 * 60 * 1000
 /**
  * Refuses a first message that is too short, that is a copy of one the sender already opened
  * another conversation with, or that a model reading it next to both profiles finds generic,
- * looks-based or a scam. Whether it picks up a word from the recipient's profile is checked too,
+ * mostly about looks or a scam. Whether it picks up a word from the recipient's profile is checked too,
  * but only logged: the composer shows the same result as a warning.
  *
  * The length and the model's "generic" case are the sender's to fix, so they come back as 400s
  * with the explanation the composer shows. A copy-pasted opener and a scam are the bulk-messaging
  * pattern itself: they put the account on the same provisional hold the new-conversation limit uses
- * and post to #reports, since there is nothing left for the sender to fix.
+ * and post to #reports, since there is nothing left for the sender to fix. So does an opener that
+ * says more about the recipient's looks than about what they wrote. Each hold records its cause (`placeAutomaticHold`), which is what the sender is then told.
  *
  * Everything here runs before the message is stored, so the recipient is never told about a message
  * that does not get through. The composer shows the sender their message immediately meanwhile —
@@ -259,7 +260,7 @@ export async function assertAcceptableOpener(
   const previous = await previousOpeners(pg, sender.id)
   const duplicate = findDuplicateOpener(text, previous)
   if (duplicate) {
-    await updateUser(sender.id, {isBannedFromPosting: true, banReason: 'auto_rate_limit'})
+    await placeAutomaticHold(pg, sender.id, 'duplicate_opener')
     try {
       await sendDiscordMessage(
         duplicateOpenerDiscordMessage(sender, recipient, {
@@ -277,6 +278,7 @@ export async function assertAcceptableOpener(
       `This first message is nearly the same as one you already sent to someone else, so your account is temporarily on hold. We do this automatically to protect our members from bulk messaging. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine. Nothing you've written is lost.`,
       {
         context: AUTO_BAN_UNDER_REVIEW_CODE,
+        holdCause: 'duplicate_opener' satisfies HoldCause,
         resolution: 'Contact us at /contact if you want to tell us about your account.',
       },
     )
@@ -326,8 +328,9 @@ async function reviewWithModel(
   if (decision.action === 'approve') return OPENER_REVIEW_MODE === 'enforce'
 
   const shadow = OPENER_REVIEW_MODE === 'shadow'
+  const holdCause: HoldCause = decision.holdCause ?? 'opener_review'
   if (!shadow && decision.action === 'hold') {
-    await updateUser(sender.id, {isBannedFromPosting: true, banReason: 'auto_rate_limit'})
+    await placeAutomaticHold(pg, sender.id, holdCause)
   }
   try {
     await sendDiscordMessage(
@@ -351,12 +354,20 @@ async function reviewWithModel(
       {context: OPENER_REVIEW_REJECTED_CODE},
     ])
   }
-  // A hold. Deliberately not saying what gave it away: naming the signal teaches the next account
-  // to avoid it. The copy is the same provisional one the other automatic holds use.
+  // A hold. A message mostly about looks is named: the composer states that rule above the editor, so saying
+  // it teaches nobody anything, and a genuine member cannot do better next time without knowing.
+  // Only the fact is given, never the model's sentence, which may mention what else it noticed.
+  // A scam pattern is deliberately not named: naming the signal teaches the next account to avoid
+  // it. Either way the rest is the same provisional copy the other automatic holds use.
+  const what =
+    holdCause === 'opener_looks'
+      ? `Your first message said more about the other person's looks than about what they wrote, so your account is temporarily on hold. A first message on Compass is about something the person wrote, not their appearance.`
+      : `Your first message was flagged by our automatic checks, so your account is temporarily on hold. We do this to protect our members from scams and bulk messaging.`
   throw APIErrors.forbidden(
-    `Your first message was flagged by our automatic checks, so your account is temporarily on hold. We do this to protect our members from scams and bulk messaging. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine. Nothing you've written is lost.`,
+    `${what} Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine. Nothing you've written is lost.`,
     {
       context: AUTO_BAN_UNDER_REVIEW_CODE,
+      holdCause,
       resolution: 'Contact us at /contact if you want to tell us about your account.',
     },
   )

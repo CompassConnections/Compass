@@ -24,7 +24,7 @@ import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {EnglishOnlyWarning} from 'web/components/news/english-only-warning'
 import {choiceFromNumber} from 'web/components/votes/vote-buttons'
-import {STATUS_COLOR, Vote, VoteItem} from 'web/components/votes/vote-item'
+import {Vote, VoteItem} from 'web/components/votes/vote-item'
 import {TextEditor, useTextEditor} from 'web/components/widgets/editor'
 import {screenTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
@@ -136,7 +136,7 @@ export function VoteComponent() {
       ? t('vote.form.needs_description', 'Add a description: voters decide from it alone.')
       : undefined
 
-  // Only offer statuses that actually appear in this batch of votes — a filter chip for a status
+  // Only offer statuses that actually appear in this batch of votes — a filter option for a status
   // nothing currently has is a dead end, not a choice.
   const availableStatuses = useMemo(
     () =>
@@ -190,16 +190,26 @@ export function VoteComponent() {
           terms.every((term) => (searchTextById[vote.id] ?? '').includes(term)),
       )
 
-  // Sits at the end of the status-filter row: filtering and sorting are the same kind of control,
-  // and belong together. With a single status there is no filter row, so it joins the search row.
-  // The "Your vote" filter sits beside it as the same pill, not as a second row of chips under the
-  // status chips: two rows of chips, each with its own "All", read as one filter with a duplicate.
+  // Sits at the end of the filter row: filtering and sorting are the same kind of control, and belong
+  // together. With a single status there is no status filter, so the row is not drawn and the
+  // controls join the search row. The status and "Your vote" filters are the same pill as the order:
+  // the status was a row of colored chips, which took a line of its own and, beside the "Your vote"
+  // filter, read as two filters each with its own "All".
   //
   // The two share a row whenever they fit, which no breakpoint can tell: it depends on the language
   // and on what is selected (`useFitsOneLine`). When they do not fit, wrapping gave two right-aligned
   // lines of different lengths, so they become a grid instead: captions in one column, both pills
   // at one width in the other (`contents` hands each pair's two parts to the grid).
+  const showStatusSelect = availableStatuses.length > 1
   const showBallotSelect = !!user && !ballotsUnavailable
+  const statusCaption = t('vote.status.label', 'Status:')
+  const statusOptions = [
+    {value: 'all', label: t('vote.filter.all', 'All')},
+    ...availableStatuses.map((status) => ({
+      value: status,
+      label: t(`vote.status.${status}`, STATUS_CHOICES[status]),
+    })),
+  ]
   const ballotValue = ballotsKnown ? ballotFilter : (chosenBallot ?? 'unvoted')
   const ballotCaption = t('vote.ballot.label', 'Your vote:')
   const orderCaption = t('vote.order.label', 'Order by:')
@@ -215,6 +225,8 @@ export function VoteComponent() {
   const controlsFit = useFitsOneLine(
     controlsEl,
     [
+      showStatusSelect && statusCaption,
+      showStatusSelect && statusOptions.find((o) => o.value === statusFilter)?.label,
       showBallotSelect && ballotCaption,
       showBallotSelect && ballotOptions.find((o) => o.value === ballotValue)?.label,
       orderCaption,
@@ -232,6 +244,22 @@ export function VoteComponent() {
           : 'grid grid-cols-[auto_auto] gap-2',
       )}
     >
+      {showStatusSelect && (
+        <div className={controlPair}>
+          <span id="status-label" className="text-right text-fg-subtle">
+            {statusCaption}
+          </span>
+          <Select
+            id="status"
+            aria-labelledby="status-label"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            size="sm"
+            className={controlsFit ? undefined : 'w-full'}
+            options={statusOptions}
+          />
+        </div>
+      )}
       {/* Shown from the first render for a member, disabled until their ballots are read: appearing
           late it pushed the row onto a second line and the search field down with it. */}
       {showBallotSelect && (
@@ -417,46 +445,12 @@ export function VoteComponent() {
         </Col>
       )}
 
-      {availableStatuses.length > 1 && (
+      {showStatusSelect && (
         <Row className="mt-3 items-center gap-2 flex-wrap">
-          <Row className="gap-1.5 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setStatusFilter('all')}
-              className={cn(
-                'rounded-full px-2.5 py-1 text-caption font-semibold transition-colors',
-                statusFilter === 'all'
-                  ? 'bg-surface-inverse text-fg-inverse dark:bg-surface dark:text-fg'
-                  : 'bg-page text-fg-muted hover:bg-surface-sunken',
-              )}
-            >
-              {t('vote.filter.all', 'All')}
-            </button>
-            {availableStatuses.map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setStatusFilter(status)}
-                // Selection is marked with a ring, not by fading the others: `opacity-50` blends
-                // both the chip fill and its label toward the page, which put every unselected chip
-                // at 2.0–3.0:1 in both themes. At full opacity the tinted pairs (`bg-*-100` /
-                // `text-*-700`) clear AA on their own.
-                className={cn(
-                  'rounded-full px-2.5 py-1 text-caption font-semibold ring-inset transition-shadow',
-                  STATUS_COLOR[status],
-                  statusFilter === status
-                    ? 'ring-2 ring-line-strong'
-                    : 'hover:ring-1 hover:ring-line',
-                )}
-              >
-                {t(`vote.status.${status}`, STATUS_CHOICES[status])}
-              </button>
-            ))}
-          </Row>
           {votes && filteredVotes && (
             // Beside the controls when they are stacked, which is two lines tall: the count goes
             // with the first, not halfway between the two. It takes a pill's height then, so its
-            // text is level with that pill's label, and with the chips when it ends their line.
+            // text is level with that pill's label.
             <span
               className={cn(
                 'text-caption text-fg-muted tabular-nums',
@@ -481,17 +475,17 @@ export function VoteComponent() {
             placeholder={t('vote.search.placeholder', 'Search proposals by keyword...')}
             aria-label={t('vote.search.label', 'Search proposals')}
             // Same shape as the members-page search (`filters/search.tsx`), one size down: this one
-            // sits under a row of filter chips rather than heading the page.
+            // sits under a row of filters rather than heading the page.
             className="w-full max-w-md"
           />
           {/* The status row already carries the same "shown / total" count, so this one only appears
               when that row doesn't — otherwise the two sit side by side saying the same thing. */}
-          {terms.length > 0 && availableStatuses.length <= 1 && (
+          {terms.length > 0 && !showStatusSelect && (
             <span className="text-caption text-fg-muted tabular-nums">
               {t('vote.search.matches', 'matching:')} {filteredVotes?.length ?? 0} / {votes.length}
             </span>
           )}
-          {availableStatuses.length <= 1 && listControls}
+          {!showStatusSelect && listControls}
         </Row>
       )}
 

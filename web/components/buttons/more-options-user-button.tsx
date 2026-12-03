@@ -169,7 +169,7 @@ export function MoreOptionsUserButton(props: {
                       href={`/admin/spaces?user=${encodeURIComponent(user.username)}`}
                       className={buttonClass('xs', 'secondary')}
                     >
-                      {t('admin.spaces.profile_link', 'Spaces (admin)')}
+                      {t('admin.spaces.profile_link', 'Spaces')}
                     </Link>
                   )}
                 </Row>

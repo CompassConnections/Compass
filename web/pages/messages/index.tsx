@@ -11,9 +11,9 @@ import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {User} from 'common/user'
 import {filterDefined} from 'common/util/array'
 import {parseJsonContentToText} from 'common/util/parse'
-import {keyBy, uniq} from 'lodash'
+import {forEach, keyBy, uniq} from 'lodash'
 import Link from 'next/link'
-import {useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {FaUserSlash} from 'react-icons/fa'
 import DropdownMenu from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
@@ -38,6 +38,7 @@ import {
   useUnseenPrivateMessageChannels,
 } from 'web/hooks/use-private-messages'
 import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
+import {useTypingByChannel} from 'web/hooks/use-typing-by-channel'
 import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
 import {closedBy, isClosedInboxRow} from 'web/lib/closed-conversations'
@@ -85,6 +86,19 @@ export function MessagesContent(props: {currentUser: User}) {
     useSortedPrivateMessageMemberships(currentUser.id)
   const {lastSeenChatTimeByChannelId} = useUnseenPrivateMessageChannels(true)
   const lastMessages = useLastPrivateMessages(currentUser.id)
+  // Who is typing to this member, in any conversation: the row shows it in place of its preview.
+  const {typingByChannel, stopTyping} = useTypingByChannel(currentUser.id)
+  // Their message arrived: they are done typing it, and the row goes back to its preview, now that
+  // message. Only for the conversations whose last message changed, so that someone else's message
+  // does not put away the line of a person still typing.
+  const lastMessageIds = useRef<Record<string, number>>({})
+  useEffect(() => {
+    forEach(lastMessages, (message, channelId) => {
+      if (lastMessageIds.current[channelId] === message.id) return
+      lastMessageIds.current[channelId] = message.id
+      stopTyping(Number(channelId), message.userId)
+    })
+  }, [lastMessages])
   const [query, setQuery] = useState('')
   // Which list is showing: the default one, or one of the three side lists that replace it. Banned
   // (Compass's call about someone), blocked (your call) and deleted (theirs) are kept apart rather
@@ -305,6 +319,7 @@ export function MessagesContent(props: {currentUser: User}) {
             channel={channel}
             lastSeenTime={lastSeenChatTimeByChannelId[channel.channel_id]}
             lastMessage={lastMessages[channel.channel_id]}
+            typingUserIds={typingByChannel[channel.channel_id]}
           />
         ))}
         {filteredRows?.length === 0 && !!listedRows?.length && (
@@ -327,8 +342,18 @@ export const MessageChannelRow = (props: {
   channel: PrivateMessageChannel
   lastSeenTime: Date | undefined
   lastMessage?: ChatMessage
+  /** The members with a message on its way right now (`useTypingByChannel`). */
+  typingUserIds?: string[]
 }) => {
-  const {otherUserIds, otherUsers, lastSeenTime, currentUser, channel, lastMessage} = props
+  const {
+    otherUserIds,
+    otherUsers,
+    lastSeenTime,
+    currentUser,
+    channel,
+    lastMessage,
+    typingUserIds = [],
+  } = props
   const channelId = channel.channel_id
   const unseen = lastSeenTime ? new Date(lastMessage?.createdTime ?? 0) > lastSeenTime : false
   const numOthers = otherUsers?.length ?? 0
@@ -337,6 +362,27 @@ export const MessageChannelRow = (props: {
   // Any member, not just the ones whose names fit on the row: what the badge tells you is that a
   // Compass admin is in this conversation, which is true whether or not they were named first.
   const hasAdmin = !!otherUsers?.some((user) => isAdminUserId(user.id))
+
+  // While someone is typing, the preview gives way to that, as in other messaging apps. With one
+  // other person the row already says who, so it is "Typing…" alone; a group names the person, or
+  // says several are.
+  const typingName =
+    typingUserIds.length === 1
+      ? otherUsers
+          ?.find((user) => user.id === typingUserIds[0])
+          ?.name?.split(' ')[0]
+          .trim()
+      : undefined
+  const typingLabel =
+    typingUserIds.length === 0
+      ? undefined
+      : numOthers <= 1
+        ? t('messages.typing', 'Typing…')
+        : typingUserIds.length > 1
+          ? t('messages.typing_many', 'Several people are typing…')
+          : typingName
+            ? t('messages.typing_one', '{name} is typing…', {name: typingName})
+            : t('messages.typing', 'Typing…')
   return (
     // A row between hairlines, and the whole row is the link: the avatar and the padding open the
     // conversation too, so the area that answers to the pointer is the area that lights up. The
@@ -425,21 +471,40 @@ export const MessageChannelRow = (props: {
             </span>
           </Row>
         </Row>
-        <span
-          className={cn(
-            'line-clamp-2 break-words text-small',
-            unseen ? 'text-fg' : 'text-fg-muted',
-          )}
-        >
-          {lastMessage && (
-            <>
-              {lastMessage.userId == currentUser.id && (
-                <span className="text-fg-muted">{t('messages.you_prefix', 'You: ')}</span>
+        {/* While someone is typing, the line saying so lies over the preview, which stays in the
+            flow unseen: the row keeps its height, so a two-line preview giving way to one line
+            does not move every row under it, twice. */}
+        <div className="relative">
+          {typingLabel && (
+            // The accent as text: it is there for a few seconds, on the one or two rows it concerns.
+            <span
+              className={cn(
+                'truncate text-small text-accent-fg',
+                lastMessage ? 'absolute inset-x-0 top-0' : 'block',
               )}
-              {parseJsonContentToText(lastMessage.content)}
-            </>
+              data-testid="messages-typing"
+            >
+              {typingLabel}
+            </span>
           )}
-        </span>
+          <span
+            className={cn(
+              'line-clamp-2 break-words text-small',
+              unseen ? 'text-fg' : 'text-fg-muted',
+              typingLabel && 'invisible',
+            )}
+            aria-hidden={!!typingLabel || undefined}
+          >
+            {lastMessage && (
+              <>
+                {lastMessage.userId == currentUser.id && (
+                  <span className="text-fg-muted">{t('messages.you_prefix', 'You: ')}</span>
+                )}
+                {parseJsonContentToText(lastMessage.content)}
+              </>
+            )}
+          </span>
+        </div>
       </Col>
     </Link>
   )

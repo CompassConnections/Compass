@@ -1,14 +1,14 @@
 import {Editor} from '@tiptap/react'
 import {ChatMessage} from 'common/chat-message'
-import {useEffect, useRef, useState} from 'react'
-import {useApiSubscription} from 'web/hooks/use-api-subscription'
+import {useEffect, useRef} from 'react'
+import {useTypingByChannel} from 'web/hooks/use-typing-by-channel'
 import {api} from 'web/lib/api'
 
 // While someone types, their composer pings at most this often...
 const TYPING_PING_INTERVAL_MS = 3000
 // ...and the other side keeps showing the indicator this long after the last ping. A bit more than
 // one interval so a ping arriving late doesn't make the dots flicker off and on.
-const TYPING_EXPIRY_MS = 5000
+// (`TYPING_EXPIRY_MS`, now in `use-typing-by-channel.ts`, with the receiving side.)
 
 /**
  * The WhatsApp-style "… is typing" indicator for a private chat. Sends pings while `editor` is being
@@ -51,54 +51,15 @@ export function useTypingIndicator(props: {
     lastPingRef.current = 0
   }, [newestMessageId])
 
-  // Receiving: user id -> when their indicator lapses.
-  const [typingUntil, setTypingUntil] = useState<Record<string, number>>({})
-
-  // The subscription keeps the handler it was first given, so the channel is read through a ref.
-  const channelIdRef = useRef(channelId)
-  channelIdRef.current = channelId
-
-  useApiSubscription({
-    topics: [`private-user-messages/${userId}/typing`],
-    onBroadcast: ({data}) => {
-      if (data.channelId !== channelIdRef.current || typeof data.userId !== 'string') return
-      const typingUserId = data.userId
-      setTypingUntil((prev) => ({...prev, [typingUserId]: Date.now() + TYPING_EXPIRY_MS}))
-    },
-  })
+  // Receiving: every conversation's pings come on the one topic (`useTypingByChannel`); this
+  // conversation's are read from it, so switching chats starts with nobody typing.
+  const {typingByChannel, stopTyping} = useTypingByChannel(userId)
 
   // Their message arrived: they're done typing it.
   const newestMessage = messages?.[0]
   useEffect(() => {
-    if (!newestMessage) return
-    setTypingUntil((prev) => {
-      if (!(newestMessage.userId in prev)) return prev
-      const {[newestMessage.userId]: _, ...rest} = prev
-      return rest
-    })
+    if (newestMessage) stopTyping(channelId, newestMessage.userId)
   }, [newestMessage?.id])
 
-  // Drop whoever has gone quiet.
-  useEffect(() => {
-    const deadlines = Object.values(typingUntil)
-    if (!deadlines.length) return
-    const next = Math.min(...deadlines)
-    const timeout = setTimeout(
-      () => {
-        const now = Date.now()
-        setTypingUntil((prev) =>
-          Object.fromEntries(Object.entries(prev).filter(([, until]) => until > now)),
-        )
-      },
-      Math.max(0, next - Date.now()),
-    )
-    return () => clearTimeout(timeout)
-  }, [typingUntil])
-
-  // Switching chats starts with nobody typing.
-  useEffect(() => {
-    setTypingUntil({})
-  }, [channelId])
-
-  return Object.keys(typingUntil)
+  return typingByChannel[channelId] ?? []
 }

@@ -811,6 +811,7 @@
   "messages.profile_panel.open_full": "Ouvrir le profil complet",
   "messages.profile_panel.open_profile": "Ouvrir le profil",
   "messages.profile_panel.unavailable": "Ce profil n'est plus disponible.",
+  "messages.typing": "En train d’écrire…",
   "messages.typing_many": "Plusieurs personnes écrivent…",
   "messages.typing_one": "{name} est en train d’écrire…",
   "messages.input_placeholder": "Envoyer un message",

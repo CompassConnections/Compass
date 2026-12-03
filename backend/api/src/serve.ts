@@ -1,6 +1,7 @@
 import 'tsconfig-paths/register'
 
 import * as Sentry from '@sentry/node'
+import {setDiscordErrorReporter} from 'common/discord/core'
 import {IS_LOCAL, SENTRY_DSN} from 'common/hosting/constants'
 import {loadSecretsToEnv} from 'common/secrets'
 import {ErrorRequestHandler} from 'express'
@@ -21,6 +22,12 @@ Sentry.init({
   environment: process.env.NODE_ENV,
   tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
   enableLogs: process.env.NODE_ENV === 'production',
+})
+
+// A failed Discord post (a staff report, a health alert) is otherwise invisible: it fails no request.
+setDiscordErrorReporter((message, error, context) => {
+  log.error(message, {error, ...context})
+  Sentry.captureException(error, {extra: context})
 })
 
 const sentryErrorFilter: ErrorRequestHandler = (err, req, _res, next) => {

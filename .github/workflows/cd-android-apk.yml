@@ -1,0 +1,100 @@
+name: Android APK
+
+# Attaches the Android app as a plain APK, `compass.apk`, to the GitHub release of a version, so
+# https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk always serves the
+# newest released build. IzzyOnDroid and Obtainium read the same release. See docs/apk-distribution.md.
+#
+# Released versions only: cd.yml calls this after scripts/release.sh has created the release from a
+# CHANGELOG.md entry. `yarn bump:build` dev builds go to Play's internal track and never get here, so
+# nothing unreleased reaches the people who installed the APK.
+#
+# The APK is not built here. It is the universal APK that Google Play generated from the bundle that
+# cd-android.yml uploaded, signed with Play's app signing key, so it has the same signature as a Play
+# install and updates over it (scripts/play-universal-apk.mjs).
+#
+# Retry by hand, for a release whose APK step failed: `gh workflow run cd-android-apk.yml -f tag=2.1.0`,
+# or "Run workflow" in the Actions tab.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+    secrets:
+      PLAY_SERVICE_ACCOUNT_JSON:
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to attach the APK to (e.g. 2.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: Attach APK to release
+    runs-on: ubuntu-latest
+    # Most of this is waiting: when the release push also raised versionCode, cd-android.yml is still
+    # building and uploading the bundle, and Play then needs a few minutes to generate the APKs.
+    timeout-minutes: 120
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      # The branch, not the tag: the script below has to exist, and a tag older than this workflow
+      # (a retry by hand for an earlier release) does not have it. The tagged build's version is read
+      # from the tag in the next step.
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Read the version of the tagged build
+        id: version
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          git show "$TAG:android/app/build.gradle" > tagged-build.gradle
+          CODE=$(grep -E '^\s*versionCode ' tagged-build.gradle | awk '{print $2}')
+          NAME=$(grep -E '^\s*versionName ' tagged-build.gradle | awk '{print $2}' | tr -d '"')
+          echo "versionCode=$CODE versionName=$NAME tag=$TAG"
+          if [ "$NAME" != "$TAG" ]; then
+            echo "::error::versionName $NAME in android/app/build.gradle at $TAG does not match the tag. Not publishing an APK of another version."
+            exit 1
+          fi
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
+      - name: Download Play's universal APK
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          WAIT_MINUTES: '90'
+        run: node scripts/play-universal-apk.mjs "${{ steps.version.outputs.code }}" compass.apk
+
+      - name: Check the APK
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          # Through a file rather than `| head -1`, which can kill aapt2 with SIGPIPE under pipefail.
+          "$BUILD_TOOLS/aapt2" dump badging compass.apk > badging.txt
+          BADGING=$(head -1 badging.txt)
+          echo "$BADGING"
+          EXPECTED="package: name='com.compassconnections.app' versionCode='${{ steps.version.outputs.code }}' versionName='$TAG'"
+          case "$BADGING" in
+            "$EXPECTED"*) ;;
+            *) echo "::error::APK identifies as: $BADGING; expected: $EXPECTED"; exit 1 ;;
+          esac
+          "$BUILD_TOOLS/apksigner" verify --print-certs compass.apk
+          SIZE=$(stat -c %s compass.apk)
+          echo "Size: $SIZE bytes"
+          # IzzyOnDroid's limit is about 30 MB per APK (docs/apk-distribution.md). Publish anyway, but say so.
+          if [ "$SIZE" -gt 31457280 ]; then
+            echo "::warning::compass.apk is $SIZE bytes, over IzzyOnDroid's 30 MB limit."
+          fi
+
+      - name: Attach to the release
+        run: gh release upload "$TAG" compass.apk --clobber --repo "$GITHUB_REPOSITORY"

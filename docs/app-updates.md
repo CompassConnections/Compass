@@ -92,7 +92,10 @@ All of it is in the web bundle, so it behaves the same in both shells.
   with "Update Compass" and "Not now".
 - **The store button** is a plain link to `ANDROID_APP_URL` or `IOS_APP_URL` (`common/src/constants.ts`).
   A navigation off the app's origin is handed to the system by Capacitor (as `handleAppLink` already
-  relies on), which opens Play or the App Store. It needs no native code.
+  relies on), which opens Play or the App Store. It needs no native code. An Android app that a definite
+  installer other than Play put on the phone (the APK from GitHub, IzzyOnDroid, Obtainium) gets
+  `ANDROID_APK_URL` instead, once `IS_ANDROID_APK_PUBLISHED`; builds that cannot say keep Play. See
+  `appStoreUrl` and [apk-distribution.md](apk-distribution.md#how-the-update-buttons-pick-a-target).
 
 ### Android
 

@@ -11,6 +11,7 @@ import {QRCode} from 'web/components/widgets/qr-code'
 import {surface} from 'web/components/widgets/surface'
 import {DOWNLOAD_PAGE, useAppDownload} from 'web/hooks/use-app-download'
 import {useT} from 'web/lib/locale'
+import {track} from 'web/lib/service/analytics'
 import {cn} from 'web/lib/util/cn'
 
 /**
@@ -67,7 +68,7 @@ export default function DownloadPage() {
 
 function Hero() {
   const t = useT()
-  const {device, store} = useAppDownload()
+  const {device, store, apk} = useAppDownload()
 
   // Before hydration `device` is 'unknown' and this is false, so the prerendered HTML — the copy
   // Google indexes and the no-JS render — is the desktop one, which names both platforms and
@@ -108,6 +109,11 @@ function Hero() {
             </>
           )}
         </div>
+
+        {/* The APK for Android phones without Play, under the badges rather than beside them: Play
+            stays the answer for nearly everyone, and this is the exit for the few it does not suit.
+            Null until a release carries the APK (`IS_ANDROID_APK_PUBLISHED`), and on iOS. */}
+        {apk && <ApkLink href={apk} />}
 
         {/* What each store asks of the phone, as one quiet line under the badges. It was a panel of
             three bordered rows (Android, iPhone, Browser) inside a tinted box further down: a card
@@ -157,6 +163,30 @@ function QrPanel() {
         </p>
       </div>
     </div>
+  )
+}
+
+/**
+ * The APK on GitHub Releases (docs/apk-distribution.md), as one line of small text with a link. Not a
+ * badge: it is not a store, and a third badge would compete with the two that are.
+ */
+function ApkLink(props: {href: string}) {
+  const t = useT()
+
+  return (
+    <p className="text-fg-subtle mt-3 max-w-xl text-small">
+      {t('download.apk.lead', 'Android phone without Google Play?')}{' '}
+      <a href={props.href} onClick={() => track('download: apk')} className={textLink}>
+        {t('download.apk.link', 'Download the APK')}
+      </a>
+      {/* The hero above promises notifications, and push needs Google Play services, which most
+          phones without Play also lack (docs/apk-distribution.md). Said here, where the promise is. */}
+      {'. '}
+      {t(
+        'download.apk.note',
+        'Without Google Play services on the phone, notifications come by email.',
+      )}
+    </p>
   )
 }
 

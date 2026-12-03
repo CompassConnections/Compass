@@ -166,6 +166,8 @@ grouped on Android, iOS and the web, the Messages channel, and clearing them on 
 [`docs/troubleshooting.md`](docs/troubleshooting.md).
 Mobile: [`android/README.md`](android/README.md), [`ios/README.md`](ios/README.md),
 [`docs/ios.md`](docs/ios.md) (iOS plan and remaining manual steps),
+[`docs/apk-distribution.md`](docs/apk-distribution.md) (the APK attached to each GitHub release for IzzyOnDroid and
+Obtainium: how a release produces it, its signature, where the update buttons send an APK install, and the listings),
 [`docs/app-store-reviews.md`](docs/app-store-reviews.md) (when to ask for a store review),
 [`docs/share-prompt.md`](docs/share-prompt.md) (when to show the share-or-donate video), [`docs/spaces.md`](docs/spaces.md) (the Vegan and
 Impact spaces).

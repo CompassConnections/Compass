@@ -24,6 +24,19 @@ export const formLink = 'https://forms.gle/tKnXUMAbEreMK6FC6'
 export const ANDROID_APP_URL =
   'https://play.google.com/store/apps/details?id=com.compassconnections.app'
 /**
+ * The Android app as a plain APK, for phones without Google Play or people who would rather not use
+ * it. `.github/workflows/cd-android-apk.yml` attaches `compass.apk` to every GitHub release, and
+ * GitHub's `latest/download` redirect always serves the newest one. See docs/apk-distribution.md.
+ */
+export const ANDROID_APK_URL = `${githubRepo}/releases/latest/download/compass.apk`
+/**
+ * False until a GitHub release actually carries `compass.apk`: before that, `ANDROID_APK_URL` is a
+ * 404, and the website deploys on merge, long before the first release with an APK. Set it to true
+ * once that release exists. While false, nothing links to the APK: `/download` offers Play alone and
+ * the update buttons send every Android app to Play, as before.
+ */
+export const IS_ANDROID_APK_PUBLISHED = false
+/**
  * App Store listing. The numeric id is assigned by App Store Connect when the app record is
  * created — see `docs/ios.md` §7. Left without a country segment on purpose: Apple redirects a
  * bare `/app/…` link to the visitor's own storefront, which is what the localised app wants.

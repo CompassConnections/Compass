@@ -8,7 +8,12 @@ import {
   NO_APP_UPDATE,
   readAppVersionPolicy,
 } from 'common/app-version'
-import {ANDROID_APP_URL, IOS_APP_URL} from 'common/constants'
+import {
+  ANDROID_APK_URL,
+  ANDROID_APP_URL,
+  IOS_APP_URL,
+  IS_ANDROID_APK_PUBLISHED,
+} from 'common/constants'
 import {debug} from 'common/logger'
 import {createContext, useContext, useEffect, useState} from 'react'
 import {api} from 'web/lib/api'
@@ -34,9 +39,38 @@ export const AppUpdateContext = createContext<AppUpdateState>(NO_APP_UPDATE)
 /** The state `AppUpdateProvider` (web/components/app-update/app-update-provider.tsx) found. */
 export const useAppUpdate = () => useContext(AppUpdateContext)
 
-/** The store page of this app, for the update buttons. */
-export const appStoreUrl = (platform: AppPlatform | undefined) =>
-  platform === 'ios' ? IOS_APP_URL : ANDROID_APP_URL
+/** The package name Android records for an app installed by the Play Store. */
+export const PLAY_STORE_INSTALLER = 'com.android.vending'
+
+/**
+ * Whether this Android app came from somewhere other than Play: the APK on GitHub Releases,
+ * IzzyOnDroid, Obtainium (docs/apk-distribution.md). Sending such a member to the Play listing to
+ * update is a dead end, since they installed the APK to do without Play.
+ *
+ * Only a definite answer counts. A build without `installerPackage` (every store build before it),
+ * an empty answer (an `adb install`, or Android could not say), iOS and the browser all read as
+ * "not outside Play", which keeps the update buttons on the store as before.
+ */
+export function installedOutsidePlay(): boolean {
+  if (!IS_ANDROID_APK_PUBLISHED || typeof window === 'undefined') return false
+  try {
+    // Typed here as well as in pages/_document.tsx: the test build reaches this file without it.
+    const bridge = (window as Window & {AndroidBridge?: {installerPackage?: () => string}})
+      .AndroidBridge
+    const installer = bridge?.installerPackage?.()
+    return typeof installer === 'string' && installer !== '' && installer !== PLAY_STORE_INSTALLER
+  } catch (e) {
+    debug('app update: no installer', e)
+    return false
+  }
+}
+
+/** Where the update buttons send this app: its store page, or the APK when it was not installed by Play. */
+export const appStoreUrl = (platform: AppPlatform | undefined) => {
+  if (platform === 'ios') return IOS_APP_URL
+  if (platform === 'android' && installedOutsidePlay()) return ANDROID_APK_URL
+  return ANDROID_APP_URL
+}
 
 // Read by the Android back-button handler in pages/_app.tsx, which is a window listener outside the
 // React tree: while the app is blocked, back minimises it rather than navigating behind the screen.

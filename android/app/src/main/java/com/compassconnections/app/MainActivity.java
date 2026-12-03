@@ -87,6 +87,35 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
             MessageNotifications.clearConversations(context);
         }
 
+        /**
+         * The package name of the app that installed Compass: {@code com.android.vending} for Play,
+         * something else for an APK installed from GitHub, IzzyOnDroid or Obtainium, and an empty
+         * string when Android recorded none (an {@code adb install}) or could not say. The update
+         * buttons ({@code web/hooks/use-app-update.ts}) send everything but Play to the APK download
+         * rather than to a Play listing the member chose not to use. Builds without this method,
+         * and an empty answer, keep sending Android to Play. See docs/apk-distribution.md.
+         */
+        // getInstallerPackageName is deprecated from API 30, which is why it is used only below it.
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public String installerPackage() {
+            try {
+                String installer;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    installer = context.getPackageManager()
+                            .getInstallSourceInfo(context.getPackageName())
+                            .getInstallingPackageName();
+                } else {
+                    installer = context.getPackageManager()
+                            .getInstallerPackageName(context.getPackageName());
+                }
+                return installer == null ? "" : installer;
+            } catch (Exception e) {
+                Log.w("CompassApp", "Could not read the installer package", e);
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public void downloadFile(String filename, String content) {
             try {

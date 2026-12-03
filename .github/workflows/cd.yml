@@ -68,3 +68,17 @@ jobs:
       dry_run: false
     secrets:
       DISCORD_WEBHOOK_ANNOUNCEMENTS: ${{ secrets.DISCORD_WEBHOOK_ANNOUNCEMENTS }}
+
+  # The APK for GitHub Releases, IzzyOnDroid and Obtainium (docs/apk-distribution.md). Only here, after
+  # a release was created, so unreleased dev builds never become a public APK. Its own job, so a Play
+  # API failure leaves the release and the announcements alone; retry it with
+  # `gh workflow run cd-android-apk.yml -f tag=<version>`.
+  android-apk:
+    name: Attach Android APK
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    uses: ./.github/workflows/cd-android-apk.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}

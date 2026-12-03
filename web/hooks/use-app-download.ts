@@ -1,5 +1,11 @@
 import {DevicePhoneMobileIcon} from '@heroicons/react/24/outline'
-import {ANDROID_APP_URL, IOS_APP_URL, IS_IOS_APP_PUBLISHED} from 'common/constants'
+import {
+  ANDROID_APK_URL,
+  ANDROID_APP_URL,
+  IOS_APP_URL,
+  IS_ANDROID_APK_PUBLISHED,
+  IS_IOS_APP_PUBLISHED,
+} from 'common/constants'
 import {useEffect, useState} from 'react'
 import {FaApple, FaGooglePlay} from 'react-icons/fa'
 import {DeviceOS, deviceOS} from 'web/lib/util/webview'
@@ -27,6 +33,13 @@ export type AppDownload = {
   key: string
   label: string
   icon: React.ComponentType<{className?: string}>
+  /**
+   * The APK on GitHub Releases, as a quiet second option under the Play badge for Android phones
+   * without Play (docs/apk-distribution.md). Offered wherever the Android badge is shown (an Android
+   * phone, or a desktop and the prerender, which show both platforms), never to iOS, and only once
+   * `IS_ANDROID_APK_PUBLISHED`. The single sidebar control ignores it: Play stays the one answer.
+   */
+  apk: string | null
 }
 
 /**
@@ -42,6 +55,8 @@ export type AppDownload = {
  * App Store Connect assigns the id, and linking an iPhone at a 404 is worse than one extra tap.
  */
 export function resolveAppDownload(device: DeviceOS | 'unknown'): AppDownload {
+  const apk = IS_ANDROID_APK_PUBLISHED && device !== 'ios' ? ANDROID_APK_URL : null
+
   if (device === 'android')
     return {
       device,
@@ -50,6 +65,7 @@ export function resolveAppDownload(device: DeviceOS | 'unknown'): AppDownload {
       key: 'download.cta.android',
       label: 'Google Play',
       icon: FaGooglePlay,
+      apk,
     }
 
   if (device === 'ios' && IS_IOS_APP_PUBLISHED)
@@ -60,6 +76,7 @@ export function resolveAppDownload(device: DeviceOS | 'unknown'): AppDownload {
       key: 'download.cta.ios',
       label: 'App Store',
       icon: FaApple,
+      apk,
     }
 
   return {
@@ -69,6 +86,7 @@ export function resolveAppDownload(device: DeviceOS | 'unknown'): AppDownload {
     key: 'download.cta.generic',
     label: 'Get the app',
     icon: DevicePhoneMobileIcon,
+    apk,
   }
 }
 

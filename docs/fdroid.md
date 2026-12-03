@@ -3,21 +3,22 @@
 Can Compass be published on the official [F-Droid](https://f-droid.org/) repo? **Not as built today, but
 the gap is a build variant, not a backend migration.** Nothing has to move off Firebase.
 
-Status: plan only. None of the changes below are implemented.
+Status: step 1 is done (2026-12-03); steps 2 to 7 are a plan, not implemented. The APK on GitHub Releases,
+IzzyOnDroid and Obtainium are a separate, smaller channel: [apk-distribution.md](apk-distribution.md).
 
 ## Why a submission would fail today
 
 F-Droid builds every app from source and its scanner fails the build on any non-free library. The
 Android shell links several, all Google's:
 
-| Where                                               | Library                                                                     | Used for                                             |
-| --------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `android/app/build.gradle`                          | `com.google.android.play:app-update`, `app-update-ktx`                      | In-app update prompt in `MainActivity.java`          |
-| `android/app/build.gradle`                          | `firebase-bom`, `firebase-analytics`, `firebase-auth`, `play-services-auth` | Nothing in our own Java code — see step 1            |
-| `android/build.gradle` + `android/app/build.gradle` | `com.google.gms:google-services` plugin                                     | Reads `google-services.json` for FCM                 |
-| `@capacitor/push-notifications`                     | `com.google.firebase:firebase-messaging`                                    | Push (`web/lib/service/native-push.ts`)              |
-| `@capacitor-community/in-app-review`                | `com.google.android.play:review`                                            | Store review card (`web/hooks/use-review-prompt.ts`) |
-| `@capgo/capacitor-social-login`                     | `play-services-auth`, `credentials-play-services-auth`, `googleid`          | Native Google sign-in (`googleNativeLogin`)          |
+| Where                                               | Library                                                            | Used for                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------- |
+| `android/app/build.gradle`                          | `com.google.android.play:app-update`, `app-update-ktx`             | In-app update prompt in `MainActivity.java`          |
+| `android/app/build.gradle`                          | `firebase-messaging` (versioned by `firebase-bom`)                 | `CompassMessagingService`; removed with push         |
+| `android/build.gradle` + `android/app/build.gradle` | `com.google.gms:google-services` plugin                            | Reads `google-services.json` for FCM                 |
+| `@capacitor/push-notifications`                     | `com.google.firebase:firebase-messaging`                           | Push (`web/lib/service/native-push.ts`)              |
+| `@capacitor-community/in-app-review`                | `com.google.android.play:review`                                   | Store review card (`web/hooks/use-review-prompt.ts`) |
+| `@capgo/capacitor-social-login`                     | `play-services-auth`, `credentials-play-services-auth`, `googleid` | Native Google sign-in (`googleNativeLogin`)          |
 
 ## What is _not_ a blocker
 
@@ -35,11 +36,18 @@ Android shell links several, all Google's:
 
 One F-Droid build variant that leaves the Google libraries out. The Play build stays exactly as it is.
 
-1. **Delete the unused native dependencies** — for both builds. `MainActivity.java` is the only Java
-   file and imports nothing from Firebase or `play-services-auth`; the plugins declare their own
-   copies of what they need. Removing `firebase-bom`, `firebase-analytics`, `firebase-auth` and
-   `play-services-auth` from `android/app/build.gradle` should change nothing. Verify on a device that
-   Google sign-in and push still work in the Play build.
+1. **Delete the unused native dependencies** — for both builds. **Done 2026-12-03.**
+   `firebase-analytics`, `firebase-auth` and `play-services-auth` are gone from
+   `android/app/build.gradle`; nothing in `src/main/java` used them. `firebase-messaging` stays,
+   since `CompassMessagingService` extends the push plugin's `FirebaseMessagingService`, and so does
+   `firebase-bom`: it is only a version constraint, and it lifts the plugin's `firebase-messaging`
+   24.1.0 to 25.0.1 with a consistent set of Firebase libraries under it. `assembleDebug` compiles;
+   `releaseRuntimeClasspath` no longer contains `firebase-analytics`, `play-services-measurement*`,
+   `play-services-ads-identifier`, `firebase-auth`, `recaptcha` or `play:integrity`.
+   `play-services-auth` still arrives from `@capgo/capacitor-social-login` (21.4.0, where the app had
+   pinned 21.5.1), and `firebase-messaging` brings `firebase-measurement-connector`, an interface
+   without analytics code. Still to do: check on a device that Google sign-in and push work in the
+   Play build.
 
 2. **Leave three plugins out at sync time.** `capacitor.build.gradle` is generated from `includePlugins`
    in `capacitor.config.ts`, so that list is the switch: behind an env var (say `FDROID=1`), omit
@@ -108,6 +116,9 @@ takes weeks.
   large migration (user IDs, password hashes, every stored image URL), and not required to be listed.
 
 ## Alternative: self-hosted F-Droid repo
+
+See also [apk-distribution.md](apk-distribution.md): the APK attached to each GitHub release, which
+IzzyOnDroid and Obtainium read, needs neither a build variant nor a repo of our own.
 
 `fdroidserver` can serve the existing signed APK, Google libraries and all, from our own repo URL — the
 bans are policy of the official repo, not of the tooling. Users add the repo by hand and get updates

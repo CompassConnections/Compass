@@ -1,4 +1,9 @@
-import {ANDROID_APP_URL, IS_IOS_APP_PUBLISHED} from 'common/constants'
+import {
+  ANDROID_APK_URL,
+  ANDROID_APP_URL,
+  IS_ANDROID_APK_PUBLISHED,
+  IS_IOS_APP_PUBLISHED,
+} from 'common/constants'
 import {resolveAppDownload} from 'web/hooks/use-app-download'
 import {deviceOS} from 'web/lib/util/webview'
 
@@ -80,5 +85,37 @@ describe('resolveAppDownload', () => {
       expect(store).toBeNull()
       expect(href).toBe('/download')
     }
+  })
+})
+
+describe('the APK as a second option', () => {
+  it('is not offered while no release carries it yet', () => {
+    if (IS_ANDROID_APK_PUBLISHED) return
+    for (const device of ['android', 'ios', 'desktop', 'unknown'] as const) {
+      expect(resolveAppDownload(device).apk).toBeNull()
+    }
+  })
+
+  it('once published, goes with the Android badge and never to iOS', async () => {
+    await jest.isolateModulesAsync(async () => {
+      jest.doMock('common/constants', () => ({
+        ...jest.requireActual('common/constants'),
+        IS_ANDROID_APK_PUBLISHED: true,
+      }))
+      const {resolveAppDownload: resolve} = await import('web/hooks/use-app-download')
+      for (const device of ['android', 'desktop', 'unknown'] as const) {
+        expect(resolve(device).apk).toBe(ANDROID_APK_URL)
+      }
+      expect(resolve('ios').apk).toBeNull()
+      // Play stays the one control for an Android phone.
+      expect(resolve('android').href).toBe(ANDROID_APP_URL)
+    })
+    jest.dontMock('common/constants')
+  })
+
+  it('is a stable latest-release link to compass.apk', () => {
+    expect(ANDROID_APK_URL).toBe(
+      'https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk',
+    )
   })
 })

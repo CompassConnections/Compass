@@ -52,6 +52,10 @@ uploads to Play Console. `gh workflow run cd-android.yml` (or "Run workflow" in 
 on `main` without the version check, to retry a failed upload. Manual release: build a signed AAB in
 Android Studio and upload yourself. See [README.md](README.md) for keystore + Play API setup.
 
+A released version (a `CHANGELOG.md` entry, not a `versionCode` bump) also gets Play's universal APK attached
+to its GitHub release as `compass.apk`, for IzzyOnDroid and Obtainium: see
+[`../docs/apk-distribution.md`](../docs/apk-distribution.md).
+
 ## Live updates (removed)
 
 Capawesome live updates were disabled in early 2026 (free plan capped at 100 MAU) and **removed entirely in

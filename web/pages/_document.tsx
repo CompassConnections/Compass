@@ -13,6 +13,8 @@ declare global {
       rendersMessageNotifications?: () => boolean
       // Absent from builds older than the conversation shortcuts. See message-notifications.ts.
       clearConversations?: () => void
+      // Absent from builds older than the APK on GitHub Releases. See web/hooks/use-app-update.ts.
+      installerPackage?: () => string
     }
   }
 }

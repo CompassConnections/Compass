@@ -88,6 +88,7 @@ import {createSpotlight} from './create-spotlight'
 import {createTestimonial} from './create-testimonial'
 import {createUserAndProfile} from './create-user-and-profile'
 import {decideSpaceVerification} from './decide-space-verification'
+import {declineFirstMessage} from './decline-first-message'
 import {deleteBookmarkedSearch} from './delete-bookmarked-search'
 import {deleteCompatibilityAnswer} from './delete-compatibility-answer'
 import {deleteDonation} from './delete-donation'
@@ -153,6 +154,7 @@ import {llmExtractProfileEndpoint} from './llm-extract-profile'
 import {markAllNotifsRead} from './mark-all-notifications-read'
 import {proposeSpace} from './propose-space'
 import {removePinnedPhoto} from './remove-pinned-photo'
+import {reopenPrivateUserMessageChannel} from './reopen-private-user-message-channel'
 import {repoStats} from './repo-stats'
 import {report} from './report'
 import {requestProfileAccess} from './request-profile-access'
@@ -801,6 +803,8 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'unhide-profile': unhideProfile,
   'get-hidden-profiles': getHiddenProfiles,
   'leave-private-user-message-channel': leavePrivateUserMessageChannel,
+  'reopen-private-user-message-channel': reopenPrivateUserMessageChannel,
+  'decline-first-message': declineFirstMessage,
   'like-profile': likeProfile,
   'mark-all-notifs-read': markAllNotifsRead,
   'me/delete': deleteMe,

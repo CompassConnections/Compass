@@ -16,6 +16,12 @@ jest.mock('common/supabase/comment')
 jest.mock('shared/utils')
 jest.mock('common/user-notification-preferences')
 jest.mock('shared/websockets/helpers')
+// The real block guard, which reads private users through `shared/utils`; the closed-conversation
+// guard, which queries by itself, is stubbed (docs/closed-conversations.md).
+jest.mock('api/helpers/blocks', () => ({
+  ...jest.requireActual('api/helpers/blocks'),
+  assertNotClosedOn: jest.fn(),
+}))
 
 describe('createComment', () => {
   let mockPg: any

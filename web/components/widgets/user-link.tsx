@@ -89,13 +89,43 @@ export function UserLink(props: {
 //   )
 // }
 
+/**
+ * The one shape of a label chip beside a name: Admin, Banned, Closed. `text-caption` is the smallest
+ * step of the type scale, so the chip is kept small by its padding and line height instead; each
+ * chip adds only its colours (and the admin's icon).
+ */
+export const badgeChip =
+  'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-caption font-medium leading-none'
+
 export function BannedBadge() {
   return (
     <Tooltip text="Can't create comments, messages, or questions" placement="bottom">
-      <span className="ml-1.5 rounded-full bg-warning-soft px-2.5 py-0.5 text-caption font-medium text-warning-fg dark:bg-warning dark:text-warning-fg">
+      <span
+        className={cn(
+          badgeChip,
+          'ml-1.5 bg-warning-soft text-warning-fg dark:bg-warning dark:text-warning-fg',
+        )}
+      >
         Banned
       </span>
     </Tooltip>
+  )
+}
+
+/**
+ * A 1:1 conversation one of the two closed (docs/closed-conversations.md). In the conversation header
+ * only, where `BannedBadge` sits; never on inbox rows, where the Closed list says it already. Neutral:
+ * closing is a member's choice, not a warning about anyone.
+ */
+export function ClosedBadge(props: {className?: string}) {
+  const t = useT()
+  return (
+    <span
+      className={cn(badgeChip, 'ml-1.5 shrink-0 bg-surface-sunken text-fg-muted', props.className)}
+      data-testid="closed-badge"
+    >
+      {t('badge.closed', 'Closed')}
+    </span>
   )
 }
 
@@ -128,10 +158,7 @@ export function AdminBadge(props: {className?: string}) {
       className="inline-flex shrink-0 align-middle"
     >
       <span
-        className={cn(
-          'bg-primary inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-caption font-semibold leading-none text-fg-on-primary',
-          props.className,
-        )}
+        className={cn(badgeChip, 'bg-primary text-fg-on-primary', props.className)}
         data-testid="admin-badge"
       >
         <ShieldCheckIcon className="size-icon-xs" aria-hidden="true" />

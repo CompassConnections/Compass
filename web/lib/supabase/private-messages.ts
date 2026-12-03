@@ -3,8 +3,10 @@ import {api} from 'web/lib/api'
 import {db} from 'web/lib/supabase/db'
 
 // NOTE: must be authorized (useIsAuthorized) to use this function
+// With the 1:1 conversations the member closed, which the inbox lists under Closed conversations
+// (docs/closed-conversations.md).
 export const getSortedChatMessageChannels = async (limit: number, channelId?: number) => {
-  return await api('get-channel-memberships', {limit, channelId})
+  return await api('get-channel-memberships', {limit, channelId, includeClosed: true})
 }
 
 export type PrivateMessageMembership = {

@@ -5,19 +5,49 @@ import {createSupabaseDirectClient} from 'shared/supabase/init'
 
 export const getChannelMemberships: APIHandler<'get-channel-memberships'> = async (props, auth) => {
   const pg = createSupabaseDirectClient()
-  const {channelId, lastUpdatedTime, createdTime, limit} = props
+  const {channelId, lastUpdatedTime, createdTime, limit, includeClosed} = props
 
   let channels: PrivateMessageChannel[]
-  const convertRow = (r: any) => ({
+  const convertRow = (r: any): PrivateMessageChannel => ({
     channel_id: r.channel_id as number,
     notify_after_time: r.notify_after_time as string,
     created_time: r.created_time as string,
     last_updated_time: r.last_updated_time as string,
+    status: r.status as string,
   })
 
   if (channelId) {
+    // One conversation, for its page: with what the page draws from metadata alone — the kind
+    // decline under a first message and the closed notices (docs/closed-conversations.md). Nothing is
+    // decrypted.
     channels = await pg.map(
-      `select channel_id, notify_after_time, pumcm.created_time, last_updated_time
+      `select channel_id,
+              notify_after_time,
+              pumcm.created_time,
+              last_updated_time,
+              pumcm.status,
+              pumc.opener_review_passed,
+              pumc.short_no_welcome,
+              (select m.user_id
+               from private_user_messages m
+               where m.channel_id = pumc.id
+                 and m.visibility != 'system_status'
+               order by m.created_time, m.id
+               limit 1) as first_message_user_id,
+              exists (select 1
+                      from private_user_messages m
+                      where m.channel_id = pumc.id
+                        and m.user_id = $1
+                        and m.visibility != 'system_status') as has_written,
+              exists (select 1
+                      from private_user_messages m
+                               join private_user_message_channel_members closer
+                                    on closer.channel_id = m.channel_id and closer.user_id = m.user_id
+                      where m.channel_id = pumc.id
+                        and closer.user_id != $1
+                        and closer.status = 'left'
+                        and m.visibility != 'system_status'
+                        and m.kind is distinct from 'decline') as closed_after_exchange
        from private_user_message_channel_members pumcm
                 join private_user_message_channels pumc on pumc.id = pumcm.channel_id
        where user_id = $1
@@ -25,13 +55,24 @@ export const getChannelMemberships: APIHandler<'get-channel-memberships'> = asyn
        limit $3
       `,
       [auth.uid, channelId, limit],
-      convertRow,
+      (r) => ({
+        ...convertRow(r),
+        opener_review_passed: r.opener_review_passed as boolean | null,
+        short_no_welcome: r.short_no_welcome as boolean | null,
+        first_message_user_id: r.first_message_user_id as string | null,
+        has_written: r.has_written as boolean,
+        closed_after_exchange: r.closed_after_exchange as boolean,
+      }),
     )
   } else {
+    // A channel the member left is not listed, except, when asked, a 1:1 conversation: there 'left'
+    // means they closed it, and it is listed under Closed conversations. Not by default, so a build
+    // from before closed conversations keeps the inbox it had.
     channels = await pg.map(
       `with latest_channels as (select distinct on (pumc.id) pumc.id                as channel_id,
                                                              notify_after_time,
                                                              pumc.created_time,
+                                                             pumcm.status,
                                                              (select created_time
                                                               from private_user_messages
                                                               where channel_id = pumc.id
@@ -45,7 +86,10 @@ export const getChannelMemberships: APIHandler<'get-channel-memberships'> = asyn
                                          inner join private_user_messages pum on pumc.id = pum.channel_id
                                     and (pum.visibility != 'introduction' or pum.user_id != $1)
                                 where pumcm.user_id = $1
-                                  and not status = 'left'
+                                  and (not status = 'left'
+                                    or ($5 and (select count(*)
+                                                from private_user_message_channel_members m
+                                                where m.channel_id = pumc.id) = 2))
                                   and ($2 is null or pumcm.created_time > $2)
                                   and ($4 is null or pumc.last_updated_time > $4)
                                 order by pumc.id, pumc.last_updated_time desc)
@@ -54,7 +98,7 @@ export const getChannelMemberships: APIHandler<'get-channel-memberships'> = asyn
        order by last_updated_channel_time desc
        limit $3
       `,
-      [auth.uid, createdTime ?? null, limit, lastUpdatedTime ?? null],
+      [auth.uid, createdTime ?? null, limit, lastUpdatedTime ?? null, !!includeClosed],
       convertRow,
     )
   }

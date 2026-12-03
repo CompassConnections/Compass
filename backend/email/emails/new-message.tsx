@@ -22,8 +22,11 @@ import {jamesProfile, jamesUser, mockUser} from './functions/mock'
  * and the email only has to say that the conversation moved. Not "replied": the reader may have
  * gone quiet for weeks and this message may be the sender picking the thread back up, or the
  * sender's second message in a row — all the email knows is that it is not a first hello.
+ * `decline`: the reader wrote a first message and the sender answered it with "Not for me", which
+ * closed the conversation (docs/closed-conversations.md). There is nothing to reply to, so no Reply
+ * button; it carries the one sentence on what a no to a first message means.
  */
-export type NewMessageStage = 'opener' | 'ongoing'
+export type NewMessageStage = 'opener' | 'ongoing' | 'decline'
 
 export interface NewMessageEmailProps {
   fromUser: User
@@ -65,6 +68,39 @@ export const NewMessageEmail = ({
   // handle and the middle dots it was joined with ("@james · 32 · San Francisco") are gone, since the
   // name is right above it and the row links to the profile.
   const meta = [fromUserProfile?.age, fromUserProfile?.city].filter(Boolean).join(', ')
+
+  if (stage === 'decline') {
+    const senderFirstName = creatorName.split(' ')[0]
+    return (
+      <EmailShell
+        preview={t('email.new_message.decline.preview', '{creatorName} answered your message', {
+          creatorName,
+        })}
+        unsubscribeUrl={unsubscribeUrl}
+        email={email ?? name}
+        locale={locale}
+      >
+        <Heading>
+          {t('email.new_message.decline.message', '{creatorName} answered your message.', {
+            creatorName,
+          })}
+        </Heading>
+        {/* The same words as the notice under the conversation, so the email and the app agree. No
+            Reply button: the conversation is closed, and a button would promise an answer that the
+            app then refuses. */}
+        <LetterParagraph>
+          {t(
+            'email.new_message.decline.body',
+            "{name} closed the conversation, so you can't reply. A no this early is about fit (shared goals and values) between you two, not about your worth. It took care to write to them, and that was worth doing.",
+            {name: senderFirstName},
+          )}
+        </LetterParagraph>
+        <LetterButton href={messagesUrl}>
+          {t('email.new_message.decline.viewButton', 'Read their answer')}
+        </LetterButton>
+      </EmailShell>
+    )
+  }
 
   return (
     <EmailShell

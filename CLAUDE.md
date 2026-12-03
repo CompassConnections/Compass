@@ -147,7 +147,9 @@ Cross-cutting: [`docs/compatibility-questions.md`](docs/compatibility-questions.
 compatibility prompts), [`docs/compatibility-score.md`](docs/compatibility-score.md) (dealbreakers, factors,
 weights and aggregation of the overall score), [`docs/first-messages.md`](docs/first-messages.md) (what a first message
 must meet, and how it is enforced), [`docs/reply-rates.md`](docs/reply-rates.md) (how often first messages are
-answered, the survey on whether they should be, and what to build if so), [`docs/feed.md`](docs/feed.md),
+answered, the survey on whether they should be, and what to build if so),
+[`docs/closed-conversations.md`](docs/closed-conversations.md) (closing a 1:1 conversation, the lock and the
+one-way contact rule, the Closed inbox view, and the kind decline of a first message), [`docs/feed.md`](docs/feed.md),
 [`docs/internationalization.md`](docs/internationalization.md),
 [`docs/profile-fields.md`](docs/profile-fields.md),
 [`docs/profile-visibility.md`](docs/profile-visibility.md) (who sees which profile field, and how it is enforced),

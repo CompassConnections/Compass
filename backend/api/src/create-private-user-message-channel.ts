@@ -1,5 +1,5 @@
 import {getConnectionInterests} from 'api/get-connection-interests'
-import {assertCanReach} from 'api/helpers/blocks'
+import {assertCanReach, assertNotClosedOn} from 'api/helpers/blocks'
 import {APIErrors, APIHandler, assertCanWrite} from 'api/helpers/endpoint'
 import {addUsersToPrivateMessageChannel} from 'api/helpers/private-messages'
 import {isStaff, ownProfileGateIssues} from 'api/helpers/profile-gate'
@@ -100,6 +100,14 @@ export const createPrivateUserMessageChannel: APIHandler<
   // the early return above on purpose, so a thread that already exists survives one of its members
   // going space-only.
   await assertCanReach(
+    creatorId,
+    userIds.filter((id) => id !== creatorId),
+  )
+
+  // Closed conversations (docs/closed-conversations.md): nobody who closed a 1:1 conversation with
+  // the creator can be put in a new one, a group included. After the early return above, so the
+  // existing conversation still opens (and shows that it is closed).
+  await assertNotClosedOn(
     creatorId,
     userIds.filter((id) => id !== creatorId),
   )

@@ -1,4 +1,5 @@
 import {APIErrors, assertCanWrite} from 'api/helpers/endpoint'
+import {CLOSED_CONTACT_CODE, CLOSED_CONTACT_MESSAGE} from 'common/closed-conversations'
 import {isAdminId} from 'common/envs/constants'
 import {SPACE_ONLY_CODE} from 'common/spaces'
 import {filterDefined} from 'common/util/array'
@@ -68,5 +69,41 @@ export const isBlockedBetween = async (userId: string, otherIds: string[]) => {
 export const assertNotBlocked = async (userId: string, otherIds: string[]) => {
   if (await isBlockedBetween(userId, otherIds)) {
     throw APIErrors.forbidden('You can no longer interact with this person')
+  }
+}
+
+/**
+ * The members among `otherIds` who closed a 1:1 conversation with `userId`
+ * (docs/closed-conversations.md): a two-member channel holding both, where the other's status is
+ * 'left'. One query, by member, on `private_user_message_channel_members_user_id_idx`.
+ */
+export const closedOnBy = async (userId: string, otherIds: string[]): Promise<string[]> => {
+  const ids = otherIds.filter((id) => id !== userId)
+  if (!ids.length) return []
+  return createSupabaseDirectClient().map<string>(
+    `select distinct closer.user_id
+     from private_user_message_channel_members closer
+              join private_user_message_channel_members me
+                   on me.channel_id = closer.channel_id and me.user_id = $1
+     where closer.user_id = any ($2)
+       and closer.status = 'left'
+       and (select count(*)
+            from private_user_message_channel_members m
+            where m.channel_id = closer.channel_id) = 2`,
+    [userId, ids],
+    (r) => r.user_id,
+  )
+}
+
+/**
+ * "Cannot contact again", one way: while A has closed a 1:1 conversation with B, B cannot reach A by
+ * any write that reaches or notifies A — a new conversation, a like, a declared interest, an
+ * endorsement, a reply to A's comment, a ship naming A, a circle addition. Unlike a block it runs one
+ * way only (A may still act towards B), hides nothing (profiles and search stay as they were), and
+ * reopening the conversation lifts it. Staff are treated as the block guards treat them: not exempt.
+ */
+export const assertNotClosedOn = async (userId: string, otherIds: string[]) => {
+  if ((await closedOnBy(userId, otherIds)).length) {
+    throw APIErrors.forbidden(CLOSED_CONTACT_MESSAGE, {context: CLOSED_CONTACT_CODE})
   }
 }

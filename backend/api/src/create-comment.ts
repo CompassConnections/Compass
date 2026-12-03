@@ -1,5 +1,5 @@
 import {type JSONContent} from '@tiptap/core'
-import {assertNotBlocked} from 'api/helpers/blocks'
+import {assertNotBlocked, assertNotClosedOn} from 'api/helpers/blocks'
 import {MAX_COMMENT_JSON_LENGTH, validateCommentAuthor} from 'api/helpers/comment'
 import {APIErrors, APIHandler} from 'api/helpers/endpoint'
 import {Notification} from 'common/notifications'
@@ -66,6 +66,8 @@ const validateComment = async (userId: string, creatorId: string, content: JSONC
 
   // Blocks run both ways (see `helpers/blocks`): the author can't endorse someone they blocked either.
   await assertNotBlocked(creatorId, [userId])
+  // One way, unlike the block: the owner of the profile closed a conversation with the author.
+  await assertNotClosedOn(creatorId, [userId])
 
   // The switch reads "endorsements from others", so the owner can still post on their own profile.
   if (creatorId !== userId && !profile.comments_enabled) {

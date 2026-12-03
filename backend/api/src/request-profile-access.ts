@@ -1,4 +1,4 @@
-import {assertCanInteract} from 'api/helpers/blocks'
+import {assertCanInteract, assertNotClosedOn} from 'api/helpers/blocks'
 import {APIErrors, type APIHandler} from 'api/helpers/endpoint'
 import {
   getProfileAccessRow,
@@ -25,6 +25,8 @@ export const requestProfileAccess: APIHandler<'request-profile-access'> = async 
 ) => {
   if (ownerId === auth.uid) throw APIErrors.badRequest('This is your own profile')
   await assertCanInteract(auth.uid, [ownerId])
+  // The request reaches the owner, so not from someone they closed a conversation with.
+  await assertNotClosedOn(auth.uid, [ownerId])
 
   const pg = createSupabaseDirectClient()
   const owner = await pg.oneOrNone<{field_visibility: unknown; disabled: boolean}>(

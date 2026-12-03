@@ -17,7 +17,7 @@ const fromUserProfile = {age: 31, city: 'Lyon'} as unknown as ProfileRow
 // `@react-email/render` loads react-dom/server through a dynamic import that Jest's CommonJS
 // runtime refuses, and the assertions are about words, not email-client markup, so plain
 // react-dom is enough here.
-const renderStage = (stage: 'opener' | 'ongoing', sender: User = fromUser) =>
+const renderStage = (stage: 'opener' | 'ongoing' | 'decline', sender: User = fromUser) =>
   renderToStaticMarkup(
     React.createElement(NewMessageEmail, {
       fromUser: sender,
@@ -69,5 +69,21 @@ describe('NewMessageEmail', () => {
     )
     const impostor = {...fromUser, name: 'Martin'} as User
     expect(renderStage('opener', impostor)).not.toContain('admin of Compass')
+  })
+
+  // docs/closed-conversations.md: the answer to the reader's own first message closed the
+  // conversation, so there is nothing to reply to.
+  it('tells the reader of a decline what it means, with no Reply button', () => {
+    const html = renderStage('decline')
+    expect(html).toContain('James Carter answered your message.')
+    expect(html).toContain('James closed the conversation, so you can&#x27;t reply.')
+    expect(html).toContain(
+      'A no this early is about fit (shared goals and values) between you two, not about your worth. It took care to write to them, and that was worth doing.',
+    )
+    expect(html).toContain('Read their answer')
+    expect(html).toContain('/messages/7')
+    expect(html).not.toContain('Read &amp; reply')
+    expect(html).not.toContain('Continue the conversation')
+    expect(html).not.toContain('deserves an answer')
   })
 })

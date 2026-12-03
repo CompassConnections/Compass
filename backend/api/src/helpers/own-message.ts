@@ -1,4 +1,5 @@
 import {assertNotBlocked} from 'api/helpers/blocks'
+import {assertChannelWritable} from 'api/helpers/closed-conversation'
 import {APIErrors} from 'api/helpers/endpoint'
 import {SupabaseDirectClient} from 'shared/supabase/init'
 
@@ -13,6 +14,8 @@ import {SupabaseDirectClient} from 'shared/supabase/init'
  *
  * The other members are taken whether or not they have left, the same set `create-private-user-message`
  * checks: a block against someone who already walked away still counts.
+ *
+ * A closed 1:1 conversation is frozen the same way, for both members (docs/closed-conversations.md).
  */
 export const getChangeableOwnMessage = async (
   pg: SupabaseDirectClient,
@@ -41,6 +44,9 @@ export const getChangeableOwnMessage = async (
   )
 
   if (!message) throw APIErrors.notFound('Message not found')
+
+  // Before the status check, so the member who closed the conversation hears why.
+  await assertChannelWritable(pg, message.channel_id, userId)
 
   if (!message.member_status || message.member_status === 'left') {
     throw APIErrors.forbidden('You are no longer in this chat')

@@ -91,19 +91,28 @@ export const sendNewMessageEmail = async (
   // the sender may be writing twice in a row.
   // An admin's subject says so before the email is opened, so it does not read as an approach.
   const creatorName = fromUser.name
-  const subject = isAdminUserId(fromUser.id)
-    ? stage === 'ongoing'
-      ? t(
-          'email.new_message.admin.ongoing.subject',
-          'New message from {creatorName}, Compass admin',
-          {creatorName},
-        )
-      : t('email.new_message.admin.subject', '{creatorName}, Compass admin, sent you a message!', {
+  const subject =
+    stage === 'decline'
+      ? t('email.new_message.decline.subject', '{creatorName} answered your message', {
           creatorName,
         })
-    : stage === 'ongoing'
-      ? t('email.new_message.ongoing.subject', 'New message from {creatorName}', {creatorName})
-      : t('email.new_message.subject', '{creatorName} sent you a message!', {creatorName})
+      : isAdminUserId(fromUser.id)
+        ? stage === 'ongoing'
+          ? t(
+              'email.new_message.admin.ongoing.subject',
+              'New message from {creatorName}, Compass admin',
+              {creatorName},
+            )
+          : t(
+              'email.new_message.admin.subject',
+              '{creatorName}, Compass admin, sent you a message!',
+              {
+                creatorName,
+              },
+            )
+        : stage === 'ongoing'
+          ? t('email.new_message.ongoing.subject', 'New message from {creatorName}', {creatorName})
+          : t('email.new_message.subject', '{creatorName} sent you a message!', {creatorName})
 
   return await sendEmail({
     from: fromEmail,

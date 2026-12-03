@@ -1,6 +1,8 @@
 import {type JSONContent} from '@tiptap/core'
+import {assertChannelWritable} from 'api/helpers/closed-conversation'
 import {APIErrors} from 'common/api/utils'
 import {ChatVisibility} from 'common/chat-message'
+import {type MessageKind} from 'common/closed-conversations'
 import {debug} from 'common/logger'
 import {messageNotificationTag} from 'common/notifications'
 import {Json} from 'common/supabase/schema'
@@ -10,6 +12,7 @@ import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
 import {sendNewMessageEmail} from 'email/functions/helpers'
+import {type NewMessageStage} from 'email/new-message'
 import {first} from 'lodash'
 import {track} from 'shared/analytics'
 import {encryptMessage} from 'shared/encryption'
@@ -43,27 +46,54 @@ export const leaveChatContent = (userName: string) => ({
 //   }
 // }
 
+export type InsertMessageOptions = {
+  /** 'decline' for the kind decline (docs/closed-conversations.md); an ordinary message otherwise. */
+  kind?: MessageKind
+  /**
+   * The first message of a 1:1 conversation: what the receiver is shown beside it. Stored on the
+   * channel, since there is one opener per channel.
+   */
+  opener?: {reviewPassed: boolean; shortNoWelcome: boolean | null}
+}
+
 export const insertPrivateMessage = async (
   content: Json,
   channelId: number,
   userId: string,
   visibility: ChatVisibility,
   pg: SupabaseDirectClient,
+  options: InsertMessageOptions = {},
 ) => {
   const plaintext = JSON.stringify(content)
   const {ciphertext, iv, tag} = encryptMessage(plaintext)
   const lastMessage = await pg.one(
-    `insert into private_user_messages (ciphertext, iv, tag, channel_id, user_id, visibility)
-     values ($1, $2, $3, $4, $5, $6)
+    `insert into private_user_messages (ciphertext, iv, tag, channel_id, user_id, visibility, kind)
+     values ($1, $2, $3, $4, $5, $6, $7)
      returning created_time`,
-    [ciphertext, iv, tag, channelId, userId, visibility],
+    [ciphertext, iv, tag, channelId, userId, visibility, options.kind ?? null],
   )
-  await pg.none(
-    `update private_user_message_channels
-     set last_updated_time = $1
-     where id = $2`,
-    [lastMessage.created_time, channelId],
-  )
+  if (options.opener) {
+    await pg.none(
+      `update private_user_message_channels
+       set last_updated_time    = $1,
+           opener_review_passed = $3,
+           short_no_welcome     = $4
+       where id = $2`,
+      [
+        lastMessage.created_time,
+        channelId,
+        options.opener.reviewPassed,
+        options.opener.shortNoWelcome,
+      ],
+    )
+  } else {
+    await pg.none(
+      `update private_user_message_channels
+       set last_updated_time = $1
+       where id = $2`,
+      [lastMessage.created_time, channelId],
+    )
+  }
 }
 
 export const addUsersToPrivateMessageChannel = async (
@@ -117,8 +147,14 @@ export const createPrivateUserMessageMain = async (
   content: JSONContent,
   pg: SupabaseDirectClient,
   visibility: ChatVisibility,
+  options: Pick<InsertMessageOptions, 'opener'> = {},
 ) => {
   debug('createPrivateUserMessageMain', creator, channelId, content)
+
+  // Closed conversations (docs/closed-conversations.md): a 1:1 conversation either member closed
+  // takes no message from anyone, the member still in it included. First, so that the member who
+  // closed it hears that rather than the bare refusal below.
+  await assertChannelWritable(pg, channelId, creator.id)
 
   // Normally, users can only submit messages to channels that they are active members of
   // (a member who has left keeps their row with status = 'left' and must not be able to post).
@@ -132,7 +168,7 @@ export const createPrivateUserMessageMain = async (
   )
   if (!authorized) throw APIErrors.forbidden('You are not authorized to post to this channel')
 
-  await insertPrivateMessage(content, channelId, creator.id, visibility, pg)
+  await insertPrivateMessage(content, channelId, creator.id, visibility, pg, options)
 
   const privateMessage = {
     content: content as Json,
@@ -154,11 +190,14 @@ export const createPrivateUserMessageMain = async (
   return privateMessage
 }
 
-const notifyOtherUserInChannelIfInactive = async (
+export const notifyOtherUserInChannelIfInactive = async (
   channelId: number,
   creator: User,
   content: JSONContent,
   pg: SupabaseDirectClient,
+  // A kind decline (docs/closed-conversations.md): the email says the conversation is closed and
+  // offers no reply.
+  {decline = false}: {decline?: boolean} = {},
 ) => {
   const otherUserIds = await pg.manyOrNone<{user_id: string; muted: boolean}>(
     `select user_id,
@@ -228,19 +267,22 @@ const notifyOtherUserInChannelIfInactive = async (
   log('previous messages this day', previousMessagesThisDayBetweenTheseUsers)
   if (Number(previousMessagesThisDayBetweenTheseUsers) > 1) return
 
-  await createNewMessageNotification(creator, receiver, channelId, receiverReplied)
+  await createNewMessageNotification(
+    creator,
+    receiver,
+    channelId,
+    decline ? 'decline' : receiverReplied ? 'ongoing' : 'opener',
+  )
 }
 
 const createNewMessageNotification = async (
   fromUser: User,
   toUser: User,
   channelId: number,
-  receiverReplied: boolean,
+  stage: NewMessageStage,
 ) => {
   const privateUser = await getPrivateUser(toUser.id)
   debug('privateUser:', privateUser)
   if (!privateUser) return
-  await sendNewMessageEmail(privateUser, fromUser, toUser, channelId, {
-    stage: receiverReplied ? 'ongoing' : 'opener',
-  })
+  await sendNewMessageEmail(privateUser, fromUser, toUser, channelId, {stage})
 }

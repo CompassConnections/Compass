@@ -3,9 +3,10 @@
 How often first messages on Compass get an answer, whether members think they should, and what to
 build if they do.
 
-Status as of 2026-11-30: **draft, nothing built** but the publishing floor of §5. The figures in §1 are
-measured; the survey in §3 and the measures in §4 are proposals to edit before any of it is run or
-coded.
+Status as of 2026-12-03: the publishing floor of §5, and §4 B1, B2, B3 and B5 (the kind decline and
+closed conversations, [`closed-conversations.md`](closed-conversations.md)) are built. B4 is not. The
+figures in §1 are measured; the survey in §3 and the rest of §4 are proposals to edit before any of it
+is run or coded.
 
 How the rate is defined and where it is shown (the line beside the Message button, `/stats`, the home
 page) is in [`first-messages.md`](first-messages.md), "Reply statistics". This doc does not repeat it.
@@ -193,6 +194,24 @@ Aimed at buckets 1 and 2 of §1, which a norm cannot reach.
 Aimed at bucket 3. This is what makes kind rejections common, and it raises the rate by the same
 amount, since a decline is a reply.
 
+**Built (2026-12-03): B1, B2, B3 and B5**, as described in
+[`closed-conversations.md`](closed-conversations.md). Where it differs from the draft below:
+
+- **Closing is the 1:1 "left" state.** No status of its own: a member whose status is 'left' in a
+  two-member channel has closed it, whether through "Not for me" or the menu's "Close conversation"
+  (the old "Leave chat"). Either member can close and each reopens only their own side. While a
+  conversation is closed nobody writes in it, and the member it was closed on cannot reach the closer
+  elsewhere (a new conversation, a like, an endorsement...) until it is reopened.
+- **The fit line (B3) sits in the closed notice**, in place of the composer on the sender's side, not
+  above the decline bubble. It has a second wording for a close after an exchange.
+- **The general line.** Where the sender turned B5's switch off (or their app could not send it), the receiver
+  reads "On Compass, a short "no" is a fine answer." It is to become the survey's figure once §3 has
+  run. Above both, a line says the message passed the first-message checks, only when the model
+  review approved it.
+- One ready-made answer, not two or three to choose from, and no empty line above it: the wordings
+  said the same thing at different lengths. The answer thanks the sender "for reading my profile so
+  closely" only when the first message passed the review.
+
 1. **A decline that is words, not a button state.** Under an unanswered first message the receiver
    sees Reply and "Not for me". The second opens a short message, already written, in their
    language, that they can edit before sending. Two or three wordings to choose from, for example:
@@ -223,8 +242,8 @@ amount, since a decline is a reply.
 4. **Close the loop when nobody answers.** After 14 days of silence, tell the sender in the
    conversation: "No answer after two weeks. That is usually a no", and, when true, that the member
    has not been online since. No words are put in the receiver's mouth, and the sender stops waiting.
-5. **Let the sender say a short "no" is welcome.** A checkbox in the first-message composer, on by
-   default: "Tell them a short no is fine". The receiver sees it as one line under the message, in
+5. **Let the sender say a short "no" is welcome.** A switch in the first-message composer, on by
+   default: "Tell {name} a short "no" is a fine answer". The receiver sees it as one line under the message, in
    the sender's name, beside the "Not for me" action. Permission from the person who would be
    declined lifts more guilt than the same sentence from the platform (C2), and it needs no norm.
 
@@ -306,8 +325,9 @@ wait, with the condition that would bring them back:
 
 **The site-wide figure is published only from 50% up** (since 2026-11-30). A visitor deciding whether to join read "36% of first messages get a reply" on the home page, and a figure that low costs sign-ups before any of §4 has had a chance to move it. Under `MIN_REPLY_RATE_PUBLISHED` (`common/src/stats.ts`) the `stats` endpoint leaves `firstMessageReplies` off its payload, so the home page, the space pages, About and `/stats` all drop it together, a build already installed on a phone included. In its place the home page and the two space pages print the share of members looking for a relationship, each over its own members ("{pct}% looking for a relationship", `replyRateOr` in `home-content.ts`); About and `/stats` print nothing there. The figure comes back by itself the day the rate reaches half. The line on a member's own profile is not concerned, and neither is the report script, which reads the database and is how the rate is followed in the meantime.
 
-A decline sent through B1 is marked on the message row so the split in the fourth line can be
-counted without reading any text.
+A decline sent through B1 is marked on the message row (`private_user_messages.kind = 'decline'`), so
+the split in the fourth line can be counted without reading any text. The report script prints the
+share of answers that were declines.
 
 Targets, to edit: **60% answered site-wide, and 80% among receivers who were online within the
 week.** The first is roughly what pausing absent profiles and a one-tap decline should reach together;

@@ -11,6 +11,7 @@ jest.mock('shared/spaces', () => ({
 }))
 import {createPrivateUserMessageChannel} from 'api/create-private-user-message-channel'
 import {getConnectionInterests} from 'api/get-connection-interests'
+import * as blocks from 'api/helpers/blocks'
 import {AuthedUser} from 'api/helpers/endpoint'
 import * as privateMessageModules from 'api/helpers/private-messages'
 import {sendDiscordMessage} from 'common/discord/core'
@@ -49,6 +50,12 @@ jest.mock('shared/supabase/users')
 jest.mock('shared/utils')
 jest.mock('firebase-admin', () => ({
   auth: jest.fn(),
+}))
+// The closed-conversation guard queries by itself; stubbed here and tested on its own
+// (docs/closed-conversations.md).
+jest.mock('api/helpers/blocks', () => ({
+  ...jest.requireActual('api/helpers/blocks'),
+  assertNotClosedOn: jest.fn(),
 }))
 
 // The profile-gate row for a sender who has done their part. `oneOrNone` serves three different
@@ -193,6 +200,50 @@ describe('createPrivateUserMessageChannel', () => {
         mockChannel.id,
         expect.any(Object),
       )
+    })
+  })
+
+  // Closed conversations (docs/closed-conversations.md): someone who closed a 1:1 conversation with
+  // the creator cannot be put in a new one, a group included; the existing one still opens.
+  describe('the closed-conversation contact rule', () => {
+    const mockAuth = {uid: '321'} as AuthedUser
+    const mockPrivateUsers = [
+      {id: '123', blockedUserIds: [], blockedByUserIds: []},
+      {id: '456', blockedUserIds: [], blockedByUserIds: []},
+      {id: '321', blockedUserIds: [], blockedByUserIds: []},
+    ]
+    beforeEach(() => {
+      ;(sharedUtils.getUser as jest.Mock).mockResolvedValue({id: '321'})
+      ;(utilArrayModules.filterDefined as jest.Mock).mockImplementation((xs) =>
+        mockPrivateUsers.filter((u) => xs.some((x: any) => x?.id === u.id)),
+      )
+      ;(sharedUtils.getPrivateUser as jest.Mock).mockImplementation((id: string) =>
+        Promise.resolve(mockPrivateUsers.find((u) => u.id === id)),
+      )
+    })
+
+    it('refuses a new group that includes someone who closed a conversation with the creator', async () => {
+      mockPg.oneOrNone = oneOrNoneWith(completeProfile, null)
+      ;(blocks.assertNotClosedOn as jest.Mock).mockRejectedValue(
+        new Error('This member closed their conversation with you.'),
+      )
+
+      await expect(
+        createPrivateUserMessageChannel({userIds: ['123', '456']}, mockAuth, {} as any),
+      ).rejects.toThrow('This member closed their conversation with you.')
+      expect(blocks.assertNotClosedOn).toBeCalledWith('321', ['123', '456'])
+      expect(mockPg.one).not.toBeCalled()
+    })
+
+    it('still opens the existing conversation, which shows that it is closed', async () => {
+      mockPg.oneOrNone = jest.fn((sql: string) =>
+        Promise.resolve(sql.includes('array_agg') ? {channel_id: '444'} : null),
+      )
+      ;(blocks.assertNotClosedOn as jest.Mock).mockRejectedValue(new Error('closed'))
+
+      const results = await createPrivateUserMessageChannel({userIds: ['123']}, mockAuth, {} as any)
+      expect(results.channelId).toBe(444)
+      expect(blocks.assertNotClosedOn).not.toBeCalled()
     })
   })
 

@@ -5,6 +5,7 @@ import {sqlMatch} from 'common/test-utils'
 import * as supabaseInit from 'shared/supabase/init'
 
 jest.mock('shared/supabase/init')
+jest.mock('api/helpers/closed-conversation')
 jest.mock('api/helpers/private-messages')
 
 describe('reactToMessage', () => {

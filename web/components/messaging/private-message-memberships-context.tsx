@@ -8,6 +8,7 @@ const PrivateMessageMembershipsContext = createContext<ChannelMembershipsValue>(
   channels: undefined,
   memberIdsByChannelId: undefined,
   leftMemberIdsByChannelId: undefined,
+  refresh: async () => {},
 })
 
 export const usePrivateMessageMembershipsContext = () =>

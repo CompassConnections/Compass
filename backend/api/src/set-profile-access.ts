@@ -1,4 +1,4 @@
-import {assertCanInteract} from 'api/helpers/blocks'
+import {assertCanInteract, assertNotClosedOn} from 'api/helpers/blocks'
 import {APIErrors, type APIHandler} from 'api/helpers/endpoint'
 import {
   getProfileAccessRow,
@@ -53,6 +53,9 @@ export const setProfileAccess: APIHandler<'set-profile-access'> = async (
   // A made-up id would otherwise fail on the foreign key and come back as a 500.
   if (!(await getUser(viewerId))) throw APIErrors.notFound('This member does not exist')
   await assertCanInteract(auth.uid, [viewerId])
+  // An addition notifies them: not someone who closed a conversation with the owner. Revoking and
+  // dismissing above stay open, since they reach nobody.
+  await assertNotClosedOn(auth.uid, [viewerId])
 
   const existing = await getProfileAccessRow(auth.uid, viewerId)
   if (existing?.status === 'approved') return {status: 'approved' as const}

@@ -187,18 +187,25 @@ export const useSortedPrivateMessageMemberships = (
 ) => {
   const [channelMemberships, setChannelMemberships] = usePersistentLocalState<
     ChannelMembership | undefined
-  >(undefined, `private-message-memberships-${userId}-${forChannelId}-v2`)
+  >(undefined, `private-message-memberships-${userId}-${forChannelId}-v3`)
+
+  // Refetched on demand: a conversation page calls it when the channel changes under it (closed,
+  // declined, reopened — docs/closed-conversations.md), so the composer comes and goes live.
+  const refresh = useCallback(async () => {
+    if (userId) await getSortedChatMessageChannels(limit, forChannelId).then(setChannelMemberships)
+  }, [userId, limit, forChannelId])
 
   useEffect(() => {
-    if (userId) getSortedChatMessageChannels(limit, forChannelId).then(setChannelMemberships)
+    refresh()
   }, [userId, forChannelId])
-  return (
-    channelMemberships ?? {
+  return {
+    ...(channelMemberships ?? {
       channels: undefined,
       memberIdsByChannelId: undefined,
       leftMemberIdsByChannelId: undefined,
-    }
-  )
+    }),
+    refresh,
+  }
 }
 
 export const useMessagesCount = (isAuthed: boolean | undefined, channelId: number) => {

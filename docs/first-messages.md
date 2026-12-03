@@ -121,6 +121,20 @@ must not stop every first message. `OPENER_REVIEW_MODE` switches between `off`, 
 logged and posted, nothing applied) and `enforce`. Run `shadow` for a few weeks after any prompt
 or threshold change and compare the posts with the reports that come in.
 
+The result is stored with the opener, on the channel (`private_user_message_channels.opener_review_passed`):
+true only when the model approved it in `enforce` mode. Everything else that delivers the message (staff,
+who skip the review; no verdict; `shadow`; a `flag`) stores false. Only a stored approval lets the
+receiver read "This message passed our first-message checks" beside it
+([`closed-conversations.md`](closed-conversations.md), "The kind decline"). The verdict itself is still
+only logged.
+
+### "Tell {name} a short "no" is a fine answer"
+
+Every composer of a 1:1 first message has this switch, on by default and remembered per device.
+`create-private-user-message` takes it as the optional `shortNoWelcome` and stores it on the channel
+(`short_no_welcome`) with the opener only; a client that does not send it is stored as null (unknown).
+What the receiver is shown from it is in [`closed-conversations.md`](closed-conversations.md).
+
 ### The sender does not wait
 
 The review runs inside the request, because a Cloud Run continuation gets almost no CPU. So the

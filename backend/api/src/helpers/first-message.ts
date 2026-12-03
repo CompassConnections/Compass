@@ -282,23 +282,27 @@ export async function assertAcceptableOpener(
     )
   }
 
-  await reviewWithModel(pg, sender, recipient, text)
+  return {reviewPassed: await reviewWithModel(pg, sender, recipient, text)}
 }
 
 /**
  * The model's read of the message next to both profiles — `shared/moderation/opener-review.ts`.
  * No verdict (model off, unreachable, slow, or unparseable) means the message goes through: the
  * deterministic checks above still ran, and an outage must not stop every first message.
+ *
+ * Answers whether the model approved the message with its verdict applied ('enforce'): only then may
+ * the receiver be told it passed our checks (docs/closed-conversations.md). No verdict, shadow mode
+ * and a 'flag' all deliver the message and answer false.
  */
 async function reviewWithModel(
   pg: SupabaseDirectClient,
   sender: User,
   recipient: MemberRow,
   text: string,
-) {
-  if (OPENER_REVIEW_MODE === 'off') return
+): Promise<boolean> {
+  if (OPENER_REVIEW_MODE === 'off') return false
   const senderRow = await memberRow(pg, sender.id)
-  if (!senderRow) return
+  if (!senderRow) return false
   const verdict = await reviewOpener({
     opener: text,
     sender: {
@@ -310,7 +314,7 @@ async function reviewWithModel(
     },
     recipient: summaryOf(recipient),
   })
-  if (!verdict) return
+  if (!verdict) return false
 
   const decision = decideOpener(verdict)
   log.info('Opener review', {
@@ -319,7 +323,7 @@ async function reviewWithModel(
     mode: OPENER_REVIEW_MODE,
     verdict,
   })
-  if (decision.action === 'approve') return
+  if (decision.action === 'approve') return OPENER_REVIEW_MODE === 'enforce'
 
   const shadow = OPENER_REVIEW_MODE === 'shadow'
   if (!shadow && decision.action === 'hold') {
@@ -337,7 +341,7 @@ async function reviewWithModel(
   } catch (e) {
     console.error('Failed to send opener-review discord report', e)
   }
-  if (shadow || decision.action === 'flag') return
+  if (shadow || decision.action === 'flag') return false
 
   if (decision.action === 'reject') {
     // The second marker tells the composer this came from the model, not a fixed rule, so it can

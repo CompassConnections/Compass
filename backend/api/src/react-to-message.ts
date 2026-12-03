@@ -1,3 +1,4 @@
+import {assertChannelWritable} from 'api/helpers/closed-conversation'
 import {broadcastPrivateMessages} from 'api/helpers/private-messages'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 
@@ -33,6 +34,10 @@ export const reactToMessage: APIHandler<'react-to-message'> = async (
   if (!message) {
     throw APIErrors.forbidden('Not authorized to react to this message')
   }
+
+  // A closed 1:1 conversation takes no reaction either (docs/closed-conversations.md). The member who
+  // closed it was already refused above, as someone who left.
+  await assertChannelWritable(pg, message.channel_id, auth.uid)
 
   if (toDelete) {
     // Remove the reaction

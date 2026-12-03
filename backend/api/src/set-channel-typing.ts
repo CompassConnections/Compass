@@ -1,3 +1,4 @@
+import {assertChannelWritable} from 'api/helpers/closed-conversation'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {broadcastTyping} from 'shared/websockets/helpers'
 
@@ -10,6 +11,8 @@ import {APIErrors, APIHandler} from './helpers/endpoint'
  */
 export const setChannelTyping: APIHandler<'set-channel-typing'> = async ({channelId}, auth) => {
   const pg = createSupabaseDirectClient()
+  // Nobody types into a closed 1:1 conversation (docs/closed-conversations.md).
+  await assertChannelWritable(pg, channelId, auth.uid)
 
   const memberIds = await pg.map<string>(
     `select user_id

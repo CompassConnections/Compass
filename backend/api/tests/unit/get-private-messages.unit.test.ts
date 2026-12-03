@@ -110,15 +110,60 @@ describe('getChannelMemberships', () => {
         sqlMatch(
           'with latest_channels as (select distinct on (pumc.id) pumc.id                as channel_id',
         ),
-        [mockAuth.uid, mockProps.createdTime, mockProps.limit, mockProps.lastUpdatedTime],
+        [mockAuth.uid, mockProps.createdTime, mockProps.limit, mockProps.lastUpdatedTime, false],
         expect.any(Function),
       )
+      // Without `includeClosed`, as an old build asks, a channel the caller left is never listed.
+      expect(mockPg.map.mock.calls[0][0]).toContain(`not status = 'left'`)
       expect(mockPg.map).toHaveBeenNthCalledWith(
         2,
         sqlMatch('select channel_id, user_id'),
         [mockAuth.uid, [mockChannels[0].channel_id]],
         expect.any(Function),
       )
+    })
+
+    // Closed conversations (docs/closed-conversations.md): the new inbox asks for the 1:1
+    // conversations the caller closed too; the old one does not, and keeps the list it had.
+    it('lists the 1:1 conversations the caller closed only when asked', async () => {
+      const mockAuth = {uid: '321'} as AuthedUser
+      ;(mockPg.map as jest.Mock).mockResolvedValue([])
+
+      await getChannelMemberships({limit: 10, includeClosed: true}, mockAuth, {} as any)
+      expect(mockPg.map.mock.calls[0][1]).toEqual([mockAuth.uid, null, 10, null, true])
+      expect(mockPg.map.mock.calls[0][0]).toEqual(
+        sqlMatch('$5 and (select count(*) from private_user_message_channel_members m'),
+      )
+
+      await getChannelMemberships({limit: 10}, mockAuth, {} as any)
+      expect(mockPg.map.mock.calls[1][1]).toEqual([mockAuth.uid, null, 10, null, false])
+    })
+
+    it('sends the caller’s own status, and the decline facts for one channel', async () => {
+      const mockAuth = {uid: '321'} as AuthedUser
+      const row = {
+        channel_id: 5,
+        notify_after_time: 'n',
+        created_time: 'c',
+        last_updated_time: 'u',
+        status: 'left',
+        opener_review_passed: true,
+        short_no_welcome: null,
+        first_message_user_id: 'other',
+        has_written: false,
+        closed_after_exchange: false,
+      }
+      ;(mockPg.map as jest.Mock)
+        .mockImplementationOnce((_sql: string, _params: unknown, fn: (r: any) => any) => [fn(row)])
+        .mockResolvedValueOnce([])
+
+      const results: any = await getChannelMemberships(
+        {limit: 1, channelId: 5, includeClosed: true},
+        mockAuth,
+        {} as any,
+      )
+      expect(results.channels).toEqual([row])
+      expect(mockPg.map.mock.calls[0][0]).toEqual(sqlMatch("m.kind is distinct from 'decline'"))
     })
 
     it('should separate members who left the chat from active ones', async () => {

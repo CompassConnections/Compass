@@ -73,6 +73,7 @@ describe('createPrivateUserMessage', () => {
         mockBody.content,
         expect.any(Object),
         'private',
+        {},
       )
     })
   })
@@ -86,14 +87,41 @@ describe('createPrivateUserMessage', () => {
 
     it('checks the opener of a 1:1 conversation before sending it', async () => {
       ;(firstMessage.isOpener as jest.Mock).mockResolvedValue(true)
-      await createPrivateUserMessage(body, mockAuth, {} as any)
+      ;(firstMessage.assertAcceptableOpener as jest.Mock).mockResolvedValue({reviewPassed: true})
+      await createPrivateUserMessage({...body, shortNoWelcome: true}, mockAuth, {} as any)
       expect(firstMessage.assertAcceptableOpener).toBeCalledWith(
         expect.any(Object),
         expect.objectContaining({id: mockAuth.uid}),
         OTHER_USER_ID,
         body.content,
       )
-      expect(helpersPrivateMessagesModules.createPrivateUserMessageMain).toBeCalledTimes(1)
+      // What the receiver is shown beside the opener rides along with it
+      // (docs/closed-conversations.md).
+      expect(helpersPrivateMessagesModules.createPrivateUserMessageMain).toBeCalledWith(
+        expect.anything(),
+        body.channelId,
+        body.content,
+        expect.any(Object),
+        'private',
+        {opener: {reviewPassed: true, shortNoWelcome: true}},
+      )
+    })
+
+    it('stores an unknown "short no" choice as null, for a client that does not send it', async () => {
+      ;(firstMessage.isOpener as jest.Mock).mockResolvedValue(true)
+      ;(firstMessage.assertAcceptableOpener as jest.Mock).mockResolvedValue({reviewPassed: false})
+      await createPrivateUserMessage(body, mockAuth, {} as any)
+      expect(
+        (helpersPrivateMessagesModules.createPrivateUserMessageMain as jest.Mock).mock.calls[0][5],
+      ).toEqual({opener: {reviewPassed: false, shortNoWelcome: null}})
+    })
+
+    it('ignores the "short no" choice on a reply', async () => {
+      ;(firstMessage.isOpener as jest.Mock).mockResolvedValue(false)
+      await createPrivateUserMessage({...body, shortNoWelcome: false}, mockAuth, {} as any)
+      expect(
+        (helpersPrivateMessagesModules.createPrivateUserMessageMain as jest.Mock).mock.calls[0][5],
+      ).toEqual({})
     })
 
     it('does not send when the opener is refused', async () => {
@@ -122,12 +150,14 @@ describe('createPrivateUserMessage', () => {
       expect(firstMessage.assertAcceptableOpener).not.toBeCalled()
     })
 
-    it('exempts staff', async () => {
+    it('exempts staff, whose opener is never shown as having passed the review', async () => {
       ;(firstMessage.isOpener as jest.Mock).mockResolvedValue(true)
       ;(constants.isModId as jest.Mock).mockReturnValue(true)
-      await createPrivateUserMessage(body, mockAuth, {} as any)
-      expect(firstMessage.isOpener).not.toBeCalled()
+      await createPrivateUserMessage({...body, shortNoWelcome: true}, mockAuth, {} as any)
       expect(firstMessage.assertAcceptableOpener).not.toBeCalled()
+      expect(
+        (helpersPrivateMessagesModules.createPrivateUserMessageMain as jest.Mock).mock.calls[0][5],
+      ).toEqual({opener: {reviewPassed: false, shortNoWelcome: true}})
     })
   })
 

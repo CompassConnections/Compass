@@ -1,4 +1,5 @@
 jest.mock('shared/supabase/init')
+jest.mock('api/helpers/closed-conversation')
 jest.mock('shared/encryption')
 jest.mock('api/helpers/private-messages')
 jest.mock('api/helpers/blocks')

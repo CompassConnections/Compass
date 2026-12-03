@@ -1,4 +1,5 @@
 import {
+  ArchiveBoxIcon,
   EllipsisVerticalIcon,
   NoSymbolIcon,
   UserMinusIcon,
@@ -39,6 +40,7 @@ import {
 import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
 import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
+import {closedBy, isClosedInboxRow} from 'web/lib/closed-conversations'
 import {useLocale, useT} from 'web/lib/locale'
 import {DisplayUser, MAX_DISPLAY_USERS} from 'web/lib/supabase/users'
 import {cn} from 'web/lib/util/cn'
@@ -68,12 +70,13 @@ export default function MessagesPage() {
   )
 }
 
-type MessagesView = 'all' | 'banned' | 'blocked' | 'deleted'
+type MessagesView = 'all' | 'closed' | 'banned' | 'blocked' | 'deleted'
 
 export function MessagesContent(props: {currentUser: User}) {
   const {currentUser} = props
   const t = useT()
   const viewLabels: Record<Exclude<MessagesView, 'all'>, string> = {
+    closed: t('messages.menu.closed', 'Closed conversations'),
     banned: t('messages.menu.banned_users', 'Banned users'),
     blocked: t('messages.menu.blocked_users', 'Blocked users'),
     deleted: t('messages.menu.deleted_users', 'Deleted accounts'),
@@ -119,21 +122,35 @@ export function MessagesContent(props: {currentUser: User}) {
     // wins over Compass's ban when both apply, since the block is the one you can act on from here.
     // Unknown while the member batch loads, so those rows stay in the default list rather than
     // flashing into a side list.
+    // Closed (docs/closed-conversations.md) sits after blocked, which is the stronger of your two
+    // calls, and before banned: a closed thread is one you or they chose to end, whoever they are.
+    // Known from the memberships and seen times alone, so it does not wait for the member batch.
+    const closedRow = isClosedInboxRow({
+      closed: closedBy({
+        memberIds: memberIdsByChannelId?.[channel.channel_id] ?? [],
+        leftMemberIds: leftMemberIdsByChannelId?.[channel.channel_id] ?? [],
+        myStatus: channel.status,
+      }),
+      lastOtherMessageTime: channel.last_updated_time,
+      lastSeenTime: lastSeenChatTimeByChannelId[channel.channel_id],
+    })
     const rowView: MessagesView =
       userIds.length === 0 || (!!otherUsers?.length && otherUsers.every((user) => !user.name))
         ? 'deleted'
-        : !otherUsers?.length
-          ? 'all'
-          : otherUsers.every((user) => isBlocked(privateUser, user.id))
-            ? 'blocked'
-            : otherUsers.every((user) => user.isBannedFromPosting)
-              ? 'banned'
-              : 'all'
+        : otherUsers?.length && otherUsers.every((user) => isBlocked(privateUser, user.id))
+          ? 'blocked'
+          : closedRow
+            ? 'closed'
+            : !otherUsers?.length
+              ? 'all'
+              : otherUsers.every((user) => user.isBannedFromPosting)
+                ? 'banned'
+                : 'all'
     return {channel, userIds, otherUsers, rowView}
   })
 
-  // Banned, blocked and deleted threads are kept out of the default list and only shown through the
-  // menu's side views, each of which replaces the list rather than adding to it.
+  // Closed, banned, blocked and deleted threads are kept out of the default list and only shown
+  // through the menu's side views, each of which replaces the list rather than adding to it.
   const listedRows = rows?.filter(({rowView}) => rowView === view)
 
   // Name and username only — deliberately not message contents, which aren't all loaded here.
@@ -171,12 +188,17 @@ export function MessagesContent(props: {currentUser: User}) {
           {!!channels?.length && (
             <DropdownMenu
               className={'flex! [&_button]:p-2'}
-              menuWidth={'w-44'}
+              menuWidth={'w-56'}
               icon={<EllipsisVerticalIcon className="size-icon" />}
               closeOnClick
               testId="messages-menu"
               selectedItemName={view === 'all' ? undefined : viewLabels[view]}
               items={[
+                {
+                  icon: <ArchiveBoxIcon className="size-icon" />,
+                  name: viewLabels.closed,
+                  onClick: () => setView(view === 'closed' ? 'all' : 'closed'),
+                },
                 {
                   icon: <NoSymbolIcon className="size-icon" />,
                   name: viewLabels.banned,
@@ -243,6 +265,13 @@ export function MessagesContent(props: {currentUser: User}) {
               <SafetyLink source="messages empty state">
                 {t('safety.link.meeting', 'New to meeting people online? Read the safety guide')}
               </SafetyLink>
+            </p>
+          </div>
+        )}
+        {view === 'closed' && listedRows?.length === 0 && (
+          <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
+            <p className="text-fg-subtle text-small">
+              {t('messages.closed_empty', 'No closed conversations.')}
             </p>
           </div>
         )}

@@ -1,4 +1,4 @@
-import {EllipsisVerticalIcon} from '@heroicons/react/24/solid'
+import {ArchiveBoxIcon, EllipsisVerticalIcon} from '@heroicons/react/24/solid'
 import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage} from 'common/chat-message'
 import {isAdminUserId} from 'common/envs/constants'
@@ -24,7 +24,15 @@ import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
 import {ChatProfilePanel} from 'web/components/messaging/chat-profile-panel'
+import {ClosedConversationNotice} from 'web/components/messaging/closed-conversation-notice'
+import {
+  DeclineDraft,
+  declineDraftDoc,
+  declineTemplateText,
+} from 'web/components/messaging/decline-draft'
+import {DeclineOffer} from 'web/components/messaging/decline-offer'
 import {MuteChatModal} from 'web/components/messaging/mute-chat-modal'
+import {ShortNoWelcomeSwitch} from 'web/components/messaging/short-no-welcome-switch'
 import {
   AccountOnHoldNotice,
   isAutoBanUnderReviewError,
@@ -43,7 +51,13 @@ import {Avatar} from 'web/components/widgets/avatar'
 import {ConfirmModal} from 'web/components/widgets/confirm-modal'
 import {useTextEditor} from 'web/components/widgets/editor'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
-import {AdminBadge, BannedBadge, UserAvatarAndBadge} from 'web/components/widgets/user-link'
+import {
+  AdminBadge,
+  BannedBadge,
+  ClosedBadge,
+  UserAvatarAndBadge,
+} from 'web/components/widgets/user-link'
+import {useApiSubscription} from 'web/hooks/use-api-subscription'
 import {useElementSize} from 'web/hooks/use-element-size'
 import {useHideBottomNavOnKeyboard} from 'web/hooks/use-hide-bottom-nav-on-keyboard'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
@@ -56,11 +70,13 @@ import {
 import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
 import {useReviewPromptOnConversationExit} from 'web/hooks/use-review-prompt'
 import {useSharePromptOnConversationExit} from 'web/hooks/use-share-prompt'
+import {useShortNoWelcome} from 'web/hooks/use-short-no-welcome'
 import {useTypingIndicator} from 'web/hooks/use-typing-indicator'
 import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
 import {useVisualViewportHeight} from 'web/hooks/use-visual-viewport-height'
 import {api} from 'web/lib/api'
+import {canOfferDecline, closedBy} from 'web/lib/closed-conversations'
 import {useT} from 'web/lib/locale'
 import {clearPendingOpener, setPendingOpener, usePendingOpener} from 'web/lib/pending-openers'
 import {track} from 'web/lib/service/analytics'
@@ -118,6 +134,7 @@ export function PrivateMessagesContent(props: {user: User; channelId: number}) {
             user={user}
             memberIds={memberIds}
             leftMemberIds={leftMemberIds}
+            refreshChannel={channelMembership.refresh}
           />
         ) : (
           <div className="flex h-[50vh] flex-col items-center justify-center mx-4">
@@ -189,8 +206,10 @@ export const PrivateChat = (props: {
   // Members who left the chat. Only displayed when nobody else is left, so a group chat names the
   // people you can still talk to rather than everyone who ever passed through.
   leftMemberIds?: string[]
+  /** Refetch this channel's membership: closing, declining and reopening change it. */
+  refreshChannel?: () => Promise<void>
 }) => {
-  const {user, channel, memberIds, leftMemberIds = []} = props
+  const {user, channel, memberIds, leftMemberIds = [], refreshChannel} = props
   const t = useT()
   useHideBottomNavOnKeyboard()
   useVisualViewportHeight()
@@ -323,6 +342,38 @@ export const PrivateChat = (props: {
   const accountDeleted = noOtherUser && leftMembers.length === 0
   const otherSideGone = accountDeleted || allUsersBanned
 
+  // Closed conversations (docs/closed-conversations.md). A 1:1 channel is the member and exactly one
+  // other, whatever their status; there 'left' means "closed". Groups keep "left the chat".
+  const isOneOnOneChannel = memberIds.length + leftMemberIds.length === 1
+  const closed = closedBy({memberIds, leftMemberIds, myStatus: channel.status})
+  const closedByMe = closed === 'me' || closed === 'both'
+  const closedByOther = closed === 'other'
+  const otherFirstName =
+    members.length === 1 && members[0].name
+      ? getFirstName(members[0].name)
+      : t('messages.deleted_user', 'Deleted user')
+  // The page follows the channel live: the other member closing, declining or reopening changes what
+  // is drawn in place of the composer, and the membership is what says so.
+  useApiSubscription({
+    topics: ['private-user-messages/' + user.id],
+    onBroadcast: () => {
+      void refreshChannel?.()
+    },
+  })
+  const [reopening, setReopening] = useState(false)
+  const reopen = async () => {
+    setReopening(true)
+    try {
+      await api('reopen-private-user-message-channel', {channelId})
+      await refreshChannel?.()
+    } catch (e) {
+      toast.error(t('messages.reopen.error', "Couldn't reopen the conversation."))
+      console.error(e)
+    } finally {
+      setReopening(false)
+    }
+  }
+
   const {topVisibleRef, showMessages, innerDiv, outerDiv} = usePaginatedScrollingMessages(
     messages,
     user?.id,
@@ -375,6 +426,59 @@ export const PrivateChat = (props: {
       editor.commands.focus('end')
     }
   }, [editor, editingMessage])
+
+  // The first message of a 1:1 conversation, written here (a conversation opened from the inbox's
+  // "New message", or "Edit and try again" after a refusal): it carries "Tell {name} a short "no" is
+  // a fine answer" (docs/closed-conversations.md).
+  const [shortNoWelcome, setShortNoWelcome] = useShortNoWelcome()
+  const writingOpener =
+    isOneOnOneChannel &&
+    messages !== undefined &&
+    messages.length === 0 &&
+    !editingMessage &&
+    (!pendingOpener || pendingOpener.status === 'rejected')
+
+  // The kind decline (docs/closed-conversations.md): "Not for me" fills the composer with a short no
+  // and sends nothing. While it is up the composer's send becomes "Send and close".
+  const [declining, setDeclining] = useState(false)
+  const startDecline = () => {
+    if (!editor) return
+    // The ready-made answer thanks the sender for reading the profile closely only when the review
+    // found that they did (`declineTemplateText`).
+    editor.commands.setContent(
+      declineDraftDoc(
+        declineTemplateText(t, channel.opener_review_passed === true, otherFirstName),
+      ),
+    )
+    // After the text: the member edits it or adds to it from there.
+    editor.commands.focus('end')
+    setDeclining(true)
+  }
+  const cancelDecline = () => {
+    setDeclining(false)
+    editor?.commands.clearContent(true)
+  }
+  const firstMessageUserId =
+    channel.first_message_user_id !== undefined
+      ? channel.first_message_user_id
+      : // An API from before closed conversations: the oldest message loaded.
+        ((messages ?? []).filter((m) => m.visibility !== 'system_status').at(-1)?.userId ?? null)
+  const hasWritten =
+    !!channel.has_written ||
+    (messages ?? []).some((m) => m.userId === user.id && m.visibility !== 'system_status')
+  const offerDecline = canOfferDecline({
+    closed,
+    isOneOnOne: isOneOnOneChannel,
+    myId: user.id,
+    firstMessageUserId,
+    hasWritten,
+    composerReplaced:
+      allUsersBanned || !!user.isBannedFromPosting || blockedInChannel || noOtherUser,
+  })
+  // Answered, closed or blocked in the meantime: the draft has nothing left to close.
+  useEffect(() => {
+    if (!offerDecline && declining) setDeclining(false)
+  }, [offerDecline])
 
   const typingUserIds = useTypingIndicator({
     channelId,
@@ -446,6 +550,7 @@ export const PrivateChat = (props: {
           await api('create-private-user-message', {
             channelId,
             content: content,
+            ...(writingOpener ? {shortNoWelcome} : {}),
           })
           editor.commands.clearContent(true)
           editor.commands.focus()
@@ -461,6 +566,7 @@ export const PrivateChat = (props: {
             status: 'rejected',
             reason: (e as Error).message,
             reviewed: true,
+            shortNoWelcome,
           })
           editor.commands.clearContent(true)
           return
@@ -486,8 +592,33 @@ export const PrivateChat = (props: {
         setEditingMessage(null)
       }
     },
-    [user, editor, isSubmitting, channelId, editingMessage, setMessages],
+    [
+      user,
+      editor,
+      isSubmitting,
+      channelId,
+      editingMessage,
+      setMessages,
+      writingOpener,
+      shortNoWelcome,
+    ],
   )
+
+  const submitDecline = useCallback(async () => {
+    if (!editor || isSubmitting || !editor.getText().trim()) return
+    setIsSubmitting(true)
+    try {
+      await api('decline-first-message', {channelId, content: cleanDoc(editor.getJSON())})
+      setDeclining(false)
+      editor.commands.clearContent(true)
+      await Promise.all([refreshChannel?.(), fetchMessages()])
+    } catch (e) {
+      toast.error(t('messages.decline.failed', "Couldn't send your answer. Please try again."))
+      console.error(e)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }, [editor, isSubmitting, channelId, refreshChannel, fetchMessages])
 
   const handleStartEdit = useCallback((chat: ChatMessage) => {
     setEditingMessage(chat)
@@ -607,6 +738,7 @@ export const PrivateChat = (props: {
           {!showProfilePanel && members?.length == 1 && members[0].isBannedFromPosting && (
             <BannedBadge />
           )}
+          {!showProfilePanel && closed !== 'none' && <ClosedBadge />}
           <DropdownMenu
             className={'ml-auto [&_button]:p-4'}
             menuWidth={'w-60'}
@@ -620,8 +752,9 @@ export const PrivateChat = (props: {
                 },
               },
               // One item; the duration is picked in `MuteChatModal`. While the conversation is
-              // muted the same slot offers the way back.
+              // muted the same slot offers the way back. Nothing to mute in one you closed.
               !otherSideGone &&
+                !closedByMe &&
                 (isMuted
                   ? {
                       icon: <GiSpeaker className="size-icon" />,
@@ -671,11 +804,20 @@ export const PrivateChat = (props: {
                   else await blockUser(members[0].id, t)
                 },
               },
-              {
-                icon: <FaUserMinus className="size-icon" />,
-                name: t('messages.menu.leave_chat', 'Leave chat'),
-                onClick: () => setShowLeave(true),
-              },
+              // In a 1:1 conversation leaving is closing it (docs/closed-conversations.md): the other
+              // member can no longer write, and the thread stays readable under Closed
+              // conversations. Not offered again once closed: the notice offers Reopen instead.
+              isOneOnOneChannel
+                ? !closedByMe && {
+                    icon: <ArchiveBoxIcon className="size-icon" />,
+                    name: t('messages.menu.close_conversation', 'Close conversation'),
+                    onClick: () => setShowLeave(true),
+                  }
+                : {
+                    icon: <FaUserMinus className="size-icon" />,
+                    name: t('messages.menu.leave_chat', 'Leave chat'),
+                    onClick: () => setShowLeave(true),
+                  },
               {
                 icon: <FaRegCopy className="size-icon" />,
                 name: t('messages.menu.copy_plain_text', 'Copy as plain text'),
@@ -697,29 +839,56 @@ export const PrivateChat = (props: {
             setOpen={setShowMute}
             onMuted={setMutedUntil}
           />
-          <ConfirmModal
-            open={showLeave}
-            setOpen={setShowLeave}
-            title={t('messages.leave.title', 'Leave this conversation?')}
-            confirmLabel={t('messages.leave.confirm', 'Leave')}
-            tone="danger"
-            onConfirm={async () => {
-              try {
-                await api('leave-private-user-message-channel', {
-                  channelId: channelId,
-                })
-              } catch (e) {
-                toast.error(t('messages.leave.error', 'Failed to leave the conversation'))
-                throw e
-              }
-              router.push('/messages')
-            }}
-          >
-            {t(
-              'messages.leave.description',
-              'It disappears from your inbox and you stop receiving its messages. The other members see that you left.',
-            )}
-          </ConfirmModal>
+          {isOneOnOneChannel ? (
+            <ConfirmModal
+              open={showLeave}
+              setOpen={setShowLeave}
+              title={t('messages.close.title', 'Close this conversation?')}
+              confirmLabel={t('messages.close.confirm', 'Close')}
+              onConfirm={async () => {
+                try {
+                  await api('leave-private-user-message-channel', {
+                    channelId: channelId,
+                  })
+                } catch (e) {
+                  toast.error(t('messages.close.error', "Couldn't close the conversation."))
+                  throw e
+                }
+                // Stays on the page, which turns to its closed state with Reopen beside it.
+                await refreshChannel?.()
+              }}
+            >
+              {t(
+                'messages.close.description',
+                "{name} won't be able to write to you again. The conversation moves to Closed conversations, where you can read it and reopen it.",
+                {name: otherFirstName},
+              )}
+            </ConfirmModal>
+          ) : (
+            <ConfirmModal
+              open={showLeave}
+              setOpen={setShowLeave}
+              title={t('messages.leave.title', 'Leave this conversation?')}
+              confirmLabel={t('messages.leave.confirm', 'Leave')}
+              tone="danger"
+              onConfirm={async () => {
+                try {
+                  await api('leave-private-user-message-channel', {
+                    channelId: channelId,
+                  })
+                } catch (e) {
+                  toast.error(t('messages.leave.error', 'Failed to leave the conversation'))
+                  throw e
+                }
+                router.push('/messages')
+              }}
+            >
+              {t(
+                'messages.leave.description',
+                'It disappears from your inbox and you stop receiving its messages. The other members see that you left.',
+              )}
+            </ConfirmModal>
+          )}
           {showUsers && (
             <Modal open={showUsers} setOpen={setShowUsers} compact>
               <Col className={cn(MODAL_CLASS)}>
@@ -859,6 +1028,8 @@ export const PrivateChat = (props: {
                   onEdit={() => {
                     editor?.commands.setContent(pendingOpener.content)
                     editor?.commands.focus('end')
+                    if (pendingOpener.shortNoWelcome !== undefined)
+                      setShortNoWelcome(pendingOpener.shortNoWelcome)
                     clearPendingOpener(channelId)
                   }}
                 />
@@ -900,6 +1071,19 @@ export const PrivateChat = (props: {
                 )}
               </span>
             </div>
+          ) : closedByMe ? (
+            <ClosedConversationNotice
+              closedBy="me"
+              name={otherFirstName}
+              onReopen={reopen}
+              reopening={reopening}
+            />
+          ) : closedByOther ? (
+            <ClosedConversationNotice
+              closedBy="other"
+              name={otherFirstName}
+              afterExchange={!!channel.closed_after_exchange}
+            />
           ) : noOtherUser ? (
             <div className="bg-surface border border-line rounded-card p-4 text-center m-2">
               <span className="text-fg-subtle text-small">
@@ -928,6 +1112,15 @@ export const PrivateChat = (props: {
                 things this says (stay on the platform, never send money) are worth saying before the
                 first reply, and worth nothing on the four-hundredth. */}
               {(messages?.length ?? 0) <= 3 && <ConversationSafetyTip className="mx-2 mb-2" />}
+              {offerDecline && !declining && !editingMessage && (
+                <DeclineOffer
+                  name={otherFirstName}
+                  reviewPassed={channel.opener_review_passed === true}
+                  shortNoWelcome={channel.short_no_welcome}
+                  onReply={() => editor?.commands.focus()}
+                  onDecline={startDecline}
+                />
+              )}
               {/* `p-px`: the composer's focus ring is drawn 1px outside its border, and the column it
                   sits flush against is `overflow-hidden`, which cut the ring off on the left, right
                   and bottom. */}
@@ -941,7 +1134,9 @@ export const PrivateChat = (props: {
                   // behind it.
                   overscrollContain
                   user={user}
-                  submit={submitMessage}
+                  submit={declining ? submitDecline : submitMessage}
+                  // The decline has its own, worded send button below.
+                  hideSubmitButton={declining}
                   isSubmitting={isSubmitting}
                   // Same as mobile: enter starts a new paragraph, sending goes through the send button
                   // (or ctrl/cmd+enter), so a multi-paragraph message never gets fired off half-written.
@@ -953,6 +1148,23 @@ export const PrivateChat = (props: {
                   cancelEditing={cancelEditing}
                 />
               </div>
+              {declining && (
+                <DeclineDraft
+                  name={otherFirstName}
+                  editor={editor}
+                  onCancel={cancelDecline}
+                  onSend={submitDecline}
+                  sending={isSubmitting}
+                />
+              )}
+              {writingOpener && (
+                <ShortNoWelcomeSwitch
+                  name={otherFirstName}
+                  checked={shortNoWelcome}
+                  onChange={setShortNoWelcome}
+                  className="px-3 pt-1"
+                />
+              )}
             </>
           )}
         </div>

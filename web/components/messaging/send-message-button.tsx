@@ -12,7 +12,7 @@ import {Profile} from 'common/profiles/profile'
 import {User} from 'common/user'
 import {isOwnImageUrl} from 'common/util/image-url'
 import {richTextToString} from 'common/util/parse'
-import {findKey} from 'lodash'
+import {findKey, mergeWith} from 'lodash'
 import {useRouter} from 'next/router'
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {BiEnvelope} from 'react-icons/bi'
@@ -25,6 +25,7 @@ import {Row} from 'web/components/layout/row'
 import {EmailVerificationPrompt} from 'web/components/messaging/email-verification-prompt'
 import {MessageLengthMeter} from 'web/components/messaging/message-length-meter'
 import {usePrivateMessageMembershipsContext} from 'web/components/messaging/private-message-memberships-context'
+import {ShortNoWelcomeSwitch} from 'web/components/messaging/short-no-welcome-switch'
 import {
   AccountOnHoldNotice,
   isAutoBanUnderReviewError,
@@ -39,6 +40,7 @@ import {useTextEditor} from 'web/components/widgets/editor'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useFirebaseUser} from 'web/hooks/use-firebase-user'
+import {useShortNoWelcome} from 'web/hooks/use-short-no-welcome'
 import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {skipEmailVerification} from 'web/lib/dev-flags'
@@ -77,7 +79,7 @@ export const SendMessageButton = (props: {
   const router = useRouter()
   const privateUser = usePrivateUser()
   const currentUser = useUser()
-  const {memberIdsByChannelId} = usePrivateMessageMembershipsContext()
+  const {memberIdsByChannelId, leftMemberIdsByChannelId} = usePrivateMessageMembershipsContext()
   const t = useT()
 
   const [openComposeModal, setOpenComposeModal] = useState(false)
@@ -99,9 +101,21 @@ export const SendMessageButton = (props: {
     if (gate) setProfileIssues(gate.issues)
   }, [gate])
   const [submitting, setSubmitting] = useState(false)
+  // "Tell {name} a short "no" is a fine answer", on by default, remembered from the last first
+  // message.
+  const [shortNoWelcome, setShortNoWelcome] = useShortNoWelcome()
 
-  const previousDirectMessageChannel = findKey(
+  // The conversation with them, if there is one, whoever of the two closed it: a closed one opens on
+  // its closed notice (and, for the member who closed it, Reopen) rather than on a composer whose
+  // message the API would refuse (docs/closed-conversations.md).
+  const otherIdsByChannelId = mergeWith(
+    {},
     memberIdsByChannelId,
+    leftMemberIdsByChannelId,
+    (a: string[] | undefined, b: string[] | undefined) => (a ?? []).concat(b ?? []),
+  )
+  const previousDirectMessageChannel = findKey(
+    otherIdsByChannelId,
     (dm) => dm.includes(toUser.id) && dm.length === 1,
   )
 
@@ -194,10 +208,10 @@ export const SendMessageButton = (props: {
     // seconds, and a send button that hangs for that long reads as broken. The conversation page
     // swaps the pending bubble for the stored message once the API accepts it, or shows why it was
     // refused; the recipient hears nothing until then. See `web/lib/pending-openers.ts`.
-    setPendingOpener(channelId, {content, status: 'checking'})
+    setPendingOpener(channelId, {content, status: 'checking', shortNoWelcome})
     router.push(`/messages/${channelId}`)
-    api('create-private-user-message', {channelId, content})
-      .then(() => setPendingOpener(channelId, {content, status: 'sent'}))
+    api('create-private-user-message', {channelId, content, shortNoWelcome})
+      .then(() => setPendingOpener(channelId, {content, status: 'sent', shortNoWelcome}))
       .catch((e: any) =>
         setPendingOpener(channelId, {
           content,
@@ -206,6 +220,7 @@ export const SendMessageButton = (props: {
           // A copy-pasted or scam-flagged opener holds the account; there is nothing to resend.
           hold: isAutoBanUnderReviewError(e),
           reviewed: isOpenerReviewRejection(e),
+          shortNoWelcome,
         }),
       )
   }
@@ -540,6 +555,13 @@ export const SendMessageButton = (props: {
                       }
                     />
                   </div>
+                  {/* In the scroller, under the editor, not in the pinned footer: there it cost the
+                  editor about 50px of every window, which left two lines to write in at ~890px. */}
+                  <ShortNoWelcomeSwitch
+                    name={firstName}
+                    checked={shortNoWelcome}
+                    onChange={setShortNoWelcome}
+                  />
                 </>
               ) : (
                 <EmailVerificationPrompt t={t} className="max-w-xl" />

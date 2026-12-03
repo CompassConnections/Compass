@@ -1116,18 +1116,24 @@ export type Database = {
           created_time: string
           id: number
           last_updated_time: string
+          opener_review_passed: boolean | null
+          short_no_welcome: boolean | null
           title: string | null
         }
         Insert: {
           created_time?: string
           id?: never
           last_updated_time?: string
+          opener_review_passed?: boolean | null
+          short_no_welcome?: boolean | null
           title?: string | null
         }
         Update: {
           created_time?: string
           id?: never
           last_updated_time?: string
+          opener_review_passed?: boolean | null
+          short_no_welcome?: boolean | null
           title?: string | null
         }
         Relationships: []
@@ -1142,6 +1148,7 @@ export type Database = {
           id: number
           is_edited: boolean | null
           iv: string | null
+          kind: string | null
           reactions: Json | null
           tag: string | null
           user_id: string | null
@@ -1156,6 +1163,7 @@ export type Database = {
           id?: never
           is_edited?: boolean | null
           iv?: string | null
+          kind?: string | null
           reactions?: Json | null
           tag?: string | null
           user_id?: string | null
@@ -1170,6 +1178,7 @@ export type Database = {
           id?: never
           is_edited?: boolean | null
           iv?: string | null
+          kind?: string | null
           reactions?: Json | null
           tag?: string | null
           user_id?: string | null

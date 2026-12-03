@@ -1599,6 +1599,9 @@ export const API = (_apiTypeCheck = {
       createdTime: z.string().optional(),
       lastUpdatedTime: z.string().optional(),
       limit: z.coerce.number(),
+      // Also list the 1:1 conversations the caller closed (docs/closed-conversations.md). Off by
+      // default so a build from before closed conversations keeps the inbox it always had.
+      includeClosed: zBoolean.optional(),
     }),
     returns: {
       channels: [] as PrivateMessageChannel[],
@@ -1702,8 +1705,35 @@ export const API = (_apiTypeCheck = {
     props: z.object({
       content: contentSchema,
       channelId: z.number(),
+      // "Tell {name} a short "no" is a fine answer" (docs/closed-conversations.md). Stored only with the first
+      // message of a 1:1 conversation; a client that does not send it is stored as unknown.
+      shortNoWelcome: z.boolean().optional(),
     }),
     summary: 'Send a message in a private channel',
+    tag: 'Messages',
+  },
+  'decline-first-message': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    returns: {} as {status: 'success'; channelId: number},
+    props: z.object({
+      channelId: z.number(),
+      content: contentSchema,
+    }),
+    summary:
+      'Answer a first message with a short no, and close the 1:1 conversation in the same step',
+    tag: 'Messages',
+  },
+  'reopen-private-user-message-channel': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    returns: {} as {status: 'success'; channelId: number},
+    props: z.object({
+      channelId: z.number(),
+    }),
+    summary: 'Reopen a 1:1 conversation you closed',
     tag: 'Messages',
   },
   'create-private-user-message-channel': {
@@ -1741,7 +1771,8 @@ export const API = (_apiTypeCheck = {
     props: z.object({
       channelId: z.number(),
     }),
-    summary: 'Leave a private message channel',
+    summary:
+      'Leave a group conversation, or close a 1:1 conversation (the other member can no longer write to you)',
     tag: 'Messages',
   },
   'edit-message': {

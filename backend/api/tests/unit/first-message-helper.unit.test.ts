@@ -122,7 +122,9 @@ describe('assertAcceptableOpener', () => {
       'Hey Julie, I came across your profile and really liked what I saw. I think we would get ' +
       'along well and I would love to get to know you better. What are you looking for on here, ' +
       'and what does a good week look like for you? Hope to hear from you soon!'
-    await expect(assertAcceptableOpener(pg, sender, 'julie', doc(generic))).resolves.toBeUndefined()
+    await expect(assertAcceptableOpener(pg, sender, 'julie', doc(generic))).resolves.toEqual({
+      reviewPassed: false,
+    })
     expect(updateUser).not.toBeCalled()
   })
 
@@ -131,9 +133,9 @@ describe('assertAcceptableOpener', () => {
     pg.manyOrNone.mockResolvedValue([
       {user_id: 'sender', ciphertext: 'x', iv: 'x', tag: 'x', created_time: new Date()},
     ])
-    await expect(
-      assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener)),
-    ).resolves.toBeUndefined()
+    await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual({
+      reviewPassed: false,
+    })
     expect(updateUser).not.toBeCalled()
   })
 
@@ -176,9 +178,9 @@ describe('assertAcceptableOpener', () => {
 
   it('falls back to the rich-text bio when the plain-text column is empty', async () => {
     pg.oneOrNone.mockResolvedValue({...recipient, bio_text: null, bio: doc(recipient.bio_text)})
-    await expect(
-      assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener)),
-    ).resolves.toBeUndefined()
+    await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual({
+      reviewPassed: false,
+    })
   })
 
   describe('the model review', () => {
@@ -193,7 +195,11 @@ describe('assertAcceptableOpener', () => {
 
     it('asks the model with both profiles and the account age', async () => {
       ;(reviewOpener as jest.Mock).mockResolvedValue(verdict)
-      await assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))
+      // An approval in 'enforce' mode is the one result the receiver may be told about
+      // (docs/closed-conversations.md).
+      await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual({
+        reviewPassed: true,
+      })
       expect(reviewOpener).toBeCalledWith({
         opener: expect.stringContaining('Moral philosophy and climbing'),
         sender: expect.objectContaining({name: recipient.name, accountAgeDays: expect.any(Number)}),
@@ -208,9 +214,9 @@ describe('assertAcceptableOpener', () => {
 
     it('delivers when the model has no verdict', async () => {
       ;(reviewOpener as jest.Mock).mockResolvedValue(null)
-      await expect(
-        assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener)),
-      ).resolves.toBeUndefined()
+      await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual({
+        reviewPassed: false,
+      })
     })
 
     it('sends a generic message back to the sender with the model’s reason', async () => {
@@ -258,9 +264,9 @@ describe('assertAcceptableOpener', () => {
     it('delivers a flagged message and only tells the moderators', async () => {
       ;(reviewOpener as jest.Mock).mockResolvedValue({...verdict, ignoresBoundary: true})
       ;(sendDiscordMessage as jest.Mock).mockResolvedValue(null)
-      await expect(
-        assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener)),
-      ).resolves.toBeUndefined()
+      await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual({
+        reviewPassed: false,
+      })
       expect(updateUser).not.toBeCalled()
       expect(sendDiscordMessage).toBeCalledWith(
         expect.stringContaining('delivered, worth a look'),

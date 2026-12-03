@@ -12,7 +12,7 @@ export const createPrivateUserMessage: APIHandler<'create-private-user-message'>
   body,
   auth,
 ) => {
-  const {content, channelId} = body
+  const {content, channelId, shortNoWelcome} = body
   if (JSON.stringify(content).length > MAX_COMMENT_JSON_LENGTH) {
     throw APIErrors.badRequest(`Message JSON should be less than ${MAX_COMMENT_JSON_LENGTH}`)
   }
@@ -41,9 +41,22 @@ export const createPrivateUserMessage: APIHandler<'create-private-user-message'>
   // `api/helpers/first-message.ts`. Staff are exempt for the same reason as in the channel guard:
   // support and moderation legitimately open many near-identical conversations. Group channels are
   // left alone; there is no one profile for an opener to anchor to.
-  if (!isStaff(creator) && otherMemberIds.length === 1 && (await isOpener(pg, channelId))) {
-    await assertAcceptableOpener(pg, creator, otherMemberIds[0], content)
+  //
+  // The opener of a 1:1 conversation also carries what its receiver is shown beside it
+  // (docs/closed-conversations.md): whether the model review approved it, and whether the sender
+  // said a short no is fine. A staff opener skips the review, so it is never shown as approved.
+  const opener = otherMemberIds.length === 1 && (await isOpener(pg, channelId))
+  let reviewPassed = false
+  if (opener && !isStaff(creator)) {
+    ;({reviewPassed} = await assertAcceptableOpener(pg, creator, otherMemberIds[0], content))
   }
 
-  return await createPrivateUserMessageMain(creator, channelId, content, pg, 'private')
+  return await createPrivateUserMessageMain(
+    creator,
+    channelId,
+    content,
+    pg,
+    'private',
+    opener ? {opener: {reviewPassed, shortNoWelcome: shortNoWelcome ?? null}} : {},
+  )
 }

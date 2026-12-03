@@ -1,4 +1,5 @@
 import {ArchiveBoxIcon, EllipsisVerticalIcon} from '@heroicons/react/24/solid'
+import {JSONContent} from '@tiptap/react'
 import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage} from 'common/chat-message'
 import {isAdminUserId} from 'common/envs/constants'
@@ -7,7 +8,7 @@ import {User} from 'common/user'
 import {buildArray, filterDefined} from 'common/util/array'
 import {cleanDoc, richTextToString} from 'common/util/parse'
 import dayjs from 'dayjs'
-import {keyBy, uniq} from 'lodash'
+import {isEqual, keyBy, uniq} from 'lodash'
 import Link from 'next/link'
 import {useRouter} from 'next/router'
 import {useCallback, useEffect, useRef, useState} from 'react'
@@ -59,6 +60,7 @@ import {
 } from 'web/components/widgets/user-link'
 import {useApiSubscription} from 'web/hooks/use-api-subscription'
 import {useElementSize} from 'web/hooks/use-element-size'
+import {useEvent} from 'web/hooks/use-event'
 import {useHideBottomNavOnKeyboard} from 'web/hooks/use-hide-bottom-nav-on-keyboard'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useIsPageVisible} from 'web/hooks/use-page-visible'
@@ -386,6 +388,11 @@ export const PrivateChat = (props: {
 
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null)
   // console.log('editingMessage', editingMessage)
+  // The composer's document just after the message being edited was put in it: what "Cancel"
+  // compares against to tell whether anything was changed. The editor's own copy and not
+  // `editingMessage.content`, which the editor may hold in a slightly different form.
+  const editingBaseline = useRef<JSONContent | null>(null)
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false)
 
   // A first message sent from a profile, still being checked by the API (or just refused). Drawn
   // below the stored messages until the API answers — see `web/lib/pending-openers.ts`.
@@ -423,6 +430,7 @@ export const PrivateChat = (props: {
     if (!editor) return
     if (editingMessage) {
       editor.commands.setContent(editingMessage.content)
+      editingBaseline.current = editor.getJSON()
       editor.commands.focus('end')
     }
   }, [editor, editingMessage])
@@ -624,11 +632,29 @@ export const PrivateChat = (props: {
     setEditingMessage(chat)
   }, [])
 
-  const cancelEditing = useCallback(() => {
+  const discardEdit = useCallback(() => {
     setEditingMessage(null)
     editor?.commands.clearContent(true)
     editor?.commands.focus()
   }, [editor])
+
+  // "Cancel" beside the composer: at once when the message is as it was, after a confirmation when
+  // it was changed, since the changes are lost.
+  const cancelEditing = useCallback(() => {
+    if (editor && !isEqual(editor.getJSON(), editingBaseline.current)) setConfirmingDiscard(true)
+    else discardEdit()
+  }, [editor, discardEdit])
+
+  // The up arrow in the empty composer: the same as "Edit" in the menu of the last message the
+  // member sent (`messages` is newest first). Among the messages loaded, which always hold the
+  // newest page.
+  const editLastOwnMessage = useEvent(() => {
+    if (editingMessage || declining || isSubmitting) return false
+    const lastOwn = messages?.find((m) => m.userId === user.id && m.visibility !== 'system_status')
+    if (!lastOwn) return false
+    handleStartEdit(lastOwn)
+    return true
+  })
 
   const [replyToUserInfo, setReplyToUserInfo] = useState<any>()
 
@@ -1163,8 +1189,20 @@ export const PrivateChat = (props: {
                   replyTo={replyToUserInfo}
                   isEditing={!!editingMessage}
                   cancelEditing={cancelEditing}
+                  onArrowUpWhenEmpty={editLastOwnMessage}
                 />
               </div>
+              <ConfirmModal
+                open={confirmingDiscard}
+                setOpen={setConfirmingDiscard}
+                title={t('messages.edit.discard.title', 'Discard your changes?')}
+                confirmLabel={t('messages.edit.discard.confirm', 'Discard')}
+                cancelLabel={t('messages.edit.discard.keep', 'Keep editing')}
+                tone="danger"
+                onConfirm={discardEdit}
+              >
+                {t('messages.edit.discard.description', 'The message stays as it was.')}
+              </ConfirmModal>
               {declining && (
                 <DeclineDraft
                   name={otherFirstName}

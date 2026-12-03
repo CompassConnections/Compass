@@ -143,6 +143,11 @@ export function CommentInputTextArea(props: {
    * composer only.
    */
   compact?: boolean
+  /**
+   * The up arrow pressed in an empty box, with no modifier key. Return true when it did something
+   * (the chat composer opens the member's last message for editing), false to leave the key alone.
+   */
+  onArrowUpWhenEmpty?: () => boolean
 }) {
   const {
     user,
@@ -160,6 +165,7 @@ export function CommentInputTextArea(props: {
     maxHeight,
     overscrollContain,
     compact,
+    onArrowUpWhenEmpty,
   } = props
   const t = useT()
 
@@ -170,6 +176,8 @@ export function CommentInputTextArea(props: {
     if (editor) linkifyUrls(editor)
     submit?.(type)
   })
+
+  const arrowUpWhenEmpty = useEvent(() => onArrowUpWhenEmpty?.() ?? false)
 
   // The editor no longer re-renders this component on every keystroke (see editor.tsx), so subscribe
   // to just the emptiness of the doc — that's all the send buttons below need to enable/disable.
@@ -205,11 +213,25 @@ export function CommentInputTextArea(props: {
             event.preventDefault()
             return true
           }
+          if (
+            event.key === 'ArrowUp' &&
+            !event.shiftKey &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey &&
+            // An input method showing its candidates uses the arrows to pick one.
+            !event.isComposing &&
+            editor.isEmpty &&
+            arrowUpWhenEmpty()
+          ) {
+            event.preventDefault()
+            return true
+          }
           return false
         },
       },
     })
-  }, [editor, submitWithTrailingLink, submitOnEnter, commentTypes])
+  }, [editor, submitWithTrailingLink, arrowUpWhenEmpty, submitOnEnter, commentTypes])
 
   useEffect(() => {
     if (!editor) return

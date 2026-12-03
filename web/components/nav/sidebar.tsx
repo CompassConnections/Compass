@@ -128,7 +128,9 @@ export default function Sidebar(props: {
       )}
       style={style}
     >
-      <div className="flex items-center gap-1 pb-2 pt-2 sm:pt-6">
+      {/* The drawer has no collapse toggle before the name, so the name is inset by the rows' own
+          padding and starts on the column of their icons. */}
+      <div className={cn('flex items-center gap-1 pb-2 pt-2 sm:pt-6', isMobile && 'pl-3')}>
         {toggleButton}
         <SiteLogo hideIcon className={'text-black invert pb-0! pt-0! sm:pt-0!'} />
       </div>

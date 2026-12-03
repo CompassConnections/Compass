@@ -9,6 +9,9 @@ import {cn} from 'web/lib/util/cn'
  * picture is the message. Side alone says who sent it, and the picture takes the bubble's corner shape so it
  * still reads as a message in the thread.
  *
+ * Also the pictures and videos at the end of a message that starts with text (`splitTrailingMedia`),
+ * under its bubble (`underText`): shown the same way, as if they were the next message of the run.
+ *
  * One picture keeps its natural aspect ratio, up to 20rem tall and the bubble's width. Several form
  * a grid two across, each tile a cropped square (the viewer shows them whole); an odd count ends on
  * one tile across both columns, so the grid stays a rectangle. Only the grid's four outer corners
@@ -28,8 +31,13 @@ export function MessagePictures(props: {
   media: JSONContent[]
   isMe: boolean
   longPressedRef?: RefObject<boolean>
+  /**
+   * Under the text bubble of the same message: the bubble is the top of the message, so the
+   * sender-side top corner stays square, like the sender-side bottom one.
+   */
+  underText?: boolean
 }) {
-  const {media: images, isMe, longPressedRef} = props
+  const {media: images, isMe, longPressedRef, underText} = props
   const [openIndex, setOpenIndex] = useState<number>()
   const urls = images.map((image) => image.attrs?.src ?? '')
   const single = images.length === 1
@@ -49,7 +57,7 @@ export function MessagePictures(props: {
             'block overflow-hidden border border-line',
             single ? 'w-fit max-w-full' : 'w-full',
             wide && 'col-span-2',
-            tileCorners(i, images.length, isMe),
+            tileCorners(i, images.length, isMe, underText),
           )
           const fit = cn(
             'block',
@@ -115,9 +123,17 @@ const BUBBLE_CORNERS = {
   },
 }
 
-/** The corners of tile `i` of `count`: the bubble's on the grid's outside, small ones inside. */
-function tileCorners(i: number, count: number, isMe: boolean) {
-  const corners = BUBBLE_CORNERS[isMe ? 'me' : 'them']
+/**
+ * The corners of tile `i` of `count`: the bubble's on the grid's outside, small ones inside. Under a
+ * text bubble (`underText`) the sender-side top corner is square without the `group-first` exception:
+ * every message row has a `group` that is a first child (`ChatMessageRow`), so `group-first` matches
+ * on every message, not only a run's first.
+ */
+function tileCorners(i: number, count: number, isMe: boolean, underText?: boolean) {
+  const corners = {
+    ...BUBBLE_CORNERS[isMe ? 'me' : 'them'],
+    ...(underText && (isMe ? {tr: 'rounded-tr-none'} : {tl: 'rounded-tl-none'})),
+  }
   const last = count - 1
   const single = count === 1
   // Two across: the first row is tiles 0 and 1; the last row is the last two tiles, or the last tile

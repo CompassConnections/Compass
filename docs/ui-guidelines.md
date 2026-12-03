@@ -271,7 +271,12 @@ tell.
   corners on the grid's outside and `rounded-detail` inside. A picture in a bubble with text gets `rounded-detail`
   (the bubble's radius less its padding) and the same hairline, which on `bubble-own` is the band's light one. Both
   use a maximum height, never a fixed one, so a wide picture scales down whole instead of showing bands. A video
-  alone is a tile like a picture, with its play mark; beside text it stays in the bubble. The "… is typing" dots
+  alone is a tile like a picture, with its play mark. Pictures and videos at the end of a message with text leave
+  the bubble (`splitTrailingMedia`): the text keeps its bubble and they sit under it, `gap-1` apart as two messages
+  of a run, shown as a message of pictures alone with the sender-side top corner square too. It stays one message,
+  with one menu, timestamp and set of reactions: the hover "..." lies across the text bubble's top-right edge and
+  the timestamp sits beside the pictures, whichever of the two is wider. Media before or between paragraphs stay
+  in the bubble. The "… is typing" dots
   sit in their bubble too: same ground, hairline and corners, dots in `fg-muted` that never fade below 3:1.
 - **Confirmations go through `ConfirmModal`** (`web/components/widgets/confirm-modal.tsx`), never the browser's
   `confirm()`. Use it for anything that cannot be undone or is costly to (leaving, deleting, cancelling). The title

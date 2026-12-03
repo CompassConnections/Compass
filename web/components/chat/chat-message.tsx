@@ -8,6 +8,7 @@ import {DeleteMessageModal} from 'web/components/chat/delete-message-modal'
 import {MessageActions} from 'web/components/chat/message-actions'
 import {MessageBubble} from 'web/components/chat/message-bubble'
 import {MessageReactions} from 'web/components/chat/message-reactions'
+import {splitTrailingMedia} from 'web/components/chat/picture-only'
 import DropdownMenu, {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
@@ -168,6 +169,60 @@ function ChatMessageRow(props: {
         ]
       : []
 
+  // Text that ends on pictures or videos (`splitTrailingMedia`): the text keeps the bubble and the
+  // media go under it. The "..." then belongs to the bubble and the timestamp to the pictures, the
+  // last thing the message shows, so `MessageBubble` places both; otherwise they sit around it here.
+  const split = chat.visibility === 'system_status' ? null : splitTrailingMedia(chat.content)
+
+  const menu = (
+    <DropdownMenu
+      items={[...ownerItems, ...otherItems]}
+      closeOnClick={true}
+      icon={<EllipsisHorizontalIcon className="size-icon" aria-hidden />}
+      menuWidth="w-40"
+      testId="message-actions-button"
+      className={cn(
+        'absolute! -top-3 right-2 z-10 opacity-0 transition-opacity',
+        'group-hover/message:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100',
+        '[@media(pointer:coarse)]:hidden',
+      )}
+      buttonClass="bg-surface text-fg-muted hover:text-fg hover:bg-surface-sunken aria-expanded:bg-surface-sunken aria-expanded:text-fg ring-line shadow-overlay rounded-control px-1.5 py-0.5 ring-1"
+    />
+  )
+  // `group-last/message`, the row by name: under a bubble the timestamp is inside the inner `group`
+  // too, which would otherwise count as a last child of its own.
+  const timestamp = (
+    <Row className="mb-2 mr-1 items-center gap-1 text-caption">
+      {chat.visibility !== 'system_status' && (
+        <Row className={'items-center gap-3'}>
+          {/*{!isMe &&*/}
+          {/*    <Link*/}
+          {/*        href={'/' + username}*/}
+          {/*        className="text-ink-500 dark:text-ink-600 pl-3 text-sm"*/}
+          {/*    >*/}
+          {/*      {name}*/}
+          {/*    </Link>*/}
+          {/*}*/}
+          {onReplyClick && (
+            <div className="flex items-center gap-1">
+              {/*<button*/}
+              {/*  className="text-ink-400 hover:text-ink-600"*/}
+              {/*  onClick={() => onReplyClick?.(chat)}*/}
+              {/*>*/}
+              {/*  <ReplyIcon className="h-4 w-4"/>*/}
+              {/*</button>*/}
+            </div>
+          )}
+        </Row>
+      )}
+      <RelativeTimestamp
+        time={chat.createdTime}
+        shortened
+        className="hidden text-caption group-last/message:block"
+      />
+    </Row>
+  )
+
   return (
     <div
       className={cn(
@@ -183,6 +238,9 @@ function ChatMessageRow(props: {
           ownerItems={ownerItems}
           otherItems={otherItems}
           onAddReaction={() => setEmojiKey((k) => (k ?? 0) + 1)}
+          split={split}
+          corner={menu}
+          aside={timestamp}
         />
         {/* Mouse only: hidden where the pointer is a finger, which gets the hold instead. Faded in
             rather than mounted on hover, and kept visible while it has focus or its menu is open, so
@@ -190,19 +248,7 @@ function ChatMessageRow(props: {
             A small box sitting across the bubble's top-right edge, with its own surface and hairline
             so it reads as a control on either bubble colour. Mostly above the bubble, so it covers
             almost none of the first line. */}
-        <DropdownMenu
-          items={[...ownerItems, ...otherItems]}
-          closeOnClick={true}
-          icon={<EllipsisHorizontalIcon className="size-icon" aria-hidden />}
-          menuWidth="w-40"
-          testId="message-actions-button"
-          className={cn(
-            'absolute! -top-3 right-2 z-10 opacity-0 transition-opacity',
-            'group-hover/message:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100',
-            '[@media(pointer:coarse)]:hidden',
-          )}
-          buttonClass="bg-surface text-fg-muted hover:text-fg hover:bg-surface-sunken aria-expanded:bg-surface-sunken aria-expanded:text-fg ring-line shadow-overlay rounded-control px-1.5 py-0.5 ring-1"
-        />
+        {!split && menu}
         {/* Hidden host for emoji picker, opened via long-press (from the press menu, while reactions
             are enabled) */}
         <div className={cn('absolute -mt-2', isMe ? 'right-40' : 'left-40')}>
@@ -229,35 +275,7 @@ function ChatMessageRow(props: {
         />
       </div>
       {/* Beside the bubble, on its free side: the timestamp (last message of a run only). */}
-      <Row className="mb-2 mr-1 items-center gap-1 text-caption">
-        {chat.visibility !== 'system_status' && (
-          <Row className={'items-center gap-3'}>
-            {/*{!isMe &&*/}
-            {/*    <Link*/}
-            {/*        href={'/' + username}*/}
-            {/*        className="text-ink-500 dark:text-ink-600 pl-3 text-sm"*/}
-            {/*    >*/}
-            {/*      {name}*/}
-            {/*    </Link>*/}
-            {/*}*/}
-            {onReplyClick && (
-              <div className="flex items-center gap-1">
-                {/*<button*/}
-                {/*  className="text-ink-400 hover:text-ink-600"*/}
-                {/*  onClick={() => onReplyClick?.(chat)}*/}
-                {/*>*/}
-                {/*  <ReplyIcon className="h-4 w-4"/>*/}
-                {/*</button>*/}
-              </div>
-            )}
-          </Row>
-        )}
-        <RelativeTimestamp
-          time={chat.createdTime}
-          shortened
-          className="hidden text-caption group-last:block"
-        />
-      </Row>
+      {!split && timestamp}
       {/* Outside the bubble's press container, so a hold inside the dialog is not a hold on it. */}
       <DeleteMessageModal
         open={confirmingDelete}

@@ -112,9 +112,10 @@ const imageRunClass = (size: 'sm' | 'md' | 'lg', chat?: boolean) =>
   )
 
 /**
- * Pictures and videos inside a chat bubble that also holds text (a message of pictures or videos
- * only has no bubble at all: `MessagePictures`). Chat messages only; the composer and every other `Content` keep
- * the run above.
+ * Pictures and videos inside a chat bubble that also holds text: those before or between its
+ * paragraphs (a message of pictures or videos only has no bubble at all, and those at the end of a
+ * message with text go under its bubble: `MessagePictures`). Chat messages only; the composer and
+ * every other `Content` keep the run above.
  *
  * - A maximum height, not a fixed one: a picture keeps its natural size up to 20rem tall and the
  *   bubble's width, and one wide enough to reach the bubble's edge scales down whole instead of

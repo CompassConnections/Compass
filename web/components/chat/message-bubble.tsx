@@ -3,10 +3,10 @@ import {ClipboardDocumentIcon, CursorArrowRaysIcon} from '@heroicons/react/24/ou
 import {FaceSmileIcon} from '@heroicons/react/24/solid'
 import {ChatMessage} from 'common/chat-message'
 import {richTextToString} from 'common/util/parse'
-import {useRef, useState} from 'react'
+import {ReactNode, useRef, useState} from 'react'
 import {toast} from 'react-hot-toast'
 import {MessagePictures} from 'web/components/chat/message-pictures'
-import {mediaOnlyNodes} from 'web/components/chat/picture-only'
+import {mediaOnlyNodes, splitTrailingMedia} from 'web/components/chat/picture-only'
 import {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
@@ -35,6 +35,15 @@ const MENU_ITEM_CLASS =
  *
  * `onAddReaction` is one more entry, shown only while reactions are enabled
  * (docs/message-reactions.md).
+ *
+ * A message of text that ends on pictures or videos (`splitTrailingMedia`) shows the text in the
+ * bubble and those media under it with no bubble (`MessagePictures`), as other messaging apps do. It
+ * is still one message: both sit in the one press container, so a hold on either opens this menu, and
+ * the row around them has one "...", one timestamp and one set of reactions.
+ *
+ * In that case the two blocks differ in width, so the row cannot place its "..." and its timestamp
+ * around the pair: `corner` goes across the bubble's top-right edge and `aside` beside the pictures,
+ * on their free side. `ChatMessageRow` works `split` out, since it decides where those two go.
  */
 export function MessageBubble(props: {
   chat: ChatMessage
@@ -42,14 +51,22 @@ export function MessageBubble(props: {
   ownerItems?: DropdownItem[]
   otherItems?: DropdownItem[]
   onAddReaction?: () => void
+  /** The message cut into its text and the media at its end, when it has both (`splitTrailingMedia`). */
+  split?: ReturnType<typeof splitTrailingMedia>
+  /** With `split` only: the hover "...", anchored to the text bubble. */
+  corner?: ReactNode
+  /** With `split` only: the timestamp, beside the pictures. */
+  aside?: ReactNode
 }) {
-  const {chat, isMe, ownerItems = [], otherItems = [], onAddReaction} = props
+  const {chat, isMe, ownerItems = [], otherItems = [], onAddReaction, split, corner, aside} = props
   const t = useT()
   const {containerRef, revealed, setRevealed, handlers, longPressedRef} =
     useLongPressReveal<HTMLDivElement>()
   const [selectingText, setSelectingText] = useState(false)
   // Set when the message is nothing but pictures and videos; a system notice always keeps its bubble.
   const pictures = chat.visibility === 'system_status' ? null : mediaOnlyNodes(chat.content)
+  // `split` is set when the message is text followed by pictures or videos: the text keeps the bubble
+  // and the media go under it. Never with `pictures`, which takes a message with no text.
 
   const touchItems: DropdownItem[] = [
     {
@@ -98,6 +115,61 @@ export function MessageBubble(props: {
     middleware: [offset(12), flip({padding: 8}), shift({padding: 8})],
   })
 
+  // The bubble: the whole message, or its text alone when trailing media go under it (`split`).
+  // The one element per message with `conversation-message`, holding all of its text.
+  const bubble = (
+    <div
+      className={cn(
+        // ~80 characters of the 16px message text, plus padding. The chat column on
+        // /messages/[channelId] is sized from this (CHAT_COLUMN_REM).
+        // `rounded-field`, the radius the guidelines give a chat bubble (it was `rounded-media`, the
+        // photo radius, twice as round).
+        'max-w-160',
+        // A message of pictures or videos only has no bubble: no ground, no padding, and they
+        // take the bubble's corners themselves (`MessagePictures`).
+        !pictures && 'rounded-field px-3 py-2',
+        // Touch only: without these the hold also starts the browser's own text selection (and, on
+        // iOS, its callout) underneath the menu.
+        '[@media(pointer:coarse)]:select-none [@media(pointer:coarse)]:[-webkit-touch-callout:none]',
+        chat.visibility !== 'system_status' && '',
+        chat.visibility === 'system_status'
+          ? 'bg-surface italic'
+          : pictures
+            ? // Side alone says whose pictures they are.
+              isMe
+              ? 'items-end self-end'
+              : 'items-start self-start'
+            : isMe
+              ? // Your own messages: the dark band (slate, light text), so sent and received differ by
+                // more than side. It was a gold tint, which over the grey page came out beige.
+                // `bg-surface-inverse` also remaps the roles inside it, so links stay readable.
+                // Now `bg-bubble-own`: the same slate and the same remap, in both themes. Dark mode
+                // used `surface-sunken`, a shade off the other person's bubble (1.17:1).
+                'bg-bubble-own items-end self-end rounded-r-none group-first:rounded-tr-field'
+              : // Their messages: `surface` on the `page` ground is close to invisible in dark mode,
+                // so a hairline gives the bubble its edge.
+                'bg-surface border border-line items-start self-start rounded-l-none group-first:rounded-tl-field',
+      )}
+      data-testid="conversation-message"
+    >
+      {pictures ? (
+        <MessagePictures media={pictures} isMe={isMe} longPressedRef={longPressedRef} />
+      ) : (
+        <Content
+          size={'sm'}
+          content={split?.text ?? chat.content}
+          key={chat.id}
+          // 16px rather than the 14px `sm` prose gives; `sm` is kept for its tighter
+          // spacing and shorter inline images. Font size only, so the line height
+          // stays the prose one.
+          className={cn('text-body!', 'text-fg!')}
+          // Pictures and videos as a message shows them: bigger, framed, evenly padded.
+          chat
+        />
+      )}
+    </div>
+  )
+
   return (
     <>
       <div
@@ -121,56 +193,40 @@ export function MessageBubble(props: {
           handlers.onPointerDown(e)
         }}
       >
-        <div
-          className={cn(
-            // ~80 characters of the 16px message text, plus padding. The chat column on
-            // /messages/[channelId] is sized from this (CHAT_COLUMN_REM).
-            // `rounded-field`, the radius the guidelines give a chat bubble (it was `rounded-media`, the
-            // photo radius, twice as round).
-            'max-w-160',
-            // A message of pictures or videos only has no bubble: no ground, no padding, and they
-            // take the bubble's corners themselves (`MessagePictures`).
-            !pictures && 'rounded-field px-3 py-2',
-            // Touch only: without these the hold also starts the browser's own text selection (and, on
-            // iOS, its callout) underneath the menu.
-            '[@media(pointer:coarse)]:select-none [@media(pointer:coarse)]:[-webkit-touch-callout:none]',
-            chat.visibility !== 'system_status' && '',
-            chat.visibility === 'system_status'
-              ? 'bg-surface italic'
-              : pictures
-                ? // Side alone says whose pictures they are.
-                  isMe
-                  ? 'items-end self-end'
-                  : 'items-start self-start'
-                : isMe
-                  ? // Your own messages: the dark band (slate, light text), so sent and received differ by
-                    // more than side. It was a gold tint, which over the grey page came out beige.
-                    // `bg-surface-inverse` also remaps the roles inside it, so links stay readable.
-                    // Now `bg-bubble-own`: the same slate and the same remap, in both themes. Dark mode
-                    // used `surface-sunken`, a shade off the other person's bubble (1.17:1).
-                    'bg-bubble-own items-end self-end rounded-r-none group-first:rounded-tr-field'
-                  : // Their messages: `surface` on the `page` ground is close to invisible in dark mode,
-                    // so a hairline gives the bubble its edge.
-                    'bg-surface border border-line items-start self-start rounded-l-none group-first:rounded-tl-field',
-          )}
-          data-testid="conversation-message"
-        >
-          {pictures ? (
-            <MessagePictures media={pictures} isMe={isMe} longPressedRef={longPressedRef} />
-          ) : (
-            <Content
-              size={'sm'}
-              content={chat.content}
-              key={chat.id}
-              // 16px rather than the 14px `sm` prose gives; `sm` is kept for its tighter
-              // spacing and shorter inline images. Font size only, so the line height
-              // stays the prose one.
-              className={cn('text-body!', 'text-fg!')}
-              // Pictures and videos as a message shows them: bigger, framed, evenly padded.
-              chat
-            />
-          )}
-        </div>
+        {split ? (
+          // The text bubble, then the media at the end of the message under it, a run's gap apart
+          // (`ChatMessageItem`), on the sender's side. The bubble and the pictures each keep the
+          // bubble's maximum width; the column has none, since the timestamp sits beside the pictures.
+          <div
+            className={cn(
+              'flex min-w-0 flex-col gap-1',
+              '[@media(pointer:coarse)]:select-none [@media(pointer:coarse)]:[-webkit-touch-callout:none]',
+              isMe ? 'items-end' : 'items-start',
+            )}
+          >
+            {/* As wide as the bubble, so the "..." lies across its top-right edge as it does on a
+                message of text alone, however wide the pictures under it are. */}
+            <div className="relative max-w-full">
+              {bubble}
+              {corner}
+            </div>
+            {/* The timestamp beside the pictures, the last thing the message shows, as the row puts
+                it beside a bubble: at the bottom, on the free side. */}
+            <div className={cn('flex max-w-full items-end gap-1', isMe && 'flex-row-reverse')}>
+              <div className="max-w-160 min-w-0">
+                <MessagePictures
+                  media={split.media}
+                  isMe={isMe}
+                  longPressedRef={longPressedRef}
+                  underText
+                />
+              </div>
+              {aside}
+            </div>
+          </div>
+        ) : (
+          bubble
+        )}
         {revealed && (
           <FloatingPortal>
             <div

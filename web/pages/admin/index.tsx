@@ -4,6 +4,7 @@ import {
   ChatBubbleBottomCenterTextIcon,
   EnvelopeIcon,
   HeartIcon,
+  InboxIcon,
   MapIcon,
   PencilSquareIcon,
   ScaleIcon,
@@ -38,6 +39,13 @@ const ADMIN_PAGES: {
     name: 'Outreach',
     description: 'Every open conversation plus the newest members nobody has written to yet.',
     icon: EnvelopeIcon,
+  },
+  {
+    href: '/admin/contact',
+    name: 'Contact messages',
+    description:
+      'Everything sent through /contact, newest first, with who sent it and how to reply.',
+    icon: InboxIcon,
   },
   {
     href: '/admin/member-value',

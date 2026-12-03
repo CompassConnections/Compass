@@ -102,6 +102,7 @@ import {getBlogPostsAdmin} from './get-blog-posts-admin'
 import {getBookmarkedSearches} from './get-bookmarked-searches'
 import {getCompatibilityQuestions} from './get-compatibililty-questions'
 import {getConnectionInterestsEndpoint} from './get-connection-interests'
+import {getContactMessages} from './get-contact-messages'
 import {getCountries} from './get-countries'
 import {getCurrentPrivateUser} from './get-current-private-user'
 import {getDonationsAdmin} from './get-donations-admin'
@@ -797,6 +798,7 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'get-profiles': getProfiles,
   'get-supabase-token': getSupabaseToken,
   'get-user-journeys': getUserJourneys,
+  'get-contact-messages': getContactMessages,
   'has-free-like': hasFreeLike,
   'hide-comment': hideComment,
   'hide-profile': hideProfile,

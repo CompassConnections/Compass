@@ -33,6 +33,7 @@ import {
 } from 'common/careers'
 import {ChatMessage} from 'common/chat-message'
 import {COMMENT_TYPES, type ProfileComment} from 'common/comment'
+import {CONTACT_SENDER_FILTERS, ContactMessage} from 'common/contact'
 import {
   AdminDonation,
   DONATION_PROVIDERS,
@@ -1999,6 +2000,32 @@ export const API = (_apiTypeCheck = {
     }),
     summary: 'Send a contact/support message',
     tag: 'Contact',
+  },
+  'get-contact-messages': {
+    method: 'GET',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        sender: z.enum(CONTACT_SENDER_FILTERS).optional(),
+        // Matched against the subject, the message, the typed name and email, and a member's name
+        // and username.
+        search: z.string().trim().max(200).optional(),
+        // "Load more" asks again with a larger limit rather than an offset, so the list never has
+        // a gap or a repeat when a message arrives between two pages.
+        limit: z.coerce.number().int().min(1).max(1000).optional(),
+      })
+      .strict(),
+    returns: {} as {
+      messages: ContactMessage[]
+      /** Messages matching `sender` and `search`, for "Load more". */
+      matching: number
+      /** Every message ever sent, and those of the last 30 days, whatever the filters. */
+      total: number
+      last30Days: number
+    },
+    summary: 'Messages sent through the contact form, newest first. Admin only.',
+    tag: 'Admin',
   },
   'apply-to-position': {
     method: 'POST',

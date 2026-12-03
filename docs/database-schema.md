@@ -462,6 +462,24 @@ person per proposal (`choice` in -1/0/1, plus a priority for "for" votes). Neith
 client roles: tallies come through the security-definer `get_votes_with_results()`, which also nulls
 the author of an anonymous proposal.
 
+The function also orders the list, from its `order_by` argument: `trending`, `recent`, `mostVoted`,
+`mostDiscussed` or `priority` (`ORDER_BY` in `common/src/votes/constants.ts`; a key added there needs
+its branch in the function). `/vote` opens on `trending`, which is net support discounted by age:
+
+```
+(for - against + 1) / sqrt(age in days + 1)
+```
+
+Newest first ignored support, and support alone would leave the proposals that opened with the site
+on top for good. The `+1` is the head start of a proposal with no ballots: it enters in the upper
+part of the list and slides down within a week unless members back it. A larger constant keeps new
+proposals up longer; a steeper root sinks old ones faster. Abstentions count for neither side. Age
+runs from the proposal's creation, not from its latest ballot.
+
+A signed-in member's list is also filtered by their own ballot ("Your vote": not yet, cast, any),
+in the browser, from `get-my-vote-choices`. It opens on the open proposals they have not voted on;
+`web/lib/vote-list.ts` holds the rule and why a card stays in place after a vote.
+
 The author can edit the title and description while the proposal is still open (`draft`,
 `under_review`, `voting_open`); `edit-vote` stamps `votes.edited_time` and archives the previous
 title and description in `vote_edits`, which is public-read like `vote_comment_edits`. A proposal is

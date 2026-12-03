@@ -1,10 +1,24 @@
-export const ORDER_BY = ['recent', 'mostVoted', 'mostDiscussed', 'priority'] as const
+// `trending` comes first because it is the order the list opens in. The five orders are the `order_by`
+// values `get_votes_with_results` understands, so a key added here needs its branch there too.
+export const ORDER_BY = ['trending', 'recent', 'mostVoted', 'mostDiscussed', 'priority'] as const
 export type OrderBy = (typeof ORDER_BY)[number]
 export const ORDER_BY_CHOICES: Record<OrderBy, string> = {
+  trending: 'Trending',
   recent: 'Most recent',
   mostVoted: 'Most voted',
   mostDiscussed: 'Most discussed',
   priority: 'Highest Priority',
+}
+export const DEFAULT_ORDER_BY: OrderBy = 'trending'
+
+// Which proposals a signed-in member sees, by their own ballot: the ones still waiting for it, the
+// ones they have voted on (an abstention is a vote), or both. The values are the option order.
+export const BALLOT_FILTERS = ['unvoted', 'voted', 'all'] as const
+export type BallotFilter = (typeof BALLOT_FILTERS)[number]
+export const BALLOT_FILTER_CHOICES: Record<BallotFilter, string> = {
+  unvoted: 'Not yet',
+  voted: 'Cast',
+  all: 'Any',
 }
 
 // A comment's stance on the proposal it's attached to. `null`/undefined means the author didn't pick

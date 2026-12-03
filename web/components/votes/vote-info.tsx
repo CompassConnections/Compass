@@ -1,9 +1,18 @@
 import {JSONContent} from '@tiptap/core'
 import {APIError} from 'common/api/utils'
 import {MAX_DESCRIPTION_LENGTH} from 'common/envs/constants'
-import {debug} from 'common/logger'
+import {debug, logApiError} from 'common/logger'
 import {parseJsonContentToText} from 'common/util/parse'
-import {ORDER_BY, ORDER_BY_CHOICES, OrderBy, STATUS_CHOICES} from 'common/votes/constants'
+import {
+  BALLOT_FILTER_CHOICES,
+  BALLOT_FILTERS,
+  BallotFilter,
+  DEFAULT_ORDER_BY,
+  ORDER_BY,
+  ORDER_BY_CHOICES,
+  OrderBy,
+  STATUS_CHOICES,
+} from 'common/votes/constants'
 import {compact, keyBy, uniq} from 'lodash'
 import {Plus} from 'lucide-react'
 import Link from 'next/link'
@@ -21,6 +30,7 @@ import {screenTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {Select} from 'web/components/widgets/select'
 import {surface} from 'web/components/widgets/surface'
+import {useFitsOneLine} from 'web/hooks/use-fits-one-line'
 import {useGetter} from 'web/hooks/use-getter'
 import {useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
@@ -28,21 +38,37 @@ import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {getMyProposalIds, getMyVoteChoices, getVotes} from 'web/lib/supabase/votes'
 import {cn} from 'web/lib/util/cn'
+import {inHeldOrder, matchesBallotFilter, resolveBallotFilter} from 'web/lib/vote-list'
 
 export function VoteComponent() {
   const t = useT()
   const user = useUser()
   const [showForm, setShowForm] = useState(false)
-  const [orderBy, setOrderBy] = useState<OrderBy>('recent')
+  const [orderBy, setOrderBy] = useState<OrderBy>(DEFAULT_ORDER_BY)
 
   const {data: votes, refresh: refreshVotes} = useGetter('votes', {orderBy}, getVotes)
 
-  // Which button to highlight on each card. Keyed on the user id rather than fetched once and held,
-  // so signing out doesn't leave the previous account's ballots lit up on the cards.
+  // Which button to highlight on each card, and what the "Your vote" filter goes by. Keyed on the
+  // user id rather than fetched once and held, so signing out doesn't leave the previous account's
+  // ballots lit up on the cards.
+  // The list waits for this answer (see `awaitingBallots`), so a failed read is recorded instead of
+  // thrown: the list then shows unfiltered, as it does for a visitor, rather than not at all.
+  const [ballotsUnavailable, setBallotsUnavailable] = useState(false)
   const {data: myChoices, refresh: refreshMyChoices} = useGetter(
     'my-vote-choices',
     user ? {userId: user.id} : undefined,
-    getMyVoteChoices,
+    (params: {userId: string}) =>
+      getMyVoteChoices(params).then(
+        (choices) => {
+          setBallotsUnavailable(false)
+          return choices
+        },
+        (error) => {
+          logApiError('get-my-vote-choices', error)
+          setBallotsUnavailable(true)
+          return undefined
+        },
+      ),
   )
 
   // Which cards are the viewer's own anonymous proposals, so those can carry their name where everyone
@@ -77,7 +103,29 @@ export function VoteComponent() {
   // Undefined until the reader picks a chip: the list then opens on the proposals still taking
   // votes, since those are the ones a visitor can act on. See `statusFilter` below.
   const [chosenStatus, setStatusFilter] = useState<string>()
+  // Undefined until the member picks one, like the status. See `ballotFilter` below.
+  const [chosenBallot, setChosenBallot] = useState<BallotFilter>()
   const [query, setQuery] = useState<string>('')
+
+  // A vote cast on a card must not move the list under the member's hand, and it would twice over:
+  // the card stops being "not yet voted" and would vanish, and under "Trending" its score changes and
+  // it would jump a few places. A "for" vote is followed by picking a priority on that same card.
+  // So a card voted on here stays listed (`keptIds`) until the member sets the filter again, and the
+  // list keeps the order it had at the first such vote (`heldOrder`) until they pick another order.
+  // Both start empty on the next visit, which is when the list catches up.
+  const [keptIds, setKeptIds] = useState<number[]>([])
+  const [heldOrder, setHeldOrder] = useState<number[]>()
+
+  const orderedVotes = useMemo(
+    () => (votes ? inHeldOrder(votes as Vote[], heldOrder) : undefined),
+    [votes, heldOrder],
+  )
+
+  const onCardVoted = async (voteId: number) => {
+    setKeptIds((ids) => uniq([...ids, voteId]))
+    setHeldOrder((order) => order ?? ((votes ?? []) as Vote[]).map((v) => v.id))
+    await onVoted()
+  }
 
   const isDescriptionEmpty = useEditorIsEmpty(editor)
   // A title alone used to be enough to post. It isn't: a proposal with no description gives voters
@@ -101,6 +149,22 @@ export function VoteComponent() {
   const statusFilter =
     chosenStatus ?? (availableStatuses.includes('voting_open') ? 'voting_open' : 'all')
 
+  // A member's ballots arrive after the proposals. Until they do the list is held back, or it would
+  // show every open proposal and then drop most of them.
+  const ballotsKnown = !!user && !!myChoices
+  const awaitingBallots = !!user && !myChoices && !ballotsUnavailable
+
+  // A member opens on the open proposals they have not voted on yet, the ones they can act on.
+  // `resolveBallotFilter` says when that default gives way. Visitors have no ballots to filter on.
+  const ballotFilter = resolveBallotFilter({
+    chosen: chosenBallot,
+    ballotsKnown,
+    statusFilter,
+    votes,
+    choices: myChoices,
+    keptIds,
+  })
+
   // The description is tiptap JSON, so searching it means flattening it to text first. Done once per
   // batch of votes rather than inside the filter, or every keystroke would re-walk every document.
   const searchTextById = useMemo(() => {
@@ -115,34 +179,98 @@ export function VoteComponent() {
   // narrows the list, which is what someone hunting for a half-remembered proposal expects.
   const terms = useMemo(() => query.toLowerCase().split(/\s+/).filter(Boolean), [query])
 
-  const filteredVotes = useMemo(
-    () =>
-      votes?.filter(
+  // Not memoised: it is a pass over a few dozen rows, and the costly part (flattening each
+  // description) is already done once in `searchTextById`.
+  const filteredVotes = awaitingBallots
+    ? undefined
+    : orderedVotes?.filter(
         (vote: Vote) =>
           (statusFilter === 'all' || vote.status === statusFilter) &&
+          matchesBallotFilter(ballotFilter, myChoices, keptIds, vote.id) &&
           terms.every((term) => (searchTextById[vote.id] ?? '').includes(term)),
-      ),
-    [votes, statusFilter, terms, searchTextById],
-  )
+      )
 
   // Sits at the end of the status-filter row: filtering and sorting are the same kind of control,
   // and belong together. With a single status there is no filter row, so it joins the search row.
-  const orderBySelect = (
-    <div className="ml-auto flex shrink-0 items-center gap-2 text-small">
-      <span id="orderBy-label" className="text-fg-subtle">
-        {t('vote.order.label', 'Order by:')}
-      </span>
-      <Select
-        id="orderBy"
-        aria-labelledby="orderBy-label"
-        value={orderBy}
-        onChange={setOrderBy}
-        size="sm"
-        options={ORDER_BY.map((key) => ({
-          value: key,
-          label: t(`vote.sort.${key}`, ORDER_BY_CHOICES[key]),
-        }))}
-      />
+  // The "Your vote" filter sits beside it as the same pill, not as a second row of chips under the
+  // status chips: two rows of chips, each with its own "All", read as one filter with a duplicate.
+  //
+  // The two share a row whenever they fit, which no breakpoint can tell: it depends on the language
+  // and on what is selected (`useFitsOneLine`). When they do not fit, wrapping gave two right-aligned
+  // lines of different lengths, so they become a grid instead: captions in one column, both pills
+  // at one width in the other (`contents` hands each pair's two parts to the grid).
+  const showBallotSelect = !!user && !ballotsUnavailable
+  const ballotValue = ballotsKnown ? ballotFilter : (chosenBallot ?? 'unvoted')
+  const ballotCaption = t('vote.ballot.label', 'Your vote:')
+  const orderCaption = t('vote.order.label', 'Order by:')
+  const ballotOptions = BALLOT_FILTERS.map((key) => ({
+    value: key,
+    label: t(`vote.ballot.${key}`, BALLOT_FILTER_CHOICES[key]),
+  }))
+  const orderOptions = ORDER_BY.map((key) => ({
+    value: key,
+    label: t(`vote.sort.${key}`, ORDER_BY_CHOICES[key]),
+  }))
+  const [controlsEl, setControlsEl] = useState<HTMLDivElement | null>(null)
+  const controlsFit = useFitsOneLine(
+    controlsEl,
+    [
+      showBallotSelect && ballotCaption,
+      showBallotSelect && ballotOptions.find((o) => o.value === ballotValue)?.label,
+      orderCaption,
+      orderOptions.find((o) => o.value === orderBy)?.label,
+    ].join('|'),
+  )
+  const controlPair = controlsFit ? 'flex shrink-0 items-center gap-2' : 'contents'
+  const listControls = (
+    <div
+      ref={setControlsEl}
+      className={cn(
+        'ml-auto items-center text-small',
+        controlsFit
+          ? 'flex flex-wrap justify-end gap-x-4 gap-y-2'
+          : 'grid grid-cols-[auto_auto] gap-2',
+      )}
+    >
+      {/* Shown from the first render for a member, disabled until their ballots are read: appearing
+          late it pushed the row onto a second line and the search field down with it. */}
+      {showBallotSelect && (
+        <div className={controlPair}>
+          <span id="ballot-label" className="text-right text-fg-subtle">
+            {ballotCaption}
+          </span>
+          <Select
+            id="ballot"
+            aria-labelledby="ballot-label"
+            value={ballotValue}
+            disabled={!ballotsKnown}
+            onChange={(value) => {
+              setChosenBallot(value)
+              setKeptIds([])
+            }}
+            size="sm"
+            className={controlsFit ? undefined : 'w-full'}
+            options={ballotOptions}
+          />
+        </div>
+      )}
+      <div className={controlPair}>
+        <span id="orderBy-label" className="text-right text-fg-subtle">
+          {orderCaption}
+        </span>
+        <Select
+          id="orderBy"
+          aria-labelledby="orderBy-label"
+          value={orderBy}
+          onChange={(value) => {
+            setOrderBy(value)
+            setHeldOrder(undefined)
+          }}
+          size="sm"
+          className={controlsFit ? undefined : 'w-full'}
+          options={orderOptions}
+        />
+      </div>
     </div>
   )
 
@@ -325,12 +453,20 @@ export function VoteComponent() {
               </button>
             ))}
           </Row>
-          {votes && (
-            <span className="text-caption text-fg-subtle tabular-nums">
-              {filteredVotes?.length ?? 0} / {votes.length}
+          {votes && filteredVotes && (
+            // Beside the controls when they are stacked, which is two lines tall: the count goes
+            // with the first, not halfway between the two. It takes a pill's height then, so its
+            // text is level with that pill's label, and with the chips when it ends their line.
+            <span
+              className={cn(
+                'text-caption text-fg-muted tabular-nums',
+                !controlsFit && 'inline-flex h-9 items-center self-start',
+              )}
+            >
+              {filteredVotes.length} / {votes.length}
             </span>
           )}
-          {orderBySelect}
+          {listControls}
         </Row>
       )}
 
@@ -351,11 +487,11 @@ export function VoteComponent() {
           {/* The status row already carries the same "shown / total" count, so this one only appears
               when that row doesn't — otherwise the two sit side by side saying the same thing. */}
           {terms.length > 0 && availableStatuses.length <= 1 && (
-            <span className="text-caption text-fg-subtle tabular-nums">
+            <span className="text-caption text-fg-muted tabular-nums">
               {t('vote.search.matches', 'matching:')} {filteredVotes?.length ?? 0} / {votes.length}
             </span>
           )}
-          {availableStatuses.length <= 1 && orderBySelect}
+          {availableStatuses.length <= 1 && listControls}
         </Row>
       )}
 
@@ -371,7 +507,7 @@ export function VoteComponent() {
                 creator={vote.creator_id ? creatorsById[vote.creator_id] : undefined}
                 userChoice={choiceFromNumber(myChoices?.[vote.id])}
                 isMine={myProposalIds?.includes(vote.id)}
-                onVoted={onVoted}
+                onVoted={() => onCardVoted(vote.id)}
               />
             )
           })}
@@ -381,9 +517,13 @@ export function VoteComponent() {
           <p className="font-heading text-lead text-fg">
             {terms.length > 0
               ? t('vote.empty.search_title', 'No proposals match that search')
-              : statusFilter === 'all'
-                ? t('vote.empty.title', 'No proposals yet')
-                : t('vote.empty.filtered_title', 'No proposals with this status')}
+              : ballotFilter === 'unvoted'
+                ? t('vote.empty.unvoted_title', 'You have voted on all of these')
+                : ballotFilter === 'voted'
+                  ? t('vote.empty.voted_title', 'You have not voted on any of these')
+                  : statusFilter === 'all'
+                    ? t('vote.empty.title', 'No proposals yet')
+                    : t('vote.empty.filtered_title', 'No proposals with this status')}
           </p>
           <p className="text-small text-fg-muted max-w-sm">
             {terms.length > 0
@@ -391,7 +531,7 @@ export function VoteComponent() {
                   'vote.empty.search_subtitle',
                   'Nothing with those words in its title or description. Try fewer words, or propose it yourself.',
                 )
-              : statusFilter === 'all'
+              : statusFilter === 'all' && ballotFilter === 'all'
                 ? t('vote.empty.subtitle', 'Be the first to suggest a change to how Compass works.')
                 : t('vote.empty.filtered_subtitle', 'Try a different filter above.')}
           </p>

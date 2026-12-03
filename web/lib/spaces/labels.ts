@@ -28,15 +28,42 @@ export const theSpaceName = (space: SpaceSlug, t: T) =>
     ? t('spaces.vegan.the_name', 'the Vegan space')
     : t('spaces.impact.the_name', 'the Impact space')
 
-/** A path as a member reads it of someone else: one word, for a card or a label. */
+/**
+ * A path as a member reads it of someone else: one word, for a card or a label.
+ *
+ * The time path is "Volunteering", not "Time" (2026-12-03): alone on a card, "Time" said nothing to
+ * a reader who did not already know the four paths. The member still picks it as "Through my time".
+ */
 export const pathLabel = (path: ImpactPath, t: T) =>
   path === 'work'
     ? t('spaces.path.work.label', 'Work')
     : path === 'giving'
       ? t('spaces.path.giving.label', 'Giving')
       : path === 'time'
-        ? t('spaces.path.time.label', 'Time')
+        ? t('spaces.path.time.label', 'Volunteering')
         : t('spaces.path.preparing.label', 'Preparing')
+
+/**
+ * What a path means, in a sentence that holds for the member picking it and for a reader of someone
+ * else's card. Three of the four are the help under the tick box; the giving one says "I" there, so
+ * a card has its own.
+ */
+export const pathAbout = (path: ImpactPath, t: T, of: 'me' | 'them' = 'them') =>
+  path === 'work'
+    ? t('spaces.path.work.help', 'A job or career chosen for what it does for others.')
+    : path === 'giving'
+      ? of === 'me'
+        ? t('spaces.path.giving.help', 'A standing commitment to give a share of what I earn.')
+        : t('spaces.path.giving.about', 'A standing commitment to give a share of what they earn.')
+      : path === 'time'
+        ? t(
+            'spaces.path.time.help',
+            'Regular unpaid work: volunteering, organising, running a project.',
+          )
+        : t(
+            'spaces.path.preparing.help',
+            'Studying, changing career or learning how to help, and not there yet.',
+          )
 
 const REASON_LABELS = invert(VEGAN_REASON_CHOICES)
 const ACTIVISM_LABELS = invert(VEGAN_ACTIVISM_CHOICES)
@@ -75,18 +102,30 @@ export const impactForText = (since: number | null | undefined, t: T) => {
  * What a card leads with inside a space, in place of the bio excerpt (docs/spaces.md §8.1): a short
  * line of facts, then the member's own words about it. Either may be missing; with no words of their
  * own the card falls back to the bio.
+ *
+ * The Impact paths come as a list beside the facts, not inside them (2026-12-03): the card draws
+ * each with its icon. As one line of text ("Work", "Work, time") above the bio, it read as the
+ * bio's heading.
  */
-export const spaceCardText = (profile: Profile, space: SpaceSlug, t: T) => {
+export const spaceCardText = (
+  profile: Profile,
+  space: SpaceSlug,
+  t: T,
+): {paths: ImpactPath[]; facts: string; words: string | undefined} => {
   if (space === 'vegan') {
     const reasons = (profile.vegan_reasons ?? []).map((r) => veganReasonLabel(r, t))
     const facts = [veganForText(profile.vegan_since, t), ...reasons].filter(Boolean)
-    return {facts: facts.join(', '), words: profile.diet_details?.trim() || undefined}
+    return {paths: [], facts: facts.join(', '), words: profile.diet_details?.trim() || undefined}
   }
   const membership = profile.spaces?.find((s) => s.space === 'impact')
   // One line in sentence case: "Giving, preparing, for 4 years".
-  const paths = (membership?.paths ?? [])
-    .map((p, i) => (i === 0 ? pathLabel(p, t) : pathLabel(p, t).toLocaleLowerCase()))
-    .join(', ')
-  const facts = [paths, impactForText(profile.impact_since, t)].filter(Boolean)
-  return {facts: facts.join(', '), words: profile.impact_details?.trim() || undefined}
+  // const paths = (membership?.paths ?? [])
+  //   .map((p, i) => (i === 0 ? pathLabel(p, t) : pathLabel(p, t).toLocaleLowerCase()))
+  //   .join(', ')
+  // const facts = [paths, impactForText(profile.impact_since, t)].filter(Boolean)
+  return {
+    paths: membership?.paths ?? [],
+    facts: impactForText(profile.impact_since, t) ?? '',
+    words: profile.impact_details?.trim() || undefined,
+  }
 }

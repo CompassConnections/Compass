@@ -7,6 +7,7 @@ import {Checkbox} from 'web/components/widgets/checkbox'
 import {fieldHelp} from 'web/components/widgets/form-field'
 import {itemTitle, sectionTitle} from 'web/components/widgets/headings'
 import {useT} from 'web/lib/locale'
+import {pathAbout} from 'web/lib/spaces/labels'
 
 type T = ReturnType<typeof useT>
 
@@ -15,28 +16,22 @@ export const impactPathChoices = (t: T): {path: ImpactPath; label: string; help:
   {
     path: 'work',
     label: t('spaces.path.work', 'Through my work'),
-    help: t('spaces.path.work.help', 'A job or career chosen for what it does for others.'),
+    help: pathAbout('work', t, 'me'),
   },
   {
     path: 'giving',
     label: t('spaces.path.giving', 'Through my giving'),
-    help: t('spaces.path.giving.help', 'A standing commitment to give a share of what I earn.'),
+    help: pathAbout('giving', t, 'me'),
   },
   {
     path: 'time',
     label: t('spaces.path.time', 'Through my time'),
-    help: t(
-      'spaces.path.time.help',
-      'Regular unpaid work: volunteering, organising, running a project.',
-    ),
+    help: pathAbout('time', t, 'me'),
   },
   {
     path: 'preparing',
     label: t('spaces.path.preparing', "I'm preparing to"),
-    help: t(
-      'spaces.path.preparing.help',
-      'Studying, changing career or learning how to help, and not there yet.',
-    ),
+    help: pathAbout('preparing', t, 'me'),
   },
 ]
 

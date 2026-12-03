@@ -1,10 +1,17 @@
-import {type ProfileSpace, SPACES} from 'common/spaces'
-import {BadgeCheck} from 'lucide-react'
+import {type ImpactPath, type ProfileSpace, SPACES} from 'common/spaces'
+import {
+  BadgeCheck,
+  Briefcase,
+  HandCoins,
+  HeartHandshake,
+  type LucideIcon,
+  Sprout,
+} from 'lucide-react'
 import Link from 'next/link'
 import {tag} from 'web/components/widgets/pill'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useT} from 'web/lib/locale'
-import {spaceName} from 'web/lib/spaces/labels'
+import {pathAbout, pathLabel, spaceName} from 'web/lib/spaces/labels'
 import {cn} from 'web/lib/util/cn'
 
 export * from 'web/lib/spaces/labels'
@@ -42,6 +49,75 @@ export function VerifiedBadge(props: {compact?: boolean; className?: string}) {
         )}
       </span>
     </Tooltip>
+  )
+}
+
+const PATH_ICONS: Record<ImpactPath, LucideIcon> = {
+  work: Briefcase,
+  giving: HandCoins,
+  time: HeartHandshake,
+  preparing: Sprout,
+}
+
+/**
+ * How a member of the Impact space acts on it, on their card in the space: each path as an icon and
+ * its word, then since when (docs/spaces.md §8.1).
+ *
+ * Marks, not a line of text and not pills (2026-12-03). As text, a lone "Work" or "Time" in medium
+ * weight above the bio read as the bio's heading; the icon is what says it is a fact about the
+ * person. And the card already ends with a row of outlined pills, its keywords: a second row of the
+ * same pills with another meaning would be two things that look like one.
+ *
+ * The icons take the text's colour, not the accent: a card already has its gold, the compatibility
+ * ring, and gold on every card of a list is a tint.
+ *
+ * Hovering a path says what it means. Not on tap (`noTap`): the card is a link, and a tap opens the
+ * profile.
+ */
+export function ImpactPathMarks(props: {
+  paths: ImpactPath[]
+  /** "for 4 years", after the paths. */
+  since?: string
+  className?: string
+}) {
+  const {paths, since, className} = props
+  const t = useT()
+  // The years say for how long the paths have been theirs: with no path picked (a member placed in
+  // the space who has not chosen yet), "for 4 years" alone is about nothing, so the line is left out.
+  if (!paths.length) return null
+  const marks = paths.map((path) => {
+    const Icon = PATH_ICONS[path]
+    return (
+      <Tooltip
+        key={path}
+        text={pathAbout(path, t)}
+        placement="bottom"
+        noTap
+        className="inline-flex items-center gap-1.5 whitespace-nowrap"
+        testId={`impact-path-${path}`}
+      >
+        <Icon className="size-icon-sm shrink-0" strokeWidth={1.75} aria-hidden />
+        {pathLabel(path, t)}
+      </Tooltip>
+    )
+  })
+  return (
+    <span
+      className={cn('flex flex-wrap items-center gap-x-4 gap-y-1 font-medium', className)}
+      data-testid="people-profile-space-facts"
+    >
+      {marks.slice(0, -1)}
+      {/* The last path and the years wrap as one, so the dot between them never starts a line. */}
+      <span className="inline-flex items-center gap-x-2 whitespace-nowrap">
+        {marks.at(-1)}
+        {!!since && (
+          <>
+            <span aria-hidden>·</span>
+            <span className="font-normal">{since}</span>
+          </>
+        )}
+      </span>
+    </span>
   )
 }
 

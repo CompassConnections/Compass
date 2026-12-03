@@ -43,7 +43,7 @@ import {ProfileAvatar} from 'web/components/profile/profile-avatar'
 import {ProfileLocation} from 'web/components/profile/profile-location'
 import {getSeekingText} from 'web/components/profile-about'
 import {GetNotifiedButton} from 'web/components/searches/get-notified-button'
-import {spaceCardText, VerifiedBadge} from 'web/components/spaces/space-labels'
+import {ImpactPathMarks, spaceCardText, VerifiedBadge} from 'web/components/spaces/space-labels'
 import {CompatibilityRing} from 'web/components/widgets/compatible-badge'
 import {DonorBadge} from 'web/components/widgets/donor-badge'
 import HideProfileButton from 'web/components/widgets/hide-profile-button'
@@ -1182,13 +1182,22 @@ export function ProfilePreview(props: {
       )}
 
       {/* What the space is about, as one line of facts: years vegan and why, or the paths. */}
-      {!!spaceText?.facts && (
-        <p
-          className={cn('my-0 font-medium text-fg-muted', config.bioClass, config.textWidthClass)}
-          data-testid="people-profile-space-facts"
-        >
-          {spaceText.facts}
-        </p>
+      {/* The Impact paths are marks, each with its icon; the vegan facts stay a line of text. */}
+      {space === 'impact' ? (
+        <ImpactPathMarks
+          paths={spaceText?.paths ?? []}
+          since={spaceText?.facts}
+          className={cn('text-fg-muted', config.bioClass, config.textWidthClass)}
+        />
+      ) : (
+        !!spaceText?.facts && (
+          <p
+            className={cn('my-0 font-medium text-fg-muted', config.bioClass, config.textWidthClass)}
+            data-testid="people-profile-space-facts"
+          >
+            {spaceText.facts}
+          </p>
+        )
       )}
 
       {!!bioLines && (

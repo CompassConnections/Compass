@@ -494,6 +494,14 @@ Cause areas are not a new field: the existing `causes` field is reused.
 
 - Vegan: years vegan, and why (the reasons, then the line of text if there is one, otherwise bio excerpt).
 - Impact: the paths, since when, and the first lines of the "why" (otherwise bio excerpt).
+  The paths are drawn as marks, one per path: an icon and one word ("Work", "Giving", "Volunteering",
+  "Preparing"), then "· for 4 years" (2026-12-03). They were one line of text, "Work" or "Work, time",
+  which above the bio read as its heading, and "Time" alone said nothing to a reader who did not know
+  the four paths; the time path is therefore "Volunteering" wherever it is read of someone else, and
+  stays "Through my time" where the member picks it. No pill outline: the card already ends with its
+  keywords as outlined pills. The icons take the text's colour, not the gold. Hovering a path says what
+  it means, in the words of the tick box; a tap opens the profile, as anywhere on the card. A member
+  with no path picked has no such line, years or not.
 
 Outside the space, in the general directory, the card is the ordinary one with its bio.
 

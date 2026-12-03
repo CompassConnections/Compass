@@ -63,8 +63,8 @@ Database:
 ```bash
 npx supabase migration new <name>                     # create supabase/migrations/<timestamp>_<name>.sql
 yarn test:db:reset                                    # rebuild the local database from all migrations + seed
-yarn db:push:dev                                      # apply pending migrations to the shared dev database
-yarn --cwd=backend/api regen-types-dev                # rebuild common/src/supabase/schema.ts
+yarn db:push:dev                                      # apply pending migrations to the shared dev database, then regen types
+yarn --cwd=backend/api regen-types-dev                # the types alone: rebuild common/src/supabase/schema.ts
 ```
 
 Merging to `main` applies migrations to dev, then prod (no approval step), then deploys the API

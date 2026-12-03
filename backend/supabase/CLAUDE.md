@@ -15,12 +15,14 @@ make regen-types          # from prod (rarely needed)
 ```
 
 These targets are also exposed as `yarn --cwd=backend/api regen-types-dev` / `regen-types`.
+`yarn db:push:dev` runs `regen-types-dev` itself after a push; the target stays available on its own.
 
 ## Conventions
 
 - SQL is lowercase by convention across the codebase.
 - Adding a new table or column: see [`../../supabase/CLAUDE.md`](../../supabase/CLAUDE.md), then run
-  `make regen-types-dev` so the types in `common/` pick it up.
+  `make regen-types-dev` so the types in `common/` pick it up (not needed after `yarn db:push:dev`, which
+  runs it).
 - Don't hand-edit `common/src/supabase/schema.ts` — it gets overwritten by `regen-types`.
 
 ## Related docs

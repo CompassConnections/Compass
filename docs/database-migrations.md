@@ -11,8 +11,12 @@ only what is missing. The SQL from before the switch is gone from the tree. Olde
 npx supabase migration new add_my_field   # creates supabase/migrations/<timestamp>_add_my_field.sql
 yarn test:db:reset                        # rebuilds the local database from all migrations, plus the seed
 yarn db:push:dev                          # optional: apply it to the shared dev database before merging
-yarn --cwd=backend/api regen-types-dev    # once dev has it
 ```
+
+`yarn db:push:dev` then rebuilds `common/src/supabase/schema.ts` from dev. `--dry-run` lists the pending
+migrations and changes nothing, and `--no-types` pushes without touching the types. If the push works and the
+types fail (they go through the CLI's own login, not `DEV_DB_PASSWORD`), dev has the migration: run
+`yarn --cwd=backend/api regen-types-dev`, which is the same step on its own, and not the push again.
 
 Merging to `main` applies it: `.github/workflows/cd-backend.yml` pushes to dev, then to prod, and only then
 deploys the API if its version changed. There is no approval step: merging is the decision to ship.

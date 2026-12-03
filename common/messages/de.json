@@ -3188,6 +3188,7 @@
   "profiles.space_only.change": "Ändern, wen Sie treffen",
   "referrals.qr_refused": "Kein QR-Code für diesen Link. Ein Code wird nur für eine Compass-Adresse erstellt.",
   "referrals.share_space": "{space} teilen",
+  "referrals.see_landing": "Die Seite ansehen, auf der sie landen",
   "referrals.target.compass": "Compass",
   "referrals.target.label": "Einladen zu",
   "referrals.target.space_note": "Nutze diesen Link, um Menschen einzuladen, die in {space} gehören.",

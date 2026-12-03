@@ -419,6 +419,9 @@ space, the Impact space above all:
    each space they are in; picking a space turns the link into that space's page with their referrer
    (`/vegan?referrer=<username>`), and the QR code and the share button follow. The visitor signs up from
    the space's landing page, so into the space, and is credited to the member like any other referral.
+   Under the field, "See the page they will land on" opens that landing page as a visitor gets it
+   (`/vegan/home`, `/impact/home`, or `/home` for Compass), which the link itself would not show a member
+   (2026-12-03). It is there while the field holds the link we wrote, not once the member has edited it.
    Only the member's own spaces are offered. The field shows the link without `https://` and can be
    edited; a QR code is drawn only while it holds a Compass address (production, dev or a local machine,
    see `compassUrl` in `web/lib/util/compass-url.ts`), so nobody gets a code with the Compass mark that
@@ -541,8 +544,10 @@ So an open vegan has two grids, `/` and `/vegan`, and a vegan-only member has on
 
 **`/vegan/home` and `/impact/home` show the landing page to everyone,** signed in or not, member or not, the
 way `/home` shows the general home page to a signed-in member. No directory and no join prompt: it is for
-seeing what a visitor sees. Nothing links to it, and its canonical address is the space's own (`/vegan`), so
-search engines keep one page.
+seeing what a visitor sees. One link leads to it, "See the page they will land on" under the invite link of
+`/referrals` (§7.2, item 9), since a member who opens their own invite link gets the directory. Nothing else
+links to it: a member has the rules, the numbers and the people in the directory, and the page's one button
+does nothing for them. Its canonical address is the space's own (`/vegan`), so search engines keep one page.
 
 Why top-level and not `/spaces/vegan`: the plural in the URL tells the visitor there are other spaces.
 

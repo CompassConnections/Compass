@@ -16,8 +16,10 @@ import {pageTitle, sectionTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {QRCode} from 'web/components/widgets/qr-code'
 import {ShareCompassButton} from 'web/components/widgets/share-compass-button'
+import {linkClass} from 'web/components/widgets/site-link'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
+import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
@@ -51,7 +53,12 @@ export default function ReferralsPage() {
   // since the referrer is read on whatever page the visitor lands on (`SaveReferral`).
   // Only their own spaces: nobody invites to a space they are not in.
   const {memberships} = useSpaces()
-  const [chosen, setChosen] = useState<SpaceSlug | 'compass'>('compass')
+  // Kept across navigation: the link under the field opens the landing page in this tab, and the
+  // member who comes back finds the space they had picked.
+  const [chosen, setChosen] = usePersistentInMemoryState<SpaceSlug | 'compass'>(
+    'compass',
+    'referral-target',
+  )
   // A space the member has since left is no longer a choice.
   const target = memberships.some((m) => m.space === chosen) ? (chosen as SpaceSlug) : undefined
   const path = target ? SPACES[target].href : '/'
@@ -76,6 +83,13 @@ export default function ReferralsPage() {
   // The field can be edited, and the QR code is drawn for Compass's own addresses only
   // (`compassUrl`): with anything else in the field there is no code, and a line says why.
   const isOurs = !!compassUrl(url)
+
+  // What the newcomer will see. The link itself shows a member something else (the directory at `/`
+  // and at a space's address), so they could not read the page before sending it; `/home` and
+  // `/vegan/home` show it to everyone (docs/spaces.md §9.1). Offered only while the field holds the
+  // link we wrote: once edited, we no longer know where it leads.
+  const landingHref = target ? `${SPACES[target].href}/home` : '/home'
+  const showLanding = !!user && shown === shortAddress(defaultUrl)
 
   const title = t('referrals.title', `Invite someone to join Compass`)
 
@@ -194,6 +208,18 @@ export default function ReferralsPage() {
                     className="shrink-0 self-start sm:self-center"
                   />
                 </div>
+
+                {showLanding && (
+                  <p className="mt-3 text-small">
+                    <Link
+                      href={landingHref}
+                      className={cn('text-accent-fg', linkClass)}
+                      data-testid="referral-landing-link"
+                    >
+                      {t('referrals.see_landing', 'See the page they will land on')}
+                    </Link>
+                  </p>
+                )}
               </div>
 
               {/* The QR is for handing your phone to someone standing in front of you. Kept modest and

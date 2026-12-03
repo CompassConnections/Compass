@@ -16,6 +16,7 @@ import MeasurementSystemToggle from 'web/components/measurement-system-toggle'
 import {DeleteAccountSurveyModal} from 'web/components/profile/delete-account-survey-modal'
 import {ExportProfileModal} from 'web/components/profile/export-profile-modal'
 import {AnalyticsConsentSetting} from 'web/components/settings/analytics-consent-setting'
+import BlockedMembersModal from 'web/components/settings/blocked-members-modal'
 import {DonorBadgeSetting} from 'web/components/settings/donor-badge-setting'
 import HiddenProfilesModal from 'web/components/settings/hidden-profiles-modal'
 import {PauseProfileSetting} from 'web/components/settings/pause-profile-setting'
@@ -45,6 +46,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
 
   const [isChangingEmail, setIsChangingEmail] = useState(false)
   const [showHiddenProfiles, setShowHiddenProfiles] = useState(false)
+  const [showBlockedMembers, setShowBlockedMembers] = useState(false)
   const {
     register,
     handleSubmit,
@@ -144,10 +146,12 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
           <DonorBadgeSetting />
           <ConnectionPreferencesSettings />
           <SettingsRow
-            label={t('settings.hidden_profiles.title', 'Hidden profiles')}
+            // Its own key: `settings.hidden_profiles.title` is also the modal's title, "Profiles
+            // you've hidden", and in French the row took that whole clause beside "Membres bloqués".
+            label={t('settings.hidden_profiles.label', 'Hidden profiles')}
             description={t(
               'settings.hidden_profiles.description',
-              'Hidden profiles stay out of your browsing and search results.',
+              "Hidden profiles stay out of your browsing and search results. They aren't told and still see you.",
             )}
           >
             <Button
@@ -156,6 +160,23 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
               className="w-full sm:w-fit"
             >
               {t('settings.hidden_profiles.manage', 'Manage hidden profiles')}
+            </Button>
+          </SettingsRow>
+          {/* The other way to stop seeing someone, beside the first so the two are told apart where
+              both are undone: hiding is yours alone, a block cuts both ways. */}
+          <SettingsRow
+            label={t('settings.blocked_members.label', 'Blocked members')}
+            description={t(
+              'settings.blocked_members.description',
+              "Neither of you can find, read or write to the other. They aren't told.",
+            )}
+          >
+            <Button
+              color={'quiet'}
+              onClick={() => setShowBlockedMembers(true)}
+              className="w-full sm:w-fit"
+            >
+              {t('settings.blocked_members.manage', 'Manage blocked members')}
             </Button>
           </SettingsRow>
           <AnalyticsConsentSetting />
@@ -293,6 +314,7 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
 
       {/* Hidden profiles modal */}
       <HiddenProfilesModal open={showHiddenProfiles} setOpen={setShowHiddenProfiles} />
+      <BlockedMembersModal open={showBlockedMembers} setOpen={setShowBlockedMembers} />
     </>
   )
 }

@@ -20,7 +20,7 @@ export const blockUser = async (userId: string, t: ReturnType<typeof useT>) => {
     loading: t('block_user.toast.loading', 'Blocking...'),
     success: t(
       'block_user.toast.success',
-      "Blocked. They're hidden from your search results and neither of you can message the other.",
+      'Blocked. Neither of you can find, read or write to the other.',
     ),
     error: t('block_user.toast.error', 'Error blocking user'),
   })
@@ -32,7 +32,7 @@ export const unblockUser = async (userId: string, t: ReturnType<typeof useT>) =>
     loading: t('block_user.toast.unblock.loading', 'Unblocking...'),
     success: t(
       'block_user.toast.unblock.success',
-      'Unblocked. They can show up in your search results and message you again.',
+      'Unblocked. The two of you can find, read and write to each other again.',
     ),
     error: t('block_user.toast.unblock.error', 'Error unblocking user'),
   })
@@ -60,11 +60,11 @@ export const BlockUser = (props: {
         {isBlocked
           ? t(
               'block_user.explain_unblock',
-              'They can show up in your search results and message you again.',
+              'The two of you can find, read and write to each other again.',
             )
           : t(
               'block_user.explain',
-              'They are hidden from your search results and neither of you can message the other. You can unblock them later.',
+              "Neither of you can find, read or write to the other. They aren't told. You can unblock them later, here or in your settings.",
             )}
       </p>
       <Row className={'justify-end'}>

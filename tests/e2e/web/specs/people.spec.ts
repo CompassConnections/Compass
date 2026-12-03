@@ -188,7 +188,7 @@ test.describe('the people page', () => {
       await expect(hideProfileButton).toBeVisible()
       await hideProfileButton.click()
       await expect(
-        app.page.getByText(`You won't see ${name} in your search results anymore.`),
+        app.page.getByText(`Hidden from your results. ${name} isn't told and still sees you.`),
       ).toBeVisible()
     })
 
@@ -206,7 +206,7 @@ test.describe('the people page', () => {
       await expect(hideProfileButton).toBeVisible()
       await hideProfileButton.click()
       const hideProfileMessage = app.page.getByText(
-        `You won't see ${name} in your search results anymore.`,
+        `Hidden from your results. ${name} isn't told and still sees you.`,
       )
       await expect(hideProfileMessage).toBeVisible()
       await app.people.page.getByRole('button', {name: 'Undo'}).click()
@@ -234,7 +234,7 @@ test.describe('the people page', () => {
       await expect(hideProfileButton).toBeVisible()
       await hideProfileButton.click()
       const hideProfileMessage = app.page.getByText(
-        `You won't see ${name} in your search results anymore.`,
+        `Hidden from your results. ${name} isn't told and still sees you.`,
       )
       await expect(hideProfileMessage).toBeVisible()
       await app.home.clickSettingsLink()

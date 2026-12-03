@@ -4,6 +4,7 @@ import {CheckIcon, SparklesIcon} from 'lucide-react'
 import {useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
 import ReactMarkdown from 'react-markdown'
+import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {SendMessageButton} from 'web/components/messaging/send-message-button'
 import {ReplyStatsLine} from 'web/components/profile/reply-stats'
@@ -173,13 +174,26 @@ export function ConnectActions(props: {
         {profile.allow_interest_indicating ? (
           <>
             {hasSignalControls && (
-              <p className="text-fg-subtle text-small">
-                {t(
-                  'profile.wont_be_notified_unless_mutual',
-                  "Pick what you'd be open to with {name}. They're never notified unless they pick the same thing. Then you both hear about it at once.",
-                  {name: shortenName(user.name)},
-                )}
-              </p>
+              // Two things members asked that the first three sentences left open: whether a signal
+              // moves them up the other person's results (it does not: nothing reads it but the
+              // mutual check), and what it is for when the Message button is right above.
+              // Capped: the section runs the width of the page's main column, where these lines
+              // came to about 105 characters. At this width they are about 70.
+              <Col className="text-fg-subtle max-w-md gap-2 text-small">
+                <p>
+                  {t(
+                    'profile.wont_be_notified_unless_mutual',
+                    "Pick what you'd be open to with {name}. They're never notified unless they pick the same thing. Then you both hear about it at once. Until then nothing changes on their side, including where you appear in their results.",
+                    {name: shortenName(user.name)},
+                  )}
+                </p>
+                <p>
+                  {t(
+                    'profile.connect.signal_for_whom',
+                    'Made for someone you already know where disclosing feelings is uncomfortable. With a stranger, a message works better.',
+                  )}
+                </p>
+              </Col>
             )}
 
             {showHelp && (

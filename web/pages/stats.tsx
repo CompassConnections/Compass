@@ -211,7 +211,7 @@ function HeroBand({
   const {locale} = useLocale()
   if (!members) return null
 
-  // Discussions and messages used to be here too, and again in the activity strip at the foot of
+  // Conversations and messages used to be here too, and again in the activity strip at the foot of
   // the page with the same values; they belong there, with the other counts of what members do.
   // Countries left for the map further down, which says "N countries and counting" itself.
   // Each fact only when its count is there and above zero: a flat month omits "+0".
@@ -420,7 +420,11 @@ function ratio(
  * What members do, as one surface cut into three by hairlines (conversations, compatibility,
  * democracy). It was three cards of two rows each, which made six bare totals look like more than they
  * were. Each part now also carries the one ratio that gives its totals a scale: a count of messages
- * says little until it is set against the number of discussions they were in.
+ * says little until it is set against the number of conversations they were in.
+ *
+ * "Conversations" in every label: the rows said "Discussions", a word the rest of the app does not use
+ * for them, under a panel titled "Conversations". The panel is "Messaging" so its title and its first
+ * row are not the same word.
  *
  * Empty parts are dropped entirely rather than left as blank cells — a young platform may have votes
  * but no messages yet, and a hole in the row reads as a bug.
@@ -429,7 +433,7 @@ function ActivitySection({
   members,
   prompts,
   answers,
-  discussions,
+  conversations,
   messages,
   proposals,
   ballots,
@@ -437,27 +441,27 @@ function ActivitySection({
   members: number | null | undefined
   prompts: number | null | undefined
   answers: number | null | undefined
-  discussions: number | null | undefined
+  conversations: number | null | undefined
   messages: number | null | undefined
   proposals: number | null | undefined
   ballots: number | null | undefined
 }) {
   const t = useT()
   const {locale} = useLocale()
-  const perDiscussion = ratio(messages, discussions, locale)
+  const perConversation = ratio(messages, conversations, locale)
   const perMember = ratio(answers, members, locale)
   const perProposal = ratio(ballots, proposals, locale)
   const panels = [
     {
-      title: t('stats.group.conversations', 'Conversations'),
+      title: t('stats.group.messaging', 'Messaging'),
       rows: [
-        {label: t('stats.discussions', 'Discussions'), value: discussions},
+        {label: t('stats.conversations', 'Conversations'), value: conversations},
         {label: t('stats.messages', 'Messages'), value: messages},
       ],
       note:
-        perDiscussion &&
-        t('stats.ratio.messages_per_discussion', '{count} messages per discussion', {
-          count: perDiscussion,
+        perConversation &&
+        t('stats.ratio.messages_per_conversation', '{count} messages per conversation', {
+          count: perConversation,
         }),
     },
     {
@@ -777,7 +781,7 @@ export default function Stats() {
       // No 'profiles' here: the anon/authenticated SELECT grant on that table was revoked (bulk-read
       // cap, migration 20260730_cap_profiles_users_reads.sql), so the PostgREST count threw and the
       // member count silently dropped out of the hero band. It comes from the cached /stats aggregate.
-      // No 'private_user_message_channels' here either: the discussion count comes from /stats
+      // No 'private_user_message_channels' here either: the conversation count comes from /stats
       // (`conversations` = channels with at least one message), so the stats page and the
       // home/about stat bands report the same number. Counting the channels table instead also
       // counted channels created but never written in, which read higher than the about page.
@@ -808,7 +812,7 @@ export default function Stats() {
         title={t('stats.seo.title', 'Platform Statistics & Growth')}
         description={t(
           'stats.seo.description',
-          'Explore Compass platform growth metrics, member statistics, active discussions, and community engagement data.',
+          'Explore Compass platform growth metrics, member statistics, active conversations, and community engagement data.',
         )}
         url={statsHref(space)}
       />
@@ -869,7 +873,7 @@ export default function Stats() {
               members={statsData?.profiles}
               prompts={statsData?.compatibilityPrompts}
               answers={statsData?.compatibilityAnswers}
-              discussions={statsData?.conversations}
+              conversations={statsData?.conversations}
               messages={statsData?.messages}
               proposals={statsData?.proposals}
               ballots={statsData?.ballots}

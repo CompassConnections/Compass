@@ -181,6 +181,18 @@ export function HowItWorksSteps() {
             )}
           </AboutText>
         </AboutBlock>
+        {/* The other thing a profile offers beside the Message button, and the two questions members
+            ask about it: does the other person see anything (no, and it does not move you in their
+            results: nothing reads a signal but the check for a mutual one), and what is it for. The
+            reason is Martin's, given to a member who asked (2026-12-03). */}
+        <AboutBlock>
+          <AboutText>
+            {t(
+              'how_it_works.message.signal',
+              'A profile also lets you signal your interest privately: you pick what you would be open to with that person, and they are told only if they pick the same thing, at which point you both are. Until then nothing changes on their side, including where you appear in their results. It is made for someone you already know where disclosing feelings is uncomfortable. With a stranger, a message works better.',
+            )}
+          </AboutText>
+        </AboutBlock>
       </AboutPart>
 
       {/* What follows the first message. "Your circle" is used in "What you control" further down

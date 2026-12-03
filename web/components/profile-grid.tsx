@@ -1132,7 +1132,7 @@ export function ProfilePreview(props: {
           <span className="text-fg-muted dark:text-fg-subtle">
             {t(
               'profile_grid.profile_hidden_short',
-              "You won't see {name} in your search results anymore.",
+              "Hidden from your results. {name} isn't told and still sees you. Undo now, or later in your settings, under Hidden profiles.",
               {name: user?.name},
             )}
           </span>

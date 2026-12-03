@@ -1,11 +1,9 @@
-import Link from 'next/link'
 import {useEffect, useMemo, useState} from 'react'
 import toast from 'react-hot-toast'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/modal'
-import {Row} from 'web/components/layout/row'
-import {Avatar} from 'web/components/widgets/avatar'
+import {MemberListRow} from 'web/components/settings/member-list-row'
 import {Title} from 'web/components/widgets/title'
 import {useHiddenProfiles} from 'web/hooks/use-hidden-profiles'
 import {api} from 'web/lib/api'
@@ -54,19 +52,7 @@ export function HiddenProfilesModal(props: {open: boolean; setOpen: (open: boole
             data-testid="hidden-profiles"
           >
             {hiddenProfiles.map((u) => (
-              <Row key={u.id} className="items-center justify-between py-2 gap-2">
-                <Link
-                  className="w-full rounded-field hover:bg-surface-sunken p-2"
-                  href={'/' + u.username}
-                >
-                  <Row className="items-center gap-3">
-                    <Avatar size="md" username={u.username} avatarUrl={u.avatarUrl ?? undefined} />
-                    <Col>
-                      <div className="font-medium">{u.name}</div>
-                      <div className="text-fg-subtle text-small">@{u.username}</div>
-                    </Col>
-                  </Row>
-                </Link>
+              <MemberListRow key={u.id} user={u}>
                 <Button
                   size="sm"
                   color="secondary"
@@ -77,7 +63,7 @@ export function HiddenProfilesModal(props: {open: boolean; setOpen: (open: boole
                     ? t('settings.hidden_profiles.unhiding', 'Unhiding...')
                     : t('settings.hidden_profiles.unhide', 'Unhide')}
                 </Button>
-              </Row>
+              </MemberListRow>
             ))}
           </Col>
         )}

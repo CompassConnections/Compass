@@ -235,7 +235,7 @@ function useTopics(): Topic[] {
           q: t('help.topics.profile.hidden.q', 'How do I see profiles I have hidden?'),
           a: t(
             'help.topics.profile.hidden.a',
-            '[Settings](/settings) → **General** → **People** → **Hidden profiles** lists everyone you have hidden, and lets you show them again.',
+            '[Settings](/settings) → **General** → **Privacy** → **Hidden profiles** lists everyone you have hidden, and lets you show them again.',
           ),
         },
         {
@@ -342,6 +342,17 @@ function useTopics(): Topic[] {
           a: t(
             'help.topics.safety.report.a',
             'Open their profile and use the **⋯** menu at the top, or the menu in the conversation header, then choose **Report** or **Block**. Reports are private: the other person is never told. Blocking ends the conversation and hides you from each other. [More on reporting](/safety#reporting-and-blocking).',
+          ),
+        },
+        {
+          id: 'hide-or-block',
+          q: t(
+            'help.topics.safety.hide_or_block.q',
+            'What is the difference between hiding and blocking someone?',
+          ),
+          a: t(
+            'help.topics.safety.hide_or_block.a',
+            '**Hiding** takes someone out of your own results and changes nothing else: they are not told, they still see your profile and can still write to you. **Blocking** cuts both ways: neither of you can find, read or write to the other, and they are not told either. Both can be undone in [Settings](/settings) → **General** → **Privacy**, under **Hidden profiles** and **Blocked members**.',
           ),
         },
         {

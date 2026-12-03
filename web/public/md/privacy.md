@@ -61,6 +61,18 @@ How these settings behave:
   members. Your conversations and what you wrote stay, and you can resume at any time from
   [settings](/settings).
 
+## When a conversation is reported
+
+When a member reports someone from inside a 1:1 conversation and chooses to include it, a copy of that
+conversation as it stood at that moment, the messages of both people, is kept with the report. A Compass
+administrator reads it to decide on the report, and each reading is logged. Moderators who are not
+administrators cannot read it. Nothing else in anyone's messages is read for a report: not the reported
+person's other conversations, and not group conversations.
+
+The copy is deleted 30 days after the report is resolved, which leaves time to reopen a contested decision, and
+at once if either person in the conversation deletes their account. The report, its outcome and the log of
+readings are kept.
+
 ## How we use it
 
 Your data is used to run the platform, to show you to people looking for someone like you, and to decide what

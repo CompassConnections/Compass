@@ -3,6 +3,7 @@ import {
   ChartBarIcon,
   ChatBubbleBottomCenterTextIcon,
   EnvelopeIcon,
+  FlagIcon,
   HeartIcon,
   InboxIcon,
   MapIcon,
@@ -46,6 +47,13 @@ const ADMIN_PAGES: {
     description:
       'Everything sent through /contact, newest first, with who sent it and how to reply.',
     icon: InboxIcon,
+  },
+  {
+    href: '/admin/reports',
+    name: 'Reports',
+    description:
+      'Every report, open or resolved, and the conversations reporters attached. Opening one is logged.',
+    icon: FlagIcon,
   },
   {
     href: '/admin/member-value',

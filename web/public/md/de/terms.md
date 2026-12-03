@@ -124,8 +124,10 @@ vor der Zustellung an ihnen gemessen.
 
 Sie können ein Mitglied blockieren, ein Profil ausblenden, eine Person oder einen Inhalt melden und jede
 Unterhaltung verlassen. Blockieren und Melden finden Sie im Menü ⋮ oben in einem Profil, und eine
-Unterhaltung lässt sich auch direkt aus ihr heraus melden. Meldungen gehen an menschliche Moderatorinnen und
-Moderatoren.
+Unterhaltung lässt sich auch direkt aus ihr heraus melden. Wenn Sie eine Unterhaltung zu zweit melden,
+können Sie sie beifügen, damit ein Administrator von Compass sie liest
+([was mit dieser Kopie geschieht](/privacy#wenn-eine-unterhaltung-gemeldet-wird)). Meldungen gehen an
+menschliche Moderatorinnen und Moderatoren.
 
 Einige Grenzen werden automatisch durchgesetzt:
 

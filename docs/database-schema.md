@@ -618,6 +618,26 @@ CREATE TABLE reports (
 );
 ```
 
+The sketch above is older than the table. In the migrations, the primary key is `content_id`, and since
+`20261203145420_reported_conversations.sql` a report also carries its resolution: `resolved_time`,
+`resolved_by` (users, `on delete set null`) and `resolution_note`.
+
+### Reported Conversations Tables
+
+A 1:1 conversation a reporter chose to attach, copied as it stood when they reported
+([`reported-conversations.md`](reported-conversations.md)). Row level security on, no policy: admin-only
+through the API.
+
+- `report_conversations`: one row per report with a conversation. `report_id` (primary key, references
+  `reports(content_id)`), `channel_id`, `reporter_id` and `reported_id` (users, `on delete cascade`, so the
+  copy goes when either deletes their account), `anchor_message_id`, `message_count`, `created_time`, and
+  `purged_time`, set when the copied messages are deleted 30 days after the report is resolved.
+- `report_conversation_messages`: the copied rows of `private_user_messages`, still encrypted
+  (`ciphertext`, `iv`, `tag`), with `message_id`, `user_id`, `created_time`, `visibility`, `kind`,
+  `is_edited`, `edited_at`. Primary key `(report_id, message_id)`.
+- `report_conversation_reads`: every time an administrator opened a copy. `report_id`, `admin_id` (users,
+  `on delete set null`), `read_time`. Kept with the report.
+
 ## Search and Filtering
 
 The database includes extensive indexing for efficient searching and filtering:

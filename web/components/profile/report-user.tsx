@@ -14,8 +14,17 @@ import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
-export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => void}) => {
-  const {user, closeModal} = props
+export const ReportUser = (props: {
+  user: Pick<User, 'id'>
+  closeModal: () => void
+  /**
+   * The 1:1 conversation the form was opened from, and the message when it was opened from one.
+   * Offers to attach the conversation for an administrator to read (docs/reported-conversations.md).
+   * Left out from a profile and from a group conversation.
+   */
+  conversation?: {channelId: number; messageId?: number}
+}) => {
+  const {user, closeModal, conversation} = props
   const t = useT()
   const inSpaces = useSpaces().memberships.map((m) => m.space as string)
   // The first two are what members report most, and naming them is what makes the counts usable:
@@ -38,6 +47,8 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
   const [selectedReportTypes, setSelectedReportTypes] = useState<string[]>([])
   const [otherReportType, setOtherReportType] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // On by default: without the conversation, a report from inside one cannot be checked.
+  const [includeConversation, setIncludeConversation] = useState(true)
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const canSubmit = selectedReportTypes.length > 0 && otherReportType.length > 0 && !isSubmitting
   const reportUser = async () => {
@@ -49,6 +60,9 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
           contentId: randomString(16),
           contentOwnerId: user.id,
           description: 'Reasons: ' + [...selectedReportTypes, otherReportType].join(', '),
+          ...(conversation && includeConversation
+            ? {channelId: conversation.channelId, messageId: conversation.messageId}
+            : {}),
         }),
         {
           loading: t('report.user.toast.loading', 'Reporting...'),
@@ -107,7 +121,10 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
               <Checkbox
                 key={reportType}
                 label={reportType}
-                className="px-0"
+                // The shared checkbox keeps its label on one line. Here it may wrap: the longest
+                // French reason is wider than the form on a phone once the dialog scrolls, and the
+                // form then scrolled sideways too.
+                className="px-0 [&_span]:whitespace-normal"
                 checked={selectedReportTypes.includes(reportType)}
                 toggle={(checked) => {
                   if (checked) {
@@ -120,6 +137,41 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
             ))}
           </Col>
 
+          {/* Above the details, not under them: the buttons below are pinned and the last field is
+              the one that scrolls under them, and this statement has to be on screen before anyone
+              presses "Report user". An empty text box can sit under the fold; its label stays. */}
+          {/* A statement of what happens, not a request for consent: the reporter is a party to the
+              conversation and is choosing to show it. Unticked, the line under it says what the
+              report is worth without it, so the choice is an informed one. */}
+          {conversation && (
+            <Col className={cn(fieldCol, 'mb-4')}>
+              <Checkbox
+                label={t('report.user.conversation.label', 'Include this conversation')}
+                className="px-0 [&_span]:whitespace-normal"
+                checked={includeConversation}
+                toggle={setIncludeConversation}
+              />
+              <span className={fieldHelp}>
+                {includeConversation
+                  ? t(
+                      'report.user.conversation.help',
+                      'A Compass administrator will read this conversation, your messages and theirs, to check your report. Nobody else sees it.',
+                    )
+                  : t(
+                      'report.user.conversation.without',
+                      'Without the conversation, this report is counted but cannot lead to a removal on its own.',
+                    )}
+              </span>
+              {includeConversation && conversation.messageId !== undefined && (
+                <span className={fieldHelp}>
+                  {t(
+                    'report.user.conversation.anchor',
+                    'The message you chose is marked for the administrator.',
+                  )}
+                </span>
+              )}
+            </Col>
+          )}
           {/* A labelled field, not a placeholder doing a label's job: the details are required to
               send, and the placeholder that said so vanished with the first keystroke. */}
           <Col className={cn(fieldCol, 'mb-4')}>
@@ -142,21 +194,36 @@ export const ReportUser = (props: {user: Pick<User, 'id'>; closeModal: () => voi
               }
             />
           </Col>
-          {/* Says why the button is off. It was a grey pill with no reason given. On its own line:
-              beside the buttons it pushed "Report user" onto a second row. */}
-          {!canSubmit && !isSubmitting && (
-            <p className="mb-2 text-right text-small text-fg-muted">
-              {t('report.user.missing', 'Choose a reason and add details.')}
-            </p>
-          )}
-          <Row className={'items-center justify-end gap-2'}>
-            <Button color={'ghost'} onClick={closeModal}>
-              {t('settings.action.cancel', 'Cancel')}
-            </Button>
-            <Button disabled={!canSubmit} color={'danger'} onClick={reportUser}>
-              {t('report.user.submit', 'Report user')}
-            </Button>
-          </Row>
+          {/* The hint and the buttons stay at the bottom of the dialog while the fields scroll under
+              them. With the conversation block the form is taller than a phone's dialog (and, in
+              French, than a laptop's), and the buttons had scrolled out of sight. A sticky bar stops
+              at the bottom of the dialog's content, above the dialog's own bottom padding, where the
+              fields would show again beneath it. So the bar reaches down over that padding: both
+              dialogs that hold this form end with 24px (`pb-6`), which the offset, the negative
+              margin and the padding here match. The fade above it softens the line of text the
+              bar's edge would otherwise cut in half; at the end of the scroll it lies over the gap
+              under the last field and shows nothing. */}
+          <div className="bg-surface sticky -bottom-6 -mb-6 pt-2 pb-6">
+            <div
+              className="from-surface pointer-events-none absolute inset-x-0 bottom-full h-4 bg-linear-to-t to-transparent"
+              aria-hidden
+            />
+            {/* Says why the button is off. It was a grey pill with no reason given. On its own line:
+                beside the buttons it pushed "Report user" onto a second row. */}
+            {!canSubmit && !isSubmitting && (
+              <p className="mb-2 text-right text-small text-fg-muted">
+                {t('report.user.missing', 'Choose a reason and add details.')}
+              </p>
+            )}
+            <Row className={'items-center justify-end gap-2'}>
+              <Button color={'ghost'} onClick={closeModal}>
+                {t('settings.action.cancel', 'Cancel')}
+              </Button>
+              <Button disabled={!canSubmit} color={'danger'} onClick={reportUser}>
+                {t('report.user.submit', 'Report user')}
+              </Button>
+            </Row>
+          </div>
         </>
       )}
     </Col>

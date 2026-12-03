@@ -71,6 +71,19 @@ So verhalten sich diese Einstellungen:
   anderen Mitgliedern nicht geöffnet werden. Ihre Unterhaltungen und was Sie geschrieben haben, bleiben
   erhalten, und Sie können es jederzeit in den [Einstellungen](/settings) fortsetzen.
 
+## Wenn eine Unterhaltung gemeldet wird
+
+Wenn ein Mitglied jemanden aus einer Unterhaltung zu zweit heraus meldet und sie beifügt, wird eine Kopie
+dieser Unterhaltung, so wie sie in diesem Moment war, mit den Nachrichten beider Personen bei der Meldung
+aufbewahrt. Ein Administrator von Compass liest sie, um über die Meldung zu entscheiden, und jedes Lesen wird
+protokolliert. Moderatorinnen und Moderatoren, die keine Administratoren sind, können sie nicht lesen. Sonst
+wird für eine Meldung nichts aus den Nachrichten von irgendjemandem gelesen: weder die anderen Unterhaltungen
+der gemeldeten Person noch Gruppenunterhaltungen.
+
+Die Kopie wird 30 Tage nach Abschluss der Meldung gelöscht, damit eine angefochtene Entscheidung wieder
+aufgenommen werden kann, und sofort, wenn eine der beiden Personen der Unterhaltung ihr Konto löscht. Die
+Meldung, ihr Ergebnis und das Protokoll der Lesevorgänge bleiben erhalten.
+
 ## Wie wir sie verwenden
 
 Ihre Daten dienen dazu, die Plattform zu betreiben, Sie den Menschen zu zeigen, die jemanden wie Sie suchen,

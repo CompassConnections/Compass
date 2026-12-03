@@ -149,7 +149,9 @@ weights and aggregation of the overall score), [`docs/first-messages.md`](docs/f
 must meet, and how it is enforced), [`docs/reply-rates.md`](docs/reply-rates.md) (how often first messages are
 answered, the survey on whether they should be, and what to build if so),
 [`docs/closed-conversations.md`](docs/closed-conversations.md) (closing a 1:1 conversation, the lock and the
-one-way contact rule, the Closed inbox view, and the kind decline of a first message), [`docs/feed.md`](docs/feed.md),
+one-way contact rule, the Closed inbox view, and the kind decline of a first message),
+[`docs/reported-conversations.md`](docs/reported-conversations.md) (attaching a 1:1 conversation to a report,
+the copy made at that moment, who reads it and the read log, resolution and deletion), [`docs/feed.md`](docs/feed.md),
 [`docs/internationalization.md`](docs/internationalization.md),
 [`docs/profile-fields.md`](docs/profile-fields.md),
 [`docs/profile-visibility.md`](docs/profile-visibility.md) (who sees which profile field, and how it is enforced),

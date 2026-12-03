@@ -2033,6 +2033,147 @@ export type Database = {
           },
         ]
       }
+      report_conversation_messages: {
+        Row: {
+          ciphertext: string | null
+          created_time: string
+          edited_at: string | null
+          is_edited: boolean
+          iv: string | null
+          kind: string | null
+          message_id: number
+          report_id: string
+          tag: string | null
+          user_id: string | null
+          visibility: string
+        }
+        Insert: {
+          ciphertext?: string | null
+          created_time: string
+          edited_at?: string | null
+          is_edited?: boolean
+          iv?: string | null
+          kind?: string | null
+          message_id: number
+          report_id: string
+          tag?: string | null
+          user_id?: string | null
+          visibility: string
+        }
+        Update: {
+          ciphertext?: string | null
+          created_time?: string
+          edited_at?: string | null
+          is_edited?: boolean
+          iv?: string | null
+          kind?: string | null
+          message_id?: number
+          report_id?: string
+          tag?: string | null
+          user_id?: string | null
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'report_conversation_messages_report_id_fkey'
+            columns: ['report_id']
+            isOneToOne: false
+            referencedRelation: 'report_conversations'
+            referencedColumns: ['report_id']
+          },
+        ]
+      }
+      report_conversation_reads: {
+        Row: {
+          admin_id: string | null
+          id: number
+          read_time: string
+          report_id: string
+        }
+        Insert: {
+          admin_id?: string | null
+          id?: number
+          read_time?: string
+          report_id: string
+        }
+        Update: {
+          admin_id?: string | null
+          id?: number
+          read_time?: string
+          report_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'report_conversation_reads_admin_id_fkey'
+            columns: ['admin_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'report_conversation_reads_report_id_fkey'
+            columns: ['report_id']
+            isOneToOne: false
+            referencedRelation: 'reports'
+            referencedColumns: ['content_id']
+          },
+        ]
+      }
+      report_conversations: {
+        Row: {
+          anchor_message_id: number | null
+          channel_id: number
+          created_time: string
+          message_count: number
+          purged_time: string | null
+          report_id: string
+          reported_id: string
+          reporter_id: string
+        }
+        Insert: {
+          anchor_message_id?: number | null
+          channel_id: number
+          created_time?: string
+          message_count?: number
+          purged_time?: string | null
+          report_id: string
+          reported_id: string
+          reporter_id: string
+        }
+        Update: {
+          anchor_message_id?: number | null
+          channel_id?: number
+          created_time?: string
+          message_count?: number
+          purged_time?: string | null
+          report_id?: string
+          reported_id?: string
+          reporter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'report_conversations_report_id_fkey'
+            columns: ['report_id']
+            isOneToOne: true
+            referencedRelation: 'reports'
+            referencedColumns: ['content_id']
+          },
+          {
+            foreignKeyName: 'report_conversations_reported_id_fkey'
+            columns: ['reported_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'report_conversations_reporter_id_fkey'
+            columns: ['reporter_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       reports: {
         Row: {
           content_id: string
@@ -2043,6 +2184,9 @@ export type Database = {
           id: string
           parent_id: string | null
           parent_type: string | null
+          resolution_note: string | null
+          resolved_by: string | null
+          resolved_time: string | null
           user_id: string | null
         }
         Insert: {
@@ -2054,6 +2198,9 @@ export type Database = {
           id?: string
           parent_id?: string | null
           parent_type?: string | null
+          resolution_note?: string | null
+          resolved_by?: string | null
+          resolved_time?: string | null
           user_id?: string | null
         }
         Update: {
@@ -2065,12 +2212,22 @@ export type Database = {
           id?: string
           parent_id?: string | null
           parent_type?: string | null
+          resolution_note?: string | null
+          resolved_by?: string | null
+          resolved_time?: string | null
           user_id?: string | null
         }
         Relationships: [
           {
             foreignKeyName: 'reports_content_owner_id_fkey'
             columns: ['content_owner_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'reports_resolved_by_fkey'
+            columns: ['resolved_by']
             isOneToOne: false
             referencedRelation: 'users'
             referencedColumns: ['id']

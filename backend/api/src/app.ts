@@ -130,6 +130,8 @@ import {getProfileGate} from './get-profile-gate'
 import {getProfiles} from './get-profiles'
 import {getReferralLeaderboardHandler} from './get-referral-leaderboard'
 import {getReferralTreeHandler} from './get-referral-tree'
+import {getReportConversation} from './get-report-conversation'
+import {getReports} from './get-reports'
 import {getSearchAlert} from './get-search-alert'
 import {getSpaceMembersAdmin} from './get-space-members-admin'
 import {getSpaceVerificationRequests} from './get-space-verification-requests'
@@ -146,6 +148,7 @@ import {hasFreeLike} from './has-free-like'
 import {health} from './health'
 import {type APIHandler, typedEndpoint} from './helpers/endpoint'
 import {livenessProbe} from './helpers/liveness'
+import {purgeResolvedReportedConversations} from './helpers/reported-conversations'
 import {hideComment} from './hide-comment'
 import {joinSpace} from './join-space'
 import {leavePrivateUserMessageChannel} from './leave-private-user-message-channel'
@@ -162,6 +165,7 @@ import {requestProfileAccess} from './request-profile-access'
 import {requestReviewPrompt} from './request-review-prompt'
 import {requestSharePrompt} from './request-share-prompt'
 import {requestSpaceVerification} from './request-space-verification'
+import {resolveReport} from './resolve-report'
 import {rsvpEvent} from './rsvp-event'
 import {searchLocationEndpoint} from './search-location'
 import {searchNearCity} from './search-near-city'
@@ -799,6 +803,9 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'get-supabase-token': getSupabaseToken,
   'get-user-journeys': getUserJourneys,
   'get-contact-messages': getContactMessages,
+  'get-reports': getReports,
+  'get-report-conversation': getReportConversation,
+  'resolve-report': resolveReport,
   'has-free-like': hasFreeLike,
   'hide-comment': hideComment,
   'hide-profile': hideProfile,
@@ -964,6 +971,27 @@ app.post(
     } catch (err) {
       console.error('Failed to refresh profile ages:', err)
       await sendDiscordMessage('Failed to refresh profile ages...', 'health')
+      return res.status(500).json({error: 'Internal server error'})
+    }
+  },
+)
+
+// Deletes the copied messages of reported conversations 30 days after their report was resolved
+// (docs/reported-conversations.md). The daily search-alert job above runs it too, so it needs no
+// schedule of its own; this route is for scheduling it independently or running it by hand.
+app.post(
+  pathWithPrefix('/internal/purge-reported-conversations'),
+  requireInternalKey,
+  async (_req, res) => {
+    try {
+      const purged = await purgeResolvedReportedConversations(createSupabaseDirectClient())
+      return res.status(200).json({status: 'success', purged})
+    } catch (err) {
+      log.error('Failed to purge reported conversations', {err})
+      await sendDiscordMessage(
+        'Failed to delete the copies of resolved reported conversations...',
+        'health',
+      )
       return res.status(500).json({error: 'Internal server error'})
     }
   },

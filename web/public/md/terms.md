@@ -115,7 +115,8 @@ them before it is delivered.
 
 You can block a member, hide a profile, report a person or a piece of content, and leave any conversation.
 Block and report are in the ⋮ menu at the top of a profile, and a conversation can also be reported from
-inside it. Reports go to human moderators.
+inside it. Reporting a 1:1 conversation, you can include it for a Compass administrator to read
+([how that copy is handled](/privacy#when-a-conversation-is-reported)). Reports go to human moderators.
 
 Some limits are enforced automatically:
 

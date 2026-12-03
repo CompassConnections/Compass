@@ -121,8 +121,10 @@ conversation est vérifié à leur aune avant d'être remis.
 
 Vous pouvez bloquer un membre, masquer un profil, signaler une personne ou un contenu, et quitter n'importe
 quelle conversation. Le blocage et le signalement se trouvent dans le menu ⋮ en haut d'un profil, et une
-conversation peut aussi être signalée depuis celle-ci. Les signalements sont traités par des modérateurs
-humains.
+conversation peut aussi être signalée depuis celle-ci. En signalant une conversation à deux, vous pouvez la
+joindre pour qu'un administrateur de Compass la lise
+([ce qu'il advient de cette copie](/privacy#quand-une-conversation-est-signalee)). Les signalements sont
+traités par des modérateurs humains.
 
 Certaines limites sont appliquées automatiquement :
 

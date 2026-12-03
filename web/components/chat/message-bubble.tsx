@@ -25,8 +25,9 @@ const MENU_ITEM_CLASS =
  * One message's bubble, and its press-and-hold menu.
  *
  * On a touch screen a press and hold opens a menu under the bubble: Copy text and Select text on any
- * message, then `ownerItems` (Edit and Delete, on your own). With a mouse the same `ownerItems` are
- * behind the "..." that `ChatMessageRow` shows beside the bubble on hover, and this menu never opens.
+ * message, then `ownerItems` (Edit and Delete, on your own) or `otherItems` (Report, on the other
+ * person's in a 1:1 conversation). With a mouse the same items are behind the "..." that
+ * `ChatMessageRow` shows beside the bubble on hover, and this menu never opens.
  *
  * "Select text" exists because the hold is ours, so the bubble's text is not selectable in place on
  * touch: the option opens the message in a dialog where it is, which keeps copying a fragment
@@ -39,9 +40,10 @@ export function MessageBubble(props: {
   chat: ChatMessage
   isMe: boolean
   ownerItems?: DropdownItem[]
+  otherItems?: DropdownItem[]
   onAddReaction?: () => void
 }) {
-  const {chat, isMe, ownerItems = [], onAddReaction} = props
+  const {chat, isMe, ownerItems = [], otherItems = [], onAddReaction} = props
   const t = useT()
   const {containerRef, revealed, setRevealed, handlers, longPressedRef} =
     useLongPressReveal<HTMLDivElement>()
@@ -64,6 +66,7 @@ export function MessageBubble(props: {
       onClick: () => setSelectingText(true),
     },
     ...ownerItems,
+    ...otherItems,
     ...(MESSAGE_REACTIONS_ENABLED && onAddReaction
       ? [
           {

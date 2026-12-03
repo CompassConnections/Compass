@@ -1,4 +1,4 @@
-import {EllipsisHorizontalIcon, PencilIcon, TrashIcon} from '@heroicons/react/24/outline'
+import {EllipsisHorizontalIcon, FlagIcon, PencilIcon, TrashIcon} from '@heroicons/react/24/outline'
 import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage} from 'common/chat-message'
 import {compassUserId} from 'common/profiles/constants'
@@ -45,6 +45,8 @@ export function ChatMessageItem(props: {
   firstOfUser: boolean
   hideAvatar: boolean
   onRequestEdit?: (chat: ChatMessage) => void
+  /** Reports the other person from one of their messages. Passed only in a 1:1 conversation. */
+  onReport?: (chat: ChatMessage) => void
   setMessages?: Dispatch<SetStateAction<ChatMessage[] | undefined>>
 }) {
   const {
@@ -56,6 +58,7 @@ export function ChatMessageItem(props: {
     firstOfUser,
     hideAvatar,
     onRequestEdit,
+    onReport,
     setMessages,
   } = props
   const chat = first(chats)
@@ -99,6 +102,7 @@ export function ChatMessageItem(props: {
               isMe={isMe}
               onReplyClick={onReplyClick}
               onRequestEdit={onRequestEdit}
+              onReport={onReport}
               setMessages={setMessages}
             />
           ))}
@@ -116,15 +120,19 @@ export function ChatMessageItem(props: {
  * Edit and Delete, on your own messages, are reached two ways from the one list built here: with a
  * mouse, a "..." box that fades in at the bubble's top-right corner while the row is hovered; on touch, the bubble's
  * press-and-hold menu (`MessageBubble`), with no "..." at all. Someone else's message has neither.
+ *
+ * Report, on someone else's message in a 1:1 conversation, is reached the same two ways. It opens the
+ * report form with that message marked (docs/reported-conversations.md).
  */
 function ChatMessageRow(props: {
   chat: ChatMessage
   isMe: boolean
   onReplyClick?: (chat: ChatMessage) => void
   onRequestEdit?: (chat: ChatMessage) => void
+  onReport?: (chat: ChatMessage) => void
   setMessages?: Dispatch<SetStateAction<ChatMessage[] | undefined>>
 }) {
-  const {chat, isMe, onReplyClick, onRequestEdit, setMessages} = props
+  const {chat, isMe, onReplyClick, onRequestEdit, onReport, setMessages} = props
   const t = useT()
   // Bumped to open the emoji picker; undefined until the first time.
   const [emojiKey, setEmojiKey] = useState<number | undefined>(undefined)
@@ -149,6 +157,16 @@ function ChatMessageRow(props: {
         },
       ]
     : []
+  const otherItems: DropdownItem[] =
+    !isMe && onReport && chat.visibility !== 'system_status'
+      ? [
+          {
+            name: t('messages.menu.report', 'Report'),
+            icon: <FlagIcon className="size-icon-sm" aria-hidden />,
+            onClick: () => onReport(chat),
+          },
+        ]
+      : []
 
   return (
     <div
@@ -163,6 +181,7 @@ function ChatMessageRow(props: {
           chat={chat}
           isMe={isMe}
           ownerItems={ownerItems}
+          otherItems={otherItems}
           onAddReaction={() => setEmojiKey((k) => (k ?? 0) + 1)}
         />
         {/* Mouse only: hidden where the pointer is a finger, which gets the hold instead. Faded in
@@ -172,7 +191,7 @@ function ChatMessageRow(props: {
             so it reads as a control on either bubble colour. Mostly above the bubble, so it covers
             almost none of the first line. */}
         <DropdownMenu
-          items={ownerItems}
+          items={[...ownerItems, ...otherItems]}
           closeOnClick={true}
           icon={<EllipsisHorizontalIcon className="size-icon" aria-hidden />}
           menuWidth="w-40"

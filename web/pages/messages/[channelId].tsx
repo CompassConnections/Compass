@@ -266,6 +266,8 @@ export const PrivateChat = (props: {
   const isMuted = mutedUntil > Date.now()
   const [showLeave, setShowLeave] = useState(false)
   const [reportTarget, setReportTarget] = useState<DisplayUser | null>(null)
+  // The message "Report" was chosen on, when the form was opened from one rather than the menu.
+  const [reportMessageId, setReportMessageId] = useState<number | undefined>(undefined)
   const maxUsersToGet = 100
   const messageUserIds = uniq(
     (messages ?? [])
@@ -788,6 +790,7 @@ export const PrivateChat = (props: {
                 name: t('messages.menu.report', 'Report'),
                 onClick: () => {
                   setReportTarget(members.length === 1 ? members[0] : null)
+                  setReportMessageId(undefined)
                   setShowReport(true)
                 },
               },
@@ -911,17 +914,31 @@ export const PrivateChat = (props: {
               open={showReport}
               setOpen={(open) => {
                 setShowReport(open)
-                if (!open) setReportTarget(null)
+                if (!open) {
+                  setReportTarget(null)
+                  setReportMessageId(undefined)
+                }
               }}
               compact
             >
-              <Col className={cn(MODAL_CLASS)}>
+              {/* `pb-6`: the report form's pinned buttons reach down over exactly this padding
+                  (see `ReportUser`). */}
+              <Col className={cn(MODAL_CLASS, 'pb-6')}>
                 {reportTarget ? (
                   <ReportUser
                     user={reportTarget}
+                    // A 1:1 conversation can be attached for an administrator to read
+                    // (docs/reported-conversations.md). Not a group: it holds the messages of
+                    // people who reported nobody.
+                    conversation={
+                      isOneOnOneChannel
+                        ? {channelId: Number(channelId), messageId: reportMessageId}
+                        : undefined
+                    }
                     closeModal={() => {
                       setShowReport(false)
                       setReportTarget(null)
+                      setReportMessageId(undefined)
                     }}
                   />
                 ) : members && members.length > 0 ? (
@@ -1011,6 +1028,15 @@ export const PrivateChat = (props: {
                         firstOfUser={groupedMessages[i - 1]?.[0].userId !== firstMessage.userId}
                         setMessages={setMessages}
                         onRequestEdit={handleStartEdit}
+                        onReport={
+                          isOneOnOneChannel && !otherSideGone && otherUser
+                            ? (chat) => {
+                                setReportTarget(otherUser)
+                                setReportMessageId(chat.id)
+                                setShowReport(true)
+                              }
+                            : undefined
+                        }
                         onReplyClick={(chat) =>
                           setReplyToUserInfo({
                             id: chat.userId,

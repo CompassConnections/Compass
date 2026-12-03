@@ -92,6 +92,12 @@ import {
   ReferralLeaderboard,
   ReferralTree,
 } from 'common/referrals'
+import {
+  AdminReport,
+  REPORT_RESOLUTION_NOTE_MAX,
+  REPORT_STATUS_FILTERS,
+  ReportedConversation,
+} from 'common/reports'
 import {REVIEW_MOMENTS, ReviewTrigger} from 'common/reviews/prompt'
 import {SHARE_MOMENTS, SHARE_PLATFORMS, ShareTrigger} from 'common/share/prompt'
 import {MAX_VERIFICATION_FILES, type SpaceVerificationRequestAdmin} from 'common/space-verification'
@@ -524,6 +530,11 @@ export const API = (_apiTypeCheck = {
         description: z.string().optional(),
         parentId: z.string().optional(),
         parentType: z.enum(['contract', 'post', 'user', 'vote']).optional(),
+        // A 1:1 conversation the reporter chose to attach (docs/reported-conversations.md). Both
+        // participants must be in it; its messages are copied as they stand, for an admin to read.
+        channelId: z.number().int().positive().optional(),
+        // The message the reporter chose "Report" on. Only with `channelId`, and in that channel.
+        messageId: z.number().int().positive().optional(),
       })
       .strict(),
     returns: {} as any,
@@ -2025,6 +2036,55 @@ export const API = (_apiTypeCheck = {
       last30Days: number
     },
     summary: 'Messages sent through the contact form, newest first. Admin only.',
+    tag: 'Admin',
+  },
+  'get-reports': {
+    method: 'GET',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        status: z.enum(REPORT_STATUS_FILTERS).optional(),
+        // "Load more" asks again with a larger limit, as on /admin/contact.
+        limit: z.coerce.number().int().min(1).max(1000).optional(),
+      })
+      .strict(),
+    returns: {} as {
+      reports: AdminReport[]
+      /** Reports matching `status`, for "Load more". */
+      matching: number
+      /** Open reports and every report ever made, whatever the filter. */
+      open: number
+      total: number
+    },
+    summary: 'Reports, newest first, with who read an attached conversation. Admin only.',
+    tag: 'Admin',
+  },
+  'get-report-conversation': {
+    // POST, not GET: every call is logged, so it must never be cached or prefetched.
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z.object({reportId: z.string().min(1)}).strict(),
+    returns: {} as ReportedConversation,
+    summary:
+      'The conversation attached to an open report, as it stood when reported. Each call is logged. Admin only.',
+    tag: 'Admin',
+  },
+  'resolve-report': {
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        reportId: z.string().min(1),
+        note: z.string().trim().max(REPORT_RESOLUTION_NOTE_MAX).optional(),
+        // Opens a resolved report again, for a contested decision, while its copy is still kept.
+        reopen: z.boolean().optional(),
+      })
+      .strict(),
+    returns: {} as {success: true},
+    summary: 'Resolve a report, or reopen a resolved one. Admin only.',
     tag: 'Admin',
   },
   'apply-to-position': {

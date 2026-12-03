@@ -6,29 +6,67 @@ import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {insert} from 'shared/supabase/utils'
 
 import {APIErrors, APIHandler} from './helpers/endpoint'
+import {assertReportableConversation, freezeConversation} from './helpers/reported-conversations'
 
 // abusable: people can report the wrong person, that didn't write the comment
 // but in practice we check it manually and nothing bad happens to them automatically
 export const report: APIHandler<'report'> = async (body, auth) => {
-  const {contentOwnerId, contentType, contentId, description, parentId, parentType} = body
+  const {
+    contentOwnerId,
+    contentType,
+    contentId,
+    description,
+    parentId,
+    parentType,
+    channelId,
+    messageId,
+  } = body
 
   const pg = createSupabaseDirectClient()
 
+  // An attached conversation (docs/reported-conversations.md) is checked before anything is written.
+  if (messageId !== undefined && channelId === undefined) {
+    throw APIErrors.badRequest('A message can only be reported with the conversation it is in.')
+  }
+  if (channelId !== undefined) {
+    await assertReportableConversation(pg, {
+      channelId,
+      messageId,
+      reporterId: auth.uid,
+      reportedId: contentOwnerId,
+    })
+  }
+
+  // The copy of the conversation is made in the report's transaction and before the response: the
+  // prod API's CPU is throttled once the response is sent, so a continuation is not sure to run, and
+  // a message deleted in between would be lost to the report.
   const result = await tryCatch(
-    insert(pg, 'reports', {
-      user_id: auth.uid,
-      content_owner_id: contentOwnerId,
-      content_type: contentType,
-      content_id: contentId,
-      description,
-      parent_id: parentId,
-      parent_type: parentType,
+    pg.tx(async (tx) => {
+      await insert(tx, 'reports', {
+        user_id: auth.uid,
+        content_owner_id: contentOwnerId,
+        content_type: contentType,
+        content_id: contentId,
+        description,
+        parent_id: parentId,
+        parent_type: parentType,
+      })
+      if (channelId === undefined) return null
+      return await freezeConversation(tx, {
+        reportId: contentId,
+        channelId,
+        reporterId: auth.uid,
+        reportedId: contentOwnerId,
+        anchorMessageId: messageId,
+      })
     }),
   )
 
   if (result.error) {
     throw APIErrors.internalServerError('Failed to create report: ' + result.error.message)
   }
+  // The number of messages copied, or null when no conversation was attached.
+  const frozenCount = result.data
 
   const continuation = async () => {
     try {
@@ -53,6 +91,7 @@ export const report: APIHandler<'report'> = async (body, auth) => {
       **Reporter:** ${reporter?.name} ([@${reporter?.username}](https://${DOMAIN}/${reporter?.username}))
       **Reported:** ${reported?.name} ([@${reported?.username}](https://${DOMAIN}/${reported?.username}))
       **Description:** ${description ?? '(none)'}
+      **Conversation:** ${conversationLine(frozenCount, messageId)}
       `
       await sendDiscordMessage(message, 'reports')
     } catch (e) {
@@ -65,4 +104,16 @@ export const report: APIHandler<'report'> = async (body, auth) => {
     result: {},
     continue: continuation,
   }
+}
+
+/**
+ * The #reports line about an attached conversation. Never any message text: Discord is not where a
+ * private conversation is read, and the copy is opened only at /admin/reports, where it is logged.
+ */
+function conversationLine(frozenCount: number | null, messageId?: number) {
+  const where = `[/admin/reports](https://${DOMAIN}/admin/reports)`
+  if (frozenCount === null) return `not attached (${where})`
+  const messages = `${frozenCount} message${frozenCount === 1 ? '' : 's'}`
+  const anchor = messageId === undefined ? '' : ', one marked by the reporter'
+  return `attached, ${messages}${anchor}; read it at ${where}`
 }

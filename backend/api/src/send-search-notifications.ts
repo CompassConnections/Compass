@@ -1,4 +1,5 @@
 import {loadProfiles, profileQueryType} from 'api/get-profiles'
+import {purgeResolvedReportedConversations} from 'api/helpers/reported-conversations'
 import {scopeSearchToSearcher} from 'api/helpers/search-scope'
 import {
   buildStagingSnapshot,
@@ -262,6 +263,15 @@ export const sendSearchNotifications = async () => {
   // the diff below agree about how old everyone is.
   // For better task separation, could be its own scheduled job in the future.
   await refreshProfileAges(pg)
+
+  // The only daily job that is sure to be scheduled, so it also deletes the copies of reported
+  // conversations resolved 30 days ago (docs/reported-conversations.md). A failure there must not
+  // cost anyone their search alerts; `/internal/purge-reported-conversations` runs it on its own.
+  try {
+    await purgeResolvedReportedConversations(pg)
+  } catch (e) {
+    log.error('Failed to purge resolved reported conversations', {e})
+  }
 
   // A crashed run leaves its staging snapshot behind on purpose. Reusing it means the searches it
   // already emailed are skipped by their watermark, and the rest see exactly the diff they would

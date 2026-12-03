@@ -70,6 +70,19 @@ Comment ces réglages se comportent :
   ouvert par les autres membres. Vos conversations et ce que vous avez écrit sont conservés, et vous pouvez
   le réactiver à tout moment dans les [paramètres](/settings).
 
+## Quand une conversation est signalée
+
+Quand un membre signale quelqu'un depuis une conversation à deux et choisit de la joindre, une copie de cette
+conversation telle qu'elle était à ce moment, avec les messages des deux personnes, est conservée avec le
+signalement. Un administrateur de Compass la lit pour statuer sur le signalement, et chaque lecture est
+enregistrée. Les modérateurs qui ne sont pas administrateurs ne peuvent pas la lire. Rien d'autre dans les
+messages de quiconque n'est lu pour un signalement : ni les autres conversations de la personne signalée, ni
+les conversations de groupe.
+
+La copie est supprimée 30 jours après le traitement du signalement, ce qui laisse le temps de rouvrir une
+décision contestée, et immédiatement si l'une des deux personnes de la conversation supprime son compte. Le
+signalement, son issue et le registre des lectures sont conservés.
+
 ## Comment nous les utilisons
 
 Vos données servent à faire fonctionner la plateforme, à vous montrer aux personnes qui cherchent quelqu'un

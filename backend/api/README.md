@@ -591,6 +591,11 @@ gcloud scheduler jobs create http daily-unfinished-signups-sweep \
 It takes the same `{"dryRun": true}`. Run that first and read the `stale` count before the first real
 run: on a project that has never been swept it is every login older than six months, deleted silently.
 
+The copies of reported conversations are deleted 30 days after their report is resolved
+(`docs/reported-conversations.md`). The daily saved-search job above already does it, so no schedule is
+needed; `/internal/purge-reported-conversations` (same `x-api-key`, no body) runs it on its own, for a
+separate schedule or by hand. Running it twice is harmless.
+
 ##### API Deploy CD
 
 ```shell

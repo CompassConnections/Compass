@@ -1,4 +1,4 @@
-import {type SpaceSlug} from 'common/spaces'
+import {SPACES, type SpaceSlug} from 'common/spaces'
 import Link from 'next/link'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
@@ -7,6 +7,7 @@ import {Col} from 'web/components/layout/col'
 import {Modal} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
 import {DirectoryScope, useDirectoryScopes} from 'web/components/spaces/directory-scope'
+import {GetVerifiedModal} from 'web/components/spaces/get-verified'
 import {spaceName} from 'web/components/spaces/space-labels'
 import {SpaceRules} from 'web/components/spaces/space-rules'
 import {screenTitle} from 'web/components/widgets/headings'
@@ -96,14 +97,41 @@ export function PeopleDirectoryHeader() {
 export function SpaceDirectoryHeader(props: {space: SpaceSlug}) {
   const {space} = props
   const t = useT()
-  const {statusOf} = useSpaces()
+  const {statusOf, refresh} = useSpaces()
   const tagline = useSpaceTagline(space)
   const [rulesOpen, setRulesOpen] = useState(false)
+  const [verifying, setVerifying] = useState(false)
   // The same stored switch the sidebar reads (`sidebar.tsx`).
   const [sidebarCollapsed] = usePersistentLocalState(false, 'sidebar-collapsed-v1')
   // Read by the member count under the tagline, commented out below.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const count = statusOf(space)?.memberCount
+
+  // Under "Verified means we checked", the member's own way to the badge (docs/spaces.md §5.2:
+  // applied for from the space or from settings). The same three cases as the row in the settings:
+  // nothing once verified, the state of a request that is waiting, otherwise the form.
+  const status = statusOf(space)
+  const membership = status?.membership
+  const canAskForBadge =
+    SPACES[space].verifiable && !!membership && !membership.verifiedPaths.length
+  const verifiedAction = !canAskForBadge ? undefined : status?.verificationPending ? (
+    <span className="text-fg-muted text-small" data-testid="space-rules-verification-pending">
+      {t('settings.spaces.verification_pending', 'Verification requested')}
+    </span>
+  ) : (
+    <button
+      type="button"
+      // One dialog at a time: the rules close and the form takes their place.
+      onClick={() => {
+        setRulesOpen(false)
+        setVerifying(true)
+      }}
+      className={cn('text-accent-fg', linkClass)}
+      data-testid="space-rules-get-verified"
+    >
+      {t('spaces.verify.title', 'Get verified')}
+    </button>
+  )
 
   return (
     <Col
@@ -140,7 +168,7 @@ export function SpaceDirectoryHeader(props: {space: SpaceSlug}) {
       </p>
       <Modal open={rulesOpen} setOpen={setRulesOpen} size="lg">
         <Col className="bg-surface text-fg gap-5 rounded-card p-6 sm:p-8">
-          <SpaceRules space={space} />
+          <SpaceRules space={space} verifiedAction={verifiedAction} />
           <Row className="justify-end">
             <Button color="primary" onClick={() => setRulesOpen(false)}>
               {t('common.close', 'Close')}
@@ -148,6 +176,14 @@ export function SpaceDirectoryHeader(props: {space: SpaceSlug}) {
           </Row>
         </Col>
       </Modal>
+      {membership && SPACES[space].verifiable && (
+        <GetVerifiedModal
+          open={verifying}
+          setOpen={setVerifying}
+          paths={membership.paths}
+          onSent={refresh}
+        />
+      )}
     </Col>
   )
 }

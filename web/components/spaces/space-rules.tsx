@@ -1,4 +1,5 @@
 import {type SpaceSlug} from 'common/spaces'
+import {type ReactNode} from 'react'
 import {itemTitle, sectionTitle} from 'web/components/widgets/headings'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -15,12 +16,18 @@ export function SpaceRules(props: {
   space: SpaceSlug
   /** On the landing page, where the reader is not a member yet, the Impact block is about trust. */
   landing?: boolean
+  /**
+   * Shown under the point about the Verified badge, in a space that has one: the reader's own way
+   * to it ("Get verified"), or where their request stands. The directory header passes it for a
+   * member; the landing page, read by visitors, passes nothing.
+   */
+  verifiedAction?: ReactNode
   className?: string
 }) {
-  const {space, landing, className} = props
+  const {space, landing, verifiedAction, className} = props
   const t = useT()
 
-  const points =
+  const points: {title: string; text: string; action?: ReactNode}[] =
     space === 'vegan'
       ? [
           {
@@ -59,6 +66,7 @@ export function SpaceRules(props: {
               'spaces.impact.rules.verified.text',
               'A member with the Verified badge showed us proof, in private. Members without it are welcome too; you can choose to see only verified members.',
             ),
+            action: verifiedAction,
           },
           {
             title: t('spaces.impact.rules.honest.title', 'Members keep it honest'),
@@ -98,6 +106,7 @@ export function SpaceRules(props: {
           <div key={point.title}>
             <dt className={itemTitle}>{point.title}</dt>
             <dd className="text-fg-muted mt-1.5 text-body">{point.text}</dd>
+            {point.action && <dd className="mt-2 text-body">{point.action}</dd>}
           </div>
         ))}
       </dl>

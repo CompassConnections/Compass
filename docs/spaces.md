@@ -154,6 +154,12 @@ message to a removed member and the same 3 months before rejoining.
 Optional, and applied for from the space or from settings. Only a space marked as verifiable offers it:
 the Impact space is, the vegan space is not (§4).
 
+**From the space** means from "How this space works" in the directory's header (2026-12-03): under
+"Verified means we checked", a member who is not verified has the link "Get verified", which closes the
+explanation and opens the request form, the same one as in settings. While a request is waiting the
+link gives way to "Verification requested"; a verified member has neither. The same block on the
+landing page, read by visitors, carries no link.
+
 A LinkedIn profile checks a job, not a disposition, and donors and volunteers are as central as non-profit
 staff. So each path has its own evidence, and the member submits **one private piece of evidence** with a
 line of context:

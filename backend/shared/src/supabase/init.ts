@@ -101,6 +101,8 @@ const newClient = (
   return pgp(config)
 }
 
+const DATABASE_CONNECT_TIMEOUT_MS = 15_000
+
 // Use one connection to avoid WARNING: Creating a duplicate database object for the same connection.
 let pgpDirect: IDatabase<object, IClient> | null = null
 
@@ -116,6 +118,12 @@ export function createSupabaseDirectClient(password?: string) {
     password: password,
     query_timeout: HOUR_MS, // mqp: debugging scheduled job behavior
     max: 20,
+    // Without it, a connection the network drops waits for the kernel to give up on the TCP
+    // handshake: 127 seconds on Linux. On 2026-12-03 one Cloud Run instance lost its route to the
+    // pooler and every request it served hung that long before failing with ETIMEDOUT, holding pool
+    // slots the whole time. pg-pool applies the same limit to waiting for a free slot when all 20
+    // are busy, so it is set well above any healthy handshake or queue wait rather than tight.
+    connectionTimeoutMillis: DATABASE_CONNECT_TIMEOUT_MS,
   })
   const pool = client.$pool
   pool.on('connect', () => metrics.inc('pg/connections_established'))

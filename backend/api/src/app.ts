@@ -143,6 +143,7 @@ import {getUserJourneys} from './get-user-journeys'
 import {hasFreeLike} from './has-free-like'
 import {health} from './health'
 import {type APIHandler, typedEndpoint} from './helpers/endpoint'
+import {livenessProbe} from './helpers/liveness'
 import {hideComment} from './hide-comment'
 import {joinSpace} from './join-space'
 import {leavePrivateUserMessageChannel} from './leave-private-user-message-channel'
@@ -899,6 +900,10 @@ Object.entries(handlers).forEach(([path, handler]) => {
     throw new Error('Unsupported API method')
   }
 })
+
+// Cloud Run's liveness probe (see `liveness_probe` in main.tf and helpers/liveness.ts). Left out of the
+// OpenAPI spec and the API schema: no client calls it, and it answers with nothing worth documenting.
+app.get(pathWithPrefix('/internal/livez'), livenessProbe)
 
 // Internal Endpoints
 

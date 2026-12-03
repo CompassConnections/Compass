@@ -133,6 +133,21 @@ resource "google_cloud_run_v2_service" "api" {
           port = 8080
         }
       }
+
+      # Restarts an instance that can no longer reach the database. On 2026-12-03 one instance lost
+      # its route to the Supabase pooler for hours while the others were fine, and the TCP startup
+      # probe alone never replaced it. The route runs `select 1` with a 5 s budget
+      # (src/helpers/liveness.ts). Three misses a minute apart before a restart, so a blip or a
+      # momentarily full pool does not trigger one. Starts only once the startup probe has passed.
+      liveness_probe {
+        period_seconds    = 60
+        timeout_seconds   = 10
+        failure_threshold = 3
+        http_get {
+          path = "/internal/livez"
+          port = 8080
+        }
+      }
     }
   }
 }

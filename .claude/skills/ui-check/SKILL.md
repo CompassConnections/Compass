@@ -37,7 +37,10 @@ Shoot the real page, not a mock. For each route:
   `browser_emulate_media` with `colorScheme`, reload, then confirm with `browser_evaluate` that `<html>` has (or
   lacks) the `dark` class before shooting. Name each file by the theme you confirmed, not the one you asked for.
 - **States**: the resting state, plus whichever of these the change touches: hover, keyboard focus (Tab to
-  it, do not click), open menu or dialog, filled, empty, error, long text (German is the longest locale).
+  it, do not click), open menu or dialog, filled, empty, error, long text (French, the longer of the two
+  locales the check covers).
+- **Locales**: English and French only. Do not shoot German and do not ask the reviewer to judge it: German
+  is translated and kept in step in `common/messages/de.json`, but it is not part of the visual check.
 
 Dismiss the cookie banner first ("No thanks") so it does not cover the thing you are shooting.
 

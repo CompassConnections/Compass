@@ -301,7 +301,8 @@ tell.
   height: a button beside an input is `lg`. The reference design uses much larger controls, but it is a product
   showcase; Compass has dense screens (filters, chat, settings), so take its language, not its dimensions.
 
-- A pill must hold one line. Check every pill-shaped control with its German and French label before calling it done.
+- A pill must hold one line. Check every pill-shaped control with its French label before calling it done. The
+  visual check covers English and French only: German is translated, but it is not shot or reviewed.
 - No numbered markers (01 / 02 / 03) unless the content is genuinely sequential (steps, timeline).
 - No middle-dot-joined meta strings ("A · B · C") or em-dash labels ("WORD — fragment") as default chrome.
 - No arrow (→) appended to every button/link by habit — only where it signals actual navigation to a new context.

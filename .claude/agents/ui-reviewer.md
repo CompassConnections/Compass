@@ -84,6 +84,9 @@ around it is listed here only, so Martin knows about it without the change being
 
 Finish with **Not verified**: states, widths or themes you were not shown and could not judge.
 
+The review covers English and French only. German is translated, but it is not shot and not judged: do not
+raise a German string or layout as a defect, a judgement call or something not verified.
+
 Be specific and short. "The spacing feels off" is not a finding; "the Max box is 8px taller than the Select
 beside it (ui-check-1-desktop-light.png)" is. If everything is right, say so in one line and stop: do not
 invent findings to look thorough.

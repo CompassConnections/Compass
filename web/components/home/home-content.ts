@@ -100,7 +100,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
 
   // Measured across all of Compass, not per space: a space's own conversations are too few to give a
   // steady percentage, and the first-message rules it reflects are the same everywhere.
-  // The API leaves it off the payload under `MIN_REPLY_RATE_PUBLISHED` (half of first messages
+  // The API leaves it off the payload under `MIN_REPLY_RATE_PUBLISHED` (70% of first messages
   // answered), and when the window holds too few conversations. The check is repeated here so a
   // payload cached from before that floor cannot print a low figure.
   const replies = s?.firstMessageReplies

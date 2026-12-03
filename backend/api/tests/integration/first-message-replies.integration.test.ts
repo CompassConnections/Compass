@@ -256,9 +256,11 @@ describe('first-message reply figures', () => {
   })
 
   it('leaves the site-wide /stats figure on the same definition', async () => {
+    // 16 of 22 answered, 73%: over the floor under which /stats publishes nothing
+    // (`MIN_REPLY_RATE_PUBLISHED`, 70%).
     const ids = await senders('s', 22)
     for (const [i, id] of ids.entries())
-      await conversation(id, MEMBER, MID, i < 11 ? {replyAfterHours: 1} : {})
+      await conversation(id, MEMBER, MID, i < 16 ? {replyAfterHours: 1} : {})
     // Outside the window, and a group: neither counts on /stats either.
     await conversation(ids[0], MEMBER, REPLY_RATE_MIN_AGE_DAYS - 1, {replyAfterHours: 1})
     await conversation(ids[1], MEMBER, MID, {extraMembers: [ids[2]]})
@@ -267,22 +269,22 @@ describe('first-message reply figures', () => {
     jest.doMock('shared/supabase/init', () => supabaseInit)
     const {stats} = await import('api/stats')
     const s = (await stats({}, undefined as any, {} as any)) as Stats
-    expect(s.firstMessageReplies).toEqual({replied: 11, base: 22})
-    expect(await countsFor()).toMatchObject({received: 22, replied: 11})
+    expect(s.firstMessageReplies).toEqual({replied: 16, base: 22})
+    expect(await countsFor()).toMatchObject({received: 22, replied: 16})
   })
 
-  // Under half answered, /stats publishes no figure at all (`MIN_REPLY_RATE_PUBLISHED`), so no page
-  // prints it. The member's own counts are not concerned.
-  it('leaves the site-wide figure off /stats when under half were answered', async () => {
+  // Under the floor, /stats publishes no figure at all (`MIN_REPLY_RATE_PUBLISHED`, 70%), so no page
+  // prints it. The member's own counts are not concerned. 15 of 22 answered is 68%.
+  it('leaves the site-wide figure off /stats when too few were answered', async () => {
     const ids = await senders('h', 22)
     for (const [i, id] of ids.entries())
-      await conversation(id, MEMBER, MID, i < 10 ? {replyAfterHours: 1} : {})
+      await conversation(id, MEMBER, MID, i < 15 ? {replyAfterHours: 1} : {})
 
     jest.resetModules()
     jest.doMock('shared/supabase/init', () => supabaseInit)
     const {stats} = await import('api/stats')
     const s = (await stats({}, undefined as any, {} as any)) as Stats
     expect(s.firstMessageReplies).toBeUndefined()
-    expect(await countsFor()).toMatchObject({received: 22, replied: 10})
+    expect(await countsFor()).toMatchObject({received: 22, replied: 15})
   })
 })

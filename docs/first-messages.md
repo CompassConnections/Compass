@@ -190,7 +190,7 @@ in the composer that button opens (`send-message-button.tsx`), one quiet line sa
 first messages: "Replies to 67% of first messages, usually within 2 days". Nowhere else: not in the
 profile's top bar, not on search cards, not in the hero. It is read at the moment of deciding to write.
 What the rate is today, and the plan for raising it, is in [`reply-rates.md`](reply-rates.md). The
-site-wide figure is published only from `MIN_REPLY_RATE_PUBLISHED` (half of first messages answered)
+site-wide figure is published only from `MIN_REPLY_RATE_PUBLISHED` (70% of first messages answered)
 up: under it the `stats` endpoint leaves it out, and no page prints it. A member's own line has no
 such floor.
 

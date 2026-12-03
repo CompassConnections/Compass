@@ -211,7 +211,7 @@ async function groupShare(
 // window, two-person channels only, no banned member on either side) is `answeredFirstMessagesCte`,
 // shared with the per-member figures on a profile so the two cannot drift apart. Only message metadata
 // is read; nothing is decrypted.
-//   - Left out (null) under `MIN_REPLY_RATE_CONVERSATIONS` conversations, and when under half of
+//   - Left out (null) under `MIN_REPLY_RATE_CONVERSATIONS` conversations, and when under 70% of
 //     them were answered (`MIN_REPLY_RATE_PUBLISHED` in `common/stats.ts`).
 //   - Scoped to a space, only conversations whose members are all in it. For all of Compass the
 //     member rule (`MEMBER_SQL`) is not applied on top of the ban test: a conversation with a

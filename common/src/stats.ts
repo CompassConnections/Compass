@@ -75,7 +75,7 @@ export const MIN_REPLY_RATE_PUBLISHED = 0.7
 
 /**
  * Whether a site-wide reply rate may be published. On the exact ratio, not the rounded percentage:
- * 49.6% is under the floor although it would print as "50%".
+ * 69.6% is under the floor although it would print as "70%".
  */
 export const isReplyRatePublished = (rate: ReplyRate) =>
   rate.base > 0 && rate.replied / rate.base >= MIN_REPLY_RATE_PUBLISHED
@@ -179,7 +179,7 @@ export type Stats = {
    * `REPLY_RATE_MIN_AGE_DAYS` and `REPLY_RATE_MAX_AGE_DAYS` ago, those in which the person written to
    * has sent at least one message. Conversations with a banned member on either side are left out.
    * Omitted when too few conversations fall in the window to publish a percentage, and when under
-   * half of them were answered (`MIN_REPLY_RATE_PUBLISHED`).
+   * 70% of them were answered (`MIN_REPLY_RATE_PUBLISHED`).
    */
   firstMessageReplies?: ReplyRate
   /** Proposals on /vote made by members. Counted server-side: `votes` is not readable by the client

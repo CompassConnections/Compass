@@ -252,7 +252,7 @@ function HeroBand({
           value: words.toLocaleString(locale),
         }
       : null,
-    // Absent when the sample is too small, when under half were answered
+    // Absent when the sample is too small, when under 70% were answered
     // (`MIN_REPLY_RATE_PUBLISHED`), and on a space's tab.
     replies && isReplyRatePublished(replies)
       ? {

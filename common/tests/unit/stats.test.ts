@@ -113,19 +113,22 @@ describe('membershipBadges', () => {
   })
 })
 
+// The numbers below are for a floor of 70% (`MIN_REPLY_RATE_PUBLISHED`): they change with it.
 describe('isReplyRatePublished', () => {
-  it('publishes a rate of half or more', () => {
-    expect(isReplyRatePublished({replied: 11, base: 22})).toBe(true)
+  it('publishes a rate at the floor or above', () => {
+    expect(isReplyRatePublished({replied: 14, base: 20})).toBe(true)
     expect(isReplyRatePublished({replied: 150, base: 178})).toBe(true)
   })
 
-  it('hides a rate under half', () => {
+  it('hides a rate under the floor', () => {
     expect(isReplyRatePublished({replied: 64, base: 178})).toBe(false)
+    // Half answered was published while the floor was 50%.
+    expect(isReplyRatePublished({replied: 11, base: 22})).toBe(false)
   })
 
-  // 49.6% would print as "50%": the floor is on what was measured, not on what is printed.
+  // 69.6% would print as "70%": the floor is on what was measured, not on what is printed.
   it('decides on the exact ratio, not the rounded percentage', () => {
-    expect(isReplyRatePublished({replied: 124, base: 250})).toBe(false)
+    expect(isReplyRatePublished({replied: 174, base: 250})).toBe(false)
   })
 
   it('hides an empty window', () => {

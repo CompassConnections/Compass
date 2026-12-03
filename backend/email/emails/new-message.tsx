@@ -154,7 +154,7 @@ export const NewMessageEmail = ({
       <Muted style={{margin: '0'}}>
         {t(
           'email.new_message.daily_limit',
-          "To avoid overloading your inbox, you'll receive at most one email per day per conversation. If {creatorName} sends more messages today, you won't be notified by email.",
+          "To avoid overloading your inbox, you'll get at most one email a day per conversation, so further messages from {creatorName} today won't be emailed.",
           {creatorName},
         )}{' '}
         {/* A new key rather than a reword: the fr/de files already translate the old one as

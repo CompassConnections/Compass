@@ -56,7 +56,7 @@ describe('NewMessageEmail', () => {
     expect(html).not.toContain('View profile')
     expect(html).not.toContain('deserves an answer')
     // The daily-cap note still applies to every stage.
-    expect(html).toContain('at most one email per day per conversation')
+    expect(html).toContain('at most one email a day per conversation')
   })
 
   it('names an admin as the admin, by user id and not by display name', () => {

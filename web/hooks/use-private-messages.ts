@@ -3,7 +3,7 @@ import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {millisToTs, tsToMillis} from 'common/supabase/utils'
 import {orderBy, uniq, uniqBy} from 'lodash'
 import {usePathname} from 'next/navigation'
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useApiSubscription} from 'web/hooks/use-api-subscription'
 import {useIsPageVisible} from 'web/hooks/use-page-visible'
@@ -11,6 +11,7 @@ import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-sta
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {api} from 'web/lib/api'
 import {track} from 'web/lib/service/analytics'
+import {mergeRefreshedMessages} from 'web/lib/supabase/chat-messages'
 import {getSortedChatMessageChannels, getTotalChatMessages} from 'web/lib/supabase/private-messages'
 
 // How many chat channels the messages page and the unread badge pull at once. The underlying query
@@ -24,6 +25,17 @@ export function usePrivateMessages(channelId: number, limit: number, userId: str
   const key = `private-messages-${channelId}-${limit}-v1`
   const [messages, setMessages] = usePersistentLocalState<ChatMessage[] | undefined>(undefined, key)
 
+  // Whether the newest page has been fetched since this conversation was opened. The first fetch
+  // replaces what the device had kept, older pages included, so the stored copy goes back to one
+  // page at every opening and cannot hold on to messages deleted since. Later ones keep the older
+  // pages loaded by scrolling up (`mergeRefreshedMessages`).
+  const fetchedOnce = useRef(false)
+
+  /**
+   * Fetches the newest page, the messages after `id`, or the page before `beforeId`, and merges it
+   * into the list. Resolves with how many messages came, which for `beforeId` says whether anything
+   * older is left.
+   */
   const fetchMessages = useCallback(
     async (id?: number, beforeId?: number) => {
       const data = {channelId, limit, id, beforeId}
@@ -36,7 +48,7 @@ export function usePrivateMessages(channelId: number, limit: number, userId: str
             'desc',
           ),
         )
-      } else {
+      } else if (id) {
         setMessages((prevMessages) =>
           orderBy(
             uniqBy([...newMessages, ...(prevMessages && id ? prevMessages : [])], (m) => m.id),
@@ -44,12 +56,20 @@ export function usePrivateMessages(channelId: number, limit: number, userId: str
             'desc',
           ),
         )
+      } else {
+        const keepOlderPages = fetchedOnce.current
+        fetchedOnce.current = true
+        setMessages((prevMessages) =>
+          mergeRefreshedMessages(keepOlderPages ? prevMessages : undefined, newMessages, limit),
+        )
       }
+      return newMessages.length
     },
     [channelId, limit],
   )
 
   useEffect(() => {
+    fetchedOnce.current = false
     fetchMessages()
   }, [channelId, limit])
 

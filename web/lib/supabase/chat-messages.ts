@@ -1,10 +1,10 @@
 import {ChatMessage} from 'common/chat-message'
-import {debug} from 'common/logger'
+import {debug, logApiError} from 'common/logger'
 import {richTextToString} from 'common/util/parse'
 import {HOUR_MS, MINUTE_MS} from 'common/util/time'
-import {forEach, last, uniq} from 'lodash'
+import {forEach, last, minBy, orderBy, uniq, uniqBy} from 'lodash'
 import {Dispatch, SetStateAction, useEffect, useMemo, useRef, useState} from 'react'
-import {useIsVisible} from 'web/hooks/use-is-visible'
+import {useEvent} from 'web/hooks/use-event'
 
 // export const getMessagesKey = (messages: ChatMessage[] | undefined) => {
 //   return messages
@@ -38,40 +38,93 @@ export function updateReactionUI(
   )
 }
 
+/**
+ * A conversation's messages after its newest page was fetched again (a message arrived, the socket
+ * reconnected, one was sent), newest first.
+ *
+ * The fresh page is the truth for the stretch it covers: a message deleted meanwhile is gone from it,
+ * an edited one comes back edited. Older pages the reader loaded by scrolling up are kept, so the
+ * history they are reading does not vanish under them. A page shorter than `limit` is the whole
+ * conversation, and then nothing of `prev` is kept.
+ */
+export function mergeRefreshedMessages(
+  prev: ChatMessage[] | undefined,
+  fresh: ChatMessage[],
+  limit: number,
+): ChatMessage[] {
+  const oldestFresh = minBy(fresh, (m) => m.id)
+  const olderPages =
+    oldestFresh && fresh.length >= limit ? (prev ?? []).filter((m) => m.id < oldestFresh.id) : []
+  return orderBy(
+    uniqBy([...fresh, ...olderPages], (m) => m.id),
+    'createdTime',
+    'desc',
+  )
+}
+
 // How close to the bottom still counts as "at the bottom" (sub-pixel layout, rounding).
 const BOTTOM_TOLERANCE_PX = 2
+// How far from the top of the list older messages start loading: early enough that they are usually
+// there before the reader reaches the top.
+const LOAD_OLDER_WITHIN_PX = 1000
+// After a request for older messages failed, how long until a scroll may ask again.
+const LOAD_OLDER_RETRY_MS = 3000
 
+/**
+ * The scrolling of a conversation: it opens at the bottom, follows new messages while the reader is
+ * there, and loads older ones as they scroll up.
+ *
+ * `loadMore` is asked for the page before the oldest message shown whenever the reader moves up to
+ * within `LOAD_OLDER_WITHIN_PX` of the top, or makes a scroll gesture there. It resolves with how
+ * many messages came. It is read from the scroll position on the list's own events, not from an
+ * observed marker inside the list: the list is always mounted, while a marker is only there once
+ * messages are, and one that sits a screen below the top is missed by a jump straight to the top.
+ */
 export const usePaginatedScrollingMessages = (
   messages: ChatMessage[] | undefined,
   userId: string | undefined,
-  loadMore?: (oldestMessageId: number) => void,
+  loadMore?: (oldestMessageId: number) => Promise<number>,
 ) => {
   messages = messages ?? []
   const initialScroll = useRef(messages === undefined)
   const outerDiv = useRef<HTMLDivElement | null>(null)
   const innerDiv = useRef<HTMLDivElement | null>(null)
-  const scrollToOldTop = useRef(false)
   const isLoadingMore = useRef(false)
+  // The oldest message for which the server answered that nothing comes before it.
+  const startReachedAtId = useRef<number | undefined>(undefined)
+  const retryLoadAfter = useRef(0)
+  const lastScrollTop = useRef(0)
+  // The oldest message shown at the last render, to tell when older ones were added above it.
+  const prevOldestId = useRef<number | undefined>(undefined)
   // A scroll-to-bottom we asked for that hasn't landed yet. Smooth scrolling takes a few hundred ms,
   // and `scrollTop` reads from the middle of that animation look exactly like "the user scrolled up".
   // That's the case when a channel is restored from localStorage: the cached messages trigger a smooth
   // scroll, then the fetched ones arrive mid-animation and we'd wrongly decide not to follow them.
   const pendingScrollToBottom = useRef(false)
   const [prevInnerDivHeight, setPrevInnerDivHeight] = useState<number>()
-  const expectedLengthAfterLoad = useRef<number>(0)
-  const {ref: topVisibleRef} = useIsVisible(() => {
-    if (loadMore && messages && messages.length > 0 && !isLoadingMore.current) {
-      isLoadingMore.current = true
-      loadMore(messages[messages.length - 1].id)
-    }
-    scrollToOldTop.current = true
-    expectedLengthAfterLoad.current = messages.length + 5
+  const loadOlderIfNearTop = useEvent(() => {
+    const el = outerDiv.current
+    const oldest = last(messages)
+    if (!loadMore || !el || !oldest || isLoadingMore.current) return
+    if (el.scrollTop > LOAD_OLDER_WITHIN_PX) return
+    if (startReachedAtId.current === oldest.id || Date.now() < retryLoadAfter.current) return
+    // Released when the request settles, whatever its outcome: it used to be released by the list
+    // growing, so one failed request kept every later one from being made.
+    isLoadingMore.current = true
+    loadMore(oldest.id)
+      .then((count) => {
+        if (count === 0) startReachedAtId.current = oldest.id
+      })
+      .catch((e) => {
+        retryLoadAfter.current = Date.now() + LOAD_OLDER_RETRY_MS
+        logApiError('get-channel-messages', e)
+      })
+      .finally(() => {
+        isLoadingMore.current = false
+      })
   })
 
   const [showMessages, setShowMessages] = useState(false)
-  useEffect(() => {
-    isLoadingMore.current = false
-  }, [messages?.length])
 
   // Resolve `pendingScrollToBottom`: either the scroll reached the bottom, or the user took over.
   useEffect(() => {
@@ -79,6 +132,11 @@ export const usePaginatedScrollingMessages = (
     if (!el) return
 
     const onScroll = () => {
+      // Only on the way up. The list opens by scrolling down to the bottom, sometimes smoothly from
+      // the top, and that passes through the same stretch without anyone asking for history.
+      const movedUp = el.scrollTop < lastScrollTop.current
+      lastScrollTop.current = el.scrollTop
+      if (movedUp) loadOlderIfNearTop()
       if (!pendingScrollToBottom.current) return
       if (el.scrollHeight - el.clientHeight - el.scrollTop <= BOTTOM_TOLERANCE_PX) {
         pendingScrollToBottom.current = false
@@ -88,6 +146,9 @@ export const usePaginatedScrollingMessages = (
     // scrolling up to read history would get yanked back down by the next message.
     const onUserScroll = () => {
       pendingScrollToBottom.current = false
+      // Resting at the very top there is nothing left to scroll, so no scroll event comes: the
+      // gesture itself asks, which is also how a request that failed gets another try.
+      loadOlderIfNearTop()
     }
 
     el.addEventListener('scroll', onScroll, {passive: true})
@@ -120,7 +181,19 @@ export const usePaginatedScrollingMessages = (
       })
     }
 
-    if (scrollToOldTop.current && messages?.length > expectedLengthAfterLoad.current) {
+    // Older messages were added above the ones shown: the oldest is now an earlier one, and the
+    // one that was oldest is still there (it is not another conversation, nor a list cut back to its
+    // newest page). Told from the messages themselves, however many came.
+    const oldestId = last(messages)?.id
+    const wasOldestId = prevOldestId.current
+    prevOldestId.current = oldestId
+    const loadedOlder =
+      wasOldestId !== undefined &&
+      oldestId !== undefined &&
+      oldestId < wasOldestId &&
+      messages.some((m) => m.id === wasOldestId)
+
+    if (loadedOlder && prevInnerDivHeight) {
       debug('Loaded more messages, holding position')
       // Loaded more messages, scroll to old top position
       const height = innerDivHeight! - prevInnerDivHeight!
@@ -130,7 +203,6 @@ export const usePaginatedScrollingMessages = (
         left: 0,
         behavior: 'auto',
       })
-      scrollToOldTop.current = false
     } else if (!prevInnerDivHeight || isScrolledToBottom || initialScroll.current) {
       if (messages) {
         debug('Scenario 2')
@@ -146,7 +218,7 @@ export const usePaginatedScrollingMessages = (
 
     setPrevInnerDivHeight(innerDivHeight)
   }, [messages])
-  return {topVisibleRef, showMessages, outerDiv, innerDiv}
+  return {showMessages, outerDiv, innerDiv}
 }
 
 export const useGroupedMessages = (messages: ChatMessage[] | undefined) => {

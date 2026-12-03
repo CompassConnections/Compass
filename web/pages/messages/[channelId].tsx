@@ -249,9 +249,7 @@ export const PrivateChat = (props: {
   useSharePromptOnConversationExit(sawReply)
 
   const loadMoreMessages = useCallback(
-    (beforeId: number) => {
-      fetchMessages(undefined, beforeId)
-    },
+    (beforeId: number) => fetchMessages(undefined, beforeId),
     [fetchMessages],
   )
 
@@ -376,7 +374,7 @@ export const PrivateChat = (props: {
     }
   }
 
-  const {topVisibleRef, showMessages, innerDiv, outerDiv} = usePaginatedScrollingMessages(
+  const {showMessages, innerDiv, outerDiv} = usePaginatedScrollingMessages(
     messages,
     user?.id,
     loadMoreMessages,
@@ -631,8 +629,6 @@ export const PrivateChat = (props: {
     editor?.commands.clearContent(true)
     editor?.commands.focus()
   }, [editor])
-
-  const SENTINEL_PREFETCH_PX = 1000 // how early to start loading
 
   const [replyToUserInfo, setReplyToUserInfo] = useState<any>()
 
@@ -998,11 +994,6 @@ export const PrivateChat = (props: {
                 <CompassLoadingIndicator />
               ) : (
                 <>
-                  <div
-                    className={'absolute h-1 '}
-                    ref={topVisibleRef}
-                    style={{top: SENTINEL_PREFETCH_PX}}
-                  />
                   {groupedMessages.map((messages, i) => {
                     const firstMessage = messages[0]
                     if (firstMessage.visibility === 'system_status') {

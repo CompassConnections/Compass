@@ -1,6 +1,7 @@
 import {debug} from 'common/logger'
 import * as admin from 'firebase-admin'
 import {TokenMessage} from 'firebase-admin/lib/messaging/messaging-api'
+import {signReplyToken} from 'shared/push-reply-token'
 import {SupabaseDirectClient} from 'shared/supabase/init'
 import webPush from 'web-push'
 
@@ -84,6 +85,8 @@ export async function sendMobileNotifications(
   for (const subscription of subscriptions) {
     await sendPushToToken(pg, userId, subscription.token, payload, {
       rendersMessageNotifications: !!subscription.renders_message_notifications,
+      userId,
+      subscriptionId: subscription.id,
     })
   }
 }
@@ -106,12 +109,51 @@ export interface PushPayload {
   // notifications uses it (as the sender's picture and the conversation shortcut's icon); see
   // docs/push-notifications.md.
   avatarUrl?: string
+  // The conversation the receiver may answer from the notification: the push then carries a reply
+  // token for it (see buildPushMessage). Left out for a message that cannot be answered (a kind
+  // decline closes the conversation). Mobile only: never part of a web push.
+  replyChannelId?: number
+  // The sender's profile, as an in-app path (`/<username>`), on the first message of a 1:1
+  // conversation: the Android notification then has a "View profile" action. Mobile only.
+  profilePath?: string
 }
 
 export interface PushTarget {
   // The token's app draws message notifications itself (Android builds with CompassMessagingService),
   // as saved by save-subscription-mobile. False for older Android builds and for iOS.
   rendersMessageNotifications?: boolean
+  // Who the token belongs to and its push_subscriptions_mobile row: what a reply token is bound to.
+  userId?: string
+  subscriptionId?: number
+}
+
+/**
+ * The longest message text, in UTF-8 bytes, sent to an app that draws message notifications. An FCM
+ * data payload holds 4096 bytes, shared with the title, the photo's URL and the reply token, and an
+ * expanded notification shows far less than this anyway. Cut at a word where there is one, with an
+ * ellipsis, so the notification never ends mid-word.
+ */
+export const MAX_RENDERED_BODY_BYTES = 2000
+
+const MAX_WORD_BACKTRACK = 40
+
+export function truncateNotificationText(text: string, maxBytes = MAX_RENDERED_BODY_BYTES) {
+  if (Buffer.byteLength(text, 'utf8') <= maxBytes) return text
+  const ellipsis = '…'
+  const budget = maxBytes - Buffer.byteLength(ellipsis, 'utf8')
+  // By code point, so a character outside the BMP (an emoji) is never split in two.
+  let cut = ''
+  let bytes = 0
+  for (const char of text) {
+    const size = Buffer.byteLength(char, 'utf8')
+    if (bytes + size > budget) break
+    cut += char
+    bytes += size
+  }
+  // Back to the last space if it is not too far back: a very long word (a link) is cut where it is.
+  const lastSpace = cut.search(/\s\S*$/)
+  if (lastSpace > 0 && cut.length - lastSpace <= MAX_WORD_BACKTRACK) cut = cut.slice(0, lastSpace)
+  return cut.trimEnd() + ellipsis
 }
 
 /**
@@ -128,6 +170,18 @@ export interface PushTarget {
  *   stacks a conversation's notifications together;
  * - the tag goes in `data` on both platforms, so the app can find the conversation's delivered
  *   notifications again and dismiss them once it is read (iOS exposes only `data` for that).
+ *
+ * Only for a token whose app draws message notifications (Android), the data also carries:
+ * - `body`, cut to {@link MAX_RENDERED_BODY_BYTES} at a word, so the data fits FCM's 4 KB with the
+ *   rest. The `apns` block and every other token keep the full text, as before;
+ * - `replyToken`, when the payload names a `replyChannelId` and the target its user and subscription:
+ *   a signed token (`shared/push-reply-token.ts`) with which the app's Reply action posts to
+ *   `reply-from-notification`. Left out when `PUSH_REPLY_TOKEN_SECRET` is not set, and the
+ *   notification then has no Reply action;
+ * - `profilePath`, when the payload has one (the first message of a 1:1 conversation): the path the
+ *   notification's "View profile" action opens.
+ * An Android build from before these actions ignores the extra keys. iOS gets neither: its pushes are
+ * unchanged, and could carry the token in `data` later the same way (docs/push-notifications.md).
  */
 export function buildPushMessage(
   token: string,
@@ -187,10 +241,28 @@ export function buildPushMessage(
       ...(conversation ? {tag: tag!} : {}),
       // What the app's messaging service draws the notification from (FCM data values are strings).
       // Keys FCM reserves (`from`, `notification`, `message_type`, `google*`, `gcm*`) are avoided.
-      ...(clientRendered ? {style: 'messaging', title: payload.title, body: payload.body} : {}),
+      ...(clientRendered
+        ? {style: 'messaging', title: payload.title, body: truncateNotificationText(payload.body)}
+        : {}),
       ...(clientRendered && payload.avatarUrl ? {avatar: payload.avatarUrl} : {}),
+      ...(clientRendered ? replyData(payload, target) : {}),
     },
   }
+}
+
+/** The data keys of the notification's actions, for an app that draws message notifications. */
+function replyData(payload: PushPayload, target: PushTarget): Record<string, string> {
+  const data: Record<string, string> = {}
+  if (payload.replyChannelId != null && target.userId && target.subscriptionId != null) {
+    const replyToken = signReplyToken({
+      userId: target.userId,
+      channelId: payload.replyChannelId,
+      subscriptionId: target.subscriptionId,
+    })
+    if (replyToken) data.replyToken = replyToken
+  }
+  if (payload.profilePath) data.profilePath = payload.profilePath
+  return data
 }
 
 export async function sendPushToToken(
@@ -235,7 +307,7 @@ export async function getMobileSubscriptionsFromDB(pg: SupabaseDirectClient, use
   try {
     const subscriptions = await pg.manyOrNone(
       `
-                select token, renders_message_notifications
+                select id, token, renders_message_notifications
                 from push_subscriptions_mobile
                 where user_id = $1
       `,

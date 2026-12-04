@@ -1724,6 +1724,23 @@ export const API = (_apiTypeCheck = {
     summary: 'Send a message in a private channel',
     tag: 'Messages',
   },
+  'reply-from-notification': {
+    method: 'POST',
+    // The Android app answers from a message notification without the member's sign-in, which lives
+    // only in the WebView: the reply token from the push stands in for it, and the handler checks it
+    // (docs/push-notifications.md, "Replying from the notification").
+    authed: false,
+    rateLimited: true,
+    returns: {} as {success: boolean},
+    props: z.object({
+      token: z.string().min(1).max(1000),
+      // Plain text, as typed in the notification. The stored document is limited by the same
+      // MAX_COMMENT_JSON_LENGTH as any message.
+      text: z.string().min(1).max(10000),
+    }),
+    summary: 'Send a reply typed in a message notification, with its reply token',
+    tag: 'Messages',
+  },
   'decline-first-message': {
     method: 'POST',
     authed: true,

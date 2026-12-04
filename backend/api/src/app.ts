@@ -159,6 +159,7 @@ import {markAllNotifsRead} from './mark-all-notifications-read'
 import {proposeSpace} from './propose-space'
 import {removePinnedPhoto} from './remove-pinned-photo'
 import {reopenPrivateUserMessageChannel} from './reopen-private-user-message-channel'
+import {replyFromNotification} from './reply-from-notification'
 import {repoStats} from './repo-stats'
 import {report} from './report'
 import {requestProfileAccess} from './request-profile-access'
@@ -725,6 +726,7 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'create-comment': createComment,
   'create-compatibility-question': createCompatibilityQuestion,
   'create-private-user-message': createPrivateUserMessage,
+  'reply-from-notification': replyFromNotification,
   'create-private-user-message-channel': createPrivateUserMessageChannel,
   'create-user-and-profile': createUserAndProfile,
   'create-vote': createVote,

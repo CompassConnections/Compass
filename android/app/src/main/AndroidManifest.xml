@@ -69,6 +69,11 @@
         </service>
         <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
 
+        <!-- The Reply action of a message notification: sends the typed text without opening the app.
+             Not exported: only the notification's own PendingIntent reaches it.
+             See docs/push-notifications.md, "Replying from the notification". -->
+        <receiver android:name=".NotificationReplyReceiver" android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

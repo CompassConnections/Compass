@@ -32,11 +32,19 @@ export const secrets = (
     'GOOGLE_CLIENT_SECRET',
     'GEMINI_API_KEY',
     'OPENAI_API_KEY',
+    // Signs the reply token of Android message notifications (backend/shared/src/push-reply-token.ts).
+    // Optional, see OPTIONAL_SECRETS.
+    'PUSH_REPLY_TOKEN_SECRET',
     // Some typescript voodoo to keep the string literal types while being not readonly.
   ] as const
 ).concat()
 
 type SecretId = (typeof secrets)[number]
+
+// Secrets whose feature turns itself off when they are missing, so a deployment without them still
+// starts, in prod too. Without PUSH_REPLY_TOKEN_SECRET, message notifications have no Reply action
+// (docs/push-notifications.md).
+const OPTIONAL_SECRETS: readonly SecretId[] = ['PUSH_REPLY_TOKEN_SECRET']
 
 // Fetches all secrets from google cloud.
 // For deployed google cloud service, no credential is needed.
@@ -66,7 +74,7 @@ export const getSecrets = async (credentials?: any, ...ids: SecretId[]) => {
   )
 
   const secretValues = await Promise.all(
-    fullSecretNames.map(async (name) => {
+    fullSecretNames.map(async (name, i) => {
       try {
         const [response] = await client.accessSecretVersion({name})
         return response.payload!.data!.toString()
@@ -75,6 +83,10 @@ export const getSecrets = async (credentials?: any, ...ids: SecretId[]) => {
         // crashing startup. Prod still fails loudly on a missing secret.
         if (IS_DEV) {
           debug(`Missing secret ${name}, skipping (dev).`)
+          return undefined
+        }
+        if (OPTIONAL_SECRETS.includes(secretIds[i] as SecretId)) {
+          debug(`Missing optional secret ${name}, skipping.`)
           return undefined
         }
         throw err

@@ -1,3 +1,4 @@
+import {type JSONContent} from '@tiptap/core'
 import {MAX_COMMENT_JSON_LENGTH} from 'api/create-comment'
 import {assertNotBlocked} from 'api/helpers/blocks'
 import {APIErrors, APIHandler, assertCanWrite} from 'api/helpers/endpoint'
@@ -13,11 +14,31 @@ export const createPrivateUserMessage: APIHandler<'create-private-user-message'>
   auth,
 ) => {
   const {content, channelId, shortNoWelcome} = body
+  return await sendPrivateUserMessage(auth.uid, {content, channelId, shortNoWelcome})
+}
+
+/**
+ * Every check a private message goes through, then the message itself: the shared path of
+ * `create-private-user-message` and of a reply sent from a notification (`reply-from-notification`,
+ * whose author is known from its reply token rather than a sign-in).
+ *
+ * `markSeen` also records that the author has read the conversation, in the same transaction as the
+ * message (see `insertPrivateMessage`).
+ */
+export async function sendPrivateUserMessage(
+  userId: string,
+  {
+    content,
+    channelId,
+    shortNoWelcome,
+  }: {content: JSONContent; channelId: number; shortNoWelcome?: boolean},
+  {markSeen = false}: {markSeen?: boolean} = {},
+) {
   if (JSON.stringify(content).length > MAX_COMMENT_JSON_LENGTH) {
     throw APIErrors.badRequest(`Message JSON should be less than ${MAX_COMMENT_JSON_LENGTH}`)
   }
 
-  const creator = await getUser(auth.uid)
+  const creator = await getUser(userId)
   if (!creator) throw APIErrors.unauthorized('Your account was not found')
   assertCanWrite(creator)
   if (isSuspiciousId(creator.id)) throw APIErrors.forbidden('Suspicious users cannot send messages')
@@ -51,12 +72,8 @@ export const createPrivateUserMessage: APIHandler<'create-private-user-message'>
     ;({reviewPassed} = await assertAcceptableOpener(pg, creator, otherMemberIds[0], content))
   }
 
-  return await createPrivateUserMessageMain(
-    creator,
-    channelId,
-    content,
-    pg,
-    'private',
-    opener ? {opener: {reviewPassed, shortNoWelcome: shortNoWelcome ?? null}} : {},
-  )
+  return await createPrivateUserMessageMain(creator, channelId, content, pg, 'private', {
+    ...(opener ? {opener: {reviewPassed, shortNoWelcome: shortNoWelcome ?? null}} : {}),
+    ...(markSeen ? {markSeen} : {}),
+  })
 }

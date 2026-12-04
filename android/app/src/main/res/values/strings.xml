@@ -5,9 +5,18 @@
     <string name="package_name">com.compassconnections.app</string>
     <string name="custom_url_scheme">com.compassconnections.app</string>
     <!-- Message notifications (MessageNotifications.java). The channel name and description show
-         in the app's notification settings. The self name is required by MessagingStyle but only
-         shown next to messages the person sent, which these notifications never hold. -->
+         in the app's notification settings. The self name is required by MessagingStyle and shown
+         next to the person's own messages, which these notifications hold only once they reply from
+         the notification. -->
     <string name="messages_channel_name">Messages</string>
     <string name="messages_channel_description">New messages in your conversations</string>
     <string name="messages_self_name">You</string>
+    <!-- The actions of a message notification (docs/push-notifications.md). The label is the hint in
+         the text field Reply opens. A reply that did not go through stays in the notification with
+         one of the two prefixes; %1$s is the text the person typed. -->
+    <string name="messages_reply_action">Reply</string>
+    <string name="messages_reply_label">Write a reply</string>
+    <string name="messages_view_profile_action">View profile</string>
+    <string name="messages_reply_not_sent">Not sent: %1$s</string>
+    <string name="messages_reply_unconfirmed">May not have been sent: %1$s</string>
 </resources>

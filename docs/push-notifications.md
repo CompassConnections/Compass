@@ -80,6 +80,111 @@ shortcut opens the same intent as a tap on the notification, so it lands on the 
 iOS and the web don't show the photo: iOS would need a Notification Service Extension and the Communication
 Notifications capability, and the web notification keeps the app icon.
 
+## Replying from the notification
+
+On Android, a message notification has up to two actions:
+
+- **Reply**, on every message whose push carried a reply token: the member types in the notification and
+  the message is sent without opening the app.
+- **View profile**, on the first message of a 1:1 conversation: opens the app on the sender's profile.
+
+There is no "Mark as read". iOS and the web have neither action (see "iOS later" below).
+
+### The reply token
+
+The native code has no sign-in: the member's Firebase session lives in the WebView. So the server puts a
+token in the push instead, and the reply is sent with it.
+
+- Made per device in `buildPushMessage` (`backend/shared/src/mobile.ts`), only for a token whose app draws
+  message notifications (`renders_message_notifications`), and only when the payload names a
+  `replyChannelId`. `notifyOtherUserInChannelIfInactive` sets it on every message of a 1:1 conversation
+  except a kind decline, which closes the conversation.
+- `backend/shared/src/push-reply-token.ts`: `v1.<payload>.<signature>`, base64url. The payload binds the
+  receiver's user id, the channel id, the device's `push_subscriptions_mobile.id` and an expiry
+  (`REPLY_TOKEN_TTL_MS`, 7 days); the signature is an HMAC-SHA256 with `PUSH_REPLY_TOKEN_SECRET`, compared
+  in constant time. A new token comes with each message, so a conversation that keeps going keeps a fresh
+  one.
+- `PUSH_REPLY_TOKEN_SECRET` is a Secret Manager secret, listed in `common/src/secrets.ts` as optional: a
+  deployment without it starts, sends every push as before without a token, and refuses every reply. The
+  notification then has no Reply action. A value shorter than 32 characters counts as missing. Generate
+  one with `openssl rand -base64 48`, in each project (prod `compass-130ba`, dev `compass-57c3c`); a
+  local API reads it from `.env` or `.env.local`. Changing it invalidates every token sent before.
+- The device's subscription row is deleted at sign-out (`delete-subscription`), and with it every token
+  of that device. A token for another device, member or conversation does not verify or does not match.
+
+The push data (strings, as all FCM data) gains `replyToken` and, on the first message of a 1:1
+conversation, `profilePath` (`/<username>`, the profile page). The text in `data.body` is cut for these
+devices to 2000 UTF-8 bytes at a word, with an ellipsis (`truncateNotificationText`), so the data fits
+FCM's 4 KB with the token and the photo's URL. What every other device gets is unchanged: iOS tokens,
+Android builds without `renders_message_notifications` and web push get exactly the message they got
+before (`push-message.unit.test.ts` asserts it).
+
+### The endpoint
+
+`reply-from-notification` (`backend/api/src/reply-from-notification.ts`), `POST {token, text}`, not authed,
+rate limited by IP like every unauthenticated endpoint. It verifies the token, checks that the device's
+subscription row still exists for that member, turns the text into the document the app's composer makes
+on a phone (one paragraph per line, an empty paragraph for an empty line), and sends it through
+`sendPrivateUserMessage` (`create-private-user-message.ts`), the same code as `create-private-user-message`:
+the length limit, account found, `assertCanWrite`, suspicious ids, blocks, the first-message rules, the
+closed-conversation lock and channel membership. The conversation is marked seen for the replier in the
+same transaction as the message (`insertPrivateMessage` with `markSeen`), as `set-channel-seen-time` would.
+
+Refusals are HTTP errors with a message, which the app tells apart from a network failure:
+
+| Status | When                                                                                                                          |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| 401    | The token is malformed, tampered with, signed with another secret or expired, or the device signed out (`context` says which) |
+| 400    | The text is empty or too long                                                                                                 |
+| 403    | A ban, a suspicious account, a block, a closed conversation, or no longer a member                                            |
+| 429    | The rate limit                                                                                                                |
+
+### On the phone
+
+`MessageNotifications` adds the actions; `NotificationReplyReceiver` (not exported) receives a reply and
+`NotificationReplies` posts it.
+
+- **Reply** is a `RemoteInput` action with a mutable `PendingIntent` (required on Android 12+ for the text
+  to be added), one request code per conversation, shown only when the notification has a token.
+  `setAllowGeneratedReplies(false)` (androidx.core 1.15.0 defaults it to true) and
+  `setAllowSystemGeneratedContextualActions(false)` on the notification: no suggested-reply chips.
+- **View profile** opens the app the way a tap does (`openIntent`, so `pushNotificationActionPerformed`
+  navigates to its `endpoint`), with the profile path as the endpoint and its own request code.
+- The notification is posted again for each message, so the endpoint, the FCM message id, the latest token
+  and the profile path are kept in its extras (`MessageNotifications.State`). A later message keeps the
+  profile path of the first one, and its own token replaces the kept one.
+- The receiver uses `goAsync` and sends on a background thread, with a 7-second deadline for the whole
+  request (DNS included), within the receiver's ~10 s.
+- The API host is the one the web bundle uses: when the app loads a dev server (`server.url` in the
+  synced Capacitor config, from `NEXT_PUBLIC_LOCAL_ANDROID` or `NEXT_PUBLIC_WEBVIEW_DEV_PHONE`), the same
+  host at port 8088 over http, as `LOCAL_BACKEND_DOMAIN`; otherwise `https://api.compassmeet.com`, since
+  the bundled export is always built for prod (`build_web_view.sh`). Never from the push.
+- **Sent**: the notification is posted again silently (`setOnlyAlertOnce`) with the reply appended as the
+  member's own message ("You"), which also stops the spinner Android shows on a reply. Its actions stay.
+- **Not sent**: the notification is posted again, silently, with the text kept as the member's message,
+  prefixed "Not sent: " when the API refused it, or "May not have been sent: " when no answer came in time
+  or the phone is offline (the reply may then have arrived). A tap opens the conversation, where it can be
+  written again. If the notification was dismissed while the reply was on its way, a sent reply posts
+  nothing and one not sent brings the notification back, so the text is never dropped. The texts are in
+  `android/app/src/main/res/values/strings.xml`, English only like the channel name.
+- **Sign-out** (`clearConversations`) now also removes the conversations' notifications and cancels their
+  Reply intents, on top of the shortcuts and photos.
+
+### Old builds
+
+An Android build from before this ignores `replyToken` and `profilePath`: its notification is the one it
+drew before, without actions. The server cannot tell such a build from a new one (both send
+`rendersMessageNotifications`), so it gets the token anyway; that costs some 150 bytes of the push. iOS
+gets nothing new.
+
+### iOS later
+
+The server side is ready for iOS: the iOS app would read the token from the push's `data` (where the tag
+already is), and post to the same endpoint from a notification action (`UNTextInputNotificationAction` in
+a category). What it needs first is the token in iOS pushes: `buildPushMessage` adds it only for tokens
+with `renders_message_notifications`, so iOS needs its own capability flag saved with the token (as
+`rendersMessageNotifications` is today) and the `aps.category` naming the actions. Neither exists yet.
+
 ## Clearing on read
 
 Since a conversation's notifications are merged or stacked, the messages already read would otherwise stay
@@ -91,8 +196,20 @@ by the tag in the push's `data` (the only part iOS exposes), on the web through 
 
 ## Testing
 
-- Server message (including who gets the sender's photo): `backend/shared/tests/unit/push-message.unit.test.ts`.
+- Server message (including who gets the sender's photo, the reply token and the profile path, and that
+  iOS and older Android builds get the same message as before): `backend/shared/tests/unit/push-message.unit.test.ts`.
+- Reply token (valid, expired, tampered, another device, no secret): `backend/shared/tests/unit/push-reply-token.unit.test.ts`.
+- Reply endpoint (success, each refusal) and the text's document: `backend/api/tests/unit/reply-from-notification.unit.test.ts`;
+  what the push of a message carries and the seen time written with a reply:
+  `backend/api/tests/unit/message-push-actions.unit.test.ts`.
 - Service worker merge: `web/tests/unit/service-worker-push.test.ts`.
-- Android notification (merging, channel, photo, conversation shortcut): `android/app/src/androidTest/.../MessageNotificationsTest.java`, on an emulator or
-  device, from `android/`:
+- Android notification (merging, channel, photo, conversation shortcut, the actions, a reply appended
+  or kept as not sent, sign-out): `android/app/src/androidTest/.../MessageNotificationsTest.java`, on an
+  emulator or device, from `android/`:
   `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.compassconnections.app.MessageNotificationsTest`.
+- A real reply end to end: a debug build on a phone signed in to a local API (docs/app-updates.md, "A real
+  Android build against a local API"), `PUSH_REPLY_TOKEN_SECRET` in `.env`, the app in the background, a
+  message sent to that member from another account in a browser. Reply from the notification; the
+  message appears in the browser and the conversation is no longer unread on the phone. To see the
+  failure, reply with the phone in airplane mode ("May not have been sent"), or after closing the
+  conversation from the browser ("Not sent").

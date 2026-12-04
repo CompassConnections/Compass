@@ -54,6 +54,12 @@ export type InsertMessageOptions = {
    * channel, since there is one opener per channel.
    */
   opener?: {reviewPassed: boolean; shortNoWelcome: boolean | null}
+  /**
+   * The author has read the conversation up to this message: their seen time is written in the same
+   * transaction, as `set-channel-seen-time` would. For a reply sent from a notification, whose
+   * author never opened the conversation (docs/push-notifications.md).
+   */
+  markSeen?: boolean
 }
 
 export const insertPrivateMessage = async (
@@ -64,6 +70,22 @@ export const insertPrivateMessage = async (
   pg: SupabaseDirectClient,
   options: InsertMessageOptions = {},
 ) => {
+  // With the seen time, in one transaction: now() is then the same for the message and the seen
+  // time, so the conversation is not left unread by the message that answered it.
+  if (options.markSeen) {
+    await pg.tx(async (tx) => {
+      await insertPrivateMessage(content, channelId, userId, visibility, tx, {
+        ...options,
+        markSeen: false,
+      })
+      await tx.none(
+        `insert into private_user_seen_message_channels (user_id, channel_id)
+         values ($1, $2)`,
+        [userId, channelId],
+      )
+    })
+    return
+  }
   const plaintext = JSON.stringify(content)
   const {ciphertext, iv, tag} = encryptMessage(plaintext)
   const lastMessage = await pg.one(
@@ -147,7 +169,7 @@ export const createPrivateUserMessageMain = async (
   content: JSONContent,
   pg: SupabaseDirectClient,
   visibility: ChatVisibility,
-  options: Pick<InsertMessageOptions, 'opener'> = {},
+  options: Pick<InsertMessageOptions, 'opener' | 'markSeen'> = {},
 ) => {
   debug('createPrivateUserMessageMain', creator, channelId, content)
 
@@ -178,7 +200,9 @@ export const createPrivateUserMessageMain = async (
   const otherUserIds = await broadcastPrivateMessages(pg, channelId, creator.id)
 
   // Fire and forget safely
-  void notifyOtherUserInChannelIfInactive(channelId, creator, content, pg).catch((err) => {
+  void notifyOtherUserInChannelIfInactive(channelId, creator, content, pg, {
+    opener: !!options.opener,
+  }).catch((err) => {
     console.error('notifyOtherUserInChannelIfInactive failed', err)
   })
 
@@ -197,7 +221,7 @@ export const notifyOtherUserInChannelIfInactive = async (
   pg: SupabaseDirectClient,
   // A kind decline (docs/closed-conversations.md): the email says the conversation is closed and
   // offers no reply.
-  {decline = false}: {decline?: boolean} = {},
+  {decline = false, opener = false}: {decline?: boolean; opener?: boolean} = {},
 ) => {
   const otherUserIds = await pg.manyOrNone<{user_id: string; muted: boolean}>(
     `select user_id,
@@ -246,7 +270,15 @@ export const notifyOtherUserInChannelIfInactive = async (
     console.error('Failed to send web notification:', err)
   }
   try {
-    await sendMobileNotifications(pg, receiverId, payload)
+    // Only the mobile push carries what the notification's actions need
+    // (docs/push-notifications.md): the reply token is made per device from `replyChannelId`, and
+    // the first message of the conversation offers the sender's profile. A decline closes the
+    // conversation, so it cannot be answered. The web push above is unchanged.
+    await sendMobileNotifications(pg, receiverId, {
+      ...payload,
+      ...(decline ? {} : {replyChannelId: channelId}),
+      ...(opener && creator.username ? {profilePath: `/${creator.username}`} : {}),
+    })
   } catch (err) {
     console.error('Failed to send mobile notification:', err)
   }

@@ -53,7 +53,11 @@ public class CompassMessagingService extends MessagingService {
                     data.get("endpoint"),
                     remoteMessage.getMessageId(),
                     sentTime > 0 ? sentTime : System.currentTimeMillis(),
-                    avatar);
+                    avatar,
+                    // The notification's actions (docs/push-notifications.md): Reply with this token,
+                    // View profile on the first message of a conversation. Absent, no such action.
+                    data.get("replyToken"),
+                    data.get("profilePath"));
         } catch (RuntimeException e) {
             Log.e(TAG, "Failed to show message notification", e);
         }

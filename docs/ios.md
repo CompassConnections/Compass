@@ -176,8 +176,12 @@ is diagnosable from Linux.
 
 - [x] Permission prompt appears, and `save-subscription-mobile` records a token. It must be an **FCM**
       token, not a raw APNs one — `AppDelegate.swift` does that bridging (§6). A raw APNs token makes
-      every send fail with `messaging/invalid-argument`, and `sendPushToToken` then deletes the
-      subscription, so the symptom is "notifications stopped" rather than an error.
+      every send fail with `messaging/invalid-argument` ("The registration token is not a valid FCM
+      registration token"), and `sendPushToToken` then deletes the subscription, so the symptom is
+      "notifications stopped" rather than an error. A wrong APNs key in Firebase (FCM's
+      `THIRD_PARTY_AUTH_ERROR`, `messaging/third-party-auth-error` in firebase-admin; not seen here) or
+      any other failure no longer deletes it: the send fails and
+      is logged as "Firebase push failed" (docs/push-notifications.md, "Size caps and failed sends").
 - [x] A real push arrives **and displays**. Silent delivery means the `apns` block in
       `backend/shared/src/mobile.ts` is not being applied.
 - [x] If nothing ever arrives with no error anywhere, suspect `aps-environment`: a TestFlight build must
@@ -646,7 +650,8 @@ Setup:
 **Correction to an earlier draft of this doc:** step 2 does _not_ by itself mean "FCM tokens keep
 working". `@capacitor/push-notifications` on iOS reports the raw **APNs** device token, which
 `admin.messaging().send({token})` cannot address — every send would fail with
-`messaging/invalid-argument`, and `sendPushToToken` would then helpfully delete the subscription. Making
+`messaging/invalid-argument` ("The registration token is not a valid FCM registration token"), and
+`sendPushToToken` would then delete the subscription, as it does for any token FCM calls invalid. Making
 the token an FCM one is native work, now done in `ios/App/App/AppDelegate.swift`: hand the APNs token to
 `Messaging.messaging().apnsToken`, ask for `Messaging.messaging().token`, and post _that_ on
 `.capacitorDidRegisterForRemoteNotifications` — the plugin accepts either a `Data` (APNs) or a `String`

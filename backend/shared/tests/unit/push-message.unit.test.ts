@@ -1,8 +1,13 @@
 import {messageNotificationTag} from 'common/notifications'
 import {
+  boundWebPushPayload,
   buildPushMessage,
+  MAX_ALERT_BODY_BYTES,
+  MAX_LINK_BYTES,
   MAX_RENDERED_BODY_BYTES,
+  MAX_TITLE_BYTES,
   PushPayload,
+  PushTarget,
   truncateNotificationText,
 } from 'shared/mobile'
 import {verifyReplyToken} from 'shared/push-reply-token'
@@ -86,6 +91,9 @@ describe('buildPushMessage', () => {
 
     // The flag only matters for conversation messages.
     const message = buildPushMessage('token', payload, {rendersMessageNotifications: true})
+    // Only the Android app saves the flag, so its token gets the Android block alone.
+    expect(message).not.toHaveProperty('apns')
+    const ios = buildPushMessage('token', payload, {platform: 'ios'})
 
     expect(message.android).toEqual({
       collapseKey: 'search-alerts',
@@ -96,12 +104,87 @@ describe('buildPushMessage', () => {
         tag: 'search-alerts',
       },
     })
-    expect(message.apns?.headers).toEqual({
+    expect(ios.apns?.headers).toEqual({
       'apns-priority': '10',
       'apns-collapse-id': 'search-alerts',
     })
-    expect(message.apns?.payload?.aps).not.toHaveProperty('threadId')
+    expect(ios.apns?.payload?.aps).not.toHaveProperty('threadId')
     expect(message.data).toEqual({endpoint: '/search'})
+    expect(ios.data).toEqual({endpoint: '/search'})
+  })
+
+  // FCM checks every block against its 4 KB, whatever the token: an iOS alert sent along to an
+  // Android token made the send fail. Each token now gets its own platform's block only.
+  describe('the block of each platform', () => {
+    const both = buildPushMessage('token', conversationPayload)
+
+    it('sends an iOS token the apns block alone', () => {
+      const message = buildPushMessage('token', conversationPayload, {platform: 'ios'})
+      expect(message).not.toHaveProperty('android')
+      expect(message).toEqual({token: 'token', apns: both.apns, data: both.data})
+    })
+
+    it('sends an Android token the android block alone', () => {
+      const message = buildPushMessage('token', conversationPayload, {platform: 'android'})
+      expect(message).not.toHaveProperty('apns')
+      expect(message).toEqual({token: 'token', android: both.android, data: both.data})
+      const rendering = buildPushMessage('token', conversationPayload, {
+        platform: 'android',
+        rendersMessageNotifications: true,
+      })
+      expect(rendering).not.toHaveProperty('apns')
+      expect(rendering.android).toEqual({priority: 'high'})
+    })
+
+    it('sends both blocks when the platform is not known', () => {
+      expect(both.android).toBeDefined()
+      expect(both.apns).toBeDefined()
+    })
+  })
+
+  describe('the size caps', () => {
+    it('sends texts and links within the caps exactly as given', () => {
+      const payload: PushPayload = {
+        ...conversationPayload,
+        title: 'é'.repeat(MAX_TITLE_BYTES / 2),
+        body: 'word '.repeat(MAX_ALERT_BODY_BYTES / 5),
+        imageUrl: 'https://example.com/' + 'i'.repeat(MAX_LINK_BYTES.imageUrl - 20),
+      }
+      const message = buildPushMessage('token', payload)
+      expect(message.android?.notification).toEqual(
+        expect.objectContaining({
+          title: payload.title,
+          body: payload.body,
+          imageUrl: payload.imageUrl,
+        }),
+      )
+      expect(message.apns?.payload?.aps?.alert).toEqual({title: payload.title, body: payload.body})
+      expect(message.apns?.fcmOptions).toEqual({imageUrl: payload.imageUrl})
+    })
+
+    it('cuts a long title and an alert text at a word, and leaves out an oversized link', () => {
+      const payload: PushPayload = {
+        ...conversationPayload,
+        title: 'Name '.repeat(100),
+        body: 'Lorem ipsum dolor sit amet, '.repeat(200),
+        imageUrl: 'https://example.com/' + 'i'.repeat(MAX_LINK_BYTES.imageUrl),
+      }
+      const message = buildPushMessage('token', payload)
+      const notification = message.android!.notification!
+      const alert = message.apns!.payload!.aps!.alert as {title: string; body: string}
+      for (const [text, cap] of [
+        [notification.title!, MAX_TITLE_BYTES],
+        [notification.body!, MAX_ALERT_BODY_BYTES],
+        [alert.title, MAX_TITLE_BYTES],
+        [alert.body, MAX_ALERT_BODY_BYTES],
+      ] as const) {
+        expect(Buffer.byteLength(text, 'utf8')).toBeLessThanOrEqual(cap)
+        expect(text.endsWith('…')).toBe(true)
+      }
+      expect(notification.body).toBe(alert.body)
+      expect(notification.imageUrl).toBeUndefined()
+      expect(message.apns?.fcmOptions).toBeUndefined()
+    })
   })
 
   describe('the actions of the Android notification', () => {
@@ -148,44 +231,42 @@ describe('buildPushMessage', () => {
       expect(message.data).not.toHaveProperty('profilePath')
     })
 
-    // Only the Android build that draws its own notifications changes. What an iOS token, an older
-    // Android build and the web receive is exactly what they received before the actions existed.
-    it('leaves the message of an iOS token or a non-rendering Android build unchanged', () => {
+    // Previously each of these got the whole text, however long, in both blocks. A text over the
+    // cap is now cut for the system-drawn notification too, and each token gets its own block.
+    it('cuts a long text for an iOS token and a non-rendering Android build', () => {
       const longBody = 'word '.repeat(1000)
       const payload = {...opener, body: longBody}
-      const before = buildPushMessage('token', {
-        title: payload.title,
-        body: payload.body,
-        url: payload.url,
-        collapseKey: payload.collapseKey,
-        conversation: true,
-        avatarUrl: payload.avatarUrl,
-      })
-      for (const target of [
-        {},
-        {rendersMessageNotifications: false, userId: 'bob', subscriptionId: 9},
-      ]) {
-        const message = buildPushMessage('token', payload, target)
-        expect(message).toEqual(before)
-        expect(message).toEqual({
-          token: 'token',
-          android: {
-            collapseKey: tag,
-            notification: {title: 'Alice', body: longBody, imageUrl: undefined, tag},
-          },
-          apns: {
-            headers: {'apns-priority': '10'},
-            payload: {
-              aps: {alert: {title: 'Alice', body: longBody}, sound: 'default', threadId: tag},
-            },
-            fcmOptions: undefined,
-          },
-          data: {endpoint: '/messages/42', tag},
-        })
+      const cut = truncateNotificationText(longBody, MAX_ALERT_BODY_BYTES)
+      expect(Buffer.byteLength(cut, 'utf8')).toBeLessThanOrEqual(MAX_ALERT_BODY_BYTES)
+      const android = {
+        collapseKey: tag,
+        notification: {title: 'Alice', body: cut, imageUrl: undefined, tag},
       }
+      const apns = {
+        headers: {'apns-priority': '10'},
+        payload: {aps: {alert: {title: 'Alice', body: cut}, sound: 'default', threadId: tag}},
+        fcmOptions: undefined,
+      }
+      const data = {endpoint: '/messages/42', tag}
+      const target = {userId: 'bob', subscriptionId: 9}
+
+      expect(buildPushMessage('token', payload, {...target, platform: 'ios'})).toEqual({
+        token: 'token',
+        apns,
+        data,
+      })
+      expect(
+        buildPushMessage('token', payload, {
+          ...target,
+          platform: 'android',
+          rendersMessageNotifications: false,
+        }),
+      ).toEqual({token: 'token', android, data})
+      // Not known: both blocks, as before.
+      expect(buildPushMessage('token', payload)).toEqual({token: 'token', android, apns, data})
     })
 
-    it('cuts a long text at a word, for the rendering app only, and keeps the iOS alert whole', () => {
+    it('cuts a long text at a word for the rendering app, and sends it no apns block', () => {
       const longBody = 'Lorem ipsum dolor sit amet, '.repeat(200)
       const message = buildPushMessage('token', {...opener, body: longBody}, rendering)
       const body = message.data!.body
@@ -194,13 +275,52 @@ describe('buildPushMessage', () => {
       expect(longBody.startsWith(body.slice(0, -1))).toBe(true)
       // At a word: what precedes the ellipsis is a whole word of the text.
       expect(body).toMatch(/(Lorem|ipsum|dolor|sit|amet,)…$/)
-      expect(message.apns?.payload?.aps?.alert).toEqual({title: 'Alice', body: longBody})
-      // With everything else, the data stays inside FCM's 4 KB.
-      const dataBytes = Object.entries(message.data!).reduce(
-        (n, [k, v]) => n + Buffer.byteLength(k) + Buffer.byteLength(v),
-        0,
-      )
-      expect(dataBytes).toBeLessThan(4096)
+      expect(message).not.toHaveProperty('apns')
+    })
+
+    // The worst case of every target: a 10 KB text of multi-byte characters and emoji, a title over
+    // its cap, every optional field at its longest. FCM refuses a message over 4096 bytes. It does
+    // not measure the JSON sent to it (in a validate-only send it accepted a message whose JSON was
+    // some 5 KB, the data and one platform's block being what counts), so the whole JSON under 4096
+    // bytes is a stricter bound than FCM's own.
+    it('keeps every message under 4096 bytes, whatever the text', () => {
+      const tenKb = 'Ça va? Привет, 你好 😀 '.repeat(400)
+      expect(Buffer.byteLength(tenKb, 'utf8')).toBeGreaterThan(10_000)
+      const longest: PushPayload = {
+        title: 'Ŵ'.repeat(200),
+        body: tenKb,
+        url: '/messages/2147483647',
+        collapseKey: messageNotificationTag(2147483647),
+        conversation: true,
+        imageUrl: 'https://example.com/' + 'i'.repeat(MAX_LINK_BYTES.imageUrl - 20),
+        avatarUrl: 'https://example.com/' + 'a'.repeat(MAX_LINK_BYTES.avatarUrl - 20),
+        replyChannelId: 2147483647,
+        profilePath: '/' + 'p'.repeat(MAX_LINK_BYTES.profilePath - 1),
+      }
+      // FCM tokens are some 150 to 165 characters; a Firebase uid is 28.
+      const token = 't'.repeat(250)
+      const owner = {userId: 'u'.repeat(28), subscriptionId: 2147483647}
+      const targets: Record<string, PushTarget> = {
+        ios: {...owner, platform: 'ios'},
+        'self-drawing Android': {...owner, platform: 'android', rendersMessageNotifications: true},
+        'FCM-drawn Android': {...owner, platform: 'android', rendersMessageNotifications: false},
+        'platform not known': owner,
+        'platform not known, self-drawing': {...owner, rendersMessageNotifications: true},
+      }
+      for (const payload of [longest, {...longest, conversation: false}]) {
+        for (const [name, target] of Object.entries(targets)) {
+          const message = buildPushMessage(token, payload, target)
+          const size = Buffer.byteLength(JSON.stringify(message), 'utf8')
+          expect({name, conversation: payload.conversation, fits: size < 4096, size}).toEqual(
+            expect.objectContaining({fits: true}),
+          )
+        }
+      }
+      // The reply token was in: it is part of the budget.
+      const rendered = buildPushMessage(token, longest, targets['self-drawing Android'])
+      expect(rendered.data!.replyToken).toBeTruthy()
+      expect(rendered.data!.avatar).toBe(longest.avatarUrl)
+      expect(rendered.data!.profilePath).toBe(longest.profilePath)
     })
   })
 })
@@ -218,5 +338,37 @@ describe('truncateNotificationText', () => {
     expect(truncateNotificationText('abcdefghij', 6)).toBe('abc…')
     // Each emoji is four bytes: two fit in 11 bytes beside the three of the ellipsis.
     expect(truncateNotificationText('😀😀😀😀', 11)).toBe('😀😀…')
+  })
+})
+
+describe('boundWebPushPayload', () => {
+  // Web Push encrypts the payload into one 4096-byte record, about 3990 bytes of it for the payload.
+  const MAX_WEB_PUSH_PAYLOAD_BYTES = 3990
+
+  it('leaves a payload within the caps exactly as it was', () => {
+    const payload = JSON.stringify({...conversationPayload, avatarUrl: 'https://example.com/a.jpg'})
+    expect(boundWebPushPayload(payload)).toBe(payload)
+    expect(boundWebPushPayload('not json')).toBe('not json')
+  })
+
+  it('cuts a long text and title so the payload fits a push', () => {
+    const tenKb = 'Ça va? Привет, 你好 😀 '.repeat(400)
+    const payload = JSON.stringify({
+      ...conversationPayload,
+      title: 'Ŵ'.repeat(200),
+      body: tenKb,
+      avatarUrl: 'https://example.com/' + 'a'.repeat(MAX_LINK_BYTES.avatarUrl - 20),
+    })
+    const bounded = boundWebPushPayload(payload)
+    expect(Buffer.byteLength(bounded, 'utf8')).toBeLessThan(MAX_WEB_PUSH_PAYLOAD_BYTES)
+    const parsed = JSON.parse(bounded)
+    expect(Buffer.byteLength(parsed.body, 'utf8')).toBeLessThanOrEqual(MAX_ALERT_BODY_BYTES)
+    expect(parsed.body.endsWith('…')).toBe(true)
+    expect(tenKb.startsWith(parsed.body.slice(0, -1))).toBe(true)
+    expect(Buffer.byteLength(parsed.title, 'utf8')).toBeLessThanOrEqual(MAX_TITLE_BYTES)
+    // What the service worker reads is untouched.
+    expect(parsed).toEqual(
+      expect.objectContaining({url: '/messages/42', collapseKey: tag, conversation: true}),
+    )
   })
 })

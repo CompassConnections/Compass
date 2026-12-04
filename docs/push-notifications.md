@@ -2,8 +2,8 @@
 
 Pushes go out from `backend/shared/src/mobile.ts`: `sendWebNotifications` (Web Push, to the service worker)
 and `sendMobileNotifications` (FCM, to both the Android and the iOS app). `buildPushMessage` builds the FCM
-message for one token: a single message with an `android` block and an `apns` block, each platform ignoring
-the other's.
+message for one token, with the block of the token's platform only (`push_subscriptions_mobile.platform`):
+`android` for an Android token, `apns` for an iOS one. See "Size caps and failed sends" for why.
 
 Every payload has a `collapseKey`. For most pushes (search alerts, connection interests, profile access,
 spaces, referrals) it means "replace": a new push with the same key takes the place of the one showing, on
@@ -115,9 +115,8 @@ token in the push instead, and the reply is sent with it.
 The push data (strings, as all FCM data) gains `replyToken` and, on the first message of a 1:1
 conversation, `profilePath` (`/<username>`, the profile page). The text in `data.body` is cut for these
 devices to 2000 UTF-8 bytes at a word, with an ellipsis (`truncateNotificationText`), so the data fits
-FCM's 4 KB with the token and the photo's URL. What every other device gets is unchanged: iOS tokens,
-Android builds without `renders_message_notifications` and web push get exactly the message they got
-before (`push-message.unit.test.ts` asserts it).
+FCM's 4 KB with the token and the photo's URL. iOS tokens, Android builds without
+`renders_message_notifications` and web push get neither key (`push-message.unit.test.ts` asserts it).
 
 ### The endpoint
 
@@ -185,6 +184,59 @@ a category). What it needs first is the token in iOS pushes: `buildPushMessage` 
 with `renders_message_notifications`, so iOS needs its own capability flag saved with the token (as
 `rendersMessageNotifications` is today) and the `aps.category` naming the actions. Neither exists yet.
 
+## Size caps and failed sends
+
+FCM refuses a message over 4096 bytes with `messaging/invalid-argument`, "Message is too large. The
+maximum is 4K (4096 bytes).", and a push service refuses a Web Push payload over about the same. Until
+December 2026 every FCM message carried both platform blocks with the whole text, uncut in the `apns`
+alert, and a failed send with `invalid-argument` deleted the device's subscription. So a message of more
+than about 2300 bytes to an Android app that draws its notifications (with the photo URL and the reply
+token beside it), or about 4.8 KB to any other device, failed; the device's row was deleted, and the next
+messages had no device to go to until the app was opened again. That is what a 10 KB message did on
+2026-12-04.
+
+What FCM measures, from validate-only sends (`send(message, true)`) to a real Android token: UTF-8 bytes,
+with no compression; the `data` together with each platform's block, each block checked on its own; and
+the `apns` block is checked even when the token is an Android one. It is not the JSON as sent: a block
+passed with some 4.85 KB of text alone, and a message with both blocks at that size passed too.
+
+So, in `backend/shared/src/mobile.ts`:
+
+- **One block per token.** `getMobileSubscriptionsFromDB` reads `platform`, and `buildPushMessage` sends
+  an Android token the `android` block only and an iOS token the `apns` block only. A token whose app draws
+  message notifications is an Android one even when the platform is not passed (only the Android app
+  saves that flag); otherwise, with the platform unknown, both blocks go as before.
+- **Every text capped**, cut at a word with an ellipsis (`truncateNotificationText`), on every push type:
+
+  | What                                                              | Cap (UTF-8 bytes)                |
+  | ----------------------------------------------------------------- | -------------------------------- |
+  | The title (the sender's name for a message)                       | 120 (`MAX_TITLE_BYTES`)          |
+  | The text the system draws: iOS alert, FCM-drawn Android, web push | 1000 (`MAX_ALERT_BODY_BYTES`)    |
+  | The text the Android app draws (`data.body`)                      | 2000 (`MAX_RENDERED_BODY_BYTES`) |
+  | The photo URL (`avatarUrl`) and `imageUrl`; the profile path      | 512; 128, left out when longer   |
+
+  A name is at most 30 UTF-16 units (90 bytes) since `cleanDisplayName`; the cap catches older names. A
+  link is sent whole or not at all. Web push goes through `boundWebPushPayload` in `sendWebNotifications`,
+  which applies the same caps to the JSON the callers pass and returns it unchanged when it fits. The
+  service worker keeps the last five texts of a conversation in the notification's data, so the cap also
+  bounds what it stores. A text within the caps is sent exactly as before.
+
+- With every optional field at its longest, a 10 KB text and a 250-character token, the whole JSON stays
+  under 4096 bytes for each target (about 3.4 KB at most for the app that draws its notifications, 3.9 KB
+  with the platform unknown): stricter than what FCM measures. `push-message.unit.test.ts` asserts it.
+
+**When a subscription is deleted** (`isTokenGoneError`): only when FCM says the token itself is gone or
+invalid. `registration-token-not-registered` (the app uninstalled, the token replaced, or a token FCM
+never issued), the legacy `invalid-registration-token`, and `invalid-argument` whose message is "The
+registration token is not a valid FCM registration token" (a malformed token, a raw APNs token among
+them). FCM gives `invalid-argument` both to a bad token and to a bad message, and firebase-admin keeps only
+the message text, so the text is what tells them apart; should FCM reword it, such rows are kept. Every
+other failure keeps the row and is logged (`log.warn('Firebase push failed', …)`): a message too large,
+`third-party-auth-error` (the APNs key), `mismatched-credential` (another Firebase project's token, or the
+server's own credentials), FCM unavailable. An orphan row costs one failed send per push; a row deleted
+wrongly costs the member every notification until the app saves its token again. Web Push subscriptions
+are deleted only on HTTP 404 or 410, as before.
+
 ## Clearing on read
 
 Since a conversation's notifications are merged or stacked, the messages already read would otherwise stay
@@ -196,8 +248,11 @@ by the tag in the push's `data` (the only part iOS exposes), on the web through 
 
 ## Testing
 
-- Server message (including who gets the sender's photo, the reply token and the profile path, and that
-  iOS and older Android builds get the same message as before): `backend/shared/tests/unit/push-message.unit.test.ts`.
+- Server message (including who gets the sender's photo, the reply token and the profile path, the block
+  of each platform, the caps, the 4096-byte budget of each target, and the web push payload):
+  `backend/shared/tests/unit/push-message.unit.test.ts`.
+- When a subscription is deleted, with firebase-admin mocked, and a 10 KB message followed by a short one
+  to an Android phone: `backend/shared/tests/unit/push-subscription-removal.unit.test.ts`.
 - Reply token (valid, expired, tampered, another device, no secret): `backend/shared/tests/unit/push-reply-token.unit.test.ts`.
 - Reply endpoint (success, each refusal) and the text's document: `backend/api/tests/unit/reply-from-notification.unit.test.ts`;
   what the push of a message carries and the seen time written with a reply:

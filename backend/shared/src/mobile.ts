@@ -1,6 +1,8 @@
 import {debug} from 'common/logger'
 import * as admin from 'firebase-admin'
 import {TokenMessage} from 'firebase-admin/lib/messaging/messaging-api'
+import {isEqual, keys} from 'lodash'
+import {log} from 'shared/monitoring/log'
 import {signReplyToken} from 'shared/push-reply-token'
 import {SupabaseDirectClient} from 'shared/supabase/init'
 import webPush from 'web-push'
@@ -15,12 +17,14 @@ export async function sendWebNotifications(
     process.env.VAPID_PUBLIC_KEY!,
     process.env.VAPID_PRIVATE_KEY!,
   )
+  // The texts are cut before anything else: a push service refuses a payload over about 4 KB.
+  const bounded = boundWebPushPayload(payload)
   // Retrieve subscription from the database
   const subscriptions = await getSubscriptionsFromDB(pg, userId)
   for (const subscription of subscriptions) {
     try {
-      debug('Sending notification to:', subscription.endpoint, payload)
-      await webPush.sendNotification(subscription, payload)
+      debug('Sending notification to:', subscription.endpoint, bounded)
+      await webPush.sendNotification(subscription, bounded)
     } catch (err: any) {
       console.log('Failed to send notification', err)
       if (err.statusCode === 410 || err.statusCode === 404) {
@@ -32,6 +36,25 @@ export async function sendWebNotifications(
       }
     }
   }
+}
+
+/**
+ * A web push payload (the JSON of a {@link PushPayload}) with its title and text cut, as for an
+ * OS-drawn mobile notification, and an oversized photo or image URL left out. Web Push encrypts the
+ * payload into one record of 4096 bytes, about 3990 of them for the payload itself, and a push service
+ * refuses more. A payload within the caps comes back exactly as given. The service worker keeps the last
+ * five texts of a conversation in the notification's data, so the cap also bounds what it stores.
+ */
+export function boundWebPushPayload(payload: string): string {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(payload)
+  } catch {
+    return payload
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return payload
+  const bounded = boundPayload(parsed as PushPayload, MAX_ALERT_BODY_BYTES)
+  return isEqual(bounded, parsed) ? payload : JSON.stringify(bounded)
 }
 
 export async function getSubscriptionsFromDB(pg: SupabaseDirectClient, userId: string) {
@@ -84,6 +107,7 @@ export async function sendMobileNotifications(
   console.log('Sending mobile notifications to:', subscriptions.length, 'devices')
   for (const subscription of subscriptions) {
     await sendPushToToken(pg, userId, subscription.token, payload, {
+      platform: toPushPlatform(subscription.platform),
       rendersMessageNotifications: !!subscription.renders_message_notifications,
       userId,
       subscriptionId: subscription.id,
@@ -118,7 +142,17 @@ export interface PushPayload {
   profilePath?: string
 }
 
+export type PushPlatform = 'ios' | 'android'
+
+/** `push_subscriptions_mobile.platform` (text), or undefined when it is neither known value. */
+export function toPushPlatform(platform: unknown): PushPlatform | undefined {
+  return platform === 'ios' || platform === 'android' ? platform : undefined
+}
+
 export interface PushTarget {
+  // The token's platform, as saved by save-subscription-mobile: the message then carries only that
+  // platform's block (see buildPushMessage). Unknown, it carries both.
+  platform?: PushPlatform
   // The token's app draws message notifications itself (Android builds with CompassMessagingService),
   // as saved by save-subscription-mobile. False for older Android builds and for iOS.
   rendersMessageNotifications?: boolean
@@ -127,13 +161,45 @@ export interface PushTarget {
   subscriptionId?: number
 }
 
+/*
+ * Size caps, in UTF-8 bytes. FCM refuses a message over 4096 bytes ("Message is too large",
+ * `messaging/invalid-argument`); it measures the `data` together with each platform's block, and
+ * checks the `apns` block even for an Android token. Web Push holds about as much. Every text a push
+ * carries is cut at a word with an ellipsis (truncateNotificationText), and an oversized link is left
+ * out, so that no member's text can make a push fail. docs/push-notifications.md, "Size caps".
+ */
+
 /**
- * The longest message text, in UTF-8 bytes, sent to an app that draws message notifications. An FCM
- * data payload holds 4096 bytes, shared with the title, the photo's URL and the reply token, and an
- * expanded notification shows far less than this anyway. Cut at a word where there is one, with an
- * ellipsis, so the notification never ends mid-word.
+ * The longest message text sent to an app that draws message notifications (in `data.body`). It
+ * shares the data with the title, the photo's URL, the reply token and the profile path, and an
+ * expanded notification shows far less than this anyway.
  */
 export const MAX_RENDERED_BODY_BYTES = 2000
+
+/**
+ * The longest text of a notification the operating system draws: the iOS alert, the notification
+ * FCM draws on an older Android build, and a web notification. Each shows a few lines; iOS about 4
+ * collapsed and some 20 expanded.
+ */
+export const MAX_ALERT_BODY_BYTES = 1000
+
+/**
+ * The longest title: the sender's name for a message. `cleanDisplayName` keeps a name to 30 UTF-16
+ * units (90 bytes at most) since it exists; a name saved before that, or a longer translated title,
+ * is cut here.
+ */
+export const MAX_TITLE_BYTES = 120
+
+/**
+ * Links carried as they are or not at all: a cut URL or path is worse than none. The photo URLs are
+ * Firebase Storage or our own (`isOwnImageUrl`), some 100 to 250 bytes; the profile path is
+ * `/<username>`, at most 26 bytes since `cleanUsername`.
+ */
+export const MAX_LINK_BYTES: Record<'avatarUrl' | 'imageUrl' | 'profilePath', number> = {
+  avatarUrl: 512,
+  imageUrl: 512,
+  profilePath: 128,
+}
 
 const MAX_WORD_BACKTRACK = 40
 
@@ -157,8 +223,31 @@ export function truncateNotificationText(text: string, maxBytes = MAX_RENDERED_B
 }
 
 /**
- * The FCM message for one token. One message carries both an `android` and an `apns` block; each
- * platform ignores the other's.
+ * The payload with its title cut to {@link MAX_TITLE_BYTES}, its text to `maxBodyBytes` when given,
+ * and each link over {@link MAX_LINK_BYTES} left out. A payload within the caps is returned with the
+ * same fields and values.
+ */
+function boundPayload<T extends Partial<PushPayload>>(payload: T, maxBodyBytes?: number): T {
+  const bounded = {...payload}
+  if (typeof bounded.title === 'string')
+    bounded.title = truncateNotificationText(bounded.title, MAX_TITLE_BYTES)
+  if (maxBodyBytes != null && typeof bounded.body === 'string')
+    bounded.body = truncateNotificationText(bounded.body, maxBodyBytes)
+  for (const key of keys(MAX_LINK_BYTES) as (keyof typeof MAX_LINK_BYTES)[]) {
+    const value = bounded[key]
+    if (typeof value === 'string' && Buffer.byteLength(value, 'utf8') > MAX_LINK_BYTES[key])
+      delete bounded[key]
+  }
+  return bounded
+}
+
+/**
+ * The FCM message for one token. It carries the block of the token's platform only (`target.platform`):
+ * `android` for an Android token, `apns` for an iOS one. FCM checks both blocks against its size limit
+ * whatever the token, so an iOS alert sent along to an Android token could fail the send. With the
+ * platform unknown the message carries both, each platform ignoring the other's; a token whose app
+ * draws message notifications is an Android one (only the Android app saves that flag), so it gets the
+ * `android` block alone even then.
  *
  * A conversation payload (`payload.conversation`) differs in three ways:
  * - to a token whose app draws message notifications, the Android block is data-only: FCM displays
@@ -171,26 +260,34 @@ export function truncateNotificationText(text: string, maxBytes = MAX_RENDERED_B
  * - the tag goes in `data` on both platforms, so the app can find the conversation's delivered
  *   notifications again and dismiss them once it is read (iOS exposes only `data` for that).
  *
+ * Every text is capped (see the size caps above): the title to {@link MAX_TITLE_BYTES}, the text of a
+ * notification the system draws (the iOS alert, the notification FCM draws on Android) to
+ * {@link MAX_ALERT_BODY_BYTES}, and a link over its cap is left out. A payload within the caps is sent
+ * as given.
+ *
  * Only for a token whose app draws message notifications (Android), the data also carries:
  * - `body`, cut to {@link MAX_RENDERED_BODY_BYTES} at a word, so the data fits FCM's 4 KB with the
- *   rest. The `apns` block and every other token keep the full text, as before;
+ *   rest;
  * - `replyToken`, when the payload names a `replyChannelId` and the target its user and subscription:
  *   a signed token (`shared/push-reply-token.ts`) with which the app's Reply action posts to
  *   `reply-from-notification`. Left out when `PUSH_REPLY_TOKEN_SECRET` is not set, and the
  *   notification then has no Reply action;
  * - `profilePath`, when the payload has one (the first message of a 1:1 conversation): the path the
  *   notification's "View profile" action opens.
- * An Android build from before these actions ignores the extra keys. iOS gets neither: its pushes are
- * unchanged, and could carry the token in `data` later the same way (docs/push-notifications.md).
+ * An Android build from before these actions ignores the extra keys. iOS gets neither, and could carry
+ * the token in `data` later the same way (docs/push-notifications.md).
  */
 export function buildPushMessage(
   token: string,
-  payload: PushPayload,
+  rawPayload: PushPayload,
   target: PushTarget = {},
 ): TokenMessage {
+  const payload = boundPayload(rawPayload)
+  const alertBody = truncateNotificationText(payload.body, MAX_ALERT_BODY_BYTES)
   const tag = payload.collapseKey
   const conversation = !!payload.conversation && !!tag
   const clientRendered = conversation && !!target.rendersMessageNotifications
+  const platform = target.platform ?? (target.rendersMessageNotifications ? 'android' : undefined)
 
   const android: TokenMessage['android'] = clientRendered
     ? // Data-only, so FCM hands the message to the app's service even in the background. High
@@ -201,41 +298,43 @@ export function buildPushMessage(
         collapseKey: payload.collapseKey,
         notification: {
           title: payload.title,
-          body: payload.body,
+          body: alertBody,
           imageUrl: payload.imageUrl || undefined, // 👈 publicly accessible HTTPS URL
           // Tray-side: a new notification replaces the previous one carrying the same tag
           tag: payload.collapseKey,
         },
       }
 
+  // Without this block an iOS token gets a *data-only* push: nothing is displayed and APNs is
+  // free to delay or drop it. The alert has to be spelled out here — the `android` block above is
+  // ignored on iOS, and there is no cross-platform `notification` field we could share, because
+  // that one would then also apply on Android and duplicate the tray entry.
+  const apns: TokenMessage['apns'] = {
+    headers: {
+      // 10 = deliver now and wake the app; the default (5) lets iOS sit on it for power saving.
+      'apns-priority': '10',
+      // The APNs analogue of collapseKey: a later notification replaces the earlier one carrying
+      // the same id, so a conversation occupies one slot rather than stacking.
+      // Not for a conversation: each of its messages is its own notification, grouped by threadId.
+      ...(payload.collapseKey && !conversation ? {'apns-collapse-id': payload.collapseKey} : {}),
+    },
+    payload: {
+      aps: {
+        alert: {title: payload.title, body: alertBody},
+        sound: 'default',
+        // Sent as `thread-id`: iOS stacks the notifications of one conversation together.
+        ...(conversation ? {threadId: tag} : {}),
+      },
+    },
+    // Rich images additionally need a Notification Service Extension target to download and
+    // attach them; until that exists this is a no-op and the plain alert still shows.
+    fcmOptions: payload.imageUrl ? {imageUrl: payload.imageUrl} : undefined,
+  }
+
   return {
     token,
-    android,
-    // Without this block an iOS token gets a *data-only* push: nothing is displayed and APNs is
-    // free to delay or drop it. The alert has to be spelled out here — the `android` block above is
-    // ignored on iOS, and there is no cross-platform `notification` field we could share, because
-    // that one would then also apply on Android and duplicate the tray entry.
-    apns: {
-      headers: {
-        // 10 = deliver now and wake the app; the default (5) lets iOS sit on it for power saving.
-        'apns-priority': '10',
-        // The APNs analogue of collapseKey: a later notification replaces the earlier one carrying
-        // the same id, so a conversation occupies one slot rather than stacking.
-        // Not for a conversation: each of its messages is its own notification, grouped by threadId.
-        ...(payload.collapseKey && !conversation ? {'apns-collapse-id': payload.collapseKey} : {}),
-      },
-      payload: {
-        aps: {
-          alert: {title: payload.title, body: payload.body},
-          sound: 'default',
-          // Sent as `thread-id`: iOS stacks the notifications of one conversation together.
-          ...(conversation ? {threadId: tag} : {}),
-        },
-      },
-      // Rich images additionally need a Notification Service Extension target to download and
-      // attach them; until that exists this is a no-op and the plain alert still shows.
-      fcmOptions: payload.imageUrl ? {imageUrl: payload.imageUrl} : undefined,
-    },
+    ...(platform !== 'ios' ? {android} : {}),
+    ...(platform !== 'android' ? {apns} : {}),
     data: {
       endpoint: payload.url,
       ...(conversation ? {tag: tag!} : {}),
@@ -265,6 +364,36 @@ function replyData(payload: PushPayload, target: PushTarget): Record<string, str
   return data
 }
 
+/**
+ * Whether a failed FCM send says the token itself is gone or invalid, so that its
+ * push_subscriptions_mobile row can be deleted. Everything else keeps the row: an orphan row costs one
+ * failed send per push, a row deleted wrongly costs the member every notification until the app saves
+ * its token again (at its next launch while signed in).
+ *
+ * - `registration-token-not-registered` (FCM `UNREGISTERED` / `NOT_FOUND`): the app was uninstalled or
+ *   the token replaced. Also what a well-formed token FCM does not know returns.
+ * - `invalid-registration-token`: only from FCM's legacy API, kept for completeness.
+ * - `invalid-argument` (`INVALID_ARGUMENT`) is FCM's answer both to a malformed token and to a bad
+ *   message, a message over 4096 bytes among them ("Message is too large. The maximum is 4K (4096
+ *   bytes)."). firebase-admin keeps only FCM's message text, so only that tells the two apart: a
+ *   malformed token, a raw APNs token among them, comes back as "The registration token is not a
+ *   valid FCM registration token". Should FCM reword it, such rows are kept, the safe side.
+ *
+ * Kept as well: `mismatched-credential` (a token of another Firebase project, or the server's own
+ * credentials wrong) and `third-party-auth-error` (the APNs key), which can fail every send at once.
+ */
+export function isTokenGoneError(error: {code?: string; message?: string}): boolean {
+  switch (error.code) {
+    case 'messaging/registration-token-not-registered':
+    case 'messaging/invalid-registration-token':
+      return true
+    case 'messaging/invalid-argument':
+      return /registration token is not a valid FCM registration token/i.test(error.message ?? '')
+    default:
+      return false
+  }
+}
+
 export async function sendPushToToken(
   pg: SupabaseDirectClient,
   userId: string,
@@ -285,15 +414,21 @@ export async function sendPushToToken(
     // Check if it's a Firebase Messaging error
     if (err instanceof Error && 'code' in err) {
       const firebaseError = err as {code: string; message: string}
-      console.warn('Firebase error:', firebaseError.code, firebaseError.message)
+      const tokenGone = isTokenGoneError(firebaseError)
+      log.warn('Firebase push failed', {
+        code: firebaseError.code,
+        error: firebaseError.message,
+        userId,
+        subscriptionId: target.subscriptionId,
+        platform: target.platform,
+        removingSubscription: tokenGone,
+      })
 
       // Handle specific error cases here if needed
-      // For example, if token is no longer valid:
-      if (
-        firebaseError.code === 'messaging/registration-token-not-registered' ||
-        firebaseError.code === 'messaging/invalid-argument'
-      ) {
-        console.warn('Removing invalid FCM token')
+      // For example, if token is no longer valid: only then is the row deleted. A failure of the
+      // message itself (too large, a bad APNs setup, anything not about the token) keeps it, so the
+      // member's next push can still arrive. See isTokenGoneError.
+      if (tokenGone) {
         await removeMobileSubscription(pg, token, userId)
       }
     } else {
@@ -307,7 +442,7 @@ export async function getMobileSubscriptionsFromDB(pg: SupabaseDirectClient, use
   try {
     const subscriptions = await pg.manyOrNone(
       `
-                select id, token, renders_message_notifications
+                select id, token, platform, renders_message_notifications
                 from push_subscriptions_mobile
                 where user_id = $1
       `,

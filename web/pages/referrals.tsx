@@ -8,6 +8,7 @@ import {docFrame} from 'web/components/doc/doc-header'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {PageBase} from 'web/components/page-base'
+import {SuggestPlaceForm} from 'web/components/referrals/suggest-place-form'
 import {SEO} from 'web/components/SEO'
 import {ShareAskReferralsBlock} from 'web/components/share-prompt'
 import {spaceName, theSpaceName} from 'web/components/spaces/space-labels'
@@ -302,6 +303,15 @@ export default function ReferralsPage() {
         </div>
 
         {user && <InvitedList />}
+
+        {/* Another way to bring people, after the invite tools and what they brought: a place online
+            where Compass would fit. Members only, like the hero and the list above, since the answer
+            is stored with the member who sent it. */}
+        {user && (
+          <Section title={t('referrals.place.title', 'Know a place where Compass would fit?')}>
+            <SuggestPlaceForm />
+          </Section>
+        )}
       </Col>
     </PageBase>
   )

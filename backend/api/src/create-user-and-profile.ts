@@ -57,6 +57,7 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
     interests,
     causes,
     work,
+    heardAbout,
   } = props
   await removePinnedUrlFromPhotoUrls(profile)
 
@@ -216,6 +217,18 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
     await setProfileOptions(tx, profileId, auth.uid, 'interests', interests)
     await setProfileOptions(tx, profileId, auth.uid, 'causes', causes)
     await setProfileOptions(tx, profileId, auth.uid, 'work', work)
+
+    // "Where did you hear about Compass?" (common/src/place-suggestions.ts). In this transaction so
+    // the answer exists exactly when the account does; never on the profile, which other members
+    // read. Already trimmed by `trimStrings`, so whitespace alone stores nothing. Store builds from
+    // before the question do not send it.
+    if (heardAbout) {
+      await insert(tx, 'place_suggestions', {
+        user_id: auth.uid,
+        source: 'signup',
+        place: heardAbout,
+      })
+    }
 
     return {
       user: convertUser(newUserRow),

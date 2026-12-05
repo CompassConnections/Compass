@@ -54,6 +54,13 @@ export default function SignupPage() {
   // vegan, picking causes): what the visitor answered there, sent with the profile.
   const [spaceJoins, setSpaceJoins] = useState<FormSpaceJoins>({})
 
+  // "Where did you hear about Compass?" on the name step, sent with the profile and stored apart from
+  // it (common/src/place-suggestions.ts). Asked as "where did you see the link" when a referrer is
+  // cached: the link says who, not where. Read in an effect, since it lives in localStorage.
+  const [heardAbout, setHeardAbout] = useState('')
+  const [viaLink, setViaLink] = useState(false)
+  useEffect(() => setViaLink(!!safeLocalStorage?.getItem(CACHED_REFERRAL_USERNAME_KEY)), [])
+
   const [baseUser, setBaseUser] = useState<BaseUser>(getInitialBaseUser())
 
   const setBaseUserState = <K extends keyof BaseUser>(key: K, value: BaseUser[K] | undefined) => {
@@ -132,6 +139,8 @@ export default function SignupPage() {
         interests,
         causes,
         work,
+        // Left out when empty, so an API that predates the question is not sent a prop it refuses.
+        heardAbout: heardAbout.trim() || undefined,
       })
       if (!result.user) throw new Error('Failed to create user and profile')
 
@@ -225,6 +234,7 @@ export default function SignupPage() {
                 data={baseUser}
                 setData={setBaseUserState}
                 onSubmit={async () => advanceToStep(1)}
+                heardAbout={{value: heardAbout, onChange: setHeardAbout, viaLink}}
               />
             </div>
           ) : formStep ? (

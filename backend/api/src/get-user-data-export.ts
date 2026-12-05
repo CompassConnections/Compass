@@ -160,6 +160,13 @@ export const getUserDataExport: APIHandler<'me/data'> = async (_, auth) => {
     [userId],
   )
 
+  // What they answered to "Where did you hear about Compass?" and the places they suggested on
+  // /referrals. Read by admins only, so it is personal data the member cannot see anywhere else.
+  const placeSuggestions = await pg.manyOrNone<Row<'place_suggestions'>>(
+    'select * from place_suggestions where user_id = $1 order by created_time desc',
+    [userId],
+  )
+
   return {
     user,
     privateUser,
@@ -176,6 +183,7 @@ export const getUserDataExport: APIHandler<'me/data'> = async (_, auth) => {
     hiddenProfiles,
     reports,
     contactMessages,
+    placeSuggestions,
     accountMetadata,
   }
 }

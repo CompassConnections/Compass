@@ -7,6 +7,7 @@ import {
   HeartIcon,
   InboxIcon,
   MapIcon,
+  MapPinIcon,
   PencilSquareIcon,
   ScaleIcon,
   SparklesIcon,
@@ -47,6 +48,13 @@ const ADMIN_PAGES: {
     description:
       'Everything sent through /contact, newest first, with who sent it and how to reply.',
     icon: InboxIcon,
+  },
+  {
+    href: '/admin/places',
+    name: 'Places',
+    description:
+      'Where members heard about Compass (asked at sign-up), and the places online they suggest posting it, from /referrals.',
+    icon: MapPinIcon,
   },
   {
     href: '/admin/reports',

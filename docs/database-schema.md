@@ -598,6 +598,33 @@ CREATE TABLE user_notifications (
 );
 ```
 
+## Outreach Tables
+
+### Place Suggestions Table
+
+Places online where Compass could be posted (a subreddit, a Discord, a newsletter, a forum), as members
+name them (`common/src/place-suggestions.ts`). Two sources: `signup`, the optional "Where did you hear
+about Compass?" on the name step of `/signup` (asked as "Where did you see the link to Compass?" when a
+referrer link was used), written by `create-user-and-profile` in the transaction that creates the
+account, and only when something was written; and `referrals`, the "Know a place where Compass would
+fit?" form on `/referrals` (`create-place-suggestion`), which adds an optional note. Admins read them at
+`/admin/places` (`get-place-suggestions`). The member's own rows are in their data export (`me/data`).
+
+```sql
+CREATE TABLE place_suggestions (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  created_time TIMESTAMPTZ NOT NULL DEFAULT now (),
+  user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  source TEXT NOT NULL, -- 'signup' or 'referrals' (CHECK)
+  place TEXT NOT NULL, -- a name or a link, up to 300 characters (checked by the API)
+  note TEXT -- /referrals only, up to 1000 characters
+);
+```
+
+The answers are free text and often personal ("my friend Anna told me"), so they are never on the
+profile and go with the account (`ON DELETE CASCADE`). RLS is on with no policy and `anon`/`authenticated`
+have no grants on the table or its sequence, like `job_applications`: only the API reads or writes it.
+
 ## Moderation Tables
 
 ### Reports Table

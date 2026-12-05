@@ -82,6 +82,7 @@ import {createDonation} from './create-donation'
 import {createEvent} from './create-event'
 import {createExpense} from './create-expense'
 import {createOutreachSearch} from './create-outreach-search'
+import {createPlaceSuggestion} from './create-place-suggestion'
 import {createPrivateUserMessage} from './create-private-user-message'
 import {createPrivateUserMessageChannel} from './create-private-user-message-channel'
 import {createSpotlight} from './create-spotlight'
@@ -121,6 +122,7 @@ import {getMyVoteChoices} from './get-my-vote-choices'
 import {getNotifications} from './get-notifications'
 import {getOutreachQueue} from './get-outreach-queue'
 import {getOutreachStats} from './get-outreach-stats'
+import {getPlaceSuggestions} from './get-place-suggestions'
 import {getPrivateUserAdmin} from './get-private-user-admin'
 import {getProfileAccess} from './get-profile-access'
 import {getProfileAnswers} from './get-profile-answers'
@@ -775,6 +777,7 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'get-testimonials': getTestimonials,
   'get-testimonials-mod': getTestimonialsMod,
   'create-testimonial': createTestimonial,
+  'create-place-suggestion': createPlaceSuggestion,
   'update-testimonial-status': updateTestimonialStatus,
   'get-blog-posts': getBlogPosts,
   'get-blog-post': getBlogPost,
@@ -805,6 +808,7 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'get-supabase-token': getSupabaseToken,
   'get-user-journeys': getUserJourneys,
   'get-contact-messages': getContactMessages,
+  'get-place-suggestions': getPlaceSuggestions,
   'get-reports': getReports,
   'get-report-conversation': getReportConversation,
   'resolve-report': resolveReport,

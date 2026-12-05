@@ -66,6 +66,7 @@ import {
   OutreachRow,
   OutreachStats,
 } from 'common/outreach/outreach'
+import {MAX_PLACE_LENGTH, MAX_PLACE_NOTE_LENGTH, PlaceSuggestion} from 'common/place-suggestions'
 import {CompatibilityScore} from 'common/profiles/compatibility-score'
 import {MAX_COMPATIBILITY_QUESTION_LENGTH, OPTION_TABLES} from 'common/profiles/constants'
 import {OptionNameVerdict, OptionSummary} from 'common/profiles/options'
@@ -513,6 +514,10 @@ export const API = (_apiTypeCheck = {
         interests: arraybeSchema.optional(),
         causes: arraybeSchema.optional(),
         work: arraybeSchema.optional(),
+        // "Where did you hear about Compass?" on the name step (common/src/place-suggestions.ts).
+        // Optional: store builds from before it do not send it. Stored in `place_suggestions`, never
+        // on the profile, and only when something was written.
+        heardAbout: z.string().trim().max(MAX_PLACE_LENGTH).optional(),
       })
       .strict(),
     summary: 'Create a new user and profile in a single transaction',
@@ -2055,6 +2060,25 @@ export const API = (_apiTypeCheck = {
     summary: 'Messages sent through the contact form, newest first. Admin only.',
     tag: 'Admin',
   },
+  'get-place-suggestions': {
+    method: 'GET',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        // "Load more" asks again with a larger limit, as on /admin/contact.
+        limit: z.coerce.number().int().min(1).max(1000).optional(),
+      })
+      .strict(),
+    returns: {} as {
+      suggestions: PlaceSuggestion[]
+      /** Every answer, so the page can say how many are not shown yet. */
+      total: number
+    },
+    summary:
+      'Where members heard about Compass, and the places they suggest posting it, newest first. Admin only.',
+    tag: 'Admin',
+  },
   'get-reports': {
     method: 'GET',
     authed: true,
@@ -2624,6 +2648,22 @@ export const API = (_apiTypeCheck = {
     returns: {} as {status: 'pending'},
     summary: 'Submit a testimonial for moderation.',
     tag: 'Testimonials',
+  },
+  'create-place-suggestion': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        // A name or a link: "r/vegan", "the EA Forum", "https://…".
+        place: z.string().trim().min(1).max(MAX_PLACE_LENGTH),
+        note: z.string().trim().max(MAX_PLACE_NOTE_LENGTH).optional(),
+      })
+      .strict(),
+    returns: {} as {success: true},
+    summary:
+      'Suggest a place online where Compass would fit (a group, forum, newsletter or server). Read by admins only.',
+    tag: 'Contact',
   },
   'update-testimonial-status': {
     method: 'POST',

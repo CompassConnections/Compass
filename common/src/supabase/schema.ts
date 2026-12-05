@@ -1066,6 +1066,41 @@ export type Database = {
           },
         ]
       }
+      place_suggestions: {
+        Row: {
+          created_time: string
+          id: number
+          note: string | null
+          place: string
+          source: string
+          user_id: string
+        }
+        Insert: {
+          created_time?: string
+          id?: never
+          note?: string | null
+          place: string
+          source: string
+          user_id: string
+        }
+        Update: {
+          created_time?: string
+          id?: never
+          note?: string | null
+          place?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'place_suggestions_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       private_user_message_channel_members: {
         Row: {
           channel_id: number

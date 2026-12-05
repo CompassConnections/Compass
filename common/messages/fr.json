@@ -3529,5 +3529,19 @@
   "email.new_message.decline.subject": "{creatorName} a répondu à votre message",
   "email.new_message.decline.message": "{creatorName} a répondu à votre message.",
   "email.new_message.decline.body": "{name} a fermé la conversation, vous ne pouvez donc pas répondre. Un non aussi tôt tient à l’accord entre vous deux (objectifs et valeurs partagés), pas à ce que vous valez. Vous avez pris soin de lui écrire, et cela en valait la peine.",
-  "email.new_message.decline.viewButton": "Lire sa réponse"
+  "email.new_message.decline.viewButton": "Lire sa réponse",
+  "signup.heard_about.label": "Comment avez-vous entendu parler de Compass ?",
+  "signup.heard_about.label_link": "Où avez-vous vu le lien vers Compass ?",
+  "signup.heard_about.optional": "(facultatif)",
+  "signup.heard_about.placeholder": "Un ami, r/vegan, une newsletter…",
+  "referrals.place.title": "Vous connaissez un endroit où Compass aurait sa place ?",
+  "referrals.place.body": "Un groupe, un forum, une newsletter ou un serveur dont vous faites partie, où Compass plairait. Martin lit chaque réponse, et rien n’est publié en votre nom.",
+  "referrals.place.label": "L’endroit",
+  "referrals.place.placeholder": "Son nom ou un lien",
+  "referrals.place.note_label": "Quelque chose à savoir ?",
+  "referrals.place.optional": "(facultatif)",
+  "referrals.place.note_help": "Par exemple si la promotion y est autorisée, et si vous le publieriez vous-même.",
+  "referrals.place.submit": "Envoyer la suggestion",
+  "referrals.place.sent": "Merci. Martin la lira.",
+  "referrals.place.not_sent": "Votre suggestion n’a pas été envoyée. Réessayez dans un instant."
 }

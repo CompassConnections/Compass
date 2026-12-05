@@ -225,9 +225,8 @@ liegen kostet viel, aber es ist ein Preis, keine Mauer.
 
 Jede Zeile unten ergibt eine Zahl zwischen 0 und 1 und trägt ein Gewicht. Die Antworten auf die Fragen
 sind die schwerste Zeile, sobald Sie einige beantwortet haben; Ihre Profile liefern den Rest. Kein
-Modell, kein verstecktes Ranking, kein bezahlter Vorteil. Jede Regel unten steht im
-[Open-Source-Code](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts),
-und auf jedem Profil können Sie die Aufschlüsselung öffnen und jede Zeile selbst nachsehen.
+Modell, kein verstecktes Ranking, kein bezahlter Vorteil. Alle Regeln stehen im
+[Open-Source-Code](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts).
 
 - **Antworten auf die Fragen**: Gewicht bis 8, wachsend mit gemeinsamen Antworten. Für jede Frage, die Sie beide beantwortet haben: Ihre Antwort, die Antworten, die Sie akzeptieren würden, und wie wichtig sie Ihnen ist, in beide Richtungen. Das Gewicht beginnt bei 0 und erreicht sein Maximum bei 100 gemeinsamen Antworten.
 - **Altersbereich**: Gewicht 3. Volle Punkte innerhalb des vom anderen angegebenen Bereichs. Außerhalb: die Hälfte bei 1–2 Jahren, ein Fünftel bei 3–5, fast nichts darüber. Die ungünstigere Richtung zählt.

@@ -224,10 +224,8 @@ indiquée par quelqu’un coûte cher, mais c’est un coût, pas un mur.
 
 Chaque ligne ci-dessous produit un nombre entre 0 et 1 et porte un poids. Les réponses aux questions
 sont la ligne la plus lourde dès que vous en avez répondu quelques-unes ; vos profils fournissent le
-reste. Pas de modèle, pas de classement caché, pas de coup de pouce payant.
-Chaque règle ci-dessous se trouve dans le
-[code open source](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts),
-et sur tout profil vous pouvez ouvrir le détail pour voir chaque ligne par vous-même.
+reste. Pas de modèle, pas de classement caché, pas de coup de pouce payant. Toutes les règles sont dans le
+[code open source](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts).
 
 - **Réponses aux questions** : poids jusqu’à 8, croissant avec les réponses communes. Pour chaque question à laquelle vous avez tous deux répondu : votre réponse, les réponses que vous accepteriez et l’importance que vous y accordez, dans les deux sens. Le poids part de 0 et atteint son maximum à 100 réponses communes.
 - **Tranche d’âge** : poids 3. Note maximale dans la tranche indiquée par l’autre. En dehors : la moitié pour 1 à 2 ans, un cinquième pour 3 à 5, presque rien au-delà. Le sens le plus défavorable compte.

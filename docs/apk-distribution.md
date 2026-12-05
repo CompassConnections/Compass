@@ -4,16 +4,50 @@ The Android app is also published as a plain APK on GitHub Releases, for phones 
 people who would rather not use it. The same file is what [IzzyOnDroid](https://izzyondroid.org/) and
 [Obtainium](https://github.com/ImranR98/Obtainium) read. The Play listing stays the main way to install.
 
-Status (2026-12-05): published. Release 2.1.0 is the first to carry `compass.apk` (`versionCode` 213,
-13.7 MB), the workflow ran as written on its first try, and `IS_ANDROID_APK_PUBLISHED`
-(`common/src/constants.ts`) is true, so `/download`, the README, the FAQ and the update buttons of APK
-installs link to it. Not done yet: installing it on a phone, and the two listings
-([Steps after the first release](#steps-after-the-first-release)).
+Status (2026-12-05): **not usable yet, and not linked.** Release 2.1.0 is the first to carry
+`compass.apk`, and the workflow ran as written on its first try, but the file only runs when Play
+installed it ([The installer check](#the-installer-check)). `IS_ANDROID_APK_PUBLISHED`
+(`common/src/constants.ts`) is false again, and the links in the README and the FAQ, added and removed the
+same day, are held back as before ([Steps after the first release](#steps-after-the-first-release)).
+
+## The installer check
+
+Installed from the release on a phone with Play (2026-12-05), the 2.1.0 APK passed Play Protect's scan,
+then opened on a screen saying "Get this app from Play", with no way past it.
+
+That screen is not ours. It is **Play's automatic integrity protection** (Play Console, Test and release,
+App integrity, Automatic protection): when it is on, Play adds an installer check to every APK it generates
+from our bundle, the universal one included. In the 2.1.0 file it shows as the application class
+`com.pairip.application.Application`, the activity `com.pairip.licensecheck.LicenseActivity` and the
+permission `com.android.vending.CHECK_LICENSE`, none of which are in our manifest or our dependencies. A
+Play install passes the check without anyone seeing it, which is why it went unnoticed.
+
+To publish a usable APK:
+
+1. **Turn automatic protection off** in Play Console (App integrity, Automatic protection, Settings).
+   It protects against modified copies being passed around, which matters little for an open-source app
+   whose data is all behind the API.
+2. **Upload a new bundle.** The setting applies to bundles processed after the change; the APKs of 213 and
+   earlier keep the check. The next `yarn bump:build` is enough.
+3. **Check the new file before linking it**: `cd-android-apk.yml` now refuses to attach an APK whose
+   manifest names `com.pairip`, so a release made with protection still on ends with a failed APK job
+   and no file, not with a file that cannot be opened. By hand:
+   `aapt2 dump xmltree compass.apk --file AndroidManifest.xml | grep pairip` must print nothing.
+4. Install it on a phone, then set the flag and add the links.
+
+If Play does not let the protection be turned off, or keeps adding the check, the Play API route is dead
+and the [fallback](#which-signature-and-why) (our own build, signed with the upload key) is the only way,
+with its three costs.
+
+The `compass.apk` attached to 2.1.0 is the unusable one. Nothing links to it, but
+`releases/latest/download/compass.apk` serves it, and Obtainium would install it for anyone who adds the
+repository by hand. Remove it with `gh release delete-asset 2.1.0 compass.apk`, or leave it until the next
+release replaces what "latest" points to.
 
 ## The file in 2.1.0, as checked
 
 From the workflow log and from `apksigner verify --verbose --print-certs` and `aapt2 dump` run on the
-downloaded asset (2026-12-05):
+downloaded asset (2026-12-05). All of this was fine; what the check missed is above.
 
 - Package `com.compassconnections.app`, `versionCode` 213, `versionName` 2.1.0, target SDK 36, all four
   ABIs (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`), 13,710,008 bytes.
@@ -30,8 +64,6 @@ downloaded asset (2026-12-05):
   reproduced.
 - Not debuggable, not test-only, no `AD_ID` permission, and no `FirebaseAnalytics` or
   `play-services-measurement` classes in the dex files.
-- It does declare `com.android.vending.CHECK_LICENSE`, which comes from a Play library, not from our
-  manifest. Nothing checks a licence at run time; a reviewer at IzzyOnDroid may ask about it.
 - `releases/latest/download/compass.apk` redirects to the 2.1.0 asset.
 
 ## What gets published
@@ -278,8 +310,8 @@ above answered `200 image/png` on 2026-12-03. Their validator (`npm run validate
 
 ## Steps after the first release
 
-Steps 1, 2 and 4 are done (2.1.0, 2026-12-05). Step 3 was skipped and is still worth doing; 5 and 6 are
-open.
+Steps 1 and 2 are done (2.1.0, 2026-12-05). Step 3 is where 2.1.0 failed
+([The installer check](#the-installer-check)), so steps 4 to 6 wait for a release whose APK opens.
 
 1. **Before the next release, check the API route by hand.** (Not needed any more: the release itself
    showed that the route works.) With the Play service account's key file,
@@ -348,6 +380,8 @@ internal track (213 was uploaded by the release push itself and attached minutes
 
 Still open:
 
+- Whether turning automatic protection off in Play Console removes the installer check from the APKs
+  Play generates afterwards ([The installer check](#the-installer-check)). Everything below waits on it.
 - That the APK installs over a Play install and the reverse: true by signature (the certificate is the
   one in `assetlinks.json`), not tried on a phone.
 - Google sign-in and push on an APK install, and the app on a phone without Google Play services.

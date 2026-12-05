@@ -1,7 +1,6 @@
 import {
   ANDROID_APK_URL,
   ANDROID_APP_URL,
-  IS_ANDROID_APK_PUBLISHED,
   IS_IOS_APP_PUBLISHED,
 } from 'common/constants'
 import {resolveAppDownload} from 'web/hooks/use-app-download'
@@ -89,11 +88,7 @@ describe('resolveAppDownload', () => {
 })
 
 describe('the APK as a second option', () => {
-  it('is published, since 2.1.0', () => {
-    expect(IS_ANDROID_APK_PUBLISHED).toBe(true)
-  })
-
-  it('is offered to nobody when it is withdrawn', async () => {
+  it('is offered to nobody while it is not published', async () => {
     await jest.isolateModulesAsync(async () => {
       jest.doMock('common/constants', () => ({
         ...jest.requireActual('common/constants'),

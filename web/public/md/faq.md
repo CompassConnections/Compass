@@ -121,9 +121,6 @@ Compass runs in any browser at [compassmeet.com](https://www.compassmeet.com/), 
 [iPhone](https://apps.apple.com/app/compass-social-connections/id6804429364) (iOS 16.4 and up). It is the same account and
 the same data everywhere. [The download page](/download) sends your phone straight to the right store.
 
-On an Android phone without Google Play, install [the APK](https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk) from our GitHub releases instead. Push
-notifications and signing in with Google need Google Play services; signing in with email works without them.
-
 The apps are the simplest way to get push notifications when someone writes to you: install, sign in, and accept the
 notification permission.
 

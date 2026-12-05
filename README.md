@@ -10,8 +10,7 @@ person wrote. No ads, no investors.
 
 **[Open Compass](https://compassmeet.com)** · [About](https://www.compassmeet.com/about) ·
 [How it works](https://www.compassmeet.com/how-it-works) ·
-[Android](https://play.google.com/store/apps/details?id=com.compassconnections.app)
-([APK](https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk)) ·
+[Android](https://play.google.com/store/apps/details?id=com.compassconnections.app) ·
 [iOS](https://apps.apple.com/app/compass-social-connections/id6804429364) ·
 [Discord](https://discord.gg/8Vd7jzqjun)
 

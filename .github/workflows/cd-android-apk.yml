@@ -88,6 +88,16 @@ jobs:
             "$EXPECTED"*) ;;
             *) echo "::error::APK identifies as: $BADGING; expected: $EXPECTED"; exit 1 ;;
           esac
+          # Play's automatic integrity protection builds an installer check into every APK it
+          # generates (`com.pairip.licensecheck`): opened after an install from anywhere but Play,
+          # the app shows "Get this app from Play" and nothing else. Such a file is useless as a
+          # download, so it is not attached. Turned off in Play Console, App integrity, for the
+          # bundles uploaded afterwards (docs/apk-distribution.md, "The installer check").
+          "$BUILD_TOOLS/aapt2" dump xmltree compass.apk --file AndroidManifest.xml > manifest.txt
+          if grep -q 'com\.pairip' manifest.txt; then
+            echo "::error::This APK carries Play's installer check (com.pairip) and only runs when installed from Play. Turn off automatic protection in Play Console, upload a new bundle, and run this workflow again."
+            exit 1
+          fi
           "$BUILD_TOOLS/apksigner" verify --print-certs compass.apk
           SIZE=$(stat -c %s compass.apk)
           echo "Size: $SIZE bytes"

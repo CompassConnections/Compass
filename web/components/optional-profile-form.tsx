@@ -274,6 +274,11 @@ export const OptionalProfileUserForm = (props: {
   /** Called when saving fails on a field that lives in another step, so the caller can show it. */
   onStepInvalid?: (step: ProfileFormStep) => void
   /**
+   * In the native app: show the bio guide in place, instead of following the editor's link to
+   * `/tips-bio` and losing the form (see `useBioGuideInPlace`).
+   */
+  onOpenBioGuide?: () => void
+  /**
    * Signup from a space's landing page: what that space's own steps already asked is not asked again
    * here (docs/spaces.md §7, "Diet is asked once").
    */
@@ -295,6 +300,7 @@ export const OptionalProfileUserForm = (props: {
     step,
     onStepDone,
     onStepInvalid,
+    onOpenBioGuide,
     signupSpace,
     spaceJoins,
     setSpaceJoins,
@@ -1138,6 +1144,7 @@ export const OptionalProfileUserForm = (props: {
           </label>
           <SignupBio
             profile={profile}
+            onOpenGuide={onOpenBioGuide}
             onChange={(e: Editor) => {
               debug('bio changed', e, profile.bio)
               setProfile('bio', e.getJSON())

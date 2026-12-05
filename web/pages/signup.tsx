@@ -1,4 +1,5 @@
 import {LOCALE_TO_LANGUAGE} from 'common/choices'
+import {defaultLocale} from 'common/constants'
 import {ProfileWithoutUser} from 'common/profiles/profile'
 import {isVeganDiet, type SpaceSlug} from 'common/spaces'
 import {BaseUser} from 'common/user'
@@ -6,10 +7,11 @@ import {cleanDisplayName, cleanUsername} from 'common/util/clean-username'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {randomString} from 'common/util/random'
 import {useRouter} from 'next/router'
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
 import {ensureDeviceToken} from 'web/components/auth-context'
 import {BackButton} from 'web/components/back-button'
+import {GuidePage} from 'web/components/doc/guide-page'
 import {Col} from 'web/components/layout/col'
 import {
   OptionalProfileUserForm,
@@ -24,18 +26,34 @@ import {AppToaster} from 'web/components/widgets/app-toaster'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {StepProgress} from 'web/components/widgets/step-progress'
 import {surface} from 'web/components/widgets/surface'
+import {useBioGuideInPlace} from 'web/hooks/use-bio-guide-in-place'
 import {useTracking} from 'web/hooks/use-tracking'
 import {api} from 'web/lib/api'
 import {auth, CACHED_REFERRAL_USERNAME_KEY} from 'web/lib/firebase/users'
+import {loadBioGuide} from 'web/lib/load-docs'
 import {useLocale, useT} from 'web/lib/locale'
 import {getLocale} from 'web/lib/locale-cookie'
+import {MarkdownDoc} from 'web/lib/markdown-doc'
 import {track} from 'web/lib/service/analytics'
 import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
 import {clearOnboardingFlag, getSignupSpace, setSignupSpace} from 'web/lib/util/signup'
 
-export default function SignupPage() {
+type Props = {
+  /** Every locale's parsed bio guide (`/tips-bio`), keyed by locale code. */
+  bioGuideDocs: Record<string, MarkdownDoc>
+}
+
+// The bio guide ships with the page because the native app shows it here, over the form, instead of
+// at `/tips-bio` (see `useBioGuideInPlace`).
+export const getStaticProps = async () => ({props: {bioGuideDocs: loadBioGuide()}})
+
+export default function SignupPage({bioGuideDocs}: Props) {
   const [step, setStep] = useState(0)
+  // The step on screen, for the `popstate` handler, which is set up once.
+  const stepRef = useRef(0)
+  // The bio guide over the form, in the native app. It is a history entry of its own, like a step.
+  const bioGuide = useBioGuideInPlace()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const router = useRouter()
   useTracking('view signup page')
@@ -81,6 +99,9 @@ export default function SignupPage() {
   useEffect(() => {
     const handlePopState = (e: PopStateEvent) => {
       const historyStep = e.state?.signupStep ?? 0
+      // The same step: the bio guide opening or closing over it, which sets the scroll itself.
+      if (historyStep === stepRef.current) return
+      stepRef.current = historyStep
       setStep(historyStep)
       scrollTo(0, 0)
     }
@@ -101,8 +122,10 @@ export default function SignupPage() {
     if (auth.currentUser?.uid) setBaseUser(getInitialBaseUser())
   }, [auth.currentUser?.uid])
 
+  // `inPageEntry`: the entry is this page's own (see `useBioGuideInPlace`).
   const advanceToStep = (nextStep: number) => {
-    window.history.pushState({...window.history.state, signupStep: nextStep}, '')
+    window.history.pushState({...window.history.state, signupStep: nextStep, inPageEntry: true}, '')
+    stepRef.current = nextStep
     setStep(nextStep)
     scrollTo(0, 0)
   }
@@ -173,6 +196,15 @@ export default function SignupPage() {
 
   return (
     <Col className="items-center">
+      {bioGuide.shown && (
+        <div className="w-full">
+          <GuidePage
+            doc={bioGuideDocs[locale] ?? bioGuideDocs[defaultLocale]}
+            sampleLast
+            showBack
+          />
+        </div>
+      )}
       <AppToaster position={'top-center'} containerClassName="bottom-17.5!" />
       {isSubmitting ? (
         <Col className="flex-1 items-center justify-center py-20">
@@ -186,7 +218,8 @@ export default function SignupPage() {
         // Width is set per step rather than on the shared column. Step 1 is the eighteen-section form
         // plus its index, and inside a 4xl column the index left it about 550px wide — narrower than
         // the same form gets on /profile, with the page's whole right half empty.
-        <Col className={'w-full px-6 py-4'}>
+        // Hidden, not unmounted, under the bio guide: the form holds everything entered so far.
+        <Col className={cn('w-full px-6 py-4', bioGuide.shown && 'hidden')}>
           <div className="mx-auto w-full max-w-4xl">
             {/* No negative margin: the chevron lines up with the column's left edge, like every
                 other thing on the page. Pulled out by 2 it hung into the page gutter. */}
@@ -272,6 +305,7 @@ export default function SignupPage() {
                   spaceJoins={spaceJoins}
                   setSpaceJoins={setSpaceJoins}
                   onStepDone={() => advanceToStep(step + 1)}
+                  onOpenBioGuide={bioGuide.open}
                   // Back through history rather than a jump, so the browser's Forward still leads
                   // to the last step afterwards.
                   onStepInvalid={(invalid) =>

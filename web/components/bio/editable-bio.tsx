@@ -17,6 +17,7 @@ import {TextEditor, useTextEditor} from 'web/components/widgets/editor'
 import {NewTabLink} from 'web/components/widgets/new-tab-link'
 import {ShowMore} from 'web/components/widgets/show-more'
 import {Tooltip} from 'web/components/widgets/tooltip'
+import {useIsNativeApp} from 'web/hooks/use-is-native-app'
 import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
@@ -47,8 +48,19 @@ export const BIO_TEXT_SIZE = 'text-body!'
  */
 export const BIO_TEXT_COLOR = 'text-fg! prose-strong:text-fg! prose-blockquote:text-fg!'
 
-export function BioTips({onClick, aside}: {onClick?: () => void; aside?: ReactNode}) {
+export function BioTips({
+  onOpenGuide,
+  aside,
+}: {
+  /**
+   * In the native app, called instead of following the link to the full guide: the link cannot open
+   * a tab there, so it would leave the page and drop a form that is not saved yet.
+   */
+  onOpenGuide?: () => void
+  aside?: ReactNode
+}) {
   const t = useT()
+  const isNative = useIsNativeApp()
   const tips = t(
     'profile.bio.tips_list',
     `
@@ -90,7 +102,17 @@ export function BioTips({onClick, aside}: {onClick?: () => void; aside?: ReactNo
         )}
       </p>
       <ReactMarkdown>{tips}</ReactMarkdown>
-      <NewTabLink href={href} onClick={onClick}>
+      <NewTabLink
+        href={href}
+        onClick={
+          onOpenGuide && isNative
+            ? (e) => {
+                e.preventDefault()
+                onOpenGuide()
+              }
+            : undefined
+        }
+      >
         {t('profile.bio.tips_link', 'Read full tips for writing a high-quality bio')}
       </NewTabLink>
     </ShowMore>
@@ -169,10 +191,10 @@ export function EditableBio(props: {profile: Profile; onSave: () => void; onCanc
 export function SignupBio(props: {
   onChange: (e: Editor) => void
   profile?: ProfileWithoutUser | undefined
-  onClickTips?: () => void
+  onOpenGuide?: () => void
   onEditor?: (editor: any) => void
 }) {
-  const {onChange, profile, onClickTips, onEditor} = props
+  const {onChange, profile, onOpenGuide, onEditor} = props
   const [editor, setEditor] = useState<any>(null)
 
   // Keep the editor content in sync with profile.bio when it becomes available
@@ -194,7 +216,7 @@ export function SignupBio(props: {
           if (!editor) return
           onChange(editor)
         }}
-        onClickTips={onClickTips}
+        onOpenGuide={onOpenGuide}
         onEditor={(e) => {
           setEditor(e)
           onEditor?.(e)
@@ -208,12 +230,12 @@ interface BaseBioProps {
   defaultValue?: any
   onBlur?: (editor: any) => void
   onEditor?: (editor: any) => void
-  onClickTips?: () => void
+  onOpenGuide?: () => void
   /** Pinned at the right end of the format bar; the format buttons scroll up to it. */
   toolbarEnd?: ReactNode
 }
 
-export function BaseBio({defaultValue, onBlur, onEditor, onClickTips, toolbarEnd}: BaseBioProps) {
+export function BaseBio({defaultValue, onBlur, onEditor, onOpenGuide, toolbarEnd}: BaseBioProps) {
   const t = useT()
   const editor = useTextEditor({
     // extensions: [StarterKit],
@@ -262,7 +284,7 @@ export function BaseBio({defaultValue, onBlur, onEditor, onClickTips, toolbarEnd
           Save and Cancel buttons that `EditableBio` pins to the format bar. It is in the line's flow,
           not laid over it, so it drops under the toggle when the two do not fit: the open label is
           "Informationen ausblenden" in German, which with the count is wider than a phone. */}
-      <BioTips onClick={onClickTips} aside={<BioCharCount textLength={textLength} />} />
+      <BioTips onOpenGuide={onOpenGuide} aside={<BioCharCount textLength={textLength} />} />
       <TextEditor editor={editor} toolbar="full" onBlur={() => onBlur?.(editor)}>
         {toolbarEnd}
       </TextEditor>

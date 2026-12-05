@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/node'
 import {APIError} from 'common/api/utils'
+import {defaultLocale} from 'common/constants'
 import {debug} from 'common/logger'
 import {Profile, ProfileWithoutUser} from 'common/profiles/profile'
 import {isVeganDiet, SPACE_EXIT_CHOICE_CODE} from 'common/spaces'
@@ -10,6 +11,7 @@ import Router from 'next/router'
 import {useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
 import {Button} from 'web/components/buttons/button'
+import {GuidePage} from 'web/components/doc/guide-page'
 import {Col} from 'web/components/layout/col'
 import {Modal} from 'web/components/layout/modal'
 import {OptionalProfileUserForm} from 'web/components/optional-profile-form'
@@ -19,14 +21,27 @@ import {RequiredProfileUserForm} from 'web/components/required-profile-form'
 import {SEO} from 'web/components/SEO'
 import {type FormSpaceJoins} from 'web/components/spaces/profile-form-notes'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
+import {useBioGuideInPlace} from 'web/hooks/use-bio-guide-in-place'
 import {useProfileByUser} from 'web/hooks/use-profile'
 import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
 import {getSpacesSnapshot, refreshSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {updateProfile, updateUser} from 'web/lib/api'
-import {useT} from 'web/lib/locale'
+import {loadBioGuide} from 'web/lib/load-docs'
+import {useLocale, useT} from 'web/lib/locale'
+import {MarkdownDoc} from 'web/lib/markdown-doc'
+import {cn} from 'web/lib/util/cn'
 
-export default function ProfilePage() {
+type Props = {
+  /** Every locale's parsed bio guide (`/tips-bio`), keyed by locale code. */
+  bioGuideDocs: Record<string, MarkdownDoc>
+}
+
+// The bio guide ships with the page because the native app shows it here, over the form, instead of
+// at `/tips-bio` (see `useBioGuideInPlace`).
+export const getStaticProps = async () => ({props: {bioGuideDocs: loadBioGuide()}})
+
+export default function ProfilePage({bioGuideDocs}: Props) {
   const user = useUser()
   const {profile} = useProfileByUser(user ?? undefined)
   const [showLoading, setShowLoading] = useState(false)
@@ -47,7 +62,7 @@ export default function ProfilePage() {
   }, [user, profile])
 
   return user && profile ? (
-    <ProfilePageInner user={user} profile={profile} />
+    <ProfilePageInner user={user} profile={profile} bioGuideDocs={bioGuideDocs} />
   ) : (
     <PageBase trackPageView={'profile'}>
       <Col className="items-center">{showLoading ? <CompassLoadingIndicator /> : null}</Col>
@@ -55,9 +70,16 @@ export default function ProfilePage() {
   )
 }
 
-function ProfilePageInner(props: {user: User; profile: Profile}) {
-  const {user} = props
+function ProfilePageInner(props: {
+  user: User
+  profile: Profile
+  bioGuideDocs: Record<string, MarkdownDoc>
+}) {
+  const {user, bioGuideDocs} = props
   const t = useT()
+  const {locale} = useLocale()
+  // The bio guide over the form, in the native app.
+  const bioGuide = useBioGuideInPlace()
 
   const [profile, setProfile] = useState<Profile>({
     ...props.profile,
@@ -154,7 +176,11 @@ function ProfilePageInner(props: {user: User; profile: Profile}) {
         description={t('profile.seo.description', 'Your Profile')}
         url={`/profile`}
       />
-      <Col className="w-full">
+      {bioGuide.shown && (
+        <GuidePage doc={bioGuideDocs[locale] ?? bioGuideDocs[defaultLocale]} sampleLast showBack />
+      )}
+      {/* Hidden, not unmounted, under the bio guide: the form holds the changes not saved yet. */}
+      <Col className={cn('w-full', bioGuide.shown && 'hidden')}>
         {/* The index sits in the left gutter from `xl` up, where there is room for it beside a form
             capped at 3xl. Below that it is hidden rather than stacked: a list of eighteen links above
             the first field would be a second thing to read before starting.
@@ -180,6 +206,7 @@ function ProfilePageInner(props: {user: User; profile: Profile}) {
               onSubmit={submitForm}
               spaceJoins={spaceJoins}
               setSpaceJoins={setSpaceJoins}
+              onOpenBioGuide={bioGuide.open}
             />
             <Modal
               open={!!exitQuestion}

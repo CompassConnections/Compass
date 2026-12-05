@@ -1,4 +1,4 @@
-import {defaultLocale, supportedLocales} from 'common/constants'
+import {defaultLocale, MIN_BIO_LENGTH, supportedLocales} from 'common/constants'
 import fs from 'fs'
 import path from 'path'
 import {MarkdownDoc, parseDoc} from 'web/lib/markdown-doc'
@@ -31,4 +31,14 @@ export function loadDocs(name: string, transform?: (markdown: string) => string)
   if (!docs[defaultLocale]) throw new Error(`Missing ${path.join(dir, `${name}.md`)}`)
 
   return docs
+}
+
+/**
+ * The bio guide, for `/tips-bio` and for `/signup` and `/profile`, which show it over their form in
+ * the native app (`useBioGuideInPlace`).
+ * `{minBioLength}` in the text is the bio length a member needs before starting a conversation
+ * (docs/first-messages.md), filled in here so the guide cannot drift from the rule.
+ */
+export function loadBioGuide() {
+  return loadDocs('tips-bio', (md) => md.replaceAll('{minBioLength}', String(MIN_BIO_LENGTH)))
 }

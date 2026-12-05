@@ -1,9 +1,9 @@
-import {defaultLocale, MIN_BIO_LENGTH} from 'common/constants'
+import {defaultLocale} from 'common/constants'
 import {useRouter} from 'next/router'
 import {GuidePage} from 'web/components/doc/guide-page'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
-import {loadDocs} from 'web/lib/load-docs'
+import {loadBioGuide} from 'web/lib/load-docs'
 import {useLocale, useT} from 'web/lib/locale'
 import {MarkdownDoc} from 'web/lib/markdown-doc'
 
@@ -14,18 +14,14 @@ type Props = {
 
 /**
  * How to write a bio. Linked from the "Tips" disclosure of the bio editor
- * (`web/components/bio/editable-bio.tsx`), which adds `?fromSignup=true` during sign-up.
+ * (`web/components/bio/editable-bio.tsx`), which adds `?fromSignup=true` during sign-up. That is
+ * the web, where the link opens a tab; the native app shows the guide on the form's own page
+ * (`useBioGuideInPlace`).
  *
  * Markdown parsed at build time, like `/values`, so the text is in the served HTML. The last `##`
- * section of each file is the sample bio (`sampleLast` on `GuidePage`). `{minBioLength}` in the text
- * is the bio length a member needs before starting a conversation (docs/first-messages.md), filled
- * in here so the guide cannot drift from the rule.
+ * section of each file is the sample bio (`sampleLast` on `GuidePage`).
  */
-export const getStaticProps = async () => ({
-  props: {
-    docs: loadDocs('tips-bio', (md) => md.replaceAll('{minBioLength}', String(MIN_BIO_LENGTH))),
-  },
-})
+export const getStaticProps = async () => ({props: {docs: loadBioGuide()}})
 
 export default function TipsBioPage({docs}: Props) {
   const t = useT()

@@ -241,6 +241,14 @@ function MyApp(props: AppProps<PageProps>) {
         App.minimizeApp()
         return
       }
+      // An entry the page pushed on its own URL (a sign-up step, the bio guide over the form): one
+      // step back in history, which the page handles. The route does not change, so the list of
+      // routes is left as it is; taking the branches below would shorten it, or leave the page and
+      // the unsaved form on it.
+      if (window.history.state?.inPageEntry) {
+        window.history.back()
+        return
+      }
       if (navigationHistory.length > 2) {
         updateHistoryBack()
         router.back()

@@ -5,7 +5,7 @@ interface NewTabLinkProps {
   href: string
   children: React.ReactNode
   className?: string
-  onClick?: () => void
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void
 }
 
 export function NewTabLink({href, children, className, onClick}: NewTabLinkProps) {

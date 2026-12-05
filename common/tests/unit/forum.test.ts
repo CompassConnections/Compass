@@ -11,12 +11,16 @@ import {type StoredNotification} from 'common/notifications'
 import {getTranslationMethod} from 'common/translate'
 
 const t = getTranslationMethod('en', {})
-const GENERAL = ['spreading', 'using', 'ideas', 'local', 'contributing']
+const GENERAL = ['spreading', 'ideas', 'contributing', 'using', 'local']
 
 describe('forum categories', () => {
   it('shows a space category to that space’s members only, and every category to admins', () => {
     expect(forumCategoriesFor([])).toEqual(GENERAL)
-    expect(forumCategoriesFor(['vegan'])).toEqual([...GENERAL.slice(0, 4), 'vegan', 'contributing'])
+    expect(forumCategoriesFor(['vegan'])).toEqual([
+      ...GENERAL.slice(0, 2),
+      'vegan',
+      ...GENERAL.slice(2, 5),
+    ])
     expect(forumCategoriesFor(['impact'])).not.toContain('vegan')
     expect(forumCategoriesFor([], true)).toHaveLength(7)
   })

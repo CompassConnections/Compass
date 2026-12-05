@@ -667,7 +667,9 @@ about Compass?" on the name step of `/signup` (asked as "Where did you see the l
 referrer link was used), written by `create-user-and-profile` in the transaction that creates the
 account, and only when something was written; and `referrals`, the "Know a place where Compass would
 fit?" form on `/referrals` (`create-place-suggestion`), which adds an optional note. Admins read them at
-`/admin/places` (`get-place-suggestions`). The member's own rows are in their data export (`me/data`).
+`/admin/places` (`get-place-suggestions`). A suggestion from `/referrals` is also posted to the staff
+contact channel on Discord, with the member, the place and the note; a signup answer is not. The
+member's own rows are in their data export (`me/data`).
 
 ```sql
 CREATE TABLE place_suggestions (

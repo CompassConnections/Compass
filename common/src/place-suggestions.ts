@@ -5,7 +5,8 @@
  * - `signup`: the optional "Where did you hear about Compass?" on the name step of /signup, sent with
  *   `create-user-and-profile`.
  * - `referrals`: the "Know a place where Compass would fit?" form on /referrals
- *   (`create-place-suggestion`).
+ *   (`create-place-suggestion`), which also posts the suggestion to the staff contact channel on
+ *   Discord.
  *
  * What members write is free text and often personal ("my friend Anna told me"), so it never reaches
  * the browser's Supabase client: the table has row level security and no grant, and the only read is

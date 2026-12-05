@@ -1,14 +1,18 @@
+jest.mock('common/discord/core')
 jest.mock('shared/supabase/init')
 jest.mock('shared/supabase/utils')
+jest.mock('shared/utils')
 jest.mock('shared/helpers/auth')
 
 import {createPlaceSuggestion} from 'api/create-place-suggestion'
 import {getPlaceSuggestions} from 'api/get-place-suggestions'
 import {API} from 'common/api/schema'
+import {sendDiscordMessage} from 'common/discord/core'
 import {MAX_PLACE_LENGTH, MAX_PLACE_NOTE_LENGTH} from 'common/place-suggestions'
 import * as authHelpers from 'shared/helpers/auth'
 import * as supabaseInit from 'shared/supabase/init'
 import * as supabaseUtils from 'shared/supabase/utils'
+import * as sharedUtils from 'shared/utils'
 
 // "Know a place where Compass would fit?" on /referrals, and the admin list at /admin/places
 // (common/src/place-suggestions.ts).
@@ -21,6 +25,7 @@ describe('createPlaceSuggestion', () => {
     jest.resetAllMocks()
     ;(supabaseInit.createSupabaseDirectClient as jest.Mock).mockReturnValue(pg)
     ;(supabaseUtils.insert as jest.Mock).mockResolvedValue({id: 1})
+    ;(sharedUtils.getUser as jest.Mock).mockResolvedValue({name: 'Nora', username: 'nora'})
   })
 
   it('stores the place and note for the signed-in member, from /referrals', async () => {
@@ -45,6 +50,40 @@ describe('createPlaceSuggestion', () => {
 
     const notes = (supabaseUtils.insert as jest.Mock).mock.calls.map(([, , values]) => values.note)
     expect(notes).toEqual([null, null])
+  })
+
+  it('posts the place, the note and the member to the contact channel', async () => {
+    await createPlaceSuggestion(
+      {place: 'r/EffectiveAltruism', note: 'Promotion allowed on Fridays.'},
+      auth,
+      req,
+    )
+
+    expect(sendDiscordMessage).toHaveBeenCalledTimes(1)
+    const [message, channel] = (sendDiscordMessage as jest.Mock).mock.calls[0]
+    expect(channel).toBe('contact')
+    expect(message).toContain('Nora')
+    expect(message).toContain('/nora')
+    expect(message).toContain('r/EffectiveAltruism')
+    expect(message).toContain('Promotion allowed on Fridays.')
+    expect(message).toContain('/admin/places')
+  })
+
+  it('posts no note line when there is no note', async () => {
+    await createPlaceSuggestion({place: 'A newsletter'}, auth, req)
+
+    const [message] = (sendDiscordMessage as jest.Mock).mock.calls[0]
+    expect(message).toContain('A newsletter')
+    expect(message).not.toContain('Anything we should know?')
+  })
+
+  it('stores the suggestion even when the post fails', async () => {
+    ;(sendDiscordMessage as jest.Mock).mockRejectedValue(new Error('Discord is down'))
+
+    await expect(createPlaceSuggestion({place: 'A forum'}, auth, req)).resolves.toEqual({
+      success: true,
+    })
+    expect(supabaseUtils.insert).toHaveBeenCalledTimes(1)
   })
 
   it('requires a place, caps both fields, and takes no user id from the body', () => {

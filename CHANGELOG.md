@@ -140,6 +140,331 @@ Enter or paste your release notes for fr-FR here
 
 ---
 
+## 2.1.0 — 2026-12-05
+
+**A forum for members, and a kind way to say no**
+
+- **Forum.** A place to talk with other members in the open: spreading Compass, using it well, ideas,
+  meetups, contributing, and a category for each of the Vegan and Impact spaces. Only members can
+  read it
+- **Not for me.** Under a first message you have not answered, "Not for me" writes a short, kind no
+  that you can send as it is. Sending it closes the conversation, and a closed conversation takes no
+  more messages until the person who closed it reopens it
+- **Notifications that hold the conversation.** A conversation's messages show together in its
+  notification, not only the latest one. On Android it carries the sender's photo, and you can reply
+  from the notification without opening the app
+- **Photos shown whole.** A profile shows each photo in its own shape, with no sideways scrolling: as
+  many as fit beside the text, and the rest under the bio
+- **Include the conversation in a report.** When you report someone from a conversation between the
+  two of you, you can attach it, so that an administrator reads both sides, and mark the message the
+  report is about
+
+<!--more-->
+
+### Improvements
+
+- You close a conversation between two people from its menu ("Close conversation", in place of "Leave
+  chat"). It moves to "Closed conversations" in the inbox, where you can read it and reopen it
+- Under the box of a first message, a switch tells the other person that a short "no" is a fine
+  answer. It is on until you turn it off
+- Pictures and videos in a conversation show at a readable size, without a bubble. Pictures at the end
+  of a message sit under its text
+- The conversation list says "Typing…" while someone is writing to you
+- The up arrow in an empty message box edits your last message, and Cancel asks before it discards an
+  edit you changed
+- Opening a conversation clears its notifications. On Android, the notification of a first message
+  has a "View profile" button
+- Vegan and Impact answers have their own sections under the bio, such as "Why I've been vegan for 6
+  years", in place of one grey line beside the diet. On your own profile, a pencil opens the field
+- The bio and the line of location, age and gender are darker and easier to read, and the sections of
+  a profile are evenly spaced
+- A note written on a compatibility prompt reads as the member's own sentence. A prompt hidden until
+  you answer it shows its question and one "Answer yourself" button
+- Connection goals take one row when they fit, captions are centred under their photos, and the
+  profile beside a conversation shows the other photos under the bio
+- The Verified badge sits beside the name, and the supporter badge is quieter
+- In the Impact space, a card shows a member's paths as an icon and a word each, and the time path is
+  called "Volunteering". "How this space works" has a "Get verified" link, and the space's numbers
+  say how many effective altruists it has
+- Settings has a list of blocked members, with Unblock beside each. Hiding a profile, blocking a
+  member and signalling interest privately each say what they do at the button, and help explains
+  how hiding differs from blocking
+- Proposals open on "Trending" and on those you have not voted on. Status, your vote and the order
+  are three dropdowns in one row
+- Referrals has a link to the page your invite opens, and a form to suggest a place where Compass
+  would fit. Sign-up has an optional question on where you heard about Compass
+- Sign-up moves to the next step by itself when auto-fill succeeds
+- Signing out takes you to the home page
+- When you come back signed in, the home page shows the loading mark from the start, not the
+  visitors' page
+- The home page shows as many different members as it can, its story follows the scroll at the pace
+  of the page, and its last line is "Your turn to say what you want"
+- The share of first messages that get a reply is shown on the home, About, stats and space pages
+  only when it is 70% or more. Below that, the home and space pages show the share of members
+  looking for a relationship
+- The member figures above the People directory are read live, and "this month" on stats counts the
+  last 30 days
+- Stats is translated into French and German, with numbers and dates in your language's format. The
+  "Based on N members" note is behind an info icon, and the messages panel is named "Messaging"
+- A testimonial shows in your language when it has a translation, marked as translated, with a link
+  to the member's own words
+- The page on the compatibility score has a two-sentence introduction, a section on how much to
+  trust the score, and a heading for each study
+- The French of the home and About pages is rewritten to read as French
+- The new-message email states the daily limit once, the emails about being added to a space are
+  rewritten, and the donate icon in the email footer is a hand holding a heart
+
+### Fixes
+
+- Older messages load when you scroll up in a conversation, and the view stays on the message you
+  were reading
+- A long message no longer stops later notifications from reaching the receiver's phone
+- Clicking a message notification on the web opens the conversation once, not once per message
+- Notifications about spaces, likes and ships no longer show as an empty row in an app that has not
+  been updated
+- A profile card no longer sinks as if pressed when a scroll starts on it
+- In the apps, opening the bio tips no longer loses what you entered in sign-up or the profile form,
+  and the phone's back button goes back one sign-up step
+- The typing dots in a conversation are visible
+- A cleared bio no longer leaves an "About me" heading over nothing
+- The Big Five tooltips are no longer cut off at the top of the Personality section
+- The selected chip of a filter has one edge, not two
+- The Compass name in the phone's "More" drawer lines up with the rows under it
+
+### Trust & safety
+
+- A closed conversation takes no message, edit, deletion or reaction from either side. The person it
+  was closed on cannot start another conversation with the one who closed it, like them, signal
+  interest or comment on their profile while it stays closed. Unlike a block, this runs one way and
+  hides nothing
+- A conversation attached to a report is copied at that moment, so a later edit or deletion does not
+  change what is read. Only administrators read it, each reading is logged, and the copy is deleted
+  30 days after the report is resolved, or at once when either person deletes their account. The
+  privacy policy has a section on it
+- The forum is closed to visitors, reading included. A space's category exists only for members of
+  that space, a post can be reported, and a moderator can remove a post, lock a thread or move it. In
+  your first week you can start one thread a day
+- An account put on hold automatically is told which rule it broke. A first message is held for
+  looks only when it says more about the person's appearance than about what they wrote
+- The report reason "Is not vegan" is offered only about a member who says they are vegan
+
+<!--tech-->
+
+### Backend & API
+
+- Forum (`docs/forum.md`): 12 authed endpoints, the writes rate limited: `get-forum-threads`,
+  `get-forum-thread`, `create-`, `edit-` and `delete-forum-thread`, `create-`, `edit-` and
+  `delete-forum-reply`, `set-forum-mute`, `report-forum-post`, `moderate-forum-thread` and
+  `moderate-forum-reply`. The walls are in `backend/api/src/helpers/forum.ts` and the categories in
+  `common/src/forum.ts`. A space category answers a member outside the space like a thread that does
+  not exist, a banned or held account neither reads nor posts, and a space-only member posts only in
+  the categories of their spaces. Caps: 10 threads and 100 replies in 24 hours, one thread for an
+  account under 7 days old (`maxForumThreadsPerDay`). Notifications are in-app only and not broadcast
+  (`forum_reply`, at most one a day per thread; `forum_new_thread` for an admin's thread, inserted in
+  the creating transaction). A new websocket topic, `forum`, carries an empty signal after each
+  write. Reports use `content_id` `forum_thread_<id>_<uuid>` or `forum_reply_<id>_<uuid>`. `me/data`
+  exports the member's threads, replies and mutes under `forum`
+- Closed conversations (`docs/closed-conversations.md`): in a two-member channel the member status
+  `left` means closed, through the decline or "Close conversation". The API enforces the lock: no
+  message, edit, deletion, reaction or typing signal from either member. The member it was closed on
+  cannot reach the closer through a new conversation or group, a like, a declared interest, a profile
+  comment, an access request or a ship naming them. The decline is an ordinary message with
+  `kind = 'decline'`. Closed threads are listed only for a client that sends `includeClosed`, and a
+  closed conversation answers an old composer with a sentence it can show. The receiver of a first
+  message is shown `opener_review_passed` (stored only on an approval in enforce mode) and
+  `short_no_welcome`
+- Reported conversations (`docs/reported-conversations.md`): `report` takes optional `channelId` and
+  `messageId`, refuses a channel either person is not in, a group, or a message from elsewhere, and
+  copies the messages, still encrypted, into `report_conversation_messages` in the report's
+  transaction. Admin-only `get-reports`, `get-report-conversation` (writes to
+  `report_conversation_reads` before it reads, refuses a resolved report) and `resolve-report` (note,
+  `reopen`). Copies are purged 30 days after resolution by the daily search-alert job and at
+  `/internal/purge-reported-conversations`
+- Message pushes (`docs/push-notifications.md`): Android builds that draw their own notifications
+  (`push_subscriptions_mobile.renders_message_notifications`) get a data-only push with the sender's
+  photo URL, the profile path and a reply token; iOS stacks messages under the conversation's thread;
+  the web service worker appends to the notification showing. The new `reply-from-notification`
+  takes the token (`backend/shared/src/push-reply-token.ts`: HMAC-SHA256 over receiver, conversation,
+  device row and a 7-day expiry, signed with `PUSH_REPLY_TOKEN_SECRET`) in place of a sign-in and
+  sends through `sendPrivateUserMessage`, now shared with `create-private-user-message`. The secret
+  is optional (`OPTIONAL_SECRETS`): without it no token is sent and the notification has no Reply
+  action
+- Push size and failed sends: each device gets only its platform's block (`PushTarget.platform`).
+  Texts are cut at a word: 1000 bytes for a text the system draws, 2000 for the text the Android app
+  draws, 120 for the title, and `boundWebPushPayload` for web push. `isTokenGoneError`
+  (`backend/shared/src/mobile.ts`) deletes a subscription only for a dead token. A message over FCM's
+  4096 bytes used to delete the receiver's row
+- App updates (`docs/app-updates.md`): the public `app-versions` serves a minimum, a recommended and
+  a latest version per platform from `APP_VERSIONS` (`common/src/app-version.ts`, thresholds at
+  0.0.0), and `routes`, the pages of the web build with the version each first shipped in
+  (`APP_ROUTES` in `common/src/app-routes.ts`, held to `web/pages` by a test). `RESERVED_PATHS` is
+  built from the same list plus `RESERVED_NAMES`; 23 page names could be taken as a username.
+  `update-me` refuses a reserved name only when it is being taken, not kept
+- Notifications: `get-notifications` fills a title, text and link an older app can show, in the
+  reader's language, for the reasons the current client writes from `reason` and `data`. Every reason
+  is in `NOTIFICATION_REASONS` and the fallbacks are a `Record` over them. `Notification` is what the
+  server creates, `StoredNotification` what is read back
+- Holds (`docs/first-messages.md`): each automatic hold records its cause (`HOLD_CAUSES` in
+  `common/src/moderation/ban.ts`: `conversation_limit`, `duplicate_opener`, `opener_looks`,
+  `opener_review`) through `placeAutomaticHold` in `backend/shared/src/moderation/hold.ts`, in
+  `private_users.data.holdCause` and in the refusal's details. `ban-user` clears it. `looksBased` is
+  now a comparison between what the message says about appearance and about the profile
+  (`send_message.guidance.v3`)
+- Stats: `firstMessageReplies` is left out under `MIN_REPLY_RATE_PUBLISHED` (0.7, first 0.5), and the
+  share looking for a relationship is counted for the Impact space. Arrivals are the last 30 days,
+  one window for `stats-badge`, the directory banner and `/stats`. `MEMBER_SQL` and `MEMBERS_FROM`
+  moved to `backend/api/src/helpers/members.ts` with `countMembers`, which the signup handler calls
+  for the Discord milestone post (`memberMilestoneDiscordMessage`): members, not profile rows, and
+  nothing for a held signup
+- Place suggestions: `create-user-and-profile` takes optional `heardAbout` (300 characters), written
+  in the account's transaction. New authed `create-place-suggestion`, which also posts to the staff
+  contact channel before responding, and admin `get-place-suggestions`. `me/data` exports
+  `placeSuggestions`
+- Smaller additions: `get-testimonials` sends each testimonial's translations.
+  `get_votes_with_results` takes a `trending` order, `(for - against + 1) / sqrt(age in days + 1)`.
+  Admin-only `get-contact-messages` (filter, search, counts; `parseContactContent` in
+  `common/src/contact.ts`). `saysVegan` in `common/src/spaces.ts` gates the vegan report reason.
+  `isRichTextEmpty` in `common/src/util/parse.ts`
+- Discord posts are cut to 2000 characters, a failed post goes to the API logs and Sentry through a
+  reporter `serve.ts` registers, and `sendDiscordMessage` no longer throws when the webhook is
+  unreachable
+- An API instance that can no longer reach the database restarts, and a database connect fails in
+  15 s instead of 127 s
+- Emails: the decline email carries no Reply button, the `space-added` emails are rewritten for each
+  space, the new-message note states the daily limit in one sentence, and the footer's donate image
+  is replaced under the same name
+- API version 1.105.0 → 1.116.0, all additive
+
+### Database & deploys
+
+- `20261201120000_push_subscriptions_mobile_renders_messages.sql`: `renders_message_notifications` on
+  `push_subscriptions_mobile`
+- `20261201221000_testimonial_translations.sql`: `testimonial_translations`, one row per testimonial
+  and language (body, headline, home excerpt), not readable with the anon key
+- `20261203104417_closed_conversations.sql`: `opener_review_passed` and `short_no_welcome` on
+  `private_user_message_channels`, `kind` on `private_user_messages`
+- `20261203105247_votes_trending_order.sql`: the `trending` order of `get_votes_with_results`
+- `20261203145420_reported_conversations.sql`: `resolved_time`, `resolved_by` and `resolution_note` on
+  `reports`, and the tables `report_conversations`, `report_conversation_messages` and
+  `report_conversation_reads`, with RLS and no policy
+- `20261205093856_place_suggestions.sql`: `place_suggestions` (`on delete cascade`, RLS with no
+  policy, no grants for `anon` or `authenticated`)
+- `20261205104209_forum.sql` and `20261205104901_forum_keep_replies.sql`: `forum_threads`,
+  `forum_replies` and `forum_subscriptions`, with RLS, no policy and no grants. `forum_replies.user_id`
+  is nullable with `on delete set null`, so a deleted account's posts stay without an author
+- The types of the report, place and forum tables in `common/src/supabase/schema.ts` were written by
+  hand and should be regenerated
+- `PUSH_REPLY_TOKEN_SECRET` has to be in Secret Manager for the Reply action to be sent
+- `cd-android-apk.yml`, called by `cd.yml` after a release is created, attaches Play's universal APK
+  of that version as `compass.apk` (`scripts/play-universal-apk.mjs`; retried with
+  `gh workflow run cd-android-apk.yml -f tag=<version>`). `cd-android.yml` can be run by hand,
+  skipping the `versionCode` check. `cd-ios.yml` builds on the Xcode 27 runner
+- `yarn db:push:dev` regenerates the Supabase types after a successful push (`--no-types` to skip).
+  The Codecov patch target goes from 80% to 30%
+
+### Web
+
+- Forum: `/forum` and the thread page have no static or server props, are `noindex` and absent from
+  the sitemap. They refetch through the authed endpoints on the `forum` signal
+  (`hooks/use-forum-live-updates.ts`). Linked in the sidebar and on `/organization` for signed-in
+  members
+- Messages: `messaging/decline-offer.tsx` and the Closed view of the inbox. `MessagePictures` and
+  `splitTrailingMedia` in `picture-only.ts` draw trailing media under the text bubble.
+  `useTypingByChannel` holds who is typing by channel, for the inbox and `useTypingIndicator`, and
+  `useLastPrivateMessages` refetches on a new message or a reconnect. `CommentInputTextArea` takes
+  `onArrowUpWhenEmpty`. The report form takes the conversation and a marked message
+- Loading older messages: `usePaginatedScrollingMessages` reads the list's scroll position in place
+  of an observed marker, releases its loading flag when the request settles, keeps older pages across
+  a refresh (`mergeRefreshedMessages`) and restores the reader's distance from the end of the list in
+  a layout effect. The opening fetch says so (`load({opening: true})`) and replaces the stored copy
+- Profile: the hero takes as many photos as fit and the rest go under the bio in rows, with the
+  lightbox paging in the order shown. `components/profile/space-sections.tsx` and
+  `lib/spaces/profile-sections.ts` build the vegan and Impact sections for the page and every export
+  format (new `space_sections` key in the JSON, the "Helping others" row removed). The prose grid is
+  `grid-rows-[auto_1fr]`, Photos uses `SectionHeading`, and the bio's read view is `fg`.
+  `ImpactPathMarks` in `spaces/space-labels.tsx` draws the paths on a card
+- Home: member placement prefers members not yet shown, and the story scrolls a pixel of profile for
+  a pixel of page. A script in `<head>` marks the page for a device whose last visit was signed in,
+  and the served HTML holds both the loading mark and the landing page. The app starts in the served
+  language and switches before paint, which ends the failed hydration for French and German readers
+- App updates: `components/app-update/` (blocking screen, banner, `update-to-see-this.tsx`),
+  `use-app-update`, `use-unknown-native-route`, `use-needs-update-to-see` and `lib/util/known-routes.ts`.
+  `404.tsx` asks for an update only when the store's latest version has the page and the installed one
+  does not. `?simulateApp=android@2.0.0` under `next dev`. `appStoreUrl` sends an install from outside
+  Play to the APK
+- In the apps: `useIsNativeApp` moved to `hooks/use-is-native-app.ts` and is used by the sidebar and
+  `NewTabLink`. `useBioGuideInPlace` shows the bio guide on the form's own page, and history entries a
+  page pushed for itself are marked `inPageEntry` for the back button. `/signup` and `/profile` ship
+  the bio guide through `loadBioGuide`
+- Admin: `/admin/contact`, `/admin/reports` and `/admin/places` are new. `/admin/spaces?user=<username>`
+  opens on one member's spaces with each action, "Put back" for a removed member, and a "Send the
+  notice" tick on removals
+- Other pages: `/stats` reads its values under the profile translations and formats numbers in the
+  reader's locale. `DocPage` is capped at the reading column, `DocHeader` sets the lede in `fg`, and
+  `MarkdownBody` draws list dots in `fg-subtle`. Settings lists blocked members with `MemberListRow`.
+  `/referrals` has the landing-page link and `referrals/suggest-place-form.tsx`. The proposals
+  controls are three dropdowns laid out by `useFitsOneLine`. `use-membership-figures` feeds the
+  directory banner. `/download` has an APK line behind `IS_ANDROID_APK_PUBLISHED`, false until a
+  release carries the file
+
+### Mobile
+
+- Android draws message notifications itself (`MessageNotifications`) on a new high-importance
+  Messages channel: one per conversation with each message appended, the sender's photo with the
+  Compass icon as a badge, and a long-lived shortcut that makes it a conversation notification from
+  Android 11. `NotificationReplyReceiver` posts a reply and marks one that was refused or may not
+  have been sent. Sign-out removes the notifications, shortcuts and cached photos
+- `AndroidBridge.installerPackage()` in `MainActivity` reports the installer. `firebase-analytics`,
+  `firebase-auth` and `play-services-auth` are no longer declared in `android/app/build.gradle`
+- Dev mode on a handset sends API calls to `NEXT_PUBLIC_DEV_LAN_IP`
+- Store listings: the French one is rewritten and a German one is added
+  (`docs/app-store-listing.de-DE.json`)
+- Android `versionCode` 201 → 213, iOS build 29 → 30, both on 2.1.0
+
+### Tooling, scripts & docs
+
+- Scripts: `2026-11-30-push-space-added-notice.ts`, `2026-12-01-testimonial-translation-fr.sql`,
+  `2026-12-03-move-picked-members-to-impact-space.ts` and
+  `2026-12-03-email-picked-members-impact-space.ts`. Scripts read `.env` before initialising Firebase,
+  so their pushes reach phones again. `yarn app-update-dev` (`scripts/app_update_dev.sh`) drives a
+  debug build into the update screens over adb
+- The `ui-check` skill and the `ui-reviewer` agent cover English and French, with French as the
+  long-text case
+- New docs: `forum.md`, `closed-conversations.md`, `reported-conversations.md`,
+  `push-notifications.md`, `app-updates.md`, `apk-distribution.md`, `reply-rates.md` and `tagline.md`
+  (draft). `first-messages.md`, `spaces.md`, `page-roles.md`, `releases.md`, `database-schema.md`,
+  `database-migrations.md`, `websocket-auth.md`, `profile-export.md`, `ui-guidelines.md` and `ios.md`
+  are updated
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/2.0.0...2.1.0
+
+<!-- Store release notes. Play: paste the tagged block whole (500 chars/language).
+     App Store Connect: paste each language into "What's New in This Version" without the tags.
+
+<en-US>
+• Forum: talk with other members in the open, by topic
+• "Not for me": answer a first message with a short, kind no
+• Close a conversation, and reopen it later from the inbox
+• A conversation's messages together in one notification
+• Each profile photo shown whole
+• Attach the conversation when you report someone
+• "Typing…" in your conversation list
+• A list of blocked members in the settings
+</en-US>
+<fr-FR>
+• Forum : échangez entre membres, par thème
+• « Pas pour moi » : répondez à un premier message par un non court et bienveillant
+• Fermez une conversation, et rouvrez-la plus tard depuis la messagerie
+• Les messages d’une conversation réunis dans une seule notification
+• Chaque photo de profil affichée en entier
+• Joignez la conversation quand vous signalez quelqu’un
+• « En train d’écrire… » dans la liste des conversations
+• La liste des membres bloqués dans les réglages
+</fr-FR>
+-->
+
+---
+
 ## 2.0.0 — 2026-11-30
 
 **Compass 2: spaces and a new look**

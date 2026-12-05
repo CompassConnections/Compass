@@ -25,6 +25,17 @@ export const newMemberDiscordMessage = (
   `${profileLink(member)} just created a profile` +
   (referrer ? `, brought by ${referrer.username}` : '')
 
+/**
+ * The #general post when a signup brings the number of members to a round number.
+ *
+ * The count is the home page's and /stats' (members: not paused, not banned), so a reader who opens
+ * the site finds the same number. "Of us": most readers of the channel are members. The second
+ * sentence is the ask: a milestone is the one moment a request to share reads as an invitation.
+ */
+export const memberMilestoneDiscordMessage = (members: number): string =>
+  `There are now **${members.toLocaleString('en-US')}** of us on Compass 🎉 ` +
+  `If you know someone who would fit, this is a good day to send them the link.`
+
 type DiscordProposal = {id: number; title: string; description?: JSONContent}
 
 // A proposal's description is a whole document; the channel post is a pointer to it, not a copy. Long

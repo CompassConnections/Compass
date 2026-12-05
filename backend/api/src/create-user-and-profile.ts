@@ -5,6 +5,7 @@ import {defaultLocale} from 'common/constants'
 import {sendDiscordMessage} from 'common/discord/core'
 import {
   bannedNetworkSignupDiscordMessage,
+  memberMilestoneDiscordMessage,
   newMemberDiscordMessage,
   vpnSignupDiscordMessage,
 } from 'common/discord/messages'
@@ -35,6 +36,7 @@ import {insert} from 'shared/supabase/utils'
 import {getUserByUsername, log} from 'shared/utils'
 
 import {APIHandler} from './helpers/endpoint'
+import {countMembers} from './helpers/members'
 import {normalizePaths} from './helpers/spaces'
 import {validateUsername} from './validate-username'
 
@@ -342,9 +344,11 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
       console.error('Failed to notify referrer of signup', e)
     }
     try {
-      const nProfiles = await pg.one<number>(`SELECT count(*) FROM profiles`, [], (r) =>
-        Number(r.count),
-      )
+      // Members as /stats and the home page count them (`MEMBER_SQL`: not paused, not banned), so
+      // the number posted is the number the site shows. `includesUser`: a signup put on hold (VPN,
+      // banned network) is not a member yet and did not move the count, so it announces nothing,
+      // or a count already sitting on a milestone would be posted again.
+      const {count: nMembers, includesUser} = await countMembers(pg, auth.uid)
 
       const isMilestone = (n: number) => {
         return (
@@ -352,9 +356,9 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
           n % 100 === 0
         )
       }
-      debug(nProfiles, isMilestone(nProfiles))
-      if (isMilestone(nProfiles)) {
-        await sendDiscordMessage(`We just reached **${nProfiles}** total profiles! 🎉`, 'general')
+      debug(nMembers, includesUser, isMilestone(nMembers))
+      if (includesUser && isMilestone(nMembers)) {
+        await sendDiscordMessage(memberMilestoneDiscordMessage(nMembers), 'general')
       }
     } catch (e) {
       console.error('Failed to send discord user milestone', e)

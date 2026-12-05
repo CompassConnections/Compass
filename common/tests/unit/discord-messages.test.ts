@@ -1,5 +1,6 @@
 import {
   duplicateOpenerDiscordMessage,
+  memberMilestoneDiscordMessage,
   newMemberDiscordMessage,
   newProposalDiscordMessage,
   openerReviewDiscordMessage,
@@ -20,6 +21,19 @@ describe('newMemberDiscordMessage', () => {
     expect(newMemberDiscordMessage(alice, bob)).toBe(
       `[**Alice**](${DEPLOYED_WEB_URL}/alice) just created a profile, ` + `brought by bob`,
     )
+  })
+})
+
+describe('memberMilestoneDiscordMessage', () => {
+  it('gives the number of members and asks to pass Compass on', () => {
+    expect(memberMilestoneDiscordMessage(500)).toBe(
+      'There are now **500** of us on Compass 🎉 ' +
+        'If you know someone who would fit, this is a good day to send them the link.',
+    )
+  })
+
+  it('groups the digits of a large number', () => {
+    expect(memberMilestoneDiscordMessage(1000)).toContain('**1,000** of us')
   })
 })
 

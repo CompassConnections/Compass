@@ -524,7 +524,8 @@ Outside the space, in the general directory, the card is the ordinary one with i
   neither paused (`profiles.disabled`) nor banned (`users.is_banned_from_posting`), and a member of a
   space is one with an active membership who passes its rule. Incomplete profiles and profiles not
   looking for matches count; an account with no profile row does not. Activity totals are what those
-  members did. The definition is `MEMBER_SQL` and `membersOf` in `backend/api/src/stats.ts`. The growth
+  members did. The definition is `MEMBER_SQL` in `backend/api/src/helpers/members.ts` and `membersOf` in
+  `backend/api/src/stats.ts`; the milestone post in Discord's #general counts by the same rule. The growth
   chart's second line ("with a complete profile") is the search's own test, `shownInSearchSql`.
 - **Reserve the slugs** (`vegan`, `vegans`, `impact`, `spaces`) against usernames, since
   profiles live at `/[username]`.

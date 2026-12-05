@@ -18,20 +18,14 @@ import {createSupabaseDirectClient, pgp, SupabaseDirectClient} from 'shared/supa
 
 import {APIHandler} from './helpers/endpoint'
 import {answeredFirstMessagesCte, REPLY_WINDOW_PARAMS} from './helpers/first-message-replies'
+import {MEMBER_SQL, MEMBERS_FROM} from './helpers/members'
 
 // Server-side cache for stats data, one entry per scope: all of Compass, and each space.
 const cache: Partial<Record<SpaceSlug | 'all', {data: any; timestamp: number}>> = {}
 const CACHE_DURATION_MS = HOUR_MS
 
-/**
- * SQL: who counts as a member of Compass. A profile that is neither paused (`disabled`) nor banned:
- * the people a member could come across. A profile not filled in yet still counts (it is a member
- * who has not written much), and so does one that is not looking for matches. An account with no
- * profile row is not counted: there is nobody to find. Written over `p` (profiles) and `u` (users).
- */
-const MEMBER_SQL = `p.disabled is not true and not u.is_banned_from_posting`
-const MEMBERS_FROM = `from profiles p
-     join users u on u.id = p.user_id`
+// Who counts as a member of Compass (`MEMBER_SQL`, `MEMBERS_FROM`) is in `helpers/members.ts`, which
+// the milestone post of a signup reads too (`create-user-and-profile.ts`).
 
 /**
  * SQL: who counts as a member of a space. A member of Compass (`MEMBER_SQL`) with an active

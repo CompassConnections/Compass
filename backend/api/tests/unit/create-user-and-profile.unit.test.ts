@@ -988,7 +988,7 @@ describe('createUserAndProfile', () => {
       expect(errorSpy).toHaveBeenCalledWith('Failed to set last online time', expect.any(Error))
     })
 
-    it('should send milestone message when profile count reaches milestone', async () => {
+    it('should send milestone message when member count reaches milestone', async () => {
       Object.defineProperty(hostingConstants, 'IS_LOCAL', {
         value: false,
         writable: true,
@@ -1060,13 +1060,37 @@ describe('createUserAndProfile', () => {
       ;(apiSetLastTimeOnline.setLastOnlineTimeUser as jest.Mock).mockResolvedValue(null)
       ;(timeUtils.sleep as jest.Mock).mockResolvedValue(null)
       ;(sendDiscordMessage as jest.Mock).mockResolvedValue(null)
-      const mockOneFn = jest.fn().mockResolvedValue({count: 100})
+      // The count is the members' (`MEMBER_SQL` of /stats and the home page), not every profile row.
+      const mockOneFn = jest.fn().mockResolvedValue({count: 100, includes_user: true})
       mockPg.one = mockOneFn
 
       await results.continue()
 
-      expect(mockOneFn).toHaveBeenCalled()
-      expect(sendDiscordMessage).toHaveBeenCalledTimes(1)
+      expect(mockOneFn).toHaveBeenCalledTimes(1)
+      const [sql, params] = mockOneFn.mock.calls[0]
+      expect(sql).toContain('p.disabled is not true and not u.is_banned_from_posting')
+      expect(params).toEqual({userId: mockAuth.uid})
+      // The #members post of the new profile, and the milestone.
+      expect(sendDiscordMessage).toHaveBeenCalledTimes(2)
+      const milestone = (sendDiscordMessage as jest.Mock).mock.calls.find((c) => c[1] === 'general')
+      expect(milestone?.[0]).toContain('There are now **100** of us on Compass')
+
+      // A signup that is not a member itself (on hold: VPN, banned network) did not move the count,
+      // so a count sitting on a milestone is not announced again.
+      ;(sendDiscordMessage as jest.Mock).mockClear()
+      mockOneFn.mockResolvedValue({count: 100, includes_user: false})
+      await results.continue()
+      expect(
+        (sendDiscordMessage as jest.Mock).mock.calls.filter((c) => c[1] === 'general'),
+      ).toHaveLength(0)
+
+      // Between two milestones nothing is posted.
+      ;(sendDiscordMessage as jest.Mock).mockClear()
+      mockOneFn.mockResolvedValue({count: 101, includes_user: true})
+      await results.continue()
+      expect(
+        (sendDiscordMessage as jest.Mock).mock.calls.filter((c) => c[1] === 'general'),
+      ).toHaveLength(0)
     })
   })
 })

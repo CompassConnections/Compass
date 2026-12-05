@@ -13,13 +13,18 @@ name: Android APK
 # install and updates over it (scripts/play-universal-apk.mjs).
 #
 # Retry by hand, for a release whose APK step failed: `gh workflow run cd-android-apk.yml -f tag=2.1.0`,
-# or "Run workflow" in the Actions tab.
+# or "Run workflow" in the Actions tab. Add `-f version_code=214` when the released version was built
+# again under a new versionCode (a bundle uploaded from a branch at the tag): the APK of that bundle
+# then replaces the release's file. It still has to identify as the tag's versionName.
 
 on:
   workflow_call:
     inputs:
       tag:
         required: true
+        type: string
+      version_code:
+        required: false
         type: string
     secrets:
       PLAY_SERVICE_ACCOUNT_JSON:
@@ -29,6 +34,10 @@ on:
       tag:
         description: 'Release tag to attach the APK to (e.g. 2.1.0)'
         required: true
+        type: string
+      version_code:
+        description: 'versionCode of a rebuild of that version, when it is not the one at the tag'
+        required: false
         type: string
 
 permissions:
@@ -43,6 +52,7 @@ jobs:
     timeout-minutes: 120
     env:
       TAG: ${{ inputs.tag }}
+      VERSION_CODE: ${{ inputs.version_code }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       # The branch, not the tag: the script below has to exist, and a tag older than this workflow
@@ -66,6 +76,19 @@ jobs:
           if [ "$NAME" != "$TAG" ]; then
             echo "::error::versionName $NAME in android/app/build.gradle at $TAG does not match the tag. Not publishing an APK of another version."
             exit 1
+          fi
+          # A rebuild of the released version: same versionName, a later versionCode, uploaded from a
+          # branch at the tag. Only a later one, so this cannot put an older build on the release.
+          if [ -n "${VERSION_CODE:-}" ]; then
+            case "$VERSION_CODE" in
+              *[!0-9]*) echo "::error::version_code must be a number, got: $VERSION_CODE"; exit 1 ;;
+            esac
+            if [ "$VERSION_CODE" -le "$CODE" ]; then
+              echo "::error::version_code $VERSION_CODE is not later than $CODE, the versionCode at $TAG."
+              exit 1
+            fi
+            echo "Taking the rebuild with versionCode $VERSION_CODE in place of $CODE."
+            CODE=$VERSION_CODE
           fi
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
 

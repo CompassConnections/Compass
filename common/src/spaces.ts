@@ -81,6 +81,21 @@ export const meetsSpaceRule = (
   profile: {diet?: readonly string[] | null} | null | undefined,
 ) => (space === 'vegan' ? isVeganDiet(profile?.diet) : true)
 
+/**
+ * Whether a profile, as its reader receives it, says its member is vegan: the diet shown has vegan
+ * ticked, or the member is in the Vegan space, which says so whatever the audience of the diet field
+ * (docs/spaces.md §3). The report reason "Is not vegan" is offered on these profiles only (§4): a
+ * member who never said they were vegan has made no statement to report.
+ */
+export const saysVegan = (
+  profile:
+    | {diet?: readonly string[] | null; spaces?: readonly {space: string}[] | null}
+    | null
+    | undefined,
+) =>
+  !!profile &&
+  (!!profile.diet?.includes('vegan') || !!profile.spaces?.some((s) => s.space === 'vegan'))
+
 /** Vegan fields of the profile (docs/spaces.md §8.1). Label → stored value, like `common/choices`. */
 export const VEGAN_REASON_CHOICES = {
   'For the animals': 'animals',

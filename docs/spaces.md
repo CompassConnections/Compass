@@ -100,10 +100,12 @@ fine: some members tick both vegan and vegetarian, and they belong.
   as not verifiable: there is no Verified badge in it and no way to request one, unlike the Impact space
   (§5.2). What it offers instead is a rule that is public, the same for everyone, and backed by reports.
   The copy calls this the entry rule and never says "verified vegans".
-- **Reports.** The report dialog gets a reason, "Is not vegan", shown only inside the space. A moderator
-  who upholds it removes the member from the space and blocks rejoining for 3 months; the profile itself
-  is untouched. The member is told that they do not meet the entry criteria of the space, and that they
-  can contact Compass at any time if this seems unfair.
+- **Reports.** The report dialog gets a reason, "Is not vegan", shown only inside the space, and only
+  about a member who says they are vegan: vegan is ticked in the diet the reporter is shown, or the member
+  is in the space (`saysVegan` in `common/src/spaces.ts`). Nobody is reported as not vegan who never said
+  they were. A moderator who upholds it removes the member from the space and blocks rejoining for 3
+  months; the profile itself is untouched. The member is told that they do not meet the entry criteria of
+  the space, and that they can contact Compass at any time if this seems unfair.
 
 ## 5. The Impact space
 

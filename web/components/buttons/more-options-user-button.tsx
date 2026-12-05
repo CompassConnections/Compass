@@ -1,4 +1,5 @@
 import {EllipsisHorizontalIcon} from '@heroicons/react/24/outline'
+import {type Profile} from 'common/profiles/profile'
 import {PrivateUser, User} from 'common/user'
 import {buildArray} from 'common/util/array'
 import Link from 'next/link'
@@ -25,6 +26,8 @@ import {Row} from '../layout/row'
 
 export function MoreOptionsUserButton(props: {
   user: User
+  /** The member's profile as the reader receives it, for the report form (see `ReportUser`). */
+  profile?: Pick<Profile, 'diet' | 'spaces'>
   /**
    * Opened from somewhere else (the menu of the profile panel beside a chat): the modal only, with
    * no button of its own.
@@ -32,7 +35,7 @@ export function MoreOptionsUserButton(props: {
   open?: boolean
   setOpen?: (open: boolean) => void
 }) {
-  const {user} = props
+  const {user, profile} = props
   const {id: userId, name} = user
   const currentPrivateUser = usePrivateUser()
   const [ownModalOpen, setOwnModalOpen] = useState(false)
@@ -123,7 +126,13 @@ export function MoreOptionsUserButton(props: {
                   },
                   {
                     title: t('more_options_user.report', 'Report'),
-                    content: <ReportUser user={user} closeModal={() => setIsModalOpen(false)} />,
+                    content: (
+                      <ReportUser
+                        user={user}
+                        profile={profile}
+                        closeModal={() => setIsModalOpen(false)}
+                      />
+                    ),
                   },
                 ],
               ])}

@@ -1,3 +1,5 @@
+import {type Profile} from 'common/profiles/profile'
+import {saysVegan} from 'common/spaces'
 import {User} from 'common/user'
 import {randomString} from 'common/util/random'
 import {useState} from 'react'
@@ -9,13 +11,19 @@ import {SafetyLink} from 'web/components/safety-note'
 import {Checkbox} from 'web/components/widgets/checkbox'
 import {ExpandingInput} from 'web/components/widgets/expanding-input'
 import {fieldCol, fieldHelp, fieldLabel} from 'web/components/widgets/form-field'
+import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useSpaces} from 'web/hooks/use-spaces'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 export const ReportUser = (props: {
-  user: Pick<User, 'id'>
+  user: Pick<User, 'id' | 'username'>
+  /**
+   * The reported member's profile as this reader receives it, where the caller already holds it (the
+   * profile page). Without it the form asks for it when it needs it: see `reportedSaysVegan`.
+   */
+  profile?: Pick<Profile, 'diet' | 'spaces'>
   closeModal: () => void
   /**
    * The 1:1 conversation the form was opened from, and the message when it was opened from one.
@@ -27,6 +35,17 @@ export const ReportUser = (props: {
   const {user, closeModal, conversation} = props
   const t = useT()
   const inSpaces = useSpaces().memberships.map((m) => m.space as string)
+  // "Is not vegan" is about a member who says they are vegan: vegan ticked in the diet this reader is
+  // shown, or a member of the Vegan space (`saysVegan`). It used to be offered to every member of
+  // the space about anyone, also about someone who never said they were vegan. The profile is asked
+  // for only when the reason could be offered and the caller did not pass it; beside a conversation
+  // it is the request the profile panel has already made. Until it answers the reason is left out.
+  const inVeganSpace = inSpaces.includes('vegan')
+  const {data: reported} = useAPIGetter(
+    'get-profile',
+    inVeganSpace && !props.profile ? {username: user.username} : undefined,
+  )
+  const reportedSaysVegan = saysVegan(props.profile ?? reported?.profile)
   // The first two are what members report most, and naming them is what makes the counts usable:
   // a pattern across reports is what gets an account removed, and "Other" hides the pattern.
   const reportTypes = [
@@ -38,7 +57,7 @@ export const ReportUser = (props: {
     t('report.user.type.fraud', 'Fraudulent activity'),
     // Inside a space, the reason that is the space's own (docs/spaces.md §4, §5.1): offered to its
     // members. A moderator who upholds it removes the person from the space, not from Compass.
-    ...(inSpaces.includes('vegan') ? [t('report.user.type.not_vegan', 'Is not vegan')] : []),
+    ...(inVeganSpace && reportedSaysVegan ? [t('report.user.type.not_vegan', 'Is not vegan')] : []),
     ...(inSpaces.includes('impact')
       ? [t('report.user.type.not_in_space', 'Does not belong in this space')]
       : []),

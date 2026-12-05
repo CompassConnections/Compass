@@ -1,4 +1,11 @@
-import {canReach, isSinceYear, isVeganDiet, meetsSpaceRule, yearsSince} from 'common/spaces'
+import {
+  canReach,
+  isSinceYear,
+  isVeganDiet,
+  meetsSpaceRule,
+  saysVegan,
+  yearsSince,
+} from 'common/spaces'
 
 describe('the Vegan rule', () => {
   it('asks for vegan and refuses omnivore beside it', () => {
@@ -13,6 +20,30 @@ describe('the Vegan rule', () => {
   it('is the only rule a profile can be tested against', () => {
     expect(meetsSpaceRule('vegan', {diet: ['omnivore']})).toBe(false)
     expect(meetsSpaceRule('impact', {diet: ['omnivore']})).toBe(true)
+  })
+})
+
+// docs/spaces.md §4: the report reason "Is not vegan" is offered on these profiles only.
+describe('a profile that says its member is vegan', () => {
+  it('has vegan ticked in the diet the reader is shown', () => {
+    expect(saysVegan({diet: ['vegan']})).toBe(true)
+    expect(saysVegan({diet: ['veg', 'vegan']})).toBe(true)
+    // Ticked is ticked: the entry rule of the space refuses omnivore beside it, the statement stands.
+    expect(saysVegan({diet: ['vegan', 'omnivore']})).toBe(true)
+  })
+
+  it('or is in the Vegan space, with the diet kept from the reader', () => {
+    expect(saysVegan({diet: null, spaces: [{space: 'vegan'}]})).toBe(true)
+    expect(saysVegan({spaces: [{space: 'impact'}, {space: 'vegan'}]})).toBe(true)
+  })
+
+  it('and says nothing otherwise', () => {
+    expect(saysVegan({diet: ['omnivore']})).toBe(false)
+    expect(saysVegan({diet: ['veg'], spaces: [{space: 'impact'}]})).toBe(false)
+    expect(saysVegan({diet: null})).toBe(false)
+    expect(saysVegan({})).toBe(false)
+    expect(saysVegan(null)).toBe(false)
+    expect(saysVegan(undefined)).toBe(false)
   })
 })
 

@@ -221,7 +221,7 @@ export function ProfileHeaderActions(props: {
           size="size-icon-sm"
         />
       )}
-      <MoreOptionsUserButton user={user} />
+      <MoreOptionsUserButton user={user} profile={profile} />
     </Row>
   )
 }
@@ -312,7 +312,14 @@ function EmbeddedProfileMenu(props: {
         items={items}
       />
       <ProfileCardModal user={user} profile={profile} open={cardOpen} setOpen={setCardOpen} />
-      {currentUser && <MoreOptionsUserButton user={user} open={moreOpen} setOpen={setMoreOpen} />}
+      {currentUser && (
+        <MoreOptionsUserButton
+          user={user}
+          profile={profile}
+          open={moreOpen}
+          setOpen={setMoreOpen}
+        />
+      )}
     </>
   )
 }

@@ -4,12 +4,12 @@ The Android app is also published as a plain APK on GitHub Releases, for phones 
 people who would rather not use it. The same file is what [IzzyOnDroid](https://izzyondroid.org/) and
 [Obtainium](https://github.com/ImranR98/Obtainium) read. The Play listing stays the main way to install.
 
-Status (2026-12-05): **the file is on the 2.1.0 release and free of Play's installer check; it is not
-linked yet.** The first file (`versionCode` 213) only ran when Play had installed it
-([The installer check](#the-installer-check)). 2.1.0 was built again as `versionCode` 214 after the check
-was turned off, and that file replaced it. `IS_ANDROID_APK_PUBLISHED` (`common/src/constants.ts`) stays
-false, and the README and FAQ links stay held back, until the new file has been opened on a phone
-([Steps after the first release](#steps-after-the-first-release)).
+Status (2026-12-05): **published and linked.** The first 2.1.0 file (`versionCode` 213) only ran when
+Play had installed it ([The installer check](#the-installer-check)). 2.1.0 was built again as
+`versionCode` 214 after the check was turned off, that file replaced it, and Martin installed and opened
+it on his phone. `IS_ANDROID_APK_PUBLISHED` (`common/src/constants.ts`) is true, so `/download`, the
+README, the FAQ and the update buttons of APK installs link to it. The listings are under
+[Steps after the first release](#steps-after-the-first-release).
 
 ## The installer check
 
@@ -326,9 +326,8 @@ above answered `200 image/png` on 2026-12-03. Their validator (`npm run validate
 
 ## Steps after the first release
 
-Steps 1 and 2 are done (2.1.0, 2026-12-05). Step 3 is where the first 2.1.0 file failed
-([The installer check](#the-installer-check)); it has to be done again with the rebuilt file before
-step 4. Obtainium (step 5) reads the release directly and does not wait for step 4.
+Steps 1 to 4 are done (2.1.0, 2026-12-05). Step 3 is where the first 2.1.0 file failed
+([The installer check](#the-installer-check)); it passed with the rebuilt file.
 
 1. **Before the next release, check the API route by hand.** (Not needed any more: the release itself
    showed that the route works.) With the Play service account's key file,
@@ -397,8 +396,7 @@ internal track (213 was uploaded by the release push itself and attached minutes
 
 Still open:
 
-- That the rebuilt file (214) opens on a phone. Its manifest and dex files no longer carry the installer
-  check, but nobody has installed it yet.
+- Settled since: the rebuilt file (214) installs and opens on a phone with Play (Martin, 2026-12-05).
 - That the APK installs over a Play install and the reverse: true by signature (the certificate is the
   one in `assetlinks.json`), not tried on a phone.
 - Google sign-in and push on an APK install, and the app on a phone without Google Play services.

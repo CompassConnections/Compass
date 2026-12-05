@@ -198,8 +198,9 @@ version; v1 is never edited in place.
 `space_sections` was added on 2026-12-05, as an additive change within v1. Its `key` is `vegan` or `impact`;
 `facts[].key` is `scope` or `activism` (vegan), `paths`, `since` or `giving` (Impact); `reasons` is one
 sentence ("For the animals, the environment, and my health") or null; `words` is the member's plain text,
-line breaks kept, or null. Since then the `diet` field holds the diet and how long only (`details`: "for 6
-years"); the reasons, own words, scope and activism moved to `space_sections`. The `impact` field of
+line breaks kept, or null. Since then the `diet` field holds the diet, and how long (`details`: "for 6
+years") only when there is no vegan entry in `space_sections`, whose label says it; the reasons, own
+words, scope and activism moved to `space_sections`. The `impact` field of
 Details is gone: its paths, years, giving and words are the `impact` entry of `space_sections`. A field
 that is left out is what an unanswered field already looked like, so v1 stays.
 

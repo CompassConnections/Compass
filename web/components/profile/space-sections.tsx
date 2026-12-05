@@ -1,11 +1,14 @@
+import {PencilIcon} from '@heroicons/react/24/outline'
 import {Profile} from 'common/profiles/profile'
 import {isVeganDiet} from 'common/spaces'
 import Link from 'next/link'
 import React, {ReactNode} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
+import {Row} from 'web/components/layout/row'
 import {Section} from 'web/components/profile/section'
 import {DottedList} from 'web/components/profile-about'
+import {Tooltip} from 'web/components/widgets/tooltip'
 import {useViewAs} from 'web/hooks/use-user'
 import {useLocale, useT} from 'web/lib/locale'
 import {
@@ -47,7 +50,17 @@ export function ProfileSpaceSections(props: {profile: Profile; isCurrentUser: bo
   return (
     <>
       {vegan ? (
-        <SpaceSectionView section={vegan}>
+        <SpaceSectionView
+          section={vegan}
+          edit={
+            isOwner
+              ? {
+                  href: '/profile#diet-details',
+                  label: t('profile.vegan_section.edit', 'Edit your vegan answers'),
+                }
+              : undefined
+          }
+        >
           {askVegan && (
             <OwnWordsPrompt href="/profile#diet-details">
               {t('profile.vegan_section.add_words', 'Add your own words')}
@@ -70,7 +83,17 @@ export function ProfileSpaceSections(props: {profile: Profile; isCurrentUser: bo
       )}
       {impact ? (
         // The facts can be there without the words: the invitation then sits under the lines.
-        <SpaceSectionView section={impact}>
+        <SpaceSectionView
+          section={impact}
+          edit={
+            isOwner
+              ? {
+                  href: '/profile#impact-details',
+                  label: t('profile.impact_section.edit', 'Edit your answers on doing good'),
+                }
+              : undefined
+          }
+        >
           {askImpact && (
             <OwnWordsPrompt href="/profile#impact-details">
               {t('profile.impact_section.add_why', 'Add why you take doing good seriously')}
@@ -97,39 +120,71 @@ export function ProfileSpaceSections(props: {profile: Profile; isCurrentUser: bo
  * One section: the heading, the reasons on one line, the member's words at the bio's size, then the
  * quiet labelled facts. No card and no tint: it is prose, like the bio above it.
  */
-function SpaceSectionView(props: {section: SpaceSection; children?: ReactNode}) {
-  const {section, children} = props
+function SpaceSectionView(props: {
+  section: SpaceSection
+  /** On the owner's own profile: where the pencil leads, and what it is called. */
+  edit?: {href: string; label: string}
+  children?: ReactNode
+}) {
+  const {section, edit, children} = props
   return (
     <Section title={section.heading} testId={`profile-${section.key}-section`}>
-      <Col className="gap-4">
-        {/* One sentence: "For the animals, the environment, and my health". */}
-        {/* Medium weight, as the facts line of a card in the space: it is the ticked answers in
+      {/* The row the bio has (`BioBlock`): the text, then the owner's pencil at its top right. */}
+      <Row className="w-full">
+        <Col className="min-w-0 grow gap-4">
+          {/* One sentence: "For the animals, the environment, and my health". */}
+          {/* Medium weight, as the facts line of a card in the space: it is the ticked answers in
             one line, and in the weight of the words under it the two read as one voice. */}
-        {section.reasons && <div className="text-body text-fg font-medium">{section.reasons}</div>}
-        {section.words && (
-          // Plain text as the member typed it: rendered as text, never as HTML, line breaks kept.
-          <div className="text-body text-fg leading-relaxed whitespace-pre-line wrap-break-word">
-            {section.words}
-          </div>
-        )}
-        {section.facts.length > 0 && (
-          // Label and value, the label column lining the lines up, as in the Details rail. A fixed
-          // width, the rail's, so the vegan and Impact sections share one column: `auto` sized each
-          // to its own longest label, and in French the two started some 40px apart.
-          <dl className="text-small grid grid-cols-[84px_minmax(0,1fr)] gap-x-4 gap-y-1">
-            {section.facts.map((fact) => (
-              <React.Fragment key={fact.key}>
-                <dt className="text-fg-subtle">{fact.label}</dt>
-                <dd className="text-fg-muted">
-                  <DottedList items={fact.items} />
-                </dd>
-              </React.Fragment>
-            ))}
-          </dl>
-        )}
-        {children}
-      </Col>
+          {section.reasons && (
+            <div className="text-body text-fg font-medium">{section.reasons}</div>
+          )}
+          {section.words && (
+            // Plain text as the member typed it: rendered as text, never as HTML, line breaks kept.
+            <div className="text-body text-fg leading-relaxed whitespace-pre-line wrap-break-word">
+              {section.words}
+            </div>
+          )}
+          {section.facts.length > 0 && (
+            // Label and value, the label column lining the lines up, as in the Details rail. A fixed
+            // width, the rail's, so the vegan and Impact sections share one column: `auto` sized each
+            // to its own longest label, and in French the two started some 40px apart.
+            <dl className="text-small grid grid-cols-[84px_minmax(0,1fr)] gap-x-4 gap-y-1">
+              {section.facts.map((fact) => (
+                <React.Fragment key={fact.key}>
+                  <dt className="text-fg-subtle">{fact.label}</dt>
+                  <dd className="text-fg-muted">
+                    <DottedList items={fact.items} />
+                  </dd>
+                </React.Fragment>
+              ))}
+            </dl>
+          )}
+          {children}
+        </Col>
+        {edit && <EditSectionLink href={edit.href} label={edit.label} />}
+      </Row>
     </Section>
+  )
+}
+
+/**
+ * The owner's pencil, the bio's (`BioBlock`) in the same place and the same colours. The bio's opens
+ * its editor in place; these answers are fields of the profile form, so this one is a link to them
+ * (`/profile#diet-details`, `/profile#impact-details`, which scroll to the field and focus it).
+ */
+function EditSectionLink(props: {href: string; label: string}) {
+  const {href, label} = props
+  return (
+    <Tooltip text={label} noTap className={'h-fit'}>
+      <Link
+        href={href}
+        aria-label={label}
+        className="text-fg-subtle hover:text-fg flex cursor-pointer items-center transition-colors"
+        data-testid="profile-space-section-edit"
+      >
+        <PencilIcon className="size-icon" aria-hidden="true" />
+      </Link>
+    </Tooltip>
   )
 }
 

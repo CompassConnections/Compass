@@ -267,9 +267,10 @@ describe('space sections', () => {
       "Why I've been vegan for 6 years",
       'Why I take doing good seriously, and how',
     ])
-    // The Diet row keeps the diet and how long; the rest is in the section.
+    // The Diet row keeps the diet; how long is in the section's heading, the rest in the section.
     const diet = data.sections[0].rows.find((r) => r.key === 'diet')
-    expect(diet).toMatchObject({text: 'Vegan', details: 'for 6 years'})
+    expect(diet).toMatchObject({text: 'Vegan'})
+    expect(diet?.details).toBeUndefined()
 
     const text = toPlainText(data)
     expect(text).toContain(

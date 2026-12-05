@@ -65,13 +65,24 @@ export function veganSectionHeading(since: number | null | undefined, hasWhy: bo
 }
 
 /**
+ * Whether the profile gets a vegan section: the rule `veganSection` applies, without building the
+ * words. The Diet row asks it too (`dietRow`), to leave the years to the section's heading.
+ */
+export const hasVeganSection = (profile: Profile) =>
+  isVeganDiet(profile.diet) &&
+  (!!profile.vegan_reasons?.length ||
+    !!ownWords(profile.diet_details) ||
+    !!profile.vegan_scope?.length ||
+    !!profile.vegan_activism)
+
+/**
  * Shown when the diet passes the Vegan space's rule and at least one of reasons, own words, activism
  * or scope is filled. The vegan columns are kept when a member unticks vegan (the save does not clear
  * them), so the diet is checked here: a member who is no longer vegan does not show stale answers.
  * The year alone makes no section; it goes on the Diet row.
  */
 export function veganSection(profile: Profile, t: T, locale: string): SpaceSection | null {
-  if (!isVeganDiet(profile.diet)) return null
+  if (!hasVeganSection(profile)) return null
   const reasons = veganReasonsSentence(profile.vegan_reasons, t, locale)
   const words = ownWords(profile.diet_details)
   const scope = (profile.vegan_scope ?? []).map((s) => veganScopeShortLabel(s, t))

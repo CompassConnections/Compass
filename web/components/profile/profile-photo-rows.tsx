@@ -2,6 +2,7 @@ import {sumBy} from 'lodash'
 import type {CSSProperties} from 'react'
 import {Col} from 'web/components/layout/col'
 import {isLonePortraitRow, PHOTO_GAP_PX, rowShare} from 'web/components/profile/photo-layout'
+import {SectionHeading} from 'web/components/profile/section'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -49,10 +50,13 @@ export function ProfilePhotoRows(props: {
   if (rows.length === 0) return null
 
   return (
-    <Col className={cn('gap-4', className)} data-testid="profile-photo-rows">
-      <h2 className="font-heading text-fg text-title m-0 tracking-tight">
-        {t('profile.photos', 'Photos')}
-      </h2>
+    // No gap of its own: the heading brings the space above and below it, as in every other section.
+    <Col className={className} data-testid="profile-photo-rows">
+      {/* The same heading as the sections around it (2026-12-05). It was an `h2` with `m-0`, which
+          dropped the 24px every other heading of this column has above it: Photos sat 56px under
+          the section before it where the others sit 80px apart, and 16px over its rows where the
+          others have 20px. */}
+      <SectionHeading>{t('profile.photos', 'Photos')}</SectionHeading>
 
       <Col className="gap-3">
         {rows.map((row, r) => (

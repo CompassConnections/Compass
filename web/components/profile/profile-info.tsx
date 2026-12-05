@@ -1,8 +1,10 @@
 import {ArrowsPointingOutIcon, LockClosedIcon} from '@heroicons/react/24/outline'
+import {JSONContent} from '@tiptap/core'
 import {debug} from 'common/logger'
 import {Profile} from 'common/profiles/profile'
 import {isIdentityOnlyProfile} from 'common/profiles/visibility'
 import {UserActivity} from 'common/user'
+import {isRichTextEmpty} from 'common/util/parse'
 import Link from 'next/link'
 import React, {ReactNode, useEffect, useRef, useState} from 'react'
 import {ProfileAnswers} from 'web/components/answers/profile-answers'
@@ -598,14 +600,21 @@ const RAIL_MAX_OVERHANG_PX = 320
 // `lg:` set unprefixed; the window set is that same layout keyed to the `lg` breakpoint. Each set
 // carries its own display and gaps: unprefixed classes that set the same property tie, and the
 // stylesheet's order, not the class list's, picks the winner.
+// `grid-rows-[auto_1fr]` (2026-12-05): the rail spans both rows, and when it is taller than the two
+// prose blocks together (it may be, by up to RAIL_MAX_OVERHANG_PX) the grid has to put the extra
+// height in a row. With two `auto` rows it split it between them, so half of it opened as a blank
+// band between the first prose block and the second: a profile with a short left column showed up
+// to 160px of nothing between Compatibility and Endorsements. A first row as tall as its content
+// and a second that takes what is left puts all of it under the last block, where the column ends
+// anyway.
 const CONTENT_LAYOUT_TWO_COLUMNS = {
-  grid: 'grid grid-cols-[minmax(0,650px)_minmax(300px,1fr)] items-start gap-x-12 gap-y-14',
+  grid: 'grid grid-cols-[minmax(0,650px)_minmax(300px,1fr)] grid-rows-[auto_1fr] items-start gap-x-12 gap-y-14',
   bio: 'col-start-1 row-start-1',
   rail: 'sticky top-6 col-start-2 row-span-2 row-start-1',
   rest: 'col-start-1 row-start-2',
 }
 const CONTENT_LAYOUT_BY_WINDOW = {
-  grid: 'flex flex-col gap-14 lg:grid lg:grid-cols-[minmax(0,650px)_minmax(300px,1fr)] lg:items-start lg:gap-x-12 lg:gap-y-14',
+  grid: 'flex flex-col gap-14 lg:grid lg:grid-cols-[minmax(0,650px)_minmax(300px,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12 lg:gap-y-14',
   bio: 'lg:col-start-1 lg:row-start-1',
   rail: 'lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1',
   rest: 'lg:col-start-1 lg:row-start-2',
@@ -672,11 +681,14 @@ function ProfileContent(props: {
   const bioRef = useRef<HTMLDivElement>(null)
   const restRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
+  // A bio cleared in the editor is stored as a document with one empty paragraph, not as null: it
+  // is no bio, and "About me" over an empty block is not drawn (2026-12-05).
+  const hasBio = !isRichTextEmpty(profile.bio as JSONContent | string | null)
   const {carries: proseCarriesRail, probing} = useProseCarriesRail([bioRef, restRef], railRef, {
     enabled: wideEnough,
     proseGap: PROSE_GAP_PX,
     maxOverhang: RAIL_MAX_OVERHANG_PX,
-    initial: !!profile.bio,
+    initial: hasBio,
   })
   const layout = !contentSize
     ? proseCarriesRail
@@ -795,7 +807,7 @@ function ProfileContent(props: {
               reader is not one. */}
           {!isCurrentUser && !viewAs && <CompatibilityOverview profile={profile} />}
 
-          {profile.bio && (
+          {hasBio && (
             <Section title={t('profile.bio.about_me', 'About me')}>
               <ProfileBio
                 isCurrentUser={isCurrentUser}

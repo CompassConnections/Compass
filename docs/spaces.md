@@ -524,8 +524,14 @@ member's own words last and in the smallest text. The words are built in
   10% of my income", "More than 10% of my income"; the form keeps its options). The Impact fields have
   no row in the Details rail: before this change they were not on the page at all, only a "Helping
   others" row in the export's details, which is gone too.
-- **The Details rail keeps the diet and how long**: "Vegan" / "for 6 years" (with another value beside
-  vegan, "Vegan for 6 years").
+- **The Details rail keeps the diet**, and how long only when there is no vegan section (the year
+  alone is filled): "Vegan" / "for 6 years" (with another value beside vegan, "Vegan for 6 years").
+  With a section the row is "Vegan" alone, since the section's heading says how long.
+- **On their own profile** each section has the bio's pencil at its top right, a link to the same
+  field of the profile form as the button below.
+- **Photos has the same heading as the sections above it** (`SectionHeading`), so every section of the
+  column sits the same distance from the one before it (the 56px gap and the heading's 24px) and from
+  its own content (20px). It had an `h2` without margins, 24px closer to the section above.
 - **Unticking vegan keeps the vegan columns**: the save does not clear them. So the section and the Diet
   row read them only for a diet that passes the rule; another diet shows its quoted `diet_details` alone,
   as before.

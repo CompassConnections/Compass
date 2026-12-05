@@ -32,6 +32,7 @@ import {isVeganDiet} from 'common/spaces'
 import {WANTS_KIDS_STRENGTH_NAMES} from 'common/wants-kids'
 import {getSeekingConnectionText} from 'web/lib/profile/seeking'
 import {veganForShortText, veganForText} from 'web/lib/spaces/labels'
+import {hasVeganSection} from 'web/lib/spaces/profile-sections'
 import {convertRace} from 'web/lib/util/convert-types'
 import {DOT_SEPARATOR} from 'web/lib/util/dot-separator'
 import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
@@ -409,8 +410,11 @@ export function dietRow(profile: Profile, t: Translate): DetailRow | null {
       text,
       // "Vegan" / "for 6 years" when vegan is the whole diet; with another value beside it the
       // duration says which one it is about.
-      details:
-        diet.length === 1
+      // Only without a vegan section: its heading already says how long ("Why I've been vegan for
+      // 6 years"), and the same years twice on one page read as a repeat (2026-12-05).
+      details: hasVeganSection(profile)
+        ? undefined
+        : diet.length === 1
           ? veganForShortText(profile.vegan_since, t)
           : veganForText(profile.vegan_since, t),
     }

@@ -87,7 +87,7 @@ export function VeganFields({profile, setProfile, nested}: FieldsProps) {
   const activism = useChoices(VEGAN_ACTIVISM_CHOICES, 'spaces.vegan.activism')
   const scope = useChoices(VEGAN_SCOPE_CHOICES, 'spaces.vegan.scope')
   return (
-    <Col className="gap-6" data-testid="vegan-fields">
+    <Col className="w-full gap-6" data-testid="vegan-fields">
       <Col className={fieldCol}>
         <label htmlFor="vegan-since" className={fieldLabel}>
           {t('spaces.vegan.since', 'Vegan since')}
@@ -142,7 +142,10 @@ export function ImpactFields({profile, setProfile, nested}: FieldsProps) {
   const fieldLabel = nested ? fieldSubLabel : fieldLabelTop
   const giving = useChoices(IMPACT_GIVING_CHOICES, 'spaces.impact.giving')
   return (
-    <Col className="gap-6" data-testid="impact-fields">
+    // `w-full`: in the profile form this sits in a column that aligns its children to the start
+    // (`fieldCol`), where it shrank to its widest row, the Giving pills, and the text box with it.
+    // The vegan fields and the bio fill the form's column; so does this.
+    <Col className="w-full gap-6" data-testid="impact-fields">
       <Col className={fieldCol}>
         <label htmlFor="impact-since" className={fieldLabel}>
           {t('spaces.impact.since', 'Since')}

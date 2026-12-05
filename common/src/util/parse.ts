@@ -80,6 +80,47 @@ export function richTextToString(text?: JSONContent) {
   }
 }
 
+/** Whitespace, and the characters that take no room at all (zero-width spaces and joiners, BOM). */
+const INVISIBLE = /[\s\u200B-\u200D\u2060\uFEFF]/g
+
+/**
+ * Nodes that are nothing to read on their own: a line break, a rule, and the blocks that only hold
+ * other nodes, when they hold none. Every other childless node is content: a picture, a video, an
+ * embed, a mention.
+ */
+const BLANK_WITHOUT_CHILDREN = new Set([
+  'hardBreak',
+  'horizontalRule',
+  'doc',
+  'paragraph',
+  'heading',
+  'blockquote',
+  'bulletList',
+  'orderedList',
+  'listItem',
+  'codeBlock',
+  'table',
+  'tableRow',
+  'tableCell',
+  'tableHeader',
+])
+
+/**
+ * Whether rich text has nothing for a reader to see: no document, an empty one, or one made only of
+ * empty paragraphs, line breaks, spaces and invisible characters. A picture, a video, an embed or a
+ * mention counts as content, text or not.
+ *
+ * A bio cleared in the editor is stored as a document with one empty paragraph, not as null, so
+ * `profile.bio &&` is not this test: the profile page drew "About me" over an empty block.
+ */
+export function isRichTextEmpty(content: JSONContent | string | undefined | null): boolean {
+  if (!content) return true
+  if (typeof content === 'string') return !content.replace(INVISIBLE, '')
+  if (content.type === 'text') return !(content.text ?? '').replace(INVISIBLE, '')
+  if (Array.isArray(content.content)) return content.content.every(isRichTextEmpty)
+  return !content.type || BLANK_WITHOUT_CHILDREN.has(content.type)
+}
+
 export function parseJsonContentToText(content: JSONContent | string | undefined | null) {
   if (!content) return ''
   return typeof content === 'string' ? content : richTextToString(content)

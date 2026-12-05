@@ -227,7 +227,7 @@ describe('spaceSections', () => {
 })
 
 describe('dietRow', () => {
-  it('keeps the diet and the duration for a vegan, without the stutter', () => {
+  it('leaves the duration to the heading of the vegan section when there is one', () => {
     const row = dietRow(
       profile({
         diet: ['vegan'],
@@ -237,7 +237,25 @@ describe('dietRow', () => {
       }),
       t,
     )
-    expect(row).toMatchObject({text: 'Vegan', details: 'for 6 years'})
+    expect(row).toMatchObject({text: 'Vegan'})
+    expect(row?.details).toBeUndefined()
+    // Any one of reasons, own words, scope or activism makes the section.
+    for (const filled of [
+      {vegan_reasons: ['health']},
+      {diet_details: 'Words'},
+      {vegan_scope: ['food']},
+      {vegan_activism: 'quiet'},
+    ]) {
+      const p = profile({diet: ['vegan', 'vegetarian'], vegan_since: yearsAgo(6), ...filled})
+      expect(dietRow(p, t)?.details).toBeUndefined()
+    }
+  })
+
+  it('keeps the duration for a vegan with no section, without the stutter', () => {
+    expect(dietRow(profile({diet: ['vegan'], vegan_since: yearsAgo(6)}), t)).toMatchObject({
+      text: 'Vegan',
+      details: 'for 6 years',
+    })
     expect(dietRow(profile({diet: ['vegan'], vegan_since: yearsAgo(1)}), t)?.details).toBe(
       'for 1 year',
     )

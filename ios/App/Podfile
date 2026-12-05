@@ -35,4 +35,19 @@ end
 
 post_install do |installer|
   assertDeploymentTarget(installer)
+
+  # Raise every pod to the app's own floor (the `platform` line above). Capacitor's helper stops at
+  # 14.0 and most pods declare 14.0 themselves, which Xcode 27 refuses outright: "The iOS deployment
+  # target is set to 14.0, but the range of supported deployment target versions is 15.0 to 27.2.x".
+  # The pods are linked into an app that needs 16.4 anyway, so a lower floor on them buys nothing.
+  app_floor = Gem::Version.new('16.4')
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+      next if current.nil?
+      if Gem::Version.new(current) < app_floor
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = app_floor.to_s
+      end
+    end
+  end
 end

@@ -54,10 +54,9 @@ export default function CompatibilityScorePage({docs}: Props) {
         )}
         url="/compatibility-score"
       />
-      <DocPage
-        doc={doc}
-        meta={t('compatibility_score.updated', 'Last updated: October 31, 2026')}
-      />
+      {/* No "last updated" line: it was a date typed by hand in a translation string, and it had
+          stayed at October 31 through later rewrites of the text. */}
+      <DocPage doc={doc} />
     </PageBase>
   )
 }

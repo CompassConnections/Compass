@@ -85,6 +85,10 @@ export function MarkdownBody({
           // the children so the `li` renderer stays shared with ordered lists, which keep their real
           // numbers.
           //
+          // The dot is `fg-subtle`, the colour of an ordered list's numbers below. It was the accent
+          // at 70%: on a page of lists that made forty gold dots beside gold links, where the accent
+          // is meant to be rare (docs/ui-guidelines.md §1, §7).
+          //
           // `list-none pl-0 mt-0` undoes globals.css's blanket `ul { list-style: disc; padding-left:
           // 1.25rem; margin-top: 0.5rem }` — without it every bullet is drawn twice, once by the
           // browser and once by us, at two different indents.
@@ -92,7 +96,7 @@ export function MarkdownBody({
             <ul
               className={cn(
                 'mb-4 mt-0 list-none space-y-2.5 pl-0 last:mb-0',
-                "[&>li]:relative [&>li]:pl-5 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.6em] [&>li]:before:size-1.5 [&>li]:before:rounded-full [&>li]:before:bg-accent/70 [&>li]:before:content-['']",
+                "[&>li]:relative [&>li]:pl-5 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.6em] [&>li]:before:size-1.5 [&>li]:before:rounded-full [&>li]:before:bg-fg-subtle [&>li]:before:content-['']",
               )}
               {...props}
             >

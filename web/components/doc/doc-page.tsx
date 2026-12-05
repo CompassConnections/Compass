@@ -60,7 +60,11 @@ export function DocPage({
   }, [doc])
 
   return (
-    <div className={cn(docFrame, 'max-w-6xl')}>
+    // As wide as what it holds, so the block sits on the footer's axis (docs/ui-guidelines.md §3):
+    // the reading column and the frame's own gutters (`max-w-160`, as on `GuidePage`), plus the rail
+    // and its gap from `lg`, where the rail shows. It was `max-w-6xl`, which nothing filled: on a
+    // wide screen the block ended 230px short of the frame and sat 100px left of the footer's centre.
+    <div className={cn(docFrame, 'max-w-160 lg:max-w-[calc(210px+3.5rem+36rem+4rem)]')}>
       {/* ── Header ── */}
       <DocHeader doc={doc} meta={meta} />
 

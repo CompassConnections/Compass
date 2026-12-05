@@ -13,7 +13,11 @@ export function DocHeader({doc, meta}: {doc: MarkdownDoc; meta?: string}) {
     <header className="mb-12 max-w-xl">
       <h1 className={cn(pageTitle, 'mb-5')}>{doc.title}</h1>
       {meta && <p className="mb-5 text-small text-fg-muted">{meta}</p>}
-      {doc.lede && <MarkdownBody className="text-lead/8! text-fg-muted">{doc.lede}</MarkdownBody>}
+      {/* `text-fg`: the lede is the page's opening statement, and its size already sets it apart from
+          the body. It was `fg-muted`, which made the sentence that says what the page is about dimmer
+          than the paragraphs under it, with its bold words alone at full strength, and left it at
+          5.8:1 on the light page where body text needs 7:1 (docs/ui-guidelines.md §1). */}
+      {doc.lede && <MarkdownBody className="text-lead/8! text-fg">{doc.lede}</MarkdownBody>}
     </header>
   )
 }

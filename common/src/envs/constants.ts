@@ -1,3 +1,4 @@
+import {APP_ROUTES, topLevelPageNames} from 'common/app-routes'
 import {isProd} from 'common/envs/is-prod'
 import {
   HOSTING_ENV,
@@ -110,48 +111,40 @@ export const endTitle = IS_PROD ? 'Compass' : 'Compass dev'
 
 // Routes, which therefore cannot be usernames. The profile page treats everything in here as "not a
 // username" and 404s it, so this is not the place for a name that must keep resolving to a profile.
-export const RESERVED_PATHS = new Set([
+//
+// The pages themselves are not typed here: every page's first segment (`about`, `forum`,
+// `settings`) comes from `APP_ROUTES`, which a test holds to `web/pages`, so a new page is reserved
+// the day it is added. `RESERVED_NAMES` is the rest: names no page has that still must not be a
+// username, such as the external redirects (`discord`), Next's own paths (`api`, `_next`), names a
+// page may take one day (`login`, `dashboard`) and pages that were removed.
+const RESERVED_NAMES = [
   '',
-  '404',
   '_app',
   '_document',
   '_next',
-  'about',
   'ad',
   'add-funds',
-  'admin',
   'ads',
   'analytics',
   'api',
-  'blog',
   'browse',
   'career',
-  'careers',
   'charts',
   'chat',
   'chats',
   'common',
-  'compatibility',
   'confirm-email',
-  'contact',
   'contacts',
-  'contribute',
   'create',
   'dashboard',
   'discord',
   'embed',
-  'events',
   'facebook',
-  'faq',
-  'financials',
   'find',
   'github',
   'google',
   'group',
   'groups',
-  'help',
-  'home',
-  'impact',
   'index',
   'instagram',
   'json',
@@ -167,49 +160,35 @@ export const RESERVED_PATHS = new Set([
   'market',
   'markets',
   'md',
-  'members',
   'message',
-  'messages',
   'monitoring',
-  'notifications',
   'og-test',
   'opencollective',
-  'organization',
   'patreon',
   'payments',
   'paypal',
-  'privacy',
-  'profile',
   'public',
   'questions',
   'referral',
-  'referrals',
-  'register',
   'send',
   'server-sitemap',
   'sign-in',
   'sign-in-waiting',
-  'signin',
-  'signup',
   'sitemap',
   'slack',
   'social',
-  'spaces',
-  'stats',
   'styles',
-  'support',
   'team',
-  'terms',
-  'tips-bio',
   'twitch',
   'x',
   'user',
   'users',
-  'vegan',
   'vegans',
   'web',
   'welcome',
-])
+]
+
+export const RESERVED_PATHS = new Set([...RESERVED_NAMES, ...topLevelPageNames(APP_ROUTES)])
 
 export function getStorageBucketId() {
   return ENV_CONFIG.firebaseConfig.storageBucket

@@ -58,7 +58,10 @@ web/
 
 ## Adding things
 
-- **Page**: create `pages/<route>.tsx`, wrap content in `<Page>` from `components/page-base`.
+- **Page**: create `pages/<route>.tsx`, wrap content in `<Page>` from `components/page-base`. List it in
+  `APP_ROUTES` (`common/src/app-routes.ts`) with the version in the root `package.json`, so older installed
+  apps know to update for it; `tests/unit/app-routes.test.ts` fails until it is there. The same list keeps
+  the page's name from being taken as a username.
 - **Component**: place under the feature folder (`components/profile/`) or `components/widgets/` if generic.
 - **Hook**: `hooks/use-<thing>.ts`. Reuse existing hooks before adding new ones.
 - **Translation key**: add to `common/messages/{de,fr}.json` — see

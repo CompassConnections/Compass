@@ -8,9 +8,9 @@ import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 /**
- * The not-found page's content in an app older than the latest release (docs/app-updates.md): the
- * page asked for most likely exists in a newer version, so the way forward is the store, not the
- * address bar. Same frame as `Custom404Content`, with the store as the filled button and home as
+ * The not-found page's content in an app older than the latest release, for an address that a
+ * newer version has a page for (`useNeedsUpdateToSee`, docs/app-updates.md): the way forward is the
+ * store, not the address bar. Same frame as `Custom404Content`, with the store as the filled button and home as
  * the way back.
  */
 export function UpdateToSeeThis() {

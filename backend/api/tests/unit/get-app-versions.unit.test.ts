@@ -1,5 +1,6 @@
 import {getAppVersions} from 'api/get-app-versions'
 import {AuthedUser} from 'api/helpers/endpoint'
+import {APP_ROUTES, readAppRoutes} from 'common/app-routes'
 import {
   APP_VERSIONS,
   appUpdateStatus,
@@ -15,7 +16,12 @@ describe('getAppVersions', () => {
 
   it('serves the thresholds from common/src/app-version.ts', async () => {
     const result = await getAppVersions({} as any, {} as AuthedUser, {} as any)
-    expect(result).toEqual(APP_VERSIONS)
+    expect(result).toEqual({...APP_VERSIONS, routes: APP_ROUTES})
+  })
+
+  it('serves the pages and their versions, in a form the app reads', async () => {
+    const result = await getAppVersions({} as any, {} as AuthedUser, {} as any)
+    expect(readAppRoutes(result)).toEqual(APP_ROUTES)
   })
 
   it('serves a response the app reads for both platforms', async () => {

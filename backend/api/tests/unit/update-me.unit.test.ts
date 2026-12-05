@@ -64,6 +64,22 @@ describe('updateMe', () => {
       })
     })
   })
+  describe('when the username was reserved after the member chose it', () => {
+    it('should let them keep it, since the profile form sends it with every save', async () => {
+      const mockProps = {name: 'Ada', username: 'forum'}
+      const mockAuth = {uid: '321'} as AuthedUser
+      const mockReq = {} as any
+      const mockUser = {id: '321', name: 'Ada', username: 'forum'}
+
+      ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(mockUser)
+      ;(sharedUtils.getUserByUsername as jest.Mock).mockReturnValue(mockUser)
+
+      await updateMe(mockProps, mockAuth, mockReq)
+
+      expect(supabaseUsers.updateUser).toHaveBeenCalledWith(mockAuth.uid, mockProps)
+    })
+  })
+
   describe('when an error occurs', () => {
     it('should throw if no account was found', async () => {
       const mockProps = {} as any
@@ -103,6 +119,19 @@ describe('updateMe', () => {
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(true)
 
       expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow('This username is reserved')
+    })
+
+    it('should throw if the username is a page, for a member taking it', async () => {
+      const mockProps = {username: 'forum'} as any
+      const mockAuth = {uid: '321'} as AuthedUser
+      const mockReq = {} as any
+
+      ;(sharedUtils.getUser as jest.Mock).mockResolvedValue({id: '321', username: 'ada'})
+
+      await expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'This username is reserved',
+      )
+      expect(supabaseUsers.updateUser).not.toHaveBeenCalled()
     })
 
     // The admin badge is keyed off the user id, so the way to fake one is to make the name look

@@ -11,8 +11,8 @@ import {UpdateNudge} from './update-nudge'
  * - below the minimum, the app is replaced by `RequiredUpdateScreen`, whatever page it was on and
  *   whether or not anyone is signed in;
  * - below the recommended version, `UpdateNudge` sits over the page until dismissed;
- * - otherwise it renders nothing of its own, and the not-found page reads `behindLatest` from the
- *   context to tell a member with an old app to update.
+ * - otherwise it renders nothing of its own, and the not-found page reads the context
+ *   (`useNeedsUpdateToSee`) to tell a member with an old app to update for a page added since.
  *
  * Nothing shows until the API has answered, so an app that passes never sees either one, and a
  * browser never runs the check at all.

@@ -10,8 +10,8 @@ page their app did not have, and the in-app notice showed up as an empty row. Th
 two things built so that it cannot happen again with future releases:
 
 1. **A forward-compatible client.** A notification of a kind the app does not know still shows, from
-   words the server sends; an address the app has no page for says so, and asks for an update when the
-   app is behind.
+   words the server sends; an address the app has no page for says so, and asks for an update when a
+   newer version has that page.
 2. **A minimum-version check.** The API declares, per platform, a minimum version (below it the app
    blocks until updated), a recommended one (below it the app suggests updating) and the latest one in
    the store.
@@ -23,11 +23,11 @@ Neither can reach builds released before it (see [What it cannot do](#what-it-ca
 They live in `APP_VERSIONS` in [`common/src/app-version.ts`](../common/src/app-version.ts), one entry per
 platform:
 
-| Field         | Below it, the app...                                                            |
-| ------------- | ------------------------------------------------------------------------------- |
-| `minimum`     | is replaced by a blocking "Update Compass to continue" screen                   |
-| `recommended` | shows a small "A newer version of Compass is available" card, dismissible       |
-| `latest`      | reads a page it cannot find as "Update Compass to see this", not as "not found" |
+| Field         | Below it, the app...                                                      |
+| ------------- | ------------------------------------------------------------------------- |
+| `minimum`     | is replaced by a blocking "Update Compass to continue" screen             |
+| `recommended` | shows a small "A newer version of Compass is available" card, dismissible |
+| `latest`      | reads a page added since its own version as "Update Compass to see this"  |
 
 Versions are the shared product version (root `package.json` `version`, Android `versionName`, iOS
 `MARKETING_VERSION`; see [releases.md](releases.md)), not the store build counters. They are compared
@@ -44,13 +44,18 @@ released version is blocked or nudged.
 ```json
 {
   "android": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.0.0"},
-  "ios": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.0.0"}
+  "ios": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.0.0"},
+  "routes": {"/": "1.1.0", "/[username]": "1.1.0", "/forum/[id]": "2.1.0"}
 }
 ```
 
+`routes` is every page of the web build with the app version it first shipped in (`APP_ROUTES`,
+[below](#the-page-list)); the example shows three of them.
+
 Clients read it leniently (`readAppVersionPolicy`): an unknown field is ignored, and a field that is
 missing or not a version is dropped without blocking. Adding a field is therefore not a breaking change;
-removing or renaming one only switches that threshold off in apps that read it.
+removing or renaming one only switches that threshold off in apps that read it. `routes` is read the
+same way (`readAppRoutes`): without it an app tells nobody to update for a page, and says "not found".
 
 ### Raising them
 
@@ -62,7 +67,8 @@ within a minute of the deploy (the response cache).
 - **`latest`**: raise a platform's entry once its store actually offers the version, that is after
   [promoting to production](releases.md#promoting-to-production-by-hand) and, on iOS, after review. It
   only changes wording, so being late is harmless; being early tells members to install a version they
-  cannot get.
+  cannot get. It is also what releases that version's pages to older apps: until it is raised, a link
+  to a page new in that version reads as "not found" there.
 - **`recommended`**: raise it to the version members should move to, once that version is in the store.
 - **`minimum`**: raise it only when older builds would really break, such as an API change that cannot
   be made backward compatible ([releases.md](releases.md#avoid-the-break-first)). Never above `latest`
@@ -176,8 +182,55 @@ What the app does now:
   cannot tell (no page list), it changes nothing. A known address the shell answered with the home page
   (a reload on Android) is left as it was.
 - `Custom404Content` (`web/pages/404.tsx`) shows `UpdateToSeeThis` ("Update Compass to see this", with the
-  store button and a way home) when the app is behind `latest`. An up-to-date app, and the web, keep the
-  not-found wording, so a typo or a deleted profile still reads as not found.
+  store button and a way home) when updating would show the address, and the not-found wording
+  otherwise (`useNeedsUpdateToSee`). The next section says how it knows.
+
+### The page list
+
+An installed app cannot know what was added after it was built, so "this build has no page for the
+address" does not say whether a newer version has one or the address is dead. The API tells it:
+`APP_ROUTES` in [`common/src/app-routes.ts`](../common/src/app-routes.ts) lists every page of the web
+build with the app version it first shipped in, and `app-versions` serves it as `routes`.
+
+The not-found page then asks one question (`isRouteFromNewerRelease`, `web/lib/util/known-routes.ts`):
+of the pages that exist in the store's `latest` version, which one does Next show for this address
+(`resolvePage`: a literal segment wins over `[x]`, which wins over a catch-all), and was it added after
+the installed version? In an app at 2.0.0 with `latest` at 2.1.0:
+
+| Address              | Page in 2.1.0             | Added in | The app says               |
+| -------------------- | ------------------------- | -------- | -------------------------- |
+| `/forum/12`          | `/forum/[id]`             | 2.1.0    | Update Compass to see this |
+| `/forum/12/edit`     | none                      |          | Page not found             |
+| `/someone-deleted`   | `/[username]`             | 1.1.0    | Page not found             |
+| `/blog/no-such-post` | `/blog/[slug]`            | 1.44.0   | Page not found             |
+| a page new in 2.2.0  | none (not in a store yet) |          | Page not found             |
+
+The third and fourth rows are pages the app already has, which found nothing: updating would show the
+same thing. In an app from before Spaces, `/vegan` is the first row, since the newest release shows the
+page `/vegan` for it where the old app shows `/[username]`. The last row becomes the first once
+`latest` reaches 2.2.0, per platform.
+
+It says "Page not found" whenever it cannot tell: no `routes` in the response, an unreadable version,
+an app that is not behind `latest`, the API not answered yet. A browser never asks.
+
+**Keeping it right.** The list is typed by hand, and `web/tests/unit/app-routes.test.ts` fails when it
+and `web/pages` disagree, naming the lines to add or remove. A new page takes the version in the root
+`package.json`, which on `main` is the next, unreleased one ([releases.md](releases.md#the-cycle)). The
+exception is a page added between a release and the `yarn bump` that opens the next version (steps 2 to
+4 of the cycle): it ships in the version after, so type that. A version typed too low says "not found"
+to apps that should update; one typed too high does the same until `latest` catches up. Neither tells
+anyone to update for nothing.
+
+**It also reserves usernames.** `RESERVED_PATHS` (`common/src/envs/constants.ts`) is the first segment
+of every page in the list (`forum`, `settings`), plus a hand-kept `RESERVED_NAMES` for what no page has
+(redirects, Next's own paths, names held back). A page added to the list is refused as a username from
+then on. A member who already has that username keeps it and can still save their profile (`update-me`
+only refuses a reserved name being taken), though the page has their address. When a page is removed,
+move its name to `RESERVED_NAMES` unless members may take it.
+
+The versions up to 2.0.0 were read off the release tags (the first tag whose tree has the page; none
+exists between 1.15.0 and 1.44.0, so pages from that stretch say 1.44.0). They only matter as "before
+2.1.0", the first build that reads the list.
 
 ## What it cannot do
 
@@ -229,10 +282,14 @@ cannot change the version the check sees.
    continue", signed in or out, on any address. Remove the variable, restart, wait a minute, then switch
    to another tab and back (the Capacitor web shim fires `resume` on `visibilitychange`): the app comes
    back.
-4. **Update to see this**: restart with `APP_LATEST_VERSION_ANDROID=2.1.0`, then open
-   `/impact/no-such-page` and `/no-such-member`. Both show "Update Compass to see this". Without the
-   variable they show "Page not found". In a browser the dev server itself answers the unknown address
-   with the 404 page, so this checks the wording, not `useUnknownNativeRoute`.
+4. **Update to see this**: a dev server has every page, so the only addresses that reach the not-found
+   page are ones no version serves, and names the profile page does not find. Use the second kind with
+   a simulated version from before the profile page (`/[username]` is listed as 1.1.0): open
+   `/no-such-member?simulateApp=android@1.0.0`, which shows "Update Compass to see this". With
+   `?simulateApp=android@2.0.0` the same address shows "Page not found", and `/impact/no-such-page`
+   shows it at any version. In a browser the dev server itself answers the unknown address with the
+   404 page, so this checks the wording, not `useUnknownNativeRoute`. The decision for a real new page
+   (`/forum/12` in a 2.0.0 app) is covered by `web/tests/unit/known-routes.test.ts`.
 
 The browser cannot show the back button, the store app, or the shell answering an unknown address with
 the home page.

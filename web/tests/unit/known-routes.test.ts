@@ -1,4 +1,11 @@
-import {isKnownRoute, isUnknownRoute, matchesPage, pathOfAddress} from 'web/lib/util/known-routes'
+import {
+  isKnownRoute,
+  isRouteFromNewerRelease,
+  isUnknownRoute,
+  matchesPage,
+  pathOfAddress,
+  resolvePage,
+} from 'web/lib/util/known-routes'
 
 // A slice of `__BUILD_MANIFEST.sortedPages` from a static export, plus the catch-alls Next allows.
 const PAGES = [
@@ -94,5 +101,81 @@ describe('isKnownRoute', () => {
 
   it('is undefined without the page list', () => {
     expect(isKnownRoute('/impact/members', undefined)).toBeUndefined()
+  })
+})
+
+describe('resolvePage', () => {
+  it('prefers a literal page over a dynamic one, as Next does', () => {
+    expect(resolvePage('/about', PAGES)).toBe('/about')
+    expect(resolvePage('/ada', PAGES)).toBe('/[username]')
+    expect(resolvePage('/blog', PAGES)).toBe('/blog')
+    expect(resolvePage('/blog/a-post', PAGES)).toBe('/blog/[slug]')
+    // Whatever the order of the list.
+    expect(resolvePage('/about', [...PAGES].reverse())).toBe('/about')
+  })
+
+  it('prefers a dynamic page over a catch-all', () => {
+    const pages = ['/[[...all]]', '/[...rest]', '/[username]', '/docs/[...slug]', '/docs/[id]']
+    expect(resolvePage('/ada', pages)).toBe('/[username]')
+    expect(resolvePage('/docs/a', pages)).toBe('/docs/[id]')
+    expect(resolvePage('/docs/a/b', pages)).toBe('/docs/[...slug]')
+    expect(resolvePage('/x/y', pages)).toBe('/[...rest]')
+    expect(resolvePage('/', pages)).toBe('/[[...all]]')
+  })
+
+  it('is undefined when no page serves the address, and skips Next internals', () => {
+    expect(resolvePage('/impact/members', PAGES)).toBeUndefined()
+    expect(resolvePage('/_app', ['/_app'])).toBeUndefined()
+  })
+})
+
+describe('isRouteFromNewerRelease', () => {
+  // The pages the API lists, each with the version it first shipped in.
+  const ROUTES = {
+    '/': '1.1.0',
+    '/[username]': '1.1.0',
+    '/blog/[slug]': '1.44.0',
+    '/vegan': '2.0.0',
+    '/forum': '2.1.0',
+    '/forum/[id]': '2.1.0',
+    '/circles/[id]': '2.2.0',
+  }
+
+  it('is true for a page added after the installed version', () => {
+    expect(isRouteFromNewerRelease('/forum', ROUTES, '2.0.0', '2.1.0')).toBe(true)
+    expect(isRouteFromNewerRelease('/forum/12?reply=3#top', ROUTES, '2.0.0', '2.1.0')).toBe(true)
+    // One segment: this app shows `/[username]` for it, the newer one has the page itself.
+    expect(isRouteFromNewerRelease('/vegan', ROUTES, '1.48.0', '2.1.0')).toBe(true)
+  })
+
+  it('is false for an address no version serves', () => {
+    expect(isRouteFromNewerRelease('/forum/12/edit', ROUTES, '2.0.0', '2.1.0')).toBe(false)
+    expect(isRouteFromNewerRelease('/impact/no-such-page', ROUTES, '2.0.0', '2.1.0')).toBe(false)
+  })
+
+  it('is false when the newest release shows a page this app already has', () => {
+    // A deleted member, a missing post: updating would show the same not-found page.
+    expect(isRouteFromNewerRelease('/someone-deleted', ROUTES, '2.0.0', '2.1.0')).toBe(false)
+    expect(isRouteFromNewerRelease('/blog/no-such-post', ROUTES, '2.0.0', '2.1.0')).toBe(false)
+  })
+
+  it('is false for a page the store does not offer yet', () => {
+    // On `main` for 2.2.0, while the store is at 2.1.0: there is nothing to install.
+    expect(isRouteFromNewerRelease('/circles/4', ROUTES, '2.0.0', '2.1.0')).toBe(false)
+    expect(isRouteFromNewerRelease('/circles/4', ROUTES, '2.0.0', '2.2.0')).toBe(true)
+    // Until then the address is whatever the released pages make of it.
+    expect(isRouteFromNewerRelease('/forum', ROUTES, '1.48.0', '2.0.0')).toBe(false)
+  })
+
+  it('is false in an app that has the page', () => {
+    expect(isRouteFromNewerRelease('/forum', ROUTES, '2.1.0', '2.1.0')).toBe(false)
+    expect(isRouteFromNewerRelease('/forum', ROUTES, '2.2.0', '2.1.0')).toBe(false)
+  })
+
+  it('is false when it cannot tell', () => {
+    expect(isRouteFromNewerRelease('/forum', undefined, '2.0.0', '2.1.0')).toBe(false)
+    expect(isRouteFromNewerRelease('/forum', {}, '2.0.0', '2.1.0')).toBe(false)
+    expect(isRouteFromNewerRelease('/forum', ROUTES, undefined, '2.1.0')).toBe(false)
+    expect(isRouteFromNewerRelease('/forum', ROUTES, '2.0.0', undefined)).toBe(false)
   })
 })

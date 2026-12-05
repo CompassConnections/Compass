@@ -1,5 +1,6 @@
 import {App} from '@capacitor/app'
 import {Capacitor} from '@capacitor/core'
+import {type AppRoutes, readAppRoutes} from 'common/app-routes'
 import {
   type AppPlatform,
   type AppUpdateStatus,
@@ -32,6 +33,14 @@ export type AppUpdateState = AppUpdateStatus & {
   currentVersion?: string
   /** What the API asks for, kept so the nudge can remember which recommendation it was dismissed for. */
   recommended?: string
+  /** The newest version this platform's store offers. */
+  latest?: string
+  /**
+   * Every page of the web build with the version it first shipped in, as the API lists them. With
+   * `latest`, it tells the not-found page whether updating would show the address
+   * (web/hooks/use-needs-update-to-see.ts).
+   */
+  routes?: AppRoutes
 }
 
 export const AppUpdateContext = createContext<AppUpdateState>(NO_APP_UPDATE)
@@ -118,7 +127,14 @@ export function useAppUpdateCheck(): AppUpdateState {
         const status = appUpdateStatus(version, policy)
         debug('app update:', {platform, version, policy, status})
         if (!cancelled) {
-          setState({...status, platform, currentVersion: version, recommended: policy.recommended})
+          setState({
+            ...status,
+            platform,
+            currentVersion: version,
+            recommended: policy.recommended,
+            latest: policy.latest,
+            routes: readAppRoutes(response),
+          })
         }
       } catch (e) {
         debug('app update: check failed', e)

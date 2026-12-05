@@ -13,6 +13,9 @@
  * `/blog/[slug]`, `/[username]`, and the catch-alls `[...x]` and `[[...x]]`.
  */
 
+import {type AppRoutes} from 'common/app-routes'
+import {compareVersions} from 'common/app-version'
+
 const segmentsOf = (path: string) => path.split('/').filter(Boolean)
 
 /** The path of an address: no query, no hash, no trailing slash or `.html`, decoded. */
@@ -46,7 +49,7 @@ export const matchesPage = (path: string, page: string) => {
 }
 
 /** Pages a member can be sent to: not Next's own `_app`/`_error`, nor API routes. */
-const isRoutable = (page: string) => !page.startsWith('/_') && !/^\/api(\/|$)/.test(page)
+export const isRoutable = (page: string) => !page.startsWith('/_') && !/^\/api(\/|$)/.test(page)
 
 /** Whether a page of this build serves `path`; undefined when it cannot tell (no page list). */
 export const isKnownRoute = (path: string, pages: unknown): boolean | undefined => {
@@ -63,3 +66,64 @@ export const isKnownRoute = (path: string, pages: unknown): boolean | undefined 
  */
 export const isUnknownRoute = (path: string, renderedPage: string, pages: unknown): boolean =>
   !matchesPage(path, renderedPage) && isKnownRoute(path, pages) === false
+
+// How loosely a segment of a page name matches: a literal, `[x]`, `[...x]`, `[[...x]]`.
+const segmentRank = (segment: string | undefined) => {
+  if (!segment?.startsWith('[')) return 0
+  if (segment.startsWith('[[...')) return 3
+  return segment.startsWith('[...') ? 2 : 1
+}
+
+/**
+ * The page among `pages` that Next shows for `path`, or undefined when none serves it. Where several
+ * match, the first segment that differs decides, as in Next: a literal wins over `[x]`, which wins
+ * over a catch-all. `/vegan` is the page `/vegan` where there is one, and `/[username]` otherwise.
+ */
+export const resolvePage = (path: string, pages: string[]): string | undefined => {
+  let best: string | undefined
+  for (const page of pages) {
+    if (!isRoutable(page) || !matchesPage(path, page)) continue
+    if (best === undefined || isMoreSpecific(page, best)) best = page
+  }
+  return best
+}
+
+const isMoreSpecific = (page: string, other: string) => {
+  const a = segmentsOf(page)
+  const b = segmentsOf(other)
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const difference = segmentRank(a[i]) - segmentRank(b[i])
+    if (difference !== 0) return difference < 0
+  }
+  return false
+}
+
+/**
+ * Whether an app at `currentVersion` has to update to see `path`: the store's `latest` version
+ * shows a page for it, and that page was added after `currentVersion`. `routes` are the pages the
+ * API lists, each with the version it first shipped in (common/src/app-routes.ts).
+ *
+ * This is what tells a page from a newer release apart from a dead address. `/forum/12` in an app
+ * from before the forum is true. A mistyped address no version serves is false, and so is
+ * `/someone` for a deleted member: the newest release shows `/[username]` for it, which this app
+ * already has, so updating would change nothing. A page on `main` that no store offers yet is false
+ * as well, since there is nothing to install.
+ *
+ * False whenever it cannot tell (no list, a version it cannot read): the not-found wording is the
+ * safe one.
+ */
+export const isRouteFromNewerRelease = (
+  path: string,
+  routes: AppRoutes | undefined,
+  currentVersion: unknown,
+  latest: unknown,
+): boolean => {
+  if (!routes) return false
+  // Not above `latest`: 0 or -1, and never undefined.
+  const released = Object.keys(routes).filter((page) => {
+    const order = compareVersions(routes[page], latest)
+    return order === 0 || order === -1
+  })
+  const page = resolvePage(path, released)
+  return page !== undefined && compareVersions(currentVersion, routes[page]) === -1
+}

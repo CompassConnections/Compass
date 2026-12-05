@@ -7,7 +7,8 @@ import {isUnknownRoute} from 'web/lib/util/known-routes'
  * True when the native app is showing a page under an address none of its pages serves, which
  * happens when a push, a deep link or a link in a message points at a page added after this build
  * (web/lib/util/known-routes.ts). `pages/_app.tsx` then shows the not-found page instead, and that
- * page asks the member to update when the app is behind the latest release (docs/app-updates.md).
+ * page asks the member to update when a newer release has the page (`useNeedsUpdateToSee`,
+ * docs/app-updates.md).
  *
  * Never in a browser: there the server answers an unknown address with the real 404 page.
  */

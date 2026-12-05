@@ -35,7 +35,10 @@ export const updateMe: APIHandler<'me/update'> = async (props, auth) => {
       throw APIErrors.badRequest(`Username must be at least ${MIN_USERNAME_LENGTH} characters`, {
         field: 'username',
       })
-    const reservedName = RESERVED_PATHS.has(cleanedUsername)
+    // Only for a username being taken, not one being kept: the profile form sends the current
+    // username with every save, and the reserved names grow with each new page. A member whose
+    // username was reserved after they chose it must still be able to save their profile.
+    const reservedName = RESERVED_PATHS.has(cleanedUsername) && cleanedUsername !== user.username
     if (reservedName) throw APIErrors.forbidden('This username is reserved')
     const otherUserExists = await getUserByUsername(cleanedUsername)
     if (otherUserExists && otherUserExists.id !== auth.uid)

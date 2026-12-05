@@ -22,7 +22,8 @@ export type AppVersionPolicy = {
   recommended: string
   /**
    * The newest version members can install from the store. An app below it tells a member who
-   * opens a page it does not have to update, rather than calling the page missing.
+   * opens a page it does not have to update, rather than calling the page missing, when a version
+   * up to this one has that page (`APP_ROUTES` in `common/src/app-routes.ts`).
    */
   latest: string
 }
@@ -116,7 +117,10 @@ export type AppUpdateGate = 'required' | 'recommended' | 'none'
 
 export type AppUpdateStatus = {
   gate: AppUpdateGate
-  /** Below the latest released version: a page this app lacks may exist in a newer one. */
+  /**
+   * Below the latest released version: a page this app lacks may exist in a newer one. Whether it
+   * does is read off the pages the API lists (`isRouteFromNewerRelease`, web/lib/util/known-routes.ts).
+   */
   behindLatest: boolean
 }
 

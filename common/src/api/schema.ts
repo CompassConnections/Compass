@@ -8,7 +8,7 @@ import {
   profileSchema,
   zBoolean,
 } from 'common/api/zod-types'
-import {AppVersions} from 'common/app-version'
+import {AppVersionsResponse} from 'common/app-routes'
 import {
   AdminBlogPost,
   BLOG_POST_STATUSES,
@@ -318,7 +318,12 @@ export const API = (_apiTypeCheck = {
    * Clients must read it leniently: a field this client does not know is ignored, and a missing or
    * malformed one must never block an app.
    *
-   * @returns The thresholds for `android` and `ios`, each as `{minimum, recommended, latest}`
+   * `routes` lists every page of the web build with the app version it first shipped in
+   * (`common/src/app-routes.ts`). An app sent to an address it has no page for reads it to tell a
+   * page from a newer release ("update to see this") apart from a dead address ("not found").
+   *
+   * @returns The thresholds for `android` and `ios`, each as `{minimum, recommended, latest}`, and
+   *   `routes`, a map from page name (`/blog/[slug]`) to version
    */
   'app-versions': {
     method: 'GET',
@@ -327,7 +332,7 @@ export const API = (_apiTypeCheck = {
     props: z.object({}),
     // Short: a raised minimum should reach a resumed app within a minute.
     cache: 'public, max-age=60',
-    returns: {} as AppVersions,
+    returns: {} as AppVersionsResponse,
     summary: 'Get the minimum, recommended and latest versions of the Android and iOS apps',
     tag: 'General',
   },

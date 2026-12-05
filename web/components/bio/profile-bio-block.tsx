@@ -8,7 +8,7 @@ import {Tooltip} from 'web/components/widgets/tooltip'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
-import {BIO_PARAGRAPH_SPACING, BIO_TEXT_SIZE, EditableBio} from './editable-bio'
+import {BIO_PARAGRAPH_SPACING, BIO_TEXT_COLOR, BIO_TEXT_SIZE, EditableBio} from './editable-bio'
 
 export function BioBlock(props: {
   isCurrentUser: boolean
@@ -22,13 +22,24 @@ export function BioBlock(props: {
 
   return (
     <Col
-      className={cn('grow whitespace-pre-line rounded-field leading-relaxed', !edit && 'px-0 py-2')}
+      // No padding of its own in the read view (it was `py-2` until 2026-12-05): with the first
+      // paragraph's top margin it put the bio some 20px further from its heading than the text of
+      // the sections under it (`ProfileSpaceSections`), and as much further from the next heading.
+      className={cn('grow whitespace-pre-line rounded-field leading-relaxed', !edit && 'px-0')}
     >
       <Row className="w-full">
         {!edit && profile.bio && (
           <Col className="flex w-full grow" data-testid="profile-bio">
             <Content
-              className={cn('w-full', BIO_PARAGRAPH_SPACING, BIO_TEXT_SIZE)}
+              className={cn(
+                'w-full',
+                BIO_PARAGRAPH_SPACING,
+                BIO_TEXT_SIZE,
+                BIO_TEXT_COLOR,
+                // The paragraph spacing is for between paragraphs: the first one starts where the
+                // section's text starts, and the last one ends where it ends.
+                '[&>*:first-child]:mt-0! [&>*:last-child]:mb-0!',
+              )}
               content={profile.bio as JSONContent}
               footnotes
             />

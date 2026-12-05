@@ -1,5 +1,6 @@
 import {getTranslationMethod} from 'common/translate'
 import {getDetailRows, getPersonalityRows} from 'web/lib/profile/profile-details'
+import {toHtml} from 'web/lib/profile-export/html'
 import {toExportJson} from 'web/lib/profile-export/json'
 import {buildProfileExport, ExportOptions} from 'web/lib/profile-export/model'
 import {EXPORT_REASONS, REASON_PLANS} from 'web/lib/profile-export/reasons'
@@ -243,6 +244,74 @@ describe('writers', () => {
     expect(json.exported_at).toBe(NOW.toISOString())
     expect(json.sections[0].fields[1]).toMatchObject({key: 'work', label: 'Work'})
     expect(json.jsonLd).toMatchObject({'@type': 'Person', name: 'Jane Doe'})
+  })
+})
+
+describe('space sections', () => {
+  const veganProfile = () =>
+    makeProfile({
+      vegan_since: new Date().getFullYear() - 6,
+      vegan_reasons: ['animals', 'health'],
+      diet_details: 'No animal *is* food.\nNot one.',
+      vegan_activism: 'community',
+      vegan_scope: ['food', 'clothing'],
+      impact_details: 'I give what I can.',
+      impact_since: new Date().getFullYear() - 4,
+      impact_giving: '5_to_10',
+      spaces: [{space: 'impact', paths: ['time'], verified: false}],
+    })
+
+  it('exports both sections with the page’s headings, after the bio', () => {
+    const data = build(veganProfile())
+    expect(data.spaceSections.map((s) => s.heading)).toEqual([
+      "Why I've been vegan for 6 years",
+      'Why I take doing good seriously, and how',
+    ])
+    // The Diet row keeps the diet and how long; the rest is in the section.
+    const diet = data.sections[0].rows.find((r) => r.key === 'diet')
+    expect(diet).toMatchObject({text: 'Vegan', details: 'for 6 years'})
+
+    const text = toPlainText(data)
+    expect(text).toContain(
+      "WHY I'VE BEEN VEGAN FOR 6 YEARS\n\nFor the animals and my health\n\nNo animal *is* food.\nNot one.\n\nApplies to: Food · Clothing\nActivism: Involved in the community",
+    )
+    expect(text).toContain(
+      'WHY I TAKE DOING GOOD SERIOUSLY, AND HOW\n\nI give what I can.\n\nThrough: Volunteering\nHow long: for 4 years\nGiving: 5 to 10% of my income',
+    )
+    expect(text.indexOf('ABOUT ME')).toBeLessThan(text.indexOf('WHY I'))
+    expect(text.indexOf('WHY I TAKE')).toBeLessThan(text.indexOf('DETAILS'))
+    // The Impact facts are in the section, not a row of Details.
+    expect(data.sections[0].rows.map((r) => r.key)).not.toContain('impact')
+
+    const md = toMarkdown(data)
+    expect(md).toContain("## Why I've been vegan for 6 years")
+    expect(md).toContain('No animal \\*is\\* food.  \nNot one.')
+    expect(md).toContain('- **Applies to:** Food · Clothing')
+
+    const html = toHtml(data, {embedPhoto: false})
+    expect(html).toContain('<h2>Why I take doing good seriously, and how</h2>')
+    expect(html).toContain('<p>No animal *is* food.<br>Not one.</p>')
+
+    const json = toExportJson(data)
+    expect(json.space_sections[0]).toEqual({
+      key: 'vegan',
+      label: "Why I've been vegan for 6 years",
+      reasons: 'For the animals and my health',
+      words: 'No animal *is* food.\nNot one.',
+      facts: [
+        {key: 'scope', label: 'Applies to', items: ['Food', 'Clothing']},
+        {key: 'activism', label: 'Activism', items: ['Involved in the community']},
+      ],
+    })
+  })
+
+  it('leaves the sections out when their field is hidden from the audience', () => {
+    const profile = {
+      ...veganProfile(),
+      field_visibility: {diet: 'only_me', impact: 'only_me', spaces: 'only_me'},
+    }
+    expect(build(profile).spaceSections).toHaveLength(2)
+    expect(build(profile, {audience: 'member'}).spaceSections).toEqual([])
   })
 })
 

@@ -155,7 +155,9 @@ export function ImpactFields({profile, setProfile, nested}: FieldsProps) {
       </Col>
       <Col className={fieldCol}>
         <label htmlFor="impact-details" className={fieldLabel}>
-          {t('spaces.impact.why', 'Why I live this way')}
+          {/* The question the answer is shown under on the profile (2026-12-05): it was "Why I live
+              this way". */}
+          {t('spaces.impact.why', 'Why I take doing good seriously')}
         </label>
         <textarea
           id="impact-details"

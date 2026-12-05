@@ -1,4 +1,5 @@
 import {DetailRow, DOT_SEPARATOR} from 'web/lib/profile/profile-details'
+import {SpaceSection} from 'web/lib/spaces/profile-sections'
 
 import {galleryAnchor, ProfileExport} from './model'
 import {Block, Run} from './rich-text'
@@ -19,6 +20,10 @@ export function rowToText(row: DetailRow): string {
   ].filter((part): part is string => !!part)
   return parts.join('. ')
 }
+
+/** A space section's facts, one per line: "Applies to: Food · Clothing". */
+export const spaceFactLines = (section: SpaceSection) =>
+  section.facts.map((fact) => `${fact.label}: ${fact.items.join(DOT_SEPARATOR)}`)
 
 const formatDate = (data: ProfileExport) =>
   data.exportedAt.toLocaleDateString(data.locale, {year: 'numeric', month: 'long', day: 'numeric'})
@@ -51,6 +56,12 @@ export function toPlainText(data: ProfileExport): string {
   if (data.bio) {
     heading(data.labels.about)
     out.push(data.bio.text)
+  }
+  for (const section of data.spaceSections) {
+    heading(section.heading)
+    if (section.reasons) out.push(section.reasons, '')
+    if (section.words) out.push(section.words, '')
+    out.push(...spaceFactLines(section))
   }
 
   const anchor = galleryAnchor(data)
@@ -154,6 +165,15 @@ export function toMarkdown(data: ProfileExport): string {
   if (data.bio) {
     heading(data.labels.about)
     out.push(data.bio.blocks.map(blockToMarkdown).join('\n\n'))
+  }
+  for (const section of data.spaceSections) {
+    heading(section.heading)
+    if (section.reasons) out.push(md(section.reasons), '')
+    // The member's line breaks, as Markdown hard breaks; a blank line stays a paragraph break.
+    if (section.words) out.push(md(section.words).replace(/([^\n])\n(?=[^\n])/g, '$1  \n'), '')
+    for (const fact of section.facts) {
+      out.push(`- **${md(fact.label)}:** ${md(fact.items.join(DOT_SEPARATOR))}`)
+    }
   }
 
   const anchor = galleryAnchor(data)

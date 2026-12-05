@@ -34,6 +34,14 @@ export function toExportJson(data: ProfileExport) {
         }
       : null,
     photos: data.photos,
+    // Added 2026-12-05, after `bio` as on the page. Additive, so still v1.
+    space_sections: data.spaceSections.map((section) => ({
+      key: section.key,
+      label: section.heading,
+      reasons: section.reasons ?? null,
+      words: section.words ?? null,
+      facts: section.facts.map((fact) => ({key: fact.key, label: fact.label, items: fact.items})),
+    })),
     sections: data.sections.map((section) => ({
       key: section.key,
       label: section.heading,

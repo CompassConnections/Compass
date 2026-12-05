@@ -4,11 +4,11 @@ import {
   type ImpactPath,
   type SpaceSlug,
   VEGAN_ACTIVISM_CHOICES,
-  VEGAN_REASON_CHOICES,
   VEGAN_SCOPE_CHOICES,
   yearsSince,
 } from 'common/spaces'
 import {invert} from 'lodash'
+import {DOT_SEPARATOR} from 'web/lib/util/dot-separator'
 
 /**
  * The words for spaces and their profile fields, as pure functions of a translator: used by
@@ -65,19 +65,86 @@ export const pathAbout = (path: ImpactPath, t: T, of: 'me' | 'them' = 'them') =>
             'Studying, changing career or learning how to help, and not there yet.',
           )
 
-const REASON_LABELS = invert(VEGAN_REASON_CHOICES)
 const ACTIVISM_LABELS = invert(VEGAN_ACTIVISM_CHOICES)
 const SCOPE_LABELS = invert(VEGAN_SCOPE_CHOICES)
 const GIVING_LABELS = invert(IMPACT_GIVING_CHOICES)
 
-export const veganReasonLabel = (value: string, t: T) =>
-  t(`spaces.vegan.reason.${value}`, REASON_LABELS[value] ?? value)
+/**
+ * A reason as the end of "For ...": "the animals", "my health". Only for `veganReasonsSentence`; the
+ * form's tick boxes and the search filter keep "For the animals" (`spaces.vegan.reason.*`).
+ */
+const REASON_FRAGMENTS: Record<string, string> = {
+  animals: 'the animals',
+  environment: 'the environment',
+  health: 'my health',
+  religion_culture: 'religion or culture',
+}
+export const veganReasonFragment = (value: string, t: T) =>
+  t(`spaces.vegan.reason_fragment.${value}`, REASON_FRAGMENTS[value] ?? value)
+
+/**
+ * The locale `Intl.ListFormat` is asked for. Every English variant gets en-US, the one with the serial
+ * comma ("the animals, the environment, and my health"): en-GB leaves it out, and the comma is the
+ * house style whatever the reader's region.
+ */
+const listLocale = (locale: string) => (/^en\b/i.test(locale) ? 'en-US' : locale)
+
+/** "a, b, and c" in the reader's language, or ", "-joined where `Intl.ListFormat` is missing. */
+export const conjunctionList = (items: string[], locale: string) => {
+  if (typeof Intl === 'undefined' || !('ListFormat' in Intl)) return items.join(', ')
+  return new Intl.ListFormat(listLocale(locale), {style: 'long', type: 'conjunction'}).format(items)
+}
+
+/**
+ * Why someone is vegan, as one sentence (2026-12-05): "For the animals", "For the animals and my
+ * health", "For the animals, the environment, and my health". It was a run of labels that each began
+ * with "For" ("For the animals, For the environment"). One template per language ("For {reasons}") and
+ * one fragment per reason, joined by the reader's language's list rule. Undefined with no reasons.
+ * Read on the profile, in the export and on a card in the Vegan space.
+ */
+export const veganReasonsSentence = (
+  reasons: readonly string[] | null | undefined,
+  t: T,
+  locale: string,
+) => {
+  if (!reasons?.length) return undefined
+  const fragments = reasons.map((r) => veganReasonFragment(r, t))
+  return t('spaces.vegan.reasons_sentence', 'For {reasons}', {
+    reasons: conjunctionList(fragments, locale),
+  })
+}
+
 export const veganActivismLabel = (value: string, t: T) =>
   t(`spaces.vegan.activism.${value}`, ACTIVISM_LABELS[value] ?? value)
-export const veganScopeLabel = (value: string, t: T) =>
-  t(`spaces.vegan.scope.${value}`, SCOPE_LABELS[value] ?? value)
-export const impactGivingLabel = (value: string, t: T) =>
-  t(`spaces.impact.giving.${value}`, GIVING_LABELS[value] ?? value)
+
+/**
+ * How far it goes, as a reader reads it on someone's profile: one word per item, under "Applies to"
+ * (2026-12-05). The form keeps the long labels, which say what is meant to the member ticking them.
+ */
+const SCOPE_SHORT_LABELS: Record<string, string> = {
+  food: 'Food',
+  clothing: 'Clothing',
+  cosmetics: 'Cosmetics',
+  entertainment: 'Entertainment',
+}
+export const veganScopeShortLabel = (value: string, t: T) =>
+  t(`spaces.vegan.scope_short.${value}`, SCOPE_SHORT_LABELS[value] ?? SCOPE_LABELS[value] ?? value)
+
+/**
+ * The giving answer on the member's profile, under "Giving" in the Impact section: first person, like
+ * the section, and whole on its own in all three cases (2026-12-05). The form's options stay "5 to
+ * 10%" and "More than 10%", which read as answers under the form's question.
+ */
+const GIVING_LINE_LABELS: Record<string, string> = {
+  under_5: 'Less than 5% of my income',
+  '5_to_10': '5 to 10% of my income',
+  over_10: 'More than 10% of my income',
+}
+export const impactGivingLineLabel = (value: string, t: T) =>
+  t(
+    `spaces.impact.giving_line.${value}`,
+    GIVING_LINE_LABELS[value] ?? GIVING_LABELS[value] ?? value,
+  )
 
 /** "Vegan for 6 years"; "Vegan since this year" in the first one. */
 export const veganForText = (since: number | null | undefined, t: T) => {
@@ -87,6 +154,19 @@ export const veganForText = (since: number | null | undefined, t: T) => {
   return years === 1
     ? t('spaces.vegan.for_one_year', 'Vegan for 1 year')
     : t('spaces.vegan.for_years', 'Vegan for {n} years', {n: years})
+}
+
+/**
+ * "for 6 years": the duration without the word vegan, for the Diet row of a member whose diet is only
+ * vegan. "Vegan" is the value right above it, and "Vegan" / "Vegan for 6 years" read as a stutter.
+ */
+export const veganForShortText = (since: number | null | undefined, t: T) => {
+  const years = yearsSince(since)
+  if (years === undefined) return undefined
+  if (years === 0) return t('spaces.vegan.since_this_year_short', 'since this year')
+  return years === 1
+    ? t('spaces.vegan.for_one_year_short', 'for 1 year')
+    : t('spaces.vegan.for_years_short', 'for {n} years', {n: years})
 }
 
 export const impactForText = (since: number | null | undefined, t: T) => {
@@ -111,11 +191,20 @@ export const spaceCardText = (
   profile: Profile,
   space: SpaceSlug,
   t: T,
+  locale: string,
 ): {paths: ImpactPath[]; facts: string; words: string | undefined} => {
   if (space === 'vegan') {
-    const reasons = (profile.vegan_reasons ?? []).map((r) => veganReasonLabel(r, t))
-    const facts = [veganForText(profile.vegan_since, t), ...reasons].filter(Boolean)
-    return {paths: [], facts: facts.join(', '), words: profile.diet_details?.trim() || undefined}
+    // "Vegan for 6 years · For the animals and religion or culture" (2026-12-05). The reasons were
+    // comma-joined labels beside the years: "Vegan for 6 years, For the animals, Religion or culture".
+    const facts = [
+      veganForText(profile.vegan_since, t),
+      veganReasonsSentence(profile.vegan_reasons, t, locale),
+    ].filter(Boolean)
+    return {
+      paths: [],
+      facts: facts.join(DOT_SEPARATOR),
+      words: profile.diet_details?.trim() || undefined,
+    }
   }
   const membership = profile.spaces?.find((s) => s.space === 'impact')
   // One line in sentence case: "Giving, preparing, for 4 years".

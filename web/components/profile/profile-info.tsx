@@ -19,6 +19,7 @@ import {ProfilePhotoRows} from 'web/components/profile/profile-photo-rows'
 import {ProfilePhotos, useProfilePhotos} from 'web/components/profile/profile-photos'
 import {OwnReplyStats} from 'web/components/profile/reply-stats'
 import {Section, SectionHeading} from 'web/components/profile/section'
+import {ProfileSpaceSections} from 'web/components/profile/space-sections'
 import ProfileAbout, {
   hasAccessibility,
   hasOnlineCommunities,
@@ -804,6 +805,11 @@ function ProfileContent(props: {
               />
             </Section>
           )}
+
+          {/* Why they are vegan, why they live for others: the space fields' own sections, read
+              right after the bio and before the photos (so bio, then this, then Details on a
+              phone). They were a grey comma-joined line under the Diet row until 2026-12-05. */}
+          <ProfileSpaceSections profile={profile} isCurrentUser={isCurrentUser} />
 
           {/* The rest of the photos, in rows under the bio rather than as thumbnails beside the
               hero: here they are large enough to be looked at instead of counted. */}

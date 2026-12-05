@@ -57,7 +57,7 @@ import {useLongPressReveal} from 'web/hooks/use-long-press-reveal'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
-import {useT} from 'web/lib/locale'
+import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 import {capitalizePure} from 'web/lib/util/time'
 
@@ -911,6 +911,8 @@ export function ProfilePreview(props: {
   const {user} = profile
   // const choicesIdsToLabels = useChoicesContext()
   const t = useT()
+  // For the list in the vegan reasons ("the animals, the environment, and my health").
+  const {locale} = useLocale()
 
   const config = CARD_SIZE_CONFIG[cardSize ?? 'medium']
   const panelPhoto = photoPanel && showPhotos !== false ? profile.pinned_url : null
@@ -1014,7 +1016,7 @@ export function ProfilePreview(props: {
       .trim()
   }, [profile.bio, profile.bio_snippet, showBio])
   // Inside a space the member's own words about it take the bio's place; with none, the bio stays.
-  const spaceText = space ? spaceCardText(profile, space, t) : undefined
+  const spaceText = space ? spaceCardText(profile, space, t, locale) : undefined
   const excerpt = (showBio !== false && spaceText?.words) || bioText
   const isVerifiedHere = !!space && !!profile.spaces?.some((s) => s.space === space && s.verified)
 
@@ -1205,7 +1207,9 @@ export function ProfilePreview(props: {
           className={cn(
             'my-0',
             // Without a headline the bio *is* the card's voice, so give it more contrast.
-            headline ? 'text-fg-subtle' : 'text-fg-muted',
+            // One step up each (2026-12-05): three or four lines of prose in `fg-subtle`, the role
+            // for captions and placeholders, sat under the 7:1 body text needs.
+            headline ? 'text-fg-muted' : 'text-fg',
             config.bioClass,
             config.textWidthClass,
             LINE_CLAMP_CLASS[bioLines],
@@ -1328,7 +1332,7 @@ export function ProfilePreview(props: {
                     {user.name}
                   </h3>
                   <Row
-                    className={cn('shrink-0 items-center gap-1 text-fg-subtle', config.metaClass)}
+                    className={cn('shrink-0 items-center gap-1 text-fg-muted', config.metaClass)}
                     data-testid="people-profile-age-gender"
                   >
                     {showAge !== false && !!profile.age && <span>{profile.age}</span>}
@@ -1349,7 +1353,7 @@ export function ProfilePreview(props: {
                     profile={profile}
                     hideIcon
                     noLink
-                    className={cn('text-fg-subtle', config.metaClass)}
+                    className={cn('text-fg-muted', config.metaClass)}
                   />
                 )}
               </Col>

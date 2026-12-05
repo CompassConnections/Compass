@@ -36,6 +36,17 @@ export const BIO_PARAGRAPH_SPACING = 'prose-p:my-3!'
  */
 export const BIO_TEXT_SIZE = 'text-body!'
 
+/**
+ * A bio is read in the ink colour, like the values in the Details rail beside it and like the text
+ * in the editor it was written in. `proseClass` makes read-only text one step quieter (`fg-muted`),
+ * which suits a comment or a chat bubble; on the profile it left the page's main text dimmer than
+ * its metadata, and in the light theme under the 7:1 that docs/ui-guidelines.md asks of body text
+ * (2026-12-05). Bold and quoted text follow, or they would be dimmer than the words around them.
+ * `!` because `proseClass` comes after the caller's classes on the same element. For the read view
+ * only: the editor already types in `fg`.
+ */
+export const BIO_TEXT_COLOR = 'text-fg! prose-strong:text-fg! prose-blockquote:text-fg!'
+
 export function BioTips({onClick, aside}: {onClick?: () => void; aside?: ReactNode}) {
   const t = useT()
   const tips = t(

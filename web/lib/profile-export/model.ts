@@ -14,6 +14,7 @@ import {
   getPersonalityRows,
   Translate,
 } from 'web/lib/profile/profile-details'
+import {SpaceSection, spaceSections} from 'web/lib/spaces/profile-sections'
 
 import {Block, blocksToText, richTextToBlocks} from './rich-text'
 
@@ -64,6 +65,11 @@ export type ProfileExport = {
   keywords: string[]
   photos: string[]
   bio?: {text: string; blocks: Block[]}
+  /**
+   * Why they are vegan, why they live for others: the sections under the bio on the page, with the
+   * page's headings (`web/lib/spaces/profile-sections.ts`). Every format writes them after the bio.
+   */
+  spaceSections: SpaceSection[]
   sections: ExportSection[]
   interests: string[]
   causes: string[]
@@ -237,6 +243,8 @@ export function buildProfileExport(input: ExportInput): ProfileExport {
     keywords: (profile.keywords ?? []).map((k) => capitalize(k)),
     photos,
     bio: bioBlocks.length ? {text: blocksToText(bioBlocks), blocks: bioBlocks} : undefined,
+    // From the redacted profile, like the rows: hidden from the audience, the columns are blank.
+    spaceSections: spaceSections(profile, t, ctx.locale),
     sections,
     interests: sortedNames(
       profile.interests,
@@ -261,6 +269,7 @@ export const exportFilename = (data: ProfileExport, extension: string) =>
  * Where the photos after the first go: right below Details, as on the page's own reading order
  * (the first photo heads the document). When Details is hidden from the chosen audience they follow
  * the last section shown, and with no sections at all, the bio. `null` there means "after the bio".
+ * (After the bio and the space sections that follow it, which every format writes right after it.)
  */
 export function galleryAnchor(data: ProfileExport): string | null {
   return data.sections.find((s) => s.key === 'details')?.key ?? data.sections.at(-1)?.key ?? null

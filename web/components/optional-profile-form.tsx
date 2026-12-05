@@ -257,6 +257,9 @@ function FormSlice(props: {
   )
 }
 
+/** The fields `/profile#<id>` jumps to and focuses, from a link elsewhere in the app. */
+const HASH_FIELD_IDS = ['profile-headline', 'diet-details', 'impact-details']
+
 export const OptionalProfileUserForm = (props: {
   profile: ProfileWithoutUser
   setProfile: <K extends keyof ProfileWithoutUser>(key: K, value: ProfileWithoutUser[K]) => void
@@ -331,13 +334,20 @@ export const OptionalProfileUserForm = (props: {
 
   // `/profile#profile-headline`: go straight to the headline and put the cursor in it. The browser
   // cannot do this on its own — the form is not in the page yet when the hash is first looked up.
+  // The same for the two "own words" fields the profile page invites its owner to fill
+  // (`ProfileSpaceSections`): `#diet-details` and `#impact-details`. The Impact fields only appear
+  // once the member's spaces have loaded, so this looks again when they do, and jumps once.
+  const jumpedToHashField = useRef(false)
   useEffect(() => {
-    if (window.location.hash !== '#profile-headline') return
-    const field = document.getElementById('profile-headline')
+    if (jumpedToHashField.current) return
+    const id = window.location.hash.slice(1)
+    if (!HASH_FIELD_IDS.includes(id)) return
+    const field = document.getElementById(id)
     if (!field) return
+    jumpedToHashField.current = true
     field.scrollIntoView({block: 'center'})
     field.focus({preventScroll: true})
-  }, [])
+  }, [isInImpactSpace])
 
   // None, 1, 2, 3, 4+
   const kidsChoices: [string, number][] = range(0, MAX_KIDS_CHOICE + 1).map((n) => [

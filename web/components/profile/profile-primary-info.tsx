@@ -42,7 +42,11 @@ export default function ProfilePrimaryInfo(props: {profile: Profile; short?: boo
     <div
       // The gap is the separator, as in the keywords row. `fg-muted`, not `fg-subtle`: these are
       // facts to read, one step back from the name.
-      className="text-body text-fg-muted flex flex-wrap items-center gap-x-6 gap-y-1"
+      // `fg` since 2026-12-05: where someone lives, their age and gender decide whether the rest is
+      // read at all, like the goals under the rule below, whose values are `fg` at this same size.
+      // The step back from the name is the size, some five times smaller; the colour added a
+      // second step that left these dimmer than the Details rail. The keywords stay `fg-muted`.
+      className="text-body text-fg flex flex-wrap items-center gap-x-6 gap-y-1"
       data-testid="profile-gender-location-height-inches"
     >
       {parts.map((part, i) => (

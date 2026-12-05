@@ -303,7 +303,7 @@ export function ProfileConnectionGoals(props: {profile: Profile}) {
  * Carries no colour or size of its own: every caller has a different register (a hero fact, a tag
  * run, a qualifier under a rail value) and the run should inherit whichever it lands in.
  */
-function DottedList(props: {items: string[]}) {
+export function DottedList(props: {items: string[]}) {
   const {items} = props
   return (
     <>

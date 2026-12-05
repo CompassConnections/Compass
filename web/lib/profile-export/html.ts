@@ -2,7 +2,7 @@ import {DetailRow} from 'web/lib/profile/profile-details'
 
 import {galleryAnchor, ProfileExport} from './model'
 import {Block, Run} from './rich-text'
-import {footerLines, rowToText} from './text'
+import {footerLines, rowToText, spaceFactLines} from './text'
 
 /**
  * The profile as plain semantic HTML: headings, paragraphs, lists, a table for the details.
@@ -64,6 +64,13 @@ export function toHtml(data: ProfileExport, options: {embedPhoto?: boolean} = {}
   if (data.bio) {
     h2(data.labels.about)
     out.push(...data.bio.blocks.map(blockToHtml))
+  }
+  for (const section of data.spaceSections) {
+    h2(section.heading)
+    if (section.reasons) out.push(`<p>${esc(section.reasons)}</p>`)
+    if (section.words) out.push(`<p>${esc(section.words).replace(/\n/g, '<br>')}</p>`)
+    const facts = spaceFactLines(section)
+    if (facts.length) out.push(`<p style="color:#666">${facts.map(esc).join('<br>')}</p>`)
   }
   const anchor = galleryAnchor(data)
   const gallery = () => {

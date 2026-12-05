@@ -62,7 +62,8 @@ The member chooses:
 - **Photos** and **Compatibility answers**, on by default.
 
 The content and its order follow the profile page: name; place, age and gender; headline; keywords
-(with the first photo beside them in the PDF); bio; Details; the other photos; Personality; interests;
+(with the first photo beside them in the PDF); bio; why they are vegan and why they take doing good seriously (the
+sections under the bio on the page, with its headings, docs/spaces.md §8.1); Details; the other photos; Personality; interests;
 causes; links and online communities; accessibility; answered compatibility prompts (skipped ones are
 left out). If Details is hidden from the chosen audience, the photos follow the next section shown
 (`galleryAnchor` in `model.ts`). Plain text has no pictures, so it lists every photo's URL there. Every file ends with the link to
@@ -76,6 +77,7 @@ answers. There is no endpoint.
 
 ```
 web/lib/profile/profile-details.ts   the text of every Details and Personality row (shared with the page)
+web/lib/spaces/profile-sections.ts   the vegan and Impact sections under the bio (shared with the page)
 web/lib/profile-export/
   model.ts       buildProfileExport(): one ProfileExport object, in the member's language
   rich-text.ts   the bio's Tiptap document → simple blocks (paragraphs, headings, lists, quotes, links)
@@ -148,6 +150,15 @@ version; v1 is never edited in place.
   "keywords": ["Hiking"],
   "bio": {"text": "…", "blocks": [{"type": "paragraph", "runs": [{"text": "…", "bold": true}]}]},
   "photos": ["https://…"],
+  "space_sections": [
+    {
+      "key": "vegan",
+      "label": "Why I've been vegan for 6 years",
+      "reasons": "For the animals and my health",
+      "words": "…",
+      "facts": [{"key": "scope", "label": "Applies to", "items": ["Food", "Clothing"]}]
+    }
+  ],
   "sections": [
     {
       "key": "details",
@@ -184,6 +195,14 @@ version; v1 is never edited in place.
 
 `jsonLd` is the same person as a schema.org `Person`, which most importers and search tools already read.
 
+`space_sections` was added on 2026-12-05, as an additive change within v1. Its `key` is `vegan` or `impact`;
+`facts[].key` is `scope` or `activism` (vegan), `paths`, `since` or `giving` (Impact); `reasons` is one
+sentence ("For the animals, the environment, and my health") or null; `words` is the member's plain text,
+line breaks kept, or null. Since then the `diet` field holds the diet and how long only (`details`: "for 6
+years"); the reasons, own words, scope and activism moved to `space_sections`. The `impact` field of
+Details is gone: its paths, years, giving and words are the `impact` entry of `space_sections`. A field
+that is left out is what an unanswered field already looked like, so v1 stays.
+
 Field keys in `sections[].fields[].key`: `connection_goals`, `work`, `education`, `children`, `politics`,
 `religion`, `diet`, `exercise`, `smoking`, `alcohol`, `cannabis`, `psychedelics`, `orientation`,
 `languages`, `gender_identity`, `ethnicity`, `raised_in`, `height`, `neurotype`, `mbti`, `big5`.
@@ -191,5 +210,7 @@ Field keys in `sections[].fields[].key`: `connection_goals`, `work`, `education`
 ## Tests
 
 `web/tests/unit/profile-export.test.ts` covers the row text, the bio conversion, the redaction per
-audience, answers, and the text, Markdown and JSON writers. Word and PDF are not unit-tested (the PDF
+audience, answers, the space sections, and the text, Markdown, HTML and JSON writers.
+`web/tests/unit/profile-space-sections.test.ts` covers the space sections' headings and when they show,
+and the Diet and "Helping others" rows. Word and PDF are not unit-tested (the PDF
 library is ESM-only and the photo code needs a canvas); check them by exporting from the running app.

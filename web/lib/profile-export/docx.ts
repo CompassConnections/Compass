@@ -9,6 +9,7 @@ import {
   ParagraphChild,
   TextRun,
 } from 'docx'
+import {DOT_SEPARATOR} from 'web/lib/profile/profile-details'
 
 import {EmbeddedImage, loadPhotos, qrCodePng} from './images'
 import {galleryAnchor, ProfileExport} from './model'
@@ -103,6 +104,32 @@ export async function toDocx(data: ProfileExport): Promise<Blob> {
   if (data.bio) {
     children.push(heading(data.labels.about))
     children.push(...data.bio.blocks.flatMap(blockToParagraphs))
+  }
+
+  // Why they are vegan, why they live for others: under the bio, as on the page.
+  for (const section of data.spaceSections) {
+    children.push(heading(section.heading))
+    if (section.reasons) children.push(new Paragraph({text: section.reasons}))
+    if (section.words) {
+      children.push(
+        new Paragraph({
+          children: section.words
+            .split('\n')
+            .map((line, i) => new TextRun({text: line, break: i ? 1 : undefined})),
+        }),
+      )
+    }
+    for (const fact of section.facts) {
+      children.push(
+        new Paragraph({
+          spacing: {after: 80},
+          children: [
+            new TextRun({text: `${fact.label}: `, bold: true}),
+            new TextRun(fact.items.join(DOT_SEPARATOR)),
+          ],
+        }),
+      )
+    }
   }
 
   // The other photos in rows below Details, small enough for three across the page.

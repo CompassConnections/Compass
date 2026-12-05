@@ -28,18 +28,12 @@ import {getGoogleMapsUrl, getLocationText} from 'common/geodb'
 import {MAX_KIDS_CHOICE} from 'common/has-kids'
 import {formatDistance, formatHeight, MeasurementSystem} from 'common/measurement-utils'
 import {Profile} from 'common/profiles/profile'
+import {isVeganDiet} from 'common/spaces'
 import {WANTS_KIDS_STRENGTH_NAMES} from 'common/wants-kids'
 import {getSeekingConnectionText} from 'web/lib/profile/seeking'
-import {
-  impactForText,
-  impactGivingLabel,
-  pathLabel,
-  veganActivismLabel,
-  veganForText,
-  veganReasonLabel,
-  veganScopeLabel,
-} from 'web/lib/spaces/labels'
+import {veganForShortText, veganForText} from 'web/lib/spaces/labels'
 import {convertRace} from 'web/lib/util/convert-types'
+import {DOT_SEPARATOR} from 'web/lib/util/dot-separator'
 import stringOrStringArrayToText from 'web/lib/util/string-or-string-array-to-text'
 
 /**
@@ -86,7 +80,9 @@ export type DetailRow = {
   href?: string
 }
 
-export const DOT_SEPARATOR = ' · '
+// Defined in its own module so `web/lib/spaces/labels.ts` can use it too; re-exported for the
+// callers that have always imported it from here.
+export {DOT_SEPARATOR}
 
 const capitalizeFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -402,39 +398,30 @@ export function religionRow(profile: Profile, t: Translate): DetailRow | null {
 export function dietRow(profile: Profile, t: Translate): DetailRow | null {
   const diet = profile.diet
   if (!diet || diet.length === 0) return null
+  const text = formatChoiceList(diet, 'diet', INVERTED_DIET_CHOICES, t)
+  // A vegan diet's why, activism, scope and own words have their own section under the bio
+  // (`veganSection`, docs/spaces.md §8.1, 2026-12-05); the row keeps the diet and how long. They used
+  // to be comma-joined here: "Vegan" / "Vegan for 6 years, For the animals, ..., "own words"".
+  if (isVeganDiet(diet)) {
+    return {
+      key: 'diet',
+      title: t('profile.diet', 'Diet'),
+      text,
+      // "Vegan" / "for 6 years" when vegan is the whole diet; with another value beside it the
+      // duration says which one it is about.
+      details:
+        diet.length === 1
+          ? veganForShortText(profile.vegan_since, t)
+          : veganForText(profile.vegan_since, t),
+    }
+  }
+  // Not vegan by the space's rule: the vegan columns stay in the row when vegan is unticked, so they
+  // are not read here. A note in `diet_details` is still quoted, as for any diet.
   return {
     key: 'diet',
     title: t('profile.diet', 'Diet'),
-    text: formatChoiceList(diet, 'diet', INVERTED_DIET_CHOICES, t),
-    // The vegan fields explain the diet (docs/spaces.md §8.1): how long, why, how far it goes, and
-    // the member's own line last, quoted like the other free-text details.
-    details:
-      [
-        veganForText(profile.vegan_since, t),
-        ...(profile.vegan_reasons ?? []).map((r) => veganReasonLabel(r, t)),
-        profile.vegan_activism ? veganActivismLabel(profile.vegan_activism, t) : undefined,
-        ...(profile.vegan_scope ?? []).map((s) => veganScopeLabel(s, t)),
-        quoted(profile.diet_details),
-      ]
-        .filter(Boolean)
-        .join(', ') || undefined,
-  }
-}
-
-/** The Impact space's fields: the paths (from the membership), since when, how much, and why. */
-export function impactRow(profile: Profile, t: Translate): DetailRow | null {
-  const paths = profile.spaces?.find((s) => s.space === 'impact')?.paths ?? []
-  const facts = [
-    paths.map((p) => pathLabel(p, t)).join(', '),
-    impactForText(profile.impact_since, t),
-    profile.impact_giving ? impactGivingLabel(profile.impact_giving, t) : undefined,
-  ].filter(Boolean)
-  if (!facts.length && !profile.impact_details) return null
-  return {
-    key: 'impact',
-    title: t('profile.impact', 'Helping others'),
-    text: facts.join(', '),
-    details: quoted(profile.impact_details),
+    text,
+    details: quoted(profile.diet_details?.trim()),
   }
 }
 
@@ -652,7 +639,8 @@ export function getDetailRows(profile: Profile, t: Translate, ctx: DetailsContex
     politicsRow(profile, t),
     religionRow(profile, t),
     dietRow(profile, t),
-    impactRow(profile, t),
+    // No Impact row (2026-12-05): its paths, years and giving are labelled lines of the Impact section
+    // under the bio (`impactSection` in `web/lib/spaces/profile-sections.ts`).
     exerciseRow(profile, t),
     smokingRow(profile, t),
     alcoholRow(profile, t),

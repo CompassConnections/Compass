@@ -483,18 +483,67 @@ optional, show on the profile page, and become filters in the space directory.
 
 **Impact fields,** shown to members of the Impact space:
 
-| Field                   | Answer                                                                                            | Why it is asked                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| **Paths**               | Several of: work, giving, time, preparing (§5.1). Already picked on joining.                      | What they actually do.                                                            |
-| **Since**               | A year                                                                                            | Shown as "for 4 years".                                                           |
-| **Why I live this way** | Free text: the story behind their compassion, what changed their views, what they gave up for it. | What makes two members recognise each other, and what a first message can answer. |
-| **Giving**              | One of: under 5%, 5 to 10%, over 10% of income.                                                   | Money is shared in a couple, and a pledge is a household decision.                |
+| Field                               | Answer                                                                                            | Why it is asked                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **Paths**                           | Several of: work, giving, time, preparing (§5.1). Already picked on joining.                      | What they actually do.                                                            |
+| **Since**                           | A year                                                                                            | Shown as "for 4 years".                                                           |
+| **Why I take doing good seriously** | Free text: the story behind their compassion, what changed their views, what they gave up for it. | What makes two members recognise each other, and what a first message can answer. |
+| **Giving**                          | One of: under 5%, 5 to 10%, over 10% of income.                                                   | Money is shared in a couple, and a pledge is a household decision.                |
 
 Cause areas are not a new field: the existing `causes` field is reused.
+
+**On the profile page** (2026-12-05), the why of each space has a section of its own in the reading
+column, right after "About me" and before the photo rows, so a phone reads bio, then these, then
+Details. Until then every vegan answer was comma-joined into the grey line under the Diet row, the
+member's own words last and in the smallest text. The words are built in
+`web/lib/spaces/profile-sections.ts` and shared with the profile export; the page lays them out in
+`web/components/profile/space-sections.tsx`.
+
+- **Vegan** is shown when the diet passes the rule of §4 and at least one of reasons, own words
+  (`diet_details`), activism or scope is filled. Its heading is first person and carries the duration:
+  "Why I've been vegan for 6 years" ("for a year", "Why I went vegan this year", "Why I'm vegan" with no
+  year). With no reasons and no own words, it states the duration instead ("Vegan for 6 years", or
+  "Being vegan"). Under it: the reasons as one sentence, the member's words at the bio's size (plain text,
+  line breaks kept), then two quiet labelled lines, each only when filled: "Applies to" with the ticked
+  scope items in one word each ("Food", "Clothing", "Cosmetics", "Entertainment"; the form keeps the long
+  labels), and "Activism".
+- **The reasons read as one sentence** (2026-12-05), "For the animals, the environment, and my health",
+  not a run of labels that each start with "For". `veganReasonsSentence` in `web/lib/spaces/labels.ts`
+  puts one fragment per reason ("the animals", "my health", "religion or culture") into a whole-sentence
+  template ("For {reasons}"), joined by `Intl.ListFormat` in the reader's language; every English variant
+  gets the serial comma. French: "Pour les animaux, l’environnement et des raisons religieuses ou
+  culturelles"; German: "Für die Tiere, die Umwelt und meinen Glauben oder meine Kultur". The profile,
+  the export and the Vegan space card read the same sentence; the form's tick boxes and the search
+  filter keep "For the animals".
+- **Impact** is shown when any of the member's words (`impact_details`), paths, years (`impact_since`) or
+  giving (`impact_giving`) is there. Its heading is "Why I take doing good seriously, and how" with the
+  words and at least one line below, "Why I take doing good seriously" with the words alone, and "How I do
+  good" with the lines alone. Under it: the words, then quiet labelled lines built like the vegan ones,
+  each only when filled: "Through" with the paths ("Work · Giving", the words the cards use), "How long"
+  ("for 4 years", "since this year") and "Giving" in the first person ("Less than 5% of my income", "5 to
+  10% of my income", "More than 10% of my income"; the form keeps its options). The Impact fields have
+  no row in the Details rail: before this change they were not on the page at all, only a "Helping
+  others" row in the export's details, which is gone too.
+- **The Details rail keeps the diet and how long**: "Vegan" / "for 6 years" (with another value beside
+  vegan, "Vegan for 6 years").
+- **Unticking vegan keeps the vegan columns**: the save does not clear them. So the section and the Diet
+  row read them only for a diet that passes the rule; another diet shows its quoted `diet_details` alone,
+  as before.
+- **On their own profile**, a member with a vegan diet and no own words, or in the Impact space with no
+  why, gets a quiet button under the section's heading, as the endorsements' empty state ("Add why you're
+  vegan", "Add your own words" under a section that has reasons, "Add why you take doing good seriously",
+  under the lines when the Impact section has them). It opens `/profile#diet-details` or
+  `/profile#impact-details`, which scrolls to the field and focuses it. Not in a "view as" preview.
+- **Visibility** needs nothing of its own: the vegan columns share the diet's audience and the Impact ones
+  the `impact` field's, and the API sends them blank to a reader (or a preview) they are hidden from. The
+  Impact paths come with the membership on the profile (`spaces`), which the API redacts as its own
+  field. With nothing left the section is not drawn.
 
 **On the card,** inside the space, the headline stays and the bio excerpt gives way to:
 
 - Vegan: years vegan, and why (the reasons, then the line of text if there is one, otherwise bio excerpt).
+  The years and the reasons sentence are one line joined by a dot, "Vegan for 6 years · For the animals
+  and religion or culture" (2026-12-05); it was "Vegan for 6 years, For the animals, Religion or culture".
 - Impact: the paths, since when, and the first lines of the "why" (otherwise bio excerpt).
   The paths are drawn as marks, one per path: an icon and one word ("Work", "Giving", "Volunteering",
   "Preparing"), then "· for 4 years" (2026-12-03). They were one line of text, "Work" or "Work, time",

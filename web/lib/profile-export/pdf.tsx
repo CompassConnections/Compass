@@ -1,5 +1,6 @@
 import {Document, Font, Image, Link, Page, pdf, StyleSheet, Text, View} from '@react-pdf/renderer'
 import React from 'react'
+import {DOT_SEPARATOR} from 'web/lib/profile/profile-details'
 
 import {EmbeddedImage, loadPhotos, qrCodePng, toDataUrl} from './images'
 import {galleryAnchor, ProfileExport} from './model'
@@ -220,6 +221,20 @@ function ProfileDocument(props: {
               ))}
             </Section>
           )}
+
+          {/* Why they are vegan, why they live for others: under the bio, as on the page. */}
+          {data.spaceSections.map((section) => (
+            <Section key={section.key} title={section.heading}>
+              {section.reasons && <Text style={styles.paragraph}>{section.reasons}</Text>}
+              {section.words && <Text style={styles.paragraph}>{section.words}</Text>}
+              {section.facts.map((fact) => (
+                <View key={fact.key} style={styles.row} wrap={false}>
+                  <Text style={styles.label}>{fact.label}</Text>
+                  <Text style={styles.value}>{fact.items.join(DOT_SEPARATOR)}</Text>
+                </View>
+              ))}
+            </Section>
+          ))}
 
           {anchor === null && gallery}
           {data.sections.map((section) => (

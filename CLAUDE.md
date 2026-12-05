@@ -120,6 +120,12 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
 - **Scripts that mutate backend state or schema are run by the human, not Claude.** One exception: Claude may
   run `yarn db:push:dev` while developing, to try a migration on the dev database. Never anything against prod.
 - When editing files, do NOT remove comments or commented-out code.
+- **Never commit a new file larger than 50 kB.** Check the size of what you stage. If a larger file seems
+  necessary, ask Martin before committing it. Images, screenshots, videos and other assets go in the
+  [`CompassConnections/assets`](https://github.com/CompassConnections/assets) repository and are linked or
+  fetched from there, which keeps this codebase light (`.gitignore` already ignores media files; do not add
+  an exception to it). Source files that were already past 50 kB (the translations, the generated schema,
+  the lockfile, `CHANGELOG.md`) are edited as before.
 - **Security reviews**: start from `vulnerability-notes.md` at the repo root, a local file kept out of git
   (`.git/info/exclude`) with the open findings from the last review. Update it when you finish: remove what
   is fixed and add what you find. It may be missing on a fresh clone.

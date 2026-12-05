@@ -1,0 +1,35 @@
+Compass ist ein Verzeichnis langer, geschriebener Profile, um einen Lebenspartner und enge Freunde zu finden.
+
+Die Mitglieder schreiben ausführlich darüber, wer sie sind und was passen muss. Sie fragen einander früh, ob die Leben, die sie sich wünschen, zusammenpassen würden. Wenn es nicht passt, sagen sie es freundlich, statt einfach zu verstummen.
+
+Die Profile sind lang, und die Leute lesen sie
+Ein Profil besteht aus einer Bio in Ihren eigenen Worten, Antworten auf Fragen, den Anliegen, die Ihnen wichtig sind, Ihrer Arbeit und dem, wonach Sie suchen. Im Schnitt sind die Profile mehrere hundert Wörter lang. Viele Mitglieder sagen auch gleich, was ein Partner sonst erst spät erfährt: ihre Arbeitszeiten, ihre Zweifel, wo sie leben wollen. Eine erste Fassung dauert etwa zwanzig Minuten, und was Ihnen zu privat ist, lassen Sie weg.
+
+Sie sagen, wie wichtig Ihnen jeder Punkt ist
+Die Mitglieder schreiben, was passen muss, was sie sich wünschen würden und was verschieden sein darf. Die Kompatibilitätsfragen fragen dasselbe: Zu jeder geben Sie Ihre Antwort, die Antworten, die Sie von jemand anderem akzeptieren würden, und wie wichtig Ihnen die Frage ist. Eine wichtige Unstimmigkeit, etwa wo man leben will, drückt den Wert, und kleine Gemeinsamkeiten gleichen sie nicht aus. Der Wert ist eine grobe Schätzung: Ein hoher Wert macht jemanden lesenswert, mehr können wir nicht versprechen.
+
+Kein Feed: Sie suchen selbst
+Sie sehen sich die Mitglieder an, wann Sie wollen und in der Reihenfolge, die Sie wählen. Wir wählen keine tägliche Handvoll für Sie aus. Es gibt mehr als zwanzig Filter und eine Suche, die liest, was die Leute geschrieben haben: Geben Sie „Garten“ oder „effektiver Altruismus“ ein, und Sie bekommen die Menschen, deren Profil das erwähnt.
+
+Eine erste Nachricht ist ein ganzer Absatz
+Eine erste Nachricht hat mindestens 200 Zeichen und muss von der Person handeln, der Sie schreiben. Bevor Sie jemandem schreiben, bestätigen Sie Ihre E-Mail-Adresse, und Ihre eigene Bio braucht 500 Zeichen, damit die andere Person auch Sie kennenlernen kann. Im ersten Austausch geht es dann meist darum, ob es passen würde.
+
+Noch passt niemand? Lassen Sie sich benachrichtigen
+Compass ist noch klein, und seine Mitglieder leben in vielen Ländern. In Ihrer Nähe finden Sie daher vielleicht nur wenige Menschen. Speichern Sie eine Suche, und wir schreiben Ihnen an dem Tag, an dem jemand Passendes beitritt. Sie müssen nicht immer wieder nachsehen.
+
+Spaces
+Ein Space ist ein Teil von Compass, der Menschen mit derselben Lebensweise vorbehalten ist. Derzeit gibt es zwei: einen Vegan-Space und einen Impact-Space für Menschen, die das Helfen in den Mittelpunkt ihres Lebens gestellt haben. Die Mitglieder eines Spaces können festlegen, dass nur sie sich gegenseitig finden.
+
+Sie entscheiden, wer Sie liest
+Ihr Profil ist nur für Mitglieder sichtbar, solange Sie es nicht für das Web öffnen. Jedes Feld kann ein eigenes Publikum haben: das Web, Mitglieder, die Menschen, die Sie einzeln bestätigt haben, oder nur Sie. Sie können ein Profil ausblenden, jemanden blockieren oder melden, Ihr Profil pausieren, es exportieren oder Ihr Konto samt Profil und Nachrichten löschen. Nachrichten werden verschlüsselt gespeichert.
+
+Kostenlos, ohne Werbung und ohne Bezahlstufe
+Der Betrieb von Compass kostet weniger als 100 $ im Monat, die der Gründer bezahlt, und die Finanzen sind öffentlich, Posten für Posten. Wir verdienen nichts daran, zu entscheiden, wen Sie sehen, oder Sie in der App zu halten.
+
+Offen gebaut
+Der Code ist öffentlich: Sie können nachlesen, wie die Suche und der Wert funktionieren. Mitglieder verfassen Vorschläge und stimmen öffentlich darüber ab. Freiwillige bauen Compass, und es hat keine Investoren.
+
+Auf Deutsch, Englisch und Französisch. Nur für Erwachsene (ab 18 Jahren).
+
+Website: compassmeet.com
+Code: github.com/CompassConnections/Compass

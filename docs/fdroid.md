@@ -3,7 +3,7 @@
 Can Compass be published on the official [F-Droid](https://f-droid.org/) repo? **Not as built today, but
 the gap is a build variant, not a backend migration.** Nothing has to move off Firebase.
 
-Status: step 1 is done (2026-12-03); steps 2 to 7 are a plan, not implemented. The APK on GitHub Releases,
+Status: step 1 is done (2026-12-03) and the text of step 6 (2026-12-05); the rest is a plan, not implemented. The APK on GitHub Releases,
 IzzyOnDroid and Obtainium are a separate, smaller channel: [apk-distribution.md](apk-distribution.md).
 
 ## Why a submission would fail today
@@ -75,6 +75,8 @@ One F-Droid build variant that leaves the Google libraries out. The Play build s
 
 6. **Add store metadata** under `fastlane/metadata/android/en-US/` (title, short and full description,
    icon, screenshots, `changelogs/<versionCode>.txt`). F-Droid reads it straight from the repo.
+   **The text is done (2026-12-05)**, with `scripts/fastlane-metadata.mjs`; the icon and screenshots are
+   not, since images stay out of this repository ([apk-distribution.md](apk-distribution.md)).
 
 7. **Open a merge request on [fdroiddata](https://gitlab.com/fdroid/fdroiddata)** with
    `metadata/com.compassconnections.app.yml`: yarn install, the web build, `cap sync android`, then

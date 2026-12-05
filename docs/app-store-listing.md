@@ -10,6 +10,11 @@ now false: it calls profiles "public pages by default", and they are members-onl
 ([profile-visibility.md](profile-visibility.md)). The copy below replaces it. Martin pastes it into the
 Play Console and App Store Connect: nothing in the repository uploads listing text.
 
+The same text is in the repository as Fastlane metadata, `fastlane/metadata/android/`, which is where
+IzzyOnDroid and F-Droid read a listing from ([apk-distribution.md](apk-distribution.md)). It is a copy:
+after changing a title, a short description or a full description here or in the two JSON files, run
+`node scripts/fastlane-metadata.mjs` and commit the result.
+
 It follows three files, and changes with them:
 
 - [positioning.md](positioning.md): a claim another app could print is not a difference. The listing says

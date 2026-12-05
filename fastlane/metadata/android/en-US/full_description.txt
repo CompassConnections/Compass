@@ -1,0 +1,35 @@
+Compass is a directory of long written profiles, for finding a life partner and close friends.
+
+Members write at length about who they are and what has to match. They ask each other early whether the lives they want would fit. When it doesn't fit, they say so kindly instead of going quiet.
+
+Profiles are long, and people read them
+A profile is a bio in your own words, answers to prompts, the causes you care about, your work, and what you are looking for. Profiles run to several hundred words on average. Many members also say first what a partner would otherwise learn late: their hours, their doubts, where they plan to live. A first version takes about twenty minutes, and you leave out what is too private for you.
+
+You say how much each point matters
+Members write what has to match, what they would like and what can differ. The compatibility questions ask the same: each takes your answer, the answers you would accept from someone else, and how important it is to you. One important mismatch, such as where to live, sinks the score, and small agreements do not average it away. The score is a rough estimate: a high one makes someone worth reading, and we can't promise more.
+
+No feed, you search
+You look at members when you want, in the order you choose. We don't pick a daily handful for you. There are more than twenty filters, and a search that reads what people wrote: type “garden” or “effective altruism” and you get the people whose profile mentions it.
+
+First messages are a paragraph
+A first message is at least 200 characters and has to be about the person you are writing to. Before you write to someone, you verify your email address and your own bio reaches 500 characters, so that they can know you too. The first exchange is then usually about whether it would work.
+
+Nobody fits yet? Get notified
+Compass is still small and its members live in many countries, so you may find few people near you. Save a search and we email you the day someone who matches it joins. You don't have to come back and look.
+
+Spaces
+A space is a part of Compass for people who share one way of living. There are two today: a Vegan space, and an Impact space for people who made helping others central to their life. Members of a space can choose to be found only by each other.
+
+You decide who reads you
+Your profile is for members only unless you open it to the web. Each field can have an audience of its own: the web, members, the people you approved one by one, or only you. You can hide a profile, block or report someone, pause your profile, export it, or delete your account with your profile and your messages. Messages are stored encrypted.
+
+Free, with no ads and no paid tier
+Running Compass costs less than $100 a month, which its founder pays, and the accounts are public line by line. We earn no money by deciding who you see or by keeping you in the app.
+
+Built in the open
+The code is public, so you can read how the search and the score work. Members make proposals and vote on them in public. Volunteers build Compass, and it has no investors.
+
+In English, French and German. For adults only (18 and over).
+
+Website: compassmeet.com
+Code: github.com/CompassConnections/Compass

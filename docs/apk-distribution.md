@@ -227,12 +227,28 @@ and the [inclusion request template](https://codeberg.org/IzzyOnDroid/repodata/i
 | APK on the project's GitHub releases, tags matching a version                                                                                       | Met once the first release carries `compass.apk`. Tags are the `versionName` (`2.1.0`)                                                                                         |
 | Signed with a release key, not debuggable, not test-only                                                                                            | Play's release key (see [above](#which-signature-and-why)); release builds are neither debuggable nor test-only                                                                |
 | About 30 MB per APK                                                                                                                                 | Last local release build 17 MB; the job warns above 30 MB                                                                                                                      |
-| Fastlane metadata in the repo (short and full description, icon, screenshots)                                                                       | **Not met.** No `fastlane/metadata/android/` yet (step 6 of [fdroid.md](fdroid.md)). The text can come from [app-store-listing.md](app-store-listing.md)                       |
+| Fastlane metadata in the repo (short and full description, icon, screenshots)                                                                       | **Partly met** (2026-12-05): the text is in `fastlane/metadata/android/` (en-US, fr-FR, de-DE). The icon and the screenshots are not: images stay out of this repository       |
 | No trackers (ads, analytics); proprietary parts only if essential                                                                                   | Firebase Analytics removed. FCM and Google sign-in libraries remain; Sentry runs by default and PostHog after consent in the web bundle. Their call                            |
 | Not "a website in a webview that adds little over a bookmark"                                                                                       | The app ships the whole web export in the APK and adds push, its own notification rendering and file saving, but it is a WebView shell. Their call                             |
 | AI policy: they are "strongly opposed to apps which are fully or in part created by generative AI tools", and the request asks how much AI was used | **Likely blocker.** Much of the code is written with Claude (commits carry `Co-Authored-By: Claude`). The request has to say so; hiding it is grounds for rejection on its own |
 
-Prerequisites before sending: at least one release with `compass.apk` attached, and the Fastlane folder.
+**On hold (2026-12-05).** Martin stopped the preparation of the request the day the Fastlane text went
+in. Release 2.1.0 carries `compass.apk`; what a request would still need is the images (below), the
+answer to the AI question, and sending it from his Codeberg account.
+
+**The Fastlane folder.** `fastlane/metadata/android/<locale>/` holds `title.txt`, `short_description.txt`
+and `full_description.txt` for en-US, fr-FR and de-DE, and the release notes as
+`changelogs/<versionCode>.txt` in English and French. None of the text is typed there:
+`node scripts/fastlane-metadata.mjs` copies it from the listing the stores use
+([app-store-listing.md](app-store-listing.md) and its two JSON files); `--check` fails when the text has
+drifted, and `--notes` writes the release notes from the store notes block of the version's
+`CHANGELOG.md` entry ([releases.md](releases.md)).
+
+**No images in it.** Fastlane would hold the icon, the feature graphic and the phone screenshots under
+`en-US/images/`, and IzzyOnDroid reads them from there. They are left out on purpose: images are not
+committed to this repository (the Play set is in the `CompassConnections/assets` repository,
+`assets/store/play/`), and the eight screenshots weigh 2.2 MB. Whether IzzyOnDroid accepts a listing
+without them, or screenshots from another repository, is not known.
 
 The request is an issue on <https://codeberg.org/IzzyOnDroid/repodata/issues/new>, template "App Inclusion
 Request", title `[AppRequest] Compass`. Ready to paste, field by field:
@@ -347,9 +363,10 @@ Steps 1 to 4 are done (2.1.0, 2026-12-05). Step 3 is where the first 2.1.0 file 
    build made after the change. In the same commit, add the link to the README and the FAQ
    ([below](#readme-and-faq-text)): they are plain Markdown and cannot read the constant, so they wait
    for the file to exist rather than link to a 404.
-5. **Obtainium**: open the pull request with the config above.
-6. **IzzyOnDroid**: only after adding the Fastlane folder, and after deciding on the AI disclosure (see the
-   table). Send the request above.
+5. **Obtainium**: the pull request with the config above is open since 2026-12-05,
+   [ImranR98/apps.obtainium.imranr.dev#2075](https://github.com/ImranR98/apps.obtainium.imranr.dev/pull/2075).
+6. **IzzyOnDroid**: on hold. The Fastlane text is in; the images, the AI disclosure (see the table) and
+   the request itself are not done.
 
 Attaching an APK to the existing `2.0.0` release (`gh workflow run cd-android-apk.yml -f tag=2.0.0`)
 would also work, without waiting for a release, but that build (`versionCode` 201) still contains

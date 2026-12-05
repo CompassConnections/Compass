@@ -68,7 +68,10 @@ possible; see [Between releases: dev builds](#between-releases-dev-builds) for w
 2. **Release**: write the `## 1.45.0` entry in `CHANGELOG.md` and push it to `main`. That push is the
    release: `cd.yml` runs `scripts/release.sh`, which tags `1.45.0`, creates the GitHub release from
    the entry, and fans out to Mastodon and Discord. Ship the final build with `yarn bump:build` in the
-   same push if the last dev build isn't the one you want to promote.
+   same push if the last dev build isn't the one you want to promote. Then run
+   `node scripts/fastlane-metadata.mjs --notes` and commit its file with the entry: it writes the entry's
+   store notes as `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`, the release notes
+   IzzyOnDroid shows for the APK ([apk-distribution.md](apk-distribution.md)).
 3. **Promote** in the Play and App Store Connect consoles by hand (below). Once a store actually
    offers the version, raise that platform's `latest` (and `recommended`, if members should move to
    it) in `APP_VERSIONS`, [app-updates.md](app-updates.md#raising-them).

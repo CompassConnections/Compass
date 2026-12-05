@@ -4,9 +4,35 @@ The Android app is also published as a plain APK on GitHub Releases, for phones 
 people who would rather not use it. The same file is what [IzzyOnDroid](https://izzyondroid.org/) and
 [Obtainium](https://github.com/ImranR98/Obtainium) read. The Play listing stays the main way to install.
 
-Status (2026-12-03): the workflow, the links and the update target are in the code but have never run.
-Nothing links to the APK until `IS_ANDROID_APK_PUBLISHED` (`common/src/constants.ts`) is set to true, after
-the first release that carries one ([Steps after the first release](#steps-after-the-first-release)).
+Status (2026-12-05): published. Release 2.1.0 is the first to carry `compass.apk` (`versionCode` 213,
+13.7 MB), the workflow ran as written on its first try, and `IS_ANDROID_APK_PUBLISHED`
+(`common/src/constants.ts`) is true, so `/download`, the README, the FAQ and the update buttons of APK
+installs link to it. Not done yet: installing it on a phone, and the two listings
+([Steps after the first release](#steps-after-the-first-release)).
+
+## The file in 2.1.0, as checked
+
+From the workflow log and from `apksigner verify --verbose --print-certs` and `aapt2 dump` run on the
+downloaded asset (2026-12-05):
+
+- Package `com.compassconnections.app`, `versionCode` 213, `versionName` 2.1.0, target SDK 36, all four
+  ABIs (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`), 13,710,008 bytes.
+- Signed with APK Signature Scheme v2 and v3, one signer. No v1 (JAR) signature, which only Android 6 and
+  earlier need; `minSdkVersion` is 24.
+- **Signing certificate SHA-256**
+  `9d88966681e9c5825e966cb7c4a00caa261b0a04f87d9df24dc43e0299a342df`, DN
+  `CN=Android, OU=Android, O=Google Inc.`: a key Google generated, and the third fingerprint of
+  `web/public/.well-known/assetlinks.json`. So it is Play's app signing key, the one a Play install
+  carries, and the app links already trust it. Obtainium and IzzyOnDroid pin this certificate: it must
+  be the same on every later release (the workflow prints it).
+- A source stamp from Play (`com.android.stamp.source`, `STAMP_TYPE_STANDALONE_APK`, its own Google
+  certificate): part of the metadata Play adds, harmless, and one more reason the file cannot be
+  reproduced.
+- Not debuggable, not test-only, no `AD_ID` permission, and no `FirebaseAnalytics` or
+  `play-services-measurement` classes in the dex files.
+- It does declare `com.android.vending.CHECK_LICENSE`, which comes from a Play library, not from our
+  manifest. Nothing checks a licence at run time; a reviewer at IzzyOnDroid may ask about it.
+- `releases/latest/download/compass.apk` redirects to the 2.1.0 asset.
 
 ## What gets published
 
@@ -209,7 +235,8 @@ Request", title `[AppRequest] Compass`. Ready to paste, field by field:
   ```
   Releases: one APK per released version, attached to the GitHub release as compass.apk by
   .github/workflows/cd-android-apk.yml. Unreleased dev builds are never published.
-  Signing certificate SHA-256: <from the workflow log or Play Console, App integrity>.
+  Signing certificate SHA-256: 9d88966681e9c5825e966cb7c4a00caa261b0a04f87d9df24dc43e0299a342df
+  (Play's app signing key).
   Remaining non-free parts: FCM, Google sign-in (play-services-auth, googleid), Play review and in-app
   update libraries. The web bundle reports errors to Sentry by default; PostHog analytics only after
   consent.
@@ -251,9 +278,11 @@ above answered `200 image/png` on 2026-12-03. Their validator (`npm run validate
 
 ## Steps after the first release
 
-In order:
+Steps 1, 2 and 4 are done (2.1.0, 2026-12-05). Step 3 was skipped and is still worth doing; 5 and 6 are
+open.
 
-1. **Before the next release, check the API route by hand.** With the Play service account's key file,
+1. **Before the next release, check the API route by hand.** (Not needed any more: the release itself
+   showed that the route works.) With the Play service account's key file,
    run `PLAY_SERVICE_ACCOUNT_JSON="$(cat key.json)" node scripts/play-universal-apk.mjs <versionCode> /tmp/compass.apk`
    for a `versionCode` already on the internal track. It only reads. It shows whether the service account
    may call `generatedApks` and whether Play makes a universal APK for an internal-track bundle. Compare
@@ -313,10 +342,14 @@ E-Mail funktioniert auch ohne sie.
 
 ## What is unverified
 
-- The workflow has never run. The script's token request was checked against Google with a throwaway key
-  (Google parsed the signed request and answered "account not found"); the Play calls were not made.
-- Which Play Console permission `generatedApks` needs: Google's reference names only the OAuth scope.
-- Whether Play generates a universal APK for a bundle that is only on the internal track. Google's
-  [guide](https://developers.google.com/android-publisher/download-apks) suggests releasing to the internal
-  track before downloading generated APKs, which implies it does.
-- That a Play-generated APK installs over a Play install and the reverse: true by signature, not tried.
+Settled by the 2.1.0 release: the workflow runs, the upload service account may call `generatedApks`
+with the permissions it already had, and Play generates a universal APK for a bundle that is only on the
+internal track (213 was uploaded by the release push itself and attached minutes later).
+
+Still open:
+
+- That the APK installs over a Play install and the reverse: true by signature (the certificate is the
+  one in `assetlinks.json`), not tried on a phone.
+- Google sign-in and push on an APK install, and the app on a phone without Google Play services.
+- That `installerPackage()` answers something other than `com.android.vending` for an install from a
+  browser or from Obtainium, so that the update buttons go to the APK.

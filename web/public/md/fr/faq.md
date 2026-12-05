@@ -127,9 +127,13 @@ La [politique de confidentialité](/privacy) donne le détail.
 
 Compass fonctionne dans n’importe quel navigateur sur [compassmeet.com](https://www.compassmeet.com/), et sous forme
 d’application native sur les deux plateformes mobiles :
-[Android](https://play.google.com/store/apps/details?id=com.compassconnections.app) (Android 6.0 et plus) et
-[iPhone](https://apps.apple.com/app/compass-social-connections/id6804429364) (iOS 15 et plus). C’est le même compte et
+[Android](https://play.google.com/store/apps/details?id=com.compassconnections.app) (Android 7.0 et plus) et
+[iPhone](https://apps.apple.com/app/compass-social-connections/id6804429364) (iOS 16.4 et plus). C’est le même compte et
 les mêmes données partout. [La page de téléchargement](/download) redirige votre téléphone vers la bonne boutique.
+
+Sur un téléphone Android sans Google Play, installez plutôt [l’APK](https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk) publié sur GitHub. Les
+notifications push et la connexion avec Google nécessitent les services Google Play ; la connexion par e-mail fonctionne
+sans eux.
 
 Les applications sont le moyen le plus simple de recevoir des notifications push lorsqu’une personne vous écrit :
 installez-les, connectez-vous et acceptez l’autorisation des notifications.

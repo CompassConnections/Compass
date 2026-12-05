@@ -89,11 +89,22 @@ describe('resolveAppDownload', () => {
 })
 
 describe('the APK as a second option', () => {
-  it('is not offered while no release carries it yet', () => {
-    if (IS_ANDROID_APK_PUBLISHED) return
-    for (const device of ['android', 'ios', 'desktop', 'unknown'] as const) {
-      expect(resolveAppDownload(device).apk).toBeNull()
-    }
+  it('is published, since 2.1.0', () => {
+    expect(IS_ANDROID_APK_PUBLISHED).toBe(true)
+  })
+
+  it('is offered to nobody when it is withdrawn', async () => {
+    await jest.isolateModulesAsync(async () => {
+      jest.doMock('common/constants', () => ({
+        ...jest.requireActual('common/constants'),
+        IS_ANDROID_APK_PUBLISHED: false,
+      }))
+      const {resolveAppDownload: resolve} = await import('web/hooks/use-app-download')
+      for (const device of ['android', 'ios', 'desktop', 'unknown'] as const) {
+        expect(resolve(device).apk).toBeNull()
+      }
+    })
+    jest.dontMock('common/constants')
   })
 
   it('once published, goes with the Android badge and never to iOS', async () => {

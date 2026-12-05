@@ -133,8 +133,12 @@ Die Einzelheiten stehen in der [Datenschutzerklärung](/privacy).
 
 Compass läuft in jedem Browser unter [compassmeet.com](https://www.compassmeet.com/) und als native App auf beiden
 Smartphone-Plattformen: [Android](https://play.google.com/store/apps/details?id=com.compassconnections.app) (ab Android
-6.0) und [iPhone](https://apps.apple.com/app/compass-social-connections/id6804429364) (ab iOS 15). Überall dasselbe
+7.0) und [iPhone](https://apps.apple.com/app/compass-social-connections/id6804429364) (ab iOS 16.4). Überall dasselbe
 Konto und dieselben Daten. [Die Download-Seite](/download) leitet dein Telefon direkt in den passenden Store.
+
+Auf einem Android-Telefon ohne Google Play installierst du stattdessen [die APK](https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk) aus unseren
+GitHub-Releases. Push-Benachrichtigungen und die Anmeldung mit Google brauchen die Google-Play-Dienste; die Anmeldung per
+E-Mail funktioniert auch ohne sie.
 
 Die Apps sind der einfachste Weg zu Push-Benachrichtigungen, wenn dir jemand schreibt: installieren, anmelden und die
 Benachrichtigungsberechtigung erteilen.

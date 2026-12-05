@@ -30,12 +30,14 @@ export const ANDROID_APP_URL =
  */
 export const ANDROID_APK_URL = `${githubRepo}/releases/latest/download/compass.apk`
 /**
- * False until a GitHub release actually carries `compass.apk`: before that, `ANDROID_APK_URL` is a
- * 404, and the website deploys on merge, long before the first release with an APK. Set it to true
- * once that release exists. While false, nothing links to the APK: `/download` offers Play alone and
- * the update buttons send every Android app to Play, as before.
+ * Whether a GitHub release carries `compass.apk`. True since 2.1.0 (2026-12-05), the first release
+ * with the file; it was false before, when `ANDROID_APK_URL` was a 404 and the website, which
+ * deploys on merge, could not link to it. While false, nothing links to the APK: `/download` offers
+ * Play alone and the update buttons send every Android app to Play. Set it back to false only if
+ * the APK has to be withdrawn (the README and the FAQ link to it in plain Markdown and would need
+ * the same edit).
  */
-export const IS_ANDROID_APK_PUBLISHED = false
+export const IS_ANDROID_APK_PUBLISHED = true
 /**
  * App Store listing. The numeric id is assigned by App Store Connect when the app record is
  * created — see `docs/ios.md` §7. Left without a country segment on purpose: Apple redirects a

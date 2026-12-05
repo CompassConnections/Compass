@@ -35,6 +35,7 @@ describe('stats-badge', () => {
     expect(await statsBadge({badge: 'members'}, undefined, {} as any)).toEqual(badge)
   })
 
+  // The last 30 days alone (83), not an average with the two windows before them.
   it('answers the monthly arrivals in a colour of their own', async () => {
     mockStats.mockResolvedValue(growth())
 
@@ -43,7 +44,7 @@ describe('stats-badge', () => {
     expect(badge).toEqual({
       schemaVersion: 1,
       label: 'joining every month',
-      message: '110+',
+      message: '80+',
       color: '001026',
       cacheSeconds: 3600,
     })

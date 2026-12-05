@@ -333,8 +333,8 @@ export const API = (_apiTypeCheck = {
   },
   /**
    * Get the membership as a shields.io badge
-   * The member count ("1100+ members", `badge=members`, the default) or the monthly arrivals ("110+
-   * joining every month", `badge=joining`), rounded down, in the JSON shields.io draws an "endpoint"
+   * The member count ("1100+ members", `badge=members`, the default) or the arrivals of the last 30
+   * days ("80+ joining every month", `badge=joining`), rounded down, in the JSON shields.io draws an "endpoint"
    * badge from. The two badges at the top of the repository's README read it, so the figures there
    * are live and never typed by hand.
    *

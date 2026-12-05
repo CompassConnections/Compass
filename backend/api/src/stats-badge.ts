@@ -17,7 +17,8 @@ const BADGE_COLORS = {members: 'C9B185', joining: '001026'} as const
 
 /**
  * The membership as shields.io "endpoint" badges: "members | 1100+" (`?badge=members`, the default)
- * and "joining every month | 110+" (`?badge=joining`), the words in grey and the figure in colour.
+ * and "joining every month | 80+" (`?badge=joining`, the arrivals of the last 30 days), the words in
+ * grey and the figure in colour.
  *
  * For the top of the repository's README, which is Markdown on GitHub and can show a live figure only
  * as an image. shields.io fetches this, draws the badge and keeps it for `cacheSeconds`. The README

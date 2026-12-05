@@ -232,30 +232,28 @@ export type Stats = {
 }
 
 /**
- * How many months "joining every month" is averaged over. One month alone swings too much to carry
- * the words "every month": in November 2026 the last four 30-day windows held 83, 145, 128 and 102
- * new members. Three months is long enough to be steady and short enough to describe Compass as it
- * is now.
+ * The window "joining every month" is counted over, in days: the last 30, whatever the calendar
+ * month. The one window for every place that gives the figure (the README's badge, the early-growth
+ * banner of the People directory, "+N this month" on /stats), so they cannot disagree.
+ *
+ * Until 2026-12-05 the badge gave the average of the last three such windows, because one alone
+ * swings (in November 2026 the last four held 83, 145, 128 and 102 new members). Martin's decision
+ * that day: the last 30 days as they are, not an average, everywhere.
  */
-export const MONTHLY_JOINERS_MONTHS = 3
-/** A month, in days, for that average: windows of equal length, whatever the calendar month. */
-const MONTHLY_JOINERS_DAYS_PER_MONTH = 30
+export const MONTHLY_JOINERS_DAYS = 30
 
 /**
- * New members per month, averaged over the last `MONTHLY_JOINERS_MONTHS` months, from the daily
- * rows of `Stats.memberGrowth`. Not rounded. It counts the members who are still here (the rows are
- * over today's members), so someone who joined and left, or was banned, is not in it.
+ * New members over the `MONTHLY_JOINERS_DAYS` days up to `now`, that day included, from the daily
+ * rows of `Stats.memberGrowth`. A count, not an average. It counts the members who are still here
+ * (the rows are over today's members), so someone who joined and left, or was banned, is not in it.
  */
 export function monthlyJoiners(memberGrowth: Stats['memberGrowth'], now: Date): number {
-  const days = MONTHLY_JOINERS_MONTHS * MONTHLY_JOINERS_DAYS_PER_MONTH
-  // `day` is a UTC date as `YYYY-MM-DD`, which sorts as text. The window is the last `days` days,
-  // today included.
-  const before = new Date(now.getTime() - days * DAY_MS).toISOString().slice(0, 10)
-  const joined = sumBy(
+  // `day` is a UTC date as `YYYY-MM-DD`, which sorts as text.
+  const before = new Date(now.getTime() - MONTHLY_JOINERS_DAYS * DAY_MS).toISOString().slice(0, 10)
+  return sumBy(
     memberGrowth.filter((row) => row.day > before),
     'total',
   )
-  return joined / MONTHLY_JOINERS_MONTHS
 }
 
 /** The two badges at the top of the repository's README, one figure each (`stats-badge` endpoint). */
@@ -267,13 +265,16 @@ export type MembershipBadgeText = {label: string; count: string}
 
 /**
  * The membership as the README's two badges, for a place that cannot do the arithmetic itself:
- * "members | 1100+" and "joining every month | 110+" (`stats-badge` endpoint).
+ * "members | 1100+" and "joining every month | 80+" (`stats-badge` endpoint).
  *
- * Both figures are rounded down, the members to the hundred and the monthly arrivals to the ten, so
- * the "+" is always true. A figure too small to round is not printed as "0+": it is given exact
- * (whole arrivals, for the monthly average).
+ * Both figures are rounded down, the members to the hundred and the arrivals of the last 30 days
+ * (`monthlyJoiners`) to the ten, so the "+" is always true. A figure too small to round is not
+ * printed as "0+": it is given exact.
  *
  * English only: the README is.
+ *
+ * The counts carry no words, so the app reuses them where a sentence gives the same two figures: the
+ * early-growth banner of the People directory (`useMembershipFigures` in `web/hooks`).
  */
 export function membershipBadges(
   stats: Pick<Stats, 'profiles' | 'memberGrowth'>,
@@ -289,7 +290,7 @@ export function membershipBadges(
     },
     joining: {
       label: 'joining every month',
-      count: joining > 0 ? `${joining}+` : `${Math.floor(perMonth)}`,
+      count: joining > 0 ? `${joining}+` : `${perMonth}`,
     },
   }
 }

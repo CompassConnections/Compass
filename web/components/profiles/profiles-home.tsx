@@ -31,6 +31,7 @@ import {useDisplayOptions} from 'web/hooks/use-display-options'
 import {useGetter} from 'web/hooks/use-getter'
 import {useHiddenProfiles} from 'web/hooks/use-hidden-profiles'
 import {useIsClearedFilters} from 'web/hooks/use-is-cleared-filters'
+import {useMembershipFigures} from 'web/hooks/use-membership-figures'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {useProfile} from 'web/hooks/use-profile'
@@ -183,6 +184,9 @@ export function ProfilesHome(props: {space?: SpaceSlug} = {}) {
     'profiles-home-show-early-banner',
     7 * DAY_MS,
   )
+  const earlyBannerShown = showEarlyBanner && !showSignupBanner && !space
+  // The banner's two figures, the ones of the README's badges. Asked for only while the banner shows.
+  const membership = useMembershipFigures(earlyBannerShown)
   // No expiry: the note explains one thing, and a member who has closed it has read it. `-v1` in the
   // key so it can be shown again if the ordering ever changes enough to need explaining afresh.
   const [sortNoteDismissed, setSortNoteDismissed] = usePersistentLocalState<boolean>(
@@ -452,17 +456,26 @@ export function ProfilesHome(props: {space?: SpaceSlug} = {}) {
           )}
           {/* Not in a space's directory: the banner is about Compass as a whole, and a space page
             does not bring up the rest unprompted (docs/spaces.md §7). */}
-          {showEarlyBanner && !showSignupBanner && !space && (
+          {earlyBannerShown && (
             <ProfileBanner
               icon={<TrendingUp className="size-icon" />}
               onDismiss={() => setShowEarlyBanner(false)}
               dismissLabel={t('profiles.dismiss', 'Dismiss')}
             >
+              {/* The figures are read live and rounded down like the README's badges ("1100+", to
+                  the hundred; "80+", the last 30 days, to the ten). Until they are in, or if `stats` fails, the
+                  sentence stands without them. */}
               <p className="text-small text-fg">
-                {t(
-                  'profiles.early_growth',
-                  `Compass is in its early growth phase: 1100+ members and 100+ joining every month. Build a strong profile now and be visible as the community expands.`,
-                )}
+                {membership
+                  ? t(
+                      'profiles.early_growth_figures',
+                      'Compass is in its early growth phase: {members} members and {joining} joining every month. Build a strong profile now and be visible as the community expands.',
+                      membership,
+                    )
+                  : t(
+                      'profiles.early_growth',
+                      'Compass is in its early growth phase. Build a strong profile now and be visible as the community expands.',
+                    )}
               </p>
             </ProfileBanner>
           )}

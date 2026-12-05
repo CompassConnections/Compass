@@ -4,7 +4,7 @@ import {
   FREE_TEXT_PROFILE_FIELDS,
   isReplyRatePublished,
   membershipBadges,
-  MONTHLY_JOINERS_MONTHS,
+  MONTHLY_JOINERS_DAYS,
   monthlyJoiners,
 } from 'common/stats'
 
@@ -59,17 +59,17 @@ const growthDay = (daysAgo: number, total: number) => ({
 })
 
 describe('monthlyJoiners', () => {
-  it('averages the last three months, so one slow month does not stand for "every month"', () => {
-    expect(MONTHLY_JOINERS_MONTHS).toBe(3)
+  it('counts the last 30 days as they are, not an average over several months', () => {
+    expect(MONTHLY_JOINERS_DAYS).toBe(30)
     // The 30-day windows of November 2026, newest first: 83, 145, 128.
     const growth = [growthDay(70, 128), growthDay(40, 145), growthDay(5, 83)]
-    expect(monthlyJoiners(growth, NOW)).toBeCloseTo(356 / 3)
+    expect(monthlyJoiners(growth, NOW)).toBe(83)
   })
 
-  it('counts today and the 89 days before it, and nothing older', () => {
-    expect(monthlyJoiners([growthDay(0, 30)], NOW)).toBe(10)
-    expect(monthlyJoiners([growthDay(89, 30)], NOW)).toBe(10)
-    expect(monthlyJoiners([growthDay(90, 30)], NOW)).toBe(0)
+  it('counts today and the 29 days before it, and nothing older', () => {
+    expect(monthlyJoiners([growthDay(0, 30)], NOW)).toBe(30)
+    expect(monthlyJoiners([growthDay(29, 30)], NOW)).toBe(30)
+    expect(monthlyJoiners([growthDay(30, 30)], NOW)).toBe(0)
   })
 
   it('is zero when nobody joined', () => {
@@ -82,29 +82,29 @@ describe('membershipBadges', () => {
     membershipBadges({profiles, memberGrowth: [growthDay(10, joinedInWindow)]}, NOW)
 
   it('rounds the members down to the hundred and the arrivals down to the ten', () => {
-    expect(badges(1179, 356)).toEqual({
+    expect(badges(1179, 110)).toEqual({
       members: {label: 'members', count: '1100+'},
       joining: {label: 'joining every month', count: '110+'},
     })
-    expect(badges(1199, 359)).toEqual({
+    expect(badges(1199, 119)).toEqual({
       members: {label: 'members', count: '1100+'},
       joining: {label: 'joining every month', count: '110+'},
     })
-    expect(badges(1200, 360)).toEqual({
+    expect(badges(1200, 120)).toEqual({
       members: {label: 'members', count: '1200+'},
       joining: {label: 'joining every month', count: '120+'},
     })
   })
 
   it('never rounds up, so the "+" stays true', () => {
-    expect(badges(1099, 299)).toEqual({
+    expect(badges(1099, 99)).toEqual({
       members: {label: 'members', count: '1000+'},
       joining: {label: 'joining every month', count: '90+'},
     })
   })
 
   it('gives the exact arrivals under ten a month, not "0+"', () => {
-    expect(badges(1179, 29).joining.count).toBe('9')
+    expect(badges(1179, 9).joining.count).toBe('9')
     expect(badges(1179, 0).joining.count).toBe('0')
   })
 

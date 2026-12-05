@@ -5,6 +5,7 @@ import {
   type DemographicField,
   type Distribution,
   isReplyRatePublished,
+  monthlyJoiners,
   type ReplyRate,
   type Stats,
 } from 'common/stats'
@@ -363,12 +364,13 @@ function HeroBandSkeleton({others}: {others: number}) {
 
 // New profiles over the 30 days up to the last day in the series: the same figure the about page's
 // growth badge shows, read from the same rows.
+// The window is `monthlyJoiners`'s, the one of the README's badge and the People directory's banner.
+// Counted up to the last day in the series and not to today, so the server and the browser print
+// the same number from the same rows whatever the hour.
 function recentGrowth(memberGrowth: Stats['memberGrowth']): number {
   if (!memberGrowth.length) return 0
-  const cutoff = new Date(memberGrowth[memberGrowth.length - 1].day + 'T00:00:00.000Z')
-  cutoff.setUTCDate(cutoff.getUTCDate() - 30)
-  const cutoffDay = cutoff.toISOString().split('T')[0]
-  return sumBy(memberGrowth, (d) => (d.day > cutoffDay ? d.total : 0))
+  const lastDay = new Date(memberGrowth[memberGrowth.length - 1].day + 'T00:00:00.000Z')
+  return monthlyJoiners(memberGrowth, lastDay)
 }
 
 function ChartCard({

@@ -1,4 +1,5 @@
 import {APIError} from 'common/api/utils'
+import {forumThreadHref} from 'common/forum'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {
   AdminReport,
@@ -219,7 +220,15 @@ function PersonCell(props: {label: string; person: ReportPerson | null; classNam
 }
 
 function ConversationStatus(props: {report: AdminReport}) {
-  const {conversation} = props.report
+  const {conversation, forumPost} = props.report
+  // A report about a forum post (docs/forum.md §6): what it is about, with the link in the actions.
+  if (forumPost) {
+    return (
+      <div className="text-fg text-small">
+        {forumPost.replyId ? 'A forum reply' : 'A forum thread'}, thread #{forumPost.threadId}
+      </div>
+    )
+  }
   if (!conversation) {
     return <div className="text-fg-muted text-small">No conversation attached</div>
   }
@@ -304,6 +313,15 @@ function Actions(props: {
         <Button size="xs" color="secondary" onClick={onRead}>
           Read conversation
         </Button>
+      )}
+      {report.forumPost && (
+        // Admins read every category of the forum, the space ones included, and see removed posts.
+        <Link
+          href={forumThreadHref(report.forumPost.threadId, report.forumPost.replyId)}
+          className={buttonClass('xs', 'secondary')}
+        >
+          {report.forumPost.replyId ? 'Open reply' : 'Open thread'}
+        </Link>
       )}
       {report.reported && (
         // "Profile", not "Open their profile": the row names the person, and with the short label

@@ -540,6 +540,65 @@ table carries both the opt-out (`muted`) and the once-per-day throttle (`last_no
 throttle lives here rather than being derived from `user_notifications` so it applies to email-only
 recipients too.
 
+## Forum Tables
+
+The members-only forum ([`forum.md`](forum.md)). All three have row level security with no policy and no
+grant for `anon` or `authenticated` (table and sequence): nothing of the forum is readable with the
+browser's anon key. Every read and write goes through the authed `*-forum-*` endpoints, which apply the
+space wall, the hidden rule and the ban (`backend/api/src/helpers/forum.ts`).
+
+### Forum Threads Table
+
+```sql
+CREATE TABLE forum_threads (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  created_time TIMESTAMPTZ NOT NULL DEFAULT now (),
+  user_id TEXT REFERENCES users (id) ON DELETE SET NULL, -- null once the author deleted their account
+  category TEXT NOT NULL, -- FORUM_CATEGORIES in common/src/forum.ts, checked here too
+  title TEXT NOT NULL, -- 1 to 120 characters
+  content JSONB NOT NULL, -- the rich-text body
+  edited_time TIMESTAMPTZ,
+  hidden BOOLEAN NOT NULL DEFAULT FALSE, -- removed by a moderator: title and body go to admins only
+  locked BOOLEAN NOT NULL DEFAULT FALSE, -- takes no new reply
+  last_activity_time TIMESTAMPTZ NOT NULL DEFAULT now () -- what the list is ordered by
+);
+```
+
+`vegan` and `impact` are space categories, read and written by the members of that space only.
+
+### Forum Replies Table
+
+```sql
+CREATE TABLE forum_replies (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  thread_id BIGINT NOT NULL REFERENCES forum_threads (id) ON DELETE CASCADE,
+  created_time TIMESTAMPTZ NOT NULL DEFAULT now (),
+  user_id TEXT REFERENCES users (id) ON DELETE SET NULL, -- kept, without an author, after a deletion
+  content JSONB NOT NULL,
+  edited_time TIMESTAMPTZ,
+  hidden BOOLEAN NOT NULL DEFAULT FALSE
+);
+```
+
+Flat: a reply answers the thread. Neither table copies the author's name or avatar, so a deleted
+account leaves nothing of itself on its posts.
+
+### Forum Subscriptions Table
+
+```sql
+CREATE TABLE forum_subscriptions (
+  user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  thread_id BIGINT NOT NULL REFERENCES forum_threads (id) ON DELETE CASCADE,
+  muted BOOLEAN NOT NULL DEFAULT FALSE,
+  last_notified_time TIMESTAMPTZ,
+  created_time TIMESTAMPTZ NOT NULL DEFAULT now (),
+  PRIMARY KEY (user_id, thread_id)
+);
+```
+
+The author of a thread and those who replied are its subscribers; a row exists only once one of them
+muted it or was notified, as for `vote_subscriptions`, and carries the once-a-day throttle.
+
 ## Events System Tables
 
 ### Events Table

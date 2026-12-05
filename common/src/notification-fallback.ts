@@ -159,6 +159,29 @@ const FALLBACKS: Record<NotificationReason, (n: StoredNotification, t: T) => Not
         sourceSlug: '/settings',
       }
     },
+    // The forum (docs/forum.md). No thread title here: the server leaves it out of a space
+    // category's notification, and a store build from before the forum has no page to open, so the
+    // link shows "Update Compass to see this" there.
+    forum_reply: (n, t) => ({
+      title: t(
+        'notifications.fallback.forum_reply',
+        '{name} replied in a forum thread you follow',
+        {
+          name: nameOf(n, t),
+        },
+      ),
+      sourceSlug: typeof n.data?.threadId === 'number' ? `/forum/${n.data.threadId}` : '/forum',
+    }),
+    // A new thread from an admin or a moderator, sent to every member who may read it. Its title is
+    // `sourceTitle`, absent for a space category for the same reason as above.
+    forum_new_thread: (n, t) => ({
+      title: n.sourceTitle?.trim()
+        ? t('notifications.fallback.forum_new_thread', 'New in the forum: {title}', {
+            title: n.sourceTitle.trim(),
+          })
+        : t('notifications.fallback.forum_new_thread_untitled', 'New in the forum'),
+      sourceSlug: typeof n.data?.threadId === 'number' ? `/forum/${n.data.threadId}` : '/forum',
+    }),
   }
 
 const hasText = (value: unknown) => typeof value === 'string' && value.trim().length > 0

@@ -1,4 +1,5 @@
 import {
+  ChatBubbleLeftRightIcon,
   EnvelopeIcon,
   GlobeAltIcon,
   HandThumbUpIcon,
@@ -338,11 +339,23 @@ const Admin = {
   icon: WrenchScrewdriverIcon,
 }
 
+// Members only, reading included (docs/forum.md), so a signed-out visitor gets no link to it: the
+// page would only show them the sign-in prompt. Its place in the group: `secondaryFor` below.
+const Forum = {
+  key: 'nav.forum',
+  name: 'Forum',
+  href: '/forum',
+  icon: ChatBubbleLeftRightIcon,
+}
+
 // The scrolling middle of the rail (see `NavGroups`), one cluster: a hairline around About alone
 // read as a mistake. Split it into "what's happening" / "what Compass is" again once there is a
 // second row for the latter — Testimonials belongs next to About because it answers the same
 // question, "is this for me?", with the one kind of evidence we cannot write ourselves.
-const secondary = [[Vote, News, Blog, About]]
+// const secondary = [[Vote, News, Blog, About]]
+const secondaryFor = (user: User | null | undefined) => [
+  buildArray<Item>(Vote, !!user && Forum, Blog, News, About),
+]
 
 // Stable components for the Messages icon to prevent re-mounting on every render. Outline in the
 // rail, where the rows are line icons; solid on the bottom bar, where every tab is a filled glyph.
@@ -466,7 +479,7 @@ const getDesktopNavigation = (user: User | null | undefined, spaceNav: SpaceNav)
         Invite,
       )
     : [],
-  secondary,
+  secondary: secondaryFor(user),
   utility: user ? buildArray(Settings, Help, isAdminId(user.id) && Admin) : [Help],
 })
 
@@ -486,6 +499,6 @@ const getMobileSidebar = (
   primary: user
     ? [...(spaceNav.replacesPeople ? spaceNav.items.slice(1) : spaceNav.items), Invite]
     : [],
-  secondary: isNativeApp() ? [...secondary, appOnly] : secondary,
+  secondary: isNativeApp() ? [...secondaryFor(user), appOnly] : secondaryFor(user),
   utility: user ? buildArray(Settings, Help, isAdminId(user.id) && Admin) : [Help],
 })

@@ -151,7 +151,9 @@ answered, the survey on whether they should be, and what to build if so),
 [`docs/closed-conversations.md`](docs/closed-conversations.md) (closing a 1:1 conversation, the lock and the
 one-way contact rule, the Closed inbox view, and the kind decline of a first message),
 [`docs/reported-conversations.md`](docs/reported-conversations.md) (attaching a 1:1 conversation to a report,
-the copy made at that moment, who reads it and the read log, resolution and deletion), [`docs/feed.md`](docs/feed.md),
+the copy made at that moment, who reads it and the read log, resolution and deletion),
+[`docs/forum.md`](docs/forum.md) (the members-only forum: its walls, categories and the space wall, notifications
+and announcements, the empty live signal, moderation and reports), [`docs/feed.md`](docs/feed.md),
 [`docs/internationalization.md`](docs/internationalization.md),
 [`docs/profile-fields.md`](docs/profile-fields.md),
 [`docs/profile-visibility.md`](docs/profile-visibility.md) (who sees which profile field, and how it is enforced),

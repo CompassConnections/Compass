@@ -115,6 +115,7 @@ page.
 | `/privacy`, `/terms`   | The legal texts. A promise made on another page must not exceed or contradict them.                         |
 | `/contribute`          | How to support Compass with money or work. `/support` redirects here; `/donate` is the page to give money.  |
 | `/referrals`           | What a member has brought, and the tools to invite others. The case for sharing is made here.               |
+| `/forum`               | Members talking to each other, members only, reading included ([`forum.md`](forum.md)).                     |
 | `/careers`             | The open position.                                                                                          |
 | `/press`               | The coverage.                                                                                               |
 | `/testimonials`        | What members wrote about Compass, whole.                                                                    |

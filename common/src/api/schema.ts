@@ -56,6 +56,17 @@ import {
   MAX_EXPENSE_USD,
   PublicFinancials,
 } from 'common/financials'
+import {
+  FORUM_CATEGORIES,
+  FORUM_THREADS_PAGE_SIZE,
+  type ForumCannotReplyReason,
+  type ForumCategory,
+  type ForumReply,
+  type ForumThread,
+  type ForumThreadSummary,
+  MAX_FORUM_REPORT_LENGTH,
+  MAX_FORUM_TITLE_LENGTH,
+} from 'common/forum'
 import {MemberValueRanking} from 'common/member-value'
 import {BAN_REASONS, MAX_CHANNEL_MEMBERS} from 'common/moderation/ban'
 import {ProfileGateIssues} from 'common/moderation/first-message'
@@ -1975,6 +1986,184 @@ export const API = (_apiTypeCheck = {
     }),
     summary: 'Whether the current user has muted a proposal discussion',
     tag: 'Votes',
+  },
+  // The forum (docs/forum.md). Members only, reading included: every entry is authed, and the
+  // handlers apply the space wall (a thread of a space category answers 404 to a member outside the
+  // space) and the ban (a banned account neither reads nor posts).
+  'get-forum-threads': {
+    method: 'GET',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        category: z.enum(FORUM_CATEGORIES).optional(),
+        // "Load more" asks again with a larger limit, as on /admin/contact.
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+      })
+      .strict(),
+    returns: {} as {
+      threads: ForumThreadSummary[]
+      /** Threads in the reader's categories matching `category`, for "Load more". */
+      matching: number
+      /** The categories the reader sees: the general ones and those of their spaces. */
+      categories: ForumCategory[]
+      /** The categories the reader may post in (fewer for a member who chose "only my spaces"). */
+      postableCategories: ForumCategory[]
+      /**
+       * The general categories and those of the reader's own spaces: what "What to post, and where"
+       * lists. The same as `categories`, except for an admin, who reads every space's to moderate it.
+       */
+      memberCategories: ForumCategory[]
+    },
+    summary: `Forum threads the caller may read, by last activity, ${FORUM_THREADS_PAGE_SIZE} at a time`,
+    tag: 'Forum',
+  },
+  'get-forum-thread': {
+    method: 'GET',
+    authed: true,
+    rateLimited: true,
+    props: z.object({id: z.coerce.number().int().positive()}).strict(),
+    returns: {} as {
+      thread: ForumThread
+      /** Oldest first. */
+      replies: ForumReply[]
+      muted: boolean
+      /** Absent when the caller may reply. */
+      cannotReplyReason?: ForumCannotReplyReason
+    },
+    summary: 'One forum thread and its replies; 404 for a thread the caller may not read',
+    tag: 'Forum',
+  },
+  'create-forum-thread': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        category: z.enum(FORUM_CATEGORIES),
+        title: z.string().trim().min(1).max(MAX_FORUM_TITLE_LENGTH),
+        content: contentSchema,
+      })
+      .strict(),
+    returns: {} as {id: number},
+    summary: 'Start a forum thread',
+    tag: 'Forum',
+  },
+  'edit-forum-thread': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        id: z.number().int().positive(),
+        title: z.string().trim().min(1).max(MAX_FORUM_TITLE_LENGTH),
+        content: contentSchema,
+      })
+      .strict(),
+    returns: {} as {success: true},
+    summary: 'Edit your own forum thread; it is then marked as edited',
+    tag: 'Forum',
+  },
+  'delete-forum-thread': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z.object({id: z.number().int().positive()}).strict(),
+    returns: {} as {success: true},
+    summary: 'Delete your own forum thread, while nobody else has replied to it',
+    tag: 'Forum',
+  },
+  'create-forum-reply': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        threadId: z.number().int().positive(),
+        content: contentSchema,
+      })
+      .strict(),
+    returns: {} as {id: number},
+    summary: 'Reply to a forum thread',
+    tag: 'Forum',
+  },
+  'edit-forum-reply': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        id: z.number().int().positive(),
+        content: contentSchema,
+      })
+      .strict(),
+    returns: {} as {success: true},
+    summary: 'Edit your own forum reply; it is then marked as edited',
+    tag: 'Forum',
+  },
+  'delete-forum-reply': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z.object({id: z.number().int().positive()}).strict(),
+    returns: {} as {success: true},
+    summary: 'Delete your own forum reply',
+    tag: 'Forum',
+  },
+  'set-forum-mute': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        threadId: z.number().int().positive(),
+        muted: z.boolean(),
+      })
+      .strict(),
+    returns: {} as {muted: boolean},
+    summary: 'Mute or unmute the notifications of a forum thread',
+    tag: 'Forum',
+  },
+  'report-forum-post': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        threadId: z.number().int().positive(),
+        // Absent to report the thread itself.
+        replyId: z.number().int().positive().optional(),
+        description: z.string().trim().max(MAX_FORUM_REPORT_LENGTH).optional(),
+      })
+      .strict(),
+    returns: {} as {success: true},
+    summary: 'Report a forum thread or reply to the admins (/admin/reports)',
+    tag: 'Forum',
+  },
+  'moderate-forum-thread': {
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        id: z.number().int().positive(),
+        hidden: z.boolean().optional(),
+        locked: z.boolean().optional(),
+        category: z.enum(FORUM_CATEGORIES).optional(),
+      })
+      .strict(),
+    returns: {} as {success: true},
+    summary: 'Hide, lock or move a forum thread. Admin only.',
+    tag: 'Forum',
+  },
+  'moderate-forum-reply': {
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z.object({id: z.number().int().positive(), hidden: z.boolean()}).strict(),
+    returns: {} as {success: true},
+    summary: 'Hide or restore a forum reply. Admin only.',
+    tag: 'Forum',
   },
   /**
    * The countries members live in, as stored on `profiles.country`, most populous first. Backs the

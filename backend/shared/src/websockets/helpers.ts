@@ -18,6 +18,20 @@ export function broadcastProfileCommentsChanged(onUserId: string) {
   broadcast(`user/${onUserId}/comment`, {})
 }
 
+/**
+ * Something in the forum changed: a thread or a reply was posted, edited, deleted, hidden, locked or
+ * moved (docs/forum.md §1). Open tabs of `/forum` and of a thread refetch what they show through the
+ * authed endpoints, which apply the space wall, the hidden rule and the ban.
+ *
+ * One topic for the whole forum and an empty payload, on purpose: a thread id, a category or a topic
+ * per thread would tell a member outside a space that a thread they cannot see exists and is active.
+ * Only a signed-in connection may listen (`topics.ts`); with topic auth switched off, a stranger
+ * would learn only that something in the forum changed.
+ */
+export function broadcastForumChanged() {
+  broadcast('forum', {})
+}
+
 export function broadcastUpdatedVoteComment(comment: VoteComment) {
   broadcast(`vote/${comment.voteId}/comment`, {comment})
 }

@@ -51,6 +51,9 @@ const broadcastNotification = async (notification: Notification, pg: SupabaseDir
 export const insertNotificationToSupabase = async (
   notification: Notification,
   pg?: SupabaseDirectClient,
+  // False for a notification whose content must not travel over the websocket: the forum's
+  // (docs/forum.md §1). The member sees it on their next fetch of the list.
+  {broadcast = true}: {broadcast?: boolean} = {},
 ) => {
   pg = pg ?? createSupabaseDirectClient()
   // Check if this notification has a template_id (new style)
@@ -79,7 +82,7 @@ export const insertNotificationToSupabase = async (
       [notification.userId, notification.id, notification],
     )
   }
-  await broadcastNotification(notification, pg)
+  if (broadcast) await broadcastNotification(notification, pg)
 }
 
 /**
@@ -88,6 +91,9 @@ export const insertNotificationToSupabase = async (
 export const bulkInsertNotifications = async (
   notifications: Notification[],
   pg: SupabaseDirectClient,
+  // False for notifications whose content must not travel over the websocket: the forum's
+  // (docs/forum.md §1). Members see them on their next fetch of the list.
+  {broadcast = true}: {broadcast?: boolean} = {},
 ) => {
   await bulkInsert(
     pg,
@@ -98,6 +104,7 @@ export const bulkInsertNotifications = async (
       data: n,
     })),
   )
+  if (!broadcast) return
   for (const notification of notifications) await broadcastNotification(notification, pg)
 }
 

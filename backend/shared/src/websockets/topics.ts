@@ -2,6 +2,11 @@ import {IS_LOCAL} from 'common/hosting/constants'
 
 const PUBLIC_TOPICS = [/^user\/[^/]+\/comment$/, /^vote\/[^/]+\/comment$/]
 
+// Any identified connection, and only one: a signed-in member. The forum's "something changed"
+// signal (docs/forum.md §1), which carries nothing, so a member outside a space learns no more from it
+// than that something in the forum changed.
+const SIGNED_IN_TOPICS = ['forum']
+
 // One capture group: the member the topic belongs to.
 const OWNED_TOPICS = [
   /^user\/([^/]+)$/,
@@ -28,6 +33,7 @@ const topicOwner = (topic: string) => {
 export const canSubscribe = (topic: string, uid: string | undefined) => {
   if (topic === '*') return IS_LOCAL
   if (PUBLIC_TOPICS.some((pattern) => pattern.test(topic))) return true
+  if (SIGNED_IN_TOPICS.includes(topic)) return !!uid
   const owner = topicOwner(topic)
   return owner !== undefined && owner === uid
 }

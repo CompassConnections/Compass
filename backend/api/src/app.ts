@@ -81,6 +81,8 @@ import {createCompatibilityQuestion} from './create-compatibility-question'
 import {createDonation} from './create-donation'
 import {createEvent} from './create-event'
 import {createExpense} from './create-expense'
+import {createForumReply} from './create-forum-reply'
+import {createForumThread} from './create-forum-thread'
 import {createOutreachSearch} from './create-outreach-search'
 import {createPlaceSuggestion} from './create-place-suggestion'
 import {createPrivateUserMessage} from './create-private-user-message'
@@ -94,8 +96,12 @@ import {deleteBookmarkedSearch} from './delete-bookmarked-search'
 import {deleteCompatibilityAnswer} from './delete-compatibility-answer'
 import {deleteDonation} from './delete-donation'
 import {deleteExpense} from './delete-expense'
+import {deleteForumReply} from './delete-forum-reply'
+import {deleteForumThread} from './delete-forum-thread'
 import {deleteMe} from './delete-me'
 import {deleteUnfinishedSignup} from './delete-unfinished-signup'
+import {editForumReply} from './edit-forum-reply'
+import {editForumThread} from './edit-forum-thread'
 import {getAppVersions} from './get-app-versions'
 import {getBlogPost} from './get-blog-post'
 import {getBlogPosts} from './get-blog-posts'
@@ -111,6 +117,8 @@ import {getDonorBadge} from './get-donor-badge'
 import {getEvents} from './get-events'
 import {getExpensesAdmin} from './get-expenses-admin'
 import {getFinancials} from './get-financials'
+import {getForumThread} from './get-forum-thread'
+import {getForumThreads} from './get-forum-threads'
 import {getMe} from './get-me'
 import {getMemberValueRanking} from './get-member-value-ranking'
 import {getMyJobApplications} from './get-my-job-applications'
@@ -158,12 +166,14 @@ import {leaveSpace} from './leave-space'
 import {likeProfile} from './like-profile'
 import {llmExtractProfileEndpoint} from './llm-extract-profile'
 import {markAllNotifsRead} from './mark-all-notifications-read'
+import {moderateForumReply, moderateForumThread} from './moderate-forum'
 import {proposeSpace} from './propose-space'
 import {removePinnedPhoto} from './remove-pinned-photo'
 import {reopenPrivateUserMessageChannel} from './reopen-private-user-message-channel'
 import {replyFromNotification} from './reply-from-notification'
 import {repoStats} from './repo-stats'
 import {report} from './report'
+import {reportForumPost} from './report-forum-post'
 import {requestProfileAccess} from './request-profile-access'
 import {requestReviewPrompt} from './request-review-prompt'
 import {requestSharePrompt} from './request-share-prompt'
@@ -174,6 +184,7 @@ import {searchLocationEndpoint} from './search-location'
 import {searchNearCity} from './search-near-city'
 import {searchUsers} from './search-users'
 import {setCompatibilityAnswer} from './set-compatibility-answer'
+import {setForumMute} from './set-forum-mute'
 import {setLastOnlineTime} from './set-last-online-time'
 import {setProfileAccess} from './set-profile-access'
 import {setSpaceMemberAdmin} from './set-space-member-admin'
@@ -778,6 +789,18 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'get-testimonials-mod': getTestimonialsMod,
   'create-testimonial': createTestimonial,
   'create-place-suggestion': createPlaceSuggestion,
+  'get-forum-threads': getForumThreads,
+  'get-forum-thread': getForumThread,
+  'create-forum-thread': createForumThread,
+  'edit-forum-thread': editForumThread,
+  'delete-forum-thread': deleteForumThread,
+  'create-forum-reply': createForumReply,
+  'edit-forum-reply': editForumReply,
+  'delete-forum-reply': deleteForumReply,
+  'set-forum-mute': setForumMute,
+  'report-forum-post': reportForumPost,
+  'moderate-forum-thread': moderateForumThread,
+  'moderate-forum-reply': moderateForumReply,
   'update-testimonial-status': updateTestimonialStatus,
   'get-blog-posts': getBlogPosts,
   'get-blog-post': getBlogPost,

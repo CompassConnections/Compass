@@ -47,7 +47,7 @@ export default function Organization() {
       ...column,
       links: [
         ...footerLinksFor(column.links, signedIn).filter((link) => link.href !== DOWNLOAD_PAGE),
-        ...(EXTRA[column.key] ?? []),
+        ...footerLinksFor(EXTRA[column.key] ?? [], signedIn),
       ],
     })),
     {key: 'organization.legal', name: 'Legal', links: FOOTER_LEGAL},
@@ -115,6 +115,9 @@ export default function Organization() {
  * join.
  */
 const EXTRA: Record<string, FooterLink[]> = {
+  // Members only, reading included (docs/forum.md §8): listed for a signed-in member, and not in the
+  // footer, whose links the rail already covers for members.
+  'footer.community': [{key: 'nav.forum', name: 'Forum', href: '/forum', membersOnly: true}],
   'footer.organization': [
     {key: 'organization.constitution', name: 'Constitution', href: '/constitution'},
     {key: 'organization.members', name: 'Members and administrators', href: '/members'},

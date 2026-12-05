@@ -773,6 +773,137 @@ export type Database = {
           },
         ]
       }
+      forum_replies: {
+        Row: {
+          content: Json
+          created_time: string
+          edited_time: string | null
+          hidden: boolean
+          id: number
+          thread_id: number
+          user_id: string | null
+        }
+        Insert: {
+          content: Json
+          created_time?: string
+          edited_time?: string | null
+          hidden?: boolean
+          id?: never
+          thread_id: number
+          user_id?: string | null
+        }
+        Update: {
+          content?: Json
+          created_time?: string
+          edited_time?: string | null
+          hidden?: boolean
+          id?: never
+          thread_id?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'forum_replies_thread_id_fkey'
+            columns: ['thread_id']
+            isOneToOne: false
+            referencedRelation: 'forum_threads'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'forum_replies_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      forum_subscriptions: {
+        Row: {
+          created_time: string
+          last_notified_time: string | null
+          muted: boolean
+          thread_id: number
+          user_id: string
+        }
+        Insert: {
+          created_time?: string
+          last_notified_time?: string | null
+          muted?: boolean
+          thread_id: number
+          user_id: string
+        }
+        Update: {
+          created_time?: string
+          last_notified_time?: string | null
+          muted?: boolean
+          thread_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'forum_subscriptions_thread_id_fkey'
+            columns: ['thread_id']
+            isOneToOne: false
+            referencedRelation: 'forum_threads'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'forum_subscriptions_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      forum_threads: {
+        Row: {
+          category: string
+          content: Json
+          created_time: string
+          edited_time: string | null
+          hidden: boolean
+          id: number
+          last_activity_time: string
+          locked: boolean
+          title: string
+          user_id: string | null
+        }
+        Insert: {
+          category: string
+          content: Json
+          created_time?: string
+          edited_time?: string | null
+          hidden?: boolean
+          id?: never
+          last_activity_time?: string
+          locked?: boolean
+          title: string
+          user_id?: string | null
+        }
+        Update: {
+          category?: string
+          content?: Json
+          created_time?: string
+          edited_time?: string | null
+          hidden?: boolean
+          id?: never
+          last_activity_time?: string
+          locked?: boolean
+          title?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'forum_threads_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       hidden_profiles: {
         Row: {
           created_time: string

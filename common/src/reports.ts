@@ -51,6 +51,11 @@ export type AdminReport = {
     by: ReportPerson | null
     note: string | null
   } | null
+  /**
+   * The forum post the report is about (docs/forum.md), for a link to it; null for any other
+   * report. `replyId` is null when the thread itself was reported.
+   */
+  forumPost: {threadId: number; replyId: number | null} | null
   /** Every opening of the attached conversation, newest first. */
   reads: {admin: ReportPerson | null; time: number}[]
 }

@@ -7,6 +7,7 @@ decides who may listen to what, and refuses anything it does not list.
 | ------------------------------------ | ----------------- |
 | `user/<uid>/comment`                 | Anyone            |
 | `vote/<id>/comment`                  | Anyone            |
+| `forum`                              | Any signed-in uid |
 | `user/<uid>`                         | `<uid>` only      |
 | `private-user/<uid>`                 | `<uid>` only      |
 | `user-notifications/<uid>`           | `<uid>` only      |
@@ -17,6 +18,11 @@ A public topic must not carry anything that depends on the viewer. `user/<uid>/c
 "something changed" signal for that reason: subscribers refetch from `get-profile-comments`, which applies
 the members-only, block and hidden rules. `vote/<id>/comment` still carries the comment, because
 `vote_comments` can be read with the anon key anyway.
+
+`forum` is the forum's live signal ([`forum.md`](forum.md) §1): any identified connection may listen, a
+signed-out one may not, and it drops on sign-out like the private topics. It carries nothing, not even a
+thread id, and is one topic for the whole forum, so a member outside a space learns from it only that
+something in the forum changed. Subscribers refetch through the authed forum endpoints.
 
 ## How a connection is identified
 

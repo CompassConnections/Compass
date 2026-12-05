@@ -1,4 +1,5 @@
 import {APIHandler} from 'api/helpers/endpoint'
+import {forumPostOfReport} from 'common/forum'
 import {AdminReport, ReportPerson, REPORTS_PAGE_SIZE} from 'common/reports'
 import {throwErrorIfNotAdmin} from 'shared/helpers/auth'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
@@ -9,6 +10,8 @@ type ReportRow = {
   content_id: string
   created_time: Date | null
   content_type: string
+  parent_id: string | null
+  parent_type: string | null
   description: string | null
   reporter: PersonJson
   reported: PersonJson
@@ -57,6 +60,8 @@ export const getReports: APIHandler<'get-reports'> = async (props, auth) => {
       `select r.content_id,
               r.created_time,
               r.content_type,
+              r.parent_id,
+              r.parent_type,
               r.description,
               ${person('reporter')}            as reporter,
               ${person('reported')}            as reported,
@@ -132,6 +137,7 @@ export function toAdminReport(row: ReportRow): AdminReport {
           note: row.resolution_note,
         }
       : null,
+    forumPost: forumPostOfReport(row) ?? null,
     reads: (row.reads ?? []).map((read) => ({
       admin: toPerson(read.admin),
       time: new Date(read.time).valueOf(),

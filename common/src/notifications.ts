@@ -93,6 +93,8 @@ export const NOTIFICATION_REASONS = [
   'space_removed',
   'space_verification_approved',
   'space_verification_declined',
+  'forum_reply',
+  'forum_new_thread',
 ] as const
 export type NotificationReason = (typeof NOTIFICATION_REASONS)[number]
 

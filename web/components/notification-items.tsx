@@ -9,6 +9,7 @@ import {
   UserGroupIcon,
 } from '@heroicons/react/24/solid'
 import {ENV_CONFIG} from 'common/envs/constants'
+import {forumCategorySpace, isForumCategory} from 'common/forum'
 import {StoredNotification} from 'common/notifications'
 import {
   IMPACT_PATHS,
@@ -69,6 +70,8 @@ export function NotificationItem(props: {notification: StoredNotification}) {
     return <SpaceRemovedNotification {...params} />
   } else if (reason === 'space_verification_approved' || reason === 'space_verification_declined') {
     return <SpaceVerificationNotification {...params} />
+  } else if (reason === 'forum_reply' || reason === 'forum_new_thread') {
+    return <ForumNotification {...params} />
   } else {
     return <BaseNotification {...params} />
   }
@@ -218,6 +221,61 @@ export function CommentOnProposalNotification(props: {
     </NotificationFrame>
   )
 }
+
+/**
+ * The forum (docs/forum.md §4): a reply in a thread the member started or replied to, or a new
+ * thread from an admin or a moderator. A thread of a space category arrives without its title (the
+ * server leaves it out, so a member who left the space is not left holding it), and is named by its
+ * space instead.
+ */
+export function ForumNotification(props: {
+  notification: StoredNotification
+  highlighted: boolean
+  setHighlighted: (highlighted: boolean) => void
+  isChildOfGroup?: boolean
+}) {
+  const {notification, isChildOfGroup, highlighted, setHighlighted} = props
+  const {sourceUserName, sourceUserUsername, sourceTitle, data, reason} = notification
+  const t = useT()
+  const title = sourceTitle?.trim()
+  const space = isSpaceSlug(data?.space) ? data.space : spaceOfForumCategory(data?.category)
+  const spaceName = space ? t(`spaces.${space}.name`, SPACES[space].name) : undefined
+
+  const action =
+    reason === 'forum_new_thread'
+      ? t('notifications.forum.new_thread', 'started a thread in the forum')
+      : t('notifications.forum.replied', 'replied in a thread you follow')
+
+  return (
+    <NotificationFrame
+      notification={notification}
+      isChildOfGroup={isChildOfGroup}
+      highlighted={highlighted}
+      setHighlighted={setHighlighted}
+      icon={
+        <AvatarNotificationIcon
+          notification={notification}
+          symbol={<ChatBubbleLeftIcon className="text-accent-fg size-icon-xs" aria-hidden />}
+        />
+      }
+      subtitle={
+        title ? (
+          <div className="line-clamp-2">{title}</div>
+        ) : spaceName ? (
+          <div className="line-clamp-2">{spaceName}</div>
+        ) : undefined
+      }
+      link={notification.sourceSlug || '/forum'}
+    >
+      <div className="line-clamp-3">
+        <NotificationUserLink name={sourceUserName} username={sourceUserUsername} /> {action}
+      </div>
+    </NotificationFrame>
+  )
+}
+
+const spaceOfForumCategory = (category: unknown) =>
+  isForumCategory(category) ? forumCategorySpace(category) : undefined
 
 export function NewMatchNotification(props: {
   notification: StoredNotification

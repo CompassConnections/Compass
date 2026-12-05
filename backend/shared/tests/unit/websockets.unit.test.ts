@@ -31,6 +31,17 @@ describe('canSubscribe', () => {
     expect(canSubscribe(topic, undefined)).toBe(true)
   })
 
+  // The forum's signal (docs/forum.md §1): any signed-in member, never a signed-out connection.
+  it('gives the forum topic to any identified connection and to no other', () => {
+    expect(canSubscribe('forum', 'alice')).toBe(true)
+    expect(canSubscribe('forum', 'mallory')).toBe(true)
+    expect(canSubscribe('forum', undefined)).toBe(false)
+    expect(canSubscribe('forum', '')).toBe(false)
+    // One topic for the whole forum: no per-thread or per-category topic exists to be listened to.
+    expect(canSubscribe('forum/12', 'alice')).toBe(false)
+    expect(canSubscribe('forum/vegan', 'alice')).toBe(false)
+  })
+
   it('refuses a topic it does not know', () => {
     expect(canSubscribe('some-new-topic/alice', 'alice')).toBe(false)
   })
@@ -155,6 +166,23 @@ describe('websocket server', () => {
       await client.send({type: 'identify', uid: ''})
       broadcast(secret, {notification: 'private'})
       expect(await flush(client)).toEqual([])
+    })
+
+    it('gives the forum signal to a signed-in connection only, and drops it on sign-out', async () => {
+      const anonymous = await connect()
+      await anonymous.send({type: 'subscribe', topics: ['forum']})
+      const member = await connect()
+      await member.send({type: 'identify', uid: 'alice', token: 'valid-alice'})
+      await member.send({type: 'subscribe', topics: ['forum']})
+
+      broadcast('forum', {})
+      expect(await flush(anonymous)).toEqual([])
+      expect(await flush(member)).toEqual([expect.objectContaining({topic: 'forum', data: {}})])
+
+      await member.send({type: 'identify', uid: ''})
+      broadcast('forum', {})
+      // The one delivered before sign-out, and no second.
+      expect(await flush(member)).toHaveLength(1)
     })
 
     it('drops the old member’s topics when the connection changes hands', async () => {

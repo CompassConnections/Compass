@@ -167,6 +167,21 @@ export const getUserDataExport: APIHandler<'me/data'> = async (_, auth) => {
     [userId],
   )
 
+  // The forum (docs/forum.md §7): their own threads and replies, as written, removed ones included,
+  // and the threads they muted. Not the threads they replied to: those are other members' words.
+  const forumThreads = await pg.manyOrNone<Row<'forum_threads'>>(
+    'select * from forum_threads where user_id = $1 order by created_time desc',
+    [userId],
+  )
+  const forumReplies = await pg.manyOrNone<Row<'forum_replies'>>(
+    'select * from forum_replies where user_id = $1 order by created_time desc',
+    [userId],
+  )
+  const forumSubscriptions = await pg.manyOrNone<Row<'forum_subscriptions'>>(
+    'select * from forum_subscriptions where user_id = $1 order by created_time desc',
+    [userId],
+  )
+
   return {
     user,
     privateUser,
@@ -184,6 +199,11 @@ export const getUserDataExport: APIHandler<'me/data'> = async (_, auth) => {
     reports,
     contactMessages,
     placeSuggestions,
+    forum: {
+      threads: forumThreads,
+      replies: forumReplies,
+      subscriptions: forumSubscriptions,
+    },
     accountMetadata,
   }
 }

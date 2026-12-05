@@ -195,6 +195,7 @@ describe('getReports', () => {
           reported: {id: 'bo', name: 'Bo', username: 'bo', avatarUrl: 'https://x/bo.png'},
           conversation: null,
           resolution: null,
+          forumPost: null,
           reads: [],
         },
       ],

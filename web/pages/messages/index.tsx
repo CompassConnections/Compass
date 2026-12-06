@@ -377,12 +377,12 @@ export const MessageChannelRow = (props: {
     typingUserIds.length === 0
       ? undefined
       : numOthers <= 1
-        ? t('messages.typing', 'Typing…')
+        ? t('messages.typing', 'typing…')
         : typingUserIds.length > 1
           ? t('messages.typing_many', 'Several people are typing…')
           : typingName
             ? t('messages.typing_one', '{name} is typing…', {name: typingName})
-            : t('messages.typing', 'Typing…')
+            : t('messages.typing', 'typing…')
   return (
     // A row between hairlines, and the whole row is the link: the avatar and the padding open the
     // conversation too, so the area that answers to the pointer is the area that lights up. The

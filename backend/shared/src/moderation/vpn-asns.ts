@@ -19,17 +19,24 @@
  */
 export const VPN_ASNS: Record<number, string> = {
   9009: 'M247',
-  212238: 'CDNEXT (Datacamp)',
-  60068: 'CDN77',
-  136787: 'PacketHub',
-  141039: 'PacketHub',
-  147049: 'PacketHub',
   137409: 'GSL Networks',
   36352: 'ColoCrossing',
   206092: 'SecFirewall',
   396356: 'Latitude.sh',
   11878: 'tzulo',
   208172: 'PV-Hosted',
+
+  // Too many false positives for now
+  // Commercial VPN providers using it: NordVPN, Surfshark, Proton VPN, Mullvad, Private Internet Access, CyberGhost, ExpressVPN
+  // 212238: 'CDNEXT (Datacamp)',
+  // 60068: 'CDN77 (Datacamp)',
+
+  // Too many false positives for now
+  // Commercial VPN providers using it: NordVPN
+  // 136787: 'PacketHub',
+  // 141039: 'PacketHub',
+  // 207137: 'PacketHub',
+  // 147049: 'PacketHub',
 }
 
 /**

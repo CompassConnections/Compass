@@ -78,7 +78,7 @@ describe('NewMessageEmail', () => {
     expect(html).toContain('James Carter answered your message.')
     expect(html).toContain('James closed the conversation, so you can&#x27;t reply.')
     expect(html).toContain(
-      'A no this early is about fit (shared goals and values) between you two, not about your worth. It took care to write to them, and that was worth doing.',
+      'A no this early is about fit between you two (shared goals and values), not about your worth. It took care to write to them, and that was worth doing.',
     )
     expect(html).toContain('Read their answer')
     expect(html).toContain('/messages/7')

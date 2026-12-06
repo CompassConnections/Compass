@@ -57,7 +57,7 @@ export function ClosedConversationNotice(props: {
                 )
               : t(
                   'messages.closed.by_other_right_away',
-                  "{name} closed this conversation, so you can't reply. A no this early is about fit (shared goals and values) between you two, not about your worth. It took care to write to them, and that was worth doing.",
+                  "{name} closed this conversation, so you can't reply. A no this early is about fit between you two (shared goals and values), not about your worth. It took care to write to them, and that was worth doing.",
                   {name},
                 )}
           </p>

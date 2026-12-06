@@ -162,7 +162,7 @@ A decline is a reply like any other: the reply statistics are unchanged and coun
 In place of the composer, in a 1:1 conversation the other member closed:
 
 - Closed right away (the closer wrote nothing, or only the decline): "{name} closed this conversation, so
-  you can't reply. A no this early is about fit (shared goals and values) between you two, not about your
+  you can't reply. A no this early is about fit between you two (shared goals and values), not about your
   worth. It took care to write to them, and that was worth doing."
 - Closed after an exchange (the closer wrote at least one message that is neither a system line nor a
   decline): "{name} closed this conversation, so you can't reply. Stopping after a few messages is usually

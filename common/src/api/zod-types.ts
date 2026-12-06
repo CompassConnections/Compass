@@ -1,4 +1,5 @@
 import {type JSONContent} from '@tiptap/core'
+import {MAX_DESCRIPTION_LENGTH} from 'common/envs/constants'
 import {FEED_VISIBILITY_LEVELS} from 'common/feed/feed'
 import {normalizeGender, normalizeGenders} from 'common/gender'
 import {MAX_PREF_MAX_DISTANCE, MIN_PREF_MAX_DISTANCE} from 'common/max-distance'
@@ -150,14 +151,16 @@ export const profileSchema = z.object({
     .array(z.enum(valuesOf(VEGAN_REASON_CHOICES)))
     .optional()
     .nullable(),
-  diet_details: z.string().max(500).optional().nullable(),
+  // The member's own words, in the space's section of the profile: as long as a bio may be (the
+  // editor's `max`), where they were 500 and 2000 characters and cut an answer off mid-sentence.
+  diet_details: z.string().max(MAX_DESCRIPTION_LENGTH).optional().nullable(),
   vegan_activism: z.enum(valuesOf(VEGAN_ACTIVISM_CHOICES)).optional().nullable(),
   vegan_scope: z
     .array(z.enum(valuesOf(VEGAN_SCOPE_CHOICES)))
     .optional()
     .nullable(),
   impact_since: sinceYear.optional().nullable(),
-  impact_details: z.string().max(2000).optional().nullable(),
+  impact_details: z.string().max(MAX_DESCRIPTION_LENGTH).optional().nullable(),
   impact_giving: z.enum(valuesOf(IMPACT_GIVING_CHOICES)).optional().nullable(),
   // "Who can find me" (docs/spaces.md §3). False is refused by the server for a member of no space.
   discoverable_outside_spaces: zBoolean.optional(),

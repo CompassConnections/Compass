@@ -454,6 +454,16 @@ const toBioSnippet = (bio: unknown) => {
   return snippet.length > BIO_SNIPPET_CHARS ? `${snippet.slice(0, BIO_SNIPPET_CHARS)}…` : snippet
 }
 
+/**
+ * The member's own words about a space (`diet_details`, `impact_details`), which take the bio's
+ * place on a card inside that space. They may be as long as a bio (`MAX_DESCRIPTION_LENGTH`), so a
+ * card gets the same few lines' worth of them as it gets of the bio. Line breaks are kept: these are
+ * plain text, and the card's clamp is what cuts them to its height.
+ */
+const SPACE_WORDS_COLS = ['diet_details', 'impact_details'] as const
+const toWordsSnippet = (words: string) =>
+  words.length > BIO_SNIPPET_CHARS ? `${words.slice(0, BIO_SNIPPET_CHARS)}…` : words
+
 let profileCols: any
 
 export const getProfileCols = async () => {
@@ -1425,6 +1435,10 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     for (const profile of profiles) {
       profile.bio_snippet = toBioSnippet(profile.bio)
       delete (profile as any).bio
+      for (const col of SPACE_WORDS_COLS) {
+        const words = (profile as any)[col]
+        if (typeof words === 'string') (profile as any)[col] = toWordsSnippet(words)
+      }
     }
   }
 

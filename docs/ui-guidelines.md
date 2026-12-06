@@ -199,6 +199,12 @@ tell.
   | Focus       | Border turns `focus` plus a 1px ring in the same colour: one solid edge, beats hover |
   | Disabled    | 50% opacity, `not-allowed` cursor                                                    |
 
+  **A field that can hold a long answer grows to one cap.** The rich-text editor (the bio) and a long plain
+  textarea (`LongTextarea`: "Why I'm vegan", "Why I take doing good seriously") grow with the text up to
+  `fieldMaxHeight`, 60% of the visible height, then scroll inside themselves, so what is under the box stays on
+  screen and the box fits above the keyboard. Both take the bio's length too (`MAX_DESCRIPTION_LENGTH`). Do not
+  re-type the cap at a call site. (The chat composer passes a lower one, 40%, to leave the conversation room.)
+
   **Search fields are `<Input searchIcon>`, always.** It draws the magnifier, the clear button and the pill shape
   itself, at 48px, so every search field in the app is the same object: the people search, messages, proposals,
   the FAQ, the option lists in forms and filters. Never a raw `<input type="search">`, and never restyled at the

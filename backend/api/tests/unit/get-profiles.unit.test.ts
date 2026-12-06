@@ -601,6 +601,30 @@ describe('loadProfiles', () => {
       expect(profiles[0].bio_snippet).toEqual(`${'a'.repeat(600)}…`)
     })
 
+    it("truncates a member's long words about a space, and leaves short or missing ones alone", async () => {
+      ;(mockPg.map as jest.Mock).mockResolvedValue([
+        {bio, diet_details: 'a'.repeat(1000), impact_details: 'I give.\nA lot.'} as any,
+        {bio, diet_details: null} as any,
+      ])
+      ;(mockPg.one as jest.Mock).mockResolvedValue(2)
+
+      const {profiles} = await profilesModule.loadProfiles({projection: 'card'})
+
+      expect(profiles[0].diet_details).toEqual(`${'a'.repeat(600)}…`)
+      expect(profiles[0].impact_details).toEqual('I give.\nA lot.')
+      expect(profiles[1].diet_details).toBeNull()
+      expect(profiles[1]).not.toHaveProperty('impact_details')
+    })
+
+    it('sends the words whole in the full projection', async () => {
+      ;(mockPg.map as jest.Mock).mockResolvedValue([{bio, diet_details: 'a'.repeat(1000)} as any])
+      ;(mockPg.one as jest.Mock).mockResolvedValue(1)
+
+      const {profiles} = await profilesModule.loadProfiles({projection: 'full'})
+
+      expect(profiles[0].diet_details).toEqual('a'.repeat(1000))
+    })
+
     describe('preamble stripping', () => {
       const para = (text: string, marks?: {type: string}[]) => ({
         type: 'paragraph',

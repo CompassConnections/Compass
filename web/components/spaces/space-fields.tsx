@@ -16,8 +16,8 @@ import {
   fieldInput,
   fieldLabel as fieldLabelTop,
   fieldSubLabel,
-  fieldTextareaAuto,
 } from 'web/components/widgets/form-field'
+import {LongTextarea} from 'web/components/widgets/long-textarea'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -108,10 +108,9 @@ export function VeganFields({profile, setProfile, nested}: FieldsProps) {
         <label htmlFor="diet-details" className={cn(fieldHelp, 'mt-2')}>
           {t('spaces.vegan.own_words', 'In your own words')}
         </label>
-        <textarea
+        <LongTextarea
           id="diet-details"
-          className={cn(fieldTextareaAuto, 'min-h-20')}
-          maxLength={500}
+          className="min-h-20"
           value={profile.diet_details ?? ''}
           onChange={(e) => setProfile('diet_details', e.target.value)}
         />
@@ -162,10 +161,9 @@ export function ImpactFields({profile, setProfile, nested}: FieldsProps) {
               this way". */}
           {t('spaces.impact.why', 'Why I take doing good seriously')}
         </label>
-        <textarea
+        <LongTextarea
           id="impact-details"
-          className={cn(fieldTextareaAuto, 'min-h-32')}
-          maxLength={2000}
+          className="min-h-32"
           value={profile.impact_details ?? ''}
           onChange={(e) => setProfile('impact_details', e.target.value)}
         />

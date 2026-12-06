@@ -16,7 +16,7 @@ import {debounce} from 'lodash'
 import {createElement, ReactNode, useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {CustomLink} from 'web/components/links'
 import {MediaModal} from 'web/components/media-modal'
-import {fieldBox, fieldFocusWithin} from 'web/components/widgets/form-field'
+import {fieldBox, fieldFocusWithin, fieldMaxHeight} from 'web/components/widgets/form-field'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
@@ -451,7 +451,8 @@ export function TextEditor(props: {
     // case that bites, since it is long enough to actually reach the cap. `--vvh` is the visible
     // height (see useVisualViewportVars), so the box always fits above the keyboard and the
     // overflow scrolls inside it instead.
-    maxHeight = 'max-h-[calc(var(--vvh,100dvh)*0.6)]',
+    // The class itself is `fieldMaxHeight`, shared with the long plain textareas (`LongTextarea`).
+    maxHeight = fieldMaxHeight,
     overscrollContain,
     inlineToolbar,
   } = props

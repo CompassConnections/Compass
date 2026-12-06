@@ -72,6 +72,15 @@ export const fieldTextarea = `${fieldTextareaBase} resize-y`
  *  handle: it would fight the auto-sizing, and there is nothing left for it to do. */
 export const fieldTextareaAuto = `${fieldTextareaBase} resize-none`
 
+/**
+ * How tall a field that grows with its text may get before it scrolls inside itself: 60% of the
+ * visible height, so what is under it (the editor's format bar, the next field) stays on screen and
+ * the box fits above the on-screen keyboard. The one cap for the rich-text editor (the bio) and for
+ * a long plain textarea (`LongTextarea`); why this height and why `--vvh` is told where the editor
+ * takes it as its default (`maxHeight` in editor.tsx).
+ */
+export const fieldMaxHeight = 'max-h-[calc(var(--vvh,100dvh)*0.6)]'
+
 /** A single-line native `<input>` where the `Input` component cannot be used (a date picker's own
  *  input, for instance). Same box, at the single-line height. */
 export const fieldInput = `w-full h-12 px-4 ${fieldBox} ${fieldFocus} ${fieldText}`

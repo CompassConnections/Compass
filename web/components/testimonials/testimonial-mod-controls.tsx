@@ -1,4 +1,5 @@
 import {CheckIcon, EyeSlashIcon, StarIcon, XMarkIcon} from '@heroicons/react/24/outline'
+import {type SpaceSlug} from 'common/spaces'
 import {
   ModTestimonial,
   TESTIMONIAL_STATUS_LABELS,
@@ -18,6 +19,8 @@ export type TestimonialPatch = {
   moderatorNote?: string | null
   /** The cut shown on the home page; null takes the testimonial off it. */
   homeExcerpt?: string | null
+  /** The space whose home page shows the excerpt too; null for none. */
+  homeSpace?: SpaceSlug | null
 }
 
 // The soft roles already flip with the theme, so no `dark:` overrides (docs/ui-guidelines.md §1).

@@ -2800,6 +2800,8 @@ export const API = (_apiTypeCheck = {
       .object({
         // Only the ones with an excerpt cut for the home page, for its last block.
         placement: z.enum(['home']).optional(),
+        // Only the ones a moderator has set to this space, for the last block of its home page.
+        space: z.enum(SPACE_SLUGS).optional(),
       })
       .strict(),
     returns: {} as {testimonials: PublicTestimonial[]},
@@ -2873,10 +2875,12 @@ export const API = (_apiTypeCheck = {
         // The cut shown on the home page; null takes the testimonial off it. Checked against the
         // body by the handler: only the member's own words, in their order.
         homeExcerpt: z.string().max(MAX_TESTIMONIAL_EXCERPT_LENGTH).nullable().optional(),
+        // The space whose home page shows the excerpt too; null for none.
+        homeSpace: z.enum(SPACE_SLUGS).nullable().optional(),
       })
       .strict(),
     summary:
-      'Approve, reject, hide or feature a testimonial, or set its home page excerpt. Mods and admins only.',
+      'Approve, reject, hide or feature a testimonial, or set its home page excerpt and the space whose page shows it. Mods and admins only.',
     tag: 'Testimonials',
   },
   'get-spotlights': {

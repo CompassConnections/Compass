@@ -71,6 +71,24 @@ describe('updateTestimonialStatus, home page excerpt', () => {
     expect(updateParams()).toMatchObject({excerptProvided: false, status: 'hidden'})
   })
 
+  it('sets the space whose home page shows the excerpt, and takes it off again', async () => {
+    ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue({id: '7'})
+
+    await updateTestimonialStatus({id: 7, homeSpace: 'vegan'}, auth, req)
+    expect(updateParams()).toMatchObject({homeSpace: 'vegan', spaceProvided: true})
+    ;(mockPg.oneOrNone as jest.Mock).mockClear()
+    await updateTestimonialStatus({id: 7, homeSpace: null}, auth, req)
+    expect(updateParams()).toMatchObject({homeSpace: null, spaceProvided: true})
+  })
+
+  it('leaves the space alone when another field is changed', async () => {
+    ;(mockPg.oneOrNone as jest.Mock).mockResolvedValueOnce({id: '7'})
+
+    await updateTestimonialStatus({id: 7, featuredRank: 100}, auth, req)
+
+    expect(updateParams()).toMatchObject({spaceProvided: false})
+  })
+
   it('is closed to anyone who is not a moderator', async () => {
     ;(authHelpers.throwErrorIfNotMod as jest.Mock).mockRejectedValue(new Error('Forbidden'))
 

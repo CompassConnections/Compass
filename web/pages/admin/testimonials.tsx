@@ -1,4 +1,5 @@
 import {IS_LOCAL} from 'common/hosting/constants'
+import {SPACE_LIST, type SpaceSlug} from 'common/spaces'
 import {
   getTestimonialExcerptError,
   MAX_MODERATOR_NOTE_LENGTH,
@@ -29,6 +30,7 @@ import {
 import {ExpandingInput} from 'web/components/widgets/expanding-input'
 import {fieldWidth} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
+import {Select} from 'web/components/widgets/select'
 import {linkClass} from 'web/components/widgets/site-link'
 import {useAdminOrMod} from 'web/hooks/use-admin'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
@@ -42,7 +44,7 @@ const STATUS_ORDER: TestimonialStatus[] = ['pending', 'approved', 'hidden', 'rej
 const GROUP_NOTE: Record<TestimonialStatus, string> = {
   pending: 'Nobody has seen these yet. Approving one puts it on /testimonials.',
   approved:
-    'Live on /testimonials. Featured ones sort to the top. One with a home page excerpt also stands beside the last sign-up button of the home page: the first of them in this order.',
+    'Live on /testimonials. Featured ones sort to the top. One with a home page excerpt also stands beside the last sign-up button of the home page: the first of them in this order. A space’s page shows the first of those set to it.',
   hidden: 'Was live, then taken down. Restoring puts it straight back.',
   rejected: 'Never published. The author can write a new one.',
 }
@@ -197,6 +199,13 @@ const EXCERPT_ERROR: Record<NonNullable<ReturnType<typeof getTestimonialExcerptE
   not_verbatim: `Can't save: every passage has to be the member's own words, in the order they wrote them, with ${TESTIMONIAL_EXCERPT_CUT} between two passages where something is left out.`,
 }
 
+/** What "Also shown on" offers: no space, then each space's home page. */
+const NO_SPACE = 'none'
+const HOME_SPACE_OPTIONS: {value: SpaceSlug | typeof NO_SPACE; label: string}[] = [
+  {value: NO_SPACE, label: 'No space’s page'},
+  ...SPACE_LIST.map((space) => ({value: space.slug, label: `The ${space.name}’s page`})),
+]
+
 /**
  * The cut of a testimonial that stands beside the last sign-up button of the home page.
  *
@@ -206,6 +215,10 @@ const EXCERPT_ERROR: Record<NonNullable<ReturnType<typeof getTestimonialExcerptE
  * member's name what the member did not say. Saved with its own button, not when the field is left
  * like the note above: this one goes on the home page, so the moderator should see that it was saved,
  * or why it was not. Emptying it and saving takes the testimonial off the home page.
+ *
+ * "Also shown on" sets the space whose page shows the excerpt too (`homeSpace`), saved by the same
+ * button. A space's page quotes its own members only, and nothing here can tell that the author is
+ * one (the account may be gone), so the moderator says it.
  */
 function HomeExcerptField({
   row,
@@ -215,18 +228,19 @@ function HomeExcerptField({
   onSave: (id: number, patch: TestimonialPatch) => Promise<void>
 }) {
   const [excerpt, setExcerpt] = useState(row.homeExcerpt ?? '')
+  const [space, setSpace] = useState<SpaceSlug | null>(row.homeSpace)
   const [saving, setSaving] = useState(false)
   // What the last press of the button came to; cleared by the next keystroke.
   const [outcome, setOutcome] = useState<{ok: true} | {ok: false; message: string} | null>(null)
   const trimmed = normalizeTestimonialExcerpt(excerpt)
   const error = trimmed ? getTestimonialExcerptError(row.body, trimmed) : null
-  const changed = trimmed !== (row.homeExcerpt ?? '')
+  const changed = trimmed !== (row.homeExcerpt ?? '') || space !== row.homeSpace
 
   const save = async () => {
     setSaving(true)
     setOutcome(null)
     try {
-      await onSave(row.id, {homeExcerpt: trimmed || null})
+      await onSave(row.id, {homeExcerpt: trimmed || null, homeSpace: space})
       // Show the stored spelling, so a typed [...] turns into the mark the home page shows.
       setExcerpt(trimmed)
       setOutcome({ok: true})
@@ -262,6 +276,21 @@ function HomeExcerptField({
             setExcerpt(e.target.value)
             setOutcome(null)
           }}
+        />
+      </AdminField>
+      <AdminField
+        label="Also shown on"
+        className="mt-3"
+        help="That space’s home page then shows the excerpt too, in place of the profile passage. Only for a testimonial written by a member of the space. The main home page still goes by the rank."
+      >
+        <Select
+          className="w-full"
+          value={space ?? NO_SPACE}
+          onChange={(value) => {
+            setSpace(value === NO_SPACE ? null : value)
+            setOutcome(null)
+          }}
+          options={HOME_SPACE_OPTIONS}
         />
       </AdminField>
       <Row className="mt-2 items-center gap-3">

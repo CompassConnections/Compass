@@ -1,3 +1,4 @@
+import {type SpaceSlug} from 'common/spaces'
 import {uniq} from 'lodash'
 
 /**
@@ -161,6 +162,13 @@ export type ModTestimonial = PublicTestimonial & {
   featuredRank: number | null
   moderatorNote: string | null
   moderatedTime: IsoTimestamp | null
+  /**
+   * The space whose home page shows `homeExcerpt` too, beside its last sign-up button; null for
+   * none. Set for a testimonial written by a member of that space, so that the person quoted on a
+   * space's page is one of the space. Not in `PublicTestimonial`: a page asks for its own space's
+   * (`get-testimonials`, `space`) and needs no label on what comes back.
+   */
+  homeSpace: SpaceSlug | null
   /** Always populated, even when `author` is null because the member chose anonymity. */
   authorSnapshot: TestimonialAuthor
   /** Null once the account has been deleted — the testimonial outlives it by design. */

@@ -961,13 +961,19 @@ What each block is for:
 
 **The words beside the last button (block 6).** Two kinds can stand there:
 
-- **A testimonial, on the main page, where one has been cut for it.** By block 6 the page has shown members'
-  own profiles three times (hero, member row, space faces). What it has not shown is a member saying how
-  Compass compares with the other sites, which is the doubt left beside the button. A testimonial that names
-  something that happened (a message, a reply, a meeting) is the strongest; one that only praises is weaker
-  than a profile passage and should not be used.
-- **A passage of a member's profile otherwise,** and always on a space's page, so that the person quoted there
-  is a member of the space.
+- **A testimonial, where one has been cut for the page.** By block 6 the page has shown members' own profiles
+  three times (hero, member row, space faces). What it has not shown is a member saying how Compass compares
+  with the other sites, which is the doubt left beside the button. A testimonial that names something that
+  happened (a message, a reply, a meeting) is the strongest; one that only praises is weaker than a profile
+  passage and should not be used.
+- **A passage of a member's profile otherwise.**
+
+On a space's page the person quoted is a member of the space, whichever of the two it is. The profile passage
+is one by construction. A testimonial is one when a moderator says so: "Also shown on" at
+`/admin/testimonials` sets the space (`testimonials.home_space`), and a space's page shows only testimonials
+set to it. Nothing checks it against the member's spaces, because the author of a parting testimonial has no
+account left to check. A testimonial set to a space stays in line for the main page as well: the setting adds a
+page and takes none away (since 2026-12-06; before, a space's page never showed a testimonial).
 
 A testimonial is published whole on the wall, and the slot holds about sixty words, so a moderator cuts an
 excerpt at `/admin/testimonials` ("Home page excerpt", stored in `testimonials.home_excerpt`). The rules:
@@ -980,7 +986,8 @@ excerpt at `/admin/testimonials` ("Home page excerpt", stored in `testimonials.h
 - **The member is asked first.** Their words are being shortened and set beside a sign-up button, which is
   more than appearing on the wall. This is a step for the moderator; nothing in the product enforces it.
 - **Which one is shown:** the first approved testimonial with an excerpt, in the wall's order (featured first,
-  then newest). Taking it down, or emptying the excerpt, removes it from the home page within a minute.
+  then newest); on a space's page, the first of those set to that space. Taking it down, or emptying the
+  excerpt, removes it from the home page within a minute. So does taking the space off, for the space's page.
 
 **The scroll animation, frame by frame (block 2).** Everyone in it is made up: Sam, who is searching, Nora, and the two other
 women on the result cards.

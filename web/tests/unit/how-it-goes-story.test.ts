@@ -14,7 +14,16 @@ import {
   SAM_MESSAGE_EN,
   SAM_MESSAGE_IMPACT_EN,
 } from 'web/components/home/how-it-goes-story'
-import {keepLiveSpaceFaces, pickHomeMembers, pickHomeTestimonial} from 'web/lib/home/home-data'
+import {api} from 'web/lib/api'
+import {
+  getHomeData,
+  homeTestimonialsProps,
+  keepLiveSpaceFaces,
+  pickHomeMembers,
+  pickHomeTestimonial,
+} from 'web/lib/home/home-data'
+
+jest.mock('web/lib/api', () => ({api: jest.fn()}))
 
 // The home page's example shows a first message being written and sent. It must be one the product
 // would accept, by the same rules the composer applies: if the minimum length or the profile check
@@ -216,6 +225,36 @@ describe('the testimonial beside the last sign-up button', () => {
       testimonial(3, 'published on the wall'),
     ])
     expect(picked?.id).toBe(2)
+  })
+
+  it('is asked for by space on a space’s page, so the person quoted there is one of the space', () => {
+    expect(homeTestimonialsProps()).toEqual({placement: 'home'})
+    expect(homeTestimonialsProps('vegan')).toEqual({placement: 'home', space: 'vegan'})
+  })
+
+  // A space's page used to be built without asking: it quoted a profile whatever testimonials
+  // there were. It now asks for the ones set to it, and shows the first.
+  it('stands on a space’s page when one is set to that space', async () => {
+    const asked: unknown[] = []
+    ;(api as jest.Mock).mockImplementation(async (path: string, props: unknown) => {
+      if (path !== 'get-testimonials') throw new Error('down')
+      asked.push(props)
+      return {testimonials: [testimonial(4, 'what the member wrote about Compass')]}
+    })
+
+    const home = await getHomeData('vegan')
+
+    expect(asked).toEqual([{placement: 'home', space: 'vegan'}])
+    expect(home.testimonial?.id).toBe(4)
+  })
+
+  it('leaves a space’s page its profile passage when none is set to that space', async () => {
+    ;(api as jest.Mock).mockImplementation(async (path: string) => {
+      if (path !== 'get-testimonials') throw new Error('down')
+      return {testimonials: []}
+    })
+
+    expect((await getHomeData('vegan')).testimonial).toBeNull()
   })
 
   it('is none when no testimonial has an excerpt', () => {

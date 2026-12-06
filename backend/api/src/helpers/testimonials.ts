@@ -1,5 +1,6 @@
 import {sendDiscordMessage} from 'common/discord/core'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
+import {isSpaceSlug} from 'common/spaces'
 import {
   ModTestimonial,
   PublicTestimonial,
@@ -27,6 +28,7 @@ export type TestimonialQueryRow = {
   featured_rank: number | null
   created_time: string
   home_excerpt: string | null
+  home_space: string | null
   /** By locale (`TESTIMONIAL_TRANSLATIONS_COLUMN`). Absent from a query that does not select it. */
   translations?: Record<string, TestimonialTranslation> | null
 }
@@ -66,6 +68,8 @@ export const toModTestimonial = (row: TestimonialQueryRow): ModTestimonial => ({
   featuredRank: row.featured_rank,
   moderatorNote: row.moderator_note,
   moderatedTime: row.moderated_time === null ? null : new Date(row.moderated_time).toISOString(),
+  // A slug no longer in the code (a space since removed) is no space.
+  homeSpace: isSpaceSlug(row.home_space) ? row.home_space : null,
   authorSnapshot: {
     name: row.author_name,
     username: row.author_id === null ? null : row.author_username,
@@ -77,7 +81,7 @@ export const toModTestimonial = (row: TestimonialQueryRow): ModTestimonial => ({
 export const TESTIMONIAL_COLUMNS = `id, author_id, author_name, author_username, author_avatar_url,
                                     body, headline, rating, show_author, source, status,
                                     moderator_note, moderated_time, featured_rank, created_time,
-                                    home_excerpt`
+                                    home_excerpt, home_space`
 
 /**
  * Every translation of a row of `testimonials`, as one object keyed by locale and shaped as

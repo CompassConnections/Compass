@@ -10,6 +10,7 @@ import {Button} from 'web/components/buttons/button'
 import {type HomeContent} from 'web/components/home/home-content'
 import {useSpaceTagline} from 'web/components/spaces/space-directory-header'
 import {testimonialAnchor} from 'web/components/testimonials/testimonial-card'
+import {Avatar} from 'web/components/widgets/avatar'
 // import {Avatar} from 'web/components/widgets/avatar'
 import {itemTitle, screenTitle, sectionTitle} from 'web/components/widgets/headings'
 import {linkClass} from 'web/components/widgets/site-link'
@@ -455,10 +456,14 @@ export function SpaceFaces(props: {members: PublicSpotlight[]; className?: strin
  * the line and the button stand alone: the placement is left out, never filled.
  *
  * Two kinds of words can stand there. A testimonial, where a moderator has cut one for the home page
- * (`testimonial`, main page only): by this block the page has shown members' own profiles three
- * times, and what it has not shown is a member saying how Compass compares. Otherwise a passage of a
- * member's profile (`member`), which is also what a space's page always shows, so that the person
- * quoted there is one of the space.
+ * (`testimonial`): by this block the page has shown members' own profiles three times, and what it
+ * has not shown is a member saying how Compass compares. Otherwise a passage of a member's profile
+ * (`member`).
+ *
+ * On a space's page the person quoted has to be one of the space. A member is (`get-spotlights`,
+ * `space`); a testimonial is when a moderator has set it to that space (`homeSpace`), and the page
+ * is given no other (`homeTestimonialsProps`). Nothing here can check it, so a caller must not pass
+ * a space's page a testimonial of the main one.
  */
 export function LastCall(props: {
   content: HomeContent['lastCall']
@@ -467,8 +472,7 @@ export function LastCall(props: {
   space?: SpaceSlug
 }) {
   const {content, member, space} = props
-  // Never on a space's page, whatever is passed.
-  const testimonial = !space && props.testimonial?.homeExcerpt ? props.testimonial : null
+  const testimonial = props.testimonial?.homeExcerpt ? props.testimonial : null
   const location = member ? formatSpotlightLocation({city: member.city, country: null}) : null
   return (
     <HomeBlock id="join" className="pb-24">
@@ -531,18 +535,16 @@ function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
   const {homeExcerpt, excerptTranslated} = localizeTestimonial(testimonial, locale)
   return (
     <figure className="flex items-start gap-5">
-      {/* No photo for now: the words and the first name only. To show the author's profile picture
-          again, restore this and the `Avatar` import. */}
       {/* No photo for an anonymous one: a placeholder face beside a quote is a face all the same. */}
-      {/*{author && (*/}
-      {/*  <Avatar*/}
-      {/*    username={author.username ?? undefined}*/}
-      {/*    avatarUrl={author.avatarUrl}*/}
-      {/*    size="xl"*/}
-      {/*    noLink*/}
-      {/*    className="size-20 sm:size-24"*/}
-      {/*  />*/}
-      {/*)}*/}
+      {author && (
+        <Avatar
+          username={author.username ?? undefined}
+          avatarUrl={author.avatarUrl}
+          size="xl"
+          noLink
+          className="size-20 sm:size-24"
+        />
+      )}
       <div className="min-w-0">
         <blockquote className="font-heading text-fg max-w-2xl text-title text-pretty">
           “{homeExcerpt}”

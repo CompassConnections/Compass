@@ -31,8 +31,9 @@ export type HomeData = {
   spaceFaces: Record<SpaceSlug, PublicSpotlight[]>
   /**
    * What a member wrote about Compass, cut for the home page by a moderator (its `homeExcerpt`).
-   * Where there is one it takes the place of `quote` beside the last sign-up button; on the main
-   * page only, since a space's page quotes a member of the space. Null: none has been cut.
+   * Where there is one it takes the place of `quote` beside the last sign-up button. On a space's
+   * page it is one a moderator has set to that space (`homeSpace`), so that the person quoted
+   * there is a member of the space. Null: none has been cut, or none for this space.
    */
   testimonial: PublicTestimonial | null
   stats: Stats | null
@@ -84,7 +85,8 @@ const MAX_HOME_APPEARANCES = 3
  * a member a second time, and only after that a third. Nobody appears twice in one placement.
  *
  * `shown` says which placements the page draws, so that one it does not draw uses up nobody: the
- * faces under the spaces are on the main page only, and the quote gives way to a testimonial there.
+ * faces under the spaces are on the main page only, and the quote gives way to a testimonial where
+ * the page has one.
  */
 export const pickHomeMembers = (
   spotlights: PublicSpotlight[],
@@ -273,6 +275,14 @@ export const keepLiveSpaceFaces = (
 }
 
 /**
+ * What a page asks `get-testimonials` for its last block: the ones with an excerpt, and on a space's
+ * page only those a moderator has set to that space. One function for the build and the browser,
+ * so that both ask the same question (and share one cached answer).
+ */
+export const homeTestimonialsProps = (space?: SpaceSlug) =>
+  space ? {placement: 'home' as const, space} : {placement: 'home' as const}
+
+/**
  * The testimonial for the last block: the first that has an excerpt, in the wall's order (featured
  * first, then newest), so featuring one on the wall is also how a moderator picks it for here.
  */
@@ -289,17 +299,15 @@ export const getHomeData = async (space?: SpaceSlug): Promise<HomeData> => {
       .then((r) => r.spotlights)
       .catch(() => [] as PublicSpotlight[]),
     api('stats', {}).catch(() => null),
-    // Not asked for on a space's page, which never shows one.
-    space
-      ? ([] as PublicTestimonial[])
-      : api('get-testimonials', {placement: 'home'})
-          .then((r) => r.testimonials)
-          .catch(() => [] as PublicTestimonial[]),
+    // A space's page asks for its own: the ones set to it (`homeSpace`).
+    api('get-testimonials', homeTestimonialsProps(space))
+      .then((r) => r.testimonials)
+      .catch(() => [] as PublicTestimonial[]),
   ])
   const testimonial = pickHomeTestimonial(testimonials)
   return {
-    // A space's page draws no faces under the spaces, and the main page quotes no member when it
-    // has a testimonial (`LastCall`): neither may use up a member.
+    // A space's page draws no faces under the spaces, and a page quotes no member when it has a
+    // testimonial (`LastCall`): neither may use up a member.
     ...pickHomeMembers(spotlights, Date.now(), {spaceFaces: !space, quote: !testimonial}),
     testimonial,
     stats,

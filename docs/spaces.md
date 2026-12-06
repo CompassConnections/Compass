@@ -571,7 +571,10 @@ Outside the space, in the general directory, the card is the ordinary one with i
   hero profile, the example exchange, the numbers and the wording rewritten for the group. Each is a
   static, indexable page with its own title and description (+ OG card and SEO), which also makes it the target for outreach
   links and search. It shows real member counts only where they flatter. Its "The full breakdown"
-  link goes to the numbers of that space, `/stats?space=<slug>`.
+  link goes to the numbers of that space, `/stats?space=<slug>`. Everyone it shows or quotes is a member
+  of the space: the profiles come from the space's own spotlights, and the testimonial beside its last
+  sign-up button is one a moderator has set to the space at `/admin/testimonials` ("Also shown on").
+  Without one, that block quotes a passage of a member's profile.
 - **`/stats` per space:** a row of pills (All of Compass, then each space) filters the whole page to
   one space's members (`stats` endpoint, `space` prop). Every count is then over the members: their
   profiles, the day they joined the space (the growth chart), and what they do (prompts and answers

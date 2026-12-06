@@ -2681,6 +2681,7 @@ export type Database = {
           featured_rank: number | null
           headline: string | null
           home_excerpt: string | null
+          home_space: string | null
           id: number
           moderated_time: string | null
           moderator_id: string | null
@@ -2701,6 +2702,7 @@ export type Database = {
           featured_rank?: number | null
           headline?: string | null
           home_excerpt?: string | null
+          home_space?: string | null
           id?: never
           moderated_time?: string | null
           moderator_id?: string | null
@@ -2721,6 +2723,7 @@ export type Database = {
           featured_rank?: number | null
           headline?: string | null
           home_excerpt?: string | null
+          home_space?: string | null
           id?: never
           moderated_time?: string | null
           moderator_id?: string | null

@@ -959,6 +959,21 @@ export const API = (_apiTypeCheck = {
     summary: "Update the user's preferred locale",
     tag: 'Users',
   },
+  /**
+   * Copy the sign-in email into the member's private record
+   * Changing the address in settings changes it at Firebase only, while every notification email is
+   * sent to the copy in `private_users`, taken at sign-up. The settings page calls this right after
+   * the change. It takes no address: the server reads it from Firebase, so a member cannot point
+   * their notifications at an address they have not signed in with.
+   */
+  'me/sync-email': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z.object({}),
+    summary: "Copy the sign-in email into the member's private record",
+    tag: 'Users',
+  },
   'me/delete': {
     method: 'POST',
     authed: true,

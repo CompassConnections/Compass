@@ -1,5 +1,6 @@
 import {ArrowDownTrayIcon} from '@heroicons/react/24/outline'
 import {CheckBadgeIcon} from '@heroicons/react/24/solid'
+import {logApiError} from 'common/logger'
 import {PrivateUser} from 'common/src/user'
 import {updateEmail} from 'firebase/auth'
 import {useState} from 'react'
@@ -63,6 +64,11 @@ const LoadedGeneralSettings = (props: {privateUser: PrivateUser}) => {
 
     try {
       await updateEmail(firebaseUser, newEmail)
+      // Firebase now signs them in with the new address, but the emails Compass sends go to the copy
+      // in `private_users`. The API reads the address from Firebase itself, so nothing is passed.
+      // A failure here is logged, not thrown into the catch below: the change itself went through,
+      // and "Failed to update email" would be untrue.
+      await api('me/sync-email').catch((e) => logApiError('me/sync-email', e))
       toast.success(t('settings.email.updated_success', 'Email updated successfully'))
       setIsChangingEmail(false)
       reset()

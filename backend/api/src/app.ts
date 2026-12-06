@@ -192,6 +192,7 @@ import {shipProfiles} from './ship-profiles'
 import {starProfile} from './star-profile'
 import {stats} from './stats'
 import {statsBadge} from './stats-badge'
+import {syncEmail} from './sync-email'
 import {transcribeAudio} from './transcribe-audio'
 import {unsubscribe} from './unsubscribe'
 import {updateBlogPost} from './update-blog-post'
@@ -867,6 +868,7 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'update-notif-settings': updateNotifSettings,
   'update-options': updateOptions,
   'update-user-locale': updateUserLocale,
+  'me/sync-email': syncEmail,
   'update-private-user-message-channel': updatePrivateUserMessageChannel,
   'update-profile': updateProfileEndpoint,
   'get-spaces': getSpaces,

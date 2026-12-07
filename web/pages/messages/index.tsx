@@ -196,8 +196,11 @@ export function MessagesContent(props: {currentUser: User}) {
       <Row className="justify-between items-center mb-4">
         <h1 className={cn(screenTitle)}>{t('messages.title', 'Messages')}</h1>
         {/* Optical nudge: the heading font draws its capitals below the middle of its line box, so
-            box-centred controls read as sitting high next to "Messages". */}
-        <Row className="items-center gap-1 translate-y-1">
+            box-centred controls read as sitting high next to "Messages". `relative top-1`, not
+            `translate-y-1`: a transform makes this row a stacking context, which holds the menu's
+            `z-30` inside it, and the search field and the rows of the list (positioned, and later in
+            the page) then draw over the open menu. */}
+        <Row className="items-center gap-1 relative top-1">
           <NewMessageButton />
           {!!channels?.length && (
             <DropdownMenu

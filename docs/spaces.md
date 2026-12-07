@@ -449,8 +449,9 @@ The same components as the general directory, scoped to the space, with changes 
 place rather than a filtered list:
 
 - **A header that names the place and the people:** the space's name, one line of what members share
-- **Cards lead with what the space is about** (§8.1). The headline stays; the bio excerpt is replaced by
-  the space's own fields. Vegan: years vegan and why (if why is set, otherwise bio). Impact: paths and why. Verified badge right of their name.
+- **Cards lead with what the space is about** (§8.1). The headline stays, then a line of the space's own
+  fields, then the bio excerpt. Vegan: years vegan and the reasons. Impact: paths and since when. The
+  member's own "why" text stands in for the bio only when there is no bio. Verified badge right of their name.
 - **Filters that no longer make sense are gone** (diet inside the vegan space), and space-specific ones
   appear in the same filter panel, next to the others: cause area, and "Verified only" in the Impact
   space (§5.2).
@@ -545,12 +546,21 @@ member's own words last and in the smallest text. The words are built in
   Impact paths come with the membership on the profile (`spaces`), which the API redacts as its own
   field. With nothing left the section is not drawn.
 
-**On the card,** inside the space, the headline stays and the bio excerpt gives way to:
+**On the card,** inside the space, the headline stays, a line of the space's own fields comes under it,
+and the bio excerpt follows. The member's own words about the space (the vegan "why" text, the Impact
+"why") take the excerpt's place only when there is no bio to show (2026-12-06). Before, they replaced
+the bio whenever they were set, and a single line such as "It just makes sense!" hid a bio that said
+far more about the person; the full text is on the profile, in the space's section (above).
 
-- Vegan: years vegan, and why (the reasons, then the line of text if there is one, otherwise bio excerpt).
+The headline is shown whole on every card, here and in the general directory (2026-12-06; it was cut at
+three lines, and sometimes at one). A card aims for six lines of text: the headline takes what it needs,
+the space's line counts for one, and the excerpt gets the rest, up to five lines. With fewer than two
+lines left the card has no excerpt. The line:
+
+- Vegan: years vegan, and the reasons.
   The years and the reasons sentence are one line joined by a dot, "Vegan for 6 years · For the animals
   and religion or culture" (2026-12-05); it was "Vegan for 6 years, For the animals, Religion or culture".
-- Impact: the paths, since when, and the first lines of the "why" (otherwise bio excerpt).
+- Impact: the paths and since when.
   The paths are drawn as marks, one per path: an icon and one word ("Work", "Giving", "Volunteering",
   "Preparing"), then "· for 4 years" (2026-12-03). They were one line of text, "Work" or "Work, time",
   which above the bio read as its heading, and "Time" alone said nothing to a reader who did not know

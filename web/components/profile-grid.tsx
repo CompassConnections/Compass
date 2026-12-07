@@ -13,7 +13,7 @@ import {CardSize, DisplayOptions, GridLayout} from 'common/profiles-rendering'
 import {type SpaceSlug} from 'common/spaces'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {parseJsonContentToText} from 'common/util/parse'
-import {clamp, difference, omit, pick} from 'lodash'
+import {difference, omit, pick} from 'lodash'
 import {
   Brain,
   Briefcase,
@@ -55,6 +55,7 @@ import {useChoicesContext} from 'web/hooks/use-choices'
 import {ColumnCountOptions, useColumnCount} from 'web/hooks/use-column-count'
 import {useLongPressReveal} from 'web/hooks/use-long-press-reveal'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
+import {useRenderedLines} from 'web/hooks/use-rendered-lines'
 import {useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {useLocale, useT} from 'web/lib/locale'
@@ -68,7 +69,8 @@ import {Col} from './layout/col'
  * the headline and bio get the width and the visual weight.
  *
  * `headlineCharsPerLine` is a rough average for the rendered column width at that size — it only feeds
- * the line budget below, so being a few characters off just shifts a clamp by one line.
+ * the line budget below, so being a few characters off just shifts a clamp by one line. (Since
+ * 2026-12-06 it is only the first guess: the headline's lines are counted once it is drawn.)
  */
 type CardSizeConfig = {
   /** Feeds the masonry column count — see `useColumnCount`. */
@@ -90,11 +92,16 @@ type CardSizeConfig = {
    * this size: depth per person rather than people per screen.
    */
   detailRail: boolean
-  /** Rough characters per rendered line for the headline, used to size the line budget. */
+  /**
+   * Rough characters per rendered line for the headline: the line budget's first guess, until the
+   * headline is drawn and its lines are counted (`useRenderedLines`).
+   */
   headlineCharsPerLine: number
-  /** Headline + bio lines a card aims for, so cards with a long headline show less bio. */
+  /**
+   * Headline + space facts + bio lines a card aims for, so cards with a long headline show less
+   * bio. The headline is never cut; the bio is what gives way.
+   */
   totalTextLines: number
-  maxHeadlineLines: number
   maxBioLines: number
   maxKeywords: number
 }
@@ -173,7 +180,6 @@ const CARD_SIZE_CONFIG: Record<CardSize, CardSizeConfig> = {
     detailRail: false,
     headlineCharsPerLine: 52,
     totalTextLines: 6,
-    maxHeadlineLines: 3,
     maxBioLines: 5,
     maxKeywords: 4,
   },
@@ -192,7 +198,6 @@ const CARD_SIZE_CONFIG: Record<CardSize, CardSizeConfig> = {
     detailRail: false,
     headlineCharsPerLine: 66,
     totalTextLines: 6,
-    maxHeadlineLines: 3,
     maxBioLines: 5,
     maxKeywords: 5,
   },
@@ -211,7 +216,6 @@ const CARD_SIZE_CONFIG: Record<CardSize, CardSizeConfig> = {
     detailRail: true,
     headlineCharsPerLine: 78,
     totalTextLines: 6,
-    maxHeadlineLines: 3,
     maxBioLines: 5,
     maxKeywords: 8,
   },
@@ -856,7 +860,7 @@ export function ProfilePreview(props: {
   /** Stretch the card to its grid row — the uniform layout's equal tiles. */
   fillHeight?: boolean
   /**
-   * Inside a space's directory: the card leads with what the space is about in place of the bio
+   * Inside a space's directory: the card leads with what the space is about, above the bio
    * excerpt, and carries the Verified badge (docs/spaces.md §8.1).
    */
   space?: SpaceSlug
@@ -1015,24 +1019,34 @@ export function ProfilePreview(props: {
       .replace(/\s+/g, ' ')
       .trim()
   }, [profile.bio, profile.bio_snippet, showBio])
-  // Inside a space the member's own words about it take the bio's place; with none, the bio stays.
+  // Inside a space the bio stays under the space's line of facts; the member's own words about the
+  // space stand in only when there is no bio to show (2026-12-06). They used to take the bio's place
+  // whenever they were set, and a one-line "It just makes sense!" hid a bio that said far more.
   const spaceText = space ? spaceCardText(profile, space, t, locale) : undefined
-  const excerpt = (showBio !== false && spaceText?.words) || bioText
+  const excerpt = bioText || (showBio !== false && spaceText?.words) || ''
   const isVerifiedHere = !!space && !!profile.spaces?.some((s) => s.space === space && s.verified)
 
   // Keep the total amount of text roughly constant per card: the longer the headline, the fewer
   // bio lines we show. A card with no headline gives the whole budget to the bio, and vice versa.
+  //
+  // The headline is shown whole (2026-12-06). It is the one sentence a member wrote to be read
+  // first, at most 250 characters in the form, and it was cut at three lines, or at one when the
+  // estimate below was a line short: "Collegiate runner, cyclist, and grad student in SE…" above
+  // five lines of bio. So the headline takes the lines it needs, counted as drawn, and the excerpt
+  // (the bio, or inside a space the member's words about it) gets what is left of the budget. With
+  // fewer than `MIN_BIO_LINES` left there is no excerpt: the headline has said it.
+  const headlineRef = useRef<HTMLParagraphElement>(null)
   const estimatedHeadlineLines = headline
-    ? Math.ceil(headline.length / config.headlineCharsPerLine)
+    ? // + 2 for the quotation marks the card puts around it.
+      Math.ceil((headline.length + 2) / config.headlineCharsPerLine)
     : 0
-  const headlineLines = clamp(
-    estimatedHeadlineLines,
-    headline ? 1 : 0,
-    excerpt ? config.maxHeadlineLines : config.maxHeadlineLines + 1,
-  )
-  const bioLines = excerpt
-    ? clamp(config.totalTextLines - headlineLines, MIN_BIO_LINES, config.maxBioLines)
-    : 0
+  const headlineLines = useRenderedLines(headlineRef, estimatedHeadlineLines, isHidden)
+  // The space's line of facts is text on the card too, so it comes out of the same budget. Counted
+  // as one line: it wraps to a second on a narrow card, and a card one line taller is fine.
+  const hasSpaceFacts = space === 'impact' ? !!spaceText?.paths.length : !!spaceText?.facts
+  const linesLeft = config.totalTextLines - headlineLines - (hasSpaceFacts ? 1 : 0)
+  const bioLines =
+    excerpt && linesLeft >= MIN_BIO_LINES ? Math.min(linesLeft, config.maxBioLines) : 0
 
   const handlePointerDown = (e: React.PointerEvent) => {
     // Only a press on the card itself arms the press feedback. Two things to keep out:
@@ -1171,11 +1185,13 @@ export function ProfilePreview(props: {
     <>
       {headline && (
         <p
+          ref={headlineRef}
           className={cn(
-            'main-font my-0 italic text-fg',
+            // No clamp: the headline is read in full. `wrap-anywhere` for a link or a word longer
+            // than the card.
+            'main-font my-0 italic text-fg wrap-anywhere',
             config.headlineClass,
             config.textWidthClass,
-            LINE_CLAMP_CLASS[headlineLines],
           )}
           data-testid="people-profile-headline"
         >

@@ -179,9 +179,9 @@ export const impactForText = (since: number | null | undefined, t: T) => {
 }
 
 /**
- * What a card leads with inside a space, in place of the bio excerpt (docs/spaces.md §8.1): a short
- * line of facts, then the member's own words about it. Either may be missing; with no words of their
- * own the card falls back to the bio.
+ * What a card leads with inside a space, above the bio excerpt (docs/spaces.md §8.1): a short line
+ * of facts, and the member's own words about it. Either may be missing. The card shows the words
+ * only when the member has no bio to show; with a bio, the bio stays (2026-12-06).
  *
  * The Impact paths come as a list beside the facts, not inside them (2026-12-03): the card draws
  * each with its icon. As one line of text ("Work", "Work, time") above the bio, it read as the

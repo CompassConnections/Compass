@@ -214,7 +214,7 @@ function CandidateRow({
           {c.socialConsent && (
             <div className="text-success-fg mt-1 inline-flex items-center gap-1 text-small font-medium">
               <CheckIcon className="size-icon-sm" aria-hidden />
-              May be filmed for Instagram and TikTok
+              May be filmed for social media
             </div>
           )}
         </div>

@@ -175,7 +175,7 @@ export function getShareProfilePostText(t: Translate, own = false) {
   if (own) return getOwnProfileShareText(t)
   return t(
     'share_profile.post.text.v2',
-    'A profile worth reading on Compass, where people write at length about who they are and what has to match, to find a life partner and close friends. Free, no ads.',
+    'A profile worth reading on Compass, where people write at length about who they are, to find a life partner and close friends. Free, no ads.',
   )
 }
 
@@ -188,7 +188,7 @@ export function getShareProfileText(t: Translate, own = false) {
   if (own) return getOwnProfileShareText(t)
   return t(
     'share_profile.share.text.v2',
-    "Thought you'd want to read this profile on Compass. People there write at length about who they are and what has to match, to find a life partner and close friends. It's free, with no ads.",
+    "Thought you'd want to read this profile on Compass. People there write at length about who they are, to find a life partner and close friends. It's free, with no ads.",
   )
 }
 

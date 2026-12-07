@@ -42,7 +42,9 @@ export function SidebarItem(props: {item: Item; currentPage?: string}) {
 
   const t = useT()
 
-  const currentBasePath = '/' + (currentPage?.split('/')[1] ?? '')
+  // `currentPage` is `router.asPath`: without its query and hash, or `/forum?category=ideas` would
+  // not mark Forum as the current page.
+  const currentBasePath = '/' + (currentPage?.split(/[?#]/)[0].split('/')[1] ?? '')
   const isCurrentPage =
     item.href != null &&
     (currentBasePath === item.href.split('?')[0] || !!item.alsoCurrentOn?.includes(currentBasePath))

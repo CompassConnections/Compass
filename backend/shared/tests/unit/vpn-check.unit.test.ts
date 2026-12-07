@@ -40,7 +40,10 @@ describe('vpn lookup', () => {
   // Real prefixes, from RIPEstat, covering the addresses our confirmed-abuse accounts signed up
   // from. Stated here rather than fetched so the suite is deterministic and offline.
   const M247_PREFIXES = ['2a0d:5600:235::/48', '37.120.236.0/24', '146.70.134.0/24']
-  const CDNEXT_PREFIXES = ['85.203.46.0/24']
+  const SECFIREWALL_PREFIXES = ['63.135.161.0/24']
+  // Datacamp (AS212238), listed until 6 December 2026 and taken off for its false positives: the
+  // big consumer VPNs all exit through it. CharlieSchmitt signed up from this address.
+  const DELISTED_DATACAMP_IP = '85.203.46.196'
   const SCAMMER_IPV6 = '2a0d:5600:235:6000:4b57:88b1:75ed:e785' // anitagrey, confirmed_abuse
 
   // Each case gets its own cache file, so the suite never reads or writes the machine's real one.
@@ -96,7 +99,7 @@ describe('vpn lookup', () => {
   })
 
   const loaded = async () => {
-    mockRipe({9009: M247_PREFIXES, 212238: CDNEXT_PREFIXES})
+    mockRipe({9009: M247_PREFIXES, 206092: SECFIREWALL_PREFIXES})
     const mod = await freshModule()
     await mod.refreshVpnRanges()
     return mod
@@ -111,7 +114,7 @@ describe('vpn lookup', () => {
     const mod = await loaded()
     expect((await mod.lookupVpnNetwork('37.120.236.26'))?.asn).toBe(9009) // carmenmonique98
     expect((await mod.lookupVpnNetwork('146.70.134.26'))?.asn).toBe(9009) // ajinkyak
-    expect((await mod.lookupVpnNetwork('85.203.46.196'))?.asn).toBe(212238) // CharlieSchmitt
+    expect((await mod.lookupVpnNetwork('63.135.161.73'))?.asn).toBe(206092)
   })
 
   it('leaves everything outside the announced prefixes alone', async () => {
@@ -127,6 +130,9 @@ describe('vpn lookup', () => {
     expect(await mod.lookupVpnNetwork('143.244.161.117')).toBeNull()
     // Adjacent to a listed prefix but outside it.
     expect(await mod.lookupVpnNetwork('37.120.237.26')).toBeNull()
+    // A network taken off the list is not asked for, so its addresses pass.
+    expect(VPN_ASNS[212238]).toBeUndefined()
+    expect(await mod.lookupVpnNetwork(DELISTED_DATACAMP_IP)).toBeNull()
   })
 
   it('treats an unreadable or missing address as fine, never as a hit', async () => {
@@ -169,7 +175,7 @@ describe('vpn lookup', () => {
   it('keeps the prefixes it already had for a network whose refresh fails', async () => {
     const mod = await loaded()
 
-    mockRipe({9009: 'fail', 212238: ['203.0.113.0/24']})
+    mockRipe({9009: 'fail', 206092: ['203.0.113.0/24']})
     const {refreshed, failed} = await mod.refreshVpnRanges()
 
     expect(refreshed).toBeGreaterThan(0)
@@ -186,7 +192,7 @@ describe('vpn lookup', () => {
   })
 
   it('lets the signup through when the very first load cannot complete', async () => {
-    mockRipe({9009: 'fail', 212238: 'fail'})
+    mockRipe({9009: 'fail', 206092: 'fail'})
     const mod = await freshModule()
     // Nothing to fall back to on a cold start: a miss, never a wrong hold.
     expect(await mod.lookupVpnNetwork(SCAMMER_IPV6, 200)).toBeNull()
@@ -209,10 +215,10 @@ describe('vpn lookup', () => {
   })
 
   it('still catches a network it did load while others are missing', async () => {
-    mockRipe({9009: 'fail', 212238: CDNEXT_PREFIXES})
+    mockRipe({9009: 'fail', 206092: SECFIREWALL_PREFIXES})
     const mod = await freshModule()
     await mod.refreshVpnRanges()
-    expect((await mod.lookupVpnNetwork('85.203.46.196', 0))?.asn).toBe(212238)
+    expect((await mod.lookupVpnNetwork('63.135.161.73', 0))?.asn).toBe(206092)
     expect(mod.isVpnTableComplete()).toBe(false)
   })
 
@@ -258,7 +264,7 @@ describe('vpn lookup', () => {
   })
 
   it('does not make a signup wait on a hung RIPEstat', async () => {
-    mockRipe({9009: 'hang', 212238: 'hang'})
+    mockRipe({9009: 'hang', 206092: 'hang'})
     const mod = await freshModule()
     const started = Date.now()
     expect(await mod.lookupVpnNetwork(SCAMMER_IPV6, 50)).toBeNull()
@@ -289,7 +295,7 @@ describe('vpn lookup', () => {
   })
 
   it('does not cache a partial load, so gaps are never pinned in place for a day', async () => {
-    mockRipe({9009: M247_PREFIXES, 212238: 'fail'})
+    mockRipe({9009: M247_PREFIXES, 206092: 'fail'})
     const mod = await freshModule()
     await mod.refreshVpnRanges()
     expect(() => readFileSync(cacheFile, 'utf8')).toThrow()
@@ -297,13 +303,13 @@ describe('vpn lookup', () => {
   })
 
   it('caches once a retry completes the picture', async () => {
-    mockRipe({9009: M247_PREFIXES, 212238: 'fail'})
+    mockRipe({9009: M247_PREFIXES, 206092: 'fail'})
     const mod = await freshModule()
     await mod.refreshVpnRanges()
-    mockRipe({9009: 'fail', 212238: CDNEXT_PREFIXES}) // only the gap is asked for
-    await mod.lookupVpnNetwork('85.203.46.196', 5_000)
+    mockRipe({9009: 'fail', 206092: SECFIREWALL_PREFIXES}) // only the gap is asked for
+    await mod.lookupVpnNetwork('63.135.161.73', 5_000)
     const written = readFileSync(cacheFile, 'utf8')
-    expect(written).toContain('212238 85.203.46.0/24')
+    expect(written).toContain('206092 63.135.161.0/24')
     expect(written).toContain('9009 2a0d:5600:235::/48')
   })
 

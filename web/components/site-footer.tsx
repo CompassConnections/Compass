@@ -60,6 +60,9 @@ export type FooterColumn = {
  * and a visitor, whom the page sends to sign-in, does not get it. The server renders the visitor's
  * footer and the row arrives for a member once the session is known, in a column far below the
  * fold.
+ *
+ * A second one since 2026-12-07 (Martin): the forum, members only, reading included
+ * (docs/forum.md §8), in the community column.
  */
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
@@ -96,11 +99,12 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       {key: 'organization.testimonials', name: 'Testimonials', href: '/testimonials'},
       // {key: 'social.discord', name: 'Discord', href: discordLink},
       {key: 'nav.vote', name: 'Vote', href: '/vote'},
+      {key: 'nav.forum', name: 'Forum', href: '/forum', membersOnly: true},
       {key: 'footer.donate', name: 'Donate', href: '/donate'},
       // "Contribute", not the page's title "Support Compass": beside the "Support & safety" column,
       // which means help, "Support" would read as the help page.
       {key: 'footer.contribute', name: 'Contribute', href: '/contribute'},
-      {key: 'footer.source_code', name: 'Source code', href: githubRepo},
+      // {key: 'footer.source_code', name: 'Source code', href: githubRepo},
     ],
   },
   {

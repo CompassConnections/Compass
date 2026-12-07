@@ -162,7 +162,8 @@ introduction. Martin took both out of the page on 2026-12-05; they are not shown
 ## 8. Where it is linked
 
 In the sidebar, in the group with Vote and Blog, for signed-in members only (the native app's drawer
-in the same place), and on `/organization` for signed-in members. Not in the footer. Its role is in
+in the same place), and in the footer's Community column for signed-in members (since 2026-12-07), which
+`/organization` is built from. Its role is in
 [`page-roles.md`](page-roles.md).
 
 The form for a new proposal on `/vote` sends a member who is not sure yet what to propose to a new thread

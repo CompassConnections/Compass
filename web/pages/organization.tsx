@@ -117,7 +117,9 @@ export default function Organization() {
 const EXTRA: Record<string, FooterLink[]> = {
   // Members only, reading included (docs/forum.md §8): listed for a signed-in member, and not in the
   // footer, whose links the rail already covers for members.
-  'footer.community': [{key: 'nav.forum', name: 'Forum', href: '/forum', membersOnly: true}],
+  // In the footer's community column since 2026-12-07, so it comes from there: listed here as well
+  // it showed twice for a member.
+  // 'footer.community': [{key: 'nav.forum', name: 'Forum', href: '/forum', membersOnly: true}],
   'footer.organization': [
     {key: 'organization.constitution', name: 'Constitution', href: '/constitution'},
     {key: 'organization.members', name: 'Members and administrators', href: '/members'},

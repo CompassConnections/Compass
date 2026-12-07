@@ -849,6 +849,7 @@ export const OptionalProfileUserForm = (props: {
               onExtract={async (transcript) => {
                 const extracted = await runExtraction({content: transcript, source: 'voice'})
                 advanceAfterExtraction(extracted)
+                return Object.keys(extracted).length > 0
               }}
               isExtracting={isExtracting}
               isSubmitting={isSubmitting}

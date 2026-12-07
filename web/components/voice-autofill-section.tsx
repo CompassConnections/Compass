@@ -48,8 +48,8 @@ function useTalkingPoints() {
 export function VoiceAutofillSection(props: {
   /** Runs transcription; resolves to the transcript, or null when it failed. */
   onTranscribe: (blob: Blob) => Promise<string | null>
-  /** Hands the (possibly edited) transcript to the profile extractor. */
-  onExtract: (transcript: string) => Promise<void>
+  /** Hands the (possibly edited) transcript to the profile extractor; resolves to whether it worked. */
+  onExtract: (transcript: string) => Promise<boolean>
   isExtracting: boolean
   isSubmitting: boolean
 }) {
@@ -106,7 +106,10 @@ export function VoiceAutofillSection(props: {
 
   const handleExtract = async () => {
     if (!transcript?.trim()) return
-    await onExtract(transcript.trim())
+    const extracted = await onExtract(transcript.trim())
+    // A failed extraction keeps the recording and the transcript, corrections included, so trying
+    // again is one press rather than a second recording and a second (paid) transcription.
+    if (!extracted) return
     // The recording has served its purpose; the extracted fields are the artefact now.
     setTranscript(null)
     recorder.reset()

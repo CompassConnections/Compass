@@ -90,14 +90,18 @@ function ProfileItem(props: {
 }) {
   const {user, item, touched, setTouched, currentPage, track} = props
   const profile = useProfile()
+  const router = useRouter()
+  // Lit on the member's own profile only. It was lit on `/[username]`, the route every profile is
+  // drawn by, so reading someone else's profile marked this item as the page you were on.
+  const viewed = router.query.username
+  const onOwnProfile =
+    currentPage === '/[username]' &&
+    typeof viewed === 'string' &&
+    viewed.toLowerCase() === user.username.toLowerCase()
   return (
     <Link
       href={item.href ?? '#'}
-      className={cn(
-        touched && touchItemClass,
-        currentPage === '/[username]' && selectedItemClass,
-        itemClass,
-      )}
+      className={cn(touched && touchItemClass, onOwnProfile && selectedItemClass, itemClass)}
       onClick={track}
       onTouchStart={() => setTouched(true)}
       onTouchEnd={() => setTouched(false)}

@@ -522,6 +522,17 @@ export const OptionalProfileUserForm = (props: {
       : runExtraction({content: llmContent.trim(), source: 'text'})
   }
 
+  // During signup the extracted fields sit on the screens that follow (the toast says so), so a
+  // successful extraction moves on to them rather than leaving the member to press Next over an
+  // emptied box or a recorder back at its start. The same for a link, pasted text and a recording.
+  // A failed extraction comes back empty and stays on this screen, with its message.
+  const advanceAfterExtraction = (extracted: Partial<ProfileWithoutUser>) => {
+    if (step === 'autofill' && Object.keys(extracted).length > 0) {
+      track('signup step done', {step, filled: true})
+      onStepDone?.()
+    }
+  }
+
   const handleTranscribe = async (blob: Blob): Promise<string | null> => {
     setExtractionError(null)
     try {
@@ -836,7 +847,8 @@ export const OptionalProfileUserForm = (props: {
             <VoiceAutofillSection
               onTranscribe={handleTranscribe}
               onExtract={async (transcript) => {
-                await runExtraction({content: transcript, source: 'voice'})
+                const extracted = await runExtraction({content: transcript, source: 'voice'})
+                advanceAfterExtraction(extracted)
               }}
               isExtracting={isExtracting}
               isSubmitting={isSubmitting}
@@ -850,13 +862,7 @@ export const OptionalProfileUserForm = (props: {
               isSubmitting={isSubmitting}
               onExtract={async () => {
                 const extracted = await handleLLMExtract()
-                // During signup the extracted fields sit on the screens that follow (the toast says
-                // so), so a successful extraction moves on to them rather than leaving the member to
-                // press Next over an emptied box. Voice stays put: a recording invites a follow-up.
-                if (step === 'autofill' && Object.keys(extracted).length > 0) {
-                  track('signup step done', {step, filled: true})
-                  onStepDone?.()
-                }
+                advanceAfterExtraction(extracted)
               }}
             />
           </div>

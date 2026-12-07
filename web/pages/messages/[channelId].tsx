@@ -78,6 +78,7 @@ import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
 import {useVisualViewportHeight} from 'web/hooks/use-visual-viewport-height'
 import {api} from 'web/lib/api'
+import {addChannelSeenTimes} from 'web/lib/channel-seen-times'
 import {canOfferDecline, closedBy} from 'web/lib/closed-conversations'
 import {useT} from 'web/lib/locale'
 import {clearPendingOpener, setPendingOpener, usePendingOpener} from 'web/lib/pending-openers'
@@ -521,7 +522,7 @@ export const PrivateChat = (props: {
   // tab stay unread (and show in the tab title) until the user comes back to it.
   const isPageVisible = useIsPageVisible()
   useEffect(() => {
-    if (isPageVisible) setAsSeen(channelId)
+    if (isPageVisible) setAsSeen(channelId, user.id, messages?.[0]?.createdTime)
   }, [JSON.stringify(messages), isPageVisible])
 
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -1247,8 +1248,12 @@ const CHAT_COLUMN_REM = 47
 const PANEL_GAP_REM = 1
 const PROFILE_PANEL_MIN_REM = 20
 
-const setAsSeen = async (channelId: number) => {
+const setAsSeen = async (channelId: number, userId: string, newestMessageTime?: number) => {
   // The conversation is read, so its push notifications have nothing left to say.
   void dismissMessageNotifications(channelId)
+  // Read on this device too, without waiting for the inbox to ask the server: its rows and the
+  // unread badge are drawn from the seen times kept here, and would show this conversation unread
+  // on the way back. Up to the newest message loaded (newest first), a server time.
+  if (newestMessageTime) addChannelSeenTimes(userId, [[channelId, new Date(newestMessageTime)]])
   return api('set-channel-seen-time', {channelId})
 }

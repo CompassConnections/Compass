@@ -3,13 +3,15 @@ import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {millisToTs, tsToMillis} from 'common/supabase/utils'
 import {orderBy, uniq, uniqBy} from 'lodash'
 import {usePathname} from 'next/navigation'
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect} from 'react'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useApiSubscription} from 'web/hooks/use-api-subscription'
 import {useIsPageVisible} from 'web/hooks/use-page-visible'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
+import {usePrivateUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
+import {addChannelSeenTimes, useChannelSeenTimes} from 'web/lib/channel-seen-times'
 import {track} from 'web/lib/service/analytics'
 import {mergeRefreshedMessages} from 'web/lib/supabase/chat-messages'
 import {getSortedChatMessageChannels, getTotalChatMessages} from 'web/lib/supabase/private-messages'
@@ -98,9 +100,11 @@ export const useUnseenPrivateMessageChannels = (ignorePageSeenTime: boolean, ena
   const pathName = usePathname()
   const isPageVisible = useIsPageVisible()
   const lastSeenMessagesPageTime = useLastSeenMessagesPageTime() // ms for now
-  const [lastSeenChatTimeByChannelId, setLastSeenChatTimeByChannelId] = useState<
-    Record<number, Date> | undefined
-  >(undefined)
+  // Kept on the device and shared by every caller (lib/channel-seen-times.ts), so the inbox knows
+  // which rows are unread as it draws them, before the answer below is in. Under the signed-in
+  // member's own id, whoever a page is being viewed as: the times asked for are always theirs.
+  const userId = usePrivateUser()?.id
+  const lastSeenChatTimeByChannelId = useChannelSeenTimes(userId)
 
   const {data, refresh} = useAPIGetter(
     'get-channel-memberships',
@@ -124,17 +128,11 @@ export const useUnseenPrivateMessageChannels = (ignorePageSeenTime: boolean, ena
   }, [pathName])
 
   const fetchLastSeenTimesPerChannel = async (forChannelIds: number[]) => {
-    if (!forChannelIds.length) return
+    if (!forChannelIds.length || !userId) return
     const seenTimes = await api('get-channel-seen-time', {
       channelIds: forChannelIds,
     })
-    setLastSeenChatTimeByChannelId((prevState) => {
-      const newState = {...(prevState ?? {})}
-      seenTimes.forEach(([channelId, time]) => {
-        newState[channelId] = time
-      })
-      return newState
-    })
+    addChannelSeenTimes(userId, seenTimes)
   }
 
   // Re-read the seen times on every fetch of the channels, not only when their count changes: a new

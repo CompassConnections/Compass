@@ -3376,7 +3376,7 @@
   "spaces.removed_until": "Sie wurden aus diesem Space entfernt und können ihm nach dem {date} wieder beitreten. Wenn Ihnen das ungerecht erscheint, schreiben Sie uns, und ein Mensch wird es lesen.",
   "spaces.scope.everyone": "Alle",
   "spaces.scope.people": "Personen",
-  "spaces.scope.switch_label": "Andere Verzeichnisse",
+  "spaces.scope.switch_label": "Verzeichnisse",
   "spaces.status.can_join": "Sie können beitreten",
   "spaces.status.in": "Sie sind dabei",
   "spaces.status.manage": "Verwalten",

@@ -3376,7 +3376,7 @@
   "spaces.removed_until": "Vous avez été retiré·e de cet espace et pourrez le rejoindre à nouveau après le {date}. Si cela vous semble injuste, écrivez-nous et une personne lira votre message.",
   "spaces.scope.everyone": "Tout le monde",
   "spaces.scope.people": "Personnes",
-  "spaces.scope.switch_label": "Autres annuaires",
+  "spaces.scope.switch_label": "Annuaires",
   "spaces.status.can_join": "Vous pouvez le rejoindre",
   "spaces.status.in": "Vous en faites partie",
   "spaces.status.manage": "Gérer",

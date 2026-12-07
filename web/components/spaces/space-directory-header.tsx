@@ -34,6 +34,13 @@ export const useSpaceTagline = (space: SpaceSlug) => {
  */
 const directoryTitleRow = 'mt-6 mb-2 flex-wrap items-center justify-between gap-x-6 gap-y-3'
 const directoryTitle = cn(screenTitle, 'my-0')
+/**
+ * On a phone, a title that has the row of scopes beside it is kept for screen readers only
+ * (2026-12-07): the filled pill of the row names the directory, and the row takes the title's
+ * place at the left. Beside a title, the pills sat at the top right, where they read as a label
+ * of the page and not as a way to another one (`DirectoryScope`).
+ */
+const titleWithScopes = 'max-sm:sr-only'
 
 /**
  * The top of the People page for a member who is also in a space: the title "People" with the row
@@ -63,7 +70,8 @@ export function PeopleDirectoryHeader() {
       className={cn(directoryTitleRow, !isSpaceOnly && 'mb-6', sidebarCollapsed && 'lg:mt-12')}
       data-testid="people-directory-header"
     >
-      <h1 className={directoryTitle}>{t('profiles.title', 'People')}</h1>
+      {/* Never without the row: this header is not drawn when there is no scope to choose. */}
+      <h1 className={cn(directoryTitle, titleWithScopes)}>{t('profiles.title', 'People')}</h1>
       <DirectoryScope />
     </Row>
   )
@@ -106,6 +114,8 @@ export function SpaceDirectoryHeader(props: {space: SpaceSlug}) {
   // Read by the member count under the tagline, commented out below.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const count = statusOf(space)?.memberCount
+  // A member found only in this one space has no row, and keeps the title on a phone.
+  const hasScopes = useDirectoryScopes(space).length > 0
 
   // Under "Verified means we checked", the member's own way to the badge (docs/spaces.md §5.2:
   // applied for from the space or from settings). The same three cases as the row in the settings:
@@ -143,8 +153,9 @@ export function SpaceDirectoryHeader(props: {space: SpaceSlug}) {
     >
       {/* The title and the scopes on one line, each centred on the other. On a phone the scopes do
           not fit beside the title and wrap under it, at the left. */}
+      {/* Since 2026-12-07 a phone shows the scopes alone, at the left: see `titleWithScopes`. */}
       <Row className={directoryTitleRow}>
-        <h1 className={directoryTitle}>{spaceName(space, t)}</h1>
+        <h1 className={cn(directoryTitle, hasScopes && titleWithScopes)}>{spaceName(space, t)}</h1>
         <Row className="flex-wrap items-center gap-x-5 gap-y-1 text-small">
           <DirectoryScope current={space} />
           {/*{!isSpaceOnly && (*/}

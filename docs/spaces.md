@@ -384,6 +384,23 @@ spaces only, has no "Everyone" for a space-only member, and is not shown when th
 at the right of the directory's title, centred on it; on a phone it wraps under the title. The People page
 has a title ("People") only when the row is shown, so the pills are in the same place on every directory.
 
+**Since 2026-12-07 the row holds every scope, the current one filled,** and the two sentences above on
+leaving it out no longer hold. With one pill alone at the top right of the People page, a member of the
+Vegan space read "Vegan space" as a label saying where they were: it is the same outlined name that sits
+under a member's name on a profile. They took the general directory for the space and reported someone in
+it. The row is now identical on every directory ("Everyone · Vegan space · Impact space", in that order)
+and only the filled pill moves, so it shows where the member is and where they can go. The filled pill is
+not a link. On a phone the row stands alone at the left, and the title beside it is kept for screen readers
+only, since the top-right corner is where a label sits; from `sm` up the title is shown with the row at its
+right, as before. A member found only in one space has no row and keeps the title at every width.
+
+The same report had a second cause: on a phone the profile page had no Back button (it was hidden under
+`sm`), so the member left a profile opened from the space by pressing "People", which is the general
+directory. The button is now shown at every width (`profile-info.tsx`). On a phone it is an outlined icon
+button like the others in the profile's bar, not the bare chevron of wider screens, which was the faintest
+thing in the row. The member's name, which fades into that bar on scrolling, is drawn only where the
+buttons leave it room for a few letters.
+
 **The space items of the sidebar are switched off for now** (`SPACES_IN_NAVIGATION` in `page-base.tsx`,
 2026-11-29): the row above does their job, and the table at the top of this section describes them as they
 were and would be again. While they are off, "People" stays lit on the directories of the member's spaces.

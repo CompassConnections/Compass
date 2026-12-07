@@ -1,11 +1,18 @@
 import {ChevronLeftIcon} from '@heroicons/react/24/outline'
 import {useRouter} from 'next/router'
 import React, {useEffect, useState} from 'react'
+import {buttonClass} from 'web/components/buttons/button'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
-export function BackButton(props: {className?: string}) {
-  const {className} = props
+/**
+ * `variant="button"` draws it as an icon button of the bar it sits in (the `quiet` control, the
+ * shape of the "…" beside it), for a phone, where the label does not fit. As a bare 16px chevron in
+ * the subtle grey it was the faintest thing in the profile's bar, next to four outlined controls,
+ * and it is the way out (2026-12-07).
+ */
+export function BackButton(props: {className?: string; variant?: 'link' | 'button'}) {
+  const {className, variant = 'link'} = props
   const router = useRouter()
   const t = useT()
   const [canGoBack, setCanGoBack] = useState(false)
@@ -16,6 +23,19 @@ export function BackButton(props: {className?: string}) {
   }, [])
 
   if (!canGoBack) return null
+
+  if (variant === 'button')
+    return (
+      <button
+        type="button"
+        onClick={() => router.back()}
+        // Icon only, so the name is given here.
+        aria-label={t('common.back', 'Back')}
+        className={cn(buttonClass('sm', 'quiet'), 'shrink-0 px-2', className)}
+      >
+        <ChevronLeftIcon className="size-icon-sm" aria-hidden="true" />
+      </button>
+    )
 
   return (
     <button

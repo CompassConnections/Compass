@@ -178,14 +178,26 @@ export function ProfileInfo(props: {
               {t('messages.profile_panel.open_profile', 'Open profile')}
             </Link>
           ) : (
-            <BackButton className={'max-sm:hidden sm:flex'} />
+            // On a phone too (2026-12-07): it was hidden under `sm`, and a member who opened a
+            // profile from a space's directory, seeing no way back, pressed "People" in the bottom
+            // bar, which is the general directory and not the space they came from. Android has
+            // its system gesture; an iPhone and a phone's browser have only the edge swipe.
+            // There it is a control of the bar's own kind, as tall and as outlined as the ones at
+            // the right: the bare chevron of wider screens was the faintest thing in the row.
+            <>
+              <BackButton variant="button" className="sm:hidden" />
+              <BackButton className="max-sm:hidden" />
+            </>
           )}
 
           {/* Identity fades in once the hero is gone, so who you are reading about — and how to reach
               them — stays on screen all the way down the page. */}
+          {/* The name is shown only where it has room for a few letters (2026-12-07): this box takes
+              what the buttons leave (`flex-1`) and is a container, and under 5rem the name is not
+              drawn. On a 390px phone the bar's buttons leave about 20px, where it read "Inè…". */}
           <div
             className={cn(
-              'flex min-w-0 items-center gap-2.5 transition-opacity duration-(--duration-fast)',
+              '@container flex min-w-0 flex-1 items-center gap-2.5 transition-opacity duration-(--duration-fast)',
               scrolledPastHero ? 'opacity-100' : 'pointer-events-none opacity-0',
             )}
             aria-hidden={!scrolledPastHero}
@@ -202,7 +214,7 @@ export function ProfileInfo(props: {
             {/*)}*/}
             {/* Nudged down: the heading serif draws its letters above the middle of its line box,
                 so centred by the box it sat visibly higher than the buttons beside it. */}
-            <span className="font-heading truncate text-lead font-medium translate-y-0.5">
+            <span className="font-heading truncate text-lead font-medium translate-y-0.5 @max-[5rem]:hidden">
               {user.name}
             </span>
           </div>
@@ -359,14 +371,17 @@ export function ProfileInfoSkeleton() {
   return (
     <>
       <div
-        className="bg-surface border-line mb-6 flex items-center border-b px-4 sm:px-9 py-4"
+        // The real bar's padding and the height of its controls (`py-2`, 36px), so the page does not
+        // step when the profile arrives. It was `py-4` around 28px, 8px taller than the bar.
+        className="bg-surface border-line mb-6 flex items-center border-b px-4 sm:px-9 py-2"
         style={{
           borderBottomWidth: '1px',
           gap: '10px',
         }}
       >
-        <div className="flex w-full items-center gap-2 min-h-7">
-          <BackButton className={'max-sm:hidden sm:flex'} />
+        <div className="flex w-full items-center gap-2 min-h-9">
+          <BackButton variant="button" className="sm:hidden" />
+          <BackButton className="max-sm:hidden" />
         </div>
       </div>
 

@@ -408,6 +408,11 @@ One item remains: a member who is in one space and found only inside it has that
 would be, since it is all of Compass to them. Everyone else has "People", a space-only member of two spaces
 included. In the row of scopes that member's root pill reads "People", not "Everyone".
 
+**In the bottom bar of a phone that item reads "Vegans"** (`spaceBarName`, 2026-12-07), not "Vegan space":
+an item there is a fifth of the screen wide, and the two words took two lines beside four items of one. It
+names the people the item leads to, as "People" does for the general directory. The sidebar keeps "Vegan
+space", and the Impact space keeps its name in both.
+
 **Learning about a space after a general sign-up.** A vegan who joined from the main home page would
 otherwise never meet the vegans who are only findable inside the space. They are told at the moments when
 it is relevant, in this order of strength:

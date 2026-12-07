@@ -22,6 +22,14 @@ export const spaceName = (space: SpaceSlug, t: T) =>
     ? t('spaces.vegan.name', 'Vegan space')
     : t('spaces.impact.name', 'Impact space')
 
+/**
+ * A space in the bottom bar of a phone, where the item is a fifth of the screen wide and "Vegan
+ * space" took two lines beside four items of one: "Vegans", the people the item leads to, as
+ * "People" names the general directory. The Impact space has no such word and keeps its name.
+ */
+export const spaceBarName = (space: SpaceSlug, t: T) =>
+  space === 'vegan' ? t('spaces.vegan.bar_name', 'Vegans') : spaceName(space, t)
+
 /** With the article, for a sentence: "the Vegan space". */
 export const theSpaceName = (space: SpaceSlug, t: T) =>
   space === 'vegan'

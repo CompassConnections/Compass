@@ -35,7 +35,7 @@ import {NewsNavLabel} from 'web/components/nav/news-nav-label'
 import {Item, NavGroups} from 'web/components/nav/sidebar-item'
 import {SiteFooter} from 'web/components/site-footer'
 import {SkipLink} from 'web/components/skip-link'
-import {spaceName} from 'web/components/spaces/space-labels'
+import {spaceBarName, spaceName} from 'web/components/spaces/space-labels'
 import {AppToaster} from 'web/components/widgets/app-toaster'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useOnline} from 'web/hooks/use-online'
@@ -395,6 +395,8 @@ const Invite = {
  */
 type SpaceNav = {
   items: Item[]
+  /** The first item as the bottom bar names it: "Vegans", where the sidebar says "Vegan space". */
+  barItem?: Item
   replacesPeople: boolean
   /** The pages of the member's spaces, where "People" is lit while they have no item of their own. */
   peopleAlsoOn: string[]
@@ -443,6 +445,7 @@ function useSpaceNav(t: ReturnType<typeof useT>): SpaceNav {
   }))
   return {
     items,
+    barItem: items[0] && {...items[0], name: spaceBarName(shown[0], t)},
     // replacesPeople: isSpaceOnly,
     replacesPeople: !!soleSpace,
     peopleAlsoOn: SPACES_IN_NAVIGATION ? [] : inSpaces.map((space) => SPACES[space].href),
@@ -452,8 +455,8 @@ function useSpaceNav(t: ReturnType<typeof useT>): SpaceNav {
 function getBottomNavigation(user: User, profile: Profile | null | undefined, spaceNav: SpaceNav) {
   return buildArray<Item>(
     // One slot: a space-only member's first space stands where People does.
-    spaceNav.replacesPeople && spaceNav.items[0]
-      ? spaceNav.items[0]
+    spaceNav.replacesPeople && spaceNav.barItem
+      ? spaceNav.barItem
       : {...ProfilesSolid, alsoCurrentOn: spaceNav.peopleAlsoOn},
     NotifsSolid,
     {

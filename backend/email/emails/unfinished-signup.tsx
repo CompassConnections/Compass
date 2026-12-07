@@ -70,7 +70,7 @@ export const UnfinishedSignupEmail = ({
       <LetterParagraph>
         {t(
           'email.unfinished_signup.what_exists.v2',
-          'On {date}, you signed in to Compass with this address but did not finish creating a profile. Our free directory would help you find a partner or friends by shared values, but your profile is not visible yet.',
+          'On {date}, you signed in to Compass with this address but did not finish creating a profile. Our free directory of long written profiles would help you find a life partner and close friends, but your profile is not visible yet.',
           {date},
         )}
       </LetterParagraph>

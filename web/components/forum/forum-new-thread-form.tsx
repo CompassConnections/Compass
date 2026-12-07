@@ -1,7 +1,7 @@
 import {APIError} from 'common/api/utils'
 import {type ForumCategory, MAX_FORUM_THREAD_LENGTH, MAX_FORUM_TITLE_LENGTH} from 'common/forum'
 import {useRouter} from 'next/router'
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
 import {Button} from 'web/components/buttons/button'
 import {linkifyUrls} from 'web/components/editor/autolink'
@@ -31,9 +31,14 @@ export function ForumNewThreadForm(props: {
   categories: ForumCategory[]
   /** The category the list is filtered on, picked by default when the member may post there. */
   defaultCategory?: ForumCategory
+  /**
+   * The page was opened on this form by a link (`/forum?new=1`): bring the fields into view, past
+   * the rules. On a phone the rules fill the screen, and the form the link promised was below it.
+   */
+  startAtFields?: boolean
   className?: string
 }) {
-  const {categories, defaultCategory, className} = props
+  const {categories, defaultCategory, startAtFields, className} = props
   const t = useT()
   const router = useRouter()
   const [category, setCategory] = useState<ForumCategory | undefined>(
@@ -41,6 +46,15 @@ export function ForumNewThreadForm(props: {
   )
   const [title, setTitle] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // Once, when the form appears: opening it with the button afterwards leaves the page where it is.
+  const fieldsRef = useRef<HTMLDivElement>(null)
+  const startedAtFields = useRef(false)
+  useEffect(() => {
+    if (!startAtFields || startedAtFields.current) return
+    startedAtFields.current = true
+    fieldsRef.current?.scrollIntoView({block: 'start'})
+  }, [startAtFields])
 
   // A new filter on the list picks the form's category too, until the writer chooses one.
   const [categoryTouched, setCategoryTouched] = useState(false)
@@ -102,7 +116,9 @@ export function ForumNewThreadForm(props: {
           three nested rectangles before the first field. */}
       <ForumRules className="border-b border-line/70 pb-4" />
 
-      <Col className="gap-1.5">
+      {/* `scroll-mt`: room above the label when `startAtFields` scrolls here, under the phone's top
+          bar. */}
+      <Col ref={fieldsRef} className="scroll-mt-20 gap-1.5">
         <label id="forum-category-label" className={fieldLabel}>
           {t('forum.form.category_label', 'Category')}
         </label>

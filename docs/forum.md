@@ -165,6 +165,12 @@ In the sidebar, in the group with Vote and Blog, for signed-in members only (the
 in the same place), and on `/organization` for signed-in members. Not in the footer. Its role is in
 [`page-roles.md`](page-roles.md).
 
+The form for a new proposal on `/vote` sends a member who is not sure yet what to propose to a new thread
+under Ideas (`ProposalGuidance`), in a new tab on the web so the proposal being typed is kept. For that
+link, `/forum` reads two things from its address when it opens: `category` (the filter, and so the
+form's category) and `new=1` (the form for a new thread is open), as in `/forum?category=ideas&new=1`.
+A category the member cannot read falls back to all of them.
+
 ## 9. What to watch
 
 The two reasons not to build it still stand, and are what to look at after two months:

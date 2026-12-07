@@ -28,6 +28,7 @@ import {Vote, VoteItem} from 'web/components/votes/vote-item'
 import {TextEditor, useTextEditor} from 'web/components/widgets/editor'
 import {screenTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
+import {NewTabLink} from 'web/components/widgets/new-tab-link'
 import {Select} from 'web/components/widgets/select'
 import {surface} from 'web/components/widgets/surface'
 import {useFitsOneLine} from 'web/hooks/use-fits-one-line'
@@ -591,6 +592,20 @@ function ProposalGuidance() {
           <li key={point}>{point}</li>
         ))}
       </ul>
+      {/* The way out for a proposal that is not ready: the forum's Ideas category holds exactly that
+          (docs/forum.md §2). The link opens `/forum` on that category with the form for a new thread
+          open; in a new tab on the web, so what is already typed here is not lost. `mt-2`: the list
+          has that margin above it, so the same space sits on both sides of it. */}
+      <p className="custom-link mt-2 text-small text-fg-muted">
+        {t('vote.form.guidance.forum_prefix', 'Not sure yet what exactly to propose? ')}
+        <NewTabLink href="/forum?category=ideas&new=1">
+          {t('vote.form.guidance.forum_link', 'Start a thread under Ideas in the forum')}
+        </NewTabLink>
+        {t(
+          'vote.form.guidance.forum_suffix',
+          ', and propose it here once the idea is clear: a proposal is hard to change after members have voted on it.',
+        )}
+      </p>
     </Col>
   )
 }

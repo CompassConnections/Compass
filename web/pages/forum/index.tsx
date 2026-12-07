@@ -1,5 +1,6 @@
-import {FORUM_THREADS_PAGE_SIZE, type ForumCategory} from 'common/forum'
+import {FORUM_THREADS_PAGE_SIZE, type ForumCategory, isForumCategory} from 'common/forum'
 import {ChevronRight, Plus} from 'lucide-react'
+import {useRouter} from 'next/router'
 import {useEffect, useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {forumCategoryName} from 'web/components/forum/forum-labels'
@@ -30,11 +31,14 @@ import {cn} from 'web/lib/util/cn'
 export default function ForumPage() {
   const t = useT()
   const user = useUser()
+  const router = useRouter()
 
   return (
     <PageBase trackPageView={'forum page'} className={'relative p-2 sm:pt-0'}>
       <NoSEO title={t('forum.title', 'Forum')} />
-      {user === undefined ? (
+      {/* `router.isReady`: the list reads its first category from the address (`ForumHome`), which
+          is empty for one render on a page without server props. */}
+      {user === undefined || !router.isReady ? (
         <CompassLoadingIndicator />
       ) : user === null ? (
         <ForumMembersOnly />
@@ -49,8 +53,15 @@ type CategoryFilter = ForumCategory | 'all'
 
 function ForumHome() {
   const t = useT()
-  const [showForm, setShowForm] = useState(false)
-  const [filter, setFilter] = useState<CategoryFilter>('all')
+  // A link can open the list on one category, with the form for a new thread open:
+  // `/forum?category=ideas&new=1`, from the form for a new proposal (docs/forum.md §8). Read once,
+  // when the page opens; the address does not follow the filter afterwards.
+  const router = useRouter()
+  const openedOnForm = router.query.new === '1'
+  const [showForm, setShowForm] = useState(openedOnForm)
+  const [filter, setFilter] = useState<CategoryFilter>(
+    isForumCategory(router.query.category) ? router.query.category : 'all',
+  )
   const [limit, setLimit] = useState(FORUM_THREADS_PAGE_SIZE)
 
   const {data, error, refresh} = useAPIGetter('get-forum-threads', {
@@ -70,6 +81,12 @@ function ForumHome() {
   const categories = view?.categories ?? []
   const postable = view?.postableCategories ?? []
   const threads = view?.threads
+
+  // A category from the address that this member cannot read (a space they are not in) lists
+  // nothing and is not among the filter's choices: fall back to every category.
+  useEffect(() => {
+    if (view && filter !== 'all' && !view.categories.includes(filter)) setFilter('all')
+  }, [view, filter])
 
   return (
     <Col className="mx-auto w-full max-w-3xl px-2 pb-10">
@@ -106,6 +123,7 @@ function ForumHome() {
         <ForumNewThreadForm
           categories={postable}
           defaultCategory={filter !== 'all' ? filter : undefined}
+          startAtFields={openedOnForm}
           className={cn('mt-4', !showForm && 'hidden')}
         />
       )}

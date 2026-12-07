@@ -120,6 +120,11 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
 - **Scripts that mutate backend state or schema are run by the human, not Claude.** One exception: Claude may
   run `yarn db:push:dev` while developing, to try a migration on the dev database. Never anything against prod.
 - When editing files, do NOT remove comments or commented-out code.
+- **"Commit" means: on the current branch, by feature, this session's changes only.** When Martin says to
+  commit, commit on the branch that is checked out (usually `main`) without creating a new one, make one
+  commit per feature rather than one for everything, and stage only what was changed in the current
+  session: other modified or untracked files in the working tree are left as they are. Unless he says
+  otherwise. Pushing is a separate request.
 - **Never commit a new file larger than 50 kB.** Check the size of what you stage. If a larger file seems
   necessary, ask Martin before committing it. Images, screenshots, videos and other assets go in the
   [`CompassConnections/assets`](https://github.com/CompassConnections/assets) repository and are linked or

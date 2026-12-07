@@ -130,7 +130,7 @@ export const RemotionRoot: React.FC = () => {
           own, all on the light surface (Martin chose it over navy). `npm run still:og` renders:
             OgCard       -> out/og-card-v2.jpg         (the default)
             OgCardVegan  -> out/og-card-vegan-v1.jpg   (/vegan)
-            OgCardImpact -> out/og-card-impact-v1.jpg  (/impact)
+            OgCardImpact -> out/og-card-impact-v2.jpg  (/impact; v2 since 2026-12-07, the new headline)
           The navy surface is still in OgCard.tsx: `surface: 'navy'` renders it. */}
       <Still
         id="OgCard"

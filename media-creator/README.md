@@ -186,7 +186,7 @@ One component, `src/scenes/OgCard.tsx`, renders the three cards:
 | -------------- | ----------------------- | ---------------------------------------------------- |
 | `OgCard`       | `og-card-v2.jpg`        | Every page that sets no image of its own (`OG_CARD`) |
 | `OgCardVegan`  | `og-card-vegan-v1.jpg`  | `/vegan` (`OG_SPACE_CARDS.vegan`)                    |
-| `OgCardImpact` | `og-card-impact-v1.jpg` | `/impact` (`OG_SPACE_CARDS.impact`)                  |
+| `OgCardImpact` | `og-card-impact-v2.jpg` | `/impact` (`OG_SPACE_CARDS.impact`)                  |
 
 ```bash
 npm run still:og        # renders all three into out/ (about 70 to 85 KB each)
@@ -217,7 +217,7 @@ Publishing is the usual R2 loop, plus one rule:
 
 ```bash
 npm run still:og
-npm run upload:media    # uploads og-card-v2.jpg, og-card-vegan-v1.jpg and og-card-impact-v1.jpg
+npm run upload:media    # uploads og-card-v2.jpg, og-card-vegan-v1.jpg and og-card-impact-v2.jpg
                         # to images/ alongside the home portraits
                         # then deploy: the web build pulls them into web/public/images
 ```
@@ -238,7 +238,8 @@ build when a file it lists is missing from the bucket.
 > `-vN` in all three places at once: `scripts/upload-media.sh`, `web/scripts/fetch-media.mjs`, and
 > `OG_CARD` or `OG_SPACE_CARDS` in `common/src/hosting/constants.ts` (which the meta tags in
 > `web/pages/_app.tsx` and `web/components/spaces/space-page.tsx` read). Keep the old file in
-> `fetch-media.mjs`, as `og-card-v1.jpg` still is, so links shared with the old URL keep resolving.
+> `fetch-media.mjs`, as `og-card-v1.jpg` and `og-card-impact-v1.jpg` still are, so links shared with the
+> old URL keep resolving.
 > The first card's source is kept as `src/scenes/OgCardV1.tsx` (the `OgCardV1` still).
 
 Copy on each card is its page's own wording, so the preview cannot promise something the page does

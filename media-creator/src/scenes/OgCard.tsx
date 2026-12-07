@@ -10,7 +10,8 @@ import {brand, fonts} from '../theme'
 //
 //   default  og-card-v2.jpg          every page that sets no image of its own
 //   vegan    og-card-vegan-v1.jpg    /vegan
-//   impact   og-card-impact-v1.jpg   /impact
+//   impact   og-card-impact-v2.jpg   /impact (v2 since 2026-12-07: the headline became "who take
+//                                    doing good seriously"; v1 said "who do good")
 //
 // Rendered as stills, uploaded to R2, and pulled into web/public/images at build time. The meta
 // tags read OG_CARD and OG_SPACE_CARDS in common/src/hosting/constants.ts.
@@ -61,8 +62,8 @@ const COPY: Record<OgCardVariant, {lines: string[]; mark: string; sub: [string, 
     sub: ['Everyone is vegan. Long written profiles.', 'Free, no ads, no investors.'],
   },
   impact: {
-    lines: ['who do good.'],
-    mark: 'do good',
+    lines: ['who take doing good seriously.'],
+    mark: 'take doing good seriously',
     sub: [
       'They dedicate their lives to others.',
       'Long written profiles. Free, no ads, no investors.',

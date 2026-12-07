@@ -71,8 +71,10 @@ export const OG_SPACE_CARDS: Record<SpaceSlug, OgCard> = {
   },
   impact: {
     ...OG_CARD,
-    url: 'https://www.compassmeet.com/images/og-card-impact-v1.jpg',
-    alt: 'Compass: Find a partner and close friends who do good. They dedicate their lives to others. Long written profiles. Free, no ads, no investors.',
+    // v2 since 2026-12-07: the headline went from "who do good" to the page's "who take doing good
+    // seriously". The v1 file stays in the bucket and in the build for links already shared.
+    url: 'https://www.compassmeet.com/images/og-card-impact-v2.jpg',
+    alt: 'Compass: Find a partner and close friends who take doing good seriously. They dedicate their lives to others. Long written profiles. Free, no ads, no investors.',
   },
 }
 

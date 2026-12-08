@@ -16,6 +16,8 @@ import {getIp} from 'shared/analytics'
 import {getPrivateUserByKey, log} from 'shared/utils'
 import {z} from 'zod'
 
+import {type ApiRequestContext} from './report-error'
+
 export {APIErrors} from 'common/api/utils'
 
 // export type Json = Record<string, unknown> | Json[]
@@ -286,9 +288,14 @@ export const typedEndpoint = <N extends APIPath>(name: N, handler: APIHandler<N>
   } = apiSchema
 
   return async (req: Request, res: Response, next: NextFunction) => {
+    // For the error report, should this request end in one (helpers/report-error.ts).
+    const context = res.locals as ApiRequestContext
+    context.apiEndpoint = String(name)
+
     let authUser: AuthedUser | undefined = undefined
     try {
       authUser = await lookupUser(await parseCredentials(req))
+      context.apiUserId = authUser.uid
     } catch (e) {
       if (authRequired) return next(e)
     }

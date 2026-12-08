@@ -158,6 +158,7 @@ import {hasFreeLike} from './has-free-like'
 import {health} from './health'
 import {type APIHandler, typedEndpoint} from './helpers/endpoint'
 import {livenessProbe} from './helpers/liveness'
+import {reportApiError} from './helpers/report-error'
 import {purgeResolvedReportedConversations} from './helpers/reported-conversations'
 import {hideComment} from './hide-comment'
 import {joinSpace} from './join-space'
@@ -252,7 +253,7 @@ const requestMonitoring: RequestHandler = (req, _res, next) => {
   })
 }
 
-const apiErrorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+const apiErrorHandler: ErrorRequestHandler = (error, req, res, _next) => {
   if (error instanceof APIError && error.code !== 500) {
     log.info(error)
     if (!res.headersSent) {
@@ -260,6 +261,9 @@ const apiErrorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     }
   } else {
     log.error(error)
+    // This handler answers the request itself and passes nothing on, so the error filter in serve.ts
+    // never sees an endpoint's error: without this line a 500 reaches the log and nothing else.
+    reportApiError(error, req, res)
     if (!res.headersSent) {
       // Generic on purpose, including for a thrown APIError 500: many handlers build those from
       // `error.message`, which can carry Postgres constraint and column names. The detail is in the log.

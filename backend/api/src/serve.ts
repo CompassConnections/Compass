@@ -2,6 +2,7 @@ import 'tsconfig-paths/register'
 
 import * as Sentry from '@sentry/node'
 import {setDiscordErrorReporter} from 'common/discord/core'
+import {IS_PROD} from 'common/envs/constants'
 import {IS_LOCAL, SENTRY_DSN} from 'common/hosting/constants'
 import {loadSecretsToEnv} from 'common/secrets'
 import {ErrorRequestHandler} from 'express'
@@ -18,10 +19,14 @@ log('Api server starting up....')
 
 Sentry.init({
   dsn: SENTRY_DSN,
-  enabled: process.env.NODE_ENV === 'production',
-  environment: process.env.NODE_ENV,
-  tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
-  enableLogs: process.env.NODE_ENV === 'production',
+  // The deployed production API only. This used to test `NODE_ENV === 'production'`, which nothing in
+  // the image or the Cloud Run config sets, so the API reported nothing at all until 2026-12-08.
+  enabled: IS_PROD && !IS_LOCAL,
+  environment: IS_PROD ? 'production' : 'development',
+  // Errors only, to start with: no request traces and no logs. Raising `tracesSampleRate` (the web
+  // client uses 0.1) is what adds the API's side to a trace; it uses span quota. See docs/sentry.md.
+  tracesSampleRate: 0,
+  enableLogs: false,
 })
 
 // A failed Discord post (a staff report, a health alert) is otherwise invisible: it fails no request.

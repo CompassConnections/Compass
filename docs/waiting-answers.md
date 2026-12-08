@@ -14,7 +14,7 @@ The numbers are in `common/src/waiting-answers.ts`, to edit there:
 | ---------------------------- | ----- | ----------------------------------------------------------- |
 | `WAITING_ANSWER_MAX_DAYS`    | 14    | How long a first message is shown as waiting                |
 | `ANSWER_REMINDER_AFTER_DAYS` | 3     | The reminder goes out once the message has waited this long |
-| `ANSWER_REMINDER_UNTIL_DAYS` | 7     | And never for a message older than this                     |
+| `ANSWER_REMINDER_UNTIL_DAYS` | 30    | And never for a message older than this                     |
 
 ## What "waiting" means
 
@@ -74,9 +74,10 @@ so this is while an answer is still likely.
 
 `sendAnswerReminders` (`backend/api/src/send-answer-reminders.ts`) picks the conversations in SQL:
 
-- a 1:1 conversation whose first message is between 3 and 7 days old. The upper bound is what a missed
-  run can catch up on, and it kept the first run from writing to members about messages from months
-  ago;
+- a 1:1 conversation whose first message is between 3 and 30 days old. With a daily run that is day 3
+  in practice. The upper bound is what missed runs can catch up on. It also sets how far back the first
+  runs reach after the reminder ships: first messages up to a month old get theirs, oldest first and
+  50 per run, and nothing older does;
 - the receiver has written nothing, neither member has closed it, and the receiver has not muted it;
 - neither member is banned, and the receiver has not reported the sender;
 - no reminder was sent for it before (`private_user_message_channels.answer_reminder_time`).

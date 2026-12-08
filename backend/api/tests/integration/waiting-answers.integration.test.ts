@@ -27,6 +27,7 @@ import {
   getAnswerReminderCandidates,
   sendAnswerReminders,
 } from 'api/send-answer-reminders'
+import {ANSWER_REMINDER_AFTER_DAYS, ANSWER_REMINDER_UNTIL_DAYS} from 'common/waiting-answers'
 import {sendAnswerReminderEmail} from 'email/functions/helpers'
 import {sendMobileNotifications, sendWebNotifications} from 'shared/mobile'
 
@@ -123,15 +124,19 @@ describe('waiting answers', () => {
     expect((await list(A))[0].first_message_user_id).toBe(B)
   })
 
-  it('reminds about a first message between three and seven days old, to its receiver', async () => {
-    await opener(1)
-    const threeDays = await opener(4, B, A)
-    await opener(9, C, A)
+  // The days come from the constants, so that changing the window does not break the test.
+  it('reminds about a first message inside the reminder window, oldest first, to its receiver', async () => {
+    await opener(ANSWER_REMINDER_AFTER_DAYS - 1)
+    const justDue = await opener(ANSWER_REMINDER_AFTER_DAYS + 1, B, A)
+    await opener(ANSWER_REMINDER_UNTIL_DAYS + 2, C, A)
+    const nearTheEnd = await opener(ANSWER_REMINDER_UNTIL_DAYS - 1, C, A)
 
     const candidates = await getAnswerReminderCandidates(getTestDb(), 100)
-    expect(candidates.map((c) => Number(c.channel_id))).toEqual([threeDays])
-    expect(candidates[0].opener_id).toBe(B)
+    expect(candidates.map((c) => Number(c.channel_id))).toEqual([nearTheEnd, justDue])
+    expect(candidates[0].opener_id).toBe(C)
     expect(candidates[0].receiver_id).toBe(A)
+    expect(candidates[1].opener_id).toBe(B)
+    expect(candidates[1].receiver_id).toBe(A)
   })
 
   it('leaves out a conversation that was answered, declined or closed', async () => {

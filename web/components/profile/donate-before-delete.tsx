@@ -88,7 +88,7 @@ export function DonateBeforeDelete() {
             <p>
               {t(
                 'delete_survey.donate.anchor',
-                'We stay free only because people chip in, but right now we spend more than we receive. $50 would cover a week of running our platform and reach 50 people still looking for the love you just found.',
+                'We stay free only because people chip in, but right now we spend more than we receive. $100 would cover a week of running our platform and reach 100 people still looking for the love you just found.',
               )}
             </p>
             {/*<p className="text-ink-900">*/}
@@ -172,13 +172,14 @@ export function DonateBeforeDelete() {
       </Row>
 
       {/* Open Collective preselects a tip for itself and its donation link has no parameter to turn that
-          off, so a $50 gift arrives at checkout as $57.50. Said here so it is not a surprise there. */}
-      <p className="text-fg-subtle -mt-2 text-caption" data-testid="donate-before-delete-tip-note">
-        {t(
-          'delete_survey.donate.platform_tip',
-          "Open Collective will suggest a tip for its own platform. Tick “I don't want to add a contribution” at checkout to skip it.",
-        )}
-      </p>
+          off, so a $50 gift arrives at checkout as $57.50. Said here so it is not a surprise there.
+          The link goes to Stripe since 2026-12-08, which asks for no tip, so the note is off. */}
+      {/*<p className="text-fg-subtle -mt-2 text-caption" data-testid="donate-before-delete-tip-note">*/}
+      {/*  {t(*/}
+      {/*    'delete_survey.donate.platform_tip',*/}
+      {/*    "Open Collective will suggest a tip for its own platform. Tick “I don't want to add a contribution” at checkout to skip it.",*/}
+      {/*  )}*/}
+      {/*</p>*/}
 
       {/* For the member who will not give money but will give a name. No referrer tag on the link:
           the account it would credit is about to stop existing. */}

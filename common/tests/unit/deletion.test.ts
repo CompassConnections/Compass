@@ -1,3 +1,4 @@
+import {stripeDonateLink} from 'common/constants'
 import {
   MAX_PARTING_DONATION_USD,
   parsePartingDonationAmount,
@@ -24,9 +25,7 @@ describe('parsePartingDonationAmount', () => {
 })
 
 describe('partingDonationUrl', () => {
-  it('opens the contribution flow with the amount filled in', () => {
-    expect(partingDonationUrl(50)).toBe(
-      'https://opencollective.com/compass-connection/donate?amount=50',
-    )
+  it('opens the payment page with the amount filled in', () => {
+    expect(partingDonationUrl(50)).toBe(`${stripeDonateLink}?prefilled_amount=5000`)
   })
 })

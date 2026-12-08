@@ -2758,7 +2758,7 @@
   "profile.view_as.title": "Mode aperçu",
   "delete_survey.found.title": "Vous avez trouvé quelqu’un ; notre mission est accomplie !",
   "delete_survey.donate.title": "Donnerez-vous au suivant ?",
-  "delete_survey.donate.pay_forward": "Compass ne vous a rien coûté. 50 $ couvrent une semaine de fonctionnement de notre plateforme et touchent 50 personnes qui cherchent encore ce que vous venez de trouver.",
+  "delete_survey.donate.pay_forward": "Compass ne vous a rien coûté. 100 $ couvrent une semaine de fonctionnement de notre plateforme et touchent 100 personnes qui cherchent encore ce que vous venez de trouver.",
   "delete_survey.donate.anchor": "Pensez à ce que vous auriez donné pour trouver votre personne. Un an sur une application de rencontre classique coûte environ 200 $. Nous n’avons ni abonnements ni publicité : Compass vit grâce à des personnes comme vous. Nous allons réellement faire faillite si celles et ceux qui ont trouvé quelqu’un ne contribuent pas.",
   "delete_survey.donate.signature": "Martin, qui a créé Compass",
   "delete_survey.donate.custom_label": "Autre montant en dollars",

@@ -947,6 +947,8 @@ Object.entries(handlers).forEach(([path, handler]) => {
 
 // Cloud Run's liveness probe (see `liveness_probe` in main.tf and helpers/liveness.ts). Left out of the
 // OpenAPI spec and the API schema: no client calls it, and it answers with nothing worth documenting.
+// Sentry's uptime monitor calls it from outside too (docs/sentry.md), so it has to stay reachable
+// without a key.
 app.get(pathWithPrefix('/internal/livez'), livenessProbe)
 
 // Internal Endpoints

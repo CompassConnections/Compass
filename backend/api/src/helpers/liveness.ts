@@ -14,6 +14,10 @@ import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/
  * A database that is down for everyone fails every instance's probe too, and Cloud Run restarts them
  * all. That costs nothing they could have served, and the probe's failure threshold keeps a short
  * blip from restarting anything.
+ *
+ * Sentry's uptime monitor also requests this route, every minute from outside, because it is the one
+ * that says whether the API can reach its database (docs/sentry.md). Putting it behind a key, moving
+ * it or changing what a failure answers (503) would turn that monitor into a false alarm.
  */
 export const LIVENESS_QUERY_TIMEOUT_MS = 5_000
 

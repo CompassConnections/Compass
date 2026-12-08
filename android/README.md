@@ -522,7 +522,8 @@ For the JSON:
 We compare:
 
 * `versionCode` in current commit
-* `versionCode` in previous commit
+* `versionCode` before the push (not in the previous commit: a push can hold many commits, and the one
+  raising it is not always the last)
 
 If not increased → skip build.
 

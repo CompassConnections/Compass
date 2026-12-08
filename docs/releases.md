@@ -224,8 +224,10 @@ across both stores.
   stands, for a release a push failed to ship.
 - **Android** — raise `versionCode` in `android/app/build.gradle`, push to `main`; `cd-android.yml`
   builds the signed AAB and uploads to Play. `cd-android.yml` skips unless the counter actually went
-  up, so a version-only bump ships nothing. `gh workflow run cd-android.yml` builds `main` as it stands,
-  skipping that check, for a build a push failed to ship (Play refuses a `versionCode` it already has).
+  up, so a version-only bump ships nothing. Like the API, it compares the counter before the push with
+  the one after, so the commit raising it can be anywhere in the push. `gh workflow run cd-android.yml`
+  builds `main` as it stands, skipping that check, for a build a push failed to ship (Play refuses a
+  `versionCode` it already has).
 - **APK on GitHub Releases** — no push of its own: when `cd.yml` creates a release, it also runs
   `cd-android-apk.yml`, which attaches Play's universal APK of that version as `compass.apk`. Released
   versions only. See [apk-distribution.md](apk-distribution.md).

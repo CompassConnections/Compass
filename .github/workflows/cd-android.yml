@@ -21,16 +21,22 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
 
+      # The versionCode before the push, not before the last commit: a push can hold many commits, and the
+      # one raising the counter is not always the last. The checkout is one commit deep, so the commit the
+      # branch was on is fetched by its SHA. A `before` that cannot be read (a manual run, a force push
+      # whose old commit is gone) leaves this empty, which counts as increased.
       - name: Get previous versionCode
         id: prev_version
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          git checkout HEAD^
-          PREV=$(grep versionCode android/app/build.gradle | awk '{print $2}')
+          PREV=""
+          # An empty `before` must not reach `git show`: ":path" names the index, which is HEAD's own copy.
+          if [ -n "$BEFORE" ] && git fetch --quiet --depth=1 origin "$BEFORE" 2>/dev/null; then
+            PREV=$(git show "$BEFORE:android/app/build.gradle" 2>/dev/null | grep versionCode | awk '{print $2}' || true)
+          fi
           echo "prev_version=$PREV" >> $GITHUB_OUTPUT
-          git checkout -
 
       - name: Get current versionCode
         id: curr_version
@@ -41,8 +47,13 @@ jobs:
       - name: Compare versionCodes
         id: version_check
         run: |
+          echo "current=${{ steps.curr_version.outputs.curr_version }}"
+          echo "previous=${{ steps.prev_version.outputs.prev_version }}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "Manual run. Building."
+            echo "should_build=true" >> $GITHUB_OUTPUT
+          elif [ -z "${{ steps.prev_version.outputs.prev_version }}" ]; then
+            echo "versionCode before the push cannot be read. Building."
             echo "should_build=true" >> $GITHUB_OUTPUT
           elif [ "${{ steps.curr_version.outputs.curr_version }}" -gt "${{ steps.prev_version.outputs.prev_version }}" ]; then
             echo "should_build=true" >> $GITHUB_OUTPUT

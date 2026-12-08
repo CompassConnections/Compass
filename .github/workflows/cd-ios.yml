@@ -38,17 +38,24 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
 
       # Debug and Release carry the same value, so the first match is the build number.
+      #
+      # The build number before the push, not before the last commit: a push can hold many commits, and the
+      # one raising the counter is not always the last. The checkout is one commit deep, so the commit the
+      # branch was on is fetched by its SHA. A `before` that cannot be read (a manual run, a force push
+      # whose old commit is gone) leaves this empty, which counts as increased.
       - name: Get previous CURRENT_PROJECT_VERSION
         id: prev_version
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          git checkout HEAD^
-          PREV=$(grep -m1 'CURRENT_PROJECT_VERSION = ' ios/App/App.xcodeproj/project.pbxproj | sed 's/[^0-9]//g')
+          PREV=""
+          # An empty `before` must not reach `git show`: ":path" names the index, which is HEAD's own copy.
+          if [ -n "$BEFORE" ] && git fetch --quiet --depth=1 origin "$BEFORE" 2>/dev/null; then
+            PREV=$(git show "$BEFORE:ios/App/App.xcodeproj/project.pbxproj" 2>/dev/null | grep -m1 'CURRENT_PROJECT_VERSION = ' | sed 's/[^0-9]//g' || true)
+          fi
           echo "prev_version=$PREV" >> $GITHUB_OUTPUT
-          git checkout -
 
       - name: Get current CURRENT_PROJECT_VERSION
         id: curr_version
@@ -59,8 +66,13 @@ jobs:
       - name: Compare build numbers
         id: version_check
         run: |
+          echo "current=${{ steps.curr_version.outputs.curr_version }}"
+          echo "previous=${{ steps.prev_version.outputs.prev_version }}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "Manual run. Building."
+            echo "should_build=true" >> $GITHUB_OUTPUT
+          elif [ -z "${{ steps.prev_version.outputs.prev_version }}" ]; then
+            echo "CURRENT_PROJECT_VERSION before the push cannot be read. Building."
             echo "should_build=true" >> $GITHUB_OUTPUT
           elif [ "${{ steps.curr_version.outputs.curr_version }}" -gt "${{ steps.prev_version.outputs.prev_version }}" ]; then
             echo "should_build=true" >> $GITHUB_OUTPUT

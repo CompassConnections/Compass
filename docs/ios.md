@@ -128,7 +128,7 @@ remains is console configuration and the first build, not values to paste into t
 
       `CURRENT_PROJECT_VERSION` must be bumped in **both** places in `project.pbxproj` (Debug and
       Release) for every upload. Apple burns the build number on *receipt*, not on acceptance — a
-      rejected build still consumes it, and `cd-ios.yml:32` reads only the first match when deciding
+      rejected build still consumes it, and `cd-ios.yml` reads only the first match when deciding
       whether to build.
 
 - [x] Work through [On-device verification](#on-device-verification-first-testflight-build) below.

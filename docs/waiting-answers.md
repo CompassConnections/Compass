@@ -12,7 +12,7 @@ The numbers are in `common/src/waiting-answers.ts`, to edit there:
 
 | Constant                     | Value | What it sets                                                |
 | ---------------------------- | ----- | ----------------------------------------------------------- |
-| `WAITING_ANSWER_MAX_DAYS`    | 14    | How long a first message is shown as waiting                |
+| `WAITING_ANSWER_MAX_DAYS`    | 365   | How long a first message is shown as waiting                |
 | `ANSWER_REMINDER_AFTER_DAYS` | 3     | The reminder goes out once the message has waited this long |
 | `ANSWER_REMINDER_UNTIL_DAYS` | 30    | And never for a message older than this                     |
 
@@ -31,10 +31,10 @@ A first message waits for the member's answer when all of these hold (`isWaiting
 
 Whether the member has opened the conversation plays no part.
 
-After 14 days the conversation goes back among the others and the mark goes out, without a word. Half
-the answers come within six hours and almost none after a week ([`reply-rates.md`](reply-rates.md) §1),
-and a prompt that never leaves is a debt, not an invitation. Nothing is sent on the member's behalf,
-and nothing is shown to anyone else.
+After 365 days the conversation goes back among the others and the mark goes out, without a word. In
+practice a first message stays in sight until the member replies or declines: the limit only keeps a
+very old one from staying there forever. Nothing is sent on the member's behalf, and nothing is shown
+to anyone else.
 
 `get-channel-memberships` carries what the rule needs in its list, from API 1.119.0: per channel,
 `first_message_user_id`, `first_message_time` and `has_written`, all from metadata (nothing is
@@ -61,7 +61,7 @@ decrypted). With an older API nothing is waiting.
 With nothing unread and at least one first message waiting, the messages icon carries a small ring
 where the unread count sits (`InternalUnseenMessagesBubble` in
 `web/components/messaging/messages-icon.tsx`). No number, and quieter than the count, which wins when
-there is one. It goes out with a reply, a "Not for me", or the 14 days.
+there is one. It goes out with a reply, a "Not for me", or the 365 days.
 
 Muted conversations do not light it, as they do not count as unread. Like the count, it follows the
 member's browser setting for new messages. The tab title is not changed.

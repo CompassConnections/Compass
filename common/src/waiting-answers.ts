@@ -9,8 +9,8 @@
 
 /**
  * How long a first message is shown as waiting. Past it the conversation goes back among the others
- * and the mark goes out, without a word: half the answers come within six hours and almost none
- * after a week (docs/reply-rates.md §1), and a prompt that never leaves is a debt, not an invitation.
+ * and the mark goes out, without a word. A year: in practice the message stays in sight until the
+ * member replies or declines, and the limit only keeps a very old one from staying there forever.
  */
 export const WAITING_ANSWER_MAX_DAYS = 365
 

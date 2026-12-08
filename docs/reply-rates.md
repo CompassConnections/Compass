@@ -189,7 +189,7 @@ Aimed at buckets 1 and 2 of §1, which a norm cannot reach.
    unsubscribed. The Decline button opens the conversation with the text ready; it must not send on
    click, since mail clients follow links on their own.
 4. **"Waiting for your answer" at the top of the inbox.** Built (2026-12-08), with a mark on the
-   messages icon, for first messages up to 14 days old:
+   messages icon, for first messages up to a year old:
    [`waiting-answers.md`](waiting-answers.md). First messages the member has not
    answered, grouped above the rest, each with the same two actions.
 

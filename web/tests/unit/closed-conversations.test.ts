@@ -1,3 +1,4 @@
+import {WAITING_ANSWER_MAX_DAYS} from 'common/waiting-answers'
 import {
   canOfferDecline,
   closedBy,
@@ -145,9 +146,10 @@ describe('isWaitingForAnswer', () => {
     expect(waiting({inMainList: false})).toBe(false)
   })
 
-  it('stops after two weeks', () => {
-    expect(waiting(channel({first_message_time: daysAgo(13)}))).toBe(true)
-    expect(waiting(channel({first_message_time: daysAgo(15)}))).toBe(false)
+  // The days come from the constant, so that changing the limit does not break the test.
+  it('stops once the first message is older than the limit', () => {
+    expect(waiting(channel({first_message_time: daysAgo(WAITING_ANSWER_MAX_DAYS - 1)}))).toBe(true)
+    expect(waiting(channel({first_message_time: daysAgo(WAITING_ANSWER_MAX_DAYS + 1)}))).toBe(false)
   })
 
   it('finds nothing waiting when the API does not say who opened the conversation', () => {

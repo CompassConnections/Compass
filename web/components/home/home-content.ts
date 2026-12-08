@@ -153,7 +153,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
         headlineBreak: t('vegan.hero.headline_break', "who can't ignore"),
         lead: t(
           'vegan.hero.lead.v2',
-          "Here you don't have to explain it. Everyone in this space is vegan. Members write at length about who they are and what has to match. They discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
+          "Here you don't have to compromise or explain why you're vegan. Members write at length about who they are and discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
         ),
         facts: shared.facts,
         profileNote: t(
@@ -211,7 +211,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
         headlineBreak: t('impact.hero.headline_break', 'who take'),
         lead: t(
           'impact.hero.lead.v2',
-          "You built your life around helping others, and you want someone who did too. Members write at length about who they are and what has to match. They discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
+          "You built your life around helping others, and you want someone who did too. Members write at length about who they are and discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
         ),
         facts: shared.facts,
         profileNote: t(
@@ -279,7 +279,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
       // print; the sentence about values follows it (docs/positioning.md, "Lead").
       lead: t(
         'home.hero.lead.v2',
-        "Members write at length about who they are and what has to match. They discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
+        "Members write at length about who they are and discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
       ),
       facts: shared.facts,
       profileNote: shared.profileNote,

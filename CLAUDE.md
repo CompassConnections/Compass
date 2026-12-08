@@ -175,6 +175,8 @@ and announcements, the empty live signal, moderation and reports), [`docs/feed.m
 `expenses` and `donations` tables, the list of supporters, and what each page holds), [`docs/testing.md`](docs/testing.md),
 [`docs/load-testing.md`](docs/load-testing.md) (JMeter load tests),
 [`docs/logging-monitoring.md`](docs/logging-monitoring.md),
+[`docs/sentry.md`](docs/sentry.md) (reading Sentry errors through its MCP server, which errors are dropped,
+kept without an email or alerted on, and the traps when reading events),
 [`docs/websocket-auth.md`](docs/websocket-auth.md) (who may subscribe to what, and turning enforcement on),
 [`docs/push-notifications.md`](docs/push-notifications.md) (how a conversation's message notifications are
 grouped on Android, iOS and the web, the Messages channel, and clearing them on read),

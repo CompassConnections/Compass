@@ -28,8 +28,8 @@ The goal of Compass is to maximise the number of deep connections. Exclusivity c
    each profile viewed is more likely to be a real candidate, so the same member count yields more
    connections.
 
-It also sharpens the answer to "who is here?", which [`marketing-copy.md`](marketing-copy.md) identifies as
-the thing the current pages fail to say. The existing population already leans this way (EA-adjacent, 44%
+It also sharpens the answer to "who is here?", which the copy draft of July 2026 (`marketing-copy.md`, removed
+since: see git history) identified as the thing the pages of the time failed to say. The existing population already leans this way (EA-adjacent, 44%
 vegetarian or vegan among those who answered), so this would be naming and committing to a lean that
 exists, not inventing one.
 

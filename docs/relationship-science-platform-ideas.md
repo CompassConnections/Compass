@@ -239,8 +239,9 @@ friendships by year's end; randomly assigned repeated conversations increase lik
 don't have this property. Also: in-person beats video and text for well-being, and anything mutual beats
 passive scrolling.
 
-**Why it fits.** `web/pages/events.tsx` exists with RSVP support, and [`marketing-copy.md`](marketing-copy.md)
-notes `upcomingEvents` is 0 — so there's a shipped surface with no supply, which is the cheapest possible place
+**Why it fits.** `web/pages/events.tsx` exists with RSVP support, and `upcomingEvents` in the `stats`
+endpoint was 0 in July 2026 (which is why no public page promotes events, see
+[`page-roles.md`](page-roles.md)) — so there's a shipped surface with no supply, which is the cheapest possible place
 to change the model. And the dispersion problem is Compass's central structural weakness: 55 countries across
 ~726 members means "nobody near you" for most members. Recurring groups are how a thin, dispersed membership
 becomes a thick local one.
@@ -273,8 +274,8 @@ app-initiated relationships follow a friendship-then-romance sequence most of th
 sobering and worth stating: only **1–5%** of cross-gender acquaintances ever turn romantic, and when they do
 it takes about a year.
 
-**Why it fits.** `RELATIONSHIP_CHOICES.Friendship` already exists and, per
-[`marketing-copy.md`](marketing-copy.md), around half of members select it. But the product's centre of
+**Why it fits.** `RELATIONSHIP_CHOICES.Friendship` already exists and around half of members select it (341 of 726
+in July 2026; the live figure is on `/stats`). But the product's centre of
 gravity, its copy and its name still read as a dating platform where friendship is the fallback. The evidence
 says friendship is the **main road**, and saying so converts Compass's biggest apparent weakness (a small,
 dispersed pool where romantic matches are rare) into its actual strength (a values-aligned pool where making a
@@ -284,8 +285,8 @@ friend is easy and high-value on its own terms).
 
 - **Honest expectation-setting in onboarding** (`web/pages/onboarding/index.tsx`), stated as base rates
   rather than encouragement: how rare romantic pairings are per acquaintance, how long friends-first takes,
-  and therefore why the platform is built the way it is. This is exactly the register
-  [`marketing-copy.md`](marketing-copy.md) already argues for with the early-stage-honesty section, extended
+  and therefore why the platform is built the way it is. This is the register About
+  already takes in "what Compass is not good at yet" ([`page-roles.md`](page-roles.md)), extended
   from "how big we are" to "how this actually works."
 - A member's own **network view**: how many people they've had a real exchange with, not how many matches
   they have. The book's counter-metric to popularity.

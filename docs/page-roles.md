@@ -124,6 +124,10 @@ page.
 | `/organization`        | The index of all of the above.                                                                              |
 | `/news`, `/blog`       | What changed, and longer writing.                                                                           |
 
+`/events` is not in this table and none of the pages above promotes it. It stays that way while there are no
+events to show: `upcomingEvents` in the `stats` endpoint is the figure to check before a page sends a reader
+there.
+
 ## Outside the site: the repository's README
 
 `README.md` at the repository root. Not a page of the site, but it is read by the same sceptic: About links
@@ -188,6 +192,22 @@ do not type the figure.
 | The made-up people of the story (Nora, Inès, Maud, near Bristol)                                                                                                                                                                                    | `web/components/home/how-it-goes-story.ts`                                                                                                                                    | Home, space pages, the alert email on `/how-it-works`                                                                                                                                                                                                                                                                  |
 | Hiding is one-sided (out of your own results, the other person still sees you and can write); a block cuts both ways (neither finds, reads or writes to the other); neither is told to the other person; both are undone in Settings, under Privacy | `hidden_profiles` and the block clause in `backend/api/src/get-profiles.ts`, `backend/api/src/helpers/blocks.ts`, `get-user-and-profile.ts`                                   | The card a hidden profile leaves in the grid, the block dialog and its toasts (`block-user.tsx`), Settings (the two rows under Privacy), `/help` (hide or block), `/how-it-works` (what you control), `/safety`                                                                                                        |
 | A private interest signal changes nothing for the other person until it is mutual: no notification, no change in where you appear in their results. Made for someone you already know                                                               | `backend/api/src/update-connection-interests.ts`, the only writer, with `get-connection-interests.ts` the only reader; the purpose is Martin's answer to a member, 2026-12-03 | The signal section of a profile (`connect-actions.tsx`), `/how-it-works` (the first message)                                                                                                                                                                                                                           |
+
+## Choosing which numbers a page shows
+
+Kept from the copy draft of July 2026 (`marketing-copy.md`, removed since: see git history). Three kinds of
+number do three different jobs:
+
+- **Size** (members) is the number a visitor compares with apps that have millions of users, and Compass
+  loses that comparison. It is stated where it comes with context, not as the opening claim.
+- **Activity** (conversations, replies to first messages) answers the fear behind the question, "is this
+  dead?", without stating how small the pool is.
+- **Composition** (shares by education, belief, diet, what people are looking for) describes who is here
+  and reads the same at 700 members as at 7,000. This is where the persuasion is.
+
+**State the denominator.** Most profile fields are optional, so a share is of the members who answered that
+question, not of the membership, and the page says so ("of those who gave one"). On pages that argue for
+transparency it is a sentence that helps, not a hedge to bury.
 
 ## Reviewing one of these pages
 

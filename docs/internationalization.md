@@ -4,6 +4,17 @@
 `common/messages/` (`de.json`, `fr.json`; English is the inline fallback). To add a language see `docs/development.md`
 and the `LOCALES` dict in `common/src/constants.ts`.
 
+### Rewording an English string
+
+For a reader in French or German, `t('key', 'English fallback')` returns the text stored under `key` in
+`common/messages/{fr,de}.json` and uses the English only when the key is missing (`getTranslationMethod` in
+`common/src/translate.ts`). So changing the English under an existing key changes nothing for them: they keep
+reading the old sentence, and nothing fails.
+
+- When the **meaning** changes, use a new key, and add it to both message files in the same change.
+- When only the wording changes (a typo, a tighter sentence that says the same thing), keep the key and
+  check that the two translations still match.
+
 ### Adding a new language
 
 Adding a new language is very easy, especially with translating tools like large language models (ChatGPT, Claude, etc.)

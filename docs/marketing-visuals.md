@@ -1,225 +1,143 @@
-# Marketing visuals — home & about
+# Showcase data and captures
 
-Plan for adding visuals to the logged-out home page (`web/components/home/home.tsx`) and the about page
-(`web/pages/about.tsx`). Both are currently 100% type + Heroicons; `web/public/images/` holds only logos and
-`default-avatar.png`. Every differentiator ("keyword search any profile", "filter by values", "get notified
-about searches", "democratic") is asserted in prose and never shown.
+How the pictures of Compass are made: the made-up people the dev database is seeded with, the store listing
+screenshots captured from them, the images the web build fetches, and the reasons behind three blocks that
+show live numbers.
+
+This file started in July 2026 as the plan for adding visuals to the logged-out home page and the about page.
+Both pages were rebuilt since (phase 6 of [`ui-redesign-plan.md`](ui-redesign-plan.md)) and most of that plan
+no longer describes the site, so it was cut on 2026-12-08. What each page holds today is in
+[`page-roles.md`](page-roles.md). The file keeps its name and its section IDs (H1, A1, W0b…) because code
+comments cite them. The full earlier text, with the capture notes for the two removed clips, is in git:
+`git show 4ea10742:docs/marketing-visuals.md`.
 
 ## Principles
 
-- **Product visuals, not people visuals.** The home subtitle ends "— not just your photos". Stock imagery of
-  smiling couples would contradict the positioning and read as the thing we're arguing against.
 - **Captured, not mocked.** Everything that _can_ be a screenshot of the live app should be, so it can be
-  regenerated when the UI changes instead of rotting. `media-creator/scripts/capture-profile.mjs` already
-  does this for the profile tour reel; the same approach extends to marketing stills.
-- **Never fabricate social proof.** See H3 below.
-- **Poster-first.** The LCP element stays a static image; video is lazy and decorative.
+  regenerated when the UI changes instead of rotting.
+- **Never fabricate social proof.** The home page once showed four invented avatars next to "900+ **real**
+  people" (H3). Where a page says its people are real, they are members who agreed to be shown
+  (`profile_spotlights`), never showcase-seed photos. Where the people are made up (the home page's story),
+  the page says so.
+- **No stock people.** A visual is the product or the real object (the accounts, the members, the
+  repository's activity), never an illustration of a lifestyle.
 
-## Prerequisite: showcase seed data (W0)
+## Where each ID stands
 
-Screenshots are only as good as the database behind them. The current seed
-(`tests/e2e/utils/seedDatabase.ts` + `tests/e2e/backend/utils/userInformation.ts`) produces:
+| ID  | Item                           | Status                                                                       |
+| --- | ------------------------------ | ---------------------------------------------------------------------------- |
+| W0  | Showcase seed profiles         | live, [below](#showcase-profiles-w0)                                         |
+| W0b | Showcase portrait photos       | live, [below](#photos-w0b--done)                                             |
+| H1  | Hero search demo clip          | removed from the site, code kept ([below](#removed-from-the-site-code-kept)) |
+| H2  | Feature-card micro-screenshots | dropped, never built                                                         |
+| H3  | Fabricated avatars             | removed; the home page now shows real members, with their consent            |
+| A1  | Vote-tally card                | removed from the site, code kept ([below](#removed-from-the-site-code-kept)) |
+| A2  | Community photo                | never done; About shows Martin's portrait and the repository's activity      |
+| A3  | Growth chart (`MemberGrowth`)  | shown nowhere, code kept ([below](#removed-from-the-site-code-kept))         |
+| A4  | Search-alert demo clip         | removed from the site, code kept ([below](#removed-from-the-site-code-kept)) |
+| A5  | Country spread                 | shown nowhere, code kept ([below](#removed-from-the-site-code-kept))         |
+| A6  | Repo activity                  | live, [below](#a6--repo-activity)                                            |
+| S1  | Store listing screenshots      | live, [below](#store-listing-screenshots-s1--done)                           |
 
-- `bio` = 200–350 lorem-ipsum words, `headline` = lorem words, `keywords` = lorem words
-- `age` uniform in 18–100
-- `pinned_url` = `/images/default-avatar.png` for _every_ medium/full profile
-- `city` / `country` / `university` / `links` / `photo_urls` / interests / causes / work never set
+## Removed from the site, code kept
 
-Unusable for capture. W0 adds a curated set of hand-authored personas alongside the faker ones — real prose,
-coherent field combinations, real photos, real locations, populated interests/causes/work and social links.
+Nothing on the site uses these any more, and `web/scripts/fetch-media.mjs` no longer fetches their output.
+The code is still in the repo, on purpose, and is not maintained: expect a capture script to need fixing
+before it runs against today's interface.
 
-**Status: in progress.** See "Showcase profiles" below.
+| ID  | What it was                                                                                 | What is left                                                                                                                                                                                                                                                                                             |
+| --- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| H1  | A looping phone clip in the home hero: filter, search "meditation", open a profile, write   | `media-creator/scripts/capture-search.mjs`, `media-creator/src/scenes/SearchDemo.tsx`, the `capture:search`, `render:search` and `still:search` scripts (and their `:dark` twins), four objects in R2                                                                                                    |
+| A1  | A screenshot of a real, shipped proposal from `/vote` on the about page (11 for, 1 against) | `media-creator/scripts/capture-vote.mjs` (`capture:vote`, shoots **production**), `web/components/about/vote-evidence.tsx` (imported nowhere since 2026-11-28; "Who decides" links to the proposals)                                                                                                     |
+| A4  | A phone clip of a saved search and the alert email it sends, on the about page              | `media-creator/scripts/capture-alert.mjs`, `media-creator/src/scenes/SearchAlert.tsx`, `backend/email/emails/functions/render-search-alert.tsx`, the `capture:alert`, `render:alert` and `still:alert` scripts, the alert persona and the two-pass seed option in `tests/e2e/utils/`, four objects in R2 |
 
-## Home page
+What replaced them: the home page's search, read, write and reply steps are a coded scroll animation built
+from the real components (`web/components/home/how-it-goes.tsx`), and the alert is shown as the email it
+sends, drawn in the site's own tokens, on `/how-it-works` (`web/components/how-it-works/alert-email.tsx`).
+A recorded clip could follow neither the theme nor the language, weighed megabytes, and went stale with every
+change to the interface.
 
-### H1 — Hero search demo (removed)
+The notes on how the clips were captured (the tap markers, the loop seam, the scroll step size, the capture
+traps) are in the earlier version of this file, see the top.
 
-**Removed with the home redesign** (phase 6 of [`ui-redesign-plan.md`](ui-redesign-plan.md)). The hero now shows a
-real member's profile, and the search, read, write and reply steps are a coded scroll animation built from the real
-components (`web/components/home/how-it-goes.tsx`), so nothing here is recorded any more:
-`web/components/home/search-demo.tsx` is deleted and the four `search-demo` files are no longer fetched by
-`web/scripts/fetch-media.mjs`. The copies in R2 can be deleted. What follows is kept as the record of how the clip
-was made.
+Two components are in the same state: they exist, and no page renders them.
+
+- **A3, `MemberGrowth`** in `web/components/widgets/charts.tsx`: a single cumulative line of the member
+  count, with no axes and no tooltip, made for the about page. It rolls the curve up in the browser from one
+  row per profile (`getProfilesCreations`), which is fine at a few hundred members; past a few thousand it
+  would want an endpoint returning daily totals.
+- **A5, `CountrySpread`** in `web/components/widgets/country-spread.tsx`: members by country as ranked
+  bars. `/stats` draws the countries as a map now (`web/components/widgets/world-heatmap.tsx`). The file is
+  still imported for `MIN_COUNTRIES`, the number of countries below which `/stats` and the home page say
+  nothing about countries.
+
+## The home page's made-up people
 
 The portraits of the three made-up people in the animation (Nora, Inès, Maud) come from
 `scripts/generate-showcase-portraits.ts --only nora` (then `ines`, `maud`), are written to `web/public/images/home/`,
 are uploaded to R2 by `media-creator/scripts/upload-media.sh` and fetched by `fetch-media.mjs`, and are switched on
 with `STORY_PORTRAITS_READY` in `web/components/home/how-it-goes-story.ts` (off, the cards show the monogram a member
 without a photo gets). Nora's three shots use a rougher phone-snapshot style (`SNAPSHOT_STYLE` in the script) and
-per-shot framing, because the shared style read as AI-generated; only `nora-1` is shown today.
-(Since then all three are shown: the first beside her name, the other two under her bio.) `nora-3` is the
-exception to "comes from the script": since 2026-11-29 it shows her at a clinic in Burkina Faso, and the file
-was finished by hand (edit passes with the same model, then a grain and colour pass in ImageMagick), as the
-comment on her third scene in the script records. A `--force` run would replace it with a raw take.
+per-shot framing, because the shared style read as AI-generated. All three are shown: the first beside her
+name, the other two under her bio.
 
-The page said "Don't Swipe. / Search." and then never showed a search. It now does, directly under the
-hero: one real mobile session, filter to women → type `meditation` → 11 people narrow to 5, then to 2 →
-open Sofia's profile → scroll it → write to her. That covers both halves of the pitch (keyword search _and_ filtering)
-plus the payoff, which a static grid shot cannot.
+`nora-3` is the exception to "comes from the script": since 2026-11-29 it shows her at a clinic in Burkina
+Faso, and the file was finished by hand (edit passes with the same model, then a grain and colour pass in
+ImageMagick), as the comment on her third scene in the script records. **A `--force` run would replace it
+with a raw take.**
 
-**Mobile, not desktop.** A desktop capture rendered into a phone-width column puts the app's 14px type at
-roughly 5px — unreadable for what is likely most of the traffic. The mobile capture is legible on a phone
-at natural scale (~11px effective) and on desktop the CSS phone frame explains the tall aspect ratio
-rather than it reading as an odd crop. Measured both before choosing; this was not a taste call.
+## Live numbers on the pages
 
-**Capture** — `media-creator/scripts/capture-search.mjs` (`npm run capture:search`). Signs in as the
-seeded viewer account headlessly, dismisses the growth-phase banner (timely copy would date the clip),
-kills CSS animations so no frame lands mid-transition, then walks the flow shooting 27 frames. Typing and
-scrolling are _captured_ step by step, not animated — so the result count updates on the app's own
-debounce schedule and the clip cannot drift from the product.
+Two rules for any block that shows a measurement:
 
-Two things that bite when scripting this page:
+- **Queried live, never hardcoded.** A member count that quietly goes stale on a page arguing for
+  transparency is the failure mode worth engineering against.
+- **Nothing rather than zero.** When the query comes back empty the block renders _nothing_: not a zero, a
+  spinner, or an empty chart frame, which claims more than it shows. For the same reason a heading sits
+  inside the component that decides whether to render, since a heading with nothing beneath it is worse than
+  no section.
 
-- Playwright's `.first()` is DOM order, not visibility, so anything mounted more than once can hand back
-  an offscreen copy that then times out. Hence the `firstVisible()` helper. (It was written for the
-  mobile/desktop `lg:` split the filter redesign removed, but the hazard outlived the split.)
-- Filter sections start collapsed, so Gender must be expanded before "Woman" exists in the DOM. Target
-  the section by test id: an active `FilterSection` renders its _selection_ in place of its title, and
-  gender's selection is icons only, so there is no text to match on for any state but the empty one.
+### A6 — Repo activity
 
-Each frame carries its own `hold` in the manifest, so pacing lives next to the interaction it describes
-and the Remotion scene stays a dumb sequencer.
+"Community owned, no investors" evidenced without anyone's photo: contributor count, commits, stars, last
+commit (`web/components/about/repo-activity.tsx`). The `repo-stats` endpoint feeds it, rendered in **our own
+components** — not a screenshot of GitHub's contributor wall, which is stale on capture and not Compass
+pixels. Client-side calls to `api.github.com` are out: 60/hr per IP unauthenticated is not viable on a
+public page, so `repo-stats` proxies it with a 6-hour server-side cache.
 
-**Tap indicators.** Frames also carry a `tap` position (CSS px) and the scene draws an expanding ring
-plus a lingering dot there. Without it the clip is a series of UI states that mutate for no visible
-reason — you can see _that_ the filter sheet opened, not that someone pressed a button to open it.
+Each field is independently nullable and independently omitted, and the section renders nothing at all
+when every call fails — a zeroed contributor count would undercut the exact claim being made. A wholly
+empty result is never cached either, or one GitHub outage would pin the page to "nothing" for six hours.
 
-The marker is attached to the frame _before_ the click, and plays over the tail of its hold. Two reasons:
-clicking often reflows the page (choosing a gender inserts the "Woman ×" summary row and pushes
-everything down), so a position measured pre-click does not describe the post-click frame and the ripple
-lands on the wrong control; and press-then-result is the truthful order.
+The figures are honest but modest (a handful of contributors). That reads as a real early open-source
+project, which is what it is. Inflating it is not an option; dropping the block if it reads as weak is.
 
-The corollary is that nothing may move between the held frame and the measurement either — scrolling a
-control into view before pressing it is enough to put every marker off by the scroll delta. Both capture
-scripts re-shoot the held frame immediately before measuring (`refreshLast`); see A4, where this went
-unnoticed across several renders.
+## Hosting
 
-**Smooth scrolling.** The profile scroll is 30 steps of 100px held 3 frames each, not 7 steps of 420px
-held 14. Total distance and duration are about the same, but a large jump followed by stillness reads as
-a stutter however long you hold it; ~33px per frame at 30fps is continuous motion. Smoothness here is
-about step size, not overall pace.
-
-Four capture traps, all fixed and all worth knowing:
-
-- Waiting a fixed 3s after opening the profile was hostage to however long the dev server took to
-  compile the route. When it ran long, the first frames caught the results list mid-navigation with the
-  card greyed out and the "scroll the profile" beat opened on the wrong page. Now waits on
-  `waitForURL` + `networkidle` instead of guessing.
-
-- Playwright leaves the virtual pointer wherever it last clicked, so whatever sits under that point
-  stays hovered for the rest of the run. After closing the filter sheet the pointer rested on a card's
-  bookmark icon and its "Save Profile" tooltip hung over the results for the whole clip. `shoot()` now
-  parks the pointer in the top-left corner before every frame.
-
-- The first anchor on the page is the visually hidden "Skip to main content" link. Clicking it still
-  ends up navigating, so the flow looked fine — but it has no bounding box, so the tap silently went
-  missing. Target the result card's name heading instead.
-- `scrollIntoViewIfNeeded()` stops as soon as an element is technically in the viewport, which parked
-  the contact button flush against the bottom edge under the fixed nav. Use
-  `scrollIntoView({block: 'center'})` for anything that gets tapped.
-
-**Loop seam.** The clip is a looping `<video>`, so the last frame cuts straight to the first — composer
-to unfiltered list, two unrelated screens, which reads as a glitch rather than a restart. The scene
-dissolves the final 20 frames _into the opening frame_, so by the time the browser wraps around it is
-already showing exactly what frame 0 shows and the wrap is invisible. This is the only dissolve in the
-clip: every other transition is a hard step because it shows one continuous interaction, whereas the
-loop point is not a transition at all.
-
-Two knock-on details:
-
-- Overlays inside `AbsoluteFill` need `position: absolute` themselves. `AbsoluteFill` positions only
-  itself; its children are in normal flow, so the first attempt laid the fading image out _below_ the
-  full-height shot and it never appeared on screen.
-- The poster is `--frame=0` off the main composition, so it is pixel-identical to the video's first
-  frame and playback begins with no visible jump. (An earlier version rendered the payoff instead, from
-  a separate cut-short composition; that needed `--frame=-1` to dodge the loop dissolve, and it made
-  the poster and the first video frame disagree.)
-
-**The filters are reset off camera, before the first frame.** "Who I'm looking for" seeds the search from
-the signed-in viewer's saved preferences, so the app opens on a list already narrowed by three of them —
-a filter badge reading 3, six people. The clip is an argument about what filtering does, and that only
-lands if the "before" is genuinely before. Starting mid-narrowing gave the establishing frame a count the
-viewer had no reason for and made the beat that follows look like it achieved nothing. Reset, the clip
-walks 11 → 5 → 2 on screen.
-
-It is deliberately not a beat of its own: nobody arriving at Compass presses reset. It undoes state this
-capture inherits from its seeded account, not something the product asks of anyone. The script also blurs
-the filter button afterwards — closing the sheet returns focus to it, and an amber focus ring on an
-untouched control would sit in the establishing frame, which is also the poster.
-
-**Gender beat.** Because of that reset the beat selects Woman on an empty filter, which is the obvious
-reading. Watch this one if the filter defaults change again: with preferences pre-applied, Woman and Man
-both arrive selected and this same tap _deselected_ women — the clip's payoff rendered as "No profiles
-found", and nothing failed. The script now asserts the resulting selection (each chip is a real hidden
-checkbox underneath) and warns rather than passing quietly.
-
-`GenderFilter` opens its two trans options when one of them is _selected_, or when the signed-in viewer's
-own gender is one (`gender-filter.tsx`). The reset closes the first route and the viewer persona's
-`gender: 'female'` closes the second, so the beat shows Woman, Man, Non-binary and a "Show trans genders"
-link. Nothing in the capture clicks that link.
-
-**Query** — `meditation`, matching the home-page copy. Two results, matching for different reasons: Priya
-on her visible _Meditation_ keyword chip, Sofia only through her bio prose. That shows the search reads
-bios, not just tags. `--query` overrides.
-
-**Selectors.** The capture reaches for test ids over text or Tailwind classes wherever the redesign showed
-text to be unstable: `open-filters-button`, the `gender` filter section (its header renders _icons only_
-once active, so there is no text to match), and `people-profile-count`. The banner's "Dismiss" survives
-only as an `aria-label` on an ✕, and the profile CTA is now `Message <name>` inside `#connect` —
-scoped, because `profile-header.tsx` renders a second button with the same label off-screen.
-
-**Scene** — `media-creator/src/scenes/SearchDemo.tsx`, composition `SearchDemo`. `calculateMetadata`
-reads the manifest and derives canvas size _and_ duration from it, so a re-capture with a different query
-or an extra beat needs no edit there. Frames are held on a step function, not cross-faded: they are
-consecutive states of one interaction, and dissolving reads as a slideshow rather than as someone using
-the app. No text or branding in the clip, so one render serves every locale.
-
-```bash
-npm run capture:search        # light frames + manifest -> public/search/light/
-npm run capture:search:dark   # dark  frames + manifest -> public/search/dark/
-npm run render:search         # -> out/compass-search-demo-light.mp4   (1.5 MB, 17s, 780x1688)
-npm run render:search:dark    # -> out/compass-search-demo-dark.mp4    (1.6 MB)
-npm run still:search          # -> out/compass-search-poster-light.png (frame 0)
-npm run still:search:dark     # -> out/compass-search-poster-dark.png  (frame 0)
-```
-
-All six need `yarn dev` running and the `SHOWCASE=1` seed applied.
-
-Rendered at `--crf 30` rather than Remotion's default 18: the clip is mostly static screenshots, and 30
-holds text crisp at ~1.5 MB instead of well over 2 MB. Copy the outputs to `web/public/videos/search-demo.mp4` and
-`web/public/images/search-demo-poster.jpg`.
-
-### Hosting
-
-The two clips are **not committed**. They are ~1.8 MB each, and only one is fetched per visitor (the
-theme swap picks one, it mounts after `window.load`, and `prefers-reduced-motion` skips it), so the
-real cost is ~1.8 MB per playing visit — roughly 18 GB/month at 10k home-page visits.
-
-They live in **Cloudflare R2**, along with their posters, and are **pulled into `web/public/` at
-build time** rather than served from R2 at runtime:
+Images the site needs but git does not hold (the home portraits, Martin's portrait on About, the social
+preview cards) live in **Cloudflare R2** and are **pulled into `web/public/` at build time** rather than
+served from R2 at runtime. The list is `ASSETS` in `web/scripts/fetch-media.mjs`.
 
 ```
 render  ->  npm run upload:media  ->  R2  ->  web build downloads  ->  Vercel CDN  ->  visitor
 ```
 
-Why not point the `<video>` straight at R2:
+Why not point the page straight at R2:
 
-- Delivery stays same-origin on Vercel's CDN — no extra DNS lookup or TLS handshake in the hero's
-  request path, and no third party a visitor depends on.
+- Delivery stays same-origin on Vercel's CDN — no extra DNS lookup or TLS handshake in the request path, and
+  no third party a visitor depends on.
 - R2 is read roughly once per deploy instead of once per visitor, so the plain **r2.dev** public URL
   is sufficient. Its rate limit only matters for per-visitor serving.
 - **No R2 custom domain is required.** One would need the domain to be a zone in the same Cloudflare
   account, and `compassmeet.com` is on Vercel DNS — so a custom domain would mean migrating the whole
   zone to Cloudflare (partial/CNAME setup is a Business-plan feature).
 
-Commands and env:
-
 ```bash
-npm run upload:media          # media-creator/ -> pushes both mp4s to R2 (AWS CLI; R2 is S3-compatible)
+npm run upload:media          # media-creator/ -> pushes to R2 (AWS CLI; R2 is S3-compatible)
 ```
 
-Note (2026-11-29): `upload:media` no longer uploads these clips or their posters, since nothing uses them;
-it uploads the social preview cards and the home portraits (`media-creator/README.md`).
+It uploads only what the site uses: the social preview cards and the home portraits
+(`media-creator/README.md`).
 
 | Variable                     | Where          | Purpose                                                      |
 | ---------------------------- | -------------- | ------------------------------------------------------------ |
@@ -239,299 +157,23 @@ than a `prebuild` hook, since a build-command override would silently skip the h
 | unset, but a local render is already present | proceeds, using the local files    |
 | unset and files missing                      | exit 1, listing exactly which ones |
 
-Nothing about the hero is committed, so a build that "succeeds" without these ships a home page whose
-hero is an empty frame. Failing loudly is the point. The base URL is public, not a secret, so a
-contributor who hits the last case can just set it.
-
-**The posters are in R2 too.** Serving them from a second origin at runtime would have been a bad
-trade — they are the LCP image — but the build copies them into `public/` like everything else, so
-they are still same-origin off Vercel's CDN and another ~270 KB of binaries stays out of git.
+None of these files is committed, so a build that "succeeds" without them ships pages with holes in them.
+Failing loudly is the point. The base URL is public, not a secret, so a contributor who hits the last case
+can just set it.
 
 Uploads use `Cache-Control: public, max-age=86400` rather than `immutable`, since filenames are
-stable across re-renders and a long TTL would strand the build on an old clip.
+stable across re-renders and a long TTL would strand the build on an old file.
 
-> The root `.gitignore` blanket-ignores `*.jpg` / `*.mp4` / `*.webp`, and **nothing here is un-ignored** —
-> not the videos, not the posters, not the vote-tally stills. Every one of them reaches `public/` through
-> `fetch-media.mjs` at build time, which is why that script failing has to fail the build. (An earlier
-> version of this note claimed the two posters were committed; `git ls-files web/public/images` says
-> otherwise.) The showcase portraits are likewise
-> **not** un-ignored: they are dev-only seed data and `scripts/generate-showcase-portraits.ts`
-> regenerates them, so they stay out of the repo in line with the existing no-binaries policy. A fresh
-> clone seeds profiles with the default avatar until that script is run.
-
-**Reaching the contact beat.** Messaging is gated on a verified email, so against a fresh seed the final
-shot would be the "You must verify your email" error state — an error as the payoff. Two independent
-fixes, both in place:
-
-- `seedShowcaseViewer()` verifies the viewer's email through the emulator's oobCode flow.
-- `NEXT_PUBLIC_SKIP_EMAIL_VERIFICATION=1` renders the composer for an unverified account, via
-  `web/lib/dev-flags.ts`. **Double-gated**: it needs the env var _and_ a non-production build, and
-  `next build` sets `NODE_ENV=production` everywhere that deploys, including Vercel previews — so it is
-  dead code in anything that ships. It only changes which UI is drawn; the real enforcement in
-  `backend/api/src/create-private-user-message-channel.ts` still 403s unverified senders, so it cannot be
-  used to message anyone. Set it in `web/.env` (gitignored, so it is per-developer).
-
-The clip only ever _opens_ the composer. Nothing is sent, and the recipient is a fictional persona.
-
-**Layout** — the hero is a two-column grid from `lg` up: copy left-aligned in the first column, phone
-clip in the second. Below `lg` it stacks and centres, which is also the mobile shape.
-
-The first cut stacked the clip under a centred hero, and on a 1512px screen that left ~535px of dead
-space on either side of a 310px phone while pushing the features section off the fold. Side by side, the
-clip's height stops being a cost and starts filling the column. The headline ceiling drops from 96px to
-84px above `lg` (`lg:text-[clamp(44px,5.4vw,84px)]`) so "Don't Swipe." still holds one line in the
-narrower measure — checked at the `lg` boundary itself, which is the tightest case.
-
-Vertical spacing belongs to the grid's `gap`, not to the clip component, since it is a grid cell on wide
-screens and a stacked block on narrow ones.
-
-**Embed** — `web/components/home/search-demo.tsx`, mounted inside the hero section in `home.tsx`. The poster is a plain
-`next/image` with `priority`, so the LCP element is always the static
-image and never the video. The `<video>` mounts only after `window.load`, so 1.5 MB never competes with
-the hero copy on a cold visit. `prefers-reduced-motion: reduce` keeps the poster and mounts no video at
-all — so those visitors see the opening listing rather than the payoff, the cost of having the poster
-match frame 0. The phone frame is CSS, keeping the video pure product pixels.
-
-**Filter panel restyle.** The rail was uniform `text-ink-600` with native checkboxes and no accent
-colour anywhere, which is what made it read as washed out on camera. Two changes, both in the app rather
-than the capture:
-
-- `MultiCheckbox` renders **chips** instead of checkbox rows — selected fills primary with a check and a
-  soft shadow, unselected is outlined and warms on hover. This reuses the chip language already on
-  profile cards, so the filters and the results they produce look like one product. It is still a real
-  `<input type="checkbox">` underneath (visually hidden, not replaced), so keyboard order and
-  screen-reader semantics are unchanged. Shared by all 16 filters **and** the profile form.
-- `FilterSection` reads as a card: an open section gets a surface, border and primary accent, an
-  active-but-closed one a tint, and the chevron rotates rather than swapping icon.
-- `FilterGroup` shows **containment**. An open "Background" and its "Any education" / "Any work"
-  children previously sat at identical indent, weight and colour, so the children read as siblings and
-  nothing said which filters belonged to the group. The group header now takes a filled pill when open
-  and its children hang off an indented accent rail.
-- "Include incomplete profiles" moved from a pinned row above the list into **Advanced**. It is a
-  rarely-changed escape hatch, not something that should weigh on every search.
-
-**Message composer restyle.** The "Start a meaningful conversation" modal is the payoff shot of the hero
-clip and was flat canvas-on-canvas with grey text. It now opens with a warm gradient header carrying the
-recipient's avatar and a "Writing to <name>" label, so the moment is addressed to a person rather than a
-form. Topic chips use the same language as the filter rail — filled primary with a check when inserted —
-so picking a topic here reads like narrowing a search there. The progress meter is thicker and runs on a
-warm amber ramp instead of the old red-to-green traffic light: red reads as an error for what is merely
-"not finished yet", and green belongs to no palette used elsewhere in the product. It resolves into an
-explicit "Ready to send" state, and the character hint disappears once the threshold is met.
-
-The panel also had to stop being forced tall. The shared modal applies a `min-h-[60vh]` floor and a
-fixed height, which left roughly a third of this composer as empty canvas below the progress bar — the
-single biggest reason it read as unfinished. It now hugs its content (`!min-h-0` / `!h-auto`, capped at
-85vh) and sits as a bottom sheet. Worth knowing: the send button inside `CommentInputTextArea` only
-renders once `isDisabled` clears, so below 200 characters there is deliberately no send affordance at
-all — the meter is what tells you how far off you are.
-
-**Modal backdrops.** `Modal` and `RightModal` both used a flat `bg-canvas-100/75` scrim with no blur —
-it dimmed the page without pushing it back. Both now use `bg-canvas-100/60 backdrop-blur-lg`: the tint
-had to come _down_ for the blur to be visible at all, since at 75% opacity the backdrop-filter is almost
-entirely masked.
-
-**Both themes.** The clip is a screenshot, so a light one on a dark page reads as a broken asset. Each
-theme is captured separately (`--theme light|dark`) into its own directory with its own manifest, and
-rendered to its own video and poster. The app defaults to `auto`, so Playwright's `colorScheme` is enough
-to flip it — no localStorage seeding.
-
-The page picks between them by watching the **`dark` class on `<html>`**, not `prefers-color-scheme`:
-the site also has a manual toggle, and `use-theme.ts` resolves system preference and toggle into that
-one class. A `MutationObserver` on it therefore covers both. The `<video>` is keyed on its src, because
-a `<video>` does not reload when only the `src` prop changes.
-
-Only one theme's assets are ever fetched by a given visitor, so the page cost is unchanged; the repo
-carries roughly 3.2 MB for the pair.
-
-### H2 — Feature-card micro-screenshots — **dropped**
-
-The proposal was to replace each feature card's Heroicon with a cropped ~400px fragment of the real UI:
-search grid, filter panel, GitHub contributor graph. Not doing it. Reasons, in order of weight:
-
-1. **H1 already shows two of the three.** The search grid and the filter panel are frames of the hero clip
-   playing a few hundred pixels up the same page. A still crop competing with a moving version of itself
-   reads as filler.
-2. **The cards are too narrow for real UI.** `max-w-4xl` over three columns with `gap-5` and `p-7` leaves
-   ~229px of content width. A 400px crop scaled into that renders the app's 14px type at ~8px — the same
-   legibility failure that forced H1 to mobile capture. Texture, not evidence.
-3. **The cost/benefit is inverted.** Three crops × two themes = six assets to re-shoot on every panel
-   restyle, plus baked-in English inside a block that is otherwise translated, for the section carrying the
-   least persuasive load. The third card's visual was not even a Compass screenshot — a third-party
-   contributor graph, stale on capture.
-
-The icon tiles do the job actually needed here, which is rhythm and scannability. The proof is the hero's.
-
-### H3 — Replace the fabricated avatars — **done (option 2)**
-
-`SocialProof` (`home.tsx`) rendered four gradient circles lettered S/R/T/L next to "900+ **real** people
-worldwide". Fabricated avatars next to the word _real_, on a platform selling radical transparency, was the
-one visual on the page that actively cost trust.
-
-The avatar row is now commented out and the count stands alone. `SocialAvatar` and the `avatars` array are
-left in place behind `eslint-disable-next-line`, not deleted, so option 1 is a small edit rather than a
-rewrite.
-
-Option 1 — 4–5 actual member photos with explicit opt-in recorded — remains open and is still the better
-end state. It needs consent Martin has to collect, so it is out of scope for Claude and is not tracked as
-blocking. Do **not** substitute showcase-seed photos: the copy claims these are real members.
-
-## About page
-
-This page is a reference doc, not a pitch; it needs evidence, not a hero.
-
-### A1 — Proof for "Democratic" — **done**
-
-The Democratic feature card links to `/vote` and `/constitution` in text. A real vote card turns the
-assertion into evidence, so there is now a "How a decision gets made" section between the feature grid and
-the help cards (`web/components/about/vote-evidence.tsx`).
-
-**Which vote, and why it matters.** The first candidate was a UX proposal reading 7 For / 2 Abstain /
-0 Against, `Voting Open`. Rejected on three counts, all of which are the selection criteria for a
-replacement:
-
-1. **`Implemented ✔️`, not `Voting Open`.** An open ballot proves the mechanism exists. A shipped one
-   proves it decides. The claim is that members govern, not that they can express opinions.
-2. **Contested.** A tally with nothing against reads as ceremonial and invites the reading that the vote
-   was a formality. Some opposition is what makes it evidence.
-3. **Governance, not UX.** The claim being evidenced is about how the project is run.
-
-The one used — "Require email verification before interacting with other people", 11 For / 0 Abstain /
-1 Against, `Implemented ✔️` — satisfies all three, and is verifiable by a reader: the shipped behaviour is
-enforced in `backend/api/src/create-private-user-message-channel.ts`.
-
-**Turnout is the honest tension.** Twelve voters is a small number to place near "900+ members". It is not
-a reason to fake anything; it is a reason to keep the tally off any screen that also shows the member
-count, which is why this lives on the about page and not the home page.
-
-**Privacy.** `/vote` renders for logged-out visitors (`web/pages/vote.tsx` gates only on
-`user === undefined`), so tallies and proposer names are already public — screenshotting one is not an
-escalation. The capture shoots the single card element rather than the viewport, so no neighbouring
-proposal or member name can wander into frame.
-
-Captured from **production** by `media-creator/scripts/capture-vote.mjs` (`npm run capture:vote`), because
-the whole point is that the decision is real — a local seed would be a mock-up. Re-run it after any restyle
-of `web/components/votes/vote-item.tsx`; the tally will have moved on by then, which is correct.
-
-**Two widths, four files.** The desktop capture is 868 CSS px; scaled into a phone column it renders the
-card's 14px description at about 6px — the same failure that forced H1 to mobile capture. So the card is
-also shot at 390px, where it reflows into its own mobile layout and is displayed at roughly 1:1. The page
-chooses with a `<picture>` media query, so exactly one file is downloaded. That rules out `next/image`,
-which cannot emit a `<picture>`; the files are instead authored at the sizes actually used and encoded as
-WebP, which for flat fill and text is about 45% smaller than the JPEG (80 KB vs 145 KB). `loading="lazy"`
-means the hidden theme's copy is never fetched at all, so a visit costs one 80 KB image.
-
-**The Democratic feature card no longer links to `/vote`.** This section is its proof and owns that link;
-two links to the same page within one screen sent readers away before they reached the evidence. The
-wording is unchanged, so the existing `fr`/`de` translations still apply.
-
-The card's own text is English only. Translating a screenshot of a real proposal would mean fabricating it,
-so the surrounding caption carries the meaning instead and is translated normally.
-
-### A2 — Proof for "Community Owned / no VC"
-
-The one place a genuine human photo belongs, because it evidences the governance claim rather than selling a
-lifestyle: contributor photos, a Discord screenshot, or the GitHub contributor wall.
-
-### A3 — Growth chart — **done**
-
-A single cumulative line of the member count, sitting under the "Help Compass grow" label as the setup for
-the help cards — this is what you would be helping grow. `MemberGrowth` in
-`web/components/widgets/charts.tsx`.
-
-**It lives in `charts.tsx`, not `components/about/`,** because it shares that file's date helpers with the
-big `/stats` chart. Only the presentation differs, and it differs deliberately: `/stats` is an instrument —
-two series, axes, grid, tooltip — for someone who came to read numbers. This is one claim on a page someone
-is skimming, so it is a single line with no axes and no tooltip, and the endpoints are labelled in real
-HTML rather than recharts ticks. That last part is not only taste: the tick and tooltip colours in the
-`/stats` chart are hardcoded light-theme values, which HTML labels sidestep entirely.
-
-**Queried live, never hardcoded.** A member count that quietly goes stale on a page arguing for
-transparency is the failure mode worth engineering against. For the same reason it renders _nothing_ when
-the query comes back empty rather than a zero, a spinner, or an empty chart frame — an empty frame claims
-more than it shows. Rendering nothing is also why it has no section heading of its own: a heading with
-nothing beneath it is worse than no section.
-
-**Scaling caveat**, inherited from `getProfilesCreations`: one row per profile, cumulative curve rolled up
-in the browser. Fine at ~700 and identical to what `/stats` already does, but linear — past a few thousand
-members this wants an aggregate endpoint returning daily totals.
-
-### A4 — Search-alert demo video — **removed**
-
-Removed with the about page redesign (phase 6 of [`ui-redesign-plan.md`](ui-redesign-plan.md)). The clip was
-a screen recording: it could follow neither the theme nor the language, weighed megabytes, and went stale
-with every change to the interface. The about page then showed the alert as the email it sends, drawn in the
-site's own tokens, inside "When nobody fits yet"; since 2026-11-27 that part is on `/how-it-works`
-(`web/components/how-it-works/alert-email.tsx`).
-
-What went with it: the `web/components/about/search-alert-demo.tsx` embed, and the two videos and two
-posters (`search-alert-{light,dark}.mp4`, `search-alert-poster-{light,dark}.jpg`) in the `ASSETS` list of
-`web/scripts/fetch-media.mjs`, so a build no longer fetches them. The capture steps that were documented
-here are gone for the same reason: nothing on the site uses their output.
-
-Still in the repo, unused by the site: the capture and render code under `media-creator/`
-(`scripts/capture-alert.mjs`, `src/scenes/SearchAlert.tsx`), `backend/email/emails/functions/render-search-alert.tsx`,
-and the four objects in the R2 bucket. Delete them when the home clips go too.
-
-### A5 — Stat band + country spread — **done**
-
-Two numbers-not-assets blocks, both off the existing `stats` endpoint, which already has a 1-hour
-server-side cache.
-
-- **Stat band** under the page header — members, messages, countries. The page currently opens with a
-  wall of identical cards; this gives it a first beat that is not one.
-- **Country spread** on **`/stats`**, as the right column of the **Community** group
-  (`web/components/widgets/country-spread.tsx`,
-  in `widgets/` because it is no longer an about-page component). It evidences "worldwide", asserted in
-  the home copy and shown nowhere. It started beside `MemberGrowth` on the about page and moved: it is a
-  distribution readout for someone who came to read numbers, and the about page already makes its one
-  claim about reach in the stat band. It belongs _inside_ Community because it answers the same question
-  as the four numbers beside it — who the members are — split by place rather than counted; on `lg` the
-  cards drop to a 2×2 block on the left and it takes the right half, and below `lg` it stacks under them
-  (its bars need the horizontal room). `/stats` fetches the whole `stats` payload for the page and passes
-  `countries`/`countryCount` in as props, so there is no second request. The page gates the column on
-  `MIN_COUNTRIES` rather than letting the component return null into it: a hidden child still leaves its
-  grid track behind, so hiding it would have left half a row blank instead of giving the width back.
-
-`stats` gained `countries` (top 8 by `profiles.country`) and `countryCount` rather than a new endpoint:
-same query batch, same cache, one round trip. Both blocks render **nothing** when the data is missing,
-per A3. Country bars are scaled against the _largest_ country rather than the total — against the total
-the long tail collapses into slivers of identical apparent length and the ranking stops being readable.
-
-Kept away from the vote tally — 12 voters next to a large member count is exactly the turnout tension A1
-was placed on this page to avoid.
-
-One number in the band is not a measurement: "$0 / Cost to join" is a policy, and it is the whole
-argument of the "Completely Free" card. Everything beside it is queried.
-
-Both live in `components/about/platform-stats.tsx`. Extracting `SectionLabel` / `Divider` into
-`components/about/section.tsx` was part of this: several blocks on the page now return null, and a
-heading or rule left behind by an absent block is worse than no section, so the label has to sit inside
-the component that decides whether to render.
-
-### A6 — Repo activity (the unblocked half of A2) — **done**
-
-A2 assumes a human photo and stays yours. But "Community Owned / no VC" can be evidenced without anyone's
-consent: contributor count, commits, stars, last commit. New `repo-stats` endpoint, long server-side cache,
-rendered in **our own components** — not a screenshot of GitHub's contributor wall, which H2 already
-rejected as stale on capture and not Compass pixels. Client-side calls to `api.github.com` are out: 60/hr
-per IP unauthenticated is not viable on a public page, so `repo-stats` proxies it with a 6-hour
-server-side cache.
-
-Each field is independently nullable and independently omitted, and the section renders nothing at all
-when every call fails — a zeroed contributor count would undercut the exact claim being made. A wholly
-empty result is never cached either, or one GitHub outage would pin the page to "nothing" for six hours.
-
-Currently reads 4 contributors, 38 stars, last change yesterday. **Worth a decision from Martin**: that
-is honest but modest, and it is the same tension as A1's twelve voters. It reads as a real early
-open-source project, which is what it is. Inflating it is not an option; dropping the block if it reads
-as weak is.
+> The root `.gitignore` blanket-ignores `*.jpg` / `*.mp4` / `*.webp`, and **nothing here is un-ignored**.
+> Every one of these files reaches `public/` through `fetch-media.mjs` at build time, which is why that
+> script failing has to fail the build. The showcase portraits are likewise **not** un-ignored: they are
+> dev-only seed data, see [Photos](#photos-w0b--done).
 
 ## Cross-cutting constraints
 
 - **Dark mode doubles the assets.** The site is fully tokenised (`bg-canvas-*`, `text-ink-*`); a light-mode
-  screenshot on a dark page looks broken. Capture scripts shoot both themes; serve via `<picture>` +
-  `prefers-color-scheme`. This is real ongoing maintenance — accept it deliberately.
+  screenshot on a dark page looks broken. Capture scripts shoot both themes. This is real ongoing
+  maintenance, and the main reason the site now draws from components instead of showing captures.
 - **i18n.** Text baked into a screenshot does not translate. Keep visible copy inside captures minimal, or
   accept English-only visuals.
 - **Privacy.** Nothing captured from the shared dev DB may contain real member data. Capture only against
@@ -539,41 +181,14 @@ as weak is.
 - **Photo licensing.** Showcase portraits must be licensed for this use — AI-generated, CC0, or explicitly
   consented. Never scraped.
 
-## Work order
-
-| ID  | Item                           | Blocked by | Who        |
-| --- | ------------------------------ | ---------- | ---------- |
-| W0  | Showcase seed profiles         | —          | Claude ✅  |
-| W0b | Showcase portrait photos       | —          | Claude ✅  |
-| W0c | Run the seed                   | W0, W0b    | Martin ✅  |
-| H1  | Hero search demo               | W0c        | Claude ✅  |
-| H2  | Feature-card micro-screenshots | —          | — dropped  |
-| H3  | Fabricated avatars removed     | —          | Claude ✅  |
-| A1  | Vote-tally screenshot          | —          | Claude ✅  |
-| A2  | Community photo                | —          | **Martin** |
-| A3  | Growth chart                   | —          | Claude ✅  |
-| A4  | Search-alert demo video        | W0c        | removed    |
-| A5  | Stat band + country spread     | —          | Claude ✅  |
-| A6  | Repo activity                  | —          | Claude ✅  |
-
-A4 was captured, rendered and mounted, then removed with the about page redesign (see A4 above): the site
-no longer fetches its four assets.
-
-The home page is finished. On the about page, A2 needs a photo only Martin can supply; A6 covers the half
-of that claim that does not. H3 option 1 (real member photos, opt-in) stays available but is not blocking
-anything.
-
-**Why three at once**: the about page reads flat because ten of its twelve blocks are the same card
-(`FeatureCard` ×6, `HelpCard` ×4, identical surface and icon tile). A4/A5/A6 are as much about breaking
-that rhythm as about adding proof, so they are designed together — a clip, a number band, and a data
-block, none of which is another beige card.
-
 ---
 
 ## Showcase profiles (W0)
 
-Ten hand-authored personas seeded next to the faker profiles, designed so that any screenshot of search,
-filters, or a profile page looks like a real product with real people in it.
+Hand-authored personas seeded into the dev database, designed so that any screenshot of search, filters, or
+a profile page looks like a real product with real people in it. They replaced a faker seed that was
+unusable for capture: lorem-ipsum bios, ages uniform in 18–100, the default avatar on every profile, no
+location, interests, causes or work.
 
 ### Design
 
@@ -612,13 +227,33 @@ filters, or a profile page looks like a real product with real people in it.
   copy promises ("stoicism", "sustainable living", "neuroscience", "hiking", "meditation").
 - Interests / causes / work rows are upserted into the lookup tables by name, then linked.
 
+### Capturing the message composer
+
+Messaging is gated on a verified email, so against an unverified viewer a shot of the composer would be the
+"You must verify your email" error state. Two independent fixes, both in place:
+
+- `seedShowcaseViewer()` verifies the viewer's email (above).
+- `NEXT_PUBLIC_SKIP_EMAIL_VERIFICATION=1` renders the composer for an unverified account, via
+  `web/lib/dev-flags.ts`. **Double-gated**: it needs the env var _and_ a non-production build, and
+  `next build` sets `NODE_ENV=production` everywhere that deploys, including Vercel previews — so it is
+  dead code in anything that ships. It only changes which UI is drawn; the real enforcement in
+  `backend/api/src/create-private-user-message-channel.ts` still 403s unverified senders, so it cannot be
+  used to message anyone. Set it in `web/.env` (gitignored, so it is per-developer).
+
+A capture only ever _opens_ the composer. Nothing is sent, and the recipient is a fictional persona.
+
 ### Photos (W0b — done)
 
-29 portraits in `web/public/images/showcase/`, named `<slug>-1.jpg` … `<slug>-N.jpg` where `N` is the
+Portraits in `web/public/images/showcase/`, named `<slug>-1.jpg` … `<slug>-N.jpg` where `N` is the
 persona's `photoCount`. `-1` becomes `pinned_url` and the **rest** become `photo_urls` — the two are
 disjoint, because `ProfileCarousel` renders `buildArray(pinned_url, photo_urls)` without deduping and a
 shared entry would show twice. Missing files degrade gracefully — the seed falls back to
 `default-avatar.png` and warns.
+
+They are gitignored (`*.jpg`), so they are in no build and a fresh clone has none. The canonical copies are
+in the [`CompassConnections/assets`](https://github.com/CompassConnections/assets) repository, and
+`tests/e2e/utils/fetch-showcase-portraits.ts` downloads the missing ones before `yarn dev` starts and at the
+top of the seed, leaving files already on disk alone.
 
 Generated by `scripts/generate-showcase-portraits.ts` against the Gemini image API
 (`gemini-3-pro-image`, `GEMINI_API_KEY` from the repo-root `.env`):
@@ -632,9 +267,9 @@ npx tsx scripts/generate-showcase-portraits.ts --dry-run   # print prompts, call
 - **Licensing**: fully synthetic. No real person to consent, no license to track, nothing scraped. This is
   the only sourcing route that is unambiguously safe for fictional profiles — a CC0 portrait of a real
   person attached to an invented biography is a different and worse problem.
-- **Output**: 896×1200 JPEG, re-compressed at q82 to 100–250 KB each (4.4 MB total).
-- **Cost**: ~5 EUR of Gemini API credit for the 35 image generations behind the demo set (the 29 kept
-  portraits plus regenerations). Budget for that before a `--force` re-run of everything.
+- **Output**: 896×1200 JPEG, re-compressed at q82 to 100–250 KB each.
+- **Cost**: ~5 EUR of Gemini API credit for the 35 image generations behind the first set of 29 portraits
+  (the kept ones plus regenerations). Budget for that before a `--force` re-run of everything.
 - **Identity consistency** is the hard part. Shot 1 is generated from text; shots 2..N pass shot 1 back as a
   reference image with an explicit "same person" instruction. Text alone drifts — identical descriptions
   produce different faces.
@@ -645,11 +280,6 @@ npx tsx scripts/generate-showcase-portraits.ts --dry-run   # print prompts, call
     forces a waist-up medium shot for shot 1, which is the avatar.
   - Sun-weathered cues ("tanned", "sun-bleached", "freckles") age a subject up ~10 years. The 24-year-old
     persona needed her youth asserted explicitly to stop reading as mid-thirties.
-
-> **Deploy weight**: these live under `web/public`, so they ship with the Vercel build (4.4 MB) and are
-> publicly reachable at `/images/showcase/*.jpg` even though no production page references them. That's the
-> price of the dev server serving them same-origin for captures. If it becomes a problem, gitignore the
-> directory and regenerate locally — the script is the source of truth, not the files.
 
 ### Running it
 
@@ -674,7 +304,7 @@ npm run capture:store:dark    # dark-theme screens  -> public/store/raw/dark/
 npm run render:store          # -> out/store/{play,ios,ipad}/ + play/feature-graphic.png
 ```
 
-Needs `yarn dev` up and `SHOWCASE=1 ./scripts/dev_db_seed.sh` applied.
+Needs `yarn dev` up and the seed applied (`./scripts/dev_db_seed.sh`).
 
 ### Canvases
 
@@ -737,22 +367,26 @@ now means the same as `all`, so an older command line does not silently skip the
   the banner never renders, on either origin. Clicking "No thanks" works but has to happen on every route
   that mounts it and each click is a frame's worth of race. `denied`, because counting these runs as
   feature usage would put noise in the numbers /stats publishes.
+- **Playwright's `.first()` is DOM order, not visibility,** so anything mounted more than once can hand back
+  an offscreen copy that then times out. And the pointer stays wherever it last clicked, so whatever sits
+  under that point stays hovered (a tooltip hanging over every later frame): park it in a corner before a
+  shot. Both were found while capturing the H1 clip and hold for any capture of the app.
 
 ### `/stats` comes from production
 
 Every other screen is a _layout_, and the dev DB is a fine stand-in for one. `/stats` is a set of published
-figures, and against dev those figures are wrong: 38 members, a gender split dominated by faker rows, ten
-countries with one member each. Shipping that would put invented numbers about a real community on a public
-store listing. The page needs no session, so this one shot points at `https://www.compassmeet.com`
-(`--stats-base` overrides). It renders a skeleton first, so the capture waits on a figure that only exists
-once the data lands rather than on a duration.
+figures, and against dev those figures are wrong: a few dozen members, ten countries with one member each.
+Shipping that would put invented numbers about a real community on a public store listing. The page needs no
+session, so this one shot points at `https://www.compassmeet.com` (`--stats-base` overrides). It renders a
+skeleton first, so the capture waits on a figure that only exists once the data lands rather than on a
+duration.
 
 ### Showcase profiles only
 
-The dev DB holds the ten hand-authored personas _and_ a tail of faker accounts with lorem-ipsum bios and no
-photo. `assertShowcaseOnly` reads the names actually on screen after each list shot and fails the run
-against `SHOWCASE_NAMES` — the ordering is not trusted, because "newest first" is one sort change away from
-putting a default avatar in a store listing.
+`assertShowcaseOnly` reads the names actually on screen after each list shot and fails the run against
+`SHOWCASE_NAMES`. The seed now creates only the personas, but a dev database can still hold other accounts
+(older faker rows with lorem-ipsum bios and no photo, or someone's test sign-up), and the ordering is not
+trusted: "newest first" is one sort change away from putting a default avatar in a store listing.
 
 ### Two frames that needed the app to be in a particular state
 

@@ -5,7 +5,11 @@
 import * as Sentry from '@sentry/nextjs'
 import {IS_LOCAL, SENTRY_DSN} from 'common/hosting/constants'
 import {getConsent} from 'web/lib/consent'
-import {SENTRY_REPLAY_ENABLED} from 'web/lib/sentry-config'
+import {
+  groupNetworkErrors,
+  SENTRY_IGNORE_ERRORS,
+  SENTRY_REPLAY_ENABLED,
+} from 'web/lib/sentry-config'
 
 Sentry.init({
   // Skip tunneling in native app context
@@ -19,6 +23,11 @@ Sentry.init({
   // via `startConsentedTracking()`. See web/lib/consent.ts.
   integrations:
     SENTRY_REPLAY_ENABLED && getConsent() === 'granted' ? [Sentry.replayIntegration()] : [],
+
+  // What is never sent, and how failed fetches are grouped: see docs/sentry.md. Both only reach
+  // builds shipped after a change here, so installed app builds keep their old behaviour.
+  ignoreErrors: SENTRY_IGNORE_ERRORS,
+  beforeSend: groupNetworkErrors,
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 0.1,

@@ -163,6 +163,8 @@ offered for helping, and the ideas that would need a vote),
 answered, the survey on whether they should be, and what to build if so),
 [`docs/closed-conversations.md`](docs/closed-conversations.md) (closing a 1:1 conversation, the lock and the
 one-way contact rule, the Closed inbox view, and the kind decline of a first message),
+[`docs/waiting-answers.md`](docs/waiting-answers.md) (first messages a member has not answered: the "Waiting for
+your answer" group of the inbox, the mark on the messages icon, and the one reminder on day 3),
 [`docs/reported-conversations.md`](docs/reported-conversations.md) (attaching a 1:1 conversation to a report,
 the copy made at that moment, who reads it and the read log, resolution and deletion),
 [`docs/forum.md`](docs/forum.md) (the members-only forum: its walls, categories and the space wall, notifications

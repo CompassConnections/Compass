@@ -7,6 +7,7 @@ import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {User} from 'common/user'
 import {buildArray, filterDefined} from 'common/util/array'
 import {cleanDoc, richTextToString} from 'common/util/parse'
+import {DECLINE_QUERY_PARAM} from 'common/waiting-answers'
 import dayjs from 'dayjs'
 import {isEqual, keyBy, uniq} from 'lodash'
 import Link from 'next/link'
@@ -488,6 +489,17 @@ export const PrivateChat = (props: {
   useEffect(() => {
     if (!offerDecline && declining) setDeclining(false)
   }, [offerDecline])
+  // Arriving through "Not for me" in the inbox or "Decline kindly" in the reminder email
+  // (`?decline=1`, docs/waiting-answers.md): the short no is ready in the composer, as if the button
+  // here had been pressed. Nothing is sent, and only where the decline is offered at all. The
+  // parameter then leaves the address, so that coming back to the page does not fill the composer
+  // again.
+  const wantsDecline = router.query[DECLINE_QUERY_PARAM] === '1'
+  useEffect(() => {
+    if (!wantsDecline || !offerDecline || !editor) return
+    startDecline()
+    void router.replace(`/messages/${channelId}`, undefined, {shallow: true})
+  }, [wantsDecline, offerDecline, !!editor])
 
   const typingUserIds = useTypingIndicator({
     channelId,

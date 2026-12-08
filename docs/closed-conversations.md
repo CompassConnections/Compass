@@ -102,7 +102,8 @@ leave the group.
 so a build from before this keeps the inbox it had. Each channel row now carries the caller's own
 `status`; asked for one channel, it also carries `opener_review_passed`, `short_no_welcome`,
 `first_message_user_id`, `has_written` and `closed_after_exchange`, all from metadata (nothing is
-decrypted).
+decrypted). Since API 1.119.0 the list carries `first_message_user_id`, `first_message_time` and
+`has_written` for every channel too, for "Waiting for your answer" ([`waiting-answers.md`](waiting-answers.md)).
 
 ## The kind decline
 

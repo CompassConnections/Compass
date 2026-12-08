@@ -197,6 +197,7 @@ export const useUnseenPrivateMessageChannels = (enabled = true) => {
     )
   })
   return {
+    channels,
     unseenChannels,
     lastSeenChatTimeByChannelId,
     memberIdsByChannelId,

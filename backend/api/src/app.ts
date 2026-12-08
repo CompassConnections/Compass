@@ -35,6 +35,7 @@ import {renameOption} from 'api/rename-option'
 import {saveSubscription} from 'api/save-subscription'
 import {saveSubscriptionMobile} from 'api/save-subscription-mobile'
 import {searchOptionsEndpoint} from 'api/search-options'
+import {sendAnswerReminders} from 'api/send-answer-reminders'
 import {sendCityNumberEmails} from 'api/send-city-number-emails'
 import {sendEmptyRoomEmails} from 'api/send-empty-room-emails'
 import {sendSearchNotifications} from 'api/send-search-notifications'
@@ -1082,6 +1083,18 @@ internalOutreachJob(
   '/internal/sweep-unfinished-signups',
   sweepUnfinishedSignups,
   'Failed to sweep unfinished sign-ups (notice + retention job)...',
+)
+
+/**
+ * The one reminder about a first message left unanswered for three days (docs/waiting-answers.md).
+ * The daily search-alert job runs it too, so it needs no schedule of its own; this route is for
+ * scheduling it independently, a dry run, or running it by hand. Running it twice is harmless: a
+ * conversation is claimed before its reminder goes out.
+ */
+internalOutreachJob(
+  '/internal/send-answer-reminders',
+  sendAnswerReminders,
+  'Failed to send the reminders about unanswered first messages...',
 )
 
 // `/internal/send-search-notifications` is deliberately omitted from the public OpenAPI spec: it has no

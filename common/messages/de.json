@@ -3658,5 +3658,15 @@
   "notifications.fallback.forum_new_thread_untitled": "Neu im Forum",
   "forum.rules.where_title": "Was wohin gehört",
   "forum.rules.not_title": "Was nicht hierher gehört",
-  "forum.english": "Beiträge sind auf Englisch, damit jedes Mitglied sie lesen kann."
+  "forum.english": "Beiträge sind auf Englisch, damit jedes Mitglied sie lesen kann.",
+  "messages.waiting.title": "Wartet auf Ihre Antwort",
+  "messages.waiting.hint": "Ein kurzes „Nein“ ist eine gute Antwort. „Nicht für mich“ öffnet eines, das Sie bearbeiten können.",
+  "messages.waiting.others": "Weitere Unterhaltungen",
+  "messages.waiting.mark": "Eine erste Nachricht wartet auf Ihre Antwort",
+  "email.answer_reminder.subject": "{creatorName} wartet noch auf eine Antwort",
+  "email.answer_reminder.heading": "{creatorName} wartet noch auf eine Antwort.",
+  "email.answer_reminder.body": "{name} hat Ihnen vor {days} Tagen geschrieben, zu dem, was in Ihrem Profil steht. Ein kurzes „Nein“ ist eine gute Antwort: „Freundlich absagen“ öffnet eines, das Sie bearbeiten können, und mit dem Senden wird die Unterhaltung geschlossen.",
+  "email.answer_reminder.decline": "Freundlich absagen",
+  "email.answer_reminder.once": "Dies ist die einzige Erinnerung, die wir zu dieser Nachricht senden.",
+  "push.answer_reminder.body": "Wartet noch auf Ihre Antwort. Ein kurzes „Nein“ ist auch eine gute Antwort."
 }

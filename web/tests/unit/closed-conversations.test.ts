@@ -1,4 +1,9 @@
-import {canOfferDecline, closedBy, isClosedInboxRow} from 'web/lib/closed-conversations'
+import {
+  canOfferDecline,
+  closedBy,
+  isClosedInboxRow,
+  isWaitingForAnswer,
+} from 'web/lib/closed-conversations'
 
 // docs/closed-conversations.md: which list a conversation is in, and when the kind decline is offered.
 
@@ -89,5 +94,63 @@ describe('canOfferDecline', () => {
     ['one where a block or a ban replaced the composer', {composerReplaced: true}],
   ])('not in %s', (_name, overrides) => {
     expect(canOfferDecline({...base, ...overrides})).toBe(false)
+  })
+})
+
+// docs/waiting-answers.md: the "Waiting for your answer" group of the inbox and the mark on the icon.
+describe('isWaitingForAnswer', () => {
+  const now = Date.UTC(2026, 11, 8, 12)
+  const daysAgo = (days: number) => new Date(now - days * 24 * 60 * 60 * 1000).toISOString()
+  const waiting = (props: Partial<Parameters<typeof isWaitingForAnswer>[0]> = {}) =>
+    isWaitingForAnswer({
+      channel: {
+        first_message_user_id: 'them',
+        first_message_time: daysAgo(2),
+        has_written: false,
+        status: 'proposed',
+      },
+      memberIds: ['them'],
+      leftMemberIds: [],
+      myId: 'me',
+      inMainList: true,
+      now,
+      ...props,
+    })
+  const channel = (fields: Parameters<typeof isWaitingForAnswer>[0]['channel']) => ({
+    channel: {
+      first_message_user_id: 'them',
+      first_message_time: daysAgo(2),
+      has_written: false,
+      ...fields,
+    },
+  })
+
+  it('holds a first message from someone else that the member has not answered', () => {
+    expect(waiting()).toBe(true)
+  })
+
+  it('ends with any message of the member, known from the list or from the last message', () => {
+    expect(waiting(channel({has_written: true}))).toBe(false)
+    expect(waiting({wroteSince: true})).toBe(false)
+  })
+
+  it('is not for a conversation the member opened, a group, or a closed one', () => {
+    expect(waiting(channel({first_message_user_id: 'me'}))).toBe(false)
+    expect(waiting({memberIds: ['them', 'other']})).toBe(false)
+    expect(waiting(channel({status: 'left'}))).toBe(false)
+    expect(waiting({memberIds: [], leftMemberIds: ['them']})).toBe(false)
+  })
+
+  it('is not for a conversation in a side list of the inbox', () => {
+    expect(waiting({inMainList: false})).toBe(false)
+  })
+
+  it('stops after two weeks', () => {
+    expect(waiting(channel({first_message_time: daysAgo(13)}))).toBe(true)
+    expect(waiting(channel({first_message_time: daysAgo(15)}))).toBe(false)
+  })
+
+  it('finds nothing waiting when the API does not say who opened the conversation', () => {
+    expect(waiting({channel: {status: 'proposed'}})).toBe(false)
   })
 })

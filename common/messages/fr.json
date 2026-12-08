@@ -3658,5 +3658,15 @@
   "notifications.fallback.forum_new_thread_untitled": "Nouveau sur le forum",
   "forum.rules.where_title": "Quoi publier, et où",
   "forum.rules.not_title": "Ce qu'il ne faut pas publier",
-  "forum.english": "Les messages sont en anglais, pour que chaque membre puisse les lire."
+  "forum.english": "Les messages sont en anglais, pour que chaque membre puisse les lire.",
+  "messages.waiting.title": "En attente de votre réponse",
+  "messages.waiting.hint": "Un simple « non » est une bonne réponse. « Pas pour moi » en ouvre un que vous pouvez modifier.",
+  "messages.waiting.others": "Autres conversations",
+  "messages.waiting.mark": "Un premier message attend votre réponse",
+  "email.answer_reminder.subject": "{creatorName} attend toujours une réponse",
+  "email.answer_reminder.heading": "{creatorName} attend toujours une réponse.",
+  "email.answer_reminder.body": "{name} vous a écrit il y a {days} jours, à propos de ce qui figure dans votre profil. Un simple « non » est une bonne réponse : « Décliner avec bienveillance » en ouvre un que vous pouvez modifier, et l’envoyer ferme la conversation.",
+  "email.answer_reminder.decline": "Décliner avec bienveillance",
+  "email.answer_reminder.once": "C’est le seul rappel que nous envoyons au sujet de ce message.",
+  "push.answer_reminder.body": "Attend toujours votre réponse. Un simple « non » est aussi une bonne réponse."
 }

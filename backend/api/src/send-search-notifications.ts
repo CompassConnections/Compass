@@ -12,6 +12,7 @@ import {
   STAGING_SCHEMA,
   withSchema,
 } from 'api/profile-snapshot'
+import {sendAnswerReminders} from 'api/send-answer-reminders'
 import {sendDiscordMessage} from 'common/discord/core'
 import {FilterFields, hasSearchCriteria} from 'common/filters'
 import {debug} from 'common/logger'
@@ -271,6 +272,14 @@ export const sendSearchNotifications = async () => {
     await purgeResolvedReportedConversations(pg)
   } catch (e) {
     log.error('Failed to purge resolved reported conversations', {e})
+  }
+
+  // For the same reason, the one reminder about a first message left unanswered for three days
+  // (docs/waiting-answers.md). `/internal/send-answer-reminders` runs it on its own.
+  try {
+    await sendAnswerReminders()
+  } catch (e) {
+    log.error('Failed to send answer reminders', {e})
   }
 
   // A crashed run leaves its staging snapshot behind on purpose. Reusing it means the searches it

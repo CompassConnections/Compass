@@ -93,13 +93,35 @@ export const getChannelMemberships: APIHandler<'get-channel-memberships'> = asyn
                                   and ($2 is null or pumcm.created_time > $2)
                                   and ($4 is null or pumc.last_updated_time > $4)
                                 order by pumc.id, pumc.last_updated_time desc)
-       select *
-       from latest_channels
-       order by last_updated_channel_time desc
+       -- What says whether a first message is waiting for the caller's answer
+       -- (docs/waiting-answers.md): who opened the conversation and when, and whether the caller
+       -- ever wrote in it. Here, on the channels kept, and not in the CTE, where they would be
+       -- worked out for every message joined. Metadata only: nothing is decrypted.
+       select lc.*,
+              fm.user_id      as first_message_user_id,
+              fm.created_time as first_message_time,
+              exists (select 1
+                      from private_user_messages m
+                      where m.channel_id = lc.channel_id
+                        and m.user_id = $1
+                        and m.visibility != 'system_status') as has_written
+       from latest_channels lc
+                left join lateral (select m.user_id, m.created_time
+                                   from private_user_messages m
+                                   where m.channel_id = lc.channel_id
+                                     and m.visibility != 'system_status'
+                                   order by m.created_time, m.id
+                                   limit 1) fm on true
+       order by lc.last_updated_channel_time desc
        limit $3
       `,
       [auth.uid, createdTime ?? null, limit, lastUpdatedTime ?? null, !!includeClosed],
-      convertRow,
+      (r) => ({
+        ...convertRow(r),
+        first_message_user_id: r.first_message_user_id as string | null,
+        first_message_time: r.first_message_time as string | null,
+        has_written: r.has_written as boolean,
+      }),
     )
   }
   if (!channels || channels.length === 0)

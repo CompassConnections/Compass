@@ -24,6 +24,7 @@ import {getNearbyMemberCount, getProfile} from 'shared/profiles/supabase'
 import {getOptionsIdsToLabels} from 'shared/supabase/options'
 import {createUnsubscribeToken, getUnsubscribeUrlOneClick} from 'shared/unsubscribe-tokens'
 
+import {AnswerReminderEmail} from '../answer-reminder'
 import {CircleEmail, type CircleEmailKind} from '../circle'
 import {NewEndorsementEmail} from '../new-endorsement'
 import {NewMessageEmail, type NewMessageStage} from '../new-message'
@@ -131,6 +132,51 @@ export const sendNewMessageEmail = async (
       />,
     ),
   })
+}
+
+/**
+ * The one reminder about an unanswered first message (docs/waiting-answers.md). Under the member's
+ * setting for new-message emails: it is about a message, and someone who turned those off has said
+ * they do not want mail about their inbox. Resolves to false when nothing was sent.
+ */
+export const sendAnswerReminderEmail = async (
+  privateUser: PrivateUser,
+  fromUser: User,
+  toUser: User,
+  channelId: number,
+  days: number,
+) => {
+  const {sendToEmail, unsubscribeUrl} = getNotificationDestinationsForUser(
+    privateUser,
+    'new_message',
+  )
+  if (!privateUser.email || !sendToEmail) return false
+
+  const profile = await getProfile(fromUser.id)
+  if (!profile) return false
+
+  const locale = privateUser.locale
+  const t = createT(locale)
+  const sent = await sendEmail({
+    from: fromEmail,
+    subject: t('email.answer_reminder.subject', '{creatorName} is still waiting for an answer', {
+      creatorName: fromUser.name,
+    }),
+    to: privateUser.email,
+    html: await render(
+      <AnswerReminderEmail
+        fromUser={fromUser}
+        fromUserProfile={profile}
+        toUser={toUser}
+        channelId={channelId}
+        days={days}
+        unsubscribeUrl={unsubscribeUrl}
+        email={privateUser.email}
+        locale={locale}
+      />,
+    ),
+  })
+  return !!sent
 }
 
 export const sendWelcomeEmail = async (

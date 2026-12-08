@@ -1279,6 +1279,7 @@ export type Database = {
       }
       private_user_message_channels: {
         Row: {
+          answer_reminder_time: string | null
           created_time: string
           id: number
           last_updated_time: string
@@ -1287,6 +1288,7 @@ export type Database = {
           title: string | null
         }
         Insert: {
+          answer_reminder_time?: string | null
           created_time?: string
           id?: never
           last_updated_time?: string
@@ -1295,6 +1297,7 @@ export type Database = {
           title?: string | null
         }
         Update: {
+          answer_reminder_time?: string | null
           created_time?: string
           id?: never
           last_updated_time?: string

@@ -11,10 +11,12 @@ import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {User} from 'common/user'
 import {filterDefined} from 'common/util/array'
 import {parseJsonContentToText} from 'common/util/parse'
+import {DECLINE_QUERY_PARAM} from 'common/waiting-answers'
 import {forEach, keyBy, uniq} from 'lodash'
 import Link from 'next/link'
 import {useEffect, useRef, useState} from 'react'
 import {FaUserSlash} from 'react-icons/fa'
+import {buttonClass} from 'web/components/buttons/button'
 import DropdownMenu from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
@@ -26,7 +28,7 @@ import {SafetyLink} from 'web/components/safety-note'
 import {SEO} from 'web/components/SEO'
 import {Avatar} from 'web/components/widgets/avatar'
 import {DateTimeTooltip} from 'web/components/widgets/datetime-tooltip'
-import {screenTitle} from 'web/components/widgets/headings'
+import {itemTitle, screenTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {AdminBadge} from 'web/components/widgets/user-link'
 import {useFirebaseUser} from 'web/hooks/use-firebase-user'
@@ -42,7 +44,7 @@ import {useTypingByChannel} from 'web/hooks/use-typing-by-channel'
 import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
 import {isUnread} from 'web/lib/channel-seen-times'
-import {closedBy, isClosedInboxRow} from 'web/lib/closed-conversations'
+import {closedBy, isClosedInboxRow, isWaitingForAnswer} from 'web/lib/closed-conversations'
 import {inboxRowUserIds, InboxView, inboxView} from 'web/lib/inbox-views'
 import {useLocale, useT} from 'web/lib/locale'
 import {DisplayUser, MAX_DISPLAY_USERS} from 'web/lib/supabase/users'
@@ -147,7 +149,18 @@ export function MessagesContent(props: {currentUser: User}) {
       isBlockedUser: (userId) => isBlocked(privateUser, userId),
       closed: closedRow,
     })
-    return {channel, userIds, otherUsers, rowView}
+    // A first message the member has not answered, read or not (docs/waiting-answers.md): the row
+    // goes under "Waiting for your answer". Their own message being the last one says they have
+    // answered before the channel list, which is fetched once, says so.
+    const waiting = isWaitingForAnswer({
+      channel,
+      memberIds: memberIdsByChannelId?.[channel.channel_id] ?? [],
+      leftMemberIds: leftMemberIdsByChannelId?.[channel.channel_id] ?? [],
+      myId: currentUser.id,
+      wroteSince: lastMessages[channel.channel_id]?.userId === currentUser.id,
+      inMainList: rowView === 'all',
+    })
+    return {channel, userIds, otherUsers, rowView, waiting}
   })
 
   // Closed, banned, blocked and deleted threads are kept out of the default list and only shown
@@ -169,6 +182,22 @@ export function MessagesContent(props: {currentUser: User}) {
                 user.username?.toLowerCase().includes(trimmedQuery),
             ),
       )
+
+  const waitingRows = filteredRows?.filter(({waiting}) => waiting)
+  const otherRows = filteredRows?.filter(({waiting}) => !waiting)
+  const renderRow = (row: NonNullable<typeof rows>[number], waiting: boolean) => (
+    <MessageChannelRow
+      key={row.channel.channel_id}
+      otherUserIds={row.userIds}
+      otherUsers={row.otherUsers}
+      currentUser={currentUser}
+      channel={row.channel}
+      lastSeenTime={lastSeenChatTimeByChannelId[row.channel.channel_id]}
+      lastMessage={lastMessages[row.channel.channel_id]}
+      typingUserIds={typingByChannel[row.channel.channel_id]}
+      waiting={waiting}
+    />
+  )
 
   // The store-review ask used to live here, on a six-second timer. It almost never fired: this list
   // is somewhere people pass through on the way into a thread, so the tap that followed unmounted the
@@ -300,18 +329,30 @@ export function MessagesContent(props: {currentUser: User}) {
             </p>
           </div>
         )}
-        {filteredRows?.map(({channel, userIds, otherUsers}) => (
-          <MessageChannelRow
-            key={channel.channel_id}
-            otherUserIds={userIds}
-            otherUsers={otherUsers}
-            currentUser={currentUser}
-            channel={channel}
-            lastSeenTime={lastSeenChatTimeByChannelId[channel.channel_id]}
-            lastMessage={lastMessages[channel.channel_id]}
-            typingUserIds={typingByChannel[channel.channel_id]}
-          />
-        ))}
+        {/* First messages without an answer come first, under their own heading, and stay there
+            once read: reading is not answering (docs/waiting-answers.md). Each carries the two ways
+            out that the conversation offers. The heading says what the rows are, so a row says
+            nothing more about itself. */}
+        {!!waitingRows?.length && (
+          <section aria-labelledby="messages-waiting-title" data-testid="messages-waiting">
+            <h2 id="messages-waiting-title" className={itemTitle}>
+              {t('messages.waiting.title', 'Waiting for your answer')}
+            </h2>
+            <p className="text-fg-muted text-small mt-1">
+              {t(
+                'messages.waiting.hint',
+                'A short "no" is a fine answer. "Not for me" opens one you can edit.',
+              )}
+            </p>
+            <Col className="mt-2">{waitingRows.map((row) => renderRow(row, true))}</Col>
+          </section>
+        )}
+        {!!waitingRows?.length && !!otherRows?.length && (
+          <h2 className={cn(itemTitle, 'mt-8 mb-2')}>
+            {t('messages.waiting.others', 'Other conversations')}
+          </h2>
+        )}
+        {otherRows?.map((row) => renderRow(row, false))}
         {filteredRows?.length === 0 && !!listedRows?.length && (
           <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
             <p className="text-fg-subtle text-small">
@@ -334,6 +375,8 @@ export const MessageChannelRow = (props: {
   lastMessage?: ChatMessage
   /** The members with a message on its way right now (`useTypingByChannel`). */
   typingUserIds?: string[]
+  /** A first message without an answer: the row offers Reply and "Not for me" (docs/waiting-answers.md). */
+  waiting?: boolean
 }) => {
   const {
     otherUserIds,
@@ -343,6 +386,7 @@ export const MessageChannelRow = (props: {
     channel,
     lastMessage,
     typingUserIds = [],
+    waiting,
   } = props
   const channelId = channel.channel_id
   // Unread when someone else wrote after the member last opened the conversation, the rule of the
@@ -381,7 +425,7 @@ export const MessageChannelRow = (props: {
           : typingName
             ? t('messages.typing_one', '{name} is typing…', {name: typingName})
             : t('messages.typing', 'typing…')
-  return (
+  const row = (
     // A row between hairlines, and the whole row is the link: the avatar and the padding open the
     // conversation too, so the area that answers to the pointer is the area that lights up. The
     // negative margin lets the hover fill run past the text by the row's own padding, which keeps
@@ -390,9 +434,13 @@ export const MessageChannelRow = (props: {
     // ring outside it showed as two lines with no sides.
     <Link
       href={'/messages/' + channelId}
-      className={
-        'flex items-center gap-3 border-b border-line py-3 -mx-2 px-2 sm:-mx-3 sm:px-3 transition-colors duration-(--duration-fast) hover:bg-surface-sunken focus-visible:-outline-offset-2'
-      }
+      className={cn(
+        'flex items-center gap-3 py-3 -mx-2 px-2 sm:-mx-3 sm:px-3 focus-visible:-outline-offset-2',
+        // A waiting row's hairline is under its two actions, which are not part of the link, and
+        // its hover fill is the whole block's, drawn by the wrapper below.
+        !waiting &&
+          'border-b border-line transition-colors duration-(--duration-fast) hover:bg-surface-sunken',
+      )}
       data-testid="messages-row"
     >
       {/* Hidden from screen readers: the name line already says who this is, and inside a link each
@@ -505,6 +553,35 @@ export const MessageChannelRow = (props: {
         </div>
       </Col>
     </Link>
+  )
+  if (!waiting) return row
+  return (
+    // The two ways out the conversation itself offers under a first message, one step earlier. Links
+    // beside the row's link, not inside it: "Not for me" opens the conversation with the short no
+    // ready to edit, and sends nothing (`DECLINE_QUERY_PARAM`). Under the text, so they start on the
+    // name's left edge: the avatar's 48px and the row's gap.
+    // The block lights up as one row, the strip with the two actions included: the fill on the link
+    // alone stopped above them, over a hairline that belongs to the block. Only while the pointer is
+    // on the link, though (`has-`): with it on an action, the fill would be the very colour "Reply"
+    // turns on hover, and that button would show no hover at all.
+    <div
+      className="border-b border-line -mx-2 px-2 sm:-mx-3 sm:px-3 transition-colors duration-(--duration-fast) has-[[data-testid=messages-row]:hover]:bg-surface-sunken"
+      data-testid="messages-waiting-row"
+    >
+      {row}
+      <Row className="gap-2 pb-3 pl-15">
+        <Link href={'/messages/' + channelId} className={buttonClass('2xs', 'secondary')}>
+          {t('messages.decline.reply', 'Reply')}
+        </Link>
+        <Link
+          href={`/messages/${channelId}?${DECLINE_QUERY_PARAM}=1`}
+          className={buttonClass('2xs', 'quiet')}
+          data-testid="messages-waiting-decline"
+        >
+          {t('messages.decline.not_for_me', 'Not for me')}
+        </Link>
+      </Row>
+    </div>
   )
 }
 

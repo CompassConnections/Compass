@@ -4,6 +4,7 @@
  * decline is offered under a first message. The server enforces all of it again; these only decide
  * what is drawn.
  */
+import {WAITING_ANSWER_MAX_DAYS} from 'common/waiting-answers'
 import {isUnread} from 'web/lib/channel-seen-times'
 
 /** Who has closed a conversation, from the caller's side. Groups are never closed. */
@@ -69,4 +70,46 @@ export function canOfferDecline(props: {
     !!firstMessageUserId &&
     firstMessageUserId !== myId
   )
+}
+
+/**
+ * Whether a first message is waiting for the member's answer (docs/waiting-answers.md): the
+ * conversation is one where the kind decline is offered (`canOfferDecline`), in the inbox's main
+ * list, and its first message is not older than `WAITING_ANSWER_MAX_DAYS`. Read or not: reading a
+ * message is not answering it.
+ *
+ * Decides the "Waiting for your answer" group of the inbox and the mark on the messages icon. From
+ * the channel list alone, which carries who opened the conversation from API 1.119.0 on; with an
+ * older API nothing is waiting.
+ */
+export function isWaitingForAnswer(props: {
+  channel: {
+    first_message_user_id?: string | null
+    first_message_time?: string | null
+    has_written?: boolean
+    /** The caller's own status. */
+    status?: string
+  }
+  /** Other members still in the channel, and the ones whose status is 'left'. */
+  memberIds: string[]
+  leftMemberIds: string[]
+  myId: string
+  /** The member wrote since the list was fetched (their message is the last one). */
+  wroteSince?: boolean
+  /** In the inbox's default list (`inboxView`): not blocked, banned or a deleted account. */
+  inMainList: boolean
+  now?: number
+}) {
+  const {channel, memberIds, leftMemberIds, myId, wroteSince, inMainList, now = Date.now()} = props
+  if (!channel.first_message_time) return false
+  const waitedMs = now - new Date(channel.first_message_time).getTime()
+  if (waitedMs > WAITING_ANSWER_MAX_DAYS * 24 * 60 * 60 * 1000) return false
+  return canOfferDecline({
+    closed: closedBy({memberIds, leftMemberIds, myStatus: channel.status}),
+    isOneOnOne: memberIds.length + leftMemberIds.length === 1,
+    myId,
+    firstMessageUserId: channel.first_message_user_id,
+    hasWritten: !!channel.has_written || !!wroteSince,
+    composerReplaced: !inMainList,
+  })
 }

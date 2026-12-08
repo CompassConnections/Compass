@@ -3,6 +3,7 @@ jest.mock('api/get-profiles')
 // Its own tests cover the purge; here it only has to run without touching the mocked database.
 jest.mock('api/helpers/reported-conversations')
 jest.mock('api/profile-snapshot')
+jest.mock('api/send-answer-reminders')
 jest.mock('email/functions/helpers')
 jest.mock('common/discord/core')
 jest.mock('shared/mobile')

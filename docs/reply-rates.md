@@ -3,9 +3,10 @@
 How often first messages on Compass get an answer, whether members think they should, and what to
 build if they do.
 
-Status as of 2026-12-03: the publishing floor of §5, and §4 B1, B2, B3 and B5 (the kind decline and
-closed conversations, [`closed-conversations.md`](closed-conversations.md)) are built. B4 is not. The
-figures in §1 are measured; the survey in §3 and the rest of §4 are proposals to edit before any of it
+Status as of 2026-12-08: the publishing floor of §5, §4 B1, B2, B3 and B5 (the kind decline and
+closed conversations, [`closed-conversations.md`](closed-conversations.md)), and §4 A3 and A4 (the
+day-3 reminder and "Waiting for your answer" in the inbox, [`waiting-answers.md`](waiting-answers.md))
+are built. A1, A2 and B4 are not. The figures in §1 are measured; the survey in §3 and the rest of §4 are proposals to edit before any of it
 is run or coded.
 
 How the rate is defined and where it is shown (the line beside the Message button, `/stats`, the home
@@ -180,13 +181,16 @@ Aimed at buckets 1 and 2 of §1, which a norm cannot reach.
    Pausing already exists and already hides a profile from search. This is the largest single lever
    if bucket 1 is as large as it looks, and the honest one: the rate rises because the unanswerable
    messages are never written.
-3. **One reminder, on day 3.** 84% of replies come within three days and almost none after seven, so
+3. **One reminder, on day 3.** Built (2026-12-08), by email and push:
+   [`waiting-answers.md`](waiting-answers.md). 84% of replies come within three days and almost none after seven, so
    an email on day 3 reaches the receiver while an answer is still likely: "Anna is still waiting
    for an answer", with two buttons, Reply and Decline kindly. Once per conversation, never again,
    and not at all when the channel is muted, the sender is blocked or reported, or the member has
    unsubscribed. The Decline button opens the conversation with the text ready; it must not send on
    click, since mail clients follow links on their own.
-4. **"Waiting for your answer" at the top of the inbox.** First messages the member has not
+4. **"Waiting for your answer" at the top of the inbox.** Built (2026-12-08), with a mark on the
+   messages icon, for first messages up to 14 days old:
+   [`waiting-answers.md`](waiting-answers.md). First messages the member has not
    answered, grouped above the rest, each with the same two actions.
 
 ### B. Make a kind "no" cost one tap

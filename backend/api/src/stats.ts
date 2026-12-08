@@ -205,8 +205,9 @@ async function groupShare(
 // window, two-person channels only, no banned member on either side) is `answeredFirstMessagesCte`,
 // shared with the per-member figures on a profile so the two cannot drift apart. Only message metadata
 // is read; nothing is decrypted.
-//   - Left out (null) under `MIN_REPLY_RATE_CONVERSATIONS` conversations, and when under 70% of
-//     them were answered (`MIN_REPLY_RATE_PUBLISHED` in `common/stats.ts`).
+//   - Left out (null) under `MIN_REPLY_RATE_CONVERSATIONS` conversations. Whether it is published
+//     (70% of them answered, `MIN_REPLY_RATE_PUBLISHED` in `common/stats.ts`) is decided where the
+//     payload is built: the rate measured goes out either way, under a name no page reads.
 //   - Scoped to a space, only conversations whose members are all in it. For all of Compass the
 //     member rule (`MEMBER_SQL`) is not applied on top of the ban test: a conversation with a
 //     member who has since paused still says how members answer.
@@ -224,10 +225,7 @@ async function firstMessageReplyRate(
     REPLY_WINDOW_PARAMS,
   )
   if (row.base < MIN_REPLY_RATE_CONVERSATIONS) return null
-  const rate = {replied: row.replied, base: row.base}
-  // Not published under `MIN_REPLY_RATE_PUBLISHED`. Decided here, not on each page, so the figure
-  // leaves every page together, a build already installed on a phone included.
-  return isReplyRatePublished(rate) ? rate : null
+  return {replied: row.replied, base: row.base}
 }
 
 /**
@@ -535,7 +533,14 @@ export const stats: APIHandler<'stats'> = async (props, _auth) => {
     messages: messageCountResults.messages,
     conversations: messageCountResults.conversations,
     // Left off the payload, not sent as null, when the window holds too few conversations.
-    ...(replyRate ? {firstMessageReplies: replyRate} : {}),
+    // `firstMessageReplies` is the one the pages print, so it is also left off under
+    // `MIN_REPLY_RATE_PUBLISHED`. Decided here, not on each page, so the figure leaves every page
+    // together, a build already installed on a phone included: the builds from before the floor
+    // print whatever this field holds.
+    ...(replyRate && isReplyRatePublished(replyRate) ? {firstMessageReplies: replyRate} : {}),
+    // The same rate with no floor on the ratio, for following it while it is not published
+    // (docs/reply-rates.md §5). Under a name of its own because of those builds. No page reads it.
+    ...(replyRate ? {firstMessageRepliesMeasured: replyRate} : {}),
     proposals: voteCounts.proposals,
     ballots: voteCounts.ballots,
     compatibilityPrompts: compatibilityCounts.prompts,

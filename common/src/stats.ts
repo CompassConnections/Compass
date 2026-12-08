@@ -69,6 +69,7 @@ export type ReplyRate = {replied: number; base: number}
  * left off the `stats` payload, so every page that prints it (home, the space pages, about, /stats)
  * drops it at once, an installed app included; the home page shows the share of members looking for
  * a relationship in its place (`home-content.ts`). The per-member line on a profile is not concerned.
+ * The rate measured stays on the payload as `firstMessageRepliesMeasured`, which no page prints.
  * See docs/reply-rates.md for the figure itself and the plan to raise it.
  */
 export const MIN_REPLY_RATE_PUBLISHED = 0.7
@@ -182,6 +183,13 @@ export type Stats = {
    * 70% of them were answered (`MIN_REPLY_RATE_PUBLISHED`).
    */
   firstMessageReplies?: ReplyRate
+  /**
+   * The same counts with no floor on the ratio: present whenever enough conversations fall in the
+   * window, under 70% answered included. It is there to follow the rate while it is not published
+   * (docs/reply-rates.md §5) and must not be printed on a page: print `firstMessageReplies`. It has
+   * a name of its own because app builds from before the floor print whatever that field holds.
+   */
+  firstMessageRepliesMeasured?: ReplyRate
   /** Proposals on /vote made by members. Counted server-side: `votes` is not readable by the client
    *  roles. */
   proposals: number

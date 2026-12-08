@@ -327,7 +327,15 @@ wait, with the condition that would bring them back:
 | Reports and blocks per hundred first messages                       | not measured | Pressure to answer must not raise them                                                  |
 | First messages sent per month                                       | about 65     | A norm that scares people off writing has failed                                        |
 
-**The site-wide figure is published only from 70% up** (from 50% since 2026-11-30, raised to 70% on 2026-12-03). A visitor deciding whether to join read "36% of first messages get a reply" on the home page, and a figure that low costs sign-ups before any of §4 has had a chance to move it. Under `MIN_REPLY_RATE_PUBLISHED` (`common/src/stats.ts`) the `stats` endpoint leaves `firstMessageReplies` off its payload, so the home page, the space pages, About and `/stats` all drop it together, a build already installed on a phone included. In its place the home page and the two space pages print the share of members looking for a relationship, each over its own members ("{pct}% looking for a relationship", `replyRateOr` in `home-content.ts`); About and `/stats` print nothing there. The figure comes back by itself the day the rate reaches the floor. The line on a member's own profile is not concerned, and neither is the report script, which reads the database and is how the rate is followed in the meantime.
+**The site-wide figure is published only from 70% up** (from 50% since 2026-11-30, raised to 70% on 2026-12-03). A visitor deciding whether to join read "36% of first messages get a reply" on the home page, and a figure that low costs sign-ups before any of §4 has had a chance to move it. Under `MIN_REPLY_RATE_PUBLISHED` (`common/src/stats.ts`) the `stats` endpoint leaves `firstMessageReplies` off its payload, so the home page, the space pages, About and `/stats` all drop it together, a build already installed on a phone included. In its place the home page and the two space pages print the share of members looking for a relationship, each over its own members ("{pct}% looking for a relationship", `replyRateOr` in `home-content.ts`); About and `/stats` print nothing there. The figure comes back by itself the day the rate reaches the floor. The line on a member's own profile is not concerned, and neither is the report script, which reads the database.
+
+**Following the rate while it is not published.** The `stats` endpoint keeps the rate measured on its payload as `firstMessageRepliesMeasured` (`{replied, base}`), with no floor on the ratio; only the floor of 20 conversations in the window applies. No page reads it. It has a name of its own because app builds from before the floor (2.0.0 and earlier) print whatever `firstMessageReplies` holds. The endpoint is public, so the figure can be read by anyone who asks the API for it:
+
+```bash
+curl -s https://api.compassmeet.com/stats | jq '.firstMessageRepliesMeasured | . + {pct: (100 * .replied / .base | round)}'
+```
+
+For the breakdown behind it (by receiver, by sender, the delays), run the report script.
 
 A decline sent through B1 is marked on the message row (`private_user_messages.kind = 'decline'`), so
 the split in the fourth line can be counted without reading any text. The report script prints the

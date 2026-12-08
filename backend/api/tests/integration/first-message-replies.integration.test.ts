@@ -270,11 +270,13 @@ describe('first-message reply figures', () => {
     const {stats} = await import('api/stats')
     const s = (await stats({}, undefined as any, {} as any)) as Stats
     expect(s.firstMessageReplies).toEqual({replied: 16, base: 22})
+    expect(s.firstMessageRepliesMeasured).toEqual({replied: 16, base: 22})
     expect(await countsFor()).toMatchObject({received: 22, replied: 16})
   })
 
   // Under the floor, /stats publishes no figure at all (`MIN_REPLY_RATE_PUBLISHED`, 70%), so no page
   // prints it. The member's own counts are not concerned. 15 of 22 answered is 68%.
+  // The rate measured stays on the payload under `firstMessageRepliesMeasured`, which no page reads.
   it('leaves the site-wide figure off /stats when too few were answered', async () => {
     const ids = await senders('h', 22)
     for (const [i, id] of ids.entries())
@@ -285,6 +287,7 @@ describe('first-message reply figures', () => {
     const {stats} = await import('api/stats')
     const s = (await stats({}, undefined as any, {} as any)) as Stats
     expect(s.firstMessageReplies).toBeUndefined()
+    expect(s.firstMessageRepliesMeasured).toEqual({replied: 15, base: 22})
     expect(await countsFor()).toMatchObject({received: 22, replied: 15})
   })
 })

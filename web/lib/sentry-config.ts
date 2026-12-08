@@ -25,9 +25,11 @@ export const SENTRY_REPLAY_ENABLED = !IS_LOCAL && !IS_NATIVE
  */
 export const SENTRY_IGNORE_ERRORS: (string | RegExp)[] = [
   // The API websocket rejects its pending messages when the connection drops, which is what happens
-  // whenever a phone sleeps or changes network (common/src/api/websocket-client.ts).
+  // whenever a phone sleeps or changes network (common/src/api/websocket-client.ts). The subscription
+  // hook now handles these itself; the entries stay for any other place that lets one through. The
+  // timeout is matched with and without the transaction id its message used to carry.
   'Websocket was closed.',
-  /Websocket message with txid \d+ timed out\./,
+  /Websocket message (with txid \d+ )?timed out\./,
   // Firebase's name for a request that never reached the network.
   'auth/network-request-failed',
   // A bug in WebKit's own <video> controls script; the name exists nowhere in our code.

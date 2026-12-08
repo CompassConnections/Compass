@@ -358,9 +358,9 @@ Notes from running it:
 
 - The 60-second cache is real: a cold start within a minute of the last answer reuses it, and only
   the CORS preflight reaches the new API. Wait it out before judging a state change.
-- Pointing the device's 8088 at a different API process while the app is open drops its websocket,
-  and `next dev` then shows "Websocket message ... timed out" in its error overlay. That is the
-  switch, not the feature; Escape closes the overlay.
+- Pointing the device's 8088 at a different API process while the app is open drops its websocket.
+  Until 2026-12-08 `next dev` then showed "Websocket message ... timed out" in its error overlay;
+  the subscription hook handles that now, so the switch should pass without one.
 - The Play prompt in `MainActivity.onCreate` never appears on a sideloaded debug build, since Play
   has no update for an app it did not install. "Dismiss Play's prompt, then meet the block" cannot be
   exercised this way; it needs a build installed from a Play testing track that is behind a newer one.

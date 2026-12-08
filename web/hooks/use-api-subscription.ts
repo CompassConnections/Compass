@@ -1,5 +1,5 @@
 import {getWebsocketUrl} from 'common/api/utils'
-import {APIRealtimeClient} from 'common/api/websocket-client'
+import {APIRealtimeClient, onWebsocketFailure} from 'common/api/websocket-client'
 import {ServerMessage} from 'common/api/websockets'
 import {onAuthStateChanged} from 'firebase/auth'
 import {useEffect} from 'react'
@@ -33,11 +33,13 @@ export function useApiSubscription(opts: SubscriptionOptions) {
     const ws = client
     if (ws != null) {
       if (opts.enabled ?? true) {
-        ws.subscribe(opts.topics, opts.onBroadcast).catch(opts.onError)
+        // `.catch(opts.onError)` alone handled nothing when no `onError` was given, which is every
+        // caller: a socket closing under a pending subscribe became an unhandled error on each page.
+        ws.subscribe(opts.topics, opts.onBroadcast).catch(onWebsocketFailure(opts.onError))
         const stopListening = ws.onReconnect(onReconnect)
         return () => {
           stopListening()
-          ws.unsubscribe(opts.topics, opts.onBroadcast).catch(opts.onError)
+          ws.unsubscribe(opts.topics, opts.onBroadcast).catch(onWebsocketFailure(opts.onError))
         }
       }
     }

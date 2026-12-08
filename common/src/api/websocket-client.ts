@@ -49,6 +49,40 @@ type OutstandingTxn = {
   timeout?: NodeJS.Timeout
 }
 
+/**
+ * A message that got no answer because the connection went away (`closed`) or the server did not
+ * reply in time (`timeout`). Both are what a phone going to sleep or changing network looks like from
+ * here, and the client recovers by itself: it sends its subscriptions again when the socket reopens.
+ *
+ * A class of its own so a caller can tell this from an answer that was an error (a refused message),
+ * which is not expected. The transaction id is a property and not part of the message: with the id
+ * in it, every timeout was a different error to whatever groups errors by their text.
+ */
+export class WebsocketUnavailableError extends Error {
+  reason: 'closed' | 'timeout'
+  txid?: number
+
+  constructor(reason: 'closed' | 'timeout', txid?: number) {
+    super(reason === 'closed' ? 'Websocket was closed.' : 'Websocket message timed out.')
+    this.name = 'WebsocketUnavailableError'
+    this.reason = reason
+    this.txid = txid
+  }
+}
+
+/**
+ * The `.catch` for a subscribe or unsubscribe nobody waits on. A lost connection is dropped, since
+ * there is nothing to do about it and the client subscribes again on its own. Anything else goes to
+ * `onError`, or is thrown again when there is none, so that an unexpected failure still surfaces.
+ */
+export function onWebsocketFailure(onError?: (err: Error) => void) {
+  return (err: unknown) => {
+    if (err instanceof WebsocketUnavailableError) return
+    if (onError) return onError(err as Error)
+    throw err
+  }
+}
+
 /** Client for the API websocket realtime server. Automatically manages reconnection
  * and resubscription on disconnect, and allows subscribers to get a callback
  * when something is broadcasted.
@@ -177,7 +211,7 @@ export class APIRealtimeClient {
       // right now it cannot be reliably used to detect that in the presence of reconnects
       for (const txn of Array.from(this.txns.values())) {
         clearTimeout(txn.timeout)
-        txn.reject(new Error('Websocket was closed.'))
+        txn.reject(new WebsocketUnavailableError('closed'))
       }
       this.txns.clear()
 
@@ -249,7 +283,7 @@ export class APIRealtimeClient {
         const txid = this.txid++
         const timeout = setTimeout(() => {
           this.txns.delete(txid)
-          reject(new Error(`Websocket message with txid ${txid} timed out.`))
+          reject(new WebsocketUnavailableError('timeout', txid))
         }, TIMEOUT_MS)
         this.txns.set(txid, {resolve, reject, timeout})
         this.ws.send(JSON.stringify({type, txid, ...data}))

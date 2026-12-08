@@ -1,4 +1,9 @@
-import {APIRealtimeClient, RealtimeIdentity} from 'common/api/websocket-client'
+import {
+  APIRealtimeClient,
+  onWebsocketFailure,
+  RealtimeIdentity,
+  WebsocketUnavailableError,
+} from 'common/api/websocket-client'
 
 class FakeSocket {
   static OPEN = 1
@@ -188,5 +193,88 @@ describe('APIRealtimeClient reconnection', () => {
     FakeSocket.last.onopen?.({})
     await flushMicrotasks()
     expect(handler).toBeCalledTimes(1)
+  })
+})
+
+describe('APIRealtimeClient lost messages', () => {
+  // A server that never answers, so a message stays pending until the socket closes or times out.
+  class SilentSocket extends FakeSocket {
+    send(raw: string) {
+      this.sent.push(JSON.parse(raw))
+    }
+  }
+
+  let client: APIRealtimeClient
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    const addEventListener = () => {}
+    ;(global as any).WebSocket = SilentSocket
+    ;(global as any).window = {setInterval: () => 0, addEventListener}
+    ;(global as any).document = {visibilityState: 'visible', addEventListener}
+    client = new APIRealtimeClient('ws://test')
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+    delete (global as any).WebSocket
+    delete (global as any).window
+    delete (global as any).document
+  })
+
+  it('rejects a pending message as unavailable when the socket closes', async () => {
+    const pending = client.subscribe(['user/alice'], () => {})
+    FakeSocket.last.readyState = 3
+    FakeSocket.last.onclose?.({code: 1006})
+
+    const error = await pending.catch((e) => e)
+    expect(error).toBeInstanceOf(WebsocketUnavailableError)
+    expect(error.reason).toBe('closed')
+    expect(error.message).toBe('Websocket was closed.')
+  })
+
+  it('rejects a message nobody answered as unavailable, with the same text every time', async () => {
+    const first = client.subscribe(['user/alice'], () => {}).catch((e) => e)
+    const second = client.subscribe(['user/bob'], () => {}).catch((e) => e)
+    jest.advanceTimersByTime(5000)
+
+    const [a, b] = await Promise.all([first, second])
+    expect(a).toBeInstanceOf(WebsocketUnavailableError)
+    expect(a.reason).toBe('timeout')
+    expect(a.message).toBe('Websocket message timed out.')
+    // The id that used to be in the message, and split one error into many, is a property now.
+    expect(b.message).toBe(a.message)
+    expect(b.txid).not.toBe(a.txid)
+  })
+
+  it('keeps the subscription, so it is sent again when the socket reopens', async () => {
+    const pending = client.subscribe(['user/alice'], () => {}).catch(onWebsocketFailure())
+    FakeSocket.last.readyState = 3
+    FakeSocket.last.onclose?.({code: 1006})
+
+    // Handled: the promise settles without a rejection reaching anyone.
+    await expect(pending).resolves.toBeUndefined()
+    expect(client.subscriptions.has('user/alice')).toBe(true)
+  })
+})
+
+describe('onWebsocketFailure', () => {
+  it('drops a lost connection without calling onError', () => {
+    const onError = jest.fn()
+    expect(() => onWebsocketFailure(onError)(new WebsocketUnavailableError('closed'))).not.toThrow()
+    expect(() => onWebsocketFailure()(new WebsocketUnavailableError('timeout', 3))).not.toThrow()
+    expect(onError).not.toHaveBeenCalled()
+  })
+
+  it('hands any other failure to onError', () => {
+    const onError = jest.fn()
+    const refused = new Error('Not allowed to subscribe to this topic.')
+    onWebsocketFailure(onError)(refused)
+    expect(onError).toHaveBeenCalledWith(refused)
+  })
+
+  it('throws any other failure again when there is no onError', () => {
+    const refused = new Error('Not allowed to subscribe to this topic.')
+    expect(() => onWebsocketFailure()(refused)).toThrow(refused)
   })
 })

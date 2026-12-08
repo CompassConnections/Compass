@@ -27,6 +27,8 @@ describe('SENTRY_IGNORE_ERRORS', () => {
     ['Websocket was closed.'],
     ['Error: Websocket was closed.'],
     ['Websocket message with txid 17 timed out.'],
+    ['Websocket message timed out.'],
+    ['WebsocketUnavailableError: Websocket message timed out.'],
     ['Error: Websocket message with txid 140 timed out.'],
     ['FirebaseError: Firebase: Error (auth/network-request-failed).'],
     ["ReferenceError: Can't find variable: EmptyRanges"],

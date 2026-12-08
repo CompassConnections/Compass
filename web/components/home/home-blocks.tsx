@@ -484,21 +484,18 @@ export function LastCall(props: {
         {testimonial ? (
           <TestimonialExcerpt testimonial={testimonial} />
         ) : member ? (
-          <figure className="flex items-start gap-5">
-            <MemberPhoto
-              member={member}
-              sizes="96px"
-              className="size-20 shrink-0 rounded-full sm:size-24"
-            />
-            <div className="min-w-0">
-              <blockquote className="font-heading text-fg max-w-2xl text-title text-pretty">
-                “{member.quote}”
-              </blockquote>
-              <figcaption className="text-fg-muted mt-3 text-small">
-                {[firstName(member.name), location].filter(Boolean).join(', ')}
-              </figcaption>
-            </div>
-          </figure>
+          <QuoteFigure
+            quote={member.quote}
+            photo={
+              <MemberPhoto
+                member={member}
+                sizes="96px"
+                className="size-12 shrink-0 rounded-full sm:size-24"
+              />
+            }
+          >
+            {[firstName(member.name), location].filter(Boolean).join(', ')}
+          </QuoteFigure>
         ) : (
           <div />
         )}
@@ -521,8 +518,8 @@ export function LastCall(props: {
  * and the wall says its testimonials are published unedited: the reader has to be one click from
  * the whole text, reservations included, for the cut not to be a way of hiding them.
  *
- * Laid out as the profile passage it replaces (same type; the photo is off for now), so the block
- * is the same shape whichever of the two it holds.
+ * Laid out as the profile passage it replaces (same type, the photo in the same place), so the block
+ * is the same shape whichever of the two it holds: both are a `QuoteFigure`.
  *
  * In the reader's language where the passage has a translation (`localizeTestimonial`). The line
  * under it then says "translated": these are no longer the member's own words, and the link leads
@@ -534,36 +531,88 @@ function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
   const {author} = testimonial
   const {homeExcerpt, excerptTranslated} = localizeTestimonial(testimonial, locale)
   return (
-    <figure className="flex items-start gap-5">
-      {/* No photo for an anonymous one: a placeholder face beside a quote is a face all the same. */}
-      {author && (
-        <Avatar
-          username={author.username ?? undefined}
-          avatarUrl={author.avatarUrl}
-          size="xl"
-          noLink
-          className="size-20 sm:size-24"
-        />
+    <QuoteFigure
+      quote={homeExcerpt ?? ''}
+      // No photo for an anonymous one: a placeholder face beside a quote is a face all the same.
+      photo={
+        author && (
+          <Avatar
+            username={author.username ?? undefined}
+            avatarUrl={author.avatarUrl}
+            size="xl"
+            noLink
+            className="size-12 sm:size-24"
+          />
+        )
+      }
+    >
+      {author
+        ? t('home.last_call.testimonial_by', '{name}, a member', {
+            name: firstName(author.name),
+          })
+        : t('testimonials.anonymous', 'A member, anonymously')}
+      {excerptTranslated && <> ({t('testimonials.translation.tag', 'translated')})</>}
+      <Link
+        href={`/testimonials#${testimonialAnchor(testimonial.id)}`}
+        className={cn('text-accent-fg mt-1 block w-fit', linkClass)}
+      >
+        {t('home.last_call.testimonial_full', 'Read it in full')}
+      </Link>
+    </QuoteFigure>
+  )
+}
+
+/**
+ * The quote of the last block, a testimonial or a passage of a profile: the words in the heading
+ * face, the member's photo, and under the words the line that says whose they are.
+ *
+ * On a phone the words take the whole width, and the photo, small, sits under them on the row of
+ * that line. Beside the words, an 80px photo left them two thirds of a 390px screen: about 25
+ * characters a line, and a testimonial of five sentences ran to sixteen lines. Under the words and
+ * not above them: the quote is what the block is for, and "Read it in full" only means something
+ * to a reader who has read the passage. From `sm` the photo stands beside the words at full size.
+ *
+ * One photo that the layout moves, rather than two of which one is hidden. In the markup it comes
+ * after the words, which is the order on a phone and the order a screen reader should have.
+ *
+ * On a phone it is a wrapping flex row and not a grid with the words across two columns: a grid
+ * shares the width of an item that spans two `auto` columns between them, so wherever the column
+ * template is not applied (a stylesheet older than the markup did it during a hot reload) the photo's
+ * column took half the width and the caption started in the middle of the screen. No item spans
+ * two columns from `sm` either. There the second row is the flexible one so that, beside a quote
+ * shorter than the photo, the spare height goes under the caption and not between it and the words.
+ */
+function QuoteFigure(props: {photo?: ReactNode; quote: string; children: ReactNode}) {
+  const {photo, quote, children} = props
+  return (
+    <figure
+      className={cn(
+        photo &&
+          'flex flex-wrap items-center gap-3 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-x-5',
       )}
-      <div className="min-w-0">
-        <blockquote className="font-heading text-fg max-w-2xl text-title text-pretty">
-          “{homeExcerpt}”
-        </blockquote>
-        <figcaption className="text-fg-muted mt-3 text-small">
-          {author
-            ? t('home.last_call.testimonial_by', '{name}, a member', {
-                name: firstName(author.name),
-              })
-            : t('testimonials.anonymous', 'A member, anonymously')}
-          {excerptTranslated && <> ({t('testimonials.translation.tag', 'translated')})</>}
-          <Link
-            href={`/testimonials#${testimonialAnchor(testimonial.id)}`}
-            className={cn('text-accent-fg mt-1 block w-fit', linkClass)}
-          >
-            {t('home.last_call.testimonial_full', 'Read it in full')}
-          </Link>
-        </figcaption>
-      </div>
+    >
+      <blockquote
+        className={cn(
+          'font-heading text-fg max-w-2xl text-title text-pretty',
+          // The whole width, so that the photo and the caption wrap to a row of their own.
+          photo && 'w-full sm:col-start-2 sm:row-start-1',
+        )}
+      >
+        “{quote}”
+      </blockquote>
+      {photo && (
+        // `flex`: the avatar is an inline-block, and in a plain block it would stand on a text
+        // baseline with a few pixels of descender under it.
+        <div className="flex shrink-0 sm:col-start-1 sm:row-span-2 sm:row-start-1">{photo}</div>
+      )}
+      <figcaption
+        className={cn(
+          'text-fg-muted text-small',
+          photo ? 'min-w-0 flex-1 sm:col-start-2 sm:row-start-2' : 'mt-3',
+        )}
+      >
+        {children}
+      </figcaption>
     </figure>
   )
 }

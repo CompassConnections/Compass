@@ -21,6 +21,18 @@ function latestReleasedVersion(): string | undefined {
   }
 }
 
+// The version this bundle is built at: `version` in the root package.json, which Android and iOS share
+// (docs/releases.md). An app build ships inside the app of that version, so this is what tags its
+// Sentry events before the native shell has reported its own (web/instrumentation-client.ts).
+// Undefined if the file cannot be read.
+function buildVersion(): string | undefined {
+  try {
+    return JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')).version
+  } catch {
+    return undefined
+  }
+}
+
 const nextConfig: NextConfig = {
   output: isAppBuild ? 'export' : undefined,
   // productionBrowserSourceMaps: !isAppBuild, // no source maps in Android build
@@ -40,6 +52,7 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_VERCEL_DEPLOYMENT_ID: process.env.VERCEL_DEPLOYMENT_ID,
     NEXT_PUBLIC_LATEST_RELEASE: latestReleasedVersion(),
+    NEXT_PUBLIC_APP_VERSION: buildVersion(),
   },
   // Remove once confirmed that posthog.init works without it
   // rewrites: async () => {

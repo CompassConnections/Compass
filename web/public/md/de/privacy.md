@@ -183,12 +183,13 @@ Daten in unserem Auftrag, nach seiner eigenen Datenschutzrichtlinie:
   Auftragsverarbeiter von uns, aber wenn Sie den Profil-Assistenten auf eine dort gehostete Seite richten,
   rufen wir diese ab, und sie sehen diese Anfrage.
 - **[PostHog](https://posthog.com/privacy)**: Produktanalyse, oben beschrieben.
-- **[Sentry](https://sentry.io/privacy/)**: Fehlerberichte sowie Session Replay bei etwa jeder zehnten
-  Sitzung und bei jeder Sitzung, in der ein Fehler auftritt, damit wir sehen, wie ein Fehler aussah. Replay
-  maskiert standardmäßig sämtlichen Text, alle Formulareingaben und alle Bilder: Wir sehen die Form der Seite
-  und wohin Sie geklickt haben, ohne das, was Sie geschrieben haben. Fehlerberichte enthalten Ihre IP-Adresse
-  und starten ohne Nachfrage, da sie nichts auf Ihrem Gerät ablegen. Die Replay-Aufzeichnung wartet auf
-  dieselbe Einwilligung wie die Analyse und läuft in der Android-App nie.
+- **[Sentry](https://sentry.io/privacy/)**: Fehlerberichte sowie Session Replay bei etwa jeder zehnten Sitzung
+  und bei jeder Sitzung, in der ein Fehler auftritt, damit wir sehen, wie ein Fehler aussah. Replay maskiert
+  standardmäßig sämtlichen Text, alle Formulareingaben und alle Bilder: Wir sehen die Form der Seite und wohin
+  Sie geklickt haben, ohne das, was Sie geschrieben haben. Fehlerberichte enthalten Ihre IP-Adresse und, wenn
+  Sie angemeldet sind, die ID und den Benutzernamen Ihres Kontos, damit wir das Konto finden, bei dem ein
+  Fehler aufgetreten ist. Sie starten ohne Nachfrage, da sie nichts auf Ihrem Gerät ablegen. Die
+  Replay-Aufzeichnung wartet auf dieselbe Einwilligung wie die Analyse und läuft in der Android-App nie.
 - **Google Fonts**: Die Seite lädt ihre Schriften von Googles Servern, wodurch Google die IP-Adresse jeder
   Person sieht, die eine Seite öffnet. Sie selbst zu hosten ist eine Verbesserung, die wir noch nicht
   umgesetzt haben.

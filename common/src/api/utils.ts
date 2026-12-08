@@ -164,3 +164,32 @@ export function getApiUrl(path: string) {
   const protocol = IS_LOCAL ? 'http' : 'https'
   return `${protocol}://${BACKEND_DOMAIN}${prefix}/${path}`
 }
+
+/** Which API call an error came from: the endpoint's name in the schema, and the HTTP method. */
+export type ApiCallInfo = {endpoint: string; method: string}
+
+/**
+ * Notes on an error which API call produced it, and returns the same error.
+ *
+ * An error from the API client says what went wrong ("Too Many Requests", "Failed to fetch") but not
+ * which of the calls a page makes it was. The client marks whatever it throws, and the error report
+ * reads the mark back with `getApiCall`. The property is not enumerable, so it does not show up when
+ * the error is logged, serialized or compared.
+ */
+export function markApiCall<E>(error: E, call: ApiCallInfo): E {
+  if (typeof error === 'object' && error !== null) {
+    try {
+      Object.defineProperty(error, 'apiCall', {value: call, enumerable: false, configurable: true})
+    } catch {
+      // A frozen error keeps travelling without the mark.
+    }
+  }
+  return error
+}
+
+export function getApiCall(error: unknown): ApiCallInfo | undefined {
+  if (typeof error !== 'object' || error === null) return undefined
+  const call = (error as {apiCall?: ApiCallInfo}).apiCall
+  if (typeof call?.endpoint !== 'string' || typeof call?.method !== 'string') return undefined
+  return call
+}

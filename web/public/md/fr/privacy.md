@@ -188,8 +188,10 @@ données pour notre compte, selon sa propre politique de confidentialité :
   session sur dix et sur toute session où survient une erreur, pour voir à quoi ressemblait un bug. Le rejeu
   masque par défaut tout le texte, les champs de formulaire et les images : nous obtenons la forme de la page
   et l'endroit où vous avez cliqué, sans ce que vous avez écrit. Les rapports d'erreur incluent votre adresse
-  IP et démarrent sans rien demander, puisqu'ils ne déposent rien sur votre appareil. L'enregistreur de rejeu
-  attend le même consentement que la mesure d'audience, et ne tourne jamais dans l'application Android.
+  IP et, lorsque vous êtes connecté, l'identifiant et le nom d'utilisateur de votre compte, pour que nous
+  puissions retrouver le compte concerné par un bug. Ils démarrent sans rien demander, puisqu'ils ne déposent
+  rien sur votre appareil. L'enregistreur de rejeu attend le même consentement que la mesure d'audience, et ne
+  tourne jamais dans l'application Android.
 - **Google Fonts** : le site charge ses polices depuis les serveurs de Google, qui voit donc l'adresse IP de
   toute personne ouvrant une page. Les héberger nous-mêmes est une amélioration que nous n'avons pas encore
   faite.

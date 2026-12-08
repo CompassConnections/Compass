@@ -1,5 +1,5 @@
 import {API, APIGenericSchema, APIParams, APIPath, APIResponse} from 'common/api/schema'
-import {APIError, getApiUrl} from 'common/api/utils'
+import {APIError, getApiUrl, markApiCall} from 'common/api/utils'
 import {removeUndefinedProps} from 'common/util/object'
 import {User} from 'firebase/auth'
 import {forEach} from 'lodash'
@@ -41,20 +41,26 @@ export async function typedAPICall<P extends APIPath>(
     body: params == null || method === 'GET' ? undefined : JSON.stringify(params),
   })
   // console.log('Request', req)
-  return fetch(req).then(async (resp) => {
-    let json = (await resp.json()) as {[k: string]: any}
+  return fetch(req)
+    .then(async (resp) => {
+      let json = (await resp.json()) as {[k: string]: any}
 
-    // Use Zod to parse the JSON. This triggers the z.coerce.date() transformation.
-    if (definition.returns && typeof definition.returns.parse === 'function') {
-      json = definition.returns.parse(json)
-    }
+      // Use Zod to parse the JSON. This triggers the z.coerce.date() transformation.
+      if (definition.returns && typeof definition.returns.parse === 'function') {
+        json = definition.returns.parse(json)
+      }
 
-    if (!resp.ok) {
-      json = json?.error ?? json
-      throw new APIError(resp.status as any, json?.message, json?.details)
-    }
-    return json
-  }) as APIResponse<P>
+      if (!resp.ok) {
+        json = json?.error ?? json
+        throw new APIError(resp.status as any, json?.message, json?.details)
+      }
+      return json
+    })
+    .catch((e) => {
+      // Whatever went wrong (no answer, an error status, a response that does not parse), say which
+      // call it was: the error report tags it with the endpoint (web/lib/sentry-config.ts).
+      throw markApiCall(e, {endpoint: path, method})
+    }) as APIResponse<P>
 }
 
 function appendQuery(url: string, props: Record<string, any>) {

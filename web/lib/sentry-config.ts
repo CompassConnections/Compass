@@ -1,5 +1,8 @@
-import type {ErrorEvent} from '@sentry/nextjs'
+import type {ErrorEvent, EventHint} from '@sentry/nextjs'
+import {APIError, getApiCall} from 'common/api/utils'
+import {BACKEND_DOMAIN} from 'common/envs/constants'
 import {IS_LOCAL} from 'common/hosting/constants'
+import {escapeRegExp} from 'lodash'
 
 const IS_NATIVE = !!process.env.NEXT_PUBLIC_WEBVIEW
 
@@ -56,5 +59,95 @@ export function groupNetworkErrors<E extends ErrorEvent>(event: E): E {
   const thrown = event.exception?.values?.at(-1)
   const fingerprint = networkErrorFingerprint(thrown?.value)
   if (fingerprint) event.fingerprint = fingerprint
+  return event
+}
+
+/**
+ * Where the browser sends the trace headers (`sentry-trace`, `baggage`) that let Sentry tie an error
+ * on the client to the API's handling of the same request: our own origin, which is the default, and
+ * the API, which is on another host and so has to be named. Anchored at the start, so that a URL
+ * which merely carries the API's address in its query does not qualify. Nothing else is listed on
+ * purpose: a third party's server need not accept headers it does not expect, and a refused preflight
+ * would fail the request itself.
+ */
+export const TRACE_PROPAGATION_TARGETS: RegExp[] = [
+  /^\/(?!\/)/,
+  new RegExp(`^https?://${escapeRegExp(BACKEND_DOMAIN)}/`),
+]
+
+/**
+ * Tags saying which API call an error came from. "Too Many Requests" alone does not say which of a
+ * page's calls hit the limit; the API client marks what it throws (`markApiCall`) and this reads it.
+ */
+export function apiCallTags(exception: unknown): Record<string, string> {
+  const call = getApiCall(exception)
+  if (!call) return {}
+  const tags: Record<string, string> = {'api.endpoint': call.endpoint, 'api.method': call.method}
+  if (exception instanceof APIError) tags['api.status'] = String(exception.code)
+  return tags
+}
+
+/** What the device was doing when an error happened, as far as the browser says. */
+export type DeviceState = {
+  online?: boolean
+  visibility?: string
+  connectionType?: string
+  /** Since the page last came back to the foreground; undefined if it never left it. */
+  msSinceResume?: number
+}
+
+/** An error this soon after the page comes back is most likely the wake-up itself. */
+export const JUST_RESUMED_MS = 10_000
+
+/**
+ * Tags that tell a phone waking up or a lost connection from a real failure: a burst of errors right
+ * after the app returns to the foreground, or while offline, reads very differently from the same
+ * errors on a page that was in use.
+ */
+export function deviceStateTags(state: DeviceState): Record<string, string> {
+  const tags: Record<string, string> = {}
+  if (state.online !== undefined) tags['device.online'] = String(state.online)
+  if (state.visibility) tags['page.visibility'] = state.visibility
+  if (state.connectionType) tags['connection.type'] = state.connectionType
+  if (state.msSinceResume !== undefined) {
+    tags['page.just_resumed'] = String(state.msSinceResume <= JUST_RESUMED_MS)
+  }
+  return tags
+}
+
+let resumedAt: number | undefined
+
+/** Remembers when the page last came back to the foreground. Called once, where Sentry starts. */
+export function trackPageResume() {
+  if (typeof document === 'undefined') return
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') resumedAt = Date.now()
+  })
+}
+
+export function readDeviceState(): DeviceState {
+  if (typeof navigator === 'undefined' || typeof document === 'undefined') return {}
+  // Chromium only; Safari and Firefox do not say what kind of connection they are on.
+  const connection = (navigator as {connection?: {effectiveType?: string}}).connection
+  return {
+    online: navigator.onLine,
+    visibility: document.visibilityState,
+    connectionType: connection?.effectiveType,
+    msSinceResume: resumedAt === undefined ? undefined : Date.now() - resumedAt,
+  }
+}
+
+/**
+ * `beforeSend`: everything the client adds to an error on its way out. Groups failed fetches by host
+ * and tags the event with the API call it came from and the state of the device. The member it
+ * happened to is set where the session is known (web/components/auth-context.tsx).
+ */
+export function prepareErrorEvent<E extends ErrorEvent>(event: E, hint?: EventHint): E {
+  groupNetworkErrors(event)
+  event.tags = {
+    ...event.tags,
+    ...apiCallTags(hint?.originalException),
+    ...deviceStateTags(readDeviceState()),
+  }
   return event
 }

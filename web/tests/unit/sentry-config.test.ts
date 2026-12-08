@@ -1,8 +1,14 @@
 import type {ErrorEvent} from '@sentry/nextjs'
+import {APIError, getApiUrl, markApiCall} from 'common/api/utils'
 import {
+  apiCallTags,
+  deviceStateTags,
   groupNetworkErrors,
+  JUST_RESUMED_MS,
   networkErrorFingerprint,
+  prepareErrorEvent,
   SENTRY_IGNORE_ERRORS,
+  TRACE_PROPAGATION_TARGETS,
 } from 'web/lib/sentry-config'
 
 // The same test Sentry applies to `ignoreErrors`: a string is a substring match, a RegExp is tested.
@@ -116,5 +122,108 @@ describe('groupNetworkErrors', () => {
     const event: ErrorEvent = {type: undefined, message: 'hello'}
     expect(groupNetworkErrors(event)).toBe(event)
     expect(event.fingerprint).toBeUndefined()
+  })
+})
+
+describe('apiCallTags', () => {
+  it('tags an API error with its endpoint, method and status', () => {
+    const error = markApiCall(new APIError(429, 'Too Many Requests: rate limit exceeded.'), {
+      endpoint: 'get-profiles',
+      method: 'GET',
+    })
+    expect(apiCallTags(error)).toEqual({
+      'api.endpoint': 'get-profiles',
+      'api.method': 'GET',
+      'api.status': '429',
+    })
+  })
+
+  it('tags a failed fetch with its endpoint and method, and no status', () => {
+    const error = markApiCall(new TypeError('Failed to fetch (api.compassmeet.com)'), {
+      endpoint: 'update-profile',
+      method: 'POST',
+    })
+    expect(apiCallTags(error)).toEqual({'api.endpoint': 'update-profile', 'api.method': 'POST'})
+  })
+
+  it.each([[undefined], [null], ['a string'], [new Error('not from the API client')]])(
+    'adds nothing for %p',
+    (exception) => {
+      expect(apiCallTags(exception)).toEqual({})
+    },
+  )
+})
+
+describe('deviceStateTags', () => {
+  it('describes a page in use on a good connection', () => {
+    expect(deviceStateTags({online: true, visibility: 'visible', connectionType: '4g'})).toEqual({
+      'device.online': 'true',
+      'page.visibility': 'visible',
+      'connection.type': '4g',
+    })
+  })
+
+  it('says when the device is offline', () => {
+    expect(deviceStateTags({online: false})['device.online']).toBe('false')
+  })
+
+  it('marks an error right after the page came back to the foreground', () => {
+    expect(deviceStateTags({msSinceResume: 3_000})['page.just_resumed']).toBe('true')
+    expect(deviceStateTags({msSinceResume: JUST_RESUMED_MS})['page.just_resumed']).toBe('true')
+    expect(deviceStateTags({msSinceResume: JUST_RESUMED_MS + 1})['page.just_resumed']).toBe('false')
+  })
+
+  it('leaves out what the browser does not say', () => {
+    expect(deviceStateTags({})).toEqual({})
+    expect(deviceStateTags({online: true})).not.toHaveProperty('page.just_resumed')
+    expect(deviceStateTags({online: true})).not.toHaveProperty('connection.type')
+  })
+})
+
+describe('prepareErrorEvent', () => {
+  it('groups a failed fetch and tags it with the call it came from', () => {
+    const error = markApiCall(new TypeError('Failed to fetch (api.compassmeet.com)'), {
+      endpoint: 'get-profiles',
+      method: 'GET',
+    })
+    const event = prepareErrorEvent(errorEvent('Failed to fetch (api.compassmeet.com)'), {
+      originalException: error,
+    })
+    expect(event.fingerprint).toEqual(['network-error', 'api.compassmeet.com'])
+    expect(event.tags).toMatchObject({'api.endpoint': 'get-profiles', 'api.method': 'GET'})
+  })
+
+  it('keeps the tags the event already had', () => {
+    const event = errorEvent('boom')
+    event.tags = {flow: 'social-signin'}
+    expect(prepareErrorEvent(event, {}).tags).toMatchObject({flow: 'social-signin'})
+  })
+
+  it('returns the event when there is no hint', () => {
+    const event = errorEvent('boom')
+    expect(prepareErrorEvent(event)).toBe(event)
+  })
+})
+
+describe('TRACE_PROPAGATION_TARGETS', () => {
+  // Sentry tests each pattern against the full URL, and a same-origin request by its path as well.
+  const matches = (target: string) => TRACE_PROPAGATION_TARGETS.some((p) => p.test(target))
+
+  it('covers our own origin by path', () => {
+    expect(matches('/api/proxy-data')).toBe(true)
+  })
+
+  it('covers the API', () => {
+    expect(matches(getApiUrl('get-profiles'))).toBe(true)
+  })
+
+  it.each([
+    ['https://abc.supabase.co/rest/v1/profiles'],
+    ['https://identitytoolkit.googleapis.com/v1/accounts:lookup'],
+    ['https://fonts.googleapis.com/css2'],
+    [`https://evil.example/?next=${getApiUrl('get-profiles')}`],
+    ['//evil.example/path'],
+  ])('leaves %s without trace headers', (url) => {
+    expect(matches(url)).toBe(false)
   })
 })

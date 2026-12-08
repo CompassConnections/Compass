@@ -1,4 +1,5 @@
 'use client'
+import * as Sentry from '@sentry/nextjs'
 import {AUTH_COOKIE_NAME} from 'common/envs/constants'
 import {debug} from 'common/logger'
 import {type PrivateUser, type User, type UserAndPrivateUser} from 'common/user'
@@ -265,6 +266,17 @@ export function AuthProvider(props: {children: ReactNode; serverUser?: AuthUser}
       setUserProperty('username', username)
     }
   }, [username])
+
+  // Which member an error happened to: without this Sentry only has the IP address, and counts one
+  // member on two networks as two users. Cleared at sign-out; left alone while the session is still
+  // unknown (`uid === undefined`). Stated in the privacy policy, under Sentry.
+  useEffect(() => {
+    if (uid) {
+      Sentry.setUser({id: uid, username: username ?? undefined})
+    } else if (uid === null) {
+      Sentry.setUser(null)
+    }
+  }, [uid, username])
 
   const listenUser = useWebsocketUser(uid ?? undefined)
   useEffectCheckEquality(() => {

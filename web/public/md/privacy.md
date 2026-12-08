@@ -164,11 +164,12 @@ under its own privacy policy:
   processors of ours, but if you point the profile assistant at a page hosted there, we fetch it, so they see
   that request.
 - **[PostHog](https://posthog.com/privacy)**: product analytics, described above.
-- **[Sentry](https://sentry.io/privacy/)**: error reporting, plus session replay on about 1 in 10 sessions
-  and on any session where an error occurs, so we can see what a bug looked like. Replay masks all text, form
+- **[Sentry](https://sentry.io/privacy/)**: error reporting, plus session replay on about 1 in 10 sessions and
+  on any session where an error occurs, so we can see what a bug looked like. Replay masks all text, form
   inputs and images by default: we get the shape of the page and where you clicked, without what you wrote.
-  Error reports include your IP address and start without asking, since they put nothing on your device. The
-  replay recorder waits for the same consent as analytics, and never runs in the Android app.
+  Error reports include your IP address and, when you are signed in, your account id and username, so that we
+  can find the account a bug happened to. They start without asking, since they put nothing on your device.
+  The replay recorder waits for the same consent as analytics, and never runs in the Android app.
 - **Google Fonts**: the site loads its typefaces from Google's servers, so Google sees the IP address of
   anyone who opens a page. Hosting them ourselves is an improvement we have not made yet.
 

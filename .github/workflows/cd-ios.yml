@@ -110,6 +110,9 @@ jobs:
           NEXT_PUBLIC_SUPABASE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_KEY }}
           MEDIA_SOURCE_BASE_URL: ${{ vars.MEDIA_SOURCE_BASE_URL }}
           IOS_WEB_DEBUG: ${{ env.IOS_WEB_DEBUG }}
+          # Uploads the bundle's source maps to Sentry, as in cd-android.yml. None ships in the app;
+          # without the secret the upload is skipped.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: yarn build-sync-ios
 
       - name: Write Firebase config

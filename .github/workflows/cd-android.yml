@@ -72,6 +72,10 @@ jobs:
           NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
           NEXT_PUBLIC_SUPABASE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_KEY }}
           MEDIA_SOURCE_BASE_URL: ${{ vars.MEDIA_SOURCE_BASE_URL }}
+          # Uploads the bundle's source maps to Sentry, so that errors from the app show readable
+          # frames. The maps go to Sentry and are deleted from the build (web/next.config.ts): none
+          # ships in the app. Without the secret the upload is skipped and the build still passes.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: yarn build-sync-android
 
       - name: Build AAB

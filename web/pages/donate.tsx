@@ -1,5 +1,6 @@
 import {ArrowUpRightIcon} from '@heroicons/react/24/outline'
 import {githubSponsorsLink, paypalLink, supportEmail} from 'common/constants'
+import {DEFAULT_DONATION_USD, donationUrl} from 'common/donations'
 import {formatWholeUsd} from 'common/financials'
 import {aboutColumns} from 'web/components/about/about-layout'
 import {buttonClass} from 'web/components/buttons/button'
@@ -15,10 +16,8 @@ import {useUser} from 'web/hooks/use-user'
 import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
-const OPEN_COLLECTIVE_DONATE = 'https://opencollective.com/compass-connection/donate'
-
 /**
- * A short intro and a link out to Open Collective, in the frame the markdown pages use
+ * A short intro and a link out to where the gift is paid, in the frame the markdown pages use
  * (`docFrame`), so it sits with `/contribute` and `/financials`.
  *
  * The page used to embed Open Collective's donation form in an iframe. The form brings its own blue
@@ -32,11 +31,18 @@ const OPEN_COLLECTIVE_DONATE = 'https://opencollective.com/compass-connection/do
  * no figure, reads the same either way.
  *
  * Its role (docs/page-roles.md, docs/money-pages.md): the page to give money, for a reader who has
- * decided. One primary button (Open Collective, which publishes what comes in), then what the reader
+ * decided. One primary button (a Stripe payment link, by card, which keeps only the card fee and
+ * opens on `DEFAULT_DONATION_USD`, an amount the donor can change), then what the reader
  * needs at the moment of paying: what a month costs, beside the button as a suggested amount; where
  * the money goes legally, in the note under the button, so a donor who clicks has read it; the other
  * ways to pay; how to put the gift on their profile. The list of ways to pay lives here and nowhere
  * else; `/contribute` links here.
+ *
+ * The button was Open Collective until 2026-12-08. Its fiscal host keeps 10% of every gift on top of
+ * the payment fee, and suggests a tip for its own platform at checkout: of a $105 gift, $89.98
+ * arrived. It had the button because it publishes what comes in, which `/financials` now does from
+ * our own accounts. It is off the page: its one reason to stay was paying by card, which the button
+ * now does. Not PayPal for the button either: a PayPal.Me link asks the donor for a PayPal account.
  *
  * Layout (2026-11-30): About's two columns (`aboutColumns`), centred on the footer's axis. From `xl`
  * the margin holds the funding bar and the row of recent supporters, sticky; below `xl` the bar sits
@@ -77,12 +83,12 @@ export default function DonatePage() {
 
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
               <a
-                href={OPEN_COLLECTIVE_DONATE}
+                href={donationUrl(DEFAULT_DONATION_USD)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(buttonClass('lg', 'primary'), 'w-fit gap-2')}
               >
-                {t('donate.button', 'Donate on Open Collective')}
+                {t('donate.button.v2', 'Donate')}
                 {/* It leaves for another site, in a new tab: the one place the guidelines want an
                     arrow. Said in words to a screen reader. */}
                 <ArrowUpRightIcon aria-hidden className="size-icon-sm" strokeWidth={2} />
@@ -98,19 +104,19 @@ export default function DonatePage() {
             </div>
             {/* The legal fact at the button (2026-11-30): it was a section below, which a donor
                 who clicks never reads. Moved from /contribute on 2026-11-29 (docs/money-pages.md):
-                it belongs where the money changes hands. */}
-            <MarkdownBody className="mt-4 text-small">
-              {t(
-                'donate.note.v2',
-                'Open Collective takes the payment and publishes what comes in and what is spent. Until Compass is a registered association, a gift goes to its founder, Martin Braquet, personally, without a tax receipt. So far every dollar has paid for hosting and infrastructure, as [the accounts](/financials) show.',
-              )}
-            </MarkdownBody>
+                it belongs where the money changes hands. The sentence on Open Collective taking the
+                payment and publishing it left with the button (2026-12-08). */}
+            {/*<MarkdownBody className="mt-4 text-small">*/}
+            {/*  {t(*/}
+            {/*    'donate.note.v3',*/}
+            {/*    'Until Compass is a registered association, a gift goes to its founder, Martin Braquet, personally, without a tax receipt. So far every dollar has paid for hosting and infrastructure, as [the accounts](/financials) show.',*/}
+            {/*  )}*/}
+            {/*</MarkdownBody>*/}
             <MarkdownBody className="mt-2 text-small">
-              {t(
-                'donate.other_ways_to_pay',
-                'Other ways to pay: [PayPal]({paypal}) or [GitHub Sponsors]({sponsors}), which needs a GitHub account.',
-                {paypal: paypalLink, sponsors: githubSponsorsLink},
-              )}
+              {t('donate.other_ways_to_pay', 'Other ways to pay: [GitHub Sponsors]({sponsors}).', {
+                paypal: paypalLink,
+                sponsors: githubSponsorsLink,
+              })}
             </MarkdownBody>
 
             <div className="mt-8 xl:hidden">{supporters}</div>

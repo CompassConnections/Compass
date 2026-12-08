@@ -1,3 +1,4 @@
+import {stripeDonateLink} from 'common/constants'
 import {YEAR_MS} from 'common/util/time'
 
 /**
@@ -24,11 +25,28 @@ import {YEAR_MS} from 'common/util/time'
 export const DONOR_BADGE_WINDOW_MS = YEAR_MS
 
 /**
- * Where a gift can come in. Open Collective, PayPal and GitHub Sponsors are the ways `/donate`
- * offers; the others are kept so a gift through an old link (the short links in
- * `common/src/external-redirects.ts` still land) can be recorded as what it was.
+ * The amount the Donate button opens on, in dollars (Martin, 2026-12-08). The donor can change it on
+ * the payment page. It is passed in the link, so it changes here and not in Stripe.
+ */
+export const DEFAULT_DONATION_USD = 50
+
+/**
+ * Stripe's payment page opened on a one-time gift of that size, which the donor can still change.
+ * `prefilled_amount` is in cents and must be a whole number; an amount outside the link's bounds is
+ * ignored by Stripe, which then shows the link's own preset.
+ * See https://docs.stripe.com/payment-links/customize (URL parameters).
+ */
+export const donationUrl = (amountUsd: number) =>
+  `${stripeDonateLink}?prefilled_amount=${Math.round(amountUsd * 100)}`
+
+/**
+ * Where a gift can come in. Stripe (by card), PayPal and GitHub Sponsors are the ways `/donate`
+ * offers since 2026-12-08; Open Collective was one until then. The others are kept so a gift through
+ * an old link (the short links in `common/src/external-redirects.ts` still land) can be recorded as
+ * what it was.
  */
 export const DONATION_PROVIDERS = [
+  'stripe',
   'open-collective',
   'paypal',
   'github-sponsors',
@@ -41,6 +59,7 @@ export type DonationProvider = (typeof DONATION_PROVIDERS)[number]
 
 /** How each provider is written. Names, so only "Other" is translated where a page shows it. */
 export const DONATION_PROVIDER_NAMES: Record<DonationProvider, string> = {
+  stripe: 'Stripe',
   'open-collective': 'Open Collective',
   paypal: 'PayPal',
   'github-sponsors': 'GitHub Sponsors',

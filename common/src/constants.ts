@@ -8,6 +8,10 @@ export const githubRepoSlug = 'CompassConnections/Compass'
 export const githubRepo = `https://github.com/${githubRepoSlug}`
 export const githubIssues = `${githubRepo}/issues`
 
+// The Stripe payment link behind the Donate button: a one-time gift in dollars whose amount the donor
+// chooses, paid by card without an account. `donationUrl` (`common/donations`) fills the amount in.
+// Made in the Stripe dashboard on 2026-12-08; `tests/unit/donations.test.ts` checks its shape.
+export const stripeDonateLink = 'https://buy.stripe.com/28E3cu40g2ey32kgbla3u00'
 export const paypalLink = 'https://www.paypal.com/paypalme/CompassConnections'
 export const openCollectiveLink = 'https://opencollective.com/compass-connection'
 export const liberapayLink = 'https://liberapay.com/CompassConnections'

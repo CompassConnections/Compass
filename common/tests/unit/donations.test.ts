@@ -1,4 +1,11 @@
-import {dollarsToCents, formatDonationAmount, sumPastYearCents} from 'common/donations'
+import {stripeDonateLink} from 'common/constants'
+import {
+  DEFAULT_DONATION_USD,
+  dollarsToCents,
+  donationUrl,
+  formatDonationAmount,
+  sumPastYearCents,
+} from 'common/donations'
 import {DAY_MS} from 'common/util/time'
 
 describe('sumPastYearCents', () => {
@@ -44,5 +51,18 @@ describe('formatDonationAmount', () => {
 
   it('keeps the cents otherwise', () => {
     expect(formatDonationAmount(1250, 'en-US')).toBe('$12.50')
+  })
+})
+
+describe('donationUrl', () => {
+  // The link is made in Stripe, not here. This fails while the constant is empty or mistyped, so the
+  // Donate button cannot ship pointing nowhere.
+  it('has a Stripe payment link to open', () => {
+    expect(stripeDonateLink).toMatch(/^https:\/\/(donate|buy)\.stripe\.com\/[A-Za-z0-9_]+$/)
+  })
+
+  it('opens the payment page on the amount, in cents', () => {
+    expect(donationUrl(DEFAULT_DONATION_USD)).toBe(`${stripeDonateLink}?prefilled_amount=5000`)
+    expect(donationUrl(200)).toBe(`${stripeDonateLink}?prefilled_amount=20000`)
   })
 })

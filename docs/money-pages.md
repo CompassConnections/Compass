@@ -185,12 +185,13 @@ balance on About, `/financials` (to the cent) and `/donate`. It was About's `Cos
 
 - The intro, without figures: no ads, no subscriptions, no salaries, and what the costs are.
 - The funding bar, rounded to the dollar: in the margin from `xl`, between the intro and the button below.
-- One primary button, Open Collective (it publishes the money), with an arrow for leaving for a new tab
-  (and the words for a screen reader). Beside it, as a suggested amount, "A month of Compass costs about $N",
-  from the API.
-- The note under the button: Open Collective publishes what comes in and what is spent; until Compass is a
-  registered association a gift goes to the founder personally, without a tax receipt, and so far every dollar
-  has paid for hosting and infrastructure, with the link to the accounts.
+- One primary button, "Donate by card", a Stripe payment link since 2026-12-08 (decision 2), with an arrow
+  for leaving for a new tab (and the words for a screen reader). The link opens on $50
+  (`DEFAULT_DONATION_USD`, passed as `prefilled_amount`), which the donor can change. Beside the button, as
+  a suggested amount, "A month of Compass costs about $N", from the API.
+- The note under the button: until Compass is a registered association a gift goes to the founder personally,
+  without a tax receipt, and so far every dollar has paid for hosting and infrastructure, with the link to the
+  accounts.
 - **Other ways to pay**, one line: PayPal and GitHub Sponsors.
 - The row of recent supporters with the number of gifts so far, linking to `/financials#supporters`: in the
   margin from `xl`, under the ways to pay below.
@@ -264,8 +265,29 @@ Reviewed with Martin and approved as a list. What changed, and why:
 
 1. **The accounts are in the database** (2026-11-29), replacing first the spreadsheet and then, the same day,
    a ledger file in the repository. No amount is typed in the code.
-2. **Which providers stay.** Open Collective is the button; PayPal and GitHub Sponsors are "other ways to pay";
-   Liberapay, Ko-fi and Patreon are dropped from the pages' lists.
+2. **Which providers stay.** A Stripe payment link, by card, is the button; PayPal and GitHub Sponsors are
+   "other ways to pay"; Liberapay, Ko-fi and Patreon are dropped from the pages' lists, and Open Collective
+   with them since 2026-12-08 (Martin). Open Collective had the button until then. Its fiscal host, Open
+   Source Collective, keeps a flat 10% of every gift on top of the payment fee, and the checkout suggests a
+   tip for the platform: of a $105 gift paid through PayPal there, $4.52 went to PayPal and $10.50 to the
+   host, so $89.98 arrived, and the donor paid $10.50 more as the tip. It had the button because it publishes
+   what comes in, which `/financials` now does from our own accounts. PayPal did not take the button: a
+   PayPal.Me link asks the donor for a PayPal account, and Stripe takes a card from anyone.
+   - The link is one payment link in Stripe (`stripeDonateLink` in `common/src/constants.ts`): a one-time
+     gift in dollars whose amount the donor chooses. Stripe's choose-your-amount links cannot recur. The
+     amount a page opens it on travels in the link (`donationUrl`, `prefilled_amount` in cents), so it is
+     changed in the code, not in Stripe.
+   - `/donate` opens it on $50 (`DEFAULT_DONATION_USD`).
+   - The leaving screen (`partingDonationUrl`, asked of a member who found someone) opens the same link on
+     $100 or $200, which were $50 and $100 until the same day, or on the amount typed. Its note about Open
+     Collective's platform tip is off.
+   - The hand and heart in the email footer opens `/donate` itself instead of the `/opencollective` short
+     link, so it follows whatever the page offers.
+   - A gift by card is recorded at `/admin/donations` with the provider `stripe`.
+   - The Stripe account settles in euros only. Each gift is converted from dollars by Stripe and paid out
+     daily to the bank account, with nothing to do by hand. Because dollars are not a settlement currency,
+     Stripe shows the payment page in dollars to everyone: with dollars as a settlement currency it shows
+     visitors abroad their own currency first, with a conversion fee of 2 to 4% charged to the donor.
 3. **One switch** for badge and public list.
 4. **Names with amounts** on the list, as the all-time total.
 5. **Acknowledgements on `/contribute`** rather than `/financials`.

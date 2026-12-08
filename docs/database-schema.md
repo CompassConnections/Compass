@@ -411,7 +411,7 @@ CREATE TABLE donations (
   user_id TEXT REFERENCES users (id) ON DELETE SET NULL, -- null: a gift without an account
   amount_cents INT NOT NULL CHECK (amount_cents > 0),
   fee_cents INT NOT NULL DEFAULT 0, -- CHECK (fee_cents >= 0 AND fee_cents <= amount_cents)
-  provider TEXT, -- 'open-collective', 'paypal', 'github-sponsors', ... (DONATION_PROVIDERS)
+  provider TEXT, -- 'stripe', 'open-collective', 'paypal', 'github-sponsors', ... (DONATION_PROVIDERS)
   donated_at TIMESTAMPTZ NOT NULL DEFAULT now (),
   note TEXT,
   admin_id TEXT REFERENCES users (id) ON DELETE SET NULL,

@@ -4,6 +4,7 @@
  * decline is offered under a first message. The server enforces all of it again; these only decide
  * what is drawn.
  */
+import {isUnread} from 'web/lib/channel-seen-times'
 
 /** Who has closed a conversation, from the caller's side. Groups are never closed. */
 export type ClosedBy = 'none' | 'me' | 'other' | 'both'
@@ -42,7 +43,8 @@ export function isClosedInboxRow(props: {
   if (closed === 'me' || closed === 'both') return true
   if (!lastOtherMessageTime) return true
   if (!lastSeenTime) return false
-  return new Date(lastSeenTime).getTime() >= new Date(lastOtherMessageTime).getTime()
+  // The inbox's own reading of "unread", so that a row is never read and still in the main list.
+  return !isUnread(lastOtherMessageTime, lastSeenTime)
 }
 
 /**

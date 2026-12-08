@@ -41,7 +41,9 @@ import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
 import {useTypingByChannel} from 'web/hooks/use-typing-by-channel'
 import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
+import {isUnread} from 'web/lib/channel-seen-times'
 import {closedBy, isClosedInboxRow} from 'web/lib/closed-conversations'
+import {inboxRowUserIds, InboxView, inboxView} from 'web/lib/inbox-views'
 import {useLocale, useT} from 'web/lib/locale'
 import {DisplayUser, MAX_DISPLAY_USERS} from 'web/lib/supabase/users'
 import {cn} from 'web/lib/util/cn'
@@ -71,7 +73,7 @@ export default function MessagesPage() {
   )
 }
 
-type MessagesView = 'all' | 'closed' | 'banned' | 'blocked' | 'deleted'
+type MessagesView = InboxView
 
 export function MessagesContent(props: {currentUser: User}) {
   const {currentUser} = props
@@ -84,7 +86,7 @@ export function MessagesContent(props: {currentUser: User}) {
   }
   const {channels, memberIdsByChannelId, leftMemberIdsByChannelId} =
     useSortedPrivateMessageMemberships(currentUser.id)
-  const {lastSeenChatTimeByChannelId} = useUnseenPrivateMessageChannels(true)
+  const {lastSeenChatTimeByChannelId} = useUnseenPrivateMessageChannels()
   const lastMessages = useLastPrivateMessages(currentUser.id)
   // Who is typing to this member, in any conversation: the row shows it in place of its preview.
   const {typingByChannel, stopTyping} = useTypingByChannel(currentUser.id)
@@ -119,26 +121,17 @@ export function MessagesContent(props: {currentUser: User}) {
   const usersById = keyBy(allUsers ?? [], 'id')
 
   const rows = channels?.map((channel) => {
-    // Fall back to the people who left only when no one else is still here, so the row names
-    // who you can still talk to rather than everyone who ever passed through.
-    const activeIds = memberIdsByChannelId?.[channel.channel_id] ?? []
-    const userIds = activeIds.length
-      ? activeIds
-      : uniq(leftMemberIdsByChannelId?.[channel.channel_id] ?? [])
+    // Who the row names: the people still here, or failing that the ones who left (`inboxRowUserIds`).
+    const userIds = inboxRowUserIds(
+      memberIdsByChannelId?.[channel.channel_id],
+      leftMemberIdsByChannelId?.[channel.channel_id],
+    )
     // undefined while the batch is still loading, so the row keeps its placeholder avatar
     // instead of flashing "Deleted user".
     const otherUsers = allUsers ? filterDefined(userIds.map((id) => usersById[id])) : undefined
-    // Deleted when nobody else is in the room and nobody left it either — the account is gone, the
-    // same test the thread page uses for its "they deleted their account" notice — or when everyone
-    // who is left resolves to a user without a name. Known from the memberships alone, so it needs
-    // no batch. Blocked when everyone else in the room is someone you blocked; banned when everyone
-    // else is banned, the same rule the thread page uses to stop you writing into it. Your own block
-    // wins over Compass's ban when both apply, since the block is the one you can act on from here.
-    // Unknown while the member batch loads, so those rows stay in the default list rather than
-    // flashing into a side list.
-    // Closed (docs/closed-conversations.md) sits after blocked, which is the stronger of your two
-    // calls, and before banned: a closed thread is one you or they chose to end, whoever they are.
-    // Known from the memberships and seen times alone, so it does not wait for the member batch.
+    // Which list the row is in is decided in `inboxView` (web/lib/inbox-views.ts), with the reasons
+    // for each: the unread badge on the messages icon uses the same rule, so that it counts the
+    // conversations of the default list and no others.
     const closedRow = isClosedInboxRow({
       closed: closedBy({
         memberIds: memberIdsByChannelId?.[channel.channel_id] ?? [],
@@ -148,18 +141,12 @@ export function MessagesContent(props: {currentUser: User}) {
       lastOtherMessageTime: channel.last_updated_time,
       lastSeenTime: lastSeenChatTimeByChannelId[channel.channel_id],
     })
-    const rowView: MessagesView =
-      userIds.length === 0 || (!!otherUsers?.length && otherUsers.every((user) => !user.name))
-        ? 'deleted'
-        : otherUsers?.length && otherUsers.every((user) => isBlocked(privateUser, user.id))
-          ? 'blocked'
-          : closedRow
-            ? 'closed'
-            : !otherUsers?.length
-              ? 'all'
-              : otherUsers.every((user) => user.isBannedFromPosting)
-                ? 'banned'
-                : 'all'
+    const rowView = inboxView({
+      userIds,
+      otherUsers,
+      isBlockedUser: (userId) => isBlocked(privateUser, userId),
+      closed: closedRow,
+    })
     return {channel, userIds, otherUsers, rowView}
   })
 
@@ -358,7 +345,15 @@ export const MessageChannelRow = (props: {
     typingUserIds = [],
   } = props
   const channelId = channel.channel_id
-  const unseen = lastSeenTime ? new Date(lastMessage?.createdTime ?? 0) > lastSeenTime : false
+  // Unread when someone else wrote after the member last opened the conversation, the rule of the
+  // badge on the messages icon (`isUnread`). From the last message when it is theirs, which follows
+  // the socket, and else from the channel list, which says when they last wrote. The member's own
+  // message does not make a row unread, and a conversation never opened is unread from the start.
+  const lastOtherMessageTime = Math.max(
+    lastMessage && lastMessage.userId !== currentUser.id ? lastMessage.createdTime : 0,
+    channel.last_updated_time ? new Date(channel.last_updated_time).getTime() : 0,
+  )
+  const unseen = isUnread(lastOtherMessageTime, lastSeenTime)
   const numOthers = otherUsers?.length ?? 0
   const t = useT()
 

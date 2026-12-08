@@ -1,18 +1,22 @@
 import {ChatMessage} from 'common/chat-message'
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
-import {millisToTs, tsToMillis} from 'common/supabase/utils'
-import {orderBy, uniq, uniqBy} from 'lodash'
+import {difference, orderBy, uniqBy} from 'lodash'
 import {usePathname} from 'next/navigation'
-import {useCallback, useEffect} from 'react'
+import {useCallback, useEffect, useRef} from 'react'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useApiSubscription} from 'web/hooks/use-api-subscription'
+import {useEvent} from 'web/hooks/use-event'
 import {useIsPageVisible} from 'web/hooks/use-page-visible'
-import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {usePrivateUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
-import {addChannelSeenTimes, useChannelSeenTimes} from 'web/lib/channel-seen-times'
-import {track} from 'web/lib/service/analytics'
+import {
+  addChannelSeenTimes,
+  isUnread,
+  needsSeenTime,
+  NEVER_SEEN,
+  useChannelSeenTimes,
+} from 'web/lib/channel-seen-times'
 import {mergeRefreshedMessages} from 'web/lib/supabase/chat-messages'
 import {getSortedChatMessageChannels, getTotalChatMessages} from 'web/lib/supabase/private-messages'
 
@@ -21,6 +25,9 @@ import {getSortedChatMessageChannels, getTotalChatMessages} from 'web/lib/supaba
 // bounded by what the client can render and store, not by DB cost. Anything beyond this wants real
 // keyset paging (a cursor on last_updated_time pushed into the query's CTE), not a bigger number.
 export const MAX_CHAT_CHANNELS = 500
+
+// How long the list of channels behind the unread badge is trusted between two pages.
+const REFRESH_ON_NAVIGATION_MS = 60_000
 
 export function usePrivateMessages(channelId: number, limit: number, userId: string) {
   // console.debug('getWebsocketUrl', getWebsocketUrl())
@@ -96,35 +103,49 @@ export function usePrivateMessages(channelId: number, limit: number, userId: str
   return {messages, fetchMessages, setMessages}
 }
 
-export const useUnseenPrivateMessageChannels = (ignorePageSeenTime: boolean, enabled = true) => {
+/**
+ * The conversations holding something the member has not read, and the seen times they are worked
+ * out from. A conversation stays in until it is opened: the badge on the messages icon used to drop
+ * everything older than the last visit to the messages page, so opening the inbox cleared it with
+ * the conversations still unread.
+ *
+ * Muted conversations are left out, and so is the one on screen. Whether a conversation is in the
+ * main list of the inbox is not looked at here (`UnseenMessageChannelsProvider` does, for the badge).
+ */
+export const useUnseenPrivateMessageChannels = (enabled = true) => {
   const pathName = usePathname()
   const isPageVisible = useIsPageVisible()
-  const lastSeenMessagesPageTime = useLastSeenMessagesPageTime() // ms for now
   // Kept on the device and shared by every caller (lib/channel-seen-times.ts), so the inbox knows
   // which rows are unread as it draws them, before the answer below is in. Under the signed-in
   // member's own id, whoever a page is being viewed as: the times asked for are always theirs.
   const userId = usePrivateUser()?.id
-  const lastSeenChatTimeByChannelId = useChannelSeenTimes(userId)
+  const lastSeenChatTimeByChannelId = useChannelSeenTimes(userId) ?? {}
 
-  const {data, refresh} = useAPIGetter(
+  // Every conversation, not only the recent ones: one left unread for a month is still unread. The
+  // badge (on every page) and the inbox call this with the same props, so they share one request.
+  const {data, refresh: fetchChannels} = useAPIGetter(
     'get-channel-memberships',
-    enabled
-      ? {
-          lastUpdatedTime: ignorePageSeenTime
-            ? new Date(0).toISOString()
-            : millisToTs(lastSeenMessagesPageTime),
-          limit: MAX_CHAT_CHANNELS,
-        }
-      : undefined,
-    ['lastUpdatedTime'],
+    enabled ? {limit: MAX_CHAT_CHANNELS} : undefined,
   )
-  const {channels} = data ?? {
+  const lastRefreshTime = useRef(0)
+  const refresh = useEvent(() => {
+    lastRefreshTime.current = Date.now()
+    return fetchChannels()
+  })
+  const {channels, memberIdsByChannelId, leftMemberIdsByChannelId} = data ?? {
     channels: [] as PrivateMessageChannel[],
-    memberIdsByChannelId: {},
+    memberIdsByChannelId: {} as {[channelId: string]: string[]},
+    leftMemberIdsByChannelId: {} as {[channelId: string]: string[]},
   }
 
+  // The answer is kept in memory, so the badge is drawn from it on every page without waiting. What
+  // changes it reaches the device by itself: a message comes over the socket (the caller refreshes
+  // on it, and when the socket comes back), and a conversation read here goes straight into the seen
+  // times. Asking again on navigation only catches what neither tells, a conversation read on
+  // another device, so not at every page: at most once in a while, and when the inbox is opened.
   useEffect(() => {
-    refresh()
+    const stale = Date.now() - lastRefreshTime.current > REFRESH_ON_NAVIGATION_MS
+    if (stale || pathName === '/messages') refresh()
   }, [pathName])
 
   const fetchLastSeenTimesPerChannel = async (forChannelIds: number[]) => {
@@ -132,72 +153,56 @@ export const useUnseenPrivateMessageChannels = (ignorePageSeenTime: boolean, ena
     const seenTimes = await api('get-channel-seen-time', {
       channelIds: forChannelIds,
     })
-    addChannelSeenTimes(userId, seenTimes)
+    // No row for a conversation asked about: the member never opened it.
+    const neverSeen = difference(
+      forChannelIds,
+      seenTimes.map(([channelId]) => channelId),
+    )
+    addChannelSeenTimes(userId, [
+      ...seenTimes,
+      ...neverSeen.map((channelId): [number, Date] => [channelId, NEVER_SEEN]),
+    ])
   }
 
   // Re-read the seen times on every fetch of the channels, not only when their count changes: a new
   // message in a channel that is already listed leaves the count alone, and so does reading a chat —
-  // keyed on the count, either would leave a stale seen time and a wrong unread state.
+  // keyed on the count, either would leave a stale seen time and a wrong unread state. Only for the
+  // conversations that are not known to be read (`needsSeenTime`): the unread ones, in case they
+  // were read on another device, and the ones never asked about.
   useEffect(() => {
-    const newMessageRows = channels
-      .filter(
-        (m) => ignorePageSeenTime || tsToMillis(m.last_updated_time) > lastSeenMessagesPageTime,
-      )
-      .map((m) => m.channel_id)
-    if (newMessageRows?.length) fetchLastSeenTimesPerChannel(uniq(newMessageRows))
-  }, [data])
+    fetchLastSeenTimesPerChannel(
+      channels
+        .filter((c) =>
+          needsSeenTime(c.last_updated_time, lastSeenChatTimeByChannelId[c.channel_id]),
+        )
+        .map((c) => c.channel_id),
+    )
+  }, [data, userId])
 
-  useEffect(() => {
-    if (
-      !lastSeenChatTimeByChannelId ||
-      channels.some((c) => lastSeenChatTimeByChannelId[c.channel_id] === undefined)
-    ) {
-      fetchLastSeenTimesPerChannel(channels.map((c) => c.channel_id))
-    }
-  }, [channels?.length])
-
-  if (!lastSeenChatTimeByChannelId)
-    return {unseenChannels: [], lastSeenChatTimeByChannelId: {}, refresh}
   const unseenChannels = channels.filter((channel) => {
     const channelId = channel.channel_id
-    const notifyAfterTime = new Date(
-      channels?.find((m) => m.channel_id === channelId)?.notify_after_time ?? '0',
-    )
-
     const lastSeenTime = lastSeenChatTimeByChannelId[channelId]
-    const lastSeenChatTime = notifyAfterTime > lastSeenTime ? notifyAfterTime : lastSeenTime
+    // Not asked yet.
+    if (!lastSeenTime) return false
+    // Muted until a time: what came before it does not count.
+    const notifyAfterTime = new Date(channel.notify_after_time ?? '0')
     return (
-      new Date(channel.last_updated_time) > lastSeenChatTime &&
-      (ignorePageSeenTime || tsToMillis(channel.last_updated_time) > lastSeenMessagesPageTime) &&
+      isUnread(
+        channel.last_updated_time,
+        notifyAfterTime > lastSeenTime ? notifyAfterTime : lastSeenTime,
+      ) &&
       // The open chat is being read, unless its tab is in the background — then a new message in it
       // still counts, so the tab title can flag it.
       !(isPageVisible && pathName?.endsWith(`/messages/${channelId}`))
     )
   })
-  return {unseenChannels, lastSeenChatTimeByChannelId, refresh}
-}
-
-const useLastSeenMessagesPageTime = () => {
-  const pathname = usePathname()
-  const isVisible = useIsPageVisible()
-
-  const [lastSeenMessagesPageTime, setLastSeenMessagesPageTime] = usePersistentLocalState(
-    0,
-    'last-seen-private-messages-page',
-  )
-  const [unloadingPage, setUnloadingPage] = usePersistentInMemoryState(
-    '',
-    'unloading-page-private-messages-page',
-  )
-  useEffect(() => {
-    if (pathname === '/messages' || unloadingPage === '/messages') {
-      setLastSeenMessagesPageTime(Date.now())
-      track('view messages page')
-    }
-    setUnloadingPage(pathname)
-  }, [pathname, isVisible])
-
-  return lastSeenMessagesPageTime
+  return {
+    unseenChannels,
+    lastSeenChatTimeByChannelId,
+    memberIdsByChannelId,
+    leftMemberIdsByChannelId,
+    refresh,
+  }
 }
 
 export type ChannelMembership = {

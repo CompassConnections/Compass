@@ -90,6 +90,11 @@ leave the group.
   conversation is open and unread again and returns to the main list.
 - Closed-by-me conversations never count as unread: the unread badge (`useUnseenPrivateMessageChannels`)
   asks for the channel list without them.
+- The badge on the messages icon counts the unread conversations of the main list, and stays until
+  each is opened: opening the inbox does not clear it. Unread means someone else wrote after the
+  member last opened the conversation (`isUnread`), one never opened included. Conversations in the
+  Banned, Blocked and Deleted side views are not counted (`inboxView`, shared with the messages
+  page), nor are muted ones.
 - No "Closed" chip on inbox rows. The conversation header carries `ClosedBadge`, where `BannedBadge`
   sits.
 

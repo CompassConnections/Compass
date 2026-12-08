@@ -1,14 +1,18 @@
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {PrivateUser} from 'common/user'
 import {getNotificationDestinationsForUser} from 'common/user-notification-preferences'
-import {usePathname} from 'next/navigation'
+import {filterDefined} from 'common/util/array'
+import {keyBy, uniq} from 'lodash'
 import {createContext, ReactNode, useContext} from 'react'
 import {BiEnvelope, BiSolidEnvelope} from 'react-icons/bi'
 import {Row} from 'web/components/layout/row'
 import {useApiSubscription} from 'web/hooks/use-api-subscription'
 import {useUnseenPrivateMessageChannels} from 'web/hooks/use-private-messages'
 import {useUnseenCountTitle} from 'web/hooks/use-unseen-count-title'
-import {usePrivateUser} from 'web/hooks/use-user'
+import {isBlocked, usePrivateUser} from 'web/hooks/use-user'
+import {useUsersInStore} from 'web/hooks/use-user-supabase'
+import {inboxRowUserIds, inboxView} from 'web/lib/inbox-views'
+import {MAX_DISPLAY_USERS} from 'web/lib/supabase/users'
 import {cn} from 'web/lib/util/cn'
 
 // Shared unseen-channels state so the desktop sidebar icon and the mobile
@@ -21,7 +25,45 @@ export function UnseenMessageChannelsProvider(props: {children: ReactNode}) {
   const privateUser = usePrivateUser()
   // The hook is always called (no conditional hooks); `enabled` gates the fetch
   // so signed-out users don't hit the authed endpoint.
-  const {unseenChannels, refresh} = useUnseenPrivateMessageChannels(false, !!privateUser)
+  const {
+    unseenChannels: allUnseenChannels,
+    memberIdsByChannelId,
+    leftMemberIdsByChannelId,
+    refresh,
+  } = useUnseenPrivateMessageChannels(!!privateUser)
+
+  // Only the conversations of the inbox's default list count: the badge stays until each of them is
+  // opened, so it must not count one the member cannot see there — an unread message from someone
+  // they blocked, who was banned since or whose account is gone sits in a side list of the inbox
+  // menu, and would keep the badge lit for good. The same rule as the messages page (`inboxView`).
+  // Who is banned takes fetching the members, of the unread conversations only; until they are in, a
+  // conversation counts.
+  const rowUserIds = (channel: PrivateMessageChannel) =>
+    inboxRowUserIds(
+      memberIdsByChannelId[channel.channel_id],
+      leftMemberIdsByChannelId[channel.channel_id],
+    )
+  const unseenUsers = useUsersInStore(
+    uniq(allUnseenChannels.flatMap(rowUserIds)),
+    'unseen-message-channels',
+    MAX_DISPLAY_USERS,
+  )
+  const unseenUsersById = keyBy(unseenUsers ?? [], 'id')
+  const unseenChannels = allUnseenChannels.filter((channel) => {
+    const userIds = rowUserIds(channel)
+    return (
+      inboxView({
+        userIds,
+        otherUsers: unseenUsers
+          ? filterDefined(userIds.map((id) => unseenUsersById[id]))
+          : undefined,
+        isBlockedUser: (userId) => isBlocked(privateUser, userId),
+        // An unread conversation the other member closed stays in the default list until it is
+        // read, and the ones the member closed are not asked for (docs/closed-conversations.md).
+        closed: false,
+      }) === 'all'
+    )
+  })
 
   // Refetch as soon as a message arrives (the hook otherwise only refreshes on navigation), so the
   // badge and the tab title update while the user sits on a page — or in a background tab.
@@ -86,11 +128,12 @@ function InternalUnseenMessagesBubble(props: {privateUser: PrivateUser; classNam
   const {privateUser, className} = props
 
   const unseenChannels = useContext(UnseenMessageChannelsContext)
-  const pathName = usePathname()
 
   const {sendToBrowser} = getNotificationDestinationsForUser(privateUser, 'new_message')
 
-  if (unseenChannels.length === 0 || !sendToBrowser || pathName === '/messages') return null
+  // Shown on the messages page too: the count is the unread conversations, which opening the inbox
+  // does not read. It goes down as each one is opened.
+  if (unseenChannels.length === 0 || !sendToBrowser) return null
 
   return (
     <div

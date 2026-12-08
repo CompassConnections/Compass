@@ -22,6 +22,44 @@ import {safeLocalStorage} from 'web/lib/util/local'
  */
 export type ChannelSeenTimes = Record<number, Date>
 
+/**
+ * Held for a conversation the server was asked about and the member has never opened. Apart from no
+ * entry at all, which means not asked yet: only the first is unread for sure, and telling them apart
+ * keeps a conversation read on another device from showing as unread until the answer is in.
+ */
+export const NEVER_SEEN = new Date(0)
+
+/**
+ * Whether a conversation holds something the member has not read: the other side wrote after the
+ * member last opened it. Their own messages never make it unread. With no seen time (not asked yet)
+ * it is not called unread.
+ *
+ * Compared by the second. A message's time reaches the client cut to the second (`tsToMillis` on the
+ * Date the database driver hands over), and that is what a conversation read on this device is
+ * stamped with, while the channel list says when the same message was written to the millisecond: by
+ * the millisecond, a conversation just read stayed unread until the server's own seen time came in.
+ */
+export const isUnread = (
+  /** When someone else last wrote (system lines apart), or nothing if they never did. */
+  lastOtherMessageTime: string | number | Date | null | undefined,
+  lastSeenTime: Date | undefined,
+) =>
+  !!lastOtherMessageTime &&
+  !!lastSeenTime &&
+  toSecond(lastOtherMessageTime) > toSecond(lastSeenTime)
+
+const toSecond = (time: string | number | Date) => Math.floor(new Date(time).getTime() / 1000)
+
+/**
+ * Whether the server has to be asked for a conversation's seen time: when what is held does not
+ * already say it is read. A seen time only moves forward, so a conversation read up to its last
+ * message stays read until someone writes again, and is not asked about at every navigation.
+ */
+export const needsSeenTime = (
+  lastOtherMessageTime: string | number | Date | null | undefined,
+  knownSeenTime: Date | undefined,
+) => !!lastOtherMessageTime && (!knownSeenTime || isUnread(lastOtherMessageTime, knownSeenTime))
+
 // undefined for a member whose times were never fetched on this device.
 const store: Record<string, ChannelSeenTimes | undefined> = {}
 const listeners = new Set<() => void>()

@@ -7,8 +7,9 @@ client.
 
 Status as of 2026-12-08: the policy below comes from a review of that date. The drop list and the
 grouping of fetch failures are deployed. The email rules were changed that day and the
-uptime monitor was moved from the website to the API (§5). [§8](#8-what-is-left-to-do) lists what
-remains.
+uptime monitor was moved from the website to the API (§5). Also from that day, not yet deployed when
+written: events carry the member, the API call and the device state, and the API reports its errors
+(§5). [§8](#8-what-is-left-to-do) lists what remains.
 
 ---
 
@@ -36,7 +37,7 @@ Counts are for the 7 days before 2026-12-08, to give a sense of scale.
 | ----------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Failed to fetch`, `Load failed`, `NetworkError when attempting to fetch resource`, + `api.compassmeet.com` | Keep, no email   | One event is a member's bad connection. A spike is the only view Sentry has of the API being unreachable (§5). About 130 events.                       |
 | The same three messages + `supabase.co`                                                                     | Keep, no email   | Same reasoning. 15 events.                                                                                                                             |
-| `Websocket was closed.`, `Websocket message with txid N timed out.`                                         | Drop             | A socket dropping when a phone sleeps or changes network is expected. 39 events.                                                                       |
+| `Websocket was closed.`, `Websocket message [with txid N] timed out.`                                       | Drop             | A socket dropping when a phone sleeps or changes network is expected. 39 events.                                                                       |
 | `Firebase: Error (auth/network-request-failed).`                                                            | Drop             | The same network failure under a Firebase name.                                                                                                        |
 | `Can't find variable: EmptyRanges`                                                                          | Drop             | A bug in WebKit's video controls, not our code (§7).                                                                                                   |
 | `Firebase: Error (auth/internal-error).`, `INTERNAL ASSERTION FAILED: Pending promise was never set`        | Keep and look at | They happen on `/signin` and can mean a sign-in really failed.                                                                                         |
@@ -123,14 +124,43 @@ API all use the same `SENTRY_DSN` (`common/src/hosting/constants.ts`).
   replay runs only on the website and only with consent, never in the app. Traces are sampled at 10%.
 - **Next.js server and edge**: `web/sentry.server.config.ts` and `web/sentry.edge.config.ts`, loaded
   by `web/instrumentation.ts`.
-- **API** (`backend/api/src/serve.ts`): on in production only. The error middleware reports responses
-  with status 500 and above. Below that, only two things are reported explicitly: a Firebase token
-  that fails verification for a reason other than expiry, and a request that fails validation
+- **API** (`backend/api/src/serve.ts`): the deployed production API only, and errors only (no traces,
+  no logs). Three things are reported: an endpoint's unexpected error (a 500), with the endpoint and
+  the member (`reportApiError`, called from `apiErrorHandler` in `app.ts`); a Firebase token that fails
+  verification for a reason other than expiry; and a request that fails validation
   (`backend/api/src/helpers/endpoint.ts`).
+- **Until the API deploy that follows 2026-12-08, the API reported nothing.** Sentry was enabled on
+  `NODE_ENV === 'production'`, which nothing in the image or the Cloud Run config sets, and an
+  endpoint's 500 was answered by a handler that never passed it on. Sentry held no API event for the
+  30 days before. An "API error" seen in Sentry before that date is the client's view of it.
 
 Since the API stays silent on a `4xx`, such an error shows up in Sentry only when the client did not
 handle the rejected call, as a client issue named `APIError: ...`. That is how `Too Many Requests` and
 `Firebase JWT expired` appear.
+
+### What an event carries
+
+Added on 2026-12-08, so events from builds made before that lack them.
+
+| On the event                                          | What it answers                                                 | Set in                                                                                                 |
+| ----------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| User `id` and `username` (client), `id` (API)         | Which member. Search `user.id:` or `user.username:`             | `web/components/auth-context.tsx`; `reportApiError`                                                    |
+| `api.endpoint`, `api.method`, `api.status`            | Which API call failed, and with what status                     | `markApiCall` in the API client (`common/src/util/api.ts`), read by `apiCallTags`; `reportApiError`    |
+| `device.online`, `page.visibility`, `connection.type` | A lost connection or a hidden page, as opposed to a page in use | `deviceStateTags` (`web/lib/sentry-config.ts`). The connection type exists in Chromium only            |
+| `page.just_resumed`                                   | Whether the page came back to the foreground under 10 s before  | Same. Absent when the page never left the foreground                                                   |
+| `nativeApp.platform`, `nativeApp.version`             | Which app and version, from the first event on                  | `web/instrumentation-client.ts`, from the build; `_app.tsx` adds `nativeApp.buildNumber` once known    |
+| Trace headers on requests to the API                  | The API's error for the same request, in the trace view         | `TRACE_PROPAGATION_TARGETS`. Not checked on a deployed build, and the API sends no spans (errors only) |
+
+The member's id and username go to Sentry since that date; the privacy policy says so under Sentry
+(`web/public/md/privacy.md` and its `fr/` and `de/` copies). The store listings may need the same
+statement (crash data linked to the account); that was not checked.
+
+Source maps: the website's build uploads them (Vercel holds the token). The app builds
+(`cd-android.yml`, `cd-ios.yml`) pass `SENTRY_AUTH_TOKEN` to the build since 2026-12-08, but the
+GitHub secret has to exist for the upload to happen; without it the build passes and uploads nothing.
+The maps go to Sentry and are deleted from the output: none ships in the app. Some app frames were
+readable before, because a chunk identical in the web and app builds shares its debug ID, and so the
+map the website's build uploaded.
 
 Alerting, as of 2026-12-08:
 
@@ -172,20 +202,21 @@ Alerting, as of 2026-12-08:
   proposing a fix. COMPASS-5D (`permission denied for table bookmarked_searches`) came from Android
   1.46.0 when the current version was 2.2.0; the query it complains about no longer exists.
 - **App or website.** The URL tells: `capacitor://localhost/...` is the iOS app, `https://localhost/...`
-  the Android app. The `nativeApp.platform`, `nativeApp.version` and `nativeApp.buildNumber` tags are
-  set in `web/pages/_app.tsx` once the native app info has loaded, and not every app event carries
-  them (the COMPASS-8C events had none).
-- **"Users" are IP addresses.** `Sentry.setUser` is never called, so Sentry counts addresses. One
-  member can count as several: the 2 users of COMPASS-8C were one member on one iPhone, with two IPv6
-  addresses in the same network block.
+  the Android app. Builds from before 2026-12-08 set the `nativeApp.*` tags only once the native app
+  info had loaded (`web/pages/_app.tsx`), and not every event carries them (the COMPASS-8C events had
+  none).
+- **"Users" may be IP addresses.** Builds from before 2026-12-08 never identify the member, so for
+  their events Sentry counts addresses, and one member can count as several: the 2 users of COMPASS-8C
+  were one member on one iPhone, with two IPv6 addresses in the same network block. An event from a
+  signed-out visitor has only an address in any build.
 - **One cause, many issues.** Sentry groups by page and by message text. Fetch failures split by page;
   the websocket timeouts split because the message contains the transaction id (`txid 140`,
   `txid 17`). Add the issues up before judging how common something is.
 - **Counts depend on the window.** `search_issues` with a period returns the events of that period;
   `get_issue_details` returns the lifetime total. COMPASS-5D showed 26 in one and 83 in the other.
-- **Minified frames.** The build uploads source maps (`web/next.config.ts`), yet on the events opened
-  on 2026-12-08 Sentry reported no matching source map for frames in bundled chunks. Until that is
-  fixed, a frame in `_next/static/chunks/...` may be unreadable.
+- **Minified frames.** On the app events opened on 2026-12-08 Sentry reported no matching source map
+  for frames in bundled chunks: the app builds uploaded none (§5). A frame in
+  `_next/static/chunks/...` from an app build made before the secret existed stays unreadable.
 - **The iOS version may be wrong.** The investigation of COMPASS-8C found a public report pairing
   "iOS 18.7" with Safari 26, and concluded that recent iOS versions freeze the version in the user
   agent. Not verified further; do not rely on the iOS version tag alone.
@@ -216,22 +247,32 @@ after each burst. There is nothing to fix on our side, so it is a Drop.
 
 As of 2026-12-08, in the order I would do them:
 
-1. After the next web deploy, check in Sentry that fetch failures arrive as one issue per host and that
-   the dropped messages stop arriving from the website, then archive the per-host issues until they
-   escalate.
-2. Archive the old, split fetch-failure and websocket issues until they escalate. Installed app builds
-   keep feeding them until members update, since the filters only exist in builds made after them.
+1. Confirm the grouping on the next real failure: a failed fetch from another page or browser should
+   add to COMPASS-8J (the API) or COMPASS-8K (Supabase), the two issues the deployed build opened on
+   2026-12-08, and not open a new one. An event's "Event Grouping Information" in Sentry shows the
+   fingerprint.
+2. Nothing to archive for now: on 2026-12-08 the 43 unresolved issues for fetch failures, the
+   websocket messages, `auth/network-request-failed` and `EmptyRanges` were archived until they
+   escalate, COMPASS-8J and COMPASS-8K included. An old app build can still open a new split issue;
+   archive it the same way.
 3. Decide whether the website gets its uptime monitor back, which needs a second seat (§5).
-4. Catch the websocket rejections where they are awaited (`common/src/api/websocket-client.ts` rejects
-   pending transactions when the socket closes or a message times out), so they stop being unhandled
-   errors at all. Taking the transaction id out of the message would also stop the splitting.
+4. Done on 2026-12-08, kept here for the mechanism: the subscription hook
+   (`web/hooks/use-api-subscription.ts`) used `.catch(opts.onError)` with no caller passing
+   `onError`, so a socket closing under a pending subscribe was an unhandled error. It now drops a
+   `WebsocketUnavailableError` (closed, or no answer in time) and lets anything else surface. The
+   timeout message no longer carries the transaction id. The two entries in the drop list stay as a
+   net, and old app builds still send the old messages.
 5. Investigate COMPASS-15: which page sends enough requests for 3 members to hit the rate limit 30
    times.
 6. Handle an expired Firebase token on the client by refreshing it and retrying the call.
-7. Find out why source maps are not applied to frames in bundled chunks.
+7. Create the `SENTRY_AUTH_TOKEN` GitHub secret (a Sentry organization auth token) so the app builds
+   upload their source maps, then check after the first build that no `.map` file is in the AAB.
 8. Decide whether the fetch failures move to Drop, now that an uptime monitor watches the API.
 9. Check the project's Inbound Filters in the Sentry settings (browser extensions, crawlers, legacy
    browsers). They cut noise without a deploy; their current state was not visible through the MCP
    tools.
-10. Decide whether to call `Sentry.setUser` with the member's id after sign-in, so that "users" means
-    members. This sends an identifier to Sentry, so it is Martin's call.
+10. After the API deploy, look at what the API sends. Failed request validation is reported every
+    time and its volume is unknown; if it floods the project, drop that capture. Then decide whether
+    to turn on API traces (`tracesSampleRate` in `serve.ts`), which uses span quota.
+11. Check whether the App Store privacy details and the Play data safety form need updating, now that
+    error reports carry the member's id and username.

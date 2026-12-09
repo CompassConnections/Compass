@@ -4,9 +4,10 @@
 -- creates the account. A member with none of the four (a typed address) has no row.
 --
 -- One row per member, so the member is the key. It says how someone found Compass, which is about them,
--- so it goes with the account (`on delete cascade`) and is read only by admins, in SQL. The browser's
--- Supabase client is anon-only, so anything anon can read is public: enable RLS with no policy, and drop
--- the default table grants too, because TRUNCATE ignores RLS (as for `place_suggestions`).
+-- so it goes with the account (`on delete cascade`) and is read only by admins: in SQL, and through the
+-- API for one member ("Private info" on their profile). The browser's Supabase client is anon-only, so
+-- anything anon can read is public: enable RLS with no policy, and drop the default table grants too,
+-- because TRUNCATE ignores RLS (as for `place_suggestions`).
 
 create table if not exists signup_sources (
   user_id text primary key references users (id) on delete cascade,

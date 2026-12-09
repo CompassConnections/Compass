@@ -1,10 +1,11 @@
 import {EllipsisHorizontalIcon} from '@heroicons/react/24/outline'
 import {type Profile} from 'common/profiles/profile'
+import {type MemberSignupOrigin} from 'common/signup-source'
 import {PrivateUser, User} from 'common/user'
 import {buildArray} from 'common/util/array'
 import Link from 'next/link'
 import Router from 'next/router'
-import {useState} from 'react'
+import {type ReactNode, useState} from 'react'
 import {toast} from 'react-hot-toast'
 import {Button, buttonClass} from 'web/components/buttons/button'
 import {SimpleCopyTextButton} from 'web/components/buttons/copy-link-button'
@@ -43,7 +44,9 @@ export function MoreOptionsUserButton(props: {
   const isModalOpen = controlled ? !!props.open : ownModalOpen
   const setIsModalOpen = (open: boolean) =>
     controlled ? props.setOpen?.(open) : setOwnModalOpen(open)
-  const [privateInfo, setPrivateInfo] = useState<PrivateUser | null | undefined>(undefined)
+  const [privateInfo, setPrivateInfo] = useState<
+    {privateUser: PrivateUser | null; signupOrigin: MemberSignupOrigin | null} | undefined
+  >(undefined)
   const isAdmin = useAdmin()
   const isTrusted = useTrusted()
   const t = useT()
@@ -57,8 +60,7 @@ export function MoreOptionsUserButton(props: {
   }
 
   const loadPrivateInfo = async () => {
-    const {privateUser} = await api('get-private-user-admin', {userId})
-    setPrivateInfo(privateUser)
+    setPrivateInfo(await api('get-private-user-admin', {userId}))
   }
 
   if (!currentPrivateUser) return <div />
@@ -182,7 +184,7 @@ export function MoreOptionsUserButton(props: {
                     </Link>
                   )}
                 </Row>
-                {isAdmin && privateInfo !== undefined && <PrivateInfo privateUser={privateInfo} />}
+                {isAdmin && privateInfo !== undefined && <PrivateInfo {...privateInfo} />}
               </Col>
             </>
           )}
@@ -192,25 +194,81 @@ export function MoreOptionsUserButton(props: {
   )
 }
 
-function PrivateInfo(props: {privateUser: PrivateUser | null}) {
-  const {privateUser} = props
-  if (!privateUser) return <span className="text-small text-fg-subtle">No private user found</span>
-  const rows: [string, string | number | undefined][] = [
-    ['ip', privateUser.initialIpAddress],
-    ['email', privateUser.email],
-    ['device', privateUser.initialDeviceToken],
-    ['locale', privateUser.locale],
-    ['blocked', privateUser.blockedUserIds?.length],
-    ['blocked by', privateUser.blockedByUserIds?.length],
-  ]
+type InfoRow = [label: string, value: ReactNode]
+
+function PrivateInfo(props: {
+  privateUser: PrivateUser | null
+  signupOrigin: MemberSignupOrigin | null
+}) {
+  const {privateUser, signupOrigin} = props
+  if (!privateUser && !signupOrigin)
+    return <span className="text-small text-fg-subtle">No private user found</span>
+  const rows: InfoRow[] = privateUser
+    ? [
+        ['ip', privateUser.initialIpAddress],
+        ['email', privateUser.email],
+        ['device', privateUser.initialDeviceToken],
+        ['locale', privateUser.locale],
+        ['blocked', privateUser.blockedUserIds?.length],
+        ['blocked by', privateUser.blockedByUserIds?.length],
+      ]
+    : []
+  // How they arrived (common/src/signup-source.ts), from most to least telling: who invited them,
+  // what they said themselves, then what the link carried.
+  const originRows: InfoRow[] = signupOrigin
+    ? [
+        ['referred by', <ReferredBy key="referrer" origin={signupOrigin} />],
+        ['heard about', signupOrigin.heardAbout],
+        ['referring host', signupOrigin.referringHost],
+        ['utm source', signupOrigin.utmSource],
+        ['utm medium', signupOrigin.utmMedium],
+        ['utm campaign', signupOrigin.utmCampaign],
+      ]
+    : []
   return (
-    <Col className="gap-1 rounded-field bg-page p-3 font-mono text-caption">
-      {rows.map(([label, value]) => (
+    <Col className="gap-3 rounded-field bg-page p-3 font-mono text-caption">
+      {rows.length > 0 && <InfoRows rows={rows} />}
+      {originRows.length > 0 && (
+        <Col className="gap-1">
+          <span className="font-sans font-medium uppercase tracking-wide text-fg-subtle">
+            Sign-up source
+          </span>
+          <InfoRows rows={originRows} />
+        </Col>
+      )}
+    </Col>
+  )
+}
+
+function InfoRows(props: {rows: InfoRow[]}) {
+  return (
+    <Col className="gap-1">
+      {props.rows.map(([label, value]) => (
         <Row key={label} className="gap-2">
-          <span className="w-20 shrink-0 text-fg-subtle">{label}:</span>
+          {/* Wide enough for "referring host:", the longest label. */}
+          <span className="w-28 shrink-0 text-fg-subtle">{label}:</span>
           <span className="select-all break-all">{value ?? '—'}</span>
         </Row>
       ))}
     </Col>
   )
+}
+
+/**
+ * Who invited them: the member the `?referrer=` name was resolved to at sign-up, linked under the
+ * username they have today, or the bare name from the link when it matched no member.
+ */
+function ReferredBy(props: {origin: MemberSignupOrigin}) {
+  const {referrer, referredByUsername} = props.origin
+  if (referrer)
+    return (
+      <Link
+        href={`/${referrer.username}`}
+        className="text-accent-fg underline decoration-accent/35 underline-offset-2 hover:decoration-accent"
+      >
+        @{referrer.username}
+      </Link>
+    )
+  if (referredByUsername) return <>{referredByUsername} (no such member)</>
+  return <>—</>
 }

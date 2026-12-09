@@ -707,8 +707,9 @@ CREATE TABLE signup_sources (
 
 Values are lowercase and at most 100 characters (checked by the API). The row goes with the account
 (`ON DELETE CASCADE`) and is in the member's own data export. RLS is on with no policy and
-`anon`/`authenticated` have no grants, like `place_suggestions`: only the API writes it, and it is read in
-SQL ([`user-acquisition.md`](user-acquisition.md) §4.9).
+`anon`/`authenticated` have no grants, like `place_suggestions`: only the API writes it. It is read in SQL,
+and for one member by admins under "Private info" on the profile (`get-private-user-admin`;
+[`user-acquisition.md`](user-acquisition.md) §4.9).
 
 ## Moderation Tables
 

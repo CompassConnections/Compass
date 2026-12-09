@@ -9,8 +9,9 @@
  *   Discord.
  *
  * What members write is free text and often personal ("my friend Anna told me"), so it never reaches
- * the browser's Supabase client: the table has row level security and no grant, and the only read is
- * the admin endpoint `get-place-suggestions`.
+ * the browser's Supabase client: the table has row level security and no grant, and the only reads
+ * are two admin endpoints: `get-place-suggestions`, and `get-private-user-admin` for one member's
+ * sign-up answer ("Private info" on their profile).
  */
 
 export const PLACE_SUGGESTION_SOURCES = ['signup', 'referrals'] as const

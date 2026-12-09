@@ -112,7 +112,7 @@ import {
 } from 'common/reports'
 import {REVIEW_MOMENTS, ReviewTrigger} from 'common/reviews/prompt'
 import {SHARE_MOMENTS, SHARE_PLATFORMS, ShareTrigger} from 'common/share/prompt'
-import {MAX_SIGNUP_SOURCE_LENGTH} from 'common/signup-source'
+import {MAX_SIGNUP_SOURCE_LENGTH, type MemberSignupOrigin} from 'common/signup-source'
 import {MAX_VERIFICATION_FILES, type SpaceVerificationRequestAdmin} from 'common/space-verification'
 import {
   IMPACT_PATHS,
@@ -495,8 +495,12 @@ export const API = (_apiTypeCheck = {
     props: z.object({userId: z.string()}).strict(),
     // Email, signup IP and device token — for checking a suspicious account against others. Admins
     // only, not mods: none of it is needed to take content down.
-    returns: {} as {privateUser: PrivateUser | null},
-    summary: "Get a user's private info (email, signup IP, device). Admin only.",
+    // `signupOrigin` is how they arrived (common/src/signup-source.ts): the tags and site of the
+    // link, who invited them and where they said they heard of Compass. Null only when there is no
+    // such member.
+    returns: {} as {privateUser: PrivateUser | null; signupOrigin: MemberSignupOrigin | null},
+    summary:
+      "Get a user's private info (email, signup IP, device, where they signed up from). Admin only.",
     tag: 'Admin',
   },
   'create-user-and-profile': {

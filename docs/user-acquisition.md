@@ -148,8 +148,10 @@ visitor signs up. The apps from the stores give no referring site.
 the place (`eaforum`, `lesswrong`, `reddit-vegan`); `utm_campaign` only to tell two posts in the same place
 apart. Members' referral links stay as they are: the link says who, and the sign-up question asks where.
 
-**Reading it.** There is no page for it yet; it is read in SQL. Members by source, with those who went on
-to write the 500 characters needed to message anyone:
+**Reading it.** For one member, an admin opens "…" on their profile and clicks **Private info**: under
+"Sign-up source" are who referred them, what they answered, the referring host and the three tags
+(`get-private-user-admin`). Across members there is no page yet; it is read in SQL. Members by source, with
+those who went on to write the 500 characters needed to message anyone:
 
 ```sql
 select
@@ -196,7 +198,7 @@ A rate above one is not the bar: at 0.3, every member from a post or the press b
 (1 / (1 − 0.3)). It undercounts, since someone told by a friend who types the address has no referrer.
 
 **Not measured yet:** the sources next to "had a first conversation" and "got a reply", and a page that
-shows any of this without SQL.
+shows the totals without SQL.
 
 ## 5. What Compass can offer in return
 

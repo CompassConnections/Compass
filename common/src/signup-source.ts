@@ -11,7 +11,8 @@ import {isEmpty, pickBy} from 'lodash'
  *   known on a later visit. The first source seen is the one kept.
  * - **Sent** with `create-user-and-profile` and written to `signup_sources` in the transaction that
  *   creates the account, only when there is something to write.
- * - **Read back** by admins only, in SQL. It is never on the profile, which other members read.
+ * - **Read back** by admins only: in SQL, and one member at a time under "Private info" on their
+ *   profile (`MemberSignupOrigin` below). It is never on the profile, which other members read.
  *
  * `?referrer=<username>` is a different thing: who invited them, credited to that member
  * (`profiles.referred_by_user_id`). A link can carry both.
@@ -25,6 +26,27 @@ export type SignupSource = {
   utmCampaign?: string
   /** Host of the page the visitor came from, without `www.` (`forum.effectivealtruism.org`). */
   referringHost?: string
+}
+
+/**
+ * Everything known about how one member arrived, as "Private info" on their profile shows it to an
+ * admin (`get-private-user-admin`): the source above, who invited them and what they answered to
+ * "Where did you hear about Compass?". Null where nothing was recorded.
+ */
+export type MemberSignupOrigin = {
+  utmSource: string | null
+  utmMedium: string | null
+  utmCampaign: string | null
+  referringHost: string | null
+  /** The name on `?referrer=`, as it was typed on the link (`profiles.referred_by_username`). */
+  referredByUsername: string | null
+  /**
+   * The member that name was resolved to at sign-up (`profiles.referred_by_user_id`), under the
+   * username they have today. Null when the name matched no member, or that member has left.
+   */
+  referrer: {username: string; name: string} | null
+  /** Their answer on the name step of /signup (`place_suggestions`, source `signup`). */
+  heardAbout: string | null
 }
 
 /** Longest value kept. A tag is a word or two; a host is 253 characters at most and rarely past 40. */

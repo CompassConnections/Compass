@@ -1,5 +1,5 @@
 import {flip, FloatingPortal, offset, Placement, shift, useFloating} from '@floating-ui/react'
-import {useEffect} from 'react'
+import {useEffect, useRef} from 'react'
 import {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {overlay} from 'web/components/widgets/surface'
 import {cn} from 'web/lib/util/cn'
@@ -51,6 +51,15 @@ export function PressMenu(props: {
     })
   }, [open, point.x, point.y, refs])
 
+  // Set by a press that starts on the backdrop: only the click of such a press closes the menu. The
+  // hold that opened it ends with the finger over the backdrop, which was not there when it went
+  // down, and where the browser sends a click for that release (Chrome does when the hold raised no
+  // context menu) it lands on the backdrop and would close the menu the moment the finger lifts.
+  const pressedOutsideRef = useRef(false)
+  useEffect(() => {
+    if (open) pressedOutsideRef.current = false
+  }, [open])
+
   if (!open || items.length === 0) return null
 
   return (
@@ -65,12 +74,17 @@ export function PressMenu(props: {
         aria-hidden
         className="fixed inset-0 z-50"
         data-testid={testId ? `${testId}-backdrop` : undefined}
-        onPointerDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => {
+          e.stopPropagation()
+          pressedOutsideRef.current = true
+        }}
         onPointerCancel={onClose}
         onContextMenu={(e) => e.preventDefault()}
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()
+          // The click of the hold's own release: swallowed like any other, and the menu stays.
+          if (!pressedOutsideRef.current) return
           onClose()
         }}
       />

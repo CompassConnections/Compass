@@ -452,28 +452,27 @@ export function SpaceFaces(props: {members: PublicSpotlight[]; className?: strin
 }
 
 /**
- * Block 6. A member's own words beside the second and last sign-up button. Without a member to quote
- * the line and the button stand alone: the placement is left out, never filled.
+ * Block 6. A member's own words beside the second and last sign-up button. Without a testimonial to
+ * quote the line and the button stand alone: the placement is left out, never filled.
  *
- * Two kinds of words can stand there. A testimonial, where a moderator has cut one for the home page
- * (`testimonial`): by this block the page has shown members' own profiles three times, and what it
- * has not shown is a member saying how Compass compares. Otherwise a passage of a member's profile
- * (`member`).
+ * The words are always a testimonial, one a moderator has cut for the home page (`testimonial`): by
+ * this block the page has shown members' own profiles three times, and what it has not shown is a
+ * member saying how Compass compares. It was a passage of a member's profile where no testimonial
+ * had been cut, until 2026-12-09: that showed a profile once more, and on a page with few members
+ * the same face again.
  *
- * On a space's page the person quoted has to be one of the space. A member is (`get-spotlights`,
- * `space`); a testimonial is when a moderator has set it to that space (`homeSpace`), and the page
- * is given no other (`homeTestimonialsProps`). Nothing here can check it, so a caller must not pass
- * a space's page a testimonial of the main one.
+ * On a space's page the testimonial is one a moderator has set to that space (`homeSpace`) where
+ * there is one, and the highest ranked of all otherwise (`homeTestimonialsProps`,
+ * `pickHomeTestimonial`). So the person quoted there is not always a member of the space; the line
+ * under the words says "a member", which is true of both.
  */
 export function LastCall(props: {
   content: HomeContent['lastCall']
-  member: PublicSpotlight | null
   testimonial?: PublicTestimonial | null
   space?: SpaceSlug
 }) {
-  const {content, member, space} = props
+  const {content, space} = props
   const testimonial = props.testimonial?.homeExcerpt ? props.testimonial : null
-  const location = member ? formatSpotlightLocation({city: member.city, country: null}) : null
   return (
     <HomeBlock id="join" className="pb-24">
       {/* The button's column only as wide as its line, the quote taking the rest: with fixed shares */}
@@ -481,24 +480,7 @@ export function LastCall(props: {
       {/* The quote stops at 42rem, under 80 characters a line; from 1600px the line takes the width */}
       {/* beyond that on one line, rather than leaving it to the gap. */}
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-16">
-        {testimonial ? (
-          <TestimonialExcerpt testimonial={testimonial} />
-        ) : member ? (
-          <QuoteFigure
-            quote={member.quote}
-            photo={
-              <MemberPhoto
-                member={member}
-                sizes="96px"
-                className="size-12 shrink-0 rounded-full sm:size-24"
-              />
-            }
-          >
-            {[firstName(member.name), location].filter(Boolean).join(', ')}
-          </QuoteFigure>
-        ) : (
-          <div />
-        )}
+        {testimonial ? <TestimonialExcerpt testimonial={testimonial} /> : <div />}
         <div className="flex flex-col items-start gap-5 lg:items-end lg:text-right">
           <p className={cn(screenTitle, 'text-balance lg:max-w-xs min-[1600px]:max-w-none')}>
             {content.line}
@@ -518,8 +500,8 @@ export function LastCall(props: {
  * and the wall says its testimonials are published unedited: the reader has to be one click from
  * the whole text, reservations included, for the cut not to be a way of hiding them.
  *
- * Laid out as the profile passage it replaces (same type, the photo in the same place), so the block
- * is the same shape whichever of the two it holds: both are a `QuoteFigure`.
+ * Laid out as the profile passage it replaced (same type, the photo in the same place): a
+ * `QuoteFigure`.
  *
  * In the reader's language where the passage has a translation (`localizeTestimonial`). The line
  * under it then says "translated": these are no longer the member's own words, and the link leads
@@ -563,7 +545,7 @@ function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
 }
 
 /**
- * The quote of the last block, a testimonial or a passage of a profile: the words in the heading
+ * The quote of the last block, a testimonial: the words in the heading
  * face, the member's photo, and under the words the line that says whose they are.
  *
  * On a phone the words take the whole width, and the photo, small, sits under them on the row of

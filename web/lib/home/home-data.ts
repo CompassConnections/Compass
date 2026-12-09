@@ -2,6 +2,7 @@ import {type PublicSpotlight} from 'common/profiles/spotlights'
 import {SPACE_SLUGS, type SpaceSlug} from 'common/spaces'
 import {type Stats} from 'common/stats'
 import {type PublicTestimonial} from 'common/testimonials/testimonials'
+import {createRNG, shuffle} from 'common/util/random'
 import {DAY_MS} from 'common/util/time'
 import {compact, sortBy} from 'lodash'
 import {api} from 'web/lib/api'
@@ -18,22 +19,27 @@ import {isNativeMobile} from 'web/lib/util/webview'
  * longer in it (`useLiveMembers`), so the wait is a minute in practice.
  */
 export type HomeData = {
-  /** The profile in the hero: one member per day, the same for every visitor. Null: no placement. */
+  /**
+   * The profile in the hero: one member drawn at random each day, the same for every visitor.
+   * Null: no placement.
+   */
   hero: PublicSpotlight | null
-  /** The row beside the numbers of "Who's here". Empty when too few members consent to fill it. */
+  /**
+   * The row beside the numbers of "Who's here": other members than the hero's, where enough
+   * consent. Empty when too few do to fill it.
+   */
   row: PublicSpotlight[]
-  /** The member whose words sit beside the last sign-up button. */
-  quote: PublicSpotlight | null
   /**
    * A few faces under each space of block 5, on the main page only. A space with too few consenting
    * members has an empty list, and its card shows the count alone.
    */
   spaceFaces: Record<SpaceSlug, PublicSpotlight[]>
   /**
-   * What a member wrote about Compass, cut for the home page by a moderator (its `homeExcerpt`).
-   * Where there is one it takes the place of `quote` beside the last sign-up button. On a space's
-   * page it is one a moderator has set to that space (`homeSpace`), so that the person quoted
-   * there is a member of the space. Null: none has been cut, or none for this space.
+   * What a member wrote about Compass, cut for the home page by a moderator (its `homeExcerpt`):
+   * the words beside the last sign-up button. Always a testimonial, never a passage of a profile
+   * (Martin, 2026-12-09): by then the page has shown profiles twice already. On a space's page it
+   * is the highest ranked of those a moderator has set to that space (`homeSpace`), and the highest
+   * ranked of all when none is. Null: none has been cut, and the button stands alone.
    */
   testimonial: PublicTestimonial | null
   stats: Stats | null
@@ -64,7 +70,6 @@ const noSpaceFaces = (): Record<SpaceSlug, PublicSpotlight[]> =>
 export const EMPTY_HOME: HomeData = {
   hero: null,
   row: [],
-  quote: null,
   spaceFaces: noSpaceFaces(),
   testimonial: null,
   stats: null,
@@ -74,42 +79,50 @@ export const EMPTY_HOME: HomeData = {
 const MAX_HOME_APPEARANCES = 3
 
 /**
- * Who goes where today. Each day takes the next member in turn for the hero, so no single person
- * becomes the face of Compass and nothing rotates in front of the reader. The quote follows on from
- * the hero.
+ * Who goes where today. The hero is drawn at random among the members, and the other placements
+ * from the rest in a random order (Martin, 2026-12-09; before, each day took the next member in
+ * turn, and the row was always the hero's neighbours in the list). The draw is seeded with the day:
+ * it is the same for every visitor and at every rebuild of that day, so nothing changes in front of
+ * the reader, and the about page can tell who the home page shows (`pickAboutRow`).
  *
- * The other placements are filled so that the page shows as many different people as it can
+ * The row of "Who's here" never holds the hero while at least `MIN_MEMBER_ROW` other members
+ * consent: the same face twice on one page says that these few are all there is. With fewer others
+ * than that, the row is drawn among everyone, the hero included, rather than left out.
+ *
+ * The placements are filled so that the page shows as many different people as it can
  * (Martin, 2026-11-30). First every member appears once: those in no space fill the row of "Who
  * you'd be joining", those in one space stand under that space, those in several fill what their
  * spaces still lack, and anyone left over fills the row. Only then do the places still empty take
  * a member a second time, and only after that a third. Nobody appears twice in one placement.
  *
  * `shown` says which placements the page draws, so that one it does not draw uses up nobody: the
- * faces under the spaces are on the main page only, and the quote gives way to a testimonial where
- * the page has one.
+ * faces under the spaces are on the main page only.
  */
 export const pickHomeMembers = (
   spotlights: PublicSpotlight[],
   now = Date.now(),
-  shown: {spaceFaces?: boolean; quote?: boolean} = {},
-): Pick<HomeData, 'hero' | 'row' | 'quote' | 'spaceFaces'> => {
+  shown: {spaceFaces?: boolean} = {},
+): Pick<HomeData, 'hero' | 'row' | 'spaceFaces'> => {
   // A face is the point of every placement: a spotlight without a photo is not shown here.
   const members = spotlights.filter((s) => !!s.photoUrl)
-  if (!members.length) return {hero: null, row: [], quote: null, spaceFaces: noSpaceFaces()}
+  if (!members.length) return {hero: null, row: [], spaceFaces: noSpaceFaces()}
   const day = Math.floor(now / DAY_MS)
-  // The day's order: every pass below goes through members in it, so who comes first turns daily.
-  const start = day % members.length
-  const ordered = [...members.slice(start), ...members.slice(0, start)]
+  // The day's order: every pass below goes through members in it, so who comes first is drawn daily.
+  // Seeded with who the members are as well as with the day: with the day alone, lists in the same
+  // order draw the same position, and the main page and each space's page had the same hero.
+  const ordered = [...members]
+  shuffle(ordered, createRNG(`home-members-${day}-${members.map((s) => s.id).join()}`))
   const hero = ordered[0]
-  const quote = ordered[1 % ordered.length]
+  // Who may stand in the row: everyone but the hero, as long as that leaves enough to make a row.
+  const others = ordered.slice(1)
+  const forRow = others.length >= MIN_MEMBER_ROW ? others : ordered
 
   const appearances = new Map<number, number>()
   const appear = (s: PublicSpotlight) => appearances.set(s.id, (appearances.get(s.id) ?? 0) + 1)
   appear(hero)
-  if (shown.quote ?? true) appear(quote)
 
   type Placement = {members: PublicSpotlight[]; size: number}
-  const rowSize = Math.min(MAX_MEMBER_ROW, members.length)
+  const rowSize = Math.min(MAX_MEMBER_ROW, forRow.length)
   const row: Placement = {members: [], size: rowSize >= MIN_MEMBER_ROW ? rowSize : 0}
   const spaces = Object.fromEntries(
     SPACE_SLUGS.map((slug) => {
@@ -142,7 +155,7 @@ export const pickHomeMembers = (
     return put
   }
   const spacesOf = (s: PublicSpotlight) => s.spaces?.length ?? 0
-  const inNoSpace = ordered.filter((s) => spacesOf(s) === 0)
+  const inNoSpace = forRow.filter((s) => spacesOf(s) === 0)
   const onlyIn = (slug: SpaceSlug) =>
     ordered.filter((s) => spacesOf(s) === 1 && s.spaces?.includes(slug))
   const inSeveral = (slug: SpaceSlug) =>
@@ -157,7 +170,7 @@ export const pickHomeMembers = (
       put = 0
       for (const slug of SPACE_SLUGS) put += fill(spaces[slug], inSeveral(slug), limit, 1)
     }
-    fill(row, ordered, limit)
+    fill(row, forRow, limit)
   }
 
   const spaceFaces = noSpaceFaces()
@@ -168,7 +181,6 @@ export const pickHomeMembers = (
   return {
     hero,
     row: row.members.length >= MIN_MEMBER_ROW ? row.members : [],
-    quote,
     spaceFaces,
   }
 }
@@ -204,8 +216,8 @@ export const keepLiveRow = (
  * A visitor who comes from home has just met its members, and the same five again would say that
  * five is all there is.
  *
- * Members the home page does not show today come first, then its hero and the member it quotes,
- * and the members of its own row only when nobody else is left to fill a place. So with enough
+ * Members the home page does not show today come first, then its hero, and the members of its
+ * own row only when nobody else is left to fill a place. So with enough
  * consenting members the two pages share nobody, and with few the row is still full. The size and
  * the floor are the home row's, and the order turns by day like every other placement.
  */
@@ -218,10 +230,10 @@ export const pickAboutRow = (
   if (rowSize < MIN_MEMBER_ROW) return []
   const home = pickHomeMembers(spotlights, now)
   const inHomeRow = new Set(home.row.map((s) => s.id))
-  const elsewhereOnHome = new Set(compact([home.hero, home.quote]).map((s) => s.id))
+  const elsewhereOnHome = new Set(compact([home.hero]).map((s) => s.id))
   const start = Math.floor(now / DAY_MS) % members.length
   const rotated = [...members.slice(start), ...members.slice(0, start)]
-  // 0: not on the home page, 1: its hero or the member it quotes, 2: in its row. `sortBy` is stable,
+  // 0: not on the home page, 1: its hero, 2: in its row. `sortBy` is stable,
   // so each group keeps the day's order.
   const rank = (s: PublicSpotlight) => (inHomeRow.has(s.id) ? 2 : elsewhereOnHome.has(s.id) ? 1 : 0)
   return sortBy(rotated, rank).slice(0, rowSize)
@@ -276,15 +288,19 @@ export const keepLiveSpaceFaces = (
 
 /**
  * What a page asks `get-testimonials` for its last block: the ones with an excerpt, and on a space's
- * page only those a moderator has set to that space. One function for the build and the browser,
- * so that both ask the same question (and share one cached answer).
+ * page those a moderator has set to that space first (the API orders them so, `space`). One
+ * function for the build and the browser, so that both ask the same question (and share one cached
+ * answer).
  */
 export const homeTestimonialsProps = (space?: SpaceSlug) =>
   space ? {placement: 'home' as const, space} : {placement: 'home' as const}
 
 /**
- * The testimonial for the last block: the first that has an excerpt, in the wall's order (featured
- * first, then newest), so featuring one on the wall is also how a moderator picks it for here.
+ * The testimonial for the last block: the first that has an excerpt, in the order the API gives.
+ * That is the wall's order (featured first, then newest), so featuring one on the wall is also how
+ * a moderator picks it for here. For a space's page the ones set to that space come before every
+ * other, so the page takes the highest ranked of its own, and the highest ranked of all when it has
+ * none.
  */
 export const pickHomeTestimonial = (testimonials: PublicTestimonial[]): PublicTestimonial | null =>
   testimonials.find((t) => !!t.homeExcerpt?.trim()) ?? null
@@ -299,16 +315,15 @@ export const getHomeData = async (space?: SpaceSlug): Promise<HomeData> => {
       .then((r) => r.spotlights)
       .catch(() => [] as PublicSpotlight[]),
     api('stats', {}).catch(() => null),
-    // A space's page asks for its own: the ones set to it (`homeSpace`).
+    // A space's page asks for its own first: the ones set to it (`homeSpace`), then the others.
     api('get-testimonials', homeTestimonialsProps(space))
       .then((r) => r.testimonials)
       .catch(() => [] as PublicTestimonial[]),
   ])
   const testimonial = pickHomeTestimonial(testimonials)
   return {
-    // A space's page draws no faces under the spaces, and a page quotes no member when it has a
-    // testimonial (`LastCall`): neither may use up a member.
-    ...pickHomeMembers(spotlights, Date.now(), {spaceFaces: !space, quote: !testimonial}),
+    // A space's page draws no faces under the spaces, which may then use up no member.
+    ...pickHomeMembers(spotlights, Date.now(), {spaceFaces: !space}),
     testimonial,
     stats,
   }

@@ -497,7 +497,7 @@ type ImpactMember = {
 /**
  * The personas whose profile plainly shows a path of docs/spaces.md §5.1, as Martin would add them
  * by hand, with the paths he would tick. Most are showcase personas, so the Impact page has portraits
- * for its hero, its row and its closing quote.
+ * for its hero and its row.
  */
 export const IMPACT_MEMBERS: Record<string, ImpactMember> = {
   aminahaddad: {

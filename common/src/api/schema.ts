@@ -2815,7 +2815,8 @@ export const API = (_apiTypeCheck = {
       .object({
         // Only the ones with an excerpt cut for the home page, for its last block.
         placement: z.enum(['home']).optional(),
-        // Only the ones a moderator has set to this space, for the last block of its home page.
+        // The ones a moderator has set to this space first, then the others, for the last block of
+        // its home page: it quotes the first.
         space: z.enum(SPACE_SLUGS).optional(),
       })
       .strict(),

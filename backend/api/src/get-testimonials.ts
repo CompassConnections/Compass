@@ -15,8 +15,11 @@ import {createSupabaseDirectClient} from 'shared/supabase/init'
  *
  * `placement: 'home'` narrows it to the ones a moderator has cut an excerpt from for the home page,
  * in the same order, so the home page asks for the few it can use and not for the whole wall.
- * `space` narrows it to the ones a moderator has set to that space (`home_space`), which is what a
- * space's home page asks for: the person it quotes has to be one of the space.
+ * `space` puts first the ones a moderator has set to that space (`home_space`), each group in the
+ * order above. It is what a space's home page asks for: it quotes the first, so the highest ranked
+ * of its own, and the highest ranked of all when none is set to it. It narrowed the list to the
+ * space's own until 2026-12-09, and a page with none then quoted a profile; an app built before that
+ * takes the first of what it is given too, so it follows without an update.
  *
  * Each comes with its translations in every language (`testimonial_translations`), not the
  * reader's alone: the answer is cached under one key and built into pages served to all of them.
@@ -29,8 +32,8 @@ export const getTestimonials: APIHandler<'get-testimonials'> = async (props) => 
      from testimonials
      where status = 'approved'
        and (not $(home) or home_excerpt is not null)
-       and ($(space) is null or home_space = $(space))
-     order by featured_rank desc nulls last, created_time desc`,
+     order by coalesce(home_space = $(space), false) desc,
+              featured_rank desc nulls last, created_time desc`,
     {home: props.placement === 'home', space: props.space ?? null},
   )
 

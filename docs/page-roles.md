@@ -33,7 +33,7 @@ the one before it at the same depth.
 - **It holds:** the one-sentence pitch; a real member's profile; the four-step story (search, read, write, get
   a reply) with made-up people; a few numbers and a row of real members; one fact against each of the three
   fears (it will vanish, it is empty, nobody answers for it); the spaces; a member's own words beside the last
-  button.
+  button, always a testimonial.
 - **It shows, it does not explain.** A rule appears as the thing itself (the counter passing 200 in the
   composer), never as a paragraph about the rule.
 - **It does not hold:** the founder's story, the accounts, how decisions are made, the limits, how the score
@@ -41,8 +41,11 @@ the one before it at the same depth.
   here and its full answer on About.
 - **One button.** Sign-up, in the hero and at the end. About is linked as text ("How we do it" under the
   reliability facts), never as a second button.
-- **Real members only** in the hero, the member row and the closing quote, each with their consent
-  (`profile_spotlights`). The people in the story are made up, with generated portraits, and the page says so.
+- **Real members only** in the hero, the member row and the closing quote. The first two are profiles shown
+  with the member's consent (`profile_spotlights`), and the member in the hero is not shown again in the row
+  where enough others consent. The closing quote is a testimonial, never a profile again; on a space's page
+  one set to that space where there is one, and the highest ranked of all otherwise. The people in the story
+  are made up, with generated portraits, and the page says so.
 
 ### About (`/about`)
 
@@ -59,7 +62,7 @@ the one before it at the same depth.
   until 2026-11-28; "Who decides" now links to the proposals instead. Prose, no card grids, no icon per heading.
 - **It does not hold:** how the product works. That is `/how-it-works`, and About gives it one sentence and a
   link. It does not re-pitch what home already showed: the opening is short on purpose. No feature list, no
-  testimonials (home has the member quote), no mission and vision blocks.
+  testimonials (home has one beside its last button), no mission and vision blocks.
 - **Its members are not home's.** The row takes members the home page does not show that day first
   (`pickAboutRow` in `web/lib/home/home-data.ts`).
 - **Short stays short.** If a part grows past what a sceptic needs to decide, the detail moves to the page

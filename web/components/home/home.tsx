@@ -63,12 +63,7 @@ export function HomePage(props: {
         // </HomeBlock>
         <SpacesBlock stats={home.stats} faces={home.spaceFaces} />
       )}
-      <LastCall
-        content={content.lastCall}
-        member={home.quote}
-        testimonial={home.testimonial}
-        space={space}
-      />
+      <LastCall content={content.lastCall} testimonial={home.testimonial} space={space} />
     </div>
   )
 }
@@ -84,15 +79,16 @@ export function HomePage(props: {
 function useLiveHome(built: HomeData, space: SpaceSlug | undefined): HomeData {
   const {data: live} = useAPIGetter('get-spotlights', space ? {space} : {})
   const {data: stats} = useAPIGetter('stats', {})
-  // The testimonial beside the last button; on a space's page, one set to that space. The same rule
-  // as for the faces: one that a moderator has since taken down, or taken off this page, goes
-  // within the minute, and none is put in after the page has rendered.
+  // The testimonial beside the last button; on a space's page, one set to that space where there
+  // is one. The same rule as for the faces: one that a moderator has since taken down, or whose
+  // excerpt was removed, goes within the minute, and none is put in after the page has rendered.
+  // (One taken off this space only stays until the next rebuild: it is still one the page may show.)
   const {data: liveTestimonials} = useAPIGetter('get-testimonials', homeTestimonialsProps(space))
 
   return useMemo(() => {
     // `built.testimonial` is absent, not null, in a page built before the field existed.
     const builtTestimonial = built.testimonial ?? null
-    const builtEmpty = !built.hero && !built.row.length && !built.quote && !builtTestimonial
+    const builtEmpty = !built.hero && !built.row.length && !builtTestimonial
     const testimonial = !liveTestimonials
       ? builtTestimonial
       : builtEmpty
@@ -103,7 +99,7 @@ function useLiveHome(built: HomeData, space: SpaceSlug | undefined): HomeData {
     if (!live) return {...built, testimonial, stats: built.stats ?? stats ?? null}
     if (builtEmpty)
       return {
-        ...pickHomeMembers(live.spotlights, Date.now(), {spaceFaces: !space, quote: !testimonial}),
+        ...pickHomeMembers(live.spotlights, Date.now(), {spaceFaces: !space}),
         testimonial,
         stats: stats ?? built.stats,
       }
@@ -112,7 +108,6 @@ function useLiveHome(built: HomeData, space: SpaceSlug | undefined): HomeData {
       hero: built.hero && stillThere(built.hero.id) ? built.hero : null,
       // A row that has lost a member may no longer be a row.
       row: keepLiveRow(built.row, stillThere),
-      quote: built.quote && stillThere(built.quote.id) ? built.quote : null,
       // A page built before this field existed has none; the next rebuild fills it.
       spaceFaces: keepLiveSpaceFaces(built.spaceFaces, stillThere),
       testimonial,

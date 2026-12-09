@@ -6,7 +6,7 @@ import {
 } from 'common/moderation/first-message'
 import {type SpaceSlug} from 'common/spaces'
 import {type PublicTestimonial} from 'common/testimonials/testimonials'
-import {countBy} from 'lodash'
+import {countBy, uniq} from 'lodash'
 import {
   NORA_PROFILE_TEXT_EN,
   NORA_PROFILE_TEXT_IMPACT_EN,
@@ -71,22 +71,59 @@ describe('who the home page shows', () => {
   })
   const DAY = 24 * 60 * 60 * 1000
 
-  it('takes the next member each day, the same for every visitor that day', () => {
-    const members = [1, 2, 3].map((id) => member(id))
+  // Enough days that every case of a draw comes up (who the hero is, and of which kind).
+  const DAYS = Array.from({length: 40}, (_, day) => day * DAY)
+
+  it('draws the members at random each day, the same for every visitor that day', () => {
+    const members = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => member(id))
     const monday = pickHomeMembers(members, 10 * DAY + 5)
-    expect(pickHomeMembers(members, 10 * DAY + DAY - 1).hero).toEqual(monday.hero)
-    expect(pickHomeMembers(members, 11 * DAY).hero).not.toEqual(monday.hero)
+    expect(pickHomeMembers(members, 10 * DAY + DAY - 1)).toEqual(monday)
+    // Over the days everyone is the hero at some point, and the row is not always the same five.
+    const picks = DAYS.map((now) => pickHomeMembers(members, now))
+    expect(uniq(picks.map((p) => p.hero?.id))).toHaveLength(members.length)
+    const rows = picks.map((p) =>
+      p.row
+        .map((s) => s.id)
+        .sort((x, y) => x - y)
+        .join(),
+    )
+    expect(uniq(rows).length).toBeGreaterThan(5)
+  })
+
+  it('never shows the hero again in the row while four other members consent', () => {
+    for (const count of [5, 6, 7, 12]) {
+      // On a space's page and on the main one.
+      for (const spaces of [[], ['impact']] as SpaceSlug[][]) {
+        const all = Array.from({length: count}, (_, i) => member(i + 1, undefined, spaces))
+        for (const now of DAYS) {
+          const picked = pickHomeMembers(all, now, {spaceFaces: !spaces.length})
+          const row = picked.row.map((s) => s.id)
+          expect(row).toHaveLength(Math.min(5, count - 1))
+          expect(uniq(row)).toHaveLength(row.length)
+          expect(row).not.toContain(picked.hero?.id)
+        }
+      }
+    }
+  })
+
+  it('draws the row among everyone, the hero included, when fewer than four others consent', () => {
+    const all = [1, 2, 3, 4].map((id) => member(id))
+    for (const now of DAYS) {
+      const picked = pickHomeMembers(all, now)
+      expect(picked.row.map((s) => s.id).sort((x, y) => x - y)).toEqual([1, 2, 3, 4])
+    }
   })
 
   it('leaves a placement out rather than fill it', () => {
     expect(pickHomeMembers([])).toEqual({
       hero: null,
       row: [],
-      quote: null,
       spaceFaces: {vegan: [], impact: []},
     })
-    // Three consenting members: a hero and a quote, and no row of three.
-    expect(pickHomeMembers([1, 2, 3].map((id) => member(id))).row).toEqual([])
+    // Three consenting members: a hero, and no row of three.
+    const three = pickHomeMembers([1, 2, 3].map((id) => member(id)))
+    expect(three.hero).not.toBeNull()
+    expect(three.row).toEqual([])
     expect(pickHomeMembers([1, 2, 3, 4].map((id) => member(id))).row).toHaveLength(4)
   })
 
@@ -105,14 +142,22 @@ describe('who the home page shows', () => {
   })
 
   it('puts members not already shown higher on the page first under a space', () => {
-    // Day 0: member 1 is the hero, 2 the quote, 3 to 7 the row; 8 to 11 appear nowhere else.
-    const shown = [1, 2, 3, 4, 5, 6, 7].map((id) =>
-      member(id, undefined, id === 1 ? ['vegan'] : []),
-    )
-    const unseen = [8, 9, 10, 11].map((id) => member(id, undefined, ['vegan']))
-    const picked = pickHomeMembers([...shown, ...unseen], 0)
-    expect(picked.hero?.id).toBe(1)
-    expect(picked.spaceFaces.vegan.map((s) => s.id).sort((x, y) => x - y)).toEqual([8, 9, 10, 11])
+    // Six members in no space, who fill the row, and five vegans for the four faces: on a day the
+    // hero is a vegan, the faces are the four others.
+    const all = [
+      ...[1, 2, 3, 4, 5, 6].map((id) => member(id)),
+      ...[7, 8, 9, 10, 11].map((id) => member(id, undefined, ['vegan'])),
+    ]
+    let veganHeroes = 0
+    for (const now of DAYS) {
+      const picked = pickHomeMembers(all, now)
+      const faces = picked.spaceFaces.vegan.map((s) => s.id)
+      expect(faces).toHaveLength(4)
+      expect(faces).not.toContain(picked.hero?.id)
+      expect(picked.row.every((s) => !faces.includes(s.id))).toBe(true)
+      if (picked.hero!.spaces.includes('vegan')) veganHeroes++
+    }
+    expect(veganHeroes).toBeGreaterThan(0)
   })
 
   it('shows everyone once before anyone twice, and nobody twice in one placement', () => {
@@ -129,12 +174,13 @@ describe('who the home page shows', () => {
       8: ['vegan', 'impact'],
     }
     const all = Object.entries(spacesOf).map(([id, spaces]) => member(+id, undefined, spaces))
-    for (let day = 0; day < all.length; day++) {
-      const picked = pickHomeMembers(all, day * DAY, {quote: false})
+    for (const now of DAYS) {
+      const picked = pickHomeMembers(all, now)
       const {vegan, impact} = picked.spaceFaces
       const placements = [[picked.hero!], picked.row, vegan, impact]
       for (const p of placements) expect(new Set(p.map((s) => s.id)).size).toBe(p.length)
       expect(picked.row).toHaveLength(5)
+      expect(picked.row.map((s) => s.id)).not.toContain(picked.hero?.id)
       expect(vegan).toHaveLength(4)
       expect(impact).toHaveLength(4)
       // Fourteen places for eight members: each of them appears, and none more than twice, but
@@ -167,14 +213,14 @@ describe('who the home page shows', () => {
     const picked = pickHomeMembers(all, 0)
     const shown = [
       picked.hero!,
-      picked.quote!,
       ...picked.row,
       ...picked.spaceFaces.vegan,
       ...picked.spaceFaces.impact,
     ]
-    // Fifteen places for five members: three times each, every place filled.
-    expect(shown).toHaveLength(15)
-    expect(Object.values(countBy(shown, (s) => s.id))).toEqual([3, 3, 3, 3, 3])
+    // Thirteen places for five members (the row is the four who are not the hero): every place
+    // filled, three of them three times and nobody once.
+    expect(shown).toHaveLength(13)
+    expect(Object.values(countBy(shown, (s) => s.id)).sort()).toEqual([2, 2, 3, 3, 3])
   })
 
   it('leaves a place empty rather than show a member a fourth time', () => {
@@ -182,7 +228,6 @@ describe('who the home page shows', () => {
     const picked = pickHomeMembers(all, 0)
     const shown = [
       picked.hero!,
-      picked.quote!,
       ...picked.row,
       ...picked.spaceFaces.vegan,
       ...picked.spaceFaces.impact,
@@ -195,7 +240,8 @@ describe('who the home page shows', () => {
     const all = [1, 2, 3, 4, 5, 6, 7].map((id) => member(id, undefined, ['vegan']))
     const picked = pickHomeMembers(all, 0, {spaceFaces: false})
     expect(picked.spaceFaces.vegan).toEqual([])
-    expect(picked.row.map((s) => s.id)).toEqual([3, 4, 5, 6, 7])
+    expect(picked.row).toHaveLength(5)
+    expect(picked.row.map((s) => s.id)).not.toContain(picked.hero?.id)
   })
 
   it('drops faces of a space that are no longer live, and the space once under three', () => {
@@ -227,19 +273,26 @@ describe('the testimonial beside the last sign-up button', () => {
     expect(picked?.id).toBe(2)
   })
 
-  it('is asked for by space on a space’s page, so the person quoted there is one of the space', () => {
+  it('is asked for by space on a space’s page, so the ones set to that space come first', () => {
     expect(homeTestimonialsProps()).toEqual({placement: 'home'})
     expect(homeTestimonialsProps('vegan')).toEqual({placement: 'home', space: 'vegan'})
   })
 
   // A space's page used to be built without asking: it quoted a profile whatever testimonials
-  // there were. It now asks for the ones set to it, and shows the first.
-  it('stands on a space’s page when one is set to that space', async () => {
+  // there were. It now asks with its space, and shows the first of the answer: the API puts the
+  // ones set to the space first and the others after, so that is its own highest ranked, or the
+  // highest ranked of all when it has none.
+  it('stands on a space’s page: the first of what the API gives for that space', async () => {
     const asked: unknown[] = []
     ;(api as jest.Mock).mockImplementation(async (path: string, props: unknown) => {
       if (path !== 'get-testimonials') throw new Error('down')
       asked.push(props)
-      return {testimonials: [testimonial(4, 'what the member wrote about Compass')]}
+      return {
+        testimonials: [
+          testimonial(4, 'what the member wrote about Compass'),
+          testimonial(2, 'published on the wall'),
+        ],
+      }
     })
 
     const home = await getHomeData('vegan')
@@ -248,13 +301,15 @@ describe('the testimonial beside the last sign-up button', () => {
     expect(home.testimonial?.id).toBe(4)
   })
 
-  it('leaves a space’s page its profile passage when none is set to that space', async () => {
+  it('leaves the last button alone, with no profile passage, when no testimonial has an excerpt', async () => {
     ;(api as jest.Mock).mockImplementation(async (path: string) => {
       if (path !== 'get-testimonials') throw new Error('down')
       return {testimonials: []}
     })
 
-    expect((await getHomeData('vegan')).testimonial).toBeNull()
+    const home = await getHomeData('vegan')
+    expect(home.testimonial).toBeNull()
+    expect(home).not.toHaveProperty('quote')
   })
 
   it('is none when no testimonial has an excerpt', () => {

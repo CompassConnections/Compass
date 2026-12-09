@@ -715,9 +715,13 @@ and not a reassurance:
 - **In the hero, a profile instead of the clip.** A real member's profile, rendered with the real profile
   components, not a screenshot. It stays sharp at any size, follows light and dark, and cannot drift from the
   product because it is the product.
-  - **One member per day, the same for every visitor.** The page is static and rebuilt once a day; each rebuild
-    takes the next spotlighted member in turn. No single person becomes the face of Compass, and nothing
-    rotates in front of the reader.
+  - **One member per day, the same for every visitor.** The page is static and rebuilt on a timer; the member
+    is drawn at random among the spotlighted ones, with a draw that holds for the day (until 2026-12-09 each day
+    took the next one in turn). No single person becomes the face of Compass, and nothing rotates in front of
+    the reader.
+  - **Not shown again in "Who's here".** The row is drawn at random among the other members, as long as at least
+    four of them consent; with fewer, it is drawn among everyone, the hero included, rather than left out
+    (`pickHomeMembers` in `web/lib/home/home-data.ts`).
   - **Chosen on the server, never in the browser.** A member picked at load would either flash in after the
     text or shift the layout, and would be missing from the HTML a search engine reads. Picked at build, the
     profile is in the served page from the first byte.
@@ -959,21 +963,23 @@ What each block is for:
 | 5   | Spaces                 | A door for the vegan or impact-minded visitor on the general page                 | Three or four real members each |
 | 6   | Last call              | A member's own words beside the sign-up button                                    | One real member                 |
 
-**The words beside the last button (block 6).** Two kinds can stand there:
+**The words beside the last button (block 6).** Always a testimonial, the highest ranked of those cut for the
+page (featured first, then newest). By block 6 the page has shown members' own profiles three times (hero,
+member row, space faces). What it has not shown is a member saying how Compass compares with the other sites,
+which is the doubt left beside the button. A testimonial that names something that happened (a message, a
+reply, a meeting) is the strongest; one that only praises should not be used.
 
-- **A testimonial, where one has been cut for the page.** By block 6 the page has shown members' own profiles
-  three times (hero, member row, space faces). What it has not shown is a member saying how Compass compares
-  with the other sites, which is the doubt left beside the button. A testimonial that names something that
-  happened (a message, a reply, a meeting) is the strongest; one that only praises is weaker than a profile
-  passage and should not be used.
-- **A passage of a member's profile otherwise.**
+Until 2026-12-09 the block quoted a passage of a member's profile where no testimonial had been cut. That
+showed a profile a fourth time, and on a page with few members the same person as higher up. With no
+testimonial cut at all, the line and the button now stand alone.
 
-On a space's page the person quoted is a member of the space, whichever of the two it is. The profile passage
-is one by construction. A testimonial is one when a moderator says so: "Also shown on" at
-`/admin/testimonials` sets the space (`testimonials.home_space`), and a space's page shows only testimonials
-set to it. Nothing checks it against the member's spaces, because the author of a parting testimonial has no
-account left to check. A testimonial set to a space stays in line for the main page as well: the setting adds a
-page and takes none away (since 2026-12-06; before, a space's page never showed a testimonial).
+On a space's page the testimonial is one of the space where there is one: "Also shown on" at
+`/admin/testimonials` sets the space (`testimonials.home_space`), and the page takes the highest ranked of the
+testimonials set to it. Nothing checks the setting against the member's spaces, because the author of a parting
+testimonial has no account left to check. With none set to the space, the page takes the highest ranked of
+all, so the person quoted there is then not always a member of the space (since 2026-12-09; before, it quoted
+a profile of the space instead). A testimonial set to a space stays in line for the main page as well: the
+setting adds a page and takes none away (since 2026-12-06; before, a space's page never showed a testimonial).
 
 A testimonial is published whole on the wall, and the slot holds about sixty words, so a moderator cuts an
 excerpt at `/admin/testimonials` ("Home page excerpt", stored in `testimonials.home_excerpt`). The rules:
@@ -1125,13 +1131,13 @@ one under the other.
 
 **A space landing page** (`/vegan`, `/impact`) is the same six blocks with different content:
 
-| Block       | On the space page                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------------- |
-| Hero        | The space's wording (see [`spaces.md`](spaces.md)); the rotation holds only members of that space |
-| How it goes | The made-up exchange is between two members of the space                                          |
-| Who's here  | The space's numbers, and only its members in the row                                              |
-| Spaces      | Replaced by "how this space stays vegan"; exact text in [`spaces.md`](spaces.md) §9.3             |
-| Last call   | A quote from a member of the space; the button carries the space into sign-up                     |
+| Block       | On the space page                                                                             |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| Hero        | The space's wording (see [`spaces.md`](spaces.md)); the draw holds only members of that space |
+| How it goes | The made-up exchange is between two members of the space                                      |
+| Who's here  | The space's numbers, and only its members in the row                                          |
+| Spaces      | Replaced by "how this space stays vegan"; exact text in [`spaces.md`](spaces.md) §9.3         |
+| Last call   | A testimonial, of the space where it has one; the button carries the space into sign-up       |
 
 Block 4 is the same on every page.
 

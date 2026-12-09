@@ -13,7 +13,6 @@ import {
 import {getNotificationDestinationsForUser} from 'common/user-notification-preferences'
 import {sendMobileNotifications} from 'shared/mobile'
 import {log} from 'shared/monitoring/log'
-import {openToEveryoneSql} from 'shared/spaces'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 import {insertNotificationToSupabase} from 'shared/supabase/notifications'
 import {getPrivateUser} from 'shared/utils'
@@ -313,6 +312,12 @@ export const notifyReferrerOfSignup = async (
  * left join: `create-user-and-profile` writes both together, so an absent profile is a data fault, not
  * a deactivation, and it should not silently cost someone their place.
  *
+ * **Space-only members are on it.** A member who chose "only my spaces" is ranked and named like
+ * anyone else (Martin, 2026-12-09). The board used to leave them out for everyone but themselves, which
+ * hid a member who had brought seven people. Being named here is credit, not a way in: writing to
+ * them is still refused outside their spaces, and their profile page still follows its own
+ * visibility (docs/spaces.md §6).
+ *
  * **`viewerId` is optional, and decides two things.** The endpoint is public, so it is undefined for
  * an anonymous caller: they get no `you` row, and every member whose profile is members-only comes
  * back without a photo. That is the site's existing rule for a gated profile, not a new one invented
@@ -351,10 +356,9 @@ export const getReferralLeaderboard = async (
                               join users u on u.id = c.user_id
                               left join profiles rp on rp.user_id = u.id
                      where not u.is_banned_from_posting
-                       and coalesce(rp.disabled, false) = false
-                       -- A public board: a member who is only findable inside their spaces is not
-                       -- on it for anyone but themselves (docs/spaces.md §6).
-                       and (rp.user_id is null or u.id = $1 or ${openToEveryoneSql('rp')}))
+                       -- A member who is only findable inside their spaces is on the board like
+                       -- anyone else (Martin, 2026-12-09, docs/spaces.md §6).
+                       and coalesce(rp.disabled, false) = false)
      select user_id              as "userId",
             name,
             username,

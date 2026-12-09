@@ -314,8 +314,15 @@ their spaces:
   is replayed long after it was saved, so the alert job drops its space scope (and "verified only")
   when its creator is not in that space at the time of the run, the rule `get-profiles` answers 403
   for (`backend/api/src/helpers/search-scope.ts`); a search with nothing else to narrow it is skipped;
-- the feed, stats pages, leaderboards, "new members near you" emails, and any "similar members" list;
+- the feed, stats pages, "new members near you" emails, and any "similar members" list;
 - the Postgres functions the web client calls directly.
+
+**The referral leaderboard is the exception** (Martin, 2026-12-09): `/leaderboard` ranks and names a
+space-only member like anyone else, to every reader, signed in or not. It is credit for the people they
+brought, and it gives an outsider nothing the rules above withhold: they still cannot write to that
+member, and the profile the row links to still follows its own visibility, so a members-only profile
+shows a visitor no photo on the board and no content on the page. Before this the board showed such a
+member to nobody but themselves.
 
 Endpoints that must refuse across the line: starting a conversation, likes, circle requests.
 

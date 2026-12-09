@@ -31,8 +31,9 @@ const inASpaceSql = (userIdSql: string) =>
 
 /**
  * SQL test: the member of the current row may be listed to anyone, signed in or not. For the lists
- * that have no viewer, or the same content for every viewer: the public feed, the leaderboard, the
- * home page's spotlights, an email's "members near you".
+ * that have no viewer, or the same content for every viewer: the public feed, the home page's
+ * spotlights, an email's "members near you". Not the referral leaderboard, which names space-only
+ * members too (docs/spaces.md §6).
  *
  * `profilesAlias` names the `profiles` row of the member being tested. It is one of our own
  * identifiers, never input.

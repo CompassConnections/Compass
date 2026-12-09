@@ -255,15 +255,15 @@ describe('the other lists', () => {
     expect(density?.nearbyPublic.map((m) => m.username)).toEqual([`username_${VEGAN_OPEN}`])
   })
 
-  it('the referral leaderboard shows a space-only member to nobody but themselves', async () => {
+  it('the referral leaderboard shows a space-only member to everyone', async () => {
     await getTestDb().none(`update profiles set referred_by_user_id = $1 where user_id = $2`, [
       VEGAN_ONLY,
       OUTSIDER,
     ])
     const board = async (uid?: string) =>
       (await call(getReferralLeaderboard, {}, uid)).entries.map((e: any) => e.userId)
-    expect(await board()).not.toContain(VEGAN_ONLY)
-    expect(await board(OUTSIDER)).not.toContain(VEGAN_ONLY)
+    expect(await board()).toContain(VEGAN_ONLY)
+    expect(await board(OUTSIDER)).toContain(VEGAN_ONLY)
     expect(await board(VEGAN_ONLY)).toContain(VEGAN_ONLY)
   })
 

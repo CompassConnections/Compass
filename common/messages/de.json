@@ -927,6 +927,7 @@
   "more_options_user.edit_profile": "Profil bearbeiten",
   "more_options_user.error_banning": "Fehler beim Sperren des Benutzers",
   "more_options_user.joined": "Beigetreten",
+  "more_options_user.profile_visible_to": "Profil sichtbar für: {audience}",
   "more_options_user.private_info": "Private Infos",
   "more_options_user.more_options": "Weitere Optionen",
   "more_options_user.profile_options": "Profiloptionen",

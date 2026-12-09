@@ -12,6 +12,7 @@ import {SimpleCopyTextButton} from 'web/components/buttons/copy-link-button'
 import {Col} from 'web/components/layout/col'
 import {Modal} from 'web/components/layout/modal'
 import {UncontrolledTabs} from 'web/components/layout/tabs'
+import {AUDIENCE_ICONS, useAudienceText} from 'web/components/profile/audience-chip'
 import {BlockUser} from 'web/components/profile/block-user'
 import {ReportUser} from 'web/components/profile/report-user'
 import {Avatar} from 'web/components/widgets/avatar'
@@ -27,8 +28,11 @@ import {Row} from '../layout/row'
 
 export function MoreOptionsUserButton(props: {
   user: User
-  /** The member's profile as the reader receives it, for the report form (see `ReportUser`). */
-  profile?: Pick<Profile, 'diet' | 'spaces'>
+  /**
+   * The member's profile as the reader receives it, for the report form (see `ReportUser`). Its
+   * `visibility` is what the admin section shows: every reader receives it, whoever they are.
+   */
+  profile?: Pick<Profile, 'diet' | 'spaces' | 'visibility'>
   /**
    * Opened from somewhere else (the menu of the profile panel beside a chat): the modal only, with
    * no button of its own.
@@ -50,6 +54,10 @@ export function MoreOptionsUserButton(props: {
   const isAdmin = useAdmin()
   const isTrusted = useTrusted()
   const t = useT()
+  const {labels: audienceLabels} = useAudienceText()
+  // Anything but an explicit `public` is members-only, as in `profileAudience`.
+  const profileAudience = profile?.visibility === 'public' ? 'public' : 'member'
+  const AudienceIcon = AUDIENCE_ICONS[profileAudience]
 
   const banUser = async () => {
     await toast.promise(api('ban-user', {userId, unban: false, reason: 'confirmed_abuse'}), {
@@ -149,6 +157,18 @@ export function MoreOptionsUserButton(props: {
                 <span className="text-caption font-medium uppercase tracking-wide text-fg-subtle">
                   {t('more_options_user.admin', 'Admin')}
                 </span>
+                {/* Whether the profile is open to the web or to members only, without a click: it
+                  is the profile-wide setting, which every reader of the profile receives. */}
+                {isAdmin && profile && (
+                  <Row className="items-center gap-1.5 text-small text-fg-muted">
+                    <AudienceIcon className="size-icon-sm shrink-0" aria-hidden="true" />
+                    <span>
+                      {t('more_options_user.profile_visible_to', 'Profile visible to: {audience}', {
+                        audience: audienceLabels[profileAudience],
+                      })}
+                    </span>
+                  </Row>
+                )}
                 <Row className="flex-wrap gap-2">
                   {/* Banning from here is a moderator's deliberate call on a profile they've just
                     looked at, so it's always the permanent kind — the provisional hold exists for

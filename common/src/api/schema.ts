@@ -112,6 +112,7 @@ import {
 } from 'common/reports'
 import {REVIEW_MOMENTS, ReviewTrigger} from 'common/reviews/prompt'
 import {SHARE_MOMENTS, SHARE_PLATFORMS, ShareTrigger} from 'common/share/prompt'
+import {MAX_SIGNUP_SOURCE_LENGTH} from 'common/signup-source'
 import {MAX_VERIFICATION_FILES, type SpaceVerificationRequestAdmin} from 'common/space-verification'
 import {
   IMPACT_PATHS,
@@ -143,6 +144,11 @@ import {FullUser, HiddenProfile} from './user-types' // mqp: very unscientific, 
 
 // mqp: very unscientific, just balancing our willingness to accept load
 // with user willingness to put up with stale data
+
+// One value of where a new member came from (common/src/signup-source.ts): a `utm_*` tag or a host.
+// Lowercased here as well as in the browser, so `EAForum` and `eaforum` are counted as one place.
+const zSignupSourceValue = z.string().trim().toLowerCase().max(MAX_SIGNUP_SOURCE_LENGTH).optional()
+
 // `z.string().url()` alone accepts any scheme, `javascript:` included.
 const httpUrl = z
   .string()
@@ -534,6 +540,19 @@ export const API = (_apiTypeCheck = {
         // Optional: store builds from before it do not send it. Stored in `place_suggestions`, never
         // on the profile, and only when something was written.
         heardAbout: z.string().trim().max(MAX_PLACE_LENGTH).optional(),
+        // The `utm_*` tags of the link the visitor followed and the site it was on, read on the page
+        // they landed on (common/src/signup-source.ts). Optional, and left out by the web when there
+        // is none: store builds from before it do not send it. Stored in `signup_sources`, never on
+        // the profile.
+        signupSource: z
+          .object({
+            utmSource: zSignupSourceValue,
+            utmMedium: zSignupSourceValue,
+            utmCampaign: zSignupSourceValue,
+            referringHost: zSignupSourceValue,
+          })
+          .strict()
+          .optional(),
       })
       .strict(),
     summary: 'Create a new user and profile in a single transaction',

@@ -128,12 +128,75 @@ who bring people they know (§5.5, §7) is untested.
 Meetups, or a table at an event of one of the communities above. `/events` exists and has had nothing
 upcoming, so this starts with one event that happens, not with promoting the page.
 
-### 4.9 What is not measured yet
+### 4.9 What is measured, and what is not
 
-`?referrer=` credits a member. Nothing records which **channel** a sign-up came from (a post, a newsletter,
-a store), so §4.2 to §4.6 are judged by eye. A source parameter kept at sign-up, read next to "completed
-the profile" and "had a first conversation", is the cheapest thing that would let this list be ranked by
-results.
+Three things are recorded at sign-up:
+
+| What                         | Where                                           | How it gets there                                                        |
+| ---------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
+| Who invited them             | `profiles.referred_by_user_id`                  | `?referrer=<username>` on the link                                       |
+| Where they say they heard    | `place_suggestions` (source `signup`)           | The optional question on the name step, read on `/admin/places`          |
+| Where the link was, and tags | `signup_sources` ([schema](database-schema.md)) | `utm_source`, `utm_medium`, `utm_campaign` and the referring site's host |
+
+**The third is automatic** (`common/src/signup-source.ts`). The browser reads the tags and the referring
+host on the page the visitor lands on and sends them with the sign-up. The first source seen is kept, on the
+device (`localStorage`) until the account exists, so someone who comes back another day is still counted.
+It is written without asking and is listed on `/privacy`: it holds no identifier and reaches us only if the
+visitor signs up. The apps from the stores give no referring site.
+
+**Tag the links we post ourselves:** `https://www.compassmeet.com/impact?utm_source=eaforum`. `utm_source` is
+the place (`eaforum`, `lesswrong`, `reddit-vegan`); `utm_campaign` only to tell two posts in the same place
+apart. Members' referral links stay as they are: the link says who, and the sign-up question asks where.
+
+**Reading it.** There is no page for it yet; it is read in SQL. Members by source, with those who went on
+to write the 500 characters needed to message anyone:
+
+```sql
+select
+  coalesce(s.utm_source, s.referring_host, '(none)') as source,
+  count(*) as members,
+  count(*) filter (
+    where
+      p.bio_length >= 500
+  ) as with_bio
+from
+  users u
+  join profiles p on p.user_id = u.id
+  left join signup_sources s on s.user_id = u.id
+where
+  u.created_time >= now () - interval '90 days'
+group by
+  1
+order by
+  2 desc;
+```
+
+How many members each month's joiners brought within 90 days of joining (the last three months read low,
+their window being still open):
+
+```sql
+select
+  date_trunc('month', u.created_time)::date as joined,
+  count(distinct u.id) as members,
+  count(r.user_id) as brought,
+  count(r.user_id) filter (where r.bio_length >= 500) as brought_with_bio,
+  round(count(r.user_id) filter (where r.bio_length >= 500)::numeric / count(distinct u.id), 2) as rate
+from users u
+left join (
+  select rp.user_id, rp.referred_by_user_id, rp.bio_length, ru.created_time
+  from profiles rp
+  join users ru on ru.id = rp.user_id
+) r on r.referred_by_user_id = u.id
+  and r.created_time < u.created_time + interval '90 days'
+group by 1
+order by 1;
+```
+
+A rate above one is not the bar: at 0.3, every member from a post or the press becomes about 1.4 members
+(1 / (1 − 0.3)). It undercounts, since someone told by a friend who types the address has no referrer.
+
+**Not measured yet:** the sources next to "had a first conversation" and "got a reply", and a page that
+shows any of this without SQL.
 
 ## 5. What Compass can offer in return
 

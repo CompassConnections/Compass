@@ -14,6 +14,10 @@ den Code.
 - **Nutzungsdaten**: welche Seiten Sie öffnen und welche Funktionen Sie verwenden, damit wir erkennen, was
   sich zu bauen lohnt. Wie das erhoben wird, steht unter
   [Cookies und lokaler Speicher](/privacy#cookies-und-lokaler-speicher).
+- **Woher Sie kamen**: wenn Sie ein Konto erstellen, die Website, die auf Compass verlinkt hat (nur ihre
+  Adresse, etwa `reddit.com`, nie die Seite), und die Kampagnen-Tags dieses Links (`utm_source` und
+  ähnliche), sofern vorhanden. So erfahren wir, welche Orte Mitglieder bringen. Nur die Administratoren von
+  Compass können es lesen.
 - **Technische Daten**: die IP-Adresse und der Browser, mit denen Ihre Anfragen eintreffen und die jeder
   Webserver sieht, sowie Fehlerberichte, wenn etwas kaputtgeht.
 - **Kontaktnachrichten**: was Sie im [Kontaktformular](/contact) schreiben, mit dem Namen, der E-Mail-Adresse
@@ -157,6 +161,10 @@ Dieselben Regeln gelten für Speicherung, die kein Cookie ist:
 
 - **`device-token`**: eine zufällige ID im `localStorage`, mit der wir einen Browser zur Missbrauchs- und
   Betrugsabwehr wiedererkennen. Erforderlich.
+- **`signup-source`**: die unter „Woher Sie kamen“ beschriebene Website und die Kampagnen-Tags, im
+  `localStorage` aufbewahrt, damit sie noch bekannt sind, wenn Sie Ihr Konto bei einem späteren Besuch
+  erstellen. Wird ohne Nachfrage geschrieben: Es enthält keine Kennung, wird mit niemandem geteilt und
+  erreicht uns nur, wenn Sie ein Konto erstellen. Es wird gelöscht, sobald Ihr Konto besteht.
 - **`theme`, `font-preference` und zwischengespeicherte Profildaten**: Ihre Anzeigeeinstellungen und eine
   Kopie Ihres eigenen Profils, damit die App rendern kann, bevor das Netzwerk antwortet. Sie verlassen Ihr
   Gerät nie.

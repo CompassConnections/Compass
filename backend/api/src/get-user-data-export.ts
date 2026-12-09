@@ -167,6 +167,13 @@ export const getUserDataExport: APIHandler<'me/data'> = async (_, auth) => {
     [userId],
   )
 
+  // Where they came from when they signed up (common/src/signup-source.ts): the `utm_*` tags of the
+  // link they followed and the site it was on. One row at most, none for a typed address.
+  const signupSource = await pg.oneOrNone<Row<'signup_sources'>>(
+    'select * from signup_sources where user_id = $1',
+    [userId],
+  )
+
   // The forum (docs/forum.md §7): their own threads and replies, as written, removed ones included,
   // and the threads they muted. Not the threads they replied to: those are other members' words.
   const forumThreads = await pg.manyOrNone<Row<'forum_threads'>>(
@@ -199,6 +206,7 @@ export const getUserDataExport: APIHandler<'me/data'> = async (_, auth) => {
     reports,
     contactMessages,
     placeSuggestions,
+    signupSource,
     forum: {
       threads: forumThreads,
       replies: forumReplies,

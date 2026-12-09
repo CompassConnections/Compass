@@ -686,6 +686,30 @@ The answers are free text and often personal ("my friend Anna told me"), so they
 profile and go with the account (`ON DELETE CASCADE`). RLS is on with no policy and `anon`/`authenticated`
 have no grants on the table or its sequence, like `job_applications`: only the API reads or writes it.
 
+### Signup Sources Table
+
+Where a new member came from, read without asking (`common/src/signup-source.ts`): the `utm_*` tags of the
+link they followed and the host of the page that link was on. The browser reads them on the page the
+visitor lands on and sends them with `create-user-and-profile`, which writes the row in the transaction
+that creates the account. One row per member at most; a member with none of the four values (a typed
+address) has no row. `?referrer=<username>` is a different thing, on `profiles.referred_by_user_id`.
+
+```sql
+CREATE TABLE signup_sources (
+  user_id TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+  created_time TIMESTAMPTZ NOT NULL DEFAULT now (),
+  utm_source TEXT, -- the place the link was posted: 'eaforum', 'feed'
+  utm_medium TEXT, -- the kind of link: 'rss', 'email'
+  utm_campaign TEXT, -- one post among several in the same place
+  referring_host TEXT -- host only, without 'www.', never the path
+);
+```
+
+Values are lowercase and at most 100 characters (checked by the API). The row goes with the account
+(`ON DELETE CASCADE`) and is in the member's own data export. RLS is on with no policy and
+`anon`/`authenticated` have no grants, like `place_suggestions`: only the API writes it, and it is read in
+SQL ([`user-acquisition.md`](user-acquisition.md) §4.9).
+
 ## Moderation Tables
 
 ### Reports Table

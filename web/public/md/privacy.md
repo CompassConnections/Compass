@@ -11,6 +11,9 @@ a bug: [tell us](/contact) and we will fix the page or the code.
 - **Content you create**: messages, comments, events, testimonials and votes.
 - **Usage data**: which pages you open and which features you use, so we can tell what is worth building.
   [Cookies and local storage](/privacy#cookies-and-local-storage) describes how this is collected.
+- **Where you came from**: when you create an account, the site that linked you to Compass (its address
+  only, such as `reddit.com`, never the page) and the campaign tags on that link (`utm_source` and the like),
+  when there are any. It tells us which places bring members, and only Compass administrators can read it.
 - **Technical data**: the IP address and browser your requests arrive with, which any web server sees, plus
   error reports when something breaks.
 - **Contact messages**: what you write in the [contact form](/contact), with the name, email address and
@@ -140,6 +143,10 @@ The same rules cover storage that is not a cookie:
 
 - **`device-token`**: a random id in `localStorage` that lets us recognise a browser for abuse and fraud
   prevention. Necessary.
+- **`signup-source`**: the site and campaign tags described under "Where you came from", kept in
+  `localStorage` so they are still known if you create your account on a later visit. Written without
+  asking: it holds no identifier, is shared with no one, and reaches us only if you create an account. It is
+  deleted once your account exists.
 - **`theme`, `font-preference` and cached profile data**: your display settings, and a copy of your own
   profile so the app can render before the network answers. They never leave your device.
 - **Error and session-replay data**: see Sentry under [third parties](/privacy#third-parties-we-rely-on).

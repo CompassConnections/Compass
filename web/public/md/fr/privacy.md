@@ -12,6 +12,10 @@ données. Cette page nomme chaque cookie et chaque prestataire concerné. Si que
 - **Données d'usage** : quelles pages vous ouvrez et quelles fonctionnalités vous utilisez, pour savoir ce qui
   vaut la peine d'être construit. La section [cookies et stockage local](/privacy#cookies-et-stockage-local)
   décrit cette collecte.
+- **D'où vous venez** : quand vous créez un compte, le site qui vous a mené à Compass (son adresse
+  seulement, par exemple `reddit.com`, jamais la page) et les balises de campagne de ce lien (`utm_source`
+  et les autres), s'il y en a. Cela nous dit quels endroits amènent des membres, et seuls les
+  administrateurs de Compass peuvent le lire.
 - **Données techniques** : l'adresse IP et le navigateur avec lesquels vos requêtes arrivent, que tout serveur
   web voit, ainsi que les rapports d'erreur quand quelque chose casse.
 - **Messages de contact** : ce que vous écrivez dans le [formulaire de contact](/contact), avec le nom,
@@ -157,6 +161,10 @@ Les mêmes règles couvrent le stockage qui n'est pas un cookie :
 
 - **`device-token`** : un identifiant aléatoire dans le `localStorage` qui nous permet de reconnaître un
   navigateur pour lutter contre les abus et la fraude. Nécessaire.
+- **`signup-source`** : le site et les balises de campagne décrits sous « D'où vous venez », gardés dans
+  le `localStorage` pour être encore connus si vous créez votre compte lors d'une visite ultérieure.
+  Écrit sans vous le demander : il ne contient aucun identifiant, n'est partagé avec personne et ne nous
+  parvient que si vous créez un compte. Il est supprimé dès que votre compte existe.
 - **`theme`, `font-preference` et les données de profil en cache** : vos réglages d'affichage, et une copie
   de votre propre profil pour que l'application s'affiche avant la réponse du réseau. Ils ne quittent jamais
   votre appareil.

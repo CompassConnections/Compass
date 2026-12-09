@@ -142,6 +142,21 @@ describe('analytics consent', () => {
     expect(store.get('theme')).toBe('dark')
   })
 
+  it('leaves where the visitor came from, which is not part of this consent', () => {
+    // web/lib/signup-source.ts: kept without asking, and listed on /privacy as such.
+    const store = installLocalStorageStub({
+      ph_abc123_posthog: '{"distinct_id":"x"}',
+      'signup-source': '{"utmSource":"eaforum"}',
+      CACHED_REFERRAL_KEY: 'nora',
+    })
+
+    recordConsent('denied')
+
+    expect(store.has('ph_abc123_posthog')).toBe(false)
+    expect(store.get('signup-source')).toBe('{"utmSource":"eaforum"}')
+    expect(store.get('CACHED_REFERRAL_KEY')).toBe('nora')
+  })
+
   it('keeps nothing to purge when consent is granted', () => {
     const store = installLocalStorageStub({ph_abc123_posthog: '{"distinct_id":"x"}'})
 

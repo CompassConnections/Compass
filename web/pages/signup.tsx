@@ -35,6 +35,7 @@ import {useLocale, useT} from 'web/lib/locale'
 import {getLocale} from 'web/lib/locale-cookie'
 import {MarkdownDoc} from 'web/lib/markdown-doc'
 import {track} from 'web/lib/service/analytics'
+import {forgetSignupSource, getSignupSource} from 'web/lib/signup-source'
 import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
 import {clearOnboardingFlag, getSignupSpace, setSignupSpace} from 'web/lib/util/signup'
@@ -164,6 +165,9 @@ export default function SignupPage({bioGuideDocs}: Props) {
         work,
         // Left out when empty, so an API that predates the question is not sent a prop it refuses.
         heardAbout: heardAbout.trim() || undefined,
+        // The `utm_*` tags and the referring site of the visit that brought them
+        // (web/lib/signup-source.ts). Undefined, so left out, when there is none.
+        signupSource: getSignupSource(),
       })
       if (!result.user) throw new Error('Failed to create user and profile')
 
@@ -171,6 +175,7 @@ export default function SignupPage({bioGuideDocs}: Props) {
 
       clearOnboardingFlag()
       setSignupSpace(undefined)
+      forgetSignupSource()
 
       // Stash the fresh profile data so the next page can use it immediately
       safeLocalStorage?.setItem('freshSignup', JSON.stringify(result))

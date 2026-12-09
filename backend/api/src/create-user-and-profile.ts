@@ -20,7 +20,7 @@ import {cleanDisplayName, impersonatesStaff} from 'common/util/clean-username'
 import {removeUndefinedProps} from 'common/util/object'
 import {sendWelcomeEmail} from 'email/functions/helpers'
 import * as admin from 'firebase-admin'
-import {uniqBy} from 'lodash'
+import {isEmpty, pickBy, uniqBy} from 'lodash'
 import {getIp, track} from 'shared/analytics'
 import {getBucket} from 'shared/firebase-utils'
 import {generateAvatarUrl} from 'shared/helpers/generate-and-update-avatar-urls'
@@ -58,6 +58,7 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
     causes,
     work,
     heardAbout,
+    signupSource,
   } = props
   await removePinnedUrlFromPhotoUrls(profile)
 
@@ -228,6 +229,23 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
         source: 'signup',
         place: heardAbout,
       })
+    }
+
+    // Where they came from, read by the browser on the page they landed on
+    // (common/src/signup-source.ts): the `utm_*` tags of the link and the site it was on. Same
+    // transaction and same reason as the answer above, and only the values that are there: a member
+    // who typed the address has no row. Store builds from before it do not send it.
+    const source = pickBy(
+      {
+        utm_source: signupSource?.utmSource,
+        utm_medium: signupSource?.utmMedium,
+        utm_campaign: signupSource?.utmCampaign,
+        referring_host: signupSource?.referringHost,
+      },
+      Boolean,
+    )
+    if (!isEmpty(source)) {
+      await insert(tx, 'signup_sources', {user_id: auth.uid, ...source})
     }
 
     return {

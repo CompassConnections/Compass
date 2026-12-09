@@ -163,8 +163,8 @@ link gives way to "Verification requested"; a verified member has neither. The s
 landing page, read by visitors, carries no link.
 
 A LinkedIn profile checks a job, not a disposition, and donors and volunteers are as central as non-profit
-staff. So each path has its own evidence, and the member submits **one private piece of evidence** with a
-line of context:
+staff. So each path has its own evidence, and the member submits **private evidence** with a line of
+context: their LinkedIn profile, another link, or files, at least one of the three.
 
 | Path          | Accepted evidence                                                                                               | Sent as     |
 | ------------- | --------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -173,6 +173,16 @@ line of context:
 | **Time**      | A forum or organisation profile, a page naming them as organiser or volunteer.                                  | Link        |
 | **Preparing** | Enrolment in a degree, fellowship or career programme aimed at impact, or a public profile describing the plan. | Link        |
 
+- **LinkedIn is the main way a request is checked, and the form pushes for it** (Martin, 2026-12-09).
+  So the form asks for it first, in a field of its own ("Your LinkedIn profile", with "The main
+  way we verify. If you have a profile, add it, whatever else you send."), filled in from the member's
+  own profile when they list LinkedIn there. A request sent without it stops once on "Send without your
+  LinkedIn profile?", whose main button goes back to the field ("Add my LinkedIn profile") and whose
+  quiet one sends ("Send without it"). It stays optional: a donor or a volunteer may have none,
+  and the other evidence of the table stands on its own. The field takes an address on linkedin.com,
+  with or without `https://` (`toLinkedinUrl` in `common/src/space-verification.ts`); a LinkedIn address
+  pasted into "Another link" is sent as the LinkedIn profile. It is stored apart from the other link
+  (`linkedin_url`), shown first in the moderator's queue, and deleted on decision like the rest.
 - **Preparing is the hardest path to check,** since an intention leaves less trace than a job. Members
   on it are full members of the space without the badge, and many will stay unverified until they move to
   another path. That is expected, and not a mark against them.
@@ -186,7 +196,7 @@ line of context:
   inside the space only. The card in the general directory does not carry it. Its
   tooltip says what it means: "Compass checked that this member's work, giving, volunteering or preparation
   matches what they say." It says nothing about character.
-- **Privacy.** The link, the uploaded files and the stated income are visible to moderators only, never to
+- **Privacy.** The LinkedIn profile, the other link, the uploaded files and the stated income are visible to moderators only, never to
   members, never in the API response for the profile. Files go to private storage, not the public media
   bucket. All of it is deleted once the request is decided; only the decision, its date, the path and the
   moderator are kept.
@@ -897,7 +907,7 @@ Data model sketch, to settle at step 1:
 - `space_members`: `user_id`, `space`, `source`, `joined_at`, `paths` (Impact, picked by the
   member), `verified_paths`, `verified_at`, `verified_by`, `verified_via` (`request` or `manual`),
   `verification_note`, `removed_until`, `verified_senders_only` (§5.3).
-- `space_verification_requests`: `user_id`, `space`, `evidence_url`, `evidence_files`,
+- `space_verification_requests`: `user_id`, `space`, `linkedin_url`, `evidence_url`, `evidence_files`,
   `stated_income`, `note`, `status`, `decided_at`,
   `decided_by`, `reason`. Not readable by the anonymous client. The evidence
   columns are cleared and the files deleted on decision.

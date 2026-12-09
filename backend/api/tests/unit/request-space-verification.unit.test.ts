@@ -68,6 +68,53 @@ describe('requestSpaceVerification', () => {
     expect(sendDiscordMessage).not.toHaveBeenCalled()
   })
 
+  // LinkedIn is the main way a request is checked: it has its own field, and is stored apart.
+  it('stores the LinkedIn profile apart from the other link, as a link', async () => {
+    const tx = mockDatabase(null)
+
+    await requestSpaceVerification({...props, linkedinUrl: 'linkedin.com/in/nora'}, auth, {} as any)
+
+    expect(tx.none.mock.calls[0][1]).toMatchObject({
+      linkedinUrl: 'https://linkedin.com/in/nora',
+      evidenceUrl: link,
+    })
+    // Private like the rest: the post to the moderators does not carry it.
+    expect((sendDiscordMessage as jest.Mock).mock.calls[0][0]).not.toContain('linkedin')
+  })
+
+  it('takes a LinkedIn profile as the only evidence', async () => {
+    const tx = mockDatabase(null)
+
+    await expect(
+      requestSpaceVerification(
+        {space: 'impact', path: 'work', linkedinUrl: 'https://www.linkedin.com/in/nora'},
+        auth,
+        {} as any,
+      ),
+    ).resolves.toEqual({status: 'success'})
+    expect(tx.none.mock.calls[0][1]).toMatchObject({
+      linkedinUrl: 'https://www.linkedin.com/in/nora',
+      evidenceUrl: null,
+      evidenceFiles: [],
+    })
+  })
+
+  it('refuses a LinkedIn profile that is not on linkedin.com, and a request with no evidence', async () => {
+    const tx = mockDatabase(null)
+
+    await expect(
+      requestSpaceVerification(
+        {...props, linkedinUrl: 'https://example.org/in/nora'},
+        auth,
+        {} as any,
+      ),
+    ).rejects.toMatchObject({code: 400})
+    await expect(
+      requestSpaceVerification({space: 'impact', path: 'work'}, auth, {} as any),
+    ).rejects.toMatchObject({code: 400})
+    expect(tx.none).not.toHaveBeenCalled()
+  })
+
   it('stores the request even when the post fails', async () => {
     mockDatabase(null)
     ;(sendDiscordMessage as jest.Mock).mockRejectedValue(new Error('Discord is down'))

@@ -41,6 +41,34 @@ export const isOwnVerificationFile = (path: string, userId: string) => {
   return name.length > 0 && !name.includes('/') && name !== '.' && name !== '..'
 }
 
+/**
+ * A LinkedIn address as a member types or pastes it, as the link to store: with or without
+ * `https://`, any subdomain (`www.`, `fr.`, `uk.`). Null for anything that is not an address on
+ * linkedin.com, a bare handle included: "jane" could be a typo for nothing at all, and the moderator
+ * has to be able to open what is stored.
+ *
+ * LinkedIn is the main way a request is checked (docs/spaces.md §5.2), which is why it has a field
+ * of its own in the form and this test of its own.
+ */
+export const toLinkedinUrl = (input: string | null | undefined): string | null => {
+  const value = (input ?? '').trim()
+  if (!value) return null
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`)
+    const host = url.hostname.toLowerCase()
+    if (host !== 'linkedin.com' && !host.endsWith('.linkedin.com')) return null
+    // The domain alone names no one.
+    if (url.pathname.replace(/\/+$/, '') === '') return null
+    url.protocol = 'https:'
+    return url.toString()
+  } catch {
+    return null
+  }
+}
+
+/** Whether `input` is an address on linkedin.com that names a page. */
+export const isLinkedinUrl = (input: string | null | undefined) => toLinkedinUrl(input) !== null
+
 /** One evidence file as the moderator's queue gets it: a name to show and a link that soon expires. */
 export type VerificationEvidenceFile = {
   name: string
@@ -64,6 +92,8 @@ export type SpaceVerificationRequestAdmin = {
   verifiedPaths: ImpactPath[]
   /** False when the member left the space, or was removed, after sending the request. */
   isMember: boolean
+  /** Their LinkedIn profile, when they sent one: the first thing to open. */
+  linkedinUrl: string | null
   evidenceUrl: string | null
   evidenceFiles: VerificationEvidenceFile[]
   statedIncome: string | null

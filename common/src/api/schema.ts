@@ -840,6 +840,9 @@ export const API = (_apiTypeCheck = {
         space: z.enum(SPACE_SLUGS),
         // The path the evidence shows.
         path: z.enum(IMPACT_PATHS),
+        // Their LinkedIn profile: the main way a request is checked, asked for first. An address on
+        // linkedin.com, with or without `https://`.
+        linkedinUrl: z.string().trim().max(2000).optional(),
         evidenceUrl: z.string().trim().max(2000).optional(),
         // Paths in the private bucket, under the caller's own `private-images/<uid>/verification/`.
         evidenceFiles: z.array(z.string().max(500)).max(MAX_VERIFICATION_FILES).optional(),
@@ -850,7 +853,7 @@ export const API = (_apiTypeCheck = {
       .strict(),
     returns: {} as {status: 'success'},
     summary:
-      'Ask for the Verified badge of a space, with one private piece of evidence (a link or uploaded files). Replaces a request still waiting.',
+      'Ask for the Verified badge of a space, with private evidence: a LinkedIn profile, another link or uploaded files, at least one of them. Replaces a request still waiting.',
     tag: 'Spaces',
   },
   'get-space-verification-requests': {

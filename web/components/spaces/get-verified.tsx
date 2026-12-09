@@ -1,9 +1,12 @@
 import {XMarkIcon} from '@heroicons/react/24/outline'
 import {CheckCircleIcon} from '@heroicons/react/24/solid'
 import {APIError} from 'common/api/utils'
+import {getSocialLinkValues, getSocialUrl, type Socials} from 'common/socials'
 import {
+  isLinkedinUrl,
   MAX_VERIFICATION_FILE_BYTES,
   MAX_VERIFICATION_FILES,
+  toLinkedinUrl,
   VERIFICATION_ANSWER_DAYS,
   VERIFICATION_FILE_TYPES,
   verificationFilesPrefix,
@@ -12,7 +15,7 @@ import {IMPACT_PATH_CHOICES, type ImpactPath} from 'common/spaces'
 import {ref, uploadBytes} from 'firebase/storage'
 import {pickBy} from 'lodash'
 import {nanoid} from 'nanoid'
-import {useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Modal} from 'web/components/layout/modal'
@@ -20,6 +23,7 @@ import {Row} from 'web/components/layout/row'
 import {ChoicesToggleGroup} from 'web/components/widgets/choices-toggle-group'
 import {fieldCol, fieldHelp, fieldLabel, fieldTextarea} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
+import {useProfile} from 'web/hooks/use-profile'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {privateStorage} from 'web/lib/firebase/init'
@@ -27,7 +31,14 @@ import {useT} from 'web/lib/locale'
 
 /**
  * The form a member of the Impact space sends to ask for the Verified badge (docs/spaces.md §5.2):
- * one path, and one private proof of it, a link or their donation receipts.
+ * one path, and private proof of it: their LinkedIn profile, another link, or their donation
+ * receipts.
+ *
+ * LinkedIn is the main way a request is checked, so the form pushes for it (Martin, 2026-12-09): it
+ * has the first field, filled in from the member's own profile when they list one there, and a
+ * request sent without it stops once on a question ("Send without your LinkedIn profile?") whose
+ * main answer is to go back and add it ("Add my LinkedIn profile"; the quiet one is "Send without
+ * it"). It stays optional: donors and volunteers may have none.
  *
  * Receipts go to the private bucket, under the member's own folder, and only when "Send" is pressed:
  * a form opened and abandoned leaves nothing behind. The API then gets the paths of the files, never
@@ -43,10 +54,17 @@ export function GetVerifiedModal(props: {
   const {open, setOpen, paths, onSent} = props
   const t = useT()
   const user = useUser()
+  const profile = useProfile()
   const fileInput = useRef<HTMLInputElement>(null)
+  const linkedinInput = useRef<HTMLInputElement>(null)
 
   const [path, setPath] = useState<ImpactPath | null>(paths.length === 1 ? paths[0] : null)
+  const [linkedin, setLinkedin] = useState('')
+  // Typed in, or cleared, by the member: from then on the field is theirs and is not filled in again.
+  const [linkedinEdited, setLinkedinEdited] = useState(false)
   const [link, setLink] = useState('')
+  // The question asked once before a request leaves without a LinkedIn profile.
+  const [askingForLinkedin, setAskingForLinkedin] = useState(false)
   const [files, setFiles] = useState<File[]>([])
   const [income, setIncome] = useState('')
   const [note, setNote] = useState('')
@@ -62,7 +80,44 @@ export function GetVerifiedModal(props: {
       : IMPACT_PATH_CHOICES
   ) as Record<string, ImpactPath>
 
-  const valid = !!path && (link.trim().length > 0 || files.length > 0)
+  // The LinkedIn profile the member already shows on their Compass profile, as a link.
+  const [ownHandle] = getSocialLinkValues((profile?.links as Socials | null | undefined)?.linkedin)
+  const ownLinkedin = ownHandle ? toLinkedinUrl(getSocialUrl('linkedin', ownHandle)) : null
+  useEffect(() => {
+    if (open && ownLinkedin && !linkedinEdited) setLinkedin(ownLinkedin)
+  }, [open, ownLinkedin, linkedinEdited])
+  const prefilled = !!ownLinkedin && linkedin === ownLinkedin && !linkedinEdited
+
+  const valid = !!path && (linkedin.trim().length > 0 || link.trim().length > 0 || files.length > 0)
+  // A LinkedIn address pasted into the other field counts, and is sent as the LinkedIn profile.
+  const linkedinInOtherField = !linkedin.trim() && isLinkedinUrl(link)
+  const hasLinkedin = isLinkedinUrl(linkedin) || linkedinInOtherField
+
+  const focusLinkedin = () => {
+    setAskingForLinkedin(false)
+    // After the question has left the page, so the field is what scrolls into view.
+    setTimeout(() => {
+      linkedinInput.current?.scrollIntoView({block: 'center'})
+      linkedinInput.current?.focus()
+    })
+  }
+
+  /** "Send": stops on a LinkedIn field that is not a LinkedIn address, then once on an empty one. */
+  const review = () => {
+    setError(null)
+    if (linkedin.trim() && !isLinkedinUrl(linkedin)) {
+      setError(
+        t(
+          'spaces.verify.error_linkedin',
+          'That is not a LinkedIn address. It looks like linkedin.com/in/your-name.',
+        ),
+      )
+      linkedinInput.current?.focus()
+      return
+    }
+    if (!hasLinkedin) return setAskingForLinkedin(true)
+    void send()
+  }
 
   const addFiles = (picked: File[]) => {
     setError(null)
@@ -101,12 +156,16 @@ export function GetVerifiedModal(props: {
       await api('request-space-verification', {
         space: 'impact',
         path,
-        evidenceUrl: link.trim() || undefined,
+        linkedinUrl: (linkedinInOtherField ? link : linkedin).trim() || undefined,
+        evidenceUrl: linkedinInOtherField ? undefined : link.trim() || undefined,
         evidenceFiles,
         statedIncome: income.trim() || undefined,
         note: note.trim() || undefined,
       })
       setSent(true)
+      setAskingForLinkedin(false)
+      setLinkedin('')
+      setLinkedinEdited(false)
       setLink('')
       setFiles([])
       setIncome('')
@@ -125,6 +184,7 @@ export function GetVerifiedModal(props: {
 
   const close = () => {
     setOpen(false)
+    setAskingForLinkedin(false)
     // Only after a success, so a failed send does not discard what they filled in.
     if (sent) setSent(false)
   }
@@ -158,8 +218,8 @@ export function GetVerifiedModal(props: {
               </h2>
               <p className="text-fg-muted text-small">
                 {t(
-                  'spaces.verify.intro',
-                  'Show us, in private, one proof of what you do: a link, or your donation receipts for the last year. Our moderation team will look at it and delete it once the decision is made.',
+                  'spaces.verify.intro.v2',
+                  'Show us, in private, proof of what you do: your LinkedIn profile, another link, or your donation receipts for the last year. Our moderation team looks at it and deletes it once the decision is made.',
                 )}
               </p>
             </Col>
@@ -176,8 +236,47 @@ export function GetVerifiedModal(props: {
               />
             </Col>
 
+            {/* First, and with the reason said: it is the main way a request is checked. */}
             <label className={`flex flex-col ${fieldCol}`}>
-              <span className={fieldLabel}>{t('spaces.verify.link', 'A link')}</span>
+              <span className={fieldLabel}>
+                {t('spaces.verify.linkedin', 'Your LinkedIn profile')}
+              </span>
+              <span className={fieldHelp}>
+                {t(
+                  'spaces.verify.linkedin_help',
+                  'The main way we verify. If you have a profile, add it, whatever else you send.',
+                )}
+                {prefilled && (
+                  <> {t('spaces.verify.linkedin_prefilled', 'Taken from your Compass profile.')}</>
+                )}
+              </span>
+              <Input
+                ref={linkedinInput}
+                className="w-full"
+                // Not `type="url"`: an address without `https://` is fine here.
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder={t('spaces.verify.linkedin_placeholder', 'linkedin.com/in/your-name')}
+                value={linkedin}
+                onChange={(e) => {
+                  setLinkedinEdited(true)
+                  setLinkedin(e.target.value)
+                }}
+                data-testid="verify-linkedin"
+              />
+            </label>
+
+            <label className={`flex flex-col ${fieldCol}`}>
+              <span className={fieldLabel}>{t('spaces.verify.other_link', 'Another link')}</span>
+              <span className={fieldHelp}>
+                {t(
+                  'spaces.verify.other_link_help',
+                  "A staff page, a pledge listing, an organisation's page that names you.",
+                )}
+              </span>
               <Input
                 className="w-full"
                 type="url"
@@ -268,19 +367,58 @@ export function GetVerifiedModal(props: {
               </div>
             )}
 
-            <Row className="justify-end gap-3">
-              <Button color="ghost" onClick={close} disabled={sending}>
-                {t('common.cancel', 'Cancel')}
-              </Button>
-              <Button
-                color={valid ? 'primary' : 'secondary'}
-                disabled={!valid}
-                loading={sending}
-                onClick={send}
+            {askingForLinkedin ? (
+              // In the place of the buttons, not a second dialog over this one. The main answer
+              // goes back to the field; sending without is the quiet one.
+              <Col
+                className="border-line gap-4 border-t pt-5"
+                role="alert"
+                data-testid="verify-linkedin-question"
               >
-                {t('spaces.verify.send', 'Send')}
-              </Button>
-            </Row>
+                {/* The question alone: why LinkedIn matters is said once, under its field. */}
+                {/* A step under the dialog's title (Martin, 2026-12-09): at the title's size, as
+                    `itemTitle`, it read as a second dialog. At the text's size and in the form's
+                    face it is part of the form. A paragraph, since no heading style is this small. */}
+                <p className="text-fg text-body font-semibold">
+                  {t('spaces.verify.nudge.title', 'Send without your LinkedIn profile?')}
+                </p>
+                {/* On a phone the two labels do not fit on one line: a column, the main answer on
+                    top, each button the width of the sheet. */}
+                <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                  <Button
+                    color="ghost"
+                    className="w-full sm:w-auto"
+                    onClick={send}
+                    loading={sending}
+                    disabled={sending}
+                  >
+                    {t('spaces.verify.nudge.send', 'Send without it')}
+                  </Button>
+                  <Button
+                    color="primary"
+                    className="w-full sm:w-auto"
+                    onClick={focusLinkedin}
+                    disabled={sending}
+                  >
+                    {t('spaces.verify.nudge.add', 'Add my LinkedIn profile')}
+                  </Button>
+                </div>
+              </Col>
+            ) : (
+              <Row className="justify-end gap-3">
+                <Button color="ghost" onClick={close} disabled={sending}>
+                  {t('common.cancel', 'Cancel')}
+                </Button>
+                <Button
+                  color={valid ? 'primary' : 'secondary'}
+                  disabled={!valid}
+                  loading={sending}
+                  onClick={review}
+                >
+                  {t('spaces.verify.send', 'Send')}
+                </Button>
+              </Row>
+            )}
           </>
         )}
       </Col>

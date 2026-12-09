@@ -15,7 +15,7 @@ import {deleteVerificationFiles} from './request-space-verification'
  *   verified path is one of theirs), and records who verified, when, and that it came from a request.
  * - Declining needs a reason, which the member is told so they can send another request.
  *
- * Either way the evidence goes: the link, the file paths, the stated income and the note are cleared
+ * Either way the evidence goes: the LinkedIn profile, the other link, the file paths, the stated income and the note are cleared
  * in the same transaction as the decision, then the files are deleted from the private bucket. Only
  * the decision, its date, the path and the moderator are kept.
  *
@@ -80,7 +80,8 @@ export const decideSpaceVerification: APIHandler<'decide-space-verification'> = 
     await tx.none(
       `update space_verification_requests
        set status = $(status), decided_at = now(), decided_by = $(adminId), reason = $(reason),
-           evidence_url = null, evidence_files = '{}', stated_income = null, note = null
+           linkedin_url = null, evidence_url = null, evidence_files = '{}', stated_income = null,
+           note = null
        where id = $(requestId)`,
       {requestId, status: approve ? 'approved' : 'declined', adminId: auth.uid, reason},
     )

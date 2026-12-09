@@ -1,6 +1,10 @@
 import {sendDiscordMessage} from 'common/discord/core'
 import {DOMAIN} from 'common/envs/constants'
-import {isOwnVerificationFile, VERIFICATION_ANSWER_DAYS} from 'common/space-verification'
+import {
+  isOwnVerificationFile,
+  toLinkedinUrl,
+  VERIFICATION_ANSWER_DAYS,
+} from 'common/space-verification'
 import {IMPACT_PATH_CHOICES, SPACES} from 'common/spaces'
 import {invert, uniq} from 'lodash'
 import {getPrivateBucket} from 'shared/firebase-utils'
@@ -11,8 +15,10 @@ import {getUser} from 'shared/utils'
 import {APIErrors, type APIHandler} from './helpers/endpoint'
 
 /**
- * A member asking for the Verified badge of a space (docs/spaces.md §5.2): one path, and one private
- * piece of evidence for it, a link or files they uploaded to the private bucket.
+ * A member asking for the Verified badge of a space (docs/spaces.md §5.2): one path, and private
+ * evidence for it: their LinkedIn profile, another link, or files they uploaded to the private
+ * bucket. At least one of the three. LinkedIn is the main way a request is checked, so the form asks
+ * for it first and it is stored apart from the other link.
  *
  * One request waits per member and space. Sending again replaces the one waiting and keeps its place
  * in the queue: the 7 days the member was promised count from the first time they sent it.
@@ -32,6 +38,14 @@ export const requestSpaceVerification: APIHandler<'request-space-verification'> 
   const {space, path} = props
   if (!SPACES[space].verifiable) throw APIErrors.badRequest('This space has no verification')
 
+  // Stored as the link the moderator opens. Anything that is not an address on linkedin.com is
+  // refused rather than kept: the other link has its own field.
+  const linkedinUrl = props.linkedinUrl ? toLinkedinUrl(props.linkedinUrl) : null
+  if (props.linkedinUrl && !linkedinUrl) {
+    throw APIErrors.badRequest(
+      'That is not a LinkedIn address. It looks like linkedin.com/in/your-name.',
+    )
+  }
   const evidenceUrl = props.evidenceUrl || null
   if (evidenceUrl && !isHttpUrl(evidenceUrl)) {
     throw APIErrors.badRequest('The link must start with http:// or https://')
@@ -42,8 +56,8 @@ export const requestSpaceVerification: APIHandler<'request-space-verification'> 
   if (evidenceFiles.some((file) => !isOwnVerificationFile(file, auth.uid))) {
     throw APIErrors.badRequest('These files are not yours to send')
   }
-  if (!evidenceUrl && evidenceFiles.length === 0) {
-    throw APIErrors.badRequest('Add a link or upload at least one file')
+  if (!linkedinUrl && !evidenceUrl && evidenceFiles.length === 0) {
+    throw APIErrors.badRequest('Add your LinkedIn profile, another link or at least one file')
   }
 
   const pg = createSupabaseDirectClient()
@@ -63,10 +77,12 @@ export const requestSpaceVerification: APIHandler<'request-space-verification'> 
     )
     await tx.none(
       `insert into space_verification_requests
-         (user_id, space, path, evidence_url, evidence_files, stated_income, note)
-       values ($(userId), $(space), $(path), $(evidenceUrl), $(evidenceFiles), $(statedIncome), $(note))
+         (user_id, space, path, linkedin_url, evidence_url, evidence_files, stated_income, note)
+       values ($(userId), $(space), $(path), $(linkedinUrl), $(evidenceUrl), $(evidenceFiles),
+               $(statedIncome), $(note))
        on conflict (user_id, space) where status = 'pending' do update
          set path = excluded.path,
+             linkedin_url = excluded.linkedin_url,
              evidence_url = excluded.evidence_url,
              evidence_files = excluded.evidence_files,
              stated_income = excluded.stated_income,
@@ -75,6 +91,7 @@ export const requestSpaceVerification: APIHandler<'request-space-verification'> 
         userId: auth.uid,
         space,
         path,
+        linkedinUrl,
         evidenceUrl,
         evidenceFiles,
         statedIncome: props.statedIncome || null,

@@ -30,7 +30,8 @@ export const getSpaceVerificationRequests: APIHandler<'get-space-verification-re
   await throwErrorIfNotAdmin(auth.uid)
   const pg = createSupabaseDirectClient()
   const rows = await pg.manyOrNone(
-    `select r.id, r.created_time, r.user_id, r.space, r.path, r.evidence_url, r.evidence_files,
+    `select r.id, r.created_time, r.user_id, r.space, r.path, r.linkedin_url, r.evidence_url,
+            r.evidence_files,
             r.stated_income, r.note,
             u.name, u.username, u.avatar_url,
             sm.paths, sm.verified_paths, (sm.user_id is not null) as is_member
@@ -57,6 +58,7 @@ export const getSpaceVerificationRequests: APIHandler<'get-space-verification-re
         currentPaths: (row.paths ?? []) as ImpactPath[],
         verifiedPaths: (row.verified_paths ?? []) as ImpactPath[],
         isMember: row.is_member,
+        linkedinUrl: row.linkedin_url,
         evidenceUrl: row.evidence_url,
         evidenceFiles: await Promise.all(
           (row.evidence_files as string[]).map((file) => signFile(file, row.user_id)),

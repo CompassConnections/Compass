@@ -405,6 +405,18 @@ function RequestRow(props: {
             {pathNames(r.verifiedPaths)}
           </Fact>
         )}
+        {r.linkedinUrl && (
+          <Fact label={t('admin.spaces.queue.linkedin', 'LinkedIn:')}>
+            <a
+              className={cn('underline', linkClass)}
+              href={r.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >
+              {r.linkedinUrl}
+            </a>
+          </Fact>
+        )}
         {r.evidenceUrl && (
           <Fact label={t('admin.spaces.queue.link', 'Link:')}>
             <a

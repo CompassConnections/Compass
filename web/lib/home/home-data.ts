@@ -78,6 +78,87 @@ export const EMPTY_HOME: HomeData = {
 /** How many times one member may appear on the home page, when there are too few to fill it. */
 const MAX_HOME_APPEARANCES = 3
 
+type Placement = {members: PublicSpotlight[]; size: number}
+
+/**
+ * Counts how many times each member is shown on a page. `fill` puts into `placement` the members of
+ * `candidates` who have appeared fewer than `limit` times and are not in it yet, until it is full
+ * or `max` were put, and says how many it put.
+ */
+const placer = () => {
+  const appearances = new Map<number, number>()
+  const appear = (s: PublicSpotlight) => appearances.set(s.id, (appearances.get(s.id) ?? 0) + 1)
+  const fill = (
+    placement: Placement,
+    candidates: PublicSpotlight[],
+    limit: number,
+    max = Infinity,
+  ) => {
+    let put = 0
+    for (const s of candidates) {
+      if (placement.members.length >= placement.size || put >= max) return put
+      if ((appearances.get(s.id) ?? 0) >= limit) continue
+      if (placement.members.some((m) => m.id === s.id)) continue
+      placement.members.push(s)
+      appear(s)
+      put++
+    }
+    return put
+  }
+  return {appear, fill}
+}
+type Fill = ReturnType<typeof placer>['fill']
+
+/** The empty row of faces under each space, with its size: none for a space under the floor. */
+const spacePlacements = (members: PublicSpotlight[], shown = true) =>
+  Object.fromEntries(
+    SPACE_SLUGS.map((slug) => {
+      const inSpace = members.filter((s) => s.spaces?.includes(slug)).length
+      const size = shown && inSpace >= MIN_SPACE_FACES ? Math.min(MAX_SPACE_FACES, inSpace) : 0
+      return [slug, {members: [], size} as Placement]
+    }),
+  ) as Record<SpaceSlug, Placement>
+
+/**
+ * One pass over the faces under the spaces, for members who have appeared fewer than `limit` times:
+ * first those in that space alone, then those in several spaces, each under one of them. The home
+ * page and `/spaces` both fill them this way, so that two spaces do not show the same faces.
+ */
+const fillSpaces = (
+  spaces: Record<SpaceSlug, Placement>,
+  ordered: PublicSpotlight[],
+  limit: number,
+  fill: Fill,
+) => {
+  const spacesOf = (s: PublicSpotlight) => s.spaces?.length ?? 0
+  for (const slug of SPACE_SLUGS)
+    fill(
+      spaces[slug],
+      ordered.filter((s) => spacesOf(s) === 1 && s.spaces?.includes(slug)),
+      limit,
+    )
+  // One at a time, space by space, so a member in two spaces does not all go to the first.
+  let put = 1
+  while (put > 0) {
+    put = 0
+    for (const slug of SPACE_SLUGS)
+      put += fill(
+        spaces[slug],
+        ordered.filter((s) => spacesOf(s) > 1 && s.spaces?.includes(slug)),
+        limit,
+        1,
+      )
+  }
+}
+
+/** The faces as the page gets them: a space whose faces could not be filled to the floor has none. */
+const facesOf = (spaces: Record<SpaceSlug, Placement>) => {
+  const faces = noSpaceFaces()
+  for (const slug of SPACE_SLUGS)
+    if (spaces[slug].members.length >= MIN_SPACE_FACES) faces[slug] = spaces[slug].members
+  return faces
+}
+
 /**
  * Who goes where today. The hero is drawn at random among the members, and the other placements
  * from the rest in a random order (Martin, 2026-12-09; before, each day took the next member in
@@ -117,88 +198,44 @@ export const pickHomeMembers = (
   const others = ordered.slice(1)
   const forRow = others.length >= MIN_MEMBER_ROW ? others : ordered
 
-  const appearances = new Map<number, number>()
-  const appear = (s: PublicSpotlight) => appearances.set(s.id, (appearances.get(s.id) ?? 0) + 1)
+  const {appear, fill} = placer()
   appear(hero)
 
-  type Placement = {members: PublicSpotlight[]; size: number}
   const rowSize = Math.min(MAX_MEMBER_ROW, forRow.length)
   const row: Placement = {members: [], size: rowSize >= MIN_MEMBER_ROW ? rowSize : 0}
-  const spaces = Object.fromEntries(
-    SPACE_SLUGS.map((slug) => {
-      const inSpace = members.filter((s) => s.spaces?.includes(slug)).length
-      const size =
-        (shown.spaceFaces ?? true) && inSpace >= MIN_SPACE_FACES
-          ? Math.min(MAX_SPACE_FACES, inSpace)
-          : 0
-      return [slug, {members: [], size} as Placement]
-    }),
-  ) as Record<SpaceSlug, Placement>
-
-  // Puts into `placement` the members of `candidates` who have appeared fewer than `limit` times
-  // and are not in it yet, until it is full or `max` were put.
-  const fill = (
-    placement: Placement,
-    candidates: PublicSpotlight[],
-    limit: number,
-    max = Infinity,
-  ) => {
-    let put = 0
-    for (const s of candidates) {
-      if (placement.members.length >= placement.size || put >= max) return put
-      if ((appearances.get(s.id) ?? 0) >= limit) continue
-      if (placement.members.some((m) => m.id === s.id)) continue
-      placement.members.push(s)
-      appear(s)
-      put++
-    }
-    return put
-  }
-  const spacesOf = (s: PublicSpotlight) => s.spaces?.length ?? 0
-  const inNoSpace = forRow.filter((s) => spacesOf(s) === 0)
-  const onlyIn = (slug: SpaceSlug) =>
-    ordered.filter((s) => spacesOf(s) === 1 && s.spaces?.includes(slug))
-  const inSeveral = (slug: SpaceSlug) =>
-    ordered.filter((s) => spacesOf(s) > 1 && s.spaces?.includes(slug))
+  const spaces = spacePlacements(members, shown.spaceFaces ?? true)
+  const inNoSpace = forRow.filter((s) => !s.spaces?.length)
 
   for (let limit = 1; limit <= MAX_HOME_APPEARANCES; limit++) {
     fill(row, inNoSpace, limit)
-    for (const slug of SPACE_SLUGS) fill(spaces[slug], onlyIn(slug), limit)
-    // One at a time, space by space, so a member in two spaces does not all go to the first.
-    let put = 1
-    while (put > 0) {
-      put = 0
-      for (const slug of SPACE_SLUGS) put += fill(spaces[slug], inSeveral(slug), limit, 1)
-    }
+    fillSpaces(spaces, ordered, limit, fill)
     fill(row, forRow, limit)
   }
 
-  const spaceFaces = noSpaceFaces()
-  for (const slug of SPACE_SLUGS) {
-    // A space whose faces could not be filled to the floor is left out, as the row is.
-    if (spaces[slug].members.length >= MIN_SPACE_FACES) spaceFaces[slug] = spaces[slug].members
-  }
   return {
     hero,
     row: row.members.length >= MIN_MEMBER_ROW ? row.members : [],
-    spaceFaces,
+    spaceFaces: facesOf(spaces),
   }
 }
 
 /**
- * Who stands under each space on `/spaces`, where nobody is shown higher on the page: the day's
- * rotation and nothing else, so the same member is not always first.
+ * Who stands under each space on `/spaces`, in the day's rotation, so the same member is not always
+ * first. The spaces show different people as far as there are any (Martin, 2026-12-09; before, each
+ * space took its own first members, and members of both stood under both), by the home page's
+ * rule (`fillSpaces`): first the members of that space alone, then the members of several spaces,
+ * each under one of them. Only a place still empty after that takes a member who already stands
+ * under another space.
  */
 const pickSpaceFaces = (members: PublicSpotlight[], day: number) => {
-  const faces = noSpaceFaces()
-  for (const slug of SPACE_SLUGS) {
-    const inSpace = members.filter((s) => s.spaces?.includes(slug))
-    if (inSpace.length < MIN_SPACE_FACES) continue
-    const start = day % inSpace.length
-    const rotated = [...inSpace.slice(start), ...inSpace.slice(0, start)]
-    faces[slug] = rotated.slice(0, MAX_SPACE_FACES)
-  }
-  return faces
+  const start = members.length ? day % members.length : 0
+  const ordered = [...members.slice(start), ...members.slice(0, start)]
+  const spaces = spacePlacements(members)
+  const {fill} = placer()
+  // A member stands at most once under each space: as many passes as there are spaces fill
+  // every place that can be.
+  for (let limit = 1; limit <= SPACE_SLUGS.length; limit++) fillSpaces(spaces, ordered, limit, fill)
+  return facesOf(spaces)
 }
 
 /**
@@ -253,9 +290,9 @@ export const getMemberRow = async (): Promise<PublicSpotlight[]> => {
 
 /**
  * The faces under each space alone, for a page that shows only those (`/spaces`). No member is
- * "already shown higher on the page" there, so it is the day's rotation and nothing else. Empty
- * lists when the API cannot be reached: the page is built without faces and the browser fills them
- * in (`useLiveSpaceFaces`).
+ * "already shown higher on the page" there, so it is the day's rotation, shared out between the
+ * spaces (`pickSpaceFaces`). Empty lists when the API cannot be reached: the page is built without
+ * faces and the browser fills them in (`useLiveSpaceFaces`).
  */
 export const pickSpaceFacesAlone = (spotlights: PublicSpotlight[], now = Date.now()) =>
   pickSpaceFaces(

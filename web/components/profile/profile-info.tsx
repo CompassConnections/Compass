@@ -168,9 +168,12 @@ export function ProfileInfo(props: {
             // Where Back sits on the full page: the panel's way out is to the full-width profile.
             // The one action that matters here, so it is named, in the pill every other control in
             // the bar has (it was an unlabelled expand icon in a rounded square).
+            // `quiet`, the hairline of the "…" at the other end of the bar, not `secondary`
+            // (2026-12-09): the white ink outline made it the loudest thing in the panel, above the
+            // member's own name.
             <Link
               href={`/${user.username}`}
-              className={cn(buttonClass('sm', 'secondary'), 'mr-3 shrink-0 gap-1.5')}
+              className={cn(buttonClass('sm', 'quiet'), 'mr-3 shrink-0 gap-1.5')}
               title={t('messages.profile_panel.open_full', 'Open full profile')}
               data-testid="chat-profile-panel-expand"
             >

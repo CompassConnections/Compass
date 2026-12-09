@@ -91,12 +91,21 @@ leave the group.
 - Closed-by-me conversations never count as unread: the unread badge (`useUnseenPrivateMessageChannels`)
   asks for the channel list without them.
 - The badge on the messages icon counts the unread conversations of the main list, and stays until
-  each is opened: opening the inbox does not clear it. Unread means someone else wrote after the
+  each is opened, or marked as read from its row's menu: opening the inbox does not clear it. Unread means someone else wrote after the
   member last opened the conversation (`isUnread`), one never opened included. Conversations in the
   Banned, Blocked and Deleted side views are not counted (`inboxView`, shared with the messages
   page), nor are muted ones.
 - No "Closed" chip on inbox rows. The conversation header carries `ClosedBadge`, where `BannedBadge`
   sits.
+- Each row carries a short menu, opened by a press and hold on a touch screen and by the "..." shown
+  on hover with a mouse: **View profile**, **Mark as read** (unread rows only), **Mute** or
+  **Unmute**, **Close conversation** (or **Leave chat** in a group) and **Block**. A conversation the
+  member closed offers **Reopen conversation** in place of Close; across a block the row offers
+  **Unblock** (or Block) and nothing else. Which entries a row gets is decided in `inboxRowActions`
+  (`web/lib/inbox-row-actions.ts`); each does what the same entry of the conversation's own menu
+  does, through the same dialog (`LeaveChatModal`) and requests. Report, See members and Copy as
+  plain text stay in the conversation, where the messages are in sight. Marking a row the other
+  member closed as read moves it to Closed conversations, as reading it does.
 
 `get-channel-memberships` lists closed-by-me 1:1 channels only when the client passes `includeClosed`,
 so a build from before this keeps the inbox it had. Each channel row now carries the caller's own

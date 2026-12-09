@@ -21,6 +21,7 @@ import DropdownMenu from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {EmailVerificationPrompt} from 'web/components/messaging/email-verification-prompt'
+import {useInboxRowMenu} from 'web/components/messaging/inbox-row-menu'
 import NewMessageButton from 'web/components/messaging/new-message-button'
 import {MultipleOrSingleAvatars} from 'web/components/multiple-or-single-avatars'
 import {PageBase} from 'web/components/page-base'
@@ -30,8 +31,10 @@ import {Avatar} from 'web/components/widgets/avatar'
 import {DateTimeTooltip} from 'web/components/widgets/datetime-tooltip'
 import {itemTitle, screenTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
+import {PressMenu} from 'web/components/widgets/press-menu'
 import {AdminBadge} from 'web/components/widgets/user-link'
 import {useFirebaseUser} from 'web/hooks/use-firebase-user'
+import {useHoldMenu} from 'web/hooks/use-hold-menu'
 import {useIsClient} from 'web/hooks/use-is-client'
 import {useLastPrivateMessages} from 'web/hooks/use-last-private-messages'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
@@ -86,9 +89,16 @@ export function MessagesContent(props: {currentUser: User}) {
     blocked: t('messages.menu.blocked_users', 'Blocked users'),
     deleted: t('messages.menu.deleted_users', 'Deleted accounts'),
   }
-  const {channels, memberIdsByChannelId, leftMemberIdsByChannelId} =
-    useSortedPrivateMessageMemberships(currentUser.id)
-  const {lastSeenChatTimeByChannelId} = useUnseenPrivateMessageChannels()
+  const {
+    channels,
+    memberIdsByChannelId,
+    leftMemberIdsByChannelId,
+    refresh: refreshMemberships,
+  } = useSortedPrivateMessageMemberships(currentUser.id)
+  const {lastSeenChatTimeByChannelId, refresh: refreshUnseen} = useUnseenPrivateMessageChannels()
+  // A row's menu changed its channel (muted, closed, left, reopened): the list drawn here and the
+  // one behind the badge on the messages icon are both fetched, so both are asked again.
+  const refreshChannels = () => Promise.all([refreshMemberships(), refreshUnseen()])
   const lastMessages = useLastPrivateMessages(currentUser.id)
   // Who is typing to this member, in any conversation: the row shows it in place of its preview.
   const {typingByChannel, stopTyping} = useTypingByChannel(currentUser.id)
@@ -189,6 +199,9 @@ export function MessagesContent(props: {currentUser: User}) {
     <MessageChannelRow
       key={row.channel.channel_id}
       otherUserIds={row.userIds}
+      memberIds={memberIdsByChannelId?.[row.channel.channel_id] ?? []}
+      leftMemberIds={leftMemberIdsByChannelId?.[row.channel.channel_id] ?? []}
+      onChanged={refreshChannels}
       otherUsers={row.otherUsers}
       currentUser={currentUser}
       channel={row.channel}
@@ -280,7 +293,8 @@ export function MessagesContent(props: {currentUser: User}) {
         </Row>
       )}
       {/* No `overflow-hidden`: the rows bleed past the column by their own padding (see the row). */}
-      <Col className={'w-full'} data-testid="messages-table">
+      {/* `group/inbox`: lets the other rows fade while one's press menu is open (`INBOX_STEP_BACK`). */}
+      <Col className={'group/inbox w-full'} data-testid="messages-table">
         {channels && listedRows?.length === 0 && view === 'all' && (
           <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
             <p className="text-fg-subtle text-small mb-1">
@@ -335,10 +349,10 @@ export function MessagesContent(props: {currentUser: User}) {
             nothing more about itself. */}
         {!!waitingRows?.length && (
           <section aria-labelledby="messages-waiting-title" data-testid="messages-waiting">
-            <h2 id="messages-waiting-title" className={itemTitle}>
+            <h2 id="messages-waiting-title" className={cn(itemTitle, INBOX_STEP_BACK)}>
               {t('messages.waiting.title', 'Waiting for your answer')}
             </h2>
-            <p className="text-fg-muted text-small mt-1">
+            <p className={cn('text-fg-muted text-small mt-1', INBOX_STEP_BACK)}>
               {t(
                 'messages.waiting.hint',
                 'A short "no" is a fine answer. "Not for me" opens one you can edit.',
@@ -348,7 +362,7 @@ export function MessagesContent(props: {currentUser: User}) {
           </section>
         )}
         {!!waitingRows?.length && !!otherRows?.length && (
-          <h2 className={cn(itemTitle, 'mt-8 mb-2')}>
+          <h2 className={cn(itemTitle, 'mt-8 mb-2', INBOX_STEP_BACK)}>
             {t('messages.waiting.others', 'Other conversations')}
           </h2>
         )}
@@ -365,8 +379,23 @@ export function MessagesContent(props: {currentUser: User}) {
   )
 }
 
+/**
+ * While one row's press menu is open, the rest of the inbox steps back: the other rows and the
+ * headings between them fade to 40% and the held row stays as it is, as the other cards do on the
+ * people grid (`ProfilePreview`) and the other messages in a conversation (`THREAD_STEP_BACK`). Keyed
+ * on the held row's `data-press-open` inside the list's `group/inbox`. The fade eases over
+ * `--duration-fast`, and with reduced motion it switches without easing.
+ */
+const INBOX_STEP_BACK = cn(
+  'motion-safe:transition-opacity motion-safe:duration-(--duration-fast)',
+  'group-has-[[data-press-open]]/inbox:opacity-40',
+)
+
 export const MessageChannelRow = (props: {
   otherUserIds: string[]
+  /** Other members still in the channel, and the ones whose status is 'left'. */
+  memberIds: string[]
+  leftMemberIds: string[]
   // Fetched once for the whole page by MessagesContent; undefined while that batch is in flight.
   otherUsers: DisplayUser[] | undefined
   currentUser: User
@@ -377,9 +406,14 @@ export const MessageChannelRow = (props: {
   typingUserIds?: string[]
   /** A first message without an answer: the row offers Reply and "Not for me" (docs/waiting-answers.md). */
   waiting?: boolean
+  /** The row's menu changed the channel (muted, closed, left, reopened): fetch the lists again. */
+  onChanged?: () => void | Promise<unknown>
 }) => {
   const {
     otherUserIds,
+    memberIds,
+    leftMemberIds,
+    onChanged,
     otherUsers,
     lastSeenTime,
     currentUser,
@@ -404,6 +438,20 @@ export const MessageChannelRow = (props: {
   // Any member, not just the ones whose names fit on the row: what the badge tells you is that a
   // Compass admin is in this conversation, which is true whether or not they were named first.
   const hasAdmin = !!otherUsers?.some((user) => isAdminUserId(user.id))
+
+  // The row's menu: mark as read, mute, close, block and the like (`useInboxRowMenu`). On a touch
+  // screen a press and hold opens it at the finger, as on a card of the people grid and on a message
+  // in a conversation; with a mouse it is behind the "..." that shows on hover.
+  const {items: menuItems, dialogs: menuDialogs} = useInboxRowMenu({
+    channel,
+    memberIds,
+    leftMemberIds,
+    otherUsers,
+    unread: unseen,
+    lastOtherMessageTime,
+    onChanged,
+  })
+  const hold = useHoldMenu<HTMLDivElement>()
 
   // While someone is typing, the preview gives way to that, as in other messaging apps. With one
   // other person the row already says who, so it is "Typing…" alone; a group names the person, or
@@ -438,10 +486,16 @@ export const MessageChannelRow = (props: {
         'flex items-center gap-3 py-3 -mx-2 px-2 sm:-mx-3 sm:px-3 focus-visible:-outline-offset-2',
         // A waiting row's hairline is under its two actions, which are not part of the link, and
         // its hover fill is the whole block's, drawn by the wrapper below.
-        !waiting &&
-          'border-b border-line transition-colors duration-(--duration-fast) hover:bg-surface-sunken',
+        // Every row has that wrapper now (it holds the row's menu), so the hairline and the fill
+        // are the wrapper's for all of them.
+        // Touch only: without these the hold also starts the browser's own text selection (and, on
+        // iOS, its link preview) underneath the menu.
+        '[@media(pointer:coarse)]:select-none [@media(pointer:coarse)]:[-webkit-touch-callout:none]',
       )}
       data-testid="messages-row"
+      // The hold is the link's alone: holding "Reply" or "Not for me" under a waiting row is not
+      // holding the row.
+      {...hold.handlers}
     >
       {/* Hidden from screen readers: the name line already says who this is, and inside a link each
           face's alt text ("… avatar") would be read out as part of the link's name. */}
@@ -554,7 +608,6 @@ export const MessageChannelRow = (props: {
       </Col>
     </Link>
   )
-  if (!waiting) return row
   return (
     // The two ways out the conversation itself offers under a first message, one step earlier. Links
     // beside the row's link, not inside it: "Not for me" opens the conversation with the short no
@@ -564,23 +617,103 @@ export const MessageChannelRow = (props: {
     // alone stopped above them, over a hairline that belongs to the block. Only while the pointer is
     // on the link, though (`has-`): with it on an action, the fill would be the very colour "Reply"
     // turns on hover, and that button would show no hover at all.
+    // Every row is wrapped now, waiting or not: the wrapper is what the row's menu is anchored to
+    // and what sinks under a held finger. The fill also holds while the pointer is on the "..." and
+    // while its menu is open, neither of which is the link.
     <div
-      className="border-b border-line -mx-2 px-2 sm:-mx-3 sm:px-3 transition-colors duration-(--duration-fast) has-[[data-testid=messages-row]:hover]:bg-surface-sunken"
-      data-testid="messages-waiting-row"
+      ref={hold.containerRef}
+      className={cn(
+        'group/row relative border-b border-line -mx-2 px-2 sm:-mx-3 sm:px-3',
+        'transition-[background-color] duration-(--duration-fast)',
+        // Only where a pointer really hovers (`@media(hover:hover)`, which Tailwind's own `hover:`
+        // carries and a `has-[...:hover]` does not): a touch screen counts the element under a
+        // finger as hovered until the next tap elsewhere, so a row stayed grey long after it was let
+        // go. On touch the fill is the hold's own, below.
+        '[@media(hover:hover)]:has-[[data-testid=messages-row]:hover]:bg-surface-sunken [@media(hover:hover)]:has-[[data-testid=messages-row-menu]:hover]:bg-surface-sunken [@media(hover:hover)]:has-[[aria-expanded=true]]:bg-surface-sunken',
+        // And while the "..." has the focus, which is as long as it shows: it is drawn on a backing in
+        // this fill. `:focus`, not `:focus-visible`: the focus comes back to it when its menu closes.
+        '[@media(hover:hover)]:has-[[data-testid=messages-row-menu]:focus]:bg-surface-sunken',
+        // The hold: the row gives by a hair just before its menu opens and lets go as it does, as a
+        // card of the people grid does (98.5%, see `ProfilePreview`). While the menu is open the
+        // other rows step back instead (`INBOX_STEP_BACK`); the held one keeps its place and its fill.
+        // `scale`, not `transform`: it is the property Tailwind's `scale-*` sets.
+        'motion-safe:transition-[background-color,scale,opacity]',
+        hold.sunk && 'scale-[0.985] duration-(--duration-instant) ease-out',
+        // The held row takes the hover fill as it sinks and keeps it for as long as its menu is
+        // open, the finger lifted or not: it says which conversation the menu is about. Martin
+        // asked for it (2026-12-09), after trying the hold with no change of ground at all.
+        (hold.sunk || hold.open) && 'bg-surface-sunken',
+        !hold.open && 'group-has-[[data-press-open]]/inbox:opacity-40',
+      )}
+      data-testid={waiting ? 'messages-waiting-row' : undefined}
+      data-press-open={hold.open || undefined}
     >
       {row}
-      <Row className="gap-2 pb-3 pl-15">
-        <Link href={'/messages/' + channelId} className={buttonClass('2xs', 'secondary')}>
-          {t('messages.decline.reply', 'Reply')}
-        </Link>
-        <Link
-          href={`/messages/${channelId}?${DECLINE_QUERY_PARAM}=1`}
-          className={buttonClass('2xs', 'quiet')}
-          data-testid="messages-waiting-decline"
-        >
-          {t('messages.decline.not_for_me', 'Not for me')}
-        </Link>
-      </Row>
+      {waiting && (
+        <Row className="gap-2 pb-3 pl-15">
+          <Link href={'/messages/' + channelId} className={buttonClass('2xs', 'secondary')}>
+            {t('messages.decline.reply', 'Reply')}
+          </Link>
+          <Link
+            href={`/messages/${channelId}?${DECLINE_QUERY_PARAM}=1`}
+            className={buttonClass('2xs', 'quiet')}
+            data-testid="messages-waiting-decline"
+          >
+            {t('messages.decline.not_for_me', 'Not for me')}
+          </Link>
+        </Row>
+      )}
+      {/* The "..." of a mouse: beside the link, not inside it, in the block's bottom right corner.
+          That is the end of the preview's last line, where the text is cut anyway, or the free end
+          of the strip of a waiting row; under the time it lay across the middle of the first line.
+          Shown on hover, on keyboard focus and while its menu is open, as the "..." of a message is
+          in a conversation; never on a touch screen, where the hold opens the same entries.
+          The preview runs under it, so it sits on a backing in the row's hover fill that fades in
+          over 32px (`before:`), as the buttons of a card do on the people grid: a hard edge cut the
+          last word in half. The backing takes no clicks; they stay the link's.
+          `z-20` while open: the "..." of the rows below are invisible, not absent, and lower in the
+          page, so they would take the clicks meant for the menu lying over them. */}
+      <DropdownMenu
+        items={menuItems}
+        closeOnClick
+        menuWidth="w-56"
+        testId="messages-row-menu"
+        className={cn(
+          'absolute! right-2 z-10 opacity-0 transition-opacity sm:right-3',
+          // Centred on what it sits beside: the preview's last line (20px, 12px above the hairline),
+          // or the two pills of a waiting row (28px, 12px above it), whose height it then takes.
+          waiting ? 'bottom-3' : 'bottom-2.5',
+          'bg-surface-sunken pl-2 pointer-events-none *:pointer-events-auto',
+          'before:absolute before:inset-y-0 before:right-full before:w-8 before:pointer-events-none',
+          'before:bg-linear-to-r before:from-transparent before:to-surface-sunken',
+          // Shown exactly when the row is filled (the wrapper's rule above), not on any hover of the
+          // block: over "Reply" the row is not filled, and the backing would be a grey patch.
+          '[@media(hover:hover)]:group-has-[[data-testid=messages-row]:hover]/row:opacity-100 hover:opacity-100 focus-within:opacity-100',
+          'has-[[aria-expanded=true]]:z-20 has-[[aria-expanded=true]]:opacity-100',
+          '[@media(pointer:coarse)]:hidden',
+        )}
+        // The chip of a message in a conversation, but it keeps its `surface` fill under the pointer
+        // and while open: there the chip turns `surface-sunken` on the page, and here that is the
+        // fill of the row behind it, so the chip would lose its ground exactly when it is aimed at.
+        // No shadow either: there the chip lies across a bubble's edge and floats; here it sits in
+        // the row, beside "Reply" and "Not for me" on a waiting row, and is one of the row's controls.
+        // On that row it is as tall as they are (28px); beside the preview it stays the 24px of a
+        // line of text with a little air, so that it does not reach into the line above.
+        buttonClass={cn(
+          'bg-surface text-fg-muted hover:text-fg aria-expanded:text-fg ring-line rounded-control px-1.5 ring-1',
+          waiting ? 'h-7' : 'py-0.5',
+        )}
+      />
+      {/* Outside the link: its taps must not count as presses on the row. */}
+      <PressMenu
+        open={hold.open}
+        onClose={hold.close}
+        point={hold.point}
+        items={menuItems}
+        className="w-56"
+        testId="messages-row-press-menu"
+      />
+      {menuDialogs}
     </div>
   )
 }

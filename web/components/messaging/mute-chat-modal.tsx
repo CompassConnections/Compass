@@ -23,6 +23,26 @@ const DURATION_MS: Record<Duration, number> = {
 }
 
 /**
+ * Ends a mute, and resolves with the time it ended at, in ms. The mute is a time to stay quiet
+ * until, so "now" ends it. Rejects when the server refused; the toast has said so by then.
+ */
+export const unmuteChat = async (channelId: number, t: ReturnType<typeof useT>) => {
+  const now = Date.now()
+  await toast.promise(
+    api('update-private-user-message-channel', {
+      channelId: channelId,
+      notifyAfterTime: now,
+    }),
+    {
+      loading: t('messages.unmute.toast.loading', 'Unmuting...'),
+      success: t('messages.unmute.toast.success', 'Conversation unmuted'),
+      error: t('messages.unmute.toast.error', 'Failed to unmute'),
+    },
+  )
+  return now
+}
+
+/**
  * Pick how long to mute a conversation's notifications.
  *
  * The chat menu used to carry one item per duration ("Mute 1 day", "Mute forever"), which spent two

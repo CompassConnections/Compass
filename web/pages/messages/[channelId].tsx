@@ -33,7 +33,8 @@ import {
   declineTemplateText,
 } from 'web/components/messaging/decline-draft'
 import {DeclineOffer} from 'web/components/messaging/decline-offer'
-import {MuteChatModal} from 'web/components/messaging/mute-chat-modal'
+import {LeaveChatModal} from 'web/components/messaging/leave-chat-modal'
+import {MuteChatModal, unmuteChat} from 'web/components/messaging/mute-chat-modal'
 import {ShortNoWelcomeSwitch} from 'web/components/messaging/short-no-welcome-switch'
 import {
   AccountOnHoldNotice,
@@ -797,21 +798,9 @@ export const PrivateChat = (props: {
                       icon: <GiSpeaker className="size-icon" />,
                       name: t('messages.menu.unmute', 'Unmute'),
                       onClick: async () => {
-                        // The mute is a time to stay quiet until, so "now" ends it.
-                        const now = Date.now()
-                        await toast
-                          .promise(
-                            api('update-private-user-message-channel', {
-                              channelId: channelId,
-                              notifyAfterTime: now,
-                            }),
-                            {
-                              loading: t('messages.unmute.toast.loading', 'Unmuting...'),
-                              success: t('messages.unmute.toast.success', 'Conversation unmuted'),
-                              error: t('messages.unmute.toast.error', 'Failed to unmute'),
-                            },
-                          )
-                          .then(() => setMutedUntil(now))
+                        // The mute is a time to stay quiet until, so "now" ends it (`unmuteChat`).
+                        await unmuteChat(channelId, t)
+                          .then(setMutedUntil)
                           .catch(() => {})
                       },
                     }
@@ -877,56 +866,20 @@ export const PrivateChat = (props: {
             setOpen={setShowMute}
             onMuted={setMutedUntil}
           />
-          {isOneOnOneChannel ? (
-            <ConfirmModal
-              open={showLeave}
-              setOpen={setShowLeave}
-              title={t('messages.close.title', 'Close this conversation?')}
-              confirmLabel={t('messages.close.confirm', 'Close')}
-              onConfirm={async () => {
-                try {
-                  await api('leave-private-user-message-channel', {
-                    channelId: channelId,
-                  })
-                } catch (e) {
-                  toast.error(t('messages.close.error', "Couldn't close the conversation."))
-                  throw e
-                }
-                // Stays on the page, which turns to its closed state with Reopen beside it.
-                await refreshChannel?.()
-              }}
-            >
-              {t(
-                'messages.close.description',
-                "{name} won't be able to write to you again. The conversation moves to Closed conversations, where you can read it and reopen it.",
-                {name: otherFirstName},
-              )}
-            </ConfirmModal>
-          ) : (
-            <ConfirmModal
-              open={showLeave}
-              setOpen={setShowLeave}
-              title={t('messages.leave.title', 'Leave this conversation?')}
-              confirmLabel={t('messages.leave.confirm', 'Leave')}
-              tone="danger"
-              onConfirm={async () => {
-                try {
-                  await api('leave-private-user-message-channel', {
-                    channelId: channelId,
-                  })
-                } catch (e) {
-                  toast.error(t('messages.leave.error', 'Failed to leave the conversation'))
-                  throw e
-                }
-                router.push('/messages')
-              }}
-            >
-              {t(
-                'messages.leave.description',
-                'It disappears from your inbox and you stop receiving its messages. The other members see that you left.',
-              )}
-            </ConfirmModal>
-          )}
+          {/* The question and the request live in `LeaveChatModal`, shared with the inbox row's menu. */}
+          <LeaveChatModal
+            channelId={channelId}
+            isOneOnOne={isOneOnOneChannel}
+            otherFirstName={otherFirstName}
+            open={showLeave}
+            setOpen={setShowLeave}
+            onLeft={
+              isOneOnOneChannel
+                ? // Stays on the page, which turns to its closed state with Reopen beside it.
+                  () => refreshChannel?.()
+                : () => router.push('/messages')
+            }
+          />
           {showUsers && (
             <Modal open={showUsers} setOpen={setShowUsers} compact>
               <Col className={cn(MODAL_CLASS)}>

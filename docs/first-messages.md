@@ -76,7 +76,8 @@ keyword swapped lands around 0.9, two genuinely separate messages rarely pass 0.
 `DUPLICATE_OPENER_SIMILARITY` sits at 0.6. A hit places the same `auto_rate_limit` hold the
 conversation limits use (the `users.ban_reason` check constraint only allows the three existing
 values) and posts `duplicateOpenerDiscordMessage` to #reports with the similarity, so a reviewer can
-tell a verbatim paste from a borderline case.
+tell a verbatim paste from a borderline case, and with the message itself (see "What the moderator
+reads" below).
 
 ### Model review
 
@@ -140,6 +141,23 @@ who skip the review; no verdict; `shadow`; a `flag`) stores false. Only a stored
 receiver read "This message passed our first-message checks" beside it
 ([`closed-conversations.md`](closed-conversations.md), "The kind decline"). The verdict itself is still
 only logged.
+
+### What the moderator reads
+
+A hold placed for what a first message says (`duplicate_opener`, `opener_looks`, `opener_review`) is
+decided by a person, and the message is refused before it is stored: the #reports post is the only
+place it can be read. So both posts end with it, under "Their message (not delivered)"
+(`withHeldMessage()` in `common/src/discord/messages.ts`). It is the text the checks judged, with
+whitespace collapsed, in a code block: a link shows as typed and is not unfurled, and markdown in
+it does not render. It is cropped so the post stays within Discord's limit with the block closed.
+
+Only a message that was not delivered is quoted. A message sent back to its sender (`reject`), a
+flagged one and anything reviewed in `shadow` mode post the model's sentence alone: the first is the
+sender's to rewrite, the others reached their recipient and are a private conversation, which is
+read on the admin page and never in a channel
+([`reported-conversations.md`](reported-conversations.md), "Discord"). The `conversation_limit` hold
+has no message to show. The privacy policy states this ("Screening the first message of a
+conversation", "What we keep"), in its three languages.
 
 ### What a held member is told
 
@@ -239,8 +257,8 @@ removals start.
   `requiredReferences()`, or add to the stopword list if a specific common word keeps counting as a
   reference. The API logs every opener it fires on, so the rate is measurable without a UI change.
 - **Copy-paste holds landing on real people**: raise `DUPLICATE_OPENER_SIMILARITY`. The hold is
-  provisional and reviewed within `AUTO_BAN_REVIEW_HOURS`; the Discord post shows the similarity so
-  the review is quick. Watch the hold-to-unban ratio.
+  provisional and reviewed within `AUTO_BAN_REVIEW_HOURS`; the Discord post shows the similarity and
+  the message so the review is quick. Watch the hold-to-unban ratio.
 - **The profile gate blocking too many existing members**: the thresholds are deliberately low (a
   short paragraph and three answers). Lowering them further defeats the point; a better fix is a
   nudge on the profile page.

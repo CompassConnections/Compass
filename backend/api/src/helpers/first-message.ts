@@ -266,6 +266,7 @@ export async function assertAcceptableOpener(
         duplicateOpenerDiscordMessage(sender, recipient, {
           similarity: duplicate.similarity,
           earlierOpeners: previous.length,
+          text,
         }),
         'reports',
       )
@@ -329,7 +330,8 @@ async function reviewWithModel(
 
   const shadow = OPENER_REVIEW_MODE === 'shadow'
   const holdCause: HoldCause = decision.holdCause ?? 'opener_review'
-  if (!shadow && decision.action === 'hold') {
+  const held = !shadow && decision.action === 'hold'
+  if (held) {
     await placeAutomaticHold(pg, sender.id, holdCause)
   }
   try {
@@ -338,6 +340,10 @@ async function reviewWithModel(
         action: decision.action,
         reason: decision.reason,
         shadow,
+        // Only a message that is not delivered is quoted to the moderators: they cannot lift or
+        // confirm the hold without reading it, and it is stored nowhere else. A message sent back,
+        // flagged or reviewed in shadow mode stays out of the channel.
+        text: held ? text : undefined,
       }),
       'reports',
     )

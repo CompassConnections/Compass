@@ -228,8 +228,10 @@ profile goes to a model without you starting it.
   The recipient never sees the model's answer, and a refused message never reaches them.
 - **What we keep**: the verdict in our server logs, with the sender's account id. When a message is held,
   sent back or flagged, the model's one-line summary is posted to the moderators' private channel with the
-  two usernames, so a person can review the decision. This step stores no other copy of the message or the
-  profiles.
+  two usernames, so a person can review the decision. When a first message puts its sender's account on hold
+  (through this check, or because it repeats one they already sent to someone else), the text of that message
+  is posted there too: it was not delivered, and the person reviewing the hold has to read it to decide.
+  Apart from that, this step stores no copy of the message or the profiles.
 - **If the model does not answer** within 30 seconds, or is down, the message goes through on our rule-based
   checks alone.
 

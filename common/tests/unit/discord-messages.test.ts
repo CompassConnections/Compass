@@ -1,3 +1,4 @@
+import {DISCORD_MAX_LENGTH} from 'common/discord/core'
 import {
   duplicateOpenerDiscordMessage,
   memberMilestoneDiscordMessage,
@@ -88,11 +89,26 @@ describe('duplicateOpenerDiscordMessage', () => {
     const message = duplicateOpenerDiscordMessage(alice, bob, {
       similarity: 0.874,
       earlierOpeners: 6,
+      text: 'Hi Bob, I loved your bio.',
     })
     expect(message).toContain('Auto-hold: copy-pasted opener')
     expect(message).toContain(`[**Alice**](${DEPLOYED_WEB_URL}/alice) (@alice)`)
     expect(message).toContain(`[**Bob**](${DEPLOYED_WEB_URL}/bob)`)
     expect(message).toContain('87% identical to one of the 6 conversations')
+  })
+
+  // The message is refused before it is stored, so the post is the only place a moderator can read it.
+  it('ends with the message that was held, in a code block', () => {
+    const message = duplicateOpenerDiscordMessage(alice, bob, {
+      similarity: 1,
+      earlierOpeners: 2,
+      text: 'Hi Bob, I loved your bio.',
+    })
+    expect(
+      message.endsWith(
+        'until someone looks.\n**Their message** (not delivered):\n```\nHi Bob, I loved your bio.\n```',
+      ),
+    ).toBe(true)
   })
 })
 
@@ -108,11 +124,51 @@ describe('openerReviewDiscordMessage', () => {
     expect(message).toContain(`**To:** [**Bob**](${DEPLOYED_WEB_URL}/bob)`)
     expect(message).toContain('**Review:** Asks to move to Telegram.')
     expect(message).not.toContain('shadow')
+    expect(message).not.toContain('Their message')
   })
 
   it('says when nothing was applied', () => {
     expect(
       openerReviewDiscordMessage(alice, bob, {action: 'flag', reason: '', shadow: true}),
     ).toMatch(/^\(shadow, nothing applied\) 👀/)
+  })
+
+  it('quotes the held message after the review when it is given one', () => {
+    const message = openerReviewDiscordMessage(alice, bob, {
+      action: 'hold',
+      reason: 'Asks to move to Telegram.',
+      shadow: false,
+      text: 'Add me on Telegram, I have an offer.',
+    })
+    expect(
+      message.endsWith(
+        '**Review:** Asks to move to Telegram.\n**Their message** (not delivered):\n' +
+          '```\nAdd me on Telegram, I have an offer.\n```',
+      ),
+    ).toBe(true)
+  })
+
+  // Discord refuses a post over its limit whole, and a crop by the sender would cut the closing fence.
+  it('crops a long message so the post fits and the code block still closes', () => {
+    const message = openerReviewDiscordMessage(alice, bob, {
+      action: 'hold',
+      reason: 'Scam pattern',
+      shadow: false,
+      text: 'a'.repeat(5000),
+    })
+    expect(message).toHaveLength(DISCORD_MAX_LENGTH)
+    expect(message.endsWith('a…\n```')).toBe(true)
+    expect(message).toContain('**Review:** Scam pattern')
+  })
+
+  it('keeps a code fence in the message from closing the block', () => {
+    const message = openerReviewDiscordMessage(alice, bob, {
+      action: 'hold',
+      reason: 'Scam pattern',
+      shadow: false,
+      text: 'before ``` **after**',
+    })
+    expect(message.endsWith("```\nbefore ''' **after**\n```")).toBe(true)
+    expect(message.match(/```/g)).toHaveLength(2)
   })
 })

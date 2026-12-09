@@ -1,6 +1,10 @@
 jest.mock('shared/supabase/messages')
 jest.mock('shared/supabase/users')
-jest.mock('common/discord/core')
+// Only the sending is stubbed: the posts crop the message they quote with the real helper.
+jest.mock('common/discord/core', () => ({
+  ...jest.requireActual('common/discord/core'),
+  sendDiscordMessage: jest.fn(),
+}))
 // The model is stubbed; the mapping from verdict to action stays real.
 jest.mock('shared/moderation/opener-review', () => ({
   ...jest.requireActual('shared/moderation/opener-review'),
@@ -163,6 +167,8 @@ describe('assertAcceptableOpener', () => {
       expect.stringContaining('Auto-hold: copy-pasted opener'),
       'reports',
     )
+    // The moderator reads the message in the post: it is refused before it is stored.
+    expect(sendDiscordMessage).toBeCalledWith(expect.stringContaining(goodOpener), 'reports')
   })
 
   it('still holds the account when the Discord post fails', async () => {
@@ -241,6 +247,12 @@ describe('assertAcceptableOpener', () => {
         {context: OPENER_REVIEW_REJECTED_CODE},
       ])
       expect(updateUser).not.toBeCalled()
+      // No hold, so nothing for a moderator to decide: the post has the model's sentence only.
+      expect(sendDiscordMessage).toBeCalledWith(
+        expect.stringContaining('sent back to the sender'),
+        'reports',
+      )
+      expect(sendDiscordMessage).not.toBeCalledWith(expect.stringContaining(goodOpener), 'reports')
     })
 
     it('holds the account on a scam, without naming the signal to the sender', async () => {
@@ -268,6 +280,7 @@ describe('assertAcceptableOpener', () => {
         expect.stringContaining('Asks to move to Telegram'),
         'reports',
       )
+      expect(sendDiscordMessage).toBeCalledWith(expect.stringContaining(goodOpener), 'reports')
     })
 
     // The rule is stated above the composer, so the sender is told which one they broke. Only the
@@ -295,6 +308,7 @@ describe('assertAcceptableOpener', () => {
         expect.stringContaining('Leads with her photos'),
         'reports',
       )
+      expect(sendDiscordMessage).toBeCalledWith(expect.stringContaining(goodOpener), 'reports')
     })
 
     it('still holds the account when the cause cannot be stored', async () => {
@@ -322,6 +336,8 @@ describe('assertAcceptableOpener', () => {
         expect.stringContaining('delivered, worth a look'),
         'reports',
       )
+      // It reached its recipient, so it is a private conversation and stays out of the channel.
+      expect(sendDiscordMessage).not.toBeCalledWith(expect.stringContaining(goodOpener), 'reports')
     })
   })
 })

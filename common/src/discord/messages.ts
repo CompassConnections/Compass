@@ -1,4 +1,5 @@
 import {JSONContent} from '@tiptap/core'
+import {cropForDiscord, DISCORD_MAX_LENGTH} from 'common/discord/core'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
 import {richTextToString} from 'common/util/parse'
 
@@ -126,31 +127,63 @@ export const bannedNetworkSignupDiscordMessage = (
     : `They can browse but not message anyone until someone lifts the hold. ` +
       `Addresses are shared and reassigned. Compare the two profiles before deciding.`)
 
+const FENCE = '```'
+
+/**
+ * `head` followed by the first message that put its sender on hold, for the moderator who decides
+ * whether to lift the hold. A held message is refused before it is stored, so this post is the only
+ * place it can be read, and "87% identical" or the model's one sentence is not enough to judge a
+ * member on.
+ *
+ * In a code block: the text shows as it was typed, so a link in it cannot hide behind other words
+ * (`[my photos](https://...)`) and is not unfurled into a preview in the staff channel. Cropped
+ * here and not by `sendDiscordMessage`, which would cut the closing fence off a long message.
+ *
+ * Only for a message that was not delivered. One that reached its recipient is a private
+ * conversation, and is not quoted in a channel (docs/reported-conversations.md, "Discord").
+ */
+const withHeldMessage = (head: string, text: string): string => {
+  const label = `\n**Their message** (not delivered):\n${FENCE}\n`
+  const close = `\n${FENCE}`
+  const room = Math.max(DISCORD_MAX_LENGTH - head.length - label.length - close.length, 100)
+  // A fence inside the text would close the block early.
+  const safe = text.replaceAll(FENCE, "'''")
+  return head + label + cropForDiscord(safe, room) + close
+}
+
 /**
  * The #reports post when a first message is put on hold for being a copy of one the sender already
  * sent to someone else. The similarity is shown so a reviewer can tell a verbatim paste (the usual
- * case) from a borderline one worth reading before deciding.
+ * case) from a borderline one worth reading before deciding, and the message itself follows
+ * (`withHeldMessage`).
  */
 export const duplicateOpenerDiscordMessage = (
   member: DiscordMember,
   recipient: DiscordMember,
-  match: {similarity: number; earlierOpeners: number},
+  match: {similarity: number; earlierOpeners: number; text: string},
 ): string =>
-  `🔨 **Auto-hold: copy-pasted opener** 🔨\n` +
-  `**User:** ${profileLink(member)} (@${member.username})\n` +
-  `**Reason:** Their first message to ${profileLink(recipient)} is ` +
-  `${Math.round(match.similarity * 100)}% identical to one of the ${match.earlierOpeners} ` +
-  `conversations they opened recently. The account is on hold until someone looks.`
+  withHeldMessage(
+    `🔨 **Auto-hold: copy-pasted opener** 🔨\n` +
+      `**User:** ${profileLink(member)} (@${member.username})\n` +
+      `**Reason:** Their first message to ${profileLink(recipient)} is ` +
+      `${Math.round(match.similarity * 100)}% identical to one of the ${match.earlierOpeners} ` +
+      `conversations they opened recently. The account is on hold until someone looks.`,
+    match.text,
+  )
 
 /**
  * The #reports post for what the model review made of a first message. A hold names the sender
  * so the review queue can act; a flag is a note next to a message that was delivered anyway; in
  * shadow mode nothing was applied and the post says so, which is how the mode earns trust.
+ *
+ * `text` is the message, given only when the account was really put on hold for it: the message was
+ * then not delivered, and the moderator needs it to decide (`withHeldMessage`). A message sent back
+ * to its sender is theirs to rewrite, and a flagged or shadow one was delivered, so neither is quoted.
  */
 export const openerReviewDiscordMessage = (
   member: DiscordMember,
   recipient: DiscordMember,
-  review: {action: 'hold' | 'flag' | 'reject'; reason: string; shadow: boolean},
+  review: {action: 'hold' | 'flag' | 'reject'; reason: string; shadow: boolean; text?: string},
 ): string => {
   const heading =
     review.action === 'hold'
@@ -158,10 +191,10 @@ export const openerReviewDiscordMessage = (
       : review.action === 'reject'
         ? '↩️ **First message sent back to the sender**'
         : '👀 **First message delivered, worth a look**'
-  return (
+  const head =
     `${review.shadow ? '(shadow, nothing applied) ' : ''}${heading}\n` +
     `**User:** ${profileLink(member)} (@${member.username})\n` +
     `**To:** ${profileLink(recipient)}\n` +
     `**Review:** ${review.reason || '(no reason given)'}`
-  )
+  return review.text ? withHeldMessage(head, review.text) : head
 }

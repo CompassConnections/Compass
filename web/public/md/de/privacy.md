@@ -253,7 +253,10 @@ ausgelöst haben.
 - **Was wir behalten**: das Urteil in unseren Server-Logs, mit der Konto-ID der sendenden Person. Wird eine
   Nachricht ausgesetzt, zurückgeschickt oder gemeldet, wird der Satz des Modells zusammen mit den beiden
   Benutzernamen im privaten Kanal der Moderation veröffentlicht, damit ein Mensch die Entscheidung prüfen
-  kann. Dieser Schritt speichert keine weitere Kopie der Nachricht oder der Profile.
+  kann. Setzt eine erste Nachricht das Konto der sendenden Person aus (durch diese Prüfung, oder weil sie
+  eine Nachricht wiederholt, die bereits an jemand anderen ging), wird dort auch der Text dieser Nachricht
+  veröffentlicht: Sie wurde nicht zugestellt, und wer die Aussetzung prüft, muss sie lesen, um zu entscheiden.
+  Darüber hinaus speichert dieser Schritt keine Kopie der Nachricht oder der Profile.
 - **Antwortet das Modell nicht** innerhalb von 30 Sekunden oder ist es nicht erreichbar, geht die Nachricht
   allein über unsere regelbasierten Prüfungen durch.
 

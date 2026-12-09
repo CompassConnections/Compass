@@ -255,7 +255,10 @@ le seul endroit où votre profil part vers un modèle sans que vous l'ayez décl
 - **Ce que nous gardons** : le verdict dans les journaux de notre serveur, avec l'identifiant de compte de
   l'expéditeur. Quand un message est mis en attente, renvoyé ou signalé, la phrase du modèle est publiée dans
   le canal privé des modérateurs avec les deux noms d'utilisateur, pour qu'une personne puisse revoir la
-  décision. Cette étape ne stocke aucune autre copie du message ni des profils.
+  décision. Quand un premier message met le compte de son expéditeur en attente (par cette vérification, ou
+  parce qu'il reprend un message déjà envoyé à quelqu'un d'autre), le texte de ce message y est publié aussi :
+  il n'a pas été livré, et la personne qui examine la mise en attente doit le lire pour décider. En dehors de
+  cela, cette étape ne stocke aucune copie du message ni des profils.
 - **Si le modèle ne répond pas** dans les 30 secondes, ou est indisponible, le message passe sur nos seules
   règles automatiques.
 

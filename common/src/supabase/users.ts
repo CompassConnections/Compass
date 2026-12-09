@@ -26,12 +26,16 @@ export function convertPartialUser(row: Partial<Row<'users'>>): Partial<User> {
   return removeUndefinedProps(toTS(row))
 }
 
+// A users row as it can be written. `name_username_vector` is a generated column: Postgres computes
+// it and refuses a write to it, and the generated `Update` type says so (`never`).
+type WritableUserRow = Partial<Omit<Row<'users'>, 'name_username_vector'>>
+
 // Reciprocal of convertUser, from typescript to DB
-export function convertUserToSQL(user: Partial<User>): Partial<Row<'users'>>
-export function convertUserToSQL(user: Partial<User> | null): Partial<Row<'users'>> | null {
+export function convertUserToSQL(user: Partial<User>): WritableUserRow
+export function convertUserToSQL(user: Partial<User> | null): WritableUserRow | null {
   if (!user) return null
 
-  return convertObjectToSQLRow<'users', Partial<Row<'users'>>>(user, {
+  return convertObjectToSQLRow<'users', WritableUserRow>(user, {
     created_time: millisToTs as any,
   })
 }

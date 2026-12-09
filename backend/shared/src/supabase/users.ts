@@ -10,7 +10,9 @@ import {DataUpdate, update, updateData} from './utils'
 
 export const updateProfile = async (
   user_id: string,
-  updated: Omit<Partial<ProfileRow>, 'id'>,
+  // `bio_tsv` is a generated column: Postgres computes it and refuses a write to it, and the
+  // generated `Update` type says so (`never`).
+  updated: Omit<Partial<ProfileRow>, 'id' | 'bio_tsv'>,
   client?: SupabaseDirectClient,
 ) => {
   updated = removeUndefinedProps(updated)

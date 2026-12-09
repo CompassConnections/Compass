@@ -340,6 +340,79 @@ the files there use a four-space indent):
 nearest ("other" also exists). `icon` must be `null` or a direct `https` link returning an image; the one
 above answered `200 image/png` on 2026-12-03. Their validator (`npm run validate`) checks it.
 
+### APKPure
+
+[APKPure](https://apkpure.com/) is an independent Android store that hosts APK files itself. Unlike
+IzzyOnDroid and Obtainium, it does not read the GitHub release: a developer uploads each version by hand
+in the [Developer Console](https://developer.apkpure.com/). Compass is not listed there (2026-12-09: a
+search for the package name finds nothing), so it is a new submission and not a claim.
+
+**Not done, on hold (2026-12-09).** Martin decided not to submit while a new release would need a manual
+step: nothing below has been entered, and no account exists. The hold ends when a version can reach
+APKPure with no one uploading it, which means an upload API that `cd-android-apk.yml` can call, or
+APKPure taking each version from Play or the GitHub release by itself. Neither is documented on the
+pages read. What follows is what was found and prepared, for that day.
+
+Requirements, from the [developer page](https://apkpure.com/developer.html), the console's landing page,
+[Submit APK](https://apkpure.com/submit-apk) and their
+[how-to](https://apkpure.com/howto/how-to-create-apkpure-developer-console-account-for-free) (read
+2026-12-09), against our state:
+
+| Requirement                                                                            | Our state                                                                                                      |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| An APKPure account, then a developer profile: name, email, website, optional bio       | **Not created (on hold).** Free; no identity or company document is asked for on the pages read                |
+| App name and package name                                                              | `Compass: Partner & Friends`, `com.compassconnections.app`                                                     |
+| Icon, description, screenshots, category                                               | Met: the Play listing's text and images (below)                                                                |
+| An APK or XAPK of 2 GB at most (no bundle)                                             | Met: `compass.apk` of the release, 13.7 MB for 2.1.0                                                           |
+| A higher `versionCode` for each update, so that existing users receive it              | Met: every release has its own                                                                                 |
+| Manual review: free of malware, and within their content guidelines                    | Their call. 24 to 48 hours by the how-to; the developer page says to recheck a submission after 3 working days |
+| To claim an app already listed: a code sent to the developer email of the Play listing | Does not apply while Compass is not listed. Register with that email anyway, which keeps the claim route open  |
+
+Not found on those pages: the content guidelines themselves (the developer page refers to a sample that
+is not there), so any rule for dating apps is unknown, and what the console's forms ask beyond the fields
+above (a privacy policy link, a content rating), since they are behind the sign-in.
+`developer@apkpure.com` answers questions about submissions.
+
+**The file is the release's `compass.apk`, unchanged**, so it carries Play's app signing key
+([above](#which-signature-and-why)): an APKPure install updates over a Play install and the reverse, and
+APKPure's own signature check sees the certificate of the Play build. Never upload a local build, which
+would be signed with another key. An install made by the APKPure app has an installer other than
+`com.android.vending`, so its update buttons lead to the GitHub APK
+([above](#how-the-update-buttons-pick-a-target)), which installs over it.
+
+Ready to enter, field by field:
+
+- **Developer name**: the one on the Play listing.
+- **Email**: the developer email of the Play listing.
+- **Website**: `https://compassmeet.com`
+- **Bio**:
+
+  ```
+  Compass is a free, open-source directory of long written profiles for finding a life partner and close
+  friends. It is built by volunteers, has no ads and no investors, and its code and accounts are public.
+  ```
+
+- **App name**: `fastlane/metadata/android/en-US/title.txt`
+- **Package name**: `com.compassconnections.app`
+- **Category**: the one of the Play listing.
+- **Short description**: `fastlane/metadata/android/en-US/short_description.txt`
+- **Description**: `fastlane/metadata/android/en-US/full_description.txt`, whole. The `fr-FR` and `de-DE`
+  folders hold the French and German text, if the console takes other languages.
+- **What's new**: `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (`214.txt` for 2.1.0).
+- **Icon**: `web/public/icons/icon-512x512.png`. The console also reads one from the APK.
+- **Screenshots**: the eight Play screenshots (1080 x 1920) of the `CompassConnections/assets`
+  repository, `assets/store/play/01-profile.png` to `08-open.png`, in that order; `feature-graphic.png`
+  (1024 x 500) in the same folder if a banner is asked for.
+- **File**: <https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk>, or
+  `gh release download <version> --pattern compass.apk`.
+- **Privacy policy**, if asked: `https://compassmeet.com/privacy`. **Support**: `https://compassmeet.com/help`.
+
+**Each release after that is a manual step, which is why this is on hold**: once the "Attach Android
+APK" job has run, in the console, the app, _Manage versions_, upload the new `compass.apk`, paste that
+version's notes, submit for review. No upload API is documented, so it cannot be added to
+`cd-android-apk.yml`. A skipped upload would leave APKPure one version behind, with the app's own update
+button still leading members to the latest APK.
+
 ## Steps after the first release
 
 Steps 1 to 4 are done (2.1.0, 2026-12-05). Step 3 is where the first 2.1.0 file failed
@@ -367,6 +440,8 @@ Steps 1 to 4 are done (2.1.0, 2026-12-05). Step 3 is where the first 2.1.0 file 
    [ImranR98/apps.obtainium.imranr.dev#2075](https://github.com/ImranR98/apps.obtainium.imranr.dev/pull/2075).
 6. **IzzyOnDroid**: on hold. The Fastlane text is in; the images, the AI disclosure (see the table) and
    the request itself are not done.
+7. **APKPure**: not done, on hold since 2026-12-09 ([above](#apkpure)). The listing is prepared, but
+   every release would need an upload by hand in their console; it waits until none is needed.
 
 Attaching an APK to the existing `2.0.0` release (`gh workflow run cd-android-apk.yml -f tag=2.0.0`)
 would also work, without waiting for a release, but that build (`versionCode` 201) still contains

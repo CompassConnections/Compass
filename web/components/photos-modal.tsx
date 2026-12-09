@@ -1,12 +1,11 @@
 import {Profile} from 'common/profiles/profile'
-import {getShareProfileText, getShareProfileTitle} from 'common/socials'
 import {User} from 'common/user'
 import {useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Modal} from 'web/components/layout/modal'
-import {ShareCTAButton} from 'web/components/widgets/share-cta-button'
-import {useIsOwnProfile, useProfileShareUrl} from 'web/components/widgets/share-profile-button'
+import {SHARE_CTA_BUTTON_CLASS} from 'web/components/widgets/share-cta-button'
+import {ShareProfileButton} from 'web/components/widgets/share-profile-button'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -115,10 +114,8 @@ export const ProfileCardModal = (props: {
   setOpen: (open: boolean) => void
 }) => {
   const {user, profile, width, height, open, setOpen} = props
-  const t = useT()
-  const shareUrl = useProfileShareUrl(user.username)
-  // The card of one's own profile, from its header's Card button: the share speaks of it as theirs.
-  const own = useIsOwnProfile(user.username)
+  // Whether the card is one's own, and so whether the share speaks of the profile as theirs, is
+  // read by `ShareProfileButton` itself, as is the share link with its `?referrer=`.
   return (
     <>
       <Modal open={open} setOpen={setOpen} size={'lg'} className={''}>
@@ -127,14 +124,16 @@ export const ProfileCardModal = (props: {
           {/* One primary share action rather than the former X / LinkedIn / share trio: the OS share
               sheet already covers every destination those two buttons hard-coded, so the row was three
               controls competing to be the same thing. Same CTA styling as the /about closing block.
-              (2026-11-29: that block is gone; the CTA look is `ShareCompassButton`'s, on /referrals.) */}
+              (2026-11-29: that block is gone; the CTA look is `ShareCompassButton`'s, on /referrals.)
+              (2026-12-09: the button opens the panel the profile header's Share opens, instead of
+              going straight to the OS sheet or, on desktop, copying the link without a word of what
+              else was on offer. One share action per profile, the same from the header and from the
+              card. The phone sheet rises from the bottom, where the button is.) */}
           <div className="flex justify-center pb-4">
-            <ShareCTAButton
-              url={shareUrl}
-              shareTitle={getShareProfileTitle(t, own)}
-              shareText={getShareProfileText(t, own)}
-              label={t('button.share.label', 'Share')}
-              copiedLabel={t('copy_link_button.link_copied', 'Link copied!')}
+            <ShareProfileButton
+              username={user.username}
+              triggerClassName={SHARE_CTA_BUTTON_CLASS}
+              mobileSheet="bottom"
             />
           </div>
         </Col>

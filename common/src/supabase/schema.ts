@@ -2621,6 +2621,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
           verified_paths: string[]
+          verified_senders_only: boolean
           verified_via: string | null
         }
         ComputedFields: never
@@ -2637,6 +2638,7 @@ export type Database = {
           verified_at?: string | null
           verified_by?: string | null
           verified_paths?: string[]
+          verified_senders_only?: boolean
           verified_via?: string | null
         }
         Update: {
@@ -2652,6 +2654,7 @@ export type Database = {
           verified_at?: string | null
           verified_by?: string | null
           verified_paths?: string[]
+          verified_senders_only?: boolean
           verified_via?: string | null
         }
         Relationships: [
@@ -2712,6 +2715,7 @@ export type Database = {
           evidence_files: string[]
           evidence_url: string | null
           id: number
+          linkedin_url: string | null
           note: string | null
           path: string
           reason: string | null
@@ -2728,6 +2732,7 @@ export type Database = {
           evidence_files?: string[]
           evidence_url?: string | null
           id?: never
+          linkedin_url?: string | null
           note?: string | null
           path: string
           reason?: string | null
@@ -2743,6 +2748,7 @@ export type Database = {
           evidence_files?: string[]
           evidence_url?: string | null
           id?: never
+          linkedin_url?: string | null
           note?: string | null
           path?: string
           reason?: string | null

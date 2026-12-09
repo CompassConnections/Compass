@@ -11,8 +11,13 @@ import {
 } from 'common/profiles/visibility'
 import {isVeganDiet, type ProfileSpace} from 'common/spaces'
 import {convertUser} from 'common/supabase/users'
-import {canReachUsers, getProfileSpaces, getSpaceMemberships} from 'shared/spaces'
-import {createSupabaseDirectClient} from 'shared/supabase/init'
+import {
+  canReachUsers,
+  getProfileSpaces,
+  getSpaceMemberships,
+  verifiedSendersOnlyAmong,
+} from 'shared/spaces'
+import {createSupabaseDirectClient, type SupabaseDirectClient} from 'shared/supabase/init'
 
 import {isBlockedBetween} from './helpers/blocks'
 import {type APIHandler} from './helpers/endpoint'
@@ -159,8 +164,11 @@ export async function getUserAndProfile(
     realViewerId && !isOwner
       ? (await getSpaceMemberships(pg, realViewerId)).map((m) => m.space as string)
       : []
-  const profile: typeof profileWithItems & {spaces?: ProfileSpace[]; can_reach?: boolean} =
-    redactProfileFor(spaces.length ? {...profileWithItems, spaces} : profileWithItems, viewer)
+  const profile: typeof profileWithItems & {
+    spaces?: ProfileSpace[]
+    can_reach?: boolean
+    needs_verification_to_write?: boolean
+  } = redactProfileFor(spaces.length ? {...profileWithItems, spaces} : profileWithItems, viewer)
   const shared = spaces.filter((s) => viewerSpaces.includes(s.space))
   // A member of no space, or one who keeps it from this reader, carries no `spaces` key at all.
   if (!profile.spaces?.length) {
@@ -178,6 +186,19 @@ export async function getUserAndProfile(
     !isAdminId(realViewerId) &&
     !(await canReachUsers(pg, realViewerId, [user.id]))
 
+  // The member takes first messages only from verified members of a space, and this reader is not
+  // one (docs/spaces.md §5.3): the composer says so in the editor's place, with the way to get
+  // verified. The message button itself stays on the page. Not when the two already have a
+  // conversation, which the rule leaves alone, and never on top of `can_reach: false`, whose
+  // sentence already says the reader cannot write.
+  const needsVerification =
+    !!realViewerId &&
+    !isOwner &&
+    !isAdminId(realViewerId) &&
+    !cannotReach &&
+    (await verifiedSendersOnlyAmong(pg, realViewerId, [user.id])).length > 0 &&
+    !(await haveConversation(pg, realViewerId, user.id))
+
   // How this member answers first messages, for the Message button and the composer
   // (docs/first-messages.md, "Reply statistics"). Only down here, past every gate above, so a reader
   // who may not see the profile gets nothing; only to a signed-in reader (a preview as a visitor has
@@ -193,10 +214,28 @@ export async function getUserAndProfile(
     profile: {
       ...profile,
       ...(cannotReach ? {can_reach: false} : {}),
+      ...(needsVerification ? {needs_verification_to_write: true} : {}),
       ...(replyStats !== undefined ? {reply_stats: replyStats} : {}),
     },
   }
 }
+
+/**
+ * Whether the two members share a 1:1 conversation, whoever opened it and whether or not one of them
+ * closed it. One query, by member, on `private_user_message_channel_members_user_id_idx`.
+ */
+const haveConversation = async (pg: SupabaseDirectClient, userId: string, otherId: string) =>
+  !!(await pg.oneOrNone(
+    `select 1
+     from private_user_message_channel_members mine
+     join private_user_message_channel_members theirs
+       on theirs.channel_id = mine.channel_id and theirs.user_id = $(otherId)
+     where mine.user_id = $(userId)
+       and (select count(*) from private_user_message_channel_members m
+            where m.channel_id = mine.channel_id) = 2
+     limit 1`,
+    {userId, otherId},
+  ))
 
 /**
  * The public read: unauthenticated, cacheable, and the one the statically generated profile page is

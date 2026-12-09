@@ -258,6 +258,9 @@ export function SpacesSettings() {
           {membership.space === 'impact' && (
             <ImpactPathsRow membership={membership} onSaved={refresh} />
           )}
+          {SPACES[membership.space].verifiable && (
+            <VerifiedSendersRow membership={membership} onSaved={refresh} />
+          )}
         </div>
       ))}
 
@@ -374,6 +377,62 @@ function MembershipLine(props: {joined: string; verifiedOn?: string}) {
         </span>
       )}
     </span>
+  )
+}
+
+/**
+ * "Only verified members can write to me first" (docs/spaces.md §5.3), in a space that verifies.
+ * A switch that saves at once, like "Only my spaces can find me" above, and with no question first:
+ * it hides the member from nobody, and what it stops is said in the row.
+ */
+function VerifiedSendersRow(props: {membership: SpaceMembership; onSaved: () => Promise<void>}) {
+  const {membership, onSaved} = props
+  const t = useT()
+  const [busy, setBusy] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  const set = async (verifiedSendersOnly: boolean) => {
+    setBusy(true)
+    try {
+      await api('update-space-settings', {space: membership.space, verifiedSendersOnly})
+      await onSaved()
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } catch {
+      toast.error(t('settings.spaces.save_failed', 'Could not save that. Try again?'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <SettingsRow
+      // Part of the space's block, like the row above it: no space above, and no line.
+      className="pt-0"
+      label={t(
+        'settings.spaces.verified_senders.label',
+        'Only verified members can write to me first',
+      )}
+      description={t(
+        'settings.spaces.verified_senders.text',
+        'When on, only members with the Verified badge of the Impact space can start a conversation with you. The conversations you have stay, and you can still write first to whoever you like.',
+      )}
+    >
+      <Row className="items-center gap-3">
+        {saved && (
+          <span className="text-accent-fg flex items-center gap-1 text-caption" role="status">
+            <CheckIcon className="size-icon-sm" aria-hidden />
+            {t('settings.saved', 'Saved')}
+          </span>
+        )}
+        <SwitchSetting
+          testId="settings-spaces-verified-senders-toggle"
+          checked={!!membership.verifiedSendersOnly}
+          disabled={busy}
+          onChange={(on) => void set(on)}
+        />
+      </Row>
+    </SettingsRow>
   )
 }
 

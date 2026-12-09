@@ -630,7 +630,16 @@ export const API = (_apiTypeCheck = {
     }),
     returns: {} as {
       user: User | null | undefined
-      profile: (ProfileWithoutUser & {reply_stats?: ReplyStats | null}) | null | undefined
+      profile:
+        | (ProfileWithoutUser & {
+            reply_stats?: ReplyStats | null
+            // The caller would have to be verified in the Impact space to write first (docs/spaces.md §5.3).
+            needs_verification_to_write?: boolean
+            // False when the caller cannot write to the member, who is only open to their space (§6).
+            can_reach?: boolean
+          })
+        | null
+        | undefined
     },
     summary: 'Get full user and profile data by username, for signed-in members',
     tag: 'Users',
@@ -748,6 +757,23 @@ export const API = (_apiTypeCheck = {
       .strict(),
     returns: {} as {membership: SpaceMembership},
     summary: 'Change the paths a member of the Impact space shows on their card.',
+    tag: 'Spaces',
+  },
+  'update-space-settings': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        space: z.enum(SPACE_SLUGS),
+        // Only members verified in this space can start a conversation with the caller. Offered in
+        // a verifiable space only (Impact).
+        verifiedSendersOnly: z.boolean(),
+      })
+      .strict(),
+    returns: {} as {membership: SpaceMembership},
+    summary:
+      "Change the caller's own settings in a space they are in: whether only verified members of it can write to them first. Conversations that exist are untouched.",
     tag: 'Spaces',
   },
   'propose-space': {

@@ -217,6 +217,49 @@ profile already shows it.
   rules of §10 (notice and email, visibility unchanged).
 - A moderator can remove a verification, or change its paths, the same way.
 
+### 5.3 Only verified members can write to me first
+
+A member of the Impact space can ask that **only verified members start a conversation with them**
+(2026-12-09). It is their own switch, in the Impact block of the settings ("Only verified members can
+write to me first"), off by default. It exists in a space that verifies and nowhere else: in the Vegan
+space it would ask for a badge that does not exist.
+
+- **Who it stops.** Whoever writes first and does not hold the Impact space's Verified badge: a member of
+  the space without the badge, and a member outside the space, who has no way to the badge without
+  joining it. A group conversation that includes the member counts as a first message to them.
+- **Who it does not stop.** Verified members; an administrator, as with the rule of §6; and whoever
+  already has a conversation with the member, since the rule is for a new conversation only.
+- **One way.** The member who asks for it can still write first to whoever they like, verified or not,
+  and that person can answer. They do not have to be verified themselves to ask for it.
+- **It says nothing about finding.** The member stays in the directories and searches they were in, and
+  their profile reads as before. Likes and declared interests are not stopped either: the rule is about
+  who may send words.
+- **What the sender reads.** The message button is always visible, whoever the reader is: in the
+  profile's top bar, in its Connect section and on a directory card. The rule is said once the composer
+  is open (Martin, 2026-12-09; the first version took the button away and wrote the rule in its place
+  on the profile).
+  In the place of the editor: "{name} only takes first messages from verified members of the Impact
+  space.", then their own way past it. In the space and not verified: "Once you are verified, you can
+  write to {name}." and "Get verified", which opens the request form of §5.2. A request already waiting:
+  that it is waiting, and that they can write once it is approved. Outside the space: that verification
+  is for members of the Impact space, with a link to its page. A reader the rule does not stop gets
+  the editor. The composer of the inbox ("New message") says it after "Create", when the API refuses.
+- **Where it is enforced.** `assertVerifiedWhereAsked` (`backend/api/src/helpers/blocks.ts`), called by
+  `create-private-user-message-channel` after the lookup of an existing conversation, refuses with 403
+  tagged `VERIFIED_SENDERS_ONLY_CODE`. The test is one query, `verifiedSendersOnlyAmong`
+  (`backend/shared/src/spaces.ts`): a recipient with the switch on, in a space where the sender has no
+  active membership with a verified path. The profile endpoints run the same query to set
+  `needs_verification_to_write` on the profile they send, which is what makes the composer draw the
+  notice (`web/components/spaces/verified-senders-notice.tsx`) before a word is written.
+- **Stored on the membership** (`space_members.verified_senders_only`), not on the profile: it means
+  something only while the member is in the space, and goes with the row when they leave. A member a
+  moderator removed keeps the row and the value, which is not read until they are back.
+- **An installed app from before this change** shows the message button and learns of the rule on
+  sending, from the API's sentence in English.
+
+Left open: whether the member who asks should have to be verified first, and whether their profile
+should say so to every reader and not only to those it stops.
+
 ## 6. Who finds, writes to and sees whom
 
 Three separate questions, with three answers. A member is "open" unless they chose "only my spaces".
@@ -246,9 +289,12 @@ you.
 audiences apply to every viewer, whatever their spaces. This holds both ways, so a space-only member who
 is sent a link to an outside profile can read it too.
 
-**On a profile the viewer may read but not write to,** the message button is replaced by one line: "This
-member is only open to messages from people in their space." The same goes for the other ways to reach
-someone (likes, circle requests).
+**On a profile the viewer may read but not write to,** the message button is still there, in the top
+bar and in the Connect section (Martin, 2026-12-09), and the composer it opens holds one line in the
+place of the editor: "This member is only open to messages from people in their space." The button used
+to be replaced by that line on the page itself; it is now always visible to a signed-in reader, and the
+gate is said where they try to write, as for a member who takes first messages from verified members
+only (§5.3). The other ways to reach someone (likes, circle requests) are refused by the API as before.
 
 The finding and writing checks live in the API, since the browser's Supabase client is anonymous and
 anything it can read is public. Surfaces where a space-only member must not appear to someone outside
@@ -265,6 +311,8 @@ Endpoints that must refuse across the line: starting a conversation, likes, circ
 
 Edge rules:
 
+- **Verified senders only.** A member of the Impact space can narrow "can A write to B?" further, to
+  verified members, for a first message (§5.3). It is one way and changes nothing about finding.
 - **Search engines.** A space-only member who sets their profile to `public` is indexable by search
   engines, as any public profile is today. That is what `public` means, and it is their choice; the
   setting screen says so. Compass's own search and lists never show them outside their spaces.
@@ -848,7 +896,7 @@ Data model sketch, to settle at step 1:
   need a table.
 - `space_members`: `user_id`, `space`, `source`, `joined_at`, `paths` (Impact, picked by the
   member), `verified_paths`, `verified_at`, `verified_by`, `verified_via` (`request` or `manual`),
-  `verification_note`, `removed_until`.
+  `verification_note`, `removed_until`, `verified_senders_only` (§5.3).
 - `space_verification_requests`: `user_id`, `space`, `evidence_url`, `evidence_files`,
   `stated_income`, `note`, `status`, `decided_at`,
   `decided_by`, `reason`. Not readable by the anonymous client. The evidence

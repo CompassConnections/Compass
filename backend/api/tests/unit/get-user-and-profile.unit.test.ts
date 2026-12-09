@@ -2,6 +2,7 @@
 // Plain functions, not `jest.fn`, so the suite's mock reset leaves them alone. Nobody is in a space, so who finds and writes to whom is as it was before spaces existed.
 jest.mock('shared/spaces', () => ({
   canReachUsers: async () => true,
+  verifiedSendersOnlyAmong: async () => [],
   getProfileSpaces: async () => ({}),
   getSpaceMemberships: async () => [],
   findableBySql: () => 'true',

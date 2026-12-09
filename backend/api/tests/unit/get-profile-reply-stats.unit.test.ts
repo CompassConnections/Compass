@@ -5,6 +5,7 @@
 let mockReachable = true
 jest.mock('shared/spaces', () => ({
   canReachUsers: async () => mockReachable,
+  verifiedSendersOnlyAmong: async () => [],
   getProfileSpaces: async () => ({}),
   getSpaceMemberships: async () => [],
 }))

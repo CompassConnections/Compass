@@ -18,6 +18,10 @@ import {
   ProfileIncompleteNotice,
 } from 'web/components/moderation/profile-incomplete'
 import {SelectUsers} from 'web/components/select-users'
+import {
+  isVerifiedSendersOnlyError,
+  VerifiedSendersNotice,
+} from 'web/components/spaces/verified-senders-notice'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useFirebaseUser} from 'web/hooks/use-firebase-user'
 import {usePrivateUser} from 'web/hooks/use-user'
@@ -75,10 +79,19 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
     if (gate) setProfileIssues(gate.issues)
   }, [gate])
   const [submitting, setSubmitting] = useState(false)
+  // One of the people picked takes first messages only from verified members of the Impact space,
+  // and the sender is not one (docs/spaces.md §5.3). The API says so on create; it does not say who.
+  const [refusedUnverified, setRefusedUnverified] = useState(false)
 
-  const [users, setUsers] = useState<DisplayUser[]>([])
+  const [users, setUsersState] = useState<DisplayUser[]>([])
+  // The refusal was about the people picked: a new pick starts again.
+  const setUsers = (next: DisplayUser[]) => {
+    setRefusedUnverified(false)
+    setUsersState(next)
+  }
   const createChannel = async () => {
     setErrorText('')
+    setRefusedUnverified(false)
     setSubmitting(true)
     const res = await api('create-private-user-message-channel', {
       userIds: users.map((user) => user.id),
@@ -89,7 +102,8 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
       else if (isAutoBanUnderReviewError(e)) {
         setOnHold(true)
         setHoldCause(holdCauseOfError(e))
-      } else setErrorText(String(e))
+      } else if (isVerifiedSendersOnlyError(e)) setRefusedUnverified(true)
+      else setErrorText(String(e))
       return
     })
     if (!res) {
@@ -142,6 +156,20 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
         {profileIssues && (
           <div className={'px-5 pb-2'}>
             <ProfileIncompleteNotice issues={profileIssues} compact />
+          </div>
+        )}
+        {refusedUnverified && (
+          <div className={'px-5 pb-2'}>
+            {users.length === 1 ? (
+              <VerifiedSendersNotice name={users[0].name} />
+            ) : (
+              <p className={'text-fg text-small'}>
+                {t(
+                  'messages.verified_only_group',
+                  'One of these members only takes first messages from verified members of the Impact space.',
+                )}
+              </p>
+            )}
           </div>
         )}
         {errorText && <p className={'text-danger-fg px-5 pb-2 text-small'}>{errorText}</p>}

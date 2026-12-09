@@ -13,8 +13,9 @@ import {searchUsers} from 'api/search-users'
 import {setSpaceMemberAdmin} from 'api/set-space-member-admin'
 import {updateConnectionInterests} from 'api/update-connection-interests'
 import {updateProfileEndpoint} from 'api/update-profile'
+import {updateSpaceSettings} from 'api/update-space-settings'
 import {ENV_CONFIG} from 'common/envs/constants'
-import {SPACE_EXIT_CHOICE_CODE, SPACE_ONLY_CODE} from 'common/spaces'
+import {SPACE_EXIT_CHOICE_CODE, SPACE_ONLY_CODE, VERIFIED_SENDERS_ONLY_CODE} from 'common/spaces'
 import * as emails from 'email/functions/helpers'
 import * as mobile from 'shared/mobile'
 import {getLocalDensity} from 'shared/outreach/local-density'
@@ -369,6 +370,134 @@ describe('who can write to whom', () => {
         OUTSIDER,
       ),
     ).rejects.toMatchObject({code: 403})
+  })
+})
+
+// "Only verified members can write to me first" (docs/spaces.md §5.3): a member of the Impact space
+// may ask that only members verified in it start a conversation with them. One way, and for a new
+// conversation only.
+describe('only verified members can write first', () => {
+  const ASKS = 'impact_asks' // open member of the Impact space who asks for it, not verified herself
+  const VERIFIED = 'impact_verified'
+  const UNVERIFIED = 'impact_unverified'
+
+  const open = (from: string, to: string | string[]) =>
+    call(createPrivateUserMessageChannel, {userIds: [to].flat()}, from)
+  const refusal = {code: 403, details: {context: VERIFIED_SENDERS_ONLY_CODE}}
+  const flag = async (viewer: string) =>
+    ((await getUserAndProfile(`username_${ASKS}`, viewer))!.profile as any)
+      .needs_verification_to_write
+  const converse = async (a: string, b: string) => {
+    const pg = getTestDb()
+    const channel = await pg.one(
+      `insert into private_user_message_channels default values returning id`,
+    )
+    for (const userId of [a, b]) {
+      await pg.none(
+        `insert into private_user_message_channel_members (channel_id, user_id) values ($1, $2)`,
+        [channel.id, userId],
+      )
+    }
+    return Number(channel.id)
+  }
+
+  beforeEach(async () => {
+    await seedUser(ASKS, {profile: here})
+    await seedUser(VERIFIED, {profile: here})
+    await seedUser(UNVERIFIED, {profile: here})
+    await join(ASKS, 'impact', {paths: ['work']})
+    await join(VERIFIED, 'impact', {paths: ['work'], verifiedPaths: ['work']})
+    await join(UNVERIFIED, 'impact', {paths: ['giving']})
+    await call(updateSpaceSettings, {space: 'impact', verifiedSendersOnly: true}, ASKS)
+  })
+
+  it('is a setting of the member, reported with their membership', async () => {
+    const membership = async () =>
+      (await call(getSpaces, {}, ASKS)).spaces.find((s: any) => s.space === 'impact').membership
+    expect((await membership()).verifiedSendersOnly).toBe(true)
+
+    const {membership: off} = await call(
+      updateSpaceSettings,
+      {space: 'impact', verifiedSendersOnly: false},
+      ASKS,
+    )
+    expect(off.verifiedSendersOnly).toBe(false)
+    expect((await membership()).verifiedSendersOnly).toBe(false)
+    await expect(open(UNVERIFIED, ASKS)).rejects.not.toMatchObject(refusal)
+  })
+
+  it('is offered only in a space that verifies, and only to its members', async () => {
+    await expect(
+      call(updateSpaceSettings, {space: 'vegan', verifiedSendersOnly: true}, VEGAN_OPEN),
+    ).rejects.toMatchObject({code: 400})
+    await expect(
+      call(updateSpaceSettings, {space: 'impact', verifiedSendersOnly: true}, OUTSIDER),
+    ).rejects.toMatchObject({code: 403})
+  })
+
+  it('refuses a first message from a member who is not verified, in the space or outside it', async () => {
+    await expect(open(UNVERIFIED, ASKS)).rejects.toMatchObject(refusal)
+    await expect(open(OUTSIDER, ASKS)).rejects.toMatchObject(refusal)
+    // A group that holds her is a first message to her too.
+    await expect(open(OUTSIDER, [ASKS, OTHER_OUTSIDER])).rejects.toMatchObject(refusal)
+  })
+
+  it('lets a verified member write', async () => {
+    // Stopped later, by the profile gate, which is not what is under test.
+    await expect(open(VERIFIED, ASKS)).rejects.not.toMatchObject(refusal)
+  })
+
+  it('counts a verification in that space only, and only while the membership stands', async () => {
+    // A row a moderator removed keeps its verified paths, and is not a membership.
+    await getTestDb().none(
+      `update space_members set removed_until = now() + interval '1 month' where user_id = $1`,
+      [VERIFIED],
+    )
+    await expect(open(VERIFIED, ASKS)).rejects.toMatchObject(refusal)
+  })
+
+  it('runs one way: the member who asks can write first, and is then answered', async () => {
+    await expect(open(ASKS, UNVERIFIED)).rejects.not.toMatchObject(refusal)
+    const channelId = await converse(ASKS, UNVERIFIED)
+    expect(await open(UNVERIFIED, ASKS)).toMatchObject({channelId})
+  })
+
+  it('stops with the membership: a member removed from the space asks for nothing', async () => {
+    await getTestDb().none(
+      `update space_members set removed_until = now() + interval '1 month' where user_id = $1`,
+      [ASKS],
+    )
+    await expect(open(OUTSIDER, ASKS)).rejects.not.toMatchObject(refusal)
+    expect(await flag(OUTSIDER)).toBeUndefined()
+  })
+
+  it('leaves an administrator through, as with the other rules', async () => {
+    const [adminId] = ENV_CONFIG.adminIds
+    await seedUser(adminId, {profile: here})
+    expect(await flag(adminId)).toBeUndefined()
+    // Staff also pass the profile gate, so the conversation is opened.
+    await expect(open(adminId, ASKS)).resolves.toMatchObject({status: 'success'})
+  })
+
+  it('leaves likes and declared interests alone', async () => {
+    await expect(call(likeProfile, {targetUserId: ASKS}, UNVERIFIED)).resolves.toBeDefined()
+  })
+
+  it('is said on the profile page to a reader who would have to be verified, and to no one else', async () => {
+    expect(await flag(UNVERIFIED)).toBe(true)
+    expect(await flag(OUTSIDER)).toBe(true)
+    expect(await flag(VERIFIED)).toBeUndefined()
+    expect(await flag(ASKS)).toBeUndefined()
+    // Not on top of "only open to people in their space", which already says the reader cannot write.
+    const viaSpaceOnly = (await getUserAndProfile(`username_${VEGAN_ONLY}`, OUTSIDER))!.profile
+    expect(viaSpaceOnly).toMatchObject({can_reach: false})
+    expect((viaSpaceOnly as any).needs_verification_to_write).toBeUndefined()
+  })
+
+  it('is not said to someone she already has a conversation with', async () => {
+    await converse(ASKS, UNVERIFIED)
+    expect(await flag(UNVERIFIED)).toBeUndefined()
+    expect(await flag(OUTSIDER)).toBe(true)
   })
 })
 

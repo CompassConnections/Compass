@@ -255,6 +255,8 @@ export const ALWAYS_SHOWN_COLUMNS: ReadonlySet<string> = new Set([
   'last_online_time',
   // Set by the profile endpoints: whether this viewer may write to the member (docs/spaces.md §6).
   'can_reach',
+  // Set beside it: this viewer would have to be verified to write first (docs/spaces.md §5.3).
+  'needs_verification_to_write',
   // Set by the redaction itself, below.
   'shares_more',
 ])

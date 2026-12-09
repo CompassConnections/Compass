@@ -207,6 +207,7 @@ import {updateOutreachContact} from './update-outreach-contact'
 import {updatePrivateUserMessageChannel} from './update-private-user-message-channel'
 import {updateProfileEndpoint} from './update-profile'
 import {updateSpacePaths} from './update-space-paths'
+import {updateSpaceSettings} from './update-space-settings'
 import {updateSpotlight} from './update-spotlight'
 import {updateTestimonialStatus} from './update-testimonial-status'
 import {updateUserLocale} from './update-user-locale'
@@ -880,6 +881,7 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'join-space': joinSpace,
   'leave-space': leaveSpace,
   'update-space-paths': updateSpacePaths,
+  'update-space-settings': updateSpaceSettings,
   'propose-space': proposeSpace,
   'get-space-members-admin': getSpaceMembersAdmin,
   'set-space-member-admin': setSpaceMemberAdmin,

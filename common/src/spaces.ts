@@ -44,6 +44,12 @@ export const SPACE_LIST: SpaceDef[] = SPACE_SLUGS.map((slug) => SPACES[slug])
 export const SPACE_ONLY_CODE = 'SPACE_ONLY'
 
 /**
+ * Error code of a new conversation refused because one of its recipients takes first messages only
+ * from members verified in a space, and the sender is not one (docs/spaces.md §5.3).
+ */
+export const VERIFIED_SENDERS_ONLY_CODE = 'VERIFIED_SENDERS_ONLY'
+
+/**
  * Error code of a save that would take a space-only member out of their last space without saying
  * what happens next: the client asks ("show me to everyone" or "pause my profile") and sends again.
  */
@@ -233,6 +239,11 @@ export type SpaceMembership = {
   paths: ImpactPath[]
   verifiedPaths: ImpactPath[]
   verifiedAt: string | null
+  /**
+   * The member's own choice, in a verifiable space: only members verified in it can start a
+   * conversation with them (docs/spaces.md §5.3).
+   */
+  verifiedSendersOnly: boolean
 }
 
 /** One membership row as the admin page reads it, removed ones included. */

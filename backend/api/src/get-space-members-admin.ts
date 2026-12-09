@@ -34,6 +34,7 @@ export const getSpaceMembersAdmin: APIHandler<'get-space-members-admin'> = async
     paths: row.paths as ImpactPath[],
     verifiedPaths: row.verified_paths as ImpactPath[],
     verifiedAt: row.verified_at ? new Date(row.verified_at).toISOString() : null,
+    verifiedSendersOnly: !!row.verified_senders_only,
     verifiedVia: row.verified_via,
     verificationNote: row.verification_note,
     removedUntil: row.removed_until ? new Date(row.removed_until).toISOString() : null,

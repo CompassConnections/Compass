@@ -210,9 +210,11 @@ export function ProfileHeaderActions(props: {
           size="size-icon-sm"
         />
       )}
-      {/* Not for a member who is only open to people in their space, read from outside it: the
-          Connect section says so in the button's place (docs/spaces.md §6). */}
-      {currentUser && showMessageButton && profile.can_reach !== false && (
+      {/* Always shown to a signed-in reader (Martin, 2026-12-09). It used to be left out for a
+          member who is only open to people in their space, read from outside it (docs/spaces.md
+          §6). The composer it opens now says so in the editor's place, as it does for a member who
+          takes first messages from verified members only (§5.3). */}
+      {currentUser && showMessageButton && (
         <SendMessageButton
           toUser={user}
           profile={profile}

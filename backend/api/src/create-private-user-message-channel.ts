@@ -1,5 +1,5 @@
 import {getConnectionInterests} from 'api/get-connection-interests'
-import {assertCanReach, assertNotClosedOn} from 'api/helpers/blocks'
+import {assertCanReach, assertNotClosedOn, assertVerifiedWhereAsked} from 'api/helpers/blocks'
 import {APIErrors, APIHandler, assertCanWrite} from 'api/helpers/endpoint'
 import {addUsersToPrivateMessageChannel} from 'api/helpers/private-messages'
 import {isStaff, ownProfileGateIssues} from 'api/helpers/profile-gate'
@@ -101,6 +101,13 @@ export const createPrivateUserMessageChannel: APIHandler<
   // the early return above on purpose, so a thread that already exists survives one of its members
   // going space-only.
   await assertCanReach(
+    creatorId,
+    userIds.filter((id) => id !== creatorId),
+  )
+
+  // "Only verified members can write to me first" (docs/spaces.md §5.3). Also after the early return:
+  // a member who asks for it and writes first can be answered by someone who is not verified.
+  await assertVerifiedWhereAsked(
     creatorId,
     userIds.filter((id) => id !== creatorId),
   )

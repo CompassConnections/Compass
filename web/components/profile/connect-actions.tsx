@@ -114,15 +114,11 @@ export function ConnectActions(props: {
     <>
       {!props.hideMessageButton && (
         <Section id="connect" title={t('profile.connect.title', 'Connect')}>
-          {profile.can_reach === false ? (
-            // Readable by its link, not reachable: spaces decide who can write (docs/spaces.md §6).
-            <p className="text-fg-muted text-small" data-testid="space-only-notice">
-              {t(
-                'profile.connect.space_only',
-                'This member is only open to messages from people in their space.',
-              )}
-            </p>
-          ) : profile.allow_direct_messaging || matches.length > 0 || isAdmin ? (
+          {/* Readable by its link, not reachable: spaces decide who can write (docs/spaces.md §6).
+              The line that said so stood here in the button's place until 2026-12-09 (Martin): the
+              button is now always shown, and the composer it opens says it in the editor's place,
+              as it does for a member who takes first messages from verified members only (§5.3). */}
+          {profile.allow_direct_messaging || matches.length > 0 || isAdmin ? (
             // How they answer first messages sits beside the button, the one place on the page it
             // is shown (not in the top bar, not on cards): it is read at the moment of deciding to
             // write. Beside it on a wide screen, under it once the row runs out of room.

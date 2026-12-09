@@ -1,9 +1,9 @@
 import {APIErrors, assertCanWrite} from 'api/helpers/endpoint'
 import {CLOSED_CONTACT_CODE, CLOSED_CONTACT_MESSAGE} from 'common/closed-conversations'
 import {isAdminId} from 'common/envs/constants'
-import {SPACE_ONLY_CODE} from 'common/spaces'
+import {SPACE_ONLY_CODE, SPACES, VERIFIED_SENDERS_ONLY_CODE} from 'common/spaces'
 import {filterDefined} from 'common/util/array'
-import {canReachUsers} from 'shared/spaces'
+import {canReachUsers, verifiedSendersOnlyAmong} from 'shared/spaces'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {getPrivateUser, getUser} from 'shared/utils'
 
@@ -37,6 +37,27 @@ export const assertCanReach = async (userId: string, otherIds: string[]) => {
     throw APIErrors.forbidden('This member is only open to messages from people in their space.', {
       context: SPACE_ONLY_CODE,
     })
+  }
+}
+
+/**
+ * "Only verified members can write to me first" (docs/spaces.md §5.3): a member of a verifiable
+ * space may ask that only members verified in it start a conversation with them. For a *new*
+ * conversation only, so the caller runs it after looking for one that already exists: the member can
+ * write first to someone who is not verified, and that person can then answer.
+ *
+ * It is not part of `assertCanReach`, which is symmetric and also covers likes and declared
+ * interests: this one runs one way, and is about who may send words. An administrator is exempt,
+ * as there.
+ */
+export const assertVerifiedWhereAsked = async (userId: string, otherIds: string[]) => {
+  if (isAdminId(userId)) return
+  const [asking] = await verifiedSendersOnlyAmong(createSupabaseDirectClient(), userId, otherIds)
+  if (asking) {
+    throw APIErrors.forbidden(
+      `This member only takes first messages from verified members of the ${SPACES[asking.space].name}.`,
+      {context: VERIFIED_SENDERS_ONLY_CODE},
+    )
   }
 }
 

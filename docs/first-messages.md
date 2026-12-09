@@ -12,16 +12,20 @@ the last onboarding screen, in the same words everywhere.
 
 ## The rules
 
-| Rule                                          | Where it is enforced                                                                                                               | What happens                                                                                |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Your own profile first                        | `create-private-user-message-channel.ts`, before a new channel is created; previewed by `get-profile-gate` when a composer opens   | 403 tagged `PROFILE_INCOMPLETE_CODE`; the client shows `ProfileIncompleteNotice` with links |
-| At least `MIN_FIRST_MESSAGE_CHARS` characters | `api/helpers/first-message.ts`, on the first message of a 1:1 channel                                                              | 400 tagged `FIRST_MESSAGE_REJECTED_CODE`; the composer never lets it get this far           |
-| Says something about the recipient            | advisory: `referencesProfile()` in the composer (a warning once the button unlocks) and in `api/helpers/first-message.ts` (logged) | nothing is refused for this alone; the model review decides whether an opener is generic    |
-| Not a copy of an earlier opener               | same place, `findDuplicateOpener()` against the sender's recent openers                                                            | `auto_rate_limit` hold, #reports post, 403 tagged `AUTO_BAN_UNDER_REVIEW_CODE`              |
-| Too many new conversations                    | `create-private-user-message-channel.ts` (burst and daily limits, `common/src/moderation/ban.ts`)                                  | `auto_rate_limit` hold, #reports post                                                       |
-| Model review                                  | `shared/moderation/opener-review.ts`, after everything above passes                                                                | reject with the model's sentence, `auto_rate_limit` hold, or a #reports note; see below     |
+| Rule                                          | Where it is enforced                                                                                                                                                        | What happens                                                                                                   |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Your own profile first                        | `create-private-user-message-channel.ts`, before a new channel is created; previewed by `get-profile-gate` when a composer opens                                            | 403 tagged `PROFILE_INCOMPLETE_CODE`; the client shows `ProfileIncompleteNotice` with links                    |
+| The recipient asks for verified senders       | `assertVerifiedWhereAsked` in `create-private-user-message-channel.ts`, before a new channel is created; said in the composer when it opens ([`spaces.md`](spaces.md) §5.3) | 403 tagged `VERIFIED_SENDERS_ONLY_CODE`; the client shows `VerifiedSendersNotice` with the way to get verified |
+| At least `MIN_FIRST_MESSAGE_CHARS` characters | `api/helpers/first-message.ts`, on the first message of a 1:1 channel                                                                                                       | 400 tagged `FIRST_MESSAGE_REJECTED_CODE`; the composer never lets it get this far                              |
+| Says something about the recipient            | advisory: `referencesProfile()` in the composer (a warning once the button unlocks) and in `api/helpers/first-message.ts` (logged)                                          | nothing is refused for this alone; the model review decides whether an opener is generic                       |
+| Not a copy of an earlier opener               | same place, `findDuplicateOpener()` against the sender's recent openers                                                                                                     | `auto_rate_limit` hold, #reports post, 403 tagged `AUTO_BAN_UNDER_REVIEW_CODE`                                 |
+| Too many new conversations                    | `create-private-user-message-channel.ts` (burst and daily limits, `common/src/moderation/ban.ts`)                                                                           | `auto_rate_limit` hold, #reports post                                                                          |
+| Model review                                  | `shared/moderation/opener-review.ts`, after everything above passes                                                                                                         | reject with the model's sentence, `auto_rate_limit` hold, or a #reports note; see below                        |
 
-Staff (admins and mod usernames) are exempt from all of them: support and moderation legitimately
+The verified-senders row is the recipient's own choice, not a rule about the message: a member of the
+Impact space may take first messages from verified members only. Administrators pass it; mods do not.
+
+Staff (admins and mod usernames) are exempt from all of the others: support and moderation legitimately
 open many near-identical conversations. Group channels skip the opener rules, since there is no one
 profile for an opener to anchor to. Replies are never checked; only the first message in a channel is.
 

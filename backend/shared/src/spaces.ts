@@ -4,6 +4,7 @@ import {
   isSpaceSlug,
   type ProfileSpace,
   type SpaceMembership,
+  SPACES,
   type SpaceSlug,
   type SpaceSource,
 } from 'common/spaces'
@@ -111,6 +112,45 @@ export const canReachUsers = async (
   return ids.every((id) => canReach(self, toMember(rows.find((r) => r.user_id === id))))
 }
 
+/**
+ * The members among `recipientIds` whom `senderId` may not write to first, because they take first
+ * messages only from members verified in a space they are in, and the sender is not verified in it
+ * (docs/spaces.md §5.3). Each comes with the space that asks, for the sentence the sender reads.
+ *
+ * Unlike `canReachUsers` this runs one way: the member who asks for it can still write to anyone.
+ * It says nothing about finding, and it is for a *new* conversation only, so the caller checks it
+ * after looking for one that already exists.
+ */
+export const verifiedSendersOnlyAmong = async (
+  pg: SupabaseDirectClient,
+  senderId: string,
+  recipientIds: string[],
+) => {
+  const ids = recipientIds.filter((id) => id !== senderId)
+  if (!ids.length) return []
+  const rows = await pg.manyOrNone<{user_id: string; space: string}>(
+    `select recipient.user_id, recipient.space
+     from space_members recipient
+     where recipient.user_id = any($(ids))
+       and recipient.${ACTIVE}
+       and recipient.verified_senders_only
+       and not exists (
+         select 1 from space_members sender
+         where sender.user_id = $(senderId)
+           and sender.space = recipient.space
+           and sender.${ACTIVE}
+           and cardinality(sender.verified_paths) > 0
+       )
+     order by recipient.user_id, recipient.space`,
+    {senderId, ids},
+  )
+  // The switch is only offered in a verifiable space; a row that holds it elsewhere asks for
+  // something nobody can have, and is not read.
+  return rows
+    .filter((row) => isSpaceSlug(row.space) && SPACES[row.space].verifiable)
+    .map((row) => ({userId: row.user_id, space: row.space as SpaceSlug}))
+}
+
 type MemberRow = {
   user_id: string
   space: string
@@ -119,6 +159,7 @@ type MemberRow = {
   paths: string[]
   verified_paths: string[]
   verified_at: Date | null
+  verified_senders_only: boolean
   removed_until: Date | null
 }
 
@@ -129,6 +170,7 @@ const toMembership = (row: MemberRow): SpaceMembership => ({
   paths: row.paths as ImpactPath[],
   verifiedPaths: row.verified_paths as ImpactPath[],
   verifiedAt: row.verified_at ? new Date(row.verified_at).toISOString() : null,
+  verifiedSendersOnly: !!row.verified_senders_only,
 })
 
 /** A member's active memberships, the one they joined first at the head (docs/spaces.md §7.1). */

@@ -38,6 +38,11 @@ import {
   ProfileIncompleteNotice,
 } from 'web/components/moderation/profile-incomplete'
 import {ReplyStatsLine} from 'web/components/profile/reply-stats'
+import {
+  isSpaceOnlyError,
+  isVerifiedSendersOnlyError,
+  VerifiedSendersNotice,
+} from 'web/components/spaces/verified-senders-notice'
 import {useTextEditor} from 'web/components/widgets/editor'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
@@ -104,6 +109,13 @@ export const SendMessageButton = (props: {
   useEffect(() => {
     if (gate) setProfileIssues(gate.issues)
   }, [gate])
+  // The recipient takes first messages only from verified members of the Impact space, and the
+  // sender is not one (docs/spaces.md §5.3). Normally known from the profile before a word is
+  // written (see `needsVerification` below); set here only when the API is the first to say so.
+  const [refusedUnverified, setRefusedUnverified] = useState(false)
+  // The recipient is only open to people in their space, and the sender is outside it
+  // (docs/spaces.md §6). Known from the profile the same way, and set here when the API says it first.
+  const [refusedSpaceOnly, setRefusedSpaceOnly] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   // "Tell {name} a short "no" is a fine answer", on by default, remembered from the last first
   // message.
@@ -200,7 +212,9 @@ export const SendMessageButton = (props: {
       else if (isAutoBanUnderReviewError(e)) {
         setOnHold(true)
         setHoldCause(holdCauseOfError(e))
-      } else setError(e.message)
+      } else if (isVerifiedSendersOnlyError(e)) setRefusedUnverified(true)
+      else if (isSpaceOnlyError(e)) setRefusedSpaceOnly(true)
+      else setError(e.message)
       setSubmitting(false)
       return
     })
@@ -267,6 +281,16 @@ export const SendMessageButton = (props: {
   // "Reply statistics"). `null` from the server means too few to show; `undefined`, not asked yet.
   const replyStats =
     profile.reply_stats !== undefined ? profile.reply_stats : fullProfile?.profile?.reply_stats
+  // A profile page hands us the flag; a card does not, and gets it from the fetch above, so the
+  // notice takes the editor's place a moment after the composer opens.
+  const needsVerification =
+    refusedUnverified ||
+    !!profile.needs_verification_to_write ||
+    !!fullProfile?.profile?.needs_verification_to_write
+  // The same for a member who is only open to people in their space: the button is shown to every
+  // reader, and this is where an outsider learns they cannot write.
+  const spaceOnly =
+    refusedSpaceOnly || profile.can_reach === false || fullProfile?.profile?.can_reach === false
   const bioDoc = (profile.bio ?? fullProfile?.profile?.bio) as JSONContent | null | undefined
   // The same function the API runs (`common/moderation/first-message.ts`), on the same inputs, so
   // what unlocks here is what the server accepts.
@@ -503,6 +527,18 @@ export const SendMessageButton = (props: {
                   cause={holdCause}
                   className="max-w-xl mt-2"
                 />
+              ) : spaceOnly ? (
+                // The one sentence the profile's Connect section carried in the button's place.
+                <p className="text-fg max-w-xl mt-2 text-small" data-testid="space-only-notice">
+                  {t(
+                    'profile.connect.space_only',
+                    'This member is only open to messages from people in their space.',
+                  )}
+                </p>
+              ) : needsVerification ? (
+                // Before the sender's own profile, as on the server: a finished profile would not
+                // let them write to this member either.
+                <VerifiedSendersNotice name={firstName} className="max-w-xl mt-2" />
               ) : profileIssues ? (
                 <ProfileIncompleteNotice issues={profileIssues} className="max-w-xl mt-2" />
               ) : firebaseUser?.emailVerified || skipEmailVerification ? (
@@ -591,49 +627,55 @@ export const SendMessageButton = (props: {
           </div>
 
           {/* Pinned footer — outside the scroller, so it is visible no matter how long the message is.
-            Hidden once the account is on hold: there is nothing left to send until we've reviewed it. */}
-          {(firebaseUser?.emailVerified || skipEmailVerification) && !onHold && !profileIssues && (
-            <Col className={'w-full shrink-0 gap-3.5 pt-4'}>
-              {/* Progress toward the minimum length, with the count beside it. */}
-              <MessageLengthMeter charCount={charCount} />
+            Hidden once the account is on hold: there is nothing left to send until we've reviewed it.
+            Hidden too where the recipient only takes first messages from verified members, or is
+            only open to people in their space. */}
+          {(firebaseUser?.emailVerified || skipEmailVerification) &&
+            !onHold &&
+            !profileIssues &&
+            !spaceOnly &&
+            !needsVerification && (
+              <Col className={'w-full shrink-0 gap-3.5 pt-4'}>
+                {/* Progress toward the minimum length, with the count beside it. */}
+                <MessageLengthMeter charCount={charCount} />
 
-              {/* The brand amber ramp rather than Tailwind's amber-50: the ramp inverts in dark mode,
+                {/* The brand amber ramp rather than Tailwind's amber-50: the ramp inverts in dark mode,
                   so the fill stays a tint of the surface and primary-700 stays legible on it. A raw
                   amber-50 fill under dark-mode ink was a cream box with near-white text. */}
-              {showReferenceWarning && (
-                <p
-                  data-testid="send-message-reference-warning"
-                  className={
-                    'text-accent-fg bg-accent-soft border border-accent/30 rounded-field px-3 py-2 text-small'
-                  }
-                >
-                  {t(
-                    'send_message.reference_warning',
-                    "This doesn't seem to mention anything from {name}'s profile. Openers that could be sent to anyone tend to go unanswered, and our review may hold it back.",
-                    {name: firstName},
-                  )}
-                </p>
-              )}
-              <button
-                type={'button'}
-                data-testid="send-message-submit"
-                onClick={sendMessage}
-                disabled={!isReady || submitting}
-                className={cn(
-                  'w-full rounded-control px-5 py-4 text-body font-semibold transition-colors duration-(--duration-fast)',
-                  isReady
-                    ? 'bg-accent text-fg-inverse hover:bg-accent cursor-pointer'
-                    : 'bg-surface-sunken text-fg-subtle cursor-not-allowed',
+                {showReferenceWarning && (
+                  <p
+                    data-testid="send-message-reference-warning"
+                    className={
+                      'text-accent-fg bg-accent-soft border border-accent/30 rounded-field px-3 py-2 text-small'
+                    }
+                  >
+                    {t(
+                      'send_message.reference_warning',
+                      "This doesn't seem to mention anything from {name}'s profile. Openers that could be sent to anyone tend to go unanswered, and our review may hold it back.",
+                      {name: firstName},
+                    )}
+                  </p>
                 )}
-              >
-                {isReady
-                  ? t('send_message.send', 'Send message')
-                  : t('send_message.unlock', 'Write {count} more characters to unlock', {
-                      count: MIN_CHARS - charCount,
-                    })}
-              </button>
-            </Col>
-          )}
+                <button
+                  type={'button'}
+                  data-testid="send-message-submit"
+                  onClick={sendMessage}
+                  disabled={!isReady || submitting}
+                  className={cn(
+                    'w-full rounded-control px-5 py-4 text-body font-semibold transition-colors duration-(--duration-fast)',
+                    isReady
+                      ? 'bg-accent text-fg-inverse hover:bg-accent cursor-pointer'
+                      : 'bg-surface-sunken text-fg-subtle cursor-not-allowed',
+                  )}
+                >
+                  {isReady
+                    ? t('send_message.send', 'Send message')
+                    : t('send_message.unlock', 'Write {count} more characters to unlock', {
+                        count: MIN_CHARS - charCount,
+                      })}
+                </button>
+              </Col>
+            )}
         </Col>
       </Modal>
     </>

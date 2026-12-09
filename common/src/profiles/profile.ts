@@ -55,6 +55,14 @@ export type Profile = ProfileWithoutUser & {
    */
   can_reach?: boolean
   /**
+   * True when the reader may not start a conversation with this member, who takes first messages
+   * only from members verified in the Impact space, and the reader is not one (docs/spaces.md §5.3).
+   * Set like `can_reach`, and never where `can_reach` is false or the two already have a
+   * conversation; absent means no such limit. The message button stays: the composer it opens
+   * shows the notice in the editor's place.
+   */
+  needs_verification_to_write?: boolean
+  /**
    * How this member answers first messages (`common/profiles/reply-stats.ts`). Attached by
    * `get-profile` when asked with `withReplyStats`, for a reader past every gate; null when there is
    * not enough to show, absent when not asked for.

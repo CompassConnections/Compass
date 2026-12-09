@@ -62,7 +62,13 @@ export function Modal(props: {
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
-        className="text-fg relative z-50"
+        // Pinned to the top of the viewport, with no height: everything in it is `fixed`, and the
+        // element is only here to give that a stacking level. It was `relative`, which left it at
+        // the end of the document, and it is the offset parent of whatever a child anchors with
+        // Headless UI (the share panel under the profile card, a menu): when the page under the
+        // modal grew, an image or a lazy section arriving, the open panel slid down by as much
+        // and away from its button, since nothing tells floating-ui to place it again.
+        className="text-fg fixed inset-x-0 top-0 z-50"
         onClose={setOpen ?? (() => {})}
         // prevent modal from re-opening from bubbled event if Modal is child of the open button
         onClick={(e: any) => e.stopPropagation()}

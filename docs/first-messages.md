@@ -196,7 +196,9 @@ profile's top bar, not on search cards, not in the hero. It is read at the momen
 What the rate is today, and the plan for raising it, is in [`reply-rates.md`](reply-rates.md). The
 site-wide figure is published only from `MIN_REPLY_RATE_PUBLISHED` (70% of first messages answered)
 up: under it the `stats` endpoint leaves it out, and no page prints it. The rate measured stays on the
-payload as `firstMessageRepliesMeasured`, which no page reads. A member's own line has no such floor.
+payload as `firstMessageRepliesMeasured`, which no page reads. A space's landing page prints the rate
+between two members of that space instead (`spaces.<slug>.firstMessageReplies`), under the same
+floors. A member's own line has no such floor.
 
 - **Definition.** The one `/stats` uses for its site-wide figure, from the same SQL
   (`answeredFirstMessagesCte` in `api/helpers/first-message-replies.ts`): conversations opened between

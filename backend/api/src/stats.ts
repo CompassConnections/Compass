@@ -229,6 +229,19 @@ async function firstMessageReplyRate(
 }
 
 /**
+ * A space's own reply rate, for its landing page: over the conversations between two of its members,
+ * and only when it may be printed (enough conversations in the window, and `MIN_REPLY_RATE_PUBLISHED`
+ * of them answered). Null otherwise, and the page prints its stand-in.
+ */
+const publishedSpaceReplyRate = async (
+  pg: SupabaseDirectClient,
+  space: SpaceSlug,
+): Promise<ReplyRate | null> => {
+  const rate = await firstMessageReplyRate(pg, scopeOf(space))
+  return rate && isReplyRatePublished(rate) ? rate : null
+}
+
+/**
  * SQL: the channel `channelIdSql` is inside the scope, meaning every member of it is. A space's
  * conversations are the ones its members have with each other; those of all of Compass, the ones
  * with no banned or paused member in them.
@@ -285,7 +298,7 @@ const EFFECTIVE_ALTRUISM_KEYWORD = 'effective altruism'
 const getSpaceStats = async (pg: SupabaseDirectClient): Promise<SpaceStats> => {
   const member = SPACE_MEMBER_SQL
   const from = SPACE_MEMBERS_FROM
-  const [vegan, impact, effectiveAltruists] = await Promise.all([
+  const [vegan, impact, effectiveAltruists, veganReplies, impactReplies] = await Promise.all([
     pg.one(
       `select count(*)::int as members,
               count(distinct nullif(p.country, ''))::int as countries,
@@ -314,6 +327,9 @@ const getSpaceStats = async (pg: SupabaseDirectClient): Promise<SpaceStats> => {
     loadProfiles({name: EFFECTIVE_ALTRUISM_KEYWORD, space: 'impact', limit: 1}, pg).then(
       (r) => r.count,
     ),
+    // Each space's page prints the reply rate of its own members, not the one of all of Compass.
+    publishedSpaceReplyRate(pg, 'vegan'),
+    publishedSpaceReplyRate(pg, 'impact'),
   ])
   return {
     vegan: {
@@ -321,12 +337,15 @@ const getSpaceStats = async (pg: SupabaseDirectClient): Promise<SpaceStats> => {
       countries: vegan.countries,
       seekingRelationship: {count: vegan.relationship, base: vegan.base},
       averageFreeTextChars: vegan.chars,
+      // Left off, not sent as null, as on the payload itself.
+      ...(veganReplies ? {firstMessageReplies: veganReplies} : {}),
     },
     impact: {
       members: impact.members,
       seekingRelationship: {count: impact.relationship, base: impact.base},
       effectiveAltruists,
       averageFreeTextChars: impact.chars,
+      ...(impactReplies ? {firstMessageReplies: impactReplies} : {}),
       paths: {
         work: impact.work,
         giving: impact.giving,

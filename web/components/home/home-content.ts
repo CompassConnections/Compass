@@ -1,5 +1,5 @@
 import {type SpaceSlug} from 'common/spaces'
-import {type GroupShare, isReplyRatePublished, type Stats} from 'common/stats'
+import {type GroupShare, isReplyRatePublished, type ReplyRate, type Stats} from 'common/stats'
 import {MIN_COUNTRIES} from 'web/components/widgets/country-spread'
 import {useLocale, useT} from 'web/lib/locale'
 import {groupShareOf, MIN_MEMBERS_SHOWN, profileWordsShown} from 'web/lib/marketing-stats'
@@ -98,13 +98,13 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
     howHeading: t('home.steps.heading', 'How it goes'),
   }
 
-  // Measured across all of Compass, not per space: a space's own conversations are too few to give a
-  // steady percentage, and the first-message rules it reflects are the same everywhere.
-  // The API leaves it off the payload under `MIN_REPLY_RATE_PUBLISHED` (70% of first messages
+  // Each page prints the rate of its own members: the home page the one of all of Compass
+  // (`firstMessageReplies`), a space's page the one of the conversations between two members of
+  // that space (`spaces.<slug>.firstMessageReplies`), never the one of all of Compass.
+  // The API leaves either off the payload under `MIN_REPLY_RATE_PUBLISHED` (70% of first messages
   // answered), and when the window holds too few conversations. The check is repeated here so a
   // payload cached from before that floor cannot print a low figure.
-  const replies = s?.firstMessageReplies
-  const replyRate =
+  const replyRateLine = (replies: ReplyRate | undefined) =>
     replies && isReplyRatePublished(replies)
       ? t('home.whos_here.reply_rate', '{pct}% of first messages get a reply', {
           pct: Math.round((replies.replied / replies.base) * 100),
@@ -113,8 +113,8 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
   // What stands in the reply rate's place when it is not published: the share of members looking
   // for a relationship, of those who said what they are looking for. Under `MIN_SHARE_BASE`
   // answers it is left out too, and the row is one number shorter.
-  const replyRateOr = (seeking: GroupShare | undefined) =>
-    replyRate ||
+  const replyRateOr = (replies: ReplyRate | undefined, seeking: GroupShare | undefined) =>
+    replyRateLine(replies) ||
     (seeking && seeking.base >= MIN_SHARE_BASE
       ? t('home.whos_here.relationship', '{pct}% looking for a relationship', {
           pct: Math.round((seeking.count / seeking.base) * 100),
@@ -185,8 +185,9 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
           //   ? t('vegan.whos_here.relationship', '{pct}% looking for a relationship', {pct: seeking})
           //   : '',
           shown ? wordsLine(v.averageFreeTextChars) : '',
-          // Back as the stand-in for the reply rate, over the space's own members.
-          replyRateOr(shown ? v.seekingRelationship : undefined),
+          // The reply rate between members of the space. The share looking for a relationship is
+          // back as its stand-in, over the space's own members.
+          shown ? replyRateOr(v.firstMessageReplies, v.seekingRelationship) : '',
         ].filter(Boolean),
         rowNote: t(
           'vegan.whos_here.row_note',
@@ -252,8 +253,9 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
                 // ),
               ]
             : []),
-          // The same stand-in as on the main and Vegan pages, over this space's own members.
-          replyRateOr(shown ? i.seekingRelationship : undefined),
+          // As on the Vegan page: the rate between members of this space, or the same stand-in
+          // over this space's own members.
+          shown ? replyRateOr(i.firstMessageReplies, i.seekingRelationship) : '',
         ].filter(Boolean),
         rowNote: t(
           'impact.whos_here.row_note',
@@ -308,7 +310,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
         plantBased && plantBased.base >= MIN_SHARE_BASE
           ? t('home.whos_here.plant_based', '{pct}% vegetarian or vegan', {pct: plantBased.pct})
           : '',
-        replyRateOr(s?.groupShares?.seekingRelationship),
+        replyRateOr(s?.firstMessageReplies, s?.groupShares?.seekingRelationship),
       ].filter(Boolean),
       rowNote: t('home.whos_here.row_note', 'Members of Compass, shown with their permission.'),
     },

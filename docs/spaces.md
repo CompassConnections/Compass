@@ -660,7 +660,9 @@ Outside the space, in the general directory, the card is the ordinary one with i
 - **One landing page per space,** derived from the home page: same structure and components, with the
   hero profile, the example exchange, the numbers and the wording rewritten for the group. Each is a
   static, indexable page with its own title and description (+ OG card and SEO), which also makes it the target for outreach
-  links and search. It shows real member counts only where they flatter. Its "The full breakdown"
+  links and search. It shows real member counts only where they flatter. Every number on it is over
+  the space's own members, the share of first messages answered included (the conversations between
+  two members of the space, [`reply-rates.md`](reply-rates.md)). Its "The full breakdown"
   link goes to the numbers of that space, `/stats?space=<slug>`. Everyone it shows is a member of the
   space: the profiles come from the space's own spotlights. The hero's member is drawn at random each
   day and is not shown again in the row, which is drawn among the others (among everyone when fewer than

@@ -327,6 +327,13 @@ export type SpaceStats = {
     seekingRelationship: GroupShare
     /** `Stats.averageFreeTextChars`, over this space's members. Absent before the field existed. */
     averageFreeTextChars?: number
+    /**
+     * `Stats.firstMessageReplies`, over the conversations between two members of this space: what
+     * the space's landing page prints, in place of the rate of all of Compass. Omitted under the
+     * same two floors (too few conversations in the window, or under `MIN_REPLY_RATE_PUBLISHED`
+     * of them answered), and absent from a response built before the field existed.
+     */
+    firstMessageReplies?: ReplyRate
   }
   impact: {
     members: number
@@ -339,6 +346,8 @@ export type SpaceStats = {
     effectiveAltruists: number
     /** `Stats.averageFreeTextChars`, over this space's members. Absent before the field existed. */
     averageFreeTextChars?: number
+    /** As for the Vegan space: the rate between two members of this space, omitted under the floors. */
+    firstMessageReplies?: ReplyRate
     /** Members per path; one member can be on several. */
     paths: Record<ImpactPath, number>
     verified: number

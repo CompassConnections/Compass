@@ -274,6 +274,55 @@ describe('first-message reply figures', () => {
     expect(await countsFor()).toMatchObject({received: 22, replied: 16})
   })
 
+  // A space's landing page prints the rate of its own members (`spaces.<slug>.firstMessageReplies`),
+  // not the one of all of Compass: here the space answers 17 of 22 (77%) while Compass as a whole,
+  // with 20 unanswered conversations outside the space, is at 17 of 42 (40%) and publishes nothing.
+  it('gives each space the rate between its own members, whatever the site-wide one', async () => {
+    const pg = getTestDb()
+    const inSpace = await senders('i', 22)
+    const outside = await senders('o', 20)
+    for (const id of [MEMBER, ...inSpace])
+      await pg.none(
+        `insert into space_members (user_id, space, source, paths, verified_paths)
+         values ($1, 'impact', 'self', '{}', '{}')`,
+        [id],
+      )
+    for (const [i, id] of inSpace.entries())
+      await conversation(id, MEMBER, MID, i < 17 ? {replyAfterHours: 1} : {})
+    // One side outside the space: not a conversation of the space, answered or not.
+    for (const id of outside) await conversation(id, MEMBER, MID)
+
+    jest.resetModules()
+    jest.doMock('shared/supabase/init', () => supabaseInit)
+    const {stats} = await import('api/stats')
+    const s = (await stats({}, undefined as any, {} as any)) as Stats
+    expect(s.firstMessageReplies).toBeUndefined()
+    expect(s.firstMessageRepliesMeasured).toEqual({replied: 17, base: 42})
+    expect(s.spaces?.impact.firstMessageReplies).toEqual({replied: 17, base: 22})
+    // No conversation between two vegans: under the floor on conversations, so left off.
+    expect(s.spaces?.vegan).not.toHaveProperty('firstMessageReplies')
+  })
+
+  // A space under the floor on the ratio is left off like the site-wide figure: 15 of 22 is 68%.
+  it("leaves a space's rate off when too few were answered", async () => {
+    const pg = getTestDb()
+    const inSpace = await senders('i', 22)
+    for (const id of [MEMBER, ...inSpace])
+      await pg.none(
+        `insert into space_members (user_id, space, source, paths, verified_paths)
+         values ($1, 'impact', 'self', '{}', '{}')`,
+        [id],
+      )
+    for (const [i, id] of inSpace.entries())
+      await conversation(id, MEMBER, MID, i < 15 ? {replyAfterHours: 1} : {})
+
+    jest.resetModules()
+    jest.doMock('shared/supabase/init', () => supabaseInit)
+    const {stats} = await import('api/stats')
+    const s = (await stats({}, undefined as any, {} as any)) as Stats
+    expect(s.spaces?.impact).not.toHaveProperty('firstMessageReplies')
+  })
+
   // Under the floor, /stats publishes no figure at all (`MIN_REPLY_RATE_PUBLISHED`, 70%), so no page
   // prints it. The member's own counts are not concerned. 15 of 22 answered is 68%.
   // The rate measured stays on the payload under `firstMessageRepliesMeasured`, which no page reads.

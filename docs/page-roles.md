@@ -124,7 +124,7 @@ page.
 | `/referrals`           | What a member has brought, and the tools to invite others. The case for sharing is made here.               |
 | `/forum`               | Members talking to each other, members only, reading included ([`forum.md`](forum.md)).                     |
 | `/careers`             | The open position.                                                                                          |
-| `/press`               | The coverage.                                                                                               |
+| `/press`               | The coverage, then, under its own heading, a short list of public posts by members and others.              |
 | `/testimonials`        | What members wrote about Compass, whole.                                                                    |
 | `/download`            | The one install page.                                                                                       |
 | `/tips-bio`            | How to write a bio.                                                                                         |

@@ -1,23 +1,20 @@
 import {
-  ArrowDownTrayIcon,
   ArrowUpRightIcon,
   CheckIcon,
   ClipboardDocumentIcon,
-  EnvelopeIcon,
   MicrophoneIcon,
   NewspaperIcon,
   PlayCircleIcon,
 } from '@heroicons/react/24/outline'
-import {defaultLocale, githubRepo, supportEmail} from 'common/constants'
+import {defaultLocale, githubRepo, supportEmail, xLink} from 'common/constants'
 import Link from 'next/link'
 import {ComponentType, ReactNode, SVGProps, useMemo, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {PageBase} from 'web/components/page-base'
-import {OutletId, OutletLogo, OUTLETS, PressLogos} from 'web/components/press/press-logos'
+import {OutletId, OutletLogo, OUTLETS} from 'web/components/press/press-logos'
 import {SEO} from 'web/components/SEO'
 import {itemTitle, pageTitle, sectionTitle} from 'web/components/widgets/headings'
-import {Reveal} from 'web/components/widgets/reveal'
-import {eyebrow, Section, surface, surfaceHover} from 'web/components/widgets/surface'
+import {Section} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useIsClient} from 'web/hooks/use-is-client'
 import {useLocale, useT} from 'web/lib/locale'
@@ -104,6 +101,55 @@ const pressItems: PressItem[] = [
   },
 ]
 
+/**
+ * Public posts about Compass that are not journalism: members and other people, on their own accounts.
+ *
+ * Kept apart from `pressItems` on purpose. The band under the header counts stories and outlets, and a
+ * Reddit thread is neither; listing it among the coverage would let the page claim more press than it
+ * has. The section that shows these has its own heading, and its first line says who wrote them.
+ *
+ * `place` is a proper name and is not translated. `text` is ours, a description and never the post's
+ * own words, and is translated under `press.posts.text.<id>`. Nobody is named: the link shows the
+ * author as they chose to appear there, and a member is named on this site only if they agreed
+ * (docs/user-acquisition.md).
+ */
+type CommunityPost = {
+  id: string
+  place: string
+  url: string
+  text: string
+  /** A feed of many posts rather than one: changes the call to action from "Read the post". */
+  feed?: boolean
+}
+
+const communityPosts: CommunityPost[] = [
+  {
+    id: 'x',
+    place: 'X',
+    url: `${xLink}/reposts`,
+    text: 'Reposted from our account: why a site that is cheap to host can serve its members rather than revenue, searchable profiles like the early OkCupid, and a keyword search that gives unusually good matches.',
+    feed: true,
+  },
+  {
+    id: 'reddit-vegandating',
+    place: 'Reddit, r/VeganDating',
+    url: 'https://www.reddit.com/r/VeganDating/comments/1ycxf9r/vegan_beans_the_universe_finally_stopped_trolling/',
+    text: 'A vegan member tells the story of their dating life on the apps, and what changed for them on Compass.',
+  },
+  {
+    id: 'reddit-covidlonghaulers',
+    place: 'Reddit, r/covidlonghaulers',
+    url: 'https://www.reddit.com/r/covidlonghaulers/comments/1ydv52e/rip_refresh_connections_now_what_what_is_our_next',
+    text: 'A member asks people living with long covid where to meet each other after Refresh Connections, and says what they found on Compass.',
+  },
+  {
+    id: 'facebook-recommendation',
+    place: 'Facebook',
+    url: 'https://www.facebook.com/rob.buser.104/posts/pfbid02j5rdh5J7FJFjujeWzcTrCjVBBXHogCmS1poUiywSUBebZu85D3j1CE4rwsQrxGXpl',
+    text: 'A public post recommending Compass to single friends as a free, non-profit alternative to the dating apps.',
+  },
+]
+
 // ─── Item chrome ──────────────────────────────────────────────────────────────
 
 const MEDIUM_ICON: Record<Medium, IconType> = {
@@ -177,28 +223,32 @@ function PressDate({date}: {date: string}) {
   )
 }
 
-/** Medium + language, as one quiet run of metadata rather than two competing pills. */
+/**
+ * Medium, date and language, as one quiet line of metadata.
+ *
+ * Plain text set apart by space. The medium was a tinted pill in bold capitals and the three were
+ * joined by middle dots; both are on the guidelines' list (docs/ui-guidelines.md §2, §3, §7), and a
+ * pill is the shape of a control, which this is not. The icon stays: it is what tells a radio
+ * interview from an article before the word is read.
+ */
 function ItemMeta({item, className}: {item: PressItem; className?: string}) {
   const t = useT()
   const {label} = useMediumLabels()
   const Icon = MEDIUM_ICON[item.medium]
 
   return (
-    <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', className)}>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-caption font-bold uppercase tracking-[0.8px] text-accent-fg ring-1 ring-accent/30">
-        <Icon className="size-icon-xs" strokeWidth={2} />
+    <div
+      className={cn(
+        'flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-fg-subtle',
+        className,
+      )}
+    >
+      <span className="inline-flex items-center gap-1.5 font-medium text-fg-muted">
+        <Icon className="size-icon-xs" strokeWidth={2} aria-hidden />
         {label[item.medium]}
       </span>
-      <span className="text-small text-fg-subtle" aria-hidden>
-        ·
-      </span>
       <PressDate date={item.date} />
-      <span className="text-small text-fg-subtle" aria-hidden>
-        ·
-      </span>
-      <span className="text-small text-fg-subtle">
-        {t(`languages.${item.language}`, item.language.toUpperCase())}
-      </span>
+      <span>{t(`languages.${item.language}`, item.language.toUpperCase())}</span>
     </div>
   )
 }
@@ -207,21 +257,22 @@ function ItemMeta({item, className}: {item: PressItem; className?: string}) {
  * The editorial summary.
  *
  * Still labelled as ours — these are not the outlets' own standfirsts and the page should not let anyone
- * think they are — but the label is now an eyebrow above the text rather than a bolded run-in, so the
- * summary reads as prose instead of as a field with a caption glued to its front.
+ * think they are. The label is a line above the text rather than a bolded run-in, so the summary reads
+ * as prose instead of as a field with a caption glued to its front. It is in sentence case: it was an
+ * uppercase eyebrow, which the guidelines rule out (docs/ui-guidelines.md §2).
  */
 function Summary({item, clamp}: {item: PressItem; clamp?: boolean}) {
   const t = useT()
   if (!item.summary) return null
 
   return (
-    <div className="mt-4">
-      <p className={cn(eyebrow, 'mb-2 text-fg-muted')}>
+    <div className="mt-3 max-w-3xl">
+      <p className="mt-0 mb-1 text-small font-medium text-fg-muted">
         {t('press.summary', 'Summary (Compass editorial)')}
       </p>
       <p
         className={cn(
-          'text-body leading-relaxed text-fg-muted',
+          'm-0 text-body leading-relaxed text-fg-muted',
           // The rows below the lead item are a scan, not a read: three lines is enough to tell whether
           // the piece is worth opening, and un-clamped these summaries run to a full paragraph each and
           // the list stops being scannable at all.
@@ -234,18 +285,28 @@ function Summary({item, clamp}: {item: PressItem; clamp?: boolean}) {
   )
 }
 
-/** The call to action at the base of a card. Not a real link — the whole card is the link. */
+/** The call to action at the base of a row. Not a real link — the whole row is the link. */
 function ItemCTA({medium, className}: {medium: Medium; className?: string}) {
   const {action} = useMediumLabels()
 
+  return <ActionLabel className={className}>{action[medium]}</ActionLabel>
+}
+
+/**
+ * The words and arrow of a call to action, for a row that is itself the link.
+ *
+ * Split out of `ItemCTA` when the posts list arrived: its rows need the same mark with a label that
+ * does not come from a press medium.
+ */
+function ActionLabel({children, className}: {children: ReactNode; className?: string}) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 text-small font-semibold text-accent-fg transition-colors group-hover:text-accent-fg',
+        'inline-flex items-center gap-1.5 text-small font-semibold text-accent-fg',
         className,
       )}
     >
-      {action[medium]}
+      {children}
       <ArrowUpRightIcon
         className="size-icon-sm transition-transform duration-(--duration-fast) ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         strokeWidth={2}
@@ -255,102 +316,115 @@ function ItemCTA({medium, className}: {medium: Medium; className?: string}) {
 }
 
 /**
- * The lead item, given the room a lead deserves.
+ * One piece of coverage: logo rail, then the piece. A row between hairlines.
  *
- * The five items used to be five identical bordered boxes under an "FR" heading, so the most recent piece
- * — a full radio interview — arrived with exactly the weight of a syndicated duplicate three rows below
- * it. Here the newest one gets the display-size headline, the untruncated summary and the logo at full
- * size; everything after it is a row.
- */
-function FeaturedItem({item}: {item: PressItem}) {
-  const t = useT()
-
-  return (
-    <Link
-      href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn(surface, surfaceHover, 'group relative block overflow-hidden p-6 sm:p-10')}
-    >
-      {/* The one gradient on this page, and the reason the lead reads as a lead at a glance rather than
-          after reading its headline. Same treatment as the about page's spotlight block. */}
-      <div className="relative">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-          <OutletLogo outlet={item.outlet} />
-          {/* `min-w` so the metadata drops onto its own line rather than being squeezed into the ~150px
-              left beside a 128px logo tile on a phone. */}
-          <div className="min-w-55 flex-1">
-            <p className={cn(eyebrow, 'mb-2 text-accent-fg')}>
-              {t('press.latest', 'Latest coverage')}
-            </p>
-            <ItemMeta item={item} />
-          </div>
-        </div>
-        <h2 className="mt-6 mb-0 font-heading text-headline leading-[1.2] tracking-tight text-fg text-balance transition-colors group-hover:text-accent-fg">
-          {item.title}
-        </h2>
-        <div className="max-w-3xl">
-          <Summary item={item} />
-        </div>
-        <ItemCTA medium={item.medium} className="mt-6" />
-      </div>
-    </Link>
-  )
-}
-
-/**
- * Everything after the lead: logo rail, then the piece.
+ * Every item was a card (the newest a large one with its own headline size, the rest a stack of
+ * smaller ones), each with a gold edge on hover. A list is rows, and a card is for one object standing
+ * alone (docs/ui-guidelines.md §3, §7). The newest still leads: it is first, and `lead` gives it its
+ * summary in full where the others stop at three lines. On hover the title takes the accent and the
+ * arrow moves, and that is all.
  *
  * The logo is the left rail rather than a byline in the text because it is what the eye actually uses to
  * navigate this list — four outlets, five items, and two of those items are the same syndicated article
  * carried by two different papers. The mark distinguishes them instantly; the identical headlines do not.
  */
-function PressRow({item}: {item: PressItem}) {
+function CoverageRow({item, lead}: {item: PressItem; lead?: boolean}) {
   const {name} = OUTLETS[item.outlet]
 
   return (
-    <Link
-      href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn(
-        surface,
-        surfaceHover,
-        'group flex flex-col gap-5 p-5 sm:flex-row sm:gap-7 sm:p-6',
-      )}
-    >
-      <div className="flex items-center gap-4 sm:block">
-        <OutletLogo outlet={item.outlet} size="sm" />
-        {/* The outlet's name in text as well as in the mark: the logos are images, and a name that only
-            exists inside a PNG is a name a screen reader user gets once, as alt text, with no emphasis. */}
-        <span className="text-small font-semibold text-fg-muted sm:mt-2 sm:block sm:text-center">
-          {name}
-        </span>
-      </div>
-      <div className="min-w-0 flex-1">
-        <ItemMeta item={item} className="mb-3" />
-        <h3 className="mt-0 mb-0 font-heading text-lead font-bold leading-snug tracking-tight text-fg sm:text-lead/7 transition-colors group-hover:text-accent-fg">
-          {item.title}
-        </h3>
-        <Summary item={item} clamp />
-        <ItemCTA medium={item.medium} className="mt-4" />
-      </div>
-    </Link>
+    <li className="border-b border-line">
+      <Link
+        href={item.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group -mx-3 flex flex-col gap-4 rounded-detail px-3 py-7 sm:flex-row sm:gap-8"
+      >
+        <div className="flex items-center gap-4 sm:block sm:w-24 sm:shrink-0">
+          <OutletLogo outlet={item.outlet} size="sm" />
+          {/* The outlet's name in text as well as in the mark: the logos are images, and a name that only
+              exists inside a PNG is a name a screen reader user gets once, as alt text, with no emphasis. */}
+          <span className="text-small font-semibold text-fg-muted sm:mt-2 sm:block sm:text-center">
+            {name}
+          </span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <ItemMeta item={item} />
+          <h3
+            className={cn(
+              itemTitle,
+              'mt-2 mb-0 max-w-3xl text-balance transition-colors group-hover:text-accent-fg',
+            )}
+          >
+            {item.title}
+          </h3>
+          <Summary item={item} clamp={!lead} />
+          <ItemCTA medium={item.medium} className="mt-4" />
+        </div>
+      </Link>
+    </li>
   )
 }
 
-// ─── Header band ──────────────────────────────────────────────────────────────
+// ─── Posts elsewhere ──────────────────────────────────────────────────────────
 
 /**
- * The logo strip under the page header, with the coverage counted underneath it.
+ * The posts by members and other people, as rows between hairlines.
  *
- * A rule-bounded band rather than a card, for the same reason the about page's `StatBand` is one: this
- * page is otherwise a column of cards, and opening it with a sixth one gives the eye nothing to catch on.
+ * Rows and not cards (docs/ui-guidelines.md §3, "a list is rows"), and smaller than the coverage above
+ * on purpose: an outlet's report and a post on someone's own account are not the same weight of
+ * evidence, and the page should not draw them as if they were. No logo, no date, no summary label.
+ */
+function CommunityPosts({posts}: {posts: CommunityPost[]}) {
+  const t = useT()
+
+  return (
+    <ul className="m-0 list-none border-t border-line p-0">
+      {posts.map((post) => (
+        <li key={post.id} className="border-b border-line">
+          <Link
+            href={post.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group -mx-3 flex flex-col gap-2 rounded-detail px-3 py-5 sm:flex-row sm:items-baseline sm:gap-8"
+          >
+            <span className="text-small font-semibold text-fg transition-colors group-hover:text-accent-fg sm:w-52 sm:shrink-0">
+              {post.place}
+            </span>
+            {/* The call to action under the description, as in the coverage rows, not in a third
+                column: beside the place and the action the description was left a column some 340px
+                wide on a laptop, and the longest one ran to five lines. */}
+            <span className="flex min-w-0 flex-1 flex-col items-start gap-2">
+              <span className="max-w-3xl text-body leading-relaxed text-fg-muted">
+                {t(`press.posts.text.${post.id}`, post.text)}
+              </span>
+              <ActionLabel>
+                {post.feed
+                  ? t('press.posts.action.feed', 'See the posts')
+                  : t('press.posts.action.post', 'Read the post')}
+              </ActionLabel>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// ─── Header count ─────────────────────────────────────────────────────────────
+
+/**
+ * The coverage counted in one sentence, under the page's intro.
+ *
+ * It sat under a strip of the four outlets' logos, in a band between two rules. The strip went when the
+ * coverage became rows: each row opens with its outlet's logo, so the same four marks stood twice in
+ * one screen, and at that size the tiles read as four buttons. `/about` keeps the strip (`PressLogos`),
+ * where there is no list under it.
  *
  * The three numbers are derived from `pressItems`, never typed in, so adding a sixth item can't leave the
- * page claiming five.
+ * page claiming five. They are one sentence: they were three fragments joined by middle dots
+ * (docs/ui-guidelines.md §3).
  */
-function CoverageBand({items}: {items: PressItem[]}) {
+function CoverageCount({items}: {items: PressItem[]}) {
   const t = useT()
   const locale = useDateLocale()
 
@@ -370,16 +444,13 @@ function CoverageBand({items}: {items: PressItem[]}) {
   }, [items, locale])
 
   return (
-    <div className="border-y border-line py-8">
-      <PressLogos />
-      <p className="mt-6 text-small text-fg-subtle">
-        {t('press.band.caption', '{stories} stories · {outlets} outlets · since {since}', {
-          stories: items.length,
-          outlets,
-          since,
-        })}
-      </p>
-    </div>
+    <p className="mt-3 mb-0 text-small text-fg-subtle">
+      {t('press.band.sentence', '{stories} stories in {outlets} outlets since {since}', {
+        stories: items.length,
+        outlets,
+        since,
+      })}
+    </p>
   )
 }
 
@@ -393,6 +464,9 @@ function CoverageBand({items}: {items: PressItem[]}) {
  * member-governed, started in Belgium by Martin), which is the only reason it can be handed out
  * pre-written. Deliberately no member count: a boilerplate is copied once and quoted for months, and a
  * headcount is the one figure here that would be wrong by the time it ran.
+ *
+ * Text on the page, with no card around it. It used to be a card holding the facts panel as a second
+ * card (docs/ui-guidelines.md §7, "cards nested in cards"); the facts are now the column beside it.
  */
 function Boilerplate() {
   const t = useT()
@@ -400,7 +474,7 @@ function Boilerplate() {
 
   const text = t(
     'press.boilerplate.text',
-    'Compass (compassmeet.com) is a free, open-source directory for people looking for friends or a life partner who share their values. There is no feed and no swiping. Members write a profile in their own words and search the others with tens of filters and keywords. A first message has to be several sentences long and say something about the profile it answers. Compass has no ads, no subscriptions and no venture capital. Volunteers build it and donations pay for it. Martin Braquet, an engineer, started it in Belgium.',
+    'Compass (compassmeet.com) is a free, open-source directory for people looking for a life partner and friends who share their values. There is no feed and no swiping. Members write a long profile in their own words and search the others with tens of filters and keywords. A first message has to be several sentences long and say something about the profile it answers. Compass has no ads, no subscriptions and no venture capital. Volunteers build it and donations pay for it. Martin Braquet, an engineer, started it in Belgium.',
   )
 
   const onCopy = () => {
@@ -410,36 +484,30 @@ function Boilerplate() {
   }
 
   return (
-    <div className={cn(surface, 'p-6 sm:p-8')}>
-      <div className="lg:flex lg:items-start lg:justify-between lg:gap-10">
-        <div className="min-w-0">
-          {/* No eyebrow over it: "Boilerplate" is newsroom jargon, and a label above a heading is on
-              the guidelines' list (docs/ui-guidelines.md §2, §7). The heading is the shared
-              `itemTitle`, one level under the section's "Media kit". */}
-          <h3 className={cn(itemTitle, 'mt-0 mb-4 max-w-2xl text-balance')}>
-            {t('press.boilerplate.title', 'Copy as it is')}
-          </h3>
-          {/* `max-w-xl`, not `2xl`: a slightly narrower measure both reads better and makes the copy
-              column roughly as tall as the facts panel beside it, which otherwise leaves a block of dead
-              space under the button on desktop. */}
-          <p className="max-w-xl text-body leading-relaxed text-fg-muted">{text}</p>
-          <button
-            type="button"
-            onClick={onCopy}
-            className={cn(buttonClass('md', 'secondary'), 'mt-6 gap-2')}
-          >
-            {copied ? (
-              <CheckIcon className="size-icon-sm" strokeWidth={2.5} aria-hidden />
-            ) : (
-              <ClipboardDocumentIcon className="size-icon-sm" strokeWidth={2} aria-hidden />
-            )}
-            {copied
-              ? t('press.boilerplate.copied', 'Copied!')
-              : t('press.boilerplate.copy', 'Copy text')}
-          </button>
-        </div>
-        <FastFacts />
-      </div>
+    <div className="min-w-0">
+      {/* No eyebrow over it: "Boilerplate" is newsroom jargon, and a label above a heading is on
+          the guidelines' list (docs/ui-guidelines.md §2, §7). The heading is the shared
+          `itemTitle`, one level under the section's "Media kit". */}
+      <h3 className={cn(itemTitle, 'mt-0 mb-3 text-balance')}>
+        {t('press.boilerplate.title', 'Copy as it is')}
+      </h3>
+      {/* `max-w-xl`, not `2xl`: a slightly narrower measure both reads better and makes the copy
+          column roughly as tall as the facts beside it. */}
+      <p className="m-0 max-w-xl text-body leading-relaxed text-fg-muted">{text}</p>
+      <button
+        type="button"
+        onClick={onCopy}
+        className={cn(buttonClass('md', 'secondary'), 'mt-5 gap-2')}
+      >
+        {copied ? (
+          <CheckIcon className="size-icon-sm" strokeWidth={2.5} aria-hidden />
+        ) : (
+          <ClipboardDocumentIcon className="size-icon-sm" strokeWidth={2} aria-hidden />
+        )}
+        {copied
+          ? t('press.boilerplate.copied', 'Copied!')
+          : t('press.boilerplate.copy', 'Copy text')}
+      </button>
     </div>
   )
 }
@@ -451,6 +519,9 @@ function Boilerplate() {
  * its row simply doesn't render if the call comes back empty, because a press page quoting a stale or
  * zeroed figure is worse than one that doesn't quote it at all. Everything else here is policy or fact,
  * not measurement, so it is static.
+ *
+ * Labels and values with no box and no rules between them: the fixed label column lines the rows up
+ * (docs/ui-guidelines.md §3, "label-and-value pairs get no rules between them").
  */
 function FastFacts() {
   const t = useT()
@@ -480,7 +551,7 @@ function FastFacts() {
           href={githubRepo}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-accent-fg transition-colors hover:text-accent-fg"
+          className="font-semibold text-accent-fg underline-offset-4 hover:underline"
         >
           GitHub
         </Link>
@@ -502,13 +573,13 @@ function FastFacts() {
   }
 
   return (
-    <div className="mt-8 rounded-card bg-page p-5 ring-1 ring-line sm:p-6 lg:mt-0 lg:w-80 lg:shrink-0">
+    <div>
       {/* A heading in sentence case, not an uppercase eyebrow (docs/ui-guidelines.md §2). */}
-      <h3 className={cn(itemTitle, 'mt-0 mb-1')}>{t('press.facts.title', 'Fast facts')}</h3>
-      <dl className="m-0 divide-y divide-line">
+      <h3 className={cn(itemTitle, 'mt-0 mb-2')}>{t('press.facts.title', 'Fast facts')}</h3>
+      <dl className="m-0">
         {facts.map((f) => (
-          <div key={f.label} className="flex items-baseline gap-4 py-2.5">
-            <dt className="w-24 shrink-0 text-small font-semibold text-fg-subtle">{f.label}</dt>
+          <div key={f.label} className="flex items-baseline gap-4 py-1.5">
+            <dt className="w-28 shrink-0 text-small text-fg-muted">{f.label}</dt>
             <dd className="m-0 min-w-0 flex-1 text-small leading-snug text-fg">{f.value}</dd>
           </div>
         ))}
@@ -517,16 +588,21 @@ function FastFacts() {
   )
 }
 
-/** One of the two action cards under the boilerplate: assets to download, a person to email. */
-function KitCard({
-  icon: Icon,
+/**
+ * One of the two actions of the media kit: assets to download, a person to email.
+ *
+ * A heading, a line and a button on the page itself. Each was a card with an icon in a tinted tile and
+ * a gold edge on hover, which is the generated look the guidelines list (docs/ui-guidelines.md §7:
+ * every item its own card, an icon tile over every heading), and the hover promised a click the card
+ * did not take: only the button is a link. The button is the one thing here that responds.
+ */
+function KitAction({
   title,
   text,
   buttonLabel,
   buttonUrl,
   primary,
 }: {
-  icon: IconType
   title: string
   text: string
   buttonLabel: string
@@ -534,14 +610,13 @@ function KitCard({
   primary?: boolean
 }) {
   return (
-    <div className={cn(surface, surfaceHover, 'flex h-full flex-col p-6 sm:p-7')}>
-      <div className="mb-5 flex size-11 shrink-0 items-center justify-center rounded-card bg-accent-soft ring-1 ring-accent/30">
-        <Icon className="size-icon text-accent-fg" strokeWidth={1.8} />
-      </div>
-      <h3 className={cn(itemTitle, 'mt-0 mb-2.5')}>{title}</h3>
-      <p className="mb-6 text-small leading-relaxed text-fg-muted">{text}</p>
+    // A column with the button pushed to its foot: in French one of the two lines wraps and the
+    // other does not, and the two buttons of the row stood 26px apart in height.
+    <div className="flex h-full flex-col">
+      <h3 className={cn(itemTitle, 'mt-0 mb-2')}>{title}</h3>
+      <p className="mt-0 mb-5 max-w-md text-body leading-relaxed text-fg-muted">{text}</p>
       {/* Same hierarchy as the about page: one filled CTA per group, everything else outlined, so the
-          two cards don't shout at each other. */}
+          two actions don't shout at each other. */}
       <Link
         href={buttonUrl}
         target={buttonUrl.startsWith('http') ? '_blank' : undefined}
@@ -560,9 +635,8 @@ export default function PressPage() {
   const t = useT()
 
   // Newest first, and sorted rather than assumed: the array is maintained by hand and the ordering is
-  // load-bearing now that the first item is styled as the lead.
+  // load-bearing now that the first item is the lead and shows its summary in full.
   const items = useMemo(() => [...pressItems].sort((a, b) => b.date.localeCompare(a.date)), [])
-  const [featured, ...rest] = items
 
   return (
     <PageBase trackPageView={'press'}>
@@ -576,20 +650,24 @@ export default function PressPage() {
       />
 
       {/* `max-w-6xl` and left-aligned, matching `/about`: a centred `max-w-4xl` column left roughly half
-          the screen empty at desktop widths, and this page now has a logo strip and a two-column media
-          kit that both want the room. */}
+          the screen empty at desktop widths, and this page has a logo rail beside each piece and a
+          two-column media kit that both want the room.
+
+          No card on this page, and no `Reveal`: a list is rows between hairlines, a card is for one
+          object standing alone, and a fade on every block as it scrolls in is on the same list
+          (docs/ui-guidelines.md §3, §4, §7). What separates the parts is space, a heading and a
+          hairline. */}
       <div className="mx-auto max-w-6xl px-5 pb-24 pt-12 sm:px-8">
         {/* ── Page header ── */}
         <div className="mb-10">
           <h1 className={cn(pageTitle, 'mb-5 max-w-3xl')}>
             {t('press.headline', 'Compass in the press')}
           </h1>
-          <p className="max-w-2xl text-lead leading-relaxed text-fg-muted sm:text-lead/7">
+          <p className="m-0 max-w-2xl text-lead leading-relaxed text-fg-muted sm:text-lead/7">
             {t('press.subtitle', 'Latest news and media coverage about Compass')}
           </p>
+          {items.length > 0 && <CoverageCount items={items} />}
         </div>
-
-        {items.length > 0 && <CoverageBand items={items} />}
 
         {/* ── Coverage ──
             The language grouping is gone. It put every item under an "FR" heading — one group, every
@@ -597,75 +675,73 @@ export default function PressPage() {
             now carries its own language in its metadata line, which is where it does work: next to the
             medium, where a reader is deciding whether to click. */}
         {items.length > 0 && (
-          <Section>
+          // Less space above than the other sections: it follows the page header directly, with no
+          // band between them any more.
+          <Section className="pt-2 sm:pt-4">
             {/* A plain `sectionTitle`, as on the help and legal pages. It was the about page's
                 `SectionLabel`, an uppercase eyebrow with a trailing rule (docs/ui-guidelines.md §2, §7). */}
             <h2 className={cn(sectionTitle, 'mt-0 mb-5')}>
               {t('press.coverage.label', 'Coverage')}
             </h2>
 
-            <Reveal>
-              <FeaturedItem item={featured} />
-            </Reveal>
-
-            <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-5">
-              {rest.map((item, i) => (
-                <Reveal key={item.id} delay={i * 70}>
-                  <PressRow item={item} />
-                </Reveal>
+            <ul className="m-0 list-none border-t border-line p-0">
+              {items.map((item, i) => (
+                <CoverageRow key={item.id} item={item} lead={i === 0} />
               ))}
-            </div>
+            </ul>
           </Section>
         )}
 
         {items.length === 0 && (
-          <div className={cn(surface, 'mt-10 p-8 text-center')}>
-            <p className="m-0 text-fg-muted">
-              {t(
-                'press.no_articles',
-                'No press articles available at the moment. Please check back later.',
-              )}
-            </p>
-          </div>
+          <p className="mt-10 mb-0 text-body text-fg-muted">
+            {t(
+              'press.no_articles',
+              'No press articles available at the moment. Please check back later.',
+            )}
+          </p>
         )}
+
+        {/* ── Posts elsewhere ──
+            Under the coverage and above the media kit: the reader who came for what is said about
+            Compass gets all of it before the downloads. Its own heading keeps these apart from the
+            coverage, and the intro says who wrote them. */}
+        <Section>
+          <h2 className={cn(sectionTitle, 'mt-0 mb-3')}>
+            {t('press.posts.title', 'Posts about Compass')}
+          </h2>
+          <p className="mt-0 mb-6 max-w-2xl text-body leading-relaxed text-fg-muted">
+            {t('press.posts.intro', 'Written by members and other people on their own accounts.')}
+          </p>
+
+          <CommunityPosts posts={communityPosts} />
+        </Section>
 
         {/* ── Media kit ──
             Moved below the coverage. It used to open the page, which meant a reader who arrived from an
             article — the overwhelming majority here — met a logo download before a single story. The
-            people who want a media kit are a small, motivated minority and will scroll for it. */}
+            people who want a media kit are a small, motivated minority and will scroll for it.
+
+            One grid for its four parts, so the two actions sit under the text and the facts on the
+            same two column edges. */}
         <Section>
-          <h2 className={cn(sectionTitle, 'mt-0 mb-5')}>{t('press.media_kit', 'Media kit')}</h2>
+          <h2 className={cn(sectionTitle, 'mt-0 mb-6')}>{t('press.media_kit', 'Media kit')}</h2>
 
-          <Reveal>
+          <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <Boilerplate />
-          </Reveal>
-
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:grid-cols-2 sm:gap-5">
-            <Reveal>
-              <KitCard
-                icon={ArrowDownTrayIcon}
-                title={t('press.brand_assets', 'Brand assets')}
-                text={t(
-                  'press.brand_assets_description',
-                  'Download our logo and brand guidelines.',
-                )}
-                buttonLabel={t('press.download_assets', 'Download assets')}
-                buttonUrl="https://github.com/CompassConnections/assets/archive/refs/heads/main.zip"
-                primary
-              />
-            </Reveal>
-            <Reveal delay={70}>
-              <KitCard
-                icon={EnvelopeIcon}
-                title={t('press.contact', 'Press contact')}
-                text={t(
-                  'press.contact_description',
-                  'For press inquiries, please contact our team.',
-                )}
-                buttonLabel={t('press.contact_us', 'Contact us')}
-                buttonUrl={`mailto:${supportEmail}`}
-              />
-            </Reveal>
+            <FastFacts />
+            <KitAction
+              title={t('press.brand_assets', 'Brand assets')}
+              text={t('press.brand_assets_description', 'Download our logo and brand guidelines.')}
+              buttonLabel={t('press.download_assets', 'Download assets')}
+              buttonUrl="https://github.com/CompassConnections/assets/archive/refs/heads/main.zip"
+              primary
+            />
+            <KitAction
+              title={t('press.contact', 'Press contact')}
+              text={t('press.contact_description', 'For press inquiries, please contact our team.')}
+              buttonLabel={t('press.contact_us', 'Contact us')}
+              buttonUrl={`mailto:${supportEmail}`}
+            />
           </div>
         </Section>
       </div>

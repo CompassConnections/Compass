@@ -1,4 +1,4 @@
-import {getSchema, getText, getTextSerializersFromSchema, JSONContent} from '@tiptap/core'
+import {getSchema, getTextSerializersFromSchema, JSONContent} from '@tiptap/core'
 import {Image} from '@tiptap/extension-image'
 import {Link} from '@tiptap/extension-link'
 import {Mention} from '@tiptap/extension-mention'
@@ -9,6 +9,7 @@ import TableRow from '@tiptap/extension-table-row'
 import Underline from '@tiptap/extension-underline'
 import {Node as ProseMirrorNode} from '@tiptap/pm/model'
 import {StarterKit} from '@tiptap/starter-kit'
+import {prefixLines} from 'common/md'
 import {find} from 'linkifyjs'
 import {uniq} from 'lodash'
 import {compareTwoStrings} from 'string-similarity'
@@ -66,14 +67,69 @@ export const extensions = [
 const extensionSchema = getSchema(extensions)
 const extensionSerializers = getTextSerializersFromSchema(extensionSchema)
 
+/**
+ * One node as plain text, by its structure. `getText` alone writes a separator in front of every
+ * block however deeply it is nested and nothing else, so a quote was not marked and left four line
+ * breaks behind it, and each list item had six and no bullet.
+ *
+ * The marks are the ones that still read right when a caller folds the text onto one line (a
+ * notification's collapsed line, the inbox preview, a card): a quote sits in quotation marks, which
+ * show where it ends, and a list item starts with a bullet or its number. Markdown's `>` and `-` do
+ * not: see `jsonToMarkdown` for text that will be rendered as Markdown.
+ */
+function nodeToText(node: ProseMirrorNode, parent: ProseMirrorNode | null, index: number): string {
+  const serializer = extensionSerializers[node.type.name]
+  if (serializer) {
+    // A picture, a video, an embed, a mention, a line break. Their serializers read the node alone.
+    return parent ? serializer({node, pos: 0, parent, index, range: {from: 0, to: 0}}) : ''
+  }
+  if (node.isText) return node.text ?? ''
+
+  const children: string[] = []
+  node.forEach((child, _offset, i) => children.push(nodeToText(child, node, i)))
+  // A paragraph, a heading, a code block: the text as written, without the line breaks typed
+  // before it or the space left after it.
+  if (node.inlineContent) return children.join('').replace(/^\n+|\s+$/g, '')
+
+  // An empty block (a blank paragraph, a rule) is left out instead of adding blank lines.
+  const blocks = (separator: string) => children.filter((child) => child.trim()).join(separator)
+
+  switch (node.type.name) {
+    case 'blockquote': {
+      const quoted = blocks('\n')
+      return quoted && `“${quoted}”`
+    }
+    case 'bulletList':
+    case 'orderedList': {
+      const start = Number(node.attrs.start ?? 1)
+      return children
+        .map((item, i) => {
+          if (!item.trim()) return ''
+          const marker = node.type.name === 'orderedList' ? `${start + i}. ` : '• '
+          return prefixLines(item, marker, ' '.repeat(marker.length))
+        })
+        .filter(Boolean)
+        .join('\n')
+    }
+    case 'listItem':
+      return blocks('\n')
+    case 'table':
+      return blocks('\n')
+    case 'tableRow':
+      return blocks(' | ')
+    case 'tableCell':
+    case 'tableHeader':
+      return blocks(' ').replace(/\n/g, ' ')
+    default:
+      return blocks('\n\n')
+  }
+}
+
 export function richTextToString(text?: JSONContent) {
   if (!text) return ''
   try {
     const node = ProseMirrorNode.fromJSON(extensionSchema, text)
-    return getText(node, {
-      blockSeparator: '\n\n',
-      textSerializers: extensionSerializers,
-    })
+    return nodeToText(node, null, 0)
   } catch (e) {
     console.error('error parsing rich text', `"${text}":`, e)
     return ''

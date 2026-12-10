@@ -80,7 +80,13 @@ export async function getUserAndProfile(
 
   const isOwner = viewerId === user.id
   const isStaffViewer = !!viewerId && isStaff({id: viewerId})
+  // A demo account (the store reviewers', docs/demo-account.md) is closed to everyone but itself and
+  // the administrators, as a paused profile is, and is answered for as one: `disabled` is set on the
+  // redacted row, so every client, old store builds included, shows "paused" and nothing else. The
+  // real switch is the reviewer's to flip and decides nothing for anyone else.
+  const demoHidden = !isOwner && !!user.isDemo && !(viewerId && isAdminId(viewerId))
   const hiddenFromViewer =
+    demoHidden ||
     !isProfileVisibleTo(profileRes, viewerId) ||
     (!isOwner && profileRes.disabled && !(viewerId && isAdminId(viewerId))) ||
     (!isOwner && user.isBannedFromPosting && !isStaffViewer) ||
@@ -93,7 +99,7 @@ export async function getUserAndProfile(
   if (hiddenFromViewer) {
     return {
       user: redactMemberOnlyUser(user),
-      profile: redactMemberOnlyProfile(profileRes),
+      profile: redactMemberOnlyProfile(demoHidden ? {...profileRes, disabled: true} : profileRes),
     }
   }
 

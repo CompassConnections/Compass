@@ -71,6 +71,8 @@ export const getProfileFeed: APIHandler<'get-profile-feed'> = async ({country, l
        -- in it, even with a public profile, which stays readable by its link (docs/spaces.md §6).
        and ${openToEveryoneSql()}
        and not users.is_banned_from_posting
+       -- The store reviewers' account is never in the feed (docs/demo-account.md).
+       and not users.is_demo
        and (users.data ->> 'userDeleted' is null or users.data ->> 'userDeleted' != 'true')
        -- Filtering by country reads the location, so it only matches where the location is public.
        and ($(country) is null

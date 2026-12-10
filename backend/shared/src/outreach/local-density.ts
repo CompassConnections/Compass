@@ -61,6 +61,7 @@ export const getLocalDensity = async (
                         and p.looking_for_matches
                         and not coalesce(u.is_banned_from_posting, false)
                         and not coalesce(p.disabled, false)
+                        and not u.is_demo
                         -- Only the people this member could find in a search (docs/spaces.md §6).
                         and ${findableBySql(userId, 'p')}
                         and p.city_latitude is not null

@@ -244,6 +244,7 @@ export const RANKING_SQL = `
   where u.id != $(adminId)
     and not coalesce(u.is_banned_from_posting, false)
     and not coalesce(p.disabled, false)
+    and not u.is_demo
 `
 
 export const toRow = (row: RankingQueryRow): MemberValueRow => {

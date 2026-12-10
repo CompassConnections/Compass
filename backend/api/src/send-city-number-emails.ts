@@ -40,6 +40,7 @@ const CANDIDATES_SQL = `
            join profiles p on p.user_id = u.id
   where not coalesce(u.is_banned_from_posting, false)
     and not coalesce(p.disabled, false)
+    and not u.is_demo
     and u.created_time < now() - make_interval(days => $(minDaysSinceSignup))
     and p.looking_for_matches
     and p.city is not null

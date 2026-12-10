@@ -72,8 +72,10 @@ export const canReadProfileContent = async (
     field_visibility: unknown
     disabled: boolean
     is_banned_from_posting: boolean | null
+    is_demo: boolean
   }>(
-    `select profiles.visibility, profiles.field_visibility, profiles.disabled, users.is_banned_from_posting
+    `select profiles.visibility, profiles.field_visibility, profiles.disabled, users.is_banned_from_posting,
+            users.is_demo
      from profiles
      join users on users.id = profiles.user_id
      where profiles.user_id = $1`,
@@ -84,7 +86,9 @@ export const canReadProfileContent = async (
   // endorsements stay readable to them — as the profile itself does (`get-user-and-profile`) — and so
   // do fields set to `only_me`, through `getProfileViewer` below. Nobody else gets past this line.
   const viewerIsAdmin = !!viewerId && isAdminId(viewerId)
-  if ((target.disabled || target.is_banned_from_posting) && !viewerIsAdmin) return false
+  // A demo account is closed the way a paused profile is, whatever its switch says (docs/demo-account.md).
+  if ((target.disabled || target.is_banned_from_posting || target.is_demo) && !viewerIsAdmin)
+    return false
   if (!isProfileVisibleTo(target, viewerId)) return false
   // A block does not close it for an administrator either, for the same reason.
   if (viewerId && !viewerIsAdmin && (await isBlockedBetween(viewerId, [targetId]))) return false

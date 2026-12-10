@@ -228,6 +228,7 @@ export const getSpaceMemberCounts = async (pg: SupabaseDirectClient) => {
      join profiles p on p.user_id = sm.user_id
      join users u on u.id = sm.user_id
      where sm.${ACTIVE} and p.disabled is not true and not u.is_banned_from_posting
+       and not u.is_demo
      group by sm.space`,
   )
   return Object.fromEntries(rows.map((r) => [r.space, r.count])) as Partial<

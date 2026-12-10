@@ -206,6 +206,38 @@ describe('getUserAndProfile', () => {
       expect(asOwner?.profile).toMatchObject({bio: 'Mock bio'})
     })
 
+    // docs/demo-account.md: the store reviewers' account is closed to members whatever its pause
+    // switch says, and is answered for as a paused profile.
+    it('redacts a demo account as a paused profile for everyone but its owner', async () => {
+      const mockUser = {id: 'mock-user-id', username: 'mockuser', name: 'Mock User', isDemo: true}
+      const mockProfile = {
+        id: 'mock-profile-id',
+        user_id: 'mock-user-id',
+        visibility: 'public',
+        disabled: false,
+        bio: 'Mock bio',
+      }
+
+      mockPg.oneOrNone.mockResolvedValueOnce(mockUser).mockResolvedValueOnce(mockProfile)
+      const asMember = await getUserAndProfile('mockuser', 'some-other-member')
+      expect(asMember?.profile).toEqual({
+        user_id: 'mock-user-id',
+        visibility: 'public',
+        disabled: true,
+      })
+
+      mockPg.oneOrNone.mockResolvedValueOnce(mockUser).mockResolvedValueOnce(mockProfile)
+      const asVisitor = await getUserAndProfile('mockuser')
+      expect(asVisitor?.profile).toMatchObject({disabled: true})
+      expect(asVisitor?.profile).not.toHaveProperty('bio')
+      expect(mockPg.any).not.toBeCalled()
+
+      mockPg.oneOrNone.mockResolvedValueOnce(mockUser).mockResolvedValueOnce(mockProfile)
+      mockPg.any.mockResolvedValue([])
+      const asOwner = await getUserAndProfile('mockuser', 'mock-user-id')
+      expect(asOwner?.profile).toMatchObject({bio: 'Mock bio', disabled: false})
+    })
+
     it('should return null when user does not exist', async () => {
       mockPg.oneOrNone.mockResolvedValueOnce(null)
 

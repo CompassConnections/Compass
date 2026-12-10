@@ -54,6 +54,10 @@ function getSearchUserSQL(props: {
                          where profiles.user_id = users.id
                            and profiles.disabled)`,
     ),
+    // The store reviewers' account is nobody's to find or to write to, whatever its pause switch
+    // says (docs/demo-account.md). An administrator still can: the conversation it is given to try
+    // messaging in is one with them.
+    !isAdminId(viewerId) && where(`not users.is_demo`),
     // Finding someone by name is finding them: the rule of docs/spaces.md §6 applies here as in
     // the directory, or the recipient picker would list members who are only open to their space.
     !isAdminId(viewerId) &&

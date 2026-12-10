@@ -957,6 +957,9 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     where('looking_for_matches = true'),
     where(`profiles.disabled != true`),
     where(`not users.is_banned_from_posting`),
+    // The store reviewers' account, which stays out of the grid whatever its pause switch says
+    // (docs/demo-account.md).
+    where(`not users.is_demo`),
     // where(`data->>'userDeleted' != 'true' or data->>'userDeleted' is null`),
 
     ...keywordGroups.map((terms) =>

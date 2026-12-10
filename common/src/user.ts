@@ -15,6 +15,9 @@ export type User = BaseUser & {
   // Why they are banned, when they are. Drives what we tell them — see common/moderation/ban.ts.
   banReason?: BanReason | null
   userDeleted?: boolean
+  // The account given to the store reviewers: hidden from members like a paused profile, whatever
+  // its pause switch says. Set by hand on the row (`users.is_demo`, docs/demo-account.md).
+  isDemo?: boolean
 }
 
 export type PrivateUser = {

@@ -111,6 +111,7 @@ export const getSpaceStatuses = async (
          and not p.discoverable_outside_spaces
          and p.disabled is not true and p.looking_for_matches
          and not u.is_banned_from_posting
+         and not u.is_demo
        group by sm.space`,
     ),
     pg.manyOrNone<{space: string}>(

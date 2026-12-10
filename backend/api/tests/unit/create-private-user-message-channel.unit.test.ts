@@ -248,6 +248,72 @@ describe('createPrivateUserMessageChannel', () => {
     })
   })
 
+  // Demo accounts (docs/demo-account.md): no member opens a conversation with the store reviewers'
+  // account; an administrator and the account itself may, and an existing conversation still opens.
+  describe('the demo account', () => {
+    const mockAuth = {uid: '321'} as AuthedUser
+    const mockPrivateUsers = [
+      {id: '123', blockedUserIds: [], blockedByUserIds: []},
+      {id: '321', blockedUserIds: [], blockedByUserIds: []},
+    ]
+    // Answers by SQL: '123' is a demo account, the sender's profile is complete, no channel exists.
+    const oneOrNoneWithDemo = () =>
+      jest.fn((sql: string) =>
+        Promise.resolve(
+          sql.includes('is_demo') ? {} : sql.includes('bio_chars') ? completeProfile : null,
+        ),
+      )
+    beforeEach(() => {
+      ;(sharedUtils.getUser as jest.Mock).mockResolvedValue({id: '321'})
+      ;(utilArrayModules.filterDefined as jest.Mock).mockImplementation((xs) =>
+        mockPrivateUsers.filter((u) => xs.some((x: any) => x?.id === u.id)),
+      )
+      ;(sharedUtils.getPrivateUser as jest.Mock).mockImplementation((id: string) =>
+        Promise.resolve(mockPrivateUsers.find((u) => u.id === id)),
+      )
+    })
+
+    it('refuses a member who writes to it', async () => {
+      mockPg.oneOrNone = oneOrNoneWithDemo()
+
+      await expect(
+        createPrivateUserMessageChannel({userIds: ['123']}, mockAuth, {} as any),
+      ).rejects.toThrow('This member cannot be written to')
+      expect(mockPg.one).not.toBeCalled()
+    })
+
+    it('lets an administrator write to it', async () => {
+      ;(constants.isAdminId as jest.Mock).mockReturnValue(true)
+      mockPg.oneOrNone = oneOrNoneWithDemo()
+      ;(mockPg.one as jest.Mock).mockResolvedValueOnce({id: '333'})
+
+      const results = await createPrivateUserMessageChannel({userIds: ['123']}, mockAuth, {} as any)
+      expect(results.status).toBe('success')
+    })
+
+    it('lets the demo account write to a member', async () => {
+      ;(sharedUtils.getUser as jest.Mock).mockResolvedValue({id: '321', isDemo: true})
+      mockPg.oneOrNone = oneOrNoneWithDemo()
+      ;(mockPg.one as jest.Mock)
+        .mockResolvedValueOnce({burst_count: 0, day_count: 0})
+        .mockResolvedValueOnce({id: '333'})
+
+      const results = await createPrivateUserMessageChannel({userIds: ['123']}, mockAuth, {} as any)
+      expect(results.status).toBe('success')
+    })
+
+    it('still opens a conversation that already exists', async () => {
+      mockPg.oneOrNone = jest.fn((sql: string) =>
+        Promise.resolve(
+          sql.includes('array_agg') ? {channel_id: '444'} : sql.includes('is_demo') ? {} : null,
+        ),
+      )
+
+      const results = await createPrivateUserMessageChannel({userIds: ['123']}, mockAuth, {} as any)
+      expect(results.channelId).toBe(444)
+    })
+  })
+
   describe('when the daily new-conversation limit is exceeded', () => {
     const mockBody = {userIds: ['123']}
     const mockAuth = {uid: '321'} as AuthedUser

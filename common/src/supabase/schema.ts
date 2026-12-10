@@ -3055,6 +3055,7 @@ export type Database = {
           data: NonNullable<Json>
           id: string
           is_banned_from_posting: boolean
+          is_demo: boolean
           name: string
           name_username_vector: unknown
           username: string
@@ -3067,6 +3068,7 @@ export type Database = {
           data: NonNullable<Json>
           id?: string
           is_banned_from_posting?: boolean
+          is_demo?: boolean
           name: string
           name_username_vector?: never
           username: string
@@ -3078,6 +3080,7 @@ export type Database = {
           data?: NonNullable<Json>
           id?: string
           is_banned_from_posting?: boolean
+          is_demo?: boolean
           name?: string
           name_username_vector?: never
           username?: string

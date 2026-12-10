@@ -72,6 +72,7 @@ export const getCompatibleProfiles = async (profile: ProfileRow, radiusKm: numbe
         where user_id != $(user_id)
           and looking_for_matches
           and not is_banned_from_posting
+          and not is_demo
 --           and (data ->> 'userDeleted' != 'true' or data ->> 'userDeleted' is null)
 
           -- Gender
@@ -113,6 +114,7 @@ export const getNearbyMemberCount = async (
           and profiles.looking_for_matches
           and not coalesce(users.is_banned_from_posting, false)
           and not coalesce(profiles.disabled, false)
+          and not users.is_demo
           and ${findableBySql(profile.user_id)}
           and profiles.city_latitude is not null
           and profiles.city_longitude is not null

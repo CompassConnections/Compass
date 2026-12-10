@@ -29,8 +29,12 @@ export const requestProfileAccess: APIHandler<'request-profile-access'> = async 
   await assertNotClosedOn(auth.uid, [ownerId])
 
   const pg = createSupabaseDirectClient()
+  // A demo account counts as paused here, as everywhere a member could reach it (docs/demo-account.md).
   const owner = await pg.oneOrNone<{field_visibility: unknown; disabled: boolean}>(
-    `select field_visibility, disabled from profiles where user_id = $1`,
+    `select profiles.field_visibility, (profiles.disabled or users.is_demo) as disabled
+     from profiles
+              join users on users.id = profiles.user_id
+     where profiles.user_id = $1`,
     [ownerId],
   )
   // Nothing to ask for. The button is only shown when there is, so this is a stale page or a

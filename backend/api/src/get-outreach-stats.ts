@@ -92,6 +92,7 @@ const STATS_SQL = `
     where u.id != $(adminId)
       and not coalesce(u.is_banned_from_posting, false)
       and not coalesce(p.disabled, false)
+      and not u.is_demo
   ),
   outcomes as (
     select m.id,

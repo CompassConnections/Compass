@@ -111,6 +111,7 @@ const QUEUE_SQL = `
       and u.created_time <= now() - make_interval(days => $(minSignupDays))
       and not coalesce(u.is_banned_from_posting, false)
       and not coalesce(p.disabled, false)
+      and not u.is_demo
       and coalesce(oc.stage, '') != 'excluded'
     order by u.created_time desc
     limit $(newMemberLimit)
@@ -162,6 +163,7 @@ const QUEUE_SQL = `
                      and np.looking_for_matches
                      and not coalesce(nu.is_banned_from_posting, false)
                      and not coalesce(np.disabled, false)
+                     and not nu.is_demo
                      and np.city_latitude is not null
                      and calculate_earth_distance_km(p.city_latitude, p.city_longitude,
                                                      np.city_latitude, np.city_longitude)
@@ -210,6 +212,8 @@ const QUEUE_SQL = `
     and not coalesce(u.is_banned_from_posting, false)
     -- A disabled profile is someone who has stepped away; there is nothing to reach out about.
     and not coalesce(p.disabled, false)
+    -- Nor about the store reviewers' account (docs/demo-account.md).
+    and not u.is_demo
 `
 
 export const getOutreachQueue: APIHandler<'get-outreach-queue'> = async (props, auth) => {

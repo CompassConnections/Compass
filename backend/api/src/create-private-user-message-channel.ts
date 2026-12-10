@@ -97,6 +97,18 @@ export const createPrivateUserMessageChannel: APIHandler<
       channelId: Number(currentChannel.channel_id),
     }
 
+  // Nobody opens a conversation with a demo account (the store reviewers', docs/demo-account.md):
+  // it is out of search and its profile is closed, so this is the same rule for a request made
+  // without the page. Administrators may, since the conversation it is given to try messaging in is
+  // one with them, and so may the demo account itself, which writes like any member. After the early
+  // return above, so a conversation that already exists still opens.
+  if (!isAdmin && !creator.isDemo) {
+    const demo = await pg.oneOrNone(`select 1 from users where id = any ($1) and is_demo limit 1`, [
+      userIds,
+    ])
+    if (demo) throw APIErrors.forbidden('This member cannot be written to')
+  }
+
   // Spaces: a new conversation cannot be opened across the line of docs/spaces.md §6. Placed after
   // the early return above on purpose, so a thread that already exists survives one of its members
   // going space-only.

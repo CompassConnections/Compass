@@ -395,6 +395,9 @@ Seed it with a populated profile (photo, bio past the 200-character minimum, a f
 a saved search, and at least one existing conversation, so search, filtering and messaging can all be
 exercised without the reviewer having to create content.
 
+Mark it as a demo account (`users.is_demo`), so members never find it or write to it, even when a
+reviewer resumes its paused profile: [`demo-account.md`](demo-account.md).
+
 **Contact Information.** Real name, a phone number Apple can actually reach, and an email that is
 monitored during review — `hello@compassmeet.com` forwards, so it works. This is how Apple asks a
 clarifying question instead of rejecting outright; an unreachable contact turns a question into a

@@ -168,7 +168,9 @@ describe('loadProfiles', () => {
         expect(sqlBuilder.renderSql).toBeCalledTimes(3)
         expect(sqlBuilder.select).toBeCalledTimes(3)
         expect(sqlBuilder.from).toBeCalledTimes(2)
-        expect(sqlBuilder.where).toBeCalledTimes(7)
+        // The store reviewers' account is never in the grid (docs/demo-account.md).
+        expect(query).toContain(`not users.is_demo`)
+        expect(sqlBuilder.where).toBeCalledTimes(8)
         expect(sqlBuilder.join).toBeCalledTimes(1)
       })
 

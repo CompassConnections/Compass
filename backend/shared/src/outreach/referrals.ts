@@ -356,6 +356,7 @@ export const getReferralLeaderboard = async (
                               join users u on u.id = c.user_id
                               left join profiles rp on rp.user_id = u.id
                      where not u.is_banned_from_posting
+                       and not u.is_demo
                        -- A member who is only findable inside their spaces is on the board like
                        -- anyone else (Martin, 2026-12-09, docs/spaces.md §6).
                        and coalesce(rp.disabled, false) = false)

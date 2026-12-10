@@ -498,6 +498,16 @@ function RailBlocks(props: {
       {/* Everything below Details is short enough to stay whole, so these balance as blocks: the
           browser fills the shorter column next and no section is ever cut in two. */}
       <div className={cn('[&>*:last-child]:mb-0', columnsClass)}>
+        {/* First under Details (Martin, 2026-12-10), where it was last, after Links: to a
+            covid-conscious reader the ticks and the notes are among the first things to check. Still
+            its own section and not rows of Details: it is not a demographic attribute
+            (docs/covid-conscious-space.md §10). */}
+        {hasAccessibility(profile) && (
+          <RailSection title={t('profile.health_accessibility', 'Health and accessibility')}>
+            <ProfileAccessibility profile={profile} />
+          </RailSection>
+        )}
+
         {!!profile.interests?.length && (
           <RailSection title={t('profile.interests', 'Interests')}>
             <ProfileInterests profile={profile} />
@@ -527,12 +537,6 @@ function RailBlocks(props: {
               <ProfileLinks profile={profile} />
               <ProfileOnlineCommunities profile={profile} />
             </Col>
-          </RailSection>
-        )}
-
-        {hasAccessibility(profile) && (
-          <RailSection title={t('profile.health_accessibility', 'Health and accessibility')}>
-            <ProfileAccessibility profile={profile} />
           </RailSection>
         )}
       </div>

@@ -717,8 +717,8 @@ export function hasAccessibility(profile: Profile) {
 }
 
 /**
- * Its own card below Personality rather than a row in Details: it is practical meet-up information, not a
- * demographic attribute, and it reads as an aside when buried in a list of them.
+ * Its own card, first below Details, rather than a row in Details: it is practical meet-up
+ * information, not a demographic attribute, and it reads as an aside when buried in a list of them.
  *
  * Rendered as the member wrote it — no choice mapping, no chips, line breaks preserved. The whole point of
  * this field being free text is that the framing belongs to them, so the UI must not restructure it.

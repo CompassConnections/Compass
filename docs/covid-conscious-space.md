@@ -299,11 +299,12 @@ rules of these are not checked.
 
 - **The wording of the landing page** (§6.1), a draft.
 - **How Disabled and Chronically ill read on the profile.** Suggested: plain words at the top of the
-  Accessibility card (its own card below Personality, `ProfileAccessibility`), renamed "Health and
-  accessibility" like the form's section, above the notes, and the card is drawn when a tick or the
-  notes are there. Not a row of the Details rail, for the reason the card exists: it is not a
-  demographic attribute. Whether the card moves on the page, as the section did in the form, is not
-  decided.
+  Accessibility card (`ProfileAccessibility`), renamed "Health and accessibility" like the form's
+  section, above the notes, and the card is drawn when a tick or the notes are there. Not a row of the
+  Details rail, for the reason the card exists: it is not a demographic attribute. **The card sits
+  right below Details** (Martin, 2026-12-10), ahead of Interests, where it was the last section of the
+  rail, after Links: it is among the first things a covid-conscious reader checks. The profile export
+  keeps it after links and online communities.
 - **A line on the privacy page** naming the three ticks as health data the member chooses to give.
 - **The "My filters" preset.** Suggested: none of the three is part of it.
 - **Whether to announce** the ticks and the space to existing members, and where.

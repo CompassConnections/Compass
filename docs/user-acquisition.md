@@ -2,6 +2,7 @@
 
 One place for every way Compass can bring in members worth having, and for what it can offer the people who
 help. Details stay in the documents that own them; this file gives each option a few lines and a link.
+What to say once someone is listening, the arguments for using Compass at all, is in §10.
 
 ## 1. The goal
 
@@ -82,6 +83,7 @@ long-form writers and readers, open to distance, open source and privacy-minded 
   the founder's post does not.
 - **Send people to the page made for them:** `/vegan`, `/impact`, a few public profiles for people who
   already write dating documents, the repository and `/financials` for the open-source crowd.
+- **What the post says:** the arguments, the objections and the shape that worked are in §10.
 - **Newsletters, podcasts and channels** on relationships, veganism or effective altruism: a mention by a
   host their audience trusts converts far better than an advertisement.
 
@@ -328,7 +330,7 @@ Secondary to §1, and listed because growth needs a budget.
 | Grants, and tax receipts once Compass is a registered association | idea     | [`asbl.md`](asbl.md)                                           |
 | A priority place for supporters                                   | idea     | §6, option 3. **Needs a vote**                                 |
 | Bounties                                                          | proposed | §7. Brings members, not income: Compass keeps none of it       |
-| Advertising, subscriptions, a paid tier, selling data             | no       | Ruled out by `/values`                                         |
+| Advertising, subscriptions, a paid tier, selling data             | no       | Ruled out by `/values`. The reason is §10.1                    |
 
 ## 9. What has been tried
 
@@ -342,3 +344,110 @@ Secondary to §1, and listed because growth needs a budget.
 | Ten paid-post requests to small accounts     | None accepted; the bounty idea came out of the replies                                   |
 
 Add a line here when something is tried, with the number of completed profiles it brought.
+
+## 10. Why someone should use Compass
+
+The arguments to give when the question is "why this one, and not the apps I already have?". They come from
+two places: what Martin tells a member who offers to post, and what members wrote in their own posts. The
+quotes below are from two public Reddit posts by members, in
+[r/VeganDating](https://www.reddit.com/r/VeganDating/comments/1ycxf9r/vegan_beans_the_universe_finally_stopped_trolling/)
+(30 sign-ups) and
+[r/covidlonghaulers](https://www.reddit.com/r/covidlonghaulers/comments/1ydv52e/rip_refresh_connections_now_what_what_is_our_next/).
+§2 applies to every line: a claim is worth making when a page, a number or a rule in the code backs it.
+
+### 10.1 The argument to repeat: incentives
+
+**It is all about incentives.** What an app is paid for rules every decision under the hood, by design:
+what is shown first, what sits behind a paywall, what a notification says, which change to the product is
+kept. Each is judged on the number the company earns from.
+
+**Few people see it, which is why it has to be repeated.** A reader who has spent a year on the apps blames
+themselves ("it felt like the problem was me") or bad luck. The post is there to show them the mechanism.
+
+**The rule:** a company serves its users only as far as the thing it sells is the thing they came for. The
+further what brings in the money is from the user's goal, the more the app earns from the user not reaching
+it.
+
+- **Advertising and subscriptions are far from the goal.** They pay for every month a member stays, and a
+  member who finds a partner leaves. So what they reward is time spent in the app and near-misses: close
+  enough to keep someone excited and hopeful, not close enough to start a relationship and go.
+- **Two models escape this.**
+  1. **Being paid for the result itself**, such as a bounty for a marriage. The interests match, but it is
+     hard to implement. Some companies like keeper.ai are doing it.
+  2. **A non-profit with no advertising and no subscription.** That is Compass.
+- **Anything else burns people's time, money and mental health.**
+- **Compass is under the same rule, by design too.** Donations are the only income, a gift buys nothing,
+  nobody is paid, and members vote. Nothing is earned from a member who stays, so nothing in the product is
+  built to make them stay.
+
+How to use it:
+
+- **Repeat it, in every post.** It is the one argument under all the others: free filters, no feed and long
+  profiles are what a platform builds when nothing is earned by keeping members single.
+- **Say it about the model, not about a named app.** What a way of earning money rewards can be reasoned
+  from the model itself. What a given company does inside its product we cannot show.
+- **Show our side of it.** `/financials` lists every expense and every gift, donations are the only income,
+  nobody draws a salary, `/values` rules out advertising and paid tiers, and the code is public, the
+  compatibility score included.
+- **Bounties (§7) are the first model**, proposed in a form where Compass keeps nothing.
+
+How to explain it to the public:
+
+- **Skip the word.** "Incentive" sounds like economics. Give a question to ask of any app: when does it earn
+  money, when I find someone, or while I am still looking?
+- **Start from a case they already believe:** the salesperson on commission who recommends the dearer
+  model, the gym that earns most from members who never come. Then: an app paid by the month is paid for
+  the months you are single.
+- **Nobody has to be a villain.** No one decides to keep members single. A change is tried, kept if revenue
+  goes up, and that is repeated for years.
+- **It takes the blame off the reader:** it is not you, and it is not bad luck.
+- **"My friend met her husband on an app."** An app has to work sometimes, or nobody would sign up. What it
+  is paid for is just enough hope.
+
+Members say the same thing in fewer words:
+
+- "What are the chances the app even shows me a good match when it makes money keeping me there instead?"
+- "No 'people who actually match you' getting hidden behind a subscription while you swipe into a void."
+- "After months of apps that felt like a slot machine."
+- "I don't feel like I'm the product."
+
+### 10.2 What was missing elsewhere, and what members found here
+
+| Missing in other apps                                 | Here                                                                                              | In a member's words                                                                                                                           |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| A tag says little: "vegan" is one checkbox            | Free text. A member says what they want in a vegan partner, and what the word means for them      | "A tag can't tell me if someone would still cook meat for their family or if they want a nomadic lifestyle or even where they want to settle" |
+| Bios that say almost nothing, so months of chat first | Profiles of a page or two, with prompts to start from. You know who someone is before writing     | "Most bios barely say anything […] Chatting for years just to single one out? No thanks"                                                      |
+| The feeling of asking for too much                    | Saying exactly what has to match is what every profile does                                       | "It's not too much to want someone who shares my actual values"                                                                               |
+| Filters and likely matches behind a paywall           | Every filter is free, and there is nothing to buy                                                 | "An abundance of filters all freely available without paywalls"                                                                               |
+| Swiping, "online now" pressure, junk profiles         | Search and read. Effort comes before anything comes back, which is why the people here are trying | "Everyone there was genuinely trying"; "a refreshing relative absence of the spam and junk profiles"                                          |
+| No say in what the app becomes                        | Members propose features and vote.                                                                | "I can even suggest features and vote on them"; "the developer seems very receptive to feedback"                                              |
+| Dating only                                           | Close friends too, so a partnered person has a reason to join                                     | "Even if you're happily partnered, it's worth a look"                                                                                         |
+
+The first row is the one to lead with in a group built on an identity: everyone there has already met the
+tag that told them nothing. The space in the sixth row is [`covid-conscious-space.md`](covid-conscious-space.md).
+
+### 10.3 The objections, answered before anyone raises them
+
+| Objection                            | Answer                                                                                                                                                                                       |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Just pay, the apps filter by diet"  | A filter gives the tag, not the reasons, the life wanted or the place (first row above)                                                                                                      |
+| "Another profile to fill in"         | Keep the reluctance, every reader has it. Then: that is the design. Prompts guide the bio, it can be dictated, and the effort is what keeps empty profiles out                               |
+| "Too good to be true"                | Say it first ("I know how that sounds"), then the accounts: `/financials`, donations only, nobody paid                                                                                       |
+| "There is nobody near me"            | Say it first, with the number read from `/stats` that day. Many members are open to distance, a saved search emails the day someone fits, and a few joiners from one group make a local pool |
+| "I don't want my profile on the web" | A profile can be members-only ([`profile-visibility.md`](profile-visibility.md))                                                                                                             |
+| "Has it worked for you?"             | Only what happened. "Before, there was no hope. Now there's hope" is true and convinces; an invented match is neither                                                                        |
+
+### 10.4 How a member makes the case
+
+- **From their own experience:** what was missing in the other apps, and what was refreshing here. A list
+  of features is our job on the site; a member's story is what a group reads to the end.
+- **The story first, Compass halfway.** In the post that brought 30 sign-ups, the first half is only the
+  author's dating life, so the reader has recognised themselves before the link appears. The founder's own
+  post of facts for r/vegan was removed by moderation.
+- **Concrete details of their own.** Nobody remembers "the apps are tiring". Another member's jokes are not
+  reused: the same lines in a second post look coordinated.
+- **The argument of §10.1 once, in their words.**
+- **The limit, stated:** a small pool, and effort before anything comes back.
+- **End on "us":** "We've all been complaining for years […] Let's actually use it this time" asks a group to act together,
+  which is what a small local pool needs.
+- **The link made for the group** (§4.2), and two or three public profiles whose owners agreed (§2).

@@ -78,6 +78,19 @@ export const inSpaceSql = (space: SpaceSlug, profilesAlias = 'profiles') =>
     {space},
   )
 
+/**
+ * SQL test: the profile under `profilesAlias` meets the entry rule of `space`, the rule
+ * `meetsSpaceRule` of `common/spaces` states. `true` for a space whose rule is a statement the member
+ * confirmed. A rule is checked again on every read, not only when a profile is saved (docs/spaces.md
+ * §4): a row whose diet no longer says vegan is not listed as a vegan.
+ */
+export const spaceRuleSql = (space: SpaceSlug, profilesAlias = 'profiles') =>
+  space === 'vegan'
+    ? `(${profilesAlias}.diet @> array['vegan'] and not ${profilesAlias}.diet @> array['omnivore'])`
+    : space === 'covid-conscious'
+      ? `(${profilesAlias}.covid_conscious is true)`
+      : 'true'
+
 type ReachRow = {user_id: string; discoverable_outside_spaces: boolean | null; spaces: string[]}
 
 const loadReach = async (pg: SupabaseDirectClient, userIds: string[]) =>

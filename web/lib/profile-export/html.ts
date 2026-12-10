@@ -1,4 +1,4 @@
-import {DetailRow} from 'web/lib/profile/profile-details'
+import {DetailRow, DOT_SEPARATOR} from 'web/lib/profile/profile-details'
 
 import {galleryAnchor, ProfileExport} from './model'
 import {Block, Run} from './rich-text'
@@ -112,9 +112,10 @@ export function toHtml(data: ProfileExport, options: {embedPhoto?: boolean} = {}
       )
     }
   }
-  if (data.accessibilityNotes) {
+  if (data.accessibilityNotes || data.healthTicks.length) {
     h2(data.labels.accessibility)
-    out.push(`<p>${esc(data.accessibilityNotes)}</p>`)
+    if (data.healthTicks.length) out.push(`<p>${esc(data.healthTicks.join(DOT_SEPARATOR))}</p>`)
+    if (data.accessibilityNotes) out.push(`<p>${esc(data.accessibilityNotes)}</p>`)
   }
   if (data.answers.length) {
     h2(data.labels.answers)

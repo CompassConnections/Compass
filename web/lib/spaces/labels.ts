@@ -1,7 +1,9 @@
 import {Profile} from 'common/profiles/profile'
 import {
+  COVID_PRECAUTION_CHOICES,
   IMPACT_GIVING_CHOICES,
   type ImpactPath,
+  type RuleSpaceSlug,
   type SpaceSlug,
   VEGAN_ACTIVISM_CHOICES,
   VEGAN_SCOPE_CHOICES,
@@ -20,7 +22,9 @@ type T = (key: string, fallback: string, params?: Record<string, any>) => string
 export const spaceName = (space: SpaceSlug, t: T) =>
   space === 'vegan'
     ? t('spaces.vegan.name', 'Vegan space')
-    : t('spaces.impact.name', 'Impact space')
+    : space === 'covid-conscious'
+      ? t('spaces.covid-conscious.name', 'Covid-conscious space')
+      : t('spaces.impact.name', 'Impact space')
 
 /**
  * A space in the bottom bar of a phone, where the item is a fifth of the screen wide and "Vegan
@@ -28,13 +32,20 @@ export const spaceName = (space: SpaceSlug, t: T) =>
  * "People" names the general directory. The Impact space has no such word and keeps its name.
  */
 export const spaceBarName = (space: SpaceSlug, t: T) =>
-  space === 'vegan' ? t('spaces.vegan.bar_name', 'Vegans') : spaceName(space, t)
+  space === 'vegan'
+    ? t('spaces.vegan.bar_name', 'Vegans')
+    : space === 'covid-conscious'
+      ? // One word, for the same width: "Covid-conscious space" took two lines.
+        t('spaces.covid-conscious.bar_name', 'Covid-conscious')
+      : spaceName(space, t)
 
 /** With the article, for a sentence: "the Vegan space". */
 export const theSpaceName = (space: SpaceSlug, t: T) =>
   space === 'vegan'
     ? t('spaces.vegan.the_name', 'the Vegan space')
-    : t('spaces.impact.the_name', 'the Impact space')
+    : space === 'covid-conscious'
+      ? t('spaces.covid-conscious.the_name', 'the Covid-conscious space')
+      : t('spaces.impact.the_name', 'the Impact space')
 
 /**
  * A path as a member reads it of someone else: one word, for a card or a label.
@@ -187,6 +198,26 @@ export const impactForText = (since: number | null | undefined, t: T) => {
 }
 
 /**
+ * A precaution in a few words, for the "Precautions" line of the profile's covid-conscious section
+ * and of a card in the space: "Respirator indoors". The form keeps the whole sentence
+ * (`COVID_PRECAUTION_CHOICES`), which a line of several cannot hold.
+ */
+const PRECAUTION_SHORT_LABELS: Record<string, string> = {
+  respirator_indoors: 'Respirator indoors',
+  mask_crowded: 'Masks in crowds',
+  no_indoor_dining: 'No indoor dining',
+  clean_air: 'Clean air at home',
+}
+export const covidPrecautionShortLabel = (value: string, t: T) =>
+  t(`spaces.covid-conscious.precaution_short.${value}`, PRECAUTION_SHORT_LABELS[value] ?? value)
+
+/** The ticked precautions as short labels, in the form's order whatever order they were ticked in. */
+export const covidPrecautionShortLabels = (values: readonly string[] | null | undefined, t: T) =>
+  Object.values(COVID_PRECAUTION_CHOICES)
+    .filter((value) => values?.includes(value))
+    .map((value) => covidPrecautionShortLabel(value, t))
+
+/**
  * What a card leads with inside a space, above the bio excerpt (docs/spaces.md §8.1): a short line
  * of facts, and the member's own words about it. Either may be missing. The card shows the words
  * only when the member has no bio to show; with a bio, the bio stays (2026-12-06).
@@ -214,6 +245,15 @@ export const spaceCardText = (
       words: profile.diet_details?.trim() || undefined,
     }
   }
+  if (space === 'covid-conscious') {
+    // The precautions, in the few words of the profile's section: "Respirator indoors · No indoor
+    // dining" (docs/covid-conscious-space.md §6).
+    return {
+      paths: [],
+      facts: covidPrecautionShortLabels(profile.covid_precautions, t).join(DOT_SEPARATOR),
+      words: profile.covid_details?.trim() || undefined,
+    }
+  }
   const membership = profile.spaces?.find((s) => s.space === 'impact')
   // One line in sentence case: "Giving, preparing, for 4 years".
   // const paths = (membership?.paths ?? [])
@@ -226,3 +266,73 @@ export const spaceCardText = (
     words: profile.impact_details?.trim() || undefined,
   }
 }
+
+/**
+ * What the app says about a space a member enters by an answer of their profile (`RULE_SPACE_SLUGS`:
+ * vegan in the diet, the Covid-conscious tick): the offer to join at the moment of the answer, the
+ * warning before an answer that leaves it, and the rule as one sentence. One place for both spaces,
+ * read by the profile form, the space's page, its directory header and `/spaces`.
+ */
+export const ruleSpaceCopy = (space: RuleSpaceSlug, t: T) =>
+  space === 'vegan'
+    ? {
+        prompt: t('spaces.vegan.prompt', 'Compass has a space reserved for vegans. Join it?'),
+        signupPrompt: t('spaces.vegan.signup_prompt', 'Compass has a space reserved for vegans.'),
+        keepsOpen: t(
+          'spaces.vegan.join_keeps_open',
+          'Non-vegans can still find you. You can change that in your settings.',
+        ),
+        joinButton: t('spaces.vegan.join_button', 'Join the Vegan space'),
+        signupJoin: t('spaces.vegan.signup_join', 'Join the Vegan space when my profile is created'),
+        saveJoin: t('spaces.vegan.save_join', 'Join the Vegan space'),
+        joined: t('spaces.vegan.joined', "You're in the Vegan space."),
+        saveFirst: t(
+          'spaces.vegan.save_first',
+          'Save your profile first, then join the Vegan space.',
+        ),
+        leaveWarning: t(
+          'spaces.vegan.leave_warning',
+          'If you save this, you will leave the Vegan space.',
+        ),
+        notOpen: t('spaces.vegan.not_open', 'Not open to you yet.'),
+        rule: t('spaces.vegan.rule', 'The rule: your profile says you are vegan.'),
+        accessRule: t('spaces.vegan.access_rule', 'Access rule: your profile says you are vegan.'),
+      }
+    : {
+        prompt: t(
+          'spaces.covid-conscious.prompt',
+          'Compass has a space reserved for covid-conscious people. Join it?',
+        ),
+        signupPrompt: t(
+          'spaces.covid-conscious.signup_prompt',
+          'Compass has a space reserved for covid-conscious people.',
+        ),
+        keepsOpen: t(
+          'spaces.covid-conscious.join_keeps_open',
+          'Everyone else can still find you. You can change that in your settings.',
+        ),
+        joinButton: t('spaces.covid-conscious.join_button', 'Join the Covid-conscious space'),
+        signupJoin: t(
+          'spaces.covid-conscious.signup_join',
+          'Join the Covid-conscious space when my profile is created',
+        ),
+        saveJoin: t('spaces.covid-conscious.save_join', 'Join the Covid-conscious space'),
+        joined: t('spaces.covid-conscious.joined', "You're in the Covid-conscious space."),
+        saveFirst: t(
+          'spaces.covid-conscious.save_first',
+          'Save your profile first, then join the Covid-conscious space.',
+        ),
+        leaveWarning: t(
+          'spaces.covid-conscious.leave_warning',
+          'If you save this, you will leave the Covid-conscious space.',
+        ),
+        notOpen: t('spaces.covid-conscious.not_open', 'Not open to you yet.'),
+        rule: t(
+          'spaces.covid-conscious.rule',
+          'The rule: your profile says you are covid-conscious.',
+        ),
+        accessRule: t(
+          'spaces.covid-conscious.access_rule',
+          'Access rule: your profile says you take precautions against COVID and other airborne illness.',
+        ),
+      }

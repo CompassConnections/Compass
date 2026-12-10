@@ -699,7 +699,9 @@ function Demographics({stats, space}: {stats: Stats; space: SpaceSlug | undefine
           ? t('stats.demographics.label_vegan', "Who's in the Vegan space")
           : space === 'impact'
             ? t('stats.demographics.label_impact', "Who's in the Impact space")
-            : t('stats.demographics.label', "Who's on Compass")}
+            : space === 'covid-conscious'
+              ? t('stats.demographics.label_covid-conscious', "Who's in the Covid-conscious space")
+              : t('stats.demographics.label', "Who's on Compass")}
       </StatsSectionTitle>
       <p className="mb-6 max-w-2xl text-small leading-relaxed text-fg-muted">
         {t(
@@ -835,7 +837,12 @@ export default function Stats() {
                     'stats.subtitle_impact',
                     "Here's exactly who is in the Impact space and how it's growing.",
                   )
-                : t('stats.subtitle', "Explore who we are and how we're growing.")}
+                : space === 'covid-conscious'
+                  ? t(
+                      'stats.subtitle_covid-conscious',
+                      "Here's exactly who is in the Covid-conscious space and how it's growing.",
+                    )
+                  : t('stats.subtitle', "Explore who we are and how we're growing.")}
           </p>
           <div className="mt-6">
             <SpaceFilter space={space} />

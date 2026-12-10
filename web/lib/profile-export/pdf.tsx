@@ -281,9 +281,10 @@ function ProfileDocument(props: {
             </Section>
           )}
 
-          {data.accessibilityNotes && (
+          {(data.accessibilityNotes || data.healthTicks.length > 0) && (
             <Section title={data.labels.accessibility}>
-              <Text>{data.accessibilityNotes}</Text>
+              {data.healthTicks.length > 0 && <Text>{data.healthTicks.join(DOT_SEPARATOR)}</Text>}
+              {data.accessibilityNotes && <Text>{data.accessibilityNotes}</Text>}
             </Section>
           )}
 

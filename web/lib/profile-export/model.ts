@@ -12,6 +12,7 @@ import {
   DetailsContext,
   getDetailRows,
   getPersonalityRows,
+  healthTicks,
   Translate,
 } from 'web/lib/profile/profile-details'
 import {SpaceSection, spaceSections} from 'web/lib/spaces/profile-sections'
@@ -76,6 +77,8 @@ export type ProfileExport = {
   links: {label: string; url: string}[]
   onlineCommunities?: string
   accessibilityNotes?: string
+  /** "Disabled", "Chronically ill": the ticks the member set, printed above the notes. */
+  healthTicks: string[]
   answers: ExportedAnswer[]
   /** The headings and labels each format needs, in the member's language. */
   labels: ExportLabels
@@ -182,7 +185,7 @@ export function exportLabels(t: Translate): ExportLabels {
     causes: t('profile.causes', 'Causes'),
     links: t('profile.links', 'Links'),
     onlineCommunities: t('profile.online_communities_label', 'Hangs out online'),
-    accessibility: t('profile.accessibility_notes', 'Accessibility'),
+    accessibility: t('profile.health_accessibility', 'Health and accessibility'),
     answers: t('profile_export.labels.answers', 'Compatibility answers'),
     acceptable: t('profile_export.labels.acceptable', 'Accepts'),
     importance: t('profile_export.labels.importance', 'Importance'),
@@ -256,6 +259,7 @@ export function buildProfileExport(input: ExportInput): ProfileExport {
     links,
     onlineCommunities: (profile as any).online_communities || undefined,
     accessibilityNotes: (profile as any).accessibility_notes || undefined,
+    healthTicks: healthTicks(profile, t),
     answers,
     labels,
   }

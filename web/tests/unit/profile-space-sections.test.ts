@@ -1,7 +1,13 @@
 import {getTranslationMethod} from 'common/translate'
-import {dietRow, getDetailRows} from 'web/lib/profile/profile-details'
+import {
+  covidConsciousRow,
+  dietRow,
+  getDetailRows,
+  healthTicks,
+} from 'web/lib/profile/profile-details'
 import {spaceCardText, veganReasonsSentence} from 'web/lib/spaces/labels'
 import {
+  covidSection,
   impactSection,
   spaceSections,
   veganSection,
@@ -285,5 +291,88 @@ describe('dietRow', () => {
       t,
     )
     expect(row).toMatchObject({text: 'vegetarian', details: '"Mostly plants"'})
+  })
+})
+
+// docs/covid-conscious-space.md §4: every covid-conscious answer in a section of its own under the bio.
+describe('covidSection', () => {
+  const answers = {
+    covid_conscious: true,
+    covid_details: '  I live with someone who is immunocompromised.\nI never stopped.  ',
+    covid_precautions: ['clean_air', 'respirator_indoors'],
+    covid_partner_needs: 'Someone who masks indoors, or is willing to.',
+  }
+
+  it('holds the why, the precautions in the order of the form, and the partner needs as prose', () => {
+    expect(covidSection(profile(answers), t)).toEqual({
+      key: 'covid-conscious',
+      heading: "Why I'm covid-conscious",
+      words: 'I live with someone who is immunocompromised.\nI never stopped.',
+      facts: [
+        {
+          key: 'precautions',
+          label: 'Precautions',
+          items: ['Respirator indoors', 'Clean air at home'],
+        },
+        {
+          key: 'partner_needs',
+          label: 'What I need in a partner',
+          items: ['Someone who masks indoors, or is willing to.'],
+          prose: true,
+        },
+      ],
+    })
+  })
+
+  it('names the section without a question when the why is missing', () => {
+    const section = covidSection(profile({...answers, covid_details: ' '}), t)
+    expect(section?.heading).toBe('Being covid-conscious')
+    expect(section?.words).toBeUndefined()
+  })
+
+  it('is for a member who is not in the space too', () => {
+    expect(covidSection(profile({...answers, spaces: []}), t)).not.toBeNull()
+  })
+
+  it('is not drawn for the tick alone, which the Details row says', () => {
+    expect(covidSection(profile({covid_conscious: true}), t)).toBeNull()
+    expect(covidConsciousRow(profile({covid_conscious: true}), t)).toEqual({
+      key: 'covid_conscious',
+      title: 'COVID',
+      text: 'Covid-conscious',
+    })
+  })
+
+  it('does not read answers kept from before the tick was removed', () => {
+    expect(covidSection(profile({...answers, covid_conscious: null}), t)).toBeNull()
+    expect(covidSection(profile({...answers, covid_conscious: false}), t)).toBeNull()
+    expect(covidConsciousRow(profile({...answers, covid_conscious: null}), t)).toBeNull()
+  })
+
+  it('comes after the two other sections', () => {
+    const sections = spaceSections(
+      profile({
+        ...answers,
+        diet: ['vegan'],
+        vegan_reasons: ['animals'],
+        impact_details: 'Because.',
+      }),
+      t,
+      'en',
+    )
+    expect(sections.map((s) => s.key)).toEqual(['vegan', 'impact', 'covid-conscious'])
+  })
+})
+
+describe('healthTicks', () => {
+  it('names what the member ticked, and nothing for a tick that is not set', () => {
+    expect(healthTicks(profile({has_disability: true, has_chronic_illness: true}), t)).toEqual([
+      'Disabled',
+      'Chronically ill',
+    ])
+    expect(healthTicks(profile({has_disability: false, has_chronic_illness: true}), t)).toEqual([
+      'Chronically ill',
+    ])
+    expect(healthTicks(profile(), t)).toEqual([])
   })
 })

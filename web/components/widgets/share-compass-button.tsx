@@ -101,6 +101,11 @@ const getShareCompassText = (t: ReturnType<typeof useT>, space?: SpaceSlug) => {
       'impact.share.text',
       "Hi! I think you'd like the Impact space on Compass, a free site to find a life partner and close friends. It's for people who give their work, their money or their time to others. People write long profiles about who they are and what has to match, and a first message has to be a paragraph about what the other person wrote.",
     )
+  if (space === 'covid-conscious')
+    return t(
+      'covid-conscious.share.text',
+      "Hi! I think you'd like the Covid-conscious space on Compass, a free site to find a life partner and close friends. Everyone in the space takes precautions against COVID. People write long profiles about who they are and what has to match, and a first message has to be a paragraph about what the other person wrote.",
+    )
   return t(
     'about.share.text.v2',
     "Hi! I think you'd like Compass. It's a free site to find a life partner and close friends, without swiping: people write long profiles about who they are and what has to match, and you search them yourself. A first message has to be a paragraph about what the other person wrote.\n\nNo ads, no investors, run by volunteers. The more people write a profile, the better the search gets for both of us, so pass it on if someone comes to mind.",

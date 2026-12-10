@@ -1,4 +1,4 @@
-import {SPACES, type SpaceSlug} from 'common/spaces'
+import {RULE_SPACE_SLUGS, type RuleSpaceSlug, SPACES, type SpaceSlug} from 'common/spaces'
 import Link from 'next/link'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
@@ -8,7 +8,7 @@ import {Modal} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
 import {DirectoryScope, useDirectoryScopes} from 'web/components/spaces/directory-scope'
 import {GetVerifiedModal} from 'web/components/spaces/get-verified'
-import {spaceName} from 'web/components/spaces/space-labels'
+import {ruleSpaceCopy, spaceName} from 'web/components/spaces/space-labels'
 import {SpaceRules} from 'web/components/spaces/space-rules'
 import {screenTitle} from 'web/components/widgets/headings'
 import {linkClass} from 'web/components/widgets/site-link'
@@ -23,7 +23,9 @@ export const useSpaceTagline = (space: SpaceSlug) => {
   const t = useT()
   return space === 'vegan'
     ? t('spaces.vegan.tagline', "For people who can't ignore the suffering of animals.")
-    : t('spaces.impact.tagline', 'For people who take doing good seriously.')
+    : space === 'covid-conscious'
+      ? t('spaces.covid-conscious.tagline', 'For people who still take COVID seriously.')
+      : t('spaces.impact.tagline', 'For people who take doing good seriously.')
 }
 
 /**
@@ -205,22 +207,34 @@ export function SpaceDirectoryHeader(props: {space: SpaceSlug}) {
  * the server leaves the count out when it is small. Dismissed once, it does not come back.
  */
 export function SpaceJoinLine() {
+  // One per space a member enters by an answer of their profile: the same line for a covid-conscious
+  // member who has not joined the Covid-conscious space. Each is dismissed on its own.
+  return (
+    <>
+      {RULE_SPACE_SLUGS.map((space) => (
+        <SpaceJoinLineFor key={space} space={space} />
+      ))}
+    </>
+  )
+}
+
+function SpaceJoinLineFor({space}: {space: RuleSpaceSlug}) {
   const t = useT()
   const {statusOf, refresh} = useSpaces()
   const [dismissed, setDismissed] = usePersistentLocalState<boolean>(
     false,
-    'space-join-line-dismissed-vegan-v1',
+    `space-join-line-dismissed-${space}-v1`,
   )
   const [busy, setBusy] = useState(false)
-  const status = statusOf('vegan')
+  const status = statusOf(space)
   if (dismissed || !status?.canJoin || !status.spaceOnlyCount) return null
 
   const join = async () => {
     setBusy(true)
     try {
-      await api('join-space', {space: 'vegan', source: 'invited'})
+      await api('join-space', {space, source: 'invited'})
       await refresh()
-      toast.success(t('spaces.vegan.joined', "You're in the Vegan space."))
+      toast.success(ruleSpaceCopy(space, t).joined)
     } catch {
       toast.error(t('spaces.join_failed', 'Could not join the space. Try again?'))
     } finally {
@@ -235,11 +249,17 @@ export function SpaceJoinLine() {
     >
       <Row className="flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p className="text-fg text-small">
-          {t(
-            'spaces.vegan.join_line',
-            '{count} vegans on Compass only meet other vegans. Join the Vegan space to find them.',
-            {count: status.spaceOnlyCount},
-          )}
+          {space === 'vegan'
+            ? t(
+                'spaces.vegan.join_line',
+                '{count} vegans on Compass only meet other vegans. Join the Vegan space to find them.',
+                {count: status.spaceOnlyCount},
+              )
+            : t(
+                'spaces.covid-conscious.join_line',
+                '{count} covid-conscious people on Compass only meet others who are. Join the Covid-conscious space to find them.',
+                {count: status.spaceOnlyCount},
+              )}
         </p>
         <Row className="gap-2">
           <Button size="sm" color="primary" onClick={join} loading={busy} disabled={busy}>

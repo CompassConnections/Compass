@@ -78,4 +78,76 @@ describe('updateProfile, joining the Vegan space with the save', () => {
 
     expect(sharedSpaces.upsertSpaceMember).not.toBeCalled()
   })
+
+  // docs/covid-conscious-space.md §4, §6: the Covid-conscious tick opens and closes its space the
+  // way vegan in the diet does the Vegan space.
+  describe('and the Covid-conscious space', () => {
+    it('joins it with the save that ticks covid-conscious', async () => {
+      await save({covid_conscious: true, space_join: 'covid-conscious'})
+
+      expect(sharedSpaces.upsertSpaceMember).toBeCalledWith(tx, {
+        userId: 'member1',
+        space: 'covid-conscious',
+        source: 'invited',
+      })
+      expect(supabaseUsers.updateProfile).toBeCalledWith('member1', {covid_conscious: true}, tx)
+    })
+
+    it('joins both spaces when one save ticks both answers', async () => {
+      await save({
+        diet: ['vegan'],
+        covid_conscious: true,
+        space_join: ['vegan', 'covid-conscious'],
+      })
+
+      expect(
+        (sharedSpaces.upsertSpaceMember as jest.Mock).mock.calls.map((c) => c[1].space),
+      ).toEqual(['vegan', 'covid-conscious'])
+    })
+
+    it('leaves it with the save that unticks covid-conscious, and only that space', async () => {
+      ;(sharedSpaces.getSpaceMemberships as jest.Mock).mockResolvedValue([
+        {space: 'vegan'},
+        {space: 'covid-conscious'},
+      ])
+      ;(sharedSpaces.removeSpaceMember as jest.Mock).mockResolvedValue(true)
+      tx.oneOrNone.mockResolvedValue(savedRow)
+
+      await save({covid_conscious: null})
+
+      expect(sharedSpaces.removeSpaceMember).toBeCalledTimes(1)
+      expect(sharedSpaces.removeSpaceMember).toBeCalledWith(tx, {
+        userId: 'member1',
+        space: 'covid-conscious',
+        exit: undefined,
+      })
+    })
+
+    it('leaves nothing on a save that does not write the tick', async () => {
+      ;(sharedSpaces.getSpaceMemberships as jest.Mock).mockResolvedValue([
+        {space: 'covid-conscious'},
+      ])
+
+      await save({headline: 'Hello'})
+
+      expect(sharedSpaces.removeSpaceMember).not.toBeCalled()
+    })
+
+    it('asks what happens next when a space-only member unticks out of their last space', async () => {
+      ;(sharedSpaces.getSpaceMemberships as jest.Mock).mockResolvedValue([
+        {space: 'covid-conscious'},
+      ])
+      ;(supabaseInit.createSupabaseDirectClient as jest.Mock).mockReturnValue({
+        oneOrNone: jest
+          .fn()
+          .mockResolvedValue({id: 1, user_id: 'member1', discoverable_outside_spaces: false}),
+        tx: (run: (t: typeof tx) => unknown) => run(tx),
+      })
+
+      await expect(save({covid_conscious: false})).rejects.toThrow(
+        'Choose what happens to your profile when you leave the Covid-conscious space',
+      )
+      expect(supabaseUsers.updateProfile).not.toBeCalled()
+    })
+  })
 })

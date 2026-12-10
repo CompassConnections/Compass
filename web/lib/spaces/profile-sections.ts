@@ -1,6 +1,7 @@
 import {Profile} from 'common/profiles/profile'
 import {isVeganDiet, yearsSince} from 'common/spaces'
 import {
+  covidPrecautionShortLabels,
   impactForText,
   impactGivingLineLabel,
   pathLabel,
@@ -24,13 +25,18 @@ import {
 
 type T = (key: string, fallback: string, params?: Record<string, any>) => string
 
-export type SpaceSectionKey = 'vegan' | 'impact'
+export type SpaceSectionKey = 'vegan' | 'impact' | 'covid-conscious'
 
 /** A quiet labelled line under the words: "Applies to: Food · Clothing". Only ticked items. */
 export type SpaceSectionFact = {
-  key: 'scope' | 'activism' | 'paths' | 'since' | 'giving'
+  key: 'scope' | 'activism' | 'paths' | 'since' | 'giving' | 'precautions' | 'partner_needs'
   label: string
   items: string[]
+  /**
+   * The one item is the member's own sentences ("What I need in a partner"), not a ticked answer:
+   * the page sets it as prose under its label, where a ticked answer sits beside it.
+   */
+  prose?: boolean
 }
 
 export type SpaceSection = {
@@ -171,9 +177,64 @@ export function impactSection(profile: Profile, t: T): SpaceSection | null {
   }
 }
 
-/** Both sections, in the page's order. `locale` is the reader's, for the list of reasons. */
+/**
+ * Whether the profile gets a covid-conscious section: the tick is set and at least one of the three
+ * answers under it is filled. The answers are kept when the tick is removed (the save does not clear
+ * them), so the tick is checked here, as the diet is for the vegan section.
+ */
+export const hasCovidSection = (profile: Profile) =>
+  !!profile.covid_conscious &&
+  (!!profile.covid_precautions?.length ||
+    !!ownWords(profile.covid_details) ||
+    !!ownWords(profile.covid_partner_needs))
+
+/**
+ * Every covid-conscious answer, in a section of its own under the bio like the two above
+ * (docs/covid-conscious-space.md §4), for a member in the space or not: why, in the member's words,
+ * then the ticked precautions as one quiet line, then what they need in a partner, in their words.
+ *
+ * The three columns share the audience of the tick and come blank to a reader it is hidden from, the
+ * tick with them, so nothing is drawn.
+ */
+export function covidSection(profile: Profile, t: T): SpaceSection | null {
+  if (!hasCovidSection(profile)) return null
+  const words = ownWords(profile.covid_details)
+  const precautions = covidPrecautionShortLabels(profile.covid_precautions, t)
+  const needs = ownWords(profile.covid_partner_needs)
+  if (!words && !precautions.length && !needs) return null
+
+  const facts: SpaceSectionFact[] = []
+  if (precautions.length) {
+    facts.push({
+      key: 'precautions',
+      label: t('profile.covid_section.precautions', 'Precautions'),
+      items: precautions,
+    })
+  }
+  if (needs) {
+    facts.push({
+      key: 'partner_needs',
+      label: t('profile.covid_section.partner_needs', 'What I need in a partner'),
+      items: [needs],
+      prose: true,
+    })
+  }
+
+  return {
+    key: 'covid-conscious',
+    heading: words
+      ? t('profile.covid_section.why', "Why I'm covid-conscious")
+      : t('profile.covid_section.being', 'Being covid-conscious'),
+    words,
+    facts,
+  }
+}
+
+/** The sections, in the page's order. `locale` is the reader's, for the list of reasons. */
 export function spaceSections(profile: Profile, t: T, locale: string): SpaceSection[] {
-  return [veganSection(profile, t, locale), impactSection(profile, t)].filter(
-    (section): section is SpaceSection => section != null,
-  )
+  return [
+    veganSection(profile, t, locale),
+    impactSection(profile, t),
+    covidSection(profile, t),
+  ].filter((section): section is SpaceSection => section != null)
 }

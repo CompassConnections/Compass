@@ -196,6 +196,28 @@ describe('loadProfiles', () => {
         expect(query).toContain(`High School`)
       })
 
+      // docs/covid-conscious-space.md §5: yes, no or either. A tick is set when the column is true,
+      // and a member who keeps it from members counts as not having ticked.
+      it('that asks for members who ticked Disabled', async () => {
+        await profilesModule.loadProfiles({has_disability: true})
+
+        const [query] = mockPg.map.mock.calls[0]
+
+        expect(query).toContain(`(has_disability is true) AND`)
+        expect(query).not.toContain(`has_chronic_illness`)
+        expect(query).not.toContain(`covid_conscious is`)
+      })
+
+      it('that asks for members who did not tick, a hidden tick included', async () => {
+        await profilesModule.loadProfiles({has_chronic_illness: false, covid_conscious: false})
+
+        const [query] = mockPg.map.mock.calls[0]
+
+        expect(query).toContain(`(has_chronic_illness is not true) OR NOT (`)
+        expect(query).toContain(`(covid_conscious is not true) OR NOT (`)
+        expect(query).not.toContain(`has_disability`)
+      })
+
       it('that contains a country filter', async () => {
         await profilesModule.loadProfiles({
           country: 'USA',

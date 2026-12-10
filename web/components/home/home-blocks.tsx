@@ -337,8 +337,15 @@ export function SpacesBlock(props: {
   const fmt = (n: number) => n.toLocaleString(locale)
   const veganLine = useSpaceTagline('vegan')
   const impactLine = useSpaceTagline('impact')
+  const covidLine = useSpaceTagline('covid-conscious')
   const vegan = stats?.spaces?.vegan
   const impact = stats?.spaces?.impact
+  const covid = stats?.spaces?.['covid-conscious']
+  // The Covid-conscious space opened with nobody in it (docs/covid-conscious-space.md §6), and a door
+  // on this page to a near-empty room breaks a space's third promise on the first visit
+  // (docs/spaces.md §2). So unlike the two others it is listed here only once it holds enough
+  // members for its count to be shown. `/spaces` lists it from the start, for whoever looks for it.
+  const covidShown = !!covid && covid.members >= MIN_SPACE_COUNT_SHOWN
 
   const veganCount =
     vegan && vegan.members >= MIN_SPACE_COUNT_SHOWN
@@ -380,16 +387,45 @@ export function SpacesBlock(props: {
       count: impactCount,
       link: t('home.spaces.impact.link', 'Visit the Impact space'),
     },
+    ...(covidShown
+      ? [
+          {
+            space: 'covid-conscious' as const,
+            title: t('home.spaces.covid-conscious.title', 'The Covid-conscious space'),
+            line: covidLine,
+            count:
+              covid.countries >= 2
+                ? t(
+                    'home.spaces.covid-conscious.count',
+                    '{members} members across {countries} countries',
+                    {members: fmt(covid.members), countries: fmt(covid.countries)},
+                  )
+                : t('home.spaces.covid-conscious.count_members', '{members} members', {
+                    members: fmt(covid.members),
+                  }),
+            link: t('home.spaces.covid-conscious.link', 'Visit the Covid-conscious space'),
+          },
+        ]
+      : []),
   ]
   return (
     <HomeBlock id="spaces">
-      <h2 className={sectionTitle}>{t('home.spaces.heading', 'Two spaces inside Compass')}</h2>
+      <h2 className={sectionTitle}>
+        {cards.length === 2
+          ? t('home.spaces.heading', 'Two spaces inside Compass')
+          : t('home.spaces.heading_three', 'Three spaces inside Compass')}
+      </h2>
       <p className="text-fg-muted mt-3 max-w-xl text-body">
         {t('home.spaces.lead', 'A space is reserved for people who share the same way of living.')}
       </p>
       {/* A list of two, not two cards: each under a hairline, as on /spaces. Side by side from md,
           so the block uses the page's width instead of a narrow column with half the page empty. */}
-      <ul className="list-none pl-0 mt-8 grid gap-x-12 md:grid-cols-2">
+      <ul
+        className={cn(
+          'list-none pl-0 mt-8 grid gap-x-12 md:grid-cols-2',
+          cards.length === 3 && 'lg:grid-cols-3',
+        )}
+      >
         {cards.map((card) => {
           const members = faces?.[card.space] ?? []
           return (

@@ -4,12 +4,15 @@ import {effectiveAudience, isNarrowerThan} from 'common/profiles/visibility'
 import {
   IMPACT_PATHS,
   type ImpactPath,
-  isVeganDiet,
+  isRuleSpace,
+  meetsSpaceRule,
   MIN_SPACE_COUNT_SHOWN,
   MIN_SPACE_ONLY_COUNT_SHOWN,
   SPACE_LIST,
   SPACE_REJOIN_BLOCK_MONTHS,
+  SPACE_RULE_FIELD,
   spaceAddedText,
+  type SpaceRuleProfile,
   SPACES,
   type SpaceSlug,
   type SpaceSource,
@@ -30,18 +33,26 @@ import {APIErrors} from './endpoint'
 export const normalizePaths = (paths: readonly ImpactPath[] | undefined) =>
   IMPACT_PATHS.filter((path) => paths?.includes(path))
 
+/** What a member who does not meet a space's rule is told when they try to join it. */
+const RULE_REFUSALS: Record<keyof typeof SPACE_RULE_FIELD, string> = {
+  vegan: 'The Vegan space is for members whose profile says they are vegan',
+  'covid-conscious':
+    'The Covid-conscious space is for members whose profile says they are covid-conscious',
+}
+
 /**
- * Whether a member may join `space` now, and why not otherwise. The Vegan rule reads the profile; the
- * Impact space asks for at least one path, which is how the member "says how" (docs/spaces.md §5.1).
- * Both refuse a member a moderator removed until the date on their row has passed.
+ * Whether a member may join `space` now, and why not otherwise. The Vegan and Covid-conscious rules
+ * read the profile; the Impact space asks for at least one path, which is how the member "says how"
+ * (docs/spaces.md §5.1). All refuse a member a moderator removed until the date on their row has
+ * passed.
  */
 export const assertCanJoinSpace = async (
   pg: SupabaseDirectClient,
   props: {userId: string; space: SpaceSlug; paths: ImpactPath[]; diet?: string[] | null},
 ) => {
   const {userId, space, paths} = props
-  const row = await pg.oneOrNone<{diet: string[] | null; removed_until: Date | null}>(
-    `select p.diet,
+  const row = await pg.oneOrNone<SpaceRuleProfile & {removed_until: Date | null}>(
+    `select p.diet, p.covid_conscious,
             (select sm.removed_until from space_members sm
              where sm.user_id = p.user_id and sm.space = $(space)) as removed_until
      from profiles p where p.user_id = $(userId)`,
@@ -51,8 +62,8 @@ export const assertCanJoinSpace = async (
   if (row.removed_until && new Date(row.removed_until) > new Date()) {
     throw APIErrors.forbidden('You cannot join this space again yet')
   }
-  if (space === 'vegan' && !isVeganDiet(props.diet ?? row.diet)) {
-    throw APIErrors.forbidden('The Vegan space is for members whose profile says they are vegan')
+  if (isRuleSpace(space) && !meetsSpaceRule(space, {...row, diet: props.diet ?? row.diet})) {
+    throw APIErrors.forbidden(RULE_REFUSALS[space])
   }
   if (SPACES[space].hasPaths && paths.length === 0) {
     throw APIErrors.badRequest('Pick at least one way you act on it')
@@ -81,8 +92,8 @@ export const getSpaceStatuses = async (
 
   const [memberships, own, removed, spaceOnly, pending] = await Promise.all([
     getSpaceMemberships(pg, viewerId),
-    pg.oneOrNone<{diet: string[] | null; discoverable_outside_spaces: boolean}>(
-      `select diet, discoverable_outside_spaces from profiles where user_id = $(viewerId)`,
+    pg.oneOrNone<SpaceRuleProfile & {discoverable_outside_spaces: boolean}>(
+      `select diet, covid_conscious, discoverable_outside_spaces from profiles where user_id = $(viewerId)`,
       {viewerId},
     ),
     pg.manyOrNone<{space: string; removed_until: Date}>(
@@ -112,7 +123,7 @@ export const getSpaceStatuses = async (
   const spaces = SPACE_LIST.map(({slug}): SpaceStatus => {
     const membership = memberships.find((m) => m.space === slug)
     const removedUntil = removed.find((r) => r.space === slug)?.removed_until
-    const meetsRule = !!own && (slug !== 'vegan' || isVeganDiet(own.diet))
+    const meetsRule = !!own && meetsSpaceRule(slug, own)
     const canJoin = !membership && !removedUntil && meetsRule
     const hidden = spaceOnly.find((r) => r.space === slug)?.count ?? 0
     return {
@@ -157,6 +168,17 @@ export const rejoinBlockedUntil = (now = new Date()) => {
 }
 
 /**
+ * Whether the member keeps from other members the answer that the rule of `space` reads: their diet
+ * for the Vegan space, the Covid-conscious tick for that space (`SPACE_RULE_FIELD`). Being in such a
+ * space tells its members that answer, so a member who keeps it narrower is not placed there by
+ * someone else (docs/spaces.md §3, docs/covid-conscious-space.md §6).
+ */
+export const ruleFieldHiddenFromMembers = (
+  space: keyof typeof SPACE_RULE_FIELD,
+  profile: {visibility?: string | null; field_visibility?: unknown},
+) => isNarrowerThan(effectiveAudience(profile, SPACE_RULE_FIELD[space]), 'member')
+
+/**
  * Whether the member keeps their diet from other members (`connected` or `only_me`).
  *
  * Being in the Vegan space tells its members that someone is vegan: the space's label is shown to
@@ -167,7 +189,7 @@ export const rejoinBlockedUntil = (now = new Date()) => {
 export const dietHiddenFromMembers = (profile: {
   visibility?: string | null
   field_visibility?: unknown
-}) => isNarrowerThan(effectiveAudience(profile, 'diet'), 'member')
+}) => ruleFieldHiddenFromMembers('vegan', profile)
 
 /**
  * How a member placed in a space is told, beside the notice in the app, which is always written.
@@ -197,16 +219,19 @@ export const addMemberAsModerator = async (
   const {userId, space, paths, notify} = props
   const {email = true, push = false} = props.channels ?? {}
   const before = await getSpaceMemberships(pg, userId)
-  // Someone already in the space chose it; only a new placement needs their diet shown to members.
-  if (space === 'vegan' && !before.some((m) => m.space === space)) {
+  // Someone already in the space chose it; only a new placement needs their diet shown to members
+  // (or, for the Covid-conscious space, their tick).
+  if (isRuleSpace(space) && !before.some((m) => m.space === space)) {
     const profile = await pg.oneOrNone<{visibility: string; field_visibility: unknown}>(
       `select visibility, field_visibility from profiles where user_id = $(userId)`,
       {userId},
     )
     if (!profile) throw APIErrors.notFound('This member has no profile')
-    if (dietHiddenFromMembers(profile)) {
+    if (ruleFieldHiddenFromMembers(space, profile)) {
       throw APIErrors.badRequest(
-        'This member keeps their diet from other members, and being in the Vegan space would tell its members they are vegan. They can join it themselves, or show their diet to members first.',
+        space === 'vegan'
+          ? 'This member keeps their diet from other members, and being in the Vegan space would tell its members they are vegan. They can join it themselves, or show their diet to members first.'
+          : 'This member keeps "Covid-conscious" from other members, and being in the Covid-conscious space would tell its members. They can join it themselves, or show it to members first.',
       )
     }
   }

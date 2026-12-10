@@ -1,5 +1,5 @@
 import {OG_SPACE_CARDS} from 'common/hosting/constants'
-import {type ImpactPath, SPACES, type SpaceSlug} from 'common/spaces'
+import {type ImpactPath, isRuleSpace, SPACES, type SpaceSlug} from 'common/spaces'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
 import {Button} from 'web/components/buttons/button'
@@ -18,6 +18,7 @@ import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {type HomeData} from 'web/lib/home/home-data'
 import {useT} from 'web/lib/locale'
+import {ruleSpaceCopy} from 'web/lib/spaces/labels'
 
 /**
  * A space's one address, `/vegan` or `/impact`, which is both its landing page and its directory, the
@@ -55,17 +56,30 @@ export function SpacePage(props: {space: SpaceSlug; home: HomeData; landing?: bo
             'Long written profiles from vegans looking for a life partner and close friends. Every member of this space is vegan. Free, with no ads and no investors.',
           ),
         }
-      : {
-          title: t(
-            'impact.seo.title.v2',
-            'Find a partner and close friends who take doing good seriously',
-          ),
-          // Work, money or time: the three paths a member already acts on (docs/spaces.md §5.1).
-          description: t(
-            'impact.seo.description.v2',
-            'Long written profiles from people who give their work, money or time to others, looking for a life partner and close friends. Free, with no ads and no investors.',
-          ),
-        }
+      : space === 'covid-conscious'
+        ? {
+            // docs/covid-conscious-space.md §6.1. "Against COVID" alone here, where the entry rule
+            // adds "and other airborne illness": it is what someone searching types.
+            title: t(
+              'covid-conscious.seo.title',
+              'Find a covid-conscious partner and close friends',
+            ),
+            description: t(
+              'covid-conscious.seo.description',
+              'Long written profiles from covid-conscious people looking for a life partner and close friends. Every member of this space takes precautions against COVID. Free, with no ads and no investors.',
+            ),
+          }
+        : {
+            title: t(
+              'impact.seo.title.v2',
+              'Find a partner and close friends who take doing good seriously',
+            ),
+            // Work, money or time: the three paths a member already acts on (docs/spaces.md §5.1).
+            description: t(
+              'impact.seo.description.v2',
+              'Long written profiles from people who give their work, money or time to others, looking for a life partner and close friends. Free, with no ads and no investors.',
+            ),
+          }
 
   const card = OG_SPACE_CARDS[space]
 
@@ -128,6 +142,9 @@ function JoinPrompt({space}: {space: SpaceSlug}) {
   const status = statusOf(space)
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
+  // The Impact space has no rule a profile is tested against, so it never reads these: a member can
+  // always confirm its statement.
+  const ruleCopy = ruleSpaceCopy(isRuleSpace(space) ? space : 'vegan', t)
 
   const join = async (paths?: ImpactPath[]) => {
     setBusy(true)
@@ -165,10 +182,7 @@ function JoinPrompt({space}: {space: SpaceSlug}) {
     return (
       <div className={box}>
         <p className="text-fg text-body">
-          {t('spaces.vegan.not_open', 'Not open to you yet.')}{' '}
-          <span className="text-fg-muted">
-            {t('spaces.vegan.rule', 'The rule: your profile says you are vegan.')}
-          </span>
+          {ruleCopy.notOpen} <span className="text-fg-muted">{ruleCopy.rule}</span>
         </p>
       </div>
     )
@@ -205,18 +219,11 @@ function JoinPrompt({space}: {space: SpaceSlug}) {
     <div className={box} data-testid="space-join-prompt">
       <Row className="flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-fg text-body">
-            {t('spaces.vegan.prompt', 'Compass has a space reserved for vegans. Join it?')}
-          </p>
-          <p className="text-fg-muted text-small">
-            {t(
-              'spaces.vegan.join_keeps_open',
-              'Non-vegans can still find you. You can change that in your settings.',
-            )}
-          </p>
+          <p className="text-fg text-body">{ruleCopy.prompt}</p>
+          <p className="text-fg-muted text-small">{ruleCopy.keepsOpen}</p>
         </div>
         <Button color="primary" onClick={() => join()} loading={busy} disabled={busy}>
-          {t('spaces.vegan.join_button', 'Join the Vegan space')}
+          {ruleCopy.joinButton}
         </Button>
       </Row>
     </div>

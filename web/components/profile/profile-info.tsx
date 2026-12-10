@@ -531,7 +531,7 @@ function RailBlocks(props: {
         )}
 
         {hasAccessibility(profile) && (
-          <RailSection title={t('profile.accessibility_notes', 'Accessibility')}>
+          <RailSection title={t('profile.health_accessibility', 'Health and accessibility')}>
             <ProfileAccessibility profile={profile} />
           </RailSection>
         )}

@@ -12,6 +12,13 @@ directory and its own onboarding. The first two are:
 - **Vegans**, at `/vegan`.
 - **Impact**, at `/impact`: people who give their work, their money or their time to others.
 
+A third was added on 2026-12-10: **Covid-conscious**, at `/covid-conscious`, for people who take
+precautions against COVID and other airborne illness. It is modelled on the Vegan space throughout (a
+rule read from the profile, no badge, a report reason of its own), and everything specific to it is in
+[`covid-conscious-space.md`](covid-conscious-space.md). Where this doc says "the Vegan space" about
+joining by an answer of the profile, leaving by unticking it, or the rule being checked on every read,
+the same holds for it (`RULE_SPACE_SLUGS` in `common/src/spaces.ts`).
+
 **The primary goal is sign-ups.** A vegan who lands on the vegan page should think "this was made for me",
 join, and tell vegan friends. A space is first a marketing tool, and second a search scope. Every design
 choice below is judged on that.

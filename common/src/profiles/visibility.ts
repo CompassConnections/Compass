@@ -101,13 +101,15 @@ export const PROFILE_SECTIONS = [
   'morality',
   'interests',
   'lifestyle',
+  // "Health and accessibility" in the form, right below Lifestyle (docs/covid-conscious-space.md §3).
+  // The key is older than the name.
+  'accessibility',
   'substances',
   'psychology',
   'demographics',
   'background',
   'languages',
   'socials',
-  'accessibility',
   'other',
 ] as const
 export type ProfileSection = (typeof PROFILE_SECTIONS)[number]
@@ -171,6 +173,17 @@ export const PROFILE_FIELDS = {
     ],
   },
   exercise: {section: 'lifestyle', columns: ['exercise']},
+  // Two ticks a member sets about themselves. The columns are not `is_disabled`: `profiles.disabled`
+  // is a paused profile.
+  disability: {section: 'accessibility', columns: ['has_disability']},
+  chronic_illness: {section: 'accessibility', columns: ['has_chronic_illness']},
+  // The tick and the three answers under it, which explain it and share its audience, as the vegan
+  // fields share the diet's (docs/covid-conscious-space.md §4).
+  covid_conscious: {
+    section: 'accessibility',
+    columns: ['covid_conscious', 'covid_precautions', 'covid_details', 'covid_partner_needs'],
+  },
+  accessibility_notes: {section: 'accessibility', columns: ['accessibility_notes']},
   smoking: {section: 'substances', columns: ['is_smoker']},
   drinking: {section: 'substances', columns: ['drinks_per_month']},
   psychedelics: {
@@ -209,7 +222,6 @@ export const PROFILE_FIELDS = {
   languages: {section: 'languages', columns: ['languages']},
   links: {section: 'socials', columns: ['links']},
   online_communities: {section: 'socials', columns: ['online_communities']},
-  accessibility_notes: {section: 'accessibility', columns: ['accessibility_notes']},
   // The spaces a member is in, as labels on their profile and card. `spaces` is not a column: the
   // API attaches it from `space_members` before redacting. Members of the same space always see it,
   // whatever is chosen here (docs/spaces.md §3).

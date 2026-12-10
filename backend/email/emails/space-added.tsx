@@ -67,10 +67,15 @@ export const SpaceAddedEmail = ({
       preview={
         space === 'vegan'
           ? t('email.space_added.vegan.preview', 'A directory where every member is vegan')
-          : t(
-              'email.space_added.impact.preview',
-              'For people who have built their life around helping others',
-            )
+          : space === 'covid-conscious'
+            ? t(
+                'email.space_added.covid-conscious.preview',
+                'A directory where every member takes precautions against COVID',
+              )
+            : t(
+                'email.space_added.impact.preview',
+                'For people who have built their life around helping others',
+              )
       }
       unsubscribeUrl={unsubscribeUrl}
       email={email ?? name}
@@ -79,7 +84,12 @@ export const SpaceAddedEmail = ({
       <Heading>
         {space === 'vegan'
           ? t('email.space_added.vegan.title', "You're in the new Vegan space")
-          : t('email.space_added.impact.title', "You're in the new Impact space")}
+          : space === 'covid-conscious'
+            ? t(
+                'email.space_added.covid-conscious.title',
+                "You're in the new Covid-conscious space",
+              )
+            : t('email.space_added.impact.title', "You're in the new Impact space")}
       </Heading>
 
       <LetterParagraph>{t('email.space_added.greeting', 'Hi {name},', {name})}</LetterParagraph>
@@ -96,6 +106,23 @@ export const SpaceAddedEmail = ({
             {t(
               'email.space_added.vegan.unchanged',
               'Everyone on Compass can still write to you, and you can still search everyone. If you just want to meet vegans, you can choose that in your settings. You can also leave the space.',
+            )}
+          </LetterParagraph>
+        </>
+      ) : space === 'covid-conscious' ? (
+        // Not in the words of the two others ("one of the most important values that guide my daily
+        // actions"): those are Martin's own account of himself. This one says what happened.
+        <>
+          <LetterParagraph>
+            {t(
+              'email.space_added.covid-conscious.what',
+              'A member asked for a place to meet people who still take precautions against COVID, and Compass now has a space for it. Your profile says you are covid-conscious, so I added you!',
+            )}
+          </LetterParagraph>
+          <LetterParagraph>
+            {t(
+              'email.space_added.covid-conscious.unchanged',
+              'Everyone on Compass can still write to you, and you can still search everyone. If you just want to meet covid-conscious people, you can choose that in your settings. You can also leave the space.',
             )}
           </LetterParagraph>
         </>
@@ -119,7 +146,9 @@ export const SpaceAddedEmail = ({
       <LetterButton href={spaceUrl}>
         {space === 'vegan'
           ? t('email.space_added.vegan.button', 'See the Vegan space')
-          : t('email.space_added.impact.button', 'See the Impact space')}
+          : space === 'covid-conscious'
+            ? t('email.space_added.covid-conscious.button', 'See the Covid-conscious space')
+            : t('email.space_added.impact.button', 'See the Impact space')}
       </LetterButton>
 
       <Signature title={t('email.welcome.signature_title', 'Founder, Compass')} />

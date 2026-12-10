@@ -1,4 +1,4 @@
-import {type ImpactPath, isVeganDiet} from 'common/spaces'
+import {type ImpactPath, isVeganDiet, type RuleSpaceSlug} from 'common/spaces'
 import Link from 'next/link'
 import {useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
@@ -12,6 +12,7 @@ import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {useSpaces} from 'web/hooks/use-spaces'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {ruleSpaceCopy} from 'web/lib/spaces/labels'
 
 const note = 'bg-surface-sunken text-fg mt-3 w-full rounded-field px-4 py-3 text-small'
 
@@ -23,7 +24,7 @@ const note = 'bg-surface-sunken text-fg mt-3 w-full rounded-field px-4 py-3 text
  * The profile page uses the Vegan tick as well, for a member who has ticked vegan and not saved yet:
  * it is sent with the save (`space_join` of `update-profile`).
  */
-export type FormSpaceJoins = {vegan?: boolean; impact?: ImpactPath[]}
+export type FormSpaceJoins = {vegan?: boolean; 'covid-conscious'?: boolean; impact?: ImpactPath[]}
 type SpaceJoinsProps = {
   spaceJoins?: FormSpaceJoins
   setSpaceJoins?: (joins: FormSpaceJoins) => void
@@ -52,16 +53,40 @@ type SpaceJoinsProps = {
 export function DietSpaceNotes(
   props: {diet: string[] | null | undefined; isSignup: boolean} & SpaceJoinsProps,
 ) {
-  const {diet, isSignup, spaceJoins, setSpaceJoins} = props
+  const {diet, ...rest} = props
+  return <RuleSpaceNotes space="vegan" meetsRule={isVeganDiet(diet)} {...rest} />
+}
+
+/**
+ * The same notes under the Covid-conscious tick, about the Covid-conscious space
+ * (docs/covid-conscious-space.md §4): the offer to join as the member ticks, and the warning before
+ * a save that unticks it.
+ */
+export function CovidSpaceNotes(
+  props: {covidConscious: boolean | null | undefined; isSignup: boolean} & SpaceJoinsProps,
+) {
+  const {covidConscious, ...rest} = props
+  return <RuleSpaceNotes space="covid-conscious" meetsRule={!!covidConscious} {...rest} />
+}
+
+/**
+ * The notes themselves, for either space a member enters by an answer of the form. `meetsRule` is
+ * the answer as the form holds it now, saved or not. (The names below say "vegan": it was written
+ * for the Vegan space, and reads the same for the other.)
+ */
+function RuleSpaceNotes(
+  props: {space: RuleSpaceSlug; meetsRule: boolean; isSignup: boolean} & SpaceJoinsProps,
+) {
+  const {space, meetsRule: vegan, isSignup, spaceJoins, setSpaceJoins} = props
   const t = useT()
+  const copy = ruleSpaceCopy(space, t)
   const {statusOf, refresh} = useSpaces()
   const [declined, setDeclined] = usePersistentLocalState<boolean>(
     false,
-    'space-prompt-declined-vegan-v1',
+    `space-prompt-declined-${space}-v1`,
   )
   const [busy, setBusy] = useState(false)
-  const status = statusOf('vegan')
-  const vegan = isVeganDiet(diet)
+  const status = statusOf(space)
   // The saved profile does not say vegan yet, so there is nothing to join with until it is saved.
   const unsavedTick =
     !isSignup && vegan && !status?.membership && !status?.removedUntil && !status?.canJoin
@@ -71,33 +96,24 @@ export function DietSpaceNotes(
   // offer is on screen, and not assumed when the form is sent: a diet that became vegan some other
   // way (text pasted for auto-fill at the last step) never showed the box, and joins nothing. An
   // answer already given, either way, is left alone.
-  const unanswered = offersTick && spaceJoins?.vegan === undefined
+  const unanswered = offersTick && spaceJoins?.[space] === undefined
   useEffect(() => {
-    if (unanswered) setSpaceJoins?.({...spaceJoins, vegan: true})
+    if (unanswered) setSpaceJoins?.({...spaceJoins, [space]: true})
   }, [unanswered])
   if (isSignup || unsavedTick) {
     if (!setSpaceJoins || !vegan) return null
     return (
       <div
         className={note}
-        data-testid={isSignup ? 'vegan-space-signup-prompt' : 'vegan-space-save-prompt'}
+        data-testid={isSignup ? `${space}-space-signup-prompt` : `${space}-space-save-prompt`}
       >
-        <p>{t('spaces.vegan.signup_prompt', 'Compass has a space reserved for vegans.')}</p>
-        <p className="text-fg-muted">
-          {t(
-            'spaces.vegan.join_keeps_open',
-            'Non-vegans can still find you. You can change that in your settings.',
-          )}
-        </p>
+        <p>{copy.signupPrompt}</p>
+        <p className="text-fg-muted">{copy.keepsOpen}</p>
         <Checkbox
           className="mt-2 px-0"
-          label={
-            isSignup
-              ? t('spaces.vegan.signup_join', 'Join the Vegan space when my profile is created')
-              : t('spaces.vegan.save_join', 'Join the Vegan space')
-          }
-          checked={!!spaceJoins?.vegan}
-          toggle={(checked) => setSpaceJoins({...spaceJoins, vegan: checked})}
+          label={isSignup ? copy.signupJoin : copy.saveJoin}
+          checked={!!spaceJoins?.[space]}
+          toggle={(checked) => setSpaceJoins({...spaceJoins, [space]: checked})}
         />
       </div>
     )
@@ -105,8 +121,8 @@ export function DietSpaceNotes(
 
   if (status?.membership && !vegan) {
     return (
-      <p className={note} role="status" data-testid="vegan-space-leave-warning">
-        {t('spaces.vegan.leave_warning', 'If you save this, you will leave the Vegan space.')}
+      <p className={note} role="status" data-testid={`${space}-space-leave-warning`}>
+        {copy.leaveWarning}
       </p>
     )
   }
@@ -117,27 +133,20 @@ export function DietSpaceNotes(
     const join = async () => {
       setBusy(true)
       try {
-        await api('join-space', {space: 'vegan', source: 'invited'})
+        await api('join-space', {space, source: 'invited'})
         await refresh()
-        toast.success(t('spaces.vegan.joined', "You're in the Vegan space."))
+        toast.success(copy.joined)
       } catch {
         // The saved profile does not say vegan yet: the tick has to be saved first.
-        toast.error(
-          t('spaces.vegan.save_first', 'Save your profile first, then join the Vegan space.'),
-        )
+        toast.error(copy.saveFirst)
       } finally {
         setBusy(false)
       }
     }
     return (
-      <div className={note} data-testid="vegan-space-prompt">
-        <p>{t('spaces.vegan.prompt', 'Compass has a space reserved for vegans. Join it?')}</p>
-        <p className="text-fg-muted">
-          {t(
-            'spaces.vegan.join_keeps_open',
-            'Non-vegans can still find you. You can change that in your settings.',
-          )}
-        </p>
+      <div className={note} data-testid={`${space}-space-prompt`}>
+        <p>{copy.prompt}</p>
+        <p className="text-fg-muted">{copy.keepsOpen}</p>
         <Row className="mt-2 gap-2">
           <Button size="sm" color="primary" onClick={join} loading={busy} disabled={busy}>
             {t('spaces.join', 'Join')}

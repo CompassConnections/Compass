@@ -135,6 +135,10 @@ const RESERVED_NAMES = [
   'common',
   'confirm-email',
   'contacts',
+  // Other spellings of the Covid-conscious space's address (docs/covid-conscious-space.md §11).
+  'covid',
+  'covid-cautious',
+  'covidconscious',
   'create',
   'dashboard',
   'discord',

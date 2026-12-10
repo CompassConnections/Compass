@@ -1,5 +1,5 @@
 import {type Notification} from 'common/notifications'
-import {isVeganDiet, SPACES} from 'common/spaces'
+import {meetsSpaceRule, SPACES} from 'common/spaces'
 import {throwErrorIfNotAdmin} from 'shared/helpers/auth'
 import {getSpaceMemberships} from 'shared/spaces'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
@@ -30,8 +30,8 @@ export const setSpaceMemberAdmin: APIHandler<'set-space-member-admin'> = async (
   const {userId, space, action, note, notify} = props
   const pg = createSupabaseDirectClient()
 
-  const profile = await pg.oneOrNone<{diet: string[] | null}>(
-    `select diet from profiles where user_id = $(userId)`,
+  const profile = await pg.oneOrNone<{diet: string[] | null; covid_conscious: boolean | null}>(
+    `select diet, covid_conscious from profiles where user_id = $(userId)`,
     {userId},
   )
   if (!profile) throw APIErrors.notFound('This member has no profile')
@@ -74,10 +74,12 @@ export const setSpaceMemberAdmin: APIHandler<'set-space-member-admin'> = async (
   }
 
   // The Vegan rule is checked on every read, so a member whose diet does not pass it would be added
-  // and never shown. Refused here, with the reason, rather than left to look like a bug.
-  if (space === 'vegan' && !isVeganDiet(profile.diet)) {
+  // and never shown. The same for the Covid-conscious space and its tick. Refused here, with the reason, rather than left to look like a bug.
+  if (!meetsSpaceRule(space, profile)) {
     throw APIErrors.badRequest(
-      'This profile does not say vegan (or also says omnivore), so the Vegan space would not show it. The member has to change their diet first.',
+      space === 'vegan'
+        ? 'This profile does not say vegan (or also says omnivore), so the Vegan space would not show it. The member has to change their diet first.'
+        : 'This profile does not say covid-conscious, so the Covid-conscious space would not show it. The member has to tick it first.',
     )
   }
 

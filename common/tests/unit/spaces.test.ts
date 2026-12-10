@@ -1,9 +1,13 @@
 import {
   canReach,
+  isRuleSpace,
   isSinceYear,
   isVeganDiet,
   meetsSpaceRule,
+  RULE_SPACE_SLUGS,
+  saysCovidConscious,
   saysVegan,
+  SPACE_RULE_FIELD,
   yearsSince,
 } from 'common/spaces'
 
@@ -17,9 +21,43 @@ describe('the Vegan rule', () => {
     expect(isVeganDiet(null)).toBe(false)
   })
 
-  it('is the only rule a profile can be tested against', () => {
+  it('reads the diet, where the Impact space has no rule a profile can be tested against', () => {
     expect(meetsSpaceRule('vegan', {diet: ['omnivore']})).toBe(false)
     expect(meetsSpaceRule('impact', {diet: ['omnivore']})).toBe(true)
+  })
+})
+
+// docs/covid-conscious-space.md §6: the tick of the profile form is the entry rule.
+describe('the Covid-conscious rule', () => {
+  it('asks for the tick, and reads false and unset as not ticked', () => {
+    expect(meetsSpaceRule('covid-conscious', {covid_conscious: true})).toBe(true)
+    expect(meetsSpaceRule('covid-conscious', {covid_conscious: false})).toBe(false)
+    expect(meetsSpaceRule('covid-conscious', {covid_conscious: null})).toBe(false)
+    expect(meetsSpaceRule('covid-conscious', {})).toBe(false)
+    expect(meetsSpaceRule('covid-conscious', null)).toBe(false)
+  })
+
+  it('says nothing about the two other spaces, nor they about it', () => {
+    expect(meetsSpaceRule('covid-conscious', {diet: ['vegan']})).toBe(false)
+    expect(meetsSpaceRule('vegan', {covid_conscious: true})).toBe(false)
+    expect(meetsSpaceRule('impact', {covid_conscious: false})).toBe(true)
+  })
+
+  it('names the field each rule reads, for the spaces a profile answer opens', () => {
+    expect(RULE_SPACE_SLUGS).toEqual(['vegan', 'covid-conscious'])
+    expect(SPACE_RULE_FIELD).toEqual({vegan: 'diet', 'covid-conscious': 'covid_conscious'})
+    expect(isRuleSpace('covid-conscious')).toBe(true)
+    expect(isRuleSpace('impact')).toBe(false)
+  })
+
+  // The report reason "Is not covid-conscious" is offered on these profiles only.
+  it('is said by the tick the reader is shown, or by membership of the space', () => {
+    expect(saysCovidConscious({covid_conscious: true})).toBe(true)
+    expect(saysCovidConscious({covid_conscious: null, spaces: [{space: 'covid-conscious'}]})).toBe(
+      true,
+    )
+    expect(saysCovidConscious({covid_conscious: null, spaces: [{space: 'vegan'}]})).toBe(false)
+    expect(saysCovidConscious(null)).toBe(false)
   })
 })
 

@@ -18,6 +18,11 @@
 - Diet — dietary lifestyle (e.g., vegan, vegetarian, omnivore).
 - Drinks — typical alcohol consumption frequency.
 - Smoker — smoking status.
+- Disability, Chronic illness, COVID precautions — the three ticks of the profile's "Health and
+  accessibility" section (`has_disability`, `has_chronic_illness`, `covid_conscious`), each yes, no or
+  either, in a group of their own, "Health", after Lifestyle. "No" is whoever did not tick: the profile
+  has no "no" to give. The last one is left out inside the Covid-conscious space, where the tick is the
+  entry rule. See [`covid-conscious-space.md`](covid-conscious-space.md) §5.
 - Languages — by languages spoken.
 - Politics — political beliefs or ideological alignment.
 - Religion — religious belief or affiliation.

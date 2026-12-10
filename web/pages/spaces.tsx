@@ -1,5 +1,5 @@
 import {type PublicSpotlight} from 'common/profiles/spotlights'
-import {MIN_SPACE_COUNT_SHOWN, SPACE_LIST, SPACES, type SpaceSlug} from 'common/spaces'
+import {isRuleSpace, MIN_SPACE_COUNT_SHOWN, SPACE_LIST, SPACES, type SpaceSlug} from 'common/spaces'
 import Link from 'next/link'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
@@ -19,6 +19,7 @@ import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {getSpaceFacesStaticProps} from 'web/lib/home/home-data'
 import {useT} from 'web/lib/locale'
+import {ruleSpaceCopy} from 'web/lib/spaces/labels'
 import {cn} from 'web/lib/util/cn'
 import {promptSignIn} from 'web/lib/util/signup'
 
@@ -110,14 +111,15 @@ function SpaceRow({space, faces}: {space: SpaceSlug; faces: PublicSpotlight[]}) 
   const title =
     space === 'vegan'
       ? t('home.spaces.vegan.title', 'The Vegan space')
-      : t('home.spaces.impact.title', 'The Impact space')
-  const rule =
-    space === 'vegan'
-      ? t('spaces.vegan.access_rule', 'Access rule: your profile says you are vegan.')
-      : t(
-          'spaces.impact.rule',
-          'Access rule: you confirm that helping others is central to your life, and say how.',
-        )
+      : space === 'covid-conscious'
+        ? t('home.spaces.covid-conscious.title', 'The Covid-conscious space')
+        : t('home.spaces.impact.title', 'The Impact space')
+  const rule = isRuleSpace(space)
+    ? ruleSpaceCopy(space, t).accessRule
+    : t(
+        'spaces.impact.rule',
+        'Access rule: you confirm that helping others is central to your life, and say how.',
+      )
 
   const join = async () => {
     setBusy(true)
@@ -156,7 +158,9 @@ function SpaceRow({space, faces}: {space: SpaceSlug; faces: PublicSpotlight[]}) 
             <Link href={SPACES[space].href} className={cn('text-accent-fg font-medium', linkClass)}>
               {space === 'vegan'
                 ? t('home.spaces.vegan.link', 'Visit the Vegan space')
-                : t('home.spaces.impact.link', 'Visit the Impact space')}
+                : space === 'covid-conscious'
+                  ? t('home.spaces.covid-conscious.link', 'Visit the Covid-conscious space')
+                  : t('home.spaces.impact.link', 'Visit the Impact space')}
             </Link>
           </p>
         </div>
@@ -177,9 +181,9 @@ function SpaceRow({space, faces}: {space: SpaceSlug; faces: PublicSpotlight[]}) 
                 <p className="text-fg-muted text-body">
                   {t('spaces.status.can_join', 'You can join')}
                 </p>
-                {space === 'vegan' ? (
+                {isRuleSpace(space) ? (
                   <Button color="primary" onClick={join} loading={busy} disabled={busy}>
-                    {t('spaces.vegan.join_button', 'Join the Vegan space')}
+                    {ruleSpaceCopy(space, t).joinButton}
                   </Button>
                 ) : (
                   // The Impact space asks for a statement and paths: its own page holds that.

@@ -7,7 +7,7 @@
  * decided on the server (`backend/shared/src/spaces.ts`), from the rule stated in `canReach` below.
  */
 
-export const SPACE_SLUGS = ['vegan', 'impact'] as const
+export const SPACE_SLUGS = ['vegan', 'impact', 'covid-conscious'] as const
 export type SpaceSlug = (typeof SPACE_SLUGS)[number]
 
 export const isSpaceSlug = (value: unknown): value is SpaceSlug =>
@@ -36,6 +36,15 @@ export type SpaceDef = {
 export const SPACES: Record<SpaceSlug, SpaceDef> = {
   vegan: {slug: 'vegan', href: '/vegan', name: 'Vegan space', verifiable: false, hasPaths: false},
   impact: {slug: 'impact', href: '/impact', name: 'Impact space', verifiable: true, hasPaths: true},
+  // docs/covid-conscious-space.md §6: modelled on the Vegan space throughout. Its rule is a tick of
+  // the profile, nothing proves a precaution, and it has no paths.
+  'covid-conscious': {
+    slug: 'covid-conscious',
+    href: '/covid-conscious',
+    name: 'Covid-conscious space',
+    verifiable: false,
+    hasPaths: false,
+  },
 }
 
 export const SPACE_LIST: SpaceDef[] = SPACE_SLUGS.map((slug) => SPACES[slug])
@@ -78,14 +87,42 @@ export const MIN_SPACE_ONLY_COUNT_SHOWN = 5
 export const isVeganDiet = (diet: readonly string[] | null | undefined) =>
   !!diet && diet.includes('vegan') && !diet.includes('omnivore')
 
+/** The profile columns the entry rules read. A query that tests a rule selects these. */
+export type SpaceRuleProfile = {
+  diet?: readonly string[] | null
+  covid_conscious?: boolean | null
+}
+
 /**
- * Whether a profile meets the entry rule of a space. The Impact space has no rule a profile can be
- * tested against: joining it is a statement the member confirms, so everyone may make it.
+ * Whether a profile meets the entry rule of a space. The Vegan space reads the diet and the
+ * Covid-conscious space its tick (docs/covid-conscious-space.md §6). The Impact space has no rule a
+ * profile can be tested against: joining it is a statement the member confirms, so everyone may
+ * make it.
  */
-export const meetsSpaceRule = (
-  space: SpaceSlug,
-  profile: {diet?: readonly string[] | null} | null | undefined,
-) => (space === 'vegan' ? isVeganDiet(profile?.diet) : true)
+export const meetsSpaceRule = (space: SpaceSlug, profile: SpaceRuleProfile | null | undefined) =>
+  space === 'vegan'
+    ? isVeganDiet(profile?.diet)
+    : space === 'covid-conscious'
+      ? !!profile?.covid_conscious
+      : true
+
+/**
+ * The profile field a space's rule reads, as `common/src/profiles/visibility.ts` names it. Being in
+ * such a space tells its members what that field says, whatever audience the member gave it
+ * (docs/spaces.md §3): its label is shown to them, and its directory lists only those who pass. So
+ * nobody is placed there without choosing while they keep the field from members.
+ *
+ * Also the spaces a member enters by an answer of their profile form, where the form offers the space
+ * at the moment of the answer and warns before an answer that leaves it.
+ */
+export const RULE_SPACE_SLUGS = ['vegan', 'covid-conscious'] as const satisfies readonly SpaceSlug[]
+export type RuleSpaceSlug = (typeof RULE_SPACE_SLUGS)[number]
+export const SPACE_RULE_FIELD = {
+  vegan: 'diet',
+  'covid-conscious': 'covid_conscious',
+} as const satisfies Record<RuleSpaceSlug, keyof SpaceRuleProfile>
+export const isRuleSpace = (space: unknown): space is RuleSpaceSlug =>
+  (RULE_SPACE_SLUGS as readonly unknown[]).includes(space)
 
 /**
  * Whether a profile, as its reader receives it, says its member is vegan: the diet shown has vegan
@@ -103,6 +140,19 @@ export const saysVegan = (
   (!!profile.diet?.includes('vegan') || !!profile.spaces?.some((s) => s.space === 'vegan'))
 
 /** Vegan fields of the profile (docs/spaces.md §8.1). Label → stored value, like `common/choices`. */
+/**
+ * The same for the Covid-conscious space and its report reason, "Is not covid-conscious": the tick
+ * as the reader is shown it, or membership of the space (docs/covid-conscious-space.md §6).
+ */
+export const saysCovidConscious = (
+  profile:
+    | {covid_conscious?: boolean | null; spaces?: readonly {space: string}[] | null}
+    | null
+    | undefined,
+) =>
+  !!profile &&
+  (!!profile.covid_conscious || !!profile.spaces?.some((s) => s.space === 'covid-conscious'))
+
 export const VEGAN_REASON_CHOICES = {
   'For the animals': 'animals',
   'For the environment': 'environment',
@@ -136,6 +186,18 @@ export const IMPACT_GIVING_CHOICES = {
   'More than 10%': 'over_10',
 } as const
 
+/**
+ * The precautions a covid-conscious member can tick (docs/covid-conscious-space.md §4). Four on
+ * purpose: what else a member does, they say in their own words. Adding one later is a new value;
+ * removing one is not free, since members will have ticked it.
+ */
+export const COVID_PRECAUTION_CHOICES = {
+  'I wear a respirator (N95, FFP2) in indoor public places': 'respirator_indoors',
+  'I mask in some places: transport, healthcare, crowds': 'mask_crowded',
+  "I don't eat indoors at restaurants": 'no_indoor_dining',
+  'I clean the air at home (filters, ventilation)': 'clean_air',
+} as const
+
 /** The earliest year the "since" fields accept. */
 export const MIN_SINCE_YEAR = 1930
 
@@ -163,6 +225,12 @@ export const spaceAddedText = (
     return t(
       'notifications.space.added.vegan',
       "You're now in the Vegan space. Everyone can still find you but you can now see people who are only looking for vegans.",
+    )
+  }
+  if (space === 'covid-conscious') {
+    return t(
+      'notifications.space.added.covid-conscious',
+      "You're now in the Covid-conscious space. Everyone can still find you but you can now see people who are only looking for covid-conscious people.",
     )
   }
   const pathNames: Record<ImpactPath, string> = {
@@ -197,11 +265,17 @@ export const spaceRemovedText = (
         'You have been removed from the Vegan space, because your profile does not meet its rule. You can join again in {months} months. If this seems unfair to you, write to us and a person will read it.',
         {months: SPACE_REJOIN_BLOCK_MONTHS},
       )
-    : t(
-        'notifications.space.removed.impact',
-        'You have been removed from the Impact space. You can join again in {months} months. If this seems unfair to you, write to us and a person will read it.',
-        {months: SPACE_REJOIN_BLOCK_MONTHS},
-      )
+    : space === 'covid-conscious'
+      ? t(
+          'notifications.space.removed.covid-conscious',
+          'You have been removed from the Covid-conscious space, because you do not meet its rule. You can join again in {months} months. If this seems unfair to you, write to us and a person will read it.',
+          {months: SPACE_REJOIN_BLOCK_MONTHS},
+        )
+      : t(
+          'notifications.space.removed.impact',
+          'You have been removed from the Impact space. You can join again in {months} months. If this seems unfair to you, write to us and a person will read it.',
+          {months: SPACE_REJOIN_BLOCK_MONTHS},
+        )
 
 /**
  * The answer to a verification request (docs/spaces.md §5.2), with the moderator's reason when a

@@ -308,6 +308,11 @@ export function getShareCompassPostText(t: Translate, space?: SpaceSlug) {
       'impact.share.post_text',
       'The Impact space on Compass: long written profiles from people who give their work, money or time to others, looking for a life partner and close friends. Free, no ads.',
     )
+  if (space === 'covid-conscious')
+    return t(
+      'covid-conscious.share.post_text',
+      'The Covid-conscious space on Compass: long written profiles from people who still take COVID seriously, looking for a life partner and close friends. Free, no ads, no investors.',
+    )
   return t(
     'about.share.post_text.v2',
     'Compass: long written profiles to find a life partner and close friends. You search them yourself, and a first message has to be a paragraph. Free, no ads, no investors.',

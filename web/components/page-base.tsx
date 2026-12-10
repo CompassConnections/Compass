@@ -22,10 +22,10 @@ import {
 import {IS_MAINTENANCE} from 'common/constants'
 import {isAdminId} from 'common/envs/constants'
 import {Profile} from 'common/profiles/profile'
-import {SPACES, type SpaceSlug} from 'common/spaces'
+import {isRuleSpace, SPACES, type SpaceSlug} from 'common/spaces'
 import {User} from 'common/user'
 import {buildArray} from 'common/util/array'
-import {HandHeart, Sprout} from 'lucide-react'
+import {HandHeart, Sprout, Wind} from 'lucide-react'
 import {ReactNode, useState} from 'react'
 import {Col} from 'web/components/layout/col'
 import {PrivateMessagesIcon} from 'web/components/messaging/messages-icon'
@@ -419,14 +419,20 @@ type SpaceNav = {
  */
 const SPACES_IN_NAVIGATION: boolean = false
 
-const SPACE_ICONS: Record<SpaceSlug, Item['icon']> = {vegan: Sprout, impact: HandHeart}
+// Air for the Covid-conscious space, not a shield: the space promises no safety
+// (docs/covid-conscious-space.md §6.1).
+const SPACE_ICONS: Record<SpaceSlug, Item['icon']> = {
+  vegan: Sprout,
+  impact: HandHeart,
+  'covid-conscious': Wind,
+}
 
 function useSpaceNav(t: ReturnType<typeof useT>): SpaceNav {
   const {memberships, spaces, soleSpace} = useSpaces()
   const inSpaces = memberships.map((m) => m.space)
   // Only a space with a rule a profile can meet: everyone "can join" the Impact space, which is a
   // statement to confirm, and offering it to every member would be the generic item again.
-  const eligible = spaces.filter((s) => s.canJoin && s.space === 'vegan').map((s) => s.space)
+  const eligible = spaces.filter((s) => s.canJoin && isRuleSpace(s.space)).map((s) => s.space)
   // const shown = SPACES_IN_NAVIGATION
   //   ? [...inSpaces, ...eligible]
   //   : isSpaceOnly

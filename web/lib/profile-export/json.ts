@@ -59,6 +59,7 @@ export function toExportJson(data: ProfileExport) {
     links: data.links,
     online_communities: data.onlineCommunities ?? null,
     accessibility_notes: data.accessibilityNotes ?? null,
+    health: data.healthTicks,
     answers: data.answers.map((a) => ({
       question: a.question,
       answer: a.answer,

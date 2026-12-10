@@ -617,6 +617,14 @@ function MemberForm(props: {
               )}
             </span>
           )}
+          {draft.space === 'covid-conscious' && (
+            <span className={fieldHelp}>
+              {t(
+                'admin.spaces.form.covid_help',
+                'The profile must already have "Covid-conscious" ticked: the rule is checked on every read.',
+              )}
+            </span>
+          )}
         </Col>
 
         {space.hasPaths && (

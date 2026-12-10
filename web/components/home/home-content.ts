@@ -198,6 +198,68 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
     }
   }
 
+  if (space === 'covid-conscious') {
+    // docs/covid-conscious-space.md §6.1. The page describes its members and never the people
+    // outside, promises no safety (nothing is checked), and makes no health claim.
+    const c = s?.spaces?.['covid-conscious']
+    const shown = !!c && c.members >= MIN_MEMBERS_SHOWN
+    return {
+      space,
+      hero: {
+        headline: t(
+          'covid-conscious.hero.headline',
+          'Find a partner and close friends who still take COVID seriously.',
+        ),
+        headlineMark: t('covid-conscious.hero.headline_mark', 'still take COVID seriously'),
+        headlineBreak: t('covid-conscious.hero.headline_break', 'who still take'),
+        lead: t(
+          'covid-conscious.hero.lead',
+          'Here nobody asks you to take your mask off, or why you still wear one. Members write at length about who they are, their precautions included, and discuss early whether your lives go together.',
+        ),
+        facts: shared.facts,
+        profileNote: t(
+          'covid-conscious.hero.profile_note',
+          'A member of the Covid-conscious space, shown with their permission.',
+        ),
+      },
+      howItGoes: {
+        heading: shared.howHeading,
+        captions: [
+          t('covid-conscious.steps.search', 'Everyone here takes precautions against COVID.'),
+          shared.captions[1],
+          shared.captions[2],
+          shared.captions[3],
+        ],
+        closing: shared.closing,
+        scrollHint: shared.scrollHint,
+        disclaimer: shared.disclaimer,
+        variant: 'covid-conscious',
+      },
+      whosHere: {
+        heading: t('covid-conscious.whos_here.heading', "Who you'd be joining"),
+        // Each number is left out under its floor, so on the first days the block holds the row of
+        // members alone.
+        numbers: [
+          shown
+            ? t('covid-conscious.whos_here.members', '{members} members', {
+                members: fmt(c.members),
+              })
+            : '',
+          shown ? countriesLine(c.countries) : '',
+          shown ? wordsLine(c.averageFreeTextChars) : '',
+          shown ? replyRateOr(c.firstMessageReplies, c.seekingRelationship) : '',
+        ].filter(Boolean),
+        rowNote: t(
+          'covid-conscious.whos_here.row_note',
+          'Members of the Covid-conscious space, shown with their permission.',
+        ),
+      },
+      lastCall: {
+        line: t('covid-conscious.last_call.line', "Nobody here asks when you'll stop masking"),
+      },
+    }
+  }
+
   if (space === 'impact') {
     const i = s?.spaces?.impact
     const shown = !!i && i.members >= MIN_MEMBERS_SHOWN

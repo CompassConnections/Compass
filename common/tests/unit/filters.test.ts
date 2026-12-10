@@ -96,6 +96,25 @@ describe('formatFilters', () => {
     expect(formatFilters({hasPhoto: true}, null, {})).toEqual(['Has photos'])
   })
 
+  // docs/covid-conscious-space.md §5: yes, no or either. "No" is a filter too, and gets its chip.
+  it('names the three health ticks, set to yes or to no', () => {
+    expect(
+      formatFilters(
+        {has_disability: true, has_chronic_illness: false, covid_conscious: true},
+        null,
+        {},
+      ),
+    ).toEqual(['Disabled', 'Not chronically ill', 'Covid-conscious'])
+    expect(formatFilters({has_disability: false, covid_conscious: false}, null, {})).toEqual([
+      'Not disabled',
+      'Not covid-conscious',
+    ])
+    // Left out, a tick is no filter: the search with nothing else in it reads as any other empty one.
+    expect(formatFilters({has_disability: undefined}, null, {})).toEqual(
+      formatFilters({}, null, {}),
+    )
+  })
+
   it('says "Doesn\'t drink" for a ceiling of zero drinks', () => {
     expect(formatFilters({drinks_max: 0}, null, {})).toEqual(["Doesn't drink"])
     expect(formatFilters({drinks_min: 0, drinks_max: 0}, null, {})).toEqual(["Doesn't drink"])

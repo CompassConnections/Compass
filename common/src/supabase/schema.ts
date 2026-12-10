@@ -1892,6 +1892,10 @@ export type Database = {
           comments_enabled: boolean
           company: string | null
           country: string | null
+          covid_conscious: boolean | null
+          covid_details: string | null
+          covid_partner_needs: string | null
+          covid_precautions: string[] | null
           created_time: string
           diet: string[] | null
           diet_details: string | null
@@ -1907,6 +1911,8 @@ export type Database = {
           gender: string | null
           gender_details: string | null
           geodb_city_id: string | null
+          has_chronic_illness: boolean | null
+          has_disability: boolean | null
           has_kids: number | null
           headline: string | null
           height_in_inches: number | null
@@ -1992,6 +1998,10 @@ export type Database = {
           comments_enabled?: boolean
           company?: string | null
           country?: string | null
+          covid_conscious?: boolean | null
+          covid_details?: string | null
+          covid_partner_needs?: string | null
+          covid_precautions?: string[] | null
           created_time?: string
           diet?: string[] | null
           diet_details?: string | null
@@ -2007,6 +2017,8 @@ export type Database = {
           gender?: string | null
           gender_details?: string | null
           geodb_city_id?: string | null
+          has_chronic_illness?: boolean | null
+          has_disability?: boolean | null
           has_kids?: number | null
           headline?: string | null
           height_in_inches?: number | null
@@ -2091,6 +2103,10 @@ export type Database = {
           comments_enabled?: boolean
           company?: string | null
           country?: string | null
+          covid_conscious?: boolean | null
+          covid_details?: string | null
+          covid_partner_needs?: string | null
+          covid_precautions?: string[] | null
           created_time?: string
           diet?: string[] | null
           diet_details?: string | null
@@ -2106,6 +2122,8 @@ export type Database = {
           gender?: string | null
           gender_details?: string | null
           geodb_city_id?: string | null
+          has_chronic_illness?: boolean | null
+          has_disability?: boolean | null
           has_kids?: number | null
           headline?: string | null
           height_in_inches?: number | null
@@ -3459,6 +3477,10 @@ export type Database = {
           comments_enabled: boolean
           company: string | null
           country: string | null
+          covid_conscious: boolean | null
+          covid_details: string | null
+          covid_partner_needs: string | null
+          covid_precautions: string[] | null
           created_time: string
           diet: string[] | null
           diet_details: string | null
@@ -3474,6 +3496,8 @@ export type Database = {
           gender: string | null
           gender_details: string | null
           geodb_city_id: string | null
+          has_chronic_illness: boolean | null
+          has_disability: boolean | null
           has_kids: number | null
           headline: string | null
           height_in_inches: number | null

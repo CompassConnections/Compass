@@ -17,6 +17,7 @@ import {
   big5Traits,
   cannabisRow,
   childrenRow,
+  covidConsciousRow,
   DetailRow,
   DetailsContext,
   dietRow,
@@ -26,6 +27,7 @@ import {
   exerciseRow,
   genderIdentityRow,
   getConnectionGoals,
+  healthTicks,
   heightRow,
   languagesRow,
   mbtiRow,
@@ -97,6 +99,7 @@ export default function ProfileAbout(props: {
       <Religion profile={profile} />
       <Diet profile={profile} />
       <Exercise profile={profile} />
+      <CovidConscious profile={profile} />
       <Smoker profile={profile} />
       <Drinks profile={profile} />
       <Cannabis profile={profile} />
@@ -449,6 +452,11 @@ function Exercise(props: {profile: Profile}) {
   return <DetailRowView row={exerciseRow(props.profile, t)} />
 }
 
+function CovidConscious(props: {profile: Profile}) {
+  const t = useT()
+  return <DetailRowView row={covidConsciousRow(props.profile, t)} />
+}
+
 function LanguagesSection(props: {profile: Profile}) {
   const t = useT()
   return <DetailRowView row={languagesRow(props.profile, t)} />
@@ -705,7 +713,7 @@ export function hasBigFive(profile: Profile) {
 
 /** Whether the Accessibility card has anything to show. Shared with its call site, as with `hasPersonality`. */
 export function hasAccessibility(profile: Profile) {
-  return !!(profile as any).accessibility_notes
+  return !!profile.accessibility_notes || !!profile.has_disability || !!profile.has_chronic_illness
 }
 
 /**
@@ -717,11 +725,25 @@ export function hasAccessibility(profile: Profile) {
  */
 export function ProfileAccessibility(props: {profile: Profile}) {
   const {profile} = props
+  const t = useT()
   const notes = (profile as any).accessibility_notes as string | null | undefined
+  // "Disabled", "Chronically ill": the member's own word for themselves, above their notes
+  // (docs/covid-conscious-space.md §3). In the ink colour, as a value of the Details rail; the notes
+  // stay quieter under them.
+  const ticks = healthTicks(profile, t)
 
-  if (!notes) return null
+  if (!notes && !ticks.length) return null
 
-  return <div className="text-body whitespace-pre-wrap text-fg-muted">{notes}</div>
+  return (
+    <Col className="gap-2">
+      {ticks.length > 0 && (
+        <div className="text-body text-fg" data-testid="profile-health-ticks">
+          <DottedList items={ticks} />
+        </div>
+      )}
+      {notes && <div className="text-body whitespace-pre-wrap text-fg-muted">{notes}</div>}
+    </Col>
+  )
 }
 
 /** Whether the Online communities card has anything to show. Same shape as `hasAccessibility`. */

@@ -1,5 +1,5 @@
 import {type Profile} from 'common/profiles/profile'
-import {saysVegan} from 'common/spaces'
+import {saysCovidConscious, saysVegan} from 'common/spaces'
 import {User} from 'common/user'
 import {randomString} from 'common/util/random'
 import {useState} from 'react'
@@ -41,11 +41,15 @@ export const ReportUser = (props: {
   // for only when the reason could be offered and the caller did not pass it; beside a conversation
   // it is the request the profile panel has already made. Until it answers the reason is left out.
   const inVeganSpace = inSpaces.includes('vegan')
+  // The same in the Covid-conscious space, about a member who says they are covid-conscious: its
+  // tick as this reader is shown it, or membership of the space (docs/covid-conscious-space.md §6).
+  const inCovidSpace = inSpaces.includes('covid-conscious')
   const {data: reported} = useAPIGetter(
     'get-profile',
-    inVeganSpace && !props.profile ? {username: user.username} : undefined,
+    (inVeganSpace || inCovidSpace) && !props.profile ? {username: user.username} : undefined,
   )
   const reportedSaysVegan = saysVegan(props.profile ?? reported?.profile)
+  const reportedSaysCovidConscious = saysCovidConscious(props.profile ?? reported?.profile)
   // The first two are what members report most, and naming them is what makes the counts usable:
   // a pattern across reports is what gets an account removed, and "Other" hides the pattern.
   const reportTypes = [
@@ -58,6 +62,9 @@ export const ReportUser = (props: {
     // Inside a space, the reason that is the space's own (docs/spaces.md §4, §5.1): offered to its
     // members. A moderator who upholds it removes the person from the space, not from Compass.
     ...(inVeganSpace && reportedSaysVegan ? [t('report.user.type.not_vegan', 'Is not vegan')] : []),
+    ...(inCovidSpace && reportedSaysCovidConscious
+      ? [t('report.user.type.not_covid_conscious', 'Is not covid-conscious')]
+      : []),
     ...(inSpaces.includes('impact')
       ? [t('report.user.type.not_in_space', 'Does not belong in this space')]
       : []),

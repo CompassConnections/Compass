@@ -12,7 +12,7 @@ import {
 import {debug} from 'common/logger'
 import {BanReason} from 'common/moderation/ban'
 import {trimStrings} from 'common/parsing'
-import {isVeganDiet, SPACES} from 'common/spaces'
+import {meetsSpaceRule, SPACES} from 'common/spaces'
 import {convertPrivateUser, convertUser} from 'common/supabase/users'
 import {PrivateUser} from 'common/user'
 import {getDefaultNotificationPreferences} from 'common/user-notification-preferences'
@@ -170,7 +170,7 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
     const spacePaths = normalizePaths(space?.paths)
     const joinsSpace =
       !!space &&
-      (space.slug !== 'vegan' || isVeganDiet(profileData.diet)) &&
+      meetsSpaceRule(space.slug, profileData) &&
       (!SPACES[space.slug].hasPaths || spacePaths.length > 0)
 
     const newProfileRow = await insert(tx, 'profiles', {
@@ -203,7 +203,7 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
       .filter(
         (s) =>
           !(joinsSpace && s.slug === space?.slug) &&
-          (s.slug !== 'vegan' || isVeganDiet(profileData.diet)) &&
+          meetsSpaceRule(s.slug, profileData) &&
           (!SPACES[s.slug].hasPaths || s.paths.length > 0),
       )
     for (const s of alsoJoined) {

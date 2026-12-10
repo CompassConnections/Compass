@@ -27,14 +27,25 @@ import {
   type ProfileFieldKey,
   redactProfileFor,
 } from 'common/profiles/visibility'
-import {isVeganDiet, type ProfileSpace, type SpaceSlug} from 'common/spaces'
+import {
+  meetsSpaceRule,
+  type ProfileSpace,
+  type SpaceRuleProfile,
+  type SpaceSlug,
+} from 'common/spaces'
 import {parseJsonContentToText} from 'common/util/parse'
 import {getWantsKidsRange} from 'common/wants-kids'
 import {compact} from 'lodash'
 import {isWholeWordKeyword, keywordPattern} from 'shared/helpers/search'
 import {log} from 'shared/monitoring/log'
 import {convertRow} from 'shared/profiles/supabase'
-import {findableBySql, getProfileSpaces, getSpaceMemberships, inSpaceSql} from 'shared/spaces'
+import {
+  findableBySql,
+  getProfileSpaces,
+  getSpaceMemberships,
+  inSpaceSql,
+  spaceRuleSql,
+} from 'shared/spaces'
 import {createSupabaseDirectClient, pgp, SupabaseDirectClient} from 'shared/supabase/init'
 import {expandSearchKeywords} from 'shared/supabase/options'
 import {
@@ -115,6 +126,13 @@ export type profileQueryType = {
   compatibility_min?: number | undefined
   has_kids?: number | undefined
   is_smoker?: boolean | undefined
+  /**
+   * The three ticks of the "Health and accessibility" section (docs/covid-conscious-space.md §5):
+   * true for members who ticked, false for those who did not, left out for either.
+   */
+  has_disability?: boolean | undefined
+  has_chronic_illness?: boolean | undefined
+  covid_conscious?: boolean | undefined
   exercise?: string[] | undefined
   shortBio?: boolean | undefined
   psychedelics?: string[] | undefined
@@ -282,6 +300,11 @@ const PROFILE_CARD_COLS = [
   'diet_details',
   'impact_since',
   'impact_details',
+  // The tick is also the Covid-conscious space's rule, read for every card that carries its label
+  // (`cardSpaces`): without it here the label would be dropped from every card.
+  'covid_conscious',
+  'covid_precautions',
+  'covid_details',
 ]
 
 /**
@@ -655,6 +678,9 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     causes,
     work,
     is_smoker,
+    has_disability,
+    has_chronic_illness,
+    covid_conscious,
     exercise,
     shortBio,
     psychedelics,
@@ -892,6 +918,12 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
         : `(${clause}) AND ${visibleSql(field)}`,
       values,
     )
+
+  const tickFilters: {field: ProfileFieldKey; column: string; value: boolean | undefined}[] = [
+    {field: 'disability', column: 'has_disability', value: has_disability},
+    {field: 'chronic_illness', column: 'has_chronic_illness', value: has_chronic_illness},
+    {field: 'covid_conscious', column: 'covid_conscious', value: covid_conscious},
+  ]
 
   // Decide whether unfilled (null) profiles should be surfaced by a numeric range
   // filter. Rare searches — a narrow band, or one sitting near an extreme edge of
@@ -1132,6 +1164,15 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
         !is_smoker,
       ),
 
+    // A tick is set when the column is true; false and null are both "did not tick". A member who
+    // keeps the tick from members reads as not having ticked: out of "yes", in "no". The Covid-conscious
+    // one reads the tick and not the membership, so it finds a member who never joined the space.
+    ...tickFilters.map(
+      ({field, column, value}) =>
+        value !== undefined &&
+        fieldWhere(field, value ? `${column} is true` : `${column} is not true`, undefined, !value),
+    ),
+
     exercise?.length && fieldWhere('exercise', `exercise = ANY($(exercise))`, {exercise}),
 
     psychedelics?.length &&
@@ -1266,8 +1307,8 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     // One space's directory. The Vegan rule is checked again on every read, not only when a profile
     // is saved (docs/spaces.md §4): a row whose diet no longer says vegan is not shown as a vegan.
     space && where(inSpaceSql(space)),
-    space === 'vegan' &&
-      where(`profiles.diet @> array['vegan'] and not profiles.diet @> array['omnivore']`),
+    // The same for the Covid-conscious space and its tick.
+    space && where(spaceRuleSql(space)),
     space &&
       verified_only &&
       where(
@@ -1393,9 +1434,9 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
   const viewerSpaces = userId
     ? (await getSpaceMemberships(pg, userId)).map((m) => m.space as string)
     : []
-  const cardSpaces = (ownerId: string, diet: string[] | null | undefined): ProfileSpace[] =>
+  const cardSpaces = (ownerId: string, rule: SpaceRuleProfile): ProfileSpace[] =>
     (spacesByUser[ownerId] ?? [])
-      .filter((s) => s.space !== 'vegan' || isVeganDiet(diet))
+      .filter((s) => meetsSpaceRule(s.space, rule))
       .map((s) => ({...s, verified: s.verified && s.space === space}))
 
   const profiles = rows.map((row) => {
@@ -1415,7 +1456,7 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
       ? profile.user
       : {...profile.user, avatarUrl: ''}
     // `spaces` is attached only where there is one: a member of no space carries no such key.
-    const spaces = cardSpaces(profile.user_id, profile.diet)
+    const spaces = cardSpaces(profile.user_id, profile)
     const redacted = redactProfileFor(
       (spaces.length ? {...profile, spaces} : profile) as typeof profile & {
         spaces?: ProfileSpace[]

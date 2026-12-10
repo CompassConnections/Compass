@@ -76,6 +76,10 @@ export const OG_SPACE_CARDS: Record<SpaceSlug, OgCard> = {
     url: 'https://www.compassmeet.com/images/og-card-impact-v2.jpg',
     alt: 'Compass: Find a partner and close friends who take doing good seriously. They dedicate their lives to others. Long written profiles. Free, no ads, no investors.',
   },
+  // No card of its own yet: a link to `/covid-conscious` previews with the general card until
+  // media-creator has an `OgCardCovidConscious` and its file is hosted. Give it its own `url` and
+  // `alt` then (the page's headline: "who still take COVID seriously").
+  'covid-conscious': OG_CARD,
 }
 
 // console.log('IS_LOCAL_ANDROID', IS_LOCAL_ANDROID)

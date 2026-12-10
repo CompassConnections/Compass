@@ -70,6 +70,9 @@ export type FilterFields = {
     | 'relationship_status'
     | 'languages'
     | 'is_smoker'
+    | 'has_disability'
+    | 'has_chronic_illness'
+    | 'covid_conscious'
     | 'psychedelics_intention'
     | 'cannabis_intention'
     | 'psychedelics_pref'
@@ -124,6 +127,9 @@ export const initialFilters: Partial<FilterFields> = {
   space: undefined,
   verified_only: undefined,
   is_smoker: undefined,
+  has_disability: undefined,
+  has_chronic_illness: undefined,
+  covid_conscious: undefined,
   exercise: undefined,
   psychedelics: undefined,
   cannabis: undefined,

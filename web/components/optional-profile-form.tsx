@@ -58,9 +58,11 @@ import {LLMExtractSection} from 'web/components/llm-extract-section'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {AgeRangeField} from 'web/components/profile/age-range-field'
 import {BirthDateInput} from 'web/components/profile/birth-date-input'
+import {HealthAccessibilityFields} from 'web/components/profile/health-fields'
 import {City, CityRow, profileToCity, useCitySearch} from 'web/components/search-location'
 import {SocialLinksSection} from 'web/components/social-links-section'
 import {
+  CovidSpaceNotes,
   DietSpaceNotes,
   type FormSpaceJoins,
   ImpactSpaceNote,
@@ -258,7 +260,7 @@ function FormSlice(props: {
 }
 
 /** The fields `/profile#<id>` jumps to and focuses, from a link elsewhere in the app. */
-const HASH_FIELD_IDS = ['profile-headline', 'diet-details', 'impact-details']
+const HASH_FIELD_IDS = ['profile-headline', 'diet-details', 'impact-details', 'covid-details']
 
 export const OptionalProfileUserForm = (props: {
   profile: ProfileWithoutUser
@@ -1566,6 +1568,42 @@ export const OptionalProfileUserForm = (props: {
             />
           </Col>
 
+          {/* "Health and accessibility", right below Lifestyle (docs/covid-conscious-space.md §3). It was
+            "Accessibility", one free-text field at the very end of the form, after Socials so that the
+            last thing before Submit was a short optional textarea. It now holds the Disabled,
+            Chronically ill and Covid-conscious ticks as well, and the last of them opens a space, so
+            it sits where a member still reads the form. */}
+          {signupSpace !== 'covid-conscious' && (
+            <Category
+              section="accessibility"
+              title={t(
+                'profile.optional.category.health_accessibility',
+                'Health and accessibility',
+              )}
+            />
+          )}
+
+          {/* No checkbox list of conditions: a taxonomy exists mainly to be filtered on. Two words a
+            member may tick about themselves, which can be searched on, and free text that cannot,
+            which leaves the framing and the depth of disclosure with the member. */}
+          {/* Not during a sign-up from the Covid-conscious space, as for the diet above: the whole
+            section was that space's own screen, asked first (docs/covid-conscious-space.md §6). Its
+            heading stays out with it. */}
+          {signupSpace !== 'covid-conscious' && (
+            <HealthAccessibilityFields
+              profile={profile}
+              setProfile={setProfile}
+              covidNote={
+                <CovidSpaceNotes
+                  covidConscious={profile.covid_conscious}
+                  isSignup={!!step}
+                  spaceJoins={spaceJoins}
+                  setSpaceJoins={setSpaceJoins}
+                />
+              }
+            />
+          )}
+
           <Category
             section="substances"
             title={t('profile.optional.category.substances', 'Substances')}
@@ -2070,39 +2108,6 @@ export const OptionalProfileUserForm = (props: {
               placeholder={t(
                 'profile.optional.online_communities_placeholder',
                 'e.g. r/vegan, an EA WhatsApp group, a non-profit Discord server.',
-              )}
-            />
-          </Col>
-
-          {/* Socials before Accessibility to match the profile's own rail order (Links, then
-            Accessibility), and so the last thing before Submit is a short optional textarea rather
-            than an empty platform picker. */}
-          <Category
-            section="accessibility"
-            title={t('profile.optional.accessibility_notes', 'Accessibility')}
-          />
-
-          {/* Free text on purpose, not a checkbox list of conditions: a taxonomy exists mainly to be
-            filtered on, and filtering people out by disability is what this field must not enable.
-            Free text leaves the framing and the depth of disclosure with the member. */}
-          <Col className={cn(fieldCol)}>
-            <label className={cn('guidance')}>
-              {t(
-                'profile.optional.accessibility_notes_hint',
-                'Anything practical that helps someone meet you well: access needs, energy levels, sensory preferences.',
-              )}
-            </label>
-            <Textarea
-              data-testid="accessibility_notes"
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                setProfile('accessibility_notes' as any, e.target.value)
-              }
-              className={fieldTextareaAuto}
-              value={(profile as any)['accessibility_notes'] ?? undefined}
-              maxLength={500}
-              placeholder={t(
-                'profile.optional.accessibility_notes_placeholder',
-                'e.g. I am quite sensitive to noise, so meeting in quiet venues is important to me.',
               )}
             />
           </Col>

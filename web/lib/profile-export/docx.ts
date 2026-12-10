@@ -196,11 +196,12 @@ export async function toDocx(data: ProfileExport): Promise<Blob> {
     }
   }
 
-  if (data.accessibilityNotes) {
-    children.push(
-      heading(data.labels.accessibility),
-      new Paragraph({text: data.accessibilityNotes}),
-    )
+  if (data.accessibilityNotes || data.healthTicks.length) {
+    children.push(heading(data.labels.accessibility))
+    if (data.healthTicks.length) {
+      children.push(new Paragraph({text: data.healthTicks.join(DOT_SEPARATOR)}))
+    }
+    if (data.accessibilityNotes) children.push(new Paragraph({text: data.accessibilityNotes}))
   }
 
   if (data.answers.length) {

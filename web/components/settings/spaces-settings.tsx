@@ -309,7 +309,9 @@ export function SpacesSettings() {
         title={
           leaving === 'impact'
             ? t('settings.spaces.leave_impact.title', 'Leave the Impact space?')
-            : t('settings.spaces.leave_vegan.title', 'Leave the Vegan space?')
+            : leaving === 'covid-conscious'
+              ? t('settings.spaces.leave_covid-conscious.title', 'Leave the Covid-conscious space?')
+              : t('settings.spaces.leave_vegan.title', 'Leave the Vegan space?')
         }
         confirmLabel={t('settings.spaces.leave', 'Leave')}
         cancelLabel={t('settings.spaces.stay', 'Stay')}
@@ -320,10 +322,15 @@ export function SpacesSettings() {
               'settings.spaces.leave_impact.text',
               'Members who only meet people in this space will no longer find you.',
             )
-          : t(
-              'settings.spaces.leave_vegan.text',
-              'Members who only meet vegans will no longer find you.',
-            )}
+          : leaving === 'covid-conscious'
+            ? t(
+                'settings.spaces.leave_covid-conscious.text',
+                'Members who only meet covid-conscious people will no longer find you.',
+              )
+            : t(
+                'settings.spaces.leave_vegan.text',
+                'Members who only meet vegans will no longer find you.',
+              )}
       </ConfirmModal>
 
       <Modal open={!!exitQuestion} setOpen={() => setExitQuestion(undefined)} size="sm" compact>

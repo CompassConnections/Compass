@@ -22,7 +22,9 @@ describe('forum categories', () => {
       ...GENERAL.slice(2, 5),
     ])
     expect(forumCategoriesFor(['impact'])).not.toContain('vegan')
-    expect(forumCategoriesFor([], true)).toHaveLength(7)
+    expect(forumCategoriesFor(['covid-conscious'])).toContain('covid-conscious')
+    expect(forumCategoriesFor(['vegan'])).not.toContain('covid-conscious')
+    expect(forumCategoriesFor([], true)).toHaveLength(8)
   })
 
   it('limits a space-only member’s posts to the categories of their spaces', () => {

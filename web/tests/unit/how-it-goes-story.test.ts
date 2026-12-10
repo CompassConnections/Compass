@@ -8,9 +8,11 @@ import {type SpaceSlug} from 'common/spaces'
 import {type PublicTestimonial} from 'common/testimonials/testimonials'
 import {countBy, uniq} from 'lodash'
 import {
+  NORA_PROFILE_TEXT_COVID_EN,
   NORA_PROFILE_TEXT_EN,
   NORA_PROFILE_TEXT_IMPACT_EN,
   NORA_PROFILE_TEXT_VEGAN_EN,
+  SAM_MESSAGE_COVID_EN,
   SAM_MESSAGE_EN,
   SAM_MESSAGE_IMPACT_EN,
 } from 'web/components/home/how-it-goes-story'
@@ -36,6 +38,7 @@ describe.each([
   ['main page', SAM_MESSAGE_EN, NORA_PROFILE_TEXT_EN],
   ['vegan page', SAM_MESSAGE_EN, NORA_PROFILE_TEXT_VEGAN_EN],
   ['impact page', SAM_MESSAGE_IMPACT_EN, NORA_PROFILE_TEXT_IMPACT_EN],
+  ['covid-conscious page', SAM_MESSAGE_COVID_EN, NORA_PROFILE_TEXT_COVID_EN],
 ])("the home page's example message (%s)", (_page, samMessage, noraProfile) => {
   it('is long enough to be a first message', () => {
     expect(samMessage.trim().length).toBeGreaterThanOrEqual(MIN_FIRST_MESSAGE_CHARS)
@@ -118,7 +121,7 @@ describe('who the home page shows', () => {
     expect(pickHomeMembers([])).toEqual({
       hero: null,
       row: [],
-      spaceFaces: {vegan: [], impact: []},
+      spaceFaces: {vegan: [], impact: [], 'covid-conscious': []},
     })
     // Three consenting members: a hero, and no row of three.
     const three = pickHomeMembers([1, 2, 3].map((id) => member(id)))
@@ -245,10 +248,14 @@ describe('who the home page shows', () => {
   })
 
   it('drops faces of a space that are no longer live, and the space once under three', () => {
-    const faces = {vegan: [1, 2, 3, 4].map((id) => member(id)), impact: []}
+    const faces = {vegan: [1, 2, 3, 4].map((id) => member(id)), impact: [], 'covid-conscious': []}
     expect(keepLiveSpaceFaces(faces, (id) => id !== 4).vegan).toHaveLength(3)
     expect(keepLiveSpaceFaces(faces, (id) => id > 2).vegan).toEqual([])
-    expect(keepLiveSpaceFaces(undefined, () => true)).toEqual({vegan: [], impact: []})
+    expect(keepLiveSpaceFaces(undefined, () => true)).toEqual({
+      vegan: [],
+      impact: [],
+      'covid-conscious': [],
+    })
   })
 })
 

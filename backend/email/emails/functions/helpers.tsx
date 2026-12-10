@@ -236,7 +236,12 @@ export const sendSpaceAddedEmail = async (
   const subject =
     space === 'vegan'
       ? t('email.space_added.vegan.subject', "You're in the new Vegan space on Compass")
-      : t('email.space_added.impact.subject', "You're in the new Impact space on Compass")
+      : space === 'covid-conscious'
+        ? t(
+            'email.space_added.covid-conscious.subject',
+            "You're in the new Covid-conscious space on Compass",
+          )
+        : t('email.space_added.impact.subject', "You're in the new Impact space on Compass")
 
   return await sendEmail({
     from: 'Martin from Compass <martin@compassmeet.com>',

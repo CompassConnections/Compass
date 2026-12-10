@@ -4,6 +4,7 @@ import {type ReactNode, useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {HealthAccessibilityFields} from 'web/components/profile/health-fields'
 import {ImpactStatement} from 'web/components/spaces/impact-statement'
 import {ImpactFields, VeganFields} from 'web/components/spaces/space-fields'
 import {AudienceChoice} from 'web/components/spaces/who-can-find-me'
@@ -24,8 +25,11 @@ type SetProfile = <K extends keyof ProfileWithoutUser>(key: K, value: ProfileWit
  * (docs/spaces.md §7). The space is called by its name from the first screen, so they can rest
  * assured that Compass has a place for them and is not a general app with a themed front page.
  *
- *   1. the confirming step: "Are you vegan?", or the Impact statement and its paths;
- *   2. the space's own fields, on a screen of their own, all optional;
+ *   1. the confirming step: "Are you vegan?", "Are you covid-conscious?", or the Impact statement
+ *      and its paths;
+ *   2. the space's own fields, on a screen of their own, all optional. For the Covid-conscious
+ *      space it is the whole "Health and accessibility" section of the profile form, its three
+ *      questions first (docs/covid-conscious-space.md §6);
  *   3. "You're in": who is there, how it stays that way, and that they decide who can find them;
  *   4. the one question, asked plainly: are you also open to meeting people outside this space?
  *
@@ -49,6 +53,7 @@ export function SpaceOnboarding(props: {
   const [openToAll, setOpenToAll] = useState(true)
   const count = statusOf(space)?.memberCount
   const isVegan = space === 'vegan'
+  const isCovid = space === 'covid-conscious'
   const go = (next: typeof step) => {
     setStep(next)
     scrollTo(0, 0)
@@ -78,6 +83,34 @@ export function SpaceOnboarding(props: {
           </Button>
         </Row>
       </Screen>
+    ) : isCovid ? (
+      <Screen
+        title={t('spaces.onboarding.covid-conscious.question', 'Are you covid-conscious?')}
+        testId="space-onboarding-confirm"
+      >
+        <p>
+          {t(
+            'spaces.onboarding.covid-conscious.reserved',
+            'The Covid-conscious space is for people who take precautions against COVID and other airborne illness.',
+          )}
+        </p>
+        <Row className="flex-wrap gap-3 pt-2">
+          <Button
+            color="primary"
+            size="lg"
+            onClick={() => {
+              // "Yes" is the tick of the profile form: set once, here, and not asked again in it.
+              setProfile('covid_conscious', true)
+              go('fields')
+            }}
+          >
+            {t('common.yes', 'Yes')}
+          </Button>
+          <Button color="secondary" size="lg" onClick={() => go('no')}>
+            {t('common.no', 'No')}
+          </Button>
+        </Row>
+      </Screen>
     ) : (
       <div className={cn(surface, 'mx-auto w-full max-w-2xl p-6 sm:p-10')}>
         <ImpactStatement
@@ -97,7 +130,12 @@ export function SpaceOnboarding(props: {
         title={
           isVegan
             ? t('spaces.onboarding.vegan.no.title', 'This space is for vegans.')
-            : t('spaces.onboarding.impact.no.title', 'This space may not be yours.')
+            : isCovid
+              ? t(
+                  'spaces.onboarding.covid-conscious.no.title',
+                  'This space is for covid-conscious people.',
+                )
+              : t('spaces.onboarding.impact.no.title', 'This space may not be yours.')
         }
         testId="space-onboarding-no"
       >
@@ -107,10 +145,15 @@ export function SpaceOnboarding(props: {
                 'spaces.onboarding.vegan.no.text',
                 'You are welcome on the rest of Compass, where people of every diet meet.',
               )
-            : t(
-                'spaces.onboarding.impact.no.text',
-                'It is for people who have built their life around helping others. You are welcome on the rest of Compass, and you can join this space later from your settings.',
-              )}
+            : isCovid
+              ? t(
+                  'spaces.onboarding.covid-conscious.no.text',
+                  'You are welcome on the rest of Compass. If that changes, you can tick "Covid-conscious" on your profile and join this space then.',
+                )
+              : t(
+                  'spaces.onboarding.impact.no.text',
+                  'It is for people who have built their life around helping others. You are welcome on the rest of Compass, and you can join this space later from your settings.',
+                )}
         </p>
         <div className="pt-2">
           <Button color="primary" size="lg" onClick={onNotMember}>
@@ -127,7 +170,9 @@ export function SpaceOnboarding(props: {
         title={
           isVegan
             ? t('spaces.onboarding.vegan.fields.title', 'Your veganism')
-            : t('spaces.onboarding.impact.fields.title', 'Your path')
+            : isCovid
+              ? t('spaces.onboarding.covid-conscious.fields.title', 'Your precautions')
+              : t('spaces.onboarding.impact.fields.title', 'Your path')
         }
         testId="space-onboarding-fields"
       >
@@ -137,14 +182,25 @@ export function SpaceOnboarding(props: {
                 'spaces.onboarding.vegan.fields.help',
                 'Other vegans will see this on your card. Answer what you like.',
               )
-            : t(
-                'spaces.onboarding.impact.fields.help',
-                'Other members will see this on your card. Answer what you like.',
-              )}
+            : isCovid
+              ? t(
+                  'spaces.onboarding.covid-conscious.fields.help',
+                  'Other members will see this on your profile. Answer what you like.',
+                )
+              : t(
+                  'spaces.onboarding.impact.fields.help',
+                  'Other members will see this on your card. Answer what you like.',
+                )}
         </p>
         <div className="pt-2">
           {isVegan ? (
             <VeganFields profile={profile} setProfile={setProfile} />
+          ) : isCovid ? (
+            // The whole section, asked first and once: the profile form leaves it out for the rest
+            // of this sign-up (`signupSpace` in `optional-profile-form.tsx`).
+            <Col className="gap-6">
+              <HealthAccessibilityFields profile={profile} setProfile={setProfile} covidFirst />
+            </Col>
           ) : (
             <ImpactFields profile={profile} setProfile={setProfile} />
           )}
@@ -168,7 +224,12 @@ export function SpaceOnboarding(props: {
         title={
           isVegan
             ? t('spaces.onboarding.vegan.in.title', "You're in the Vegan space.")
-            : t('spaces.onboarding.impact.in.title', "You're in the Impact space.")
+            : isCovid
+              ? t(
+                  'spaces.onboarding.covid-conscious.in.title',
+                  "You're in the Covid-conscious space.",
+                )
+              : t('spaces.onboarding.impact.in.title', "You're in the Impact space.")
         }
         testId="space-onboarding-in"
       >
@@ -179,10 +240,15 @@ export function SpaceOnboarding(props: {
                 'spaces.onboarding.vegan.in.rule',
                 'If someone here is not vegan, any member can report it.',
               )
-            : t(
-                'spaces.onboarding.impact.in.rule',
-                'Some carry a Verified badge: they showed proof to a person. You can ask for yours whenever you like.',
-              )}
+            : isCovid
+              ? t(
+                  'spaces.onboarding.covid-conscious.in.rule',
+                  'We cannot check what anyone does day to day. If someone here takes no precautions, any member can report it.',
+                )
+              : t(
+                  'spaces.onboarding.impact.in.rule',
+                  'Some carry a Verified badge: they showed proof to a person. You can ask for yours whenever you like.',
+                )}
         </p>
         {/*<p>{t('spaces.onboarding.in.next', 'One question is left: who can find you.')}</p>*/}
         <div className="pt-2">
@@ -202,10 +268,15 @@ export function SpaceOnboarding(props: {
               'spaces.onboarding.vegan.find.question',
               'Are you also open to meeting people who are not vegan?',
             )
-          : t(
-              'spaces.onboarding.impact.find.question',
-              'Are you also open to meeting people outside this space?',
-            )
+          : isCovid
+            ? t(
+                'spaces.onboarding.covid-conscious.find.question',
+                'Are you also open to meeting people who are not covid-conscious?',
+              )
+            : t(
+                'spaces.onboarding.impact.find.question',
+                'Are you also open to meeting people outside this space?',
+              )
       }
       testId="space-onboarding-find"
     >
@@ -220,10 +291,15 @@ export function SpaceOnboarding(props: {
                   'spaces.onboarding.vegan.find.open_text',
                   'Vegans and non-vegans can find you and write to you.',
                 )
-              : t(
-                  'spaces.onboarding.impact.find.open_text',
-                  'Members inside and outside the space can find you and write to you.',
-                )
+              : isCovid
+                ? t(
+                    'spaces.onboarding.covid-conscious.find.open_text',
+                    'Covid-conscious people and everyone else can find you and write to you.',
+                  )
+                : t(
+                    'spaces.onboarding.impact.find.open_text',
+                    'Members inside and outside the space can find you and write to you.',
+                  )
           }
         />
         <AudienceChoice
@@ -232,7 +308,12 @@ export function SpaceOnboarding(props: {
           title={
             isVegan
               ? t('spaces.onboarding.vegan.find.only', 'No, only vegans')
-              : t('spaces.onboarding.impact.find.only', 'No, only people in this space')
+              : isCovid
+                ? t(
+                    'spaces.onboarding.covid-conscious.find.only',
+                    'No, only covid-conscious people',
+                  )
+                : t('spaces.onboarding.impact.find.only', 'No, only people in this space')
           }
           text={
             isVegan
@@ -240,10 +321,15 @@ export function SpaceOnboarding(props: {
                   'spaces.onboarding.vegan.find.only_text',
                   'Only members of the Vegan space can find you or write to you.',
                 )
-              : t(
-                  'spaces.onboarding.impact.find.only_text',
-                  'Only members of the Impact space can find you or write to you.',
-                )
+              : isCovid
+                ? t(
+                    'spaces.onboarding.covid-conscious.find.only_text',
+                    'Only members of the Covid-conscious space can find you or write to you.',
+                  )
+                : t(
+                    'spaces.onboarding.impact.find.only_text',
+                    'Only members of the Impact space can find you or write to you.',
+                  )
           }
         />
       </Col>

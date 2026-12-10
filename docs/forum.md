@@ -52,15 +52,16 @@ reads as a spam plan to the moderators of those groups.
 Fixed in code (`common/src/forum.ts`), one per thread. The database checks the same list, so a new
 category is a migration too.
 
-| Key            | Name               | Holds                                                                  |
-| -------------- | ------------------ | ---------------------------------------------------------------------- |
-| `spreading`    | Spreading Compass  | Places to post, wording that worked, what happened after a post        |
-| `using`        | Using Compass well | Bio feedback on request, first messages, search tips                   |
-| `ideas`        | Ideas              | What is not yet ready to be a proposal; compatibility questions to add |
-| `local`        | Meetups and places | "Anyone in Berlin?"                                                    |
-| `vegan`        | Vegan space        | Listed, read and written by members of the Vegan space only            |
-| `impact`       | Impact space       | Listed, read and written by members of the Impact space only           |
-| `contributing` | Contributing       | Translations, code, design                                             |
+| Key               | Name                  | Holds                                                                  |
+| ----------------- | --------------------- | ---------------------------------------------------------------------- |
+| `spreading`       | Spreading Compass     | Places to post, wording that worked, what happened after a post        |
+| `using`           | Using Compass well    | Bio feedback on request, first messages, search tips                   |
+| `ideas`           | Ideas                 | What is not yet ready to be a proposal; compatibility questions to add |
+| `local`           | Meetups and places    | "Anyone in Berlin?"                                                    |
+| `vegan`           | Vegan space           | Listed, read and written by members of the Vegan space only            |
+| `impact`          | Impact space          | Listed, read and written by members of the Impact space only           |
+| `covid-conscious` | Covid-conscious space | Listed, read and written by members of the Covid-conscious space only  |
+| `contributing`    | Contributing          | Translations, code, design                                             |
 
 A space category does not exist for a member outside the space: it is not listed, its threads are in no
 list, and a thread's address answers exactly as a thread that does not exist (404, "Thread not found").

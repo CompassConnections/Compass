@@ -116,6 +116,7 @@ import {MAX_SIGNUP_SOURCE_LENGTH, type MemberSignupOrigin} from 'common/signup-s
 import {MAX_VERIFICATION_FILES, type SpaceVerificationRequestAdmin} from 'common/space-verification'
 import {
   IMPACT_PATHS,
+  RULE_SPACE_SLUGS,
   SPACE_SLUGS,
   type SpaceMemberAdmin,
   type SpaceMembership,
@@ -687,7 +688,14 @@ export const API = (_apiTypeCheck = {
         // offered under the diet field, before the tick was saved (docs/spaces.md §7.2). The rule is
         // checked against the profile as this save leaves it; a save that does not meet it joins
         // nothing and is not refused.
-        space_join: z.literal('vegan').optional(),
+        // One space or several: a save can tick vegan and covid-conscious at once. The single slug is
+        // what clients sent while the Vegan space was the only one joined this way.
+        space_join: z
+          .union([
+            z.enum(RULE_SPACE_SLUGS),
+            z.array(z.enum(RULE_SPACE_SLUGS)).max(RULE_SPACE_SLUGS.length),
+          ])
+          .optional(),
       }),
     returns: {} as ProfileRow,
     summary:
@@ -1443,6 +1451,11 @@ export const API = (_apiTypeCheck = {
         compatibility_min: z.coerce.number().min(0).max(100).optional(),
         has_kids: z.coerce.number().optional(),
         is_smoker: zBoolean.optional().optional(),
+        // Yes, no, or left out for either (docs/covid-conscious-space.md §5). "No" is whoever did
+        // not tick: the profile form has no "no" to give.
+        has_disability: zBoolean.optional(),
+        has_chronic_illness: zBoolean.optional(),
+        covid_conscious: zBoolean.optional(),
         exercise: arraybeSchema.optional(),
         psychedelics: arraybeSchema.optional(),
         cannabis: arraybeSchema.optional(),

@@ -12,6 +12,7 @@ import {Tooltip} from 'web/components/widgets/tooltip'
 import {useViewAs} from 'web/hooks/use-user'
 import {useLocale, useT} from 'web/lib/locale'
 import {
+  covidSection,
   impactSection,
   impactSectionHeading,
   SpaceSection,
@@ -37,6 +38,7 @@ export function ProfileSpaceSections(props: {profile: Profile; isCurrentUser: bo
 
   const vegan = veganSection(profile, t, locale)
   const impact = impactSection(profile, t)
+  const covid = covidSection(profile, t)
 
   // The owner's invitation, on their own profile only: a preview shows what the reader gets, and a
   // reader gets no prompt. It leads to the field in the profile form (`/profile#<field id>`).
@@ -46,6 +48,7 @@ export function ProfileSpaceSections(props: {profile: Profile; isCurrentUser: bo
     isOwner &&
     !!profile.spaces?.some((s) => s.space === 'impact') &&
     !profile.impact_details?.trim()
+  const askCovid = isOwner && !!profile.covid_conscious && !profile.covid_details?.trim()
 
   return (
     <>
@@ -112,6 +115,38 @@ export function ProfileSpaceSections(props: {profile: Profile; isCurrentUser: bo
           </Section>
         )
       )}
+      {covid ? (
+        // The precautions or the partner needs can be there without the why: the invitation then
+        // sits under them, as in the Impact section.
+        <SpaceSectionView
+          section={covid}
+          edit={
+            isOwner
+              ? {
+                  href: '/profile#covid-details',
+                  label: t('profile.covid_section.edit', 'Edit your covid-conscious answers'),
+                }
+              : undefined
+          }
+        >
+          {askCovid && (
+            <OwnWordsPrompt href="/profile#covid-details">
+              {t('profile.covid_section.add_why', "Add why you're covid-conscious")}
+            </OwnWordsPrompt>
+          )}
+        </SpaceSectionView>
+      ) : (
+        askCovid && (
+          <Section
+            title={t('profile.covid_section.why', "Why I'm covid-conscious")}
+            testId="profile-covid-conscious-section-prompt"
+          >
+            <OwnWordsPrompt href="/profile#covid-details">
+              {t('profile.covid_section.add_why', "Add why you're covid-conscious")}
+            </OwnWordsPrompt>
+          </Section>
+        )
+      )}
     </>
   )
 }
@@ -127,6 +162,10 @@ function SpaceSectionView(props: {
   children?: ReactNode
 }) {
   const {section, edit, children} = props
+  // Ticked answers sit beside their label, in one grid. A fact that is the member's own sentences
+  // ("What I need in a partner") is prose: its label above it, the text at the bio's size.
+  const lines = section.facts.filter((fact) => !fact.prose)
+  const prose = section.facts.filter((fact) => fact.prose)
   return (
     <Section title={section.heading} testId={`profile-${section.key}-section`}>
       {/* The row the bio has (`BioBlock`): the text, then the owner's pencil at its top right. */}
@@ -144,12 +183,12 @@ function SpaceSectionView(props: {
               {section.words}
             </div>
           )}
-          {section.facts.length > 0 && (
+          {lines.length > 0 && (
             // Label and value, the label column lining the lines up, as in the Details rail. A fixed
             // width, the rail's, so the vegan and Impact sections share one column: `auto` sized each
             // to its own longest label, and in French the two started some 40px apart.
             <dl className="text-small grid grid-cols-[84px_minmax(0,1fr)] gap-x-4 gap-y-1">
-              {section.facts.map((fact) => (
+              {lines.map((fact) => (
                 <React.Fragment key={fact.key}>
                   <dt className="text-fg-subtle">{fact.label}</dt>
                   <dd className="text-fg-muted">
@@ -159,6 +198,14 @@ function SpaceSectionView(props: {
               ))}
             </dl>
           )}
+          {prose.map((fact) => (
+            <Col key={fact.key} className="gap-1.5">
+              <div className="text-small text-fg-subtle">{fact.label}</div>
+              <div className="text-body text-fg leading-relaxed whitespace-pre-line wrap-break-word">
+                {fact.items.join('\n')}
+              </div>
+            </Col>
+          ))}
           {children}
         </Col>
         {edit && <EditSectionLink href={edit.href} label={edit.label} />}

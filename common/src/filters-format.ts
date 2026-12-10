@@ -51,6 +51,10 @@ const filterLabels: Record<string, string> = {
   space: '',
   verified_only: '',
   is_smoker: '',
+  // "Disabled", "Not chronically ill", "Covid-conscious": each says what it is.
+  has_disability: '',
+  has_chronic_illness: '',
+  covid_conscious: '',
   exercise: 'Exercise',
   pref_relation_styles: '',
   pref_romantic_styles: '',
@@ -200,6 +204,21 @@ export function formatFilters(
       stringValue = translate(
         `profile.smoker.${value ? 'yes' : 'no'}`,
         value ? 'Smoker' : 'Non-smoker',
+      )
+    else if (key === 'has_disability')
+      stringValue = translate(
+        `filter.has_disability.${value ? 'yes' : 'no'}`,
+        value ? 'Disabled' : 'Not disabled',
+      )
+    else if (key === 'has_chronic_illness')
+      stringValue = translate(
+        `filter.has_chronic_illness.${value ? 'yes' : 'no'}`,
+        value ? 'Chronically ill' : 'Not chronically ill',
+      )
+    else if (key === 'covid_conscious')
+      stringValue = translate(
+        `filter.covid_conscious.${value ? 'yes' : 'no'}`,
+        value ? 'Covid-conscious' : 'Not covid-conscious',
       )
     else if (key === 'last_active')
       stringValue = translate(

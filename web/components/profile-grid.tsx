@@ -831,9 +831,15 @@ function SpaceSizeLine({space}: {space: SpaceSlug}) {
     <p className="max-w-md text-fg-muted" data-testid="space-size-line">
       {space === 'vegan'
         ? t('spaces.vegan.empty_count', 'The Vegan space has {count} members worldwide.', {count})
-        : t('spaces.impact.empty_count', 'The Impact space has {count} members worldwide.', {
-            count,
-          })}
+        : space === 'covid-conscious'
+          ? t(
+              'spaces.covid-conscious.empty_count',
+              'The Covid-conscious space has {count} members worldwide.',
+              {count},
+            )
+          : t('spaces.impact.empty_count', 'The Impact space has {count} members worldwide.', {
+              count,
+            })}
     </p>
   )
 }
@@ -1199,7 +1205,8 @@ export function ProfilePreview(props: {
         </p>
       )}
 
-      {/* What the space is about, as one line of facts: years vegan and why, or the paths. */}
+      {/* What the space is about, as one line of facts: years vegan and why, or the paths. In the
+          Covid-conscious space, the precautions (docs/covid-conscious-space.md §6). */}
       {/* The Impact paths are marks, each with its icon; the vegan facts stay a line of text. */}
       {space === 'impact' ? (
         <ImpactPathMarks

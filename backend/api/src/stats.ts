@@ -14,6 +14,7 @@ import {
   SpaceStats,
 } from 'common/stats'
 import {HOUR_MS} from 'common/util/time'
+import {spaceRuleSql} from 'shared/spaces'
 import {createSupabaseDirectClient, pgp, SupabaseDirectClient} from 'shared/supabase/init'
 
 import {APIHandler} from './helpers/endpoint'
@@ -34,8 +35,9 @@ const CACHE_DURATION_MS = HOUR_MS
  */
 const SPACE_MEMBER_SQL = `sm.removed_until is null and ${MEMBER_SQL}`
 const SPACE_RULE_SQL: Record<SpaceSlug, string> = {
-  vegan: `p.diet @> array['vegan'] and not p.diet @> array['omnivore']`,
-  impact: `true`,
+  vegan: spaceRuleSql('vegan', 'p'),
+  impact: spaceRuleSql('impact', 'p'),
+  'covid-conscious': spaceRuleSql('covid-conscious', 'p'),
 }
 const SPACE_MEMBERS_FROM = `from space_members sm
      join profiles p on p.user_id = sm.user_id
@@ -298,7 +300,8 @@ const EFFECTIVE_ALTRUISM_KEYWORD = 'effective altruism'
 const getSpaceStats = async (pg: SupabaseDirectClient): Promise<SpaceStats> => {
   const member = SPACE_MEMBER_SQL
   const from = SPACE_MEMBERS_FROM
-  const [vegan, impact, effectiveAltruists, veganReplies, impactReplies] = await Promise.all([
+  // The Vegan and Covid-conscious spaces are counted alike: the members who still pass the rule.
+  const ruleSpace = (space: 'vegan' | 'covid-conscious') =>
     pg.one(
       `select count(*)::int as members,
               count(distinct nullif(p.country, ''))::int as countries,
@@ -306,10 +309,15 @@ const getSpaceStats = async (pg: SupabaseDirectClient): Promise<SpaceStats> => {
               count(*) filter (where cardinality(p.pref_relation_styles) > 0)::int as base,
               ${averageFreeTextCharsSql('p')} as chars
        ${from}
-       where sm.space = 'vegan' and ${member} and ${SPACE_RULE_SQL.vegan}`,
-    ),
-    pg.one(
-      `select count(*)::int as members,
+       where sm.space = $(space) and ${member} and ${SPACE_RULE_SQL[space]}`,
+      {space},
+    )
+  const [vegan, covid, impact, effectiveAltruists, veganReplies, covidReplies, impactReplies] =
+    await Promise.all([
+      ruleSpace('vegan'),
+      ruleSpace('covid-conscious'),
+      pg.one(
+        `select count(*)::int as members,
               count(*) filter (where p.pref_relation_styles @> array['relationship'])::int as relationship,
               count(*) filter (where cardinality(p.pref_relation_styles) > 0)::int as base,
               count(*) filter (where sm.paths || sm.verified_paths @> array['work'])::int as work,
@@ -320,17 +328,18 @@ const getSpaceStats = async (pg: SupabaseDirectClient): Promise<SpaceStats> => {
               ${averageFreeTextCharsSql('p')} as chars
        ${from}
        where sm.space = 'impact' and ${member}`,
-    ),
-    // The keyword search of the Impact directory, run as a member would type it: the same alias
-    // expansion ("EA", "effective altruist", ...) and the same match across the whole profile, not
-    // only causes. Counting through `loadProfiles` keeps the figure equal to what the search returns.
-    loadProfiles({name: EFFECTIVE_ALTRUISM_KEYWORD, space: 'impact', limit: 1}, pg).then(
-      (r) => r.count,
-    ),
-    // Each space's page prints the reply rate of its own members, not the one of all of Compass.
-    publishedSpaceReplyRate(pg, 'vegan'),
-    publishedSpaceReplyRate(pg, 'impact'),
-  ])
+      ),
+      // The keyword search of the Impact directory, run as a member would type it: the same alias
+      // expansion ("EA", "effective altruist", ...) and the same match across the whole profile, not
+      // only causes. Counting through `loadProfiles` keeps the figure equal to what the search returns.
+      loadProfiles({name: EFFECTIVE_ALTRUISM_KEYWORD, space: 'impact', limit: 1}, pg).then(
+        (r) => r.count,
+      ),
+      // Each space's page prints the reply rate of its own members, not the one of all of Compass.
+      publishedSpaceReplyRate(pg, 'vegan'),
+      publishedSpaceReplyRate(pg, 'covid-conscious'),
+      publishedSpaceReplyRate(pg, 'impact'),
+    ])
   return {
     vegan: {
       members: vegan.members,
@@ -339,6 +348,13 @@ const getSpaceStats = async (pg: SupabaseDirectClient): Promise<SpaceStats> => {
       averageFreeTextChars: vegan.chars,
       // Left off, not sent as null, as on the payload itself.
       ...(veganReplies ? {firstMessageReplies: veganReplies} : {}),
+    },
+    'covid-conscious': {
+      members: covid.members,
+      countries: covid.countries,
+      seekingRelationship: {count: covid.relationship, base: covid.base},
+      averageFreeTextChars: covid.chars,
+      ...(covidReplies ? {firstMessageReplies: covidReplies} : {}),
     },
     impact: {
       members: impact.members,

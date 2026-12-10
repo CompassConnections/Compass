@@ -9,7 +9,7 @@ import {
   redactMemberOnlyUser,
   redactProfileFor,
 } from 'common/profiles/visibility'
-import {isVeganDiet, type ProfileSpace} from 'common/spaces'
+import {meetsSpaceRule, type ProfileSpace} from 'common/spaces'
 import {convertUser} from 'common/supabase/users'
 import {
   canReachUsers,
@@ -157,8 +157,8 @@ export async function getUserAndProfile(
   // redaction cannot know about: members of the same space always see the space they share. The
   // profile page carries the Verified badge for every viewer who sees the label.
   const realViewerId = previewing ? undefined : viewerId
-  const spaces = ((await getProfileSpaces(pg, [user.id]))[user.id] ?? []).filter(
-    (s) => s.space !== 'vegan' || isVeganDiet(profileRes.diet),
+  const spaces = ((await getProfileSpaces(pg, [user.id]))[user.id] ?? []).filter((s) =>
+    meetsSpaceRule(s.space, profileRes),
   )
   const viewerSpaces =
     realViewerId && !isOwner

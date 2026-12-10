@@ -3,7 +3,7 @@ import {APIError} from 'common/api/utils'
 import {defaultLocale} from 'common/constants'
 import {debug} from 'common/logger'
 import {Profile, ProfileWithoutUser} from 'common/profiles/profile'
-import {isVeganDiet, SPACE_EXIT_CHOICE_CODE} from 'common/spaces'
+import {meetsSpaceRule, RULE_SPACE_SLUGS, SPACE_EXIT_CHOICE_CODE} from 'common/spaces'
 import {BaseUser, User} from 'common/user'
 import {filterDefined} from 'common/util/array'
 import {removeUndefinedProps} from 'common/util/object'
@@ -30,6 +30,7 @@ import {updateProfile, updateUser} from 'web/lib/api'
 import {loadBioGuide} from 'web/lib/load-docs'
 import {useLocale, useT} from 'web/lib/locale'
 import {MarkdownDoc} from 'web/lib/markdown-doc'
+import {ruleSpaceCopy, theSpaceName} from 'web/lib/spaces/labels'
 import {cn} from 'web/lib/util/cn'
 
 type Props = {
@@ -111,7 +112,11 @@ function ProfilePageInner(props: {
     const {interests, causes, work, ...otherProfileProps} = finalProfile ?? profile
     const parsedProfile = removeUndefinedProps(otherProfileProps) as any
     debug('parsedProfile', parsedProfile)
-    const joinsVeganSpace = !!spaceJoins.vegan && isVeganDiet(parsedProfile.diet)
+    // The spaces whose offer under an answer of the form is ticked, the answer still standing: the
+    // Vegan space under the diet, the Covid-conscious space under its tick.
+    const joinedSpaces = RULE_SPACE_SLUGS.filter(
+      (space) => !!spaceJoins[space] && meetsSpaceRule(space, parsedProfile),
+    )
     // Interests, causes and work go in the same request as the rest of the profile. They used to be
     // three `update-options` calls alongside this one, and each of the four rebuilt the member's
     // compatibility scores after responding — four full recomputes per save.
@@ -122,7 +127,14 @@ function ProfilePageInner(props: {
         causes,
         work,
         space_exit: spaceExit,
-        space_join: joinsVeganSpace ? 'vegan' : undefined,
+        // One slug while there is one, as before the second such space: an API a release behind
+        // takes nothing else.
+        space_join:
+          joinedSpaces.length > 1
+            ? joinedSpaces
+            : joinedSpaces.length
+              ? joinedSpaces[0]
+              : undefined,
       }),
       baseUser && updateUser({name: baseUser.name, username: baseUser.username}),
     ])
@@ -160,10 +172,12 @@ function ProfilePageInner(props: {
     }
     // Awaited when a space was asked for, so the page they land on already knows they are in it
     // and says so only if the server agreed.
-    if (joinsVeganSpace) {
+    if (joinedSpaces.length) {
       await refreshSpaces()
-      if (getSpacesSnapshot()?.spaces.find((s) => s.space === 'vegan')?.membership) {
-        toast.success(t('spaces.vegan.joined', "You're in the Vegan space."))
+      for (const space of joinedSpaces) {
+        if (getSpacesSnapshot()?.spaces.find((s) => s.space === space)?.membership) {
+          toast.success(ruleSpaceCopy(space, t).joined)
+        }
       }
     } else void refreshSpaces()
     Router.push(`/${user.username}`)
@@ -220,7 +234,17 @@ function ProfilePageInner(props: {
               >
                 <Col className="gap-1.5">
                   <h2 className="font-heading text-title text-fg">
-                    {t('spaces.exit.title', 'You will leave the Vegan space')}
+                    {/* The space this save leaves: the one whose answer the form no longer holds. */}
+                    {t('spaces.exit.title_of', 'You will leave {space}', {
+                      space: theSpaceName(
+                        RULE_SPACE_SLUGS.find(
+                          (space) =>
+                            getSpacesSnapshot()?.spaces.find((s) => s.space === space)
+                              ?.membership && !meetsSpaceRule(space, exitQuestion),
+                        ) ?? 'vegan',
+                        t,
+                      ),
+                    })}
                   </h2>
                   <p className="text-small text-fg-muted">
                     {t(

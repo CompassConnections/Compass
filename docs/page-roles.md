@@ -93,6 +93,10 @@ the one before it at the same depth.
 | `/vegan`, `/impact` | Home for one group: the same six blocks with that space's members, numbers and wording. A visitor should feel the platform is for them, so the page does not present the other spaces or the general directory. |
 | `/spaces`           | The list of spaces, for discovering and joining. See [`spaces.md`](spaces.md) §9.1.                                                                                                                             |
 
+`/covid-conscious` is a third page of the same kind (2026-12-10). Its wording and the rules it is held
+to (describe the members, promise no safety, make no health claim) are in
+[`covid-conscious-space.md`](covid-conscious-space.md) §6.1.
+
 `/vegan/home` and `/impact/home` are the same landing pages shown to everyone, a member of the space
 included, as `/home` is for the general home page. They hold nothing of their own.
 

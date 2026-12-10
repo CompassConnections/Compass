@@ -189,5 +189,6 @@ Mobile: [`android/README.md`](android/README.md), [`ios/README.md`](ios/README.m
 Obtainium: how a release produces it, its signature, where the update buttons send an APK install, and the listings),
 [`docs/app-store-reviews.md`](docs/app-store-reviews.md) (when to ask for a store review),
 [`docs/share-prompt.md`](docs/share-prompt.md) (when to show the share-or-donate video), [`docs/spaces.md`](docs/spaces.md) (the Vegan and
-Impact spaces), [`docs/covid-cautious-space.md`](docs/covid-cautious-space.md) (proposal, not built: a
-covid-cautious space, fields for COVID precautions and pace of life, and the survey that decides it).
+Impact spaces), [`docs/covid-conscious-space.md`](docs/covid-conscious-space.md) (the
+covid-conscious space, the Disabled, Chronically ill and Covid-conscious ticks of the profile form, their
+three filters).

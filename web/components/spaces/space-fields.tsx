@@ -1,5 +1,6 @@
 import {type ProfileWithoutUser} from 'common/profiles/profile'
 import {
+  COVID_PRECAUTION_CHOICES,
   IMPACT_GIVING_CHOICES,
   isSinceYear,
   VEGAN_ACTIVISM_CHOICES,
@@ -9,6 +10,7 @@ import {
 import {useEffect, useState} from 'react'
 import {Col} from 'web/components/layout/col'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
+import {Checkbox} from 'web/components/widgets/checkbox'
 import {ChoicesToggleGroup} from 'web/components/widgets/choices-toggle-group'
 import {
   fieldCol,
@@ -181,6 +183,73 @@ export function ImpactFields({profile, setProfile, nested}: FieldsProps) {
           choicesMap={giving}
           setChoice={(value) => setProfile('impact_giving', (value as string) ?? null)}
         />
+      </Col>
+    </Col>
+  )
+}
+
+/**
+ * What a covid-conscious member is asked under the tick (docs/covid-conscious-space.md §4): their
+ * precautions, why, and what they need in a partner. Shown to anyone who ticked, in the space or not.
+ */
+export function CovidFields({profile, setProfile, nested}: FieldsProps) {
+  const t = useT()
+  const fieldLabel = nested ? fieldSubLabel : fieldLabelTop
+  const precautions = useChoices(COVID_PRECAUTION_CHOICES, 'spaces.covid-conscious.precaution')
+  const selected = profile.covid_precautions ?? []
+  return (
+    <Col className="w-full gap-6" data-testid="covid-fields">
+      <Col className={fieldCol}>
+        <span className={fieldLabel}>
+          {t('spaces.covid-conscious.precautions', 'My precautions')}
+        </span>
+        {/* Rows and not the pills of the other choice fields: each of these is a sentence, and a
+            pill does not wrap, so on a phone the longest ran off the screen. */}
+        <Col className="gap-1">
+          {Object.entries(precautions).map(([label, value]) => (
+            <Checkbox
+              key={value}
+              wrap
+              className="px-0"
+              label={label}
+              checked={selected.includes(value)}
+              toggle={(checked) =>
+                setProfile(
+                  'covid_precautions',
+                  checked ? [...selected, value] : selected.filter((v) => v !== value),
+                )
+              }
+            />
+          ))}
+        </Col>
+      </Col>
+      <Col className={fieldCol}>
+        <label htmlFor="covid-details" className={fieldLabel}>
+          {t('spaces.covid-conscious.why', "Why I'm covid-conscious")}
+        </label>
+        <LongTextarea
+          id="covid-details"
+          className="min-h-24"
+          value={profile.covid_details ?? ''}
+          onChange={(e) => setProfile('covid_details', e.target.value)}
+        />
+      </Col>
+      <Col className={fieldCol}>
+        <label htmlFor="covid-partner-needs" className={fieldLabel}>
+          {t('spaces.covid-conscious.partner_needs', 'What I need in a partner')}
+        </label>
+        <LongTextarea
+          id="covid-partner-needs"
+          className="min-h-24"
+          value={profile.covid_partner_needs ?? ''}
+          onChange={(e) => setProfile('covid_partner_needs', e.target.value)}
+        />
+        <p className={fieldHelp}>
+          {t(
+            'spaces.covid-conscious.partner_needs_help',
+            'Someone who already takes the same precautions, someone willing to take them up, something else?',
+          )}
+        </p>
       </Col>
     </Col>
   )

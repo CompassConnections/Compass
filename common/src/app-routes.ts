@@ -63,6 +63,8 @@ export const APP_ROUTES: AppRoutes = {
   '/constitution': '1.1.0',
   '/contact': '1.4.0',
   '/contribute': '2.0.0',
+  '/covid-conscious': '2.2.0',
+  '/covid-conscious/home': '2.2.0',
   '/delete-account': '1.6.0',
   '/delete-unfinished-signup': '1.44.0',
   '/donate': '1.5.0',

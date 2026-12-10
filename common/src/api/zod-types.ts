@@ -7,6 +7,7 @@ import {normalizeOrientations} from 'common/orientation'
 import {MAX_PROFILE_AGE, MIN_PROFILE_AGE, STORED_BIRTH_DATE_REGEX} from 'common/profiles/birth-date'
 import {AUDIENCES, PROFILE_FIELD_KEYS, type ProfileFieldKey} from 'common/profiles/visibility'
 import {
+  COVID_PRECAUTION_CHOICES,
   IMPACT_GIVING_CHOICES,
   MIN_SINCE_YEAR,
   VEGAN_ACTIVISM_CHOICES,
@@ -162,6 +163,17 @@ export const profileSchema = z.object({
   impact_since: sinceYear.optional().nullable(),
   impact_details: z.string().max(MAX_DESCRIPTION_LENGTH).optional().nullable(),
   impact_giving: z.enum(valuesOf(IMPACT_GIVING_CHOICES)).optional().nullable(),
+  // Three ticks of the "Health and accessibility" section, and the answers under the third
+  // (docs/covid-conscious-space.md §3, §4). A tick is set when true; false and null both mean not ticked.
+  has_disability: zBoolean.optional().nullable(),
+  has_chronic_illness: zBoolean.optional().nullable(),
+  covid_conscious: zBoolean.optional().nullable(),
+  covid_precautions: z
+    .array(z.enum(valuesOf(COVID_PRECAUTION_CHOICES)))
+    .optional()
+    .nullable(),
+  covid_details: z.string().max(MAX_DESCRIPTION_LENGTH).optional().nullable(),
+  covid_partner_needs: z.string().max(MAX_DESCRIPTION_LENGTH).optional().nullable(),
   // "Who can find me" (docs/spaces.md §3). False is refused by the server for a member of no space.
   discoverable_outside_spaces: zBoolean.optional(),
   disabled: zBoolean.optional(),

@@ -65,6 +65,7 @@ import {LookingForToggle} from './looking-for-toggle'
 import {PsychedelicsFilter, PsychedelicsFilterText} from './psychedelics-filter'
 import {RelationshipFilter, RelationshipFilterText} from './relationship-filter'
 import {SmokerFilter, SmokerFilterText} from './smoker-filter'
+import {TICK_FILTER_KEYS, TickFilter, TickFilterText, useTickFilterLabels} from './tick-filter'
 import {TwoWayToggle} from './two-way-toggle'
 
 // Same count the open panel shows in its summary, so the collapsed hint and the panel can never
@@ -285,6 +286,7 @@ function Filters(props: {
 }) {
   const t = useT()
   const directorySpace = useDirectorySpace()
+  const tickLabels = useTickFilterLabels()
   const {
     filters,
     youProfile,
@@ -809,6 +811,32 @@ function Filters(props: {
         >
           <CannabisFilter filters={filters} updateFilter={updateFilter} />
         </FilterSection>
+      </FilterGroup>
+
+      {/* The three ticks of the profile's "Health and accessibility" section, each yes, no or either
+        (docs/covid-conscious-space.md §5). After Lifestyle, where that section sits in the form. */}
+      <FilterGroup
+        title={t('filter.group.health', 'Health')}
+        openGroup={openGroup}
+        setOpenGroup={setOpenGroup}
+      >
+        {TICK_FILTER_KEYS.filter(
+          // Not inside the Covid-conscious space, where the tick is the entry rule, as the diet is
+          // in the Vegan space.
+          (key) => !(key === 'covid_conscious' && directorySpace === 'covid-conscious'),
+        ).map((key) => (
+          <FilterSection
+            key={key}
+            testId={`health-${key}`}
+            title={tickLabels[key].title}
+            openFilter={openFilter}
+            setOpenFilter={setOpenFilter}
+            isActive={filters[key] != null}
+            selection={<TickFilterText value={filters[key]} />}
+          >
+            <TickFilter filterKey={key} filters={filters} updateFilter={updateFilter} />
+          </FilterSection>
+        ))}
       </FilterGroup>
 
       {/* Values & Beliefs Group */}

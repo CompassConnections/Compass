@@ -1,7 +1,7 @@
 import {LOCALE_TO_LANGUAGE} from 'common/choices'
 import {defaultLocale} from 'common/constants'
 import {ProfileWithoutUser} from 'common/profiles/profile'
-import {isVeganDiet, type SpaceSlug} from 'common/spaces'
+import {meetsSpaceRule, RULE_SPACE_SLUGS, type SpaceSlug} from 'common/spaces'
 import {BaseUser} from 'common/user'
 import {cleanDisplayName, cleanUsername} from 'common/util/clean-username'
 import {removeNullOrUndefinedProps} from 'common/util/object'
@@ -153,9 +153,11 @@ export default function SignupPage({bioGuideDocs}: Props) {
         profile: otherProfileProps,
         space: spaceSignup,
         // The server checks each rule again; the diet is checked here as well so a tick left
-        // behind after unticking vegan is not sent.
+        // behind after unticking vegan is not sent. The same for the Covid-conscious space.
         alsoJoin: [
-          ...(spaceJoins.vegan && isVeganDiet(profile.diet) ? [{slug: 'vegan' as const}] : []),
+          ...RULE_SPACE_SLUGS.filter(
+            (slug) => spaceJoins[slug] && meetsSpaceRule(slug, profile),
+          ).map((slug) => ({slug})),
           ...(spaceJoins.impact?.length
             ? [{slug: 'impact' as const, paths: spaceJoins.impact}]
             : []),

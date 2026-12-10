@@ -44,6 +44,14 @@ export const SAM_MESSAGE_EN =
 export const SAM_MESSAGE_IMPACT_EN =
   'Hi Nora. I started giving a tenth two years ago, after reading The Life You Can Save, and what you wrote about your three months at the clinic in Burkina Faso moved me. I also read that you want to leave the city within a year. I would love that too, but my work keeps me in Bristol for two more. Would that be a problem for you?'
 
+/**
+ * On the Covid-conscious page Sam answers what Nora wrote about her precautions, and the rest is the
+ * same. Neither says what a precaution prevents: the page makes no health claim
+ * (docs/covid-conscious-space.md §6.1), and two people who take them have no need to.
+ */
+export const SAM_MESSAGE_COVID_EN =
+  'Hi Nora. I have worn a respirator indoors since my father spent a month in hospital, and what you wrote about your two winters on a respiratory ward moved me. I also read that you want to leave the city within a year. I would love that too, but my work keeps me in Bristol for two more. Would that be a problem for you?'
+
 export const NORA_HEADLINE_EN =
   'Nurse, trying to make the world a better place. Vegan for the animals. Looking for a life partner to navigate the hinge of history.'
 
@@ -62,6 +70,8 @@ export const NORA_SECTIONS_EN = {
   // Shown in place of `vegan` on the Impact page, so the passage Sam answers is the space's own.
   giving:
     'I spent three months of my training at a clinic in Burkina Faso. Most of the children on the ward had malaria, and a bed net costs less than my lunch.',
+  covid:
+    'I worked two winters on a respiratory ward. I still wear a respirator at work and on the train, I keep a filter running at home, and I would rather meet for a walk than in a crowded bar.',
   // What a partner would otherwise find out late, said first, as a list: the shape three of the
   // five real profiles in docs/positioning.md give theirs.
   knowFirst: [
@@ -86,7 +96,7 @@ export const NORA_SECTIONS_EN = {
 export const NORA_TAGS_EN = ['Nurse', 'Vegan', 'Giving 10%', 'Runner']
 
 const noraProfileText = (
-  own: 'vegan' | 'giving',
+  own: 'vegan' | 'giving' | 'covid',
   lookingFor: string = NORA_SECTIONS_EN.lookingFor,
 ): ProfileText => {
   const {about, knowFirst, canDiffer, ifYouWrite} = NORA_SECTIONS_EN
@@ -111,6 +121,8 @@ export const NORA_PROFILE_TEXT_VEGAN_EN: ProfileText = noraProfileText(
 )
 /** The same, as the Impact page shows her: the giving section in place of the vegan one. */
 export const NORA_PROFILE_TEXT_IMPACT_EN: ProfileText = noraProfileText('giving')
+/** The same, as the Covid-conscious page shows her: why she is covid-conscious in its place. */
+export const NORA_PROFILE_TEXT_COVID_EN: ProfileText = noraProfileText('covid')
 
 const person = (
   id: string,
@@ -242,7 +254,7 @@ export function useStory(variant: StoryVariant) {
   const search =
     variant === 'vegan'
       ? {keyword: '', before: t('home.story.count.vegans', '9 vegans'), after: ''}
-      : variant === 'impact'
+      : variant === 'impact' || variant === 'covid-conscious'
         ? {keyword: '', before: t('home.story.count.members', '12 members'), after: ''}
         : {
             keyword: t('home.story.keyword', 'vegan'),
@@ -266,15 +278,24 @@ export function useStory(variant: StoryVariant) {
             'I spent three months of my training at a clinic in Burkina Faso.',
           ),
         }
-      : {
-          title: t('home.story.nora.vegan.title', "Why I'm vegan"),
-          text: t('home.story.nora.vegan.text', NORA_SECTIONS_EN.vegan),
-          // Marked as if by the reader: the two things Sam's message will answer.
-          highlight: t(
-            'home.story.nora.vegan.highlight',
-            "I spent a summer on my uncle's dairy farm when I was twenty-two.",
-          ),
-        },
+      : variant === 'covid-conscious'
+        ? {
+            title: t('home.story.nora.covid.title', "Why I'm covid-conscious"),
+            text: t('home.story.nora.covid.text', NORA_SECTIONS_EN.covid),
+            highlight: t(
+              'home.story.nora.covid.highlight',
+              'I worked two winters on a respiratory ward.',
+            ),
+          }
+        : {
+            title: t('home.story.nora.vegan.title', "Why I'm vegan"),
+            text: t('home.story.nora.vegan.text', NORA_SECTIONS_EN.vegan),
+            // Marked as if by the reader: the two things Sam's message will answer.
+            highlight: t(
+              'home.story.nora.vegan.highlight',
+              "I spent a summer on my uncle's dairy farm when I was twenty-two.",
+            ),
+          },
     {
       title: t('home.story.nora.know.title', 'What you should know'),
       items: NORA_SECTIONS_EN.knowFirst.map((text, i) => ({
@@ -305,7 +326,9 @@ export function useStory(variant: StoryVariant) {
   const samMessage =
     variant === 'impact'
       ? t('home.story.sam.message_impact', SAM_MESSAGE_IMPACT_EN)
-      : t('home.story.sam.message', SAM_MESSAGE_EN)
+      : variant === 'covid-conscious'
+        ? t('home.story.sam.message_covid', SAM_MESSAGE_COVID_EN)
+        : t('home.story.sam.message', SAM_MESSAGE_EN)
   const conversation = [
     message(1, SAM_ID, samMessage),
     message(

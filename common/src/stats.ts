@@ -335,6 +335,11 @@ export type SpaceStats = {
      */
     firstMessageReplies?: ReplyRate
   }
+  /**
+   * The Covid-conscious space, counted as the Vegan space is: its members who still pass its rule.
+   * Absent from a response built before the space existed.
+   */
+  'covid-conscious'?: SpaceStats['vegan']
   impact: {
     members: number
     /**

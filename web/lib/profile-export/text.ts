@@ -92,9 +92,10 @@ export function toPlainText(data: ProfileExport): string {
     if (data.onlineCommunities)
       out.push(`${data.labels.onlineCommunities}: ${data.onlineCommunities}`)
   }
-  if (data.accessibilityNotes) {
+  if (data.accessibilityNotes || data.healthTicks.length) {
     heading(data.labels.accessibility)
-    out.push(data.accessibilityNotes)
+    if (data.healthTicks.length) out.push(data.healthTicks.join(DOT_SEPARATOR))
+    if (data.accessibilityNotes) out.push(data.accessibilityNotes)
   }
   if (data.answers.length) {
     heading(data.labels.answers)
@@ -209,9 +210,11 @@ export function toMarkdown(data: ProfileExport): string {
       out.push('', `**${md(data.labels.onlineCommunities)}:** ${md(data.onlineCommunities)}`)
     }
   }
-  if (data.accessibilityNotes) {
+  if (data.accessibilityNotes || data.healthTicks.length) {
     heading(data.labels.accessibility)
-    out.push(md(data.accessibilityNotes))
+    if (data.healthTicks.length) out.push(md(data.healthTicks.join(DOT_SEPARATOR)))
+    if (data.healthTicks.length && data.accessibilityNotes) out.push('')
+    if (data.accessibilityNotes) out.push(md(data.accessibilityNotes))
   }
   if (data.answers.length) {
     heading(data.labels.answers)

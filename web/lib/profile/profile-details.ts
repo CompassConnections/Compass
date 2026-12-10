@@ -429,6 +429,33 @@ export function dietRow(profile: Profile, t: Translate): DetailRow | null {
   }
 }
 
+/**
+ * "Disabled" and "Chronically ill", for whichever the member ticked: the words at the top of the
+ * profile's "Health and accessibility" card, above the notes, and of the same block in the export
+ * (docs/covid-conscious-space.md §3). Empty for a reader the ticks are hidden from: the API sends
+ * the columns blank.
+ */
+export function healthTicks(profile: Profile, t: Translate): string[] {
+  return [
+    profile.has_disability && t('profile.field.disability', 'Disabled'),
+    profile.has_chronic_illness && t('profile.field.chronic_illness', 'Chronically ill'),
+  ].filter((word): word is string => !!word)
+}
+
+/**
+ * The Covid-conscious tick, so it is read on a profile with none of the three answers under it. The
+ * answers themselves are the covid-conscious section under the bio (`covidSection`), never this row
+ * (docs/covid-conscious-space.md §4).
+ */
+export function covidConsciousRow(profile: Profile, t: Translate): DetailRow | null {
+  if (!profile.covid_conscious) return null
+  return {
+    key: 'covid_conscious',
+    title: t('profile.covid', 'COVID'),
+    text: t('profile.field.covid_conscious', 'Covid-conscious'),
+  }
+}
+
 export function exerciseRow(profile: Profile, t: Translate): DetailRow | null {
   const exercise = profile.exercise
   if (!exercise) return null
@@ -646,6 +673,7 @@ export function getDetailRows(profile: Profile, t: Translate, ctx: DetailsContex
     // No Impact row (2026-12-05): its paths, years and giving are labelled lines of the Impact section
     // under the bio (`impactSection` in `web/lib/spaces/profile-sections.ts`).
     exerciseRow(profile, t),
+    covidConsciousRow(profile, t),
     smokingRow(profile, t),
     alcoholRow(profile, t),
     cannabisRow(profile, t),

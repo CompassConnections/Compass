@@ -2,7 +2,14 @@ import {APIErrors, APIHandler} from 'api/helpers/endpoint'
 import {assertCanJoinSpace} from 'api/helpers/spaces'
 import {setProfileOptions} from 'api/update-options'
 import {trimStrings} from 'common/parsing'
-import {isVeganDiet, SPACE_EXIT_CHOICE_CODE} from 'common/spaces'
+import {
+  meetsSpaceRule,
+  RULE_SPACE_SLUGS,
+  type RuleSpaceSlug,
+  SPACE_EXIT_CHOICE_CODE,
+  SPACE_RULE_FIELD,
+  SPACES,
+} from 'common/spaces'
 import {type Row} from 'common/supabase/utils'
 import {tryCatch} from 'common/util/try-catch'
 import {recomputeCompatibilityScoresForUser} from 'shared/compatibility/compute-scores'
@@ -67,47 +74,58 @@ export const updateProfileEndpoint: APIHandler<'update-profile'> = async (parsed
   // Unticking vegan leaves the Vegan space (§4): the rule is the diet, so the membership cannot
   // outlive it. The form says so before saving. If the member is space-only and this is their last
   // space, the save must also say what happens next, and is refused until it does.
-  const leavesVeganSpace =
-    profileFields.diet !== undefined &&
-    !isVeganDiet(profileFields.diet) &&
-    memberships.some((m) => m.space === 'vegan')
+  //
+  // The same for the Covid-conscious space and its tick (docs/covid-conscious-space.md §6). Only a
+  // save that writes the field a rule reads can take the member out: one that leaves it alone says
+  // nothing about it.
+  const leftSpaces = RULE_SPACE_SLUGS.filter(
+    (space) =>
+      profileFields[SPACE_RULE_FIELD[space]] !== undefined &&
+      !meetsSpaceRule(space, profileFields) &&
+      memberships.some((m) => m.space === space),
+  )
   const staysSpaceOnly =
     profileFields.discoverable_outside_spaces ?? existingProfile.discoverable_outside_spaces
-  if (leavesVeganSpace && memberships.length === 1 && !staysSpaceOnly && !space_exit) {
+  if (
+    leftSpaces.length > 0 &&
+    leftSpaces.length === memberships.length &&
+    !staysSpaceOnly &&
+    !space_exit
+  ) {
     throw APIErrors.badRequest(
-      'Choose what happens to your profile when you leave the Vegan space',
+      `Choose what happens to your profile when you leave the ${SPACES[leftSpaces[0]].name}`,
       {
         context: SPACE_EXIT_CHOICE_CODE,
       },
     )
   }
+  const joinedSpaces: RuleSpaceSlug[] = (
+    space_join === undefined ? [] : Array.isArray(space_join) ? space_join : [space_join]
+  ).filter((space) => !memberships.some((m) => m.space === space))
 
   const {data, error} = await tryCatch(
     pg.tx(async (tx) => {
       let updated = await updateProfile(auth.uid, profileFields, tx)
-      if (leavesVeganSpace) {
-        await removeSpaceMember(tx, {userId: auth.uid, space: 'vegan', exit: space_exit})
+      for (const space of leftSpaces) {
+        await removeSpaceMember(tx, {userId: auth.uid, space, exit: space_exit})
+      }
+      if (leftSpaces.length) {
         // The exit may have paused the profile or reopened it: return the row as it now stands.
         updated =
           (await tx.oneOrNone<Row<'profiles'>>('select * from profiles where user_id = $1', [
             auth.uid,
           ])) ?? updated
       }
-      // Ticking vegan and joining the Vegan space in one save (§7.2). The rule is read from the row
-      // this transaction just wrote. A member who may not join (no vegan diet after all, or removed
-      // by a moderator) keeps their save and joins nothing.
-      if (space_join === 'vegan' && !memberships.some((m) => m.space === 'vegan')) {
-        const mayJoin = await assertCanJoinSpace(tx, {
-          userId: auth.uid,
-          space: 'vegan',
-          paths: [],
-        }).then(
+      // Ticking vegan and joining the Vegan space in one save (§7.2), or ticking covid-conscious
+      // and joining that space. The rule is read from the row this transaction just wrote. A member
+      // who may not join (the answer was unticked after all, or a moderator removed them) keeps
+      // their save and joins nothing.
+      for (const space of joinedSpaces) {
+        const mayJoin = await assertCanJoinSpace(tx, {userId: auth.uid, space, paths: []}).then(
           () => true,
           () => false,
         )
-        if (mayJoin) {
-          await upsertSpaceMember(tx, {userId: auth.uid, space: 'vegan', source: 'invited'})
-        }
+        if (mayJoin) await upsertSpaceMember(tx, {userId: auth.uid, space, source: 'invited'})
       }
       if (interests !== undefined)
         await setProfileOptions(tx, existingProfile.id, auth.uid, 'interests', interests)

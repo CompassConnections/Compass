@@ -71,6 +71,8 @@ export const ASSETS = [
   // The Impact card with the page's current headline, "who take doing good seriously" (2026-12-07).
   // OG_SPACE_CARDS.impact points at this one; the v1 line above stays for links already shared.
   {key: 'images/og-card-impact-v2.jpg', dest: 'images/og-card-impact-v2.jpg'},
+  // The Covid-conscious space's card, for /covid-conscious (OG_SPACE_CARDS, 2026-12-10).
+  {key: 'images/og-card-covid-conscious-v1.jpg', dest: 'images/og-card-covid-conscious-v1.jpg'},
   // Martin's share-or-donate ask (docs/share-prompt.md). ~50 MB, so web-only: the apps stream it from
   // the deployed site rather than carrying it in the bundle. Upload to R2 before enabling this line.
   {key: 'videos/share-ask-v1.mp4', dest: 'videos/share-ask-v1.mp4', webOnly: true},

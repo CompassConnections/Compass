@@ -131,7 +131,9 @@ export const RemotionRoot: React.FC = () => {
             OgCard       -> out/og-card-v2.jpg         (the default)
             OgCardVegan  -> out/og-card-vegan-v1.jpg   (/vegan)
             OgCardImpact -> out/og-card-impact-v2.jpg  (/impact; v2 since 2026-12-07, the new headline)
-          The navy surface is still in OgCard.tsx: `surface: 'navy'` renders it. */}
+          The navy surface is still in OgCard.tsx: `surface: 'navy'` renders it.
+          Note (2026-12-10): a fourth, for the Covid-conscious space:
+            OgCardCovidConscious -> out/og-card-covid-conscious-v1.jpg  (/covid-conscious) */}
       <Still
         id="OgCard"
         component={OgCard}
@@ -152,6 +154,13 @@ export const RemotionRoot: React.FC = () => {
         width={FORMATS.og.width}
         height={FORMATS.og.height}
         defaultProps={{variant: 'impact', surface: 'light'} as OgCardProps}
+      />
+      <Still
+        id="OgCardCovidConscious"
+        component={OgCard}
+        width={FORMATS.og.width}
+        height={FORMATS.og.height}
+        defaultProps={{variant: 'covid-conscious', surface: 'light'} as OgCardProps}
       />
       {/* The first card (og-card-v1.jpg), kept so it can be rebuilt; nothing uploads it any more. */}
       <Still

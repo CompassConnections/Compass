@@ -180,24 +180,25 @@ The link previews: what WhatsApp, X, Slack, LinkedIn and Facebook show for a sha
 link. 1200×630, the 1.91:1 `summary_large_image` slot. `<Still>`s, not `<Composition>`s: there is no
 timeline.
 
-One component, `src/scenes/OgCard.tsx`, renders the three cards:
+One component, `src/scenes/OgCard.tsx`, renders the four cards:
 
-| Still          | File (`out/`)           | Where it shows                                       |
-| -------------- | ----------------------- | ---------------------------------------------------- |
-| `OgCard`       | `og-card-v2.jpg`        | Every page that sets no image of its own (`OG_CARD`) |
-| `OgCardVegan`  | `og-card-vegan-v1.jpg`  | `/vegan` (`OG_SPACE_CARDS.vegan`)                    |
-| `OgCardImpact` | `og-card-impact-v2.jpg` | `/impact` (`OG_SPACE_CARDS.impact`)                  |
+| Still                  | File (`out/`)                    | Where it shows                                           |
+| ---------------------- | -------------------------------- | -------------------------------------------------------- |
+| `OgCard`               | `og-card-v2.jpg`                 | Every page that sets no image of its own (`OG_CARD`)     |
+| `OgCardVegan`          | `og-card-vegan-v1.jpg`           | `/vegan` (`OG_SPACE_CARDS.vegan`)                        |
+| `OgCardImpact`         | `og-card-impact-v2.jpg`          | `/impact` (`OG_SPACE_CARDS.impact`)                      |
+| `OgCardCovidConscious` | `og-card-covid-conscious-v1.jpg` | `/covid-conscious` (`OG_SPACE_CARDS['covid-conscious']`) |
 
 ```bash
-npm run still:og        # renders all three into out/ (about 70 to 85 KB each)
+npm run still:og        # renders all four into out/ (about 70 to 85 KB each)
 ```
 
-The design, the same grid on all three:
+The design, the same grid on all four:
 
 - **Left, the sentence:** the page's own hero headline (`web/components/home/home-content.ts`) in
   Newsreader 600, tracking-tight, as the home hero sets it, with the same gold curve under the same
   marked words. "Find a partner and close friends" is always one line, and the headline is one size
-  on all three cards: that line is the widest thing on the card, so it sets the size (58px).
+  on all four cards: that line is the widest thing on the card, so it sets the size (58px).
 - **Under it, one line of smaller text** in Atkinson Hyperlegible Next, the site's body face, broken
   by hand onto two lines at a sentence end.
 - **Right, the compass mark in its dial:** two rings and sixteen gold bearing ticks around the mark,
@@ -208,7 +209,7 @@ The design, the same grid on all three:
 - **Colours:** the site's tokens (`web/styles/tokens.css`, mirrored as `brand` in `src/theme.ts`).
   The `surface` prop is `light` (light grey ground, navy text, gold only as the curve and lines,
   never as text, since gold on a light ground is 2.2:1) or `navy` (navy ground, white headline, gold
-  curve and ticks). The three cards ship `light`; `navy` stays in the code as the alternative.
+  curve and ticks). The four cards ship `light`; `navy` stays in the code as the alternative.
 
 Pages with an image of their own (a profile) get the per-profile card generated at runtime by
 `web/pages/api/og/profile.tsx` instead.
@@ -217,12 +218,12 @@ Publishing is the usual R2 loop, plus one rule:
 
 ```bash
 npm run still:og
-npm run upload:media    # uploads og-card-v2.jpg, og-card-vegan-v1.jpg and og-card-impact-v2.jpg
-                        # to images/ alongside the home portraits
+npm run upload:media    # uploads og-card-v2.jpg, og-card-vegan-v1.jpg, og-card-impact-v2.jpg and
+                        # og-card-covid-conscious-v1.jpg to images/ alongside the home portraits
                         # then deploy: the web build pulls them into web/public/images
 ```
 
-`upload:media` uploads only what the site uses: these three cards, the five portraits of the home
+`upload:media` uploads only what the site uses: these four cards, the five portraits of the home
 page's example (`images/home/`, made by `npx tsx scripts/generate-showcase-portraits.ts` from the repo
 root), and Martin's portrait on the About page (`images/about/martin-braquet.jpg`, a photo put in
 `web/public/images/about/` by hand). Since 2026-11-29 it no longer uploads the hero search clip, the about-page alert clip, their

@@ -6,12 +6,13 @@ import {brand, fonts} from '../theme'
 
 // The social preview cards: what WhatsApp, X, Slack, LinkedIn and Facebook show for a shared
 // compassmeet.com link. 1200×630, the 1.91:1 `summary_large_image` slot. One component, three
-// cards (README, "Social preview card"):
+// cards (README, "Social preview card"). Four since 2026-12-10, with the Covid-conscious space's:
 //
 //   default  og-card-v2.jpg          every page that sets no image of its own
 //   vegan    og-card-vegan-v1.jpg    /vegan
 //   impact   og-card-impact-v2.jpg   /impact (v2 since 2026-12-07: the headline became "who take
 //                                    doing good seriously"; v1 said "who do good")
+//   covid-conscious  og-card-covid-conscious-v1.jpg   /covid-conscious
 //
 // Rendered as stills, uploaded to R2, and pulled into web/public/images at build time. The meta
 // tags read OG_CARD and OG_SPACE_CARDS in common/src/hosting/constants.ts.
@@ -21,7 +22,7 @@ import {brand, fonts} from '../theme'
 //    site's display face (Newsreader 600, tracking-tight, the `displayTitle` of the home hero), with
 //    the same gold curve under the same marked words. A card cannot promise what its page does not
 //    say; if a headline changes, re-render and bump the file name.
-//  - "Find a partner and close friends" stands on one line on every card, at one size on all three.
+//  - "Find a partner and close friends" stands on one line on every card, at one size on all of them.
 //    That line is the widest thing on the card, so it sets the headline size, and the dial on the
 //    right is as large as what is left beside it.
 //  - The compass mark in its dial is the one piece of imagery. No faces, no photos: those read as a
@@ -30,7 +31,7 @@ import {brand, fonts} from '../theme'
 //    text, gold only as the curve and the lines. Flat ground, hairlines, no gradient,
 //    no grain, no glow.
 
-export type OgCardVariant = 'default' | 'vegan' | 'impact'
+export type OgCardVariant = 'default' | 'vegan' | 'impact' | 'covid-conscious'
 
 /**
  * `light` ships (Martin's choice, 2026-11-29): light grey ground, navy text, gold as the curve and
@@ -66,6 +67,17 @@ const COPY: Record<OgCardVariant, {lines: string[]; mark: string; sub: [string, 
     mark: 'take doing good seriously',
     sub: [
       'They dedicate their lives to others.',
+      'Long written profiles. Free, no ads, no investors.',
+    ],
+  },
+  // docs/covid-conscious-space.md §6.1. The line under the headline is the page's first caption
+  // ("Everyone here takes precautions against COVID."): what members do, with no promise of safety,
+  // since nothing is checked.
+  'covid-conscious': {
+    lines: ['who still take COVID seriously.'],
+    mark: 'still take COVID seriously',
+    sub: [
+      'Everyone here takes precautions against COVID.',
       'Long written profiles. Free, no ads, no investors.',
     ],
   },

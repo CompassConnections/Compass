@@ -33,7 +33,7 @@
 #
 # Note (2026-11-29): it no longer uploads the hero clips, the about-page alert clip, their posters
 # or the vote card: the home and about redesign removed them from the site and from
-# web/scripts/fetch-media.mjs. What it uploads now is the three social preview cards
+# web/scripts/fetch-media.mjs. What it uploads now is the social preview cards (four since 2026-12-10)
 # (`npm run still:og`) and the portraits of the home page's example
 # (`npx tsx scripts/generate-showcase-portraits.ts` from the repo root), and Martin's portrait on the
 # About page (web/public/images/about/martin-braquet.jpg, a photo put there by hand). `capture:vote` no longer
@@ -142,6 +142,8 @@ upload "$OUT_DIR/og-card-vegan-v1.jpg" "images/og-card-vegan-v1.jpg" "image/jpeg
 # (web/scripts/fetch-media.mjs still pulls it). The line that uploaded it, kept for reference:
 # upload "$OUT_DIR/og-card-impact-v1.jpg" "images/og-card-impact-v1.jpg" "image/jpeg"
 upload "$OUT_DIR/og-card-impact-v2.jpg" "images/og-card-impact-v2.jpg" "image/jpeg"
+# The Covid-conscious space's card, for /covid-conscious (2026-12-10). Same rule as the others.
+upload "$OUT_DIR/og-card-covid-conscious-v1.jpg" "images/og-card-covid-conscious-v1.jpg" "image/jpeg"
 # Portraits of the made-up people in the home page's example (scripts/generate-showcase-portraits.ts
 # --only nora, ines, maud). Generated straight into web/public/images/home.
 for shot in nora-1 nora-2 nora-3 ines-1 maud-1; do

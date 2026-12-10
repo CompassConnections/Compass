@@ -59,9 +59,10 @@ export const OG_CARD = {
 export type OgCard = typeof OG_CARD
 
 /**
- * The cards of the space pages, `/vegan` and `/impact`, by space slug: the same design as OG_CARD
- * with the space's own headline (media-creator `OgCardVegan`, `OgCardImpact`). Same hosting and
- * same versioning rule: a redesign ships under the next `-vN`.
+ * The cards of the space pages, `/vegan`, `/impact` and `/covid-conscious`, by space slug: the same
+ * design as OG_CARD with the space's own headline (media-creator `OgCardVegan`, `OgCardImpact`,
+ * `OgCardCovidConscious`). Same hosting and same versioning rule: a redesign ships under the next
+ * `-vN`.
  */
 export const OG_SPACE_CARDS: Record<SpaceSlug, OgCard> = {
   vegan: {
@@ -79,7 +80,13 @@ export const OG_SPACE_CARDS: Record<SpaceSlug, OgCard> = {
   // No card of its own yet: a link to `/covid-conscious` previews with the general card until
   // media-creator has an `OgCardCovidConscious` and its file is hosted. Give it its own `url` and
   // `alt` then (the page's headline: "who still take COVID seriously").
-  'covid-conscious': OG_CARD,
+  // Note (2026-12-10): it has its own now, below.
+  // 'covid-conscious': OG_CARD,
+  'covid-conscious': {
+    ...OG_CARD,
+    url: 'https://www.compassmeet.com/images/og-card-covid-conscious-v1.jpg',
+    alt: 'Compass: Find a partner and close friends who still take COVID seriously. Everyone here takes precautions against COVID. Long written profiles. Free, no ads, no investors.',
+  },
 }
 
 // console.log('IS_LOCAL_ANDROID', IS_LOCAL_ANDROID)

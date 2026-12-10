@@ -357,6 +357,10 @@ Built as §3 to §6.1 describe. Where the code differs from them, or adds to the
 - **Saved as null, not false:** unticking a tick writes null. The filters read false and null alike.
 - **A card in the space** leads with the precautions in their short form; the profile's section and the
   export read the same words (`covidPrecautionShortLabels`).
+- **Its own share image** (2026-12-10): a link to `/covid-conscious` previews with the page's
+  headline, as the two other spaces do. `OG_SPACE_CARDS['covid-conscious']` points at
+  `og-card-covid-conscious-v1.jpg`, the `OgCardCovidConscious` still of media-creator. The line under
+  the headline is the page's first caption, "Everyone here takes precautions against COVID."
 - **The email to a member a moderator adds** says what happened and does not speak for Martin, unlike
   the two others, which are his own account of why he made the space.
 - **French and German** say "covid-conscient·e" and "covid-bewusst"; the space is "Espace
@@ -366,8 +370,6 @@ Left to do, none of it code that blocks a merge:
 
 - **A real member in the hero and the row** (§6.1): until one consents, the landing page opens on its
   text alone.
-- **Its own share image.** `OG_SPACE_CARDS['covid-conscious']` is the general card. It needs an
-  `OgCardCovidConscious` in media-creator and the file hosted.
 - **`web/public/sitemap.xml`** does not list `/covid-conscious` yet. Add it when the page is announced.
 - **The wording** of the page, the precautions and the two translations, read by covid-conscious
   members.

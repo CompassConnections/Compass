@@ -295,7 +295,7 @@ could print.
 
 **The same family, not reviewed here:** the welcome email (`email.welcome.intro.v2`), the share email
 (`email.share.opening.v2`, `email.share.circle`), the unfinished sign-up email, the press boilerplate
-(`press.boilerplate.text`, which already reads as this file asks and is the best model we have), the
+(`press.boilerplate.text.v2`, which already reads as this file asks and is the best model we have), the
 one-line description in `CLAUDE.md`, `AGENTS.md`, `.windsurf/` and `.github/copilot-instructions.md` ("deep,
 authentic 1-on-1 connections"), the intro video in `media-creator/` ("Don't swipe. Search.", "Find your
 people."). The store frames were redrawn on 2026-11-29

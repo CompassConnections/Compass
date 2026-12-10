@@ -57,8 +57,8 @@ export function AboutFounder() {
         </AboutText>
         <AboutText>
           {t(
-            'about.why.p2',
-            "But the platforms I was using weren't built for finding them. Swiping through photos and digging for the bio behind each one, I went through hundreds of attempts that led nowhere, with the rejection and disappointment that came with them. So in 2025 I started Compass, to give other people a better chance of finding their people than I had. Read [my profile](/Martin) to learn more, and feel free to reach out!",
+            'about.why.p2.v2',
+            "But the platforms I was using weren't built for finding them: they earned money for as long as I kept looking. Swiping through photos and digging for the bio behind each one, I went through hundreds of attempts that led nowhere, with the rejection and disappointment that came with them. So in 2025 I started Compass, to give other people a better chance of finding their people than I had. Read [my profile](/Martin) to learn more, and feel free to reach out!",
           )}
         </AboutText>
       </AboutBlock>

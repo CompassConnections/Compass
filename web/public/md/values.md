@@ -49,8 +49,16 @@ checked before it is delivered, partly by an AI model, and it makes mistakes. Th
 ## A public good
 
 Compass is meant to be for human connection what Linux, Wikipedia and Firefox are for software and
-knowledge: a public good, built by the people who use it, for the benefit of everyone. Nobody profits
-from your search for connection, and three commitments keep it that way.
+knowledge: a public good, built by the people who use it, for the benefit of everyone.
+
+What an app is paid for shapes everything it builds. One that lives on subscriptions or advertising is
+paid for the time you are still looking, and loses a customer the day you find someone. What that rewards
+is time spent in the app and near-misses: close enough to keep you hopeful, not close enough for you to
+leave. Nobody has to intend it. A change that keeps people longer earns more, so it stays.
+
+We know two ways out: being paid for the result itself, which is hard to do well, or earning nothing from
+your time. Compass takes the second. Nobody profits from your search for connection, and three commitments
+keep it that way.
 
 **Free, for everyone, forever.** There is nothing to buy. No subscriptions, no paid tiers, no
 advertising, and no selling of your data or your attention. Every feature is available to every member.

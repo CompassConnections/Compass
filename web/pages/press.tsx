@@ -462,7 +462,9 @@ function CoverageCount({items}: {items: PressItem[]}) {
  *
  * Every claim in it is one this site already makes and can back up (free, open source, donation-funded,
  * member-governed, started in Belgium by Martin), which is the only reason it can be handed out
- * pre-written. Deliberately no member count: a boilerplate is copied once and quoted for months, and a
+ * pre-written. Its second and third sentences say why Compass is needed beside the other apps: what
+ * an app is paid for (docs/user-acquisition.md §10.1), stated about the way of earning money and
+ * about no app by name. Deliberately no member count: a boilerplate is copied once and quoted for months, and a
  * headcount is the one figure here that would be wrong by the time it ran.
  *
  * Text on the page, with no card around it. It used to be a card holding the facts panel as a second
@@ -473,8 +475,8 @@ function Boilerplate() {
   const [copied, setCopied] = useState(false)
 
   const text = t(
-    'press.boilerplate.text',
-    'Compass (compassmeet.com) is a free, open-source directory for people looking for a life partner and friends who share their values. There is no feed and no swiping. Members write a long profile in their own words and search the others with tens of filters and keywords. A first message has to be several sentences long and say something about the profile it answers. Compass has no ads, no subscriptions and no venture capital. Volunteers build it and donations pay for it. Martin Braquet, an engineer, started it in Belgium.',
+    'press.boilerplate.text.v2',
+    'Compass (compassmeet.com) is a free, open-source directory for people looking for a life partner and friends who share their values. Most dating apps are paid by subscription or by advertising, so they earn for as long as their users keep looking. Compass has no ads, no subscriptions and no venture capital, so it earns nothing from the time its members spend on it. There is no feed and no swiping. Members write a long profile in their own words and search the others with tens of filters and keywords. A first message has to be several sentences long and say something about the profile it answers. Volunteers build it and donations pay for it. Martin Braquet, an engineer, started it in Belgium.',
   )
 
   const onCopy = () => {

@@ -61,7 +61,7 @@ export default function ValuesPage({docs}: Props) {
       />
       <DocPage
         doc={doc}
-        meta={t('values.updated', 'Last updated: November 23, 2026')}
+        meta={t('values.updated', 'Last updated: December 10, 2026')}
         footer={
           <ClosingBand
             title={t('values.rules.title', 'The rules that follow')}

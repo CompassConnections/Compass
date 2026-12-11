@@ -3,6 +3,7 @@ import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage} from 'common/chat-message'
 import {compassUserId} from 'common/profiles/constants'
 import {first, last} from 'lodash'
+import Link from 'next/link'
 import {Dispatch, memo, SetStateAction, useState} from 'react'
 import {DeleteMessageModal} from 'web/components/chat/delete-message-modal'
 import {MessageActions} from 'web/components/chat/message-actions'
@@ -37,6 +38,12 @@ export const THREAD_STEP_BACK = cn(
   'not-has-[[data-press-open]]:group-has-[[data-press-open]]/thread:opacity-40',
 )
 
+const SENDER_NAME = cn(
+  'self-start pl-3 text-caption font-medium text-fg-muted hover:text-fg',
+  'rounded-detail outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
+  THREAD_STEP_BACK,
+)
+
 export function ChatMessageItem(props: {
   chats: ChatMessage[]
   currentUser: DisplayUser | undefined | null
@@ -45,6 +52,12 @@ export function ChatMessageItem(props: {
   beforeSameUser: boolean
   firstOfUser: boolean
   hideAvatar: boolean
+  /** The sender's first name, drawn above the first message of a run in a group (where avatars
+   *  are shown). Not in a 1-on-1: there is only one person it could be. */
+  senderName?: string
+  /** Given beside a group's members panel: the sender's avatar and name show their profile there
+   *  instead of leaving the conversation for their profile page. */
+  onSelectSender?: () => void
   onRequestEdit?: (chat: ChatMessage) => void
   /** Reports the other person from one of their messages. Passed only in a 1:1 conversation. */
   onReport?: (chat: ChatMessage) => void
@@ -58,10 +71,13 @@ export function ChatMessageItem(props: {
     beforeSameUser,
     firstOfUser,
     hideAvatar,
+    senderName,
+    onSelectSender,
     onRequestEdit,
     onReport,
     setMessages,
   } = props
+  const t = useT()
   const chat = first(chats)
 
   if (!chat) return null
@@ -90,12 +106,42 @@ export function ChatMessageItem(props: {
           username={username}
           userAvatarUrl={avatarUrl}
           userId={id}
+          onSelect={onSelectSender}
+          selectLabel={
+            senderName
+              ? t('messages.members_panel.show_profile', "Show {name}'s profile", {
+                  name: senderName,
+                })
+              : undefined
+          }
         />
       )}
       {/* The bubble itself is capped at ~80 characters (below); this only keeps a small gutter on the
           far side so their messages read as theirs by position too, not just by colour. */}
       <Col className="sm:max-w-[calc(100vw-6rem)] md:max-w-[calc(100%-3rem)]">
         <Col className="gap-1">
+          {/* Who is speaking, once per run. `pl-3` is the bubble's own padding, so the name sits
+              over the first letter of the message. Quiet: it labels the bubble, it is not a line of
+              the conversation. */}
+          {!isMe &&
+            !hideAvatar &&
+            firstOfUser &&
+            senderName &&
+            (onSelectSender ? (
+              <button
+                type="button"
+                onClick={onSelectSender}
+                className={cn(SENDER_NAME, 'cursor-pointer')}
+              >
+                {senderName}
+              </button>
+            ) : username ? (
+              <Link href={`/${username}`} className={SENDER_NAME}>
+                {senderName}
+              </Link>
+            ) : (
+              <span className={SENDER_NAME}>{senderName}</span>
+            ))}
           {chats.map((chat) => (
             <ChatMessageRow
               key={chat.id}
@@ -374,8 +420,11 @@ function MessageAvatar(props: {
   userAvatarUrl?: string
   username?: string
   userId: string
+  // Beside a group's members panel: a click shows this member there instead of opening their page.
+  onSelect?: () => void
+  selectLabel?: string
 }) {
-  const {beforeSameUser, userAvatarUrl, username} = props
+  const {beforeSameUser, userAvatarUrl, username, onSelect, selectLabel} = props
   return (
     <Col
       className={cn(
@@ -384,7 +433,19 @@ function MessageAvatar(props: {
         THREAD_STEP_BACK,
       )}
     >
-      <Avatar avatarUrl={userAvatarUrl} username={username} size="xs" />
+      {onSelect ? (
+        <button
+          type="button"
+          onClick={onSelect}
+          aria-label={selectLabel}
+          title={selectLabel}
+          className="flex cursor-pointer rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          <Avatar avatarUrl={userAvatarUrl} username={username} size="xs" noLink />
+        </button>
+      ) : (
+        <Avatar avatarUrl={userAvatarUrl} username={username} size="xs" />
+      )}
     </Col>
   )
 }

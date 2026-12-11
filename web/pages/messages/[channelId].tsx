@@ -9,7 +9,7 @@ import {buildArray, filterDefined} from 'common/util/array'
 import {cleanDoc, richTextToString} from 'common/util/parse'
 import {DECLINE_QUERY_PARAM} from 'common/waiting-answers'
 import dayjs from 'dayjs'
-import {isEqual, keyBy, uniq} from 'lodash'
+import {isEqual, keyBy, sortBy, uniq} from 'lodash'
 import Link from 'next/link'
 import {useRouter} from 'next/router'
 import {useCallback, useEffect, useRef, useState} from 'react'
@@ -25,6 +25,7 @@ import DropdownMenu from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
+import {ChatMembersPanel} from 'web/components/messaging/chat-members-panel'
 import {ChatProfilePanel} from 'web/components/messaging/chat-profile-panel'
 import {ClosedConversationNotice} from 'web/components/messaging/closed-conversation-notice'
 import {
@@ -66,6 +67,7 @@ import {useEvent} from 'web/hooks/use-event'
 import {useHideBottomNavOnKeyboard} from 'web/hooks/use-hide-bottom-nav-on-keyboard'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useIsPageVisible} from 'web/hooks/use-page-visible'
+import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {usePreserveScrollFromBottom} from 'web/hooks/use-preserve-scroll-from-bottom'
 import {
   usePrivateMessages,
@@ -89,6 +91,7 @@ import {dismissMessageNotifications} from 'web/lib/service/message-notifications
 import {useGroupedMessages, usePaginatedScrollingMessages} from 'web/lib/supabase/chat-messages'
 import {cn} from 'web/lib/util/cn'
 import {copyToClipboard} from 'web/lib/util/copy'
+import {getFirstName} from 'web/lib/util/first-name'
 import {promptSignIn} from 'web/lib/util/signup'
 
 export default function PrivateMessagesPage() {
@@ -158,12 +161,6 @@ export function PrivateMessagesContent(props: {user: User; channelId: number}) {
       )}
     </>
   )
-}
-
-export const getFirstName = (name: string) => {
-  const parts = name.trim().split(/\s+/)
-  const first = parts[0].endsWith('.') && parts.length > 1 ? parts.slice(0, 2).join(' ') : parts[0]
-  return first
 }
 
 /**
@@ -299,7 +296,10 @@ export const PrivateChat = (props: {
   const blockedInChannel = (otherUsers ?? []).some((member) => isBlocked(privateUser, member.id))
   const router = useRouter()
 
-  // Wide screens put the other person's profile beside a 1-on-1 chat. The chat column is at least
+  // Wide screens put the other person's profile beside a 1-on-1 chat, and the members of a group
+  // beside theirs (`ChatMembersPanel`: the list, then the profile of whoever is picked from it).
+  // Without it a group's chat column ran the full width of the window, the reader's own messages a
+  // screen away from everyone else's. The chat column is at least
   // wide enough for an 80-character message plus a small gutter, and also wide enough that sidebar
   // plus chat fill half the window — this is the chat page, so the chat never becomes the minor
   // column. The panel takes the rest, and appears only once that rest reaches its minimum width.
@@ -336,9 +336,23 @@ export const PrivateChat = (props: {
             (memberNames.length > 2 ? ` & ${memberNames.length - 2} more` : '')
 
   const showProfilePanel =
-    isOneOnOne &&
+    displayedMemberIds.length > 0 &&
     !!layoutSize &&
     layoutSize.width >= chatColumnPx + (PANEL_GAP_REM + PROFILE_PANEL_MIN_REM) * rootFontPx
+  // A group's panel: nobody's profile is open until the reader picks a member, so it starts on the
+  // list of members. Kept per conversation, so coming back from someone's full profile finds the
+  // panel as it was left.
+  const isGroup = displayedMemberIds.length > 1
+  const showMembersPanel = showProfilePanel && isGroup
+  const [panelMemberId, setPanelMemberId] = usePersistentInMemoryState<string | null>(
+    null,
+    `chat-panel-member-${channelId}`,
+  )
+  // Looked up among everyone who wrote here, not only the current members: a message from someone
+  // who has left still carries their avatar, and clicking it opens their profile like any other.
+  const panelMember = showMembersPanel
+    ? otherUsers?.find((other) => other.id === panelMemberId)
+    : undefined
 
   // Check ban status for messaging restrictions
   const allUsersBanned = members.length > 0 && members.every((member) => member.isBannedFromPosting)
@@ -786,7 +800,10 @@ export const PrivateChat = (props: {
                 icon: <FaUserFriends className={'size-icon'} />,
                 name: t('messages.menu.see_members', 'See members'),
                 onClick: () => {
-                  setShowUsers(true)
+                  // Beside a group the members are already listed in the panel: back to that list
+                  // rather than a modal holding the same one.
+                  if (showMembersPanel) setPanelMemberId(null)
+                  else setShowUsers(true)
                 },
               },
               // One item; the duration is picked in `MuteChatModal`. While the conversation is
@@ -1007,6 +1024,14 @@ export const PrivateChat = (props: {
                         currentUser={user}
                         otherUser={otherUser}
                         hideAvatar={(otherUsers?.length ?? 0) < 2}
+                        // Shown by the item only where avatars are (a group), above the first
+                        // message of a run: a 24px avatar alone does not tell two members apart.
+                        senderName={otherUser?.name ? getFirstName(otherUser.name) : undefined}
+                        onSelectSender={
+                          showMembersPanel && otherUser
+                            ? () => setPanelMemberId(otherUser.id)
+                            : undefined
+                        }
                         beforeSameUser={groupedMessages[i + 1]?.[0].userId === firstMessage.userId}
                         firstOfUser={groupedMessages[i - 1]?.[0].userId !== firstMessage.userId}
                         setMessages={setMessages}
@@ -1190,14 +1215,25 @@ export const PrivateChat = (props: {
           )}
         </div>
       </Col>
-      {showProfilePanel && (
-        <ChatProfilePanel
-          member={members[0]}
-          loading={otherUsers === undefined}
-          // Full height, like the chat column beside it: the page's top margin is taken back above.
-          className="lg:h-[calc(100dvh-var(--hloss))]"
-        />
-      )}
+      {showProfilePanel &&
+        (isGroup ? (
+          <ChatMembersPanel
+            // In the channel's order, which holds from one visit to the next; the store hands the
+            // users back in whatever order it fetched them.
+            members={sortBy(members, (member) => displayedMemberIds.indexOf(member.id))}
+            selected={panelMember}
+            onSelect={setPanelMemberId}
+            loadingCount={otherUsers === undefined ? displayedMemberIds.length : undefined}
+            className="lg:h-[calc(100dvh-var(--hloss))]"
+          />
+        ) : (
+          <ChatProfilePanel
+            member={members[0]}
+            loading={otherUsers === undefined}
+            // Full height, like the chat column beside it: the page's top margin is taken back above.
+            className="lg:h-[calc(100dvh-var(--hloss))]"
+          />
+        ))}
     </div>
   )
 }

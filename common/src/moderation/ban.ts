@@ -11,6 +11,18 @@ export const MAX_NEW_CHANNELS_PER_DAY = 10
 export const MAX_NEW_CHANNELS_PER_BURST = 3
 export const BURST_WINDOW_MINUTES = 20
 
+// Stricter daily limit for an account's first NEW_ACCOUNT_HOURS: almost every scam and bulk account
+// is hours old when it writes, and a genuine newcomer rarely opens more than a few conversations on
+// the first two days. Going over it is refused and nothing more: unlike the two limits above it
+// places no hold, since a keen new member is the likeliest to reach it. The burst limit still holds
+// an account that sends them all at once. See docs/automatic-moderation.md.
+export const NEW_ACCOUNT_HOURS = 48
+export const MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT = 3
+
+/** Whether an account created at `createdTime` (ms) is still under the new-account daily limit. */
+export const isNewAccount = (createdTime: number, now = Date.now()) =>
+  now - createdTime < NEW_ACCOUNT_HOURS * 60 * 60 * 1000
+
 // Most people one conversation may be started with, the creator included. The two limits above
 // count conversations, not recipients, so without this a single "conversation" could reach the
 // whole directory at once.

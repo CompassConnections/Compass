@@ -22,6 +22,8 @@ import {
   BURST_WINDOW_MINUTES,
   MAX_NEW_CHANNELS_PER_BURST,
   MAX_NEW_CHANNELS_PER_DAY,
+  MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT,
+  NEW_ACCOUNT_HOURS,
 } from 'common/moderation/ban'
 import {
   MIN_ANSWERS_TO_MESSAGE,
@@ -466,6 +468,81 @@ describe('createPrivateUserMessageChannel', () => {
       expect(updateUser).not.toHaveBeenCalled()
       expect(sendDiscordMessage).not.toHaveBeenCalled()
       expect(privateMessageModules.addUsersToPrivateMessageChannel).toHaveBeenCalledTimes(1)
+    })
+
+    // docs/automatic-moderation.md: an account's first two days.
+    describe('an account in its first 48 hours', () => {
+      const HOUR_MS = 60 * 60 * 1000
+      const joined = (hoursAgo: number) => {
+        ;(sharedUtils.getUser as jest.Mock).mockResolvedValue({
+          ...mockCreator,
+          createdTime: Date.now() - hoursAgo * HOUR_MS,
+        })
+      }
+
+      it('is refused its fourth conversation of the day, without a hold', async () => {
+        joined(5)
+        ;(mockPg.one as jest.Mock).mockResolvedValueOnce({
+          burst_count: '0',
+          day_count: `${MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT}`,
+        })
+
+        await expect(
+          createPrivateUserMessageChannel(mockBody, mockAuth, mockReq),
+        ).rejects.toMatchObject({
+          code: 429,
+          message: expect.stringContaining(
+            `${MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT} conversations a day`,
+          ),
+        })
+
+        // Refused and nothing more: a keen newcomer is not put on hold, and nobody is paged.
+        expect(updateUser).not.toHaveBeenCalled()
+        expect(sendDiscordMessage).not.toHaveBeenCalled()
+        expect(privateMessageModules.addUsersToPrivateMessageChannel).not.toHaveBeenCalled()
+      })
+
+      it('may start conversations up to that limit', async () => {
+        joined(5)
+        ;(mockPg.one as jest.Mock)
+          .mockResolvedValueOnce({
+            burst_count: '0',
+            day_count: `${MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT - 1}`,
+          })
+          .mockResolvedValueOnce({id: '333'})
+
+        const results = await createPrivateUserMessageChannel(mockBody, mockAuth, mockReq)
+        expect(results.status).toBe('success')
+      })
+
+      it('is still held by the burst limit, which comes first', async () => {
+        joined(5)
+        ;(mockPg.one as jest.Mock).mockResolvedValueOnce({
+          burst_count: `${MAX_NEW_CHANNELS_PER_BURST}`,
+          day_count: `${MAX_NEW_CHANNELS_PER_BURST}`,
+        })
+
+        await expect(
+          createPrivateUserMessageChannel(mockBody, mockAuth, mockReq),
+        ).rejects.toMatchObject({code: 403})
+        expect(updateUser).toHaveBeenCalledWith(
+          '321',
+          expect.objectContaining({isBannedFromPosting: true}),
+        )
+      })
+
+      it('is over once the account is two days old', async () => {
+        joined(NEW_ACCOUNT_HOURS + 1)
+        ;(mockPg.one as jest.Mock)
+          .mockResolvedValueOnce({
+            burst_count: '0',
+            day_count: `${MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT}`,
+          })
+          .mockResolvedValueOnce({id: '333'})
+
+        const results = await createPrivateUserMessageChannel(mockBody, mockAuth, mockReq)
+        expect(results.status).toBe('success')
+      })
     })
   })
 

@@ -10,8 +10,11 @@ import {
   AUTO_BAN_UNDER_REVIEW_CODE,
   BURST_WINDOW_MINUTES,
   HoldCause,
+  isNewAccount,
   MAX_NEW_CHANNELS_PER_BURST,
   MAX_NEW_CHANNELS_PER_DAY,
+  MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT,
+  NEW_ACCOUNT_HOURS,
 } from 'common/moderation/ban'
 import {
   MIN_ANSWERS_TO_MESSAGE,
@@ -213,6 +216,20 @@ export const createPrivateUserMessageChannel: APIHandler<
         holdCause: 'conversation_limit' satisfies HoldCause,
         resolution: 'Contact us at /contact if you want to tell us about your account.',
       },
+    )
+  }
+
+  // An account's first two days: a lower daily limit, refused without a hold
+  // (docs/automatic-moderation.md). After the two limits above, so a burst is still held: this one
+  // only catches the account that spaces its conversations out, and tells a keen newcomer to come
+  // back tomorrow.
+  if (
+    !creatorIsStaff &&
+    isNewAccount(creator.createdTime) &&
+    dayCount >= MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT
+  ) {
+    throw APIErrors.rateLimitExceeded(
+      `During your first ${NEW_ACCOUNT_HOURS} hours on Compass you can start ${MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT} conversations a day. You can start another one tomorrow, and answer the ones you have as much as you like.`,
     )
   }
 

@@ -1,5 +1,6 @@
 import {
   canReach,
+  covidMaskIndoors,
   isRuleSpace,
   isSinceYear,
   isVeganDiet,
@@ -7,7 +8,9 @@ import {
   RULE_SPACE_SLUGS,
   saysCovidConscious,
   saysVegan,
+  shownCovidPrecautions,
   SPACE_RULE_FIELD,
+  withCovidMaskIndoors,
   yearsSince,
 } from 'common/spaces'
 
@@ -122,5 +125,50 @@ describe('the "since" years', () => {
     expect(yearsSince(2020, now)).toBe(6)
     expect(yearsSince(2026, now)).toBe(0)
     expect(yearsSince(null, now)).toBeUndefined()
+  })
+})
+
+// docs/covid-conscious-space.md §4: "Indoors, I mask" has one answer; the rest are independent.
+describe('the precautions', () => {
+  it('reads one answer to "Indoors, I mask", the wider one on a profile that holds both', () => {
+    expect(covidMaskIndoors(['clean_air', 'mask_crowded'])).toBe('mask_crowded')
+    expect(covidMaskIndoors(['mask_crowded', 'respirator_indoors'])).toBe('respirator_indoors')
+    expect(covidMaskIndoors(['mask_outdoor_crowds', 'clean_air'])).toBeNull()
+    expect(covidMaskIndoors(null)).toBeNull()
+  })
+
+  it('sets the answer in place of the other one, and leaves the rest', () => {
+    expect(withCovidMaskIndoors(['mask_crowded', 'clean_air'], 'respirator_indoors')).toEqual([
+      'respirator_indoors',
+      'clean_air',
+    ])
+    expect(
+      withCovidMaskIndoors(['respirator_indoors', 'mask_outdoor_crowds'], 'mask_crowded'),
+    ).toEqual(['mask_crowded', 'mask_outdoor_crowds'])
+    // A profile saved under the first wording, with both: one is left.
+    expect(withCovidMaskIndoors(['mask_crowded', 'respirator_indoors'], 'mask_crowded')).toEqual([
+      'mask_crowded',
+    ])
+  })
+
+  it('clears the answer and keeps the rest', () => {
+    expect(withCovidMaskIndoors(['respirator_indoors', 'clean_air'], null)).toEqual(['clean_air'])
+    expect(withCovidMaskIndoors(null, null)).toEqual([])
+  })
+
+  it('shows them in the order of the form, masking outdoors beside either indoor answer', () => {
+    expect(
+      shownCovidPrecautions([
+        'clean_air',
+        'mask_outdoor_crowds',
+        'mask_crowded',
+        'respirator_indoors',
+      ]),
+    ).toEqual(['respirator_indoors', 'mask_outdoor_crowds', 'clean_air'])
+    expect(shownCovidPrecautions(['mask_outdoor_crowds', 'mask_crowded'])).toEqual([
+      'mask_crowded',
+      'mask_outdoor_crowds',
+    ])
+    expect(shownCovidPrecautions(null)).toEqual([])
   })
 })

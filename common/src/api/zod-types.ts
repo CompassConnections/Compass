@@ -172,6 +172,7 @@ export const profileSchema = z.object({
     .array(z.enum(valuesOf(COVID_PRECAUTION_CHOICES)))
     .optional()
     .nullable(),
+  covid_precautions_other: z.string().max(MAX_DESCRIPTION_LENGTH).optional().nullable(),
   covid_details: z.string().max(MAX_DESCRIPTION_LENGTH).optional().nullable(),
   covid_partner_needs: z.string().max(MAX_DESCRIPTION_LENGTH).optional().nullable(),
   // "Who can find me" (docs/spaces.md §3). False is refused by the server for a member of no space.

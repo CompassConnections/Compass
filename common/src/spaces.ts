@@ -187,16 +187,81 @@ export const IMPACT_GIVING_CHOICES = {
 } as const
 
 /**
- * The precautions a covid-conscious member can tick (docs/covid-conscious-space.md §4). Four on
- * purpose: what else a member does, they say in their own words. Adding one later is a new value;
- * removing one is not free, since members will have ticked it.
+ * The precautions a covid-conscious member can tick (docs/covid-conscious-space.md §4), in two
+ * groups (a member's review, 2026-12-11, then Martin, 2026-12-12). Few on purpose: what else a
+ * member does, they say in their own words (`covid_precautions_other`). Adding one later is a new
+ * value; removing one is not free, since members will have ticked it.
+ *
+ * They were one list of four, two of them about masks: "I wear a respirator (N95, FFP2) in indoor
+ * public places" and "I mask in some places: transport, healthcare, crowds". One named a kind of
+ * mask and the other did not, so a reader could not tell whether the question was the mask, the
+ * place or both, nor whether to tick one or the two. Now:
+ *
+ * - **"Indoors, I mask"** is one question with one answer, `COVID_MASK_INDOORS_CHOICES`: in all
+ *   public places, or in some. Both are bounded by "indoors" and "public", so the first holds the
+ *   second, and a member is never both.
+ * - **"I also"** holds what is independent of that answer and of each other, `COVID_ALSO_CHOICES`.
+ *   Masking outdoors in crowds is there, and not a third answer of the first question: someone
+ *   masks outdoors in a crowd whether they mask in every indoor public place or in some.
+ *
+ * All are stored in the one column, `covid_precautions`. The two stored values of the first
+ * question are kept from the first wording, since members had ticked them: `respirator_indoors` is
+ * "in all public places" and `mask_crowded` is "in some public places or situations".
  */
-export const COVID_PRECAUTION_CHOICES = {
-  'I wear a respirator (N95, FFP2) in indoor public places': 'respirator_indoors',
-  'I mask in some places: transport, healthcare, crowds': 'mask_crowded',
-  "I don't eat indoors at restaurants": 'no_indoor_dining',
-  'I clean the air at home (filters, ventilation)': 'clean_air',
+export const COVID_MASK_INDOORS_CHOICES = {
+  'In all public places': 'respirator_indoors',
+  'In some public places or situations': 'mask_crowded',
 } as const
+
+export const COVID_ALSO_CHOICES = {
+  'Mask outdoors in crowds': 'mask_outdoor_crowds',
+  "Don't eat indoors at restaurants": 'no_indoor_dining',
+  'Clean the air at home (filters, ventilation)': 'clean_air',
+} as const
+
+/** Every value `covid_precautions` can hold, in the form's order. */
+export const COVID_PRECAUTION_CHOICES = {
+  ...COVID_MASK_INDOORS_CHOICES,
+  ...COVID_ALSO_CHOICES,
+} as const
+
+export type CovidPrecaution =
+  (typeof COVID_PRECAUTION_CHOICES)[keyof typeof COVID_PRECAUTION_CHOICES]
+export type CovidMaskIndoors =
+  (typeof COVID_MASK_INDOORS_CHOICES)[keyof typeof COVID_MASK_INDOORS_CHOICES]
+
+const MASK_INDOORS_VALUES: readonly string[] = Object.values(COVID_MASK_INDOORS_CHOICES)
+
+/**
+ * The answer to "Indoors, I mask", or null when the member gave none. A profile saved under the
+ * first wording may hold both values, and then the wider one is the one read.
+ */
+export const covidMaskIndoors = (
+  values: readonly string[] | null | undefined,
+): CovidMaskIndoors | null =>
+  Object.values(COVID_MASK_INDOORS_CHOICES).find((value) => values?.includes(value)) ?? null
+
+/** The precautions with "Indoors, I mask" set to `choice`, or cleared: never the two values. */
+export const withCovidMaskIndoors = (
+  values: readonly CovidPrecaution[] | null | undefined,
+  choice: CovidMaskIndoors | null,
+): CovidPrecaution[] => {
+  const rest = (values ?? []).filter((value) => !MASK_INDOORS_VALUES.includes(value))
+  return choice ? [choice, ...rest] : rest
+}
+
+/**
+ * The precautions to show, in the form's order whatever order they were ticked in: one answer to
+ * "Indoors, I mask" at most, then the rest.
+ */
+export const shownCovidPrecautions = (
+  values: readonly string[] | null | undefined,
+): CovidPrecaution[] => {
+  const mask = covidMaskIndoors(values)
+  return Object.values(COVID_PRECAUTION_CHOICES).filter(
+    (value) => values?.includes(value) && (!MASK_INDOORS_VALUES.includes(value) || value === mask),
+  )
+}
 
 /** The earliest year the "since" fields accept. */
 export const MIN_SINCE_YEAR = 1930

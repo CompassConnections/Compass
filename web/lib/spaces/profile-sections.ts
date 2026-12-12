@@ -29,7 +29,15 @@ export type SpaceSectionKey = 'vegan' | 'impact' | 'covid-conscious'
 
 /** A quiet labelled line under the words: "Applies to: Food · Clothing". Only ticked items. */
 export type SpaceSectionFact = {
-  key: 'scope' | 'activism' | 'paths' | 'since' | 'giving' | 'precautions' | 'partner_needs'
+  key:
+    | 'scope'
+    | 'activism'
+    | 'paths'
+    | 'since'
+    | 'giving'
+    | 'precautions'
+    | 'precautions_other'
+    | 'partner_needs'
   label: string
   items: string[]
   /**
@@ -178,30 +186,33 @@ export function impactSection(profile: Profile, t: T): SpaceSection | null {
 }
 
 /**
- * Whether the profile gets a covid-conscious section: the tick is set and at least one of the three
+ * Whether the profile gets a covid-conscious section: the tick is set and at least one of the
  * answers under it is filled. The answers are kept when the tick is removed (the save does not clear
  * them), so the tick is checked here, as the diet is for the vegan section.
  */
 export const hasCovidSection = (profile: Profile) =>
   !!profile.covid_conscious &&
   (!!profile.covid_precautions?.length ||
+    !!ownWords(profile.covid_precautions_other) ||
     !!ownWords(profile.covid_details) ||
     !!ownWords(profile.covid_partner_needs))
 
 /**
  * Every covid-conscious answer, in a section of its own under the bio like the two above
  * (docs/covid-conscious-space.md §4), for a member in the space or not: why, in the member's words,
- * then the ticked precautions as one quiet line, then what they need in a partner, in their words.
+ * then the ticked precautions as one quiet line, the precautions they wrote themselves under it,
+ * then what they need in a partner, in their words.
  *
- * The three columns share the audience of the tick and come blank to a reader it is hidden from, the
+ * The four columns share the audience of the tick and come blank to a reader it is hidden from, the
  * tick with them, so nothing is drawn.
  */
 export function covidSection(profile: Profile, t: T): SpaceSection | null {
   if (!hasCovidSection(profile)) return null
   const words = ownWords(profile.covid_details)
   const precautions = covidPrecautionShortLabels(profile.covid_precautions, t)
+  const otherPrecautions = ownWords(profile.covid_precautions_other)
   const needs = ownWords(profile.covid_partner_needs)
-  if (!words && !precautions.length && !needs) return null
+  if (!words && !precautions.length && !otherPrecautions && !needs) return null
 
   const facts: SpaceSectionFact[] = []
   if (precautions.length) {
@@ -209,6 +220,18 @@ export function covidSection(profile: Profile, t: T): SpaceSection | null {
       key: 'precautions',
       label: t('profile.covid_section.precautions', 'Precautions'),
       items: precautions,
+    })
+  }
+  if (otherPrecautions) {
+    // Under the ticked ones it is "Other precautions", as in the form. Alone it is the member's
+    // whole answer, so it takes the plain label: "other" than nothing reads wrong.
+    facts.push({
+      key: 'precautions_other',
+      label: precautions.length
+        ? t('profile.covid_section.precautions_other', 'Other precautions')
+        : t('profile.covid_section.precautions', 'Precautions'),
+      items: [otherPrecautions],
+      prose: true,
     })
   }
   if (needs) {

@@ -1,9 +1,9 @@
 import {Profile} from 'common/profiles/profile'
 import {
-  COVID_PRECAUTION_CHOICES,
   IMPACT_GIVING_CHOICES,
   type ImpactPath,
   type RuleSpaceSlug,
+  shownCovidPrecautions,
   type SpaceSlug,
   VEGAN_ACTIVISM_CHOICES,
   VEGAN_SCOPE_CHOICES,
@@ -199,23 +199,29 @@ export const impactForText = (since: number | null | undefined, t: T) => {
 
 /**
  * A precaution in a few words, for the "Precautions" line of the profile's covid-conscious section
- * and of a card in the space: "Respirator indoors". The form keeps the whole sentence
- * (`COVID_PRECAUTION_CHOICES`), which a line of several cannot hold.
+ * and of a card in the space: "Masks indoors". The form asks them as two lead-ins and their endings
+ * (`COVID_MASK_INDOORS_CHOICES`, `COVID_ALSO_CHOICES`), which do not stand alone in a line of several.
+ *
+ * The ones about masks name the place and not the mask, as the form does since 2026-12-11; the
+ * first two were "Respirator indoors" and "Masks in crowds". "Masks indoors" with nothing after it
+ * is the wide answer, in all public places.
  */
 const PRECAUTION_SHORT_LABELS: Record<string, string> = {
-  respirator_indoors: 'Respirator indoors',
-  mask_crowded: 'Masks in crowds',
+  respirator_indoors: 'Masks indoors',
+  mask_crowded: 'Masks indoors in some places',
+  mask_outdoor_crowds: 'Masks in outdoor crowds',
   no_indoor_dining: 'No indoor dining',
   clean_air: 'Clean air at home',
 }
 export const covidPrecautionShortLabel = (value: string, t: T) =>
   t(`spaces.covid-conscious.precaution_short.${value}`, PRECAUTION_SHORT_LABELS[value] ?? value)
 
-/** The ticked precautions as short labels, in the form's order whatever order they were ticked in. */
+/**
+ * The ticked precautions as short labels, in the form's order whatever order they were ticked in,
+ * with one answer about masks indoors at most (`shownCovidPrecautions`).
+ */
 export const covidPrecautionShortLabels = (values: readonly string[] | null | undefined, t: T) =>
-  Object.values(COVID_PRECAUTION_CHOICES)
-    .filter((value) => values?.includes(value))
-    .map((value) => covidPrecautionShortLabel(value, t))
+  shownCovidPrecautions(values).map((value) => covidPrecautionShortLabel(value, t))
 
 /**
  * What a card leads with inside a space, above the bio excerpt (docs/spaces.md §8.1): a short line
@@ -246,7 +252,7 @@ export const spaceCardText = (
     }
   }
   if (space === 'covid-conscious') {
-    // The precautions, in the few words of the profile's section: "Respirator indoors · No indoor
+    // The precautions, in the few words of the profile's section: "Masks indoors · No indoor
     // dining" (docs/covid-conscious-space.md §6).
     return {
       paths: [],

@@ -1,11 +1,17 @@
 import {type ProfileWithoutUser} from 'common/profiles/profile'
 import {
-  COVID_PRECAUTION_CHOICES,
+  COVID_ALSO_CHOICES,
+  COVID_MASK_INDOORS_CHOICES,
+  type CovidMaskIndoors,
+  covidMaskIndoors,
+  type CovidPrecaution,
   IMPACT_GIVING_CHOICES,
   isSinceYear,
+  shownCovidPrecautions,
   VEGAN_ACTIVISM_CHOICES,
   VEGAN_REASON_CHOICES,
   VEGAN_SCOPE_CHOICES,
+  withCovidMaskIndoors,
 } from 'common/spaces'
 import {useEffect, useState} from 'react'
 import {Col} from 'web/components/layout/col'
@@ -190,23 +196,50 @@ export function ImpactFields({profile, setProfile, nested}: FieldsProps) {
 
 /**
  * What a covid-conscious member is asked under the tick (docs/covid-conscious-space.md §4): their
- * precautions, why, and what they need in a partner. Shown to anyone who ticked, in the space or not.
+ * precautions (one answer about masks indoors, what else they do, and the rest in their words),
+ * why, and what they need in a partner. Shown to anyone who ticked, in the space or not.
  */
 export function CovidFields({profile, setProfile, nested}: FieldsProps) {
   const t = useT()
   const fieldLabel = nested ? fieldSubLabel : fieldLabelTop
-  const precautions = useChoices(COVID_PRECAUTION_CHOICES, 'spaces.covid-conscious.precaution')
-  const selected = profile.covid_precautions ?? []
+  // `useChoices` hands the values back as plain strings; they are the values of the list it was given.
+  const maskIndoors = useChoices(
+    COVID_MASK_INDOORS_CHOICES,
+    'spaces.covid-conscious.precaution',
+  ) as Record<string, CovidMaskIndoors>
+  const also = useChoices(COVID_ALSO_CHOICES, 'spaces.covid-conscious.precaution') as Record<
+    string,
+    CovidPrecaution
+  >
+  const selected = shownCovidPrecautions(profile.covid_precautions)
   return (
     <Col className="w-full gap-6" data-testid="covid-fields">
+      {/* Two groups under two lead-ins the options finish (Martin, 2026-12-12). "Indoors, I mask"
+          has one answer, so it is the pills of the form's other single choices; "I also" takes
+          several, so it is tick boxes. The shape says which is which: they were one list of tick
+          boxes where ticking one mask line silently unticked the other. */}
       <Col className={fieldCol}>
         <span className={fieldLabel}>
-          {t('spaces.covid-conscious.precautions', 'My precautions')}
+          {t('spaces.covid-conscious.mask_indoors', 'Indoors, I mask')}
         </span>
-        {/* Rows and not the pills of the other choice fields: each of these is a sentence, and a
-            pill does not wrap, so on a phone the longest ran off the screen. */}
+        <ChoicesToggleGroup
+          currentChoice={covidMaskIndoors(profile.covid_precautions)}
+          choicesMap={maskIndoors}
+          setChoice={(value) =>
+            setProfile('covid_precautions', withCovidMaskIndoors(selected, value))
+          }
+        />
+        <p className={fieldHelp}>
+          {t(
+            'spaces.covid-conscious.mask_indoors_help',
+            'Some places or situations: for example public transport, healthcare, shops.',
+          )}
+        </p>
+        <span className={cn(fieldLabel, 'mt-4')}>{t('spaces.covid-conscious.also', 'I also')}</span>
+        {/* Rows and not pills: the longest of these does not fit a phone's width as a pill, which
+            does not wrap. */}
         <Col className="gap-1">
-          {Object.entries(precautions).map(([label, value]) => (
+          {Object.entries(also).map(([label, value]) => (
             <Checkbox
               key={value}
               wrap
@@ -222,6 +255,26 @@ export function CovidFields({profile, setProfile, nested}: FieldsProps) {
             />
           ))}
         </Col>
+      </Col>
+      {/* What the ticks leave out, in the member's words, right under them. The examples are what
+          members of another covid-conscious app wrote about (a member's review, 2026-12-11), and
+          stand in for the ticks they would otherwise be. */}
+      <Col className={fieldCol}>
+        <label htmlFor="covid-precautions-other" className={fieldLabel}>
+          {t('spaces.covid-conscious.precautions_other', 'Other precautions')}
+        </label>
+        <LongTextarea
+          id="covid-precautions-other"
+          className="min-h-20"
+          value={profile.covid_precautions_other ?? ''}
+          onChange={(e) => setProfile('covid_precautions_other', e.target.value)}
+        />
+        <p className={fieldHelp}>
+          {t(
+            'spaces.covid-conscious.precautions_other_help',
+            'Anything the list leaves out: the masks you wear, testing, the places you avoid, what the people you live or work with do.',
+          )}
+        </p>
       </Col>
       <Col className={fieldCol}>
         <label htmlFor="covid-details" className={fieldLabel}>

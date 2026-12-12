@@ -177,11 +177,17 @@ export const PROFILE_FIELDS = {
   // is a paused profile.
   disability: {section: 'accessibility', columns: ['has_disability']},
   chronic_illness: {section: 'accessibility', columns: ['has_chronic_illness']},
-  // The tick and the three answers under it, which explain it and share its audience, as the vegan
+  // The tick and the answers under it, which explain it and share its audience, as the vegan
   // fields share the diet's (docs/covid-conscious-space.md §4).
   covid_conscious: {
     section: 'accessibility',
-    columns: ['covid_conscious', 'covid_precautions', 'covid_details', 'covid_partner_needs'],
+    columns: [
+      'covid_conscious',
+      'covid_precautions',
+      'covid_precautions_other',
+      'covid_details',
+      'covid_partner_needs',
+    ],
   },
   accessibility_notes: {section: 'accessibility', columns: ['accessibility_notes']},
   smoking: {section: 'substances', columns: ['is_smoker']},

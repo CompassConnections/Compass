@@ -312,7 +312,7 @@ describe('covidSection', () => {
         {
           key: 'precautions',
           label: 'Precautions',
-          items: ['Respirator indoors', 'Clean air at home'],
+          items: ['Masks indoors', 'Clean air at home'],
         },
         {
           key: 'partner_needs',
@@ -322,6 +322,56 @@ describe('covidSection', () => {
         },
       ],
     })
+  })
+
+  it('puts the precautions written in their own words under the ticked ones', () => {
+    const section = covidSection(
+      profile({...answers, covid_precautions_other: ' I test before meeting indoors. '}),
+      t,
+    )
+    expect(section?.facts.map((f) => f.key)).toEqual([
+      'precautions',
+      'precautions_other',
+      'partner_needs',
+    ])
+    expect(section?.facts[1]).toEqual({
+      key: 'precautions_other',
+      label: 'Other precautions',
+      items: ['I test before meeting indoors.'],
+      prose: true,
+    })
+  })
+
+  it('calls them "Precautions" when none is ticked, and they are enough for the section', () => {
+    const section = covidSection(
+      profile({covid_conscious: true, covid_precautions_other: 'KN95 on trains.'}),
+      t,
+    )
+    expect(section?.facts).toEqual([
+      {key: 'precautions_other', label: 'Precautions', items: ['KN95 on trains.'], prose: true},
+    ])
+  })
+
+  it('reads "all indoor public places" alone on a profile that holds both mask answers', () => {
+    const section = covidSection(
+      profile({...answers, covid_precautions: ['mask_crowded', 'respirator_indoors']}),
+      t,
+    )
+    expect(section?.facts[0].items).toEqual(['Masks indoors'])
+  })
+
+  it('reads the answer in some places, and masking outdoors beside either answer', () => {
+    const items = (covid_precautions: string[]) =>
+      covidSection(profile({...answers, covid_precautions}), t)?.facts[0].items
+    expect(items(['mask_outdoor_crowds', 'mask_crowded'])).toEqual([
+      'Masks indoors in some places',
+      'Masks in outdoor crowds',
+    ])
+    expect(items(['no_indoor_dining', 'mask_outdoor_crowds', 'respirator_indoors'])).toEqual([
+      'Masks indoors',
+      'Masks in outdoor crowds',
+      'No indoor dining',
+    ])
   })
 
   it('names the section without a question when the why is missing', () => {

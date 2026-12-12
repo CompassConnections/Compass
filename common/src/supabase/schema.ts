@@ -1924,6 +1924,7 @@ export type Database = {
           covid_details: string | null
           covid_partner_needs: string | null
           covid_precautions: string[] | null
+          covid_precautions_other: string | null
           created_time: string
           diet: string[] | null
           diet_details: string | null
@@ -2030,6 +2031,7 @@ export type Database = {
           covid_details?: string | null
           covid_partner_needs?: string | null
           covid_precautions?: string[] | null
+          covid_precautions_other?: string | null
           created_time?: string
           diet?: string[] | null
           diet_details?: string | null
@@ -2135,6 +2137,7 @@ export type Database = {
           covid_details?: string | null
           covid_partner_needs?: string | null
           covid_precautions?: string[] | null
+          covid_precautions_other?: string | null
           created_time?: string
           diet?: string[] | null
           diet_details?: string | null
@@ -3512,6 +3515,7 @@ export type Database = {
           covid_details: string | null
           covid_partner_needs: string | null
           covid_precautions: string[] | null
+          covid_precautions_other: string | null
           created_time: string
           diet: string[] | null
           diet_details: string | null

@@ -48,11 +48,11 @@ covid-conscious.
 
 Three ticks, each a boolean, and nothing else:
 
-| Tick                | Column                | Under it                              |
-| ------------------- | --------------------- | ------------------------------------- |
-| **Disabled**        | `has_disability`      | Nothing.                              |
-| **Chronically ill** | `has_chronic_illness` | Nothing.                              |
-| **Covid-conscious** | `covid_conscious`     | The three questions of §4, the space. |
+| Tick                | Column                | Under it                        |
+| ------------------- | --------------------- | ------------------------------- |
+| **Disabled**        | `has_disability`      | Nothing.                        |
+| **Chronically ill** | `has_chronic_illness` | Nothing.                        |
+| **Covid-conscious** | `covid_conscious`     | The questions of §4, the space. |
 
 - **A tick is the member's own word for themselves.** There is no list of conditions and no question
   about severity. Anything more specific stays in the free-text `accessibility_notes`, unchanged.
@@ -79,43 +79,78 @@ The tick works like `vegan` in the diet field ([`spaces.md`](spaces.md) §4, §7
 
 - **The offer to join the space,** as for a vegan: "Join the Covid-conscious space when I save my profile",
   ticked when it appears, for the member to untick (`spaces.md` §7.2, items 1 and 6).
-- **Three questions,** all optional, shown to anyone who ticked, in the space or not:
+- **Its questions,** all optional, shown to anyone who ticked, in the space or not:
 
-| Question                     | Answer                     | Column                |
-| ---------------------------- | -------------------------- | --------------------- |
-| **My precautions**           | Several of the list below. | `covid_precautions`   |
-| **Why I'm covid-conscious**  | Free text.                 | `covid_details`       |
-| **What I need in a partner** | Free text.                 | `covid_partner_needs` |
+| Question                     | Answer            | Column                    |
+| ---------------------------- | ----------------- | ------------------------- |
+| **Indoors, I mask**          | One of two.       | `covid_precautions`       |
+| **I also**                   | Several of three. | `covid_precautions`       |
+| **Other precautions**        | Free text.        | `covid_precautions_other` |
+| **Why I'm covid-conscious**  | Free text.        | `covid_details`           |
+| **What I need in a partner** | Free text.        | `covid_partner_needs`     |
 
-The precautions, four of them (Martin, 2026-12-10), with the short form a card in the space prints:
+The precautions are two lead-ins and the endings a member picks (Martin, 2026-12-12), all stored in the
+one column, with the short form the profile and a card in the space print:
 
-| In the form                                             | On the card        | Stored               |
-| ------------------------------------------------------- | ------------------ | -------------------- |
-| I wear a respirator (N95, FFP2) in indoor public places | Respirator indoors | `respirator_indoors` |
-| I mask in some places: transport, healthcare, crowds    | Masks in crowds    | `mask_crowded`       |
-| I don't eat indoors at restaurants                      | No indoor dining   | `no_indoor_dining`   |
-| I clean the air at home (filters, ventilation)          | Clean air at home  | `clean_air`          |
+| Lead-in             | In the form                                  | On the profile and the card  | Stored                |
+| ------------------- | -------------------------------------------- | ---------------------------- | --------------------- |
+| **Indoors, I mask** | In all public places                         | Masks indoors                | `respirator_indoors`  |
+| (pick one)          | In some public places or situations          | Masks indoors in some places | `mask_crowded`        |
+| **I also**          | Mask outdoors in crowds                      | Masks in outdoor crowds      | `mask_outdoor_crowds` |
+| (tick any)          | Don't eat indoors at restaurants             | No indoor dining             | `no_indoor_dining`    |
+|                     | Clean the air at home (filters, ventilation) | Clean air at home            | `clean_air`           |
 
-Left out on purpose: testing before meeting, vaccines, meeting outdoors, staying home when sick, and
-what the household does. A member says those in their own words, in the two free texts. Adding an item
-later is a new value and no migration; removing one is not, since members will have ticked it.
+Under the first group, one line of help: "Some places or situations: for example public transport,
+healthcare, shops."
+
+**Why two groups** (a covid-conscious member's review of the form, 2026-12-11, then Martin, 2026-12-12).
+They were one list of four tick boxes, two of them about masks: "I wear a respirator (N95, FFP2) in indoor
+public places" and "I mask in some places: transport, healthcare, crowds". One named a kind of mask and
+the other did not, so the reader could not tell whether the question was the mask, the place or both, nor
+whether to tick one or the two.
+
+- **"Indoors, I mask" is one question with one answer,** so it is the pills of the form's other single
+  choices, and pressing the chosen one again clears it. Both answers are bounded by "indoors" and
+  "public", so "all" holds "some" and nobody is both. An answer that is not bounded the same way cannot
+  sit beside them: the first rewording had "all indoor public places" against "some places: transport,
+  healthcare, crowds", and someone who masks in every indoor public place and also in outdoor crowds had
+  no accurate answer.
+- **"I also" holds what is independent** of that answer and of each other, as tick boxes. Masking
+  outdoors in crowds is there for that reason, and it is a new stored value.
+- **The shape says which is which:** pills for one answer, boxes for several. A single list of boxes in
+  which ticking one mask line unticked the other was tried for a day and dropped.
+- **The stored values of the first group are the first wording's,** since members had ticked them, and
+  the meaning moved little: whoever ticked "respirator in indoor public places" masks in indoor public
+  places. A profile saved under that wording may hold both: it reads as "in all public places" alone
+  (`covidMaskIndoors`, `shownCovidPrecautions`), and the next save of the answer leaves one
+  (`withCovidMaskIndoors`).
+- **The kind of mask goes in "Other precautions".** It matters to most members of the space, and it is
+  one of several things the ticks leave out.
+
+**"Other precautions" is a free text right under them** (same review). Its help line names what the
+ticks leave out, from what members of another covid-conscious app wrote about: "Anything the list leaves
+out: the masks you wear, testing, the places you avoid, what the people you live or work with do." Those
+stay out of the list on purpose, with vaccines, meeting outdoors and staying home when sick: a member says
+them in their own words. Adding an item to the list later is a new value and no migration; removing one is
+not, since members will have ticked it.
 
 **On the profile page, every covid-conscious answer goes in a section of its own in the reading column,
 below "About me",** like the vegan and Impact sections (`spaces.md` §8.1, "On the profile page"):
 
-- **Shown when** the tick is set and at least one of the three answers is filled, for a member in the
+- **Shown when** the tick is set and at least one of the four answers is filled, for a member in the
   space or not.
 - **Heading** in the first person: "Why I'm covid-conscious" with the member's words, "Being
   covid-conscious" without them.
 - **Under it:** the member's words at the bio's size, then quiet labelled lines, each only when filled:
-  "Precautions" with the ticked items, and "What I need in a partner" with their words.
+  "Precautions" with the ticked items, "Other precautions" with what they wrote (labelled "Precautions"
+  when nothing is ticked), and "What I need in a partner" with their words.
 - **The Details rail has one row,** "Covid-conscious", so the tick is read even with no answer filled.
-  None of the three answers is repeated there.
+  None of the answers is repeated there.
 - **On their own profile** the section has the bio's pencil, and a quiet "Add why you're
   covid-conscious" button when the words are missing, as the vegan section has.
-- **Visibility:** the three columns share the audience of the `covid_conscious` field, as the vegan
+- **Visibility:** the four columns share the audience of the `covid_conscious` field, as the vegan
   columns share the diet's. Sent blank to a reader they are hidden from, and the section is not drawn.
-- **Unticking keeps the three columns,** and they are read only while the tick is set, as with the vegan
+- **Unticking keeps the four columns,** and they are read only while the tick is set, as with the vegan
   columns.
 
 The words are built in `web/lib/spaces/profile-sections.ts` and laid out in
@@ -174,7 +209,7 @@ throughout.
 - **From the landing page:** "Are you covid-conscious?" Yes sets the tick. No leads to the honest screen
   of `spaces.md` §7: this part of Compass is for covid-conscious people, and they are welcome on the rest.
 - **Then the Health and accessibility section is asked first,** before the general profile questions,
-  as the vegan fields are (`spaces.md` §7, step 2). The three questions of §4 lead, under a title of
+  as the vegan fields are (`spaces.md` §7, step 2). The questions of §4 lead, under a title of
   their own ("Your precautions"); the Disabled and Chronically ill ticks and the notes follow on the
   same screen. All optional, with a visible "skip for now".
 - **Asked once.** Later in the same sign-up the form does not show the section again. When the member
@@ -318,7 +353,7 @@ rules of these are not checked.
   index; `covid_details`, `covid_partner_needs` text), the precaution choices beside the vegan ones in
   `common/src/spaces.ts`, `zod-types.ts`, the form, the seed data and the translations.
 - **Visibility:** three fields in `PROFILE_FIELDS`: `disability`, `chronic_illness`, and `covid_conscious`
-  holding its three companion columns, all in the `accessibility` section. Each needs a name in
+  holding its four companion columns, all in the `accessibility` section. Each needs a name in
   `useFieldNames`.
 - **The form section:** `accessibility` moves to right after `lifestyle` in `PROFILE_SECTIONS`, which is
   the form's order, and its `<Category>` block moves with it in `optional-profile-form.tsx`. The key

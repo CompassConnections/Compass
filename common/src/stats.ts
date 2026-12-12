@@ -119,6 +119,9 @@ export const FREE_TEXT_PROFILE_FIELDS = [
   'neurotype_details',
   'diet_details',
   'impact_details',
+  'covid_precautions_other',
+  'covid_details',
+  'covid_partner_needs',
   'accessibility_notes',
   'online_communities',
   // Checked against the table's columns, so a renamed or dropped one fails the build, not the query.

@@ -290,6 +290,9 @@ tell.
   `confirm()`. Use it for anything that cannot be undone or is costly to (leaving, deleting, cancelling). The title
   is the question and names the thing ("Leave this conversation?"), the body says what happens next, and the
   confirm button repeats the title's verb ("Leave"), never "OK". `tone="danger"` only when something is destroyed.
+  A choice between two things that both do something (restore a draft or discard it) is the same component with
+  `dismissible={false}`: no close button, and Escape or a click beside it does nothing, since neither button is
+  "never mind".
 - **A small dialog is `compact`.** `<Modal compact>` is centred at every width and as tall as its content. Without
   it a modal is a sheet: bottom-anchored on a phone with a 60vh minimum, which is right for a form or a list and
   wrong for a question with two buttons.

@@ -175,6 +175,8 @@ and announcements, the empty live signal, moderation and reports), [`docs/feed.m
 [`docs/profile-fields.md`](docs/profile-fields.md),
 [`docs/profile-visibility.md`](docs/profile-visibility.md) (who sees which profile field, and how it is enforced),
 [`docs/profile-export.md`](docs/profile-export.md) (saving a profile as PDF, Word, Markdown, text or JSON),
+[`docs/profile-drafts.md`](docs/profile-drafts.md) (the unsaved changes of the profile forms, kept in the browser:
+what a draft holds, when it is offered or put back, and the "Leave without saving?" question),
 [`docs/money-pages.md`](docs/money-pages.md) (`/financials`, `/donate` and `/contribute`: the accounts in the
 `expenses` and `donations` tables, the list of supporters, and what each page holds), [`docs/testing.md`](docs/testing.md),
 [`docs/load-testing.md`](docs/load-testing.md) (JMeter load tests),

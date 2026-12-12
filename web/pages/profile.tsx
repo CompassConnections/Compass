@@ -8,7 +8,7 @@ import {BaseUser, User} from 'common/user'
 import {filterDefined} from 'common/util/array'
 import {removeUndefinedProps} from 'common/util/object'
 import Router from 'next/router'
-import {useEffect, useState} from 'react'
+import {useEffect, useMemo, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
 import {Button} from 'web/components/buttons/button'
 import {GuidePage} from 'web/components/doc/guide-page'
@@ -16,6 +16,7 @@ import {Col} from 'web/components/layout/col'
 import {Modal} from 'web/components/layout/modal'
 import {OptionalProfileUserForm} from 'web/components/optional-profile-form'
 import {PageBase} from 'web/components/page-base'
+import {DraftOfferModal} from 'web/components/profile/draft-offer-modal'
 import {ProfileFormNav, ProfileFormSectionBar} from 'web/components/profile-form-nav'
 import {RequiredProfileUserForm} from 'web/components/required-profile-form'
 import {SEO} from 'web/components/SEO'
@@ -23,6 +24,7 @@ import {type FormSpaceJoins} from 'web/components/spaces/profile-form-notes'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {useBioGuideInPlace} from 'web/hooks/use-bio-guide-in-place'
 import {useProfileByUser} from 'web/hooks/use-profile'
+import {useProfileDraft} from 'web/hooks/use-profile-draft'
 import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
 import {getSpacesSnapshot, refreshSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
@@ -30,6 +32,14 @@ import {updateProfile, updateUser} from 'web/lib/api'
 import {loadBioGuide} from 'web/lib/load-docs'
 import {useLocale, useT} from 'web/lib/locale'
 import {MarkdownDoc} from 'web/lib/markdown-doc'
+import {
+  applyDraft,
+  draftSections,
+  DraftState,
+  profileDraftKey,
+  readPendingDraft,
+  removeDraft,
+} from 'web/lib/profile-draft'
 import {ruleSpaceCopy, theSpaceName} from 'web/lib/spaces/labels'
 import {cn} from 'web/lib/util/cn'
 
@@ -79,8 +89,6 @@ function ProfilePageInner(props: {
   const {user, bioGuideDocs} = props
   const t = useT()
   const {locale} = useLocale()
-  // The bio guide over the form, in the native app.
-  const bioGuide = useBioGuideInPlace()
 
   const [profile, setProfile] = useState<Profile>({
     ...props.profile,
@@ -107,6 +115,72 @@ function ProfilePageInner(props: {
   // Ticking vegan offers the Vegan space under the diet field. The tick is not saved at that moment
   // and the space reads the saved profile, so the answer is kept here and sent with the save.
   const [spaceJoins, setSpaceJoins] = useState<FormSpaceJoins>({})
+
+  // The changes not saved yet are kept in the browser while the form is edited, and offered the
+  // next time it is opened (docs/profile-drafts.md). `saved` is what the form was opened from: a
+  // draft is the difference to it.
+  const draftKey = profileDraftKey(user.id)
+  const [saved] = useState<DraftState>(() => ({
+    profile: props.profile,
+    name: user.name,
+    extra: {spaceJoins: {}},
+  }))
+  // A draft from an earlier visit. The form shows the saved profile until this is answered.
+  const [offer, setOffer] = useState(() => readPendingDraft(draftKey, saved))
+  // Counted up by a restore, to build the form again: the editor, the keywords box and the height
+  // inputs take what they show from the profile once, when they are first drawn.
+  const [formVersion, setFormVersion] = useState(0)
+  const draftExtra = useMemo(() => ({spaceJoins}), [spaceJoins])
+  const draft = useProfileDraft({
+    storageKey: draftKey,
+    base: saved,
+    current: {profile, name: baseUser.name, extra: draftExtra},
+    paused: !!offer,
+  })
+  // The bio guide over the form, in the native app.
+  const bioGuide = useBioGuideInPlace()
+
+  // Where the draft's changes are, in the form's own words. The section titles are read from the
+  // form on the page, as its index does (`ProfileFormNav`); a section the saved profile does not
+  // show (Family, without a relationship sought) goes under "and more".
+  const [offerWhere, setOfferWhere] = useState<{names: string[]; more: boolean}>({
+    names: [],
+    more: false,
+  })
+  useEffect(() => {
+    if (!offer) return
+    const {sections, name, other} = draftSections(offer)
+    const titles = sections.map(
+      (section) =>
+        document.querySelector<HTMLElement>(`[data-profile-section="${section}"]`)?.dataset
+          .formSection,
+    )
+    setOfferWhere({
+      names: filterDefined([
+        name ? t('profile.basics.display_name', 'Display name') : undefined,
+        ...titles,
+      ]),
+      more: other || titles.some((title) => !title),
+    })
+  }, [offer])
+  // The date stays on the dialog while it fades out.
+  const offeredAt = useRef(offer?.savedAt)
+  if (offer) offeredAt.current = offer.savedAt
+
+  const restoreDraft = () => {
+    if (!offer) return
+    const restored = applyDraft({profile, name: baseUser.name, extra: draftExtra}, offer)
+    setProfile(restored.profile)
+    setBaseUserState('name', restored.name)
+    setSpaceJoins(restored.extra.spaceJoins)
+    setFormVersion((version) => version + 1)
+    setOffer(undefined)
+  }
+
+  const discardDraft = () => {
+    removeDraft(draftKey)
+    setOffer(undefined)
+  }
 
   async function submitForm(finalProfile?: ProfileWithoutUser, spaceExit?: 'open' | 'pause') {
     const {interests, causes, work, ...otherProfileProps} = finalProfile ?? profile
@@ -170,6 +244,8 @@ function ProfilePageInner(props: {
       toast.error(message)
       return
     }
+    // Saved: there is nothing unsaved to keep, or to ask about on the way out.
+    draft.finish()
     // Awaited when a space was asked for, so the page they land on already knows they are in it
     // and says so only if the server agreed.
     if (joinedSpaces.length) {
@@ -207,12 +283,14 @@ function ProfilePageInner(props: {
             {/* Same index, one row instead of a column, wherever the rail does not fit. */}
             <ProfileFormSectionBar className="mb-4 xl:hidden" />
             <RequiredProfileUserForm
+              key={`name-${formVersion}`}
               data={baseUser}
               setData={setBaseUserState}
               profileCreatedAlready
             />
             <div className={'h-4'} />
             <OptionalProfileUserForm
+              key={`profile-${formVersion}`}
               profile={profile}
               setProfile={setProfileState}
               user={baseUser}
@@ -221,6 +299,15 @@ function ProfilePageInner(props: {
               spaceJoins={spaceJoins}
               setSpaceJoins={setSpaceJoins}
               onOpenBioGuide={bioGuide.open}
+              onBioEditor={draft.setBioEditor}
+            />
+            <DraftOfferModal
+              open={!!offer}
+              savedAt={offeredAt.current}
+              where={offerWhere.names}
+              more={offerWhere.more}
+              onRestore={restoreDraft}
+              onDiscard={discardDraft}
             />
             <Modal
               open={!!exitQuestion}

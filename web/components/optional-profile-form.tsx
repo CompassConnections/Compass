@@ -281,6 +281,11 @@ export const OptionalProfileUserForm = (props: {
    */
   onOpenBioGuide?: () => void
   /**
+   * The bio's editor, each time there is one. The form only learns of the bio when the editor loses
+   * focus; whoever keeps the unsaved changes reads it from here (`useProfileDraft`).
+   */
+  onBioEditor?: (editor: Editor | null) => void
+  /**
    * Signup from a space's landing page: what that space's own steps already asked is not asked again
    * here (docs/spaces.md §7, "Diet is asked once").
    */
@@ -303,6 +308,7 @@ export const OptionalProfileUserForm = (props: {
     onStepDone,
     onStepInvalid,
     onOpenBioGuide,
+    onBioEditor,
     signupSpace,
     spaceJoins,
     setSpaceJoins,
@@ -1154,6 +1160,7 @@ export const OptionalProfileUserForm = (props: {
           <SignupBio
             profile={profile}
             onOpenGuide={onOpenBioGuide}
+            onEditor={onBioEditor}
             onChange={(e: Editor) => {
               debug('bio changed', e, profile.bio)
               setProfile('bio', e.getJSON())

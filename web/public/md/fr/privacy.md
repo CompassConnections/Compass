@@ -296,6 +296,10 @@ Vous pouvez faire ceci vous-même, sans nous le demander :
 - **Exporter** vos données : les paramètres proposent un téléchargement de ce que nous détenons.
 - **Supprimer votre compte**, depuis [/delete-account](/delete-account). La suppression retire votre profil,
   vos messages et vos contenus, et efface l'identité analytique ainsi que le stockage local sur votre appareil.
+  Une chose est conservée si le compte est exclu ou en attente au moment de sa suppression : une empreinte de
+  son adresse e-mail (un hachage à clé, dont l'adresse ne peut pas être relue), afin qu'un nouveau compte créé
+  avec la même adresse commence sous la même mesure. L'empreinte d'un compte qui n'était qu'en attente est
+  supprimée au bout de 90 jours.
 - **Supprimer une inscription inachevée**, depuis le lien de l'avis que nous envoyons à son sujet, ou en nous
   écrivant. Sinon, elle est supprimée à l'issue du délai décrit plus haut.
 

@@ -267,7 +267,10 @@ You can do these yourself, without asking us:
 - **See and edit** everything on your profile in [settings](/settings).
 - **Export** your data: settings gives you a download of what we hold.
 - **Delete your account**, from [/delete-account](/delete-account). Deletion removes your profile, messages
-  and content, and clears the analytics identity and local storage on your device.
+  and content, and clears the analytics identity and local storage on your device. One thing is kept if the
+  account is banned or on hold when it is deleted: a fingerprint of its email address (a keyed hash, from
+  which the address cannot be read), so that a new account with the same address starts under the same ban.
+  The fingerprint of an account that was only on hold is deleted after 90 days.
 - **Delete an unfinished sign-up** from the link in the notice we send about it, or by emailing us. Otherwise
   it is deleted after the period described above.
 

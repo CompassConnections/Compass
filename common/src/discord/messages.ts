@@ -127,6 +127,30 @@ export const bannedNetworkSignupDiscordMessage = (
     : `They can browse but not message anyone until someone lifts the hold. ` +
       `Addresses are shared and reassigned. Compare the two profiles before deciding.`)
 
+/**
+ * Signup with the email address of an account that was deleted while banned or on hold
+ * (backend/shared/src/moderation/banned-emails.ts). The address is never posted, and the old
+ * account cannot be named: it is deleted, and only a fingerprint of its address was kept.
+ */
+export const bannedEmailSignupDiscordMessage = (
+  member: DiscordMember,
+  match: {banReason: string | null; lockedOut: boolean},
+): string =>
+  (match.lockedOut
+    ? `⛔ **Signup with the address of a deleted banned account: locked out**\n`
+    : `🔒 **Signup with the address of an account deleted while on hold: on hold pending review**\n`) +
+  `**Member:** ${profileLink(member)} (@${member.username})\n` +
+  `**The deleted account was:** ${
+    match.banReason === 'confirmed_abuse'
+      ? 'banned for confirmed abuse'
+      : match.banReason
+        ? `on a provisional hold (\`${match.banReason}\`)`
+        : 'locked out (a banned device)'
+  }\n` +
+  (match.lockedOut
+    ? `The ban was carried over. Lift it on their profile if it should not apply, which also clears the address.`
+    : `Nobody had reviewed that hold. They can browse but not message anyone until someone lifts it, which also clears the address.`)
+
 const FENCE = '```'
 
 /**

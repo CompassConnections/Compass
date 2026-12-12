@@ -5,15 +5,18 @@ jest.mock('shared/supabase/users')
 jest.mock('shared/analytics')
 jest.mock('shared/utils')
 jest.mock('shared/moderation/banned-networks')
+jest.mock('shared/moderation/banned-emails')
 
 import {banUser} from 'api/ban-user'
 import {AuthedUser} from 'api/helpers/endpoint'
 import * as constants from 'common/envs/constants'
 import * as sharedAnalytics from 'shared/analytics'
 import {throwErrorIfNotMod} from 'shared/helpers/auth'
+import * as bannedEmails from 'shared/moderation/banned-emails'
 import * as bannedNetworks from 'shared/moderation/banned-networks'
 import * as supabaseInit from 'shared/supabase/init'
 import * as supabaseUsers from 'shared/supabase/users'
+import * as sharedUtils from 'shared/utils'
 
 describe('banUser', () => {
   const mockPg = {} as any
@@ -107,6 +110,34 @@ describe('banUser', () => {
       await run({userId: '123', unban: true})
       expect(bannedNetworks.addBannedNetworksOf).not.toBeCalled()
       expect(bannedNetworks.removeBannedNetworksOf).toBeCalledWith(mockPg, '123')
+    })
+  })
+  // An account that came back with the address of a deleted banned account starts under that ban
+  // (shared/moderation/banned-emails.ts).
+  describe('the banned address of an account that came back', () => {
+    const run = async (props: {userId: string; unban: boolean; reason?: any}) => {
+      ;(constants.isAdminId as jest.Mock).mockReturnValue(false)
+      ;(sharedUtils.getPrivateUser as jest.Mock).mockResolvedValue({email: 'back@example.com'})
+      await banUser(props, {uid: '321'} as AuthedUser, {} as any)
+    }
+
+    it('is cleared when a moderator lifts the ban', async () => {
+      await run({userId: '123', unban: true})
+      expect(bannedEmails.forgetBannedEmail).toBeCalledWith(mockPg, 'back@example.com')
+    })
+
+    it('is kept while the account stays banned', async () => {
+      await run({userId: '123', unban: false, reason: 'confirmed_abuse'})
+      expect(bannedEmails.forgetBannedEmail).not.toBeCalled()
+    })
+
+    it('does not fail the unban when it cannot be cleared', async () => {
+      ;(bannedEmails.forgetBannedEmail as jest.Mock).mockRejectedValue(new Error('no key'))
+      await expect(run({userId: '123', unban: true})).resolves.toBeUndefined()
+      expect(supabaseUsers.updateUser).toBeCalledWith('123', {
+        isBannedFromPosting: false,
+        banReason: null,
+      })
     })
   })
   describe('when an error occurs', () => {

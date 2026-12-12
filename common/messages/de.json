@@ -346,6 +346,7 @@
   "delete.removed.username": "Ihr Benutzername, der wieder für andere verfügbar wird",
   "delete.kept.messages": "Nachrichten, die Sie gesendet haben, bleiben in der Unterhaltung der anderen Person, ohne Verbindung zu Ihrem Profil",
   "delete.kept.reports": "Meldungen zu Ihrem Konto, ohne Ihre Identität, damit wir die Community schützen können",
+  "delete.kept.banned_email": "Wenn das Konto bei der Löschung entfernt oder vorübergehend ausgesetzt ist: ein Fingerabdruck seiner E-Mail-Adresse, aus dem sich die Adresse nicht zurücklesen lässt, damit die Maßnahme nicht durch eine neue Anmeldung aufgehoben wird",
   "delete.kept.legal": "Was wir gesetzlich aufbewahren müssen, zum Beispiel zur Betrugsprävention",
   "delete.what_happens.title": "Was mit Ihren Daten geschieht",
   "delete.removed.title": "Endgültig gelöscht",

@@ -1,4 +1,4 @@
-import {decryptMessage, encryptMessage} from 'shared/encryption'
+import {decryptMessage, encryptMessage, keyedFingerprint} from 'shared/encryption'
 
 describe('message encryption', () => {
   it('gives back the text it was given, including non-ASCII characters', () => {
@@ -47,5 +47,21 @@ describe('message encryption', () => {
     const other = encryptMessage('second')
 
     expect(() => decryptMessage({...one, tag: other.tag})).toThrow()
+  })
+})
+
+describe('keyedFingerprint', () => {
+  it('is the same for the same value, and not the value', () => {
+    const one = keyedFingerprint('banned-email', 'jo@example.com')
+    expect(one).toBe(keyedFingerprint('banned-email', 'jo@example.com'))
+    expect(one).toMatch(/^[0-9a-f]{64}$/)
+    expect(one).not.toContain('jo@example.com')
+    expect(keyedFingerprint('banned-email', 'jo@example.org')).not.toBe(one)
+  })
+
+  it('gives unrelated results for two purposes', () => {
+    expect(keyedFingerprint('banned-email', 'jo@example.com')).not.toBe(
+      keyedFingerprint('something-else', 'jo@example.com'),
+    )
   })
 })

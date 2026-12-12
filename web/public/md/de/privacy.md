@@ -293,6 +293,10 @@ Das können Sie selbst tun, ohne uns zu fragen:
 - **Exportieren**: Die Einstellungen bieten einen Download dessen, was wir gespeichert haben.
 - **Konto löschen**: über [/delete-account](/delete-account). Die Löschung entfernt Ihr Profil, Ihre
   Nachrichten und Ihre Inhalte und löscht die Analyse-Identität sowie den lokalen Speicher auf Ihrem Gerät.
+  Eines bleibt, wenn das Konto bei der Löschung entfernt oder vorübergehend ausgesetzt ist: ein Fingerabdruck
+  seiner E-Mail-Adresse (ein Hash mit Schlüssel, aus dem sich die Adresse nicht zurücklesen lässt), damit ein
+  neues Konto mit derselben Adresse unter derselben Maßnahme beginnt. Der Fingerabdruck eines Kontos, das nur
+  ausgesetzt war, wird nach 90 Tagen gelöscht.
 - **Eine abgebrochene Anmeldung löschen**: über den Link im Hinweis, den wir dazu senden, oder per E-Mail an
   uns. Andernfalls wird sie nach der oben beschriebenen Frist gelöscht.
 

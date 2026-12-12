@@ -2,10 +2,11 @@ import {APIErrors, APIHandler} from 'api/helpers/endpoint'
 import {isAdminId} from 'common/envs/constants'
 import {trackPublicEvent} from 'shared/analytics'
 import {throwErrorIfNotMod} from 'shared/helpers/auth'
+import {forgetBannedEmail} from 'shared/moderation/banned-emails'
 import {addBannedNetworksOf, removeBannedNetworksOf} from 'shared/moderation/banned-networks'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {updatePrivateUser, updateUser} from 'shared/supabase/users'
-import {log} from 'shared/utils'
+import {getPrivateUser, log} from 'shared/utils'
 
 export const banUser: APIHandler<'ban-user'> = async (body, auth) => {
   const {userId, unban, reason} = body
@@ -34,4 +35,17 @@ export const banUser: APIHandler<'ban-user'> = async (body, auth) => {
   }
   if (banReason === 'confirmed_abuse') await addBannedNetworksOf(pg, userId)
   else await removeBannedNetworksOf(pg, userId)
+  // An account that signed up with the address of a deleted banned account starts under that ban
+  // (shared/moderation/banned-emails.ts). Lifting it here clears the address too, or the same
+  // person would be held again the next time they deleted their account and came back.
+  if (unban) {
+    try {
+      await forgetBannedEmail(pg, (await getPrivateUser(userId))?.email)
+    } catch (e) {
+      log.error('Could not clear the banned address of an unbanned account', {
+        userId,
+        error: String(e),
+      })
+    }
+  }
 }

@@ -4,6 +4,7 @@ import {APIErrors} from 'common/api/utils'
 import {defaultLocale} from 'common/constants'
 import {sendDiscordMessage} from 'common/discord/core'
 import {
+  bannedEmailSignupDiscordMessage,
   bannedNetworkSignupDiscordMessage,
   memberMilestoneDiscordMessage,
   newMemberDiscordMessage,
@@ -24,6 +25,7 @@ import {isEmpty, pickBy, uniqBy} from 'lodash'
 import {getIp, track} from 'shared/analytics'
 import {getBucket} from 'shared/firebase-utils'
 import {generateAvatarUrl} from 'shared/helpers/generate-and-update-avatar-urls'
+import {BannedEmailMatch, findBannedEmail} from 'shared/moderation/banned-emails'
 import {BannedNetworkMatch, findBannedNetwork} from 'shared/moderation/banned-networks'
 import {isApplePrivateEmail} from 'shared/moderation/vpn-asns'
 import {isVpnTableComplete, lookupVpnNetwork} from 'shared/moderation/vpn-check'
@@ -97,7 +99,7 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
 
   // The pg.tx() call wraps several database operations in a single atomic transaction,
   // ensuring they either all succeed or all fail together.
-  const {user, privateUser, newProfileRow, bannedMatch, joinedSpace} = await pg.tx(async (tx) => {
+  const created = await pg.tx(async (tx) => {
     const existingUser = await tx.oneOrNone('select id from users where id = $1', [auth.uid])
     if (existingUser) {
       const existingProfile = await tx.oneOrNone('select id from profiles where user_id = $1', [
@@ -138,13 +140,29 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
     // only buys the same provisional hold as a VPN signup, and a human decides.
     const bannedMatch: BannedNetworkMatch | null = await findBannedNetwork(tx, ip, deviceToken)
 
+    // Signing up with the address of an account that was deleted while banned or on hold
+    // (backend/shared/src/moderation/banned-emails.ts): the new account starts under the ban the
+    // old one had, so deleting an account is not a way out of one. A confirmed ban stays a confirmed
+    // ban; a hold nobody had reviewed becomes a hold for a moderator to review.
+    const bannedEmail: BannedEmailMatch | null = await findBannedEmail(tx, email)
+
+    // The strongest of the two decides. A lockout (the old account's verdict, or a banned device)
+    // wins over a hold (the old account's hold, or a banned address).
+    const banReason: BanReason | null = bannedEmail?.lockedOut
+      ? bannedEmail.banReason
+      : bannedMatch?.kind === 'device'
+        ? null
+        : bannedMatch || bannedEmail
+          ? 'under_review'
+          : null
+
     const newUserRow = await insert(tx, 'users', {
       id: auth.uid,
       name: cleanName,
       username: finalUsername,
       avatar_url: avatarUrl,
-      is_banned_from_posting: !!bannedMatch,
-      ban_reason: bannedMatch?.kind === 'ip' ? ('under_review' satisfies BanReason) : null,
+      is_banned_from_posting: !!bannedMatch || !!bannedEmail,
+      ban_reason: banReason,
       data: {},
     })
 
@@ -253,9 +271,12 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
       privateUser: convertPrivateUser(newPrivateUserRow),
       newProfileRow,
       bannedMatch,
+      bannedEmail,
       joinedSpace: joinsSpace || alsoJoined.length > 0,
     }
   })
+
+  const {user, privateUser, newProfileRow, bannedMatch, bannedEmail, joinedSpace} = created
 
   log('created user and profile', {username: user.username, firebaseId: auth.uid})
 
@@ -266,6 +287,14 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
       await sendDiscordMessage(bannedNetworkSignupDiscordMessage(user, bannedMatch, ip), 'reports')
     } catch (e) {
       console.error('Failed to send discord banned network signup', e)
+    }
+  }
+  if (bannedEmail) {
+    // The same, for the address of a deleted banned account. The address is not posted.
+    try {
+      await sendDiscordMessage(bannedEmailSignupDiscordMessage(user, bannedEmail), 'reports')
+    } catch (e) {
+      log.error('Failed to send discord banned email signup', {error: String(e)})
     }
   }
 
@@ -289,7 +318,8 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
   let held = false
   // Already banned on the list above: the VPN hold would add nothing, and would soften a device
   // lockout into a provisional hold.
-  let vpnChecked = !!bannedMatch || isApplePrivateEmail(email)
+  // The same for the ban carried over with a deleted account's address.
+  let vpnChecked = !!bannedMatch || !!bannedEmail || isApplePrivateEmail(email)
   const checkVpnAndHold = async (maxWaitMs: number) => {
     const vpnNetwork = await lookupVpnNetwork(ip, maxWaitMs)
     vpnChecked = isVpnTableComplete()

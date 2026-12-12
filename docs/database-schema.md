@@ -540,6 +540,21 @@ table carries both the opt-out (`muted`) and the once-per-day throttle (`last_no
 throttle lives here rather than being derived from `user_notifications` so it applies to email-only
 recipients too.
 
+## Banned Emails Table
+
+The addresses of accounts deleted while banned or on hold, as fingerprints
+([`automatic-moderation.md`](automatic-moderation.md), "A banned account that deletes itself"). Row level
+security with no policy, and no grant for `anon` or `authenticated`.
+
+```sql
+CREATE TABLE banned_emails (
+  email_hash TEXT PRIMARY KEY, -- HMAC-SHA256 of the normalised address under the server's key; never the address
+  ban_reason TEXT, -- users.ban_reason of the deleted account; null for a banned device's lockout
+  created_time TIMESTAMPTZ NOT NULL DEFAULT now (),
+  expires_at TIMESTAMPTZ -- set for a provisional hold (90 days); null for a verdict
+);
+```
+
 ## Forum Tables
 
 The members-only forum ([`forum.md`](forum.md)). All three have row level security with no policy and no

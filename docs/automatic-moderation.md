@@ -27,6 +27,7 @@ The numbers are constants, to edit where the table says.
 | Reports about a forum post             | 2 established members                                                                                        | the post is hidden until a moderator restores or removes it | `FORUM_REPORTERS_TO_HIDE` (`common/src/forum.ts`)                                          |
 | Forum limits                           | 10 threads and 100 replies in 24 hours; 1 thread and 10 replies in a member's first 7 days                   | refused (429)                                               | `common/src/forum.ts` ([`forum.md`](forum.md) §6)                                          |
 | Signup checks                          | the signup address or device of a confirmed abuser (`banned-networks.ts`), and VPN networks (`vpn-check.ts`) | applied at signup; not described here                       | `backend/shared/src/moderation/`                                                           |
+| Signup with a banned account's address | the address of an account that was deleted while banned or on hold                                           | the new account starts under that ban, #reports post        | `BANNED_EMAIL_HOLD_TTL_DAYS` (`backend/shared/src/moderation/banned-emails.ts`)            |
 
 ## What a hold does
 
@@ -100,6 +101,50 @@ different members who joined at least 14 days ago, and are not banned, have open
   restored post is never hidden by reports again.
 - The bar is lower than for an account because the step is smaller: one post, one click to undo.
 
+## A banned account that deletes itself
+
+Deleting an account removes the `users` row and the login, so the same address could sign up again
+with a clean record: a hold placed overnight was escaped by deleting the account before a moderator
+woke up, and a confirmed ban by deleting and coming back. An account can always be deleted, banned or
+not; what is closed is the way back in.
+
+- **On deletion** (`delete-me`), an account with `is_banned_from_posting` leaves a row in
+  `banned_emails`: a fingerprint of its address and the `ban_reason` it had. Never the address. The
+  fingerprint is an HMAC-SHA256 of the normalised address under the server's key (`keyedFingerprint` in
+  `shared/encryption.ts`, the key messages are encrypted with), so it cannot be read back, and cannot
+  be tested against a list of addresses without that key. Best-effort: if it cannot be written the
+  deletion still goes through, and the failure is logged as an error.
+- **On signup** (`create-user-and-profile`), `findBannedEmail` looks the new address up. A match
+  starts the account banned, in the signup's transaction:
+
+  | The deleted account was                          | The new account starts                               |
+  | ------------------------------------------------ | ---------------------------------------------------- |
+  | banned for confirmed abuse                       | banned for confirmed abuse (locked out)              |
+  | locked out with no reason (a banned device)      | the same lockout                                     |
+  | on a provisional hold (automatic, or by reports) | on hold as `under_review`, for a moderator to review |
+
+  With a banned device or network on the same signup, the stronger of the two applies. The VPN check
+  is skipped, as for a banned network, and #reports gets a post that names the new account and not
+  the address. The old account cannot be named: it is gone.
+
+- **On unban** (`ban-user`), the row of that account's address is deleted, so a moderator lifting
+  the ban of the account that came back also clears the address.
+
+**Normalising.** `normalizeEmail` lower-cases the address, drops a `+tag`, and for Gmail drops the
+dots and reads `googlemail.com` as `gmail.com`, so the same inbox does not come back under another
+spelling.
+
+**How long.** A confirmed ban, and the device lockout, are kept without limit. A provisional hold is
+kept `BANNED_EMAIL_HOLD_TTL_DAYS` (90), as long as an address copied from a ban: nobody ever judged
+that account. Expired rows are ignored by the lookup; nothing deletes them yet.
+
+**What it does not do.** It recognises one address. A banned person with a second address is not
+recognised by this; the device and network list is what stands there (`banned-networks.ts`), and its
+rows survive the deletion too (`on delete set null`).
+
+It is said on [`/privacy`](../web/public/md/privacy.md) (under "Delete your account", in the three
+languages) and in "What remains" on `/delete-account`.
+
 ## The inbox of a new account
 
 Two limits apply only to new accounts and place no hold:
@@ -125,6 +170,7 @@ Two limits apply only to new accounts and place no hold:
 - **A report threshold on other content** (comments, profiles nobody was written from): those reports
   wait for a moderator.
 - **Taking back the notification** of a message whose sender is then held.
+- **Deleting expired rows of `banned_emails`.** The lookup ignores them; a daily job could remove them.
 
 ## What to watch
 
@@ -162,6 +208,11 @@ Two limits apply only to new accounts and place no hold:
 
 ## Tests
 
+- `backend/api/tests/integration/banned-emails.integration.test.ts`, against real Postgres: the
+  fingerprint a deleted banned account leaves (and that no address is stored), the same mailbox found
+  again under other spellings, the 90 days of a hold, what an unban clears, and the anon key.
+  `backend/shared/tests/unit/banned-emails.unit.test.ts` for the normalising, and
+  `create-user-and-profile.unit.test.ts` for the ban a matching signup starts under.
 - `backend/api/tests/integration/report-holds.integration.test.ts`, against real Postgres: which
   reports count, the two thresholds, what a moderator's decision clears, staff, the forum post two
   members report (hidden, restored, confirmed), and the reply limit of a member's first week.

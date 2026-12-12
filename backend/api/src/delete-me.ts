@@ -2,6 +2,8 @@ import {FOLLOW_UP_EMAIL_DELETION_REASON} from 'common/deletion'
 import {debug} from 'common/logger'
 import * as admin from 'firebase-admin'
 import {deleteUserFiles} from 'shared/firebase-utils'
+import {rememberBannedEmail} from 'shared/moderation/banned-emails'
+import {log} from 'shared/monitoring/log'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {getPrivateUser, getUser} from 'shared/utils'
 
@@ -72,6 +74,25 @@ export const deleteMe: APIHandler<'me/delete'> = async (
   } catch (e) {
     console.error('Error storing deletion reason:', e)
     // Don't fail the deletion if we can't store the reason
+  }
+
+  // A banned account, or one on hold, deletes itself like any other: that is the member's right.
+  // What must not follow is a clean record for the same address, so a fingerprint of it is kept,
+  // with the ban, for the next signup to find (shared/moderation/banned-emails.ts). Never the
+  // address. Before the delete below, which takes the private row with it, and best-effort like the
+  // reason log: an account is not kept against its owner's wish because this failed.
+  if (user.isBannedFromPosting) {
+    try {
+      const email =
+        (await getPrivateUser(userId))?.email ?? (await admin.auth().getUser(userId)).email
+      const kept = await rememberBannedEmail(pg, email, user.banReason)
+      if (!kept) log.warn('A banned account was deleted with no address to remember', {userId})
+    } catch (e) {
+      log.error('Could not remember the address of a banned account being deleted', {
+        userId,
+        error: String(e),
+      })
+    }
   }
 
   // Remove user data from Supabase

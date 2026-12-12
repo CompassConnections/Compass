@@ -8,6 +8,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      banned_emails: {
+        Row: {
+          ban_reason: string | null
+          created_time: string
+          email_hash: string
+          expires_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ban_reason?: string | null
+          created_time?: string
+          email_hash: string
+          expires_at?: string | null
+        }
+        Update: {
+          ban_reason?: string | null
+          created_time?: string
+          email_hash?: string
+          expires_at?: string | null
+        }
+        Relationships: []
+      }
       banned_networks: {
         Row: {
           created_at: string

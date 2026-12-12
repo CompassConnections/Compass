@@ -64,3 +64,13 @@ export function decryptMessage({
   // console.debug("Decrypted message:", plaintext);
   return plaintext
 }
+
+/**
+ * A fingerprint of `value` that only this server can compute: HMAC-SHA256 under the master key,
+ * hex. For recognising a value again without storing it (an email address, in
+ * `moderation/banned-emails.ts`). `purpose` separates the uses, so the same value fingerprinted for
+ * two purposes gives two unrelated results. Throws when the key is not set, like the functions above.
+ */
+export function keyedFingerprint(purpose: string, value: string) {
+  return crypto.createHmac('sha256', getMasterKey()).update(`${purpose}\n${value}`).digest('hex')
+}

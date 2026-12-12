@@ -24,6 +24,7 @@ jest.mock('common/util/time')
 jest.mock('api/validate-username')
 jest.mock('common/logger')
 jest.mock('shared/moderation/vpn-check')
+jest.mock('shared/moderation/banned-emails')
 jest.mock('shared/moderation/banned-networks')
 jest.mock('shared/supabase/users')
 
@@ -42,6 +43,7 @@ import * as firebaseAdmin from 'firebase-admin'
 import * as sharedAnalytics from 'shared/analytics'
 import * as firebaseUtils from 'shared/firebase-utils'
 import * as avatarHelpers from 'shared/helpers/generate-and-update-avatar-urls'
+import * as bannedEmails from 'shared/moderation/banned-emails'
 import * as bannedNetworks from 'shared/moderation/banned-networks'
 import * as vpnCheck from 'shared/moderation/vpn-check'
 import * as parsePhotos from 'shared/profiles/parse-photos'
@@ -75,6 +77,7 @@ describe('createUserAndProfile', () => {
     ;(vpnCheck.lookupVpnNetwork as jest.Mock).mockResolvedValue(null)
     ;(vpnCheck.isVpnTableComplete as jest.Mock).mockReturnValue(true)
     ;(bannedNetworks.findBannedNetwork as jest.Mock).mockResolvedValue(null)
+    ;(bannedEmails.findBannedEmail as jest.Mock).mockResolvedValue(null)
     // `common/util/object` is auto-mocked, which leaves `removeUndefinedProps` returning `undefined`.
     // It is a pure helper that always returns an object, so `undefined` is not a stand-in for
     // anything the real one can do — it is a state the handler cannot reach in production, and a test
@@ -632,6 +635,123 @@ describe('createUserAndProfile', () => {
     })
   })
 
+  // backend/shared/src/moderation/banned-emails.ts: deleting an account is not a way out of a ban.
+  describe('when the address is that of an account deleted while banned', () => {
+    const runSignup = async () => {
+      const mockProps = {
+        deviceToken: 'someDeviceToken',
+        username: 'mockUsername',
+        name: 'mockName',
+        link: {},
+        profile: {
+          city: 'mockCity',
+          gender: 'mockGender',
+          visibility: 'public' as 'public' | 'member',
+        },
+      }
+      const mockNewUserRow = {
+        created_time: 'mockCreatedTime',
+        id: 'mockNewUserId',
+        name: 'mockName',
+        username: 'mockUsername',
+        is_banned_from_posting: true,
+      }
+      ;(sharedAnalytics.getIp as jest.Mock).mockReturnValue('203.0.113.9')
+      ;(usernameUtils.cleanDisplayName as jest.Mock).mockReturnValue('mockName')
+      ;(firebaseUtils.getBucket as jest.Mock).mockReturnValue({} as any)
+      ;(avatarHelpers.generateAvatarUrl as jest.Mock).mockResolvedValue('mockAvatarUrl')
+      ;(validateUsernameModule.validateUsername as jest.Mock).mockResolvedValue({valid: true})
+      ;(parsePhotos.removePinnedUrlFromPhotoUrls as jest.Mock).mockReturnValue(mockProps.profile)
+      ;(mockPg.tx as jest.Mock).mockImplementation(async (cb: any) => {
+        const mockTx = {
+          oneOrNone: jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(null),
+          one: jest.fn(),
+          manyOrNone: jest.fn().mockResolvedValue([]),
+        }
+        return cb(mockTx)
+      })
+      ;(supabaseUtils.insert as jest.Mock)
+        .mockResolvedValueOnce(mockNewUserRow)
+        .mockResolvedValueOnce({data: {}, id: 'mockPrivateUserId'})
+        .mockResolvedValueOnce({id: 'mockProfileId', user_id: 'mockUserId'})
+      ;(supabaseUsers.convertUser as jest.Mock).mockReturnValue(mockNewUserRow)
+      ;(supabaseUsers.convertPrivateUser as jest.Mock).mockReturnValue({})
+
+      return createUserAndProfile(mockProps, {uid: '321'} as AuthedUser, {get: jest.fn()} as any)
+    }
+    const insertedUser = () =>
+      (supabaseUtils.insert as jest.Mock).mock.calls.find((c) => c[1] === 'users')?.[2]
+    const reportsPost = () =>
+      (sendDiscordMessage as jest.Mock).mock.calls.find((c) => c[1] === 'reports')
+
+    it('looks the address up, in the signup’s transaction', async () => {
+      await runSignup()
+      expect(bannedEmails.findBannedEmail).toHaveBeenCalledWith(
+        expect.objectContaining({oneOrNone: expect.any(Function)}),
+        'test@test.com',
+      )
+    })
+
+    it('carries a confirmed ban over to the new account', async () => {
+      ;(bannedEmails.findBannedEmail as jest.Mock).mockResolvedValue({
+        banReason: 'confirmed_abuse',
+        lockedOut: true,
+      })
+      await runSignup()
+      expect(insertedUser()).toMatchObject({
+        is_banned_from_posting: true,
+        ban_reason: 'confirmed_abuse',
+      })
+    })
+
+    it('starts the new account on hold when the old one was deleted under a hold', async () => {
+      ;(bannedEmails.findBannedEmail as jest.Mock).mockResolvedValue({
+        banReason: 'auto_rate_limit',
+        lockedOut: false,
+      })
+      await runSignup()
+      // For a moderator to review, not the automatic reason: nothing tripped on this account.
+      expect(insertedUser()).toMatchObject({
+        is_banned_from_posting: true,
+        ban_reason: 'under_review',
+      })
+    })
+
+    it('keeps a device lockout over a hold carried with the address', async () => {
+      ;(bannedNetworks.findBannedNetwork as jest.Mock).mockResolvedValue({
+        kind: 'device',
+        network: null,
+        sourceUserId: 'abuserId',
+        sourceUsername: 'abuser',
+        note: null,
+      })
+      ;(bannedEmails.findBannedEmail as jest.Mock).mockResolvedValue({
+        banReason: 'under_review',
+        lockedOut: false,
+      })
+      await runSignup()
+      expect(insertedUser()).toMatchObject({is_banned_from_posting: true, ban_reason: null})
+    })
+
+    it('tells the moderators, without the address, and skips the VPN check', async () => {
+      ;(bannedEmails.findBannedEmail as jest.Mock).mockResolvedValue({
+        banReason: 'confirmed_abuse',
+        lockedOut: true,
+      })
+      await runSignup()
+      const post = reportsPost()
+      expect(post[0]).toContain('address of a deleted banned account')
+      expect(post[0]).not.toContain('test@test.com')
+      // A provisional VPN hold would soften the lockout.
+      expect(vpnCheck.lookupVpnNetwork).not.toHaveBeenCalled()
+      expect(sharedSupabaseUsers.updateUser).not.toHaveBeenCalled()
+    })
+
+    it('leaves an address nobody banned alone', async () => {
+      await runSignup()
+      expect(insertedUser()).toMatchObject({is_banned_from_posting: false, ban_reason: null})
+    })
+  })
   describe('when an error occurs', () => {
     it('should throw if the user already exists', async () => {
       const mockProps = {

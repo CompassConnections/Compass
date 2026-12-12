@@ -290,6 +290,12 @@ function WhatHappens() {
       'delete.kept.follow_up',
       'Your email address, only if you asked us to write to you once after you found someone here, and only until that message is sent',
     ),
+    // Said to everyone, since the page is read signed out too: it concerns only an account that is
+    // banned or on hold when it goes (backend/shared/src/moderation/banned-emails.ts).
+    t(
+      'delete.kept.banned_email',
+      'If the account is banned or on hold when it is deleted: a fingerprint of its email address, from which the address cannot be read, so the ban is not undone by signing up again',
+    ),
     t('delete.kept.legal', 'Anything we are required to keep by law, for example to prevent fraud'),
   ]
 

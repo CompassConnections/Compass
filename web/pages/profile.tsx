@@ -21,8 +21,10 @@ import {ProfileFormNav, ProfileFormSectionBar} from 'web/components/profile-form
 import {RequiredProfileUserForm} from 'web/components/required-profile-form'
 import {SEO} from 'web/components/SEO'
 import {type FormSpaceJoins} from 'web/components/spaces/profile-form-notes'
+import {ConfirmModal} from 'web/components/widgets/confirm-modal'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {useBioGuideInPlace} from 'web/hooks/use-bio-guide-in-place'
+import {useLeaveGuard} from 'web/hooks/use-leave-guard'
 import {useProfileByUser} from 'web/hooks/use-profile'
 import {useProfileDraft} from 'web/hooks/use-profile-draft'
 import {useRedirectIfSignedOut} from 'web/hooks/use-redirect-if-signed-out'
@@ -137,8 +139,9 @@ function ProfilePageInner(props: {
     current: {profile, name: baseUser.name, extra: draftExtra},
     paused: !!offer,
   })
+  const leaveGuard = useLeaveGuard(draft.hasChanges)
   // The bio guide over the form, in the native app.
-  const bioGuide = useBioGuideInPlace()
+  const bioGuide = useBioGuideInPlace({allowLeave: leaveGuard.allowPop})
 
   // Where the draft's changes are, in the form's own words. The section titles are read from the
   // form on the page, as its index does (`ProfileFormNav`); a section the saved profile does not
@@ -309,6 +312,19 @@ function ProfilePageInner(props: {
               onRestore={restoreDraft}
               onDiscard={discardDraft}
             />
+            <ConfirmModal
+              open={leaveGuard.open}
+              setOpen={(open) => !open && leaveGuard.stay()}
+              title={t('profile.leave.title', 'Leave without saving?')}
+              confirmLabel={t('profile.leave.confirm', 'Leave')}
+              cancelLabel={t('profile.leave.cancel', 'Keep editing')}
+              onConfirm={leaveGuard.leave}
+            >
+              {t(
+                'profile.leave.text',
+                'Your changes are not on your profile yet. They are kept on this device, and you can restore them the next time you edit your profile.',
+              )}
+            </ConfirmModal>
             <Modal
               open={!!exitQuestion}
               setOpen={() => setExitQuestion(undefined)}

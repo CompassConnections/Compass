@@ -17,9 +17,15 @@ import {useEffect, useRef, useState} from 'react'
  * `inPageEntry` on a history entry tells the phone's back button that the entry is the page's own:
  * it then goes back through history instead of to the previous route (`handleBack` in `_app.tsx`).
  * The steps of `/signup` carry it too.
+ *
+ * `allowLeave`: asked when Back or Forward leads off the page, with the entry gone to. False keeps
+ * Next from following it (`useLeaveGuard`). It is asked here because `beforePopState` has one slot
+ * per router, and this hook holds it.
  */
-export function useBioGuideInPlace() {
+export function useBioGuideInPlace(opts: {allowLeave?: (target: {as?: string}) => boolean} = {}) {
   const router = useRouter()
+  const allowLeave = useRef(opts.allowLeave)
+  allowLeave.current = opts.allowLeave
   const [shown, setShown] = useState(false)
   const shownRef = useRef(false)
   // Where the form was scrolled to when the guide opened.
@@ -43,7 +49,10 @@ export function useBioGuideInPlace() {
     // page. Left to Next, it is a route change to the same page: Next scrolls to the top after the
     // scroll has been put back here, and rewrites the entry's state without what the page stored
     // in it (a sign-up entry then showed step 1 on a second visit).
-    router.beforePopState((state) => !('inPageEntry' in state || shownRef.current))
+    router.beforePopState((state) => {
+      if ('inPageEntry' in state || shownRef.current) return false
+      return allowLeave.current?.(state) ?? true
+    })
     return () => {
       window.removeEventListener('popstate', onPopState)
       router.beforePopState(() => true)

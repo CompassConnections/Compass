@@ -65,6 +65,16 @@ describe('AccountOnHoldNotice', () => {
     expect(container.textContent).not.toMatch(/person's looks/)
   })
 
+  // A hold placed by reports is stored as `under_review` with its own cause
+  // (docs/automatic-moderation.md).
+  it('says other members reported the account, without saying who or how many', () => {
+    storedCause = 'reports'
+    const {container} = renderNotice('under_review')
+    expect(container.textContent).toMatch(/Other members reported your account/)
+    expect(container.textContent).toMatch(/before anyone has judged them/)
+    expect(container.textContent).not.toMatch(/\d+ (members|reports)/)
+  })
+
   // Nobody is left to review it, and the copy must not promise otherwise or say what gave them away.
   it('calls a confirmed ban final, with no promise of a review', () => {
     const {container} = renderNotice('confirmed_abuse')

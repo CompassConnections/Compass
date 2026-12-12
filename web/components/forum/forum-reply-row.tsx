@@ -2,6 +2,7 @@ import {type ForumReply} from 'common/forum'
 import {useEffect, useRef, useState} from 'react'
 import {BIO_TEXT_COLOR} from 'web/components/bio/editable-bio'
 import {ForumAuthor} from 'web/components/forum/forum-author'
+import {forumHiddenAdminLabel, forumHiddenLabel} from 'web/components/forum/forum-labels'
 import {ForumPostEditor} from 'web/components/forum/forum-post-editor'
 import {ForumPostMenu} from 'web/components/forum/forum-post-menu'
 import {Col} from 'web/components/layout/col'
@@ -55,6 +56,7 @@ export function ForumReplyRow(props: {
             isAuthor={isAuthor}
             isAdmin={isAdmin}
             hidden={reply.hidden}
+            hiddenByReports={reply.hiddenByReports}
             onEdit={() => setIsEditing(true)}
             onDelete={onDelete}
             onModerate={onModerate}
@@ -62,9 +64,7 @@ export function ForumReplyRow(props: {
         </div>
       </Row>
       {reply.hidden && !reply.content ? (
-        <p className="text-small italic text-fg-muted">
-          {t('forum.removed', 'Removed by a moderator')}
-        </p>
+        <p className="text-small italic text-fg-muted">{forumHiddenLabel(reply, t)}</p>
       ) : isEditing && reply.content ? (
         <ForumPostEditor
           kind="reply"
@@ -80,7 +80,7 @@ export function ForumReplyRow(props: {
         <>
           {reply.hidden && (
             <span className="w-fit rounded-full bg-danger-soft px-2.5 py-0.5 text-caption text-danger-fg">
-              {t('forum.removed_admin', 'Removed (visible to admins)')}
+              {forumHiddenAdminLabel(reply, t)}
             </span>
           )}
           {reply.content && <Content className={BIO_TEXT_COLOR} content={reply.content} />}

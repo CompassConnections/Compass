@@ -135,6 +135,14 @@ export const maxForumRepliesPerDay = (joinedTime: number, now = Date.now()) =>
     ? MAX_FORUM_REPLIES_PER_DAY_NEW_MEMBER
     : MAX_FORUM_REPLIES_PER_DAY
 
+/**
+ * A thread or a reply this many different established members have reported is hidden until a
+ * moderator restores or removes it (`hideForumPostIfReportedEnough`). Lower than what holds an
+ * account: hiding one post is undone in one click and takes nothing else from its author.
+ * "Established" is `REPORTER_MIN_ACCOUNT_AGE_DAYS` in `common/src/moderation/ban.ts`.
+ */
+export const FORUM_REPORTERS_TO_HIDE = 2
+
 /** At most one notification per thread per member in this many hours, as for proposals. */
 export const FORUM_NOTIFICATION_THROTTLE_HOURS = 24
 
@@ -162,6 +170,11 @@ export type ForumThreadSummary = {
   /** Replies that are not removed. */
   replyCount: number
   hidden: boolean
+  /**
+   * Hidden by reports and not yet read by a moderator: the page then says "Hidden after reports"
+   * where it would say "Removed by a moderator". Absent from an API older than 1.125.0.
+   */
+  hiddenByReports?: boolean
   locked: boolean
 }
 
@@ -180,6 +193,8 @@ export type ForumReply = {
   /** Null when a moderator removed the reply and the reader is not an admin. */
   content: JSONContent | null
   hidden: boolean
+  /** As on a thread: hidden by reports, and no moderator has read it yet. */
+  hiddenByReports?: boolean
 }
 
 /**

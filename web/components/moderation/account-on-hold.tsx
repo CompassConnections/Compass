@@ -52,7 +52,8 @@ export function holdCauseOfError(e: unknown): HoldCause | undefined {
  *   reassure them that nothing is lost — most people who trip the automatic limit are genuine.
  *   An automatic hold names the one thing that tripped it (`cause`, see HOLD_CAUSES): listing every
  *   rule that might have tells a member who wrote mostly about someone's looks that they started too
- *   many conversations. Only a scam-pattern hold stays vague, on purpose.
+ *   many conversations. Only a scam-pattern hold stays vague, on purpose. A hold placed by
+ *   reports is `under_review` with the cause `reports`, and says so without naming anyone.
  * - A confirmed scam / spam / harassment ban (`confirmed_abuse`). That decision is final, so the
  *   copy is short and flat: no duration, no promise of a review that isn't coming, and no hint at
  *   what gave them away — naming the signal just teaches the next account to avoid it. The one line
@@ -110,6 +111,13 @@ export function AccountOnHoldNotice(props: {
                 "Our automatic checks paused your account, either for starting many new conversations in a short time or for a first message they flagged. It's how we keep spam, scams and bulk messaging off Compass before anyone gets hurt.",
               )
 
+  // Held by reports (docs/automatic-moderation.md): stored as `under_review`, with this cause. Who
+  // reported, and how many did, is not said.
+  const whyReports = t(
+    'account_on_hold.why_reports',
+    "Other members reported your account, so it is paused until a person has read their reports. This happens automatically, before anyone has judged them: it's how we protect members in the hours when no moderator is looking. You won't be able to message others or post in the meantime.",
+  )
+
   const title = permanent
     ? t('account_banned.title', 'This account has been closed')
     : reason === 'auto_rate_limit'
@@ -120,10 +128,12 @@ export function AccountOnHoldNotice(props: {
     ? t('account_banned.why', 'This account has been permanently closed for violating our terms.')
     : reason === 'auto_rate_limit'
       ? whyAutomatic
-      : t(
-          'account_on_hold.why',
-          "We pause accounts automatically when activity looks like spam, scams or harassment, so we can check before anyone gets hurt. You won't be able to message others.",
-        )
+      : cause === 'reports'
+        ? whyReports
+        : t(
+            'account_on_hold.why',
+            "We pause accounts automatically when activity looks like spam, scams or harassment, so we can check before anyone gets hurt. You won't be able to message others.",
+          )
 
   const reassurance = t(
     'account_on_hold.reassurance',

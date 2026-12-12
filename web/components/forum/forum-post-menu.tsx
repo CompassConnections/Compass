@@ -9,7 +9,8 @@ import {useT} from 'web/lib/locale'
 
 /**
  * The "..." of a thread or a reply: edit and delete for its author, report for everyone else, and
- * remove or restore for an admin (docs/forum.md §3, §6). Each action is given only where it applies.
+ * remove or restore for an admin, who can also confirm the removal of a post that reports hid
+ * (docs/forum.md §3, §6). Each action is given only where it applies.
  */
 export function ForumPostMenu(props: {
   threadId: number
@@ -17,12 +18,24 @@ export function ForumPostMenu(props: {
   isAuthor: boolean
   isAdmin: boolean
   hidden: boolean
+  /** Hidden by reports and not yet decided by a moderator: an admin can then confirm the removal. */
+  hiddenByReports?: boolean
   onEdit?: () => void
   /** Absent when the post cannot be deleted (a thread others replied to). */
   onDelete?: () => Promise<unknown>
   onModerate?: (hidden: boolean) => Promise<unknown>
 }) {
-  const {threadId, replyId, isAuthor, isAdmin, hidden, onEdit, onDelete, onModerate} = props
+  const {
+    threadId,
+    replyId,
+    isAuthor,
+    isAdmin,
+    hidden,
+    hiddenByReports,
+    onEdit,
+    onDelete,
+    onModerate,
+  } = props
   const t = useT()
   const [reporting, setReporting] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -54,6 +67,15 @@ export function ForumPostMenu(props: {
           : t('forum.menu.remove', 'Remove as moderator'),
         icon: <EyeSlashIcon className="size-icon text-danger-fg" />,
         onClick: () => onModerate(!hidden),
+      },
+    // Hiding it again as a moderator turns "Hidden after reports" into "Removed by a moderator".
+    isAdmin &&
+      onModerate &&
+      hidden &&
+      hiddenByReports && {
+        name: t('forum.menu.confirm_removal', 'Confirm removal'),
+        icon: <EyeSlashIcon className="size-icon text-danger-fg" />,
+        onClick: () => onModerate(true),
       },
   )
   if (!items.length) return null

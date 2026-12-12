@@ -23,6 +23,7 @@ export const getForumThread: APIHandler<'get-forum-thread'> = async ({id}, auth)
   const [replies, subscription] = await Promise.all([
     pg.manyOrNone<ReplyRow>(
       `select r.id, r.thread_id, r.created_time, r.user_id, r.content, r.edited_time, r.hidden,
+              r.hide_decided_by,
               u.name as author_name, u.username as author_username, u.avatar_url as author_avatar_url
        from forum_replies r
        left join users u on u.id = r.user_id

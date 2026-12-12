@@ -31,6 +31,9 @@ export type PrivateUser = {
   locale?: string
   // What tripped the automatic hold they are under, if any — see HOLD_CAUSES in common/moderation/ban.ts.
   holdCause?: HoldCause | null
+  // When a moderator last decided on a ban of this account (placed, lifted or changed), in ms.
+  // Reports older than it no longer count towards an automatic hold.
+  holdReviewedTime?: number
 }
 
 export type UserActivity = {

@@ -91,6 +91,9 @@ The #reports post gains one line: `**Conversation:** not attached` or `attached,
 marked by the reporter" when there is an anchor), and a link to `/admin/reports`. Never any message text:
 a private conversation is read on the admin page, where the reading is logged.
 
+A report can also put the reported account on hold before a moderator reads it
+([`automatic-moderation.md`](automatic-moderation.md)): the post then gains an "Automatic hold" line.
+
 ## Who can read it
 
 Administrators only (`throwErrorIfNotAdmin`), not moderators who are not administrators, on three endpoints,

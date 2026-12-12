@@ -13,7 +13,11 @@ import toast from 'react-hot-toast'
 import {BIO_TEXT_COLOR} from 'web/components/bio/editable-bio'
 import {Button} from 'web/components/buttons/button'
 import {ForumAuthor} from 'web/components/forum/forum-author'
-import {forumCategoryName} from 'web/components/forum/forum-labels'
+import {
+  forumCategoryName,
+  forumHiddenAdminLabel,
+  forumHiddenLabel,
+} from 'web/components/forum/forum-labels'
 import {ForumMembersOnly} from 'web/components/forum/forum-members-only'
 import {ForumPostEditor} from 'web/components/forum/forum-post-editor'
 import {ForumPostMenu} from 'web/components/forum/forum-post-menu'
@@ -149,7 +153,7 @@ function ThreadView(props: {id: number; viewerId: string}) {
           )}
           {thread.hidden && thread.title && (
             <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-caption text-danger-fg">
-              {t('forum.removed_admin', 'Removed (visible to admins)')}
+              {forumHiddenAdminLabel(thread, t)}
             </span>
           )}
           {/* The thread's "..." sits on this row, at the right, rather than beside a title that
@@ -161,6 +165,7 @@ function ThreadView(props: {id: number; viewerId: string}) {
                 isAuthor={isAuthor}
                 isAdmin={isAdmin}
                 hidden={thread.hidden}
+                hiddenByReports={thread.hiddenByReports}
                 onEdit={() => setIsEditing(true)}
                 onDelete={
                   othersReplied
@@ -200,7 +205,7 @@ function ThreadView(props: {id: number; viewerId: string}) {
         ) : (
           <>
             <h1 className={cn(screenTitle, 'min-w-0 break-words')}>
-              {thread.title ?? t('forum.removed', 'Removed by a moderator')}
+              {thread.title ?? forumHiddenLabel(thread, t)}
             </h1>
             <Byline thread={thread} />
             {thread.content && (
@@ -259,7 +264,7 @@ function ThreadView(props: {id: number; viewerId: string}) {
       </Col>
 
       {cannotReplyReason ? (
-        <CannotReply reason={cannotReplyReason} />
+        <CannotReply reason={cannotReplyReason} hiddenByReports={thread.hiddenByReports} />
       ) : (
         <ForumReplyInput threadId={thread.id} onPosted={() => void refresh()} />
       )}
@@ -279,14 +284,19 @@ function Byline(props: {thread: ForumThread}) {
   )
 }
 
-function CannotReply(props: {reason: ForumCannotReplyReason}) {
-  const {reason} = props
+function CannotReply(props: {reason: ForumCannotReplyReason; hiddenByReports?: boolean}) {
+  const {reason, hiddenByReports} = props
   const t = useT()
   const text =
     reason === 'locked'
       ? t('forum.cannot_reply.locked', 'A moderator locked this thread: it takes no new reply.')
       : reason === 'removed'
-        ? t('forum.cannot_reply.removed', 'A moderator removed this thread.')
+        ? hiddenByReports
+          ? t(
+              'forum.cannot_reply.hidden_by_reports',
+              'This thread is hidden after reports, until a moderator has read it.',
+            )
+          : t('forum.cannot_reply.removed', 'A moderator removed this thread.')
         : reason === 'space_only'
           ? t(
               'forum.cannot_reply.space_only',
@@ -339,6 +349,12 @@ function AdminBar(props: {
       >
         {thread.hidden ? t('forum.admin.restore', 'Restore') : t('forum.admin.remove', 'Remove')}
       </Button>
+      {/* Hidden by reports: removing it as a moderator is the other way to settle it. */}
+      {thread.hidden && thread.hiddenByReports && (
+        <Button size="xs" color="secondary" disabled={saving} onClick={() => run({hidden: true})}>
+          {t('forum.admin.confirm_removal', 'Confirm removal')}
+        </Button>
+      )}
       <span id="forum-move-label" className="text-fg-muted">
         {t('forum.admin.move', 'Move to:')}
       </span>

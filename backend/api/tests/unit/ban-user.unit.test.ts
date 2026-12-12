@@ -78,8 +78,10 @@ describe('banUser', () => {
         banReason: null,
       })
       // What tripped the automatic hold is forgotten with it, or the next hold's notice would name it.
+      // The time of the decision stays: reports from before it no longer count towards a new hold.
       expect(supabaseUsers.updatePrivateUser).toBeCalledWith(mockPg, mockUser.userId, {
         holdCause: null,
+        holdReviewedTime: expect.any(Number),
       })
     })
   })

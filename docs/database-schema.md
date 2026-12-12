@@ -558,7 +558,8 @@ CREATE TABLE forum_threads (
   title TEXT NOT NULL, -- 1 to 120 characters
   content JSONB NOT NULL, -- the rich-text body
   edited_time TIMESTAMPTZ,
-  hidden BOOLEAN NOT NULL DEFAULT FALSE, -- removed by a moderator: title and body go to admins only
+  hidden BOOLEAN NOT NULL DEFAULT FALSE, -- removed, or hidden by reports: title and body go to admins only
+  hide_decided_by TEXT, -- 'reports' or 'moderator': who last decided on hiding it (docs/automatic-moderation.md)
   locked BOOLEAN NOT NULL DEFAULT FALSE, -- takes no new reply
   last_activity_time TIMESTAMPTZ NOT NULL DEFAULT now () -- what the list is ordered by
 );
@@ -576,7 +577,8 @@ CREATE TABLE forum_replies (
   user_id TEXT REFERENCES users (id) ON DELETE SET NULL, -- kept, without an author, after a deletion
   content JSONB NOT NULL,
   edited_time TIMESTAMPTZ,
-  hidden BOOLEAN NOT NULL DEFAULT FALSE
+  hidden BOOLEAN NOT NULL DEFAULT FALSE,
+  hide_decided_by TEXT -- as on forum_threads
 );
 ```
 

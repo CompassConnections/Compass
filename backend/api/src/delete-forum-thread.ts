@@ -2,7 +2,7 @@ import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {broadcastForumChanged} from 'shared/websockets/helpers'
 
 import {APIErrors, APIHandler} from './helpers/endpoint'
-import {getForumViewer, loadReadableThread} from './helpers/forum'
+import {getForumViewer, hiddenPostRefusal, loadReadableThread} from './helpers/forum'
 
 /**
  * The author deletes their thread, while nobody else has replied to it (docs/forum.md §3): once
@@ -14,7 +14,7 @@ export const deleteForumThread: APIHandler<'delete-forum-thread'> = async ({id},
   const viewer = await getForumViewer(pg, auth.uid)
   const thread = await loadReadableThread(pg, viewer, id)
   if (thread.user_id !== auth.uid) throw APIErrors.forbidden('You can only delete your own thread')
-  if (thread.hidden) throw APIErrors.forbidden('A moderator removed this thread')
+  if (thread.hidden) throw APIErrors.forbidden(hiddenPostRefusal(thread, 'thread'))
 
   // In one statement, so a reply arriving in between cannot be deleted with the thread.
   const deleted = await pg.oneOrNone<{id: number}>(

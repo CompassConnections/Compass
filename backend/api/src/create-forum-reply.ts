@@ -21,6 +21,7 @@ import {
   assertCanPost,
   assertPostSize,
   getForumViewer,
+  hiddenPostRefusal,
   loadReadableThread,
   type ThreadRow,
   threadSpace,
@@ -35,7 +36,7 @@ export const createForumReply: APIHandler<'create-forum-reply'> = async (props, 
   const pg = createSupabaseDirectClient()
   const viewer = await getForumViewer(pg, auth.uid)
   const thread = await loadReadableThread(pg, viewer, props.threadId)
-  if (thread.hidden) throw APIErrors.forbidden('A moderator removed this thread')
+  if (thread.hidden) throw APIErrors.forbidden(hiddenPostRefusal(thread, 'thread'))
   if (thread.locked) throw APIErrors.forbidden('This thread is locked: it takes no new reply')
   assertCanPost(viewer, thread.category)
   assertPostSize(props.content, MAX_FORUM_REPLY_LENGTH)

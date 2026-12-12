@@ -62,6 +62,10 @@ export type BanReason = (typeof BAN_REASONS)[number]
  *   naming it teaches nobody anything, and a genuine member can only do better next time if they
  *   know.
  * - `opener_review`: the model review saw a scam pattern. Deliberately not named any further.
+ * - `reports`: enough members reported the account (`reportersToHold`). The one cause stored with
+ *   `ban_reason = 'under_review'` and not `auto_rate_limit` (`holdReasonOfCause`): a store build
+ *   from before it existed then shows its general "on hold" paragraph, which is true, where the
+ *   `auto_rate_limit` one would name conversations and first messages. Who reported is never told.
  *
  * Kept beside `ban_reason` and not as new values of it: installed store apps treat a reason they do
  * not know as a full lockout (`canBrowseWhileBanned`). It lives in `private_users.data.holdCause`,
@@ -74,9 +78,43 @@ export const HOLD_CAUSES = [
   'duplicate_opener',
   'opener_looks',
   'opener_review',
+  'reports',
 ] as const
 
 export type HoldCause = (typeof HOLD_CAUSES)[number]
+
+/** The `ban_reason` an automatic hold is stored with: `auto_rate_limit`, except for reports. */
+export const holdReasonOfCause = (cause: HoldCause): BanReason =>
+  cause === 'reports' ? 'under_review' : 'auto_rate_limit'
+
+/**
+ * Reports that put an account on hold without a moderator (docs/automatic-moderation.md). Only
+ * reports from members who can know count (`countingReporters` in
+ * `backend/api/src/helpers/report-holds.ts`): an account at least `REPORTER_MIN_ACCOUNT_AGE_DAYS`
+ * old, not banned itself, who received a message from the reported account. Each member counts
+ * once, over the last `REPORT_HOLD_WINDOW_DAYS`.
+ *
+ * An account in its first `REPORT_HOLD_NEW_ACCOUNT_DAYS` is held on the first such report: scam
+ * accounts are almost always new, and a wrong hold costs a newcomer a few hours. For such an
+ * account a report of one of its forum posts counts too, which is how an account made to flood the
+ * forum is stopped. Any other account takes two members, so one cannot take another offline alone,
+ * and its forum posts do not count: what a post can do is answered by hiding the post
+ * (`FORUM_REPORTERS_TO_HIDE`), and two members who dislike one post should not close its author's
+ * inbox.
+ */
+export const REPORT_HOLD_WINDOW_DAYS = 7
+export const REPORTER_MIN_ACCOUNT_AGE_DAYS = 14
+export const REPORT_HOLD_NEW_ACCOUNT_DAYS = 7
+export const REPORTERS_TO_HOLD = 2
+export const REPORTERS_TO_HOLD_NEW_ACCOUNT = 1
+
+/** Whether an account created at `createdTime` (ms) is still under the stricter report rule. */
+export const isNewForReports = (createdTime: number, now = Date.now()) =>
+  now - createdTime < REPORT_HOLD_NEW_ACCOUNT_DAYS * 24 * 60 * 60 * 1000
+
+/** How many counting reporters put an account created at `createdTime` (ms) on hold. */
+export const reportersToHold = (createdTime: number, now = Date.now()) =>
+  isNewForReports(createdTime, now) ? REPORTERS_TO_HOLD_NEW_ACCOUNT : REPORTERS_TO_HOLD
 
 export function isHoldCause(value: unknown): value is HoldCause {
   return HOLD_CAUSES.includes(value as HoldCause)

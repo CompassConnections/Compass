@@ -1,0 +1,173 @@
+# Automatic moderation
+
+What Compass does on its own when nobody is moderating. There is one moderator, who sleeps: for a few
+hours a day a report is read by no one. Everything here exists to keep what a bad actor can do in those
+hours small, and to leave the judgement to a person in the morning.
+
+Two rules shape every measure:
+
+- **Automatic steps only pause.** They hold an account, hide a post or refuse an action. None of them
+  closes an account or tells a member they did something wrong: a moderator lifts or confirms each one,
+  and the member is told it is a hold and not a verdict.
+- **New accounts get less room.** Scam and spam accounts act within hours of signing up, so most limits
+  are tighter in an account's first days and relax on their own.
+
+The numbers are constants, to edit where the table says.
+
+## What runs without a moderator
+
+| Measure                                | Rule                                                                                                         | What happens                                                | Constants                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| New-conversation limits                | more than 3 in 20 minutes, or 10 in 24 hours                                                                 | hold (`conversation_limit`), #reports post                  | `MAX_NEW_CHANNELS_PER_BURST`, `MAX_NEW_CHANNELS_PER_DAY` (`common/src/moderation/ban.ts`)  |
+| New-conversation limit, first 48 hours | more than 3 in 24 hours                                                                                      | refused (429), no hold                                      | `NEW_ACCOUNT_HOURS`, `MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT` (same file)                    |
+| Copied first message                   | nearly the same as one sent to someone else                                                                  | hold (`duplicate_opener`), #reports post                    | [`first-messages.md`](first-messages.md)                                                   |
+| Model review of first messages         | a scam pattern, or a message mostly about looks                                                              | hold (`opener_review`, `opener_looks`), #reports post       | [`first-messages.md`](first-messages.md)                                                   |
+| Model review unavailable, first 7 days | no verdict from the model, where it is configured                                                            | the first message is refused (503) and can be sent again    | `OPENER_REVIEW_REQUIRED_DAYS` (`backend/shared/src/moderation/opener-review.ts`)           |
+| Reports about an account               | 1 counting member in the account's first 7 days, 2 after                                                     | hold (`reports`), said on the report's #reports post        | `REPORTERS_TO_HOLD`, `REPORTERS_TO_HOLD_NEW_ACCOUNT`, ... (`common/src/moderation/ban.ts`) |
+| Reports about a forum post             | 2 established members                                                                                        | the post is hidden until a moderator restores or removes it | `FORUM_REPORTERS_TO_HIDE` (`common/src/forum.ts`)                                          |
+| Forum limits                           | 10 threads and 100 replies in 24 hours; 1 thread and 10 replies in a member's first 7 days                   | refused (429)                                               | `common/src/forum.ts` ([`forum.md`](forum.md) §6)                                          |
+| Signup checks                          | the signup address or device of a confirmed abuser (`banned-networks.ts`), and VPN networks (`vpn-check.ts`) | applied at signup; not described here                       | `backend/shared/src/moderation/`                                                           |
+
+## What a hold does
+
+A hold is `users.is_banned_from_posting` with a provisional `ban_reason` (`auto_rate_limit`, or
+`under_review` for reports). It takes away what can reach other members and leaves the rest:
+
+- The account cannot send messages, start conversations or post, and its profile leaves search. It can
+  still browse, except the forum ([`forum.md`](forum.md) §1).
+- **What it already sent is put aside.** A conversation whose other member is banned or on hold leaves
+  the recipient's inbox for the "Banned users" list of the inbox menu, stops counting as unread and
+  leaves "Waiting for your answer" (`inboxView` in `web/lib/inbox-views.ts`); the day-3 reminder skips
+  it (`send-answer-reminders.ts`). The email and the push that announced the message have already gone
+  out and cannot be taken back. Lifting the hold puts everything back.
+- The member reads what happened and that a person will look within `AUTO_BAN_REVIEW_HOURS`
+  (`AccountOnHoldNotice`, [`first-messages.md`](first-messages.md), "What a held member is told").
+- A moderator lifts or confirms it from the member's profile (`ban-user`).
+
+## Reports that hold an account
+
+`holdIfReportedEnough` (`backend/api/src/helpers/report-holds.ts`) runs on every report, before the
+response is sent (the production API gets almost no CPU afterwards). It counts the different members
+whose report counts, and holds the account at the threshold for its age.
+
+A report counts when all of these hold:
+
+- it is open (not resolved), at most `REPORT_HOLD_WINDOW_DAYS` (7) old, and newer than the last time a
+  moderator decided on the account (`private_users.data.holdReviewedTime`, written by `ban-user`). A hold
+  a moderator lifted is therefore not placed again by the reports they had already read;
+- the reporter joined at least `REPORTER_MIN_ACCOUNT_AGE_DAYS` (14) ago and is not banned or on hold.
+  An account made to report someone does not count;
+- it is a report about the member (the profile or conversation form), and the reported account wrote
+  at least one message to the reporter. The `report` endpoint takes the reported id from the client, and
+  the message is what ties the two together. Reports of the endpoint's other types (`comment`,
+  `contract`) never count: nothing checks whose content they name;
+- or it is a report about a forum post (the author is read from the post, never from the client), and
+  the reported account is in its first `REPORT_HOLD_NEW_ACCOUNT_DAYS` (7).
+
+| The reported account | Members needed | Forum reports count |
+| -------------------- | -------------- | ------------------- |
+| In its first 7 days  | 1              | yes                 |
+| Older                | 2              | no                  |
+
+The first row is the case the hours without a moderator are dangerous for: a new account writes to
+several members, one of them reports it, and its other messages are put aside at once. A wrong hold there
+costs a newcomer a few hours. The second row keeps one member from taking another offline alone. An
+established member's forum posts do not count towards a hold of their account: what a post can do is
+answered by hiding the post, and two members who dislike one post should not close its author's inbox.
+
+Staff are never held by reports, and an account that is already banned keeps the ban it has.
+
+The hold is stored as `ban_reason = 'under_review'` with the cause `reports`, not `auto_rate_limit`: a
+store build from before this existed then shows its general "on hold" paragraph, which is true, where
+the `auto_rate_limit` one would talk of conversations and first messages. The member reads that other
+members reported the account and that a person will read the reports. Who reported, and how many did,
+is never said. The reporter is told nothing more than before.
+
+The report's #reports post gains a line when it placed a hold. The report itself is unchanged and is read
+at `/admin/reports` as before.
+
+## Forum posts hidden by reports
+
+`hideForumPostIfReportedEnough` (same file) hides a thread or a reply once `FORUM_REPORTERS_TO_HIDE` (2)
+different members who joined at least 14 days ago, and are not banned, have open reports about it.
+
+- `hidden` is the flag a moderator sets, so every reader already leaves the post out. The column
+  `hide_decided_by` (`'reports'`, `'moderator'` or null) says who decided last.
+- Members read "Hidden after reports, until a moderator has read it" in its place, not "Removed by a
+  moderator": nobody has read it yet. The API sends `hiddenByReports` for that.
+- An admin either restores it or confirms the removal (the post's menu, and the bar under a thread).
+  Either records `'moderator'`, and the automatic hide only touches a post nobody has decided on, so a
+  restored post is never hidden by reports again.
+- The bar is lower than for an account because the step is smaller: one post, one click to undo.
+
+## The inbox of a new account
+
+Two limits apply only to new accounts and place no hold:
+
+- **3 new conversations a day in the first 48 hours.** The fourth is refused with a sentence saying
+  so. A keen newcomer is the likeliest to reach it, so it is a refusal and not a hold; an account that
+  sends them all at once still trips the burst limit, which comes first and does hold.
+- **A first message waits for the model review in the first 7 days.** For older accounts an outage of
+  the model delivers the message unreviewed, since it must not stop every first message. For a new
+  account the message is refused with a 503 asking to try again in a few minutes
+  (`OPENER_REVIEW_UNAVAILABLE_CODE`), and the composer keeps the text. Not where the model was never
+  configured (`openerReviewConfigured`): local development and the tests have no key, and that is not
+  an outage. A message the model's provider refuses to answer at all also reads as no verdict, so a
+  new account cannot send it.
+
+## What is not built
+
+- **A check on later messages.** Only the first message of a conversation is reviewed. The usual scam
+  moves the conversation elsewhere in its second or third message.
+- **A second moderator.** `MOD_USER_IDS` (`common/src/envs/constants.ts`) is kept apart from the admin
+  list so that one can be added. `ban-user` already accepts a moderator; hiding a forum post is admin
+  only.
+- **A report threshold on other content** (comments, profiles nobody was written from): those reports
+  wait for a moderator.
+- **Taking back the notification** of a message whose sender is then held.
+
+## What to watch
+
+- **The hold-to-unban ratio of report holds.** If most are lifted, raise `REPORTERS_TO_HOLD_NEW_ACCOUNT`
+  to 2 or shorten `REPORT_HOLD_NEW_ACCOUNT_DAYS`.
+- **Newcomers refused a fourth conversation.** The number was chosen without measuring how many genuine
+  members start more than 3 conversations in their first two days. This counts them, by day, among
+  accounts that were never banned:
+
+  ```sql
+  select
+    count(*) as members_over_three
+  from
+    (
+      select
+        m.user_id
+      from
+        private_user_message_channel_members m
+        join private_user_message_channels c on c.id = m.channel_id
+        join users u on u.id = m.user_id
+      where
+        m.role = 'creator'
+        and c.created_time < u.created_time + interval '48 hours'
+        and not coalesce(u.is_banned_from_posting, false)
+      group by
+        m.user_id,
+        date_trunc ('day', c.created_time)
+      having
+        count(*) > 3
+    ) over_limit;
+  ```
+
+- **Posts hidden and then restored.** Two members can hide any post until morning. If that is used to
+  silence a view, raise `FORUM_REPORTERS_TO_HIDE`.
+
+## Tests
+
+- `backend/api/tests/integration/report-holds.integration.test.ts`, against real Postgres: which
+  reports count, the two thresholds, what a moderator's decision clears, staff, the forum post two
+  members report (hidden, restored, confirmed), and the reply limit of a member's first week.
+- `backend/api/tests/unit/report.unit.test.ts`: the rule is asked before the response, and the Discord
+  line.
+- `backend/api/tests/unit/create-private-user-message-channel.unit.test.ts`: the new-account limit.
+- `backend/api/tests/unit/first-message-helper.unit.test.ts`: the refusal when the model has no verdict.
+- `common/tests/unit/moderation-ban.test.ts`: the thresholds at their edges.
+- `web/tests/unit/account-on-hold.test.ts`: what a member held by reports reads.

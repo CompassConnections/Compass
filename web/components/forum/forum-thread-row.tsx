@@ -2,7 +2,11 @@ import {type ForumThreadSummary} from 'common/forum'
 import {Lock, MessageCircle} from 'lucide-react'
 import Link from 'next/link'
 import {ForumAuthor} from 'web/components/forum/forum-author'
-import {forumCategoryName} from 'web/components/forum/forum-labels'
+import {
+  forumCategoryName,
+  forumHiddenAdminLabel,
+  forumHiddenLabel,
+} from 'web/components/forum/forum-labels'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {RelativeTimestamp} from 'web/components/relative-timestamp'
@@ -28,7 +32,7 @@ export function ForumThreadRow(props: {thread: ForumThreadSummary; showCategory:
         className="font-heading text-lead font-medium leading-snug text-fg hover:text-accent-fg"
       >
         {/* Only admins are sent a removed thread, with its title. */}
-        {thread.title ?? t('forum.removed', 'Removed by a moderator')}
+        {thread.title ?? forumHiddenLabel(thread, t)}
       </Link>
       <Row className="flex-wrap items-center gap-x-4 gap-y-1.5 text-small text-fg-muted">
         {showCategory && (
@@ -53,7 +57,7 @@ export function ForumThreadRow(props: {thread: ForumThreadSummary; showCategory:
         )}
         {thread.hidden && (
           <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-caption text-danger-fg">
-            {t('forum.removed_admin', 'Removed (visible to admins)')}
+            {forumHiddenAdminLabel(thread, t)}
           </span>
         )}
       </Row>

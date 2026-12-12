@@ -146,6 +146,15 @@ introduction. Martin took both out of the page on 2026-12-05; they are not shown
   API no longer returns its text: neither the title nor the body of a thread, nor the body of a reply), lock
   a thread (no new replies), and move a thread to another category. A removed thread leaves the list for
   members and takes no reply. Admins see removed posts, marked as such.
+- **A post two established members report is hidden without waiting for a moderator**
+  (`hideForumPostIfReportedEnough`, [`automatic-moderation.md`](automatic-moderation.md)): two different
+  members who joined at least 14 days ago and are not banned (`FORUM_REPORTERS_TO_HIDE`). It is hidden
+  like a removed post, and members read "Hidden after reports, until a moderator has read it" in its
+  place, since no moderator has. An admin then restores it or confirms the removal, from the post's
+  menu or the bar under a thread; `forum_threads.hide_decided_by` and `forum_replies.hide_decided_by`
+  record who decided last, and a post a moderator has decided on is never hidden by reports again.
+  A report of a post also counts towards a hold of its author's account while that account is in its
+  first 7 days, and not after.
 - The write endpoints are rate limited (the API's per-minute limit), and a member may start at most 10
   threads and post at most 100 replies in 24 hours. A member who joined less than 7 days ago may start
   one thread and post 10 replies in 24 hours (`maxForumThreadsPerDay` and `maxForumRepliesPerDay` in

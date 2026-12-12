@@ -166,7 +166,7 @@ conversation", "What we keep"), in its three languages.
 
 ### What a held member is told
 
-Every automatic hold stores `ban_reason = 'auto_rate_limit'`, so the reason alone cannot say which
+Every automatic hold described here stores `ban_reason = 'auto_rate_limit'`, so the reason alone cannot say which
 rule was tripped, and a notice listing all of them tells a member who wrote mostly about someone's looks
 that they started too many conversations. `placeAutomaticHold()` (`shared/moderation/hold.ts`)
 therefore records a cause with the hold, one of `HOLD_CAUSES` in `common/src/moderation/ban.ts`:
@@ -177,6 +177,10 @@ therefore records a cause with the hold, one of `HOLD_CAUSES` in `common/src/mod
 | `duplicate_opener`   | `findDuplicateOpener()`                   | the message was nearly identical to one sent to someone else  |
 | `opener_looks`       | the model review, `looksBased`            | the message said more about looks than about what they wrote  |
 | `opener_review`      | the model review, scam score              | the message was flagged by our automatic checks, nothing more |
+| `reports`            | enough members reported the account       | other members reported the account, not who or how many       |
+
+`reports` is the one cause stored with `ban_reason = 'under_review'` (`holdReasonOfCause`), for the
+store builds that do not know it: see [`automatic-moderation.md`](automatic-moderation.md).
 
 The cause reaches the member twice: as `holdCause` in the details of the refusal that placed the
 hold (`holdCauseOfError()`), and from `private_users.data.holdCause` on every later visit, which is

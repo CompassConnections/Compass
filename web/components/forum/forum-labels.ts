@@ -14,3 +14,21 @@ export const forumCategoryName = (category: ForumCategory, t: T) => {
 /** What a category holds, in one line. */
 export const forumCategoryHolds = (category: ForumCategory, t: T) =>
   t(`forum.category.${category}.holds`, FORUM_CATEGORY_INFO[category].holds)
+
+/**
+ * What stands in place of a hidden post's text (docs/forum.md §6). A post hidden by reports has
+ * not been read by a moderator yet, so it is not said to be removed by one.
+ */
+export const forumHiddenLabel = (post: {hiddenByReports?: boolean}, t: T) =>
+  post.hiddenByReports
+    ? t('forum.hidden_by_reports', 'Hidden after reports, until a moderator has read it')
+    : t('forum.removed', 'Removed by a moderator')
+
+/**
+ * The mark an admin reads on a hidden post, whose text they are still sent. Short, as it sits in a
+ * pill: what to do about a post hidden by reports is in its menu (Restore, Confirm removal).
+ */
+export const forumHiddenAdminLabel = (post: {hiddenByReports?: boolean}, t: T) =>
+  post.hiddenByReports
+    ? t('forum.hidden_by_reports_admin', 'Hidden after reports (yours to decide)')
+    : t('forum.removed_admin', 'Removed (visible to admins)')

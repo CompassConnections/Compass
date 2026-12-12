@@ -1,4 +1,5 @@
 import {AuthedUser} from 'api/helpers/endpoint'
+import {holdIfReportedEnough} from 'api/helpers/report-holds'
 import {report} from 'api/report'
 import {sendDiscordMessage} from 'common/discord/core'
 import {sqlMatch} from 'common/test-utils'
@@ -8,6 +9,12 @@ import * as supabaseUtils from 'shared/supabase/utils'
 jest.mock('shared/supabase/init')
 jest.mock('shared/supabase/utils')
 jest.mock('common/discord/core')
+// The rule itself is tested against real Postgres (report-holds.integration.test.ts); here only
+// that the report asks, before answering, and says on Discord when a hold was placed.
+jest.mock('api/helpers/report-holds', () => ({
+  ...jest.requireActual('api/helpers/report-holds'),
+  holdIfReportedEnough: jest.fn(),
+}))
 
 describe('report', () => {
   let mockPg: any
@@ -39,6 +46,7 @@ describe('report', () => {
     }
     ;(supabaseInit.createSupabaseDirectClient as jest.Mock).mockReturnValue(mockPg)
     ;(supabaseUtils.insert as jest.Mock).mockResolvedValue(null)
+    jest.mocked(holdIfReportedEnough).mockResolvedValue(null)
   })
   afterEach(() => {
     jest.restoreAllMocks()
@@ -88,6 +96,29 @@ describe('report', () => {
         expect.stringContaining('**Conversation:** not attached'),
         'reports',
       )
+    })
+
+    it('checks the hold rule before responding, and says on Discord when it placed a hold', async () => {
+      jest.mocked(holdIfReportedEnough).mockResolvedValue({reporters: 2})
+
+      const result = await report(mockBody, mockAuth, mockReq)
+
+      // Before the continuation runs: the production API gets almost no CPU after the response.
+      expect(holdIfReportedEnough).toHaveBeenCalledWith(mockPg, mockBody.contentOwnerId)
+      expect(sendDiscordMessage).not.toHaveBeenCalled()
+
+      mockPg.oneOrNone.mockResolvedValueOnce(mockReporter).mockResolvedValueOnce(mockReported)
+      await result.continue()
+      const posted = (sendDiscordMessage as jest.Mock).mock.calls[0][0] as string
+      expect(posted).toContain('Automatic hold:')
+      expect(posted).toContain('2 members whose report counts')
+    })
+
+    it('says nothing of a hold on Discord when none was placed', async () => {
+      const result = await report(mockBody, mockAuth, mockReq)
+      mockPg.oneOrNone.mockResolvedValueOnce(mockReporter).mockResolvedValueOnce(mockReported)
+      await result.continue()
+      expect((sendDiscordMessage as jest.Mock).mock.calls[0][0]).not.toContain('Automatic hold')
     })
 
     it('copies an attached 1:1 conversation in the same transaction, before responding', async () => {

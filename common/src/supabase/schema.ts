@@ -798,6 +798,7 @@ export type Database = {
           created_time: string
           edited_time: string | null
           hidden: boolean
+          hide_decided_by: string | null
           id: number
           thread_id: number
           user_id: string | null
@@ -808,6 +809,7 @@ export type Database = {
           created_time?: string
           edited_time?: string | null
           hidden?: boolean
+          hide_decided_by?: string | null
           id?: never
           thread_id: number
           user_id?: string | null
@@ -817,6 +819,7 @@ export type Database = {
           created_time?: string
           edited_time?: string | null
           hidden?: boolean
+          hide_decided_by?: string | null
           id?: never
           thread_id?: number
           user_id?: string | null
@@ -885,6 +888,7 @@ export type Database = {
           created_time: string
           edited_time: string | null
           hidden: boolean
+          hide_decided_by: string | null
           id: number
           last_activity_time: string
           locked: boolean
@@ -898,6 +902,7 @@ export type Database = {
           created_time?: string
           edited_time?: string | null
           hidden?: boolean
+          hide_decided_by?: string | null
           id?: never
           last_activity_time?: string
           locked?: boolean
@@ -910,6 +915,7 @@ export type Database = {
           created_time?: string
           edited_time?: string | null
           hidden?: boolean
+          hide_decided_by?: string | null
           id?: never
           last_activity_time?: string
           locked?: boolean

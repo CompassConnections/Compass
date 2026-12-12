@@ -97,6 +97,8 @@ export type ThreadRow = {
   content: JSONContent
   edited_time: Date | null
   hidden: boolean
+  /** Who last decided on hiding it: 'reports', 'moderator', or null when nobody has. */
+  hide_decided_by: string | null
   locked: boolean
   last_activity_time: Date
   reply_count: number
@@ -113,6 +115,7 @@ export type ReplyRow = {
   content: JSONContent
   edited_time: Date | null
   hidden: boolean
+  hide_decided_by: string | null
   author_name: string | null
   author_username: string | null
   author_avatar_url: string | null
@@ -121,7 +124,7 @@ export type ReplyRow = {
 /** The columns of a thread as the list and the page read it, with its author. */
 export const THREAD_COLUMNS = `
   t.id, t.created_time, t.user_id, t.category, t.title, t.content, t.edited_time, t.hidden, t.locked,
-  t.last_activity_time,
+  t.hide_decided_by, t.last_activity_time,
   (select count(*)::int from forum_replies r where r.thread_id = t.id and not r.hidden) as reply_count,
   u.name as author_name, u.username as author_username, u.avatar_url as author_avatar_url`
 
@@ -156,10 +159,14 @@ export const loadReadableReply = async (
     thread_id: number
     user_id: string
     hidden: boolean
+    hide_decided_by: string | null
     content: JSONContent
-  }>(`select id, thread_id, user_id, hidden, content from forum_replies where id = $(replyId)`, {
-    replyId,
-  })
+  }>(
+    `select id, thread_id, user_id, hidden, hide_decided_by, content
+     from forum_replies
+     where id = $(replyId)`,
+    {replyId},
+  )
   if (!reply) throw APIErrors.notFound('Reply not found')
   // Through the thread's wall: a reply in a thread the viewer cannot read does not exist for them.
   let thread: ThreadRow
@@ -202,9 +209,26 @@ export const toThread = (row: ThreadRow, viewer: ForumViewer): ForumThread => {
     lastActivityTime: millis(row.last_activity_time)!,
     replyCount: row.reply_count,
     hidden: row.hidden,
+    hiddenByReports: hiddenByReports(row),
     locked: row.locked,
   }
 }
+
+/** Hidden by reports (docs/forum.md §6), which no moderator has yet confirmed or undone. */
+const hiddenByReports = (row: {hidden: boolean; hide_decided_by: string | null}) =>
+  row.hidden && row.hide_decided_by === 'reports'
+
+/**
+ * Why a hidden post takes no edit, deletion or reply. A post hidden by reports is not said to be
+ * removed by a moderator: nobody has read it yet.
+ */
+export const hiddenPostRefusal = (
+  row: {hidden: boolean; hide_decided_by: string | null},
+  kind: 'thread' | 'reply',
+) =>
+  hiddenByReports(row)
+    ? `This ${kind} is hidden after reports, until a moderator has read it`
+    : `A moderator removed this ${kind}`
 
 /** A reply for the viewer: a removed one keeps no body, except for an admin. */
 export const toReply = (row: ReplyRow, viewer: ForumViewer): ForumReply => ({
@@ -215,6 +239,7 @@ export const toReply = (row: ReplyRow, viewer: ForumViewer): ForumReply => ({
   editedTime: millis(row.edited_time),
   content: row.hidden && !viewer.isAdmin ? null : row.content,
   hidden: row.hidden,
+  hiddenByReports: hiddenByReports(row),
 })
 
 /**

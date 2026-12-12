@@ -13,6 +13,11 @@ import {insert} from 'shared/supabase/utils'
 
 import {APIErrors, APIHandler} from './helpers/endpoint'
 import {getForumViewer, loadReadableReply, loadReadableThread} from './helpers/forum'
+import {
+  hideForumPostIfReportedEnough,
+  holdIfReportedEnough,
+  reportHoldDiscordLine,
+} from './helpers/report-holds'
 
 /**
  * Reports a thread or a reply (docs/forum.md §6) into the existing reports, read at
@@ -21,6 +26,10 @@ import {getForumViewer, loadReadableReply, loadReadableThread} from './helpers/f
  *
  * The #reports line on Discord names the people and links to the thread, as for any report, and
  * carries no word of the post: Discord is outside the forum's wall.
+ *
+ * Two things follow a report without a moderator (docs/automatic-moderation.md): the post is hidden
+ * once two established members have reported it, and an author in their first days on Compass is put
+ * on hold. Both before the response, and both said on the #reports line.
  */
 export const reportForumPost: APIHandler<'report-forum-post'> = async (props, auth) => {
   const pg = createSupabaseDirectClient()
@@ -54,6 +63,9 @@ export const reportForumPost: APIHandler<'report-forum-post'> = async (props, au
     parent_type: FORUM_REPORT_PARENT_TYPE,
   })
 
+  const autoHidden = await hideForumPostIfReportedEnough(pg, type, postId)
+  const hold = await holdIfReportedEnough(pg, ownerId)
+
   const continuation = async () => {
     try {
       const people = await pg.manyOrNone<{id: string; name: string; username: string}>(
@@ -75,6 +87,8 @@ export const reportForumPost: APIHandler<'report-forum-post'> = async (props, au
       **Reported:** ${who(ownerId)}
       **Description:** ${description ?? '(none)'}
       **Read it at:** [/admin/reports](https://${DOMAIN}/admin/reports)
+      ${autoHidden ? '**🙈 Hidden automatically** after reports from two members, until you restore or remove it.' : ''}
+      ${reportHoldDiscordLine(hold)}
       `,
         'reports',
       )

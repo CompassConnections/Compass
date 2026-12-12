@@ -14,6 +14,15 @@ its place. It would go in the footer, the social bios and the link card. It foll
 - **"Find a partner and close friends who wrote it all down."** Same shape as the home headline, so the two
   read as one voice.
 
+## A nod to the name
+
+- **"Find someone headed the same way."** Added 2026-12-12, from a reader's remark that nothing in our wording
+  says why the app is called Compass. A compass gives a direction, and a direction is what members write down:
+  children, where they will live, what their work is for. Another app could print the sentence; the name beside
+  it is what makes it ours, so it works under the logo (a flyer, a social bio, the link card) and not as a
+  sentence alone in running text. Works for a partner and for friends. French: « Trouvez quelqu’un qui va
+  dans la même direction. »
+
 ## Other options
 
 | Leads with                  | Tagline                                                 | Weakness                                     |

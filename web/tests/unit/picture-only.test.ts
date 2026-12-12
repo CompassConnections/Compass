@@ -1,9 +1,5 @@
 import type {JSONContent} from '@tiptap/core'
-import {
-  isBlankParagraph,
-  mediaOnlyNodes,
-  splitTrailingMedia,
-} from 'web/components/chat/picture-only'
+import {isBlankParagraph, mediaOnlyNodes, splitEdgeMedia} from 'web/components/chat/picture-only'
 
 const img = (src: string): JSONContent => ({type: 'image', attrs: {src}})
 const text = (t: string): JSONContent => ({type: 'paragraph', content: [{type: 'text', text: t}]})
@@ -78,74 +74,109 @@ describe('isBlankParagraph', () => {
   })
 })
 
-describe('splitTrailingMedia', () => {
+describe('splitEdgeMedia', () => {
   const video: JSONContent = {type: 'video', attrs: {src: 'v.mp4'}}
   const blank: JSONContent = {type: 'paragraph'}
 
   it('puts a picture after text under the bubble', () => {
-    expect(splitTrailingMedia(doc(text('Look'), img('a.jpg')))).toEqual({
+    expect(splitEdgeMedia(doc(text('Look'), img('a.jpg')))).toEqual({
+      before: [],
       text: doc(text('Look')),
-      media: [img('a.jpg')],
+      after: [img('a.jpg')],
+    })
+  })
+
+  it('puts a picture before text above the bubble', () => {
+    expect(splitEdgeMedia(doc(img('a.jpg'), text('Look')))).toEqual({
+      before: [img('a.jpg')],
+      text: doc(text('Look')),
+      after: [],
     })
   })
 
   it('takes every media at the end, in order, and drops the blank paragraphs among them', () => {
     expect(
-      splitTrailingMedia(
+      splitEdgeMedia(
         doc(text('Look'), img('a.jpg'), blank, video, blank, img('b.jpg'), blank, blank),
       ),
-    ).toEqual({text: doc(text('Look')), media: [img('a.jpg'), video, img('b.jpg')]})
+    ).toEqual({before: [], text: doc(text('Look')), after: [img('a.jpg'), video, img('b.jpg')]})
   })
 
-  it('takes a video at the end', () => {
-    expect(splitTrailingMedia(doc(text('Watch this'), video, blank))).toEqual({
-      text: doc(text('Watch this')),
-      media: [video],
-    })
-  })
-
-  it('trims the blank paragraphs at the end of the text', () => {
-    const spaces = {type: 'paragraph', content: [{type: 'hardBreak'}, {type: 'text', text: ' '}]}
-    expect(splitTrailingMedia(doc(text('One'), text('Two'), blank, spaces, img('a.jpg')))).toEqual({
-      text: doc(text('One'), text('Two')),
-      media: [img('a.jpg')],
-    })
-  })
-
-  it('keeps media in the middle of the text in the bubble, and only cuts what follows the last text', () => {
-    expect(splitTrailingMedia(doc(text('Before'), img('a.jpg'), text('After')))).toBeNull()
+  it('takes every media at the start, in order, and drops the blank paragraphs among them', () => {
     expect(
-      splitTrailingMedia(doc(text('Before'), img('a.jpg'), text('After'), img('b.jpg'))),
-    ).toEqual({text: doc(text('Before'), img('a.jpg'), text('After')), media: [img('b.jpg')]})
+      splitEdgeMedia(doc(blank, img('a.jpg'), blank, video, blank, img('b.jpg'), text('Look'))),
+    ).toEqual({before: [img('a.jpg'), video, img('b.jpg')], text: doc(text('Look')), after: []})
   })
 
-  it('does not cut a picture followed by text', () => {
-    expect(splitTrailingMedia(doc(img('a.jpg'), text('Look')))).toBeNull()
+  it('takes a video at the end, and one at the start', () => {
+    expect(splitEdgeMedia(doc(text('Watch this'), video, blank))).toEqual({
+      before: [],
+      text: doc(text('Watch this')),
+      after: [video],
+    })
+    // An upload leaves an empty paragraph after each video.
+    expect(splitEdgeMedia(doc(video, blank, text('Watch this')))).toEqual({
+      before: [video],
+      text: doc(text('Watch this')),
+      after: [],
+    })
+  })
+
+  it('trims the blank paragraphs at both ends of the text', () => {
+    const spaces = {type: 'paragraph', content: [{type: 'hardBreak'}, {type: 'text', text: ' '}]}
+    expect(splitEdgeMedia(doc(text('One'), text('Two'), blank, spaces, img('a.jpg')))).toEqual({
+      before: [],
+      text: doc(text('One'), text('Two')),
+      after: [img('a.jpg')],
+    })
+    expect(
+      splitEdgeMedia(doc(img('a.jpg'), blank, spaces, text('One'), blank, text('Two'))),
+    ).toEqual({before: [img('a.jpg')], text: doc(text('One'), blank, text('Two')), after: []})
+  })
+
+  it('cuts the media at both ends of one message', () => {
+    expect(splitEdgeMedia(doc(img('a.jpg'), text('Look'), img('b.jpg'), img('c.jpg')))).toEqual({
+      before: [img('a.jpg')],
+      text: doc(text('Look')),
+      after: [img('b.jpg'), img('c.jpg')],
+    })
+  })
+
+  it('keeps media in the middle of the text in the bubble, and only cuts what is outside the text', () => {
+    expect(splitEdgeMedia(doc(text('Before'), img('a.jpg'), text('After')))).toBeNull()
+    expect(
+      splitEdgeMedia(doc(img('z.jpg'), text('Before'), img('a.jpg'), text('After'), img('b.jpg'))),
+    ).toEqual({
+      before: [img('z.jpg')],
+      text: doc(text('Before'), img('a.jpg'), text('After')),
+      after: [img('b.jpg')],
+    })
   })
 
   it('leaves a message of media only to mediaOnlyNodes', () => {
     const content = doc(img('a.jpg'), blank, video)
-    expect(splitTrailingMedia(content)).toBeNull()
+    expect(splitEdgeMedia(content)).toBeNull()
     expect(mediaOnlyNodes(content)).toEqual([img('a.jpg'), video])
   })
 
   it('does not cut text alone', () => {
-    expect(splitTrailingMedia(doc(text('Hello'), blank))).toBeNull()
+    expect(splitEdgeMedia(doc(text('Hello'), blank))).toBeNull()
+    expect(splitEdgeMedia(doc(blank, text('Hello')))).toBeNull()
   })
 
   it('is null for a plain string and for empty content', () => {
-    expect(splitTrailingMedia('hello')).toBeNull()
-    expect(splitTrailingMedia('')).toBeNull()
-    expect(splitTrailingMedia(undefined)).toBeNull()
-    expect(splitTrailingMedia(null)).toBeNull()
-    expect(splitTrailingMedia({type: 'doc'})).toBeNull()
-    expect(splitTrailingMedia(doc())).toBeNull()
-    expect(splitTrailingMedia(doc(blank))).toBeNull()
+    expect(splitEdgeMedia('hello')).toBeNull()
+    expect(splitEdgeMedia('')).toBeNull()
+    expect(splitEdgeMedia(undefined)).toBeNull()
+    expect(splitEdgeMedia(null)).toBeNull()
+    expect(splitEdgeMedia({type: 'doc'})).toBeNull()
+    expect(splitEdgeMedia(doc())).toBeNull()
+    expect(splitEdgeMedia(doc(blank))).toBeNull()
   })
 
   it('keeps the document wrapper of the content', () => {
-    const content = {type: 'doc', attrs: {x: 1}, content: [text('Hi'), img('a.jpg')]}
-    expect(splitTrailingMedia(content)?.text).toEqual({
+    const content = {type: 'doc', attrs: {x: 1}, content: [img('a.jpg'), text('Hi'), img('b.jpg')]}
+    expect(splitEdgeMedia(content)?.text).toEqual({
       type: 'doc',
       attrs: {x: 1},
       content: [text('Hi')],

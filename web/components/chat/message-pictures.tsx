@@ -9,8 +9,9 @@ import {cn} from 'web/lib/util/cn'
  * picture is the message. Side alone says who sent it, and the picture takes the bubble's corner shape so it
  * still reads as a message in the thread.
  *
- * Also the pictures and videos at the end of a message that starts with text (`splitTrailingMedia`),
- * under its bubble (`underText`): shown the same way, as if they were the next message of the run.
+ * Also the pictures and videos at the start or the end of a message with text (`splitEdgeMedia`),
+ * above its bubble or under it (`underText`): shown the same way, as if they were the previous or the
+ * next message of the run.
  *
  * One picture keeps its natural aspect ratio, up to 20rem tall and the bubble's width. Several form
  * a grid two across, each tile a cropped square (the viewer shows them whole); an odd count ends on

@@ -6,7 +6,7 @@ import {richTextToString} from 'common/util/parse'
 import {ReactNode, useRef, useState} from 'react'
 import {toast} from 'react-hot-toast'
 import {MessagePictures} from 'web/components/chat/message-pictures'
-import {mediaOnlyNodes, splitTrailingMedia} from 'web/components/chat/picture-only'
+import {mediaOnlyNodes, splitEdgeMedia} from 'web/components/chat/picture-only'
 import {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
@@ -36,14 +36,15 @@ const MENU_ITEM_CLASS =
  * `onAddReaction` is one more entry, shown only while reactions are enabled
  * (docs/message-reactions.md).
  *
- * A message of text that ends on pictures or videos (`splitTrailingMedia`) shows the text in the
- * bubble and those media under it with no bubble (`MessagePictures`), as other messaging apps do. It
- * is still one message: both sit in the one press container, so a hold on either opens this menu, and
- * the row around them has one "...", one timestamp and one set of reactions.
+ * A message of text that starts or ends on pictures or videos (`splitEdgeMedia`) shows the text in
+ * the bubble and those media above or under it with no bubble (`MessagePictures`), as other messaging
+ * apps do. It is still one message: its blocks sit in the one press container, so a hold on any of
+ * them opens this menu, and the row around them has one "...", one timestamp and one set of reactions.
  *
- * In that case the two blocks differ in width, so the row cannot place its "..." and its timestamp
- * around the pair: `corner` goes across the bubble's top-right edge and `aside` beside the pictures,
- * on their free side. `ChatMessageRow` works `split` out, since it decides where those two go.
+ * In that case the blocks differ in width, so the row cannot place its "..." and its timestamp
+ * around them: `corner` goes across the top-right edge of the first block (the pictures at the start,
+ * or the bubble) and `aside` beside the last (the pictures at the end, or the bubble), on its free
+ * side. `ChatMessageRow` works `split` out, since it decides where those two go.
  */
 export function MessageBubble(props: {
   chat: ChatMessage
@@ -51,11 +52,11 @@ export function MessageBubble(props: {
   ownerItems?: DropdownItem[]
   otherItems?: DropdownItem[]
   onAddReaction?: () => void
-  /** The message cut into its text and the media at its end, when it has both (`splitTrailingMedia`). */
-  split?: ReturnType<typeof splitTrailingMedia>
-  /** With `split` only: the hover "...", anchored to the text bubble. */
+  /** The message cut into its text and the media at its start and end (`splitEdgeMedia`). */
+  split?: ReturnType<typeof splitEdgeMedia>
+  /** With `split` only: the hover "...", anchored to the message's first block. */
   corner?: ReactNode
-  /** With `split` only: the timestamp, beside the pictures. */
+  /** With `split` only: the timestamp, beside the message's last block. */
   aside?: ReactNode
 }) {
   const {chat, isMe, ownerItems = [], otherItems = [], onAddReaction, split, corner, aside} = props
@@ -65,8 +66,11 @@ export function MessageBubble(props: {
   const [selectingText, setSelectingText] = useState(false)
   // Set when the message is nothing but pictures and videos; a system notice always keeps its bubble.
   const pictures = chat.visibility === 'system_status' ? null : mediaOnlyNodes(chat.content)
-  // `split` is set when the message is text followed by pictures or videos: the text keeps the bubble
-  // and the media go under it. Never with `pictures`, which takes a message with no text.
+  // `split` is set when the message is text with pictures or videos before or after it: the text
+  // keeps the bubble and the media go above or under it. Never with `pictures`, which takes a message
+  // with no text.
+  const picturesAbove = !!split?.before.length
+  const picturesBelow = !!split?.after.length
 
   const touchItems: DropdownItem[] = [
     {
@@ -115,7 +119,8 @@ export function MessageBubble(props: {
     middleware: [offset(12), flip({padding: 8}), shift({padding: 8})],
   })
 
-  // The bubble: the whole message, or its text alone when trailing media go under it (`split`).
+  // The bubble: the whole message, or its text alone when the media at its start or end go outside
+  // it (`split`).
   // The one element per message with `conversation-message`, holding all of its text.
   const bubble = (
     <div
@@ -145,10 +150,18 @@ export function MessageBubble(props: {
                 // `bg-surface-inverse` also remaps the roles inside it, so links stay readable.
                 // Now `bg-bubble-own`: the same slate and the same remap, in both themes. Dark mode
                 // used `surface-sunken`, a shade off the other person's bubble (1.17:1).
-                'bg-bubble-own items-end self-end rounded-r-none group-first:rounded-tr-field'
+                // Under the pictures of the same message (`picturesAbove`) they are its top, so the
+                // sender-side top corner stays square, as theirs does under a bubble.
+                cn(
+                  'bg-bubble-own items-end self-end rounded-r-none',
+                  !picturesAbove && 'group-first:rounded-tr-field',
+                )
               : // Their messages: `surface` on the `page` ground is close to invisible in dark mode,
                 // so a hairline gives the bubble its edge.
-                'bg-surface border border-line items-start self-start rounded-l-none group-first:rounded-tl-field',
+                cn(
+                  'bg-surface border border-line items-start self-start rounded-l-none',
+                  !picturesAbove && 'group-first:rounded-tl-field',
+                ),
       )}
       data-testid="conversation-message"
     >
@@ -166,6 +179,29 @@ export function MessageBubble(props: {
           // Pictures and videos as a message shows them: bigger, framed, evenly padded.
           chat
         />
+      )}
+    </div>
+  )
+
+  // With `split`, one block of the message: the pictures at its start, the bubble, or the pictures
+  // at its end. The first has the "..." across its top-right edge, as the row puts it on a whole
+  // message, and is no wider than the bubble's maximum, so the "..." stays on that edge however wide
+  // the other blocks are. The last has the timestamp beside it, the last thing the message shows, as
+  // the row puts it beside a bubble: at the bottom, on the free side. The others keep the
+  // timestamp's room on that side, unseen, so on a narrow screen every block stops at the same
+  // distance from the far edge and none of them reaches across to the other person's side.
+  const block = (content: ReactNode, place: {first?: boolean; last?: boolean}) => (
+    <div className={cn('flex max-w-full items-end gap-1', isMe && 'flex-row-reverse')}>
+      <div className="relative max-w-160 min-w-0">
+        {content}
+        {place.first && corner}
+      </div>
+      {place.last ? (
+        aside
+      ) : (
+        <div className="invisible" aria-hidden>
+          {aside}
+        </div>
       )}
     </div>
   )
@@ -194,9 +230,10 @@ export function MessageBubble(props: {
         }}
       >
         {split ? (
-          // The text bubble, then the media at the end of the message under it, a run's gap apart
-          // (`ChatMessageItem`), on the sender's side. The bubble and the pictures each keep the
-          // bubble's maximum width; the column has none, since the timestamp sits beside the pictures.
+          // The message's blocks in a column, a run's gap apart (`ChatMessageItem`), on the sender's
+          // side: the media at its start, the text bubble, the media at its end. The bubble and the
+          // pictures each keep the bubble's maximum width; the column has none, since the timestamp
+          // sits beside the last block.
           <div
             className={cn(
               'flex min-w-0 flex-col gap-1',
@@ -204,25 +241,26 @@ export function MessageBubble(props: {
               isMe ? 'items-end' : 'items-start',
             )}
           >
-            {/* As wide as the bubble, so the "..." lies across its top-right edge as it does on a
-                message of text alone, however wide the pictures under it are. */}
-            <div className="relative max-w-full">
-              {bubble}
-              {corner}
-            </div>
-            {/* The timestamp beside the pictures, the last thing the message shows, as the row puts
-                it beside a bubble: at the bottom, on the free side. */}
-            <div className={cn('flex max-w-full items-end gap-1', isMe && 'flex-row-reverse')}>
-              <div className="max-w-160 min-w-0">
+            {picturesAbove &&
+              block(
                 <MessagePictures
-                  media={split.media}
+                  media={split.before}
+                  isMe={isMe}
+                  longPressedRef={longPressedRef}
+                />,
+                {first: true},
+              )}
+            {block(bubble, {first: !picturesAbove, last: !picturesBelow})}
+            {picturesBelow &&
+              block(
+                <MessagePictures
+                  media={split.after}
                   isMe={isMe}
                   longPressedRef={longPressedRef}
                   underText
-                />
-              </div>
-              {aside}
-            </div>
+                />,
+                {last: true},
+              )}
           </div>
         ) : (
           bubble

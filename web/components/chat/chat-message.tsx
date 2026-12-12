@@ -9,7 +9,7 @@ import {DeleteMessageModal} from 'web/components/chat/delete-message-modal'
 import {MessageActions} from 'web/components/chat/message-actions'
 import {MessageBubble} from 'web/components/chat/message-bubble'
 import {MessageReactions} from 'web/components/chat/message-reactions'
-import {splitTrailingMedia} from 'web/components/chat/picture-only'
+import {splitEdgeMedia} from 'web/components/chat/picture-only'
 import DropdownMenu, {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
@@ -215,10 +215,10 @@ function ChatMessageRow(props: {
         ]
       : []
 
-  // Text that ends on pictures or videos (`splitTrailingMedia`): the text keeps the bubble and the
-  // media go under it. The "..." then belongs to the bubble and the timestamp to the pictures, the
-  // last thing the message shows, so `MessageBubble` places both; otherwise they sit around it here.
-  const split = chat.visibility === 'system_status' ? null : splitTrailingMedia(chat.content)
+  // Text that starts or ends on pictures or videos (`splitEdgeMedia`): the text keeps the bubble and
+  // the media go above or under it. The "..." then belongs to the first of those blocks and the
+  // timestamp to the last, so `MessageBubble` places both; otherwise they sit around it here.
+  const split = chat.visibility === 'system_status' ? null : splitEdgeMedia(chat.content)
 
   const menu = (
     <DropdownMenu

@@ -112,7 +112,7 @@ export const MAX_FORUM_JSON_LENGTH = 60000
 export const MAX_FORUM_THREADS_PER_DAY = 10
 /**
  * A member who joined less than this many days ago may start one thread in 24 hours (Martin,
- * 2026-12-05). Replies are not held back: a new member can answer as much as anyone.
+ * 2026-12-05), and post `MAX_FORUM_REPLIES_PER_DAY_NEW_MEMBER` replies.
  */
 export const FORUM_NEW_MEMBER_DAYS = 7
 export const MAX_FORUM_THREADS_PER_DAY_NEW_MEMBER = 1
@@ -123,6 +123,17 @@ export const maxForumThreadsPerDay = (joinedTime: number, now = Date.now()) =>
     : MAX_FORUM_THREADS_PER_DAY
 /** Replies a member may post in 24 hours. */
 export const MAX_FORUM_REPLIES_PER_DAY = 100
+/**
+ * And in their first `FORUM_NEW_MEMBER_DAYS`: enough to take part in several threads, and a ceiling
+ * on what an account made to flood the forum can post before a moderator is awake
+ * (docs/automatic-moderation.md).
+ */
+export const MAX_FORUM_REPLIES_PER_DAY_NEW_MEMBER = 10
+/** How many replies a member who joined at `joinedTime` (ms) may post in 24 hours. */
+export const maxForumRepliesPerDay = (joinedTime: number, now = Date.now()) =>
+  now - joinedTime < FORUM_NEW_MEMBER_DAYS * DAY_MS
+    ? MAX_FORUM_REPLIES_PER_DAY_NEW_MEMBER
+    : MAX_FORUM_REPLIES_PER_DAY
 
 /** At most one notification per thread per member in this many hours, as for proposals. */
 export const FORUM_NOTIFICATION_THROTTLE_HOURS = 24

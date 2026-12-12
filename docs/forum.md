@@ -148,8 +148,9 @@ introduction. Martin took both out of the page on 2026-12-05; they are not shown
   members and takes no reply. Admins see removed posts, marked as such.
 - The write endpoints are rate limited (the API's per-minute limit), and a member may start at most 10
   threads and post at most 100 replies in 24 hours. A member who joined less than 7 days ago may start
-  one thread in 24 hours (`maxForumThreadsPerDay` in `common/src/forum.ts`); their replies are not held
-  back.
+  one thread and post 10 replies in 24 hours (`maxForumThreadsPerDay` and `maxForumRepliesPerDay` in
+  `common/src/forum.ts`). Replies were not held back until 2026-12-11; ten a day is what an account made
+  to flood the forum can now post before a moderator is awake.
 
 ## 7. Accounts
 

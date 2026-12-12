@@ -4,6 +4,7 @@ import {
   forumPostOfReport,
   forumReportContentId,
   forumThreadHref,
+  maxForumRepliesPerDay,
   maxForumThreadsPerDay,
 } from 'common/forum'
 import {withNotificationFallback} from 'common/notification-fallback'
@@ -43,6 +44,12 @@ describe('threads a day', () => {
     expect(maxForumThreadsPerDay(NOW - 7 * DAY + 1, NOW)).toBe(1)
     expect(maxForumThreadsPerDay(NOW - 7 * DAY, NOW)).toBe(10)
     expect(maxForumThreadsPerDay(NOW - 400 * DAY, NOW)).toBe(10)
+  })
+
+  it('allows ten replies a day in that first week, and a hundred after it', () => {
+    expect(maxForumRepliesPerDay(NOW, NOW)).toBe(10)
+    expect(maxForumRepliesPerDay(NOW - 7 * DAY + 1, NOW)).toBe(10)
+    expect(maxForumRepliesPerDay(NOW - 7 * DAY, NOW)).toBe(100)
   })
 })
 

@@ -1,9 +1,11 @@
 import {isAdminId} from 'common/envs/constants'
 import {
+  FORUM_NEW_MEMBER_DAYS,
   FORUM_NOTIFICATION_THROTTLE_HOURS,
   forumThreadHref,
   MAX_FORUM_REPLIES_PER_DAY,
   MAX_FORUM_REPLY_LENGTH,
+  maxForumRepliesPerDay,
 } from 'common/forum'
 import {type Notification} from 'common/notifications'
 import {type User} from 'common/user'
@@ -43,9 +45,13 @@ export const createForumReply: APIHandler<'create-forum-reply'> = async (props, 
      where user_id = $(userId) and created_time > now() - interval '24 hours'`,
     {userId: auth.uid},
   )
-  if (count >= MAX_FORUM_REPLIES_PER_DAY) {
+  // Ten a day for a member's first week, a hundred after it (docs/forum.md §6).
+  const limit = maxForumRepliesPerDay(viewer.user.createdTime)
+  if (count >= limit) {
     throw APIErrors.rateLimitExceeded(
-      `You can post ${MAX_FORUM_REPLIES_PER_DAY} replies a day. Try again tomorrow.`,
+      limit < MAX_FORUM_REPLIES_PER_DAY
+        ? `During your first ${FORUM_NEW_MEMBER_DAYS} days on Compass you can post ${limit} replies a day. Try again tomorrow.`
+        : `You can post ${limit} replies a day. Try again tomorrow.`,
     )
   }
 

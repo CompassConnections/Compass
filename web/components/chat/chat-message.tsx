@@ -2,6 +2,7 @@ import {EllipsisHorizontalIcon, FlagIcon, PencilIcon, TrashIcon} from '@heroicon
 import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage} from 'common/chat-message'
 import {compassUserId} from 'common/profiles/constants'
+import {MINUTE_MS} from 'common/util/time'
 import {first, last} from 'lodash'
 import Link from 'next/link'
 import {Dispatch, memo, SetStateAction, useState} from 'react'
@@ -19,6 +20,7 @@ import {RelativeTimestamp} from 'web/components/relative-timestamp'
 import {Avatar} from 'web/components/widgets/avatar'
 import {Content} from 'web/components/widgets/editor'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
+import {useIsOlderThan} from 'web/hooks/use-is-older-than'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -184,6 +186,9 @@ function ChatMessageRow(props: {
   // Bumped to open the emoji picker; undefined until the first time.
   const [emojiKey, setEmojiKey] = useState<number | undefined>(undefined)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  // A message under a minute old shows no time: "12s" beside what was just sent says nothing, and it
+  // would stay wrong until the next render. The time appears once the minute has passed.
+  const showTime = useIsOlderThan(chat.createdTime, MINUTE_MS)
   const canModify = isMe && chat.visibility !== 'system_status' && !!onReplyClick
 
   const ownerItems: DropdownItem[] = canModify
@@ -261,11 +266,13 @@ function ChatMessageRow(props: {
           )}
         </Row>
       )}
-      <RelativeTimestamp
-        time={chat.createdTime}
-        shortened
-        className="hidden text-caption group-last/message:block"
-      />
+      {showTime && (
+        <RelativeTimestamp
+          time={chat.createdTime}
+          shortened
+          className="hidden text-caption group-last/message:block"
+        />
+      )}
     </Row>
   )
 

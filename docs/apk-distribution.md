@@ -361,7 +361,7 @@ Requirements, from the [developer page](https://apkpure.com/developer.html), the
 | Requirement                                                                            | Our state                                                                                                      |
 | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | An APKPure account, then a developer profile: name, email, website, optional bio       | **Not created (on hold).** Free; no identity or company document is asked for on the pages read                |
-| App name and package name                                                              | `Compass: Partner & Friends`, `com.compassconnections.app`                                                     |
+| App name and package name                                                              | `Compass: Dating & Friends`, `com.compassconnections.app`                                                      |
 | Icon, description, screenshots, category                                               | Met: the Play listing's text and images (below)                                                                |
 | An APK or XAPK of 2 GB at most (no bundle)                                             | Met: `compass.apk` of the release, 13.7 MB for 2.1.0                                                           |
 | A higher `versionCode` for each update, so that existing users receive it              | Met: every release has its own                                                                                 |

@@ -36,27 +36,29 @@ it falls under about 300, reword the sentence.
 
 ---
 
-## Title: 26 / 30 characters
+## Title: 25 / 30 characters
 
 ```
-Compass: Partner & Friends
+Compass: Dating & Friends
 ```
 
 Play caps the title at 30 characters and the App Store caps the name at 30. "Compass" alone cannot be
 found in a store: it collides with navigation apps, browsers and a dozen other products. So the words
-after the colon are what store search reads, and they are the pitch's own: a partner and friends.
+after the colon are what store search reads: the word people type, and the other half of what Compass
+is for.
 
 "Social Connections", the title since the first listing, said neither what Compass is for nor how it
 differs.
 
-**To decide: the word "dating".** It is what people type into a store, and the title is the field both
-stores weigh most. The site does not use it, and Compass is for close friends as much as for a partner.
-The title above leaves it out; the App Store keywords carry it, unseen. If store search matters more
-than the wording, the alternate is the first row:
+**Decided on 2026-12-12 (Martin): the word "dating" is in the title.** It is what people type into a
+store, and the title is the field both stores weigh most. The site does not use it, and Compass is for
+close friends as much as for a partner, which is why "& Friends" stays beside it. Until that day the
+title was "Compass: Partner & Friends" and the App Store keywords carried "dating", unseen; they carry
+"partner" now, since Apple indexes the name on its own. The options that were weighed:
 
 | Option                        | Chars |
 | ----------------------------- | ----- |
-| `Compass: Dating & Friends`   | 25    |
+| `Compass: Partner & Friends`  | 26    |
 | `Compass: Partners & Friends` | 27    |
 | `Compass: Long Profiles`      | 22    |
 
@@ -203,7 +205,7 @@ under _Grow > Store presence > Main store listing_.
 
 | Field              | Limit | fr-FR                                                                           | Chars | de-DE                                                                       | Chars |
 | ------------------ | ----- | ------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------- | ----- |
-| `title`            | 30    | `Compass : Partenaire & Amis`                                                   | 27    | `Compass: Partner & Freunde`                                                | 26    |
+| `title`            | 30    | `Compass : Rencontres & Amis`                                                   | 27    | `Compass: Dating & Freunde`                                                 | 25    |
 | `shortDescription` | 80    | Des profils d’une page, pour trouver un partenaire de vie et des amis. Gratuit. | 79    | Profile, eine Seite lang, um Partner und enge Freunde zu finden. Kostenlos. | 75    |
 | `fullDescription`  | 4000  | Section for section, the English block                                          | 3,935 | Section for section, the English block                                      | 3,894 |
 
@@ -216,8 +218,8 @@ under _Grow > Store presence > Main store listing_.
   "Kostenlos, ohne Werbung und ohne Bezahlstufe" (German, 3,621 left).
 - **Both run close to the limit** (French 3,935, German 3,894 of 4,000). A sentence
   added in English needs one taken out in these two.
-- **Titles.** The alternates with the word people search for are `Compass : Rencontres & Amis` (27) and
-  `Compass: Dating & Freunde` (25), to be chosen with the English one.
+- **Titles.** With the word people search for, as in English since 2026-12-12. Before that:
+  `Compass : Partenaire & Amis` (27) and `Compass: Partner & Freunde` (26).
 
 The App Store's own fields in French and German are in the mapping below.
 
@@ -473,7 +475,7 @@ room for a matching `compass-android` if Play reporting is ever unified.
 
 | Field                | Limit | Value                                                                 |
 | -------------------- | ----- | --------------------------------------------------------------------- |
-| **Name**             | 30    | `Compass: Partner & Friends` (26), the Title above                    |
+| **Name**             | 30    | `Compass: Dating & Friends` (25), the Title above                     |
 | **Subtitle**         | 30    | `A page per profile, no swiping` (30)                                 |
 | **Promotional text** | 170   | See below — editable without a new build, so use it for what changes. |
 | **Description**      | 4000  | The full description above, minus its one paragraph about money.      |
@@ -492,10 +494,10 @@ Members write several hundred words about who they are and what has to match. Yo
 
 **Keywords** (100 chars). Comma-separated, no spaces. They do not repeat a word of the name or the
 subtitle, which Apple indexes on its own. No competitor's name and no price (guideline 2.3.7). "dating"
-is here because it is in no field a visitor reads.
+was here until 2026-12-12; it is in the name now, and "partner", which left the name, took its place.
 
 ```
-dating,relationship,friendship,values,vegan,altruism,serious,singles,love,match,meet,slow,opensource
+partner,relationship,friendship,values,vegan,altruism,serious,single,love,match,meet,slow,opensource
 ```
 
 ### The App Store fields in French and German
@@ -505,10 +507,10 @@ For the French and German localisations of the App Store listing. The descriptio
 
 | Field            | Limit | French                                                                                                                                                                | Chars | German                                                                                                                                                          | Chars |
 | ---------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| Name             | 30    | `Compass : Partenaire & Amis`                                                                                                                                         | 27    | `Compass: Partner & Freunde`                                                                                                                                    | 26    |
+| Name             | 30    | `Compass : Rencontres & Amis`                                                                                                                                         | 27    | `Compass: Dating & Freunde`                                                                                                                                     | 25    |
 | Subtitle         | 30    | `Une page par profil, qu’on lit`                                                                                                                                      | 30    | `Eine Seite Text pro Profil`                                                                                                                                    | 26    |
 | Promotional text | 170   | Les membres écrivent plusieurs centaines de mots sur qui ils sont et sur ce qui doit correspondre. C’est vous qui cherchez, et un premier message fait un paragraphe. | 165   | Mitglieder schreiben mehrere hundert Wörter darüber, wer sie sind und was passen muss. Sie suchen selbst, und eine erste Nachricht muss ein ganzer Absatz sein. | 159   |
-| Keywords         | 100   | `rencontre,relation,amitié,valeurs,végane,altruisme,sérieux,célibataire,amour,couple,opensource`                                                                      | 94    | `dating,beziehung,freundschaft,werte,vegan,altruismus,ernsthaft,singles,liebe,kennenlernen,opensource`                                                          | 100   |
+| Keywords         | 100   | `partenaire,relation,amitié,valeurs,végane,altruisme,sérieux,célibataire,amour,couple,opensource`                                                                     | 95    | `partner,beziehung,freundschaft,werte,vegan,altruismus,ernsthaft,single,liebe,kennenlernen,opensource`                                                          | 100   |
 
 ---
 

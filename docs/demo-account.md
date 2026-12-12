@@ -37,6 +37,7 @@ The flag sits beside every check that leaves out a paused profile (`profiles.dis
 | Starting a conversation                          | `create-private-user-message-channel.ts`                                                 |
 | The member counts of /stats, the home page       | `MEMBER_SQL` in `helpers/members.ts`                                                     |
 | Space member counts                              | `shared/spaces.ts`, `helpers/spaces.ts`                                                  |
+| The spotlights of the home and space pages       | `SPOTLIGHT_MEMBER_SQL` in `helpers/spotlights.ts`, and the admin page's candidates       |
 | "Members near you" counts and the emails on them | `shared/profiles/supabase.ts`, `send-empty-room-emails.ts`, `send-city-number-emails.ts` |
 | Outreach queue, stats, ranking, referral board   | `get-outreach-*.ts`, `get-member-value-ranking.ts`, `shared/outreach/*`                  |
 | The anon key (PostgREST)                         | `get_profile_by_user_id` and `profile_field_is_public`, in the `demo_accounts` migration |

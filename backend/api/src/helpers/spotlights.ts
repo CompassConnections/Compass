@@ -1,4 +1,5 @@
 import {type JSONContent} from '@tiptap/core'
+import {MEMBER_SQL} from 'api/helpers/members'
 import {AdminSpotlight, PublicSpotlight, SpotlightStatus} from 'common/profiles/spotlights'
 import {isSpaceSlug} from 'common/spaces'
 
@@ -26,8 +27,25 @@ export type SpotlightQueryRow = {
   spaces?: string[] | null
 }
 
-/** The same row joined to `profiles`, for the admin view where current consent matters. */
-export type SpotlightAdminQueryRow = SpotlightQueryRow & {consents: boolean | null}
+/**
+ * The same row joined to `profiles` and `users`, for the admin view where current consent matters,
+ * and whether the member is on Compass at all.
+ */
+export type SpotlightAdminQueryRow = SpotlightQueryRow & {
+  consents: boolean | null
+  is_member: boolean | null
+}
+
+/**
+ * SQL: the member of the current row is on Compass right now, by the rule of the grid and of /stats
+ * (`MEMBER_SQL`): the profile is not paused, the account is neither banned nor a demo account. A card
+ * of a member who paused their profile is a face on the home page that leads to "this profile is
+ * paused", and they switched themselves off to stop being shown. Read live, like the consent, so the
+ * card leaves when they pause and comes back when they return, without an admin doing anything.
+ *
+ * Written over `p` (profiles) and `u` (users). False, never null, when either row is missing.
+ */
+export const SPOTLIGHT_MEMBER_SQL = `coalesce(${MEMBER_SQL}, false)`
 
 export const SPOTLIGHT_COLUMNS = `id, user_id, name, username, age, city, country, photo_url,
                                   headline, quote, quote_context, tags, status, featured_rank,
@@ -75,6 +93,7 @@ export const toAdminSpotlight = (row: SpotlightAdminQueryRow): AdminSpotlight =>
   userId: row.user_id,
   // Null when the account is gone; treated as "no consent on record", which is the safe reading.
   consents: row.consents === true,
+  isMember: row.is_member === true,
 })
 
 /**
@@ -97,6 +116,8 @@ export type SpotlightSourceRow = {
   spotlight_consent: boolean
   social_media_consent: boolean
   visibility: string
+  /** `SPOTLIGHT_MEMBER_SQL`: false while the profile is paused, or the account banned or a demo. */
+  is_member: boolean
 }
 
 export const SPOTLIGHT_SOURCE_SELECT = `select p.user_id,
@@ -110,6 +131,7 @@ export const SPOTLIGHT_SOURCE_SELECT = `select p.user_id,
                                                p.bio,
                                                p.spotlight_consent,
                                                p.social_media_consent,
-                                               p.visibility
+                                               p.visibility,
+                                               ${SPOTLIGHT_MEMBER_SQL} as is_member
                                         from profiles p
                                                  join users u on u.id = p.user_id`

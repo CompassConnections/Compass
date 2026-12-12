@@ -321,7 +321,7 @@ function SpotlightRow({
             <Button
               color="secondary"
               size="xs"
-              disabled={busy || !s.consents}
+              disabled={busy || !s.consents || !s.isMember}
               onClick={() => patch({id: s.id, status: 'live'})}
             >
               Publish
@@ -354,6 +354,16 @@ function SpotlightRow({
       {!s.consents && (
         <div className="border-danger bg-danger-soft text-danger-fg mt-3 border-l-2 py-2 pl-3 text-small font-medium">
           Consent withdrawn. The card is already hidden from the public; take it down.
+        </div>
+      )}
+
+      {/* Paused is not withdrawn: nothing is owed, the card returns with the member. Said here so a
+          short rail, or a Publish button that does nothing, has its reason beside it. */}
+      {s.consents && !s.isMember && (
+        <div className="border-warning bg-warning-soft text-warning-fg mt-3 border-l-2 py-2 pl-3 text-small font-medium">
+          {s.status === 'live'
+            ? 'Profile paused or account suspended. The card is hidden from the public until the member is back.'
+            : 'Profile paused or account suspended. It can be published once the member is back.'}
         </div>
       )}
 

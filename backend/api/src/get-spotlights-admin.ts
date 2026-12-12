@@ -1,6 +1,7 @@
 import {APIHandler} from 'api/helpers/endpoint'
 import {
   SPOTLIGHT_COLUMNS_PREFIXED,
+  SPOTLIGHT_MEMBER_SQL,
   SPOTLIGHT_SOURCE_SELECT,
   SpotlightAdminQueryRow,
   SpotlightSourceRow,
@@ -26,19 +27,23 @@ export const getSpotlightsAdmin: APIHandler<'get-spotlights-admin'> = async (_, 
   const [spotlights, candidates] = await Promise.all([
     // Drafts first: they are the only group that represents work owed. Then live, then retired.
     pg.any<SpotlightAdminQueryRow>(
-      `select ${SPOTLIGHT_COLUMNS_PREFIXED}, p.spotlight_consent as consents
+      `select ${SPOTLIGHT_COLUMNS_PREFIXED}, p.spotlight_consent as consents,
+              ${SPOTLIGHT_MEMBER_SQL} as is_member
        from profile_spotlights s
                 left join profiles p on p.user_id = s.user_id
+                left join users u on u.id = p.user_id
        order by case s.status when 'draft' then 0 when 'live' then 1 else 2 end,
                 s.featured_rank desc nulls last,
                 s.created_time desc`,
     ),
     // Consenting members with no snapshot yet. Public profiles only — a members-only profile cannot be
     // spotlighted to logged-out visitors, so offering it would only produce a card that never renders.
+    // The same goes for a member who paused their profile: not offered until they are back.
     pg.any<SpotlightSourceRow>(
       `${SPOTLIGHT_SOURCE_SELECT}
        where p.spotlight_consent
          and p.visibility = 'public'
+         and ${SPOTLIGHT_MEMBER_SQL}
          and not exists (select 1 from profile_spotlights s where s.user_id = p.user_id)
        order by p.last_modification_time desc
        limit 200`,

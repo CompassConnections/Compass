@@ -52,6 +52,11 @@ export const createSpotlight: APIHandler<'create-spotlight'> = async (props, aut
         `${source.username}'s profile is members-only, so a spotlight of it would never render`,
       )
     }
+    if (!source.is_member) {
+      throw APIErrors.forbidden(
+        `${source.username} has paused their profile, or the account is suspended, so they are not shown`,
+      )
+    }
 
     const inserted = await tx.oneOrNone<SpotlightQueryRow>(
       `insert into profile_spotlights (user_id, name, username, age, city, country, photo_url,
@@ -85,6 +90,12 @@ export const createSpotlight: APIHandler<'create-spotlight'> = async (props, aut
       )
     }
 
-    return {spotlight: toAdminSpotlight({...inserted, consents: true} as SpotlightAdminQueryRow)}
+    return {
+      spotlight: toAdminSpotlight({
+        ...inserted,
+        consents: true,
+        is_member: true,
+      } as SpotlightAdminQueryRow),
+    }
   })
 }

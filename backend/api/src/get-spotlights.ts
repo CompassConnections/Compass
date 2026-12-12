@@ -1,6 +1,7 @@
 import {APIHandler} from 'api/helpers/endpoint'
 import {
   SPOTLIGHT_COLUMNS_PREFIXED,
+  SPOTLIGHT_MEMBER_SQL,
   SpotlightQueryRow,
   toPublicSpotlight,
 } from 'api/helpers/spotlights'
@@ -10,7 +11,7 @@ import {createSupabaseDirectClient} from 'shared/supabase/init'
 /**
  * The home-page rail. Live rows only — `draft` and `retired` never leave the server.
  *
- * Three conditions, and all three are checked here rather than trusted from the row:
+ * Four conditions, and all four are checked here rather than trusted from the row:
  *
  *   1. `status = 'live'` — an admin published this snapshot.
  *   2. `p.spotlight_consent` — the member still consents *right now*. Enforced on read, not on write,
@@ -19,6 +20,10 @@ import {createSupabaseDirectClient} from 'shared/supabase/init'
  *      to answer "may we still show this?", never for content.
  *   3. `p.visibility = 'public'` — a member who has since made their profile members-only is not put
  *      back in front of logged-out visitors by a card we made earlier.
+ *   4. `SPOTLIGHT_MEMBER_SQL` — the member is on Compass right now. One who paused their profile is
+ *      not shown, whatever their consent box says: they switched themselves off, and the card would
+ *      lead to a paused profile. It comes back when they do. The same test leaves out a banned
+ *      account and a demo one (docs/demo-account.md).
  *
  * The join also drops rows whose account is gone, which is correct: a spotlight of a deleted member is
  * a face on the front page with nothing behind it.
@@ -33,9 +38,11 @@ export const getSpotlights: APIHandler<'get-spotlights'> = async (props) => {
                   order by sm.space) as spaces
      from profile_spotlights s
               join profiles p on p.user_id = s.user_id
+              join users u on u.id = p.user_id
      where s.status = 'live'
        and p.spotlight_consent
        and p.visibility = 'public'
+       and ${SPOTLIGHT_MEMBER_SQL}
        and ($(space) is null or exists (
          select 1 from space_members sm
          where sm.user_id = s.user_id and sm.space = $(space) and sm.removed_until is null))

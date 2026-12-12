@@ -101,6 +101,13 @@ export type AdminSpotlight = PublicSpotlight & {
    * public endpoint already hides the card. It is the admin's cue to retire it properly.
    */
   consents: boolean
+  /**
+   * Whether the member is on Compass right now: the profile is not paused, the account neither banned
+   * nor a demo account. False with `status: 'live'` is not a broken state either: the public endpoint
+   * leaves the card out while it lasts and serves it again when the member is back, so there is
+   * nothing to take down.
+   */
+  isMember: boolean
 }
 
 /**

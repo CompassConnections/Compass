@@ -1,6 +1,7 @@
 import {APIErrors, APIHandler} from 'api/helpers/endpoint'
 import {
   SPOTLIGHT_COLUMNS_PREFIXED,
+  SPOTLIGHT_MEMBER_SQL,
   SpotlightAdminQueryRow,
   toAdminSpotlight,
 } from 'api/helpers/spotlights'
@@ -46,10 +47,15 @@ export const updateSpotlight: APIHandler<'update-spotlight'> = async (props, aut
   // anyway; failing loudly here means an admin learns it now rather than wondering why the rail is
   // short.
   if (status === 'live') {
-    const row = await pg.oneOrNone<{consents: boolean | null; visibility: string | null}>(
-      `select p.spotlight_consent as consents, p.visibility
+    const row = await pg.oneOrNone<{
+      consents: boolean | null
+      visibility: string | null
+      is_member: boolean
+    }>(
+      `select p.spotlight_consent as consents, p.visibility, ${SPOTLIGHT_MEMBER_SQL} as is_member
        from profile_spotlights s
                 left join profiles p on p.user_id = s.user_id
+                left join users u on u.id = p.user_id
        where s.id = $(id)`,
       {id},
     )
@@ -59,6 +65,11 @@ export const updateSpotlight: APIHandler<'update-spotlight'> = async (props, aut
     }
     if (row.visibility !== 'public') {
       throw APIErrors.forbidden('That member’s profile is members-only')
+    }
+    if (!row.is_member) {
+      throw APIErrors.forbidden(
+        'That member has paused their profile, or the account is suspended. Publish once they are back',
+      )
     }
   }
 
@@ -100,7 +111,11 @@ export const updateSpotlight: APIHandler<'update-spotlight'> = async (props, aut
          updated_time  = now()
      where s.id = $(id)
      returning ${SPOTLIGHT_COLUMNS_PREFIXED},
-               (select spotlight_consent from profiles where user_id = s.user_id) as consents`,
+               (select spotlight_consent from profiles where user_id = s.user_id) as consents,
+               coalesce((select ${SPOTLIGHT_MEMBER_SQL}
+                         from profiles p
+                                  join users u on u.id = p.user_id
+                         where p.user_id = s.user_id), false) as is_member`,
     {
       id,
       status: status ?? null,

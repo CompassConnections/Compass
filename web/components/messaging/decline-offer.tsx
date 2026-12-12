@@ -1,6 +1,7 @@
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {StatedMismatchList} from 'web/components/messaging/stated-mismatches'
 import {surface} from 'web/components/widgets/surface'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -17,11 +18,16 @@ export function DeclineOffer(props: {
   reviewPassed: boolean
   /** The sender ticked "Tell {name} a short "no" is a fine answer"; null when their app did not say. */
   shortNoWelcome: boolean | null | undefined
+  /**
+   * Where the sender's profile and the reader's differ on what each stated, as sentences
+   * (`useStatedMismatchLines`). Empty when they agree, or when the profiles are not known yet.
+   */
+  mismatchLines?: string[]
   onReply: () => void
   onDecline: () => void
   className?: string
 }) {
-  const {name, reviewPassed, shortNoWelcome, onReply, onDecline, className} = props
+  const {name, reviewPassed, shortNoWelcome, mismatchLines, onReply, onDecline, className} = props
   const t = useT()
 
   return (
@@ -31,6 +37,18 @@ export function DeclineOffer(props: {
       className={cn(surface, 'p-4 mx-px mb-2 gap-3', className)}
       data-testid="decline-offer"
     >
+      {/* First: it is what the reader asked for, and it bears on the answer the buttons below give. */}
+      {!!mismatchLines?.length && (
+        <Col className="gap-1.5" data-testid="decline-offer-mismatches">
+          <p className="text-small text-fg-muted">
+            {t(
+              'stated_mismatch.recipient.intro',
+              'Your profiles differ on what you are each looking for:',
+            )}
+          </p>
+          <StatedMismatchList lines={mismatchLines} />
+        </Col>
+      )}
       <Col className="gap-1 text-small">
         {reviewPassed && (
           <p className="text-fg-muted">

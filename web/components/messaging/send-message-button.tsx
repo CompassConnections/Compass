@@ -28,6 +28,10 @@ import {MessageLengthMeter} from 'web/components/messaging/message-length-meter'
 import {usePrivateMessageMembershipsContext} from 'web/components/messaging/private-message-memberships-context'
 import {ShortNoWelcomeSwitch} from 'web/components/messaging/short-no-welcome-switch'
 import {
+  ComposerMismatchNotice,
+  useStatedMismatches,
+} from 'web/components/messaging/stated-mismatches'
+import {
   AccountOnHoldNotice,
   holdCauseOfError,
   isAutoBanUnderReviewError,
@@ -323,6 +327,14 @@ export const SendMessageButton = (props: {
   const isReady = longEnough
   const showReferenceWarning = longEnough && !anchored
   const firstName = toUser.name.split(' ')[0]
+  // Where the two profiles differ on what each member stated (docs/first-messages.md). From the
+  // whole profile, which a card is not: the fetch above brings it when the composer was opened from
+  // a card, and a profile page passes it (the only caller whose `profile` has a `bio`).
+  const wholeProfile = fullProfile?.profile ?? (profile.bio !== undefined ? profile : undefined)
+  const mismatches = useStatedMismatches({
+    reader: 'writer',
+    other: openComposeModal ? wholeProfile : undefined,
+  })
   // (The amber-to-green bar that shows this now lives in `MessageLengthMeter`.)
 
   // Symmetric: previously this only checked `blockedByUserIds`, so after *you* blocked someone their
@@ -543,6 +555,7 @@ export const SendMessageButton = (props: {
                 <ProfileIncompleteNotice issues={profileIssues} className="max-w-xl mt-2" />
               ) : firebaseUser?.emailVerified || skipEmailVerification ? (
                 <>
+                  <ComposerMismatchNotice mismatches={mismatches} name={firstName} />
                   {/* Topics box: a 40% tint rather than solid canvas-100. At full strength the fill sat a
                   whole step away from the modal's canvas-50 surface and read as a separate panel. The
                   border is what defines the box; the fill only needs to hint at it. Works in both

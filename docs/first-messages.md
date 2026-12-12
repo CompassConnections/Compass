@@ -214,6 +214,41 @@ bubble, or shows the refusal under it with an "Edit and try again" that puts the
 composer. The recipient is only notified by `createPrivateUserMessageMain`, which runs after every
 check has passed, so a refused message never reaches them.
 
+### Where the two profiles differ
+
+A first message is not refused for going against what the other member said they are looking for: that
+is theirs to weigh (the model's `ignoresBoundary` only ever posts a note). But both sides are told,
+from the structured fields alone, with no model and no reading of the message:
+
+- **The writer, before writing.** The composer shows "Before you write to {name}" above the editor
+  with the list, and says the message can still be written and that {name} is shown the same list
+  (`ComposerMismatchNotice`).
+- **The person written to, under the message.** The card that offers "Reply" and "Not for me"
+  (`DeclineOffer`) opens with the same list, worded from their side, while the first message is
+  unanswered.
+
+`statedMismatches(writer, recipient)` (`common/src/profiles/stated-mismatches.ts`) returns:
+
+| Mismatch                                              | Rule                                                                                                                                   |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `gender`, `connection_type`, `monogamy`, `wants_kids` | the dealbreakers of the score, `getDealbreakers` ([`compatibility-score.md`](compatibility-score.md)); symmetric, a blank passes       |
+| `age`                                                 | the writer's age is outside the range the person written to gave (`pref_age_min`, `pref_age_max`)                                      |
+| `distance`                                            | the two live farther apart than the maximum distance the person written to gave (`pref_max_distance`); needs coordinates on both sides |
+
+Age and distance are one direction only: the writer's own range is their business. They are added
+here because the score treats them as graded factors, not dealbreakers, while a member who set "25 to
+35" and hears from someone of 43, or "within 100 miles" and hears from another continent, has been
+written to against what they asked. A `pref_age_max` of 100, the form's top value, is read as no
+upper limit. Distance counts only when the person written to set a maximum: no limit is the default,
+and a member who set none said nothing about it. It is measured as the score and the search radius
+measure it (`flatEarthMiles`), and shown to the nearest 10 in the reader's unit.
+
+It is worked out in the browser, from the two profiles as the reader is sent them, so a field hidden
+from the reader is blank and says nothing ([`profile-visibility.md`](profile-visibility.md)). The
+composer needs the whole profile for it (a card carries neither the age range nor the answer about
+children), which it already fetches when opened from a card. Nothing is stored, and nothing reaches
+the moderators. An installed app from before this shows neither notice.
+
 ## Reply statistics
 
 Beside the Message button at the foot of a profile (`ConnectActions`), and under the recipient's name
@@ -278,6 +313,8 @@ that reference the profile, and the hold-to-unban ratio.
 ## Tests
 
 - `common/tests/unit/first-message.test.ts` for the pure checks.
+- `common/tests/unit/stated-mismatches.test.ts` for where two profiles differ, and
+  `web/tests/unit/stated-mismatches.test.ts` for how it is worded to each side and where it is drawn.
 - `backend/api/tests/unit/first-message-helper.unit.test.ts` for the opener helper, the
   `create-private-user-message*.unit.test.ts` files for how the handlers call it, and
   `get-profile-gate.unit.test.ts` for the composer's preview of the profile gate.

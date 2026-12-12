@@ -38,6 +38,10 @@ import {LeaveChatModal} from 'web/components/messaging/leave-chat-modal'
 import {MuteChatModal, unmuteChat} from 'web/components/messaging/mute-chat-modal'
 import {ShortNoWelcomeSwitch} from 'web/components/messaging/short-no-welcome-switch'
 import {
+  useStatedMismatches,
+  useStatedMismatchLines,
+} from 'web/components/messaging/stated-mismatches'
+import {
   AccountOnHoldNotice,
   isAutoBanUnderReviewError,
 } from 'web/components/moderation/account-on-hold'
@@ -500,6 +504,14 @@ export const PrivateChat = (props: {
     composerReplaced:
       allUsersBanned || !!user.isBannedFromPosting || blockedInChannel || noOtherUser,
   })
+  // What the sender's profile and the reader's differ on, among what each stated
+  // (docs/first-messages.md, "Where the two profiles differ"), under the first message while it is
+  // unanswered. The sender was shown the same list before writing.
+  const mismatches = useStatedMismatches({
+    reader: 'recipient',
+    username: offerDecline ? members[0]?.username : undefined,
+  })
+  const mismatchLines = useStatedMismatchLines(mismatches, 'recipient', otherFirstName)
   // Answered, closed or blocked in the meantime: the draft has nothing left to close.
   useEffect(() => {
     if (!offerDecline && declining) setDeclining(false)
@@ -1151,6 +1163,7 @@ export const PrivateChat = (props: {
                   name={otherFirstName}
                   reviewPassed={channel.opener_review_passed === true}
                   shortNoWelcome={channel.short_no_welcome}
+                  mismatchLines={mismatchLines}
                   onReply={() => editor?.commands.focus()}
                   onDecline={startDecline}
                 />

@@ -168,6 +168,7 @@ export const profileSchema = z.object({
   has_disability: zBoolean.optional().nullable(),
   has_chronic_illness: zBoolean.optional().nullable(),
   covid_conscious: zBoolean.optional().nullable(),
+  covid_open: zBoolean.optional().nullable(),
   covid_precautions: z
     .array(z.enum(valuesOf(COVID_PRECAUTION_CHOICES)))
     .optional()

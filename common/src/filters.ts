@@ -35,8 +35,11 @@ export type FilterFields = {
   // A space's directory (docs/spaces.md §8). `space` is not a filter a member sets: the directory
   // they are in adds it to the request, and to a search saved there, so that its alerts stay inside
   // the space. `verified_only` is a real filter, offered in a space that verifies its members.
+  // `include_covid_open` is the one filter that widens: inside the Covid-conscious space it adds
+  // the people outside it who ticked "Open to COVID precautions" (docs/covid-conscious-space.md §5.1).
   space: SpaceSlug | null | undefined
   verified_only: boolean | null | undefined
+  include_covid_open: boolean | null | undefined
   cannabis: string[] | null | undefined
   psychedelics: string[] | null | undefined
   // Scalar on the profile, multi-select as a filter — same shape as `cannabis` above.
@@ -126,6 +129,7 @@ export const initialFilters: Partial<FilterFields> = {
   compatibility_min: undefined,
   space: undefined,
   verified_only: undefined,
+  include_covid_open: undefined,
   is_smoker: undefined,
   has_disability: undefined,
   has_chronic_illness: undefined,

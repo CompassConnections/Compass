@@ -1477,6 +1477,9 @@ export const API = (_apiTypeCheck = {
         // One space's directory (docs/spaces.md §8). The caller must be in the space.
         space: z.enum(SPACE_SLUGS).optional(),
         verified_only: zBoolean.optional(),
+        // Inside the Covid-conscious space: also list who ticked "Open to COVID precautions"
+        // outside it (docs/covid-conscious-space.md §5.1).
+        include_covid_open: zBoolean.optional(),
         skipId: z.string().optional(),
         locale: z.string().optional(),
         orderBy: z

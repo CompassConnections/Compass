@@ -31,7 +31,7 @@ import {Profile} from 'common/profiles/profile'
 import {isVeganDiet} from 'common/spaces'
 import {WANTS_KIDS_STRENGTH_NAMES} from 'common/wants-kids'
 import {getSeekingConnectionText} from 'web/lib/profile/seeking'
-import {veganForShortText, veganForText} from 'web/lib/spaces/labels'
+import {covidOpenShortLabel, veganForShortText, veganForText} from 'web/lib/spaces/labels'
 import {hasVeganSection} from 'web/lib/spaces/profile-sections'
 import {convertRace} from 'web/lib/util/convert-types'
 import {DOT_SEPARATOR} from 'web/lib/util/dot-separator'
@@ -443,16 +443,23 @@ export function healthTicks(profile: Profile, t: Translate): string[] {
 }
 
 /**
- * The Covid-conscious tick, so it is read on a profile with none of the three answers under it. The
+ * The Covid-conscious tick, so it is read on a profile with none of the answers under it. The
  * answers themselves are the covid-conscious section under the bio (`covidSection`), never this row
  * (docs/covid-conscious-space.md §4).
  */
 export function covidConsciousRow(profile: Profile, t: Translate): DetailRow | null {
-  if (!profile.covid_conscious) return null
+  // The row holds the two COVID ticks, whichever are set: "Covid-conscious", "Open to precautions",
+  // or both for the covid-conscious member who would take more. Each has its own audience and comes
+  // blank to a reader it is hidden from.
+  const words = [
+    profile.covid_conscious && t('profile.field.covid_conscious', 'Covid-conscious'),
+    profile.covid_open && covidOpenShortLabel(t),
+  ].filter((word): word is string => !!word)
+  if (!words.length) return null
   return {
     key: 'covid_conscious',
     title: t('profile.covid', 'COVID'),
-    text: t('profile.field.covid_conscious', 'Covid-conscious'),
+    text: words.join(DOT_SEPARATOR),
   }
 }
 

@@ -150,7 +150,13 @@ export function ProfilesHome(props: {space?: SpaceSlug} = {}) {
   const scopedFilters = useMemo(
     () =>
       // Outside a space neither applies, whatever a saved search applied here may have carried.
-      space ? {...filters, space} : {...filters, space: undefined, verified_only: undefined},
+      // space ? {...filters, space} : {...filters, space: undefined, verified_only: undefined},
+      ({
+        ...filters,
+        space,
+        verified_only: space ? filters.verified_only : undefined,
+        include_covid_open: space === 'covid-conscious' ? filters.include_covid_open : undefined,
+      }),
     [filters, space],
   )
   // "Verified only" means nothing outside a space that verifies: it is dropped rather than left
@@ -158,6 +164,12 @@ export function ProfilesHome(props: {space?: SpaceSlug} = {}) {
   useEffect(() => {
     if (!verifiable && filters.verified_only) updateFilter({verified_only: undefined})
   }, [verifiable, filters.verified_only])
+  // The same for "Include people open to precautions", which only the Covid-conscious space has.
+  useEffect(() => {
+    if (space !== 'covid-conscious' && filters.include_covid_open) {
+      updateFilter({include_covid_open: undefined})
+    }
+  }, [space, filters.include_covid_open])
 
   const {displayOptions, updateDisplayOptions} = useDisplayOptions()
 

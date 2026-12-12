@@ -76,6 +76,7 @@ export function useFieldNames(): Record<ProfileFieldKey, string> {
     disability: t('profile.field.disability', 'Disabled'),
     chronic_illness: t('profile.field.chronic_illness', 'Chronically ill'),
     covid_conscious: t('profile.field.covid_conscious', 'Covid-conscious'),
+    covid_open: t('profile.field.covid_open', 'Open to COVID precautions'),
     accessibility_notes: t('profile.field.accessibility_notes', 'Accessibility'),
     impact: t('profile.field.impact', 'How I help others'),
     spaces: t('profile.field.spaces', 'My spaces'),

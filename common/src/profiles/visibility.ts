@@ -177,6 +177,10 @@ export const PROFILE_FIELDS = {
   // is a paused profile.
   disability: {section: 'accessibility', columns: ['has_disability']},
   chronic_illness: {section: 'accessibility', columns: ['has_chronic_illness']},
+  // "Open to COVID precautions": a tick of its own, with its own audience. Members of the
+  // Covid-conscious space can add whoever shows it to members to their search
+  // (docs/covid-conscious-space.md §4.1).
+  covid_open: {section: 'accessibility', columns: ['covid_open']},
   // The tick and the answers under it, which explain it and share its audience, as the vegan
   // fields share the diet's (docs/covid-conscious-space.md §4).
   covid_conscious: {

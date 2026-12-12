@@ -29,6 +29,12 @@ describe('search scope', () => {
     ).toEqual({genders: ['female']})
   })
 
+  it('drops "include people open to precautions" with the Covid-conscious space', () => {
+    const props = {space: 'covid-conscious', include_covid_open: true}
+    expect(scopeSearchToSearcher(props, 'me', ['vegan'])).toEqual({})
+    expect(scopeSearchToSearcher(props, 'me', ['covid-conscious'])).toEqual(props)
+  })
+
   it('leaves an allowed search as it was', () => {
     const props = {space: 'impact', verified_only: true, compatibleWithUserId: 'me'}
     expect(scopeSearchToSearcher(props, 'me', ['impact'])).toEqual(props)

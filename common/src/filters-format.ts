@@ -50,6 +50,7 @@ const filterLabels: Record<string, string> = {
   // "Vegan space" and "Verified only" each say what they are.
   space: '',
   verified_only: '',
+  include_covid_open: '',
   is_smoker: '',
   // "Disabled", "Not chronically ill", "Covid-conscious": each says what it is.
   has_disability: '',
@@ -183,6 +184,7 @@ export function formatFilters(
     // A boolean filter that is off is not a filter; only `true` is worth a chip.
     if (typedKey === 'twoWay' && !value) return
     if (typedKey === 'verified_only' && !value) return
+    if (typedKey === 'include_covid_open' && !value) return
 
     // "Other" alone names no diet, so that one selection keeps the label: "Diet: Other".
     const isOnlyOtherDiet =
@@ -233,6 +235,11 @@ export function formatFilters(
         : translate('filter.two_way.title', 'Two-way search')
     else if (key === 'verified_only')
       stringValue = translate('spaces.directory.verified_only', 'Verified only')
+    else if (key === 'include_covid_open')
+      stringValue = translate(
+        'spaces.directory.include_covid_open.chip',
+        'With people open to precautions',
+      )
     else if (key === 'space')
       stringValue = translate(
         `spaces.${value}.name`,

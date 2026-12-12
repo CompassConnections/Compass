@@ -158,6 +158,12 @@ export type profileQueryType = {
   space?: SpaceSlug | undefined
   /** Inside a verifiable space: only members a moderator verified. */
   verified_only?: boolean | undefined
+  /**
+   * Inside the Covid-conscious space: also list the people outside it who ticked "Open to COVID
+   * precautions" and show the tick to members (docs/covid-conscious-space.md §5.1). It widens the
+   * directory and nothing else: the reach rule still decides who the searcher may find.
+   */
+  include_covid_open?: boolean | undefined
   skipId?: string | undefined
   orderBy?: string | undefined
   lastModificationWithin?: string | undefined
@@ -303,6 +309,9 @@ const PROFILE_CARD_COLS = [
   // The tick is also the Covid-conscious space's rule, read for every card that carries its label
   // (`cardSpaces`): without it here the label would be dropped from every card.
   'covid_conscious',
+  // "Open to precautions" on the card of someone listed in that space's directory by the tick
+  // (`include_covid_open`).
+  'covid_open',
   'covid_precautions',
   'covid_details',
 ]
@@ -700,6 +709,7 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     compatibleWithUserId,
     space,
     verified_only,
+    include_covid_open,
     orderBy: orderByRequested = 'created_time',
     lastModificationWithin,
     userIds,
@@ -1309,9 +1319,23 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
 
     // One space's directory. The Vegan rule is checked again on every read, not only when a profile
     // is saved (docs/spaces.md §4): a row whose diet no longer says vegan is not shown as a vegan.
-    space && where(inSpaceSql(space)),
+    // space && where(inSpaceSql(space)),
     // The same for the Covid-conscious space and its tick.
-    space && where(spaceRuleSql(space)),
+    // space && where(spaceRuleSql(space)),
+    //
+    // One clause since 2026-12-12, so that the Covid-conscious directory can be widened: with
+    // `include_covid_open` it also lists who ticked "Open to COVID precautions" outside the space
+    // (docs/covid-conscious-space.md §5.1). They are not members, so they are tested on the tick
+    // alone, and only where they show it to members, as any filter on a field is. `findableBySql`
+    // above still applies: a searcher who chose "only my spaces" is not shown people outside them.
+    space &&
+      where(
+        `((${inSpaceSql(space)} and ${spaceRuleSql(space)})${
+          include_covid_open && space === 'covid-conscious'
+            ? ` or (profiles.covid_open is true and ${visibleSql('covid_open')})`
+            : ''
+        })`,
+      ),
     space &&
       verified_only &&
       where(

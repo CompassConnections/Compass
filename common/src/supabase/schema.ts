@@ -1922,6 +1922,7 @@ export type Database = {
           country: string | null
           covid_conscious: boolean | null
           covid_details: string | null
+          covid_open: boolean | null
           covid_partner_needs: string | null
           covid_precautions: string[] | null
           covid_precautions_other: string | null
@@ -2029,6 +2030,7 @@ export type Database = {
           country?: string | null
           covid_conscious?: boolean | null
           covid_details?: string | null
+          covid_open?: boolean | null
           covid_partner_needs?: string | null
           covid_precautions?: string[] | null
           covid_precautions_other?: string | null
@@ -2135,6 +2137,7 @@ export type Database = {
           country?: string | null
           covid_conscious?: boolean | null
           covid_details?: string | null
+          covid_open?: boolean | null
           covid_partner_needs?: string | null
           covid_precautions?: string[] | null
           covid_precautions_other?: string | null
@@ -3513,6 +3516,7 @@ export type Database = {
           country: string | null
           covid_conscious: boolean | null
           covid_details: string | null
+          covid_open: boolean | null
           covid_partner_needs: string | null
           covid_precautions: string[] | null
           covid_precautions_other: string | null

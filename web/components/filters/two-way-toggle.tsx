@@ -26,6 +26,30 @@ export function TwoWayToggle(props: {
   const checked = !!filters.twoWay
 
   return (
+    <SearchModeToggle
+      title={t('filter.two_way.title', 'Two-way search')}
+      description={t('filter.two_way.description', 'Only show people looking for someone like me')}
+      checked={checked}
+      onChange={() => updateFilter({twoWay: checked ? undefined : true})}
+      testId="two-way-toggle"
+    />
+  )
+}
+
+/**
+ * The shape of `TwoWayToggle`, for the switches at the top of the panel that say who the search is
+ * among, before any filter narrows it: a full-width row with a name, one line on what it does, and
+ * a tick when it is on. Its second user is `IncludeCovidOpenToggle`.
+ */
+export function SearchModeToggle(props: {
+  title: string
+  description: string
+  checked: boolean
+  onChange: () => void
+  testId?: string
+}) {
+  const {title, description, checked, onChange, testId} = props
+  return (
     <Row className="w-full">
       <label
         className={cn(
@@ -43,14 +67,12 @@ export function TwoWayToggle(props: {
           type="checkbox"
           className="sr-only"
           checked={checked}
-          onChange={() => updateFilter({twoWay: checked ? undefined : true})}
-          data-testid="two-way-toggle"
+          onChange={onChange}
+          data-testid={testId}
         />
         <Col className="gap-0.5">
-          <span className="font-medium">{t('filter.two_way.title', 'Two-way search')}</span>
-          <span className="text-caption text-fg-muted">
-            {t('filter.two_way.description', 'Only show people looking for someone like me')}
-          </span>
+          <span className="font-medium">{title}</span>
+          <span className="text-caption text-fg-muted">{description}</span>
         </Col>
         {checked && <CheckIcon className="size-icon-sm shrink-0" strokeWidth={3} />}
       </label>

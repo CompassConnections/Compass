@@ -11,7 +11,8 @@ import {isAdminId} from 'common/envs/constants'
  *
  * - **A space's directory is for its members** (docs/spaces.md §8). `space` scopes the search to one
  *   space, and `verified_only` inside it lists who a moderator verified (§5.2), so either one run by
- *   someone outside the space would list its members and their badges.
+ *   someone outside the space would list its members and their badges. `include_covid_open` widens
+ *   the Covid-conscious directory and means nothing without it, so it goes with the scope.
  * - **Someone else's compatibility scores are an admin tool.** `compatibleWithUserId` orders and
  *   filters by another member's stored scores, which would page through them past the block and
  *   visibility checks of `compatible-profiles`.
@@ -22,6 +23,7 @@ import {isAdminId} from 'common/envs/constants'
 type ScopedProps = {
   space?: string | null
   verified_only?: boolean | null
+  include_covid_open?: boolean | null
   compatibleWithUserId?: string | null
 }
 
@@ -53,6 +55,7 @@ export const scopeSearchToSearcher = <T extends ScopedProps>(
   if (!mayScopeToSpace(searcherId, out.space, searcherSpaces)) {
     delete out.space
     delete out.verified_only
+    delete out.include_covid_open
   }
   if (!mayUseCompatibilityOf(searcherId, out.compatibleWithUserId)) {
     delete out.compatibleWithUserId

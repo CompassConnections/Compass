@@ -23,6 +23,10 @@
   either, in a group of their own, "Health", after Lifestyle. "No" is whoever did not tick: the profile
   has no "no" to give. The last one is left out inside the Covid-conscious space, where the tick is the
   entry rule. See [`covid-conscious-space.md`](covid-conscious-space.md) §5.
+- Include people open to precautions — only in the Covid-conscious space, at the top of the panel under
+  "Two-way search" (`include_covid_open`). The one filter that widens the search: it adds the people
+  outside the space who ticked "Open to COVID precautions". See
+  [`covid-conscious-space.md`](covid-conscious-space.md) §5.1.
 - Languages — by languages spoken.
 - Politics — political beliefs or ideological alignment.
 - Religion — religious belief or affiliation.

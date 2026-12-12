@@ -150,6 +150,9 @@ const CORE_FILTER_KEYS: (keyof FilterFields)[] = [
   // And whether someone has children: like diet, a condition for the people who set it.
   'has_kids',
   'twoWay',
+  // "Include people open to precautions" adds people: removing it can only shrink the results, so
+  // it is never something to try removing.
+  'include_covid_open',
   'orderBy',
 ]
 

@@ -12,7 +12,7 @@ import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 type SetProfile = <K extends keyof ProfileWithoutUser>(key: K, value: ProfileWithoutUser[K]) => void
-type TickColumn = 'has_disability' | 'has_chronic_illness' | 'covid_conscious'
+type TickColumn = 'has_disability' | 'has_chronic_illness' | 'covid_conscious' | 'covid_open'
 
 /**
  * One tick with its own audience chip at the end of the row, and under it one line on what the word
@@ -52,7 +52,13 @@ function Tick(props: {
 
 /**
  * The fields of the form's "Health and accessibility" section (docs/covid-conscious-space.md §3):
- * three ticks a member sets about themselves, the questions under the third, and the free-text notes.
+ * four ticks a member sets about themselves, the questions under the third, and the free-text notes.
+ *
+ * The fourth, "Open to COVID precautions", is for the member who takes none today and would for a
+ * partner or a friend, and for the covid-conscious member who would take more (a member's review,
+ * 2026-12-11). It does not open the Covid-conscious space, which is for people who take precautions
+ * now; the members of that space can add these people to their search (§4.1), and the line under
+ * the tick says so.
  *
  * The same fields are the first screen of a sign-up from the Covid-conscious space (`covidFirst`),
  * where the member has just said they are covid-conscious: the tick is set and not shown, and its
@@ -98,6 +104,20 @@ export function HealthAccessibilityFields(props: {
     </>
   )
 
+  const openTick = (
+    <Tick
+      field="covid_open"
+      column="covid_open"
+      label={t('profile.field.covid_open', 'Open to COVID precautions')}
+      help={t(
+        'profile.optional.covid_open_hint',
+        'You would take precautions, or more of them, for a partner or a close friend. Members of the Covid-conscious space can add you to their search.',
+      )}
+      profile={profile}
+      setProfile={setProfile}
+    />
+  )
+
   const covid = covidFirst ? (
     <CovidFields profile={profile} setProfile={setProfile} />
   ) : (
@@ -113,7 +133,7 @@ export function HealthAccessibilityFields(props: {
       setProfile={setProfile}
     >
       {covidNote}
-      {/* The three answers explain the tick and share its audience, as the vegan fields do the
+      {/* The answers explain the tick and share its audience, as the vegan fields do the
           diet's: shown to anyone who ticked, in the space or not. */}
       {profile.covid_conscious && (
         <div className="border-line mt-3 w-full border-l-2 pl-4">
@@ -156,16 +176,20 @@ export function HealthAccessibilityFields(props: {
   return covidFirst ? (
     <>
       {covid}
-      <Col className="w-full gap-5">{ticks}</Col>
+      <Col className="w-full gap-5">
+        {ticks}
+        {openTick}
+      </Col>
       {notes}
     </>
   ) : (
     <>
-      {/* One column for the three, so they stand the same distance apart: as siblings of the form's
+      {/* One column for the four, so they stand the same distance apart: as siblings of the form's
           own column, the third sat twice as far below the second as the second below the first. */}
       <Col className="w-full gap-5">
         {ticks}
         {covid}
+        {openTick}
       </Col>
       {notes}
     </>

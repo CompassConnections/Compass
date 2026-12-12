@@ -17,6 +17,7 @@ import {EducationFilter, EducationFilterText} from 'web/components/filters/educa
 import {ExerciseFilter, ExerciseFilterText} from 'web/components/filters/exercise-filter'
 import {FilterChip} from 'web/components/filters/filter-chip'
 import {HasPhotoFilter} from 'web/components/filters/has-photo-filter'
+import {IncludeCovidOpenToggle} from 'web/components/filters/include-covid-open-toggle'
 import {IncompleteProfilesToggle} from 'web/components/filters/incomplete-profiles-toggle'
 import {InterestFilter, InterestFilterText} from 'web/components/filters/interest-filter'
 import {LanguageFilter, LanguageFilterText} from 'web/components/filters/language-filter'
@@ -356,6 +357,15 @@ function Filters(props: {
       <Row className="justify-between px-4 pt-1">
         <TwoWayToggle filters={filters} updateFilter={updateFilter} hidden={!youProfile} />
       </Row>
+      {/* In the Covid-conscious space, who else to list: the people outside it who are open to
+          precautions. Not offered to a member who chose "only my spaces": they are not shown
+          anyone outside their spaces, and nobody outside can find them, so it would add no one. */}
+      {directorySpace === 'covid-conscious' &&
+        youProfile?.discoverable_outside_spaces !== false && (
+          <Row className="justify-between px-4 pt-1">
+            <IncludeCovidOpenToggle filters={filters} updateFilter={updateFilter} />
+          </Row>
+        )}
       {/* In a space that verifies its members, next to the other mode of the search. */}
       {/* Moved below Location on 2026-11-28, as one row under the space's name: see
           `VerifiedOnlyToggle`. */}

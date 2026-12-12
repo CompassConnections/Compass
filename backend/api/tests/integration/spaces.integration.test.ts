@@ -195,6 +195,59 @@ describe('filters that belong to a space', () => {
   it('ignores "verified only" outside a space, where it means nothing', async () => {
     expect(await searchIds(OUTSIDER, {verified_only: true})).toEqual(await searchIds(OUTSIDER))
   })
+
+  // docs/covid-conscious-space.md §5.1: the space is for people who take precautions now, and its
+  // members can add the people outside it who ticked "Open to COVID precautions".
+  describe('"include people open to precautions", in the Covid-conscious space', () => {
+    const CC = 'cc_open' // open member of the Covid-conscious space
+    const CC_OTHER = 'cc_other'
+    const CC_ONLY = 'cc_only' // space-only member of it
+    const OPEN = 'open_to_precautions' // outside it, ticked "Open to COVID precautions"
+    const OPEN_HIDDEN = 'open_hidden' // the same, and keeps the tick from members
+
+    beforeEach(async () => {
+      const cc = {...here, covid_conscious: true}
+      await seedUser(CC, {profile: cc})
+      await seedUser(CC_OTHER, {profile: cc})
+      await seedUser(CC_ONLY, {profile: {...cc, discoverable_outside_spaces: false}})
+      await seedUser(OPEN, {profile: {...here, covid_open: true}})
+      await seedUser(OPEN_HIDDEN, {
+        profile: {...here, covid_open: true, field_visibility: {covid_open: 'only_me'}},
+      })
+      for (const userId of [CC, CC_OTHER, CC_ONLY]) await join(userId, 'covid-conscious')
+    })
+
+    it('lists the members alone until it is turned on', async () => {
+      expect(await searchIds(CC, {space: 'covid-conscious'})).toEqual([CC_ONLY, CC_OTHER].sort())
+    })
+
+    it('adds who ticked it and shows it to members, and nobody else from outside', async () => {
+      expect(await searchIds(CC, {space: 'covid-conscious', include_covid_open: true})).toEqual(
+        [CC_ONLY, CC_OTHER, OPEN].sort(),
+      )
+    })
+
+    it('adds no one for a member who chose "only my spaces"', async () => {
+      expect(
+        await searchIds(CC_ONLY, {space: 'covid-conscious', include_covid_open: true}),
+      ).toEqual([CC, CC_OTHER].sort())
+    })
+
+    it('means nothing in another space or in the general directory', async () => {
+      expect(await searchIds(VEGAN_OPEN, {space: 'vegan', include_covid_open: true})).toEqual([
+        VEGAN_ONLY,
+      ])
+      expect(await searchIds(OUTSIDER, {include_covid_open: true})).toEqual(
+        await searchIds(OUTSIDER),
+      )
+    })
+
+    it('does not let the tick into the space', async () => {
+      await expect(
+        call(joinSpace, {space: 'covid-conscious', source: 'self'}, OPEN),
+      ).rejects.toMatchObject({code: 403})
+    })
+  })
 })
 
 describe('the other lists', () => {

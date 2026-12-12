@@ -223,6 +223,10 @@ export const covidPrecautionShortLabel = (value: string, t: T) =>
 export const covidPrecautionShortLabels = (values: readonly string[] | null | undefined, t: T) =>
   shownCovidPrecautions(values).map((value) => covidPrecautionShortLabel(value, t))
 
+/** "Open to COVID precautions" in a few words, where the context already says COVID. */
+export const covidOpenShortLabel = (t: T) =>
+  t('profile.covid_open_short', 'Open to precautions')
+
 /**
  * What a card leads with inside a space, above the bio excerpt (docs/spaces.md §8.1): a short line
  * of facts, and the member's own words about it. Either may be missing. The card shows the words
@@ -253,10 +257,16 @@ export const spaceCardText = (
   }
   if (space === 'covid-conscious') {
     // The precautions, in the few words of the profile's section: "Masks indoors · No indoor
-    // dining" (docs/covid-conscious-space.md §6).
+    // dining" (docs/covid-conscious-space.md §6). Someone who ticked "Open to COVID precautions"
+    // and not "Covid-conscious" is not in the space; they are listed here when the searcher asked
+    // for them too (§5.1), with none to list, and the card says which of the two they are: in
+    // this directory that is the first thing its reader wants to know.
+    const openOnly = !!profile.covid_open && !profile.covid_conscious
     return {
       paths: [],
-      facts: covidPrecautionShortLabels(profile.covid_precautions, t).join(DOT_SEPARATOR),
+      facts: openOnly
+        ? covidOpenShortLabel(t)
+        : covidPrecautionShortLabels(profile.covid_precautions, t).join(DOT_SEPARATOR),
       words: profile.covid_details?.trim() || undefined,
     }
   }

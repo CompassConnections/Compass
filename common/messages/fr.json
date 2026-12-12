@@ -1186,6 +1186,7 @@
   "profile.bio.min_reached": "Minimum atteint :",
   "profile.bio.placeholder.v2": "Qui vous êtes, ce qui doit correspondre, là où la différence vous va, et ce qu’il faut savoir d’abord sur vous.",
   "profile.bio.save": "Enregistrer",
+  "profile.bio.save_failed": "Votre biographie n'a pas pu être enregistrée. Veuillez réessayer.",
   "profile.bio.tips": "Conseils",
   "profile.bio.tips_intro": "Rédigez une bio claire et engageante pour aider les autres à comprendre qui vous êtes et les connexions que vous recherchez. Incluez :",
   "profile.bio.tips_link": "Lire tous les conseils pour rédiger une bio de haute qualité",

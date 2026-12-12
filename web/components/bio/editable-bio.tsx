@@ -7,19 +7,23 @@ import {richTextToString} from 'common/util/parse'
 import {tryCatch} from 'common/util/try-catch'
 import {Check} from 'lucide-react'
 import {useRouter} from 'next/router'
-import {ReactNode, useEffect, useState} from 'react'
+import {ReactNode, useCallback, useEffect, useState} from 'react'
+import toast from 'react-hot-toast'
 import ReactMarkdown from 'react-markdown'
 import {Button} from 'web/components/buttons/button'
 import {linkifyUrls} from 'web/components/editor/autolink'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {DraftOfferModal} from 'web/components/profile/draft-offer-modal'
 import {TextEditor, useTextEditor} from 'web/components/widgets/editor'
 import {NewTabLink} from 'web/components/widgets/new-tab-link'
 import {ShowMore} from 'web/components/widgets/show-more'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useIsNativeApp} from 'web/hooks/use-is-native-app'
+import {useProfileDraft} from 'web/hooks/use-profile-draft'
 import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {bioDraftKey, DraftState, readPendingDraft, removeDraft} from 'web/lib/profile-draft'
 import {track} from 'web/lib/service/analytics'
 import {cn} from 'web/lib/util/cn'
 
@@ -121,14 +125,52 @@ export function BioTips({
 
 export function EditableBio(props: {profile: Profile; onSave: () => void; onCancel?: () => void}) {
   const {profile, onCancel, onSave} = props
-  const [editor, setEditor] = useState<any>(null)
-  const [textLength, setTextLength] = useState(0)
+  const [editor, setEditor] = useState<Editor | null>(null)
   const t = useT()
+
+  // What is typed here is kept in the browser until it is saved or cancelled, like the changes of
+  // the edit form (docs/profile-drafts.md): a click away from the page used to lose it.
+  const draftKey = bioDraftKey(profile.user_id)
+  const [saved] = useState<DraftState>(() => ({
+    profile: {bio: profile.bio, bio_length: profile.bio_length},
+  }))
+  const [pendingDraft, setPendingDraft] = useState(() => readPendingDraft(draftKey, saved))
+  const draft = useProfileDraft({
+    storageKey: draftKey,
+    base: saved,
+    current: saved,
+    paused: !!pendingDraft,
+  })
+
+  // The same function at every render. `BaseBio` hands the editor over again whenever this
+  // changes, and a listener was added to the editor each time: one more per key press, each
+  // reading the whole text, so typing slowed down the longer it went on.
+  const onEditor = useCallback((e: Editor | null) => {
+    setEditor(e)
+    draft.setBioEditor(e)
+  }, [])
+  const textLength =
+    useEditorState({
+      editor,
+      selector: ({editor}) => editor?.getText().length ?? 0,
+    }) ?? 0
 
   const hideButtons = textLength === 0 && !profile.bio
 
+  const restoreDraft = () => {
+    if (!pendingDraft || !editor) return
+    editor.commands.setContent((pendingDraft.profile.bio as any) ?? '')
+    setPendingDraft(undefined)
+  }
+  // With no bio saved there is nothing a draft could replace, and the editor is on the page without
+  // being asked for: the text comes back without a question. Otherwise the member is asked.
+  const askAboutDraft = !!pendingDraft && !!profile.bio
+  useEffect(() => {
+    if (pendingDraft && !profile.bio && editor) restoreDraft()
+  }, [editor])
+
   const saveBio = async () => {
-    if (!editor) return
+    if (!editor) return false
     linkifyUrls(editor)
     // console.log(editor.getText().length)
     const {error} = await tryCatch(
@@ -140,23 +182,31 @@ export function EditableBio(props: {profile: Profile; onSave: () => void; onCanc
 
     if (error) {
       console.error(error)
-      return
+      // The editor stays open with the text in it. It used to close as if the bio had been saved.
+      toast.error(t('profile.bio.save_failed', 'Your bio could not be saved. Please try again.'))
+      return false
     }
 
+    draft.finish()
     track('edited profile bio')
+    return true
   }
 
   return (
     <Col className="relative w-full">
+      <DraftOfferModal
+        open={askAboutDraft}
+        savedAt={pendingDraft?.savedAt}
+        where={[t('profile.basics.bio', 'Bio')]}
+        onRestore={restoreDraft}
+        onDiscard={() => {
+          removeDraft(draftKey)
+          setPendingDraft(undefined)
+        }}
+      />
       <BaseBio
         defaultValue={profile.bio}
-        onEditor={(e) => {
-          setEditor(e)
-          if (e) setTextLength(e.getText().length)
-          e?.on('update', () => {
-            setTextLength(e.getText().length)
-          })
-        }}
+        onEditor={onEditor}
         toolbarEnd={
           !hideButtons && (
             // Handed to the editor's format bar (`h-9` in sticky-format-menu.tsx), which pins them at
@@ -166,7 +216,15 @@ export function EditableBio(props: {profile: Profile; onSave: () => void; onCanc
             // at `xs` they are 32px in a 36px bar and touch its top border.
             <Row className="shrink-0 items-center gap-2 pl-2 pr-2">
               {onCancel && (
-                <Button size="2xs" color="secondary" onClick={onCancel}>
+                <Button
+                  size="2xs"
+                  color="secondary"
+                  onClick={() => {
+                    // Cancelled on purpose: what was typed is not kept.
+                    draft.finish()
+                    onCancel()
+                  }}
+                >
                   {t('profile.bio.cancel', 'Cancel')}
                 </Button>
               )}
@@ -174,8 +232,7 @@ export function EditableBio(props: {profile: Profile; onSave: () => void; onCanc
                 size="2xs"
                 color="primary"
                 onClick={async () => {
-                  await saveBio()
-                  onSave()
+                  if (await saveBio()) onSave()
                 }}
               >
                 {t('profile.bio.save', 'Save')}

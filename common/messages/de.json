@@ -1187,6 +1187,7 @@
   "profile.bio.min_reached": "Minimum erreicht:",
   "profile.bio.placeholder.v2": "Wer Sie sind, was passen muss, wo Unterschiede für Sie in Ordnung sind und was man zuerst über Sie wissen sollte.",
   "profile.bio.save": "Speichern",
+  "profile.bio.save_failed": "Ihre Biografie konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
   "profile.bio.tips": "Tipps",
   "profile.bio.tips_intro": "Schreiben Sie eine klare und ansprechende Biografie, um anderen zu helfen zu verstehen, wer Sie sind und welche Verbindungen Sie suchen. Fügen Sie ein:",
   "profile.bio.tips_link": "Alle Tipps zum Schreiben einer hochwertigen Biografie lesen",

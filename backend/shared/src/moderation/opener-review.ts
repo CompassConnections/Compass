@@ -27,8 +27,28 @@ import {z} from 'zod'
 export type OpenerReviewMode = 'off' | 'shadow' | 'enforce'
 export const OPENER_REVIEW_MODE: OpenerReviewMode = 'enforce'
 
-/** How long the sender waits for the model before the message goes through unreviewed. */
+/**
+ * How long the sender waits for the model before the message goes through unreviewed, or, from an
+ * account under `OPENER_REVIEW_REQUIRED_DAYS`, is sent back to try again.
+ */
 export const OPENER_REVIEW_TIMEOUT_MS = 30_000
+
+/**
+ * In an account's first days a first message is only delivered once the model has read it: no
+ * verdict (the model down, slow or unreadable) refuses the message instead of letting it through.
+ * Scam accounts write within hours of signing up, and an outage is exactly when nobody is looking
+ * (docs/automatic-moderation.md). Older accounts keep the old rule, where an outage stops nobody.
+ */
+export const OPENER_REVIEW_REQUIRED_DAYS = 7
+
+/**
+ * Whether a verdict can be expected at all: the review is on and the model's key is set. Without
+ * the key (local development, the tests, a deployment that never had one) no verdict is the normal
+ * case, not an outage, and no first message is refused for it.
+ */
+export function openerReviewConfigured() {
+  return OPENER_REVIEW_MODE !== 'off' && !!process.env.GEMINI_API_KEY
+}
 
 /** Above this the message is treated as a scam attempt and the account held. */
 export const SCAM_HOLD_THRESHOLD = 0.75
@@ -185,7 +205,8 @@ ${input.opener}
 /**
  * The model's verdict, or null when there is none to act on: the key is not configured, the model
  * is unreachable or slow, or the answer did not parse. Null means "deliver it" — a model outage must
- * not stop every first message on the platform, and the deterministic checks still ran.
+ * not stop every first message on the platform, and the deterministic checks still ran. The one
+ * exception is the caller's: a new account's message is refused (`OPENER_REVIEW_REQUIRED_DAYS`).
  */
 export async function reviewOpener(input: {
   opener: string

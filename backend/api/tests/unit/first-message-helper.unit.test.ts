@@ -18,6 +18,7 @@ import {
   FIRST_MESSAGE_REJECTED_CODE,
   MIN_FIRST_MESSAGE_CHARS,
   OPENER_REVIEW_REJECTED_CODE,
+  OPENER_REVIEW_UNAVAILABLE_CODE,
 } from 'common/moderation/first-message'
 import {sqlMatch} from 'common/test-utils'
 import {User} from 'common/user'
@@ -226,6 +227,56 @@ describe('assertAcceptableOpener', () => {
       ;(reviewOpener as jest.Mock).mockResolvedValue(null)
       await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual({
         reviewPassed: false,
+      })
+    })
+
+    // docs/automatic-moderation.md: in an account's first days the check is required.
+    describe('with no verdict, from an account in its first week', () => {
+      const key = process.env.GEMINI_API_KEY
+      afterEach(() => {
+        if (key === undefined) delete process.env.GEMINI_API_KEY
+        else process.env.GEMINI_API_KEY = key
+      })
+      // The recipient's row first, then the sender's own.
+      const senderJoined = (daysAgo: number) =>
+        pg.oneOrNone.mockResolvedValueOnce(recipient).mockResolvedValueOnce({
+          ...recipient,
+          created_time: new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000),
+        })
+
+      it('refuses the message and asks to try again, when the model is configured', async () => {
+        process.env.GEMINI_API_KEY = 'a-key'
+        senderJoined(2)
+        ;(reviewOpener as jest.Mock).mockResolvedValue(null)
+
+        await expect(
+          assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener)),
+        ).rejects.toMatchObject({
+          code: 503,
+          message: expect.stringContaining('Try again in a few minutes'),
+          details: {context: OPENER_REVIEW_UNAVAILABLE_CODE},
+        })
+        // Not checked is not judged: no hold, and nothing for the moderators.
+        expect(updateUser).not.toHaveBeenCalled()
+        expect(sendDiscordMessage).not.toHaveBeenCalled()
+      })
+
+      it('delivers once the account is past its first week', async () => {
+        process.env.GEMINI_API_KEY = 'a-key'
+        senderJoined(8)
+        ;(reviewOpener as jest.Mock).mockResolvedValue(null)
+        await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual(
+          {reviewPassed: false},
+        )
+      })
+
+      it('delivers where no model is configured: that is not an outage', async () => {
+        delete process.env.GEMINI_API_KEY
+        senderJoined(2)
+        ;(reviewOpener as jest.Mock).mockResolvedValue(null)
+        await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual(
+          {reviewPassed: false},
+        )
       })
     })
 

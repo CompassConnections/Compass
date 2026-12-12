@@ -10,6 +10,7 @@ import {
   FIRST_MESSAGE_REJECTED_CODE,
   MIN_FIRST_MESSAGE_CHARS,
   OPENER_REVIEW_REJECTED_CODE,
+  OPENER_REVIEW_UNAVAILABLE_CODE,
   profileVocabulary,
   referencesProfile,
 } from 'common/moderation/first-message'
@@ -19,6 +20,8 @@ import {placeAutomaticHold} from 'shared/moderation/hold'
 import {
   decideOpener,
   OPENER_REVIEW_MODE,
+  OPENER_REVIEW_REQUIRED_DAYS,
+  openerReviewConfigured,
   ProfileSummary,
   PromptAnswer,
   reviewOpener,
@@ -291,7 +294,10 @@ export async function assertAcceptableOpener(
 /**
  * The model's read of the message next to both profiles — `shared/moderation/opener-review.ts`.
  * No verdict (model off, unreachable, slow, or unparseable) means the message goes through: the
- * deterministic checks above still ran, and an outage must not stop every first message.
+ * deterministic checks above still ran, and an outage must not stop every first message. Except
+ * from an account in its first `OPENER_REVIEW_REQUIRED_DAYS`, where the model is configured: that
+ * message is refused with a 503 asking to try again, and nothing is stored
+ * (docs/automatic-moderation.md).
  *
  * Answers whether the model approved the message with its verdict applied ('enforce'): only then may
  * the receiver be told it passed our checks (docs/closed-conversations.md). No verdict, shadow mode
@@ -306,18 +312,33 @@ async function reviewWithModel(
   if (OPENER_REVIEW_MODE === 'off') return false
   const senderRow = await memberRow(pg, sender.id)
   if (!senderRow) return false
+  const accountAgeDays = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(senderRow.created_time).getTime()) / DAY_MS),
+  )
   const verdict = await reviewOpener({
     opener: text,
-    sender: {
-      ...summaryOf(senderRow),
-      accountAgeDays: Math.max(
-        0,
-        Math.floor((Date.now() - new Date(senderRow.created_time).getTime()) / DAY_MS),
-      ),
-    },
+    sender: {...summaryOf(senderRow), accountAgeDays},
     recipient: summaryOf(recipient),
   })
-  if (!verdict) return false
+  if (!verdict) {
+    // An outage, not a deployment without the model: a new account's message waits for the check.
+    if (
+      OPENER_REVIEW_MODE === 'enforce' &&
+      openerReviewConfigured() &&
+      accountAgeDays < OPENER_REVIEW_REQUIRED_DAYS
+    ) {
+      log.warn('Opener refused: no review available for a new account', {
+        senderId: sender.id,
+        accountAgeDays,
+      })
+      throw APIErrors.serviceUnavailable(
+        `We could not check your first message just now, so it has not been sent. During an account's first ${OPENER_REVIEW_REQUIRED_DAYS} days, a first message is delivered once our automatic check has read it. Try again in a few minutes.`,
+        {context: OPENER_REVIEW_UNAVAILABLE_CODE},
+      )
+    }
+    return false
+  }
 
   const decision = decideOpener(verdict)
   log.info('Opener review', {

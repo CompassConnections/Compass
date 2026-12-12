@@ -132,7 +132,11 @@ also links to the rules the message was checked against, the "Writing to someone
 
 No verdict (key not configured, model down, slower than `OPENER_REVIEW_TIMEOUT_MS`, or an answer
 that does not parse) delivers the message: the deterministic checks still ran, and a model outage
-must not stop every first message. `OPENER_REVIEW_MODE` switches between `off`, `shadow` (verdicts
+must not stop every first message. The exception is an account in its first
+`OPENER_REVIEW_REQUIRED_DAYS` (7), where the model is configured (`openerReviewConfigured()`): its
+message is refused with a 503 tagged `OPENER_REVIEW_UNAVAILABLE_CODE`, asking to try again in a few
+minutes, and the composer keeps the text. Scam accounts write within hours of signing up, and an
+outage is when nobody is looking ([`automatic-moderation.md`](automatic-moderation.md)). `OPENER_REVIEW_MODE` switches between `off`, `shadow` (verdicts
 logged and posted, nothing applied) and `enforce`. Run `shadow` for a few weeks after any prompt
 or threshold change and compare the posts with the reports that come in.
 

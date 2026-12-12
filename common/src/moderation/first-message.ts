@@ -38,6 +38,12 @@ export const FIRST_MESSAGE_REJECTED_CODE = 'first-message-rejected'
  * than a fixed rule, so the composer can say the check is new and can be contested.
  */
 export const OPENER_REVIEW_REJECTED_CODE = 'opener-review-rejected'
+/**
+ * On the 503 a new account gets when the model review could not be reached: the message was not
+ * judged, only not checked, and sending it again later is the whole remedy
+ * (`OPENER_REVIEW_REQUIRED_DAYS` in `backend/shared/src/moderation/opener-review.ts`).
+ */
+export const OPENER_REVIEW_UNAVAILABLE_CODE = 'opener-review-unavailable'
 
 /**
  * Two openers at or above this word-set similarity are the same message with the names swapped.

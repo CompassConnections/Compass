@@ -8,11 +8,16 @@ import {brand, fonts} from '../theme'
 // compassmeet.com link. 1200×630, the 1.91:1 `summary_large_image` slot. One component, three
 // cards (README, "Social preview card"). Four since 2026-12-10, with the Covid-conscious space's:
 //
-//   default  og-card-v2.jpg          every page that sets no image of its own
-//   vegan    og-card-vegan-v1.jpg    /vegan
-//   impact   og-card-impact-v2.jpg   /impact (v2 since 2026-12-07: the headline became "who take
+//   default  og-card-v3.jpg          every page that sets no image of its own
+//   vegan    og-card-vegan-v2.jpg    /vegan
+//   impact   og-card-impact-v3.jpg   /impact (v2 since 2026-12-07: the headline became "who take
 //                                    doing good seriously"; v1 said "who do good")
-//   covid-conscious  og-card-covid-conscious-v1.jpg   /covid-conscious
+//   covid-conscious  og-card-covid-conscious-v2.jpg   /covid-conscious
+//
+// All four went up one version on 2026-12-12, with the line under the headline: "Profiles a page
+// long" where it said "Long written profiles" (the length with its unit, since "long" alone reads as
+// a chore to someone who has not seen a profile), and "no paywall" where it said "no investors", as
+// in the hero's third fact (`home.hero.fact3.v2`).
 //
 // Rendered as stills, uploaded to R2, and pulled into web/public/images at build time. The meta
 // tags read OG_CARD and OG_SPACE_CARDS in common/src/hosting/constants.ts.
@@ -54,20 +59,20 @@ const COPY: Record<OgCardVariant, {lines: string[]; mark: string; sub: [string, 
   default: {
     lines: ['who say what they want.'],
     mark: 'say what they want',
-    sub: ['Long written profiles. First messages of a paragraph.', 'Free, no ads, no investors.'],
+    sub: ['Profiles a page long. First messages of a paragraph.', 'Free, no ads, no paywall.'],
   },
   vegan: {
     // Straight apostrophe, as the home page writes it (`vegan.hero.headline`).
     lines: ["who can't ignore", 'the suffering of animals.'],
     mark: 'suffering of animals',
-    sub: ['Everyone is vegan. Long written profiles.', 'Free, no ads, no investors.'],
+    sub: ['Everyone is vegan. Profiles a page long.', 'Free, no ads, no paywall.'],
   },
   impact: {
     lines: ['who take doing good seriously.'],
     mark: 'take doing good seriously',
     sub: [
       'They dedicate their lives to others.',
-      'Long written profiles. Free, no ads, no investors.',
+      'Profiles a page long. Free, no ads, no paywall.',
     ],
   },
   // docs/covid-conscious-space.md §6.1. The line under the headline is the page's first caption
@@ -78,7 +83,7 @@ const COPY: Record<OgCardVariant, {lines: string[]; mark: string; sub: [string, 
     mark: 'still take COVID seriously',
     sub: [
       'Everyone here takes precautions against COVID.',
-      'Long written profiles. Free, no ads, no investors.',
+      'Profiles a page long. Free, no ads, no paywall.',
     ],
   },
 }

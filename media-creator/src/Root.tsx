@@ -134,6 +134,9 @@ export const RemotionRoot: React.FC = () => {
           The navy surface is still in OgCard.tsx: `surface: 'navy'` renders it.
           Note (2026-12-10): a fourth, for the Covid-conscious space:
             OgCardCovidConscious -> out/og-card-covid-conscious-v1.jpg  (/covid-conscious) */}
+      {/* Note (2026-12-12): all four are one version up, with the new line under the headline
+          ("Profiles a page long", "no paywall"): og-card-v3.jpg, og-card-vegan-v2.jpg,
+          og-card-impact-v3.jpg and og-card-covid-conscious-v2.jpg. */}
       <Still
         id="OgCard"
         component={OgCard}

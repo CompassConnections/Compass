@@ -46,13 +46,15 @@ export const PNG_LOGO = 'https://www.compassmeet.com/icons/icon-512x512.png'
  */
 // Note (2026-11-29): the redesign shipped as `-v2` (navy and gold on light grey, the current home headline). The
 // `-v1` file stays in the bucket and in the build for links already shared.
+// Note (2026-12-12): `-v3`, and the three space cards one version up as well: the line under the
+// headline says "Profiles a page long" and "no paywall". The earlier files stay, as `-v1` does.
 export const OG_CARD = {
-  url: 'https://www.compassmeet.com/images/og-card-v2.jpg',
+  url: 'https://www.compassmeet.com/images/og-card-v3.jpg',
   type: 'image/jpeg',
   width: '1200',
   height: '630',
   // What the card says, word for word.
-  alt: 'Compass: Find a partner and close friends who say what they want. Long written profiles. First messages of a paragraph. Free, no ads, no investors.',
+  alt: 'Compass: Find a partner and close friends who say what they want. Profiles a page long. First messages of a paragraph. Free, no ads, no paywall.',
   // alt: "Compass: Don't Swipe. Search. Find your people based on your values and interests.",
 }
 
@@ -67,15 +69,15 @@ export type OgCard = typeof OG_CARD
 export const OG_SPACE_CARDS: Record<SpaceSlug, OgCard> = {
   vegan: {
     ...OG_CARD,
-    url: 'https://www.compassmeet.com/images/og-card-vegan-v1.jpg',
-    alt: "Compass: Find a partner and close friends who can't ignore the suffering of animals. Everyone is vegan. Long written profiles. Free, no ads, no investors.",
+    url: 'https://www.compassmeet.com/images/og-card-vegan-v2.jpg',
+    alt: "Compass: Find a partner and close friends who can't ignore the suffering of animals. Everyone is vegan. Profiles a page long. Free, no ads, no paywall.",
   },
   impact: {
     ...OG_CARD,
     // v2 since 2026-12-07: the headline went from "who do good" to the page's "who take doing good
     // seriously". The v1 file stays in the bucket and in the build for links already shared.
-    url: 'https://www.compassmeet.com/images/og-card-impact-v2.jpg',
-    alt: 'Compass: Find a partner and close friends who take doing good seriously. They dedicate their lives to others. Long written profiles. Free, no ads, no investors.',
+    url: 'https://www.compassmeet.com/images/og-card-impact-v3.jpg',
+    alt: 'Compass: Find a partner and close friends who take doing good seriously. They dedicate their lives to others. Profiles a page long. Free, no ads, no paywall.',
   },
   // No card of its own yet: a link to `/covid-conscious` previews with the general card until
   // media-creator has an `OgCardCovidConscious` and its file is hosted. Give it its own `url` and
@@ -84,8 +86,8 @@ export const OG_SPACE_CARDS: Record<SpaceSlug, OgCard> = {
   // 'covid-conscious': OG_CARD,
   'covid-conscious': {
     ...OG_CARD,
-    url: 'https://www.compassmeet.com/images/og-card-covid-conscious-v1.jpg',
-    alt: 'Compass: Find a partner and close friends who still take COVID seriously. Everyone here takes precautions against COVID. Long written profiles. Free, no ads, no investors.',
+    url: 'https://www.compassmeet.com/images/og-card-covid-conscious-v2.jpg',
+    alt: 'Compass: Find a partner and close friends who still take COVID seriously. Everyone here takes precautions against COVID. Profiles a page long. Free, no ads, no paywall.',
   },
 }
 

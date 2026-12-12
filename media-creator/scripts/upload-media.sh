@@ -132,18 +132,25 @@ echo "Uploading to r2://${R2_BUCKET} ..."
 # in the bucket stays, so links shared with the old URL keep resolving (web/scripts/fetch-media.mjs
 # still pulls it). The line that uploaded it, kept for reference:
 # upload "$OUT_DIR/compass-og-card.jpg" "images/og-card-v1.jpg" "image/jpeg"
-upload "$OUT_DIR/og-card-v2.jpg" "images/og-card-v2.jpg" "image/jpeg"
+# Note (2026-12-12): all four cards are one version up, since the line under the headline changed
+# ("Profiles a page long", "no paywall"). Nothing is uploaded under the previous names any more; the
+# copies in the bucket stay for links already shared. The lines that uploaded them, kept for reference:
+# upload "$OUT_DIR/og-card-v2.jpg" "images/og-card-v2.jpg" "image/jpeg"
+# upload "$OUT_DIR/og-card-vegan-v1.jpg" "images/og-card-vegan-v1.jpg" "image/jpeg"
+# upload "$OUT_DIR/og-card-impact-v2.jpg" "images/og-card-impact-v2.jpg" "image/jpeg"
+# upload "$OUT_DIR/og-card-covid-conscious-v1.jpg" "images/og-card-covid-conscious-v1.jpg" "image/jpeg"
+upload "$OUT_DIR/og-card-v3.jpg" "images/og-card-v3.jpg" "image/jpeg"
 # The space cards, for /vegan and /impact (OG_SPACE_CARDS in common/hosting/constants.ts). Same
 # rule: a redesign goes up under the next version, never over this one.
-upload "$OUT_DIR/og-card-vegan-v1.jpg" "images/og-card-vegan-v1.jpg" "image/jpeg"
+upload "$OUT_DIR/og-card-vegan-v2.jpg" "images/og-card-vegan-v2.jpg" "image/jpeg"
 # Note (2026-12-07): the Impact card is at v2, since its headline changed from "who do good" to "who
 # take doing good seriously" (the page's own, `impact.hero.headline`). Nothing is uploaded under
 # og-card-impact-v1.jpg any more; the copy in the bucket stays for links already shared
 # (web/scripts/fetch-media.mjs still pulls it). The line that uploaded it, kept for reference:
 # upload "$OUT_DIR/og-card-impact-v1.jpg" "images/og-card-impact-v1.jpg" "image/jpeg"
-upload "$OUT_DIR/og-card-impact-v2.jpg" "images/og-card-impact-v2.jpg" "image/jpeg"
+upload "$OUT_DIR/og-card-impact-v3.jpg" "images/og-card-impact-v3.jpg" "image/jpeg"
 # The Covid-conscious space's card, for /covid-conscious (2026-12-10). Same rule as the others.
-upload "$OUT_DIR/og-card-covid-conscious-v1.jpg" "images/og-card-covid-conscious-v1.jpg" "image/jpeg"
+upload "$OUT_DIR/og-card-covid-conscious-v2.jpg" "images/og-card-covid-conscious-v2.jpg" "image/jpeg"
 # Portraits of the made-up people in the home page's example (scripts/generate-showcase-portraits.ts
 # --only nora, ines, maud). Generated straight into web/public/images/home.
 for shot in nora-1 nora-2 nora-3 ines-1 maud-1; do

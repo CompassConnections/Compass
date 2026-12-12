@@ -364,6 +364,8 @@ kept. Each is judged on the number the company earns from.
 **Few people see it, which is why it has to be repeated.** A reader who has spent a year on the apps blames
 themselves ("it felt like the problem was me") or bad luck. The post is there to show them the mechanism.
 
+> When do the dating apps earn money: when you find someone, or while you're still looking?
+
 **The rule:** a company serves its users only as far as the thing it sells is the thing they came for. The
 further what brings in the money is from the user's goal, the more the app earns from the user not reaching
 it.

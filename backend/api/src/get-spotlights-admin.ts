@@ -28,7 +28,7 @@ export const getSpotlightsAdmin: APIHandler<'get-spotlights-admin'> = async (_, 
     // Drafts first: they are the only group that represents work owed. Then live, then retired.
     pg.any<SpotlightAdminQueryRow>(
       `select ${SPOTLIGHT_COLUMNS_PREFIXED}, p.spotlight_consent as consents,
-              ${SPOTLIGHT_MEMBER_SQL} as is_member
+              ${SPOTLIGHT_MEMBER_SQL} as is_member, p.visibility
        from profile_spotlights s
                 left join profiles p on p.user_id = s.user_id
                 left join users u on u.id = p.user_id
@@ -36,13 +36,12 @@ export const getSpotlightsAdmin: APIHandler<'get-spotlights-admin'> = async (_, 
                 s.featured_rank desc nulls last,
                 s.created_time desc`,
     ),
-    // Consenting members with no snapshot yet. Public profiles only — a members-only profile cannot be
-    // spotlighted to logged-out visitors, so offering it would only produce a card that never renders.
-    // The same goes for a member who paused their profile: not offered until they are back.
+    // Consenting members with no snapshot yet, members-only profiles included: their card is served
+    // like any other (see `get-spotlights`), and the row says which they are. A member who paused
+    // their profile is not offered until they are back: that card would never render.
     pg.any<SpotlightSourceRow>(
       `${SPOTLIGHT_SOURCE_SELECT}
        where p.spotlight_consent
-         and p.visibility = 'public'
          and ${SPOTLIGHT_MEMBER_SQL}
          and not exists (select 1 from profile_spotlights s where s.user_id = p.user_id)
        order by p.last_modification_time desc
@@ -66,6 +65,7 @@ export const getSpotlightsAdmin: APIHandler<'get-spotlights-admin'> = async (_, 
         // rarely in the first paragraph. Capped instead by the candidate list's own `limit 200`.
         bio: row.bio,
         socialConsent: row.social_media_consent,
+        membersOnly: row.visibility === 'member',
       }),
     ),
   }

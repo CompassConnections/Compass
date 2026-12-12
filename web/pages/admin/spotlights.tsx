@@ -1,4 +1,4 @@
-import {CheckIcon} from '@heroicons/react/20/solid'
+import {CheckIcon, LockClosedIcon} from '@heroicons/react/20/solid'
 import {IS_LOCAL} from 'common/hosting/constants'
 import {
   AdminSpotlight,
@@ -79,7 +79,7 @@ export default function AdminSpotlights() {
       <AdminSection
         title="Consented, no card yet"
         count={candidates.length}
-        note="Members opt in from their settings, under Data & Privacy."
+        note="Members opt in from their settings, under Data & Privacy. A members-only profile can be shown too: the card is public, and its link shows a signed-out visitor the sign-up prompt."
       >
         {candidates.length === 0 ? (
           <div className="text-fg-muted text-small">Nobody new.</div>
@@ -140,6 +140,25 @@ function SpotlightName({
           @{username}
         </a>
       )}
+    </div>
+  )
+}
+
+/**
+ * Said on the row of a member whose profile is members-only. Nothing is wrong and nothing is owed:
+ * the card is served like any other. It is there because the card is also a link, and for these
+ * members a visitor who follows it without an account reads "shares their profile with members
+ * only" and a sign-up button, not the profile.
+ *
+ * Two words and no more: on a phone the name shares its row with the buttons, and the sentence that
+ * explains the mark wrapped to five lines there. It is said once, in the note under "Consented, no
+ * card yet".
+ */
+function MembersOnlyMark() {
+  return (
+    <div className="text-fg-muted mt-1 flex items-center gap-1 text-small">
+      <LockClosedIcon className="size-icon-sm flex-none" aria-hidden />
+      Members-only profile
     </div>
   )
 }
@@ -217,6 +236,7 @@ function CandidateRow({
               May be filmed for social media
             </div>
           )}
+          {c.membersOnly && <MembersOnlyMark />}
         </div>
         <Button color={open ? 'ghost' : 'secondary'} size="xs" onClick={() => setOpen(!open)}>
           {open ? 'Cancel' : 'Write a card'}
@@ -315,6 +335,7 @@ function SpotlightRow({
             {formatSpotlightLocation(s) ?? 'No location'}. Captured{' '}
             {new Date(s.capturedTime).toLocaleDateString()}.
           </div>
+          {s.membersOnly && <MembersOnlyMark />}
         </div>
         <Row className="flex-wrap items-center gap-2">
           {s.status !== 'live' && (

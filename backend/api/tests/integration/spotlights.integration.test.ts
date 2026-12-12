@@ -7,10 +7,11 @@ import {ENV_CONFIG} from 'common/envs/constants'
 
 import {getTestDb, resetDb, seedUser} from './helpers/db'
 
-// Who the home page may show, against real Postgres: a live card of a member who consents, whose
-// profile is public, and who is on Compass right now. A member who paused their profile is left out
-// while it lasts, and so are a banned account and a demo one. The test is on the read, so the card
-// leaves and returns with the member, and an admin cannot publish one in the meantime.
+// Who the home page may show, against real Postgres: a live card of a member who consents and who is
+// on Compass right now, whether their profile is public or members-only. A member who paused their
+// profile is left out while it lasts, and so are a banned account and a demo one. The test is on the
+// read, so the card leaves and returns with the member, and an admin cannot publish one in the
+// meantime.
 
 const [ADMIN] = ENV_CONFIG.adminIds
 const as = (uid: string) => ({uid}) as AuthedUser
@@ -49,7 +50,7 @@ describe('spotlights', () => {
     for (const id of ['here', 'paused', 'banned', 'demo', 'members_only', 'withdrawn']) {
       await seedSpotlight(id)
     }
-    expect(await shown()).toEqual(['username_here'])
+    expect(await shown()).toEqual(['username_here', 'username_members_only'])
   })
 
   it('takes the card away when the member pauses, and brings it back with them', async () => {
@@ -71,7 +72,28 @@ describe('spotlights', () => {
       expect.objectContaining({username: 'username_paused', consents: true, isMember: false}),
     ])
     // `paused` has a card already; `banned` and `demo` have none and are not on Compass either.
-    expect(candidates.map((c: any) => c.username)).toEqual(['username_here'])
+    // A members-only profile is offered like a public one, and marked.
+    expect(candidates.map((c: any) => [c.username, c.membersOnly]).sort()).toEqual([
+      ['username_here', false],
+      ['username_members_only', true],
+    ])
+  })
+
+  it('drafts and publishes the card of a members-only profile, and says that it is one', async () => {
+    const {spotlight} = (await createSpotlight(
+      {userId: 'members_only', quote: QUOTE} as any,
+      as(ADMIN),
+      {} as any,
+    )) as any
+    expect(spotlight).toMatchObject({status: 'draft', membersOnly: true})
+
+    await expect(
+      updateSpotlight({id: spotlight.id, status: 'live'} as any, as(ADMIN), {} as any),
+    ).resolves.toMatchObject({spotlight: {status: 'live', membersOnly: true}})
+    expect(await shown()).toEqual(['username_members_only'])
+
+    const {spotlights} = (await getSpotlightsAdmin({}, as(ADMIN), {} as any)) as any
+    expect(spotlights).toEqual([expect.objectContaining({membersOnly: true, isMember: true})])
   })
 
   it('refuses a draft of a paused member', async () => {

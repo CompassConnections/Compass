@@ -108,6 +108,14 @@ export type AdminSpotlight = PublicSpotlight & {
    * nothing to take down.
    */
   isMember: boolean
+  /**
+   * Whether the member's profile is members-only right now (`profiles.visibility`). It does not keep
+   * the card off the home page: the consent is to the card, which is a snapshot, and says "the public
+   * home page" in as many words. It is here so the admin knows where the card's link leads a visitor
+   * who is not signed in: to "shares their profile with members only" and a sign-up button, not to
+   * the profile. False once the account is gone.
+   */
+  membersOnly: boolean
 }
 
 /**
@@ -139,6 +147,8 @@ export type SpotlightCandidate = {
    * someone who only agreed to the home page is not a mistake that can be walked back.
    */
   socialConsent: boolean
+  /** Whether their profile is members-only (`profiles.visibility`). See `AdminSpotlight.membersOnly`. */
+  membersOnly: boolean
 }
 
 export type SpotlightDraft = {

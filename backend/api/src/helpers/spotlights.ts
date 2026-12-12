@@ -34,6 +34,8 @@ export type SpotlightQueryRow = {
 export type SpotlightAdminQueryRow = SpotlightQueryRow & {
   consents: boolean | null
   is_member: boolean | null
+  /** `profiles.visibility` as it is now. Null when the account is gone. */
+  visibility: string | null
 }
 
 /**
@@ -94,6 +96,7 @@ export const toAdminSpotlight = (row: SpotlightAdminQueryRow): AdminSpotlight =>
   // Null when the account is gone; treated as "no consent on record", which is the safe reading.
   consents: row.consents === true,
   isMember: row.is_member === true,
+  membersOnly: row.visibility === 'member',
 })
 
 /**

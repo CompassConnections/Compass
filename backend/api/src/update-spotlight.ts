@@ -49,10 +49,9 @@ export const updateSpotlight: APIHandler<'update-spotlight'> = async (props, aut
   if (status === 'live') {
     const row = await pg.oneOrNone<{
       consents: boolean | null
-      visibility: string | null
       is_member: boolean
     }>(
-      `select p.spotlight_consent as consents, p.visibility, ${SPOTLIGHT_MEMBER_SQL} as is_member
+      `select p.spotlight_consent as consents, ${SPOTLIGHT_MEMBER_SQL} as is_member
        from profile_spotlights s
                 left join profiles p on p.user_id = s.user_id
                 left join users u on u.id = p.user_id
@@ -63,9 +62,7 @@ export const updateSpotlight: APIHandler<'update-spotlight'> = async (props, aut
     if (!row.consents) {
       throw APIErrors.forbidden('That member has withdrawn consent, or their account is gone')
     }
-    if (row.visibility !== 'public') {
-      throw APIErrors.forbidden('That member’s profile is members-only')
-    }
+    // Not refused for a members-only profile: its card is served like any other.
     if (!row.is_member) {
       throw APIErrors.forbidden(
         'That member has paused their profile, or the account is suspended. Publish once they are back',
@@ -112,6 +109,7 @@ export const updateSpotlight: APIHandler<'update-spotlight'> = async (props, aut
      where s.id = $(id)
      returning ${SPOTLIGHT_COLUMNS_PREFIXED},
                (select spotlight_consent from profiles where user_id = s.user_id) as consents,
+               (select visibility from profiles where user_id = s.user_id) as visibility,
                coalesce((select ${SPOTLIGHT_MEMBER_SQL}
                          from profiles p
                                   join users u on u.id = p.user_id

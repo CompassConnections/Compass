@@ -441,6 +441,14 @@ Not covered:
   owner sees a disabled profile still differs between the profile endpoint, the content endpoints and
   the page).
 - **Emails** do not quote hideable fields today, so nothing was changed there.
+- **Spotlight cards.** A member who turned on "Let Compass feature your profile" in settings can be
+  shown to visitors on the home page, the about page and the pages of their spaces, whatever
+  `visibility` and `field_visibility` say: first name, age, city, photo, headline, a passage of the bio
+  and a few tags, as an admin captured them (`profile_spotlights`, `get-spotlights`). A members-only
+  profile is spotlighted like a public one since 2026-12-12; before that its card was not served. The
+  consent is to the card, and its wording names the public home page. The profile page stays as its
+  owner set it: the card's link shows a visitor without an account "shares their profile with members
+  only" and the sign-up button. `/admin/spotlights` marks these members with a lock.
 
 ## Decisions
 

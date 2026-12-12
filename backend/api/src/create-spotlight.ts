@@ -47,11 +47,8 @@ export const createSpotlight: APIHandler<'create-spotlight'> = async (props, aut
     if (!source.spotlight_consent) {
       throw APIErrors.forbidden(`${source.username} has not consented to being spotlighted`)
     }
-    if (source.visibility !== 'public') {
-      throw APIErrors.forbidden(
-        `${source.username}'s profile is members-only, so a spotlight of it would never render`,
-      )
-    }
+    // A members-only profile is not refused: the consent is to the card, and the card is served
+    // whatever `visibility` says (see `get-spotlights`).
     if (!source.is_member) {
       throw APIErrors.forbidden(
         `${source.username} has paused their profile, or the account is suspended, so they are not shown`,
@@ -95,6 +92,7 @@ export const createSpotlight: APIHandler<'create-spotlight'> = async (props, aut
         ...inserted,
         consents: true,
         is_member: true,
+        visibility: source.visibility,
       } as SpotlightAdminQueryRow),
     }
   })

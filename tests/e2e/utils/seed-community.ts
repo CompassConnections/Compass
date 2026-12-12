@@ -525,7 +525,8 @@ async function seedSpotlights(pg: SupabaseDirectClient) {
     const userId = showcaseUserId(slug)
     if (existing.has(userId)) continue
     // Consent is the member's own switch; the spotlight is the snapshot an admin made from it. Both
-    // are needed, and so is a public profile, for the card to be served (`get-spotlights`).
+    // are needed for the card to be served (`get-spotlights`). A public profile is not, since
+    // 2026-12-12; these are made public so that the card's link opens a profile a visitor can read.
     const profile = await pg.oneOrNone<{pinned_url: string | null}>(
       `update profiles set spotlight_consent = true, visibility = 'public'
        where user_id = $1 returning pinned_url`,

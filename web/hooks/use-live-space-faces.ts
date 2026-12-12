@@ -7,7 +7,7 @@ import {keepLiveSpaceFaces, pickSpaceFacesAlone} from 'web/lib/home/home-data'
 /**
  * The faces under each space a page was built with, kept honest after the build, by the rule of
  * `useLiveMemberRow`: the browser asks for the consenting members again, and anyone who has since
- * withdrawn their consent, made their profile members-only or left is dropped (a space's faces go
+ * withdrawn their consent, paused their profile or left is dropped (a space's faces go
  * altogether when that leaves too few). Nobody is added after the text has rendered, except to a
  * space the build had no faces for (the API was down, or too few members consented then).
  */

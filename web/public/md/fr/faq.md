@@ -1,6 +1,7 @@
 # FAQ – Compass
 
-Compass est un annuaire gratuit et ouvert de longs profils écrits, pour trouver un partenaire de vie et des amis proches.
+Compass est un annuaire gratuit et ouvert où chaque membre écrit une page sur qui il est, pour trouver un partenaire de
+vie et des amis proches.
 
 ## Les bases
 
@@ -19,7 +20,7 @@ véganes, ou un mélange des trois.
 
 ### En quoi Compass est-il différent des autres applications de rencontre ?
 
-- Les profils sont longs et disent ce qui doit correspondre et là où leur auteur accepte volontiers la différence. Un
+- Un profil fait une page et dit ce qui doit correspondre et là où son auteur accepte volontiers la différence. Un
   premier message doit être un paragraphe sur ce que la personne a écrit. La première conversation porte donc le plus
   souvent sur la question de savoir si vos vies iraient ensemble.
 - Vous cherchez par mots-clés, ce qui permet de trouver des personnes qui partagent un intérêt de niche (« minimalisme

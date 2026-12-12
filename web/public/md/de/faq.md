@@ -1,7 +1,7 @@
 # Fragen und Antworten – Compass
 
-Compass ist ein kostenloses, offenes Verzeichnis langer, geschriebener Profile, um einen Lebenspartner und enge Freunde
-zu finden.
+Compass ist ein kostenloses, offenes Verzeichnis, in dem jedes Mitglied eine ganze Seite darüber schreibt, wer es ist,
+um einen Lebenspartner und enge Freunde zu finden.
 
 ## Grundlagen
 
@@ -19,7 +19,7 @@ Rationalisten oder Veganer, oder eine Mischung aus den dreien.
 
 ### Warum unterscheidet sich Compass von anderen Kennenlern-Apps?
 
-- Die Profile sind lang und sagen, was passen muss und wo Unterschiede für die Person in Ordnung sind. Eine erste
+- Ein Profil ist etwa eine Seite lang und sagt, was passen muss und wo Unterschiede für die Person in Ordnung sind. Eine erste
   Nachricht muss ein Absatz über das sein, was die Person geschrieben hat. Im ersten Gespräch geht es deshalb meist
   darum, ob eure Leben zusammenpassen würden.
 - Du suchst nach Stichwörtern und findest so Menschen, die ein Nischeninteresse teilen („Minimalismus“, „Schnelles

@@ -17,7 +17,8 @@ import {useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {type HomeData} from 'web/lib/home/home-data'
-import {useT} from 'web/lib/locale'
+import {useLocale, useT} from 'web/lib/locale'
+import {MIN_MEMBERS_SHOWN, profileWordsShown} from 'web/lib/marketing-stats'
 import {ruleSpaceCopy} from 'web/lib/spaces/labels'
 
 /**
@@ -44,17 +45,38 @@ export function SpacePage(props: {space: SpaceSlug; home: HomeData; landing?: bo
   const status = statusOf(space)
   const isMember = !landing && !!user && !!status?.membership
 
+  // How much the members of this space write, from the stats the page is built with, so the number
+  // is in the served HTML a search engine reads: the same path and the same floors as the space's
+  // "Who you'd be joining" (`home-content.ts`) and the home page's own description.
+  const {locale} = useLocale()
+  const spaceStats = home.stats?.spaces?.[space]
+  const averageWords =
+    spaceStats && spaceStats.members >= MIN_MEMBERS_SHOWN
+      ? profileWordsShown(spaceStats.averageFreeTextChars)
+      : undefined
+  const words = averageWords?.toLocaleString(locale)
+
   // Titles for someone searching for a partner, not for a member: "The Vegan space" named a part of
   // Compass nobody outside it has heard of (docs/positioning.md §6, 2026-11-29). The Impact title is
   // the page's headline. New keys, since fr and de resolve ahead of the English fallback.
+  // The descriptions since 2026-12-12: the number of words members of the space write, where they
+  // said "long written profiles" (the adjective hid a figure that is the best proof the page has),
+  // and "a page" when the figure is missing or under its floor. "No investors" left them the same
+  // day, as it left the site description.
   const seo =
     space === 'vegan'
       ? {
           title: t('vegan.seo.title.v2', 'Find a vegan partner and close friends'),
-          description: t(
-            'vegan.seo.description.v2',
-            'Long written profiles from vegans looking for a life partner and close friends. Every member of this space is vegan. Free, with no ads and no investors.',
-          ),
+          description: words
+            ? t(
+                'vegan.seo.description_words',
+                'Vegans write {words} words on average about who they are, to find a life partner and close friends. Every member of this space is vegan. Free, with no ads.',
+                {words},
+              )
+            : t(
+                'vegan.seo.description.v3',
+                'Vegans write a page about who they are, to find a life partner and close friends. Every member of this space is vegan. Free, with no ads.',
+              ),
         }
       : space === 'covid-conscious'
         ? {
@@ -64,10 +86,16 @@ export function SpacePage(props: {space: SpaceSlug; home: HomeData; landing?: bo
               'covid-conscious.seo.title',
               'Find a covid-conscious partner and close friends',
             ),
-            description: t(
-              'covid-conscious.seo.description',
-              'Long written profiles from covid-conscious people looking for a life partner and close friends. Every member of this space takes precautions against COVID. Free, with no ads and no investors.',
-            ),
+            description: words
+              ? t(
+                  'covid-conscious.seo.description_words',
+                  'Covid-conscious people write {words} words on average about who they are, to find a life partner and close friends. Every member of this space takes precautions against COVID. Free, with no ads.',
+                  {words},
+                )
+              : t(
+                  'covid-conscious.seo.description.v2',
+                  'Covid-conscious people write a page about who they are, to find a life partner and close friends. Every member of this space takes precautions against COVID. Free, with no ads.',
+                ),
           }
         : {
             title: t(
@@ -75,10 +103,16 @@ export function SpacePage(props: {space: SpaceSlug; home: HomeData; landing?: bo
               'Find a partner and close friends who take doing good seriously',
             ),
             // Work, money or time: the three paths a member already acts on (docs/spaces.md §5.1).
-            description: t(
-              'impact.seo.description.v2',
-              'Long written profiles from people who give their work, money or time to others, looking for a life partner and close friends. Free, with no ads and no investors.',
-            ),
+            description: words
+              ? t(
+                  'impact.seo.description_words',
+                  'People who give their work, money or time to others write {words} words on average about who they are, to find a life partner and close friends. Free, with no ads.',
+                  {words},
+                )
+              : t(
+                  'impact.seo.description.v3',
+                  'People who give their work, money or time to others write a page about who they are, to find a life partner and close friends. Free, with no ads.',
+                ),
           }
 
   const card = OG_SPACE_CARDS[space]

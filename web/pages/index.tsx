@@ -59,14 +59,15 @@ export default function ProfilesPage({home = EMPTY_HOME}: {home?: HomeData}) {
           title={t('home.seo.title', 'Find a partner and close friends by shared values')}
           // A number is what the other results in a list of ten do not have (docs/positioning.md §6).
           // `.v2` keys: the site description changed on 2026-11-29.
+          // New keys again on 2026-12-12: "a page" for "long profiles", and no "no investors".
           description={
             words !== undefined
               ? t(
-                  'home.seo.description_words',
-                  'The free directory to find a life partner and close friends. Profiles run to {words} words on average, and a first message must be a paragraph. No ads, no investors.',
+                  'home.seo.description_words.v2',
+                  'The free directory to find a life partner and close friends. Profiles run to {words} words on average, and a first message must be a paragraph. No ads.',
                   {words: words.toLocaleString(locale)},
                 )
-              : t('home.seo.description.v2', OG_DESCRIPTION)
+              : t('home.seo.description.v3', OG_DESCRIPTION)
           }
           url="/"
         />

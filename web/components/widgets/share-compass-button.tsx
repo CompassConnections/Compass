@@ -89,25 +89,29 @@ export function ShareCompassButton(props: {
  * paragraph); the second keeps the mutual line in one sentence the friend can follow. A space's
  * message is one paragraph: it names the space and who is in it, and leaves the case for passing it
  * on to the general one.
+ *
+ * Note of 2026-12-12: "a page" where the messages said "long profiles" (a friend who has not seen
+ * one reads "long" as the effort asked of them), and "no paywall" where the general one said "no
+ * investors". New keys, since fr and de resolve ahead of the English fallback.
  */
 const getShareCompassText = (t: ReturnType<typeof useT>, space?: SpaceSlug) => {
   if (space === 'vegan')
     return t(
-      'vegan.share.text',
-      "Hi! I think you'd like the Vegan space on Compass, a free site to find a life partner and close friends. Everyone in the space is vegan. People write long profiles about who they are and what has to match, and a first message has to be a paragraph about what the other person wrote.",
+      'vegan.share.text.v2',
+      "Hi! I think you'd like the Vegan space on Compass, a free site to find a life partner and close friends. Everyone in the space is vegan. People write a page about who they are and what has to match, and a first message has to be a paragraph about what the other person wrote.",
     )
   if (space === 'impact')
     return t(
-      'impact.share.text',
-      "Hi! I think you'd like the Impact space on Compass, a free site to find a life partner and close friends. It's for people who give their work, their money or their time to others. People write long profiles about who they are and what has to match, and a first message has to be a paragraph about what the other person wrote.",
+      'impact.share.text.v2',
+      "Hi! I think you'd like the Impact space on Compass, a free site to find a life partner and close friends. It's for people who give their work, their money or their time to others. People write a page about who they are and what has to match, and a first message has to be a paragraph about what the other person wrote.",
     )
   if (space === 'covid-conscious')
     return t(
-      'covid-conscious.share.text',
-      "Hi! I think you'd like the Covid-conscious space on Compass, a free site to find a life partner and close friends. Everyone in the space takes precautions against COVID. People write long profiles about who they are and what has to match, and a first message has to be a paragraph about what the other person wrote.",
+      'covid-conscious.share.text.v2',
+      "Hi! I think you'd like the Covid-conscious space on Compass, a free site to find a life partner and close friends. Everyone in the space takes precautions against COVID. People write a page about who they are and what has to match, and a first message has to be a paragraph about what the other person wrote.",
     )
   return t(
-    'about.share.text.v2',
-    "Hi! I think you'd like Compass. It's a free site to find a life partner and close friends, without swiping: people write long profiles about who they are and what has to match, and you search them yourself. A first message has to be a paragraph about what the other person wrote.\n\nNo ads, no investors, run by volunteers. The more people write a profile, the better the search gets for both of us, so pass it on if someone comes to mind.",
+    'about.share.text.v3',
+    "Hi! I think you'd like Compass. It's a free site to find a life partner and close friends, without swiping: people write a page about who they are and what has to match, and you search them yourself. A first message has to be a paragraph about what the other person wrote.\n\nNo ads, no paywall, run by volunteers. The more people write a profile, the better the search gets for both of us, so pass it on if someone comes to mind.",
   )
 }

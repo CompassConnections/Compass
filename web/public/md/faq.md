@@ -1,6 +1,7 @@
 # FAQ – Compass
 
-Compass is a free, open directory of long written profiles, for finding a life partner and close friends.
+Compass is a free, open directory where each member writes a page about who they are, for finding a life partner and
+close friends.
 
 ## The basics
 
@@ -17,7 +18,7 @@ conversation than twenty openers. Most members spend their career leaving the wo
 
 ### Why is Compass different from other meeting apps?
 
-- Profiles are long and say what has to match and where the writer is happy to differ. A first message has to be a
+- A profile runs to a page and says what has to match and where the writer is happy to differ. A first message has to be a
   paragraph about what the person wrote. So the first conversation is usually about whether your lives would fit.
 - The directory is open: you see all profiles, filter them and search freely. No algorithm chooses people for you.
 - You can save a search and be notified when someone new matches it, so there is no need to keep scrolling.

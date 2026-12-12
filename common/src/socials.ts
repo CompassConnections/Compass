@@ -207,8 +207,9 @@ export function getShareProfileTitle(t: Translate, own = false) {
  */
 const getOwnProfileShareText = (t: Translate) =>
   t(
-    'share_profile.own.text',
-    "I wrote down who I am, what I'm looking for and what has to match. It's on Compass, a free directory of long profiles to find a life partner and close friends.",
+    // `.v2` (2026-12-12): "members write a page" for "long profiles".
+    'share_profile.own.text.v2',
+    "I wrote down who I am, what I'm looking for and what has to match. It's on Compass, a free directory where members write a page about who they are, to find a life partner and close friends.",
   )
 
 /** X's composer, pre-filled. Split out so the profile and the whole-site shares can't drift apart. */
@@ -296,26 +297,29 @@ const getFacebookShareUrl = (url: string) =>
  * With `space`, the post about that space, for a link that opens the space's page (/referrals, when
  * the member invites to one of their spaces): the button says "Share the Vegan space", so the post
  * names it too.
+ *
+ * Note of 2026-12-12: the posts say "write a page about who they are" where they said "long written
+ * profiles", and none of them says "no investors" any more. New keys for all four.
  */
 export function getShareCompassPostText(t: Translate, space?: SpaceSlug) {
   if (space === 'vegan')
     return t(
-      'vegan.share.post_text',
-      'The Vegan space on Compass: long written profiles from vegans looking for a life partner and close friends. A first message has to be a paragraph. Free, no ads, no investors.',
+      'vegan.share.post_text.v2',
+      'The Vegan space on Compass: vegans write a page about who they are, to find a life partner and close friends. A first message has to be a paragraph. Free, no ads.',
     )
   if (space === 'impact')
     return t(
-      'impact.share.post_text',
-      'The Impact space on Compass: long written profiles from people who give their work, money or time to others, looking for a life partner and close friends. Free, no ads.',
+      'impact.share.post_text.v2',
+      'The Impact space on Compass: people who give their work, money or time to others write a page about who they are, to find a life partner and close friends. Free, no ads.',
     )
   if (space === 'covid-conscious')
     return t(
-      'covid-conscious.share.post_text',
-      'The Covid-conscious space on Compass: long written profiles from people who still take COVID seriously, looking for a life partner and close friends. Free, no ads, no investors.',
+      'covid-conscious.share.post_text.v2',
+      'The Covid-conscious space on Compass: people who still take COVID seriously write a page about who they are, to find a life partner and close friends. Free, no ads.',
     )
   return t(
-    'about.share.post_text.v2',
-    'Compass: long written profiles to find a life partner and close friends. You search them yourself, and a first message has to be a paragraph. Free, no ads, no investors.',
+    'about.share.post_text.v3',
+    'Compass: people write a page about who they are, to find a life partner and close friends. You search them yourself, and a first message has to be a paragraph. Free, no ads.',
   )
 }
 

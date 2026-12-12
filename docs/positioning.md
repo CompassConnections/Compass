@@ -438,3 +438,43 @@ home lead and the three hero facts, shortened.
       the row "Free, no ads, no investors, no paid tier", and a row for the pitch sentence itself.
 - [x] **Housekeeping:** correct the two comments that mention the About share block, and remove the unused
       `about.share.*` keys from `fr.json` and `de.json`.
+
+#### 2026-12-12: "a page" where these strings said "long"
+
+A reader from outside the project, commenting on a flyer, said two of our words do not land. "Long" has "a
+connotation of being potentially boring", and she would write "detailed". "No investors" means little to
+someone who does not think about what an app is paid for. Her vocabulary was "swiping", "paywalls" and
+"app"; ours was "feed", "paid tier", "investors" and "directory".
+
+"Detailed" is a word any app can print, so it is not the fix. The rule at the top of this file is: say the
+number, or show the object. The strings of this section did neither. Their reader has not seen a profile,
+and to that reader "long" names the effort and not what it buys.
+
+- **The pitch sentence is now:** a page about who they are and what has to match, a first message of a
+  paragraph, to find a life partner and close friends. A page and a paragraph are both units of writing, and
+  a reader can picture each. The average was 460 words that day, 800 in the Vegan and Impact spaces, so "a
+  page" is true everywhere and modest in the spaces.
+- **Where a string can read the figure, it prints the figure.** The home description already did. The space
+  page descriptions do now, with the space's own average.
+- **"Long" stays where the profile or the number stands beside it:** the home caption "Profiles are long.
+  People read them." (over a profile that is), About's opening (with the average), `/how-it-works`.
+- **"No investors" left the short places.** The hero's third fact is "Truly free. No ads, no paywall.", and
+  the footer, the message to a friend and the link cards say "no paywall" too. The descriptions and the
+  posts end on "no ads". It stays where a sentence gives its reason: home's block 4 ("We earn nothing by
+  keeping you here"), About, `/values`, the README and the store listings.
+- **"No swiping" replaced "No feed"** in the hero's first fact, the store listing and store frame 4.
+  `tagline.md` still warns against a line built on "no swiping" alone; here the second half follows at once.
+
+Changed with it, in English, French and German: the site description and the home description, the footer,
+the message to a friend and the post (general and per space), the post about one's own profile, the space
+page descriptions, the FAQ's first line and the first point of "Why is Compass different", the README's
+opening, the four link cards (one version up each) and the store listing (short description, opening line,
+App Store subtitle, the search heading, frames 1 and 4).
+
+To render and upload, by Martin: the four link cards (`npm run still:og`, then `npm run upload:media`,
+before the change is merged: the build fails on a card missing from the bucket), store frames 1 and 4, and
+the listing text in the two consoles.
+
+Left as they were: the unfinished sign-up email, whose English says "long written profiles" (it is a
+notice, not a pitch, and its wording has its own constraints), and the alternate title "Compass: Long
+Profiles" in the listing's table of options.

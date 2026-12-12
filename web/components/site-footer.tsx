@@ -251,8 +251,10 @@ export function SiteFooter(props: {className?: string; wide?: boolean}) {
                 // Since 2026-11-29 (`.v4`, docs/positioning.md §6): the one fact every page and
                 // share now carries, long written profiles, in place of "search long profiles by
                 // shared values".
-                'footer.tagline.v4',
-                'For people who talk about what matters first. A free directory of long written profiles, to find a life partner and close friends. No ads, no investors.',
+                // Since 2026-12-12 (`.v5`): "a page" for "long written profiles", and "no paywall"
+                // for "no investors", as in the hero's third fact.
+                'footer.tagline.v5',
+                'For people who talk about what matters first. Each member writes a page about who they are, to find a life partner and close friends. Free, no ads, no paywall.',
               )}
             </p>
             <ul

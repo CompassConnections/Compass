@@ -4,9 +4,9 @@
 
 ### Find a partner and close friends who say what they want.
 
-A free directory of long written profiles. Members write at length about who they are and what has to
-match, you search the profiles yourself, and a first message has to be a paragraph about what the other
-person wrote. No ads, no investors.
+A free directory where each member writes a page about who they are and what has to match. You search
+the profiles yourself, and a first message has to be a paragraph about what the other person wrote. No
+ads, no investors.
 
 **[Open Compass](https://compassmeet.com)** · [About](https://www.compassmeet.com/about) ·
 [How it works](https://www.compassmeet.com/how-it-works) ·

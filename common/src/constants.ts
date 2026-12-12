@@ -130,6 +130,9 @@ export type LocaleTuple = {
 
 // The site description: search results, link previews, and the fallback of the home page. Its words
 // are those of docs/positioning.md §6 (2026-11-29), shared with the footer and the share messages,
-// and its French and German live under `home.seo.description.v2`.
+// and its French and German live under `home.seo.description.v3`.
+// Since 2026-12-12 it says "a page" where it said "long profiles": to someone who has not seen a
+// profile, "long" names the effort and not what they get for it. "No investors" left it the same day
+// (it meant little outside the project); the home page gives it its reason, in block 4.
 export const OG_DESCRIPTION =
-  'The free directory to find a life partner and close friends. Members write long profiles, and a first message must be a paragraph. No ads, no investors.'
+  'The free directory to find a life partner and close friends. Members write a page about who they are, and a first message must be a paragraph. No ads.'

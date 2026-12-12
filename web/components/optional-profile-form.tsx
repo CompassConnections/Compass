@@ -1063,7 +1063,7 @@ export const OptionalProfileUserForm = (props: {
         <FormSlice name="profile_card" step={step}>
           <Category
             section="profile_card"
-            title={t('profile.optional.og_card', 'Profile Card')}
+            title={t('profile.optional.og_card', 'Profile card')}
             className={'mt-0'}
           />
 

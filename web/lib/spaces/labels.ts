@@ -223,9 +223,14 @@ export const covidPrecautionShortLabel = (value: string, t: T) =>
 export const covidPrecautionShortLabels = (values: readonly string[] | null | undefined, t: T) =>
   shownCovidPrecautions(values).map((value) => covidPrecautionShortLabel(value, t))
 
-/** "Open to COVID precautions" in a few words, where the context already says COVID. */
-export const covidOpenShortLabel = (t: T) =>
-  t('profile.covid_open_short', 'Open to precautions')
+/**
+ * "Open to COVID precautions" in a few words, where the context already says COVID. Beside
+ * "Covid-conscious" it is "Open to more precautions" (`more`): that member takes some already.
+ */
+export const covidOpenShortLabel = (t: T, more = false) =>
+  more
+    ? t('profile.covid_open_more_short', 'Open to more precautions')
+    : t('profile.covid_open_short', 'Open to precautions')
 
 /**
  * What a card leads with inside a space, above the bio excerpt (docs/spaces.md §8.1): a short line

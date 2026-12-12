@@ -56,7 +56,7 @@ function Tick(props: {
  *
  * The fourth, "Open to COVID precautions", is for the member who takes none today and would for a
  * partner or a friend, and for the covid-conscious member who would take more (a member's review,
- * 2026-12-11). It does not open the Covid-conscious space, which is for people who take precautions
+ * 2026-12-11), who reads it as "Open to more precautions". It does not open the Covid-conscious space, which is for people who take precautions
  * now; the members of that space can add these people to their search (§4.1), and the line under
  * the tick says so.
  *
@@ -104,14 +104,32 @@ export function HealthAccessibilityFields(props: {
     </>
   )
 
-  const openTick = (
+  // One tick, worded by the tick above it (Martin, 2026-12-12). For a member who is not
+  // covid-conscious it says they would take precautions. For one who is, "open to precautions" read
+  // as a contradiction beside "Covid-conscious", since they take some already: it says they would
+  // take more, for someone more careful than they are. The line about the space's search is for
+  // the first only; the second already meets the space's rule.
+  const openTick = profile.covid_conscious ? (
+    <Tick
+      field="covid_open"
+      column="covid_open"
+      label={t('profile.field.covid_open_more', 'Open to more precautions')}
+      help={t(
+        'profile.optional.covid_open_more_hint',
+        'You would take more precautions for a partner or a close friend who is more careful than you.',
+      )}
+      profile={profile}
+      setProfile={setProfile}
+    />
+  ) : (
     <Tick
       field="covid_open"
       column="covid_open"
       label={t('profile.field.covid_open', 'Open to COVID precautions')}
       help={t(
-        'profile.optional.covid_open_hint',
-        'You would take precautions, or more of them, for a partner or a close friend. Members of the Covid-conscious space can add you to their search.',
+        // `.v2`: it was "You would take precautions, or more of them, ...", one line for both cases.
+        'profile.optional.covid_open_hint.v2',
+        'You would take precautions for a partner or a close friend. Members of the Covid-conscious space can add you to their search.',
       )}
       profile={profile}
       setProfile={setProfile}

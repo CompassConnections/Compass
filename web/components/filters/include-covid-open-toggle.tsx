@@ -5,10 +5,11 @@ import {useT} from 'web/lib/locale'
 /**
  * "Include people open to precautions", in the filter panel of the Covid-conscious space
  * (docs/covid-conscious-space.md §5.1). The space is for people who take precautions now. Someone
- * who would take them, or more of them, for a partner or a friend ticks "Open to COVID
+ * who would take them for a partner or a friend ticks "Open to COVID
  * precautions" on their profile and stays outside it; a member of the space who is willing to meet
  * them turns this on, and the directory lists them too, each marked "Open to precautions" on their
- * card. The line under the name says what the tick's own line says, in the third person.
+ * card. The line under the name says what the tick's own line says to someone who is not
+ * covid-conscious, in the third person: those are the people the switch adds from outside.
  *
  * The one filter that adds people where every other removes some, so it is not among the filters:
  * it sits at the top of the panel beside "Two-way search", in its shape, since both say who the

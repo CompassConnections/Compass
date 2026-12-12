@@ -141,11 +141,17 @@ A fourth tick, right under "Covid-conscious" (a member's review of the form, the
 It is for the member who takes no precautions today and would for a partner or a friend, whom the
 review asked about and whom a covid-conscious member may be glad to meet.
 
-- **Label and line:** "Open to COVID precautions", and under it "You would take precautions, or more of
-  them, for a partner or a close friend. Members of the Covid-conscious space can add you to their
-  search."
-- **Not the opposite of "Covid-conscious".** A covid-conscious member who would take more ticks both.
-  Nothing unticks anything.
+- **Label and line:** "Open to COVID precautions", and under it "You would take precautions for a partner
+  or a close friend. Members of the Covid-conscious space can add you to their search."
+- **Not the opposite of "Covid-conscious".** A covid-conscious member who would take more, for someone
+  more careful than they are, ticks both. Nothing unticks anything, and the Covid-conscious tick alone
+  decides who is in the space.
+- **One tick, worded by the Covid-conscious tick** (Martin, 2026-12-12). "Covid-conscious · Open to
+  precautions" read as a contradiction, since a covid-conscious member takes some already. With
+  "Covid-conscious" ticked, the same box is labelled "Open to more precautions", its line is "You would
+  take more precautions for a partner or a close friend who is more careful than you.", and the sentence
+  about the space's search is left out: that member already meets the space's rule. Still one column,
+  `covid_open`.
 - **It could not be a fifth item of the precautions list:** the list shows only under the
   "Covid-conscious" tick, which says "You take precautions", so the people it is for would never see it.
 - **It does not open the Covid-conscious space** (Martin, 2026-12-12, after asking the reviewer). The
@@ -156,7 +162,7 @@ review asked about and whom a covid-conscious member may be glad to meet.
   beyond being read on the profile, and why its line says so.
 - **No questions under it.** The precautions, the why and the partner needs stay under "Covid-conscious".
 - **On the profile:** the Details row "COVID" reads "Open to precautions", or "Covid-conscious · Open to
-  precautions" with both. No section under the bio.
+  more precautions" with both. No section under the bio.
 - **On a card in the space's directory,** when the searcher asked for them: "Open to precautions" where
   a covid-conscious member's precautions are, so the reader sees at once which of the two someone is.
 - **A field of its own** (`covid_open` in `common/src/profiles/visibility.ts`), with its own audience.
@@ -224,8 +230,8 @@ turns this on, and the directory also lists the people outside the space who tic
 - **Where:** at the top of the filter panel of the Covid-conscious space, right under "Two-way search"
   and in its shape (`IncludeCovidOpenToggle`, on `SearchModeToggle`). Both say who the search is among
   before any filter narrows it. Name: "Include people open to precautions". Line under it: "They would
-  take precautions, or more of them, for a partner or a close friend", the tick's own line in the third
-  person, since the tick is also for someone who takes some and would take more.
+  take precautions for a partner or close friends", what the tick says to someone who is not
+  covid-conscious, in the third person: those are the people the switch adds from outside.
 - **Off by default,** so the directory is what the space promises until the member asks for more.
 - **Who is added:** profiles with `covid_open` set and shown to members, in the space or not. Every
   other filter of the search applies to them as to the members.

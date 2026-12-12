@@ -449,11 +449,12 @@ export function healthTicks(profile: Profile, t: Translate): string[] {
  */
 export function covidConsciousRow(profile: Profile, t: Translate): DetailRow | null {
   // The row holds the two COVID ticks, whichever are set: "Covid-conscious", "Open to precautions",
-  // or both for the covid-conscious member who would take more. Each has its own audience and comes
-  // blank to a reader it is hidden from.
+  // or "Covid-conscious · Open to more precautions" for the covid-conscious member who would take
+  // more. Each has its own audience and comes blank to a reader it is hidden from, so a reader
+  // kept from "Covid-conscious" reads the other one as "Open to precautions".
   const words = [
     profile.covid_conscious && t('profile.field.covid_conscious', 'Covid-conscious'),
-    profile.covid_open && covidOpenShortLabel(t),
+    profile.covid_open && covidOpenShortLabel(t, !!profile.covid_conscious),
   ].filter((word): word is string => !!word)
   if (!words.length) return null
   return {

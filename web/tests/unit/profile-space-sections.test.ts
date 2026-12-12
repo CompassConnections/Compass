@@ -393,10 +393,10 @@ describe('covidSection', () => {
     })
   })
 
-  it('says "Open to precautions" in the Details row, alone or beside the tick', () => {
+  it('says "Open to precautions" in the Details row, and "more" beside the tick', () => {
     expect(covidConsciousRow(profile({covid_open: true}), t)?.text).toBe('Open to precautions')
     expect(covidConsciousRow(profile({covid_conscious: true, covid_open: true}), t)?.text).toBe(
-      'Covid-conscious · Open to precautions',
+      'Covid-conscious · Open to more precautions',
     )
     expect(covidConsciousRow(profile({}), t)).toBeNull()
     // No answers of their own: the section under the bio is for the covid-conscious tick.

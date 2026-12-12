@@ -7,7 +7,7 @@ import {cleanDisplayName, cleanUsername} from 'common/util/clean-username'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {randomString} from 'common/util/random'
 import {useRouter} from 'next/router'
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useMemo, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
 import {ensureDeviceToken} from 'web/components/auth-context'
 import {BackButton} from 'web/components/back-button'
@@ -27,6 +27,7 @@ import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {StepProgress} from 'web/components/widgets/step-progress'
 import {surface} from 'web/components/widgets/surface'
 import {useBioGuideInPlace} from 'web/hooks/use-bio-guide-in-place'
+import {useProfileDraft} from 'web/hooks/use-profile-draft'
 import {useTracking} from 'web/hooks/use-tracking'
 import {api} from 'web/lib/api'
 import {auth, CACHED_REFERRAL_USERNAME_KEY} from 'web/lib/firebase/users'
@@ -34,6 +35,7 @@ import {loadBioGuide} from 'web/lib/load-docs'
 import {useLocale, useT} from 'web/lib/locale'
 import {getLocale} from 'web/lib/locale-cookie'
 import {MarkdownDoc} from 'web/lib/markdown-doc'
+import {applyDraft, DraftState, readPendingDraft, signupDraftKey} from 'web/lib/profile-draft'
 import {track} from 'web/lib/service/analytics'
 import {forgetSignupSource, getSignupSource} from 'web/lib/signup-source'
 import {cn} from 'web/lib/util/cn'
@@ -123,6 +125,47 @@ export default function SignupPage({bioGuideDocs}: Props) {
     if (auth.currentUser?.uid) setBaseUser(getInitialBaseUser())
   }, [auth.currentUser?.uid])
 
+  // What has been entered is kept in the browser while the steps are gone through, and put back
+  // when the page is opened again before the profile exists: a reload, or a click away, used to
+  // start the sign-up over (docs/profile-drafts.md). Put back without asking, unlike on `/profile`:
+  // there is no saved profile here that it could replace. The step is not kept, so the member
+  // starts at the name again and finds each step as they left it.
+  const [draftBase] = useState<DraftState>(() => ({
+    profile: profileForm,
+    name: '',
+    username: '',
+    extra: {heardAbout: '', spaceJoins: {}},
+  }))
+  const draftKey = baseUser.id ? signupDraftKey(baseUser.id) : undefined
+  // Nothing is written before the stored draft has been looked at, or it would be replaced by the
+  // empty form.
+  const [draftChecked, setDraftChecked] = useState(false)
+  const [draftRestored, setDraftRestored] = useState(false)
+  const draftExtra = useMemo(() => ({heardAbout, spaceJoins}), [heardAbout, spaceJoins])
+  const draft = useProfileDraft({
+    storageKey: draftKey,
+    base: draftBase,
+    current: {profile: profileForm, name, username, extra: draftExtra},
+    paused: !draftChecked,
+  })
+  useEffect(() => {
+    if (!draftKey || draftChecked) return
+    const found = readPendingDraft(draftKey, draftBase)
+    if (found) {
+      setProfileForm((prev) => applyDraft({profile: prev}, found).profile as ProfileWithoutUser)
+      setBaseUser((prev) => ({
+        ...prev,
+        name: found.name ?? prev.name,
+        username: found.username ?? prev.username,
+      }))
+      if (typeof found.extra?.heardAbout === 'string') setHeardAbout(found.extra.heardAbout)
+      if (found.extra?.spaceJoins) setSpaceJoins(found.extra.spaceJoins as FormSpaceJoins)
+      setDraftRestored(true)
+      toast(t('signup.draft_restored', 'We brought back what you had entered.'))
+    }
+    setDraftChecked(true)
+  }, [draftKey])
+
   // `inPageEntry`: the entry is this page's own (see `useBioGuideInPlace`).
   const advanceToStep = (nextStep: number) => {
     window.history.pushState({...window.history.state, signupStep: nextStep, inPageEntry: true}, '')
@@ -175,6 +218,8 @@ export default function SignupPage({bioGuideDocs}: Props) {
 
       track('complete registration')
 
+      // The profile exists: nothing is left to bring back.
+      draft.finish()
       clearOnboardingFlag()
       setSignupSpace(undefined)
       forgetSignupSource()
@@ -300,6 +345,9 @@ export default function SignupPage({bioGuideDocs}: Props) {
               >
                 {isRest && <ProfileFormSectionBar className="mb-4 xl:hidden" />}
                 <OptionalProfileUserForm
+                  // Built again if a draft arrives with the form already on the page: the keywords
+                  // box and the height inputs take what they show from the profile once.
+                  key={draftRestored ? 'restored' : 'new'}
                   profile={profileForm}
                   setProfile={setProfileState}
                   user={baseUser}
@@ -313,6 +361,7 @@ export default function SignupPage({bioGuideDocs}: Props) {
                   setSpaceJoins={setSpaceJoins}
                   onStepDone={() => advanceToStep(step + 1)}
                   onOpenBioGuide={bioGuide.open}
+                  onBioEditor={draft.setBioEditor}
                   // Back through history rather than a jump, so the browser's Forward still leads
                   // to the last step afterwards.
                   onStepInvalid={(invalid) =>

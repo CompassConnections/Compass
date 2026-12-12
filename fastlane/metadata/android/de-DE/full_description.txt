@@ -1,4 +1,4 @@
-Compass ist ein Verzeichnis langer, geschriebener Profile, um einen Lebenspartner und enge Freunde zu finden.
+Compass ist ein Verzeichnis geschriebener Profile, jedes etwa eine Seite lang, um einen Lebenspartner und enge Freunde zu finden.
 
 Die Mitglieder schreiben ausführlich darüber, wer sie sind und was passen muss. Sie fragen einander früh, ob die Leben, die sie sich wünschen, zusammenpassen würden. Wenn es nicht passt, sagen sie es freundlich, statt einfach zu verstummen.
 
@@ -8,7 +8,7 @@ Ein Profil besteht aus einer Bio in Ihren eigenen Worten, Antworten auf Fragen, 
 Sie sagen, wie wichtig Ihnen jeder Punkt ist
 Die Mitglieder schreiben, was passen muss, was sie sich wünschen würden und was verschieden sein darf. Die Kompatibilitätsfragen fragen dasselbe: Zu jeder geben Sie Ihre Antwort, die Antworten, die Sie von jemand anderem akzeptieren würden, und wie wichtig Ihnen die Frage ist. Eine wichtige Unstimmigkeit, etwa wo man leben will, drückt den Wert, und kleine Gemeinsamkeiten gleichen sie nicht aus. Der Wert ist eine grobe Schätzung: Ein hoher Wert macht jemanden lesenswert, mehr können wir nicht versprechen.
 
-Kein Feed: Sie suchen selbst
+Kein Swipen: Sie suchen selbst
 Sie sehen sich die Mitglieder an, wann Sie wollen und in der Reihenfolge, die Sie wählen. Wir wählen keine tägliche Handvoll für Sie aus. Es gibt mehr als zwanzig Filter und eine Suche, die liest, was die Leute geschrieben haben: Geben Sie „Garten“ oder „effektiver Altruismus“ ein, und Sie bekommen die Menschen, deren Profil das erwähnt.
 
 Eine erste Nachricht ist ein ganzer Absatz

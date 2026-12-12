@@ -1,4 +1,4 @@
-Compass est un annuaire de longs profils écrits, pour trouver un partenaire de vie et des amis proches.
+Compass est un annuaire de profils écrits, d’une page chacun, pour trouver un partenaire de vie et des amis proches.
 
 Les membres écrivent longuement sur qui ils sont et sur ce qui doit correspondre. Ils se demandent tôt si les vies qu’ils veulent peuvent s’accorder. Quand ça ne colle pas, ils le disent avec gentillesse au lieu de ne plus répondre.
 
@@ -8,7 +8,7 @@ Un profil, c’est une bio avec vos propres mots, des réponses à des questions
 Vous dites ce qui compte, et à quel point
 Les membres écrivent ce qui doit correspondre, ce qu’ils aimeraient et ce qui peut différer. Les questions de compatibilité demandent la même chose : pour chacune, votre réponse, les réponses que vous accepteriez de quelqu’un d’autre, et l’importance qu’elle a pour vous. Un désaccord important, comme le lieu de vie, fait chuter le score, et de petits accords ne le compensent pas. Le score est une estimation approximative : un score élevé rend quelqu’un intéressant à lire, et nous ne pouvons pas promettre plus.
 
-Pas de fil : c’est vous qui cherchez
+Pas de profils qui défilent : c’est vous qui cherchez
 Vous parcourez les membres quand vous voulez, dans l’ordre que vous choisissez. Nous ne choisissons pas pour vous une poignée de profils par jour. Il y a plus de vingt filtres, et une recherche qui lit ce que les gens ont écrit : tapez « jardin » ou « altruisme efficace » et vous obtenez les personnes dont le profil en parle.
 
 Un premier message fait un paragraphe

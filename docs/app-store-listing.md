@@ -18,7 +18,7 @@ after changing a title, a short description or a full description here or in the
 It follows three files, and changes with them:
 
 - [positioning.md](positioning.md): a claim another app could print is not a difference. The listing says
-  the pitch of its §6 (long written profiles, what has to match, a first message of a paragraph, to find a
+  the pitch of its §6 (a page about who they are and what has to match, a first message of a paragraph, to find a
   life partner and close friends) and names the rules the code enforces.
 - [page-roles.md](page-roles.md), "Facts that several pages state": the listing is in the rows of the
   facts it states, typed by hand, since a store cannot read a constant.
@@ -69,22 +69,28 @@ id, so it keeps working.
 ## Short description: 77 / 80 characters
 
 ```
-Long written profiles to find a life partner and close friends. Free, no ads.
+Profiles a page long, to find a life partner and close friends. Free, no ads.
 ```
 
 Play's `short description`, shown above the fold: the one line most visitors read. It is the pitch
-sentence cut to its two ends, the object (long written profiles) and the purpose (a life partner and
+sentence cut to its two ends, the object (profiles a page long) and the purpose (a life partner and
 close friends), then the two facts about money that fit.
+
+_"Long written profiles" until 2026-12-12. A reader from outside the project said "long" reads as a
+chore; the length now comes with its unit, a page, which the average bears out (460 words that day,
+800 in the Vegan and Impact spaces). The opening line of the description, the App Store subtitle and
+the line under frame 1's headline changed with it, and "No feed" became "No swiping" in the heading,
+the subtitle and frame 4, as in the hero's first fact._
 
 The App Store has no such field. Its **subtitle** is 30 characters and may not mention price: see the
 mapping below.
 
 ---
 
-## Full description: 3,201 / 4,000 characters on Play, 2,982 on the App Store
+## Full description: 3,212 / 4,000 characters on Play, 2,993 on the App Store
 
 ```
-Compass is a directory of long written profiles, for finding a life partner and close friends.
+Compass is a directory of written profiles, a page each, for finding a life partner and close friends.
 
 Members write at length about who they are and what has to match. They ask each other early whether the lives they want would fit. When it doesn't fit, they say so kindly instead of going quiet.
 
@@ -94,7 +100,7 @@ A profile is a bio in your own words, answers to prompts, the causes you care ab
 You say how much each point matters
 Members write what has to match, what they would like and what can differ. The compatibility questions ask the same: each takes your answer, the answers you would accept from someone else, and how important it is to you. One important mismatch, such as where to live, sinks the score, and small agreements do not average it away. The score is a rough estimate: a high one makes someone worth reading, and we can't promise more.
 
-No feed, you search
+No swiping, you search
 You look at members when you want, in the order you choose. We don't pick a daily handful for you. There are more than twenty filters, and a search that reads what people wrote: type “garden” or “effective altruism” and you get the people whose profile mentions it.
 
 First messages are a paragraph
@@ -141,7 +147,7 @@ close to them. Spaces and "You decide who reads you" have no frame.
 | Opening                             | The pitch, then the home lead                                    | [positioning.md](positioning.md) §6; `home.hero.lead.v2`, `about.opening.p2`                       |
 | Profiles are long                   | What a profile holds, its length, what members say first         | `/how-it-works`, "Writing a profile"; the live average, above                                      |
 | You say how much each point matters | Difference 2, and the three answers per question                 | `/how-it-works`, "How people are ranked for you"; [compatibility-score.md](compatibility-score.md) |
-| No feed, you search                 | Hero fact 1; more than twenty filters; the search reads the bio  | `/how-it-works`, "Searching"                                                                       |
+| No swiping, you search              | Hero fact 1; more than twenty filters; the search reads the bio  | `/how-it-works`, "Searching"                                                                       |
 | First messages are a paragraph      | 200 characters, about the person                                 | `MIN_FIRST_MESSAGE_CHARS` (`common/src/moderation/first-message.ts`)                               |
 |                                     | A verified email address and a bio of 500 characters first       | `MIN_BIO_CHARS_TO_MESSAGE` (same file); [first-messages.md](first-messages.md)                     |
 | Nobody fits yet?                    | The limit said plainly, and the saved search that answers it     | About, "There may be few people for you"; `/how-it-works`, "If you don't find anyone"              |
@@ -195,20 +201,20 @@ Play stores one listing per language, with the same three fields. The French and
 `Listing` resource: pass it to `edits.listings.update`, or paste field by field in the Play Console
 under _Grow > Store presence > Main store listing_.
 
-| Field              | Limit | fr-FR                                                                            | Chars | de-DE                                                                          | Chars |
-| ------------------ | ----- | -------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------ | ----- |
-| `title`            | 30    | `Compass : Partenaire & Amis`                                                    | 27    | `Compass: Partner & Freunde`                                                   | 26    |
-| `shortDescription` | 80    | De longs profils pour trouver un partenaire de vie et des amis proches. Gratuit. | 80    | Lange Profile, um Partner und enge Freunde zu finden. Kostenlos, ohne Werbung. | 78    |
-| `fullDescription`  | 4000  | Section for section, the English block                                           | 3,905 | Section for section, the English block                                         | 3,872 |
+| Field              | Limit | fr-FR                                                                           | Chars | de-DE                                                                       | Chars |
+| ------------------ | ----- | ------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------- | ----- |
+| `title`            | 30    | `Compass : Partenaire & Amis`                                                   | 27    | `Compass: Partner & Freunde`                                                | 26    |
+| `shortDescription` | 80    | Des profils d’une page, pour trouver un partenaire de vie et des amis. Gratuit. | 79    | Profile, eine Seite lang, um Partner und enge Freunde zu finden. Kostenlos. | 75    |
+| `fullDescription`  | 4000  | Section for section, the English block                                          | 3,935 | Section for section, the English block                                      | 3,894 |
 
 - **The wording is the site's.** A sentence that the site already says in French or German
   (`common/messages/fr.json`, `de.json`) follows its wording there: the lead, the hero facts, the rules of
   `/how-it-works`. A member who reads the listing and then the site meets the same words.
 - **"Vous" and "Sie",** as on the site.
 - **The App Store cut** is made the same way in each language: drop the paragraph headed
-  "Gratuit, sans publicité et sans formule payante" (French, 3,650 characters left) or
-  "Kostenlos, ohne Werbung und ohne Bezahlstufe" (German, 3,599 left).
-- **Both run close to the limit** (French 3,905, German 3,872 of 4,000). A sentence
+  "Gratuit, sans publicité et sans formule payante" (French, 3,680 characters left) or
+  "Kostenlos, ohne Werbung und ohne Bezahlstufe" (German, 3,621 left).
+- **Both run close to the limit** (French 3,935, German 3,894 of 4,000). A sentence
   added in English needs one taken out in these two.
 - **Titles.** The alternates with the word people search for are `Compass : Rencontres & Amis` (27) and
   `Compass: Dating & Freunde` (25), to be chosen with the English one.
@@ -294,7 +300,7 @@ any app can print. The new one shows the three differences as objects and the tw
 | 1   | `01-profile`      | Find a partner and close friends who say what they want | Top of Julien's profile ("…says so on the first date")         | The home headline, over a member who does it        |
 | 2   | `02-bio`          | Profiles are long. People read them.                    | His bio ("I want kids. I would rather say that early…")        | Difference 1: length, shown                         |
 | 3   | `03-matters`      | Say how much each thing matters.                        | His compatibility answers, each with its importance and "Fits" | Difference 2, and the idea no other app is built on |
-| 4   | `04-search`       | No feed. You search.                                    | The people list, searched for "garden"                         | Hero fact 1, with a word no filter holds            |
+| 4   | `04-search`       | No swiping. You search.                                 | The people list, searched for "garden"                         | Hero fact 1, with a word no filter holds            |
 | 5   | `05-message`      | First messages are a paragraph.                         | The composer at 0 / 200                                        | Hero fact 2: the rule, as the thing itself          |
 | 6   | `06-conversation` | Whether it would work comes first.                      | The viewer and Julien saying what each is here for             | Difference 3, as an exchange                        |
 | 7   | `07-alert`        | Nobody fits yet? Get notified.                          | An empty search and its "Get notified" button                  | The answer to "and if nobody is there"              |
@@ -468,7 +474,7 @@ room for a matching `compass-android` if Play reporting is ever unified.
 | Field                | Limit | Value                                                                 |
 | -------------------- | ----- | --------------------------------------------------------------------- |
 | **Name**             | 30    | `Compass: Partner & Friends` (26), the Title above                    |
-| **Subtitle**         | 30    | `Long written profiles, no feed` (30)                                 |
+| **Subtitle**         | 30    | `A page per profile, no swiping` (30)                                 |
 | **Promotional text** | 170   | See below — editable without a new build, so use it for what changes. |
 | **Description**      | 4000  | The full description above, minus its one paragraph about money.      |
 | **Keywords**         | 100   | See below — comma-separated, **no spaces after commas** (they count). |
@@ -500,7 +506,7 @@ For the French and German localisations of the App Store listing. The descriptio
 | Field            | Limit | French                                                                                                                                                                | Chars | German                                                                                                                                                          | Chars |
 | ---------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | Name             | 30    | `Compass : Partenaire & Amis`                                                                                                                                         | 27    | `Compass: Partner & Freunde`                                                                                                                                    | 26    |
-| Subtitle         | 30    | `De longs profils qu’on lit`                                                                                                                                          | 26    | `Lange Profile, kein Feed`                                                                                                                                      | 24    |
+| Subtitle         | 30    | `Une page par profil, qu’on lit`                                                                                                                                      | 30    | `Eine Seite Text pro Profil`                                                                                                                                    | 26    |
 | Promotional text | 170   | Les membres écrivent plusieurs centaines de mots sur qui ils sont et sur ce qui doit correspondre. C’est vous qui cherchez, et un premier message fait un paragraphe. | 165   | Mitglieder schreiben mehrere hundert Wörter darüber, wer sie sind und was passen muss. Sie suchen selbst, und eine erste Nachricht muss ein ganzer Absatz sein. | 159   |
 | Keywords         | 100   | `rencontre,relation,amitié,valeurs,végane,altruisme,sérieux,célibataire,amour,couple,opensource`                                                                      | 94    | `dating,beziehung,freundschaft,werte,vegan,altruismus,ernsthaft,singles,liebe,kennenlernen,opensource`                                                          | 100   |
 

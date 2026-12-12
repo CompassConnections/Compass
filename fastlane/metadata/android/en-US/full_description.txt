@@ -1,4 +1,4 @@
-Compass is a directory of long written profiles, for finding a life partner and close friends.
+Compass is a directory of written profiles, a page each, for finding a life partner and close friends.
 
 Members write at length about who they are and what has to match. They ask each other early whether the lives they want would fit. When it doesn't fit, they say so kindly instead of going quiet.
 
@@ -8,7 +8,7 @@ A profile is a bio in your own words, answers to prompts, the causes you care ab
 You say how much each point matters
 Members write what has to match, what they would like and what can differ. The compatibility questions ask the same: each takes your answer, the answers you would accept from someone else, and how important it is to you. One important mismatch, such as where to live, sinks the score, and small agreements do not average it away. The score is a rough estimate: a high one makes someone worth reading, and we can't promise more.
 
-No feed, you search
+No swiping, you search
 You look at members when you want, in the order you choose. We don't pick a daily handful for you. There are more than twenty filters, and a search that reads what people wrote: type “garden” or “effective altruism” and you get the people whose profile mentions it.
 
 First messages are a paragraph

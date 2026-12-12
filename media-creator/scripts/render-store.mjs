@@ -202,7 +202,7 @@ const FRAMES = [
     shot: 'profile.png',
     theme: 'light',
     headline: 'Find a partner<br>and close friends<br>who <em>say what they want</em>.',
-    sub: 'Long written profiles. First messages of a paragraph.',
+    sub: 'Profiles a page long. First messages of a paragraph.',
     size: 7.4,
   },
   {
@@ -223,7 +223,7 @@ const FRAMES = [
     key: 'search',
     shot: 'search.png',
     theme: 'light',
-    headline: 'No feed.<br>You <em>search</em>.',
+    headline: 'No swiping.<br>You <em>search</em>.',
     sub: 'Type a word and read the people who wrote it, or filter by what matters to you.',
   },
   {
@@ -288,7 +288,7 @@ const SPREADS = [
     shot: 'bio.png',
     left: {
       headline: 'Find a partner<br>and close friends<br>who <em>say what they want</em>.',
-      sub: 'Long written profiles. First messages of a paragraph.',
+      sub: 'Profiles a page long. First messages of a paragraph.',
       size: 7.4,
       card: 'card.png',
     },
@@ -922,7 +922,7 @@ p {
 ${watermark('light', width)}
 <div class="copy">
   <h1>${withCurve('Find a partner and close friends<br>who <em>say what they want</em>.')}</h1>
-  <p>Long written profiles. First messages of a paragraph.</p>
+  <p>Profiles a page long. First messages of a paragraph.</p>
 </div>
 ${dial(190, false)}
 </body></html>`

@@ -35,7 +35,8 @@ Rationalisten oder Veganer, oder eine Mischung aus den dreien.
   Mensch sie geprüft hat, bevor sie jemandem schreiben können. Weil alle die Profile aller sehen, werden
   Betrugsversuche schnell gemeldet. Mitglieder sagen uns, es sei eine der wenigen Plattformen, auf denen ihnen weder
   Betrug noch Bots begegnet sind.
-- Compass ist Open Source und wird von seiner Community betrieben, ohne Werbung und ohne versteckte Monetarisierung.
+- Keine Werbung, kein Abo, nichts freizuschalten. Der Code und unsere Finanzen sind öffentlich, und Compass wird von
+  Freiwilligen betrieben.
 
 ### Ist Compass für Dating oder Freundschaften?
 

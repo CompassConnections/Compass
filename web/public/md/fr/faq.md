@@ -34,7 +34,8 @@ véganes, ou un mélange des trois.
   humaine avant de pouvoir écrire à qui que ce soit. Comme tout le monde voit le profil de tout le monde, les arnaques
   sont vite signalées. Des membres nous disent que c’est l’une des rares plateformes où ils n’ont croisé ni arnaque ni
   bot.
-- Compass est open source et géré par sa communauté, sans publicité ni monétisation cachée.
+- Pas de publicité, pas d’abonnement, rien à débloquer. Le code et nos finances sont publics, et ce sont des bénévoles
+  qui font tourner Compass.
 
 ### Compass est-il destiné à la rencontre ou à l’amitié ?
 

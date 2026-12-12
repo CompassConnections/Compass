@@ -186,7 +186,7 @@ const TARGETS = {
  * `size` is the headline's size in `--u` when the default would run to a fourth line.
  * Copy is the site's own again, from web/components/home/home-content.ts: frame 1 is the hero
  * headline, 2 and 6 are captions of "How it goes", 4 and 5 are the hero's first two facts. The third
- * fact ("Free. No ads, no investors.") is the one that may not appear here: see the rule above.
+ * fact ("Truly free. No ads, no paywall.") is the one that may not appear here: see the rule above.
  *
  * Out of the set, with their captures still taken by capture-store.mjs:
  *  - `filters`: a list of filters is what any app can print (docs/positioning.md, "The rule").

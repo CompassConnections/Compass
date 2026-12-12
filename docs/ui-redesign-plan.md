@@ -861,7 +861,9 @@ sketch are placeholders, except the hero text, which is the one decided below.
   Compass works, which no space changes, and are written once (`shared.facts` in `home-content.ts`) so the
   pages cannot drift apart. (Changed 2026-11-26: "open directory" was our term, not a visitor's, and "free" was
   missing. Changed 2026-11-27: "everyone" to "people", "200 characters at least" to "a paragraph", and the
-  space pages' own three facts dropped for these.)
+  space pages' own three facts dropped for these. Changed 2026-12-12, after a reader from outside the project
+  said which of our words she would not use: the first is now "No swiping. You search people yourself." and
+  the third "Truly free. No ads, no paywall."; "no investors" stays in block 4, which gives its reason.)
 - Button: "Write your profile".
 - Page title (what a search result shows as its link): "Find a partner and close friends by shared values |
   Compass", translated. The site-wide default was "Compass" alone, a common word nobody finds us by.

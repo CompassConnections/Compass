@@ -260,7 +260,7 @@ so the next person editing the copy sees it before Apple does.
 
 _Since 2026-11-29 the set is a different one (see [Store images](#store-images) below): frame 7 is the
 saved search, the statistics frame is out, and frame 8 keeps the wording above word for word. The rule
-is unchanged, and it is why the hero's third fact ("Free. No ads, no investors.") is the one line of the
+is unchanged, and it is why the hero's third fact ("Truly free. No ads, no paywall.") is the one line of the
 home page that no frame carries._
 
 **This is metadata only.** The rule covers what App Store Connect holds — listing text, screenshots,

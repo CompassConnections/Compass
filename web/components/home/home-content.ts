@@ -77,9 +77,12 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
     // space adds (who gets in, who can find you) is said by its own block of rules further down.
     // Written once here, so the pages cannot drift apart.
     facts: [
-      t('home.hero.fact1', 'No feed, you search people yourself.'),
+      // `.v2` (2026-12-12), the words a visitor uses and not ours: "swiping" for "feed", and
+      // "no paywall" for "no investors", which meant little to someone outside the project. Why it
+      // is free ("no investors") is said in block 4, under "We earn nothing by keeping you here".
+      t('home.hero.fact1.v2', 'No swiping. You search people yourself.'),
       t('home.hero.fact2', 'First messages must be a paragraph.'),
-      t('home.hero.fact3', 'Free. No ads, no investors.'),
+      t('home.hero.fact3.v2', 'Truly free. No ads, no paywall.'),
     ],
     profileNote: t('home.hero.profile_note', 'One of our members, shown with their permission.'),
     captions: [

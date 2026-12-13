@@ -34,7 +34,8 @@ Versions are the shared product version (root `package.json` `version`, Android 
 numerically segment by segment, so `2.10.0` is above `2.9.0`, and a missing segment counts as 0.
 
 They started at `minimum: '0.0.0'`, `recommended: '0.0.0'`, `latest: '2.0.0'` on both platforms, so no
-released version is blocked or nudged.
+released version is blocked or nudged. `latest` is `2.2.0` on both since the 2.2.0 release (2026-12-13);
+it was not raised for 2.1.0.
 
 ### The endpoint
 
@@ -43,8 +44,8 @@ released version is blocked or nudged.
 
 ```json
 {
-  "android": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.0.0"},
-  "ios": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.0.0"},
+  "android": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.2.0"},
+  "ios": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.2.0"},
   "routes": {"/": "1.1.0", "/[username]": "1.1.0", "/forum/[id]": "2.1.0"}
 }
 ```

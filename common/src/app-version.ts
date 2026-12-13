@@ -32,10 +32,10 @@ export type AppVersions = Record<AppPlatform, AppVersionPolicy>
 
 /**
  * The thresholds the API serves. Raise `minimum` to force an update, `recommended` to nudge one, and
- * `latest` once a release is live in that store (docs/releases.md, "Promoting to production by
- * hand"). Per platform, because the stores do not publish at the same moment: raise a platform's
- * numbers only once its store actually offers that version, or members are told to install a
- * version they cannot get.
+ * `latest` as soon as a release is submitted for review (docs/releases.md, "The cycle"): it only
+ * changes wording, so it does not wait for the stores. Per platform, because the stores do not
+ * publish at the same moment, which matters for `minimum`: raise it only once that platform's store
+ * actually offers the version, or members are blocked with nothing to install.
  *
  * Set on 2026-12-02 so that no released version is blocked or nudged: `0.0.0` lets every build
  * through. `latest` went from 2.0.0 to 2.2.0 on 2026-12-13, with the 2.2.0 release; it was not

@@ -65,16 +65,20 @@ for any change, [releases.md](releases.md#bumping-it)). No app build is needed: 
 start and resume, so a raised threshold reaches an open app the next time it comes to the foreground,
 within a minute of the deploy (the response cache).
 
-- **`latest`**: raise a platform's entry once its store actually offers the version, that is after
-  [promoting to production](releases.md#promoting-to-production-by-hand) and, on iOS, after review. It
-  only changes wording, so being late is harmless; being early tells members to install a version they
-  cannot get. It is also what releases that version's pages to older apps: until it is raised, a link
-  to a page new in that version reads as "not found" there.
+- **`latest`**: raise it as soon as the release is submitted for review, that is after
+  [promoting to production](releases.md#promoting-to-production-by-hand), without waiting for the
+  stores to offer the version (Martin, 2026-12-13). It only changes wording, and review is usually
+  quick: for the hours in between, an older app that opens a page new in that version reads "Update
+  Compass to see this" a little before the store has the update, which is harmless. It is also what
+  releases that version's pages to older apps: until it is raised, a link to a page new in that
+  version reads as "not found" there, so being late costs more than being early. Both platforms can
+  go in one change.
 - **`recommended`**: raise it to the version members should move to, once that version is in the store.
 - **`minimum`**: raise it only when older builds would really break, such as an API change that cannot
-  be made backward compatible ([releases.md](releases.md#avoid-the-break-first)). Never above `latest`
-  of the same platform: members would be blocked with nothing to install. Check both stores, since they
-  do not publish at the same moment.
+  be made backward compatible ([releases.md](releases.md#avoid-the-break-first)). This is the one
+  threshold that waits for the stores: never above the version a platform's store offers at that
+  moment, or members are blocked with nothing to install. `latest` no longer says what a store offers,
+  since it is raised at submission, so look in both stores, which do not publish at the same moment.
 
 A dismissed nudge is remembered for the `recommended` value it was shown for; raising `recommended`
 shows it again.

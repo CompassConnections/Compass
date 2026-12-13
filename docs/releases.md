@@ -72,11 +72,18 @@ possible; see [Between releases: dev builds](#between-releases-dev-builds) for w
    `node scripts/fastlane-metadata.mjs --notes` and commit its file with the entry: it writes the entry's
    store notes as `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`, the release notes
    IzzyOnDroid shows for the APK ([apk-distribution.md](apk-distribution.md)).
-3. **Promote** in the Play and App Store Connect consoles by hand (below). Once a store actually
-   offers the version, raise that platform's `latest` (and `recommended`, if members should move to
-   it) in `APP_VERSIONS`, [app-updates.md](app-updates.md#raising-them).
-4. **Open the next version**: `yarn bump` → `1.46.0` everywhere, push. Nothing builds and nothing is
-   announced. Do this promptly — until it lands, no further dev build can go to TestFlight.
+3. **Promote** in the Play and App Store Connect consoles by hand (below), which submits both apps
+   for review.
+4. **As soon as they are submitted**, without waiting for the stores to offer the version (review is
+   usually quick, and neither step harms anyone in the meantime):
+   - **Raise `latest`** to the released version on both platforms in `APP_VERSIONS`,
+     [app-updates.md](app-updates.md#raising-them). `recommended` waits until the version is in the
+     store, and a raised `minimum` waits until both stores offer it: that one blocks older apps.
+   - **Open the next version**: `yarn bump` → `1.46.0` everywhere, push. Nothing builds and nothing
+     is announced. Until it lands, a dev build would still carry the released version, and its
+     TestFlight train closes the moment Apple releases it. Should review reject the build after
+     this, its fix is built from a branch at the release tag (as `release-2.1.0-ios` was), or ships
+     as the next version.
 
 ### Bumping the version
 

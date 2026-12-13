@@ -70,8 +70,17 @@ export const FORUM_CATEGORY_INFO: Record<ForumCategory, ForumCategoryInfo> = {
   local: {name: 'Meetups and places', holds: 'Members near you, shared activities'},
 }
 
+/**
+ * What this build knows of a category, or undefined for one added after it was built. An installed
+ * app keeps this list for good and the API sends it the categories of today, so what reads a
+ * category the API sent goes through here and not through `FORUM_CATEGORY_INFO[category]`
+ * (docs/app-updates.md, "Values a build does not know").
+ */
+export const forumCategoryInfo = (category: string): ForumCategoryInfo | undefined =>
+  (FORUM_CATEGORY_INFO as Partial<Record<string, ForumCategoryInfo>>)[category]
+
 /** The space a category belongs to, or undefined for a category every member sees. */
-export const forumCategorySpace = (category: ForumCategory) => FORUM_CATEGORY_INFO[category].space
+export const forumCategorySpace = (category: ForumCategory) => forumCategoryInfo(category)?.space
 
 /**
  * The categories a member sees: every general one, and the category of each space they are an

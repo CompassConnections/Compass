@@ -1,4 +1,4 @@
-import {type ImpactPath, type ProfileSpace, SPACES} from 'common/spaces'
+import {type ImpactPath, isSpaceSlug, type ProfileSpace, SPACES} from 'common/spaces'
 import {
   BadgeCheck,
   Briefcase,
@@ -137,8 +137,11 @@ export function SpaceLabels(props: {
    * the name). */
   hideVerified?: boolean
 }) {
-  const {spaces, className, linked, hideVerified} = props
+  const {className, linked, hideVerified} = props
   const t = useT()
+  // A label of a space opened after this build was made is left out, not drawn from a `SPACES`
+  // entry it does not have (docs/app-updates.md, "Values a build does not know").
+  const spaces = props.spaces?.filter((space) => isSpaceSlug(space.space))
   if (!spaces?.length) return null
   return (
     <span className={cn('inline-flex flex-wrap items-center gap-x-3 gap-y-1', className)}>

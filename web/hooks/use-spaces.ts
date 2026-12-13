@@ -107,7 +107,11 @@ export function useSpaces() {
     () => store,
   )
   const data = snapshot.key === key ? snapshot.data : undefined
-  const spaces = data?.spaces ?? NO_SPACES
+  // Only the spaces this build has. An installed app keeps its list of spaces for good, and the API
+  // sends it those of today: a space opened after this build was made is left out here, since every
+  // reader of this hook indexes `SPACES` with the slug. One unknown slug was a crash on every page
+  // (2.1.0, when the Covid-conscious space opened; docs/app-updates.md, "Values a build does not know").
+  const spaces = (data?.spaces ?? NO_SPACES).filter((status) => isSpaceSlug(status.space))
   const memberships = spaces
     .map((status) => status.membership)
     .filter((m): m is SpaceMembership => !!m)

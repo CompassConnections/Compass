@@ -18,6 +18,10 @@ two things built so that it cannot happen again with future releases:
 
 Neither can reach builds released before it (see [What it cannot do](#what-it-cannot-do)).
 
+The same holds for a value the app does not know, such as a space opened after it was built
+([Values a build does not know](#forward-compatibility-values-a-build-does-not-know)): the client leaves
+it out, from 2.3.0.
+
 ## The thresholds
 
 They live in `APP_VERSIONS` in [`common/src/app-version.ts`](../common/src/app-version.ts), one entry per
@@ -236,6 +240,60 @@ move its name to `RESERVED_NAMES` unless members may take it.
 The versions up to 2.0.0 were read off the release tags (the first tag whose tree has the page; none
 exists between 1.15.0 and 1.44.0, so pages from that stretch say 1.44.0). They only matter as "before
 2.1.0", the first build that reads the list.
+
+## Forward compatibility: values a build does not know
+
+A build carries the lists it was built with: the spaces (`SPACES` in `common/src/spaces.ts`), the forum
+categories (`FORUM_CATEGORY_INFO`), the choices of a profile field. The API sends every build the values
+of today. Code that reads a list with a value the API sent, as in `SPACES[membership.space].href`, reads
+`undefined` for a value added after the build was made.
+
+**What happened (2026-12-13).** The Covid-conscious space went live on the website and the API on
+2026-12-10, while the stores still had 2.1.0, which has two spaces. `get-spaces` returns every space to
+everyone. The navigation (`useSpaceNav` in `page-base.tsx`) reads `SPACES[space].href` for each
+membership on every page, so a member who joined the new space on the website got "Something went
+wrong" (`undefined is not an object (evaluating 'w.D[e].href')`) on every page of the app, from a cold
+start too. Reload and Go home drew the same page again, and reinstalling changed nothing, because the
+cause was their account and not the device. For everyone else on 2.1.0, opening the profile of a member
+of the new space crashed the same way (`SpaceLabels` links each label), and a card in the directory
+said "Impact space" under those members (`spaceName` in 2.1.0 had two answers). The way out was the
+website, or 2.2.0, which has the space.
+
+**The rule: the client leaves out, or names generically, a value it does not have.** The API stays as
+it is and sends everything. It is not told the client's version, and no response is cut down to a
+version: that was written and removed the same day, since it put a filter in every endpoint that names a
+space and a version typed by hand on every space, to save builds that an update fixes.
+
+Where a value from the API meets a list of the build, from 2.3.0:
+
+| Value            | Where it is read                                               | A value the build does not have                                                       |
+| ---------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| A space          | `useSpaces` (`web/hooks/use-spaces.ts`)                        | is left out, with its membership: the app shows the spaces it has                     |
+| A space          | `SpaceLabels`, the labels on a card and a profile              | has no label                                                                          |
+| A forum category | `forumCategoryName`, `forumCategoryHolds`, `forumCategoryInfo` | is named from its key ("Covid-conscious"); the thread is listed and read as any other |
+| A notification   | see [notifications](#forward-compatibility-notifications)      | is drawn from the words the server sends                                              |
+
+Outside the admin pages, everything that reads a space goes through `useSpaces` or a profile's `spaces`, so those two cover the
+navigation, the settings, `/spaces` and the directory. Who finds whom is decided on the server from the
+real memberships: a member of a space their app does not have, who chose "only my spaces", is still
+found only there, and the app shows them the people the server lets them find.
+
+**Writing code that reads such a value.** A value from the API is a string until checked, whatever its
+type says: the type is the list of this build, and the value comes from a newer one. Check it
+(`isSpaceSlug`, `isForumCategory`) or read the list through a function that can answer `undefined`
+(`forumCategoryInfo`) before indexing with it. Then decide what the build shows instead: nothing, or
+something generic. `web/tests/unit/unknown-values.test.ts` holds the cases.
+
+**Before opening a new space** (or adding a value old builds index a list with): the builds that leave
+it out start at 2.3.0. 2.2.0 and older crash on it as 2.1.0 did on the Covid-conscious space, for the
+members of the new space and for whoever opens their profile. So raise `minimum` to 2.3.0 on both
+platforms first, once both stores have it ([Raising them](#raising-them)). The blocking screen is drawn
+above the page, so it shows where the page itself would crash. It reaches 2.1.0 and 2.2.0; 2.0.0 and
+older have no version check and stay broken for those members.
+
+**Not built.** An old build does not _show_ a new space, it hides it. Showing it would take the API
+sending the space's name and address with its key, as it sends a notification's words; worth doing
+when a space has to be visible in builds from before it.
 
 ## What it cannot do
 

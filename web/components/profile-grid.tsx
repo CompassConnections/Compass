@@ -33,6 +33,7 @@ import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {PiMagnifyingGlassBold} from 'react-icons/pi'
 import {Button, compactIconButton} from 'web/components/buttons/button'
 import {DropdownItem} from 'web/components/comments/dropdown-menu'
+import {ElsewhereLine} from 'web/components/elsewhere/elsewhere-line'
 import {LocationFilterProps} from 'web/components/filters/location-filter'
 import GenderIcon from 'web/components/gender-icon'
 import {IconWithInfo} from 'web/components/icons'
@@ -648,6 +649,9 @@ export const ProfileGrid = (props: {
             size="sm"
             className="mt-1"
           />
+          {/* Under a handful of results only, like the chips above: a member who has just read
+              forty profiles has not run out of people (docs/elsewhere.md). */}
+          {other_profiles.length < FEW_RESULTS && <ElsewhereLine space={space} className="mt-3" />}
         </Col>
       )}
 
@@ -727,6 +731,9 @@ export const ProfileGrid = (props: {
                 "We'll notify you as soon as someone new matches your search.",
               )}
             </p>
+            {/* Last, once the ways to find someone on Compass have been offered: where else to look
+                (docs/elsewhere.md). */}
+            <ElsewhereLine space={space} className="mt-3" />
           </Col>
         )
       )}

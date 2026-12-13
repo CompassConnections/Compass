@@ -11,6 +11,7 @@ import {
   isExternalHref,
 } from 'web/components/site-footer'
 import {itemTitle, pageTitle} from 'web/components/widgets/headings'
+import {rowLink, rowLinkText} from 'web/components/widgets/site-link'
 import {DOWNLOAD_PAGE} from 'web/hooks/use-app-download'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
@@ -127,26 +128,17 @@ const EXTRA: Record<string, FooterLink[]> = {
   ],
 }
 
-/** Ink, not gold: a page of thirty gold links would spend the accent on everything. Underlined at
- *  rest, in a quieter grey that darkens to the text colour on hover and focus: with no underline a
- *  link looked like any other line of text, and a phone, where this page is mostly read, has no
- *  hover to reveal it. The `span` carries the underline so the 40px row stays the tap target. */
-const groupLink =
-  'group/link flex min-h-10 items-center rounded-detail text-body text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus'
-const groupLinkText =
-  'underline decoration-fg-subtle/60 underline-offset-4 transition-colors group-hover/link:decoration-fg group-focus-visible/link:decoration-fg'
-
 function GroupLink(props: {href: string; children: React.ReactNode}) {
   const {href, children} = props
   if (isExternalHref(href))
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={groupLink}>
-        <span className={groupLinkText}>{children}</span>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={rowLink}>
+        <span className={rowLinkText}>{children}</span>
       </a>
     )
   return (
-    <Link href={href} className={groupLink}>
-      <span className={groupLinkText}>{children}</span>
+    <Link href={href} className={rowLink}>
+      <span className={rowLinkText}>{children}</span>
     </Link>
   )
 }

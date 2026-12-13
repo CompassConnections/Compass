@@ -69,6 +69,7 @@ export const APP_ROUTES: AppRoutes = {
   '/delete-unfinished-signup': '1.44.0',
   '/donate': '1.5.0',
   '/download': '1.44.0',
+  '/elsewhere': '2.3.0',
   '/events': '1.10.0',
   '/faq': '1.1.1',
   '/financials': '1.1.1',

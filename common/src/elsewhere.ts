@@ -1,0 +1,171 @@
+import {type SpaceSlug} from './spaces'
+
+/**
+ * Other places to meet people, listed for members on `/elsewhere` (docs/elsewhere.md).
+ *
+ * Compass is still small, so a member whose search finds few people is told where else to look.
+ * Nothing is earned from a member who stays, which is why the page can exist at all
+ * (docs/user-acquisition.md §10).
+ *
+ * **What gets a place listed**: it is run by its own community (not a company selling
+ * subscriptions or advertising), free to join, and about meeting people who share something with
+ * our members. A general dating forum is not listed: the same scams and empty posts as anywhere.
+ *
+ * **The list is typed by hand**, here, and checked by hand: links rot, an invite expires, a group
+ * turns sour. `checked` is the day someone last opened the place and found it alive. The English
+ * texts are the fallbacks of the `elsewhere.*` translation keys (`common/messages`).
+ */
+
+export const ELSEWHERE_CATEGORIES = ['vegan', 'long-profiles', 'childfree'] as const
+export type ElsewhereCategory = (typeof ELSEWHERE_CATEGORIES)[number]
+
+/** What the place is, said beside its name: "Reddit", "Discord server", "Facebook group". */
+export type ElsewherePlatform = 'reddit' | 'discord' | 'facebook' | 'website' | 'blog'
+
+export type ElsewherePlace = {
+  /** Stable, and part of the translation key of the description (`elsewhere.place.<id>`). */
+  id: string
+  /** A proper noun, so it is not translated. */
+  name: string
+  url: string
+  platform: ElsewherePlatform
+  category: ElsewhereCategory
+  /**
+   * What sets the place apart, in English: never what its row already says. The platform is printed
+   * at the end of the row and the category above it, so "A subreddit for vegans looking for a
+   * partner" under "r/VeganDating", beside "Reddit", in "Vegan", said it a fourth time. Left out
+   * where the name, the platform and the category are the whole story ("Vegan Date", a Facebook
+   * group).
+   */
+  description?: string
+  /**
+   * The place takes a link to a page a person wrote about themselves, so a member can add their own
+   * and a public Compass profile can be that page. Only where the place invites it: most forums ban
+   * a link to another platform, and a member who posts one there gets Compass marked as spam.
+   */
+  takesOwnProfile?: boolean
+  /** The day the link was last opened and the place found alive, `YYYY-MM-DD`. */
+  checked?: string
+}
+
+/** A Facebook group's address is not known until someone signed in opens it: until then, the search for its name. */
+const facebookGroupSearch = (name: string) =>
+  `https://www.facebook.com/search/groups/?q=${encodeURIComponent(name)}`
+
+export const ELSEWHERE_PLACES: ElsewherePlace[] = [
+  // ── Vegan ──
+  {
+    id: 'reddit-vegandating',
+    name: 'r/VeganDating',
+    url: 'https://www.reddit.com/r/VeganDating/',
+    platform: 'reddit',
+    category: 'vegan',
+  },
+  {
+    id: 'reddit-veganr4r',
+    name: 'r/veganr4r',
+    url: 'https://www.reddit.com/r/veganr4r/',
+    platform: 'reddit',
+    category: 'vegan',
+    description: 'Personal ads, for a partner or for friends.',
+  },
+  {
+    id: 'discord-vegan-dating-lounge',
+    name: 'Vegan Dating Lounge',
+    // TODO(Martin): this invite expires on 2027-01-08. Ask the moderators for a permanent one.
+    url: 'https://discord.gg/dAnVsbBdQ',
+    platform: 'discord',
+    category: 'vegan',
+    checked: '2026-12-13',
+  },
+  {
+    id: 'discord-vegan-world',
+    name: 'Vegan World',
+    url: 'https://discord.gg/vegan',
+    platform: 'discord',
+    category: 'vegan',
+    description:
+      'Talk about veganism, in text and voice channels. More for making friends than dating.',
+    checked: '2026-12-13',
+  },
+  // TODO(Martin): the three Facebook groups link to Facebook's search for their name. Replace each
+  // with the group's own address.
+  {
+    id: 'facebook-plenty-of-vegan-singles',
+    name: 'Plenty of Vegan Singles',
+    url: facebookGroupSearch('Plenty of Vegan Singles'),
+    platform: 'facebook',
+    category: 'vegan',
+  },
+  {
+    id: 'facebook-vegan-date',
+    name: 'Vegan Date',
+    url: facebookGroupSearch('Vegan Date'),
+    platform: 'facebook',
+    category: 'vegan',
+  },
+  {
+    id: 'facebook-vegan-soul-connection',
+    name: 'Vegan Soul Connection',
+    url: facebookGroupSearch('Vegan Soul Connection'),
+    platform: 'facebook',
+    category: 'vegan',
+  },
+
+  // ── Long written profiles ──
+  {
+    id: 'dateme-directory',
+    name: 'Date Me Directory',
+    url: 'https://dateme.directory',
+    platform: 'website',
+    category: 'long-profiles',
+    description:
+      'A public directory of date-me docs: long pages people write about themselves and who they hope to meet.',
+    takesOwnProfile: true,
+    checked: '2026-12-13',
+  },
+  {
+    id: 'acx-classifieds',
+    name: 'ACX Classifieds',
+    // The thread of January 2026. A new one opens a few times a year under a new address: update
+    // this link, and the month in the description, when it does.
+    url: 'https://www.astralcodexten.com/p/acx-classifieds-126',
+    platform: 'blog',
+    category: 'long-profiles',
+    description:
+      'A thread the blog Astral Codex Ten opens a few times a year, where readers post a short ad under "Dating". This link is the thread of January 2026.',
+  },
+
+  // ── Childfree ──
+  {
+    id: 'reddit-cf4cf',
+    name: 'r/cf4cf',
+    url: 'https://www.reddit.com/r/cf4cf/',
+    platform: 'reddit',
+    category: 'childfree',
+    description:
+      'Personal ads from people who do not want children, looking for a partner who does not either. Posts from undecided people are removed.',
+  },
+]
+
+/**
+ * The category a space's members are sent to. A space without one gets no link at all from its
+ * directory: the Covid-conscious space has no places listed yet, and the other categories are not
+ * an answer to "nobody covid-conscious near me".
+ */
+export const ELSEWHERE_CATEGORY_OF_SPACE: Partial<Record<SpaceSlug, ElsewhereCategory>> = {
+  vegan: 'vegan',
+  impact: 'long-profiles',
+}
+
+export const ELSEWHERE_PATH = '/elsewhere'
+
+/**
+ * Where a directory's "few results" line leads: the page for the general directory, the space's
+ * category for a space, and `undefined` for a space with no category (no line is shown).
+ */
+export const elsewhereHref = (space?: SpaceSlug): string | undefined => {
+  if (!space) return ELSEWHERE_PATH
+  const category = ELSEWHERE_CATEGORY_OF_SPACE[space]
+  return category && `${ELSEWHERE_PATH}#${category}`
+}

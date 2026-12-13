@@ -159,6 +159,8 @@ compatibility prompts), [`docs/compatibility-score.md`](docs/compatibility-score
 weights and aggregation of the overall score), [`docs/first-messages.md`](docs/first-messages.md) (what a first message
 must meet, and how it is enforced), [`docs/user-acquisition.md`](docs/user-acquisition.md) (the options for bringing valuable members in, what members can be
 offered for helping, and the ideas that would need a vote),
+[`docs/elsewhere.md`](docs/elsewhere.md) (`/elsewhere`, the members-only list of other places to meet people:
+who sees it and from where, what gets a place listed, and the list's upkeep),
 [`docs/reply-rates.md`](docs/reply-rates.md) (how often first messages are
 answered, the survey on whether they should be, and what to build if so),
 [`docs/closed-conversations.md`](docs/closed-conversations.md) (closing a 1:1 conversation, the lock and the

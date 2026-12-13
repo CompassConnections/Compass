@@ -31,13 +31,12 @@ export type ElsewherePlace = {
   platform: ElsewherePlatform
   category: ElsewhereCategory
   /**
-   * What sets the place apart, in English: never what its row already says. The platform is printed
-   * at the end of the row and the category above it, so "A subreddit for vegans looking for a
-   * partner" under "r/VeganDating", beside "Reddit", in "Vegan", said it a fourth time. Left out
-   * where the name, the platform and the category are the whole story ("Vegan Date", a Facebook
-   * group).
+   * One short sentence on the place, in English. Every place has one (Martin, 2026-12-13): a row
+   * with a name and a platform alone read as unfinished beside the rows that said more. It says
+   * what sets the place apart and leaves out what its row already says: the platform is printed at
+   * the end of the row and the category above it.
    */
-  description?: string
+  description: string
   /** The day the link was last opened and the place found alive, `YYYY-MM-DD`. */
   checked?: string
 }
@@ -54,6 +53,7 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
     url: 'https://www.reddit.com/r/VeganDating/',
     platform: 'reddit',
     category: 'vegan',
+    description: 'Introductions from vegans looking for a partner.',
   },
   {
     id: 'reddit-veganr4r',
@@ -70,6 +70,7 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
     url: 'https://discord.gg/dAnVsbBdQ',
     platform: 'discord',
     category: 'vegan',
+    description: 'Live chat among vegans looking for a partner.',
     checked: '2026-12-13',
   },
   {
@@ -83,13 +84,15 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
     checked: '2026-12-13',
   },
   // TODO(Martin): the three Facebook groups link to Facebook's search for their name. Replace each
-  // with the group's own address.
+  // with the group's own address. Their descriptions were written from their names alone, since
+  // the groups cannot be read without a Facebook account: correct them once you have opened each.
   {
     id: 'facebook-plenty-of-vegan-singles',
     name: 'Plenty of Vegan Singles',
     url: facebookGroupSearch('Plenty of Vegan Singles'),
     platform: 'facebook',
     category: 'vegan',
+    description: 'For single vegans to meet each other.',
   },
   {
     id: 'facebook-vegan-date',
@@ -97,6 +100,7 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
     url: facebookGroupSearch('Vegan Date'),
     platform: 'facebook',
     category: 'vegan',
+    description: 'For vegans looking for a date.',
   },
   {
     id: 'facebook-vegan-soul-connection',
@@ -104,6 +108,7 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
     url: facebookGroupSearch('Vegan Soul Connection'),
     platform: 'facebook',
     category: 'vegan',
+    description: 'For vegans looking for a deeper connection.',
   },
 
   // ── Long written profiles ──

@@ -33,7 +33,7 @@ for anything. Under the list, once, the page invites a member who likes Compass 
 ## 3. The list
 
 Typed by hand in [`common/src/elsewhere.ts`](../common/src/elsewhere.ts) (`ELSEWHERE_PLACES`), one entry per
-place: name, link, platform, category, an optional sentence, and the day it was last checked. The sentence is
+place: name, link, platform, category, one short sentence, and the day it was last checked. The sentence is
 the English fallback of the key `elsewhere.place.<id>`.
 
 Categories: **Vegan**, **Long written profiles** (date-me docs and the ACX classifieds, both from the

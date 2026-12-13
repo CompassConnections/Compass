@@ -188,11 +188,9 @@ function PlaceRow({place}: {place: ElsewherePlace}) {
         </a>
         <span className="text-small text-fg-muted">{platformName[place.platform]}</span>
       </div>
-      {place.description && (
-        <p className="max-w-xl text-fg-muted">
-          {t(`elsewhere.place.${place.id}`, place.description)}
-        </p>
-      )}
+      <p className="max-w-xl text-fg-muted">
+        {t(`elsewhere.place.${place.id}`, place.description)}
+      </p>
     </li>
   )
 }

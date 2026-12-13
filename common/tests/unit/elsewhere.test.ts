@@ -30,12 +30,17 @@ describe('ELSEWHERE_PLACES', () => {
       expect(ELSEWHERE_PLACES.some((place) => place.category === category)).toBe(true)
   })
 
-  it('writes a description without an em dash and with its full stop', () => {
+  it('describes every place, without an em dash and with its full stop', () => {
     for (const {description} of ELSEWHERE_PLACES) {
-      if (!description) continue
+      expect(description.trim()).not.toBe('')
       expect(description).not.toContain('—')
       expect(description.endsWith('.')).toBe(true)
     }
+  })
+
+  it('does not say the same sentence under two places', () => {
+    const descriptions = ELSEWHERE_PLACES.map((place) => place.description)
+    expect(uniq(descriptions)).toEqual(descriptions)
   })
 })
 

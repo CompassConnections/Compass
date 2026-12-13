@@ -3905,5 +3905,10 @@
   "elsewhere.share.rules": "Lisez d’abord les règles ou demandez à la modération, et ne publiez qu’une fois.",
   "elsewhere.share.cta": "Obtenir votre lien d’invitation",
   "elsewhere.own.body": "Pour vous présenter là-bas, vous pouvez publier le lien de votre profil Compass au lieu de rédiger une nouvelle présentation, là où les liens sont autorisés. Il se lit mieux qu’un long message, et il reste à jour.",
-  "elsewhere.own.members_only.v2": "Aujourd’hui, seuls les membres peuvent lire votre profil : son lien montrerait la page de connexion aux personnes qui l’ouvrent."
+  "elsewhere.own.members_only.v2": "Aujourd’hui, seuls les membres peuvent lire votre profil : son lien montrerait la page de connexion aux personnes qui l’ouvrent.",
+  "elsewhere.place.reddit-vegandating": "Des présentations de véganes qui cherchent un ou une partenaire.",
+  "elsewhere.place.discord-vegan-dating-lounge": "Une discussion en direct entre véganes qui cherchent un ou une partenaire.",
+  "elsewhere.place.facebook-plenty-of-vegan-singles": "Pour que les véganes célibataires se rencontrent.",
+  "elsewhere.place.facebook-vegan-date": "Pour les véganes qui cherchent un rendez-vous.",
+  "elsewhere.place.facebook-vegan-soul-connection": "Pour les véganes qui cherchent un lien plus profond."
 }

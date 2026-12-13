@@ -184,8 +184,9 @@ what a draft holds, when it is offered or put back, and the "Leave without savin
 [`docs/sentry.md`](docs/sentry.md) (reading Sentry errors through its MCP server, which errors are dropped,
 kept without an email or alerted on, and the traps when reading events),
 [`docs/websocket-auth.md`](docs/websocket-auth.md) (who may subscribe to what, and turning enforcement on),
-[`docs/push-notifications.md`](docs/push-notifications.md) (how a conversation's message notifications are
-grouped on Android, iOS and the web, the Messages channel, and clearing them on read),
+[`docs/push-notifications.md`](docs/push-notifications.md) (who a message notifies, in a 1:1 conversation and in a
+group, how a conversation's message notifications are grouped on Android, iOS and the web, the Messages channel,
+and clearing them on read),
 [`docs/troubleshooting.md`](docs/troubleshooting.md).
 Mobile: [`android/README.md`](android/README.md), [`ios/README.md`](ios/README.md),
 [`docs/ios.md`](docs/ios.md) (iOS plan and remaining manual steps),

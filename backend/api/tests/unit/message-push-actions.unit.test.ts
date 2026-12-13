@@ -1,6 +1,7 @@
 // The server half of the actions on an Android message notification (docs/push-notifications.md,
 // "Replying from the notification"): what the push of a message carries for them, and the seen time
-// written with a reply sent from the notification.
+// written with a reply sent from the notification. Also who a message notifies at all: the other
+// member of a 1:1 conversation, and every member of a group ("Group conversations").
 jest.mock('shared/supabase/init')
 jest.mock('shared/utils')
 jest.mock('shared/websockets/server')
@@ -16,6 +17,7 @@ import {
   notifyOtherUserInChannelIfInactive,
 } from 'api/helpers/private-messages'
 import {User} from 'common/user'
+import {sendNewMessageEmail} from 'email/functions/helpers'
 import {sendMobileNotifications, sendWebNotifications} from 'shared/mobile'
 import * as sharedUtils from 'shared/utils'
 
@@ -75,6 +77,166 @@ describe('the push of a message', () => {
     expect((sendMobileNotifications as jest.Mock).mock.calls[0][2]).not.toHaveProperty(
       'replyChannelId',
     )
+  })
+})
+
+// docs/push-notifications.md, "Group conversations".
+describe('the push of a group message', () => {
+  const member = (user_id: string, name: string, rest: object = {}) => ({
+    user_id,
+    name,
+    has_left: false,
+    muted: false,
+    ...rest,
+  })
+  const mobilePushes = () =>
+    Object.fromEntries(
+      (sendMobileNotifications as jest.Mock).mock.calls.map(([, userId, payload]) => [
+        userId,
+        payload,
+      ]),
+    )
+  const webPushes = () =>
+    Object.fromEntries(
+      (sendWebNotifications as jest.Mock).mock.calls.map(([, userId, payload]) => [
+        userId,
+        JSON.parse(payload),
+      ]),
+    )
+
+  it('goes to every other member, titled as the group and saying who wrote', async () => {
+    mockPg.manyOrNone.mockResolvedValue([
+      member('alice', 'Alice Martin'),
+      member('bob', 'Bob Stone'),
+      member('carol', 'Carol'),
+      member('dan', 'Dan'),
+    ])
+    await notifyOtherUserInChannelIfInactive(CHANNEL, sender, doc('Saturday?'), mockPg)
+
+    const mobile = mobilePushes()
+    expect(Object.keys(mobile).sort()).toEqual(['bob', 'carol', 'dan'])
+    // The title is what the receiver's app calls the conversation: the others, by first name.
+    expect(mobile.bob).toMatchObject({
+      title: 'Alice, Carol & 1 more',
+      body: 'Alice: Saturday?',
+      url: `/messages/${CHANNEL}`,
+      collapseKey: `channel-${CHANNEL}`,
+      conversation: true,
+      replyChannelId: CHANNEL,
+    })
+    expect(mobile.dan.title).toBe('Alice, Bob & 1 more')
+    // One notification holds every sender's messages, so it carries no one's photo or profile.
+    expect(mobile.bob).not.toHaveProperty('avatarUrl')
+    expect(mobile.bob).not.toHaveProperty('profilePath')
+
+    const web = webPushes()
+    expect(Object.keys(web).sort()).toEqual(['bob', 'carol', 'dan'])
+    expect(web.carol).toMatchObject({title: 'Alice, Bob & 1 more', body: 'Alice: Saturday?'})
+    expect(web.carol).not.toHaveProperty('replyChannelId')
+  })
+
+  it('sends no email', async () => {
+    mockPg.manyOrNone.mockResolvedValue([
+      member('alice', 'Alice'),
+      member('bob', 'Bob'),
+      member('carol', 'Carol'),
+    ])
+    // A first message of the day would be emailed in a 1:1 conversation.
+    mockPg.one.mockResolvedValue({today_count: '1', receiver_replied: false})
+    ;(sharedUtils.getPrivateUser as jest.Mock).mockResolvedValue({id: 'bob'})
+    await notifyOtherUserInChannelIfInactive(CHANNEL, sender, doc('Hello all'), mockPg)
+
+    expect(sendMobileNotifications).toBeCalledTimes(2)
+    expect(sendNewMessageEmail).not.toBeCalled()
+  })
+
+  it('skips the members who muted it or left it', async () => {
+    mockPg.manyOrNone.mockResolvedValue([
+      member('alice', 'Alice'),
+      member('bob', 'Bob', {muted: true}),
+      member('carol', 'Carol', {has_left: true}),
+      member('eve', 'Eve'),
+      member('fay', 'Fay'),
+    ])
+    await notifyOtherUserInChannelIfInactive(CHANNEL, sender, doc('Hi'), mockPg)
+
+    const mobile = mobilePushes()
+    expect(Object.keys(mobile).sort()).toEqual(['eve', 'fay'])
+    // Bob muted the group and is still in it; Carol left, so she is not named.
+    expect(mobile.eve.title).toBe('Alice, Bob & 1 more')
+    expect(Object.keys(webPushes()).sort()).toEqual(['eve', 'fay'])
+  })
+
+  it('reads as a message from the sender once everyone else has left, still without an email', async () => {
+    mockPg.manyOrNone.mockResolvedValue([
+      member('alice', 'Alice Martin'),
+      member('bob', 'Bob'),
+      member('carol', 'Carol', {has_left: true}),
+    ])
+    mockPg.one.mockResolvedValue({today_count: '1', receiver_replied: false})
+    await notifyOtherUserInChannelIfInactive(CHANNEL, sender, doc('Just us'), mockPg, {
+      opener: true,
+    })
+
+    expect(sendMobileNotifications).toBeCalledTimes(1)
+    const payload = (sendMobileNotifications as jest.Mock).mock.calls[0][2]
+    expect(payload).toMatchObject({title: 'Alice', body: 'Just us', avatarUrl: sender.avatarUrl})
+    // A group all the same: no first-message profile, no email.
+    expect(payload).not.toHaveProperty('profilePath')
+    expect(sendNewMessageEmail).not.toBeCalled()
+  })
+
+  it('keeps the push of one member when the push of another fails', async () => {
+    mockPg.manyOrNone.mockResolvedValue([
+      member('alice', 'Alice'),
+      member('bob', 'Bob'),
+      member('carol', 'Carol'),
+    ])
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    ;(sendMobileNotifications as jest.Mock).mockImplementation(async (_pg, userId) => {
+      if (userId === 'bob') throw new Error('FCM down')
+    })
+    await notifyOtherUserInChannelIfInactive(CHANNEL, sender, doc('Hi'), mockPg)
+    expect(Object.keys(mobilePushes()).sort()).toEqual(['bob', 'carol'])
+  })
+})
+
+describe('a 1:1 conversation', () => {
+  it('sends nothing to a member who closed it', async () => {
+    mockPg.manyOrNone.mockResolvedValue([
+      {user_id: 'alice', name: 'Alice', has_left: false, muted: false},
+      {user_id: 'bob', name: 'Bob', has_left: true, muted: false},
+    ])
+    await notifyOtherUserInChannelIfInactive(CHANNEL, sender, doc('Hi'), mockPg)
+    expect(sendMobileNotifications).not.toBeCalled()
+    expect(sendWebNotifications).not.toBeCalled()
+    expect(sendNewMessageEmail).not.toBeCalled()
+  })
+
+  it('sends nothing to a member who muted it', async () => {
+    mockPg.manyOrNone.mockResolvedValue([
+      {user_id: 'alice', name: 'Alice', has_left: false, muted: false},
+      {user_id: 'bob', name: 'Bob', has_left: false, muted: true},
+    ])
+    await notifyOtherUserInChannelIfInactive(CHANNEL, sender, doc('Hi'), mockPg)
+    expect(sendMobileNotifications).not.toBeCalled()
+    expect(sendWebNotifications).not.toBeCalled()
+  })
+
+  it('emails the first message of the day', async () => {
+    mockPg.manyOrNone.mockResolvedValue([
+      {user_id: 'alice', name: 'Alice', has_left: false, muted: false},
+      {user_id: 'bob', name: 'Bob', has_left: false, muted: false},
+    ])
+    mockPg.one.mockResolvedValue({today_count: '1', receiver_replied: false})
+    ;(sharedUtils.getPrivateUser as jest.Mock).mockResolvedValue({id: 'bob'})
+    await notifyOtherUserInChannelIfInactive(CHANNEL, sender, doc('Hi Bob'), mockPg)
+    expect((sendMobileNotifications as jest.Mock).mock.calls[0][2]).toMatchObject({
+      title: 'Alice',
+      body: 'Hi Bob',
+      avatarUrl: sender.avatarUrl,
+    })
+    expect(sendNewMessageEmail).toBeCalledTimes(1)
   })
 })
 

@@ -33,6 +33,55 @@ done on the device, by each platform's own means:
 
 As before, nothing is shown while the app is on screen: the unread badge updates live.
 
+## Who a message notifies
+
+`notifyOtherUserInChannelIfInactive` (`backend/api/src/helpers/private-messages.ts`) decides it from the
+channel's member rows, after the message is stored. A **1:1 channel** has exactly two member rows, whatever
+their status (the definition of [`closed-conversations.md`](closed-conversations.md)); anything with more is
+a group.
+
+|                  | Push (web and mobile)                                          | Email                                 |
+| ---------------- | -------------------------------------------------------------- | ------------------------------------- |
+| 1:1 conversation | The other member, unless they muted or closed the conversation | The sender's first message of the day |
+| Group            | Every other member still in it who has not muted it            | Never                                 |
+
+The mute is per member (`private_user_message_channel_members.notify_after_time`, set from the chat menu),
+so it is how a member quiets a busy group. A muted or left member still counts as a row: a group of three
+where one left stays a group.
+
+### Group conversations
+
+Until December 2026 a group message notified nobody: the function returned as soon as it found more than
+one other member, so a message reached only the members who had the app open.
+
+A group's notifications are merged per conversation like any other, and on Android the merged notification
+has one title and one photo. So a group message is sent differently from a 1:1 one:
+
+- **Title**: what the receiver's app calls the conversation, the first names of the others still in it,
+  in the order they joined ("Anna, Cleo & 1 more"). `groupChatName` and `getFirstName`
+  (`common/src/chat-message.ts`) make it, and the header of the conversation's page uses the same two, so
+  the names match. Channels have a `title` column that nothing sets or shows; it is not used here either.
+- **Text**: the sender's first name, then the message ("Anna: Hike on Saturday?"), so each line of the
+  merged notification says who wrote it.
+- **No photo** (`avatarUrl` left out): the Android notification and its shortcut show the app icon rather
+  than the photo of whoever wrote last.
+- **Reply** from the notification works as in a 1:1 (`replyChannelId`). There is never a **View
+  profile**: a group has no first message that introduces one person.
+- **No email.** The daily cap counts one sender's messages, so a lively group would send each member one
+  email per sender per day.
+
+When everyone else has left, so that the receiver's app shows the conversation under the sender's name
+alone, the push is the 1:1 one (the sender's full name and photo, the plain text). It is still a group
+for the rest: no email, no View profile.
+
+Nothing here needed a new build: an installed Android app draws the title and text it is given, iOS and
+the web likewise. Drawing a group natively on Android (`setGroupConversation(true)`, one `Person` per
+sender with their photo) would need new data keys and a way for the server to know which builds read
+them, as `renders_message_notifications` does for message notifications. Not done.
+
+The pushes of a group go out in parallel, one member's failure never stopping another's
+(`sendMessagePush`).
+
 ## Old Android builds
 
 An Android build without `CompassMessagingService` shows nothing for a data-only push. So the server has to
@@ -97,7 +146,7 @@ token in the push instead, and the reply is sent with it.
 
 - Made per device in `buildPushMessage` (`backend/shared/src/mobile.ts`), only for a token whose app draws
   message notifications (`renders_message_notifications`), and only when the payload names a
-  `replyChannelId`. `notifyOtherUserInChannelIfInactive` sets it on every message of a 1:1 conversation
+  `replyChannelId`. `notifyOtherUserInChannelIfInactive` sets it on every message, of a group as well,
   except a kind decline, which closes the conversation.
 - `backend/shared/src/push-reply-token.ts`: `v1.<payload>.<signature>`, base64url. The payload binds the
   receiver's user id, the channel id, the device's `push_subscriptions_mobile.id` and an expiry
@@ -210,7 +259,7 @@ So, in `backend/shared/src/mobile.ts`:
 
   | What                                                              | Cap (UTF-8 bytes)                |
   | ----------------------------------------------------------------- | -------------------------------- |
-  | The title (the sender's name for a message)                       | 120 (`MAX_TITLE_BYTES`)          |
+  | The title (a message: the sender's name, or the group's)          | 120 (`MAX_TITLE_BYTES`)          |
   | The text the system draws: iOS alert, FCM-drawn Android, web push | 1000 (`MAX_ALERT_BODY_BYTES`)    |
   | The text the Android app draws (`data.body`)                      | 2000 (`MAX_RENDERED_BODY_BYTES`) |
   | The photo URL (`avatarUrl`) and `imageUrl`; the profile path      | 512; 128, left out when longer   |
@@ -255,8 +304,12 @@ by the tag in the push's `data` (the only part iOS exposes), on the web through 
   to an Android phone: `backend/shared/tests/unit/push-subscription-removal.unit.test.ts`.
 - Reply token (valid, expired, tampered, another device, no secret): `backend/shared/tests/unit/push-reply-token.unit.test.ts`.
 - Reply endpoint (success, each refusal) and the text's document: `backend/api/tests/unit/reply-from-notification.unit.test.ts`;
-  what the push of a message carries and the seen time written with a reply:
-  `backend/api/tests/unit/message-push-actions.unit.test.ts`.
+  what the push of a message carries, in a 1:1 conversation and in a group, and the seen time written
+  with a reply: `backend/api/tests/unit/message-push-actions.unit.test.ts`.
+- Who a message notifies, from the member rows of real Postgres (a group's muted and left members, a
+  group that shrank to two, a muted or closed 1:1):
+  `backend/api/tests/integration/group-message-notifications.integration.test.ts`. The group's name:
+  `common/tests/unit/chat-names.test.ts`.
 - Service worker merge: `web/tests/unit/service-worker-push.test.ts`.
 - Android notification (merging, channel, photo, conversation shortcut, the actions, a reply appended
   or kept as not sent, sign-out): `android/app/src/androidTest/.../MessageNotificationsTest.java`, on an

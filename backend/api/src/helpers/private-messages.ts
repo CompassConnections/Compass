@@ -1,7 +1,7 @@
 import {type JSONContent} from '@tiptap/core'
 import {assertChannelWritable} from 'api/helpers/closed-conversation'
 import {APIErrors} from 'common/api/utils'
-import {ChatVisibility} from 'common/chat-message'
+import {ChatVisibility, getFirstName, groupChatName} from 'common/chat-message'
 import {type MessageKind} from 'common/closed-conversations'
 import {debug} from 'common/logger'
 import {messageNotificationTag} from 'common/notifications'
@@ -214,6 +214,48 @@ export const createPrivateUserMessageMain = async (
   return privateMessage
 }
 
+/** A member of a channel, as the notifications of a message need them. */
+type ChannelMember = {
+  user_id: string
+  has_left: boolean
+  muted: boolean
+  name: string
+}
+
+type MessagePush = {
+  title: string
+  body: string
+  url: string
+  collapseKey: string
+  conversation: true
+  avatarUrl?: string
+}
+
+/**
+ * The web push and the mobile push of one message to one member. A failure of either is logged and
+ * never thrown: the other, and the other members of a group, still get theirs.
+ */
+const sendMessagePush = async (
+  pg: SupabaseDirectClient,
+  receiverId: string,
+  payload: MessagePush,
+  // Only the mobile push carries what the notification's actions need
+  // (docs/push-notifications.md): the reply token is made per device from `replyChannelId`, and
+  // the first message of the conversation offers the sender's profile. The web push has neither.
+  mobileOnly: {replyChannelId?: number; profilePath?: string},
+) => {
+  try {
+    await sendWebNotifications(pg, receiverId, JSON.stringify(payload))
+  } catch (err) {
+    console.error('Failed to send web notification:', err)
+  }
+  try {
+    await sendMobileNotifications(pg, receiverId, {...payload, ...mobileOnly})
+  } catch (err) {
+    console.error('Failed to send mobile notification:', err)
+  }
+}
+
 export const notifyOtherUserInChannelIfInactive = async (
   channelId: number,
   creator: User,
@@ -223,27 +265,77 @@ export const notifyOtherUserInChannelIfInactive = async (
   // offers no reply.
   {decline = false, opener = false}: {decline?: boolean; opener?: boolean} = {},
 ) => {
-  const otherUserIds = await pg.manyOrNone<{user_id: string; muted: boolean}>(
-    `select user_id,
-            coalesce(notify_after_time > now(), false) as muted
-     from private_user_message_channel_members
-     where channel_id = $1
-       and user_id != $2
-       and status != 'left'
-    `,
-    [channelId, creator.id],
-  )
-  // We're only sending notifs for 1:1 channels
-  if (!otherUserIds || otherUserIds.length > 1) return
+  // Every member, the sender and those who left included: a group's push is titled with the names of
+  // its members, and whether this is a 1:1 channel is a matter of how many rows it has, whatever
+  // their status (docs/closed-conversations.md). In the order they joined.
+  const members: ChannelMember[] =
+    (await pg.manyOrNone<ChannelMember>(
+      `select m.user_id,
+              m.status = 'left'                            as has_left,
+              coalesce(m.notify_after_time > now(), false) as muted,
+              u.name
+       from private_user_message_channel_members m
+                join users u on u.id = m.user_id
+       where m.channel_id = $1
+       order by m.id
+      `,
+      [channelId],
+    )) ?? []
+  const others = members.filter((member) => member.user_id !== creator.id)
 
-  const receiverId = first(otherUserIds)?.user_id
-  if (!receiverId) return
+  const textContent = parseJsonContentToText(content)
+  const push = {
+    url: `/messages/${channelId}`,
+    collapseKey: messageNotificationTag(channelId),
+    // Group this conversation's messages instead of replacing each with the next
+    // (docs/push-notifications.md).
+    conversation: true as const,
+  }
+  // A decline closes the conversation, so it cannot be answered.
+  const reply = decline ? {} : {replyChannelId: channelId}
+
+  // A group (docs/push-notifications.md, "Group conversations"): a push to every member still in it
+  // who has not muted it, and no email. Until December 2026 a group message notified nobody, so it
+  // reached only the members who had the app open.
+  if (others.length > 1) {
+    const present = members.filter((member) => !member.has_left)
+    const senderName = getFirstName(creator.name)
+    await Promise.all(
+      present
+        .filter((member) => member.user_id !== creator.id && !member.muted)
+        .map((receiver) => {
+          // What the receiver's app calls this conversation: the others still in it.
+          const names = present
+            .filter((member) => member.user_id !== receiver.user_id)
+            .map((member) => getFirstName(member.name))
+          // The notifications of a conversation are merged into one (on Android under one title and
+          // one photo), so in a group the title is the group's name and each line says who wrote it,
+          // with no photo. When everyone else has left, the sender is the whole conversation: their
+          // name and photo, as in a 1:1.
+          const payload: MessagePush =
+            names.length > 1
+              ? {
+                  ...push,
+                  title: groupChatName(names),
+                  body: textContent ? `${senderName}: ${textContent}` : senderName,
+                }
+              : {...push, title: creator.name, body: textContent, avatarUrl: creator.avatarUrl}
+          return sendMessagePush(pg, receiver.user_id, payload, reply)
+        }),
+    )
+    return
+  }
+
+  // A 1:1 channel from here on.
+  const other = first(others)
+  if (!other || other.has_left) return
+  const receiverId = other.user_id
 
   // The receiver muted this conversation: no push, no email. The message is still delivered to the
   // inbox, and the realtime broadcast is not sent from here. `notify_after_time` is when the mute
   // ends (set from the chat menu), and it used to be read only by the web client's unread badge, so
   // a muted conversation went quiet in the app and kept buzzing the phone.
-  if (first(otherUserIds)?.muted) return
+  if (other.muted) return
 
   // TODO: notification only for active user
 
@@ -252,36 +344,21 @@ export const notifyOtherUserInChannelIfInactive = async (
   if (!receiver) return
 
   // Push notifs
-  const textContent = parseJsonContentToText(content)
-  const payload = {
-    title: `${creator.name}`,
-    body: textContent,
-    url: `/messages/${channelId}`,
-    collapseKey: messageNotificationTag(channelId),
-    // Group this conversation's messages instead of replacing each with the next
-    // (docs/push-notifications.md).
-    conversation: true,
-    // Shown as the sender's picture by the Android app (docs/push-notifications.md).
-    avatarUrl: creator.avatarUrl,
-  }
-  try {
-    await sendWebNotifications(pg, receiverId, JSON.stringify(payload))
-  } catch (err) {
-    console.error('Failed to send web notification:', err)
-  }
-  try {
-    // Only the mobile push carries what the notification's actions need
-    // (docs/push-notifications.md): the reply token is made per device from `replyChannelId`, and
-    // the first message of the conversation offers the sender's profile. A decline closes the
-    // conversation, so it cannot be answered. The web push above is unchanged.
-    await sendMobileNotifications(pg, receiverId, {
-      ...payload,
-      ...(decline ? {} : {replyChannelId: channelId}),
+  await sendMessagePush(
+    pg,
+    receiverId,
+    {
+      ...push,
+      title: `${creator.name}`,
+      body: textContent,
+      // Shown as the sender's picture by the Android app (docs/push-notifications.md).
+      avatarUrl: creator.avatarUrl,
+    },
+    {
+      ...reply,
       ...(opener && creator.username ? {profilePath: `/${creator.username}`} : {}),
-    })
-  } catch (err) {
-    console.error('Failed to send mobile notification:', err)
-  }
+    },
+  )
   const startOfDay = dayjs().tz('America/Los_Angeles').startOf('day').toISOString()
   // One pass over the channel answers both questions the email needs: the daily cap, and whether
   // the receiver has ever written back. The second picks the email's wording — an opener introduces

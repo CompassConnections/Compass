@@ -1,7 +1,7 @@
 import {ArchiveBoxIcon, EllipsisVerticalIcon} from '@heroicons/react/24/solid'
 import {JSONContent} from '@tiptap/react'
 import {DisplayUser} from 'common/api/user-types'
-import {ChatMessage} from 'common/chat-message'
+import {ChatMessage, groupChatName} from 'common/chat-message'
 import {isAdminUserId} from 'common/envs/constants'
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {User} from 'common/user'
@@ -336,8 +336,7 @@ export const PrivateChat = (props: {
         ? t('messages.deleted_user', 'Deleted user')
         : memberNames.length === 1
           ? memberNames[0]
-          : memberNames.slice(0, 2).join(', ') +
-            (memberNames.length > 2 ? ` & ${memberNames.length - 2} more` : '')
+          : groupChatName(memberNames)
 
   const showProfilePanel =
     displayedMemberIds.length > 0 &&

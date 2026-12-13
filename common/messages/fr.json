@@ -3897,14 +3897,13 @@
   "elsewhere.place.dateme-directory": "Un annuaire public de « date-me docs » : de longues pages où des personnes se présentent et disent qui elles espèrent rencontrer.",
   "elsewhere.place.acx-classifieds": "Un fil que le blog Astral Codex Ten ouvre quelques fois par an, où les lecteurs publient une courte annonce sous « Dating ». Ce lien mène au fil de janvier 2026.",
   "elsewhere.place.reddit-cf4cf": "Des petites annonces de personnes qui ne veulent pas d’enfant et cherchent un ou une partenaire qui n’en veut pas non plus. Les annonces de personnes indécises sont supprimées.",
-  "elsewhere.own.add": "Vous pouvez y ajouter votre propre page.",
-  "elsewhere.own.public": "Vous pouvez y ajouter votre propre page. Votre profil Compass est public, son lien peut donc être cette page.",
-  "elsewhere.own.members_only": "Vous pouvez y ajouter votre propre page. Votre profil Compass pourrait être cette page, mais aujourd’hui seuls les membres peuvent le lire.",
   "elsewhere.own.change": "Choisir qui peut lire votre profil",
   "elsewhere.line.text": "Compass est encore petit.",
   "elsewhere.line.link": "Voir d’autres endroits où rencontrer des gens",
   "elsewhere.share.title": "Racontez votre expérience là-bas",
   "elsewhere.share.body": "Si Compass vous a fait du bien, il plaira peut-être aussi aux membres de ces communautés. Là où la modération le permet, racontez votre propre expérience : ce qui manquait dans les autres applications, ce que vous avez trouvé sur Compass, et ce qui manque encore. Puis demandez au groupe ce qu’il en pense.",
   "elsewhere.share.rules": "Lisez d’abord les règles ou demandez à la modération, et ne publiez qu’une fois.",
-  "elsewhere.share.cta": "Obtenir votre lien d’invitation"
+  "elsewhere.share.cta": "Obtenir votre lien d’invitation",
+  "elsewhere.own.body": "Pour vous présenter là-bas, vous pouvez publier le lien de votre profil Compass au lieu de rédiger une nouvelle présentation, là où les liens sont autorisés. Il se lit mieux qu’un long message, et il reste à jour.",
+  "elsewhere.own.members_only.v2": "Aujourd’hui, seuls les membres peuvent lire votre profil : son lien montrerait la page de connexion aux personnes qui l’ouvrent."
 }

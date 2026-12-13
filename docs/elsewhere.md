@@ -57,15 +57,19 @@ addresses are filled in.
 
 ## 4. A member's own profile
 
-A place marked `takesOwnProfile` (today the Date Me Directory) accepts a link to a page a person wrote about
-themselves. Under it the page says the member can add their own, and:
+At the top of the page, under the caution, one note says that a member who introduces themselves in one of
+these places can post the link to their Compass profile instead of writing a new presentation, **where links
+are allowed**: it reads better than a long post, and it stays up to date where a pasted copy does not. Then:
 
-- if their profile is **public**, offers its link to copy;
-- if it is **members-only**, says the link would show a visitor nothing, and points to the profile form.
-  It does not push: public or not is the member's choice
+- if their profile is **public**, the page offers its link to copy;
+- if it is **members-only**, it says the link would show the sign-in page to the people who open it, and
+  points to the profile form. It does not push: public or not is the member's choice
   ([`profile-visibility.md`](profile-visibility.md)).
 
-The link is bare, without `?referrer=`. Who signed up from that directory is recorded anyway, by the referring
+The note was first under the Date Me Directory alone, the one place that takes such a link by design; Martin
+moved it to the top and made it general the same day.
+
+The link is bare, without `?referrer=`. Who signed up from that place is recorded anyway, by the referring
 site (`signup_sources`, [`user-acquisition.md`](user-acquisition.md) §4.9).
 
 ## 5. The ask: share your experience there

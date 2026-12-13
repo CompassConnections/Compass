@@ -87,6 +87,7 @@ function ElsewhereList() {
             'Compass does not run or moderate them, and is not paid to list them. Each has its own rules, so read them before you post. The advice in our [safety guide](/safety) holds there too.',
           )}
         </MarkdownBody>
+        <OwnProfileNote />
       </header>
 
       {ELSEWHERE_CATEGORIES.map((category) => (
@@ -125,7 +126,7 @@ function ElsewhereList() {
         <p className="mt-2 max-w-xl text-fg-muted">
           {t(
             'elsewhere.share.body',
-            'If Compass has been good to you, people in these communities may like it too. Where the moderators allow it, write about your own experience: what was missing in the other apps, what you found on Compass, and what is still lacking. Then ask what the group thinks.',
+            'If Compass seems to have a lot of potential to you, people in these communities may like it too. Where the moderators allow it, write about your own experience: what was missing in the other apps, what you found on Compass, and what is still lacking. Then ask what the group thinks.',
           )}
         </p>
         <Link
@@ -192,20 +193,26 @@ function PlaceRow({place}: {place: ElsewherePlace}) {
           {t(`elsewhere.place.${place.id}`, place.description)}
         </p>
       )}
-      {place.takesOwnProfile && <OwnProfileNote />}
     </li>
   )
 }
 
 /**
- * Under a place that takes a link to a page someone wrote about themselves: the member's own
- * Compass profile can be that page, if it is public. Their link is offered only then. A members-only
- * profile shows a visitor the sign-in panel, so its link in a public directory would lead nowhere;
- * the note says so and points to where the choice is made, without pushing: public or not is theirs
- * to decide (docs/profile-visibility.md).
+ * At the top of the page, under the caution: a member who introduces themselves in one of these
+ * places can post the link to their Compass profile instead of writing themselves up again
+ * (Martin, 2026-12-13). The profile is the longer and better-kept text, and a link stays current
+ * where a pasted copy does not.
  *
- * The link is bare, with no `?referrer=`: it sits in a public directory under the member's name, and
- * who came from that directory is recorded without it (`signup_sources`, the referring site).
+ * It was a note under the Date Me Directory alone ("You can add your own page to it"), the one
+ * place that takes such a link by design. It now speaks of every place on the list, so it says
+ * "where links are allowed": many groups remove a link to another platform.
+ *
+ * The link is offered only for a public profile. A members-only profile shows a visitor the sign-in
+ * panel, so its link would lead nowhere; the note says so and points to where the choice is made,
+ * without pushing: public or not is theirs to decide (docs/profile-visibility.md).
+ *
+ * The link is bare, with no `?referrer=`: it sits in a public post under the member's name, and
+ * who came from that place is recorded without it (`signup_sources`, the referring site).
  */
 function OwnProfileNote() {
   const t = useT()
@@ -213,19 +220,12 @@ function OwnProfileNote() {
   const isPublic = profile?.visibility === 'public'
 
   return (
-    <div className="mt-3 max-w-xl" data-testid="elsewhere-own-profile">
+    <div className="mt-6" data-testid="elsewhere-own-profile">
       <p className="text-fg">
-        {!profile
-          ? t('elsewhere.own.add', 'You can add your own page to it.')
-          : isPublic
-            ? t(
-                'elsewhere.own.public',
-                'You can add your own page to it. Your Compass profile is public, so its link can be that page.',
-              )
-            : t(
-                'elsewhere.own.members_only',
-                'You can add your own page to it. Your Compass profile could be that page, but today only members can read it.',
-              )}
+        {t(
+          'elsewhere.own.body',
+          'When you introduce yourself there, you can post the link to your Compass profile instead of writing a new presentation, where links are allowed. It reads better than a long post, and it stays up to date.',
+        )}
       </p>
       {profile && isPublic && (
         <CopyLinkRow
@@ -235,11 +235,19 @@ function OwnProfileNote() {
         />
       )}
       {profile && !isPublic && (
-        <Link href="/profile" className={cn(rowLink, 'w-fit')}>
-          <span className={rowLinkText}>
-            {t('elsewhere.own.change', 'Choose who can read your profile')}
-          </span>
-        </Link>
+        <>
+          <p className="mt-3 text-fg-muted">
+            {t(
+              'elsewhere.own.members_only.v2',
+              'Today only members can read your profile, so its link would show the sign-in page.',
+            )}
+          </p>
+          <Link href="/profile" className={cn(rowLink, 'w-fit')}>
+            <span className={rowLinkText}>
+              {t('elsewhere.own.change', 'Make your profile public')}
+            </span>
+          </Link>
+        </>
       )}
     </div>
   )

@@ -38,12 +38,6 @@ export type ElsewherePlace = {
    * group).
    */
   description?: string
-  /**
-   * The place takes a link to a page a person wrote about themselves, so a member can add their own
-   * and a public Compass profile can be that page. Only where the place invites it: most forums ban
-   * a link to another platform, and a member who posts one there gets Compass marked as spam.
-   */
-  takesOwnProfile?: boolean
   /** The day the link was last opened and the place found alive, `YYYY-MM-DD`. */
   checked?: string
 }
@@ -121,7 +115,6 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
     category: 'long-profiles',
     description:
       'A public directory of date-me docs: long pages people write about themselves and who they hope to meet.',
-    takesOwnProfile: true,
     checked: '2026-12-13',
   },
   {

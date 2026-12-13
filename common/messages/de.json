@@ -3897,14 +3897,13 @@
   "elsewhere.place.dateme-directory": "Ein öffentliches Verzeichnis von „Date-me Docs“: langen Seiten, auf denen Menschen sich vorstellen und schreiben, wen sie kennenlernen möchten.",
   "elsewhere.place.acx-classifieds": "Ein Thread, den der Blog Astral Codex Ten ein paar Mal im Jahr eröffnet und in dem Leserinnen und Leser unter „Dating“ eine kurze Anzeige posten. Dieser Link führt zum Thread vom Januar 2026.",
   "elsewhere.place.reddit-cf4cf": "Kontaktanzeigen von Menschen, die keine Kinder wollen und jemanden suchen, der das genauso sieht. Anzeigen von Unentschlossenen werden entfernt.",
-  "elsewhere.own.add": "Du kannst dort deine eigene Seite eintragen.",
-  "elsewhere.own.public": "Du kannst dort deine eigene Seite eintragen. Dein Compass-Profil ist öffentlich, sein Link kann also diese Seite sein.",
-  "elsewhere.own.members_only": "Du kannst dort deine eigene Seite eintragen. Dein Compass-Profil könnte diese Seite sein, aber heute können es nur Mitglieder lesen.",
   "elsewhere.own.change": "Festlegen, wer dein Profil lesen kann",
   "elsewhere.line.text": "Compass ist noch klein.",
   "elsewhere.line.link": "Andere Orte ansehen, um Menschen kennenzulernen",
   "elsewhere.share.title": "Erzähl dort von deiner Erfahrung",
   "elsewhere.share.body": "Wenn Compass dir gutgetan hat, gefällt es vielleicht auch den Menschen in diesen Communitys. Wo die Moderation es erlaubt, erzähl von deiner eigenen Erfahrung: was dir in den anderen Apps gefehlt hat, was du auf Compass gefunden hast und was noch fehlt. Frag dann die Gruppe, was sie davon hält.",
   "elsewhere.share.rules": "Lies zuerst die Regeln oder frag die Moderation, und poste nur einmal.",
-  "elsewhere.share.cta": "Deinen Einladungslink holen"
+  "elsewhere.share.cta": "Deinen Einladungslink holen",
+  "elsewhere.own.body": "Wenn du dich dort vorstellst, kannst du den Link zu deinem Compass-Profil posten, statt einen neuen Text zu schreiben, sofern Links erlaubt sind. Es liest sich besser als ein langer Beitrag und bleibt aktuell.",
+  "elsewhere.own.members_only.v2": "Heute können nur Mitglieder dein Profil lesen: Sein Link würde allen, die ihn öffnen, die Anmeldeseite zeigen."
 }

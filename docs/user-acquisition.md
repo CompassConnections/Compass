@@ -376,7 +376,7 @@ it.
 - **Two models escape this.**
   1. **Being paid for the result itself**, such as a bounty for a marriage. The interests match, but it is
      hard to implement. Some companies like keeper.ai are doing it.
-  2. **A non-profit with no advertising and no subscription.** That is Compass.
+  2. **A non-profit with no advertising and no subscription.** That is Compass. TODO: clarify what would make it impossible for Compass to add profit-making mechanisms misaligned with user goals. Maybe a rule in the non-profit mission to not do so, including ads and subscriptions.
 - **Anything else burns people's time, money and mental health.**
 - **Compass is under the same rule, by design too.** Donations are the only income, a gift buys nothing,
   nobody is paid, and members vote. Nothing is earned from a member who stays, so nothing in the product is

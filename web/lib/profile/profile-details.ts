@@ -30,6 +30,7 @@ import {formatDistance, formatHeight, MeasurementSystem} from 'common/measuremen
 import {Profile} from 'common/profiles/profile'
 import {isVeganDiet} from 'common/spaces'
 import {WANTS_KIDS_STRENGTH_NAMES} from 'common/wants-kids'
+import {sortBy} from 'lodash'
 import {getSeekingConnectionText} from 'web/lib/profile/seeking'
 import {covidOpenShortLabel, veganForShortText, veganForText} from 'web/lib/spaces/labels'
 import {hasVeganSection} from 'web/lib/spaces/profile-sections'
@@ -102,12 +103,21 @@ export function formatChoiceList(
   return values.map((v) => t(`profile.${namespace}.${v}`, invertedChoices[v] ?? v)).join(', ')
 }
 
+/** The order of the "Prefers you ..." line: from using it to not using it. */
+const SUBSTANCE_PREFERENCE_DISPLAY_ORDER: string[] = ['use', 'open', 'not']
+
 function formatPartnerPreferences(
   prefs: string[] | null | undefined,
   t: Translate,
 ): string | undefined {
   if (!prefs?.length) return undefined
-  const items = prefs.map((p) =>
+  // Stored in the order the boxes were ticked, which differs from one substance to the next. Shown
+  // from using it to not using it, so that two rows read the same way.
+  const ordered = sortBy(prefs, (p) => {
+    const rank = SUBSTANCE_PREFERENCE_DISPLAY_ORDER.indexOf(p)
+    return rank === -1 ? SUBSTANCE_PREFERENCE_DISPLAY_ORDER.length : rank
+  })
+  const items = ordered.map((p) =>
     t(
       `profile.substance_pref_viewer.${p}`,
       SUBSTANCE_PREFERENCE_ABOUT[p as keyof typeof SUBSTANCE_PREFERENCE_ABOUT],

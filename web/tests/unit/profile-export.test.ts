@@ -121,6 +121,22 @@ describe('profile detail rows', () => {
     expect(rows.map((r) => r.key)).toEqual(['mbti', 'big5'])
     expect(rows[1].text).toBe('Openness 80')
   })
+
+  it('lists what they prefer in a partner from using it to not using it, whatever the stored order', () => {
+    const rows = getDetailRows(
+      makeProfile({
+        cannabis: 'occasionally',
+        cannabis_pref: ['not', 'open', 'use'],
+        psychedelics: 'never_curious',
+        psychedelics_pref: ['open', 'use', 'not'],
+      }),
+      t,
+      ctx,
+    )
+    const note = "Prefers you use it, are open to it or don't use it"
+    expect(rows.find((r) => r.key === 'cannabis')?.note).toBe(note)
+    expect(rows.find((r) => r.key === 'psychedelics')?.note).toBe(note)
+  })
 })
 
 describe('richTextToBlocks', () => {

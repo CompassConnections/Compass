@@ -1,7 +1,8 @@
 # The covid-conscious space, and the Disabled and Chronically ill ticks
 
-**Status: built on 2026-12-10 from the design Martin settled that day; not merged. The two migrations
-are on the dev database. What is left before it is announced is in §12.** It replaces the proposal of
+**Status: ready. Built on 2026-12-10 from the design Martin settled that day, live since then, and
+announced on 2026-12-13 with release 2.2.0, from when members share it online. What is still open is
+in §12.** It replaces the proposal of
 2026-12-06 that stood in this file (as `covid-cautious-space.md`); what changed is in §8. The rules for
 what may become a space are in [`spaces.md`](spaces.md) §2.
 
@@ -357,7 +358,7 @@ space is the first to ask; without at least one, the page is not announced.
 
 - **Nobody is moved by a script:** there is no data to move on.
 - **They meet the tick in the profile form,** and the offer to join with it.
-- Whether to announce the three ticks and the space is open (§10).
+- The ticks and the space were announced with release 2.2.0, on 2026-12-13 (§10).
 
 ## 8. What changed from the proposal of 2026-12-06
 
@@ -406,7 +407,9 @@ rules of these are not checked.
   keeps it after links and online communities.
 - **A line on the privacy page** naming the three ticks as health data the member chooses to give.
 - **The "My filters" preset.** Suggested: none of the three is part of it.
-- **Whether to announce** the ticks and the space to existing members, and where.
+- ~~Whether to announce the ticks and the space to existing members, and where.~~ Decided by Martin
+  on 2026-12-13: the space is ready. It is a highlight of release 2.2.0 (`/news`, Discord, Mastodon,
+  the store notes), and members share it online from then on.
 - **How many current members would belong.** Not measured.
 - **Whether the Refresh founder would point former users to the space.**
 
@@ -466,11 +469,12 @@ Built as §3 to §6.1 describe. Where the code differs from them, or adds to the
 - **French and German** say "covid-conscient·e" and "covid-bewusst"; the space is "Espace
   Covid-conscient" and "Covid-bewusst-Space". To check with a member who speaks each.
 
-Left to do, none of it code that blocks a merge:
+Left to do. None of it held the announcement of 2026-12-13:
 
 - **A real member in the hero and the row** (§6.1): until one consents, the landing page opens on its
   text alone.
-- **`web/public/sitemap.xml`** does not list `/covid-conscious` yet. Add it when the page is announced.
+- ~~`web/public/sitemap.xml` does not list `/covid-conscious` yet.~~ Listed since the announcement
+  (2026-12-13), in `web/scripts/build-sitemap.mjs`, which writes the file at build.
 - **The wording** of the page, the precautions and the two translations, read by covid-conscious
   members.
 - **A line on the privacy page** about the three ticks (§10).

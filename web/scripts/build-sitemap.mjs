@@ -48,6 +48,8 @@ const ROUTES = [
   '/spaces',
   '/vegan',
   '/impact',
+  // Listed since the space was announced, with release 2.2.0 (docs/covid-conscious-space.md §12).
+  '/covid-conscious',
   '/members',
   '/events',
   '/compatibility',

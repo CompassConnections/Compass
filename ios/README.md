@@ -294,5 +294,12 @@ one file (`AppDelegate.swift`) and the Simulator cannot obtain an APNs token, so
   `production` before archiving; a TestFlight build carrying `development` registers against sandbox
   APNs and pushes silently never arrive.
 - The Simulator cannot obtain an APNs device token. Push can only be tested on hardware.
+- **A red "Build and upload to TestFlight" step is not always a failed upload.** Xcode 27's `altool`
+  prints an `ERROR:` line about a missing resume file (`CDUploaderStateInfoResumeFilePath`) on an
+  upload that then ends with `UPLOAD SUCCEEDED with no errors`, and fastlane before 2.240.0 failed the
+  lane on that line (build 31 of 2.2.0, 2026-12-13: the job was red and the build was in TestFlight).
+  `Gemfile.lock` is on 2.242.0 since, which ignores the errors of an upload that succeeded. If the job
+  is red, read the log for `UPLOAD SUCCEEDED` and look in TestFlight before anything else: Apple has
+  taken the build number, so a re-run of the job is refused as a duplicate.
 - `Info.plist` and `common/src/constants.ts` both carry the iOS Google OAuth client id, one reversed
   and one not. They must be changed together.

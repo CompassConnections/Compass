@@ -140,6 +140,327 @@ Enter or paste your release notes for fr-FR here
 
 ---
 
+## 2.2.0 — 2026-12-13
+
+**A Covid-conscious space, and first messages kept in sight**
+
+- **Covid-conscious space.** A space for people who take precautions against COVID and other airborne
+  illness. You join it with a tick on your profile, say which precautions you take, why, and what you
+  need in a partner, and search the people who do the same. It has its own forum category
+- **Health and accessibility.** A section of the profile form where you can say that you are
+  disabled, chronically ill, covid-conscious, or open to COVID precautions for a partner or a close
+  friend. You choose who sees each one, and search has a filter for the first three
+- **Waiting for your answer.** A first message you have read and not answered stays at the top of
+  your inbox, with "Reply" and "Not for me" under it. The messages icon carries a mark while one
+  waits, and you get one reminder after three days
+- **Unsaved profile changes are kept.** Leaving the profile form with changes you have not saved asks
+  first, and the changes stay on your device: your next visit offers to restore them. A sign-up you
+  left comes back with what you had entered
+- **Where your profiles differ.** Before you write to someone for the first time, the message box
+  lists where the two of you differ on what each asked for: the dealbreakers, the age range and the
+  distance. The person you write to reads the same list. Nothing is refused
+
+<!--more-->
+
+### Improvements
+
+- The number on the messages icon counts the conversations you have not opened, on the messages page
+  too, and goes down as you open each one. Opening the inbox no longer clears it
+- A conversation in the inbox has a menu, with a press and hold on a phone or the "..." that shows
+  under the pointer: View profile, Mark as read, Mute, Close conversation and Block
+- On a wide screen, a group conversation shows its members beside it, and the profile of the one you
+  pick. The sender's first name stands above their messages
+- Pictures and videos at the start of a message show above its text at full size, as those at the end
+  already did
+- A message shows no time in its first minute, where it used to read "12s"
+- The reminder about a first message comes once, by email and notification, and follows your settings
+  for new messages. Its "Decline kindly" link opens the short no for you to edit, and sends nothing
+- Members of the Impact space can turn on "Only verified members can write to me first" in the
+  settings. It applies to new conversations only, and you can still write first to anyone
+- When someone takes first messages only from verified members, or only from people in their space,
+  the message button stays and the message box says why, with your way past it
+- A request for the Impact space's Verified badge asks for your LinkedIn profile first, filled in
+  from your Compass profile when it is listed there. It stays optional
+- Covid-conscious members answer "Indoors, I mask" and "I also", and can add other precautions in
+  their own words. Inside the space, "Include people open to precautions" adds to your search the
+  people outside it who ticked "Open to COVID precautions"
+- On a profile, Health and accessibility sits right below Details, and the covid answers have a
+  section of their own under the bio
+- "Why I'm vegan" and "Why I take doing good seriously" can be as long as a bio, and the box grows as
+  you type
+- A card in the directory shows the headline whole. Inside a space it shows the bio, and the member's
+  words about the space only when there is no bio
+- The People page and the directory of each space carry the same row of places to search, with the
+  one you are in filled
+- On a phone, a profile has a Back button, which returns to the space you came from
+- The Share button of a profile card opens the share panel: the link to copy, then your phone's share
+  sheet or X, LinkedIn and Facebook
+- The bio editor on your profile page keeps what you typed until it is saved
+- A member who agreed to be featured can be shown on the home page with a members-only profile. The
+  profile itself stays for members
+- Sign-up moves to the next step after auto-fill by voice, and a failed auto-fill keeps the recording
+  and its transcript
+- The Donate page takes cards directly, on an amount you can change. PayPal and GitHub Sponsors stay,
+  and Open Collective leaves the page. The donate icon in emails opens the Donate page
+- The download page and the FAQ link to an Android file (APK) for phones without Google Play, and
+  the FAQ gives the versions the apps need: Android 7.0 and iOS 16.4
+- In the stores, the app is named "Compass: Dating & Friends"
+- The home page opens on "No swiping. You search people yourself." and "Truly free. No ads, no
+  paywall." Where the site and the texts you share said "long profiles", they say that a profile is a
+  page long
+- The home page and the page of each space end on a testimonial, from a member of the space when
+  there is one. On a phone, the photo sits under the quote
+- The member at the top of the home page is no longer repeated in "Who's here", and the spaces page
+  shows different members under each space
+- The page of a space gives the share of first messages answered between its own members
+- The About, values and press pages say how the way an app earns money shapes what it builds
+- The press page is a plain list of the coverage, with a section of posts about Compass by members
+  and other people
+- The footer links to the forum for members, and the form of a new proposal points to the forum's
+  Ideas category for an idea that is not clear yet
+- The referral leaderboard names members who can be found only in their spaces
+- The Vegan space is named "Vegans" in the phone's bottom bar
+- Links to the Impact and Covid-conscious spaces preview with the headline of their page
+- The email about an unfinished sign-up says what finishing the profile brings
+
+### Fixes
+
+- A message in a group conversation notifies its members. It used to reach only those who had the
+  app open
+- After you change your email address in the settings, emails from Compass go to the new address
+- The inbox shows unread conversations as unread from the start, not after a second, and a first
+  message from someone new counts as unread
+- A notification of a message that quotes another or holds a list marks the quote and the list
+  items
+- The messages menu opens over the inbox, not under it
+- A menu opened by a press and hold stays open when the finger lifts
+- Typing in the bio editor no longer slows down as the text grows, and a save that fails leaves the
+  editor open
+- A panel opened inside a dialog stays by its button when the page under it grows
+- The sidebar marks the page you are on whatever follows its address, and the bottom bar lights your
+  photo on your own profile only
+- A member who paused their profile is no longer featured on the home, About and space pages
+
+### Trust & safety
+
+- A new account can start 3 conversations a day in its first 48 hours. A fourth is refused with a
+  sentence saying so, without a hold
+- In an account's first 7 days, a first message is delivered only once the automatic check has read
+  it. When the check is unavailable, the sender is asked to try again
+- In your first week on Compass you can post 10 forum replies a day
+- An account is put on hold when members it wrote to report it, until a moderator has read the
+  reports: one report in the account's first 7 days, two members after that. Only reports from
+  members who joined at least 14 days ago count. The account is told that members reported it, not
+  who or how many
+- A forum post that two established members report is hidden until a moderator restores or removes
+  it, and reads "Hidden after reports"
+- An account that is deleted while banned or on hold keeps its ban if the same email address signs up
+  again. Compass keeps a fingerprint of the address for this, never the address, and for 90 days in
+  the case of a hold. The privacy policy and the page to delete an account say so
+- When a first message puts its sender on hold, the moderators read that message, which was not
+  delivered. The privacy policy says so
+- Compass records where a new member came from: the campaign tags of the link they followed and the
+  site it was on, without the page. Only administrators read it, and it is in your data export and
+  the privacy policy
+- Error reports sent from the site and the apps carry your account id and username when you are
+  signed in, so that a fault can be traced. The privacy policy says so
+- The report reason "Is not covid-conscious" is offered about a member who says they are
+- The account that the app stores' reviewers sign in with is hidden from members
+
+<!--tech-->
+
+### Backend & API
+
+- Covid-conscious space and health ticks (`docs/covid-conscious-space.md`): `covid-conscious` joins
+  `SPACE_SLUGS`, with the tick as its rule, checked on save and on every read (`saysCovidConscious`
+  beside `saysVegan` in `common/src/spaces.ts`). `update-profile` takes `space_join` as one slug or a
+  list, joins each space whose rule the saved profile meets and takes the member out of each space
+  the save unticks. `get-profiles` takes `has_disability`, `has_chronic_illness` and `covid_conscious`
+  (yes, no or left out; "no" is whoever did not tick, and a tick hidden from members counts as not
+  ticked) and `include_covid_open`, the one filter that widens: inside the space it adds the people
+  outside it who show "Open to COVID precautions" to members. Each tick is a field of
+  `common/src/profiles/visibility.ts` with its own audience. A tick is saved as null when unticked
+- Waiting answers (`docs/waiting-answers.md`): `get-channel-memberships` carries
+  `first_message_user_id`, `first_message_time` and `has_written` for each channel, from metadata
+  alone. The numbers are in `common/src/waiting-answers.ts`: shown as waiting for 365 days, one
+  reminder for a first message 3 to 30 days old. `sendAnswerReminders` picks the conversations in SQL
+  (unanswered, not closed, not muted, nobody banned, sender not reported), skips a block, follows the
+  member's settings for new messages on each channel and claims the conversation
+  (`answer_reminder_time`) before sending. It runs in the daily search-alert job and at
+  `POST /internal/send-answer-reminders`, which takes a dry run
+- Group messages (`docs/push-notifications.md`): `private-messages.ts` returned as soon as a channel
+  had more than one other member, so a group message notified nobody. Each other member still in the
+  group who has not muted it gets a push, titled with the group's name as their app shows it
+  (`groupChatName` in `common/src/chat-message.ts`) with the sender's name in the text, and no
+  email. A 1:1 channel is one with exactly two member rows, so a group that shrank to two is no
+  longer emailed as a 1:1
+- Verified senders (`docs/spaces.md` §5.3): the new authed `update-space-settings` stores
+  `verifiedSendersOnly` on the membership. `assertVerifiedWhereAsked` (`helpers/blocks.ts`) runs in
+  `create-private-user-message-channel` after the lookup of an existing conversation and answers 403
+  with `VERIFIED_SENDERS_ONLY_CODE`. The profile endpoints set `needs_verification_to_write` for a
+  reader without a conversation. `request-space-verification` takes an optional `linkedinUrl`
+  (`toLinkedinUrl` in `common/src/space-verification.ts`), asks for at least one of the LinkedIn
+  profile, another link or files, and never posts the address to #reports
+- Automatic moderation (`docs/automatic-moderation.md`): `holdIfReportedEnough`
+  (`helpers/report-holds.ts`) runs on each report before the response and holds the account as
+  `under_review` with the cause `reports` (`REPORTERS_TO_HOLD`, `REPORTERS_TO_HOLD_NEW_ACCOUNT`,
+  `REPORTER_MIN_ACCOUNT_AGE_DAYS` in `common/src/moderation/ban.ts`). Staff are never held by
+  reports. A new account's fourth conversation in 24 hours is a 429 with no hold
+  (`MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT`, `NEW_ACCOUNT_HOURS`). A first message with no verdict from
+  the model is a 503 in the sender's first `OPENER_REVIEW_REQUIRED_DAYS`, where a model key is set.
+  `maxForumRepliesPerDay` is 10 in a member's first 7 days. Two reports from established members
+  hide a forum post (`FORUM_REPORTERS_TO_HIDE`), once
+- Banned addresses: an account deleted while banned or on hold leaves `keyedFingerprint` of its
+  normalised address in `banned_emails` (`backend/shared/src/moderation/banned-emails.ts`). A signup
+  with the same mailbox starts under that ban and is posted to #reports without the address. Lifting
+  the ban clears the row, and a hold's row expires after `BANNED_EMAIL_HOLD_TTL_DAYS`
+- The #reports post of a hold placed for a first message ends with the message in a code block,
+  cropped to Discord's limit. Only a message that was not delivered is quoted
+- Demo account (`docs/demo-account.md`): `users.is_demo`, set by hand, leaves the account out
+  wherever a paused profile is left out: the grid, the feed, name search, the profile page, the
+  member counts, the emails, the outreach tools and the two functions the anon key reaches. Members
+  cannot open a conversation with it
+- Sign-up source: `create-user-and-profile` takes an optional `signupSource` (`utmSource`,
+  `utmMedium`, `utmCampaign`, `referringHost`; `common/src/signup-source.ts`), written to
+  `signup_sources` in the account's transaction. `get-private-user-admin` returns it with the
+  referrer and the answer to "Where did you hear about Compass?". `me/data` exports it
+- The new authed `me/sync-email` copies the address Firebase holds into `private_users.data`. It
+  takes no address, so a member cannot point notifications at one they do not sign in with
+- Testimonials: `get-testimonials` takes an optional `space` and puts the testimonials set to it
+  first, and `update-testimonial-status` takes `homeSpace`
+- Stats: `firstMessageRepliesMeasured` carries the measured reply rate with no floor on the ratio,
+  and `spaces.<slug>.firstMessageReplies` the rate between two members of a space, under the two
+  floors
+- Spotlights: the public read requires a member who is on Compass (not paused, not banned, not a
+  demo account) and no longer a public profile. The referral leaderboard no longer leaves out
+  space-only members
+- `richTextToString` follows the structure of the text: a quote in quotation marks, list items with
+  a bullet or their number, nested lists indented, a table one row per line. `jsonToMarkdown` numbers
+  lists, quotes each line with "> " and keeps bold and italic marks off the spaces beside a word
+- Sentry (`docs/sentry.md`): the production API reports its errors for the first time, errors only,
+  with the endpoint and the member's id passed with the event. `/internal/livez` is what Sentry's
+  uptime monitor requests
+- `updateProfile` and `convertUserToSQL` no longer accept the generated columns `bio_tsv` and
+  `name_username_vector`. Some VPN providers are commented out of `VPN_ASNS` after false positives
+- Emails: the footer's donate icon opens `/donate`, and the unfinished sign-up and new-message emails
+  are reworded
+- API version 1.116.0 → 1.127.1, all additive
+
+### Database & deploys
+
+- `20261206121501_testimonial_home_space.sql`: `testimonials.home_space`
+- `20261208140338_answer_reminder.sql`: `answer_reminder_time` on `private_user_message_channels`
+- `20261208230609_signup_sources.sql`: `signup_sources`, one row per member, RLS with no policy and
+  no grants
+- `20261209135841_verified_senders_only.sql`: `space_members.verified_senders_only` and
+  `space_verification_requests.linkedin_url`
+- `20261210111512_health_and_covid_conscious_fields.sql`: `has_disability`, `has_chronic_illness`,
+  `covid_conscious`, `covid_precautions` (GIN index), `covid_details` and `covid_partner_needs` on
+  `profiles`, with the search text rebuilt to read the two free texts
+- `20261210112621_forum_covid_conscious_category.sql`: `covid-conscious` in the category check of
+  `forum_threads`
+- `20261210223621_demo_accounts.sql`: `users.is_demo`
+- `20261211125403_covid_precautions_other.sql` and `20261211130458_covid_open_to_precautions.sql`:
+  `covid_precautions_other`, read by the search text, and `covid_open`
+- `20261211215430_forum_hidden_after_reports.sql`: `hide_decided_by` on forum threads and replies
+- `20261212125313_banned_emails.sql`: `banned_emails`, an HMAC of the address and the ban it had
+- `backend/scripts/2026-12-06-sync-changed-emails.ts` brings over the addresses changed before
+  `me/sync-email` existed, dry run by default. To be run by hand
+- `cd-android.yml` and `cd-ios.yml` compare the build counter before the push with the one after, so
+  the commit raising it can be anywhere in the push, and both upload the bundle's source maps to
+  Sentry. `cd-android-apk.yml` refuses an APK that carries Play's installer check (`com.pairip`) and
+  takes a `version_code` to attach a rebuild of a released version
+- The link cards are `og-card-v3.jpg`, `og-card-vegan-v2.jpg`, `og-card-impact-v3.jpg` and
+  `og-card-covid-conscious-v2.jpg`. A card is cached by its URL, and the earlier files stay in the
+  build for links already shared
+
+### Web
+
+- Inbox: seen times are one store (memory and `localStorage`, per member) shared by the badge and
+  the inbox, with `NEVER_SEEN` for a conversation the server has no row for. `inboxView`
+  (`lib/inbox-views.ts`) and `isUnread` are shared by the messages page and the icon, and
+  `isWaitingForAnswer` decides the "Waiting for your answer" group. The badge asks for the list at
+  most once a minute. `inboxRowActions` (`lib/inbox-row-actions.ts`), `useHoldMenu` and `PressMenu`
+  draw the row menu, and `LeaveChatModal` and `unmuteChat` are shared with the conversation page
+- Conversations: a group gets the two-column layout with a member list and a picked profile.
+  `splitEdgeMedia` in `picture-only.ts` replaces `splitTrailingMedia`. `useIsOlderThan` hides the
+  time of a message under a minute old. `?decline=1` opens the kind decline in the composer.
+  The differences between two profiles are worked out in the browser from the profiles as each
+  reader is sent them, so a hidden field says nothing. The "Open profile" button of the chat's
+  profile panel is quieter
+- Profile drafts (`docs/profile-drafts.md`): `lib/profile-draft.ts`, `hooks/use-profile-draft.ts`,
+  `profile/draft-offer-modal.tsx` and `hooks/use-leave-guard.ts`. A draft holds the fields that
+  differ from the saved profile, is written a second after the last change and when the page is
+  left, and is kept for 30 days in `localStorage`. `ConfirmModal` takes `dismissible={false}`. The
+  bio editor reads its length with `useEditorState` in place of a listener added on each render
+- Covid-conscious space: `/covid-conscious` with its landing page, onboarding step and directory,
+  `CovidSpaceNotes` in the form, and the space's section in every export format. The page is in
+  `sitemap.xml`. The main home page lists the space once it has `MIN_SPACE_COUNT_SHOWN` members
+- Directory: `useRenderedLines` counts the lines a card's headline takes and gives the excerpt the
+  rest of six. The scope row is the same on `/people` and each space's directory. `LongTextarea`
+  shares the bio editor's `fieldMaxHeight`
+- Home and info pages: the hero's member is left out of "Who's here", the closing block is a
+  testimonial on each page, and the pitch strings have new keys in English, French and German
+  (`docs/positioning.md` §6). `/press` is rows between hairlines. `/donate` builds a Stripe payment
+  link with the amount in the address (`donationUrl`), and the leaving screen offers $100 and $200
+- Sentry: the client drops four errors nobody would act on, groups failed fetches by host, and
+  tags each event with the member, the API call and the state of the device. A websocket message
+  lost under a pending subscribe is `WebsocketUnavailableError`, handled by the subscription hook
+- Admin: "Sign-up source" under Private info, "Profile visible to" in the profile's "…" modal, "Also
+  shown on" at `/admin/testimonials`, and members-only candidates marked with a lock at
+  `/admin/spotlights`
+- Smaller: the modal root is pinned to the viewport, the messages menu's row no longer makes a
+  stacking context, the sidebar compares the path without its query, and the settings page calls
+  `me/sync-email` after Firebase accepts a new address. `IS_ANDROID_APK_PUBLISHED` is true
+
+### Mobile
+
+- The iOS pods are raised to the app's 16.4 deployment target in `post_install`, for the Xcode 27
+  runner
+- The 2.1.0 APK was rebuilt as `versionCode` 214 without Play's installer check
+  (`docs/apk-distribution.md`)
+- Store listings: the title is "Compass: Dating & Friends" ("Compass : Rencontres & Amis", "Compass:
+  Dating & Freunde"), and the descriptions follow the new pitch in the three languages
+- Android `versionCode` 213 → 221, iOS build 30 → 31, both on 2.2.0
+
+### Tooling, scripts & docs
+
+- `scripts/fastlane-metadata.mjs` writes `fastlane/metadata/android/` from the store listing, and
+  with `--notes` the release notes of a version from its entry here
+- `CLAUDE.md` says what "commit" means and that no new file over 50 kB is committed without asking
+- New docs: `covid-conscious-space.md`, `waiting-answers.md`, `automatic-moderation.md`,
+  `profile-drafts.md`, `demo-account.md`, `sentry.md` and `user-acquisition.md`. `marketing-copy.md`
+  is removed. `spaces.md`, `first-messages.md`, `forum.md`, `push-notifications.md`,
+  `closed-conversations.md`, `reply-rates.md`, `positioning.md`, `page-roles.md`, `releases.md`,
+  `apk-distribution.md`, `app-store-listing.md`, `money-pages.md` and `ui-guidelines.md` are updated
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/2.1.0...2.2.0
+
+<!-- Store release notes. Play: paste the tagged block whole (500 chars/language).
+     App Store Connect: paste each language into "What's New in This Version" without the tags.
+
+<en-US>
+• Covid-conscious space, for people who take precautions against COVID
+• Say on your profile that you are disabled, chronically ill or covid-conscious
+• First messages you have not answered stay at the top of your inbox
+• Unsaved profile changes are kept, and offered back
+• See where your profiles differ before you write
+• A menu on each conversation of the inbox
+• Notifications for group messages
+</en-US>
+<fr-FR>
+• Espace Covid-conscient, pour les personnes qui se protègent du COVID
+• Indiquez sur votre profil un handicap, une maladie chronique ou vos précautions
+• Les premiers messages sans réponse restent en haut de la messagerie
+• Les modifications de profil non enregistrées sont conservées
+• Voyez où vos profils diffèrent avant d’écrire
+• Un menu sur chaque conversation de la messagerie
+• Des notifications pour les messages de groupe
+</fr-FR>
+-->
+
+---
+
 ## 2.1.0 — 2026-12-05
 
 **A forum for members, and a kind way to say no**

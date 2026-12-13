@@ -123,8 +123,13 @@ function formatPartnerPreferences(
       SUBSTANCE_PREFERENCE_ABOUT[p as keyof typeof SUBSTANCE_PREFERENCE_ABOUT],
     ),
   )
+  // `common.or` is written with a capital in the translations ("Ou", "Oder"): it also stands alone as
+  // a divider in the profile form. Inside this sentence it is lowercase.
+  const or = t('common.or', 'or').toLowerCase()
   const formatted =
-    items.length > 1 ? `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}` : items[0]
+    items.length > 1
+      ? `${items.slice(0, -1).join(', ')} ${or} ${items[items.length - 1]}`
+      : items[0]
   return `${t('profile.pref_you', 'Prefers you')} ${formatted}`
 }
 

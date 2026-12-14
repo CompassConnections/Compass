@@ -781,7 +781,9 @@ and not a reassurance:
      message puts words in a real person's mouth. The people in it are made up, with AI-generated
      portraits (below), and the block says so.
 
-  A placement with too few consenting members is left out, not filled. A line under the row says they are
+  A placement is shown with whoever consents, however few (the floors, `MIN_MEMBER_ROW` and
+  `MIN_SPACE_FACES` in `web/lib/home/home-data.ts`, are 0 since 2026-12-14; a row needed four members and a
+  space three until then). A line under the row says they are
   members, shown with their permission.
 
 **Page layout.** Six blocks, in this order. Numbers, names and wording in the
@@ -1222,7 +1224,7 @@ The page today, `web/pages/about.tsx` and `web/components/about/`:
    page's "How it goes" had just shown.)
 4. **Who is here, honestly.** How small it is, who it has drawn, the reply rate to first messages, the members'
    figures in the margin, then the row of consenting members (photo, first name, city, headline), picked on
-   the server like the home page's and left out under the same floor. They are other members than the home
+   the server like the home page's, with the same floor (none since 2026-12-14). They are other members than the home
    page shows that day, as far as there are enough (`pickAboutRow` in `web/lib/home/home-data.ts`). Link to `/stats`.
 5. **What it costs and who pays.** The whole budget, the chart of donations against what the founder covered,
    the promise that hosting is paid whatever comes in, with the monthly figure. Link to the books. It comes

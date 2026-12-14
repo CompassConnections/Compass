@@ -109,25 +109,31 @@ describe('who the home page shows', () => {
     }
   })
 
-  it('draws the row among everyone, the hero included, when fewer than four others consent', () => {
+  it('draws the row among the others, never the hero, however few they are', () => {
     const all = [1, 2, 3, 4].map((id) => member(id))
     for (const now of DAYS) {
       const picked = pickHomeMembers(all, now)
-      expect(picked.row.map((s) => s.id).sort((x, y) => x - y)).toEqual([1, 2, 3, 4])
+      const others = all.map((s) => s.id).filter((id) => id !== picked.hero?.id)
+      expect(picked.row.map((s) => s.id).sort((x, y) => x - y)).toEqual(others)
     }
   })
 
-  it('leaves a placement out rather than fill it', () => {
+  it('shows a row with whoever consents, however few', () => {
     expect(pickHomeMembers([])).toEqual({
       hero: null,
       row: [],
       spaceFaces: {vegan: [], impact: [], 'covid-conscious': []},
     })
-    // Three consenting members: a hero, and no row of three.
+    // One consenting member: the hero, who does not stand in the row as well.
+    const one = pickHomeMembers([member(1)])
+    expect(one.hero?.id).toBe(1)
+    expect(one.row).toEqual([])
+    // Three: a hero, and the two others in the row.
     const three = pickHomeMembers([1, 2, 3].map((id) => member(id)))
     expect(three.hero).not.toBeNull()
-    expect(three.row).toEqual([])
-    expect(pickHomeMembers([1, 2, 3, 4].map((id) => member(id))).row).toHaveLength(4)
+    expect(three.row).toHaveLength(2)
+    expect(three.row.map((s) => s.id)).not.toContain(three.hero?.id)
+    expect(pickHomeMembers([1, 2, 3, 4].map((id) => member(id))).row).toHaveLength(3)
   })
 
   it('never shows a member without a photo', () => {
@@ -135,10 +141,11 @@ describe('who the home page shows', () => {
     expect(picked.hero?.id).toBe(2)
   })
 
-  it('shows faces under a space only from three of its members, and four at most', () => {
+  it('shows faces under a space from its first member, and four at most', () => {
     const vegans = (n: number) =>
       Array.from({length: n}, (_, i) => member(i + 1, undefined, ['vegan']))
-    expect(pickHomeMembers(vegans(2)).spaceFaces.vegan).toEqual([])
+    expect(pickHomeMembers(vegans(1)).spaceFaces.vegan).toHaveLength(1)
+    expect(pickHomeMembers(vegans(2)).spaceFaces.vegan).toHaveLength(2)
     expect(pickHomeMembers(vegans(3)).spaceFaces.vegan).toHaveLength(3)
     expect(pickHomeMembers(vegans(9)).spaceFaces.vegan).toHaveLength(4)
     expect(pickHomeMembers(vegans(9)).spaceFaces.impact).toEqual([])
@@ -247,10 +254,11 @@ describe('who the home page shows', () => {
     expect(picked.row.map((s) => s.id)).not.toContain(picked.hero?.id)
   })
 
-  it('drops faces of a space that are no longer live, and the space once under three', () => {
+  it('drops faces of a space that are no longer live, and keeps the others however few', () => {
     const faces = {vegan: [1, 2, 3, 4].map((id) => member(id)), impact: [], 'covid-conscious': []}
     expect(keepLiveSpaceFaces(faces, (id) => id !== 4).vegan).toHaveLength(3)
-    expect(keepLiveSpaceFaces(faces, (id) => id > 2).vegan).toEqual([])
+    expect(keepLiveSpaceFaces(faces, (id) => id > 2).vegan).toHaveLength(2)
+    expect(keepLiveSpaceFaces(faces, () => false).vegan).toEqual([])
     expect(keepLiveSpaceFaces(undefined, () => true)).toEqual({
       vegan: [],
       impact: [],

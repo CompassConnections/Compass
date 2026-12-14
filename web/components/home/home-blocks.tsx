@@ -87,7 +87,8 @@ function MemberPhoto(props: {member: PublicSpotlight; sizes: string; className?:
  * agnostic" tells a visitor they would not be the odd one out here, which "open-minded" never does.
  * (That figure has since left the main page for "words per profile": a belief told the other 40%
  * that they were the odd one out. The principle stands, with a number about what members do.)
- * A number below its floor is absent, and so is the row when too few members consent to fill it.
+ * A number below its floor is absent. The row has no floor (`MIN_MEMBER_ROW`, 0 since 2026-12-14):
+ * it is shown with whoever consents, and absent only when nobody but the hero does.
  */
 export function WhosHere(props: {
   content: HomeContent['whosHere']
@@ -461,7 +462,8 @@ export function SpacesBlock(props: {
 
 /**
  * The faces of a few members of one space, under its name: on the home page's block 5 and on
- * `/spaces`. Nothing when there are none (a space under its floor, see `MIN_SPACE_FACES`).
+ * `/spaces`. Nothing when there are none (no consenting member of the space; `MIN_SPACE_FACES`
+ * is 0, so one is enough).
  */
 export function SpaceFaces(props: {members: PublicSpotlight[]; className?: string}) {
   const {members, className} = props

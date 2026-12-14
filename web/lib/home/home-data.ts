@@ -47,12 +47,19 @@ export type HomeData = {
 
 export const HOME_REVALIDATE_SECONDS = 60 * 60
 
-/** A row of fewer faces than this reads as "nobody is here"; the placement is left out, not filled. */
-export const MIN_MEMBER_ROW = 4
+/**
+ * The fewest faces a row is shown with. No floor since 2026-12-14 (Martin): a row is shown with
+ * whoever consents, down to one member beside the hero. It was 4 until then, on the view that
+ * fewer read as "nobody is here"; set it back above 0 to leave a short row out again.
+ */
+export const MIN_MEMBER_ROW = 0
 export const MAX_MEMBER_ROW = 5
 
-/** Faces under a space in block 5: fewer than three read as "nobody is in it", and are left out. */
-export const MIN_SPACE_FACES = 3
+/**
+ * The fewest faces shown under a space in block 5 and on `/spaces`. No floor since 2026-12-14
+ * (Martin), as for the row: one consenting member of a space is shown under it. It was 3 until then.
+ */
+export const MIN_SPACE_FACES = 0
 export const MAX_SPACE_FACES = 4
 
 const noSpaceFaces = (): Record<SpaceSlug, PublicSpotlight[]> =>
@@ -168,7 +175,9 @@ const facesOf = (spaces: Record<SpaceSlug, Placement>) => {
  *
  * The row of "Who's here" never holds the hero while at least `MIN_MEMBER_ROW` other members
  * consent: the same face twice on one page says that these few are all there is. With fewer others
- * than that, the row is drawn among everyone, the hero included, rather than left out.
+ * than that, the row is drawn among everyone, the hero included, rather than left out. (With the
+ * floor at 0, as it is since 2026-12-14, that never happens: the row is the others, however few,
+ * and there is none when the hero is the only consenting member.)
  *
  * The placements are filled so that the page shows as many different people as it can
  * (Martin, 2026-11-30). First every member appears once: those in no space fill the row of "Who
@@ -264,7 +273,7 @@ export const pickAboutRow = (
 ): PublicSpotlight[] => {
   const members = spotlights.filter((s) => !!s.photoUrl)
   const rowSize = Math.min(MAX_MEMBER_ROW, members.length)
-  if (rowSize < MIN_MEMBER_ROW) return []
+  if (!rowSize || rowSize < MIN_MEMBER_ROW) return []
   const home = pickHomeMembers(spotlights, now)
   const inHomeRow = new Set(home.row.map((s) => s.id))
   const elsewhereOnHome = new Set(compact([home.hero]).map((s) => s.id))

@@ -46,8 +46,11 @@ describe('pickAboutRow', () => {
     }
   })
 
-  it('leaves the row out under the floor of the home row, and ignores members without a photo', () => {
-    expect(pickAboutRow(members(MIN_MEMBER_ROW - 1))).toEqual([])
+  it('has no floor: a row of one is shown, none with nobody, and members without a photo are ignored', () => {
+    expect(MIN_MEMBER_ROW).toBe(0)
+    expect(pickAboutRow(members(1))).toHaveLength(1)
+    expect(pickAboutRow(members(3))).toHaveLength(3)
+    expect(pickAboutRow([])).toEqual([])
     const noPhotos = members(8).map((s) => ({...s, photoUrl: null}) as unknown as PublicSpotlight)
     expect(pickAboutRow(noPhotos)).toEqual([])
   })

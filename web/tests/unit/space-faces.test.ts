@@ -26,12 +26,11 @@ describe('pickSpaceFacesAlone', () => {
     expect(faces.vegan).toEqual([])
   })
 
-  it('shows nobody for a space under the floor, and ignores members without a photo', () => {
-    const spotlights = [
-      ...Array.from({length: MIN_SPACE_FACES - 1}, (_, i) => member(i + 1, ['vegan'])),
-      member(50, ['vegan'], false),
-    ]
-    expect(pickSpaceFacesAlone(spotlights, 0).vegan).toEqual([])
+  it('has no floor: one member is shown, and members without a photo are ignored', () => {
+    expect(MIN_SPACE_FACES).toBe(0)
+    const spotlights = [member(1, ['vegan']), member(50, ['vegan'], false)]
+    expect(pickSpaceFacesAlone(spotlights, 0).vegan.map((s) => s.id)).toEqual([1])
+    expect(pickSpaceFacesAlone([member(50, ['vegan'], false)], 0).vegan).toEqual([])
   })
 
   it('turns by day, so the same member is not always first', () => {
@@ -86,10 +85,10 @@ describe('pickSpaceFacesAlone', () => {
     expect(vegan.some((s) => [7, 8].includes(s.id))).toBe(false)
   })
 
-  it('drops a member who is no longer shown, and the whole row when too few are left', () => {
+  it('drops a member who is no longer shown, and keeps the others', () => {
     const spotlights = [1, 2, 3].map((id) => member(id, ['impact']))
     const built = pickSpaceFacesAlone(spotlights, 0)
     expect(keepLiveSpaceFaces(built, () => true).impact).toHaveLength(3)
-    expect(keepLiveSpaceFaces(built, (id) => id !== 2).impact).toEqual([])
+    expect(keepLiveSpaceFaces(built, (id) => id !== 2).impact).toHaveLength(2)
   })
 })

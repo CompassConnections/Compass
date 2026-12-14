@@ -41,10 +41,6 @@ export type ElsewherePlace = {
   checked?: string
 }
 
-/** A Facebook group's address is not known until someone signed in opens it: until then, the search for its name. */
-const facebookGroupSearch = (name: string) =>
-  `https://www.facebook.com/search/groups/?q=${encodeURIComponent(name)}`
-
 export const ELSEWHERE_PLACES: ElsewherePlace[] = [
   // ── Vegan ──
   {
@@ -83,13 +79,10 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
       'Talk about veganism, in text and voice channels. More for making friends than dating.',
     checked: '2026-12-13',
   },
-  // TODO(Martin): the three Facebook groups link to Facebook's search for their name. Replace each
-  // with the group's own address. Their descriptions were written from their names alone, since
-  // the groups cannot be read without a Facebook account: correct them once you have opened each.
   {
     id: 'facebook-plenty-of-vegan-singles',
     name: 'Plenty of Vegan Singles',
-    url: facebookGroupSearch('Plenty of Vegan Singles'),
+    url: 'https://www.facebook.com/groups/152789098654541',
     platform: 'facebook',
     category: 'vegan',
     description: 'For single vegans to meet each other.',
@@ -97,7 +90,7 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
   {
     id: 'facebook-vegan-date',
     name: 'Vegan Date',
-    url: facebookGroupSearch('Vegan Date'),
+    url: 'https://www.facebook.com/groups/390503597684016/',
     platform: 'facebook',
     category: 'vegan',
     description: 'For vegans looking for a date.',
@@ -105,12 +98,35 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
   {
     id: 'facebook-vegan-soul-connection',
     name: 'Vegan Soul Connection',
-    url: facebookGroupSearch('Vegan Soul Connection'),
+    url: 'https://www.facebook.com/groups/2048269245957197',
     platform: 'facebook',
     category: 'vegan',
     description: 'For vegans looking for a deeper connection.',
   },
-
+  {
+    id: 'facebook-single-vegans-worldwide',
+    name: 'Single Vegans Worldwide',
+    url: 'https://www.facebook.com/groups/2966271080235978/',
+    platform: 'facebook',
+    category: 'vegan',
+    description: 'For vegans looking for a date.',
+  },
+  {
+    id: 'facebook-single-vegans',
+    name: 'Single Vegans',
+    url: 'https://www.facebook.com/groups/126744417363967/',
+    platform: 'facebook',
+    category: 'vegan',
+    description: 'For vegans looking for a date.',
+  },
+  {
+    id: 'facebook-vegan-friendship-dating',
+    name: 'Vegetarian and Vegans for Friendship or Dating',
+    url: 'https://www.facebook.com/groups/347506188788104/',
+    platform: 'facebook',
+    category: 'vegan',
+    description: 'For vegans (and vegetarians) looking for a date.',
+  },
   // ── Long written profiles ──
   {
     id: 'dateme-directory',

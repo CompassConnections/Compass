@@ -1,4 +1,5 @@
 import {DealbreakerKey, FactorKey} from 'common/profiles/compatibility-factors'
+import {type TransLeftOut} from 'common/profiles/compatibility-util'
 import {useT} from 'web/lib/locale'
 
 /**
@@ -42,5 +43,35 @@ export const useCompatibilityFactorLabels = () => {
       'You gave opposite answers about wanting children',
     ),
   }
-  return {factor, dealbreaker}
+  /**
+   * The gender dealbreaker, said for what it is when it comes down to trans people not having been
+   * included (`getTransLeftOut`): someone looking for "women" without the trans pair has not said a
+   * trans woman is not a woman, so the line names what was left out and by whom. Anything else is
+   * the general line.
+   */
+  const genderDealbreaker = (leftOut: TransLeftOut | null | undefined) => {
+    if (!leftOut) return dealbreaker.gender
+    const men = leftOut.gender === 'trans-man'
+    if (leftOut.by === 'them') {
+      return men
+        ? t(
+            'compatibility.dealbreaker.trans_men.them',
+            'They have not included trans men in who they want to meet',
+          )
+        : t(
+            'compatibility.dealbreaker.trans_women.them',
+            'They have not included trans women in who they want to meet',
+          )
+    }
+    return men
+      ? t(
+          'compatibility.dealbreaker.trans_men.you',
+          'You have not included trans men in who you want to meet',
+        )
+      : t(
+          'compatibility.dealbreaker.trans_women.you',
+          'You have not included trans women in who you want to meet',
+        )
+  }
+  return {factor, dealbreaker, genderDealbreaker}
 }

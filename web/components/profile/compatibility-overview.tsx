@@ -1,4 +1,5 @@
 import {getDealbreakers} from 'common/profiles/compatibility-factors'
+import {getTransLeftOut} from 'common/profiles/compatibility-util'
 import {Profile} from 'common/profiles/profile'
 import Link from 'next/link'
 import {useState} from 'react'
@@ -66,7 +67,11 @@ export function CompatibilityOverview(props: {profile: Profile}) {
             </span>
             <ul className="text-fg-muted m-0 list-disc pl-5 text-small">
               {dealbreakers.map((key) => (
-                <li key={key}>{labels.dealbreaker[key]}</li>
+                <li key={key}>
+                  {key === 'gender' && you
+                    ? labels.genderDealbreaker(getTransLeftOut(you, profile))
+                    : labels.dealbreaker[key]}
+                </li>
               ))}
             </ul>
           </Col>

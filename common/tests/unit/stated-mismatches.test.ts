@@ -124,4 +124,21 @@ describe('statedMismatches', () => {
     const recipient = profile({gender: 'female', pref_gender: ['female']})
     expect(statedMismatches(writer, recipient)).toEqual([{key: 'gender'}])
   })
+
+  it('says so when it is only that trans people were not included, and by whom', () => {
+    const transWoman = profile({gender: 'trans-woman', pref_gender: ['male']})
+    const man = profile({gender: 'male', pref_gender: ['female']})
+    expect(statedMismatches(transWoman, man)).toEqual([
+      {key: 'gender', transLeftOutBy: 'recipient', transGender: 'trans-woman'},
+    ])
+    expect(statedMismatches(man, transWoman)).toEqual([
+      {key: 'gender', transLeftOutBy: 'writer', transGender: 'trans-woman'},
+    ])
+    // Included: no mismatch at all.
+    const open = profile({gender: 'male', pref_gender: ['female', 'trans-woman']})
+    expect(statedMismatches(transWoman, open)).toEqual([])
+    // Looking for men: her gender is not the one sought, trans or not.
+    const gay = profile({gender: 'male', pref_gender: ['male']})
+    expect(statedMismatches(transWoman, gay)).toEqual([{key: 'gender'}])
+  })
 })

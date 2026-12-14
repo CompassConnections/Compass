@@ -235,6 +235,11 @@ from the structured fields alone, with no model and no reading of the message:
 | `age`                                                 | the writer's age is outside the range the person written to gave (`pref_age_min`, `pref_age_max`)                                      |
 | `distance`                                            | the two live farther apart than the maximum distance the person written to gave (`pref_max_distance`); needs coordinates on both sides |
 
+The `gender` entry carries `transLeftOutBy` and `transGender` when the mismatch is only that one of the
+two is looking for the other's gender without the trans pair (`getTransLeftOut`): the line then names
+that ("They have not included trans women in who they want to meet", "You have not included ...")
+in place of "You are not each other's preferred gender".
+
 Age and distance are one direction only: the writer's own range is their business. They are added
 here because the score treats them as graded factors, not dealbreakers, while a member who set "25 to
 35" and hears from someone of 43, or "within 100 miles" and hears from another continent, has been

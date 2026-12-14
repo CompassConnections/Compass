@@ -1,4 +1,5 @@
 import {MAX_INT, MIN_INT} from 'common/constants'
+import {transLeftOut} from 'common/gender'
 import {ProfileRow} from 'common/profiles/profile'
 
 const isPreferredGender = (
@@ -70,6 +71,24 @@ export const areGenderCompatible = (profile1: GenderFields, profile2: GenderFiel
     isPreferredGender(profile1.pref_gender, profile2.gender) &&
     isPreferredGender(profile2.pref_gender, profile1.gender)
   )
+}
+
+/**
+ * Set when the gender dealbreaker of a pair comes down to trans people not having been included:
+ * one of the two is trans, and the other is looking for their gender ("women") without the trans
+ * pair. `by` is whose preference it is. The line shown for it names that, in place of "You are not
+ * each other's preferred gender", which tells a trans woman she is not a woman.
+ *
+ * Always a dealbreaker when set: `isPreferredGender` only lets a gender the list does not hold
+ * through when it is non-binary. Whoever was left out comes first when it goes both ways.
+ */
+export type TransLeftOut = {by: 'you' | 'them'; gender: string}
+
+export const getTransLeftOut = (you: GenderFields, them: GenderFields): TransLeftOut | null => {
+  const yours = transLeftOut(them.pref_gender, you.gender)
+  if (yours) return {by: 'them', gender: yours}
+  const theirs = transLeftOut(you.pref_gender, them.gender)
+  return theirs ? {by: 'you', gender: theirs} : null
 }
 
 const satisfiesAgeRange = (profile: ScoringProfile, age: number | null | undefined) => {

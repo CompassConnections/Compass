@@ -97,6 +97,20 @@ export function joinGenders(bases: string[], trans: boolean): string[] {
 export const canIncludeTrans = (bases: string[]) => bases.some((base) => base in TRANS_OF)
 
 /**
+ * The trans gender a preference leaves out while naming its base: `trans-woman` for a trans woman
+ * and someone looking for "women" (stored `female`) alone. `null` when the preference accepts them,
+ * is blank, or does not name their gender at all. It is the case where "not the gender they are
+ * looking for" would be the wrong thing to say: she is a woman, and trans women were not included.
+ */
+export function transLeftOut(
+  prefGenders: string[] | null | undefined,
+  gender: string | null | undefined,
+): string | null {
+  if (!gender || !BASE_OF[gender] || !prefGenders?.length) return null
+  return !prefGenders.includes(gender) && prefGenders.includes(BASE_OF[gender]) ? gender : null
+}
+
+/**
  * A list of genders as it should be *shown*: when it holds both a gender and its trans counterpart
  * ("women" and "women (trans)"), the pair reads as one entry flagged `includingTrans` — rendered
  * "women (cis and trans)" — instead of saying the same word twice. Order is kept; a trans option on

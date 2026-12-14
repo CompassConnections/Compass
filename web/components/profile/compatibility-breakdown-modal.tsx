@@ -6,6 +6,7 @@ import {
   ProfileForScoring,
 } from 'common/profiles/compatibility-factors'
 import {CompatibilityScore} from 'common/profiles/compatibility-score'
+import {getTransLeftOut} from 'common/profiles/compatibility-util'
 import {Profile} from 'common/profiles/profile'
 import {clamp} from 'lodash'
 import Link from 'next/link'
@@ -137,7 +138,11 @@ export function CompatibilityBreakdownModal(props: {
               </span>
               <ul className="text-fg-muted m-0 list-disc pl-5 text-small">
                 {result.dealbreakers.map((key) => (
-                  <li key={key}>{labels.dealbreaker[key]}</li>
+                  <li key={key}>
+                    {key === 'gender' && you
+                      ? labels.genderDealbreaker(getTransLeftOut(you, profile))
+                      : labels.dealbreaker[key]}
+                  </li>
                 ))}
               </ul>
             </Col>

@@ -3,7 +3,7 @@ import {
   flatEarthMiles,
   getDealbreakers,
 } from 'common/profiles/compatibility-factors'
-import {type ScoringProfile} from 'common/profiles/compatibility-util'
+import {getTransLeftOut, type ScoringProfile} from 'common/profiles/compatibility-util'
 
 /**
  * What the two profiles of a first message disagree on, among the things each member stated
@@ -29,7 +29,12 @@ import {type ScoringProfile} from 'common/profiles/compatibility-util'
  * nothing (docs/profile-visibility.md).
  */
 export type StatedMismatch =
-  | {key: DealbreakerKey}
+  | {key: Exclude<DealbreakerKey, 'gender'>}
+  /**
+   * `transLeftOutBy` when the mismatch is only that one of the two did not include trans people in
+   * who they want to meet (`getTransLeftOut`): whose preference it is, and the gender left out.
+   */
+  | {key: 'gender'; transLeftOutBy?: 'writer' | 'recipient'; transGender?: string}
   | {key: 'age'; age: number; min: number | null; max: number | null}
   /** Both in miles, as `pref_max_distance` is stored. */
   | {key: 'distance'; miles: number; max: number}
@@ -41,7 +46,16 @@ export function statedMismatches(
   writer: ScoringProfile,
   recipient: ScoringProfile,
 ): StatedMismatch[] {
-  const out: StatedMismatch[] = getDealbreakers(writer, recipient).map((key) => ({key}))
+  const out: StatedMismatch[] = getDealbreakers(writer, recipient).map((key) => {
+    if (key !== 'gender') return {key}
+    const leftOut = getTransLeftOut(writer, recipient)
+    if (!leftOut) return {key}
+    return {
+      key,
+      transLeftOutBy: leftOut.by === 'you' ? 'writer' : 'recipient',
+      transGender: leftOut.gender,
+    }
+  })
   const {age} = writer
   const min = recipient.pref_age_min ?? null
   // The form's top value stands for "no upper limit" (as `use-filters.ts` reads it): nobody is

@@ -34,6 +34,24 @@ const linesFor = (mismatches: StatedMismatch[], reader: 'writer' | 'recipient') 
 }
 
 describe('the mismatch sentences', () => {
+  it('name what was left out, and by whom, when the gender mismatch is about trans people', () => {
+    const leftOut: StatedMismatch = {
+      key: 'gender',
+      transLeftOutBy: 'recipient',
+      transGender: 'trans-woman',
+    }
+    expect(linesFor([leftOut], 'writer')).toBe(
+      'They have not included trans women in who they want to meet',
+    )
+    expect(linesFor([leftOut], 'recipient')).toBe(
+      'You have not included trans women in who you want to meet',
+    )
+    expect(
+      linesFor([{key: 'gender', transLeftOutBy: 'writer', transGender: 'trans-man'}], 'writer'),
+    ).toBe('You have not included trans men in who you want to meet')
+    expect(linesFor([{key: 'gender'}], 'writer')).toBe("You are not each other's preferred gender")
+  })
+
   it('tell the writer whose range it is', () => {
     expect(linesFor([AGE], 'writer')).toBe('Jamie is looking for ages 24 to 36, and you are 43')
   })

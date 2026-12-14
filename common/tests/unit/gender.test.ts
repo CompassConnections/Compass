@@ -12,6 +12,7 @@ import {
   normalizeGenders,
   splitGender,
   splitGenders,
+  transLeftOut,
 } from 'common/gender'
 
 describe('normalizeGender', () => {
@@ -157,6 +158,22 @@ describe('splitGenders / joinGenders', () => {
     expect(canIncludeTrans([])).toBe(false)
     expect(canIncludeTrans(['non-binary'])).toBe(false)
     expect(canIncludeTrans(['non-binary', 'male'])).toBe(true)
+  })
+})
+
+describe('transLeftOut', () => {
+  it('names the trans gender a preference leaves out while naming its base', () => {
+    expect(transLeftOut(['female'], 'trans-woman')).toBe('trans-woman')
+    expect(transLeftOut(['female', 'male'], 'trans-man')).toBe('trans-man')
+  })
+
+  it('is null when they are included, not named at all, or nothing was stated', () => {
+    expect(transLeftOut(['female', 'trans-woman'], 'trans-woman')).toBeNull()
+    expect(transLeftOut(['male'], 'trans-woman')).toBeNull()
+    expect(transLeftOut([], 'trans-woman')).toBeNull()
+    expect(transLeftOut(null, 'trans-woman')).toBeNull()
+    expect(transLeftOut(['male'], 'female')).toBeNull()
+    expect(transLeftOut(['female'], null)).toBeNull()
   })
 })
 

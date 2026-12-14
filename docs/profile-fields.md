@@ -55,7 +55,11 @@ a choice the member can see. A stored list the switch cannot say (only trans wom
 Men and not the other) is shown as five checkboxes and kept as it is.
 
 How the choice is worded for a reader: a gender sought with its trans counterpart is "women (cis and trans)", a
-gender sought alone stays "women", the trans option alone is "women (trans)" (`collapseTransGenders`).
+gender sought alone stays "women", the trans option alone is "women (trans)" (`collapseTransGenders`). When a
+trans member and someone looking for their gender without the pair are compared, the gender dealbreaker names that
+("They have not included trans women in who they want to meet", or "You have not included ...") rather than "You
+are not each other's preferred gender" (`getTransLeftOut`), on the profile, in the breakdown and beside a first
+message.
 
 Anything more specific is the
 member's own word in the free-text `gender_details`, shown on the profile but ignored by filters and matching.

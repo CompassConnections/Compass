@@ -22,7 +22,8 @@ type Reader = 'writer' | 'recipient'
 /**
  * The mismatches as sentences for this reader. The dealbreakers are worded for both sides alike
  * ("You gave opposite answers about wanting children"), as on the profile; the age and distance
- * lines name whose range it is.
+ * lines name whose range it is, and so does the gender line when it is only that trans people were
+ * not included.
  */
 export function useStatedMismatchLines(
   mismatches: StatedMismatch[],
@@ -53,6 +54,14 @@ export function useStatedMismatchLines(
             'You are looking for people within {max}, and {name} lives about {distance} away',
             params,
           )
+    }
+    if (m.key === 'gender') {
+      // "You" is whoever is reading, so the side is turned round for the person written to.
+      return labels.genderDealbreaker(
+        m.transLeftOutBy && m.transGender
+          ? {by: m.transLeftOutBy === reader ? 'you' : 'them', gender: m.transGender}
+          : null,
+      )
     }
     if (m.key !== 'age') return labels.dealbreaker[m.key]
     const {age, min, max} = m

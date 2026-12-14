@@ -1,6 +1,7 @@
 import {CheckIcon} from '@heroicons/react/24/outline'
 import {type JSONContent} from '@tiptap/core'
 import {useEditorState} from '@tiptap/react'
+import {isDeclineOfferedFor} from 'common/closed-conversations'
 import {MAX_COMMENT_LENGTH} from 'common/comment'
 import {HoldCause} from 'common/moderation/ban'
 import {
@@ -123,7 +124,11 @@ export const SendMessageButton = (props: {
   const [submitting, setSubmitting] = useState(false)
   // "Tell {name} a short "no" is a fine answer", on by default, remembered from the last first
   // message.
-  const [shortNoWelcome, setShortNoWelcome] = useShortNoWelcome()
+  const [rememberedShortNoWelcome, setShortNoWelcome] = useShortNoWelcome()
+  // Not when an admin writes: the kind decline is not offered under their first message
+  // (`isDeclineOfferedFor`), so there is no line for the switch to show and nothing to send.
+  const offersShortNoSwitch = !!currentUser && isDeclineOfferedFor(currentUser.id)
+  const shortNoWelcome = offersShortNoSwitch ? rememberedShortNoWelcome : undefined
 
   // The conversation with them, if there is one, whoever of the two closed it: a closed one opens on
   // its closed notice (and, for the member who closed it, Reopen) rather than on a composer whose
@@ -618,11 +623,13 @@ export const SendMessageButton = (props: {
                   </div>
                   {/* In the scroller, under the editor, not in the pinned footer: there it cost the
                   editor about 50px of every window, which left two lines to write in at ~890px. */}
-                  <ShortNoWelcomeSwitch
-                    name={firstName}
-                    checked={shortNoWelcome}
-                    onChange={setShortNoWelcome}
-                  />
+                  {offersShortNoSwitch && (
+                    <ShortNoWelcomeSwitch
+                      name={firstName}
+                      checked={rememberedShortNoWelcome}
+                      onChange={setShortNoWelcome}
+                    />
+                  )}
                 </>
               ) : (
                 <EmailVerificationPrompt t={t} className="max-w-xl" />

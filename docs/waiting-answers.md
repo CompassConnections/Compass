@@ -19,7 +19,8 @@ The numbers are in `common/src/waiting-answers.ts`, to edit there:
 ## What "waiting" means
 
 A first message waits for the member's answer when all of these hold (`isWaitingForAnswer` in
-`web/lib/closed-conversations.ts`, on top of `canOfferDecline`, the rule for the kind decline):
+`web/lib/closed-conversations.ts`, on top of `isUnansweredFirstMessage`, which the kind decline's own
+rule, `canOfferDecline`, is built on too):
 
 - a 1:1 conversation, whose first message that is not a system line is the other person's;
 - the member has written nothing in it. Any message of theirs ends the wait, the kind decline
@@ -30,6 +31,10 @@ A first message waits for the member's answer when all of these hold (`isWaiting
 - the first message is at most `WAITING_ANSWER_MAX_DAYS` old.
 
 Whether the member has opened the conversation plays no part.
+
+A first message from an admin waits like any other, with the group, the mark and the reminder. It only
+never offers the kind decline (`isDeclineOfferedFor`, [`closed-conversations.md`](closed-conversations.md)):
+its row has "Reply" alone, and its reminder says nothing about a no.
 
 After 365 days the conversation goes back among the others and the mark goes out, without a word. In
 practice a first message stays in sight until the member replies or declines: the limit only keeps a
@@ -44,14 +49,16 @@ decrypted). With an older API nothing is waiting.
 
 - **"Waiting for your answer"** is a group at the top of the main list, above "Other conversations",
   with one line under its heading: "A short "no" is a fine answer. "Not for me" opens one you can edit."
-  The second heading shows only when both groups hold a row. The side views (Closed, Banned, Blocked,
-  Deleted) have no such group.
+  The line shows only when a row of the group offers "Not for me", so not when every waiting message
+  is from an admin. The second heading shows only when both groups hold a row. The side views (Closed,
+  Banned, Blocked, Deleted) have no such group.
 - A row stays in the group once read. It loses its bold and its dot like any read row, and keeps its
   place and its two actions. It carries no label of its own: the heading above says what it is.
 - Each row has **Reply** and **Not for me** under its preview. Reply opens the conversation. "Not for
   me" opens it with the ready-made short no in the composer (`/messages/{id}?decline=1`,
   `DECLINE_QUERY_PARAM`), as the button under the message does. Nothing is sent until the member
-  presses "Send and close", and the parameter leaves the address once it has been used.
+  presses "Send and close", and the parameter leaves the address once it has been used. A row whose
+  first message is from an admin has "Reply" only.
 - The row leaves the group as soon as the member's own message is the last one, before the channel
   list is fetched again.
 - A muted conversation is still listed in the group.
@@ -96,6 +103,9 @@ risking a second.
 - **Push**: the sender's name as title, "Still waiting for your answer. A short "no" is a fine answer
   too.", and the conversation as link. A plain push, the shape every installed build shows: no reply
   action, and not grouped with the conversation's messages.
+- **When an admin wrote the first message**: the email's paragraph is "{name} wrote to you {days} days
+  ago." (`email.answer_reminder.body_plain`), with the button and no "Decline kindly" link, and the push
+  is "Still waiting for your answer." (`push.answer_reminder.body_plain`).
 
 It runs inside the daily search-alert job (`sendSearchNotifications`), the one job sure to be
 scheduled, where a failure is logged and costs nobody their alerts. `POST /internal/send-answer-reminders`
@@ -112,5 +122,7 @@ claiming, and `{"batchSize": n}` (50 by default).
 ## Tests
 
 - `web/tests/unit/closed-conversations.test.ts`: `isWaitingForAnswer`.
+- `backend/api/tests/unit/answer-reminder-email.unit.test.ts`: the email's two ways out, and the one
+  it keeps when an admin wrote the first message.
 - `backend/api/tests/integration/waiting-answers.integration.test.ts`: the list's fields, which
   conversations are due a reminder, the claim, and one run end to end with the sends mocked.

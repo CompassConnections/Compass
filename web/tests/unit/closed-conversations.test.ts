@@ -1,3 +1,4 @@
+import {ENV_CONFIG} from 'common/envs/constants'
 import {WAITING_ANSWER_MAX_DAYS} from 'common/waiting-answers'
 import {
   canOfferDecline,
@@ -96,6 +97,11 @@ describe('canOfferDecline', () => {
   ])('not in %s', (_name, overrides) => {
     expect(canOfferDecline({...base, ...overrides})).toBe(false)
   })
+
+  // An admin's first message is answered or left alone, and closed from the menu like any other.
+  it('not under a first message from an admin', () => {
+    expect(canOfferDecline({...base, firstMessageUserId: ENV_CONFIG.adminIds[0]})).toBe(false)
+  })
 })
 
 // docs/waiting-answers.md: the "Waiting for your answer" group of the inbox and the mark on the icon.
@@ -128,6 +134,11 @@ describe('isWaitingForAnswer', () => {
 
   it('holds a first message from someone else that the member has not answered', () => {
     expect(waiting()).toBe(true)
+  })
+
+  it('holds a first message from an admin too, which only loses the kind decline', () => {
+    const admin = ENV_CONFIG.adminIds[0]
+    expect(waiting({...channel({first_message_user_id: admin}), memberIds: [admin]})).toBe(true)
   })
 
   it('ends with any message of the member, known from the list or from the last message', () => {

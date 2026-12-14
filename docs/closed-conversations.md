@@ -128,8 +128,18 @@ On Compass, a short "no" is a fine answer.                                      
 ```
 
 It shows when all hold (`canOfferDecline`): a 1:1 channel, the first message is the other person's, the
-member has written nothing that is not a system line, nobody has closed it, and no block, ban or
-deleted account has already replaced the composer.
+member has written nothing that is not a system line, nobody has closed it, no block, ban or
+deleted account has already replaced the composer, and the first message is not from an admin.
+
+**Not under a first message from an admin** (`isDeclineOfferedFor` in
+`common/src/closed-conversations.ts`, on the admin list of `common/src/envs/`): none of the card shows,
+neither the profile differences, nor the line about a short "no", nor the two buttons. The ready-made
+answer says "I don't feel we're the right match", which is no answer to a message written for Compass.
+The member answers in the composer or leaves it, and can still close the conversation from the "..."
+menu, as any other. The same rule takes "Not for me" off the inbox row and the short no out of the
+reminder ([`waiting-answers.md`](waiting-answers.md)), and the switch off the admin's own composer
+(below). It decides what is shown only: `decline-first-message` does not refuse on it, so a store build
+from before 2.3.0, which still shows the card, can still send its decline.
 
 The general line is one translation key, `messages.decline.general_no_ok`. It is to be replaced by the
 survey's figure ("N% of members here would rather get a short no than no answer") once
@@ -196,7 +206,8 @@ under it, on by default, wherever the first message of a 1:1 conversation is wri
 profile composer (`send-message-button.tsx`) and the conversation page while the channel is empty (which
 is where a conversation started from the inbox's "New message" gets its first message, and where "Edit
 and try again" puts a refused one back, with the choice it was sent with, through
-`web/lib/pending-openers.ts`). The last choice is remembered on the device (`useShortNoWelcome`). In the
+`web/lib/pending-openers.ts`). An admin has no switch and sends no `shortNoWelcome`: the line it sets is
+not shown under their first message. The last choice is remembered on the device (`useShortNoWelcome`). In the
 profile composer it sits under the editor, in the part that scrolls, not in the pinned footer, which it
 took writing room from. It is a switch, like the other yes/no options in the app, with the text on the left
 and the switch on the right: as a checkbox its box sat against the left edge of the composer's scroller,
@@ -238,4 +249,5 @@ null). The three tables have row level security on and no policy, so the anon ke
   `create-private-user-message-channel.unit.test.ts` (the rule on a new channel).
 - `backend/api/tests/integration/closed-conversations.integration.test.ts`: the SQL against real
   Postgres.
-- `web/tests/unit/closed-conversations.test.ts`: which list a row belongs in, when the decline shows.
+- `web/tests/unit/closed-conversations.test.ts`: which list a row belongs in, when the decline shows
+  (and not under an admin's first message).

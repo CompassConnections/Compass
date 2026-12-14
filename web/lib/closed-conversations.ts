@@ -4,6 +4,7 @@
  * decline is offered under a first message. The server enforces all of it again; these only decide
  * what is drawn.
  */
+import {isDeclineOfferedFor} from 'common/closed-conversations'
 import {WAITING_ANSWER_MAX_DAYS} from 'common/waiting-answers'
 import {isUnread} from 'web/lib/channel-seen-times'
 
@@ -48,19 +49,21 @@ export function isClosedInboxRow(props: {
   return !isUnread(lastOtherMessageTime, lastSeenTime)
 }
 
-/**
- * Whether "Reply / Not for me" is offered under the conversation: a 1:1 conversation whose first
- * message is the other person's, which the member has not answered at all, that nobody has closed,
- * and where nothing else (a block, a ban, a deleted account) has already replaced the composer.
- */
-export function canOfferDecline(props: {
+type FirstMessageState = {
   closed: ClosedBy
   isOneOnOne: boolean
   myId: string
   firstMessageUserId: string | null | undefined
   hasWritten: boolean
   composerReplaced: boolean
-}) {
+}
+
+/**
+ * A first message the member has not answered: a 1:1 conversation whose first message is the other
+ * person's, in which the member has written nothing at all, that nobody has closed, and where
+ * nothing else (a block, a ban, a deleted account) has already replaced the composer.
+ */
+export function isUnansweredFirstMessage(props: FirstMessageState) {
   const {closed, isOneOnOne, myId, firstMessageUserId, hasWritten, composerReplaced} = props
   return (
     isOneOnOne &&
@@ -73,10 +76,24 @@ export function canOfferDecline(props: {
 }
 
 /**
+ * Whether "Reply / Not for me" is offered under the conversation: under a first message the member
+ * has not answered (`isUnansweredFirstMessage`), unless an admin wrote it (`isDeclineOfferedFor`).
+ * That one is answered or left alone, and closed from the conversation's menu like any other.
+ */
+export function canOfferDecline(props: FirstMessageState) {
+  return (
+    isUnansweredFirstMessage(props) &&
+    !!props.firstMessageUserId &&
+    isDeclineOfferedFor(props.firstMessageUserId)
+  )
+}
+
+/**
  * Whether a first message is waiting for the member's answer (docs/waiting-answers.md): the
- * conversation is one where the kind decline is offered (`canOfferDecline`), in the inbox's main
+ * member has not answered it (`isUnansweredFirstMessage`), the conversation is in the inbox's main
  * list, and its first message is not older than `WAITING_ANSWER_MAX_DAYS`. Read or not: reading a
- * message is not answering it.
+ * message is not answering it. An admin's first message waits like any other; it is only the kind
+ * decline that is not offered under it (`canOfferDecline`).
  *
  * Decides the "Waiting for your answer" group of the inbox and the mark on the messages icon. From
  * the channel list alone, which carries who opened the conversation from API 1.119.0 on; with an
@@ -104,7 +121,7 @@ export function isWaitingForAnswer(props: {
   if (!channel.first_message_time) return false
   const waitedMs = now - new Date(channel.first_message_time).getTime()
   if (waitedMs > WAITING_ANSWER_MAX_DAYS * 24 * 60 * 60 * 1000) return false
-  return canOfferDecline({
+  return isUnansweredFirstMessage({
     closed: closedBy({memberIds, leftMemberIds, myStatus: channel.status}),
     isOneOnOne: memberIds.length + leftMemberIds.length === 1,
     myId,

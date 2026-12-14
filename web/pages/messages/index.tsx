@@ -6,6 +6,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/solid'
 import {ChatMessage} from 'common/chat-message'
+import {isDeclineOfferedFor} from 'common/closed-conversations'
 import {isAdminUserId} from 'common/envs/constants'
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {User} from 'common/user'
@@ -194,6 +195,9 @@ export function MessagesContent(props: {currentUser: User}) {
       )
 
   const waitingRows = filteredRows?.filter(({waiting}) => waiting)
+  // "Not for me" is not offered under a first message from an admin (`isDeclineOfferedFor`), so the
+  // line about it shows only when a row has it.
+  const someWaitingRowDeclines = !!waitingRows?.some(({channel}) => canDeclineFromRow(channel))
   const otherRows = filteredRows?.filter(({waiting}) => !waiting)
   const renderRow = (row: NonNullable<typeof rows>[number], waiting: boolean) => (
     <MessageChannelRow
@@ -352,12 +356,14 @@ export function MessagesContent(props: {currentUser: User}) {
             <h2 id="messages-waiting-title" className={cn(itemTitle, INBOX_STEP_BACK)}>
               {t('messages.waiting.title', 'Waiting for your answer')}
             </h2>
-            <p className={cn('text-fg-muted text-small mt-1', INBOX_STEP_BACK)}>
-              {t(
-                'messages.waiting.hint',
-                'A short "no" is a fine answer. "Not for me" opens one you can edit.',
-              )}
-            </p>
+            {someWaitingRowDeclines && (
+              <p className={cn('text-fg-muted text-small mt-1', INBOX_STEP_BACK)}>
+                {t(
+                  'messages.waiting.hint',
+                  'A short "no" is a fine answer. "Not for me" opens one you can edit.',
+                )}
+              </p>
+            )}
             <Col className="mt-2">{waitingRows.map((row) => renderRow(row, true))}</Col>
           </section>
         )}
@@ -386,6 +392,13 @@ export function MessagesContent(props: {currentUser: User}) {
  * on the held row's `data-press-open` inside the list's `group/inbox`. The fade eases over
  * `--duration-fast`, and with reduced motion it switches without easing.
  */
+/**
+ * Whether a waiting row offers "Not for me" beside "Reply": not under a first message from an admin
+ * (`isDeclineOfferedFor`), as on the conversation page.
+ */
+const canDeclineFromRow = (channel: PrivateMessageChannel) =>
+  !!channel.first_message_user_id && isDeclineOfferedFor(channel.first_message_user_id)
+
 const INBOX_STEP_BACK = cn(
   'motion-safe:transition-opacity motion-safe:duration-(--duration-fast)',
   'group-has-[[data-press-open]]/inbox:opacity-40',
@@ -404,7 +417,10 @@ export const MessageChannelRow = (props: {
   lastMessage?: ChatMessage
   /** The members with a message on its way right now (`useTypingByChannel`). */
   typingUserIds?: string[]
-  /** A first message without an answer: the row offers Reply and "Not for me" (docs/waiting-answers.md). */
+  /**
+   * A first message without an answer: the row offers Reply and "Not for me" (docs/waiting-answers.md).
+   * Reply alone when an admin wrote it (`canDeclineFromRow`).
+   */
   waiting?: boolean
   /** The row's menu changed the channel (muted, closed, left, reopened): fetch the lists again. */
   onChanged?: () => void | Promise<unknown>
@@ -654,13 +670,15 @@ export const MessageChannelRow = (props: {
           <Link href={'/messages/' + channelId} className={buttonClass('2xs', 'secondary')}>
             {t('messages.decline.reply', 'Reply')}
           </Link>
-          <Link
-            href={`/messages/${channelId}?${DECLINE_QUERY_PARAM}=1`}
-            className={buttonClass('2xs', 'quiet')}
-            data-testid="messages-waiting-decline"
-          >
-            {t('messages.decline.not_for_me', 'Not for me')}
-          </Link>
+          {canDeclineFromRow(channel) && (
+            <Link
+              href={`/messages/${channelId}?${DECLINE_QUERY_PARAM}=1`}
+              className={buttonClass('2xs', 'quiet')}
+              data-testid="messages-waiting-decline"
+            >
+              {t('messages.decline.not_for_me', 'Not for me')}
+            </Link>
+          )}
         </Row>
       )}
       {/* The "..." of a mouse: beside the link, not inside it, in the block's bottom right corner.

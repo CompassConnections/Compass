@@ -1,3 +1,4 @@
+import {isDeclineOfferedFor} from 'common/closed-conversations'
 import {getNotificationDestinationsForUser} from 'common/user-notification-preferences'
 import {DAY_MS} from 'common/util/time'
 import {ANSWER_REMINDER_AFTER_DAYS, ANSWER_REMINDER_UNTIL_DAYS} from 'common/waiting-answers'
@@ -156,10 +157,14 @@ export const sendAnswerReminders = async (opts: {batchSize?: number; dryRun?: bo
       const t = createT(privateUser.locale)
       const payload = {
         title: opener.name,
-        body: t(
-          'push.answer_reminder.body',
-          'Still waiting for your answer. A short "no" is a fine answer too.',
-        ),
+        // Nothing about a short no under an admin's first message: the kind decline is not offered
+        // there (`isDeclineOfferedFor`), and the email leaves it out the same way.
+        body: isDeclineOfferedFor(openerId)
+          ? t(
+              'push.answer_reminder.body',
+              'Still waiting for your answer. A short "no" is a fine answer too.',
+            )
+          : t('push.answer_reminder.body_plain', 'Still waiting for your answer.'),
         url: `/messages/${channelId}`,
       }
       if (sendToBrowser) {

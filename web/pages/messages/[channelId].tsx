@@ -2,6 +2,7 @@ import {ArchiveBoxIcon, EllipsisVerticalIcon} from '@heroicons/react/24/solid'
 import {JSONContent} from '@tiptap/react'
 import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage, groupChatName} from 'common/chat-message'
+import {isDeclineOfferedFor} from 'common/closed-conversations'
 import {isAdminUserId} from 'common/envs/constants'
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {User} from 'common/user'
@@ -465,6 +466,9 @@ export const PrivateChat = (props: {
     messages.length === 0 &&
     !editingMessage &&
     (!pendingOpener || pendingOpener.status === 'rejected')
+  // Not when an admin writes it: the kind decline is not offered under their first message
+  // (`isDeclineOfferedFor`), so the switch would promise a line that is never shown.
+  const offersShortNoSwitch = writingOpener && isDeclineOfferedFor(user.id)
 
   // The kind decline (docs/closed-conversations.md): "Not for me" fills the composer with a short no
   // and sends nothing. While it is up the composer's send becomes "Send and close".
@@ -597,7 +601,7 @@ export const PrivateChat = (props: {
           await api('create-private-user-message', {
             channelId,
             content: content,
-            ...(writingOpener ? {shortNoWelcome} : {}),
+            ...(offersShortNoSwitch ? {shortNoWelcome} : {}),
           })
           editor.commands.clearContent(true)
           editor.commands.focus()
@@ -646,7 +650,7 @@ export const PrivateChat = (props: {
       channelId,
       editingMessage,
       setMessages,
-      writingOpener,
+      offersShortNoSwitch,
       shortNoWelcome,
     ],
   )
@@ -1215,7 +1219,7 @@ export const PrivateChat = (props: {
                   sending={isSubmitting}
                 />
               )}
-              {writingOpener && (
+              {offersShortNoSwitch && (
                 <ShortNoWelcomeSwitch
                   name={otherFirstName}
                   checked={shortNoWelcome}

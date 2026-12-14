@@ -1,3 +1,4 @@
+import {isDeclineOfferedFor} from 'common/closed-conversations'
 import {DOMAIN} from 'common/envs/constants'
 import {type ProfileRow} from 'common/profiles/profile'
 import {type User} from 'common/user'
@@ -37,6 +38,9 @@ export interface AnswerReminderEmailProps {
  * Two ways out, as under the message in the app: reply, or decline kindly. The second is a link and
  * not a second button, and it only opens the conversation with the short no ready to edit. It must
  * not send on click: mail clients follow links on their own.
+ *
+ * A first message from an admin is answered or left alone (`isDeclineOfferedFor`): its reminder says
+ * who wrote and when, with the one button and nothing about a short no.
  */
 export const AnswerReminderEmail = ({
   fromUser,
@@ -54,6 +58,7 @@ export const AnswerReminderEmail = ({
   const firstName = creatorName.split(' ')[0]
   const messagesUrl = `https://${DOMAIN}/messages/${channelId}`
   const declineUrl = `${messagesUrl}?${DECLINE_QUERY_PARAM}=1`
+  const offersDecline = isDeclineOfferedFor(fromUser.id)
   const profileUrl = `https://${DOMAIN}/${fromUser.username}`
   // As in the first-message email: the two facts a reader can act on at a glance.
   const meta = [fromUserProfile?.age, fromUserProfile?.city].filter(Boolean).join(', ')
@@ -83,19 +88,26 @@ export const AnswerReminderEmail = ({
       />
 
       <LetterParagraph>
-        {t(
-          'email.answer_reminder.body',
-          '{name} wrote to you {days} days ago and mentioned things in your profile. A short "no" is fine: you can edit our template and close the conversation below.',
-          {name: firstName, days},
-        )}
+        {offersDecline
+          ? t(
+              'email.answer_reminder.body',
+              '{name} wrote to you {days} days ago and mentioned things in your profile. A short "no" is fine: you can edit our template and close the conversation below.',
+              {name: firstName, days},
+            )
+          : t('email.answer_reminder.body_plain', '{name} wrote to you {days} days ago.', {
+              name: firstName,
+              days,
+            })}
       </LetterParagraph>
 
       <LetterButton
         href={messagesUrl}
         aside={
-          <TextLink href={declineUrl}>
-            {t('email.answer_reminder.decline', 'Decline kindly')}
-          </TextLink>
+          offersDecline ? (
+            <TextLink href={declineUrl}>
+              {t('email.answer_reminder.decline', 'Decline kindly')}
+            </TextLink>
+          ) : undefined
         }
       >
         {t('email.new_message.viewButton', 'Read & reply')}

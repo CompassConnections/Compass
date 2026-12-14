@@ -285,7 +285,7 @@ export function formatFilters(
       } else if (key === 'languages') {
         value = value.map((s) => translate(`profile.language.${s}`, INVERTED_LANGUAGE_CHOICES[s]))
       } else if (key === 'pref_gender' || key === 'genders') {
-        // "Woman" picked together with "Woman (trans)" reads as one entry, "Woman (including trans)".
+        // "Woman" picked together with "Woman (trans)" reads as one entry, "Woman (cis and trans)".
         value = collapseTransGenders(value).map(({gender, includingTrans}) => {
           const label = translate(`profile.gender.${gender}`, INVERTED_GENDERS[gender] ?? gender)
           return includingTrans

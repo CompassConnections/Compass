@@ -1,5 +1,5 @@
 import {GENDERS, GENDERS_PLURAL, INVERTED_GENDERS} from 'common/choices'
-import {uniq} from 'lodash'
+import {isEqual, sortBy, uniq} from 'lodash'
 
 export type Gender = string
 
@@ -29,7 +29,7 @@ export function convertGenderPlural(gender: string): string {
 /** The options shown up front, in every gender picker. */
 export const DEFAULT_GENDERS: string[] = [GENDERS.Woman, GENDERS.Man, GENDERS['Non-binary']]
 
-/** The options kept behind "Show trans genders" when picking who to look for. */
+/** The trans pair: added to Women / Men by the "Trans too" switch when picking who to look for. */
 export const TRANS_GENDERS: string[] = [GENDERS['Woman (trans)'], GENDERS['Man (trans)']]
 
 const TRANS_OF: Record<string, string> = {
@@ -65,10 +65,42 @@ export function joinGender<T extends string | null | undefined>(
 export const canBeTrans = (base: string | null | undefined) => !!base && base in TRANS_OF
 
 /**
+ * A list of genders as the pickers show it ("Who I want to meet", the search's gender filter): the
+ * three options plus one "Trans too" switch, which adds the trans counterpart of each of Women and
+ * Men that is ticked. `['female', 'trans-woman']` is Women with the switch on.
+ *
+ * `exact` is false for a list the switch cannot say: a trans option without its base ("only trans
+ * women"), or the switch on for one of Women / Men and off for the other. The pickers then show the
+ * five options as checkboxes, so that nothing a member chose is rewritten by opening the form.
+ */
+export function splitGenders(genders: string[]): {
+  bases: string[]
+  trans: boolean
+  exact: boolean
+} {
+  const bases = uniq(genders.map((gender) => BASE_OF[gender] ?? gender))
+  const trans = genders.some((gender) => gender in BASE_OF)
+  return {
+    bases,
+    trans,
+    exact: isEqual(sortBy(joinGenders(bases, trans)), sortBy(uniq(genders))),
+  }
+}
+
+/** The reverse of {@link splitGenders}: each trans counterpart right after its base. */
+export function joinGenders(bases: string[], trans: boolean): string[] {
+  if (!trans) return bases
+  return bases.flatMap((base) => (TRANS_OF[base] ? [base, TRANS_OF[base]] : [base]))
+}
+
+/** Whether the "Trans too" switch applies: only next to Women or Men. */
+export const canIncludeTrans = (bases: string[]) => bases.some((base) => base in TRANS_OF)
+
+/**
  * A list of genders as it should be *shown*: when it holds both a gender and its trans counterpart
  * ("women" and "women (trans)"), the pair reads as one entry flagged `includingTrans` — rendered
- * "women (including trans)" — instead of saying the same word twice. Order is kept; a trans option on
- * its own, or a base gender on its own, comes through unchanged.
+ * "women (cis and trans)" — instead of saying the same word twice. Order is kept; a trans option on
+ * its own, or a base gender on its own ("women"), comes through unchanged.
  */
 export function collapseTransGenders(
   genders: string[],
@@ -81,8 +113,11 @@ export function collapseTransGenders(
     }))
 }
 
-/** English fallback for the `profile.gender.including_trans` translation key. */
-export const INCLUDING_TRANS_FALLBACK = '{gender} (including trans)'
+/**
+ * English fallback for the `profile.gender.including_trans` translation key. Both words are named so
+ * that neither reads as an addition to "women"; a preference without the trans pair stays "women".
+ */
+export const INCLUDING_TRANS_FALLBACK = '{gender} (cis and trans)'
 
 /**
  * Where each value of the old twenty-option list landed when gender was cut down to five. The same

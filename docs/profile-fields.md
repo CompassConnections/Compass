@@ -46,9 +46,18 @@ export const EXTRA_MY_CHOICES = Object.values(MY_CHOICES).filter(
 ```
 
 Gender is a variation on it. Five values are stored: `female`, `male`, `non-binary`, `trans-woman`, `trans-man`.
-The profile form shows the first three plus a "Trans" checkbox next to Woman / Man (`splitGender` / `joinGender`
-in `common/src/gender.ts`). Wherever someone picks who they are looking for, in the form and in the search filter,
-the trans pair sits behind "Show trans genders" (`DEFAULT_GENDERS`, `TRANS_GENDERS`). Anything more specific is the
+The profile form shows the first three plus a "Trans" switch next to Woman / Man (`splitGender` / `joinGender`
+in `common/src/gender.ts`). Wherever someone picks who they are looking for, in the form and in the search filter
+(`GendersPicker`), the same three options are followed by one "Trans too" switch, shown once Women or Men is ticked
+and off until it is pressed: Women alone is stored `female`, Women with the switch is `female` and `trans-woman`
+(`splitGenders` / `joinGenders`). It is always in sight rather than behind a link, so that leaving trans people out is
+a choice the member can see. A stored list the switch cannot say (only trans women, or the pair for one of Women /
+Men and not the other) is shown as five checkboxes and kept as it is.
+
+How the choice is worded for a reader: a gender sought with its trans counterpart is "women (cis and trans)", a
+gender sought alone stays "women", the trans option alone is "women (trans)" (`collapseTransGenders`).
+
+Anything more specific is the
 member's own word in the free-text `gender_details`, shown on the profile but ignored by filters and matching.
 Values from the older twenty-option list are folded onto the five by `normalizeGender` (the same table as the
 `simplify_genders` migration).

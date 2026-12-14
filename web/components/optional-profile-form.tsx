@@ -1,4 +1,4 @@
-import {CameraIcon, CheckIcon, InformationCircleIcon} from '@heroicons/react/24/outline'
+import {CameraIcon, InformationCircleIcon} from '@heroicons/react/24/outline'
 import * as Sentry from '@sentry/node'
 import {JSONContent} from '@tiptap/core'
 import {Editor} from '@tiptap/react'
@@ -28,7 +28,7 @@ import {
   SUBSTANCE_PREFERENCE_CHOICES,
 } from 'common/choices'
 import {DRINKS_FREQUENCIES, drinksFrequency} from 'common/drinks'
-import {canBeTrans, DEFAULT_GENDERS, joinGender, splitGender, TRANS_GENDERS} from 'common/gender'
+import {canBeTrans, DEFAULT_GENDERS, joinGender, splitGender} from 'common/gender'
 import {MAX_KIDS_CHOICE} from 'common/has-kids'
 import {debug} from 'common/logger'
 import {NO_MAX_DISTANCE, PREF_MAX_DISTANCE_CHOICES} from 'common/max-distance'
@@ -51,6 +51,7 @@ import toast from 'react-hot-toast'
 import {AddOptionEntry} from 'web/components/add-option-entry'
 import {SignupBio} from 'web/components/bio/editable-bio'
 import {Button} from 'web/components/buttons/button'
+import {GendersPicker} from 'web/components/genders-picker'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {CustomLink} from 'web/components/links'
@@ -70,7 +71,7 @@ import {
 import {ImpactFields, VeganFields} from 'web/components/spaces/space-fields'
 import {VoiceAutofillSection} from 'web/components/voice-autofill-section'
 import {Carousel} from 'web/components/widgets/carousel'
-import {ChoicesToggleGroup, pillBase, pillColors} from 'web/components/widgets/choices-toggle-group'
+import {ChoicesToggleGroup} from 'web/components/widgets/choices-toggle-group'
 import {
   fieldCol,
   fieldHelp,
@@ -80,6 +81,7 @@ import {
   fieldWidth,
 } from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
+import {ModifierPill} from 'web/components/widgets/modifier-pill'
 import {PlaceholderSizedTextarea} from 'web/components/widgets/placeholder-sized-textarea'
 import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {Slider} from 'web/components/widgets/slider'
@@ -111,41 +113,6 @@ const BIG5_KEYS = [
   'big5_agreeableness',
   'big5_neuroticism',
 ] as const
-
-function PrefGenderCheckbox(props: {
-  profile: ProfileWithoutUser
-  setProfile: <K extends keyof ProfileWithoutUser>(key: K, value: ProfileWithoutUser[K]) => void
-  t: (key: string, fallback: string) => string
-}) {
-  const {profile, setProfile, t} = props
-  const selected = profile['pref_gender'] || []
-  // Trans women and trans men stay behind a link unless one is already selected — see `GenderFilter`.
-  const hasTransSelected = selected.some((v) => TRANS_GENDERS.includes(v))
-  const [showAll, setShowAll] = useState(hasTransSelected)
-
-  const visibleChoices = Object.fromEntries(
-    Object.entries(GENDERS_PLURAL as Record<string, string>).filter(
-      ([, v]) => showAll || DEFAULT_GENDERS.includes(v) || selected.includes(v),
-    ),
-  )
-
-  return (
-    <MultiCheckbox
-      choices={visibleChoices}
-      translationPrefix={'profile.gender'}
-      selected={selected}
-      onChange={(selected) => setProfile('pref_gender', selected)}
-      trailing={
-        !showAll && (
-          <ShowMoreOptions
-            label={t('profile.gender.show_trans', 'Show trans genders')}
-            onClick={() => setShowAll(true)}
-          />
-        )
-      }
-    />
-  )
-}
 
 /**
  * The absolute distance ceiling, in the "Who I'm looking for" section.
@@ -956,25 +923,12 @@ export const OptionalProfileUserForm = (props: {
                   selected state rather than the filled one the three options use. A checkbox on a line
                   of its own underneath read as a separate, heavier question. */}
                 {canBeTrans(genderBase) && (
-                  <>
-                    <span aria-hidden className="bg-line mx-0.5 h-5 w-px self-center" />
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={genderIsTrans}
-                      onClick={() =>
-                        setProfile('gender', joinGender(genderBase ?? null, !genderIsTrans))
-                      }
-                      className={cn(
-                        pillBase,
-                        pillColors.indigo,
-                        'gap-1 aria-[checked=false]:border-dashed',
-                      )}
-                    >
-                      {genderIsTrans && <CheckIcon aria-hidden className="size-icon-xs" />}
-                      {t('profile.gender.trans', 'Trans')}
-                    </button>
-                  </>
+                  <ModifierPill
+                    divider
+                    checked={genderIsTrans}
+                    onChange={(on) => setProfile('gender', joinGender(genderBase ?? null, on))}
+                    label={t('profile.gender.trans', 'Trans')}
+                  />
                 )}
                 {!genderDetailsVisible && (
                   <ShowMoreOptions
@@ -1178,7 +1132,12 @@ export const OptionalProfileUserForm = (props: {
             <FieldLabel field="pref_gender">
               {t('profile.optional.interested_in', 'Interested in connecting with')}
             </FieldLabel>
-            <PrefGenderCheckbox profile={profile} setProfile={setProfile} t={t} />
+            <GendersPicker
+              selected={profile['pref_gender'] || []}
+              choices={GENDERS_PLURAL}
+              // The form stores "none chosen" as an empty list, never null.
+              onChange={(selected) => setProfile('pref_gender', selected ?? [])}
+            />
           </Col>
 
           <Col className={cn(fieldCol)}>

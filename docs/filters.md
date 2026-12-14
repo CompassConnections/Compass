@@ -3,7 +3,9 @@
   `profiles.pref_max_distance` offers), plus a country dropdown (the countries members actually live
   in, from `get-countries`) for searches no circle round a single city can express.
 - Age — age range.
-- Gender — woman, man or non-binary, with trans women and trans men behind "Show trans genders" (multi-select).
+- Gender — woman, man or non-binary (multi-select), with a "Trans too" switch next to them once Woman or Man is
+  ticked, off until it is pressed: Woman alone shows women who did not tick "Trans" on their profile, Woman with
+  the switch shows trans women too.
 - Orientation — sexual orientation (multi-select of seven, with all but the first three hidden behind "Show more").
 - Status — current relationship status (e.g., single, in a relationship).
 - Style — preferred romantic relationship structure (e.g., monogamous, polyamorous).

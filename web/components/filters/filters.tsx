@@ -430,7 +430,7 @@ function Filters(props: {
           />
         }
       >
-        <GenderFilter filters={filters} updateFilter={updateFilter} profile={youProfile} />
+        <GenderFilter filters={filters} updateFilter={updateFilter} />
       </FilterSection>
 
       {/* LOCATION - Always visible */}

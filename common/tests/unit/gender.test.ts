@@ -1,13 +1,17 @@
 import {GENDERS, INVERTED_GENDERS} from 'common/choices'
 import {
   canBeTrans,
+  canIncludeTrans,
   collapseTransGenders,
   convertGender,
   convertGenderPlural,
+  INCLUDING_TRANS_FALLBACK,
   joinGender,
+  joinGenders,
   normalizeGender,
   normalizeGenders,
   splitGender,
+  splitGenders,
 } from 'common/gender'
 
 describe('normalizeGender', () => {
@@ -99,4 +103,63 @@ describe('collapseTransGenders', () => {
       {gender: 'trans-man', includingTrans: false},
     ])
   })
+})
+
+// Who a member wants to meet, and the search's gender filter: three options and a "Trans too" switch.
+describe('splitGenders / joinGenders', () => {
+  it('reads Women as off, and Women with the trans pair as on', () => {
+    expect(splitGenders(['female'])).toEqual({bases: ['female'], trans: false, exact: true})
+    expect(splitGenders(['female', 'trans-woman'])).toEqual({
+      bases: ['female'],
+      trans: true,
+      exact: true,
+    })
+    expect(splitGenders([])).toEqual({bases: [], trans: false, exact: true})
+  })
+
+  it('does not mind the order the values were stored in', () => {
+    expect(splitGenders(['female', 'male', 'trans-woman', 'non-binary', 'trans-man'])).toEqual({
+      bases: ['female', 'male', 'non-binary'],
+      trans: true,
+      exact: true,
+    })
+  })
+
+  it('flags what one switch cannot say', () => {
+    // Only trans women.
+    expect(splitGenders(['trans-woman']).exact).toBe(false)
+    // On for women, off for men.
+    expect(splitGenders(['female', 'trans-woman', 'male']).exact).toBe(false)
+    expect(splitGenders(['female', 'trans-man']).exact).toBe(false)
+  })
+
+  it('adds the trans counterpart of each of Women and Men, right after it', () => {
+    expect(joinGenders(['male'], false)).toEqual(['male'])
+    expect(joinGenders(['male'], true)).toEqual(['male', 'trans-man'])
+    expect(joinGenders(['female', 'non-binary', 'male'], true)).toEqual([
+      'female',
+      'trans-woman',
+      'non-binary',
+      'male',
+      'trans-man',
+    ])
+    expect(joinGenders(['non-binary'], true)).toEqual(['non-binary'])
+  })
+
+  it('survives a round trip', () => {
+    for (const genders of [['female'], ['male', 'trans-man'], ['non-binary', 'female']]) {
+      const {bases, trans} = splitGenders(genders)
+      expect(joinGenders(bases, trans)).toEqual(genders)
+    }
+  })
+
+  it('offers the switch only next to Women or Men', () => {
+    expect(canIncludeTrans([])).toBe(false)
+    expect(canIncludeTrans(['non-binary'])).toBe(false)
+    expect(canIncludeTrans(['non-binary', 'male'])).toBe(true)
+  })
+})
+
+it('names both words when a gender is sought with its trans counterpart', () => {
+  expect(INCLUDING_TRANS_FALLBACK.replace('{gender}', 'women')).toBe('women (cis and trans)')
 })

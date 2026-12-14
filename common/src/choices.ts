@@ -254,8 +254,8 @@ export const MBTI_TYPE_NAMES: Record<string, string> = {
 }
 
 // Five stored values, three of them shown up front. The trans pair is the same woman / man split with
-// "trans" said out loud: a member sets it with a checkbox next to the three options, and it sits behind
-// "Show trans genders" wherever someone picks who they are looking for (see `common/gender`).
+// "trans" said out loud: a member sets it with a switch next to the three options, and a "Trans too"
+// switch adds the pair wherever someone picks who they are looking for (see `common/gender`).
 // Anything more specific is the member's own word for it and goes in the free-text `gender_details`,
 // which is shown on the profile but takes no part in filters or matching. Older values (agender,
 // transfeminine, ...) are folded onto these by `normalizeGender` in common/gender.

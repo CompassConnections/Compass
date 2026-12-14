@@ -137,7 +137,8 @@ const quoted = (s: string | null | undefined) => (s ? `"${s}"` : undefined)
 
 /**
  * The genders someone is looking for, as plural labels. A gender chosen together with its trans
- * counterpart is one label, "women (including trans)", rather than "women, women (trans)".
+ * counterpart is one label, "women (cis and trans)", rather than "women, women (trans)"; a gender
+ * chosen without it stays "women".
  */
 function seekingGenderLabels(prefGender: string[], t: Translate): string[] {
   return collapseTransGenders(prefGender).map(({gender, includingTrans}) => {

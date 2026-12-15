@@ -147,8 +147,21 @@ has.
 
 ### Still open in the codebase
 
-Neither blocks TestFlight, both should land before a public release:
+Neither of the first two blocks TestFlight, both should land before a public release. The third has
+a date:
 
+- [ ] **Adopt the UIScene lifecycle, before April 2027.** iOS 27 ends at launch an app built with the
+      iOS 27 SDK that has none, which is what happened to 2.2.0 and 2.3.0
+      ([`../ios/README.md`](../ios/README.md) §7), so `cd-ios.yml` builds on `macos-15` (Xcode 26)
+      again. From April 2027 App Store Connect only takes uploads built with the iOS 27 SDK
+      (ITMS-90725), so by then the app needs a `SceneDelegate` and a `UIApplicationSceneManifest` in
+      `Info.plist`, and the runner goes back to `xcode-27` in the same change. Capacitor 8.5 ships a
+      scene template and a migration task; the app is on 7.4.4. Custom-scheme links and universal
+      links then arrive at the scene delegate and have to be handed to Capacitor's
+      `ApplicationDelegateProxy`, from a cold start too (`getLaunchUrl()`), or deep links stop
+      working without an error (§4.1). Verify on a phone with iOS 27: the app opens, a universal link
+      opens its page from a cold and a warm start, Google and Apple sign-in return to the app, and a
+      push arrives and opens its page.
 - [ ] **Filter blocked users' existing comments.** `blockedUserIdSet` (`web/hooks/use-user.ts`) exists
       and is unused; the thread builders in `profile-comments.tsx` and `vote-comments.tsx` still render
       them. This is the last place the block toast's promise is not kept — see §8.4.
@@ -316,14 +329,14 @@ was the GitHub Actions `macos-15` runner. What ran where, in the end:
 | Editing `project.pbxproj`, `Info.plist`, `App.entitlements`, `Podfile`                          | Linux, in a normal editor                                                |
 | App ID + capabilities, Services ID, APNs `.p8`, Firebase, App Store Connect record and metadata | developer.apple.com / appstoreconnect.apple.com / Firebase, in a browser |
 | Certificate + provisioning profile creation (`match`)                                           | `macos-15` runner, once — `ios-certs.yml`                                |
-| `pod install`, `xcodebuild archive`, TestFlight and App Store upload                            | `xcode-27` runner — `cd-ios.yml`                                         |
+| `pod install`, `xcodebuild archive`, TestFlight and App Store upload                            | `macos-15` runner — `cd-ios.yml`                                         |
 | Getting builds onto the phone                                                                   | TestFlight app, over the air                                             |
 | Device logs, JS console, DOM, network, crash reports                                            | Linux, over USB (`libimobiledevice`, `ios-webkit-debug-proxy`)           |
 
 The two steps that genuinely require macOS — creating certificates and running `xcodebuild` — are each one
 lane in a workflow file. "Needing a Mac" reduces to "needing a runner", and a runner is a YAML line.
 
-**Build and ship from CI.** The `xcode-27` runner in §7 does `npx cap sync ios`, CocoaPods, `xcodebuild`,
+**Build and ship from CI.** The `macos-15` runner in §7 does `npx cap sync ios`, CocoaPods, `xcodebuild`,
 fastlane `match` (certs/profiles) and `pilot` (TestFlight upload). Triggering it is just pushing a commit and
 setting secrets, so the whole release path is Mac-free. Install builds on the iPhone over the air via the
 **TestFlight app** — no cable, no Xcode, and the resulting build is a real signed one, so the APNs work in §6
@@ -707,7 +720,7 @@ yarn build-sync-ios      # web export + `npx cap sync ios` + icons. No archive s
 git push                 # a bumped CURRENT_PROJECT_VERSION on `main` triggers cd-ios.yml
 ```
 
-There is no local archive and never was: push and let the `xcode-27` job below do it
+There is no local archive and never was: push and let the `macos-15` job below do it
 ([§2.1](#21-working-without-a-mac)). Everything up to `npx cap sync ios` runs fine on Linux; only
 `pod install` and `xcodebuild`/Archive need macOS, and both live in CI. On a Mac the equivalent would be
 `npx cap open ios` → Product → Archive — we have never run it.
@@ -724,7 +737,7 @@ Signing and CI: the Android release path is
 [`.github/workflows/cd-android.yml`](../.github/workflows/cd-android.yml) — bump `versionCode` on `main`,
 Action builds a signed AAB and uploads to Play. The iOS analogue is
 [`.github/workflows/cd-ios.yml`](../.github/workflows/cd-ios.yml): bump `CURRENT_PROJECT_VERSION` in
-`ios/App/App.xcodeproj/project.pbxproj` on `main`, and an `xcode-27` job runs **fastlane**
+`ios/App/App.xcodeproj/project.pbxproj` on `main`, and a `macos-15` job runs **fastlane**
 (`match` for certificate/profile management, `pilot` for TestFlight upload) authenticating with an **App
 Store Connect API key**. It also accepts `workflow_dispatch`, so a failed upload can be retried without
 another version bump — macOS minutes bill at 10× Linux, hence the version gate rather than building every

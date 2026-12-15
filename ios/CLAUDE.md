@@ -10,8 +10,11 @@ is in the [root CLAUDE.md](../CLAUDE.md).
 **Assume Linux, not a Mac.** This app was developed, signed, submitted and published without one. Work
 locally on Linux — `project.pbxproj`, `Info.plist` and `App.entitlements` are text, `yarn build-sync-ios`
 runs fine (`pod install` and `xcodebuild` just no-op), and the phone is debuggable over USB. The only
-macOS is GitHub's runners: `macos-15` in `ios-certs.yml` (certificates, run once) and `xcode-27` in
+macOS is GitHub's runners: `macos-15` in `ios-certs.yml` (certificates, run once) and in
 `cd-ios.yml` (archive + upload). Don't propose "open it in Xcode" as a step; there is no Xcode here.
+
+**Don't move `cd-ios.yml` to `xcode-27` on its own.** A build made with the iOS 27 SDK does not open
+on iOS 27 until the app has the UIScene lifecycle (README §7, "A build made with the iOS 27 SDK").
 
 ## What's here vs not here
 

@@ -83,10 +83,17 @@ jobs:
 
   build-and-release:
     # macOS minutes bill at 10x Linux, hence the version gate above rather than building every push.
-    # The `xcode-27` image, not a `macos-*` one: from April 2027 App Store Connect only takes uploads
-    # built with the iOS 27 SDK (ITMS-90725), and GitHub keeps one Xcode major per image, so
-    # `macos-15` and `macos-26` stop at Xcode 26.
-    runs-on: xcode-27
+    # `macos-15` (Xcode 26), not `xcode-27`, until the app adopts the UIScene lifecycle. iOS 27 ends
+    # at launch an app that was built with the iOS 27 SDK and has no scene lifecycle (the trap is
+    # `_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`), and the Capacitor 7 template
+    # has none: 2.2.0 (build 31) and 2.3.0 (build 32), built on `xcode-27`, did not open on iOS 27
+    # (2026-12-15). `macos-15` built 2.0.0 and 2.1.0, which do.
+    #
+    # Not for ever: from April 2027 App Store Connect only takes uploads built with the iOS 27 SDK
+    # (ITMS-90725), and GitHub keeps one Xcode major per image, so `macos-15` and `macos-26` stop at
+    # Xcode 26. Go back to `xcode-27` only together with the scene lifecycle (docs/ios.md §0), and
+    # open that build on a phone with iOS 27 before it is submitted.
+    runs-on: macos-15
     needs: check-version
     if: needs.check-version.outputs.should_build == 'true'
     timeout-minutes: 60

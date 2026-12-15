@@ -7,7 +7,7 @@ The plan and the reasoning behind it live in [`../docs/ios.md`](../docs/ios.md).
 operational half: how to build, sign and ship.
 
 **No Mac is involved.** Everything local runs on Linux; the only macOS is the GitHub Actions
-runners that seed the certificates (`macos-15`) and archive the build (`xcode-27`). The app went from `npx cap add ios` to a live
+runners that seed the certificates and archive the build (both `macos-15`). The app went from `npx cap add ios` to a live
 App Store listing without anyone touching a Mac — see [`../docs/ios.md`](../docs/ios.md) §2.1 for the
 breakdown of what ran where.
 
@@ -75,8 +75,8 @@ npx cap open ios         # opens App.xcworkspace; Product → Run / Product → 
 ## 4. Releasing
 
 Push to `main` with a bumped `CURRENT_PROJECT_VERSION` in `App/App.xcodeproj/project.pbxproj` and
-[`.github/workflows/cd-ios.yml`](../.github/workflows/cd-ios.yml) builds a signed binary on an
-`xcode-27` runner and uploads it to TestFlight. Exactly the Android flow, with
+[`.github/workflows/cd-ios.yml`](../.github/workflows/cd-ios.yml) builds a signed binary on a
+`macos-15` runner and uploads it to TestFlight. Exactly the Android flow, with
 `CURRENT_PROJECT_VERSION` playing the part of `versionCode`.
 
 Keep `MARKETING_VERSION` in step with `versionName` in `android/app/build.gradle` **and** with `version`
@@ -294,6 +294,18 @@ one file (`AppDelegate.swift`) and the Simulator cannot obtain an APNs token, so
   `production` before archiving; a TestFlight build carrying `development` registers against sandbox
   APNs and pushes silently never arrive.
 - The Simulator cannot obtain an APNs device token. Push can only be tested on hardware.
+- **A build made with the iOS 27 SDK does not open on iOS 27.** iOS 27 ends at launch an app that was
+  built with its SDK and has no UIScene lifecycle, and this app has none (the Capacitor 7 template:
+  an app delegate with a window, no `UIApplicationSceneManifest` in `Info.plist`). 2.2.0 (build 31)
+  and 2.3.0 (build 32) were built on the `xcode-27` runner and closed about 0.2 s after launch on an
+  iPhone 11 with iOS 27.3 (2026-12-15), before any web code ran. 2.2.0 was in the App Store by then.
+  The crash report names it: `EXC_BREAKPOINT` on the main thread in
+  `_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`. The same binary opens on iOS 26,
+  and the Simulator is reported not to trap, so nothing short of a phone on the newest iOS shows it.
+  `cd-ios.yml` is back on `macos-15` (Xcode 26), which built 2.0.0 and 2.1.0. That lasts until April
+  2027, when App Store Connect stops taking Xcode 26 uploads; the scene lifecycle has to land first
+  ([`../docs/ios.md`](../docs/ios.md) §0). **Open every build on a phone with the newest iOS before
+  submitting it**, and again after any change of runner or Xcode.
 - **A red "Build and upload to TestFlight" step is not always a failed upload.** Xcode 27's `altool`
   prints an `ERROR:` line about a missing resume file (`CDUploaderStateInfoResumeFilePath`) on an
   upload that then ends with `UPLOAD SUCCEEDED with no errors`, and fastlane before 2.240.0 failed the

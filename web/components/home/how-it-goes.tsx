@@ -601,7 +601,7 @@ function ConversationScene(props: {
           {/* Always there, shown or not, so the dots fade in and out like the messages do. */}
           <ChatRow shown={typing}>
             <div className="pt-2">
-              <TypingIndicator names={[story.nora.user.name]} />
+              <TypingIndicator typers={[story.nora.user]} />
             </div>
           </ChatRow>
         </div>

@@ -422,7 +422,9 @@ export const MultiUserModal = (props: {
   )
 }
 
-function MessageAvatar(props: {
+// Exported for the "… is typing" dots of a group (`TypingIndicator`), which carry the avatar of the
+// message they announce.
+export function MessageAvatar(props: {
   beforeSameUser: boolean
   userAvatarUrl?: string
   username?: string
@@ -430,14 +432,16 @@ function MessageAvatar(props: {
   // Beside a group's members panel: a click shows this member there instead of opening their page.
   onSelect?: () => void
   selectLabel?: string
+  className?: string
 }) {
-  const {beforeSameUser, userAvatarUrl, username, onSelect, selectLabel} = props
+  const {beforeSameUser, userAvatarUrl, username, onSelect, selectLabel, className} = props
   return (
     <Col
       className={cn(
         beforeSameUser ? 'pointer-events-none invisible' : '',
         'grow-y justify-end pb-2 pr-1',
         THREAD_STEP_BACK,
+        className,
       )}
     >
       {onSelect ? (

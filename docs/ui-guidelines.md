@@ -285,7 +285,10 @@ tell.
   first block and the timestamp sits beside its last, whichever is wider. The other blocks keep the timestamp's
   room on that side, so on a phone they all stop at the same distance from the far edge. Media between paragraphs
   stay in the bubble. The "… is typing" dots
-  sit in their bubble too: same ground, hairline and corners, dots in `fg-muted` that never fade below 3:1.
+  sit in their bubble too: same ground, hairline and corners, dots in `fg-muted` that never fade below 3:1. In a
+  group each person typing has their own dots, beside the avatar their messages carry (`MessageAvatar`), drawn as
+  the message they announce: after that person's own last message the dots are the next bubble of the run (`mt-1`,
+  left corners square) and the run's avatar moves down beside them.
 - **Confirmations go through `ConfirmModal`** (`web/components/widgets/confirm-modal.tsx`), never the browser's
   `confirm()`. Use it for anything that cannot be undone or is costly to (leaving, deleting, cancelling). The title
   is the question and names the thing ("Leave this conversation?"), the body says what happens next, and the

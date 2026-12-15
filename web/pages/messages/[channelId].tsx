@@ -10,7 +10,7 @@ import {buildArray, filterDefined} from 'common/util/array'
 import {cleanDoc, richTextToString} from 'common/util/parse'
 import {DECLINE_QUERY_PARAM} from 'common/waiting-answers'
 import dayjs from 'dayjs'
-import {isEqual, keyBy, sortBy, uniq} from 'lodash'
+import {isEqual, keyBy, last, sortBy, uniq} from 'lodash'
 import Link from 'next/link'
 import {useRouter} from 'next/router'
 import {useCallback, useEffect, useRef, useState} from 'react'
@@ -538,21 +538,23 @@ export const PrivateChat = (props: {
     messages,
     sendEnabled: !editingMessage,
   })
-  const typingNames = filterDefined(
-    typingUserIds.map((id) => otherUsers?.find((u) => u.id === id)?.name),
-  ).map(getFirstName)
+  const typers = filterDefined(typingUserIds.map((id) => otherUsers?.find((u) => u.id === id)))
+  // Avatars beside messages, so a group: there each person typing has their own dots, with their
+  // avatar (`TypingIndicator`).
+  const showMessageAvatars = (otherUsers?.length ?? 0) >= 2
 
   // The dots join the bottom of the transcript; if the reader was already at the bottom, follow them
   // in, the way a new message is followed. Someone reading history further up is left where they are.
-  const isTyping = typingNames.length > 0
+  // In a group a second person's dots are one more row under the first, followed the same way.
+  const typingRows = showMessageAvatars ? typers.length : Math.min(typers.length, 1)
   useEffect(() => {
     const el = outerDiv.current
-    if (!isTyping || !el) return
+    if (!typingRows || !el) return
     const TYPING_BUBBLE_ALLOWANCE_PX = 80
     if (el.scrollHeight - el.clientHeight - el.scrollTop <= TYPING_BUBBLE_ALLOWANCE_PX) {
       el.scrollTo({top: el.scrollHeight, behavior: 'smooth'})
     }
-  }, [isTyping])
+  }, [typingRows])
 
   useEffect(() => {
     if (editor && !isMobile) {
@@ -571,6 +573,13 @@ export const PrivateChat = (props: {
 
   // console.log('messages in privatechat', messages[0]?.reactions)
   const groupedMessages = useGroupedMessages(messages)
+  // Whose run of messages ends the transcript. If they are the first one typing, their dots are
+  // drawn as the next bubble of that run, and the run's avatar moves down beside the dots.
+  const lastRun = last(groupedMessages)
+  const lastSenderId =
+    lastRun && lastRun[0].visibility !== 'system_status' ? lastRun[0].userId : undefined
+  const typingContinuesLastRun =
+    showMessageAvatars && !!lastSenderId && typers[0]?.id === lastSenderId
 
   // console.log('groupedMessages', groupedMessages)
 
@@ -1038,7 +1047,7 @@ export const PrivateChat = (props: {
                         chats={messages}
                         currentUser={user}
                         otherUser={otherUser}
-                        hideAvatar={(otherUsers?.length ?? 0) < 2}
+                        hideAvatar={!showMessageAvatars}
                         // Shown by the item only where avatars are (a group), above the first
                         // message of a run: a 24px avatar alone does not tell two members apart.
                         senderName={otherUser?.name ? getFirstName(otherUser.name) : undefined}
@@ -1047,7 +1056,11 @@ export const PrivateChat = (props: {
                             ? () => setPanelMemberId(otherUser.id)
                             : undefined
                         }
-                        beforeSameUser={groupedMessages[i + 1]?.[0].userId === firstMessage.userId}
+                        beforeSameUser={
+                          i === groupedMessages.length - 1
+                            ? typingContinuesLastRun
+                            : groupedMessages[i + 1][0].userId === firstMessage.userId
+                        }
                         firstOfUser={groupedMessages[i - 1]?.[0].userId !== firstMessage.userId}
                         setMessages={setMessages}
                         onRequestEdit={handleStartEdit}
@@ -1083,7 +1096,12 @@ export const PrivateChat = (props: {
                   }}
                 />
               )}
-              {typingNames.length > 0 && <TypingIndicator names={typingNames} />}
+              <TypingIndicator
+                typers={typers}
+                showAvatars={showMessageAvatars}
+                lastSenderId={lastSenderId}
+                onSelectMember={showMembersPanel ? setPanelMemberId : undefined}
+              />
               {messages && messages.length === 0 && !pendingOpener && (
                 <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
                   <p className="text-fg-subtle text-small">

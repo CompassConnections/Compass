@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/nextjs'
 import {Component, ErrorInfo, ReactNode} from 'react'
 import {Button} from 'web/components/buttons/button'
 import WhackABug from 'web/components/game/whack-a-bug'
+import {buildLabel} from 'web/lib/build-label'
 
 interface Props {
   children?: ReactNode
@@ -47,7 +48,10 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="flex min-h-screen flex-col items-center justify-center p-4">
-          <div className="max-w-md text-center">
+          {/* `w-full`, so the column is as wide as the screen allows and no wider: left to its content,
+              a long error line widened it past a phone's screen, and the text was cut off on the left
+              in the very screenshot that was meant to show it. */}
+          <div className="w-full max-w-md text-center">
             <h1 className="mb-4 text-title font-bold text-fg">Something went wrong</h1>
             <p className="mb-6 text-fg-muted">
               We apologize for the inconvenience. An unexpected error occurred.
@@ -57,7 +61,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <summary className="cursor-pointer text-small text-fg-subtle hover:text-fg-muted">
                   Error details
                 </summary>
-                <pre className="mt-2 overflow-auto rounded-detail p-2 text-caption">
+                <pre className="mt-2 overflow-auto rounded-detail p-2 text-caption break-words whitespace-pre-wrap">
                   {this.state.error.message}
                 </pre>
               </details>
@@ -70,6 +74,13 @@ export class ErrorBoundary extends Component<Props, State> {
                 Go home
               </Button>
             </div>
+            {/* Which build this is, outside the folded details: a member's screenshot of this screen
+                then says which code crashed. An installed app keeps the code of its release, and the
+                crash of 2026-12-13 could not be told apart from a later one by its screenshot. Not
+                translated: it is read by whoever gets the screenshot. */}
+            <p className="mt-4 text-caption text-fg-subtle" data-testid="error-build-label">
+              {buildLabel()}
+            </p>
             <div className="max-w-lg mx-auto mt-4">
               <WhackABug />
             </div>

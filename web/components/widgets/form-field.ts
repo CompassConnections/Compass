@@ -44,8 +44,11 @@ export const fieldWidth = {
 // of the same gesture, with the accent spent on a field you had merely passed the pointer over.
 /** Surface, edge, corner and hover. The corner is `rounded-field` whether the field holds one line
  *  or twenty: a pill cannot hold a second line, so the multi-line fields set the shape. */
+// The transition names `box-shadow`: the focus ring is one (`fieldFocus`), and under
+// `transition-colors` it snapped to the focus colour while the border faded to it, so for 150ms a
+// focused field showed a pale edge inside a ring (docs/ui-guidelines.md, section 4).
 export const fieldBox =
-  'bg-surface text-fg border border-line-control rounded-field transition-colors duration-(--duration-fast) hover:border-fg-subtle disabled:cursor-not-allowed disabled:opacity-50'
+  'bg-surface text-fg border border-line-control rounded-field transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) hover:border-fg-subtle disabled:cursor-not-allowed disabled:opacity-50'
 
 /** Focus, on the control itself. One solid edge, and it beats hover. */
 export const fieldFocus =

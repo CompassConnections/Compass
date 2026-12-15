@@ -199,6 +199,9 @@ tell.
   | Focus       | Border turns `focus` plus a 1px ring in the same colour: one solid edge, beats hover |
   | Disabled    | 50% opacity, `not-allowed` cursor                                                    |
 
+  The ring is a `box-shadow`, so the field's transition names it (`fieldBox`): under `transition-colors` the
+  ring snapped to the focus colour while the border faded, and a focused field showed two edges for 150ms.
+
   **A field that can hold a long answer grows to one cap.** The rich-text editor (the bio) and a long plain
   textarea (`LongTextarea`: "Why I'm vegan", "Why I take doing good seriously") grow with the text up to
   `fieldMaxHeight`, 60% of the visible height, then scroll inside themselves, so what is under the box stays on

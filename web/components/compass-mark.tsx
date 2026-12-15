@@ -30,19 +30,11 @@ export function CompassMark(props: SVGProps<SVGSVGElement>) {
 /** The mark's navy and red, the same in both themes. */
 export const MARK_NAVY = '#1d384b'
 export const MARK_RED = '#e94734'
-/** The cream the mark is drawn on in the app icon (`public/icons/icon-512x512.png`). */
-export const MARK_CREAM = '#f8efe0'
 
 /** The square the two paths are drawn in: the mark's own bounds with a hair of margin, so the mark
  *  fills it edge to edge. It is centred on those bounds, which puts the ring's centre 1.5% below the
  *  middle (the north point is longer than the south one). */
 export const MARK_BOX = {x: 6, y: -4, side: 692}
-
-/** Side of the mark's box as a fraction of the cream tile it sits on in a QR code. The app icon gives
- *  the rose two thirds of its tile; here the tile is about 40px wide, and at that proportion the rose
- *  was 26px and hard to make out. At 0.8 it is 31px and still has a tenth of the tile clear on each
- *  side. It changes nothing for a scanner: the tile, not the rose, is what covers the code. */
-export const MARK_ON_TILE = 0.8
 
 /** The navy rose: the ring and its points. Its holes need the `evenodd` fill rule. */
 export const MARK_ROSE =

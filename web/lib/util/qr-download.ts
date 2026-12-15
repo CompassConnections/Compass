@@ -18,7 +18,7 @@ import {paintQr, qrCellSize} from './qr-paint'
  * directly has no such steps and nothing to load: the mark in the middle is two paths
  * (`web/components/compass-mark.tsx`), not a picture. The cost is a second painter, which is why the
  * numbers are shared (`qr-layout.ts`) and why `paintQr` (`qr-paint.ts`) follows the component shape for
- * shape: full-size rounded modules, square finder rings, the plate, the cream tile, the mark.
+ * shape: full-size rounded modules, square finder rings, the plate, the mark.
  *
  * **Each module is a whole number of pixels**, so its edges fall on pixel boundaries and the print is
  * as crisp as the format allows. That makes the side "about" 1800: 45 units at 40px, 49 at 37px.

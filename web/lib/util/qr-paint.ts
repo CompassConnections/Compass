@@ -1,9 +1,7 @@
 import {
   MARK_BOX,
-  MARK_CREAM,
   MARK_NAVY,
   MARK_NEEDLE_AND_HEART,
-  MARK_ON_TILE,
   MARK_RED,
   MARK_ROSE,
 } from 'web/components/compass-mark'
@@ -20,7 +18,7 @@ import {
 /**
  * The canvas painter of the QR code: `qrLayout` in, pixels out. It is the second painter of that
  * layout, after the SVG of `web/components/widgets/qr-code.tsx`, and follows it shape for shape:
- * full-size rounded modules, square finder rings, the plate, the cream tile, the mark. Change how
+ * full-size rounded modules, square finder rings, the plate, the mark. Change how
  * something is drawn there and change it here.
  *
  * What it is for, and why a canvas: `qr-download.ts`. It is apart from that file so that it holds
@@ -110,23 +108,17 @@ export function paintQr(context: QrPainterContext, layout: QrLayout, cell: numbe
 
   if (!logo) return
 
-  // The light plate, the cream tile of the app icon on it, and the mark on the tile.
+  // The light plate, and the mark on it. (Until 2026-12-15 a cream tile, the app icon's, lay between
+  // the two: see `MARK_ON_PLATE`.)
   const plateStart = QUIET + centre - plate / 2
   context.fillStyle = '#ffffff'
   context.beginPath()
   roundedRect(context, plateStart, plateStart, plate, plate, plate * LOGO_CORNER)
   context.fill()
 
-  const tile = layout.mark
-  const tileStart = QUIET + centre - tile / 2
-  context.fillStyle = MARK_CREAM
-  context.beginPath()
-  roundedRect(context, tileStart, tileStart, tile, tile, tile * LOGO_CORNER)
-  context.fill()
-
   // The mark's two paths are written in their own box (`MARK_BOX`): bring that box onto the middle
-  // of the tile, at the share of it the page gives it (`MARK_ON_TILE`).
-  const rose = tile * MARK_ON_TILE
+  // of the plate, at the side the layout gives it (`layout.mark`).
+  const rose = layout.mark
   const roseStart = QUIET + centre - rose / 2
   context.save()
   context.translate(roseStart, roseStart)

@@ -2,10 +2,8 @@ import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {
   MARK_BOX,
-  MARK_CREAM,
   MARK_NAVY,
   MARK_NEEDLE_AND_HEART,
-  MARK_ON_TILE,
   MARK_RED,
   MARK_ROSE,
 } from 'web/components/compass-mark'
@@ -147,25 +145,22 @@ describe('paintQr', () => {
     expect(state.strokeStyle).toBe(MODULE_COLOR)
   })
 
-  it('puts the mark in the middle, on its cream tile on a white plate', () => {
+  it('puts the mark in the middle, straight on a white plate', () => {
     const layout = qrLayout(URL)
     const {context, named} = recorder()
     paintQr(context, layout, 40)
 
-    // After the three eye centres: the plate, the tile, then the mark's two paths.
-    const fills = named('fill').slice(-4)
-    expect(fills.map((call) => call.fillStyle)).toEqual([
-      '#ffffff',
-      MARK_CREAM,
-      MARK_NAVY,
-      MARK_RED,
-    ])
+    // After the modules' one path and the three eye centres: the plate, then the mark's two paths,
+    // and nothing between them (the cream tile of the app icon was there until 2026-12-15).
+    expect(named('fill')).toHaveLength(4 + 3)
+    const fills = named('fill').slice(-3)
+    expect(fills.map((call) => call.fillStyle)).toEqual(['#ffffff', MARK_NAVY, MARK_RED])
     // The rose has holes: without `evenodd` it is a navy disc.
-    expect(fills[2].args).toEqual([new FakePath(MARK_ROSE), 'evenodd'])
-    expect(fills[3].args).toEqual([new FakePath(MARK_NEEDLE_AND_HEART)])
+    expect(fills[1].args).toEqual([new FakePath(MARK_ROSE), 'evenodd'])
+    expect(fills[2].args).toEqual([new FakePath(MARK_NEEDLE_AND_HEART)])
 
-    // The mark's box lands centred, at the share of the tile the page gives it.
-    const rose = layout.mark * MARK_ON_TILE
+    // The mark's box lands centred, at the side the layout gives it.
+    const rose = layout.mark
     const start = QUIET + layout.centre - rose / 2
     expect(named('translate').map((call) => call.args)).toEqual([
       [start, start],

@@ -1,5 +1,5 @@
 import {useMemo} from 'react'
-import {CompassMark, MARK_CREAM, MARK_ON_TILE} from 'web/components/compass-mark'
+import {CompassMark} from 'web/components/compass-mark'
 import {compassUrl} from 'web/lib/util/compass-url'
 import {
   EYE_DOT_RADIUS,
@@ -80,8 +80,6 @@ export function QRCode(props: {
   if (!href || !layout) return null
 
   const {size, modules, eyes, centre, plate, mark} = layout
-  // Side of the rose on its cream tile (see `MARK_ON_TILE`).
-  const rose = mark * MARK_ON_TILE
 
   return (
     <svg
@@ -143,8 +141,9 @@ export function QRCode(props: {
 
       {logo && (
         <>
-          {/* A light plate under the mark: the app icon is cream-on-navy and would otherwise sit
-              directly against data modules with nothing separating the two. */}
+          {/* A light plate under the mark: it would otherwise sit directly against data modules
+              with nothing separating the two. (Written for the app icon, cream-on-navy, which was
+              the mark here until 2026-12-15; it holds as well for the rose drawn alone.) */}
           <rect
             x={QUIET + centre - plate / 2}
             y={QUIET + centre - plate / 2}
@@ -153,26 +152,19 @@ export function QRCode(props: {
             rx={plate * LOGO_CORNER}
             fill="#ffffff"
           />
-          {/* The mark on its cream tile, as in the app icon, drawn here as vector shapes since
-              2026-12-15. Until then this was an `<image>` of `/icons/icon-192x192.png`: a 192px
-              raster with stepped edges, shown about 40px wide, which looked rough beside modules
-              that are drawn as shapes. That PNG was a bundled asset, so that it resolved inside the
-              native app's static export too — the one place the old remote-PNG version rendered
-              nothing at all. Shapes in the page resolve everywhere, and need no clip path for the
-              tile's corners. */}
-          <rect
+          {/* The mark, drawn here as vector shapes straight on the plate since 2026-12-15. Until
+              then this was an `<image>` of `/icons/icon-192x192.png`, the app icon: the mark on a
+              cream tile, a 192px raster with stepped edges, shown about 40px wide, which looked
+              rough beside modules that are drawn as shapes. That PNG was a bundled asset, so that
+              it resolved inside the native app's static export too — the one place the old
+              remote-PNG version rendered nothing at all. Shapes in the page resolve everywhere.
+              The cream tile went the same day: it was the icon's ground, not the mark's, and it
+              left the rose too small to read (see `MARK_ON_PLATE`). */}
+          <CompassMark
             x={QUIET + centre - mark / 2}
             y={QUIET + centre - mark / 2}
             width={mark}
             height={mark}
-            rx={mark * LOGO_CORNER}
-            fill={MARK_CREAM}
-          />
-          <CompassMark
-            x={QUIET + centre - rose / 2}
-            y={QUIET + centre - rose / 2}
-            width={rose}
-            height={rose}
           />
         </>
       )}

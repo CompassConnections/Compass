@@ -30,8 +30,19 @@ export const MODULE_RADIUS = 0.4
 /** Corner radius of the 3×3 centre of a finder eye. The ring around it stays square. */
 export const EYE_DOT_RADIUS = 0.6
 
-/** Corner radius of the light plate under the mark, and of the mark, as a fraction of their side. */
+/** Corner radius of the light plate under the mark, as a fraction of its side. Until 2026-12-15 it
+ *  was also the radius of a cream tile the mark sat on (see `MARK_ON_PLATE`). */
 export const LOGO_CORNER = 0.22
+
+/** Side of the mark's box as a fraction of the plate's. The mark is drawn straight on the white plate
+ *  since 2026-12-15. Before, it sat on a cream rounded tile, the app icon's, that took 0.74 of the
+ *  plate, and the rose was left with 0.59 of it: about 31px in a 200px code, hard to make out, and a
+ *  beige square in a code that is otherwise navy on white. Without the tile the rose has the room:
+ *  at 0.8 it is 42px, and its four points stop more than a module short of the plate's edge, which
+ *  is itself half a module clear of the nearest data. Larger than this and the east and west points
+ *  come up against the modules. A scanner sees no difference: what the logo costs the code is the
+ *  knockout (`LOGO_FRACTION`), and that has not moved. */
+export const MARK_ON_PLATE = 0.9
 
 export type QrLayout = {
   /** Modules per side of the code itself. */
@@ -46,7 +57,7 @@ export type QrLayout = {
   centre: number
   /** Side of the light plate under the mark. */
   plate: number
-  /** Side of the mark on that plate. */
+  /** Side of the mark on that plate: of the square its two paths are drawn in (`MARK_BOX`). */
   mark: number
 }
 
@@ -97,6 +108,6 @@ export function qrLayout(href: string, logo = true): QrLayout {
     ],
     centre,
     plate,
-    mark: plate * 0.74,
+    mark: plate * MARK_ON_PLATE,
   }
 }

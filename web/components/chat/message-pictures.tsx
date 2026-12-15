@@ -37,8 +37,10 @@ export function MessagePictures(props: {
    * sender-side top corner stays square, like the sender-side bottom one.
    */
   underText?: boolean
+  /** The top of a run's first message: the sender-side top corner is rounded, as the bubble's is. */
+  startsRun?: boolean
 }) {
-  const {media: images, isMe, longPressedRef, underText} = props
+  const {media: images, isMe, longPressedRef, underText, startsRun} = props
   const [openIndex, setOpenIndex] = useState<number>()
   const urls = images.map((image) => image.attrs?.src ?? '')
   const single = images.length === 1
@@ -58,7 +60,7 @@ export function MessagePictures(props: {
             'block overflow-hidden border border-line',
             single ? 'w-fit max-w-full' : 'w-full',
             wide && 'col-span-2',
-            tileCorners(i, images.length, isMe, underText),
+            tileCorners(i, images.length, isMe, !!startsRun && !underText),
           )
           const fit = cn(
             'block',
@@ -107,17 +109,17 @@ export function MessagePictures(props: {
 
 /**
  * The bubble's corners, as `MessageBubble` draws them: rounded, and square on the sender's side
- * except the top one on a run's first message (`group-first`). Keep the two in step.
+ * except the top one on a run's first message (`roundTop` below). Keep the two in step.
  */
 const BUBBLE_CORNERS = {
   me: {
     tl: 'rounded-tl-field',
-    tr: 'rounded-tr-none group-first:rounded-tr-field',
+    tr: 'rounded-tr-none',
     br: 'rounded-br-none',
     bl: 'rounded-bl-field',
   },
   them: {
-    tl: 'rounded-tl-none group-first:rounded-tl-field',
+    tl: 'rounded-tl-none',
     tr: 'rounded-tr-field',
     br: 'rounded-br-field',
     bl: 'rounded-bl-none',
@@ -125,15 +127,16 @@ const BUBBLE_CORNERS = {
 }
 
 /**
- * The corners of tile `i` of `count`: the bubble's on the grid's outside, small ones inside. Under a
- * text bubble (`underText`) the sender-side top corner is square without the `group-first` exception:
- * every message row has a `group` that is a first child (`ChatMessageRow`), so `group-first` matches
- * on every message, not only a run's first.
+ * The corners of tile `i` of `count`: the bubble's on the grid's outside, small ones inside.
+ * `roundTop` rounds the sender-side top corner: for the pictures at the top of a run's first
+ * message, never for those under a text bubble (`underText`). It is passed in, where it was the
+ * `group-first` variant: every message row has a `group` that is a first child (`ChatMessageRow`),
+ * so `group-first` matched on every message, not only a run's first.
  */
-function tileCorners(i: number, count: number, isMe: boolean, underText?: boolean) {
+function tileCorners(i: number, count: number, isMe: boolean, roundTop: boolean) {
   const corners = {
     ...BUBBLE_CORNERS[isMe ? 'me' : 'them'],
-    ...(underText && (isMe ? {tr: 'rounded-tr-none'} : {tl: 'rounded-tl-none'})),
+    ...(roundTop && (isMe ? {tr: 'rounded-tr-field'} : {tl: 'rounded-tl-field'})),
   }
   const last = count - 1
   const single = count === 1

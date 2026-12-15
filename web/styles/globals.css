@@ -216,13 +216,14 @@
     }
   }
 
-  /* Pages that opt in via useHideBottomNavOnKeyboard() (e.g. private messages): while the keyboard is
-   up the bar would sit between the keyboard and the composer, so drop it and reclaim its height. */
-  .keyboard-open.hide-bottom-nav {
+  /* Pages that opt in via useHideBottomNav() (a conversation): the composer is the page's bottom bar,
+   so drop the nav bar under it and reclaim its height. It was dropped only while the keyboard was up
+   (`.keyboard-open.hide-bottom-nav`), where it sat between the keyboard and the composer. */
+  .hide-bottom-nav {
     --bnv: 0px;
   }
 
-  .keyboard-open.hide-bottom-nav .bottom-nav {
+  .hide-bottom-nav .bottom-nav {
     display: none;
   }
 

@@ -45,7 +45,7 @@ function stepScrollTally(tally: ScrollTally, y: number, maxY: number): boolean |
  * Pages whose content scrolls in an inner container (private messages) never move the window, so
  * they are unaffected too.
  *
- * Like useHideBottomNavOnKeyboard, it toggles a class on `<body>` and leaves the rest to
+ * Like useHideBottomNav, it toggles a class on `<body>` and leaves the rest to
  * `globals.css`, so a scroll frame costs no re-render. The bar translates by its *full* height,
  * safe-area padding included, so in the native apps the page shows through behind the system
  * navigation bar / home indicator while it is hidden.

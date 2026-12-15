@@ -47,8 +47,9 @@ export function TypingIndicator(props: {
               className={cn('items-end gap-1', continuesRun ? 'mt-1' : 'mt-2')}
               data-testid="typing-indicator-row"
             >
-              {/* `pb-1.5` centres the 24px avatar on the 36px bubble, as `pb-2` centres it on the
-                  40px last line of a message. */}
+              {/* The avatar stands on the bubble's bottom edge, as beside a message, so it does not
+                  move when the dots turn into one. (It had `pb-1.5`, which centred the 24px avatar
+                  on the 36px bubble, as `pb-2` centred it on the last line of a message.) */}
               <MessageAvatar
                 beforeSameUser={false}
                 username={typer.username}
@@ -58,7 +59,6 @@ export function TypingIndicator(props: {
                 selectLabel={t('messages.members_panel.show_profile', "Show {name}'s profile", {
                   name: getFirstName(typer.name),
                 })}
-                className="pb-1.5"
               />
               <TypingDots label={label} continuesRun={continuesRun} />
               <span className="sr-only">{label}</span>

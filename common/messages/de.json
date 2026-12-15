@@ -850,6 +850,8 @@
   "messages.edit.discard.keep": "Weiter bearbeiten",
   "messages.edit.discard.title": "Änderungen verwerfen?",
   "messages.edited": "bearbeitet",
+  "messages.day.today": "Heute",
+  "messages.day.yesterday": "Gestern",
   "messages.empty": "Sie haben noch keine Nachrichten.",
   "messages.search_placeholder": "Nach Name oder Benutzername suchen...",
   "messages.search_empty": "Keine Unterhaltung entspricht Ihrer Suche.",

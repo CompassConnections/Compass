@@ -2,7 +2,7 @@
 import {renderHook} from '@testing-library/react'
 import {ChatMessage} from 'common/chat-message'
 import {HOUR_MS, MINUTE_MS} from 'common/util/time'
-import {useGroupedMessages} from 'web/lib/supabase/chat-messages'
+import {startsNewDay, useGroupedMessages} from 'web/lib/supabase/chat-messages'
 
 jest.mock('web/lib/api', () => ({api: jest.fn()}))
 jest.mock('web/lib/supabase/db', () => ({db: {}}))
@@ -55,5 +55,27 @@ describe('useGroupedMessages', () => {
       [1],
       [2],
     ])
+  })
+})
+
+// Local times: a day is the reader's own, whatever the time zone the tests run in.
+const at = (id: number, userId: string, ...date: [number, number, number, number, number]) =>
+  message(id, userId, 0, {createdTime: new Date(...date).getTime()})
+
+describe('days of a conversation', () => {
+  it('splits one author writing across midnight', () => {
+    const before = at(1, 'a', 2026, 10, 28, 23, 59)
+    const after = at(2, 'a', 2026, 10, 29, 0, 0)
+    expect(grouped([before, after])).toEqual([[1], [2]])
+  })
+
+  it('starts a day on the first group loaded', () => {
+    expect(startsNewDay(undefined, [at(1, 'a', 2026, 10, 28, 9, 0)])).toBe(true)
+  })
+
+  it('starts a day when the group before ended on another one', () => {
+    const evening = [at(1, 'a', 2026, 10, 28, 23, 59)]
+    expect(startsNewDay(evening, [at(2, 'b', 2026, 10, 29, 0, 1)])).toBe(true)
+    expect(startsNewDay(evening, [at(3, 'b', 2026, 10, 28, 23, 59)])).toBe(false)
   })
 })

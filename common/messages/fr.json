@@ -850,6 +850,8 @@
   "messages.edit.discard.keep": "Continuer à modifier",
   "messages.edit.discard.title": "Abandonner vos modifications ?",
   "messages.edited": "modifié",
+  "messages.day.today": "Aujourd’hui",
+  "messages.day.yesterday": "Hier",
   "messages.empty": "Vous n'avez pas encore de messages.",
   "messages.search_placeholder": "Rechercher par nom ou identifiant...",
   "messages.search_empty": "Aucune conversation ne correspond à votre recherche.",

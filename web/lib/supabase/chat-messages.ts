@@ -2,6 +2,7 @@ import {ChatMessage} from 'common/chat-message'
 import {debug, logApiError} from 'common/logger'
 import {richTextToString} from 'common/util/parse'
 import {HOUR_MS, MINUTE_MS} from 'common/util/time'
+import dayjs from 'dayjs'
 import {forEach, last, minBy, orderBy, uniq, uniqBy} from 'lodash'
 import {Dispatch, SetStateAction, useEffect, useMemo, useRef, useState} from 'react'
 import {useEvent} from 'web/hooks/use-event'
@@ -290,7 +291,13 @@ export const useGroupedMessages = (messages: ChatMessage[] | undefined) => {
             }
             systemStatusGroup.push(message)
           }
-        } else if (timeDifference < 2 * MINUTE_MS && creatorsMatch && !isMatchingPrevSystemStatus) {
+        } else if (
+          timeDifference < 2 * MINUTE_MS &&
+          creatorsMatch &&
+          !isMatchingPrevSystemStatus &&
+          // Never across midnight: the day's row goes between two groups (`startsNewDay`).
+          dayjs(message.createdTime).isSame(prevMessage.createdTime, 'day')
+        ) {
           last(tempGrouped)?.push(message)
         } else {
           if (systemStatusGroup.length > 0) {
@@ -307,6 +314,16 @@ export const useGroupedMessages = (messages: ChatMessage[] | undefined) => {
     return tempGrouped
   }, [JSON.stringify(messages)])
 }
+/**
+ * Whether a group of messages opens a day of the conversation, in the reader's time zone: the first
+ * group loaded, or one whose first message is not of the day the group before it ended on. The
+ * conversation draws the day's row above such a group (`DaySeparator`).
+ */
+export const startsNewDay = (previous: ChatMessage[] | undefined, group: ChatMessage[]) => {
+  const before = last(previous)
+  return !before || !dayjs(group[0].createdTime).isSame(before.createdTime, 'day')
+}
+
 const systemStatusType = (message: ChatMessage) => {
   const chatContent = richTextToString(message.content)
   return chatContent.includes('left the chat')

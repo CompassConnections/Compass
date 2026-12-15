@@ -38,6 +38,39 @@ export function shortTimestamp(
   }).format(date.toDate())
 }
 
+/** The time of day as the locale writes it: "2:32 PM", "14:32". For a message in a conversation. */
+export function formatClockTime(time: number | string | Date, locale: string | null = null) {
+  return new Intl.DateTimeFormat(locale ?? 'default', {hour: 'numeric', minute: '2-digit'}).format(
+    new Date(time),
+  )
+}
+
+/**
+ * The day a conversation's messages were written on, for the row above them: "Today", "Yesterday",
+ * then the date in full ("Monday, December 14", "Lundi 14 décembre"), with the year once it is not
+ * this one. Days are the reader's own, in their time zone.
+ */
+export function dayLabel(
+  time: number | string | Date,
+  t: any = undefined,
+  locale: string | null = null,
+  now: number | Date = Date.now(),
+) {
+  const date = dayjs(time)
+  const today = dayjs(now)
+  if (date.isSame(today, 'day')) return t ? t('messages.day.today', 'Today') : 'Today'
+  if (date.isSame(today.subtract(1, 'day'), 'day'))
+    return t ? t('messages.day.yesterday', 'Yesterday') : 'Yesterday'
+  const written = new Intl.DateTimeFormat(locale ?? 'default', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    ...(date.year() !== today.year() && {year: 'numeric'}),
+  }).format(date.toDate())
+  // French and German write the weekday in lower case inside a sentence; the row is a label.
+  return written.charAt(0).toLocaleUpperCase(locale ?? undefined) + written.slice(1)
+}
+
 const FORMATTER = new Intl.DateTimeFormat('default', {
   dateStyle: 'medium',
   timeStyle: 'medium',

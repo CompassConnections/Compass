@@ -58,8 +58,21 @@ export function MessageBubble(props: {
   corner?: ReactNode
   /** With `split` only: the timestamp, beside the message's last block. */
   aside?: ReactNode
+  /** The first message of a run from one person: its sender-side top corner is rounded. Every
+   *  message after it in the run has both sender-side corners square. */
+  startsRun?: boolean
 }) {
-  const {chat, isMe, ownerItems = [], otherItems = [], onAddReaction, split, corner, aside} = props
+  const {
+    chat,
+    isMe,
+    ownerItems = [],
+    otherItems = [],
+    onAddReaction,
+    split,
+    corner,
+    aside,
+    startsRun,
+  } = props
   const t = useT()
   const {containerRef, revealed, setRevealed, handlers, longPressedRef} =
     useLongPressReveal<HTMLDivElement>()
@@ -71,6 +84,11 @@ export function MessageBubble(props: {
   // with no text.
   const picturesAbove = !!split?.before.length
   const picturesBelow = !!split?.after.length
+  // The bubble's sender-side top corner is rounded only where the bubble is the top of a run: on
+  // the run's first message, and not under pictures of that same message (they are its top then).
+  // It was `group-first:rounded-t*-field`, which matched the row's inner `group`, a first child on
+  // every message, so every bubble of a run had the rounded corner of its first.
+  const squareTop = !startsRun || picturesAbove
 
   const touchItems: DropdownItem[] = [
     {
@@ -153,20 +171,25 @@ export function MessageBubble(props: {
                 // Under the pictures of the same message (`picturesAbove`) they are its top, so the
                 // sender-side top corner stays square, as theirs does under a bubble.
                 cn(
-                  'bg-bubble-own items-end self-end rounded-r-none',
-                  !picturesAbove && 'group-first:rounded-tr-field',
+                  'bg-bubble-own items-end self-end rounded-br-none',
+                  squareTop && 'rounded-tr-none',
                 )
               : // Their messages: `surface` on the `page` ground is close to invisible in dark mode,
                 // so a hairline gives the bubble its edge.
                 cn(
-                  'bg-surface border border-line items-start self-start rounded-l-none',
-                  !picturesAbove && 'group-first:rounded-tl-field',
+                  'bg-surface border border-line items-start self-start rounded-bl-none',
+                  squareTop && 'rounded-tl-none',
                 ),
       )}
       data-testid="conversation-message"
     >
       {pictures ? (
-        <MessagePictures media={pictures} isMe={isMe} longPressedRef={longPressedRef} />
+        <MessagePictures
+          media={pictures}
+          isMe={isMe}
+          longPressedRef={longPressedRef}
+          startsRun={startsRun}
+        />
       ) : (
         <Content
           size={'sm'}
@@ -175,7 +198,10 @@ export function MessageBubble(props: {
           // 16px rather than the 14px `sm` prose gives; `sm` is kept for its tighter
           // spacing and shorter inline images. Font size only, so the line height
           // stays the prose one.
-          className={cn('text-body!', 'text-fg!')}
+          // Not any more: the prose ratio on 16px gave lines of 26px, loose for a few lines in a
+          // narrow bubble. `leading-normal` is 24px, which also puts the text 12px from every edge
+          // (8px of padding and half the leading).
+          className={cn('text-body!', 'leading-normal!', 'text-fg!')}
           // Pictures and videos as a message shows them: bigger, framed, evenly padded.
           chat
         />
@@ -247,6 +273,7 @@ export function MessageBubble(props: {
                   media={split.before}
                   isMe={isMe}
                   longPressedRef={longPressedRef}
+                  startsRun={startsRun}
                 />,
                 {first: true},
               )}
@@ -312,7 +339,11 @@ export function MessageBubble(props: {
           <p className="text-fg-muted text-small">
             {t('messages.select_text.hint', 'Press and hold the text to select part of it.')}
           </p>
-          <Content size={'sm'} content={chat.content} className="text-body! text-fg! select-text" />
+          <Content
+            size={'sm'}
+            content={chat.content}
+            className="text-body! leading-normal! text-fg! select-text"
+          />
         </Col>
       </Modal>
     </>

@@ -13,12 +13,13 @@ import dayjs from 'dayjs'
 import {isEqual, keyBy, last, sortBy, uniq} from 'lodash'
 import Link from 'next/link'
 import {useRouter} from 'next/router'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {Fragment, useCallback, useEffect, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
 import {FaFlag, FaRegCopy, FaUserFriends, FaUserMinus, FaUserSlash} from 'react-icons/fa'
 import {GiSpeaker, GiSpeakerOff} from 'react-icons/gi'
 import {BackButton} from 'web/components/back-button'
 import {ChatMessageItem, SystemChatMessageItem} from 'web/components/chat/chat-message'
+import {DaySeparator} from 'web/components/chat/day-separator'
 import {PendingOpenerBubble} from 'web/components/chat/pending-opener'
 import {TypingIndicator} from 'web/components/chat/typing-indicator'
 import {CommentInputTextArea} from 'web/components/comments/comment-input'
@@ -69,7 +70,7 @@ import {
 import {useApiSubscription} from 'web/hooks/use-api-subscription'
 import {useElementSize} from 'web/hooks/use-element-size'
 import {useEvent} from 'web/hooks/use-event'
-import {useHideBottomNavOnKeyboard} from 'web/hooks/use-hide-bottom-nav-on-keyboard'
+import {useHideBottomNav} from 'web/hooks/use-hide-bottom-nav'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useIsPageVisible} from 'web/hooks/use-page-visible'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
@@ -93,7 +94,11 @@ import {useT} from 'web/lib/locale'
 import {clearPendingOpener, setPendingOpener, usePendingOpener} from 'web/lib/pending-openers'
 import {track} from 'web/lib/service/analytics'
 import {dismissMessageNotifications} from 'web/lib/service/message-notifications'
-import {useGroupedMessages, usePaginatedScrollingMessages} from 'web/lib/supabase/chat-messages'
+import {
+  startsNewDay,
+  useGroupedMessages,
+  usePaginatedScrollingMessages,
+} from 'web/lib/supabase/chat-messages'
 import {cn} from 'web/lib/util/cn'
 import {copyToClipboard} from 'web/lib/util/copy'
 import {getFirstName} from 'web/lib/util/first-name'
@@ -218,7 +223,7 @@ export const PrivateChat = (props: {
 }) => {
   const {user, channel, memberIds, leftMemberIds = [], refreshChannel} = props
   const t = useT()
-  useHideBottomNavOnKeyboard()
+  useHideBottomNav()
   useVisualViewportHeight()
   const channelId = channel.channel_id
   const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent)
@@ -752,10 +757,23 @@ export const PrivateChat = (props: {
             // With the profile panel open the header holds only Back and the menu (the avatar and
             // name are hidden below), and a card around those two read as an empty box. A plain row
             // then; the card stays wherever it frames who the chat is with.
-            !showProfilePanel && 'bg-surface border border-line rounded-card',
+            // Below `lg` it is the top bar of the screen, edge to edge: page structure, so no
+            // radius and no fill, only a hairline under it. As a rounded card there, the messages
+            // scrolled up against its round corners. On the page's own ground it also meets the
+            // native status bar, which is that colour, without a step.
+            !showProfilePanel && 'border-b border-line lg:bg-surface lg:border lg:rounded-card',
           )}
         >
-          <BackButton className="self-stretch mr-2" />
+          {/* To the inbox when there is no history (the conversation opened from a link): on a
+              phone the bottom nav bar is hidden here, so this is the way out. */}
+          {/* On a phone it is the icon button (`variant="button"`), as on a profile: the bare
+              chevron of the link, whose label is hidden there, was the faintest mark in the bar. */}
+          <BackButton variant="button" className="mr-1 sm:hidden" fallbackHref="/messages" />
+          {/* Not stretched to the bar's height, and `ml-0` takes back the link's negative left
+              margin: stretched and pulled 8px out, its keyboard focus outline fell outside the bar,
+              where the column clips it, and all that showed was one vertical line beside "Back". */}
+          {/* `lg:ml-2`: in the card, 8px more keeps the outline's corners inside the card's round end. */}
+          <BackButton className="mr-2 ml-0 max-sm:hidden lg:ml-2" fallbackHref="/messages" />
           {/* With the profile panel open beside the chat, the avatar and name here only repeat it. */}
           {showProfilePanel ? null : members && members.length > 0 ? (
             <MultipleOrSingleAvatars
@@ -1029,57 +1047,72 @@ export const PrivateChat = (props: {
                 <>
                   {groupedMessages.map((messages, i) => {
                     const firstMessage = messages[0]
+                    // The day's row above the first messages of a day. A day also ends a run: the
+                    // same person writing again the next morning starts a new one, with their name
+                    // and the rounded corner, and their avatar closes the run of the day before.
+                    const newDay = startsNewDay(groupedMessages[i - 1], messages)
+                    const nextIsNewDay =
+                      i < groupedMessages.length - 1 &&
+                      startsNewDay(messages, groupedMessages[i + 1])
+                    const day = newDay && <DaySeparator time={firstMessage.createdTime} />
                     if (firstMessage.visibility === 'system_status') {
                       return (
-                        <SystemChatMessageItem
-                          key={firstMessage.id}
-                          chats={messages}
-                          otherUsers={otherUsers
-                            ?.concat([user])
-                            .filter((user) => messages.some((m) => m.userId === user.id))}
-                        />
+                        <Fragment key={firstMessage.id}>
+                          {day}
+                          <SystemChatMessageItem
+                            chats={messages}
+                            otherUsers={otherUsers
+                              ?.concat([user])
+                              .filter((user) => messages.some((m) => m.userId === user.id))}
+                          />
+                        </Fragment>
                       )
                     }
                     const otherUser = otherUsers?.find((user) => user.id === firstMessage.userId)
                     return (
-                      <ChatMessageItem
-                        key={firstMessage.id}
-                        chats={messages}
-                        currentUser={user}
-                        otherUser={otherUser}
-                        hideAvatar={!showMessageAvatars}
-                        // Shown by the item only where avatars are (a group), above the first
-                        // message of a run: a 24px avatar alone does not tell two members apart.
-                        senderName={otherUser?.name ? getFirstName(otherUser.name) : undefined}
-                        onSelectSender={
-                          showMembersPanel && otherUser
-                            ? () => setPanelMemberId(otherUser.id)
-                            : undefined
-                        }
-                        beforeSameUser={
-                          i === groupedMessages.length - 1
-                            ? typingContinuesLastRun
-                            : groupedMessages[i + 1][0].userId === firstMessage.userId
-                        }
-                        firstOfUser={groupedMessages[i - 1]?.[0].userId !== firstMessage.userId}
-                        setMessages={setMessages}
-                        onRequestEdit={handleStartEdit}
-                        onReport={
-                          isOneOnOneChannel && !otherSideGone && otherUser
-                            ? (chat) => {
-                                setReportTarget(otherUser)
-                                setReportMessageId(chat.id)
-                                setShowReport(true)
-                              }
-                            : undefined
-                        }
-                        onReplyClick={(chat) =>
-                          setReplyToUserInfo({
-                            id: chat.userId,
-                            username: otherUser?.username ?? '',
-                          })
-                        }
-                      />
+                      <Fragment key={firstMessage.id}>
+                        {day}
+                        <ChatMessageItem
+                          chats={messages}
+                          currentUser={user}
+                          otherUser={otherUser}
+                          hideAvatar={!showMessageAvatars}
+                          // Shown by the item only where avatars are (a group), above the first
+                          // message of a run: a 24px avatar alone does not tell two members apart.
+                          senderName={otherUser?.name ? getFirstName(otherUser.name) : undefined}
+                          onSelectSender={
+                            showMembersPanel && otherUser
+                              ? () => setPanelMemberId(otherUser.id)
+                              : undefined
+                          }
+                          beforeSameUser={
+                            i === groupedMessages.length - 1
+                              ? typingContinuesLastRun
+                              : !nextIsNewDay &&
+                                groupedMessages[i + 1][0].userId === firstMessage.userId
+                          }
+                          firstOfUser={
+                            newDay || groupedMessages[i - 1]?.[0].userId !== firstMessage.userId
+                          }
+                          setMessages={setMessages}
+                          onRequestEdit={handleStartEdit}
+                          onReport={
+                            isOneOnOneChannel && !otherSideGone && otherUser
+                              ? (chat) => {
+                                  setReportTarget(otherUser)
+                                  setReportMessageId(chat.id)
+                                  setShowReport(true)
+                                }
+                              : undefined
+                          }
+                          onReplyClick={(chat) =>
+                            setReplyToUserInfo({
+                              id: chat.userId,
+                              username: otherUser?.username ?? '',
+                            })
+                          }
+                        />
+                      </Fragment>
                     )
                   })}
                 </>
@@ -1174,7 +1207,11 @@ export const PrivateChat = (props: {
               </span>
             </div>
           ) : (
-            <>
+            // `pb-2`: 8px under the composer and whatever follows it. The chat column is inset 8px
+            // from the window at the top and the sides on a wide screen, and the composer sat 1px
+            // from the bottom edge; on a phone it sat on the edge of the screen itself once the nav
+            // bar was hidden here (`useHideBottomNav`).
+            <div className="pb-2">
               {/* Only at the start of a conversation, and only until it is dismissed once: the two
                 things this says (stay on the platform, never send money) are worth saying before the
                 first reply, and worth nothing on the four-hundredth. */}
@@ -1192,7 +1229,10 @@ export const PrivateChat = (props: {
               {/* `p-px`: the composer's focus ring is drawn 1px outside its border, and the column it
                   sits flush against is `overflow-hidden`, which cut the ring off on the left, right
                   and bottom. */}
-              <div className="p-px">
+              {/* Below `lg` the column is the screen, so the sides take the 8px the bottom has
+                  (`px-2`), as the notices that stand in for the composer do (`m-2`); from `lg` up
+                  it keeps the header card's width. */}
+              <div className="px-2 py-px lg:px-px">
                 <CommentInputTextArea
                   editor={editor}
                   // Cap the composer at 40% of the *visible* viewport (the default max-h-[60vh] tracks the
@@ -1211,6 +1251,11 @@ export const PrivateChat = (props: {
                   submitOnEnter={false}
                   // One 48px line while empty, image and send on the right; grows with the draft.
                   compact
+                  // Focus is the edge in the focus colour, without the ring a form field adds to it.
+                  // A form field holds focus for a moment, among others; the composer is the one
+                  // field here and holds it for as long as the conversation is open, so the 2px
+                  // edge, gold in the dark theme, was the heaviest mark on the screen throughout.
+                  className="focus-within:ring-0"
                   replyTo={replyToUserInfo}
                   isEditing={!!editingMessage}
                   cancelEditing={cancelEditing}
@@ -1245,7 +1290,7 @@ export const PrivateChat = (props: {
                   className="px-3 pt-1"
                 />
               )}
-            </>
+            </div>
           )}
         </div>
       </Col>

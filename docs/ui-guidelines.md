@@ -292,6 +292,18 @@ tell.
   group each person typing has their own dots, beside the avatar their messages carry (`MessageAvatar`), drawn as
   the message they announce: after that person's own last message the dots are the next bubble of the run (`mt-1`,
   left corners square) and the run's avatar moves down beside them.
+- **A conversation is a screen of its own.** Below `lg` it has no bottom nav bar (`useHideBottomNav`): the
+  composer is the screen's bottom bar, and Back in the header is the way out, to the inbox when there is no
+  history. The header is a flat bar there, on the page's ground with a hairline under it (page structure, so no
+  radius); it is a card from `lg` up. The composer keeps 8px under it, and at its sides below `lg`. Its focus
+  is the 1px edge in the focus colour without the ring of a form field: it is the one field of the screen and
+  holds focus for as long as the conversation is open, so a 2px edge was the heaviest mark on it throughout.
+  A message shows its time of day ("14:32") beside the last bubble of its group, with no tooltip, and the day
+  is a centred row above the day's first message ("Today", "Yesterday", then the date in full): not the
+  message's age, which reads the same for two messages minutes apart. A day ends a run. In a bubble, 16px
+  text sits on 24px lines. The avatar and the time stand on the bubble's bottom edge. In a run of messages
+  from one person only the first has its sender-side top corner rounded (`startsRun`); the others have both
+  sender-side corners square, so the run has one straight edge on that side.
 - **Confirmations go through `ConfirmModal`** (`web/components/widgets/confirm-modal.tsx`), never the browser's
   `confirm()`. Use it for anything that cannot be undone or is costly to (leaving, deleting, cancelling). The title
   is the question and names the thing ("Leave this conversation?"), the body says what happens next, and the

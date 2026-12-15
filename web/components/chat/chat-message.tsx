@@ -2,7 +2,6 @@ import {EllipsisHorizontalIcon, FlagIcon, PencilIcon, TrashIcon} from '@heroicon
 import {DisplayUser} from 'common/api/user-types'
 import {ChatMessage} from 'common/chat-message'
 import {compassUserId} from 'common/profiles/constants'
-import {MINUTE_MS} from 'common/util/time'
 import {first, last} from 'lodash'
 import Link from 'next/link'
 import {Dispatch, memo, SetStateAction, useState} from 'react'
@@ -10,17 +9,16 @@ import {DeleteMessageModal} from 'web/components/chat/delete-message-modal'
 import {MessageActions} from 'web/components/chat/message-actions'
 import {MessageBubble} from 'web/components/chat/message-bubble'
 import {MessageReactions} from 'web/components/chat/message-reactions'
+import {MessageTime} from 'web/components/chat/message-time'
 import {splitEdgeMedia} from 'web/components/chat/picture-only'
 import DropdownMenu, {DropdownItem} from 'web/components/comments/dropdown-menu'
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
 import {MultipleOrSingleAvatars} from 'web/components/multiple-or-single-avatars'
-import {RelativeTimestamp} from 'web/components/relative-timestamp'
 import {Avatar} from 'web/components/widgets/avatar'
 import {Content} from 'web/components/widgets/editor'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
-import {useIsOlderThan} from 'web/hooks/use-is-older-than'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -144,11 +142,14 @@ export function ChatMessageItem(props: {
             ) : (
               <span className={SENDER_NAME}>{senderName}</span>
             ))}
-          {chats.map((chat) => (
+          {chats.map((chat, i) => (
             <ChatMessageRow
               key={chat.id}
               chat={chat}
               isMe={isMe}
+              // The run is every message in a row from this person, not only this item's (an item
+              // holds those sent within two minutes of each other).
+              startsRun={firstOfUser && i === 0}
               onReplyClick={onReplyClick}
               onRequestEdit={onRequestEdit}
               onReport={onReport}
@@ -176,19 +177,21 @@ export function ChatMessageItem(props: {
 function ChatMessageRow(props: {
   chat: ChatMessage
   isMe: boolean
+  /** The first message of a run from one person (`MessageBubble`). */
+  startsRun: boolean
   onReplyClick?: (chat: ChatMessage) => void
   onRequestEdit?: (chat: ChatMessage) => void
   onReport?: (chat: ChatMessage) => void
   setMessages?: Dispatch<SetStateAction<ChatMessage[] | undefined>>
 }) {
-  const {chat, isMe, onReplyClick, onRequestEdit, onReport, setMessages} = props
+  const {chat, isMe, startsRun, onReplyClick, onRequestEdit, onReport, setMessages} = props
   const t = useT()
   // Bumped to open the emoji picker; undefined until the first time.
   const [emojiKey, setEmojiKey] = useState<number | undefined>(undefined)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
-  // A message under a minute old shows no time: "12s" beside what was just sent says nothing, and it
-  // would stay wrong until the next render. The time appears once the minute has passed.
-  const showTime = useIsOlderThan(chat.createdTime, MINUTE_MS)
+  // A message under a minute old showed no time while the time was its age: "12s" beside what was
+  // just sent says nothing, and it would stay wrong until the next render. It is a time of day now
+  // (`MessageTime`), true from the moment the message is sent, so it shows at once.
   const canModify = isMe && chat.visibility !== 'system_status' && !!onReplyClick
 
   const ownerItems: DropdownItem[] = canModify
@@ -242,8 +245,13 @@ function ChatMessageRow(props: {
   )
   // `group-last/message`, the row by name: under a bubble the timestamp is inside the inner `group`
   // too, which would otherwise count as a last child of its own.
+  // On the bubble's bottom edge, like the avatar on the other side (`MessageAvatar`): it had `mb-2`,
+  // which centred it on the last line of text and left it 8px above the foot of a picture.
+  // No gap in this row: the row below holds nothing while the reply button is commented out, and
+  // with `gap-1` it still pushed the time 4px further from the other person's bubbles than from
+  // your own (under `flex-row-reverse` the empty row falls on the far side).
   const timestamp = (
-    <Row className="mb-2 mr-1 items-center gap-1 text-caption">
+    <Row className="mr-1 items-center text-caption">
       {chat.visibility !== 'system_status' && (
         <Row className={'items-center gap-3'}>
           {/*{!isMe &&*/}
@@ -266,13 +274,7 @@ function ChatMessageRow(props: {
           )}
         </Row>
       )}
-      {showTime && (
-        <RelativeTimestamp
-          time={chat.createdTime}
-          shortened
-          className="hidden text-caption group-last/message:block"
-        />
-      )}
+      <MessageTime time={chat.createdTime} className="hidden group-last/message:block" />
     </Row>
   )
 
@@ -294,6 +296,7 @@ function ChatMessageRow(props: {
           split={split}
           corner={menu}
           aside={timestamp}
+          startsRun={startsRun}
         />
         {/* Mouse only: hidden where the pointer is a finger, which gets the hold instead. Faded in
             rather than mounted on hover, and kept visible while it has focus or its menu is open, so
@@ -356,7 +359,7 @@ export const SystemChatMessageItem = memo(function SystemChatMessageItem(props: 
     <Row className={cn('flex-row-reverse items-center gap-1', THREAD_STEP_BACK)}>
       <Row className="grow" />
       <Col className={cn('grow-y justify-end pb-2')}>
-        <RelativeTimestamp time={chat.createdTime} shortened className="text-caption" />
+        <MessageTime time={chat.createdTime} />
       </Col>
       <Col className="max-w-[calc(100vw-6rem)] md:max-w-[80%]">
         <Col className={cn(' bg-surface  px-1 py-2 text-small italic')}>
@@ -439,7 +442,10 @@ export function MessageAvatar(props: {
     <Col
       className={cn(
         beforeSameUser ? 'pointer-events-none invisible' : '',
-        'grow-y justify-end pb-2 pr-1',
+        // Its foot on the foot of the run's last bubble, whose square corner on this side points
+        // at it. It had `pb-2`, which centred it on a one-line bubble and left it floating beside
+        // a taller one or a picture.
+        'grow-y justify-end pr-1',
         THREAD_STEP_BACK,
         className,
       )}

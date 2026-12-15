@@ -140,6 +140,130 @@ Enter or paste your release notes for fr-FR here
 
 ---
 
+## 2.3.0 — 2026-12-15
+
+**Other places to meet people, and a clearer gender choice**
+
+- **Other places to meet people.** Compass is still small, so a search sometimes finds few people.
+  When it finds fewer than ten, a line under the results leads to a list of communities outside
+  Compass: subreddits, Discord servers, Facebook groups and a directory of date-me docs, for vegans,
+  for people who write long profiles and for the childfree. The list is for members
+- **Your profile link for those places.** With a public profile, the page gives you its link to copy.
+  Where links are allowed, you can introduce yourself there with your Compass profile in place of a
+  new presentation, and it stays up to date
+- **"Trans too" in the gender choice.** Where you pick who you want to meet, and in the Gender filter
+  of the search, Women, Men and Non-binary are followed by one "Trans too" switch. It replaces the two
+  options that sat behind "Show trans genders", so including trans people or not is a choice you can
+  see
+- **A plain line when a preference leaves trans people out.** Where two profiles differ on gender
+  only because one of them has not included trans women or trans men, the line says so: "They have not
+  included trans women in who they want to meet", in place of "You are not each other's preferred
+  gender"
+
+<!--more-->
+
+### Improvements
+
+- The members shown on the home page, on a space's page and on About appear from the first member
+  who agreed to be shown there
+- A first message from a Compass admin has "Reply" alone under it, and its reminder has no "Decline
+  kindly" link. You can still close the conversation from its menu
+- On a profile, the "Prefers you ..." line under Cannabis and Psychedelics lists its options in one
+  order, from using it to not using it
+- A gender sought with its trans counterpart reads "women (cis and trans)", in place of "women
+  (including trans)"
+- The "Something went wrong" screen names the version of the app you have, so a screenshot of it
+  tells us which version to look at
+
+### Fixes
+
+- When a space opens after your version of the app was made, the app leaves that space out until you
+  update. On 2.1.0, members of the new Covid-conscious space got "Something went wrong" on all pages
+- In French and German, the "Prefers you ..." line joined its last two options with the English "or"
+- On a phone, a long error on the "Something went wrong" screen pushed the text past the left edge.
+  It now wraps
+
+<!--tech-->
+
+### Backend & API
+
+- API 1.127.1 → 1.128.0, with no change to an endpoint's contract. `APP_VERSIONS.latest` is 2.2.0 on
+  Android and iOS (it was still 2.0.0), so an app older than 2.2.0 reads a page it lacks as "Update
+  Compass to see this". `minimum` and `recommended` stay at 0.0.0
+- The day-3 reminder of an unanswered first message (`send-answer-reminders.ts`,
+  `answer-reminder.tsx`) drops the "Decline kindly" link and the short-no sentence when an admin
+  wrote the message. `decline-first-message` still accepts a decline, so builds from before 2.3.0
+  keep working
+- No migration
+
+### Web
+
+- Values a build does not know (`docs/app-updates.md`): an installed app keeps the lists it was built
+  with, so the client checks a value from the API before reading a list with it. `useSpaces` and
+  `SpaceLabels` drop a space that is not in `SPACES`, and `forumCategoryInfo` lets a forum category
+  the build lacks be named from its key. The API is unchanged. Builds up to 2.2.0 do not do this:
+  raise `minimum` to 2.3.0 on both platforms before opening a new space
+- `/elsewhere`: the list is `ELSEWHERE_PLACES` in `common/src/elsewhere.ts`, typed by hand. The page
+  is signed-in only, `noindex`, out of the sitemap and in `APP_ROUTES` at 2.3.0. `ElsewhereLine` in
+  `profile-grid.tsx` shows under an empty search and under fewer than ten results (`FEW_RESULTS`); in
+  a space it leads to that space's category, and the Covid-conscious space has none yet. The
+  underlined row link of `/organization` moves to `site-link.tsx`
+- Gender pickers: `GendersPicker` and the search's Gender filter share `ModifierPill`. Stored values
+  are unchanged (`female` with the switch is `female` and `trans-woman`), and a stored list the switch
+  cannot say is shown as the five checkboxes and kept. The filter's summary is a count when the
+  switch is on
+- The gender dealbreaker's wording for a trans member is in `compatibility-factor-labels.ts`, from
+  `stated-mismatches.ts` and `compatibility-util.ts`. Which pairs are a dealbreaker is unchanged
+- `MIN_MEMBER_ROW` (was 4) and `MIN_SPACE_FACES` (was 3) are 0, and the hero's member no longer
+  stands in the row
+- Sentry: `error-boundary.tsx`, `_app.tsx`, `profile.tsx` and `optional-profile-form.tsx` imported
+  `@sentry/node`, the API's package at another version, whose calls find no client in the browser.
+  From 2.0.0 to 2.2.0 no crash caught by the error screen reached Sentry, and the `nativeApp.*` tags
+  of `_app.tsx` were never set. They import `@sentry/nextjs`, and ESLint refuses the other in `web/`
+  (`no-restricted-imports`). The extraction and transcription reports no longer attach what the
+  member pasted or the account object
+- The error screen prints `buildLabel()` (`web/lib/build-label.ts`): the version the bundle was built
+  at and the platform in an app, the commit on the website. `/sentry-example-page` has a "Crash While
+  Rendering" button, which throws while the page is drawn and so goes through that screen
+
+### Mobile
+
+- fastlane 2.238.0 → 2.242.0: with Xcode 27, an upload that altool reports as succeeded no longer
+  fails the iOS job (`ios/README.md`)
+- Android `versionCode` 221 → 224, iOS build 31 → 32, both on 2.3.0
+
+### Tooling, scripts & docs
+
+- New doc: `elsewhere.md`. Updated: `app-updates.md` (values a build does not know, and raising
+  `latest` once a release is submitted for review), `sentry.md` (the import rule, and how to check
+  that reports arrive), `releases.md`, `closed-conversations.md`, `waiting-answers.md`,
+  `first-messages.md`, `profile-fields.md`, `filters.md` and `user-acquisition.md`
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/2.2.0...2.3.0
+
+<!-- Store release notes. Play: paste the tagged block whole (500 chars/language).
+     App Store Connect: paste each language into "What's New in This Version" without the tags.
+
+<en-US>
+• A list of other places to meet people, when a search finds few
+• Copy your profile link to introduce yourself there
+• One "Trans too" switch where you choose who you want to meet
+• A clearer line when a preference leaves trans people out
+• The error screen names your version of the app
+• The app keeps working when a new space opens
+</en-US>
+<fr-FR>
+• Une liste d’autres lieux où faire des rencontres, quand une recherche trouve peu de monde
+• Copiez le lien de votre profil pour vous y présenter
+• Un seul bouton « Trans aussi » là où vous choisissez qui rencontrer
+• Une phrase plus claire quand une préférence exclut les personnes trans
+• L’écran d’erreur indique votre version de l’application
+• L’application continue de fonctionner à l’ouverture d’un nouvel espace
+</fr-FR>
+-->
+
+---
+
 ## 2.2.0 — 2026-12-13
 
 **A Covid-conscious space, and first messages kept in sight**

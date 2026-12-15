@@ -1,0 +1,6 @@
+• Une liste d’autres lieux où faire des rencontres, quand une recherche trouve peu de monde
+• Copiez le lien de votre profil pour vous y présenter
+• Un seul bouton « Trans aussi » là où vous choisissez qui rencontrer
+• Une phrase plus claire quand une préférence exclut les personnes trans
+• L’écran d’erreur indique votre version de l’application
+• L’application continue de fonctionner à l’ouverture d’un nouvel espace

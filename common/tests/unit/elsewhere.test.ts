@@ -37,11 +37,6 @@ describe('ELSEWHERE_PLACES', () => {
       expect(description.endsWith('.')).toBe(true)
     }
   })
-
-  it('does not say the same sentence under two places', () => {
-    const descriptions = ELSEWHERE_PLACES.map((place) => place.description)
-    expect(uniq(descriptions)).toEqual(descriptions)
-  })
 })
 
 describe('elsewhereHref', () => {

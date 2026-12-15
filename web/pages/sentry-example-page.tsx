@@ -9,8 +9,27 @@ class SentryExampleFrontendError extends Error {
   }
 }
 
+class SentryExampleRenderError extends Error {
+  constructor(message: string | undefined) {
+    super(message)
+    this.name = 'SentryExampleRenderError'
+  }
+}
+
+/**
+ * Throws while it is drawn. React hands such an error to the error boundary (the "Something went
+ * wrong" screen, web/components/error-boundary.tsx), so the browser never sees it as unhandled and the
+ * boundary's own report is the only one. The button above throws in a click handler, which Sentry
+ * catches by itself: it kept working from 2.0.0 to 2.2.0 while no crash of a page reached Sentry
+ * (docs/sentry.md §5). This is the way to check that path, on the website and in each app.
+ */
+function CrashesWhileDrawn(): never {
+  throw new SentryExampleRenderError('This error is raised while the example page is drawn.')
+}
+
 export default function Page() {
   const [hasSentError, setHasSentError] = useState(false)
+  const [crashWhileDrawn, setCrashWhileDrawn] = useState(false)
   const [isConnected, setIsConnected] = useState(true)
 
   useEffect(() => {
@@ -90,6 +109,12 @@ export default function Page() {
         >
           <span>Throw Sample Error</span>
         </button>
+
+        {/* Not disabled when Sentry cannot be reached: the screen it leads to is worth seeing either way. */}
+        <button type="button" onClick={() => setCrashWhileDrawn(true)}>
+          <span>Crash While Rendering</span>
+        </button>
+        {crashWhileDrawn && <CrashesWhileDrawn />}
 
         {hasSentError ? (
           <p className="success">Error sent to Sentry.</p>

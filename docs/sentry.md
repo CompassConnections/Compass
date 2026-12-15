@@ -214,6 +214,23 @@ Alerting, as of 2026-12-08:
   also Cloud Run's liveness probe; it has to stay reachable without a key for both.
 - No metric alerts.
 
+### Checking that reports arrive
+
+`/sentry-example-page` is in the website and in both apps, and has two buttons for the two ways an
+error reaches Sentry:
+
+- **Throw Sample Error** throws in a click handler: an unhandled error, which the SDK catches by itself.
+- **Crash While Rendering** throws while the page is drawn, which lands on the "Something went wrong"
+  screen. Only that screen reports it, so this is the button that proves the path which was broken
+  from 2.0.0 to 2.2.0.
+
+Reporting is off on a local dev server (`IS_LOCAL`) and on in every app build, so check on the deployed
+website, or in an app with its bundle inside (`yarn build-sync-android`, a TestFlight build), not in an
+app that loads the dev server. A report that went through the screen has a `react` context with a
+component stack. From an app it also carries `nativeApp.version` and `nativeApp.buildNumber`, and its
+URL starts with `https://localhost/` (Android) or `capacitor://localhost/` (iOS). The screen itself
+names the build under its buttons ("Compass 2.3.0 · iOS", "Web · 32c14bc").
+
 ## 6. Traps when reading events
 
 - **Old store builds.** An event can come from an app build that is months old, running code that has

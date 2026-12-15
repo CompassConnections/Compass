@@ -129,6 +129,25 @@ API all use the same `SENTRY_DSN` (`common/src/hosting/constants.ts`).
   the member (`reportApiError`, called from `apiErrorHandler` in `app.ts`); a Firebase token that fails
   verification for a reason other than expiry; and a request that fails validation
   (`backend/api/src/helpers/endpoint.ts`).
+- **In `web/`, Sentry is imported from `@sentry/nextjs` and from nothing else.** `@sentry/node` is the
+  API's package, at its own version (10.41.0 when the web was at 10.75.2), and Sentry keeps its client in
+  a global keyed by SDK version: a call through the other copy finds no client and does nothing, without
+  an error. Four files imported it until 2026-12-15, so in the builds from 2.0.0 to 2.2.0, and on the
+  website over the same weeks, three things never reached Sentry: a crash caught by `ErrorBoundary`
+  (the "Something went wrong" screen), a failed profile save or extraction (`pages/profile.tsx`,
+  `components/optional-profile-form.tsx`), and the `nativeApp.*` tags `_app.tsx` sets. Unhandled errors
+  still arrived, since the SDK that was started catches those itself; a crash while a page is drawn is
+  handled by the boundary, so nothing else reports it. This is why the crash of 2026-12-13
+  (docs/app-updates.md, "Values a build does not know") left no event. ESLint now refuses the import
+  (`no-restricted-imports` in `web/eslint.config.mjs`) and `web/tests/unit/error-boundary.test.ts`
+  checks the report. The fix reaches the apps from 2.3.0.
+- **What the two profile reports attach.** A failed save (`pages/profile.tsx`) attaches the profile
+  being saved, so the report shows what the API refused (Martin, 2026-12-15). A failed extraction or
+  transcription (`components/optional-profile-form.tsx`) attaches the error alone: the text a member
+  pasted or linked was taken out when the import was fixed. Neither attaches the account object any
+  more; the member is on the report by id and username. None of this arrived before the fix, and the
+  privacy policy names only the IP address, the account id and the username under Sentry: it does not
+  yet say that a failed save sends the profile.
 - **Until the API deploy that follows 2026-12-08, the API reported nothing.** Sentry was enabled on
   `NODE_ENV === 'production'`, which nothing in the image or the Cloud Run config sets, and an
   endpoint's 500 was answered by a handler that never passed it on. Sentry held no API event for the
@@ -204,7 +223,10 @@ Alerting, as of 2026-12-08:
 - **App or website.** The URL tells: `capacitor://localhost/...` is the iOS app, `https://localhost/...`
   the Android app. Builds from before 2026-12-08 set the `nativeApp.*` tags only once the native app
   info had loaded (`web/pages/_app.tsx`), and not every event carries them (the COMPASS-8C events had
-  none).
+  none). In 2.0.0 and 2.1.0 no event carries them at all: `_app.tsx` set them through `@sentry/node`
+  (§5). 2.2.0 has the platform and the version from `instrumentation-client.ts`, and no build number.
+  The `release` tag is the commit the bundle was built at, and tells the build when the tags do not
+  (`6246585c` is iOS 2.1.0, `b8c0b271` is 2.2.0 on both platforms).
 - **"Users" may be IP addresses.** Builds from before 2026-12-08 never identify the member, so for
   their events Sentry counts addresses, and one member can count as several: the 2 users of COMPASS-8C
   were one member on one iPhone, with two IPv6 addresses in the same network block. An event from a

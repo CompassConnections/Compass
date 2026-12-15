@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node'
+import * as Sentry from '@sentry/nextjs'
 import {APIError} from 'common/api/utils'
 import {defaultLocale} from 'common/constants'
 import {debug} from 'common/logger'
@@ -240,7 +240,6 @@ function ProfilePageInner(props: {
         message = filterDefined([error.message, details?.resolution]).join(' ')
       }
       Sentry.captureException(error, {
-        user: baseUser, // shows in the User section
         contexts: {'Error Info': {message}}, // only strings as values (not nested objects)
         extra: {parsedProfile, interests, causes, work}, // for the rest (nested, etc.)
       })

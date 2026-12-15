@@ -102,6 +102,21 @@ export default tseslint.config(
       'no-constant-condition': 'off',
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
+      // Sentry is started from `@sentry/nextjs` (instrumentation-client.ts). `@sentry/node` is the
+      // API's package, at its own version, and Sentry keeps its client per version: a report or a tag
+      // sent through it reaches nobody and raises no error. The error screen did this from 2.0.0 to
+      // 2.2.0 (docs/sentry.md §5).
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@sentry/node',
+              message: "Import Sentry from '@sentry/nextjs': the web never starts '@sentry/node'.",
+            },
+          ],
+        },
+      ],
       // Styling goes through the role tokens in styles/tokens.css (docs/ui-guidelines.md §1), so the
       // look of the app is changed in one file. These catch a class that names a palette step or an
       // off-scale size instead. `white` and `black` are allowed: they are for things that must not

@@ -1,5 +1,5 @@
 import {CameraIcon, InformationCircleIcon} from '@heroicons/react/24/outline'
-import * as Sentry from '@sentry/node'
+import * as Sentry from '@sentry/nextjs'
 import {JSONContent} from '@tiptap/core'
 import {Editor} from '@tiptap/react'
 import {APIError} from 'common/api/utils'
@@ -475,10 +475,12 @@ export const OptionalProfileUserForm = (props: {
             'Profile extraction failed. No worries, you can fill in your profile manually, or save it now and come back to extract later.',
           ),
       )
+      // The error alone. The payload is what the member pasted or linked to describe themselves, and
+      // it does not go to Sentry (the privacy policy, under Sentry). The member is already on the
+      // report, by id and username (`auth-context.tsx`).
       Sentry.captureException(error, {
-        user, // shows in the User section
         // contexts: {'Error Info': {}}, // only strings as values (not nested objects)
-        extra: {payload}, // for the rest (nested, etc.)
+        extra: {locale: payload.locale},
       })
     } finally {
       setIsExtracting(false)
@@ -526,8 +528,9 @@ export const OptionalProfileUserForm = (props: {
           'We could not transcribe your recording. Your recording is still here. Try again, or fill in your profile manually.',
         ),
       )
+      // No `user` here: the report already carries the member's id and username, and nothing else of
+      // the account goes to Sentry.
       Sentry.captureException(error, {
-        user,
         extra: {mimeType: blob.type, size: blob.size},
       })
       return null

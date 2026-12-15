@@ -3347,6 +3347,8 @@
   "profile.religion": "Religion",
   "profiles.space_only.caption_many": "Alle, die in mindestens einem Ihrer Spaces sind.",
   "profiles.space_only.change": "Ändern, wen Sie treffen",
+  "referrals.qr_download": "QR-Code herunterladen",
+  "referrals.qr_download_error": "Der QR-Code konnte nicht gespeichert werden. Versuch es noch einmal.",
   "referrals.qr_refused": "Kein QR-Code für diesen Link. Ein Code wird nur für eine Compass-Adresse erstellt.",
   "referrals.share_space": "{space} teilen",
   "referrals.see_landing": "Die Seite ansehen, auf der sie landen",

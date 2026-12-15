@@ -3347,6 +3347,8 @@
   "profile.religion": "Religion",
   "profiles.space_only.caption_many": "Toute personne qui est dans au moins un de vos espaces.",
   "profiles.space_only.change": "Changer qui vous rencontrez",
+  "referrals.qr_download": "Télécharger le QR code",
+  "referrals.qr_download_error": "Le QR code n’a pas pu être enregistré. Réessayez.",
   "referrals.qr_refused": "Pas de QR code pour ce lien. Un code n’est généré que pour une adresse Compass.",
   "referrals.share_space": "Partager {space}",
   "referrals.see_landing": "Voir la page sur laquelle ils arriveront",

@@ -61,6 +61,9 @@ The channel that has worked. Members posting in their own circles is what grew t
 - **The tools:** `/referrals` (the link `?referrer=<username>`, editable, with a QR code and a prefilled
   message, and a version that leads to a space the member belongs to), a notification the moment someone
   joins through it, `/leaderboard`, and `/constellation` (who they brought, and who those people brought).
+  The QR code can be downloaded as a PNG ("Download the QR code", about 1800px a side) by a member who
+  makes a flyer or a poster: it carries their `?referrer=`, so whoever scans the flyer is credited to
+  them. Drawn in `web/lib/util/qr-paint.ts` from the same layout as the code on the page.
 - **The asks made in the product:** a short video of Martin asking to share or to give, shown after a
   member has just felt Compass work ([`share-prompt.md`](share-prompt.md)), and emails that give a member
   the honest number of people near them (`send-city-number-emails`, `send-empty-room-emails`): the reason

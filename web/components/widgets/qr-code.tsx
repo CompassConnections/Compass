@@ -1,6 +1,14 @@
-import qrcode from 'qrcode-generator'
 import {useMemo} from 'react'
+import {CompassMark, MARK_CREAM, MARK_ON_TILE} from 'web/components/compass-mark'
 import {compassUrl} from 'web/lib/util/compass-url'
+import {
+  EYE_DOT_RADIUS,
+  LOGO_CORNER,
+  MODULE_COLOR,
+  MODULE_RADIUS,
+  qrLayout,
+  QUIET,
+} from 'web/lib/util/qr-layout'
 
 /**
  * A QR code, drawn here rather than fetched as a PNG from someone else's server.
@@ -44,22 +52,13 @@ import {compassUrl} from 'web/lib/util/compass-url'
  * Compass code to someone else's site, and `/referrals`, whose field a member can edit, says why
  * the code is gone. See `compassUrl` for what counts and why the canonical address is what is
  * encoded.
+ *
+ * **The geometry lives in `web/lib/util/qr-layout.ts`** (2026-12-15): the quiet zone, the knockout,
+ * the colour and the radii, with the notes on why each has the value it has. `/referrals` lets a
+ * member download the code as a PNG for a flyer (`qr-download.ts`), drawn on a canvas
+ * (`qr-paint.ts`), and the file that gets printed has to be this code and not a lookalike. Change a
+ * number there and both follow; change how something is drawn here and change it in `paintQr` too.
  */
-
-/** Modules of clear space around the code. Four is the spec minimum. */
-const QUIET = 4
-
-/** Side of the logo knockout, as a fraction of the code's side — so it occludes ~10% of the code's
- *  area, against level H's ~30% budget. This is the largest value that still decoded at every test
- *  size; the mark is barely legible below it, and past it the margin stops being comfortable. */
-const LOGO_FRACTION = 0.32
-
-/** From `web/public/favicon.svg` — the same navy the mark itself is drawn in. */
-const MODULE_COLOR = '#1d384b'
-
-/** Corner radius of a data module, in module units. 0.5 would be a circle; 0.4 is as soft as this
- *  survived decoding at 96px in testing, and 0.5 did not. */
-const MODULE_RADIUS = 0.4
 
 export function QRCode(props: {
   url: string
@@ -74,46 +73,15 @@ export function QRCode(props: {
   // Ours, in its canonical form, or nothing (see the note above and `compassUrl`).
   const href = useMemo(() => compassUrl(url), [url])
 
-  const {count, modules} = useMemo(() => {
-    if (!href) return {count: 0, modules: []}
-    // qrcode-generator's default byte encoder is Latin-1, so a non-ASCII character would be
-    // encoded as a single byte and come back mangled from any scanner decoding UTF-8. Percent-
-    // encoding first sidesteps that and is what a URL should look like anyway — but only when
-    // there is something to encode, or an already-escaped URL would get its `%`s doubled.
-    // (The canonical address is already escaped; the test stays for whatever a parser lets through.)
-    const payload = /[^\x20-\x7e]/.test(href) ? encodeURI(href) : href
+  // The matrix and where everything goes (`qrLayout`): the dark modules it returns already leave out
+  // the finder eyes, drawn by hand below, and what the logo covers.
+  const layout = useMemo(() => (href ? qrLayout(href, logo) : null), [href, logo])
 
-    const qr = qrcode(0, 'H')
-    qr.addData(payload)
-    qr.make()
+  if (!href || !layout) return null
 
-    const n = qr.getModuleCount()
-    const dark: [number, number][] = []
-    for (let row = 0; row < n; row++) {
-      for (let col = 0; col < n; col++) {
-        if (qr.isDark(row, col)) dark.push([row, col])
-      }
-    }
-    return {count: n, modules: dark}
-  }, [href])
-
-  if (!href) return null
-
-  const size = count + QUIET * 2
-
-  // The three 7×7 finder patterns, drawn by hand below so they can have their own geometry.
-  const isFinder = (row: number, col: number) =>
-    (row < 7 && col < 7) || (row < 7 && col >= count - 7) || (row >= count - 7 && col < 7)
-
-  // Half-side of the knockout in module units, plus a half-module so no data dot pokes out from
-  // under the plate's edge.
-  const knockout = (count * LOGO_FRACTION) / 2 + 0.5
-  const centre = count / 2
-  const underLogo = (row: number, col: number) =>
-    logo && Math.abs(row + 0.5 - centre) < knockout && Math.abs(col + 0.5 - centre) < knockout
-
-  const plate = count * LOGO_FRACTION
-  const mark = plate * 0.74
+  const {size, modules, eyes, centre, plate, mark} = layout
+  // Side of the rose on its cream tile (see `MARK_ON_TILE`).
+  const rose = mark * MARK_ON_TILE
 
   return (
     <svg
@@ -135,18 +103,16 @@ export function QRCode(props: {
             version failed to decode at 720px in testing, where this one reads at every size from
             144px up. Rounding alone is free — adjacent modules still touch, so runs merge into
             soft-cornered blobs and the code keeps its ink. */}
-        {modules.map(([row, col]) =>
-          isFinder(row, col) || underLogo(row, col) ? null : (
-            <rect
-              key={`${row}-${col}`}
-              x={QUIET + col}
-              y={QUIET + row}
-              width={1}
-              height={1}
-              rx={MODULE_RADIUS}
-            />
-          ),
-        )}
+        {modules.map(([row, col]) => (
+          <rect
+            key={`${row}-${col}`}
+            x={QUIET + col}
+            y={QUIET + row}
+            width={1}
+            height={1}
+            rx={MODULE_RADIUS}
+          />
+        ))}
 
         {/* Finder eyes: a square 7×7 ring with a 3×3 centre, drawn as two rects instead of 33
             individual modules so the corners stay crisp.
@@ -159,13 +125,7 @@ export function QRCode(props: {
             produces) failed to decode at every size tested; 1.0 failed at three of four; 0.5 failed
             at one; only 0 decoded everywhere. The inner dot is off the critical path, so it gets
             the softening instead. */}
-        {(
-          [
-            [0, 0],
-            [0, count - 7],
-            [count - 7, 0],
-          ] as const
-        ).map(([row, col]) => (
+        {eyes.map(([row, col]) => (
           <g key={`eye-${row}-${col}`} transform={`translate(${QUIET + col} ${QUIET + row})`}>
             <rect
               x={0.5}
@@ -176,7 +136,7 @@ export function QRCode(props: {
               stroke={MODULE_COLOR}
               strokeWidth={1}
             />
-            <rect x={2} y={2} width={3} height={3} rx={0.6} />
+            <rect x={2} y={2} width={3} height={3} rx={EYE_DOT_RADIUS} />
           </g>
         ))}
       </g>
@@ -190,31 +150,30 @@ export function QRCode(props: {
             y={QUIET + centre - plate / 2}
             width={plate}
             height={plate}
-            rx={plate * 0.22}
+            rx={plate * LOGO_CORNER}
             fill="#ffffff"
           />
-          <image
-            href="/icons/icon-192x192.png"
+          {/* The mark on its cream tile, as in the app icon, drawn here as vector shapes since
+              2026-12-15. Until then this was an `<image>` of `/icons/icon-192x192.png`: a 192px
+              raster with stepped edges, shown about 40px wide, which looked rough beside modules
+              that are drawn as shapes. That PNG was a bundled asset, so that it resolved inside the
+              native app's static export too — the one place the old remote-PNG version rendered
+              nothing at all. Shapes in the page resolve everywhere, and need no clip path for the
+              tile's corners. */}
+          <rect
             x={QUIET + centre - mark / 2}
             y={QUIET + centre - mark / 2}
             width={mark}
             height={mark}
-            preserveAspectRatio="xMidYMid meet"
-            // A bundled asset, so it resolves inside the native app's static export too — which is
-            // the one place the old remote-PNG version rendered nothing at all.
-            clipPath="url(#qr-mark-clip)"
+            rx={mark * LOGO_CORNER}
+            fill={MARK_CREAM}
           />
-          <defs>
-            <clipPath id="qr-mark-clip">
-              <rect
-                x={QUIET + centre - mark / 2}
-                y={QUIET + centre - mark / 2}
-                width={mark}
-                height={mark}
-                rx={mark * 0.22}
-              />
-            </clipPath>
-          </defs>
+          <CompassMark
+            x={QUIET + centre - rose / 2}
+            y={QUIET + centre - rose / 2}
+            width={rose}
+            height={rose}
+          />
         </>
       )}
     </svg>

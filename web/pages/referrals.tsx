@@ -8,6 +8,7 @@ import {docFrame} from 'web/components/doc/doc-header'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {PageBase} from 'web/components/page-base'
+import {DownloadQrButton} from 'web/components/referrals/download-qr-button'
 import {SuggestPlaceForm} from 'web/components/referrals/suggest-place-form'
 import {SEO} from 'web/components/SEO'
 import {ShareAskReferralsBlock} from 'web/components/share-prompt'
@@ -269,6 +270,17 @@ export default function ReferralsPage() {
                       )
                     : null}
                 </span>
+                {/* The code as a file, for a flyer or a poster (Martin, 2026-12-15). Not what the code
+                    is here for, so it comes after the caption and stays small. Named after what the
+                    link opens, so the general code and a space's code are two files. */}
+                {isOurs && (
+                  <DownloadQrButton
+                    url={url}
+                    filename={`compass${target ? `-${target}` : ''}-qr-code.png`}
+                    trackingProps={target ? {space: target} : undefined}
+                    className={cn(!SHARE_VIDEO_AVAILABLE && 'lg:mt-4')}
+                  />
+                )}
                 {/* The code is gone, not greyed: a code that cannot be scanned still looks like one. */}
                 {!isOurs && (
                   <p

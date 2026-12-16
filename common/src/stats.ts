@@ -1,5 +1,5 @@
 /** One row of the country breakdown. `country` is the display name stored on `profiles.country`. */
-import {type ImpactPath} from 'common/spaces'
+import {type ImpactPath, isNewSpace, MIN_SPACE_COUNT_SHOWN, type SpaceSlug} from 'common/spaces'
 import {type Row} from 'common/supabase/utils'
 import {DAY_MS} from 'common/util/time'
 import {floor, sumBy} from 'lodash'
@@ -304,6 +304,29 @@ export function membershipBadges(
       count: joining > 0 ? `${joining}+` : `${perMonth}`,
     },
   }
+}
+
+/**
+ * The two figures of the banner above a space's directory, from the `stats` of that space: how many
+ * members it has, and how many join every month.
+ *
+ * - `members` is the exact count, as on the space's own page and `/stats?space=`: a space is small
+ *   enough that "100+" for 154 would undersell it. Left out under `MIN_SPACE_COUNT_SHOWN`, where a
+ *   count reads as empty.
+ * - `joining` is the arrivals of the last 30 days rounded down to the ten, as in `membershipBadges`.
+ *   Left out while the space is very new (`isNewSpace`, its first 60 days): in the first 30 everyone
+ *   in it joined inside the window, so the figure would repeat the member count. Also left out when the members are, and when nobody
+ *   joined in the window.
+ */
+export function spaceGrowthFigures(
+  stats: Pick<Stats, 'profiles' | 'memberGrowth'>,
+  space: SpaceSlug,
+  now: Date,
+): {members?: string; joining?: string} {
+  if (stats.profiles < MIN_SPACE_COUNT_SHOWN) return {}
+  const members = `${stats.profiles}`
+  if (isNewSpace(space, now) || monthlyJoiners(stats.memberGrowth, now) === 0) return {members}
+  return {members, joining: membershipBadges(stats, now).joining.count}
 }
 
 /**

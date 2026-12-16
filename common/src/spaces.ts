@@ -6,6 +6,7 @@
  * This file is the single source for what a space is and who may be in it. Who can *find* whom is
  * decided on the server (`backend/shared/src/spaces.ts`), from the rule stated in `canReach` below.
  */
+import {DAY_MS} from 'common/util/time'
 
 export const SPACE_SLUGS = ['vegan', 'impact', 'covid-conscious'] as const
 export type SpaceSlug = (typeof SPACE_SLUGS)[number]
@@ -31,11 +32,31 @@ export type SpaceDef = {
   verifiable: boolean
   /** Whether joining asks the member to pick paths. */
   hasPaths: boolean
+  /**
+   * The day the space opened to members, as a UTC date (`YYYY-MM-DD`): the day of the release that
+   * brought it (`CHANGELOG.md`). The banner of its directory prints it, and it is what makes the
+   * space "very new" for a while (`isNewSpace`).
+   */
+  openedOn: string
 }
 
 export const SPACES: Record<SpaceSlug, SpaceDef> = {
-  vegan: {slug: 'vegan', href: '/vegan', name: 'Vegan space', verifiable: false, hasPaths: false},
-  impact: {slug: 'impact', href: '/impact', name: 'Impact space', verifiable: true, hasPaths: true},
+  vegan: {
+    slug: 'vegan',
+    href: '/vegan',
+    name: 'Vegan space',
+    verifiable: false,
+    hasPaths: false,
+    openedOn: '2026-11-30',
+  },
+  impact: {
+    slug: 'impact',
+    href: '/impact',
+    name: 'Impact space',
+    verifiable: true,
+    hasPaths: true,
+    openedOn: '2026-11-30',
+  },
   // docs/covid-conscious-space.md §6: modelled on the Vegan space throughout. Its rule is a tick of
   // the profile, nothing proves a precaution, and it has no paths.
   'covid-conscious': {
@@ -44,6 +65,7 @@ export const SPACES: Record<SpaceSlug, SpaceDef> = {
     name: 'Covid-conscious space',
     verifiable: false,
     hasPaths: false,
+    openedOn: '2026-12-13',
   },
 }
 
@@ -72,6 +94,22 @@ export const SPACE_REJOIN_BLOCK_MONTHS = 3
  * on the first visit (docs/spaces.md §2). Below this the pages leave the number out.
  */
 export const MIN_SPACE_COUNT_SHOWN = 30
+
+/**
+ * A space is "very new" for this many days after it opened (`SpaceDef.openedOn`). The banner of its
+ * directory then says so, and that finding few people there is normal, where it later gives how
+ * many join every month.
+ *
+ * 60 days (Martin, 2026-12-16; it was first 30). It cannot be under the 30 days of that figure's
+ * window (`MONTHLY_JOINERS_DAYS` in `common/src/stats.ts`): until those have passed, everyone in
+ * the space joined inside the window, the existing members placed in it on its first day included,
+ * so "joining every month" would only repeat the member count.
+ */
+export const NEW_SPACE_DAYS = 60
+
+/** Whether `space` opened less than `NEW_SPACE_DAYS` days before `now`. */
+export const isNewSpace = (space: SpaceSlug, now: Date) =>
+  now.getTime() - new Date(SPACES[space].openedOn).getTime() < NEW_SPACE_DAYS * DAY_MS
 
 /**
  * "38 vegans on Compass only meet other vegans": the line shown in the general directory to an

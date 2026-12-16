@@ -554,6 +554,24 @@ place rather than a filtered list:
   nearby, and, for open members only, the people in the general directory who come closest.
 - **Same visual system.** A space gets its own words and at most one accent or illustration within
   [`ui-guidelines.md`](ui-guidelines.md), not its own theme.
+- **A banner that says the space is growing** (since 2026-12-16), the counterpart of the early-growth
+  banner of the People directory, in words about the space alone (`SpaceGrowthText`). Before that a
+  space had no such banner, so a member who signed up from a space's page never read it. It says:
+  - **when the space opened:** `openedOn` in `SPACES` (`common/src/spaces.ts`), the day of the release
+    that brought it. A new space gets its date there;
+  - **that it is very new,** for its first 60 days (`NEW_SPACE_DAYS`), and that finding few people
+    there is normal. With fewer members than a space shows (`MIN_SPACE_COUNT_SHOWN`), it says "almost
+    no one" and gives no count;
+  - **its own figures,** read from `stats` with the space (`spaceGrowthFigures` in
+    `common/src/stats.ts`): the exact member count, and from day 60 how many joined in the last 30
+    days, rounded down to the ten. In the first 30 days everyone in the space joined inside that
+    window, the members placed in it on the first day included, so the figure would repeat the
+    count;
+  - **the same advice:** build a strong profile now and be visible as the space grows.
+
+  It is closed for 7 days at a time, per directory. A member who just signed up reads it first, and
+  the search advice ("search with intention") once it is closed; in the People directory the order
+  is the reverse.
 
 Beyond the first version:
 

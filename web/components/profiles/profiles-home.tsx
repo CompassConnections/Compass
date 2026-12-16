@@ -19,6 +19,7 @@ import {useFilters} from 'web/components/filters/use-filters'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {ProfileGrid, ProfileGridSkeleton} from 'web/components/profile-grid'
+import {SpaceGrowthText} from 'web/components/profiles/space-growth-text'
 import {DirectorySpaceContext} from 'web/components/spaces/space-context'
 import {
   PeopleDirectoryHeader,
@@ -191,14 +192,22 @@ export function ProfilesHome(props: {space?: SpaceSlug} = {}) {
   // Set once a page comes back empty, for when the total count isn't there to say so.
   const [isExhausted, setIsExhausted] = useState(false)
   const [showSignupBanner, setShowSignupBanner] = useState(fromSignup)
+  // Closed per directory: a space's banner gives that space's own opening day and figures, so
+  // closing the one of the People directory does not close it.
   const [showEarlyBanner, setShowEarlyBanner] = usePersistentLocalState<boolean>(
     true,
-    'profiles-home-show-early-banner',
+    'profiles-home-show-early-banner' + cacheSuffix,
     7 * DAY_MS,
   )
-  const earlyBannerShown = showEarlyBanner && !showSignupBanner && !space
-  // The banner's two figures, the ones of the README's badges. Asked for only while the banner shows.
-  const membership = useMembershipFigures(earlyBannerShown)
+  // One banner at a time. In the People directory the search advice of a member who just signed up
+  // comes first, and the early-growth banner once it is closed. In a space it is the other way
+  // round: a new member who lands in a directory with few people in it first needs to read that the
+  // space is new and that this is normal, and the search advice follows once that is closed.
+  const earlyBannerShown = showEarlyBanner && (!!space || !showSignupBanner)
+  const signupBannerShown = showSignupBanner && !!user && !(space && showEarlyBanner)
+  // The banner's two figures, the ones of the README's badges; in a space, the ones of that space
+  // (`spaceGrowthFigures`). Asked for only while the banner shows.
+  const membership = useMembershipFigures(earlyBannerShown, space)
   // No expiry: the note explains one thing, and a member who has closed it has read it. `-v1` in the
   // key so it can be shown again if the ordering ever changes enough to need explaining afresh.
   const [sortNoteDismissed, setSortNoteDismissed] = usePersistentLocalState<boolean>(
@@ -410,7 +419,7 @@ export function ProfilesHome(props: {space?: SpaceSlug} = {}) {
     <DirectorySpaceContext.Provider value={space}>
       <div className={cn(showDockedFilters && 'lg:grid lg:grid-cols-12 lg:gap-4')}>
         <Col className={cn(showDockedFilters && 'lg:col-span-9')}>
-          {showSignupBanner && user && (
+          {signupBannerShown && (
             <ProfileBanner
               icon={<CompassIcon className="size-icon" />}
               onDismiss={() => setShowSignupBanner(false)}
@@ -466,9 +475,21 @@ export function ProfilesHome(props: {space?: SpaceSlug} = {}) {
               </p>
             </ProfileBanner>
           )}
-          {/* Not in a space's directory: the banner is about Compass as a whole, and a space page
-            does not bring up the rest unprompted (docs/spaces.md §7). */}
-          {earlyBannerShown && (
+          {/* Until 2026-12-16, not in a space's directory: the banner is about Compass as a whole,
+            and a space page does not bring up the rest unprompted (docs/spaces.md §7). A member who
+            signed up from a space's page lands in that directory and never saw it, so a space now
+            has the banner in words of its own, about the space alone: its opening day and its own
+            figures (`SpaceGrowthText`). */}
+          {earlyBannerShown && space && (
+            <ProfileBanner
+              icon={<TrendingUp className="size-icon" />}
+              onDismiss={() => setShowEarlyBanner(false)}
+              dismissLabel={t('profiles.dismiss', 'Dismiss')}
+            >
+              <SpaceGrowthText space={space} figures={membership} />
+            </ProfileBanner>
+          )}
+          {earlyBannerShown && !space && (
             <ProfileBanner
               icon={<TrendingUp className="size-icon" />}
               onDismiss={() => setShowEarlyBanner(false)}
@@ -478,11 +499,11 @@ export function ProfilesHome(props: {space?: SpaceSlug} = {}) {
                   the hundred; "80+", the last 30 days, to the ten). Until they are in, or if `stats` fails, the
                   sentence stands without them. */}
               <p className="text-small text-fg">
-                {membership
+                {membership?.members && membership.joining
                   ? t(
                       'profiles.early_growth_figures',
                       'Compass is in its early growth phase: {members} members and {joining} joining every month. Build a strong profile now and be visible as the community expands.',
-                      membership,
+                      {members: membership.members, joining: membership.joining},
                     )
                   : t(
                       'profiles.early_growth',

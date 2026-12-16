@@ -1,4 +1,5 @@
-import {membershipBadges} from 'common/stats'
+import {type SpaceSlug} from 'common/spaces'
+import {membershipBadges, spaceGrowthFigures} from 'common/stats'
 import {useMemo} from 'react'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 
@@ -11,14 +12,21 @@ import {useAPIGetter} from 'web/hooks/use-api-getter'
  *
  * `undefined` while loading and when the request fails: the caller then prints its sentence without
  * the figures. Pass `enabled: false` when nothing would show them, and `stats` is not asked for.
+ *
+ * With `space`, the figures of that space alone (`stats` with its `space` prop), by the rules of
+ * `spaceGrowthFigures`: the exact member count, left out while it would read as empty, and the
+ * arrivals of the last 30 days, left out while the space is too new for them to say anything. Either
+ * can then be missing, and the caller has a sentence for each case.
  */
 export function useMembershipFigures(
   enabled = true,
-): {members: string; joining: string} | undefined {
-  const {data} = useAPIGetter('stats', enabled ? {} : undefined)
+  space?: SpaceSlug,
+): {members?: string; joining?: string} | undefined {
+  const {data} = useAPIGetter('stats', enabled ? (space ? {space} : {}) : undefined)
   return useMemo(() => {
     if (!data) return undefined
+    if (space) return spaceGrowthFigures(data, space, new Date())
     const badges = membershipBadges(data, new Date())
     return {members: badges.members.count, joining: badges.joining.count}
-  }, [data])
+  }, [data, space])
 }

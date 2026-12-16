@@ -1,14 +1,17 @@
 import {
   canReach,
   covidMaskIndoors,
+  isNewSpace,
   isRuleSpace,
   isSinceYear,
   isVeganDiet,
   meetsSpaceRule,
+  NEW_SPACE_DAYS,
   RULE_SPACE_SLUGS,
   saysCovidConscious,
   saysVegan,
   shownCovidPrecautions,
+  SPACE_LIST,
   SPACE_RULE_FIELD,
   withCovidMaskIndoors,
   yearsSince,
@@ -170,5 +173,22 @@ describe('the precautions', () => {
       'mask_outdoor_crowds',
     ])
     expect(shownCovidPrecautions(null)).toEqual([])
+  })
+})
+
+describe('a very new space', () => {
+  it('is one that opened less than 60 days ago', () => {
+    // The Vegan space opened on 2026-11-30.
+    expect(NEW_SPACE_DAYS).toBe(60)
+    expect(isNewSpace('vegan', new Date('2026-11-30T08:00:00Z'))).toBe(true)
+    expect(isNewSpace('vegan', new Date('2027-01-28T23:59:00Z'))).toBe(true)
+    expect(isNewSpace('vegan', new Date('2027-01-29T00:00:00Z'))).toBe(false)
+  })
+
+  it('has an opening day for every space, written as a date', () => {
+    for (const space of SPACE_LIST) {
+      expect(space.openedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(Number.isNaN(new Date(space.openedOn).getTime())).toBe(false)
+    }
   })
 })

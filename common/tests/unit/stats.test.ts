@@ -6,6 +6,7 @@ import {
   membershipBadges,
   MONTHLY_JOINERS_DAYS,
   monthlyJoiners,
+  spaceGrowthFigures,
 } from 'common/stats'
 
 describe('averageFreeTextWords', () => {
@@ -133,5 +134,42 @@ describe('isReplyRatePublished', () => {
 
   it('hides an empty window', () => {
     expect(isReplyRatePublished({replied: 0, base: 0})).toBe(false)
+  })
+})
+
+describe('spaceGrowthFigures', () => {
+  // The Vegan space opened on 2026-11-30: very new on the first date, past its first 60 days on the
+  // second.
+  const NEW = new Date('2026-12-16T12:00:00Z')
+  const LATER = new Date('2027-03-01T12:00:00Z')
+  const day = (now: Date, daysAgo: number, total: number) => ({
+    day: new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+    total,
+    completed: 0,
+  })
+
+  it('gives the exact member count, and no arrivals while the space is very new', () => {
+    // Everyone joined inside the window, so the arrivals would repeat the count.
+    const stats = {profiles: 154, memberGrowth: [day(NEW, 16, 103), day(NEW, 1, 51)]}
+    expect(spaceGrowthFigures(stats, 'vegan', NEW)).toEqual({members: '154'})
+  })
+
+  it('adds the arrivals of the last 30 days, rounded down to the ten, once it is older', () => {
+    const stats = {profiles: 212, memberGrowth: [day(LATER, 60, 154), day(LATER, 5, 58)]}
+    expect(spaceGrowthFigures(stats, 'vegan', LATER)).toEqual({members: '212', joining: '50+'})
+  })
+
+  it('leaves the arrivals out when nobody joined in the window', () => {
+    const stats = {profiles: 154, memberGrowth: [day(LATER, 60, 154)]}
+    expect(spaceGrowthFigures(stats, 'vegan', LATER)).toEqual({members: '154'})
+  })
+
+  it('gives nothing under the count a space shows, new or not', () => {
+    expect(spaceGrowthFigures({profiles: 4, memberGrowth: [day(NEW, 2, 4)]}, 'vegan', NEW)).toEqual(
+      {},
+    )
+    expect(
+      spaceGrowthFigures({profiles: 29, memberGrowth: [day(LATER, 2, 12)]}, 'vegan', LATER),
+    ).toEqual({})
   })
 })

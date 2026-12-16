@@ -198,6 +198,11 @@ Daten in unserem Auftrag, nach seiner eigenen Datenschutzrichtlinie:
   Sie angemeldet sind, die ID und den Benutzernamen Ihres Kontos, damit wir das Konto finden, bei dem ein
   Fehler aufgetreten ist. Sie starten ohne Nachfrage, da sie nichts auf Ihrem Gerät ablegen. Die
   Replay-Aufzeichnung wartet auf dieselbe Einwilligung wie die Analyse und läuft in der Android-App nie.
+- **[proxycheck.io](https://proxycheck.io/privacy/)**: Wir speichern die IP-Adresse, von der aus ein Konto
+  erstellt wurde. Wenn ein Administrator ein Konto prüft, das im Verdacht steht, gefälscht oder betrügerisch
+  zu sein, wird diese Adresse an proxycheck.io gesendet. Die Antwort enthält ihren ungefähren Standort, ihr
+  Netzwerk und die Angabe, ob sie zu einem VPN oder einem Proxy gehört. Gesendet wird nur die Adresse, sonst
+  nichts über das Konto.
 - **Google Fonts**: Die Seite lädt ihre Schriften von Googles Servern, wodurch Google die IP-Adresse jeder
   Person sieht, die eine Seite öffnet. Sie selbst zu hosten ist eine Verbesserung, die wir noch nicht
   umgesetzt haben.

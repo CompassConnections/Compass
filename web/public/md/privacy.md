@@ -177,6 +177,10 @@ under its own privacy policy:
   Error reports include your IP address and, when you are signed in, your account id and username, so that we
   can find the account a bug happened to. They start without asking, since they put nothing on your device.
   The replay recorder waits for the same consent as analytics, and never runs in the Android app.
+- **[proxycheck.io](https://proxycheck.io/privacy/)**: we keep the IP address an account was created from.
+  When an administrator checks an account suspected of being fake or a scam, that address is sent to
+  proxycheck.io, which answers with its approximate location, its network and whether it belongs to a VPN or
+  a proxy. The address is all that is sent: nothing else about the account goes with it.
 - **Google Fonts**: the site loads its typefaces from Google's servers, so Google sees the IP address of
   anyone who opens a page. Hosting them ourselves is an improvement we have not made yet.
 

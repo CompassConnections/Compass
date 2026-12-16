@@ -160,6 +160,33 @@ Two limits apply only to new accounts and place no hold:
   an outage. A message the model's provider refuses to answer at all also reads as no verdict, so a
   new account cannot send it.
 
+## Checking the signup address by hand
+
+Not automatic, but it is the step that follows most of the posts above. "Private info" in the "…" menu
+of a profile (admins only, `get-private-user-admin`) shows the address the account was created from
+and, under it, what a lookup of that address says:
+
+- **ip place**: city, region and country of the address.
+- **network**: its provider, its ASN, and the kind of network (Residential, Wireless, Business, Hosting).
+- **services**: VPN, proxy, Tor, compromised, scraper or hosting, with the company behind it when it is
+  known. "none detected" otherwise.
+- **risk**: the provider's verdict from 0 to 100. A hosting network alone scores 33 and a VPN 50. Tinted
+  from `IP_RISK_MODERATE` (26), red from `IP_RISK_HIGH` (51).
+- **stated**: the place on the profile.
+- **distance**: from the place of the address to the place on the profile, tinted past
+  `IP_FAR_FROM_STATED_KM` (500 km). A phone network often places its subscribers in a city a few hundred
+  kilometres away, and the address is the one used on the day of signup.
+
+The lookup is made by [proxycheck.io](https://proxycheck.io) (`backend/shared/src/moderation/ip-lookup.ts`,
+types and thresholds in `common/src/ip-lookup.ts`). The member's address is sent to it when an admin
+opens the panel, never at signup and never in bulk, and `/privacy` says so. An answer is kept in memory
+for a day. Without `PROXYCHECK_API_KEY` (an optional secret) the provider allows 100 lookups a day per
+calling address, which on Cloud Run is shared with other Google customers; with a free key, 1,000. When
+the lookup fails the panel says so and links to a lookup site.
+
+This is separate from the check made at signup (`vpn-check.ts`), which stays offline and knows only the
+networks listed in `vpn-asns.ts`.
+
 ## What is not built
 
 - **A check on later messages.** Only the first message of a conversation is reviewed. The usual scam

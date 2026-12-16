@@ -1,4 +1,13 @@
 import {EllipsisHorizontalIcon} from '@heroicons/react/24/outline'
+import {type APIResponse} from 'common/api/schema'
+import {
+  IP_FAR_FROM_STATED_KM,
+  IP_RISK_HIGH,
+  IP_RISK_MODERATE,
+  IP_SERVICE_LABELS,
+  type IpLookup,
+  type StatedLocation,
+} from 'common/ip-lookup'
 import {type Profile} from 'common/profiles/profile'
 import {type MemberSignupOrigin} from 'common/signup-source'
 import {PrivateUser, User} from 'common/user'
@@ -48,9 +57,9 @@ export function MoreOptionsUserButton(props: {
   const isModalOpen = controlled ? !!props.open : ownModalOpen
   const setIsModalOpen = (open: boolean) =>
     controlled ? props.setOpen?.(open) : setOwnModalOpen(open)
-  const [privateInfo, setPrivateInfo] = useState<
-    {privateUser: PrivateUser | null; signupOrigin: MemberSignupOrigin | null} | undefined
-  >(undefined)
+  const [privateInfo, setPrivateInfo] = useState<APIResponse<'get-private-user-admin'> | undefined>(
+    undefined,
+  )
   const isAdmin = useAdmin()
   const isTrusted = useTrusted()
   const t = useT()
@@ -219,13 +228,17 @@ type InfoRow = [label: string, value: ReactNode]
 function PrivateInfo(props: {
   privateUser: PrivateUser | null
   signupOrigin: MemberSignupOrigin | null
+  // Both missing from an API older than this panel, hence the `?`.
+  ipLookup?: IpLookup | null
+  statedLocation?: StatedLocation | null
 }) {
-  const {privateUser, signupOrigin} = props
+  const {privateUser, signupOrigin, ipLookup, statedLocation} = props
   if (!privateUser && !signupOrigin)
     return <span className="text-small text-fg-subtle">No private user found</span>
   const rows: InfoRow[] = privateUser
     ? [
         ['ip', privateUser.initialIpAddress],
+        ...ipLookupRows(privateUser.initialIpAddress, ipLookup, statedLocation),
         ['email', privateUser.email],
         ['device', privateUser.initialDeviceToken],
         ['locale', privateUser.locale],
@@ -260,6 +273,99 @@ function PrivateInfo(props: {
   )
 }
 
+/**
+ * What the lookup of the signup address says (common/src/ip-lookup.ts), under the address itself:
+ * its place, its network, VPN or proxy, the provider's risk number, then the place on the profile
+ * and how far apart the two are. Only what deserves a second look is tinted.
+ */
+function ipLookupRows(
+  ip: string | undefined,
+  ipLookup: IpLookup | null | undefined,
+  statedLocation: StatedLocation | null | undefined,
+): InfoRow[] {
+  const stated = statedLocation
+    ? [statedLocation.city, statedLocation.regionCode, statedLocation.country]
+        .filter(Boolean)
+        .join(', ')
+    : undefined
+  const statedRow: InfoRow = ['stated', stated || undefined]
+  if (!ip) return [statedRow]
+  // No answer (quota, timeout, provider down): the check can still be made by hand.
+  if (!ipLookup)
+    return [
+      [
+        'ip place',
+        <>
+          lookup unavailable,{' '}
+          <a
+            href={`https://whatismyipaddress.com/ip/${encodeURIComponent(ip)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whitespace-nowrap text-accent-fg underline decoration-accent/35 underline-offset-2 hover:decoration-accent"
+          >
+            look it up
+          </a>
+        </>,
+      ],
+      statedRow,
+    ]
+
+  const {risk, services, provider} = ipLookup
+  const place = [ipLookup.city, ipLookup.region, ipLookup.country].filter(Boolean).join(', ')
+  // "Comcast Cable Communications, LLC (AS7922, Residential)"
+  const networkDetails = [ipLookup.asn, ipLookup.networkType].filter(Boolean).join(', ')
+  const network = provider
+    ? networkDetails
+      ? `${provider} (${networkDetails})`
+      : provider
+    : networkDetails
+  const serviceLabels = services.map((service) => IP_SERVICE_LABELS[service])
+  // The company behind the address, unless it is a service already named: Tor is run by "TOR".
+  const operator = serviceLabels.some(
+    (label) => label.toLowerCase() === ipLookup.operator?.toLowerCase(),
+  )
+    ? null
+    : ipLookup.operator
+  const distanceKm = statedLocation?.distanceKm
+  return [
+    ['ip place', place || undefined],
+    ['network', network || undefined],
+    [
+      'services',
+      services.length ? (
+        <span className="text-warning-fg">
+          {serviceLabels.join(', ')}
+          {operator && ` (${operator})`}
+        </span>
+      ) : (
+        'none detected'
+      ),
+    ],
+    [
+      'risk',
+      risk != null ? (
+        <span
+          className={cn(
+            risk >= IP_RISK_HIGH ? 'text-danger-fg' : risk >= IP_RISK_MODERATE && 'text-warning-fg',
+          )}
+        >
+          {risk} / 100
+        </span>
+      ) : undefined,
+    ],
+    statedRow,
+    // From the place of the address to the place on the profile.
+    [
+      'distance',
+      distanceKm != null ? (
+        <span className={cn(distanceKm > IP_FAR_FROM_STATED_KM && 'text-warning-fg')}>
+          {distanceKm.toLocaleString('en-US')} km
+        </span>
+      ) : undefined,
+    ],
+  ]
+}
+
 function InfoRows(props: {rows: InfoRow[]}) {
   return (
     <Col className="gap-1">
@@ -267,7 +373,9 @@ function InfoRows(props: {rows: InfoRow[]}) {
         <Row key={label} className="gap-2">
           {/* Wide enough for "referring host:", the longest label. */}
           <span className="w-28 shrink-0 text-fg-subtle">{label}:</span>
-          <span className="select-all break-all">{value ?? '—'}</span>
+          {/* Breaks inside a word only when the word is longer than the line (an address, a
+            token), so that a place or a network name wraps between its words. */}
+          <span className="select-all wrap-anywhere">{value ?? '—'}</span>
         </Row>
       ))}
     </Col>

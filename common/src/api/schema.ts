@@ -67,6 +67,7 @@ import {
   MAX_FORUM_REPORT_LENGTH,
   MAX_FORUM_TITLE_LENGTH,
 } from 'common/forum'
+import {type IpLookup, type StatedLocation} from 'common/ip-lookup'
 import {MemberValueRanking} from 'common/member-value'
 import {BAN_REASONS, MAX_CHANNEL_MEMBERS} from 'common/moderation/ban'
 import {ProfileGateIssues} from 'common/moderation/first-message'
@@ -499,9 +500,17 @@ export const API = (_apiTypeCheck = {
     // `signupOrigin` is how they arrived (common/src/signup-source.ts): the tags and site of the
     // link, who invited them and where they said they heard of Compass. Null only when there is no
     // such member.
-    returns: {} as {privateUser: PrivateUser | null; signupOrigin: MemberSignupOrigin | null},
+    // `ipLookup` is what an outside provider says of the signup IP (common/src/ip-lookup.ts): its
+    // place, its network, VPN or proxy, a risk number. Null when there is no address or the lookup
+    // failed. `statedLocation` is the place on the profile and the distance between the two.
+    returns: {} as {
+      privateUser: PrivateUser | null
+      signupOrigin: MemberSignupOrigin | null
+      ipLookup: IpLookup | null
+      statedLocation: StatedLocation | null
+    },
     summary:
-      "Get a user's private info (email, signup IP, device, where they signed up from). Admin only.",
+      "Get a user's private info (email, signup IP and what a lookup says of it, device, where they signed up from). Admin only.",
     tag: 'Admin',
   },
   'create-user-and-profile': {

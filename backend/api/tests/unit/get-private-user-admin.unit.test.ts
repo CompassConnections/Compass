@@ -1,19 +1,35 @@
 jest.mock('shared/supabase/init')
 jest.mock('shared/utils')
 jest.mock('shared/helpers/auth')
+jest.mock('shared/moderation/ip-lookup')
 
 import {getPrivateUserAdmin} from 'api/get-private-user-admin'
 import * as authHelpers from 'shared/helpers/auth'
+import * as ipLookupModule from 'shared/moderation/ip-lookup'
 import * as supabaseInit from 'shared/supabase/init'
 import * as sharedUtils from 'shared/utils'
 
-// "Private info" in the "…" menu of a profile: the private user, and how the member arrived
-// (common/src/signup-source.ts).
+// "Private info" in the "…" menu of a profile: the private user, how the member arrived
+// (common/src/signup-source.ts), and what a lookup says of the address they signed up from
+// (common/src/ip-lookup.ts).
 describe('getPrivateUserAdmin', () => {
   const auth = {uid: 'admin1'} as any
   const req = {} as any
   const pg = {oneOrNone: jest.fn()}
-  const privateUser = {id: 'member1', email: 'nora@example.com'}
+  const privateUser = {id: 'member1', email: 'nora@example.com', initialIpAddress: '50.145.54.26'}
+  const cupertino = {
+    city: 'Cupertino',
+    region: 'California',
+    country: 'United States',
+    latitude: 37.323,
+    longitude: -122.0322,
+    asn: 'AS7922',
+    provider: 'Comcast Cable Communications, LLC',
+    networkType: 'Residential',
+    services: [],
+    operator: null,
+    risk: 0,
+  }
 
   const noOrigin = {
     utm_source: null,
@@ -24,6 +40,11 @@ describe('getPrivateUserAdmin', () => {
     referrer_username: null,
     referrer_name: null,
     heard_about: null,
+    city: null,
+    region_code: null,
+    country: null,
+    city_latitude: null,
+    city_longitude: null,
   }
 
   beforeEach(() => {
@@ -31,6 +52,10 @@ describe('getPrivateUserAdmin', () => {
     ;(supabaseInit.createSupabaseDirectClient as jest.Mock).mockReturnValue(pg)
     ;(sharedUtils.getPrivateUser as jest.Mock).mockResolvedValue(privateUser)
     pg.oneOrNone.mockResolvedValue(noOrigin)
+    ;(ipLookupModule.lookupIp as jest.Mock).mockResolvedValue(null)
+    ;(ipLookupModule.greatCircleKm as jest.Mock).mockImplementation(
+      jest.requireActual('shared/moderation/ip-lookup').greatCircleKm,
+    )
   })
 
   it('refuses anyone who is not an admin, before reading anything', async () => {
@@ -41,6 +66,8 @@ describe('getPrivateUserAdmin', () => {
     )
     expect(sharedUtils.getPrivateUser).not.toHaveBeenCalled()
     expect(pg.oneOrNone).not.toHaveBeenCalled()
+    // Nor is the member's address sent anywhere.
+    expect(ipLookupModule.lookupIp).not.toHaveBeenCalled()
   })
 
   it('returns the link, the referrer and the sign-up answer with the private user', async () => {
@@ -58,6 +85,8 @@ describe('getPrivateUserAdmin', () => {
     const result = (await getPrivateUserAdmin({userId: 'member1'}, auth, req)) as any
 
     expect(result).toEqual({
+      ipLookup: null,
+      statedLocation: null,
       privateUser,
       signupOrigin: {
         utmSource: 'eaforum',
@@ -105,6 +134,52 @@ describe('getPrivateUserAdmin', () => {
 
     const result = await getPrivateUserAdmin({userId: 'gone'}, auth, req)
 
-    expect(result).toEqual({privateUser: null, signupOrigin: null})
+    expect(result).toEqual({
+      privateUser: null,
+      signupOrigin: null,
+      ipLookup: null,
+      statedLocation: null,
+    })
+    expect(ipLookupModule.lookupIp).toHaveBeenCalledWith(undefined)
+  })
+
+  it('looks up the signup address and measures it against the city on the profile', async () => {
+    ;(ipLookupModule.lookupIp as jest.Mock).mockResolvedValue(cupertino)
+    pg.oneOrNone.mockResolvedValue({
+      ...noOrigin,
+      city: 'San Jose',
+      region_code: 'CA',
+      country: 'United States',
+      city_latitude: 37.3382,
+      city_longitude: -121.8863,
+    })
+
+    const result = (await getPrivateUserAdmin({userId: 'member1'}, auth, req)) as any
+
+    expect(ipLookupModule.lookupIp).toHaveBeenCalledWith('50.145.54.26')
+    expect(result.ipLookup).toEqual(cupertino)
+    expect(result.statedLocation).toEqual({
+      city: 'San Jose',
+      regionCode: 'CA',
+      country: 'United States',
+      distanceKm: 13,
+    })
+  })
+
+  it('returns the stated place without a distance when the lookup failed', async () => {
+    pg.oneOrNone.mockResolvedValue({
+      ...noOrigin,
+      city: 'San Jose',
+      region_code: 'CA',
+      country: 'United States',
+      city_latitude: 37.3382,
+      city_longitude: -121.8863,
+    })
+
+    const result = (await getPrivateUserAdmin({userId: 'member1'}, auth, req)) as any
+
+    expect(result.privateUser).toEqual(privateUser)
+    expect(result.ipLookup).toBeNull()
+    expect(result.statedLocation).toMatchObject({city: 'San Jose', distanceKm: null})
   })
 })

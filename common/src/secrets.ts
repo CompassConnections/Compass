@@ -35,6 +35,9 @@ export const secrets = (
     // Signs the reply token of Android message notifications (backend/shared/src/push-reply-token.ts).
     // Optional, see OPTIONAL_SECRETS.
     'PUSH_REPLY_TOKEN_SECRET',
+    // proxycheck.io, for the lookup of a signup IP under "Private info"
+    // (backend/shared/src/moderation/ip-lookup.ts). Optional, see OPTIONAL_SECRETS.
+    'PROXYCHECK_API_KEY',
     // Some typescript voodoo to keep the string literal types while being not readonly.
   ] as const
 ).concat()
@@ -43,8 +46,9 @@ type SecretId = (typeof secrets)[number]
 
 // Secrets whose feature turns itself off when they are missing, so a deployment without them still
 // starts, in prod too. Without PUSH_REPLY_TOKEN_SECRET, message notifications have no Reply action
-// (docs/push-notifications.md).
-const OPTIONAL_SECRETS: readonly SecretId[] = ['PUSH_REPLY_TOKEN_SECRET']
+// (docs/push-notifications.md). Without PROXYCHECK_API_KEY, the IP lookup runs on the provider's
+// keyless allowance (100 a day per calling address, which Cloud Run shares with strangers).
+const OPTIONAL_SECRETS: readonly SecretId[] = ['PUSH_REPLY_TOKEN_SECRET', 'PROXYCHECK_API_KEY']
 
 // Fetches all secrets from google cloud.
 // For deployed google cloud service, no credential is needed.

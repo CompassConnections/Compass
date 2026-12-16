@@ -1,6 +1,8 @@
 import {APIHandler} from 'api/helpers/endpoint'
+import {type IpLookup, type StatedLocation} from 'common/ip-lookup'
 import {type MemberSignupOrigin} from 'common/signup-source'
 import {throwErrorIfNotAdmin} from 'shared/helpers/auth'
+import {greatCircleKm, lookupIp} from 'shared/moderation/ip-lookup'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {getPrivateUser, log} from 'shared/utils'
 
@@ -13,14 +15,25 @@ type SignupOriginRow = {
   referrer_username: string | null
   referrer_name: string | null
   heard_about: string | null
+  city: string | null
+  region_code: string | null
+  country: string | null
+  city_latitude: number | null
+  city_longitude: number | null
 }
 
 export const getPrivateUserAdmin: APIHandler<'get-private-user-admin'> = async (body, auth) => {
   await throwErrorIfNotAdmin(auth.uid)
   log('admin viewed private user', {adminId: auth.uid, userId: body.userId})
   const pg = createSupabaseDirectClient()
-  const [privateUser, origin] = await Promise.all([
-    getPrivateUser(body.userId),
+  const [{privateUser, ipLookup}, origin] = await Promise.all([
+    // Where the signup address is and whether it is a VPN or a proxy, asked of an outside provider
+    // (shared/moderation/ip-lookup.ts) now that an admin has opened the panel. It never throws: a
+    // lookup that fails is a missing line, and the rest of the panel still comes back.
+    getPrivateUser(body.userId).then(async (privateUser) => ({
+      privateUser,
+      ipLookup: await lookupIp(privateUser?.initialIpAddress),
+    })),
     // How they arrived, from the three places it is recorded at sign-up (docs/user-acquisition.md
     // §4.9): the tags and site of the link (`signup_sources`), who invited them (`profiles`) and
     // their answer to "Where did you hear about Compass?" (`place_suggestions`). The referrer is
@@ -33,6 +46,11 @@ export const getPrivateUserAdmin: APIHandler<'get-private-user-admin'> = async (
               p.referred_by_username,
               r.username as referrer_username,
               r.name as referrer_name,
+              p.city,
+              p.region_code,
+              p.country,
+              p.city_latitude,
+              p.city_longitude,
               (select ps.place
                from place_suggestions ps
                where ps.user_id = u.id
@@ -47,7 +65,36 @@ export const getPrivateUserAdmin: APIHandler<'get-private-user-admin'> = async (
       {userId: body.userId},
     ),
   ])
-  return {privateUser, signupOrigin: origin ? toSignupOrigin(origin) : null}
+  return {
+    privateUser,
+    signupOrigin: origin ? toSignupOrigin(origin) : null,
+    ipLookup,
+    statedLocation: origin ? toStatedLocation(origin, ipLookup) : null,
+  }
+}
+
+/**
+ * The place on the profile, to read beside the place of the signup address, and the distance between
+ * the two when both have coordinates. Null for a member who has not said where they are.
+ */
+function toStatedLocation(row: SignupOriginRow, ipLookup: IpLookup | null): StatedLocation | null {
+  const {city, region_code, country, city_latitude, city_longitude} = row
+  if (!city && !country) return null
+  const hasBothEnds =
+    city_latitude != null &&
+    city_longitude != null &&
+    ipLookup?.latitude != null &&
+    ipLookup.longitude != null
+  return {
+    city,
+    regionCode: region_code,
+    country,
+    distanceKm: hasBothEnds
+      ? Math.round(
+          greatCircleKm(city_latitude, city_longitude, ipLookup.latitude!, ipLookup.longitude!),
+        )
+      : null,
+  }
 }
 
 function toSignupOrigin(row: SignupOriginRow): MemberSignupOrigin {

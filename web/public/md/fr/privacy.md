@@ -200,6 +200,11 @@ données pour notre compte, selon sa propre politique de confidentialité :
   puissions retrouver le compte concerné par un bug. Ils démarrent sans rien demander, puisqu'ils ne déposent
   rien sur votre appareil. L'enregistreur de rejeu attend le même consentement que la mesure d'audience, et ne
   tourne jamais dans l'application Android.
+- **[proxycheck.io](https://proxycheck.io/privacy/)** : nous conservons l'adresse IP depuis laquelle un
+  compte a été créé. Lorsqu'un administrateur vérifie un compte soupçonné d'être faux ou frauduleux, cette
+  adresse est envoyée à proxycheck.io, qui répond avec sa localisation approximative, son réseau et le fait
+  qu'elle appartienne ou non à un VPN ou à un proxy. Seule l'adresse est envoyée : rien d'autre du compte ne
+  l'accompagne.
 - **Google Fonts** : le site charge ses polices depuis les serveurs de Google, qui voit donc l'adresse IP de
   toute personne ouvrant une page. Les héberger nous-mêmes est une amélioration que nous n'avons pas encore
   faite.

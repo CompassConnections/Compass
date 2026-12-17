@@ -79,6 +79,7 @@ import {
   OutreachStats,
 } from 'common/outreach/outreach'
 import {MAX_PLACE_LENGTH, MAX_PLACE_NOTE_LENGTH, PlaceSuggestion} from 'common/place-suggestions'
+import {PREBUILT_PROFILE_TOKEN, type PrebuiltProfileView} from 'common/prebuilt-profiles'
 import {CompatibilityScore} from 'common/profiles/compatibility-score'
 import {MAX_COMPATIBILITY_QUESTION_LENGTH, OPTION_TABLES} from 'common/profiles/constants'
 import {OptionNameVerdict, OptionSummary} from 'common/profiles/options'
@@ -1005,6 +1006,35 @@ export const API = (_apiTypeCheck = {
     returns: {} as {status: 'deleted' | 'gone' | 'has_account'},
     summary: 'Delete a login that never became an account, using the token from its notice email',
     tag: 'Users',
+  },
+  // The draft profiles built from a public doc, offered by email (docs/prebuilt-profiles.md). All three
+  // are POST: the token is a credential, and the query string of a GET ends up in request logs.
+  'get-prebuilt-profile': {
+    method: 'POST',
+    authed: false,
+    rateLimited: true,
+    props: z.object({token: z.string().regex(PREBUILT_PROFILE_TOKEN)}).strict(),
+    returns: {} as PrebuiltProfileView,
+    summary: 'Read the draft profile a link in an email opens',
+    tag: 'Profiles',
+  },
+  'claim-prebuilt-profile': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z.object({token: z.string().regex(PREBUILT_PROFILE_TOKEN)}).strict(),
+    returns: {} as PrebuiltProfileView,
+    summary: 'Take over a draft profile while signing up, photos included',
+    tag: 'Profiles',
+  },
+  'delete-prebuilt-profile': {
+    method: 'POST',
+    authed: false,
+    rateLimited: true,
+    props: z.object({token: z.string().regex(PREBUILT_PROFILE_TOKEN)}).strict(),
+    returns: {} as {status: 'deleted' | 'gone'},
+    summary: 'Delete a draft profile, using the token from its email',
+    tag: 'Profiles',
   },
   'unsubscribe/:token': {
     method: 'POST',

@@ -1292,6 +1292,65 @@ export type Database = {
           },
         ]
       }
+      prebuilt_profile_contacts: {
+        Row: {
+          contact_hash: string
+          created_time: string
+          opted_out: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          contact_hash: string
+          created_time?: string
+          opted_out?: boolean
+        }
+        Update: {
+          contact_hash?: string
+          created_time?: string
+          opted_out?: boolean
+        }
+        Relationships: []
+      }
+      prebuilt_profiles: {
+        Row: {
+          claimed_by: string | null
+          contact: string
+          created_time: string
+          expires_at: string
+          first_name: string
+          id: string
+          matches: NonNullable<Json>
+          profile: NonNullable<Json>
+          source_url: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_by?: string | null
+          contact: string
+          created_time?: string
+          expires_at: string
+          first_name: string
+          id?: string
+          matches?: NonNullable<Json>
+          profile: NonNullable<Json>
+          source_url: string
+          token_hash: string
+        }
+        Update: {
+          claimed_by?: string | null
+          contact?: string
+          created_time?: string
+          expires_at?: string
+          first_name?: string
+          id?: string
+          matches?: NonNullable<Json>
+          profile?: NonNullable<Json>
+          source_url?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
       private_user_message_channel_members: {
         Row: {
           channel_id: number

@@ -169,6 +169,11 @@ import {likeProfile} from './like-profile'
 import {llmExtractProfileEndpoint} from './llm-extract-profile'
 import {markAllNotifsRead} from './mark-all-notifications-read'
 import {moderateForumReply, moderateForumThread} from './moderate-forum'
+import {
+  claimPrebuiltProfile,
+  deletePrebuiltProfileEndpoint,
+  getPrebuiltProfileEndpoint,
+} from './prebuilt-profiles'
 import {proposeSpace} from './propose-space'
 import {removePinnedPhoto} from './remove-pinned-photo'
 import {reopenPrivateUserMessageChannel} from './reopen-private-user-message-channel'
@@ -854,6 +859,9 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'mark-all-notifs-read': markAllNotifsRead,
   'me/delete': deleteMe,
   'delete-unfinished-signup': deleteUnfinishedSignup,
+  'get-prebuilt-profile': getPrebuiltProfileEndpoint,
+  'claim-prebuilt-profile': claimPrebuiltProfile,
+  'delete-prebuilt-profile': deletePrebuiltProfileEndpoint,
   'me/data': getUserDataExport,
   'me/private': getCurrentPrivateUser,
   'me/update': updateMe,

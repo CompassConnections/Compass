@@ -106,6 +106,33 @@ days of that email, the login is deleted automatically, address included. There 
 left unfinished for six months are deleted without an email, because by then a message from a site you may
 not remember visiting would be unwelcome.
 
+## Profiles we prepare from a public doc
+
+Some people publish a page about themselves and who they hope to meet (a "date-me doc"), and list it in a
+public place such as the Date Me Directory. We may prepare a draft Compass profile from such a page and write
+to its author, at the email address or the handle they published, to offer it. If you received that
+message, this is what we hold:
+
+- **What it is made of**: the text and photos of your page, your first name, the email address or handle
+  we wrote to, and the address of the page. Google's Gemini API turns the text into profile fields, as described under
+  [AI features](/privacy#ai-features-and-what-we-send-them), including sensitive ones your page mentions.
+- **Who can see it**: only someone with the private link in the email, and Compass administrators. It is not
+  on Compass: no member can find it, and it is not counted or listed anywhere.
+- **What it is used for**: showing you what your profile would look like, and finding the few members named
+  in the email. Our legal basis is our legitimate interest in offering you the service. You can object at any
+  time, with the link below.
+- **How long we keep it**: until the date in the email, 30 days after it was prepared. It is then deleted with
+  its photos. If you claim it, it becomes your profile and the draft is deleted within a day.
+- **Deleting it now**: the link in the email deletes it at once, or write to
+  [hello@compassmeet.com](mailto:hello@compassmeet.com).
+- **What stays**: a fingerprint of that email address or handle (a keyed hash, from which it cannot be read),
+  used only to recognize an address we have already prepared a draft for.
+
+**If you are a member**, such an email can name you, with a link to your profile, when you look like a good
+match for the person it is written to. It says your display name and nothing else, whatever your settings: no
+photo, no score, no reason. What the link shows follows your settings, as for any visitor. Paused profiles and
+members who are only visible inside a space are never named.
+
 ## Cookies and local storage
 
 This is the complete list. Under EU rules (GDPR and the ePrivacy Directive), storage that is strictly
@@ -147,6 +174,9 @@ The same rules cover storage that is not a cookie:
   `localStorage` so they are still known if you create your account on a later visit. Written without
   asking: it holds no identifier, is shared with no one, and reaches us only if you create an account. It is
   deleted once your account exists.
+- **`open-draft` and `claimed-draft`**: the key to a [draft profile](/privacy#profiles-we-prepare-from-a-public-doc)
+  you opened from our email. The first is gone when you close the tab, the second, written when you choose to
+  claim the draft, when your account exists. Necessary.
 - **`theme`, `font-preference` and cached profile data**: your display settings, and a copy of your own
   profile so the app can render before the network answers. They never leave your device.
 - **Error and session-replay data**: see Sentry under [third parties](/privacy#third-parties-we-rely-on).
@@ -187,7 +217,10 @@ under its own privacy policy:
 ## AI features, and what we send them
 
 Three things send your material to an external AI provider. Two are features you start yourself. The third
-runs once per conversation, on its first message, whether you sent it or received it.
+runs once per conversation, on its first message, whether you sent it or received it. Apart from these, the
+text of a public page goes to Gemini when we
+[prepare a draft profile from it](/privacy#profiles-we-prepare-from-a-public-doc), before its author has an
+account.
 
 ### Building a profile from a document, a link or your voice
 

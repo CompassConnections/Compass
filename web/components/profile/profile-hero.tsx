@@ -83,7 +83,11 @@ export default function ProfileHero(props: {
   const isMod = useAdminOrMod()
   const t = useT()
 
-  const {data: donorBadge} = useAPIGetter('get-donor-badge', locked ? undefined : {userId: user.id})
+  // No id: a draft with no account behind it (see ProfileInfo's `draft`).
+  const {data: donorBadge} = useAPIGetter(
+    'get-donor-badge',
+    locked || !user.id ? undefined : {userId: user.id},
+  )
   const donorAmountCents = donorBadge?.amountCents ?? 0
 
   // Mirrors the `shortBio` filter in the backend's `get-profiles`: keep the two in sync.

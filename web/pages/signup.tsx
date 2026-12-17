@@ -35,6 +35,7 @@ import {loadBioGuide} from 'web/lib/load-docs'
 import {useLocale, useT} from 'web/lib/locale'
 import {getLocale} from 'web/lib/locale-cookie'
 import {MarkdownDoc} from 'web/lib/markdown-doc'
+import {forgetDraftTokens, getClaimedDraftToken} from 'web/lib/prebuilt-profile'
 import {applyDraft, DraftState, readPendingDraft, signupDraftKey} from 'web/lib/profile-draft'
 import {track} from 'web/lib/service/analytics'
 import {forgetSignupSource, getSignupSource} from 'web/lib/signup-source'
@@ -141,6 +142,7 @@ export default function SignupPage({bioGuideDocs}: Props) {
   // empty form.
   const [draftChecked, setDraftChecked] = useState(false)
   const [draftRestored, setDraftRestored] = useState(false)
+  const [claiming, setClaiming] = useState(false)
   const draftExtra = useMemo(() => ({heardAbout, spaceJoins}), [heardAbout, spaceJoins])
   const draft = useProfileDraft({
     storageKey: draftKey,
@@ -163,7 +165,37 @@ export default function SignupPage({bioGuideDocs}: Props) {
       setDraftRestored(true)
       toast(t('signup.draft_restored', 'We brought back what you had entered.'))
     }
-    setDraftChecked(true)
+    // A draft built from their public page, which they chose to claim (docs/prebuilt-profiles.md).
+    // What they entered here themselves wins: it holds the claimed draft already, edits included.
+    const claimedToken = found ? undefined : getClaimedDraftToken()
+    if (!claimedToken) return setDraftChecked(true)
+    setClaiming(true)
+    api('claim-prebuilt-profile', {token: claimedToken})
+      .then((view) => {
+        if (view.status === 'gone') {
+          forgetDraftTokens()
+          toast.error(t('signup.claim_gone', 'Your draft profile is no longer available.'))
+          return
+        }
+        setProfileForm((prev) => ({...prev, ...view.profile}))
+        const draftName = cleanDisplayName(view.firstName)
+        setBaseUser((prev) => ({...prev, name: draftName, username: cleanUsername(draftName)}))
+        setDraftRestored(true)
+        toast.success(
+          t('signup.claimed', 'Your draft is filled in. Please review it in the next steps.'),
+        )
+      })
+      .catch((e) => {
+        // The token is kept: opening the page again tries again.
+        console.error(e)
+        toast.error(
+          t('signup.claim_error', 'We could not load your draft profile. Reload to try again.'),
+        )
+      })
+      .finally(() => {
+        setClaiming(false)
+        setDraftChecked(true)
+      })
   }, [draftKey])
 
   // `inPageEntry`: the entry is this page's own (see `useBioGuideInPlace`).
@@ -223,6 +255,7 @@ export default function SignupPage({bioGuideDocs}: Props) {
       clearOnboardingFlag()
       setSignupSpace(undefined)
       forgetSignupSource()
+      forgetDraftTokens()
 
       // Stash the fresh profile data so the next page can use it immediately
       safeLocalStorage?.setItem('freshSignup', JSON.stringify(result))
@@ -295,7 +328,9 @@ export default function SignupPage({bioGuideDocs}: Props) {
               />
             )}
           </div>
-          {pendingSpace && !spaceSignup ? (
+          {claiming ? (
+            <CompassLoadingIndicator />
+          ) : pendingSpace && !spaceSignup ? (
             <SpaceOnboarding
               space={pendingSpace}
               profile={profileForm}

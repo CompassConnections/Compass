@@ -3937,5 +3937,22 @@
   "elsewhere.place.facebook-vegan-soul-connection": "Pour les véganes qui cherchent un lien plus profond.",
   "elsewhere.place.facebook-single-vegans-worldwide": "Pour les véganes qui cherchent un rendez-vous.",
   "elsewhere.place.facebook-single-vegans": "Pour les véganes qui cherchent un rendez-vous.",
-  "elsewhere.place.facebook-vegan-friendship-dating": "Pour les véganes (et les personnes végétariennes) qui cherchent un rendez-vous."
+  "elsewhere.place.facebook-vegan-friendship-dating": "Pour les véganes (et les personnes végétariennes) qui cherchent un rendez-vous.",
+  "your_draft.title": "Votre brouillon de profil",
+  "your_draft.source": "Préparé à partir de votre page publique",
+  "your_draft.private": "Seule une personne disposant de ce lien peut le voir. Si vous ne faites rien, il sera supprimé le {date}.",
+  "your_draft.claim": "Le relire et le reprendre",
+  "your_draft.delete": "Le supprimer",
+  "your_draft.delete_title": "Supprimer ce brouillon ?",
+  "your_draft.delete_body": "Le brouillon et ses photos sont supprimés aussitôt. Votre propre page n'est pas modifiée.",
+  "your_draft.delete_confirm": "Supprimer le brouillon",
+  "your_draft.delete_cancel": "Le garder pour l'instant",
+  "your_draft.signed_in": "Vous êtes déjà connecté à un compte qui a un profil : il n'y a rien à reprendre.",
+  "your_draft.deleted": "C'est fait. Le brouillon et ses photos sont supprimés.",
+  "your_draft.no_token": "Cette page ne fonctionne qu'à partir du lien de notre message.",
+  "your_draft.error": "Une erreur s'est produite. Réessayez dans un instant, ou écrivez à hello@compassmeet.com.",
+  "your_draft.gone": "Il n'y a pas de brouillon ici : il a été supprimé ou repris, ou le lien est incomplet.",
+  "signup.claimed": "Votre brouillon est rempli. Vérifiez-le dans les étapes suivantes.",
+  "signup.claim_gone": "Votre brouillon de profil n'est plus disponible.",
+  "signup.claim_error": "Nous n'avons pas pu charger votre brouillon de profil. Rechargez la page pour réessayer."
 }

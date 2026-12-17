@@ -402,6 +402,61 @@ async function clearProcessing(cacheKey: string): Promise<void> {
   }
 }
 
+/**
+ * Reads a page or a text into profile fields, and copies the page's photos into `imageFolderName`.
+ * The whole import, without the request around it: `scripts/prebuild-profiles.ts` calls it too.
+ */
+export async function extractProfile(
+  imageFolderName: string,
+  input: {
+    content?: string
+    url?: string
+    locale?: string
+    source?: ExtractSource
+    /** For a script: the API keeps the default, since it buffers the page in memory. */
+    maxPageBytes?: number
+  },
+): Promise<Partial<ProfileWithoutUser>> {
+  const {url, locale, source, maxPageBytes} = input
+  let content = input.content
+  let bio: JSONContent | undefined
+  if (!content) {
+    bio = await fetchOnlineProfile(url, maxPageBytes)
+    debug(JSON.stringify(bio, null, 2))
+    content = parseJsonContentToText(bio)
+  }
+  // The LLM only ever sees the text, so copying the images into our own bucket has nothing to
+  // wait for — run it alongside the call rather than adding its seconds to the import.
+  const [profile, rehostedBio] = await Promise.all([
+    callLLM(content, locale, source),
+    bio ? rehostExternalImages(bio, imageFolderName) : undefined,
+  ])
+  // The model can answer with any URL it saw on the page. Only a photo we host may become the
+  // avatar: anything else would be loaded from its owner's server by everyone who views the
+  // profile, and the profile schema refuses it anyway (see `isOwnImageUrl`).
+  if (!isOwnImageUrl(profile.pinned_url)) profile.pinned_url = undefined
+  if (rehostedBio) {
+    console.log('rehosted bio')
+    profile.bio = rehostedBio
+    // A page that leads with a photo of the person makes a far better profile picture than the
+    // generated initials avatar. `create-user-and-profile` and `update-profile` both derive
+    // `users.avatar_url` from `pinned_url`, so setting it here is all it takes for the imported
+    // photo to become the avatar too.
+    //
+    // Tested for emptiness rather than `??=`: the model answers with the odd `"pinned_url": ""`
+    // even though the prompt never asks for the field, and `??=` reads that as already answered —
+    // an import that arrived with a photo, copied it into our bucket, and then pinned nothing.
+    if (!profile.pinned_url) {
+      console.log(firstOwnedImageSrc(rehostedBio))
+      profile.pinned_url = firstOwnedImageSrc(rehostedBio)
+      // Still nothing means every copy into our bucket failed (`rehostExternalImages` logs why)
+      // or the page had no images at all. Both used to be silent.
+      if (!profile.pinned_url) console.log('Imported page yielded no photo to pin', {url})
+    }
+  }
+  return profile
+}
+
 async function processAndCache(
   cacheKey: string,
   imageFolderName: string,
@@ -417,41 +472,7 @@ async function processAndCache(
     source,
   })
   try {
-    let bio: JSONContent | undefined
-    if (!content) {
-      bio = await fetchOnlineProfile(url)
-      debug(JSON.stringify(bio, null, 2))
-      content = parseJsonContentToText(bio)
-    }
-    // The LLM only ever sees the text, so copying the images into our own bucket has nothing to
-    // wait for — run it alongside the call rather than adding its seconds to the import.
-    const [profile, rehostedBio] = await Promise.all([
-      callLLM(content, locale, source),
-      bio ? rehostExternalImages(bio, imageFolderName) : undefined,
-    ])
-    // The model can answer with any URL it saw on the page. Only a photo we host may become the
-    // avatar: anything else would be loaded from its owner's server by everyone who views the
-    // profile, and the profile schema refuses it anyway (see `isOwnImageUrl`).
-    if (!isOwnImageUrl(profile.pinned_url)) profile.pinned_url = undefined
-    if (rehostedBio) {
-      console.log('rehosted bio')
-      profile.bio = rehostedBio
-      // A page that leads with a photo of the person makes a far better profile picture than the
-      // generated initials avatar. `create-user-and-profile` and `update-profile` both derive
-      // `users.avatar_url` from `pinned_url`, so setting it here is all it takes for the imported
-      // photo to become the avatar too.
-      //
-      // Tested for emptiness rather than `??=`: the model answers with the odd `"pinned_url": ""`
-      // even though the prompt never asks for the field, and `??=` reads that as already answered —
-      // an import that arrived with a photo, copied it into our bucket, and then pinned nothing.
-      if (!profile.pinned_url) {
-        console.log(firstOwnedImageSrc(rehostedBio))
-        profile.pinned_url = firstOwnedImageSrc(rehostedBio)
-        // Still nothing means every copy into our bucket failed (`rehostExternalImages` logs why)
-        // or the page had no images at all. Both used to be silent.
-        if (!profile.pinned_url) console.log('Imported page yielded no photo to pin', {cacheKey})
-      }
-    }
+    const profile = await extractProfile(imageFolderName, {content, url, locale, source})
     await setCachedResult(cacheKey, {profile, status: 'success'})
   } catch (error) {
     log('Async LLM processing failed', {cacheKey, error})
@@ -948,7 +969,10 @@ export function assertProfileUrlIsFetchable(url: string) {
   }
 }
 
-export async function fetchOnlineProfile(url: string | undefined): Promise<JSONContent> {
+export async function fetchOnlineProfile(
+  url: string | undefined,
+  maxPageBytes = MAX_PROFILE_PAGE_BYTES,
+): Promise<JSONContent> {
   if (!url) throw APIErrors.badRequest('Content or URL is required')
   assertProfileUrlIsFetchable(url)
 
@@ -1060,7 +1084,7 @@ export async function fetchOnlineProfile(url: string | undefined): Promise<JSONC
     const contentType = response.headers.get('content-type') ?? ''
     let content: string
     try {
-      content = await readTextWithLimit(response, MAX_PROFILE_PAGE_BYTES)
+      content = await readTextWithLimit(response, maxPageBytes)
     } catch (error) {
       if (error instanceof ResponseTooLargeError) {
         throw APIErrors.badRequest(

@@ -555,6 +555,33 @@ CREATE TABLE banned_emails (
 );
 ```
 
+## Prebuilt Profiles Tables
+
+Draft profiles built from a public doc before its author has an account
+([`prebuilt-profiles.md`](prebuilt-profiles.md)). Both tables have row level security with no policy, and no
+grant for `anon` or `authenticated`.
+
+```sql
+CREATE TABLE prebuilt_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid (),
+  token_hash TEXT NOT NULL UNIQUE, -- SHA-256 of the token in the emailed link; never the token
+  contact TEXT NOT NULL, -- an email address, or `signal:handle`, `instagram:handle`…
+  first_name TEXT NOT NULL,
+  source_url TEXT NOT NULL,
+  profile JSONB NOT NULL, -- the imported fields; interests, causes and work as names, not ids
+  matches JSONB NOT NULL DEFAULT '[]', -- [{userId, score}] of the members the email named
+  claimed_by TEXT, -- the login that opened the draft in the sign-up form
+  created_time TIMESTAMPTZ NOT NULL DEFAULT now (),
+  expires_at TIMESTAMPTZ NOT NULL -- 30 days after the build
+);
+
+CREATE TABLE prebuilt_profile_contacts (
+  contact_hash TEXT PRIMARY KEY, -- keyed fingerprint of the contact; outlives the draft
+  opted_out BOOLEAN NOT NULL DEFAULT false, -- the person deleted the draft themselves
+  created_time TIMESTAMPTZ NOT NULL DEFAULT now ()
+);
+```
+
 ## Forum Tables
 
 The members-only forum ([`forum.md`](forum.md)). All three have row level security with no policy and no

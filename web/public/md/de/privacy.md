@@ -121,6 +121,39 @@ Login automatisch gelöscht, die Adresse eingeschlossen. Eine zweite Erinnerung 
 seit sechs Monaten unvollendet sind, werden ohne E-Mail gelöscht, weil eine Nachricht von einer Website, an
 deren Besuch Sie sich vielleicht nicht mehr erinnern, dann unwillkommen wäre.
 
+## Profile, die wir aus einer öffentlichen Seite vorbereiten
+
+Manche Menschen veröffentlichen eine Seite über sich und darüber, wen sie kennenlernen möchten (ein
+„Date-me-Doc“), und tragen sie an einem öffentlichen Ort wie dem Date Me Directory ein. Wir können aus einer
+solchen Seite den Entwurf eines Compass-Profils vorbereiten und der Person, die sie veröffentlicht hat,
+an die E-Mail-Adresse oder den Nutzernamen schreiben, die sie veröffentlicht hat, um ihn anzubieten. Wenn Sie
+diese Nachricht erhalten haben,
+speichern wir Folgendes:
+
+- **Woraus er besteht**: Text und Fotos Ihrer Seite, Ihr Vorname, die E-Mail-Adresse oder der Nutzername,
+  an die wir geschrieben haben, und die Adresse der Seite. Googles Gemini-API macht aus dem Text Profilfelder, wie unter
+  [KI-Funktionen](/privacy#ki-funktionen-und-was-wir-ihnen-senden) beschrieben, auch aus sensiblen Angaben,
+  die Ihre Seite erwähnt.
+- **Wer ihn sehen kann**: nur wer den privaten Link aus der E-Mail hat, und die Administratoren von Compass. Er
+  ist nicht auf Compass: Kein Mitglied kann ihn finden, und er wird nirgends gezählt oder aufgelistet.
+- **Wofür er verwendet wird**: um Ihnen zu zeigen, wie Ihr Profil aussähe, und um die wenigen in der E-Mail
+  genannten Mitglieder zu finden. Rechtsgrundlage ist unser berechtigtes Interesse, Ihnen den Dienst
+  anzubieten. Sie können jederzeit widersprechen, mit dem Link unten.
+- **Wie lange wir ihn aufbewahren**: bis zu dem Datum in der E-Mail, 30 Tage nach der Vorbereitung. Dann wird er
+  mit seinen Fotos gelöscht. Wenn Sie ihn übernehmen, wird er zu Ihrem Profil und der Entwurf innerhalb eines
+  Tages gelöscht.
+- **Jetzt löschen**: Der Link in der E-Mail löscht ihn sofort, oder schreiben Sie an
+  [hello@compassmeet.com](mailto:hello@compassmeet.com).
+- **Was bleibt**: ein Fingerabdruck dieser Adresse oder dieses Nutzernamens (ein Hash mit Schlüssel, aus dem sich
+  beides nicht zurücklesen lässt). Er dient nur dazu, eine Adresse zu erkennen, für die wir bereits einen Entwurf
+  vorbereitet haben.
+
+**Wenn Sie Mitglied sind**, kann eine solche E-Mail Sie mit einem Link zu Ihrem Profil nennen, wenn Sie gut zu
+der Person zu passen scheinen, an die sie geht. Sie nennt Ihren Anzeigenamen und sonst nichts, unabhängig von
+Ihren Einstellungen: kein Foto, keinen Wert, keinen Grund. Was der Link zeigt, richtet sich nach Ihren
+Einstellungen, wie bei allen Besuchern. Pausierte Profile und Mitglieder, die nur innerhalb eines Bereichs
+sichtbar sind, werden nie genannt.
+
 ## Cookies und lokaler Speicher
 
 Dies ist die vollständige Liste. Nach EU-Recht (DSGVO und ePrivacy-Richtlinie) braucht unbedingt
@@ -165,6 +198,10 @@ Dieselben Regeln gelten für Speicherung, die kein Cookie ist:
   `localStorage` aufbewahrt, damit sie noch bekannt sind, wenn Sie Ihr Konto bei einem späteren Besuch
   erstellen. Wird ohne Nachfrage geschrieben: Es enthält keine Kennung, wird mit niemandem geteilt und
   erreicht uns nur, wenn Sie ein Konto erstellen. Es wird gelöscht, sobald Ihr Konto besteht.
+- **`open-draft` und `claimed-draft`**: der Schlüssel zu einem
+  [Profilentwurf](/privacy#profile-die-wir-aus-einer-offentlichen-seite-vorbereiten), den Sie aus unserer E-Mail
+  geöffnet haben. Der erste verschwindet, wenn Sie den Tab schließen, der zweite, geschrieben, wenn Sie den
+  Entwurf übernehmen, sobald Ihr Konto besteht. Erforderlich.
 - **`theme`, `font-preference` und zwischengespeicherte Profildaten**: Ihre Anzeigeeinstellungen und eine
   Kopie Ihres eigenen Profils, damit die App rendern kann, bevor das Netzwerk antwortet. Sie verlassen Ihr
   Gerät nie.
@@ -211,7 +248,9 @@ Daten in unserem Auftrag, nach seiner eigenen Datenschutzrichtlinie:
 
 Drei Dinge senden Ihr Material an einen externen KI-Anbieter. Zwei sind Funktionen, die Sie selbst starten.
 Das dritte läuft einmal pro Unterhaltung, bei deren erster Nachricht, ob Sie sie gesendet oder erhalten
-haben.
+haben. Darüber hinaus geht der Text einer öffentlichen Seite an Gemini, wenn wir
+[daraus einen Profilentwurf vorbereiten](/privacy#profile-die-wir-aus-einer-offentlichen-seite-vorbereiten),
+bevor die Person, die sie veröffentlicht hat, ein Konto hat.
 
 ### Ein Profil aus einem Dokument, einem Link oder Ihrer Stimme aufbauen
 

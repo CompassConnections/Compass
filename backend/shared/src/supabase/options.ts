@@ -115,6 +115,42 @@ export async function resolveOptionName(
 }
 
 /**
+ * `resolveOptionName` for a whole list, in one query: the options the names lead to, in the order
+ * given and each once. A name that leads to none is left out.
+ *
+ * One query and not one per name: run side by side those take a connection each, and the pool is
+ * small and shared by every request.
+ */
+export async function resolveOptionNames(
+  pg: SupabaseDirectClient,
+  table: OptionTableKey,
+  rawNames: string[],
+): Promise<{id: string; name: string}[]> {
+  const names = rawNames.map(normalizeOptionName).filter(Boolean)
+  if (!names.length) return []
+  const rows = await pg.manyOrNone<{id: number; name: string}>(
+    `with typed as (select lower(n) as name, ord
+                    from unnest($(names)::text[]) with ordinality as t(n, ord)),
+          matches as (select t.ord, o.id, o.name, 0 as src
+                      from typed t
+                               join ${table} o on lower(o.name) = t.name
+                      union all
+                      select t.ord, o.id, o.name, 1 as src
+                      from typed t
+                               join ${table}_aliases a on lower(a.alias) = t.name
+                               join ${table} o on o.id = a.option_id)
+     select distinct on (ord) id, name
+     from matches
+     order by ord, src`,
+    {names},
+  )
+  return uniqBy(
+    rows.map((row) => ({id: String(row.id), name: row.name})),
+    'id',
+  )
+}
+
+/**
  * Widens each keyword typed into profile search to every name that means the same thing, so that
  * "EA", "effective altruist" and "Effective altruism" are one search.
  *

@@ -1,7 +1,8 @@
 jest.mock('shared/supabase/init')
 jest.mock('api/get-profiles')
-// Its own tests cover the purge; here it only has to run without touching the mocked database.
+// Their own tests cover the purges; here they only have to run without touching the mocked database.
 jest.mock('api/helpers/reported-conversations')
+jest.mock('shared/prebuilt-profiles')
 jest.mock('api/profile-snapshot')
 jest.mock('api/send-answer-reminders')
 jest.mock('email/functions/helpers')

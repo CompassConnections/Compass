@@ -26,6 +26,7 @@ import {groupBy, keyBy, uniq, uniqBy} from 'lodash'
 import {createT} from 'shared/locale'
 import {sendMobileNotifications, sendWebNotifications} from 'shared/mobile'
 import {log} from 'shared/monitoring/log'
+import {purgePrebuiltProfiles} from 'shared/prebuilt-profiles'
 import {refreshProfileAges} from 'shared/profiles/refresh-ages'
 import {getProfileSpaces} from 'shared/spaces'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
@@ -280,6 +281,14 @@ export const sendSearchNotifications = async () => {
     await sendAnswerReminders()
   } catch (e) {
     log.error('Failed to send answer reminders', {e})
+  }
+
+  // And the drafts built from a public doc that nobody claimed in 30 days, or that became a member's
+  // profile (docs/prebuilt-profiles.md). The email that offered one names the day it is deleted.
+  try {
+    await purgePrebuiltProfiles(pg)
+  } catch (e) {
+    log.error('Failed to purge prebuilt profiles', {e})
   }
 
   // A crashed run leaves its staging snapshot behind on purpose. Reusing it means the searches it

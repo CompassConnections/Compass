@@ -3937,5 +3937,22 @@
   "elsewhere.place.facebook-vegan-soul-connection": "Für vegan lebende Menschen, die eine tiefere Verbindung suchen.",
   "elsewhere.place.facebook-single-vegans-worldwide": "Für vegan lebende Menschen, die ein Date suchen.",
   "elsewhere.place.facebook-single-vegans": "Für vegan lebende Menschen, die ein Date suchen.",
-  "elsewhere.place.facebook-vegan-friendship-dating": "Für vegan (und vegetarisch) lebende Menschen, die ein Date suchen."
+  "elsewhere.place.facebook-vegan-friendship-dating": "Für vegan (und vegetarisch) lebende Menschen, die ein Date suchen.",
+  "your_draft.title": "Ihr Profilentwurf",
+  "your_draft.source": "Aus Ihrer öffentlichen Seite vorbereitet",
+  "your_draft.private": "Nur wer diesen Link hat, kann ihn sehen. Wenn Sie nichts tun, wird er am {date} gelöscht.",
+  "your_draft.claim": "Prüfen und übernehmen",
+  "your_draft.delete": "Löschen",
+  "your_draft.delete_title": "Diesen Entwurf löschen?",
+  "your_draft.delete_body": "Der Entwurf und seine Fotos werden sofort gelöscht. Ihre eigene Seite bleibt unberührt.",
+  "your_draft.delete_confirm": "Entwurf löschen",
+  "your_draft.delete_cancel": "Vorerst behalten",
+  "your_draft.signed_in": "Sie sind bereits mit einem Konto angemeldet, das ein Profil hat. Es gibt nichts zu übernehmen.",
+  "your_draft.deleted": "Erledigt. Der Entwurf und seine Fotos sind gelöscht.",
+  "your_draft.no_token": "Diese Seite funktioniert nur über den Link in unserer Nachricht.",
+  "your_draft.error": "Etwas ist schiefgelaufen. Versuchen Sie es gleich noch einmal, oder schreiben Sie an hello@compassmeet.com.",
+  "your_draft.gone": "Hier gibt es keinen Entwurf: Er wurde gelöscht oder übernommen, oder der Link ist unvollständig.",
+  "signup.claimed": "Ihr Entwurf ist eingetragen. Bitte prüfen Sie ihn in den nächsten Schritten.",
+  "signup.claim_gone": "Ihr Profilentwurf ist nicht mehr verfügbar.",
+  "signup.claim_error": "Ihr Profilentwurf konnte nicht geladen werden. Laden Sie die Seite neu, um es noch einmal zu versuchen."
 }

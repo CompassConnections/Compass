@@ -6,9 +6,10 @@ import {AnswerForScoring} from 'common/profiles/compatibility-score'
 import {SCORING_PROFILE_COLUMNS, ScoringProfile} from 'common/profiles/compatibility-util'
 import {OPTION_TABLES} from 'common/profiles/constants'
 import {ProfileRow} from 'common/profiles/profile'
+import {isProfileVisibleTo} from 'common/profiles/visibility'
 import {WANTS_KIDS_TOLERANCE} from 'common/wants-kids'
-import {chunk} from 'lodash'
-import {createSupabaseDirectClient} from 'shared/supabase/init'
+import {chunk, orderBy} from 'lodash'
+import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 
 // Canonicalize pair ordering (user_id_1 < user_id_2 lexicographically)
 function canonicalPair(a: string, b: string) {
@@ -258,6 +259,68 @@ export async function recomputeCompatibilityScoresForUser(userId: string) {
   console.log(`Done recomputing compatibility scores for user ${userId} (${dt.toFixed(1)}s).`)
 
   return rows
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Someone who is not a member
+// ---------------------------------------------------------------------------------------------------
+
+export type DraftMatch = {
+  userId: string
+  name: string
+  username: string
+  score: number
+  /** A signed-out visitor sees nothing of this profile but the name. */
+  membersOnly: boolean
+}
+
+/**
+ * The members who fit a draft profile best, for someone with no account (docs/prebuilt-profiles.md).
+ * Scored by the same function as everyone else and ranked as the directory ranks, by the low edge of
+ * the range and then the score. Read-only: a draft never gets a row in `compatibility_scores`.
+ *
+ * Only members a stranger may be pointed to: eligible to be matched, not paused, not a demo account,
+ * and not someone who chose to be found inside their spaces only.
+ */
+export async function findMatchesForDraft(
+  draft: Partial<ScoringProfile> & Partial<Record<(typeof OPTION_TABLES)[number], string[]>>,
+  limit: number,
+  pg: SupabaseDirectClient = createSupabaseDirectClient(),
+): Promise<DraftMatch[]> {
+  const me = {
+    ...Object.fromEntries(SCORING_PROFILE_COLUMNS.map((c) => [c, draft[c] ?? null])),
+    // A draft holds option names, which is what the scorer compares.
+    ...Object.fromEntries(OPTION_TABLES.map((table) => [`${table}_names`, draft[table] ?? []])),
+  } as ScoringProfile
+
+  const members = await pg.manyOrNone<
+    ScoringRow & {name: string; username: string} & Pick<
+        ProfileRow,
+        'visibility' | 'field_visibility'
+      >
+  >(
+    `select ${SCORING_SELECT_SQL}, u.name, u.username, p.visibility, p.field_visibility
+     ${SCORING_FROM_SQL}
+     where ${eligibleSql('p', 'u')}
+       and p.disabled is not true
+       and not u.is_demo
+       and p.discoverable_outside_spaces`,
+  )
+
+  const scored = members.flatMap((member) => {
+    const result = getOverallCompatibility(me, member, {answersA: [], answersB: member.answers})
+    if (result.kind === 'dealbreaker') return []
+    return [{member, score: result.score, low: result.low}]
+  })
+  return orderBy(scored, ['low', 'score'], ['desc', 'desc'])
+    .slice(0, limit)
+    .map(({member, score}) => ({
+      userId: member.user_id,
+      name: member.name,
+      username: member.username,
+      score,
+      membersOnly: !isProfileVisibleTo(member, null),
+    }))
 }
 
 // Update community importance counts for the question

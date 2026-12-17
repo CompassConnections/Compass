@@ -113,6 +113,7 @@ export const APP_ROUTES: AppRoutes = {
   '/vote': '1.4.0',
   '/vote/[id]': '1.15.0',
   '/whack-a-bug': '1.12.0',
+  '/your-draft': '2.4.0',
 }
 
 /**

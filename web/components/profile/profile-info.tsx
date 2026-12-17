@@ -67,8 +67,14 @@ export function ProfileInfo(props: {
   embedded?: boolean
   /** "View as" controls, rendered between the top bar and the profile. Preview only. */
   previewBar?: ReactNode
+  /**
+   * A draft with no account behind it (`DraftProfile`, docs/prebuilt-profiles.md). The layout is this one, so
+   * that it cannot drift from a real profile; what is left out is what needs an account: the top bar
+   * and its actions, and the sign-up button. The empty `user.id` is what stops the requests.
+   */
+  draft?: boolean
 }) {
-  const {profile, refreshProfile, fromProfilePage, fromSignup, embedded, previewBar} = props
+  const {profile, refreshProfile, fromProfilePage, fromSignup, embedded, previewBar, draft} = props
   const t = useT()
 
   const currentUser = useUser()
@@ -119,7 +125,10 @@ export function ProfileInfo(props: {
   // a request in the network tab is a request whether or not anything renders from it.
   const {data: userActivity} = useUserActivity(isProfileVisible ? user?.id : undefined)
 
-  const previewing = !!useViewAs()
+  // A draft is drawn as a signed-out reader gets it, through the same context as a preview, but it is
+  // not one: its photos open and its links work.
+  const viewAs = useViewAs()
+  const previewing = !!viewAs && !draft
   const {ref: heroRef, scrolledPast: scrolledPastHero} = useScrolledPast<HTMLDivElement>()
   // In the two-column layout the top bar scrolls away with the page instead of sticking: the Details
   // rail pins at the top of the viewport there, and a bar stuck over it would hide its heading.
@@ -148,95 +157,97 @@ export function ProfileInfo(props: {
           `z-20` applies either way: `backdrop-blur-sm` makes the bar a stacking context, so the z-index of
           the actions dropdown only counts inside it, and without one on the bar the positioned photos
           further down paint over the open menu and take its clicks. */}
-      <div
-        className={cn(
-          'bg-surface/95 border-line z-20 mb-6 -mt-(--tnh) flex items-center border-b px-4 sm:px-9 py-2 pt-[calc(0.5rem+var(--tnh))] backdrop-blur-sm',
-          twoColumns ? 'relative' : 'hides-on-scroll sticky top-0',
-        )}
-        // In a "view as" preview the bar is drawn as the previewed reader gets it, and its buttons
-        // would act as the owner, so it is inert. It stays the first thing on the page — the
-        // preview's own controls go *under* it (`previewBar`), not above: the bar is built to sit
-        // flush under the native status bar, and anything placed before it was covered by it there.
-        inert={previewing}
-        style={{
-          borderBottomWidth: '1px',
-          gap: '10px',
-        }}
-      >
-        <div className="flex w-full items-center gap-2">
-          {embedded ? (
-            // Where Back sits on the full page: the panel's way out is to the full-width profile.
-            // The one action that matters here, so it is named, in the pill every other control in
-            // the bar has (it was an unlabelled expand icon in a rounded square).
-            // `quiet`, the hairline of the "…" at the other end of the bar, not `secondary`
-            // (2026-12-09): the white ink outline made it the loudest thing in the panel, above the
-            // member's own name.
-            <Link
-              href={`/${user.username}`}
-              className={cn(buttonClass('sm', 'quiet'), 'mr-3 shrink-0 gap-1.5')}
-              title={t('messages.profile_panel.open_full', 'Open full profile')}
-              data-testid="chat-profile-panel-expand"
-            >
-              <ArrowsPointingOutIcon className="size-icon-xs" aria-hidden="true" />
-              {t('messages.profile_panel.open_profile', 'Open profile')}
-            </Link>
-          ) : (
-            // On a phone too (2026-12-07): it was hidden under `sm`, and a member who opened a
-            // profile from a space's directory, seeing no way back, pressed "People" in the bottom
-            // bar, which is the general directory and not the space they came from. Android has
-            // its system gesture; an iPhone and a phone's browser have only the edge swipe.
-            // There it is a control of the bar's own kind, as tall and as outlined as the ones at
-            // the right: the bare chevron of wider screens was the faintest thing in the row.
-            <>
-              <BackButton variant="button" className="sm:hidden" />
-              <BackButton className="max-sm:hidden" />
-            </>
+      {!draft && (
+        <div
+          className={cn(
+            'bg-surface/95 border-line z-20 mb-6 -mt-(--tnh) flex items-center border-b px-4 sm:px-9 py-2 pt-[calc(0.5rem+var(--tnh))] backdrop-blur-sm',
+            twoColumns ? 'relative' : 'hides-on-scroll sticky top-0',
           )}
+          // In a "view as" preview the bar is drawn as the previewed reader gets it, and its buttons
+          // would act as the owner, so it is inert. It stays the first thing on the page — the
+          // preview's own controls go *under* it (`previewBar`), not above: the bar is built to sit
+          // flush under the native status bar, and anything placed before it was covered by it there.
+          inert={previewing}
+          style={{
+            borderBottomWidth: '1px',
+            gap: '10px',
+          }}
+        >
+          <div className="flex w-full items-center gap-2">
+            {embedded ? (
+              // Where Back sits on the full page: the panel's way out is to the full-width profile.
+              // The one action that matters here, so it is named, in the pill every other control in
+              // the bar has (it was an unlabelled expand icon in a rounded square).
+              // `quiet`, the hairline of the "…" at the other end of the bar, not `secondary`
+              // (2026-12-09): the white ink outline made it the loudest thing in the panel, above the
+              // member's own name.
+              <Link
+                href={`/${user.username}`}
+                className={cn(buttonClass('sm', 'quiet'), 'mr-3 shrink-0 gap-1.5')}
+                title={t('messages.profile_panel.open_full', 'Open full profile')}
+                data-testid="chat-profile-panel-expand"
+              >
+                <ArrowsPointingOutIcon className="size-icon-xs" aria-hidden="true" />
+                {t('messages.profile_panel.open_profile', 'Open profile')}
+              </Link>
+            ) : (
+              // On a phone too (2026-12-07): it was hidden under `sm`, and a member who opened a
+              // profile from a space's directory, seeing no way back, pressed "People" in the bottom
+              // bar, which is the general directory and not the space they came from. Android has
+              // its system gesture; an iPhone and a phone's browser have only the edge swipe.
+              // There it is a control of the bar's own kind, as tall and as outlined as the ones at
+              // the right: the bare chevron of wider screens was the faintest thing in the row.
+              <>
+                <BackButton variant="button" className="sm:hidden" />
+                <BackButton className="max-sm:hidden" />
+              </>
+            )}
 
-          {/* Identity fades in once the hero is gone, so who you are reading about — and how to reach
+            {/* Identity fades in once the hero is gone, so who you are reading about — and how to reach
               them — stays on screen all the way down the page. */}
-          {/* The name is shown only where it has room for a few letters (2026-12-07): this box takes
+            {/* The name is shown only where it has room for a few letters (2026-12-07): this box takes
               what the buttons leave (`flex-1`) and is a container, and under 5rem the name is not
               drawn. On a 390px phone the bar's buttons leave about 20px, where it read "Inè…". */}
-          <div
-            className={cn(
-              '@container flex min-w-0 flex-1 items-center gap-2.5 transition-opacity duration-(--duration-fast)',
-              scrolledPastHero ? 'opacity-100' : 'pointer-events-none opacity-0',
-            )}
-            aria-hidden={!scrolledPastHero}
-          >
-            {/*{profile.pinned_url && (*/}
-            {/*  <Image*/}
-            {/*    src={profile.pinned_url}*/}
-            {/*    height={64}*/}
-            {/*    width={64}*/}
-            {/*    sizes="32px"*/}
-            {/*    alt=""*/}
-            {/*    className="h-8 w-8 flex-none rounded-lg object-cover"*/}
-            {/*  />*/}
-            {/*)}*/}
-            {/* Nudged down: the heading serif draws its letters above the middle of its line box,
+            <div
+              className={cn(
+                '@container flex min-w-0 flex-1 items-center gap-2.5 transition-opacity duration-(--duration-fast)',
+                scrolledPastHero ? 'opacity-100' : 'pointer-events-none opacity-0',
+              )}
+              aria-hidden={!scrolledPastHero}
+            >
+              {/*{profile.pinned_url && (*/}
+              {/*  <Image*/}
+              {/*    src={profile.pinned_url}*/}
+              {/*    height={64}*/}
+              {/*    width={64}*/}
+              {/*    sizes="32px"*/}
+              {/*    alt=""*/}
+              {/*    className="h-8 w-8 flex-none rounded-lg object-cover"*/}
+              {/*  />*/}
+              {/*)}*/}
+              {/* Nudged down: the heading serif draws its letters above the middle of its line box,
                 so centred by the box it sat visibly higher than the buttons beside it. */}
-            <span className="font-heading truncate text-lead font-medium translate-y-0.5 @max-[5rem]:hidden">
-              {user.name}
-            </span>
-          </div>
+              <span className="font-heading truncate text-lead font-medium translate-y-0.5 @max-[5rem]:hidden">
+                {user.name}
+              </span>
+            </div>
 
-          <div className="ml-auto flex items-center gap-2">
-            <ProfileHeaderActions
-              user={user}
-              profile={profile}
-              starredUserIds={starredUserIds ?? []}
-              refreshStars={refreshStars}
-              showMessageButton={showMessageButton}
-              refreshProfile={refreshProfile}
-              isHiddenFromMe={isHiddenFromMe}
-              isProfileVisible={!!isProfileVisible}
-              embedded={embedded}
-            />
+            <div className="ml-auto flex items-center gap-2">
+              <ProfileHeaderActions
+                user={user}
+                profile={profile}
+                starredUserIds={starredUserIds ?? []}
+                refreshStars={refreshStars}
+                showMessageButton={showMessageButton}
+                refreshProfile={refreshProfile}
+                isHiddenFromMe={isHiddenFromMe}
+                isProfileVisible={!!isProfileVisible}
+                embedded={embedded}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* The preview's controls: which reader, and the way out. The only interactive thing on the
           page while previewing. */}
@@ -288,6 +299,7 @@ export function ProfileInfo(props: {
             embedded={embedded}
             onTwoColumnsChange={setTwoColumns}
             photos={photos}
+            draft={draft}
             // likesGiven={likesGiven ?? []}
             // likesReceived={likesReceived ?? []}
             // ships={ships ?? []}
@@ -661,6 +673,8 @@ function ProfileContent(props: {
   onTwoColumnsChange?: (twoColumns: boolean) => void
   // Shared with the hero; see ProfileInfo.
   photos: ProfilePhotos
+  // See ProfileInfo's prop of the same name.
+  draft?: boolean
   // likesGiven: LikeData[]
   // likesReceived: LikeData[]
   // ships: ShipData[]
@@ -676,6 +690,7 @@ function ProfileContent(props: {
     embedded,
     onTwoColumnsChange,
     photos,
+    draft,
     // likesGiven,
     // likesReceived,
     // ships,
@@ -879,7 +894,12 @@ function ProfileContent(props: {
           />
         </div>
 
-        <Col ref={restRef} className={cn('min-w-0 gap-14', layout.rest)} style={proseStyle}>
+        {/* `empty:hidden` for a draft, which has nothing here: see the bio column above. */}
+        <Col
+          ref={restRef}
+          className={cn('min-w-0 gap-14 empty:hidden', layout.rest)}
+          style={proseStyle}
+        >
           {showCompatibilityPrompts && (
             <Section
               title={
@@ -935,7 +955,7 @@ function ProfileContent(props: {
               )}
             </Col>
           )}
-          {!currentUser && (
+          {!currentUser && !draft && (
             <div style={signUpMaxWidthPx ? {maxWidth: signUpMaxWidthPx} : undefined}>
               <SignUpButton text={t('profile.info.signup_to_see', signupMessage)} />
             </div>

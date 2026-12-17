@@ -121,6 +121,36 @@ cet e-mail, l'identifiant est supprimé automatiquement, adresse comprise. Il n'
 identifiants laissés inachevés depuis six mois sont supprimés sans e-mail, parce qu'un message d'un site que
 vous ne vous rappelez peut-être plus avoir visité serait alors malvenu.
 
+## Les profils que nous préparons à partir d'une page publique
+
+Certaines personnes publient une page sur elles-mêmes et sur qui elles espèrent rencontrer (un « date-me
+doc »), et l'inscrivent dans un lieu public comme le Date Me Directory. Nous pouvons préparer un brouillon de
+profil Compass à partir d'une telle page et écrire à la personne qui l'a publiée, à l'adresse
+e-mail ou au pseudonyme qu'elle a rendu public, pour le lui proposer. Si vous avez reçu ce message, voici ce que nous détenons :
+
+- **De quoi il est fait** : le texte et les photos de votre page, votre prénom, l'adresse e-mail ou le
+  pseudonyme auquel nous avons écrit, et l'adresse de la page. L'API Gemini de Google transforme le texte en champs de profil, comme l'indique la
+  section [Fonctions d'IA](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons), y compris les champs
+  sensibles que votre page mentionne.
+- **Qui peut le voir** : uniquement une personne disposant du lien privé de l'e-mail, et les administrateurs de
+  Compass. Il n'est pas sur Compass : aucun membre ne peut le trouver, et il n'est compté ni listé nulle part.
+- **À quoi il sert** : vous montrer à quoi ressemblerait votre profil, et trouver les quelques membres nommés
+  dans l'e-mail. La base légale est notre intérêt légitime à vous proposer le service. Vous pouvez vous y
+  opposer à tout moment, avec le lien ci-dessous.
+- **Combien de temps nous le gardons** : jusqu'à la date indiquée dans l'e-mail, 30 jours après sa préparation.
+  Il est alors supprimé avec ses photos. Si vous le reprenez, il devient votre profil et le brouillon est
+  supprimé dans la journée.
+- **Le supprimer maintenant** : le lien de l'e-mail le supprime aussitôt, ou écrivez à
+  [hello@compassmeet.com](mailto:hello@compassmeet.com).
+- **Ce qui reste** : une empreinte de cette adresse ou de ce pseudonyme (un hachage à clé, à partir duquel on ne
+  peut pas les retrouver), qui sert uniquement à reconnaître une adresse pour laquelle un brouillon a déjà été
+  préparé.
+
+**Si vous êtes membre**, un tel e-mail peut vous nommer, avec un lien vers votre profil, quand vous semblez
+bien correspondre à la personne à qui il est écrit. Il donne votre nom affiché et rien d'autre, quels que soient
+vos réglages : ni photo, ni score, ni raison. Ce que montre le lien suit vos réglages, comme pour tout visiteur.
+Les profils en pause et les membres visibles uniquement dans un espace ne sont jamais nommés.
+
 ## Cookies et stockage local
 
 Voici la liste complète. Selon le droit européen (RGPD et directive ePrivacy), le stockage strictement
@@ -165,6 +195,10 @@ Les mêmes règles couvrent le stockage qui n'est pas un cookie :
   le `localStorage` pour être encore connus si vous créez votre compte lors d'une visite ultérieure.
   Écrit sans vous le demander : il ne contient aucun identifiant, n'est partagé avec personne et ne nous
   parvient que si vous créez un compte. Il est supprimé dès que votre compte existe.
+- **`open-draft` et `claimed-draft`** : la clé d'un
+  [brouillon de profil](/privacy#les-profils-que-nous-preparons-a-partir-d-une-page-publique) ouvert depuis
+  notre e-mail. La première disparaît quand vous fermez l'onglet, la seconde, écrite quand vous choisissez de
+  reprendre le brouillon, quand votre compte existe. Nécessaire.
 - **`theme`, `font-preference` et les données de profil en cache** : vos réglages d'affichage, et une copie
   de votre propre profil pour que l'application s'affiche avant la réponse du réseau. Ils ne quittent jamais
   votre appareil.
@@ -213,7 +247,9 @@ données pour notre compte, selon sa propre politique de confidentialité :
 
 Trois choses envoient votre contenu à un prestataire d'IA externe. Deux sont des fonctions que vous déclenchez
 vous-même. La troisième s'exécute une fois par conversation, sur son premier message, que vous l'ayez envoyé
-ou reçu.
+ou reçu. En dehors de ces cas, le texte d'une page publique part chez Gemini lorsque nous
+[préparons un brouillon de profil à partir d'elle](/privacy#les-profils-que-nous-preparons-a-partir-d-une-page-publique),
+avant que la personne qui l'a publiée n'ait un compte.
 
 ### Construire un profil à partir d'un document, d'un lien ou de votre voix
 

@@ -52,6 +52,8 @@ const EXTENSION_BY_CONTENT_TYPE: Record<string, string> = {
   'image/avif': 'avif',
 }
 
+const DATA_IMAGE = /^data:(image\/[a-z]+);base64,(.+)$/s
+
 /**
  * Hosts we already serve, or that next/image is already configured for — nothing to copy.
  *
@@ -101,11 +103,11 @@ export async function rehostExternalImages(
     >
 
     log('Rehosted imported images', {found: srcs.length, copied: Object.keys(urlBySrc).length})
-    return rewriteImageSrcs(content, urlBySrc)
+    return dropEmbeddedImages(rewriteImageSrcs(content, urlBySrc))
   } catch (error) {
     // An import that arrives with hotlinked images is still worth far more than a failed import.
     log('Rehosting images failed; keeping the original URLs', {error})
-    return content
+    return dropEmbeddedImages(content)
   }
 }
 
@@ -137,12 +139,23 @@ async function rehostOne(src: string, bucket: Bucket, folder: string): Promise<s
     })
     return downloadUrl(bucket, path)
   } catch (error) {
-    log('Failed to rehost image', {src, error})
+    log('Failed to rehost image', {src: src.slice(0, 200), error})
     return undefined
   }
 }
 
+/** A photo written into the page, `data:image/jpeg;base64,…`: Google Docs exports hold theirs this way. */
+function decodeDataImage(src: string) {
+  const [, contentType, data] = src.match(DATA_IMAGE) ?? []
+  const ext = EXTENSION_BY_CONTENT_TYPE[contentType]
+  const buffer = Buffer.from(data ?? '', 'base64')
+  if (!ext || !buffer.length || buffer.length > MAX_BYTES_PER_IMAGE) return undefined
+  return {buffer, contentType, ext}
+}
+
 async function fetchImage(src: string) {
+  if (DATA_IMAGE.test(src)) return decodeDataImage(src)
+
   let response: Response
   try {
     response = await safeFetch(src, {
@@ -193,7 +206,7 @@ export function firstOwnedImageSrc(content: JSONContent): string | undefined {
 }
 
 function shouldRehost(src: string): boolean {
-  return isHttp(src) && !isOwnHost(src)
+  return DATA_IMAGE.test(src) || (isHttp(src) && !isOwnHost(src))
 }
 
 function isOwnHost(src: string): boolean {
@@ -220,6 +233,17 @@ function downloadUrl(bucket: Bucket, path: string): string {
 function collectImageSrcs(node: JSONContent): string[] {
   const here = node.type === 'image' && typeof node.attrs?.src === 'string' ? [node.attrs.src] : []
   return [...here, ...(node.content ?? []).flatMap(collectImageSrcs)]
+}
+
+/** An embedded photo that was not copied has no address to keep, and would put megabytes in the bio. */
+function dropEmbeddedImages(node: JSONContent): JSONContent {
+  if (!node.content) return node
+  return {
+    ...node,
+    content: node.content
+      .filter((child) => !(child.type === 'image' && DATA_IMAGE.test(child.attrs?.src ?? '')))
+      .map(dropEmbeddedImages),
+  }
 }
 
 function rewriteImageSrcs(node: JSONContent, urlBySrc: Record<string, string>): JSONContent {

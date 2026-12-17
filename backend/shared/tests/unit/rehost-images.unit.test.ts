@@ -203,8 +203,17 @@ describe('rehostExternalImages', () => {
     expect(imageSrcs(result)).toEqual(['https://evil.example.com/a.jpg'])
   })
 
-  it('rejects a src that is not http(s)', async () => {
+  it('rejects a src that is neither http(s) nor an embedded photo', async () => {
     mockBucket()
+
+    const result = await rehostExternalImages(docWithImages('file:///etc/passwd'), USERNAME)
+
+    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(imageSrcs(result)).toEqual(['file:///etc/passwd'])
+  })
+
+  it('copies a photo written into the page, as Google Docs exports them', async () => {
+    const {saved} = mockBucket()
 
     const result = await rehostExternalImages(
       docWithImages('data:image/png;base64,iVBORw0KGgo='),
@@ -212,7 +221,22 @@ describe('rehostExternalImages', () => {
     )
 
     expect(fetchSpy).not.toHaveBeenCalled()
-    expect(imageSrcs(result)).toEqual(['data:image/png;base64,iVBORw0KGgo='])
+    expect(saved[0].path).toMatch(new RegExp(`^${FOLDER}/[0-9a-f]{32}\\.png$`))
+    expect(saved[0].buffer).toEqual(Buffer.from('iVBORw0KGgo=', 'base64'))
+    expect(imageSrcs(result)[0]).toContain(encodeURIComponent(saved[0].path))
+  })
+
+  it('drops an embedded image it cannot copy, rather than keep it in the bio', async () => {
+    const {saved} = mockBucket()
+
+    const result = await rehostExternalImages(
+      docWithImages('data:image/tiff;base64,SUkqAA=='),
+      USERNAME,
+    )
+
+    expect(saved).toHaveLength(0)
+    expect(imageSrcs(result)).toEqual([])
+    expect(result.content?.[0].type).toBe('paragraph')
   })
 
   it('finds images nested anywhere in the document', async () => {

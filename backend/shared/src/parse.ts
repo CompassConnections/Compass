@@ -253,7 +253,7 @@ function parseBlockElement(
   // Image
   if (tag === 'img') {
     const src = el.getAttribute('src')
-    if (!src || !src.startsWith('http')) return null
+    if (!src || !isImportableImageSrc(src)) return null
     return {
       type: 'image',
       attrs: {
@@ -269,7 +269,7 @@ function parseBlockElement(
     const img = el.querySelector('img')
     const caption = el.querySelector('figcaption')?.textContent ?? null
     const src = img?.getAttribute('src')
-    if (!src || !src.startsWith('http')) return null
+    if (!src || !isImportableImageSrc(src)) return null
     return {
       type: 'image',
       attrs: {
@@ -439,7 +439,7 @@ function parseInlineElements(
     // Inline image
     if (tag === 'img') {
       const src = childEl.getAttribute('src')
-      if (src && src.startsWith('http')) nodes.push({type: 'image', attrs: {src}})
+      if (src && isImportableImageSrc(src)) nodes.push({type: 'image', attrs: {src}})
       continue
     }
 
@@ -555,10 +555,19 @@ function cleanHref(href: string): string {
   return href
 }
 
+/**
+ * An image by address, or one written into the page itself, which is how Google exports a document's
+ * photos. `rehostExternalImages` copies both into our bucket.
+ */
+const isImportableImageSrc = (src: string) =>
+  src.startsWith('http') || /^data:image\/[a-z]+;base64,/.test(src)
+
 export function extractGoogleDocId(url: string) {
   const patterns = [
     /\/document\/d\/([a-zA-Z0-9-_]+)\/edit/, // standard /d/{id}/edit format
     /\/document\/d\/([a-zA-Z0-9-_]+)\/preview/, // standard /d/{id}/preview format
+    // /d/{id} with nothing after it. Not /d/e/{id}, a published page, which has no export.
+    /\/document\/d\/(?!e\/)([a-zA-Z0-9-_]+)\/?(?:[?#]|$)/,
     // /id=([a-zA-Z0-9-_]+)/, // ?id= query param format (catches false negatives)
     // /^([a-zA-Z0-9-_]+)$/, // raw ID passed directly (catches false negatives)
   ]

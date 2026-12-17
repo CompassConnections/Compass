@@ -12,6 +12,7 @@ import {
 import {useEvent} from 'web/hooks/use-event'
 import {isVideo} from 'web/lib/firebase/storage'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 const MIN_SCALE = 1
 const MAX_SCALE = 4
@@ -47,7 +48,7 @@ const KEEP_OPEN_SELECTOR = 'img, video, button'
 //
 // Pass `url` for a single item, or `urls` + `index` to browse a gallery in place: arrow keys, the
 // on-screen chevrons, and a horizontal swipe all move between items. Swiping is ignored while the
-// image is zoomed in, where the same gesture pans.
+// image is zoomed in, where the same gesture pans. All of them stop at the first and last items.
 //
 // A click closes the viewer when, and only when, it lands outside the visible part of the media, at
 // whatever zoom it is: an image zoomed to fill the screen leaves nowhere to click but the image.
@@ -75,7 +76,7 @@ export function MediaModal(props: {
   // Horizontal offset of the strip while a finger is dragging it, in px.
   const [dragX, setDragX] = useState(0)
   // Whether the strip's next move is animated: yes when settling after a swipe or paging to a
-  // neighbour, no while it tracks the finger or jumps (opening on a photo, wrapping around).
+  // neighbour, no while it tracks the finger or jumps (opening on a photo).
   const [animate, setAnimate] = useState(false)
 
   // The caller may or may not own the index; follow it when it does, and keep our own when it doesn't.
@@ -111,11 +112,9 @@ export function MediaModal(props: {
   })
 
   const go = useEvent((delta: number) => {
-    if (!hasMultiple) return
-    const next = (shown + delta + items.length) % items.length
-    // Neighbours slide into place; wrapping from one end to the other jumps, rather than racing
-    // back across every item in between.
-    setAnimate(Math.abs(next - shown) === 1)
+    const next = shown + delta
+    if (next < 0 || next >= items.length) return
+    setAnimate(true)
     setDragX(0)
     setInternalIndex(next)
     setIndex?.(next)
@@ -171,7 +170,7 @@ export function MediaModal(props: {
       s.locked = true
       setAnimate(false)
     }
-    // Swiping does not wrap: there is nothing beside the first and last items to drag into view.
+    // Paging does not wrap: there is nothing beside the first and last items to drag into view.
     const atEdge = (shown === 0 && dx > 0) || (shown === items.length - 1 && dx < 0)
     setDragX(atEdge ? dx * SWIPE_EDGE_RESISTANCE : dx)
   }
@@ -190,12 +189,10 @@ export function MediaModal(props: {
       e.type !== 'pointercancel' &&
       (Math.abs(dx) > width * SWIPE_COMMIT_RATIO ||
         (Math.abs(dx) > SWIPE_FLICK_MIN_DIST_PX && velocity > SWIPE_FLICK_MIN_VELOCITY_PX_PER_MS))
-    const delta = dx < 0 ? 1 : -1
-    const target = shown + delta
 
     setAnimate(true)
     setDragX(0)
-    if (committed && target >= 0 && target < items.length) go(delta)
+    if (committed) go(dx < 0 ? 1 : -1)
   }
 
   // The panel fills the screen, so Headless UI never sees a click outside it and closing is ours to
@@ -290,9 +287,15 @@ export function MediaModal(props: {
                   <NavButton
                     side="left"
                     label={t('media.previous', 'Previous')}
+                    disabled={shown === 0}
                     onClick={() => go(-1)}
                   />
-                  <NavButton side="right" label={t('media.next', 'Next')} onClick={() => go(1)} />
+                  <NavButton
+                    side="right"
+                    label={t('media.next', 'Next')}
+                    disabled={shown === items.length - 1}
+                    onClick={() => go(1)}
+                  />
                 </>
               )}
 
@@ -358,20 +361,33 @@ export function MediaModal(props: {
   )
 }
 
-function NavButton(props: {side: 'left' | 'right'; label: string; onClick: () => void}) {
-  const {side, label, onClick} = props
+// At the first or last item the button is dimmed but stays in place: were it removed, one click too
+// many would land on the background and close the viewer. `aria-disabled` rather than `disabled`, so
+// that it also keeps the keyboard focus.
+function NavButton(props: {
+  side: 'left' | 'right'
+  label: string
+  disabled: boolean
+  onClick: () => void
+}) {
+  const {side, label, disabled, onClick} = props
+  // The chevron alone is dimmed, so that the focus ring stays at full strength.
+  const iconClassName = cn('size-icon-lg', disabled && 'opacity-50')
   return (
     <button
-      onClick={onClick}
+      onClick={disabled ? undefined : onClick}
       aria-label={label}
-      className={`text-fg-muted hover:text-accent-fg focus:text-accent-fg bg-surface/70 fixed top-1/2 z-10 -translate-y-1/2 rounded-full p-2 outline-hidden backdrop-blur-sm transition-colors ${
-        side === 'left' ? 'left-2 sm:left-4' : 'right-2 sm:right-4'
-      }`}
+      aria-disabled={disabled}
+      className={cn(
+        'text-fg-muted focus-visible:ring-focus bg-surface/70 fixed top-1/2 z-10 -translate-y-1/2 rounded-full p-2 outline-hidden backdrop-blur-sm transition-colors focus-visible:ring-2',
+        disabled ? 'cursor-not-allowed' : 'hover:text-accent-fg cursor-pointer',
+        side === 'left' ? 'left-2 sm:left-4' : 'right-2 sm:right-4',
+      )}
     >
       {side === 'left' ? (
-        <ChevronLeftIcon className="size-icon-lg" />
+        <ChevronLeftIcon className={iconClassName} />
       ) : (
-        <ChevronRightIcon className="size-icon-lg" />
+        <ChevronRightIcon className={iconClassName} />
       )}
     </button>
   )

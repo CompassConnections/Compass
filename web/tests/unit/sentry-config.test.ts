@@ -32,6 +32,7 @@ describe('SENTRY_IGNORE_ERRORS', () => {
     ['Error: Websocket message with txid 140 timed out.'],
     ['FirebaseError: Firebase: Error (auth/network-request-failed).'],
     ["ReferenceError: Can't find variable: EmptyRanges"],
+    ['Error: Invalid call to runtime.sendMessage(). Tab not found.'],
   ])('drops %s', (message) => {
     expect(isIgnored(message)).toBe(true)
   })

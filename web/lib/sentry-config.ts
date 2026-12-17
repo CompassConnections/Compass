@@ -34,6 +34,10 @@ export const SENTRY_IGNORE_ERRORS: (string | RegExp)[] = [
   'auth/network-request-failed',
   // A bug in WebKit's own <video> controls script; the name exists nowhere in our code.
   "Can't find variable: EmptyRanges",
+  // Safari's wording for a browser extension whose script, injected in the page, fails to message its
+  // own background. `runtime` is the extensions' API: a page has none, and neither our code nor the
+  // bundle calls it.
+  'Invalid call to runtime.sendMessage()',
 ]
 
 // A fetch that never got an answer, in the wording of Chrome, Safari and Firefox. Sentry's fetch

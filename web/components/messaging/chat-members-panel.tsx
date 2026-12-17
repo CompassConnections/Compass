@@ -38,7 +38,8 @@ export function ChatMembersPanel(props: {
     return (
       // Page structure, like `ChatProfilePanel`'s shell: one hairline on the left, nothing rounded.
       <div
-        className={cn('min-w-0 overflow-y-auto border-l border-line', className)}
+        // `scrollbar-subtle`: the same slim bar as the conversation beside it.
+        className={cn('scrollbar-subtle min-w-0 overflow-y-auto border-l border-line', className)}
         data-testid="chat-members-panel"
       >
         {/* The profile bar's side padding, so the column's content starts on one line whichever of

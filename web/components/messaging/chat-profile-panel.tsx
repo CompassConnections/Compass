@@ -103,7 +103,12 @@ function PanelShell(props: {className?: string; children: ReactNode}) {
   return (
     <div
       ref={ref}
-      className={cn('min-w-0 overflow-y-auto border-l border-line', props.className)}
+      // `scrollbar-subtle`: the same slim bar as the conversation beside it, rather than the browser's
+      // wide one next to it.
+      className={cn(
+        'scrollbar-subtle min-w-0 overflow-y-auto border-l border-line',
+        props.className,
+      )}
       data-testid="chat-profile-panel"
     >
       {props.children}

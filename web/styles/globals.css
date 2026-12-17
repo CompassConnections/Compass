@@ -473,13 +473,51 @@
     margin: 10px 0;
   }
 
+  /* `background-color`, not the `background` shorthand: the shorthand would reset the
+   `background-clip` that keeps the thumb slim in the block below, and the thumb would fill the whole
+   bar under the pointer. */
   .scrollbar-subtle::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    background-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
     border-radius: 100px;
   }
 
-  .scrollbar-subtle::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  .scrollbar-subtle::-webkit-scrollbar-thumb:hover,
+  .scrollbar-subtle::-webkit-scrollbar-thumb:active {
+    background-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  }
+
+  /* With a mouse, on Chrome, Edge and Safari, the bar is drawn by the rules above rather than by the
+   browser. Chrome drops every ::-webkit-scrollbar rule once scrollbar-width or scrollbar-color is set,
+   so the 4px above never applied there: the bar was the browser's own "thin" one, and on a Chrome with
+   overlay scrollbars that one is drawn over the content and swells under the pointer. Setting both
+   back to `auto` hands the bar over. It takes 10px, so it stays easy to grab, and the thumb is the 4px
+   in the middle of it (a transparent border, the fill clipped to what is inside): under the pointer it
+   darkens and widens a little, inside the same 10px. A touch screen keeps the browser's bar, which takes no room and fades
+   out, and so does Firefox, which has no ::-webkit-scrollbar. */
+  @media (hover: hover) and (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+      .scrollbar-subtle {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+      }
+
+      .scrollbar-subtle::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+
+      .scrollbar-subtle::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        background-clip: content-box;
+      }
+
+      /* Under the pointer, and while dragged, the thumb is 6px: the border gives up 1px on each
+       side, so it widens around its own middle and does not move sideways. */
+      .scrollbar-subtle::-webkit-scrollbar-thumb:hover,
+      .scrollbar-subtle::-webkit-scrollbar-thumb:active {
+        border-width: 2px;
+      }
+    }
   }
 
   text {

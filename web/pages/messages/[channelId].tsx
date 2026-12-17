@@ -748,7 +748,11 @@ export const PrivateChat = (props: {
           showProfilePanel
             ? // `pr-4` is PANEL_GAP_REM: the room between the chat and the dividing line.
               'pr-4 lg:h-[calc(100dvh-var(--hloss))]'
-            : 'lg:h-[calc(100dvh-var(--hloss)-0.5rem)]',
+            : // From `xl` the page has 8px of padding on its right (`xl:px-2` on `<main>`). The column
+              // takes it over as its own padding, so the feed's scrollbar can stand in it without
+              // being cut off by `overflow-hidden` (see the scroller below); the header and the
+              // composer keep the width they had.
+              'lg:h-[calc(100dvh-var(--hloss)-0.5rem)] xl:w-[calc(100%+0.5rem)] xl:pr-2',
         )}
       >
         <Row
@@ -1010,13 +1014,29 @@ export const PrivateChat = (props: {
             </Modal>
           )}
         </Row>
-        <Col className="relative min-h-0 flex-1 xl:px-0">
+        {/* `@container`: the messages below are given this column's width (`100cqw`) beside the
+          profile panel, whatever room the scrollbar takes. */}
+        <Col className="@container relative min-h-0 flex-1 xl:px-0">
           {/* overscroll-contain: at the top of the feed, further upward scrolling stays here instead of
             chaining to the document and dragging the header/composer with it. */}
+          {/* `scrollbar-subtle`: the browser's own bar was a wide grey stripe that swelled under the
+            pointer, drawn over the right edge of the reader's own messages.
+            Beside the profile panel the scroller also reaches 12px into the 16px between the chat and
+            the dividing line (`-mr-3`), and the messages keep the column's width (`w-[100cqw]` on the
+            inner div), so the bar has a strip of its own: 9px clear of the bubbles, 7px short of the
+            line, whether the browser gives it a gutter or draws it over the content. Without the
+            panel the column is `overflow-hidden` with nothing beside it to reach into, so the bar
+            stays inside: its 10px gutter with a mouse, over the content on a touch screen. */}
+          {/* Without the panel, from `xl`, there is something to reach into after all: the 8px the
+            column takes over from the page (see the column above). The scroller reaches into those
+            (`xl:-mr-2`) and the messages keep the column's width there too, so the reader's own
+            bubbles end where the composer and the header card do instead of 10px short of them. Below
+            `xl` the column ends at the window's edge and the bar keeps its gutter inside. */}
           <div
             ref={outerDiv}
             className={cn(
-              'relative h-full overflow-y-auto overscroll-contain',
+              'scrollbar-subtle relative h-full overflow-y-auto overscroll-contain',
+              showProfilePanel ? '-mr-3' : 'xl:-mr-2',
               // Beside the profile panel the header is a plain row with no edge of its own, so a
               // message scrolling up under it was cut off mid-line. Fade the top 1.5rem out instead.
               // A mask rather than a gradient overlay: it needs no colour, so it holds on either theme.
@@ -1033,7 +1053,11 @@ export const PrivateChat = (props: {
                 // (`THREAD_STEP_BACK` in chat-message.tsx).
                 'group/thread relative px-1 pb-4 transition-all duration-(--duration-instant)',
                 // As tall as the fade above, so the first message of a conversation rests clear of it.
-                showProfilePanel ? 'pt-6' : 'pt-1',
+                // `w-[100cqw]`: the column's width, see the scroller above.
+                // Without the panel the strip is 8px and the bar's gutter 10px, hence the 2px less:
+                // at the full width the messages would be 2px wider than the room left for them, and
+                // the feed would scroll sideways.
+                showProfilePanel ? 'w-[100cqw] pt-6' : 'pt-1 xl:w-[calc(100cqw-2px)]',
               )}
               ref={innerDiv}
               style={{

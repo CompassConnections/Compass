@@ -237,7 +237,11 @@ export function MediaModal(props: {
 
   return (
     <Transition.Root show={open} as={Fragment}>
-      <Dialog className="relative z-50" onClose={() => setOpen(false)}>
+      {/* `dark`: the viewer is the dark theme whatever the app's theme is, so every role inside it
+          (the cover, the caption, the counter, the buttons, the focus ring) resolves to its dark
+          value. On the light page colour a white or pale photo had no edge to be seen, and the
+          edge of the photo is where a click closes. */}
+      <Dialog className="dark relative z-50" onClose={() => setOpen(false)}>
         <Transition.Child
           as={Fragment}
           enter="ease-linear duration-(--duration-fast)"
@@ -247,8 +251,11 @@ export function MediaModal(props: {
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          {/* background cover */}
-          <div className="bg-page/75 fixed inset-0" />
+          {/* background cover, near-black in both themes (see `dark` above). Opaque: where the
+              photo ends is where a click closes, so nothing of the page shows there to be aimed at,
+              and the counter is not read against the phone's bottom bar. At 95% the page's text
+              still showed through. */}
+          <div className="bg-page fixed inset-0" />
         </Transition.Child>
 
         {/* close button, fixed so it stays visible whatever the media size */}
@@ -274,7 +281,7 @@ export function MediaModal(props: {
                 media area has to be allowed to shrink (`min-h-0`) so a long caption cannot push it
                 past the bottom of the screen. */}
             <Dialog.Panel
-              className="relative flex h-full w-full flex-col items-center justify-center gap-4 pb-6 pt-16"
+              className="relative flex h-full w-full flex-col items-center justify-center gap-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-16"
               onPointerDown={onPanelPointerDown}
               onPointerMove={onPanelPointerMove}
               onClick={onPanelClick}
@@ -347,7 +354,7 @@ export function MediaModal(props: {
                     </p>
                   )}
                   {hasMultiple && (
-                    <div className="text-fg-subtle text-caption tabular-nums">
+                    <div className="text-fg-muted text-caption tabular-nums">
                       {internalIndex + 1} / {items.length}
                     </div>
                   )}

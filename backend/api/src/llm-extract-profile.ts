@@ -25,10 +25,20 @@ import {
 } from 'common/choices'
 import {normalizeCountry, UNITED_STATES} from 'common/geodb'
 import {debug} from 'common/logger'
+import {PREF_MAX_DISTANCE_CHOICES} from 'common/max-distance'
 import {ageFromBirthDate, birthDateFromStated} from 'common/profiles/birth-date'
 import {OPTION_TABLES} from 'common/profiles/constants'
 import {ProfileWithoutUser} from 'common/profiles/profile'
 import {SITE_ORDER} from 'common/socials'
+import {
+  COVID_PRECAUTION_CHOICES,
+  isSinceYear,
+  isVeganDiet,
+  shownCovidPrecautions,
+  VEGAN_ACTIVISM_CHOICES,
+  VEGAN_REASON_CHOICES,
+  VEGAN_SCOPE_CHOICES,
+} from 'common/spaces'
 import {cleanUsername} from 'common/util/clean-username'
 import {isOwnImageUrl} from 'common/util/image-url'
 import {removeNullOrUndefinedProps} from 'common/util/object'
@@ -106,7 +116,7 @@ interface ParsedBody {
 // Bump whenever the extraction prompt changes, or whenever we start reading a source differently.
 // The cache key is otherwise derived purely from the request, so a fix would keep returning the old
 // answer for the 24h TTL — which looks exactly like the fix not working.
-const PROMPT_VERSION = 7
+const PROMPT_VERSION = 8
 
 // Keyed by the caller as well as the request: the bio now carries images copied into *this* user's
 // storage folder, so handing a cached result to somebody else would leave their profile pointing at
@@ -119,6 +129,31 @@ function getCacheKey(parsedBody: ParsedBody, uid: string): string {
   hash.update(`v${PROMPT_VERSION}:${uid}:${normalized}`)
   return hash.digest('hex')
 }
+
+/** Answers the form only asks under a vegan diet, so without one their owner could not edit them. */
+const VEGAN_FIELDS = [
+  'vegan_since',
+  'vegan_reasons',
+  'vegan_activism',
+  'vegan_scope',
+  'diet_details',
+] as const
+
+/** The same, under the Covid-conscious tick. */
+const COVID_FIELDS = [
+  'covid_precautions',
+  'covid_precautions_other',
+  'covid_details',
+  'covid_partner_needs',
+] as const
+
+/** Ticks: unticked and never answered are the same thing, so only a yes is kept. */
+const TICK_FIELDS = [
+  'has_disability',
+  'has_chronic_illness',
+  'covid_conscious',
+  'covid_open',
+] as const
 
 export async function validateProfileFields(
   llmProfile: Partial<ProfileWithoutUser>,
@@ -148,6 +183,9 @@ export async function validateProfileFields(
     'cannabis_pref',
     'orientation',
     'neurotype',
+    'vegan_reasons',
+    'vegan_scope',
+    'covid_precautions',
   ]
   for (const key of toArray) {
     if (result[key] !== undefined) {
@@ -188,6 +226,11 @@ export async function validateProfileFields(
     'neurotype_details',
     'accessibility_notes',
     'online_communities',
+    'diet_details',
+    'vegan_activism',
+    'covid_precautions_other',
+    'covid_details',
+    'covid_partner_needs',
   ]
   for (const key of toString) {
     if (result[key] !== undefined) {
@@ -218,6 +261,8 @@ export async function validateProfileFields(
     'city_longitude',
     'raised_in_lat',
     'raised_in_lon',
+    'pref_max_distance',
+    'vegan_since',
   ]
   for (const key of toNumber) {
     if (result[key] !== undefined) {
@@ -226,11 +271,38 @@ export async function validateProfileFields(
     }
   }
 
-  const toBoolean: (keyof ProfileWithoutUser)[] = ['is_smoker']
+  const toBoolean: (keyof ProfileWithoutUser)[] = ['is_smoker', ...TICK_FIELDS]
   for (const key of toBoolean) {
     if (result[key] !== undefined) {
-      result[key] = Boolean(result[key])
+      // Not `Boolean()`, which reads the string "false" as true.
+      result[key] = result[key] === true || String(result[key]).toLowerCase() === 'true'
     }
+  }
+  for (const key of TICK_FIELDS) {
+    if (!result[key]) result[key] = undefined
+  }
+
+  if (!isVeganDiet(result.diet)) {
+    for (const key of VEGAN_FIELDS) result[key] = undefined
+  }
+  if (result.vegan_since !== undefined && !isSinceYear(result.vegan_since)) {
+    result.vegan_since = undefined
+  }
+
+  if (!result.covid_conscious) {
+    for (const key of COVID_FIELDS) result[key] = undefined
+  }
+  // At most one answer to "Indoors, I mask", as the form leaves it.
+  if (result.covid_precautions) {
+    result.covid_precautions = shownCovidPrecautions(result.covid_precautions)
+  }
+
+  // The form offers a few distances. The next one up never hides somebody they would have met, and
+  // past the longest there is no limit to state.
+  if (result.pref_max_distance !== undefined) {
+    const stated = result.pref_max_distance
+    result.pref_max_distance =
+      stated > 0 ? PREF_MAX_DISTANCE_CHOICES.find((miles) => miles >= stated) : undefined
   }
 
   if (result.city) {
@@ -618,6 +690,10 @@ export async function callLLM(
     cannabis_pref: Object.values(SUBSTANCE_PREFERENCE_CHOICES),
     orientation: Object.values(ORIENTATION_CHOICES),
     neurotype: Object.values(NEUROTYPE_CHOICES),
+    vegan_reasons: Object.values(VEGAN_REASON_CHOICES),
+    vegan_activism: Object.values(VEGAN_ACTIVISM_CHOICES),
+    vegan_scope: Object.values(VEGAN_SCOPE_CHOICES),
+    covid_precautions: Object.values(COVID_PRECAUTION_CHOICES),
   }
 
   const PROFILE_FIELDS: Partial<Record<keyof ProfileWithoutUser | 'birth_year', any>> = {
@@ -662,6 +738,13 @@ export async function callLLM(
     wants_kids_strength:
       'Number 0–4. How strongly they want kids (0 = definitely not, 4 = definitely yes).',
     diet: `Array. Any of: ${validChoices.diet?.join(', ')}`,
+    vegan_since:
+      'Number. Year they became vegan. Only if they are vegan and state the year itself.',
+    vegan_reasons: `Array. Any of: ${validChoices.vegan_reasons?.join(', ')}. Why they are vegan, only if they are and say why.`,
+    vegan_activism: `String. One of: ${validChoices.vegan_activism?.join(', ')}. How involved they are in veganism, only if they are vegan and say so.`,
+    vegan_scope: `Array. Any of: ${validChoices.vegan_scope?.join(', ')}. What their veganism covers, only if they are vegan and name it.`,
+    diet_details:
+      'String. Why and how they are vegan, in their own words (first person). Only if they are vegan and say more than the word itself.',
     ethnicity: `Array. Any of: ${validChoices.ethnicity?.join(', ')}`,
     exercise: `String. One of: ${validChoices.exercise?.join(', ')}. How often they exercise, only if explicitly stated.`,
 
@@ -686,6 +769,24 @@ export async function callLLM(
     neurotype_details:
       'String. Free-form elaboration on their neurotype, only if they say more than the label itself.',
 
+    // Health. The ticks are the person's own word for themselves (docs/covid-conscious-space.md §3), so a
+    // condition they mention is never turned into one of them.
+    has_disability:
+      'Boolean. true only if they call themselves disabled or say they have a disability. Never infer it from a condition, an injury or an access need; otherwise OMIT.',
+    has_chronic_illness:
+      'Boolean. true only if they call themselves chronically ill or say they have a chronic illness. Never infer it from a symptom or the name of a condition; otherwise OMIT.',
+    covid_conscious:
+      'Boolean. true only if they say they currently take precautions against COVID or airborne illness (still masking, "covid-conscious", "covid-cautious"). Being vaccinated is not enough. Otherwise OMIT.',
+    covid_open:
+      'Boolean. true only if they say they would take COVID precautions, or more of them, for a partner or friend. Otherwise OMIT.',
+    covid_precautions: `Array. Any of: ${validChoices.covid_precautions?.join(', ')}. Only if covid_conscious. respirator_indoors = masks in all indoor public places; mask_crowded = masks in only some of them.`,
+    covid_precautions_other:
+      'String. Other COVID precautions they take, in their own words. Only if covid_conscious.',
+    covid_details:
+      'String. Why they are covid-conscious, in their own words. Only if covid_conscious and stated.',
+    covid_partner_needs:
+      'String. What COVID precautions they need from a partner, in their own words. Only if covid_conscious and stated.',
+
     // Beliefs
     religion: `Array. Any of: ${validChoices.religion?.join(', ')}`,
     religious_beliefs:
@@ -699,6 +800,8 @@ export async function callLLM(
       'Number. Minimum preferred age of match (higher than 18, only if mentioned, do NOT infer).',
     pref_age_max:
       'Number. Maximum preferred age of match (lower than 100, only if mentioned, do NOT infer).',
+    pref_max_distance:
+      'Number. How far away a match may live, in MILES (convert from kilometres). Only if they state a distance as a firm limit; a preference, a city, a region or "local only" is not one.',
     pref_gender: `Array. Any of: ${validChoices.pref_gender?.join(', ')}. Only the genders they actually name as sought. If they say gender does not matter to them, or is unimportant to their attraction, OMIT this field — an omitted field already means "no preference", so listing every option instead is both wrong and unreadable.`,
     pref_relation_styles: `Array. Any of: ${validChoices.pref_relation_styles?.join(', ')}`,
     pref_romantic_styles: `Array. Any of: ${validChoices.pref_romantic_styles?.join(', ')}`,
@@ -710,6 +813,8 @@ export async function callLLM(
     // Free-form
     headline:
       'String. Summary of who they are, in their own voice (first person). Maximum 200 characters total. Cannot be null.',
+    // Not asked for: the Impact fields (`impact_since`, `impact_details`, `impact_giving`). The form shows
+    // them to members of that space only, so anybody else would get an answer they cannot edit.
     keywords: 'Array of 3–6 short tags summarising the person.',
     accessibility_notes:
       'String. Practical things that help someone meet them well — access needs, energy levels, sensory preferences, venue preferences. Only if mentioned; never infer a disability, and keep their own framing and wording.',

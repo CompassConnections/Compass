@@ -265,7 +265,7 @@ Wenn Sie Text einfügen, einen Link angeben oder eine Antwort diktieren, statt s
   nicht dieselbe Arbeit auslöst.
 
 Zu den extrahierten Feldern gehören sensible (Religion, politische Ansichten, sexuelle Orientierung,
-Herkunft, Neurotyp, gesundheitsbezogene Hinweise, Substanzkonsum), weil das Profilformular sie anbietet. Wenn
+Herkunft, Neurotyp, Gesundheit und Behinderung, Substanzkonsum), weil das Profilformular sie anbietet. Wenn
 Ihr Dokument sie erwähnt, gehen sie mit dem Rest an Gemini. Der Assistent ist optional: Jedes Feld lässt sich
 direkt eintippen.
 

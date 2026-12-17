@@ -265,7 +265,7 @@ Si vous collez du texte, donnez un lien, ou dictez une réponse au lieu de la ta
   refasse pas le travail.
 
 Les champs extraits comprennent des données sensibles (religion, opinions politiques, orientation sexuelle,
-origine, neurotype, informations liées à la santé, consommation de substances), parce que le formulaire de
+origine, neurotype, santé et handicap, consommation de substances), parce que le formulaire de
 profil les propose. Si votre document les mentionne, elles partent chez Gemini avec le reste. L'assistant est
 facultatif : chaque champ peut être saisi directement.
 

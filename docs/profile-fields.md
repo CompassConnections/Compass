@@ -166,6 +166,20 @@ const arrayChoiceFields = [..., {field: 'my_field', choices: MY_CHOICES}
 
 Also add `my_field?: string[]` to `profileQueryType`.
 
+### 5b. `backend/api/src/llm-extract-profile.ts`
+
+The profile import (text, link or voice) and the drafts of [`prebuilt-profiles.md`](prebuilt-profiles.md) fill only
+the fields named here:
+
+- describe the field in `PROFILE_FIELDS`, the schema sent to Gemini;
+- add its column to `toArray`, `toString`, `toNumber` or `toBoolean` in `validateProfileFields`, and its choices to
+  `validChoices`;
+- when the form asks it only under another answer (the vegan fields, the covid ones), drop it there without that
+  answer;
+- bump `PROMPT_VERSION`.
+
+Leave out a field its owner could not edit in the form, such as the Impact ones, shown to members of that space only.
+
 ### 6. `common/src/api/schema.ts`
 
 Add to the `get-profiles` props:

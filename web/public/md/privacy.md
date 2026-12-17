@@ -233,7 +233,7 @@ If you paste text, give a link, or dictate an answer instead of typing it:
 - The result is cached on our server for up to 24 hours so a repeated request does not repeat the work.
 
 The extracted fields include sensitive ones (religion, political views, sexual orientation, ethnicity,
-neurotype, health-related notes, substance use), because the profile form offers them. If your document
+neurotype, health and disability, substance use), because the profile form offers them. If your document
 mentions them, they go to Gemini with the rest. The assistant is optional: every field can be typed in
 directly.
 

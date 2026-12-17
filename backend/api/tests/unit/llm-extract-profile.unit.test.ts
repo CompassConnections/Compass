@@ -226,4 +226,60 @@ describe('validateProfileFields', () => {
 
     expect(result.country).toBe('Belgium')
   })
+
+  it('keeps the vegan answers of a vegan, and drops them for any other diet', async () => {
+    const answers = {
+      vegan_since: 2019,
+      vegan_reasons: ['animals'],
+      diet_details: 'For the animals.',
+    }
+
+    const vegan = await validateProfileFields({diet: ['vegan'], ...answers} as any, {})
+    expect(vegan).toMatchObject(answers)
+
+    const other = await validateProfileFields({diet: ['veg'], ...answers} as any, {})
+    expect(other.diet).toEqual(['veg'])
+    for (const key of Object.keys(answers)) expect(other).toHaveProperty(key, undefined)
+  })
+
+  it('drops a year that is not one', async () => {
+    const result = await validateProfileFields({diet: ['vegan'], vegan_since: 6} as any, {})
+    expect(result.vegan_since).toBeUndefined()
+  })
+
+  it('keeps a health tick only when it is a yes', async () => {
+    const result = await validateProfileFields(
+      {has_disability: 'false', has_chronic_illness: false, covid_open: true} as any,
+      {},
+    )
+    expect(result.has_disability).toBeUndefined()
+    expect(result.has_chronic_illness).toBeUndefined()
+    expect(result.covid_open).toBe(true)
+  })
+
+  it('keeps the covid answers only under the tick, with one answer about masks indoors', async () => {
+    const answers = {
+      covid_precautions: ['clean_air', 'mask_crowded', 'respirator_indoors'],
+      covid_details: 'Long covid in the family.',
+    }
+
+    const ticked = await validateProfileFields({covid_conscious: true, ...answers} as any, {})
+    expect(ticked.covid_precautions).toEqual(['respirator_indoors', 'clean_air'])
+    expect(ticked.covid_details).toBe(answers.covid_details)
+
+    const unticked = await validateProfileFields(answers as any, {})
+    expect(unticked.covid_precautions).toBeUndefined()
+    expect(unticked.covid_details).toBeUndefined()
+  })
+
+  it.each([
+    [30, 100],
+    [100, 100],
+    [310, 500],
+    [5000, undefined],
+    [0, undefined],
+  ])('turns a distance of %s miles into one the form offers: %s', async (stated, kept) => {
+    const result = await validateProfileFields({pref_max_distance: stated} as any, {})
+    expect(result.pref_max_distance).toBe(kept)
+  })
 })

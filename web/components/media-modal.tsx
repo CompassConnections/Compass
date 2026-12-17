@@ -39,12 +39,18 @@ const PRELOAD_RADIUS = 2
 // Native video controls sit along the bottom edge; a drag starting there is a scrub, not a swipe.
 const VIDEO_CONTROLS_HEIGHT_PX = 56
 
+// A press on one of these never closes the viewer; a press anywhere else in it does.
+const KEEP_OPEN_SELECTOR = 'img, video, button'
+
 // Enlarges an image or video to the largest size that fits within 90% of the
 // viewport in both dimensions, without cropping (aspect ratio preserved).
 //
 // Pass `url` for a single item, or `urls` + `index` to browse a gallery in place: arrow keys, the
 // on-screen chevrons, and a horizontal swipe all move between items. Swiping is ignored while the
 // image is zoomed in, where the same gesture pans.
+//
+// A click closes the viewer when, and only when, it lands outside the visible part of the media, at
+// whatever zoom it is: an image zoomed to fill the screen leaves nowhere to click but the image.
 //
 // The gallery is one horizontal strip of full-width slides that follows the finger and settles on
 // the nearest item on release, so the outgoing and incoming media travel together edge to edge.
@@ -192,6 +198,32 @@ export function MediaModal(props: {
     if (committed && target >= 0 && target < items.length) go(delta)
   }
 
+  // The panel fills the screen, so Headless UI never sees a click outside it and closing is ours to
+  // do. What the press landed on is read on pointerdown: the browser's hit test already follows the
+  // image's zoom, pan and clipping, whereas by the time of the click the pointer has been captured
+  // and a double-tap may have resized the image. Null when there is no press that could close.
+  const pressOutside = useRef<Point | null>(null)
+
+  const onPanelPointerDown = (e: ReactPointerEvent) => {
+    const onMedia = e.target instanceof Element && e.target.closest(KEEP_OPEN_SELECTOR)
+    // A second finger (never the primary pointer) makes it a pinch, not a click.
+    pressOutside.current = e.isPrimary && !onMedia ? {x: e.clientX, y: e.clientY} : null
+  }
+
+  const onPanelPointerMove = (e: ReactPointerEvent) => {
+    const start = pressOutside.current
+    // A swipe, or a selection of the caption's text.
+    if (start && distance(start, {x: e.clientX, y: e.clientY}) >= SWIPE_LOCK_DIST_PX)
+      pressOutside.current = null
+  }
+
+  // On the click rather than on pointerup, so that it cannot fall through to the page underneath.
+  const onPanelClick = () => {
+    if (!pressOutside.current) return
+    pressOutside.current = null
+    setOpen(false)
+  }
+
   useEffect(() => {
     if (!open || !hasMultiple) return
     const onKeyDown = (e: KeyboardEvent) => {
@@ -244,7 +276,12 @@ export function MediaModal(props: {
             {/* A column, not a centred box: the caption needs its own row under the media, and the
                 media area has to be allowed to shrink (`min-h-0`) so a long caption cannot push it
                 past the bottom of the screen. */}
-            <Dialog.Panel className="relative flex h-full w-full flex-col items-center justify-center gap-4 pb-6 pt-16">
+            <Dialog.Panel
+              className="relative flex h-full w-full flex-col items-center justify-center gap-4 pb-6 pt-16"
+              onPointerDown={onPanelPointerDown}
+              onPointerMove={onPanelPointerMove}
+              onClick={onPanelClick}
+            >
               {/* Inside the panel, not beside it: Headless UI closes the dialog on any click that
                   lands outside the panel's subtree, which is what made paging dismiss the viewer.
                   They are `fixed`, so they still sit against the viewport edges. */}

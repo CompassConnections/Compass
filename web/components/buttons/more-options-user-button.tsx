@@ -25,6 +25,7 @@ import {AUDIENCE_ICONS, useAudienceText} from 'web/components/profile/audience-c
 import {BlockUser} from 'web/components/profile/block-user'
 import {ReportUser} from 'web/components/profile/report-user'
 import {Avatar} from 'web/components/widgets/avatar'
+import {ConfirmModal} from 'web/components/widgets/confirm-modal'
 import {Subtitle} from 'web/components/widgets/subtitle'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useAdmin, useTrusted} from 'web/hooks/use-admin'
@@ -60,6 +61,9 @@ export function MoreOptionsUserButton(props: {
   const [privateInfo, setPrivateInfo] = useState<APIResponse<'get-private-user-admin'> | undefined>(
     undefined,
   )
+  // The two red admin buttons ask first: one tap closes an account for good, the other takes a
+  // photo off a profile, and neither can be taken back from this panel.
+  const [confirming, setConfirming] = useState<'ban' | 'photo' | undefined>(undefined)
   const isAdmin = useAdmin()
   const isTrusted = useTrusted()
   const t = useT()
@@ -74,6 +78,17 @@ export function MoreOptionsUserButton(props: {
       success: () => t('more_options_user.user_banned', 'User banned!'),
       error: () => t('more_options_user.error_banning', 'Error banning user'),
     })
+  }
+
+  // Throws when the request fails, so that the question stays up for another try.
+  const deletePinnedPhoto = async () => {
+    try {
+      await api('remove-pinned-photo', {userId})
+    } catch (e) {
+      toast.error(t('more_options_user.error_deleting_photo', 'Error deleting the photo'))
+      throw e
+    }
+    Router.back()
   }
 
   const loadPrivateInfo = async () => {
@@ -183,18 +198,12 @@ export function MoreOptionsUserButton(props: {
                     looked at, so it's always the permanent kind — the provisional hold exists for
                     the automatic rate limit, not for someone who decided. Unbanning lives on the
                     banned-profile banner, where the case is actually reviewed. */}
-                  <Button color={'danger'} size="xs" onClick={banUser}>
+                  <Button color={'danger'} size="xs" onClick={() => setConfirming('ban')}>
                     {user.isBannedFromPosting
                       ? t('more_options_user.banned', 'Banned')
                       : t('more_options_user.ban_user', 'Ban User')}
                   </Button>
-                  <Button
-                    size="sm"
-                    color="danger"
-                    onClick={() => {
-                      api('remove-pinned-photo', {userId}).then(() => Router.back())
-                    }}
-                  >
+                  <Button size="sm" color="danger" onClick={() => setConfirming('photo')}>
                     {t('more_options_user.delete_pinned_photo', 'Delete pinned photo')}
                   </Button>
                   {isAdmin && (
@@ -218,6 +227,41 @@ export function MoreOptionsUserButton(props: {
             </>
           )}
         </Col>
+        {/* Inside the modal they are asked from, so that the two dialogs stack. */}
+        <ConfirmModal
+          open={confirming === 'ban'}
+          setOpen={(open) => setConfirming(open ? 'ban' : undefined)}
+          tone="danger"
+          title={t('more_options_user.confirm_ban.title', 'Ban {name}?', {name})}
+          confirmLabel={t('more_options_user.confirm_ban.confirm', 'Ban')}
+          onConfirm={banUser}
+          testId="confirm-ban-user"
+        >
+          {t(
+            'more_options_user.confirm_ban.body',
+            'The account is closed for good, and they are told so, with no review promised. The IP address and the device they signed up from are blocked for new accounts. The ban can be lifted from the banner on their profile.',
+          )}
+        </ConfirmModal>
+        <ConfirmModal
+          open={confirming === 'photo'}
+          setOpen={(open) => setConfirming(open ? 'photo' : undefined)}
+          tone="danger"
+          title={t(
+            'more_options_user.confirm_delete_photo.title',
+            "Delete {name}'s pinned photo?",
+            {
+              name,
+            },
+          )}
+          confirmLabel={t('more_options_user.confirm_delete_photo.confirm', 'Delete')}
+          onConfirm={deletePinnedPhoto}
+          testId="confirm-delete-pinned-photo"
+        >
+          {t(
+            'more_options_user.confirm_delete_photo.body',
+            'Their profile is left without a main photo until they pick another. The photo cannot be put back from here.',
+          )}
+        </ConfirmModal>
       </Modal>
     </>
   )

@@ -104,6 +104,20 @@ const MAX_NOTION_CHUNKS = 10
  */
 const MAX_PROFILE_PAGE_BYTES = 5 * 1024 ** 2
 
+/**
+ * The ceiling for a Google Doc, whose export has every photo of the doc written into the page: a doc
+ * with thirty photos came to 14 MB, and its author got "too large to read" at sign-up. Only for that
+ * export: any other page of this size is not a profile. Not higher, since the page is held in memory
+ * several times over while it is parsed and its photos are copied, on an instance with 1 GiB.
+ */
+const MAX_GOOGLE_DOC_BYTES = 20 * 1024 ** 2
+
+/**
+ * Google builds that export when asked: 7 seconds before the first byte of the 14 MB one, which
+ * leaves little of the 15 seconds any other page gets for the whole download.
+ */
+const GOOGLE_DOC_TIMEOUT_MS = 45_000
+
 type ExtractSource = 'text' | 'url' | 'voice'
 
 interface ParsedBody {
@@ -1090,7 +1104,7 @@ export async function fetchOnlineProfile(
   // The time covers the whole download, body included, so a larger page needs more of both.
   limits: {maxPageBytes?: number; timeoutMs?: number} = {},
 ): Promise<JSONContent> {
-  const {maxPageBytes = MAX_PROFILE_PAGE_BYTES, timeoutMs} = limits
+  let {maxPageBytes = MAX_PROFILE_PAGE_BYTES, timeoutMs} = limits
   if (!url) throw APIErrors.badRequest('Content or URL is required')
   assertProfileUrlIsFetchable(url)
 
@@ -1138,6 +1152,9 @@ export async function fetchOnlineProfile(
     const googleDocId = extractGoogleDocId(url)
     if (googleDocId) {
       url = `https://docs.google.com/document/d/${googleDocId}/export?format=html`
+      // A caller that allows more (a script) keeps what it asked for.
+      maxPageBytes = Math.max(maxPageBytes, MAX_GOOGLE_DOC_BYTES)
+      timeoutMs = Math.max(timeoutMs ?? 0, GOOGLE_DOC_TIMEOUT_MS)
     }
 
     // 2. Fetch with realistic browser headers to avoid scraping detection

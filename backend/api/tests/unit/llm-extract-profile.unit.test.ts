@@ -4,6 +4,7 @@ import {
   validateProfileFields,
 } from 'api/llm-extract-profile'
 import {lookup} from 'dns/promises'
+import {extractGoogleDocId} from 'shared/parse'
 import {FALLBACK_IMAGE_FOLDER_NAME} from 'shared/profiles/rehost-images'
 import {getUser, getUserByUsername} from 'shared/utils'
 import {Readable} from 'stream'
@@ -21,7 +22,7 @@ jest.mock('shared/parse', () => ({
   getBlockedProfileHost: () => null,
   hasText: () => true,
   extractNotionPageId: () => null,
-  extractGoogleDocId: () => null,
+  extractGoogleDocId: jest.fn(() => null),
   notionRecordMapToJSONContent: jest.fn(),
   convertToJSONContent: jest.fn(),
 }))
@@ -113,6 +114,29 @@ describe('fetchOnlineProfile', () => {
       } as unknown as Response)
 
       await expect(fetchOnlineProfile('https://awlego.com/me')).rejects.toThrow(/too large to read/)
+    })
+
+    it('reads a Google Doc of that size, whose photos are written into the page, up to its own ceiling', async () => {
+      const url = 'https://docs.google.com/document/d/abc/edit'
+      const page = (megabytes: number) =>
+        ({
+          ok: true,
+          status: 200,
+          url,
+          headers: new Headers({'content-type': 'text/html'}),
+          body: Readable.from([Buffer.alloc(megabytes * 1024 ** 2, 'a')]),
+        }) as unknown as Response
+      ;(extractGoogleDocId as jest.Mock).mockReturnValue('abc')
+
+      fetchSpy.mockResolvedValue(page(10))
+      await expect(fetchOnlineProfile(url)).resolves.toBeUndefined()
+      expect(fetchSpy.mock.calls[0][0]).toBe(
+        'https://docs.google.com/document/d/abc/export?format=html',
+      )
+
+      fetchSpy.mockResolvedValue(page(25))
+      await expect(fetchOnlineProfile(url)).rejects.toThrow(/too large to read/)
+      ;(extractGoogleDocId as jest.Mock).mockReturnValue(null)
     })
   })
 

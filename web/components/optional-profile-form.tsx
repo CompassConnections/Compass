@@ -488,15 +488,21 @@ export const OptionalProfileUserForm = (props: {
     return {}
   }
 
+  // What the last extraction that gave nothing was given. It stays in the box, and saving the form
+  // does not try it a second time: see `handleSubmit`.
+  const failedExtractionText = useRef<string | null>(null)
+
   const handleLLMExtract = async (): Promise<Partial<ProfileWithoutUser>> => {
     const llmContent = parsingEditor?.getText?.() ?? ''
     if (!llmContent) {
       toast.error(t('profile.llm.extract.error_empty', 'Please enter content to extract from'))
       return {}
     }
-    return isUrl(llmContent)
+    const extracted = await (isUrl(llmContent)
       ? runExtraction({url: urlize(llmContent).trim(), source: 'url'})
-      : runExtraction({content: llmContent.trim(), source: 'text'})
+      : runExtraction({content: llmContent.trim(), source: 'text'}))
+    failedExtractionText.current = Object.keys(extracted).length ? null : llmContent
+    return extracted
   }
 
   // During signup the extracted fields sit on the screens that follow (the toast says so), so a
@@ -607,11 +613,18 @@ export const OptionalProfileUserForm = (props: {
   }
 
   const handleSubmit = async () => {
+    // From the first press, not after the extraction below: it can take a quarter of a minute, and
+    // a button that stayed live through it was pressed again, which created the account twice (the
+    // second answer was an error).
+    setIsSubmitting(true)
     let finalProfile = profile
 
     // Not gated on the visible tab: the editor stays mounted either way, so text typed here is real
     // content the user would not expect us to drop just because they switched tabs before saving.
-    if (parsingEditor?.getText?.()?.trim()) {
+    // Except a link or a text that has already failed, which sits in the box of an earlier sign-up
+    // step: reading it again only makes the member wait for the same failure.
+    const pendingText = parsingEditor?.getText?.() ?? ''
+    if (pendingText.trim() && pendingText !== failedExtractionText.current) {
       const extractedProfile = await handleLLMExtract()
       finalProfile = {...profile, ...extractedProfile}
     }
@@ -622,8 +635,6 @@ export const OptionalProfileUserForm = (props: {
       if (step && step !== 'basics') onStepInvalid?.('basics')
       return
     }
-
-    setIsSubmitting(true)
 
     track('submit optional profile')
 

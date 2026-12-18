@@ -164,6 +164,17 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
       is_banned_from_posting: !!bannedMatch || !!bannedEmail,
       ban_reason: banReason,
       data: {},
+    }).catch((error) => {
+      // Two requests for one login can both pass the check at the top before either has inserted,
+      // which a second press of the form's last button did. The one that loses is told what that
+      // check says, not "Internal server error" with an alert to us.
+      if (error?.code === '23505' && error?.constraint === 'users_pkey') {
+        throw APIErrors.conflict('An account for this user already exists', {
+          resolution:
+            'If you already have an account, try logging in. If you believe this is a mistake, contact support.',
+        })
+      }
+      throw error
     })
 
     const newPrivateUserRow = await insert(tx, 'private_users', {

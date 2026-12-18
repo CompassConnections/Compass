@@ -799,6 +799,49 @@ describe('createUserAndProfile', () => {
       )
     })
 
+    it('answers a conflict, not a server error, to the second of two requests sent at once', async () => {
+      const mockProps = {
+        deviceToken: 'mockDeviceToken',
+        username: 'mockUsername',
+        name: 'mockName',
+        link: {},
+        profile: {
+          city: 'mockCity',
+          gender: 'mockGender',
+          visibility: 'public' as 'public' | 'member',
+        },
+      }
+      const mockAuth = {uid: '321'} as AuthedUser
+      const mockReq = {get: jest.fn().mockReturnValue({headers: {referer: 'mockReferer'}})} as any
+
+      ;(sharedAnalytics.getIp as jest.Mock).mockReturnValue('mockIP')
+      ;(usernameUtils.cleanDisplayName as jest.Mock).mockReturnValue('mockName')
+      ;(firebaseUtils.getBucket as jest.Mock).mockReturnValue({})
+      ;(avatarHelpers.generateAvatarUrl as jest.Mock).mockResolvedValue('mockGeneratedAvatarUrl')
+      ;(validateUsernameModule.validateUsername as jest.Mock).mockResolvedValue({valid: true})
+      ;(parsePhotos.removePinnedUrlFromPhotoUrls as jest.Mock).mockReturnValue(mockProps.profile)
+      // The check found nobody: the other request had not inserted yet. It has by the time this
+      // one inserts, and Postgres refuses the second row.
+      ;(mockPg.tx as jest.Mock).mockImplementation(async (cb: any) =>
+        cb({
+          oneOrNone: jest.fn().mockResolvedValue(null),
+          one: jest.fn(),
+          manyOrNone: jest.fn().mockResolvedValue([]),
+        }),
+      )
+      ;(supabaseUtils.insert as jest.Mock).mockRejectedValue(
+        Object.assign(new Error('duplicate key value violates unique constraint "users_pkey"'), {
+          code: '23505',
+          constraint: 'users_pkey',
+        }),
+      )
+
+      await expect(createUserAndProfile(mockProps, mockAuth, mockReq)).rejects.toMatchObject({
+        code: 409,
+        message: 'An account for this user already exists',
+      })
+    })
+
     it('should throw if the username is already taken', async () => {
       const mockProps = {
         deviceToken: 'mockDeviceToken',

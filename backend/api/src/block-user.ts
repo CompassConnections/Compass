@@ -1,8 +1,22 @@
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {updatePrivateUser} from 'shared/supabase/users'
 import {FieldVal} from 'shared/supabase/utils'
+import {broadcastUpdatedPrivateUser} from 'shared/websockets/helpers'
 
 import {APIErrors, APIHandler} from './helpers/endpoint'
+
+/**
+ * Tells both members' browsers to read their own record again, once the block is committed.
+ *
+ * `updatePrivateUser` already broadcasts, but from inside the transaction: a browser that refetches
+ * on that message can be answered before the commit, with the lists as they were. The profile page,
+ * the inbox and the conversation then went on showing the state before the block or the unblock
+ * until the page was reloaded.
+ */
+const broadcastBlockChange = (userId: string, otherId: string) => {
+  broadcastUpdatedPrivateUser(userId)
+  broadcastUpdatedPrivateUser(otherId)
+}
 
 export const blockUser: APIHandler<'user/by-id/:id/block'> = async ({id}, auth) => {
   if (auth.uid === id) throw APIErrors.badRequest('You cannot block yourself')
@@ -24,6 +38,7 @@ export const blockUser: APIHandler<'user/by-id/:id/block'> = async ({id}, auth) 
       [auth.uid, id],
     )
   })
+  broadcastBlockChange(auth.uid, id)
 }
 
 export const unblockUser: APIHandler<'user/by-id/:id/unblock'> = async ({id}, auth) => {
@@ -36,4 +51,5 @@ export const unblockUser: APIHandler<'user/by-id/:id/unblock'> = async ({id}, au
       blockedByUserIds: FieldVal.arrayRemove(auth.uid),
     })
   })
+  broadcastBlockChange(auth.uid, id)
 }

@@ -4,6 +4,7 @@ import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {invalidateProfilesCache, removeProfileFromCache} from 'web/hooks/use-profiles'
+import {refreshPrivateUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
 import {withTracking} from 'web/lib/service/analytics'
@@ -15,6 +16,10 @@ import {withTracking} from 'web/lib/service/analytics'
 // handed straight back on the way there, blocked profile included — so patch it here rather than
 // making them reload to see the block take effect. Unblocking cannot be patched the same way (the
 // profiles to put back are not on the client), so it just forces the next visit to refetch.
+//
+// Both then read the member's own record again before resolving (`refreshPrivateUser`): the page they
+// are on draws the block from it (the wall on a profile, the composer of a conversation, the inbox
+// row), and waiting for the broadcast left it on the state before the press.
 export const blockUser = async (userId: string, t: ReturnType<typeof useT>) => {
   await toast.promise(api('user/by-id/:id/block', {id: userId}), {
     loading: t('block_user.toast.loading', 'Blocking...'),
@@ -25,6 +30,7 @@ export const blockUser = async (userId: string, t: ReturnType<typeof useT>) => {
     error: t('block_user.toast.error', 'Error blocking user'),
   })
   removeProfileFromCache(userId)
+  await refreshPrivateUser()
 }
 
 export const unblockUser = async (userId: string, t: ReturnType<typeof useT>) => {
@@ -37,6 +43,7 @@ export const unblockUser = async (userId: string, t: ReturnType<typeof useT>) =>
     error: t('block_user.toast.unblock.error', 'Error unblocking user'),
   })
   invalidateProfilesCache()
+  await refreshPrivateUser()
 }
 
 export const BlockUser = (props: {

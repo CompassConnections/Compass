@@ -86,16 +86,36 @@ export const useWebsocketUser = (userId: string | undefined) => {
   return user
 }
 
+const privateUserRefetchers = new Set<() => Promise<void>>()
+
+/**
+ * Reads the signed-in member's own record again, now, and resolves once it is in.
+ *
+ * For a change this browser has just made to it and has to show at once: a block or an unblock, which
+ * the profile page, the inbox and the conversation all draw from `blockedUserIds`. The
+ * `private-user/<id>` broadcast asks for the same refetch, but it is one message on a socket that
+ * may be reconnecting, and until 2026-12-18 it was sent before the block was committed.
+ */
+export const refreshPrivateUser = () =>
+  Promise.all([...privateUserRefetchers].map((refetch) => refetch()))
+
 export const useWebsocketPrivateUser = (userId: string | undefined) => {
   const [privateUser, setPrivateUser] = useState<PrivateUser | null | undefined>()
 
-  const refetch = () => {
+  const refetch = () =>
     getPrivateUserSafe().then((result) => {
       if (result) {
         setPrivateUser(result)
       }
     })
-  }
+
+  useEffect(() => {
+    if (!userId) return
+    privateUserRefetchers.add(refetch)
+    return () => {
+      privateUserRefetchers.delete(refetch)
+    }
+  }, [userId])
 
   useApiSubscription({
     topics: [`private-user/${userId ?? '_'}`],

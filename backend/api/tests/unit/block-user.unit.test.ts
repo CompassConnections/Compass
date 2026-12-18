@@ -1,12 +1,14 @@
 jest.mock('shared/supabase/init')
 jest.mock('shared/supabase/users')
 jest.mock('shared/supabase/utils')
+jest.mock('shared/websockets/helpers')
 
 import * as blockUserModule from 'api/block-user'
 import {AuthedUser} from 'api/helpers/endpoint'
 import * as supabaseInit from 'shared/supabase/init'
 import * as supabaseUsers from 'shared/supabase/users'
 import * as supabaseUtils from 'shared/supabase/utils'
+import * as websocketHelpers from 'shared/websockets/helpers'
 
 const mockTxNone = jest.fn()
 
@@ -54,6 +56,20 @@ describe('blockUser', () => {
         mockParams.id,
         {blockedByUserIds: supabaseUtils.FieldVal.arrayConcat(mockAuth.uid)},
       )
+    })
+
+    it('tells both members to read their record again, once the block is committed', async () => {
+      const broadcast = websocketHelpers.broadcastUpdatedPrivateUser as jest.Mock
+      let sentBeforeCommit = -1
+      mockPg.tx.mockImplementation(async (cb: any) => {
+        await cb({none: mockTxNone})
+        sentBeforeCommit = broadcast.mock.calls.length
+      })
+
+      await blockUserModule.blockUser({id: '123'}, {uid: '321'} as AuthedUser, {} as any)
+
+      expect(sentBeforeCommit).toBe(0)
+      expect(broadcast.mock.calls).toEqual([['321'], ['123']])
     })
   })
   describe('when an error occurs', () => {
@@ -111,6 +127,20 @@ describe('unblockUser', () => {
         mockParams.id,
         {blockedByUserIds: supabaseUtils.FieldVal.arrayConcat(mockAuth.uid)},
       )
+    })
+
+    it('tells both members to read their record again, once the block is committed', async () => {
+      const broadcast = websocketHelpers.broadcastUpdatedPrivateUser as jest.Mock
+      let sentBeforeCommit = -1
+      mockPg.tx.mockImplementation(async (cb: any) => {
+        await cb({none: mockTxNone})
+        sentBeforeCommit = broadcast.mock.calls.length
+      })
+
+      await blockUserModule.unblockUser({id: '123'}, {uid: '321'} as AuthedUser, {} as any)
+
+      expect(sentBeforeCommit).toBe(0)
+      expect(broadcast.mock.calls).toEqual([['321'], ['123']])
     })
   })
 })

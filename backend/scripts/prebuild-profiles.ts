@@ -9,10 +9,15 @@
 // Columns it reads: id, approved, compass_username, contact_via, the column contact_via names (email,
 // signal, instagram…), first_name, doc_url and sent. Only the rows with "yes" in approved are built.
 // For a page the import cannot read, put its text in texts/<id>.txt next to the CSV.
+// A doc that is a PDF shared on Google Drive is read by pdf-doc.ts, which needs the poppler tools.
 //
 // Options (env vars):
-//   APPLY=1     build the drafts. Without it, only says who would get one and who is skipped.
-//   LIMIT=20    how many drafts to build at most (default 20)
+//   APPLY=1        build the drafts. Without it, only says who would get one and who is skipped.
+//   LIMIT=20       how many drafts to build at most (default 20)
+//   REBUILD=57,64  read the docs of these rows (their "id") again and put the result in the draft
+//                  each already has, for a doc that was read badly. Nothing else is built in that
+//                  run. The link and the day of deletion stay, so drafts.json keeps them; only the
+//                  members named can change. Not for a row whose message was sent.
 //
 // The link to a draft exists only in drafts.json: the database keeps a hash of its token. Send the
 // messages the day they are built. They name the day the draft is deleted, and the members in them are
@@ -27,23 +32,27 @@ import {randomUUID} from 'crypto'
 import {parse as parseEnv} from 'dotenv'
 import {existsSync, readFileSync, renameSync, writeFileSync} from 'fs'
 import {dirname, join} from 'path'
-import {findMatchesForDraft} from 'shared/compatibility/compute-scores'
+import {DraftMatch, findMatchesForDraft} from 'shared/compatibility/compute-scores'
 import {
   deletePrebuiltProfile,
+  getPrebuiltProfile,
   newPrebuiltToken,
   optionIdsToNames,
   prebuiltContactProblem,
   prebuiltImageFolder,
   prebuiltProfileUrl,
+  replacePrebuiltProfileContent,
   savePrebuiltProfile,
 } from 'shared/prebuilt-profiles'
 import {getOptionsIdsToLabels} from 'shared/supabase/options'
 
+import {googleDriveFileId, readDrivePdf} from './pdf-doc'
 import {assertFirebaseAdmin, runScript} from './run-script'
 
 const CSV_FILE = process.argv[2]
 const APPLY = process.env.APPLY === '1'
 const LIMIT = Number(process.env.LIMIT ?? 20)
+const REBUILD = (process.env.REBUILD ?? '').split(',').flatMap((id) => id.trim() || [])
 /** A Google Doc is exported with its photos inside: some run to 20 MB. */
 const MAX_PAGE_BYTES = 40 * 1024 ** 2
 /** And such a doc takes a minute or more to download on a home connection. */
@@ -95,6 +104,42 @@ const contactOf = (row: Row) => {
   return row.contact_via === 'email' ? value : `${row.contact_via}:${value}`
 }
 
+/** The members named in the message: the display name and the address of the page, which is all a
+ * signed-out visitor gets of a members-only profile. No score, no reason, no photo, for anyone. */
+const namedMatches = (matches: DraftMatch[]): Draft['matches'] =>
+  matches.map((m) => ({
+    name: m.name,
+    url: `${DEPLOYED_WEB_URL}/${m.username}`,
+    members_only: m.membersOnly,
+  }))
+
+/** The profile read from a row's doc, with its photos copied into `imageFolder`. */
+async function readProfile(row: Row, imageFolder: string) {
+  const textFile = join(dirname(CSV_FILE), 'texts', `${row.id}.txt`)
+  const content = existsSync(textFile) ? readFileSync(textFile, 'utf8') : undefined
+  const driveFile = googleDriveFileId(row.doc_url)
+  if (!content && !driveFile) assertProfileUrlIsFetchable(row.doc_url)
+  const extracted = await extractProfile(
+    imageFolder,
+    content
+      ? {content}
+      : driveFile
+        ? // The page Drive shows for a file holds a preview picture and no text.
+          {
+            bio: await readDrivePdf(driveFile, {
+              maxBytes: MAX_PAGE_BYTES,
+              timeoutMs: PAGE_TIMEOUT_MS,
+            }),
+          }
+        : {url: row.doc_url, maxPageBytes: MAX_PAGE_BYTES, pageTimeoutMs: PAGE_TIMEOUT_MS},
+  )
+  if (content) extracted.bio = textToJSONContent(content)
+  if (typeof extracted.age === 'number' && extracted.age < 18) {
+    throw new Error('the doc gives an age under 18')
+  }
+  return optionIdsToNames(extracted, await getOptionsIdsToLabels())
+}
+
 runScript(async ({pg}) => {
   if (!CSV_FILE) throw new Error('Usage: prebuild-profiles.ts <candidates.csv>')
   const people = parseCsv(readFileSync(CSV_FILE, 'utf8').replace(/^\uFEFF/, ''))
@@ -109,6 +154,49 @@ runScript(async ({pg}) => {
   if (APPLY) assertFirebaseAdmin()
   // In a dry run too, so that it says what the real one would stop on.
   loadGeminiKey()
+
+  const saveDrafts = () => {
+    // After each one, and moved in place: the links of a draft cannot be written a second time.
+    writeFileSync(draftsFile + '.tmp', JSON.stringify(drafts, null, 2), {mode: 0o600})
+    renameSync(draftsFile + '.tmp', draftsFile)
+  }
+
+  if (REBUILD.length) {
+    let rebuilt = 0
+    for (const id of REBUILD) {
+      const row = approved.find((r) => r.id === id)
+      const draft = drafts[id]
+      const who = row ? `${row.id} ${row.name} (${contactOf(row)})` : `row ${id}`
+      try {
+        if (!row) throw new Error('no such row among those approved and not sent')
+        if (!draft) throw new Error('no draft in drafts.json, so nothing to rebuild')
+        if (draft.contact !== contactOf(row)) throw new Error(`its draft is for ${draft.contact}`)
+        // The token is nowhere but in the link.
+        const saved = await getPrebuiltProfile(pg, draft.draft_url.split('#draft=')[1] ?? '')
+        if (!saved) throw new Error('its draft is deleted, expired or claimed')
+        if (saved.claimed_by) throw new Error('its author has opened the draft to sign up')
+        if (!APPLY) {
+          debug(`would rebuild ${who} from ${row.doc_url}`)
+          rebuilt++
+          continue
+        }
+        const profile = await readProfile(row, prebuiltImageFolder(saved.id))
+        const matches = await findMatchesForDraft(profile, PREBUILT_PROFILE_MATCHES, pg)
+        await replacePrebuiltProfileContent(pg, saved.id, {profile, matches})
+        drafts[id] = {...draft, built_at: new Date().toISOString(), matches: namedMatches(matches)}
+        saveDrafts()
+        rebuilt++
+        debug(
+          `rebuilt ${who}: ${matches.length} matches, photo: ${profile.pinned_url ? 'yes' : 'no'}`,
+        )
+      } catch (error) {
+        // The draft stays as it was. Photos copied before the failure go when it is deleted.
+        debug(`failed ${who}: ${error}`)
+      }
+    }
+    debug(`${APPLY ? 'Rebuilt' : 'Would rebuild'} ${rebuilt} of ${REBUILD.length}`)
+    return
+  }
 
   let built = 0
   for (const row of approved) {
@@ -132,20 +220,7 @@ runScript(async ({pg}) => {
 
     const id = randomUUID()
     try {
-      const textFile = join(dirname(CSV_FILE), 'texts', `${row.id}.txt`)
-      const content = existsSync(textFile) ? readFileSync(textFile, 'utf8') : undefined
-      if (!content) assertProfileUrlIsFetchable(row.doc_url)
-      const extracted = await extractProfile(
-        prebuiltImageFolder(id),
-        content
-          ? {content}
-          : {url: row.doc_url, maxPageBytes: MAX_PAGE_BYTES, pageTimeoutMs: PAGE_TIMEOUT_MS},
-      )
-      if (content) extracted.bio = textToJSONContent(content)
-      if (typeof extracted.age === 'number' && extracted.age < 18) {
-        throw new Error('the doc gives an age under 18')
-      }
-      const profile = optionIdsToNames(extracted, await getOptionsIdsToLabels())
+      const profile = await readProfile(row, prebuiltImageFolder(id))
       const matches = await findMatchesForDraft(profile, PREBUILT_PROFILE_MATCHES, pg)
       const token = newPrebuiltToken()
       const {expiresAt} = await savePrebuiltProfile(pg, {
@@ -163,17 +238,9 @@ runScript(async ({pg}) => {
         delete_url: prebuiltProfileUrl('delete', token),
         built_at: new Date().toISOString(),
         expires_at: expiresAt.toISOString(),
-        // The display name and the address of the page, which is all a signed-out visitor gets of a
-        // members-only profile. No score, no reason, no photo, for anyone.
-        matches: matches.map((m) => ({
-          name: m.name,
-          url: `${DEPLOYED_WEB_URL}/${m.username}`,
-          members_only: m.membersOnly,
-        })),
+        matches: namedMatches(matches),
       }
-      // After each one, and moved in place: the links of a draft cannot be written a second time.
-      writeFileSync(draftsFile + '.tmp', JSON.stringify(drafts, null, 2), {mode: 0o600})
-      renameSync(draftsFile + '.tmp', draftsFile)
+      saveDrafts()
       built++
       debug(`built ${who}: ${matches.length} matches, photo: ${profile.pinned_url ? 'yes' : 'no'}`)
     } catch (error) {

@@ -483,6 +483,12 @@ export async function extractProfile(
   input: {
     content?: string
     url?: string
+    /**
+     * A document the caller has read into rich text itself, in place of `url` (a PDF, which
+     * `scripts/prebuild-profiles.ts` reads). Its text goes to the model and its photos are copied,
+     * as a page's are.
+     */
+    bio?: JSONContent
     locale?: string
     source?: ExtractSource
     /** For a script: the API keeps the default, since it buffers the page in memory. */
@@ -495,7 +501,7 @@ export async function extractProfile(
   let content = input.content
   let bio: JSONContent | undefined
   if (!content) {
-    bio = await fetchOnlineProfile(url, {maxPageBytes, timeoutMs: pageTimeoutMs})
+    bio = input.bio ?? (await fetchOnlineProfile(url, {maxPageBytes, timeoutMs: pageTimeoutMs}))
     debug(JSON.stringify(bio, null, 2))
     content = parseJsonContentToText(bio)
   }

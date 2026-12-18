@@ -58,6 +58,15 @@ A page the import cannot read (a Proton doc) can be given as text, in `texts/<id
 has no photo. A failed build records nothing, so the person stays in the list for the next run. Gemini usage is the
 paid API, whose terms exclude training on the content (see `/privacy`).
 
+A doc that is a PDF shared on Google Drive (`drive.google.com/file/d/…`) is read by `backend/scripts/pdf-doc.ts`,
+with its photos. It needs the poppler tools (`pdftotext`, `pdfimages`) on the machine that runs the script. The
+sign-up import does not read PDFs.
+
+When a draft came out wrong (a doc read badly, a photo that failed to copy), `REBUILD=57,64` with the ids of the
+rows reads their docs again and replaces the content of the drafts they have. The link and the day of deletion
+stay, so the message is the same apart from the members it names: run the sender's dry run again after it. It
+refuses a row whose message was sent, and a draft its author has opened in the sign-up form.
+
 ## How it works
 
 | Step    | Where                                                                                                |

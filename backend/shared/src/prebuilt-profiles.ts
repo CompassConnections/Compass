@@ -198,6 +198,39 @@ export async function savePrebuiltProfile(
   })
 }
 
+/**
+ * Puts a profile read again in place of a draft's, for a doc that was read badly the first time. The
+ * link, the contact and the day of deletion stay as they are, so a message already written still
+ * holds. Not once the author has opened the draft in the sign-up form: they are editing the old one.
+ * The photos nothing points at any more are deleted.
+ */
+export async function replacePrebuiltProfileContent(
+  pg: SupabaseDirectClient,
+  id: string,
+  content: {profile: Partial<ProfileWithoutUser>; matches: DraftMatch[]},
+) {
+  const profile = JSON.stringify(content.profile)
+  const replaced = await pg.oneOrNone(
+    `update prebuilt_profiles
+     set profile = $(profile)::jsonb, matches = $(matches)::jsonb
+     where id = $(id) and claimed_by is null and expires_at > now()
+     returning id`,
+    {
+      id,
+      profile,
+      matches: JSON.stringify(content.matches.map(({userId, score}) => ({userId, score}))),
+    },
+  )
+  if (!replaced) throw new Error('the draft is gone, or its author has opened it to sign up')
+  // The urls carry the object's path percent-encoded, as in `copyPrebuiltImages`.
+  const [files] = await getBucket().getFiles({prefix: imagePrefix(id)})
+  await Promise.all(
+    files
+      .filter((file) => !profile.includes(encodeURIComponent(file.name)))
+      .map((file) => file.delete({ignoreNotFound: true})),
+  )
+}
+
 /** The draft a link opens, or null once it expired or its author has finished signing up. */
 export const getPrebuiltProfile = (pg: SupabaseDirectClient, token: string) =>
   pg.oneOrNone<PrebuiltProfileRow>(

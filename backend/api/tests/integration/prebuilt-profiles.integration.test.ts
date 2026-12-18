@@ -28,6 +28,7 @@ import {
   newPrebuiltToken,
   prebuiltContactProblem,
   purgePrebuiltProfiles,
+  replacePrebuiltProfileContent,
   savePrebuiltProfile,
 } from 'shared/prebuilt-profiles'
 
@@ -187,6 +188,36 @@ describe('claiming', () => {
     expect(await purgePrebuiltProfiles(getTestDb())).toBe(1)
     // The member's copy of the photo stays.
     expect([...files]).toEqual(['user-images/newcomer/imported/a.jpg'])
+  })
+})
+
+describe('reading the doc again', () => {
+  it('changes what the same link opens, and deletes the photos it no longer shows', async () => {
+    const {id, token} = await build()
+    const {expires_at} = await getTestDb().one('select expires_at from prebuilt_profiles')
+    const kept = `user-images/prebuilt-${id}/imported/b.jpg`
+    files.add(kept)
+    const pinned_url = photo(`prebuilt-${id}`).replace('a.jpg', 'b.jpg')
+    await replacePrebuiltProfileContent(getTestDb(), id, {
+      profile: {headline: 'Read from the PDF', pinned_url},
+      matches: [{userId: 'u', name: 'U', username: 'u', score: 0.5, membersOnly: false}],
+    })
+    const view: any = await open(token)
+    expect(view.profile).toMatchObject({headline: 'Read from the PDF', pinned_url})
+    expect([...files]).toEqual([kept])
+    const row = await getTestDb().one('select * from prebuilt_profiles')
+    expect(row.matches).toEqual([{userId: 'u', score: 0.5}])
+    expect(row.expires_at).toEqual(expires_at)
+  })
+
+  it('leaves a draft alone once its author has opened it to sign up', async () => {
+    const {id, token} = await build()
+    await claim(token, 'newcomer')
+    await expect(
+      replacePrebuiltProfileContent(getTestDb(), id, {profile: {headline: 'Later'}, matches: []}),
+    ).rejects.toThrow('opened it to sign up')
+    expect(await open(token)).toMatchObject({profile: {headline: 'Hi'}})
+    expect(files).toContain(`user-images/prebuilt-${id}/imported/a.jpg`)
   })
 })
 

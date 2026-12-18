@@ -57,10 +57,16 @@ export function ConsentBanner() {
     <section
       aria-label={t('consent.label', 'Analytics consent')}
       className={cn(
-        'fixed right-3 z-40 w-[min(21rem,calc(100vw-1.5rem))]',
+        // `--fa-clear` and `--fa-clear-right` are set only on a page with a floating action in this
+        // corner (the profile form's submit button, see useFloatingAction()): the banner then sits
+        // just above that button and lines up with its right edge, with the same margin on the left
+        // of a phone. Under the button, "Allow" was covered. Anywhere else the fallbacks apply.
+        'fixed right-(--fa-clear-right,0.75rem) z-40',
+        'w-[min(21rem,calc(100vw-2*var(--fa-clear-right,0.75rem)))]',
         // Clears the mobile bottom nav (`--bnv`) and the device's own home indicator; on `lg` the nav
         // is gone, so it sits at the corner proper.
-        'bottom-[calc(var(--bnv)+env(safe-area-inset-bottom)+0.75rem)] lg:bottom-4 follows-bottom-nav',
+        'bottom-[var(--fa-clear,calc(var(--bnv)+env(safe-area-inset-bottom)+0.75rem))]',
+        'lg:bottom-(--fa-clear,1rem) follows-bottom-nav',
         'rounded-card bg-surface p-4 ring-1 ring-line',
         'shadow-overlay',
         // Slides up rather than appearing: at this size an element that simply exists on the next

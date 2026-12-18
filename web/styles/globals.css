@@ -269,6 +269,41 @@
     }
   }
 
+  /* The floating action: the profile form's submit button ("Create profile" at the end of sign-up,
+   "Save" on /profile), fixed to the bottom right corner. The button takes its position from these
+   variables, and so does whatever has to stay clear of it, so the two cannot drift apart.
+   `--fa-nav` is what the button adds on a page with the mobile bottom nav under it (/profile). */
+  :root {
+    --fa-bottom: calc(30px + var(--bnh));
+    --fa-nav: 60px;
+    --fa-right: 1rem;
+    --fa-height: 3rem; /* the `xl` button, see sizeClasses in buttons/button.tsx */
+    --fa-gap: 0.75rem;
+  }
+
+  @media (width >= 1024px) {
+    :root {
+      --fa-bottom: 1.5rem;
+      --fa-nav: 0px;
+      --fa-right: 8rem;
+    }
+  }
+
+  /* useFloatingAction() puts one of these on <body> while the button is on the page. The consent
+   banner shares the corner and reads `--fa-clear` as its own bottom offset: it sits just above the
+   button instead of under it, where the button covered "Allow". It also takes the button's right
+   edge as `--fa-clear-right` (and on a phone the same margin on the left), so the two stack flush
+   and not staggered. */
+  .floating-action {
+    --fa-clear: calc(var(--fa-bottom) + var(--fa-height) + var(--fa-gap));
+    --fa-clear-right: var(--fa-right);
+  }
+
+  .floating-action-above-nav {
+    --fa-clear: calc(var(--fa-bottom) + var(--fa-nav) + var(--fa-height) + var(--fa-gap));
+    --fa-clear-right: var(--fa-right);
+  }
+
   /* When keyboard is open, remove safe area offset */
   .keyboard-open .safe-bottom {
     padding-bottom: 0;

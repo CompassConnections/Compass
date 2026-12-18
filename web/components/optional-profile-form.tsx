@@ -87,6 +87,7 @@ import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {Slider} from 'web/components/widgets/slider'
 import {overlay} from 'web/components/widgets/surface'
 import {ChoiceMap, useChoicesContext} from 'web/hooks/use-choices'
+import {useFloatingAction} from 'web/hooks/use-floating-action'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {useSpaces} from 'web/hooks/use-spaces'
 import {api} from 'web/lib/api'
@@ -283,6 +284,9 @@ export const OptionalProfileUserForm = (props: {
   const isInImpactSpace = !!useSpaces().statusOf('impact')?.membership
   // One step on screen, as opposed to the whole form or the long remainder of it.
   const isSingleStep = !!step && step !== 'rest'
+  // The floating submit button is on the page for everything but a single step, whose own button is
+  // in the card: the consent banner moves above it for as long as it is.
+  useFloatingAction(!isSingleStep, bottomNavBarVisible)
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [uploadingImages, setUploadingImages] = useState(false)
@@ -2115,10 +2119,13 @@ export const OptionalProfileUserForm = (props: {
         <Row className={cn('justify-end', isSingleStep && 'hidden')}>
           <Button
             className={cn(
-              'fixed lg:bottom-6 right-4 lg:right-32 z-50 text-lead',
+              // Its position comes from the `--fa-*` variables in globals.css (30px from the
+              // bottom, 60px more above the mobile nav, 24px and further in on desktop), which the
+              // consent banner reads too to sit above it: see useFloatingAction().
+              'fixed right-(--fa-right) z-50 text-lead',
               bottomNavBarVisible
-                ? 'bottom-[calc(90px+var(--bnh))] follows-bottom-nav'
-                : 'bottom-[calc(30px+var(--bnh))]',
+                ? 'bottom-[calc(var(--fa-bottom)+var(--fa-nav))] follows-bottom-nav'
+                : 'bottom-(--fa-bottom)',
             )}
             disabled={isSubmitting || uploadingImages}
             loading={isSubmitting}

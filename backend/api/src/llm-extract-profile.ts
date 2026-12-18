@@ -70,6 +70,7 @@ import {
   setupSheetRecordToJSONContent,
 } from 'shared/parse-setupsheet'
 import {
+  dropPinnedPhoto,
   FALLBACK_IMAGE_FOLDER_NAME,
   firstOwnedImageSrc,
   rehostExternalImages,
@@ -533,6 +534,8 @@ export async function extractProfile(
       // or the page had no images at all. Both used to be silent.
       if (!profile.pinned_url) console.log('Imported page yielded no photo to pin', {url})
     }
+    // The profile shows that photo at the top: left in the bio as well, it is there twice.
+    profile.bio = dropPinnedPhoto(rehostedBio, profile.pinned_url)
   }
   return profile
 }

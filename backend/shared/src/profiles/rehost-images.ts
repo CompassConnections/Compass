@@ -222,6 +222,72 @@ export function firstOwnedImageSrc(content: JSONContent): string | undefined {
   return collectImageSrcs(content).find(isOwnImageUrl)
 }
 
+/** Longer than this, the text next to a photo is a paragraph of the page and not a caption. */
+const CAPTION_MAX_LENGTH = 150
+// Google Docs leaves these around an image: a paragraph holding nothing else is still empty.
+const INVISIBLE = /[\u200b-\u200d\u2060\ufeff]/g
+
+const shownText = (node: JSONContent): string =>
+  ((node.text ?? '') + (node.content ?? []).map(shownText).join('')).replace(INVISIBLE, '')
+
+/**
+ * The bio without the photo that became the profile picture, which is otherwise shown twice on the
+ * profile: at the top, and again where the page had it.
+ *
+ * It stays where the page says something about it, since those words would be left pointing at
+ * nothing: a short paragraph right after it or around it (a caption), or a line ending in a colon
+ * right before it ("here is how I look:"). Counted on 39 date-me docs with photos in December 2026:
+ * six had such words. This rule kept the photo in all six and in seven more, and took it out of 26.
+ *
+ * Only the first image of the page is ever taken out, from a paragraph, a heading or a place of its
+ * own: one inside a list or a table is left alone. A paragraph of several photos loses the first and
+ * keeps its words, which still introduce the others.
+ */
+export function dropPinnedPhoto(content: JSONContent, pinnedUrl: string | undefined): JSONContent {
+  const blocks = content.content ?? []
+  const at = blocks.findIndex((block) => collectImageSrcs(block).length > 0)
+  if (!pinnedUrl || at < 0) return content
+  const block = blocks[at]
+  const srcs = collectImageSrcs(block)
+  if (srcs[0] !== pinnedUrl || !['image', 'paragraph', 'heading'].includes(block.type ?? '')) {
+    return content
+  }
+
+  if (srcs.length === 1) {
+    const near = (step: number) => {
+      for (let i = at + step; i >= 0 && i < blocks.length; i += step) {
+        if (shownText(blocks[i]).trim() || collectImageSrcs(blocks[i]).length) return blocks[i]
+      }
+      return undefined
+    }
+    const isCaption = (node: JSONContent | undefined) =>
+      node?.type === 'paragraph' &&
+      collectImageSrcs(node).length <= (node === block ? 1 : 0) &&
+      shownText(node).trim().length > 0 &&
+      shownText(node).trim().length <= CAPTION_MAX_LENGTH
+    const before = near(-1)
+    const introduced =
+      !!before && !collectImageSrcs(before).length && shownText(before).trim().endsWith(':')
+    const alone = !shownText(block).trim()
+    if (isCaption(block) || (alone && (isCaption(near(1)) || introduced))) return content
+  }
+
+  let taken = false
+  const without = (node: JSONContent): JSONContent[] => {
+    if (!taken && node.type === 'image' && node.attrs?.src === pinnedUrl) {
+      taken = true
+      return []
+    }
+    return [node.content ? {...node, content: node.content.flatMap(without)} : node]
+  }
+  const rest = without(block).filter(
+    (node) => shownText(node).trim() || collectImageSrcs(node).length,
+  )
+  // A page that was this photo and nothing else keeps it: a bio cannot be empty.
+  if (blocks.length === 1 && !rest.length) return content
+  return {...content, content: [...blocks.slice(0, at), ...rest, ...blocks.slice(at + 1)]}
+}
+
 function shouldRehost(src: string): boolean {
   return DATA_IMAGE.test(src) || (isHttp(src) && !isOwnHost(src))
 }

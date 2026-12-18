@@ -67,6 +67,10 @@ rows reads their docs again and replaces the content of the drafts they have. Th
 stay, so the message is the same apart from the members it names: run the sender's dry run again after it. It
 refuses a row whose message was sent, and a draft its author has opened in the sign-up form.
 
+The photo that becomes the profile picture is taken out of the bio, where it would be shown a second time, unless
+the doc says something about it right there (a caption, a line that introduces it): `dropPinnedPhoto`. This holds
+for every import, not only for drafts.
+
 ## How it works
 
 | Step    | Where                                                                                                |

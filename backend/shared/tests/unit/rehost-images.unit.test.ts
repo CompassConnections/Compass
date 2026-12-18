@@ -2,7 +2,11 @@ import {JSONContent} from '@tiptap/core'
 import {createHash} from 'crypto'
 import {lookup} from 'dns/promises'
 import * as firebaseUtils from 'shared/firebase-utils'
-import {firstOwnedImageSrc, rehostExternalImages} from 'shared/profiles/rehost-images'
+import {
+  dropPinnedPhoto,
+  firstOwnedImageSrc,
+  rehostExternalImages,
+} from 'shared/profiles/rehost-images'
 import {Readable} from 'stream'
 
 jest.mock('shared/firebase-utils')
@@ -324,5 +328,74 @@ describe('firstOwnedImageSrc', () => {
 
   it('returns nothing for a document without images', async () => {
     expect(firstOwnedImageSrc({type: 'doc', content: [{type: 'paragraph'}]})).toBeUndefined()
+  })
+})
+
+describe('dropPinnedPhoto', () => {
+  const PHOTO = 'https://s.test/photo.jpg'
+  const text = (words: string): JSONContent => ({type: 'text', text: words})
+  const p = (...content: JSONContent[]): JSONContent => ({type: 'paragraph', content})
+  const h = (words: string): JSONContent => ({type: 'heading', content: [text(words)]})
+  const img = (src = PHOTO): JSONContent => ({type: 'image', attrs: {src}})
+  const doc = (...content: JSONContent[]): JSONContent => ({type: 'doc', content})
+  const LONG = 'I grew up by the sea and moved inland for work. '.repeat(4)
+
+  it('takes the photo out, with the paragraph that held nothing else', () => {
+    const page = doc(p(text('F, 36, based in NYC')), p(img()), h('How I spend my time'))
+    expect(dropPinnedPhoto(page, PHOTO)).toEqual(
+      doc(p(text('F, 36, based in NYC')), h('How I spend my time')),
+    )
+  })
+
+  it('takes it out when the page starts with it, or when it stands outside a paragraph', () => {
+    expect(dropPinnedPhoto(doc(p(img()), p(text(LONG))), PHOTO)).toEqual(doc(p(text(LONG))))
+    expect(dropPinnedPhoto(doc(p(text(LONG)), img()), PHOTO)).toEqual(doc(p(text(LONG))))
+  })
+
+  it('keeps it above a caption', () => {
+    const page = doc(p(text(LONG)), p(img()), p(text('That moustache was just a phase.')))
+    expect(dropPinnedPhoto(page, PHOTO)).toBe(page)
+  })
+
+  it('keeps it under a line that introduces it', () => {
+    const page = doc(p(text('Since you came so far, here is how I look:')), p(img()), h('More'))
+    expect(dropPinnedPhoto(page, PHOTO)).toBe(page)
+  })
+
+  it('keeps it in a paragraph with a caption of its own, not in one of running text', () => {
+    const captioned = doc(p(img(), text('Carrboro, NC, last summer')), h('About'))
+    expect(dropPinnedPhoto(captioned, PHOTO)).toBe(captioned)
+    expect(dropPinnedPhoto(doc(p(img(), text(LONG)), h('About')), PHOTO)).toEqual(
+      doc(p(text(LONG)), h('About')),
+    )
+  })
+
+  it('reads a paragraph of invisible characters as empty', () => {
+    const page = doc(p(img(), text('\u200b\u200b')), p(text(LONG)))
+    expect(dropPinnedPhoto(page, PHOTO)).toEqual(doc(p(text(LONG))))
+  })
+
+  it('takes the first of several photos, and leaves the words that introduce the rest', () => {
+    const page = doc(p(text('A few photos of me:')), p(img(), img('https://s.test/2.jpg')))
+    expect(dropPinnedPhoto(page, PHOTO)).toEqual(
+      doc(p(text('A few photos of me:')), p(img('https://s.test/2.jpg'))),
+    )
+  })
+
+  it('takes one copy when the page shows the photo twice', () => {
+    const page = doc(p(img()), p(text(LONG)), p(img()))
+    expect(dropPinnedPhoto(page, PHOTO)).toEqual(doc(p(text(LONG)), p(img())))
+  })
+
+  it('leaves the page alone when the profile picture is not its first image', () => {
+    const page = doc(p(img('https://s.test/other.jpg')), p(text(LONG)), p(img()))
+    expect(dropPinnedPhoto(page, PHOTO)).toBe(page)
+    expect(dropPinnedPhoto(page, undefined)).toBe(page)
+  })
+
+  it('leaves a photo inside a list, and a page that is nothing but the photo', () => {
+    const inList = doc({type: 'bulletList', content: [{type: 'listItem', content: [p(img())]}]})
+    expect(dropPinnedPhoto(inList, PHOTO)).toBe(inList)
+    expect(dropPinnedPhoto(doc(p(img())), PHOTO)).toEqual(doc(p(img())))
   })
 })

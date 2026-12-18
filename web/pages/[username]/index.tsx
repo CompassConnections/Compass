@@ -9,7 +9,7 @@ import {parseJsonContentToText} from 'common/util/parse'
 import {GetStaticPropsContext} from 'next'
 import Head from 'next/head'
 import {useRouter} from 'next/router'
-import {useEffect, useMemo, useState} from 'react'
+import {useEffect, useMemo, useRef, useState} from 'react'
 import {HomeLoadingAnimation} from 'web/components/home/home-loading-animation'
 import {Col} from 'web/components/layout/col'
 import {BannedUserModBar} from 'web/components/moderation/banned-user-mod-bar'
@@ -20,6 +20,7 @@ import {
   ViewAsBar,
   ViewAsControlContext,
 } from 'web/components/profile/profile-access'
+import {ProfileBlockWall, useBlockWall} from 'web/components/profile/profile-block-wall'
 import {ProfileInfo, ProfileInfoSkeleton} from 'web/components/profile/profile-info'
 import {SEO} from 'web/components/SEO'
 import {useAdminOrMod} from 'web/hooks/use-admin'
@@ -304,6 +305,25 @@ function UserPageInner(props: ActiveUserPageProps) {
   const profile = clientProfile ?? staticProfile
 
   // debug('profile:', user?.username, profile, clientProfile, staticProfile)
+
+  // A block in either direction: the server sends the name and nothing else, and the page says so
+  // in one line instead of laying a profile out over the empty row (see `blockWallFor`).
+  const blockWall = useBlockWall(isCurrentUser ? undefined : user?.id)
+  // The read made across the block is that empty row, and it is still what is held when the block
+  // lifts (Unblock on the wall, or the other member's own), so the profile is asked for again.
+  const hadBlockWall = useRef(false)
+  useEffect(() => {
+    if (hadBlockWall.current && !blockWall) refreshProfile()
+    hadBlockWall.current = !!blockWall
+  }, [blockWall])
+
+  if (blockWall) {
+    return (
+      <PageBase trackPageView={'user page'} className={'relative p-2 sm:pt-0'}>
+        <ProfileBlockWall wall={blockWall} user={user} />
+      </PageBase>
+    )
+  }
 
   // Same exception as the ban wall above: a mod reviewing a case has to be able to read the profile,
   // and a banned account that also disabled itself would otherwise be unreviewable.

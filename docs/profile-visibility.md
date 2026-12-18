@@ -55,6 +55,15 @@ Nothing else grants it: not messaging, not mutual interest, not a like.
 
 Blocked, banned and disabled keep working as today and override everything.
 
+Across a block, in either direction, the profile read answers with the name and nothing else, and the
+profile page draws one line in place of the profile (`blockWallFor` in
+`web/components/profile/profile-block-wall.tsx`). The member who was blocked reads "This profile is not
+available.", which does not say who blocked whom. The member who blocked reads "You blocked {name}." with
+an Unblock button. The profile panel beside a conversation prints the same line. Laid out as a profile, the
+empty row printed every absent field as its default ("turned off direct messaging", "has disabled
+endorsements") beside the activity line and the score. An administrator gets no wall: they are sent the
+whole profile.
+
 ### Fields
 
 A field is **one control in the profile form, as the member sees it**, not one database column. Location

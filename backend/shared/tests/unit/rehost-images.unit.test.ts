@@ -26,7 +26,8 @@ const docWithImages = (...srcs: string[]): JSONContent => ({
 const imageSrcs = (doc: JSONContent): string[] =>
   (doc.content ?? []).filter((n) => n.type === 'image').map((n) => n.attrs?.src)
 
-function mockBucket(opts: {existingFiles?: string[]} = {}) {
+function mockBucket(opts: {existingFiles?: string[]; failingSaves?: number} = {}) {
+  let failures = opts.failingSaves ?? 0
   const saved: {path: string; buffer: Buffer; options: any}[] = []
   const bucket = {
     name: 'compass-test.firebasestorage.app',
@@ -34,6 +35,7 @@ function mockBucket(opts: {existingFiles?: string[]} = {}) {
       name: path,
       exists: async () => [opts.existingFiles?.includes(path) ?? false],
       save: async (buffer: Buffer, options: any) => {
+        if (failures-- > 0) throw new Error('read ECONNRESET')
         saved.push({path, buffer, options})
       },
     }),
@@ -224,6 +226,30 @@ describe('rehostExternalImages', () => {
     expect(saved[0].path).toMatch(new RegExp(`^${FOLDER}/[0-9a-f]{32}\\.png$`))
     expect(saved[0].buffer).toEqual(Buffer.from('iVBORw0KGgo=', 'base64'))
     expect(imageSrcs(result)[0]).toContain(encodeURIComponent(saved[0].path))
+  })
+
+  it('tries an upload that was cut off once more', async () => {
+    const {saved} = mockBucket({failingSaves: 1})
+
+    const result = await rehostExternalImages(
+      docWithImages('data:image/png;base64,iVBORw0KGgo='),
+      USERNAME,
+    )
+
+    expect(saved).toHaveLength(1)
+    expect(imageSrcs(result)[0]).toContain(encodeURIComponent(saved[0].path))
+  })
+
+  it('gives up on an upload that fails twice, and leaves the photo out', async () => {
+    const {saved} = mockBucket({failingSaves: 2})
+
+    const result = await rehostExternalImages(
+      docWithImages('data:image/png;base64,iVBORw0KGgo='),
+      USERNAME,
+    )
+
+    expect(saved).toHaveLength(0)
+    expect(imageSrcs(result)).toEqual([])
   })
 
   it('drops an embedded image it cannot copy, rather than keep it in the bio', async () => {

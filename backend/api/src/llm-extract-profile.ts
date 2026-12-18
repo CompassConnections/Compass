@@ -487,13 +487,15 @@ export async function extractProfile(
     source?: ExtractSource
     /** For a script: the API keeps the default, since it buffers the page in memory. */
     maxPageBytes?: number
+    /** For a script too: a doc of many megabytes takes longer to arrive than a request may wait. */
+    pageTimeoutMs?: number
   },
 ): Promise<Partial<ProfileWithoutUser>> {
-  const {url, locale, source, maxPageBytes} = input
+  const {url, locale, source, maxPageBytes, pageTimeoutMs} = input
   let content = input.content
   let bio: JSONContent | undefined
   if (!content) {
-    bio = await fetchOnlineProfile(url, maxPageBytes)
+    bio = await fetchOnlineProfile(url, {maxPageBytes, timeoutMs: pageTimeoutMs})
     debug(JSON.stringify(bio, null, 2))
     content = parseJsonContentToText(bio)
   }
@@ -1076,8 +1078,10 @@ export function assertProfileUrlIsFetchable(url: string) {
 
 export async function fetchOnlineProfile(
   url: string | undefined,
-  maxPageBytes = MAX_PROFILE_PAGE_BYTES,
+  // The time covers the whole download, body included, so a larger page needs more of both.
+  limits: {maxPageBytes?: number; timeoutMs?: number} = {},
 ): Promise<JSONContent> {
+  const {maxPageBytes = MAX_PROFILE_PAGE_BYTES, timeoutMs} = limits
   if (!url) throw APIErrors.badRequest('Content or URL is required')
   assertProfileUrlIsFetchable(url)
 
@@ -1161,7 +1165,7 @@ export async function fetchOnlineProfile(
         // `safeFetch`, not `fetch`: the URL is whatever the user typed, and this request leaves
         // from inside our own network. It checks every hop against the private ranges and gives up
         // on a host that never answers.
-        response = await safeFetch(url, {headers})
+        response = await safeFetch(url, {headers, timeoutMs})
 
         if (response.ok) {
           break // Success, exit the loop

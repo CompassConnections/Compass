@@ -46,6 +46,8 @@ const APPLY = process.env.APPLY === '1'
 const LIMIT = Number(process.env.LIMIT ?? 20)
 /** A Google Doc is exported with its photos inside: some run to 20 MB. */
 const MAX_PAGE_BYTES = 40 * 1024 ** 2
+/** And such a doc takes a minute or more to download on a home connection. */
+const PAGE_TIMEOUT_MS = 5 * 60_000
 
 type Row = Record<string, string>
 
@@ -135,7 +137,9 @@ runScript(async ({pg}) => {
       if (!content) assertProfileUrlIsFetchable(row.doc_url)
       const extracted = await extractProfile(
         prebuiltImageFolder(id),
-        content ? {content} : {url: row.doc_url, maxPageBytes: MAX_PAGE_BYTES},
+        content
+          ? {content}
+          : {url: row.doc_url, maxPageBytes: MAX_PAGE_BYTES, pageTimeoutMs: PAGE_TIMEOUT_MS},
       )
       if (content) extracted.bio = textToJSONContent(content)
       if (typeof extracted.age === 'number' && extracted.age < 18) {

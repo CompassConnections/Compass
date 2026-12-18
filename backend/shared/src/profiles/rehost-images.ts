@@ -1,6 +1,7 @@
 import {JSONContent} from '@tiptap/core'
 import {FIREBASE_STORAGE_URL} from 'common/envs/constants'
 import {isOwnImageUrl} from 'common/util/image-url'
+import {mapAsync} from 'common/util/promise'
 import {YEAR_SECONDS} from 'common/util/time'
 import {createHash} from 'crypto'
 import {uniq} from 'lodash'
@@ -18,6 +19,11 @@ import {readBodyWithLimit, safeFetch} from 'shared/safe-fetch'
 /** Beyond this we stop copying and leave the remaining images pointing at their original host. */
 const MAX_IMAGES = 30
 const MAX_BYTES_PER_IMAGE = 15 * 1024 ** 2
+// A doc with thirty photos sent all at once fills a home connection, and uploads are then cut off.
+const CONCURRENT_COPIES = 4
+// The storage client retries by itself; one more try, once the others have gone through, is for an
+// upload it gave up on.
+const SAVE_ATTEMPTS = 2
 const FETCH_TIMEOUT_MS = 15_000
 const MAX_REDIRECTS = 3
 
@@ -94,8 +100,10 @@ export async function rehostExternalImages(
       })
     }
 
-    const results = await Promise.all(
-      rehosted.map(async (src) => [src, await rehostOne(src, bucket, folder)] as const),
+    const results = await mapAsync(
+      rehosted,
+      async (src) => [src, await rehostOne(src, bucket, folder)] as const,
+      CONCURRENT_COPIES,
     )
     const urlBySrc = Object.fromEntries(results.filter(([, url]) => !!url)) as Record<
       string,
@@ -130,16 +138,25 @@ async function rehostOne(src: string, bucket: Bucket, folder: string): Promise<s
     if (!fetched) return undefined
 
     const path = `${folder}/${hash}.${fetched.ext}`
-    await bucket.file(path).save(fetched.buffer, {
-      public: true,
-      metadata: {
-        contentType: fetched.contentType,
-        cacheControl: `public, max-age=${YEAR_SECONDS}`,
-      },
-    })
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await bucket.file(path).save(fetched.buffer, {
+          public: true,
+          metadata: {
+            contentType: fetched.contentType,
+            cacheControl: `public, max-age=${YEAR_SECONDS}`,
+          },
+        })
+        break
+      } catch (error) {
+        if (attempt >= SAVE_ATTEMPTS) throw error
+      }
+    }
     return downloadUrl(bucket, path)
   } catch (error) {
-    log('Failed to rehost image', {src: src.slice(0, 200), error})
+    // The storage client's errors quote the whole request: the first lines say what happened.
+    const reason = error instanceof Error ? error.message.slice(0, 300) : error
+    log('Failed to rehost image', {src: src.slice(0, 200), error: reason})
     return undefined
   }
 }

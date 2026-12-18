@@ -77,6 +77,8 @@ paid API, whose terms exclude training on the content (see `/privacy`).
   through its alias. The import drops names that match no option, so a draft never adds one to the pickers.
 - **Photos** are in `user-images/prebuilt-<id>/`. Claiming copies them to `user-images/<uid>/`, which an
   unfinished sign-up and a deleted account both sweep.
+- **Sign-up skips the auto-fill step** for someone who claimed a draft, since the form is already filled from
+  their page. The other steps are the same, so every field is reviewed.
 - **Claiming keeps the draft** until the account exists (`claimed_by` has a `users` row). From then on the link
   answers `gone`, and the next daily run deletes the draft. A sign-up left halfway can start again from the link.
 - **Scores** are computed in memory. They rest on profile fields alone, since a doc answers no compatibility

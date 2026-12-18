@@ -143,6 +143,9 @@ export default function SignupPage({bioGuideDocs}: Props) {
   const [draftChecked, setDraftChecked] = useState(false)
   const [draftRestored, setDraftRestored] = useState(false)
   const [claiming, setClaiming] = useState(false)
+  // The form holds a draft built from their public page: there is nothing left to fill in from a
+  // text or a link, so the auto-fill step is not shown.
+  const [fromPrebuilt, setFromPrebuilt] = useState(false)
   const draftExtra = useMemo(() => ({heardAbout, spaceJoins}), [heardAbout, spaceJoins])
   const draft = useProfileDraft({
     storageKey: draftKey,
@@ -167,8 +170,10 @@ export default function SignupPage({bioGuideDocs}: Props) {
     }
     // A draft built from their public page, which they chose to claim (docs/prebuilt-profiles.md).
     // What they entered here themselves wins: it holds the claimed draft already, edits included.
-    const claimedToken = found ? undefined : getClaimedDraftToken()
-    if (!claimedToken) return setDraftChecked(true)
+    const claimedToken = getClaimedDraftToken()
+    // Claimed on an earlier visit: what was brought back above is that draft, as they left it.
+    if (found && claimedToken) setFromPrebuilt(true)
+    if (found || !claimedToken) return setDraftChecked(true)
     setClaiming(true)
     api('claim-prebuilt-profile', {token: claimedToken})
       .then((view) => {
@@ -181,6 +186,7 @@ export default function SignupPage({bioGuideDocs}: Props) {
         const draftName = cleanDisplayName(view.firstName)
         setBaseUser((prev) => ({...prev, name: draftName, username: cleanUsername(draftName)}))
         setDraftRestored(true)
+        setFromPrebuilt(true)
         toast.success(
           t('signup.claimed', 'Your draft is filled in. Please review it in the next steps.'),
         )
@@ -274,7 +280,10 @@ export default function SignupPage({bioGuideDocs}: Props) {
 
   // The name, then the profile's essentials one screen each, then the rest of the form on one page.
   // Step 0 is the name; every step after it is a slice of the same mounted form.
-  const formSteps: ProfileFormStep[] = [...PROFILE_FORM_STEPS, 'rest']
+  const formSteps: ProfileFormStep[] = [
+    ...PROFILE_FORM_STEPS.filter((formStep) => !(fromPrebuilt && formStep === 'autofill')),
+    'rest',
+  ]
   const TOTAL_STEPS = 1 + formSteps.length
   const formStep = step >= 1 ? formSteps[Math.min(step, formSteps.length) - 1] : undefined
   const isRest = formStep === 'rest'

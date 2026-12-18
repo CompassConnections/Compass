@@ -139,8 +139,8 @@ const communityPosts: CommunityPost[] = [
   {
     id: 'reddit-covidlonghaulers',
     place: 'Reddit, r/covidlonghaulers',
-    url: 'https://www.reddit.com/r/covidlonghaulers/comments/1ydv52e/rip_refresh_connections_now_what_what_is_our_next',
-    text: 'A member asks people living with long covid where to meet each other after Refresh Connections, and says what they found on Compass.',
+    url: 'https://www.reddit.com/r/covidlonghaulers/comments/1yo23ye/new_covidconscious_space_is_live_on_a_different/',
+    text: 'A member who suggested a Covid-conscious space after Refresh Connections closed tells people living with long covid that it has opened on Compass, with filters, compatibility questions and profile sections about chronic illness, disability and COVID precautions.',
   },
   {
     id: 'facebook-recommendation',

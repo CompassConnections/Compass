@@ -285,9 +285,22 @@ export class ProfilePage {
     await this.page.goto(`/${username}`)
   }
 
-  async blockOrUnblock(action: 'Block' | 'Unblock', displayName: string) {
+  /** Blocks from the profile's more-options menu. The page then draws the block wall in its place. */
+  async block(displayName: string) {
     await this.page.getByTestId('more-options-user').click()
-    await this.page.getByRole('button', {name: `${action} ${displayName}`}).click()
+    await this.page.getByRole('button', {name: `Block ${displayName}`}).click()
+  }
+
+  /**
+   * Unblocks from the wall that stands in place of a blocked member's profile (`ProfileBlockWall`).
+   * The more-options menu is not drawn there, so this is the page's only way back.
+   */
+  async unblockFromWall() {
+    await this.blockWall.getByRole('button', {name: 'Unblock'}).click()
+  }
+
+  get blockWall() {
+    return this.page.getByTestId('block-wall')
   }
 
   async clickEditProfileButton() {

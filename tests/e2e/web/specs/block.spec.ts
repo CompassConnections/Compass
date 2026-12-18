@@ -12,9 +12,11 @@ test.describe('blocking', () => {
     await blockedApp.signinWithEmail(blocked)
 
     await app.profile.goTo(blocked.username)
-    await app.profile.blockOrUnblock('Block', blocked.display_name)
+    await app.profile.block(blocked.display_name)
     await expect(app.page.getByText('Blocked.', {exact: false})).toBeVisible()
     await expect(app.page.getByRole('dialog')).toHaveCount(0)
+    // The profile gives way to the wall at once, without a reload.
+    await expect(app.profile.blockWall).toContainText(`You blocked ${blocked.display_name}.`)
 
     const searchFor = async (searcher: typeof app, name: string) => {
       await searcher.home.clickPeopleLink()
@@ -30,8 +32,10 @@ test.describe('blocking', () => {
     await expect(noResults(blockedApp)).toBeVisible()
 
     await app.profile.goTo(blocked.username)
-    await app.profile.blockOrUnblock('Unblock', blocked.display_name)
+    // A blocked member's profile is the wall, and the way back is on it.
+    await app.profile.unblockFromWall()
     await expect(app.page.getByText('Unblocked.', {exact: false})).toBeVisible()
+    await expect(app.profile.blockWall).toHaveCount(0)
 
     await searchFor(app, blocked.display_name)
     await expect(noResults(app)).toHaveCount(0)

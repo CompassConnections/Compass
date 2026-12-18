@@ -27,6 +27,10 @@ under a new name. Decisions already taken:
   The profile form sends interests, causes and work inside the same `update-profile` request (they are
   written in one transaction with the row), so a save is one request and one recompute; `update-options`
   remains for callers that edit a single list.
+- **Signup triggers the same recompute**, first thing in the continuation of `create-user-and-profile`.
+  Signup writes the whole profile in that one request, so no `update-profile` follows it: without this a
+  new member has no row in `compatibility_scores`, and no score on the grid, until they answer a prompt
+  or edit their profile.
 - The per-user recompute is **one read, scoring in memory, one write**. The read returns the member's own
   row and every member with no dealbreaker against them (eligibility and the four dealbreakers below are
   expressed in SQL, mirroring `getDealbreakers`, which still runs on every row returned), each with the

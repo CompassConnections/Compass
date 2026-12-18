@@ -23,6 +23,7 @@ import {sendWelcomeEmail} from 'email/functions/helpers'
 import * as admin from 'firebase-admin'
 import {isEmpty, pickBy, uniqBy} from 'lodash'
 import {getIp, track} from 'shared/analytics'
+import {recomputeCompatibilityScoresForUser} from 'shared/compatibility/compute-scores'
 import {getBucket} from 'shared/firebase-utils'
 import {generateAvatarUrl} from 'shared/helpers/generate-and-update-avatar-urls'
 import {BannedEmailMatch, findBannedEmail} from 'shared/moderation/banned-emails'
@@ -358,6 +359,16 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
   }
 
   const continuation = async () => {
+    try {
+      // The pair scores of the new member. Signup writes the whole profile in this one request, so
+      // no `update-profile` follows it, and without this the member had no row in
+      // `compatibility_scores` until they answered a prompt or edited their profile: the grid they
+      // land on showed nobody's score. First in the continuation, since it is what they see next
+      // and the steps below can wait on other services.
+      await recomputeCompatibilityScoresForUser(auth.uid)
+    } catch (e) {
+      log.error('Failed to compute compatibility scores on signup', {error: String(e)})
+    }
     try {
       await track(auth.uid, 'create profile', {username: user.username})
     } catch (e) {

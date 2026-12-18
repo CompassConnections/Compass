@@ -1,4 +1,5 @@
 jest.mock('shared/supabase/init')
+jest.mock('shared/compatibility/compute-scores')
 jest.mock('shared/supabase/utils')
 jest.mock('common/supabase/users')
 jest.mock('email/functions/helpers')

@@ -1,4 +1,5 @@
 jest.mock('shared/supabase/init')
+jest.mock('shared/compatibility/compute-scores')
 jest.mock('shared/supabase/utils')
 jest.mock('common/supabase/users')
 jest.mock('email/functions/helpers')
@@ -41,6 +42,7 @@ import * as timeUtils from 'common/util/time'
 import * as emailHelpers from 'email/functions/helpers'
 import * as firebaseAdmin from 'firebase-admin'
 import * as sharedAnalytics from 'shared/analytics'
+import {recomputeCompatibilityScoresForUser} from 'shared/compatibility/compute-scores'
 import * as firebaseUtils from 'shared/firebase-utils'
 import * as avatarHelpers from 'shared/helpers/generate-and-update-avatar-urls'
 import * as bannedEmails from 'shared/moderation/banned-emails'
@@ -232,6 +234,9 @@ describe('createUserAndProfile', () => {
       expect(apiSetLastTimeOnline.setLastOnlineTimeUser).toBeCalledTimes(1)
       expect(apiSetLastTimeOnline.setLastOnlineTimeUser).toBeCalledWith(mockAuth.uid)
       expect(sendDiscordMessage).toBeCalledTimes(1)
+      // The new member's pair scores: nothing else computes them before a prompt is answered.
+      expect(recomputeCompatibilityScoresForUser).toBeCalledTimes(1)
+      expect(recomputeCompatibilityScoresForUser).toBeCalledWith(mockAuth.uid)
     })
 
     it('should use suggested username when provided username is invalid', async () => {

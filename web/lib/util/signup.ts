@@ -52,6 +52,9 @@ export function getLastSignInMethod(): SignInMethod | undefined {
   return SIGN_IN_METHODS.find((m) => m === value)
 }
 
+/** Counts the calls of `socialSigninSignup`, so an attempt can tell whether a later one has started. */
+let socialAttempts = 0
+
 /**
  * The one path from a social button into an account. Both `/register` and `/signin` go through it.
  *
@@ -88,6 +91,7 @@ export async function socialSigninSignup(
   // `SOCIAL_BUTTON_CLASSES`, so a click on either serialises to the same selector. A Sentry report
   // showing two identical clicks and two different errors is exactly what that ambiguity looks like.
   Sentry.addBreadcrumb({category: 'auth', level: 'info', message: `${provider} sign-in tapped`})
+  const attempt = ++socialAttempts
   setOnboardingFlag()
   try {
     const creds = await login()
@@ -97,7 +101,11 @@ export async function socialSigninSignup(
     // Cleared on the way out, or a failed attempt would leave every later session convinced it is
     // mid-onboarding and stop `auth-context` loading anyone at all. Cancelling counts: the flag has
     // to go whether they backed out or it broke.
-    clearOnboardingFlag()
+    //
+    // Unless a later attempt has started. Pressing a button while a popup is still open makes
+    // Firebase cancel the first attempt, and this catch then runs after the second one has set the
+    // flag: clearing it here would take it from the attempt that is about to sign someone in.
+    if (attempt === socialAttempts) clearOnboardingFlag()
     if (isSignInCancellation(e)) {
       debug('Social sign-in dismissed by the user')
       return

@@ -4,7 +4,7 @@ import {debug} from 'common/logger'
 import {signInWithEmailAndPassword} from 'firebase/auth'
 import Link from 'next/link'
 import {useSearchParams} from 'next/navigation'
-import React, {Suspense, useEffect, useState} from 'react'
+import React, {Suspense, useEffect, useRef, useState} from 'react'
 import {
   AuthDivider,
   AuthError,
@@ -32,6 +32,7 @@ import {
   googleLogin,
 } from 'web/lib/firebase/users'
 import {useT} from 'web/lib/locale'
+import {watchReturnToPage} from 'web/lib/util/return-to-page'
 import {safeRedirectPath} from 'web/lib/util/safe-redirect'
 import {
   getLastSignInMethod,
@@ -41,6 +42,10 @@ import {
   type SocialProvider,
   socialSigninSignup,
 } from 'web/lib/util/signup'
+import {isNativeApp} from 'web/lib/util/webview'
+
+/** How long someone is back on the page before the buttons are given back: see `watchReturnToPage`. */
+const POPUP_RETURN_DELAY_MS = 1000
 
 export default function LoginPage() {
   return (
@@ -57,6 +62,9 @@ function RegisterComponent() {
   const [redirectPath, setRedirectPath] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [_, setIsLoadingGoogle] = useState(false)
+  // The social attempt the buttons are waiting on, and whether its popup is still to be answered.
+  const socialAttempt = useRef(0)
+  const [popupOpen, setPopupOpen] = useState(false)
   const user = useUser()
   // Resolved after mount: `canAppleLogin` reads the Capacitor bridge, which the server and the
   // first client render do not have — deciding during render would be a hydration mismatch.
@@ -113,11 +121,24 @@ function RegisterComponent() {
    * photograph.
    */
   const handleSocialSignIn = async (login: () => Promise<any>, provider: SocialProvider) => {
+    const attempt = ++socialAttempt.current
+    const isCurrent = () => attempt === socialAttempt.current
     setIsLoading(true)
     setIsLoadingGoogle(true)
     setError(null)
+    // The apps show a sheet of their own, which answers the moment it is closed.
+    setPopupOpen(!isNativeApp())
     try {
-      await socialSigninSignup(login, provider, redirectPath)
+      await socialSigninSignup(
+        async () => {
+          const creds = await login()
+          // Signed in. What is left is the redirect, and the buttons stay off through it.
+          if (isCurrent()) setPopupOpen(false)
+          return creds
+        },
+        provider,
+        redirectPath,
+      )
     } catch (error: any) {
       console.error('Error signing in:', error)
       const label = provider === 'apple' ? 'Apple' : 'Google'
@@ -126,10 +147,34 @@ function RegisterComponent() {
       // `finally`, not the catch: the success path navigates away, and on the rare occasion it does
       // not — an existing account whose redirect is a no-op — a spinner left running forever is
       // worse than a moment of flicker.
-      setIsLoading(false)
-      setIsLoadingGoogle(false)
+      //
+      // Only for the attempt the buttons are waiting on. One that was given up on (see below) ends
+      // seconds later, and by then they may be busy with the next attempt or with the email form.
+      if (isCurrent()) {
+        setIsLoading(false)
+        setIsLoadingGoogle(false)
+        setPopupOpen(false)
+      }
     }
   }
+
+  /**
+   * Gives the buttons back when the person returns to the page with the popup still unanswered:
+   * they closed it, or it went behind the window. Without this the three buttons stay disabled for
+   * the 8 seconds Firebase takes to report a closed popup, and for good when it is only hidden.
+   *
+   * The attempt itself is left running. If they go back to the popup and finish, it signs them in
+   * and redirects as usual; pressing a button again opens a new popup, and Firebase closes the old one.
+   */
+  useEffect(() => {
+    if (!popupOpen) return
+    return watchReturnToPage(() => {
+      socialAttempt.current++
+      setPopupOpen(false)
+      setIsLoading(false)
+      setIsLoadingGoogle(false)
+    }, POPUP_RETURN_DELAY_MS)
+  }, [popupOpen])
 
   const handleGoogleSignIn = () => handleSocialSignIn(googleLogin, 'google')
   const handleAppleSignIn = () => handleSocialSignIn(appleLogin, 'apple')

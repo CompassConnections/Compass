@@ -41,7 +41,7 @@ export function SpacePage(props: {space: SpaceSlug; home: HomeData; landing?: bo
   const {space, home, landing} = props
   const t = useT()
   const user = useUser()
-  const {loaded, statusOf} = useSpaces()
+  const {settled, statusOf} = useSpaces()
   const status = statusOf(space)
   const isMember = !landing && !!user && !!status?.membership
 
@@ -118,7 +118,9 @@ export function SpacePage(props: {space: SpaceSlug; home: HomeData; landing?: bo
   const card = OG_SPACE_CARDS[space]
 
   // A member waits a moment for their membership rather than see the landing page flash first.
-  const waiting = !landing && user !== null && user !== undefined && !loaded
+  // Until it is known or the request for it has failed (`settled`): the landing page is drawn then,
+  // and the directory follows if the answer comes.
+  const waiting = !landing && user !== null && user !== undefined && !settled
 
   return (
     <PageBase

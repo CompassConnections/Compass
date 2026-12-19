@@ -139,7 +139,10 @@ function Home(props: {
   // Drawing their first space here hid the members of their second one behind a switch. With one
   // space, all they can find is that space, so its directory is still what is drawn (`soleSpace`).
   // `space` below is what this device remembers for a signed-out visit, as before.
-  const {loaded, isSpaceOnly, memberships, soleSpace} = useSpaces()
+  //
+  // `settled` and not `loaded`: if the request for their spaces fails, the page stops waiting and
+  // draws the general directory, where it used to keep the loading mark until a reload.
+  const {loaded, settled, isSpaceOnly, memberships, soleSpace} = useSpaces()
   const space = user && isSpaceOnly ? memberships[0]?.space : undefined
 
   // Signed out, the root is the general home page, since the visitor is not known. On a device where
@@ -160,7 +163,7 @@ function Home(props: {
   // Firebase has not answered. The page is the visitor's, unless the device is probably a member's.
   const awaiting = user === undefined
   // Nothing but the loading mark: a member is expected, or is here and their spaces are not.
-  const loadingOnly = (awaiting && maybeMember) || (!!user && !loaded)
+  const loadingOnly = (awaiting && maybeMember) || (!!user && !settled)
 
   // One `PageBase` and one loading mark for every state, at the same place in the tree. The mark in
   // the served HTML is then the one React keeps through hydration, through Firebase's answer and

@@ -29,7 +29,7 @@ Faire tourner Compass coûte moins de 100 $ par mois, que son fondateur paie, et
 Construit au grand jour
 Le code est public : vous pouvez lire comment fonctionnent la recherche et le score. Les membres rédigent des propositions et votent dessus publiquement. Des bénévoles développent Compass, et il n’a pas d’investisseurs.
 
-En français, en anglais et en allemand. Réservé aux adultes (18 ans et plus).
+En français et en anglais. Réservé aux adultes (18 ans et plus).
 
 Site : compassmeet.com
 Code : github.com/CompassConnections/Compass

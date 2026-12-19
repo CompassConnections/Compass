@@ -140,7 +140,7 @@ tell.
   `text-[Npx]`. For dense interface text use `text-small` (14px, identical to the old `text-sm`).
 - Weight with restraint: 400 for text, 500 for controls and labels, 600 for headings and for emphasis that carries
   meaning. Nothing heavier. Bold everywhere reads as generated.
-- Sentence case on buttons and labels. No uppercase labels: they run long in German and French.
+- Sentence case on buttons and labels. No uppercase labels: they run long in French.
 - Line length under ~80 characters for body copy.
 - Do not accent a single word in a headline with italics/color/bold — that's a generic tell, not an emphasis technique.
   One exception, decided by Martin (2026-11-28): the headline of the home page and of each space page carries a thin
@@ -336,7 +336,7 @@ tell.
   showcase; Compass has dense screens (filters, chat, settings), so take its language, not its dimensions.
 
 - A pill must hold one line. Check every pill-shaped control with its French label before calling it done. The
-  visual check covers English and French only: German is translated, but it is not shot or reviewed.
+  visual check covers English and French, the two languages of the interface.
 - No numbered markers (01 / 02 / 03) unless the content is genuinely sequential (steps, timeline).
 - No middle-dot-joined meta strings ("A · B · C") or em-dash labels ("WORD — fragment") as default chrome.
 - No arrow (→) appended to every button/link by habit — only where it signals actual navigation to a new context.

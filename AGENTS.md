@@ -41,7 +41,7 @@ Compass (compassmeet.com) is a transparent dating platform for forming deep, aut
 
 ### Internationalization
 
-- Translation files in `common/messages/` (en.json, fr.json, de.json)
+- Translation files in `common/messages/` (en.json, fr.json)
 - Use `useT()` hook: `t('key', 'fallback')`
 
 ### Testing
@@ -94,7 +94,7 @@ return <div>{t('key', 'Default text')}</div>
 ### Adding translations
 
 1. Add key to `common/messages/en.json`
-2. Add translations to `fr.json`, `de.json`, etc.
+2. Add translations to `fr.json`, etc.
 
 ## Things to Avoid
 

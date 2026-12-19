@@ -159,10 +159,9 @@ survey's figure ("N% of members here would rather get a short no than no answer"
   It is warm by three small things: it greets the sender by name, it owns the decision ("I don't
   feel", not a verdict on the pair), and it ends on a wish. "Unfortunately" is as far as the regret
   goes: it holds no compliment, no "another time" and no apology, which would each read as a door left
-  open. The German answer says "du", as
-  one member writing to another; the French one says "vous".
+  open. The French answer says "vous".
 
-  It is in the reader's interface language (English, German, French). There were three wordings at
+  It is in the reader's interface language (English, French). There were three wordings at
   first ("Thank you", "Brief", "Warm", as chips under the composer) and an empty first line for a
   sentence of the member's own: the three said the same thing at three lengths, and the empty line read
   as a fault in the draft. Cancel restores the empty composer. Under it: "Add a line of your own if you
@@ -211,8 +210,8 @@ not shown under their first message. The last choice is remembered on the device
 profile composer it sits under the editor, in the part that scrolls, not in the pinned footer, which it
 took writing room from. It is a switch, like the other yes/no options in the app, with the text on the left
 and the switch on the right: as a checkbox its box sat against the left edge of the composer's scroller,
-which clips sideways and cut the focus ring. The label wraps: in German, with a name in it, it does not fit
-one line on a phone.
+which clips sideways and cut the focus ring. The label wraps: in German, which the interface
+had until 2026-12-19, it did not fit one line on a phone with a name in it.
 
 `create-private-user-message` takes an optional `shortNoWelcome`, stored on the channel
 (`short_no_welcome`) only with the opener of a 1:1 conversation. An old client omits it: stored as

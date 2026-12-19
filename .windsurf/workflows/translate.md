@@ -130,7 +130,6 @@ After updating the component:
 
    ```
    common/src/messages/fr.json
-   common/src/messages/de.json
    ...
    ```
 

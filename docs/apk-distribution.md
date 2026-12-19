@@ -227,7 +227,7 @@ and the [inclusion request template](https://codeberg.org/IzzyOnDroid/repodata/i
 | APK on the project's GitHub releases, tags matching a version                                                                                       | Met once the first release carries `compass.apk`. Tags are the `versionName` (`2.1.0`)                                                                                         |
 | Signed with a release key, not debuggable, not test-only                                                                                            | Play's release key (see [above](#which-signature-and-why)); release builds are neither debuggable nor test-only                                                                |
 | About 30 MB per APK                                                                                                                                 | Last local release build 17 MB; the job warns above 30 MB                                                                                                                      |
-| Fastlane metadata in the repo (short and full description, icon, screenshots)                                                                       | **Partly met** (2026-12-05): the text is in `fastlane/metadata/android/` (en-US, fr-FR, de-DE). The icon and the screenshots are not: images stay out of this repository       |
+| Fastlane metadata in the repo (short and full description, icon, screenshots)                                                                       | **Partly met** (2026-12-05): the text is in `fastlane/metadata/android/` (en-US, fr-FR). The icon and the screenshots are not: images stay out of this repository              |
 | No trackers (ads, analytics); proprietary parts only if essential                                                                                   | Firebase Analytics removed. FCM and Google sign-in libraries remain; Sentry runs by default and PostHog after consent in the web bundle. Their call                            |
 | Not "a website in a webview that adds little over a bookmark"                                                                                       | The app ships the whole web export in the APK and adds push, its own notification rendering and file saving, but it is a WebView shell. Their call                             |
 | AI policy: they are "strongly opposed to apps which are fully or in part created by generative AI tools", and the request asks how much AI was used | **Likely blocker.** Much of the code is written with Claude (commits carry `Co-Authored-By: Claude`). The request has to say so; hiding it is grounds for rejection on its own |
@@ -237,7 +237,7 @@ in. Release 2.1.0 carries `compass.apk`; what a request would still need is the 
 answer to the AI question, and sending it from his Codeberg account.
 
 **The Fastlane folder.** `fastlane/metadata/android/<locale>/` holds `title.txt`, `short_description.txt`
-and `full_description.txt` for en-US, fr-FR and de-DE, and the release notes as
+and `full_description.txt` for en-US and fr-FR, and the release notes as
 `changelogs/<versionCode>.txt` in English and French. None of the text is typed there:
 `node scripts/fastlane-metadata.mjs` copies it from the listing the stores use
 ([app-store-listing.md](app-store-listing.md) and its two JSON files); `--check` fails when the text has
@@ -396,8 +396,8 @@ Ready to enter, field by field:
 - **Package name**: `com.compassconnections.app`
 - **Category**: the one of the Play listing.
 - **Short description**: `fastlane/metadata/android/en-US/short_description.txt`
-- **Description**: `fastlane/metadata/android/en-US/full_description.txt`, whole. The `fr-FR` and `de-DE`
-  folders hold the French and German text, if the console takes other languages.
+- **Description**: `fastlane/metadata/android/en-US/full_description.txt`, whole. The `fr-FR`
+  folder holds the French text, if the console takes other languages.
 - **What's new**: `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (`214.txt` for 2.1.0).
 - **Icon**: `web/public/icons/icon-512x512.png`. The console also reads one from the APK.
 - **Screenshots**: the eight Play screenshots (1080 x 1920) of the `CompassConnections/assets`

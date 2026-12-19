@@ -250,7 +250,7 @@ Reviewed with Martin and approved as a list. What changed, and why:
 - `docs/database-schema.md` (donations, expenses), `docs/app-store-listing.md` (what `/contribute` offers).
 - `.github/FUNDING.yml`: GitHub Sponsors, Open Collective and PayPal (under `custom`); Patreon, Ko-fi and
   Liberapay emptied.
-- Translations: the reworded setting and the three pages, in French and German.
+- Translations: the reworded setting and the three pages, in French.
 - The short links (`/paypal`, `/kofi`, `/liberapay`, `/patreon`, `/opencollective`) and their constants stay,
   so old mail still lands.
 - The footer: "Contribute" (to `/contribute`) beside "Donate" in the Community column. Not the page's title,

@@ -148,7 +148,7 @@ Demo credentials are in Sign-In Information; that account has a profile, a saved
 Firebase Authentication (accounts, Google and Apple sign-in), Firebase Cloud Storage (photos), Firebase Cloud Messaging via APNs (push), Supabase managed PostgreSQL (profiles and messages, encrypted at rest), Google Cloud Run (our API), Vercel (the website only; the app loads its bundle from local assets, never a remote page), Resend (transactional email), Sentry (crash reporting), PostHog (analytics; no advertising identifier, no cross-app tracking). AI services: OpenAI gpt-4o-transcribe transcribes the optional voice input on the profile form, and Google Gemini turns that transcript into suggested values for the member's own profile fields, which they edit before saving. Neither is used for matching, ranking or moderation, and neither runs unless the member taps the microphone. No payment processor, ad network or data broker.
 
 6. REGIONAL DIFFERENCES
-None. Identical features and content in every region, free everywhere, no geographic gating. Localised in English, French and German, chosen in-app, not by region.
+None. Identical features and content in every region, free everywhere, no geographic gating. Localised in English and French, chosen in-app, not by region.
 
 7. REGULATED INDUSTRY / PROTECTED MATERIAL
 Not applicable. No financial, health, gambling or similar services, and no protected third-party material: content is ours (AGPL-3.0) or member-created under Terms accepted by checkbox at registration.
@@ -204,7 +204,7 @@ EXTERNAL SERVICES
 Firebase Authentication (accounts, Google and Apple sign-in), Firebase Cloud Storage (photos), Firebase Cloud Messaging via APNs (push), Supabase managed PostgreSQL (profiles and messages, encrypted at rest), Google Cloud Run (our own API), Vercel (the compassmeet.com website only — the app loads its bundle from local assets, never a remote page), Resend (transactional email), Sentry (crash reporting) and PostHog (analytics; no advertising identifier, no cross-app tracking). AI services: OpenAI gpt-4o-transcribe transcribes the optional voice input on the profile form, and Google Gemini turns that transcript into suggested values for the member's own profile fields, which they edit before saving. Neither is used for matching, ranking or moderation, and neither runs unless the member taps the microphone. No payment processor, ad network or data broker: nothing is sold and no ads are shown.
 
 REGIONAL DIFFERENCES
-None. Identical features and content in every region, free everywhere, no geographic gating. Localised in English, French and German, chosen in-app rather than by region.
+None. Identical features and content in every region, free everywhere, no geographic gating. Localised in English and French, chosen in-app rather than by region.
 
 REGULATED INDUSTRY / THIRD-PARTY MATERIAL
 Not applicable. No financial, health, gambling or similar services, and no protected third-party material — content is ours (AGPL-3.0) or member-created under Terms accepted by checkbox at registration.

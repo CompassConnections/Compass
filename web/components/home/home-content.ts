@@ -10,7 +10,7 @@ import {groupShareOf, MIN_MEMBERS_SHOWN, profileWordsShown} from 'web/lib/market
  * words: `/vegan` and `/impact` are derivations, not copies. This file is the one place the wording of
  * all three lives, so the three can be read side by side.
  *
- * English is written here; French and German resolve through the same keys.
+ * English is written here; French resolves through the same keys.
  */
 export type HomeContent = {
   /** Set on a space's landing page: its sign-up buttons carry the space into onboarding. */

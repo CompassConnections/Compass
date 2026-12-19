@@ -319,7 +319,7 @@ Add the field to `UserAccountInformationForSeeding` with realistic faker values 
 
 ### 15. Translations
 
-Add keys to `common/messages/fr.json` and `common/messages/de.json` (alphabetically sorted). Required key groups for a
+Add keys to `common/messages/fr.json` (alphabetically sorted). Required key groups for a
 typical choice field:
 
 | Key pattern                            | English fallback      | Notes                            |

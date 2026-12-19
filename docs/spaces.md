@@ -625,7 +625,7 @@ member's own words last and in the smallest text. The words are built in
   puts one fragment per reason ("the animals", "my health", "religion or culture") into a whole-sentence
   template ("For {reasons}"), joined by `Intl.ListFormat` in the reader's language; every English variant
   gets the serial comma. French: "Pour les animaux, l’environnement et des raisons religieuses ou
-  culturelles"; German: "Für die Tiere, die Umwelt und meinen Glauben oder meine Kultur". The profile,
+  culturelles". The profile,
   the export and the Vegan space card read the same sentence; the form's tick boxes and the search
   filter keep "For the animals".
 - **Impact** is shown when any of the member's words (`impact_details`), paths, years (`impact_since`) or

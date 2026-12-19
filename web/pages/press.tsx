@@ -544,7 +544,7 @@ function FastFacts() {
     },
     {
       label: t('press.facts.languages', 'Interface'),
-      value: t('press.facts.languages_value', 'English, French, German'),
+      value: t('press.facts.languages_value.v2', 'English, French'),
     },
     {
       label: t('press.facts.source', 'Source'),

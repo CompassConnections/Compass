@@ -89,7 +89,7 @@ mapping below.
 
 ---
 
-## Full description: 3,212 / 4,000 characters on Play, 2,993 on the App Store
+## Full description: 3,204 / 4,000 characters on Play, 2,985 on the App Store
 
 ```
 Compass is a directory of written profiles, a page each, for finding a life partner and close friends.
@@ -123,7 +123,7 @@ Running Compass costs less than $100 a month, which its founder pays, and the ac
 Built in the open
 The code is public, so you can read how the search and the score work. Members make proposals and vote on them in public. Volunteers build Compass, and it has no investors.
 
-In English, French and German. For adults only (18 and over).
+In English and French. For adults only (18 and over).
 
 Website: compassmeet.com
 Code: github.com/CompassConnections/Compass
@@ -160,7 +160,7 @@ close to them. Spaces and "You decide who reads you" have no frame.
 | Built in the open                   | Public code, proposals and votes, volunteers, no investors       | About, "Who decides"; `/vote`                                                                      |
 | Last lines                          | Three languages; adults only                                     | `LOCALES` in `common/src/constants.ts`; the profile form refuses an age under 18                   |
 
-When one of these rules changes, the listing changes with it, in the three languages.
+When one of these rules changes, the listing changes with it, in both languages.
 
 ### What changed from the listing it replaces
 
@@ -197,31 +197,32 @@ When one of these rules changes, the listing changes with it, in the three langu
 
 ## Localised listings
 
-Play stores one listing per language, with the same three fields. The French and German cuts are
-[app-store-listing.fr-FR.json](app-store-listing.fr-FR.json) and
-[app-store-listing.de-DE.json](app-store-listing.de-DE.json), each shaped as a Play Developer API
+Play stores one listing per language, with the same three fields. The French cut is
+[app-store-listing.fr-FR.json](app-store-listing.fr-FR.json), shaped as a Play Developer API
 `Listing` resource: pass it to `edits.listings.update`, or paste field by field in the Play Console
 under _Grow > Store presence > Main store listing_.
 
-| Field              | Limit | fr-FR                                                                           | Chars | de-DE                                                                       | Chars |
-| ------------------ | ----- | ------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------- | ----- |
-| `title`            | 30    | `Compass : Rencontres & Amis`                                                   | 27    | `Compass: Dating & Freunde`                                                 | 25    |
-| `shortDescription` | 80    | Des profils d’une page, pour trouver un partenaire de vie et des amis. Gratuit. | 79    | Profile, eine Seite lang, um Partner und enge Freunde zu finden. Kostenlos. | 75    |
-| `fullDescription`  | 4000  | Section for section, the English block                                          | 3,935 | Section for section, the English block                                      | 3,894 |
+| Field              | Limit | fr-FR                                                                           | Chars |
+| ------------------ | ----- | ------------------------------------------------------------------------------- | ----- |
+| `title`            | 30    | `Compass : Rencontres & Amis`                                                   | 27    |
+| `shortDescription` | 80    | Des profils d’une page, pour trouver un partenaire de vie et des amis. Gratuit. | 79    |
+| `fullDescription`  | 4000  | Section for section, the English block                                          | 3,922 |
 
-- **The wording is the site's.** A sentence that the site already says in French or German
-  (`common/messages/fr.json`, `de.json`) follows its wording there: the lead, the hero facts, the rules of
+- **The wording is the site's.** A sentence that the site already says in French
+  (`common/messages/fr.json`) follows its wording there: the lead, the hero facts, the rules of
   `/how-it-works`. A member who reads the listing and then the site meets the same words.
-- **"Vous" and "Sie",** as on the site.
-- **The App Store cut** is made the same way in each language: drop the paragraph headed
-  "Gratuit, sans publicité et sans formule payante" (French, 3,680 characters left) or
-  "Kostenlos, ohne Werbung und ohne Bezahlstufe" (German, 3,621 left).
-- **Both run close to the limit** (French 3,935, German 3,894 of 4,000). A sentence
-  added in English needs one taken out in these two.
-- **Titles.** With the word people search for, as in English since 2026-12-12. Before that:
-  `Compass : Partenaire & Amis` (27) and `Compass: Partner & Freunde` (26).
+- **"Vous",** as on the site.
+- **The App Store cut** is made the same way as in English: drop the paragraph headed
+  "Gratuit, sans publicité et sans formule payante" (3,667 characters left).
+- **It runs close to the limit** (3,922 of 4,000). A sentence added in English needs one taken out
+  in French.
+- **Title.** With the word people search for, as in English since 2026-12-12. Before that:
+  `Compass : Partenaire & Amis` (27).
+- **No German listing** since 2026-12-19, when German left the interface
+  ([internationalization.md](internationalization.md)). The German listing in each console is to be
+  removed by hand.
 
-The App Store's own fields in French and German are in the mapping below.
+The App Store's own fields in French are in the mapping below.
 
 ---
 
@@ -334,12 +335,12 @@ The Play feature graphic is the social preview card at 1024×500, without its pr
 - [ ] The app icon is still the mark on a cream tile, beside navy and gold frames
       ([ui-redesign-plan.md](ui-redesign-plan.md) leaves it "a decision of its own").
 - [x] The listing text above predates positioning.md too: "Social Connections", "Search by values, not
-      photos" and the short description are the old pitch. Rewritten on 2026-11-30, in English, French
-      and German.
-- [ ] Paste the new listing text: Play Console (title, short and full description, three languages),
+      photos" and the short description are the old pitch. Rewritten on 2026-11-30, in English and
+      French.
+- [ ] Paste the new listing text: Play Console (title, short and full description, two languages),
       App Store Connect (name, subtitle, promotional text, keywords and description; the name, the
       subtitle and the description are reviewed with the next version).
-- [ ] French and German frames: the copy is English only, and both stores take a set per language.
+- [ ] French frames: the copy is English only, and both stores take a set per language.
 
 **Frames 1 and 2 are one picture** (Martin's choice, 2026-11-29), cut down the middle: the phone, with
 Julien's bio in it, stands on the cut and is larger than either frame could hold. The cut goes through
@@ -500,17 +501,17 @@ was here until 2026-12-12; it is in the name now, and "partner", which left the 
 partner,relationship,friendship,values,vegan,altruism,serious,single,love,match,meet,slow,opensource
 ```
 
-### The App Store fields in French and German
+### The App Store fields in French
 
-For the French and German localisations of the App Store listing. The description of each is the Play
-`fullDescription` of the same language without its paragraph about money (see "Localised listings").
+For the French localisation of the App Store listing. Its description is the Play
+`fullDescription` in French without its paragraph about money (see "Localised listings").
 
-| Field            | Limit | French                                                                                                                                                                | Chars | German                                                                                                                                                          | Chars |
-| ---------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| Name             | 30    | `Compass : Rencontres & Amis`                                                                                                                                         | 27    | `Compass: Dating & Freunde`                                                                                                                                     | 25    |
-| Subtitle         | 30    | `Une page par profil, qu’on lit`                                                                                                                                      | 30    | `Eine Seite Text pro Profil`                                                                                                                                    | 26    |
-| Promotional text | 170   | Les membres écrivent plusieurs centaines de mots sur qui ils sont et sur ce qui doit correspondre. C’est vous qui cherchez, et un premier message fait un paragraphe. | 165   | Mitglieder schreiben mehrere hundert Wörter darüber, wer sie sind und was passen muss. Sie suchen selbst, und eine erste Nachricht muss ein ganzer Absatz sein. | 159   |
-| Keywords         | 100   | `partenaire,relation,amitié,valeurs,végane,altruisme,sérieux,célibataire,amour,couple,opensource`                                                                     | 95    | `partner,beziehung,freundschaft,werte,vegan,altruismus,ernsthaft,single,liebe,kennenlernen,opensource`                                                          | 100   |
+| Field            | Limit | French                                                                                                                                                                | Chars |
+| ---------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Name             | 30    | `Compass : Rencontres & Amis`                                                                                                                                         | 27    |
+| Subtitle         | 30    | `Une page par profil, qu’on lit`                                                                                                                                      | 30    |
+| Promotional text | 170   | Les membres écrivent plusieurs centaines de mots sur qui ils sont et sur ce qui doit correspondre. C’est vous qui cherchez, et un premier message fait un paragraphe. | 165   |
+| Keywords         | 100   | `partenaire,relation,amitié,valeurs,végane,altruisme,sérieux,célibataire,amour,couple,opensource`                                                                     | 95    |
 
 ---
 

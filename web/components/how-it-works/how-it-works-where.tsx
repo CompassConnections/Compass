@@ -30,8 +30,8 @@ export function HowItWorksWhere() {
         </AboutText>
         <AboutText>
           {t(
-            'about.where.languages',
-            'The interface is in English, French and German. There is a public API for anyone who wants to build on Compass or show our live stats somewhere else, documented at [api.compassmeet.com](https://api.compassmeet.com).',
+            'about.where.languages.v2',
+            'The interface is in English and French. There is a public API for anyone who wants to build on Compass or show our live stats somewhere else, documented at [api.compassmeet.com](https://api.compassmeet.com).',
           )}
         </AboutText>
       </AboutBlock>

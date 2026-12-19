@@ -103,7 +103,7 @@ A TypeScript monorepo (Yarn workspaces):
 | [`supabase/`](supabase)              | The PostgreSQL schema, as migrations (the database is on Supabase) |
 | [`android/`](android), [`ios/`](ios) | The mobile apps: Capacitor shells around the web build             |
 
-Firebase handles sign-in and stores the photos. The site is in English, French and German.
+Firebase handles sign-in and stores the photos. The site is in English and French.
 
 The [`docs/`](docs) folder holds the rest. Good places to start:
 [`architecture.md`](docs/architecture.md), [`knowledge.md`](docs/knowledge.md),

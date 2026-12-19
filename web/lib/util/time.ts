@@ -67,7 +67,7 @@ export function dayLabel(
     month: 'long',
     ...(date.year() !== today.year() && {year: 'numeric'}),
   }).format(date.toDate())
-  // French and German write the weekday in lower case inside a sentence; the row is a label.
+  // French writes the weekday in lower case inside a sentence; the row is a label.
   return written.charAt(0).toLocaleUpperCase(locale ?? undefined) + written.slice(1)
 }
 

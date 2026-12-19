@@ -1,4 +1,4 @@
-import {defaultLocale} from 'common/constants'
+import {defaultLocale, toSupportedLocale} from 'common/constants'
 import {getTranslationMethod} from 'common/translate'
 import {readFileSync} from 'fs'
 import {join} from 'path'
@@ -26,8 +26,13 @@ export function loadMessages(locale: string): Record<string, string> {
   return messageCache[locale]
 }
 
-export function createT(locale: string | undefined) {
-  locale = locale ?? defaultLocale
+/**
+ * The translator of a reader's language. `locale` is often one this server did not choose: the
+ * member's stored one, or the one an installed app sends with its request. A language that is no
+ * longer offered (German, since 2026-12-19) reads as English.
+ */
+export function createT(locale: string | null | undefined) {
+  locale = toSupportedLocale(locale)
   const messages = locale === defaultLocale ? {} : loadMessages(locale)
   return getTranslationMethod(locale, messages)
 }

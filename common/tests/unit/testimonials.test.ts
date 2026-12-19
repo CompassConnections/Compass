@@ -214,7 +214,7 @@ describe('localizeTestimonial', () => {
 
   it('shows what the member wrote where the language has no translation', () => {
     const untranslated = {...original, translated: false, excerptTranslated: false}
-    expect(localizeTestimonial({...original, translations: {fr: french}}, 'de')).toEqual(
+    expect(localizeTestimonial({...original, translations: {fr: french}}, 'es')).toEqual(
       untranslated,
     )
     expect(localizeTestimonial({...original, translations: {fr: french}}, 'en')).toEqual(

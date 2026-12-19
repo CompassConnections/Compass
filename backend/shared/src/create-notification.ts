@@ -158,12 +158,6 @@ export const createSomeNotifications = async () => {
       title: 'Bonjour',
       source_text: "C'est une notif",
     },
-    // German translation
-    {
-      locale: 'de',
-      title: 'Halo',
-      source_text: 'Dis das',
-    },
   ]
 
   // Create template with translations
@@ -233,12 +227,6 @@ export const createSpotlightInviteNotifications = async () => {
       title: 'Envie d’apparaître sur la page d’accueil de Compass ?',
       source_text:
         'On met quelques membres bien réels sur la page d’accueil : un passage de ta propre bio, ton prénom et ta photo, avec un lien vers ton profil. C’est la page où arrivent les personnes qui trouvent Compass via un moteur de recherche, et la plupart ne se connectent jamais — ta visibilité va donc bien au-delà des membres que tu peux déjà rencontrer ici. Et ça fait ce qu’aucune statistique ne fait : une page d’accueil avec de vraies personnes dessus, c’est ce qui donne envie à un inconnu de nous rejoindre. Active-le dans Réglages → Données et confidentialité. On choisit et on relit chaque fiche avant publication, et la désactiver la retire.',
-    },
-    {
-      locale: 'de',
-      title: 'Möchten Sie auf die Compass-Startseite?',
-      source_text:
-        'Wir stellen einige echte Mitglieder auf die Startseite: eine Passage aus Ihrer eigenen Biografie, Ihr Name und Ihr Foto, verlinkt mit Ihrem Profil. Auf dieser Seite landen die Menschen, die Compass über eine Suchmaschine finden, und die meisten melden sich nie an — Ihre Sichtbarkeit reicht also weit über die Mitglieder hinaus, die Sie hier ohnehin treffen. Und sie leistet, was keine Statistik leistet: Eine Startseite mit echten Menschen darauf ist das, was Fremde zum Mitmachen bewegt. Schalten Sie es unter Einstellungen → Daten & Privatsphäre ein. Wir wählen und prüfen jede Karte vor der Veröffentlichung, und Ausschalten nimmt sie wieder herunter.',
     },
   ]
 

@@ -231,7 +231,7 @@ export type PublicFinancials = {
 }
 
 /**
- * "$718.13" in English, "718,13 $" in French and German: the plain dollar sign in every locale
+ * "$718.13" in English, "718,13 $" in French: the plain dollar sign in every locale
  * (`narrowSymbol`), as the markdown pages always wrote it, rather than "$US", which is what French
  * gets by default. `wholeDollars` drops ".00" from a round amount, for a gift ("$50" reads as a
  * gift, "$50.00" as an invoice); the accounts keep their cents.

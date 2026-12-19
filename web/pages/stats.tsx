@@ -55,8 +55,7 @@ const WorldHeatmap = dynamic(
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-// Written as the reader's language writes it: "4.2K" in English, "4,2 k" in French. German does not
-// shorten thousands, so it gets "4200" rather than an abbreviation it would not use.
+// Written as the reader's language writes it: "4.2K" in English, "4,2 k" in French.
 function formatNumber(n: number, locale: string): string {
   return n.toLocaleString(locale, {notation: 'compact', maximumFractionDigits: 1})
 }

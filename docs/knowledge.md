@@ -455,7 +455,7 @@ const t = useT()
 t('common.key', 'English translations')
 ```
 
-Translations should go to the JSON files in `common/messages` (`de.json` and `fr.json`, as of now; English is the inline
+Translations should go to the JSON files in `common/messages` (`fr.json`, as of now; English is the inline
 fallback passed to `t()`).
 
 ### Misc coding tips

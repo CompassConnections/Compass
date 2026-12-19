@@ -129,13 +129,12 @@ describe('spendByMonth', () => {
 })
 
 describe('formatting', () => {
-  // Intl puts a no-break space between the figure and the sign in French and German.
+  // Intl puts a no-break space between the figure and the sign in French.
   const plain = (s: string) => s.replace(/\s/g, ' ')
 
   it('writes the plain dollar sign in every locale, with cents', () => {
     expect(formatUsdCents(71813, 'en')).toBe('$718.13')
     expect(plain(formatUsdCents(71813, 'fr'))).toBe('718,13 $')
-    expect(plain(formatUsdCents(71813, 'de'))).toBe('718,13 $')
   })
 
   it('drops the cents of a round gift only when asked', () => {

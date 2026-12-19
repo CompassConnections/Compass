@@ -200,7 +200,6 @@ export const LANGUAGE_CHOICES = {
 export const LOCALE_TO_LANGUAGE: Record<string, string> = {
   en: 'english',
   fr: 'french',
-  de: 'german',
 } as const
 
 export const RACE_CHOICES = {

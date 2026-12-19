@@ -31,12 +31,10 @@ const ANCHORS: Record<SafetySection, Record<string, string>> = {
   'short-version': {
     en: 'the-short-version',
     fr: 'l-essentiel-en-bref',
-    de: 'das-wichtigste-in-kurze',
   },
   'gone-wrong': {
     en: 'if-something-has-gone-wrong',
     fr: 'si-quelque-chose-a-mal-tourne',
-    de: 'wenn-etwas-schiefgegangen-ist',
   },
 }
 

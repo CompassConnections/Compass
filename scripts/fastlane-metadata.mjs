@@ -4,8 +4,8 @@
 // (docs/apk-distribution.md, "IzzyOnDroid").
 //
 // The text is not written here. It is copied from the listing the two stores already use, so that the
-// three cannot drift: English from the fenced blocks of docs/app-store-listing.md, French and German
-// from docs/app-store-listing.<locale>.json. Change the listing there, then run this again:
+// three cannot drift: English from the fenced blocks of docs/app-store-listing.md, French
+// from docs/app-store-listing.fr-FR.json. Change the listing there, then run this again:
 //
 //   node scripts/fastlane-metadata.mjs            # the title and the two descriptions, per locale
 //   node scripts/fastlane-metadata.mjs --check    # exit 1 when the text files differ from the listing
@@ -50,7 +50,7 @@ const listings = {
     full_description: blockAfter(listingDoc, 'Full description'),
   },
 }
-for (const locale of ['fr-FR', 'de-DE']) {
+for (const locale of ['fr-FR']) {
   const listing = JSON.parse(
     readFileSync(join(root, `docs/app-store-listing.${locale}.json`), 'utf8'),
   )

@@ -135,7 +135,7 @@ function MyComponent() {
 }
 ```
 
-Translation files are in `common/messages/` (en.json, fr.json, de.json).
+Translation files are in `common/messages/` (en.json, fr.json).
 
 ### Backend Endpoints
 

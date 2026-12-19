@@ -56,12 +56,12 @@ describe('locale persistence', () => {
   })
 
   it('still remembers it when the cookie did not survive, as on iOS', () => {
-    setLocaleCookie('de')
+    setLocaleCookie('fr')
     cookies.clear() // the app restarts; WKWebView kept nothing
     resetCachedLocale()
 
     expect(document.cookie).toBe('')
-    expect(getLocale()).toBe('de')
+    expect(getLocale()).toBe('fr')
   })
 
   it("falls back to the browser's preference when nothing was ever chosen", () => {
@@ -69,5 +69,47 @@ describe('locale persistence', () => {
     resetCachedLocale()
 
     expect(getLocale()).toBe('fr')
+  })
+
+  // German was offered until 2026-12-19: the browsers that chose it still hold `lang=de`.
+  describe('a language that is no longer offered', () => {
+    it('reads as English from the cookie', () => {
+      setLocaleCookie('de')
+      resetCachedLocale()
+
+      expect(document.cookie).toContain('lang=de')
+      expect(getLocale()).toBe('en')
+    })
+
+    it('reads as English from the storage of the native shells', () => {
+      setLocaleCookie('de')
+      cookies.clear()
+      resetCachedLocale()
+
+      expect(getLocale()).toBe('en')
+    })
+
+    it('is English and not the next language of the browser', () => {
+      installStubs(['de-DE', 'fr-FR'])
+      setLocaleCookie('de')
+      resetCachedLocale()
+
+      expect(getLocale()).toBe('en')
+    })
+
+    it('gives way to a new choice', () => {
+      setLocaleCookie('de')
+      setLocaleCookie('fr')
+      resetCachedLocale()
+
+      expect(getLocale()).toBe('fr')
+    })
+
+    it('is skipped in the preferences of a browser that never chose', () => {
+      installStubs(['de-DE', 'fr-FR', 'en'])
+      resetCachedLocale()
+
+      expect(getLocale()).toBe('fr')
+    })
   })
 })

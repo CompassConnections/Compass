@@ -13,7 +13,7 @@ const t = useT()
 t('common.key', 'English translations')
 ```
 
-Translations should go to the JSON files in `web/messages` (`de.json` and `fr.json`, as of now).
+Translations should go to the JSON files in `web/messages` (`fr.json`, as of now).
 
 ### Misc coding tips
 

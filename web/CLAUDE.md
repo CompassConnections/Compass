@@ -50,7 +50,7 @@ web/
   page (FAQ, help, stats, ...), read [`../docs/page-roles.md`](../docs/page-roles.md). It says what each page is
   for, what belongs on another page instead, and which facts several pages state and must change together.
 - **i18n**: `const t = useT()` from `web/lib/locale`, then `t('key', 'English fallback')`. Translation JSON
-  lives in `common/messages/` (`de.json`, `fr.json`). English is the inline fallback.
+  lives in `common/messages/` (`fr.json`). English is the inline fallback.
 - **Lodash over hand-rolled loops/Sets** (`keyBy`, `uniq`, `uniqBy`, ...).
 - **Logging**: `debug()` from `common/logger`, never `console.log`. For API failures use `logApiError`.
 - **Accessibility primitives** already in the codebase: `ErrorBoundary`, `useLiveRegion` (`announce(...)`),

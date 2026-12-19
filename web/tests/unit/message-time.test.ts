@@ -9,7 +9,6 @@ describe('formatClockTime', () => {
     // The space before "PM" is a narrow no-break one in recent ICU data.
     expect(formatClockTime(time, 'en')).toMatch(/^2:32\sPM$/)
     expect(formatClockTime(time, 'fr')).toBe('14:32')
-    expect(formatClockTime(time, 'de')).toBe('14:32')
   })
 })
 
@@ -40,7 +39,6 @@ describe('dayLabel', () => {
     const time = new Date(2026, 10, 25, 9, 0)
     expect(dayLabel(time, undefined, 'en', NOON)).toBe('Wednesday, November 25')
     expect(dayLabel(time, undefined, 'fr', NOON)).toBe('Mercredi 25 novembre')
-    expect(dayLabel(time, undefined, 'de', NOON)).toBe('Mittwoch, 25. November')
   })
 
   it('adds the year once it is not this one', () => {

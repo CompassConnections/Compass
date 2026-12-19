@@ -79,7 +79,7 @@ function Header({
  */
 function HeaderStats({count, averageRating}: {count: number; averageRating: number | null}) {
   const t = useT()
-  // The reader's decimal separator ("4,5" in German and French), but only once mounted: the page is
+  // The reader's decimal separator ("4,5" in French), but only once mounted: the page is
   // built statically in the default locale, and formatting in another on the first client render is
   // a hydration mismatch. Same guard as the card's date.
   const {locale: userLocale} = useLocale()

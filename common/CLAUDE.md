@@ -27,7 +27,7 @@ common/
 │   ├── logger.ts            debug() — use everywhere instead of console.log
 │   ├── util/                Pure utility helpers
 │   └── ...
-├── messages/                Translation JSON (de.json, fr.json). English is the inline fallback.
+├── messages/                Translation JSON (fr.json). English is the inline fallback.
 └── tests/
 ```
 

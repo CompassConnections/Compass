@@ -178,8 +178,7 @@ as it stood, kept with the report, read by an administrator to decide on it, eac
 moderators who are not administrators cannot read it, nothing else in anyone's messages is read for a
 report, and the copy's deletion (30 days after resolution, at once on either person's account deletion).
 The terms' sentence on reporting a conversation from inside it says the reporter can include it for an
-administrator to read, and links there. Both in English, French and German (`web/public/md/`, `fr/`,
-`de/`). The copies under `android/app/src/main/assets/public/` and `ios/App/App/public/` are not tracked:
+administrator to read, and links there. Both in English and French (`web/public/md/`, `fr/`). The copies under `android/app/src/main/assets/public/` and `ios/App/App/public/` are not tracked:
 Capacitor copies the web export there at build time.
 
 ## Not built

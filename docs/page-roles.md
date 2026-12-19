@@ -157,8 +157,8 @@ to the repository ("read our public code").
 
 ## Outside the site: the store listings
 
-The text of the Google Play and App Store listings, in English, French and German:
-[`app-store-listing.md`](app-store-listing.md) and the two JSON files beside it. Martin pastes it into the
+The text of the Google Play and App Store listings, in English and French:
+[`app-store-listing.md`](app-store-listing.md) and the JSON file beside it. Martin pastes it into the
 two consoles; a change in the repository changes neither store until he does.
 
 - **Reader:** someone who searched a store or followed a link to it, and decides in a few lines whether to

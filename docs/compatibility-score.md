@@ -294,7 +294,7 @@ confidence, prompt: {score, low, high} | undefined}`. Also fixes today's missing
     the breakdown" where the bar opens the modal.
   - `web/pages/compatibility.tsx` (the prompts page): a short note under the title linking to the page.
 - **Cards / ring** (`profile-grid.tsx`): unchanged, `score` is now the overall.
-- **Translations**: add the new keys to `common/messages/de.json` and `fr.json` (factor labels,
+- **Translations**: add the new keys to `common/messages/fr.json` (factor labels,
   dealbreaker reasons, `compatibility.prompts_label`, modal strings, onboarding, home copy, footer).
 
 ### Docs

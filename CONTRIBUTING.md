@@ -48,7 +48,7 @@ Put the task title in the email subject and the task description in the email co
 
 If you are new to TypeScript or to open source, start small: a component tweak, or the wording of a page. The text of
 most pages is in the component itself, as the English fallback of a `t('key', 'English text')` call, with the French
-and German in `common/messages/`. A few long pages (the FAQ, the constitution, the legal texts) are Markdown files in
+in `common/messages/`. A few long pages (the FAQ, the constitution, the legal texts) are Markdown files in
 `web/public/md/`.
 
 ## Getting Started
@@ -286,7 +286,7 @@ Compass/
 │   ├── email/              # React email templates
 │   └── scripts/            # One-off scripts (maintenance, data fixes)
 ├── common/                 # Shared TypeScript types and utilities
-│   └── messages/           # Translations (French, German)
+│   └── messages/           # Translations (French)
 ├── supabase/               # Database migrations and config
 ├── android/                # Capacitor Android app
 ├── ios/                    # Capacitor iOS app

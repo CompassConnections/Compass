@@ -1,4 +1,4 @@
-import {defaultLocale, Locale, supportedLocales} from 'common/constants'
+import {defaultLocale, Locale, supportedLocales, toSupportedLocale} from 'common/constants'
 import {setCookie} from 'web/lib/util/cookie'
 
 let cachedLocale: string | null | undefined = null
@@ -86,6 +86,13 @@ export function getLocale(): string {
   // guessing from `navigator.languages`.
   if (!cachedLocale) {
     cachedLocale = readStoredLocale()
+  }
+
+  // A choice made when the language was still offered (German, until 2026-12-19) reads as English.
+  // The stale value is left where it is: every read comes through here, and the next pick in the
+  // language picker overwrites it.
+  if (cachedLocale) {
+    cachedLocale = toSupportedLocale(cachedLocale)
   }
 
   if (!cachedLocale) {

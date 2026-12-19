@@ -109,7 +109,7 @@ let warnings = 0
 for (const [path, lines] of added) {
   if (!existsSync(path)) continue
   const text = readFileSync(path, 'utf8')
-  // The translations are French and German: only the punctuation rules apply to them.
+  // The translations are French: only the punctuation rules apply to them.
   const translated = path.startsWith('common/messages/')
   for (const s of copyStrings(path, text)) {
     if (lines && !lines.has(s.line)) continue

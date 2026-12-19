@@ -466,8 +466,8 @@ Built as §3 to §6.1 describe. Where the code differs from them, or adds to the
   the headline is the page's first caption, "Everyone here takes precautions against COVID."
 - **The email to a member a moderator adds** says what happened and does not speak for Martin, unlike
   the two others, which are his own account of why he made the space.
-- **French and German** say "covid-conscient·e" and "covid-bewusst"; the space is "Espace
-  Covid-conscient" and "Covid-bewusst-Space". To check with a member who speaks each.
+- **French** says "covid-conscient·e"; the space is "Espace Covid-conscient". To check with a member
+  who speaks it.
 
 Left to do. None of it held the announcement of 2026-12-13:
 

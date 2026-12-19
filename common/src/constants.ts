@@ -116,12 +116,22 @@ export const defaultLocale = 'en'
 export const LOCALES = {
   en: 'English',
   fr: 'Français',
-  de: 'Deutsch',
   // es: "Español",
 } as const
 
 export const supportedLocales = Object.keys(LOCALES)
 export type Locale = (typeof supportedLocales)[number]
+
+/**
+ * `locale` when the interface is offered in it, English otherwise.
+ *
+ * A language can leave `LOCALES` while it is still what a browser's `lang` cookie, a member's record
+ * (`private_users.data.locale`) or an installed app sends: German did on 2026-12-19. Every place that
+ * turns a locale it did not write into a message file passes it through here, so that those readers
+ * get English and nothing looks for a file that is gone.
+ */
+export const toSupportedLocale = (locale: string | null | undefined): Locale =>
+  locale && supportedLocales.includes(locale) ? locale : defaultLocale
 
 //Exported types for test files to use when referencing the keys of the choices objects
 export type LocaleTuple = {
@@ -130,7 +140,7 @@ export type LocaleTuple = {
 
 // The site description: search results, link previews, and the fallback of the home page. Its words
 // are those of docs/positioning.md §6 (2026-11-29), shared with the footer and the share messages,
-// and its French and German live under `home.seo.description.v3`.
+// and its French lives under `home.seo.description.v3`.
 // Since 2026-12-12 it says "a page" where it said "long profiles": to someone who has not seen a
 // profile, "long" names the effort and not what they get for it. "No investors" left it the same day
 // (it meant little outside the project); the home page gives it its reason, in block 4.

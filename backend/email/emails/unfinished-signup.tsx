@@ -1,3 +1,4 @@
+import {toSupportedLocale} from 'common/constants'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
 import {UNFINISHED_SIGNUP_GRACE_DAYS} from 'common/unfinished-signups'
 import {EmailShell, LetterButton, LetterParagraph, Signature, TextLink} from 'email/utils'
@@ -38,7 +39,9 @@ export const UnfinishedSignupEmail = ({
 }: UnfinishedSignupEmailProps) => {
   const t = createT(locale)
   const finishUrl = `${DEPLOYED_WEB_URL}/onboarding`
-  const date = createdAt.toLocaleDateString(locale ?? 'en', {
+  // The date in the language of the sentence around it: a stored language that is no longer offered
+  // gets the English text, so the English date.
+  const date = createdAt.toLocaleDateString(toSupportedLocale(locale), {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

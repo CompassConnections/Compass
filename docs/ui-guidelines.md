@@ -142,6 +142,7 @@ tell.
   meaning. Nothing heavier. Bold everywhere reads as generated.
 - Sentence case on buttons and labels. No uppercase labels: they run long in French.
 - Line length under ~80 characters for body copy.
+- No italic and serif at the same time, except the profile tagline.
 - Do not accent a single word in a headline with italics/color/bold — that's a generic tell, not an emphasis technique.
   One exception, decided by Martin (2026-11-28): the headline of the home page and of each space page carries a thin
   gold line under the words that say what the page is about ("say what they want", "suffering of animals", "do

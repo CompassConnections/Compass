@@ -764,10 +764,17 @@ export function CompatibilityAnswerBlock(props: {
           `max-w-lg`: it is a sentence to read, and across the full column a long one ran past
           100 characters a line. The tagline is capped for the same reason. Not `max-w-prose`: `ch`
           is the width of a zero, and this italic is narrower, so 65ch still held 93 characters.
-          32rem holds about 80. */}
+          32rem holds about 80.
+          Upright since 2026-12-18, with the tagline: the italic at 16px was the hardest text on the
+          page to read. The serif and the quote marks still tell it apart from the option.
+          In the body face since 2026-12-19: without the italic, Newsreader at 16px was only a second
+          text face between two lines of Atkinson, narrower and lighter than both, on the longest
+          sentence of the block. The bio, the other long text a member writes, is in the body face
+          too. The quote marks and the `gap-2` of the block tell it apart from the option; the serif
+          stays on the tagline, which is set at a heading size. */}
       {answer?.explanation?.trim() && !isHiddenUntilYouAnswer && (
         <div
-          className="text-body font-heading text-fg max-w-lg italic"
+          className="text-body text-fg max-w-lg"
           data-testid="profile-compatibility-question-answer-explanation"
         >
           <Linkify text={`“${answer.explanation.trim()}”`} />

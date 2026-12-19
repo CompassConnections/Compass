@@ -483,7 +483,8 @@ included. In the row of scopes that member's root pill reads "People", not "Ever
 **In the bottom bar of a phone that item reads "Vegans"** (`spaceBarName`, 2026-12-07), not "Vegan space":
 an item there is a fifth of the screen wide, and the two words took two lines beside four items of one. It
 names the people the item leads to, as "People" does for the general directory. The sidebar keeps "Vegan
-space", and the Impact space keeps its name in both.
+space", and the Impact space keeps its name in both. The Covid-conscious space reads "CC" there
+(2026-12-19): "Covid-conscious" broke at its hyphen and took two lines too.
 
 **Learning about a space after a general sign-up.** A vegan who joined from the main home page would
 otherwise never meet the vegans who are only findable inside the space. They are told at the moments when

@@ -3407,7 +3407,7 @@
   "settings.spaces.verified_senders.text": "Une fois activé, seuls les membres portant le badge Vérifié·e de l'espace Impact peuvent démarrer une conversation avec vous. Vos conversations en cours restent, et vous pouvez toujours écrire en premier à qui vous voulez.",
   "settings.spaces.verified_on": "Vérifié le {date}",
   "spaces.covid-conscious.access_rule": "Règle d’accès : votre profil indique que vous prenez des précautions contre le COVID et les autres maladies transmises par l’air.",
-  "spaces.covid-conscious.bar_name": "Covid-conscient",
+  "spaces.covid-conscious.bar_name": "CC",
   "spaces.covid-conscious.empty_count": "L’espace Covid-conscient compte {count} membres dans le monde.",
   "spaces.covid-conscious.join_button": "Rejoindre l’espace Covid-conscient",
   "spaces.covid-conscious.join_keeps_open": "Tous les autres membres peuvent toujours vous trouver. Vous pouvez changer cela dans vos paramètres.",

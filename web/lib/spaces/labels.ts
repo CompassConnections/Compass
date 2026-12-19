@@ -35,8 +35,9 @@ export const spaceBarName = (space: SpaceSlug, t: T) =>
   space === 'vegan'
     ? t('spaces.vegan.bar_name', 'Vegans')
     : space === 'covid-conscious'
-      ? // One word, for the same width: "Covid-conscious space" took two lines.
-        t('spaces.covid-conscious.bar_name', 'Covid-conscious')
+      ? // The initials, for the same width: "Covid-conscious space" took two lines, and so did
+        // "Covid-conscious", which breaks at its hyphen.
+        t('spaces.covid-conscious.bar_name', 'CC')
       : spaceName(space, t)
 
 /** With the article, for a sentence: "the Vegan space". */

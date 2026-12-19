@@ -11,11 +11,12 @@ import {useStateCheckEquality} from 'web/hooks/use-state-check-equality'
 import {useWebsocketPrivateUser, useWebsocketUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {clearLocalStoragePreservingConsent} from 'web/lib/consent'
+import {watchAuthStall} from 'web/lib/firebase/auth-stall'
 import {auth} from 'web/lib/firebase/users'
 import {getLocale} from 'web/lib/locale-cookie'
 import {clearMemberPending, forgetMember, rememberMember} from 'web/lib/member-hint'
+import {loadMember} from 'web/lib/member-load'
 import {identifyUser, setUserProperty} from 'web/lib/service/analytics'
-import {getPrivateUserSafe, getUserSafe} from 'web/lib/supabase/users'
 import {setCookie} from 'web/lib/util/cookie'
 import {safeLocalStorage} from 'web/lib/util/local'
 import {isOnboardingFlag} from 'web/lib/util/signup'
@@ -107,12 +108,21 @@ function useAndSetupFirebaseUser() {
       forceRender((v) => v + 1) // force React to re-render
     }
 
-    const unsubAuth = onAuthStateChanged(auth, update)
-    const unsubToken = onIdTokenChanged(auth, update)
+    // Firebase can hold the signed-in user without calling a listener (`watchAuthStall`): the user
+    // is then taken from `auth.currentUser`, so that `AuthProvider` has both halves of `authUser`.
+    const stopWatch = watchAuthStall(auth, update)
+    const answered = (u: FirebaseUser | null) => {
+      stopWatch()
+      update(u)
+    }
+
+    const unsubAuth = onAuthStateChanged(auth, answered)
+    const unsubToken = onIdTokenChanged(auth, answered)
 
     return () => {
       unsubAuth()
       unsubToken()
+      stopWatch()
     }
   }, [])
 
@@ -208,38 +218,74 @@ export function AuthProvider(props: {children: ReactNode; serverUser?: AuthUser}
   }
 
   useEffect(() => {
-    return onIdTokenChanged(
+    // Each answer from Firebase replaces the one before it: a load still under way for an earlier
+    // answer stops asking, and what it brings back is dropped.
+    let answer = 0
+
+    const onFirebaseUser = async (fbUser: FirebaseUser | null) => {
+      const mine = ++answer
+      if (!fbUser) {
+        onAuthLoggedOut()
+        return
+      }
+      clearUserCookie()
+      if (isOnboardingFlag()) {
+        debug(
+          'Logged into firebase but onboarding, skipping auth load until onboarding is complete',
+        )
+        setUser(null)
+        return
+      }
+      // Asked again until the API answers (`loadMember`): one failed request used to leave the
+      // member on the loading mark for good.
+      const member = await loadMember(fbUser.uid, () => mine === answer)
+      // getSupabaseAuthCall(),
+      // updateSupabase()
+      if (!member) return
+      if (member.user) {
+        onAuthLoad(fbUser, member.user, member.privateUser)
+      } else {
+        debug('Logged into firebase but user not found in db, should redirect to /onboarding')
+        setUser(null)
+      }
+    }
+
+    // Firebase knows who is signed in and has not called the listener below: go on with the user it
+    // holds (`watchAuthStall`). Reported, to learn where and how often it happens.
+    const stopWatch = watchAuthStall(
       auth,
-      async (fbUser) => {
-        if (fbUser) {
-          clearUserCookie()
-          if (isOnboardingFlag()) {
-            debug(
-              'Logged into firebase but onboarding, skipping auth load until onboarding is complete',
-            )
-            setUser(null)
-          } else {
-            const [user, privateUser] = await Promise.all([
-              getUserSafe(fbUser.uid),
-              getPrivateUserSafe(),
-              // getSupabaseAuthCall(),
-            ])
-            // updateSupabase()
-            if (user && privateUser) {
-              onAuthLoad(fbUser, user, privateUser)
-            } else {
-              debug('Logged into firebase but user not found in db, should redirect to /onboarding')
-              setUser(null)
-            }
-          }
-        } else {
-          onAuthLoggedOut()
-        }
+      (fbUser) => {
+        Sentry.captureMessage('Firebase held the signed-in user without calling its listeners', {
+          level: 'warning',
+          tags: {flow: 'auth-start', stage: 'after-user'},
+        })
+        void onFirebaseUser(fbUser)
+      },
+      (waitedMs) => {
+        Sentry.captureMessage('Firebase has not said who is signed in', {
+          level: 'warning',
+          tags: {flow: 'auth-start', stage: 'before-user'},
+          extra: {waitedMs, online: navigator.onLine},
+        })
+      },
+    )
+
+    const unsubscribe = onIdTokenChanged(
+      auth,
+      (fbUser) => {
+        stopWatch()
+        void onFirebaseUser(fbUser)
       },
       (e) => {
         console.error(e)
       },
     )
+
+    return () => {
+      answer++
+      unsubscribe()
+      stopWatch()
+    }
   }, [])
 
   // Firebase has answered, so nothing is "probably a member, not known yet" any more: the class the

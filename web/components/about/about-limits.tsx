@@ -69,8 +69,8 @@ export function AboutLimits() {
     {
       limit: t('about.limits.identity_title', "We can't guarantee everyone is genuine"),
       text: t(
-        'about.limits.identity_text.v2',
-        'For privacy reasons, we only verify email addresses at the moment, but we intend to add identity and photo verification if junk appears or members request it. The Impact space has additional verification. The [safety guide](/safety) shows how to check someone yourself.',
+        'about.limits.identity_text.v3',
+        'For the reasons written in the previous section, Compass is extremely safe, but a few bad actors may slip through the cracks. We intend to add stricter ID / photo verification if junk appears or members request it. The [safety guide](/safety) shows how to check someone yourself.',
       ),
     },
     {

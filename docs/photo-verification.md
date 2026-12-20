@@ -280,34 +280,6 @@ in English and French.
 show no mark; the refusal of §5.2 reaches them as a 403 with a readable sentence; the new hold cause falls
 back to their general paragraph, and the email carries the link. Nothing here needs a new build.
 
-## 7. Turning it on
-
-The feature is off while either secret is missing: `photoVerificationConfigured()` is false,
-`/verify-photo` says the check is not available, and `start-photo-verification` refuses. The mark, the
-filter and the switch are harmless meanwhile, since no photo is verified.
-
-4. **Sandbox first, then live.** The sandbox application has its own API key and its own workflow id,
-   costs nothing, and sends webhooks, but the liveness result and the face match are simulated: it
-   tests the plumbing (session, return, webhook, reading the decision), not whether faces are told
-   apart. The dev API gets the sandbox key and workflow; production gets a workflow published in the
-   live application, with its key.
-5. The data processing addendum, asked for at their privacy address: processor role, where the data is
-   held, no training, deletion through the API.
-
-**Tested:** the trigger, the handlers, the hold, the switch, the first-message refusal and the filter,
-against real Postgres with the provider faked (`photo-verification.integration.test.ts`); how Didit's
-answers are read and what is sent to it, against the shapes in its documentation
-(`backend/shared/tests/unit/photo-verification.unit.test.ts`); the hold notice; the storage rule, by
-hand against the local emulator (a second upload to the same path is refused, by the plain and the
-resumable upload, and the address still serves the first file).
-
-**Checked against Didit's sandbox on 2026-12-20,** with synthetic portraits (`web/public/images/showcase`),
-by calling it as the adapter does: opening a session with `portrait_image`, `vendor_data` and `callback`
-(201, with `session_id` and `url`), reading its decision (`status: "Not Started"`, features `LIVENESS` and
-`FACE_MATCH` for the Biometric workflow), deleting it (200, `face_retention_outcome: "none"`), and the
-photo comparison (`face_match.status`, `score`, `warnings`). The paths, the key header and the field names
-are right. The sandbox approves every comparison, so nothing was learned about matching.
-
 **Not tested:**
 
 - **A whole check, from the selfie to the result,** on dev with the sandbox key, then once in the live

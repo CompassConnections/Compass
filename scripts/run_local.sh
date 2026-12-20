@@ -21,10 +21,15 @@ esac
 
 WEB_DIR=web
 
-# `.env.local` first: dotenv-cli loads the files in order and never overwrites an already-set
-# variable, so the first file listed wins. That makes `.env.local` the per-developer override of the
-# shared `.env`, matching Next.js' own precedence. A missing file is silently skipped.
-DOTENV_FILES=(-e .env.local -e .env)
+# dotenv-cli loads the files in order and never overwrites an already-set variable, so the first
+# file listed wins. A missing file is silently skipped.
+#
+# `.env.dev` or `.env.prod` first: the values that differ with the environment this run talks to,
+# under the same names (the sandbox key of a provider for dev, its live key for prod). The code reads
+# one name and never has to know which machine it is on, and a key meant for one environment cannot
+# reach the other. Then `.env.local`, the per-developer override of the shared `.env`, matching
+# Next.js' own precedence. All of them are git-ignored (`.env`, `.env.*`).
+DOTENV_FILES=(-e ".env.$ENVIRONMENT" -e .env.local -e .env)
 
 # Showcase portraits are gitignored; pull any missing ones from the assets repo. Non-fatal offline.
 npx tsx tests/e2e/utils/fetch-showcase-portraits.ts

@@ -25,7 +25,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PACKAGE=com.compassconnections.app
-DOTENV=(npx dotenv -e .env.local -e .env --)
+DOTENV=(npx dotenv -e .env.dev -e .env.local -e .env --)
 
 port_in_use() { ss -ltn "sport = :$1" | grep -q LISTEN; }
 

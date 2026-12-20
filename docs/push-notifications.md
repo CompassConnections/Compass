@@ -156,8 +156,11 @@ token in the push instead, and the reply is sent with it.
 - `PUSH_REPLY_TOKEN_SECRET` is a Secret Manager secret, listed in `common/src/secrets.ts` as optional: a
   deployment without it starts, sends every push as before without a token, and refuses every reply. The
   notification then has no Reply action. A value shorter than 32 characters counts as missing. Generate
-  one with `openssl rand -base64 48`, in each project (prod `compass-130ba`, dev `compass-57c3c`); a
-  local API reads it from `.env` or `.env.local`. Changing it invalidates every token sent before.
+  one with `openssl rand -base64 48`, in each project (prod `compass-130ba`, dev `compass-57c3c`). A
+  local API reads it under the same name from `.env.dev` on `yarn dev` and from `.env.prod` on
+  `yarn prod` (`scripts/run_local.sh` loads the file of the environment it starts first), each holding
+  that project's value, so a local server reads the tokens its environment's API sent. Changing it
+  invalidates every token sent before.
 - The device's subscription row is deleted at sign-out (`delete-subscription`), and with it every token
   of that device. A token for another device, member or conversation does not verify or does not match.
 

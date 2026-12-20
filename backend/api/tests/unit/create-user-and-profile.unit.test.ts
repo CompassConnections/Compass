@@ -496,6 +496,23 @@ describe('createUserAndProfile', () => {
       expect(result.user).toMatchObject({isBannedFromPosting: true, banReason: 'under_review'})
     })
 
+    // A quiet hold (`isQuietHold`): the cause is what keeps the "on hold" notice off the first
+    // screen, so it is stored and it rides on the response.
+    it('records the hold as the review of a signup, and says so in the response', async () => {
+      const {result} = (await runSignup({ip: VPN_IP})) as any
+      expect(sharedSupabaseUsers.updatePrivateUser).toHaveBeenCalledWith(
+        expect.anything(),
+        'mockNewUserId',
+        {holdCause: 'signup_review'},
+      )
+      expect(result.privateUser).toMatchObject({holdCause: 'signup_review'})
+    })
+
+    it('sends no cause for a signup that is not held', async () => {
+      const {result} = (await runSignup({ip: ISP_IP})) as any
+      expect(result.privateUser?.holdCause).toBeUndefined()
+    })
+
     it('posts to the reports channel so a human picks it up', async () => {
       await runSignup({ip: VPN_IP})
       const post = reportsPost()

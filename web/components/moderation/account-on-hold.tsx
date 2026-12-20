@@ -54,6 +54,9 @@ export function holdCauseOfError(e: unknown): HoldCause | undefined {
  *   rule that might have tells a member who wrote mostly about someone's looks that they started too
  *   many conversations. Only a scam-pattern hold stays vague, on purpose. A hold placed by
  *   reports is `under_review` with the cause `reports`, and says so without naming anyone.
+ *   A signup under review (`signup_review`, a quiet hold: `isQuietHold`) reads this only when it
+ *   tries to write: that some new accounts are checked by hand first, and nothing about the network
+ *   that caused it.
  * - A confirmed scam / spam / harassment ban (`confirmed_abuse`). That decision is final, so the
  *   copy is short and flat: no duration, no promise of a review that isn't coming, and no hint at
  *   what gave them away — naming the signal just teaches the next account to avoid it. The one line
@@ -118,22 +121,34 @@ export function AccountOnHoldNotice(props: {
     "Other members reported your account, so it is paused until a person has read their reports. This happens automatically, before anyone has judged them: it's how we protect members in the hours when no moderator is looking. You won't be able to message others or post in the meantime.",
   )
 
+  // A signup under review (docs/automatic-moderation.md, "The quiet hold of a VPN signup"). Checked
+  // before the reason: the inbox composer passes `auto_rate_limit` whatever the hold is.
+  const signupReview = !permanent && cause === 'signup_review'
+  const whySignupReview = t(
+    'account_on_hold.why_signup_review',
+    'We check some new accounts by hand before they can write to other members or post, and yours is one of them. You can keep browsing and working on your profile in the meantime.',
+  )
+
   const title = permanent
     ? t('account_banned.title', 'This account has been closed')
-    : reason === 'auto_rate_limit'
-      ? t('account_on_hold.title_rate_limit', 'Your account is on hold while we take a look')
-      : t('account_on_hold.title', 'Your account is on hold')
+    : signupReview
+      ? t('account_on_hold.title_signup_review', 'Your account is being reviewed')
+      : reason === 'auto_rate_limit'
+        ? t('account_on_hold.title_rate_limit', 'Your account is on hold while we take a look')
+        : t('account_on_hold.title', 'Your account is on hold')
 
   const why = permanent
     ? t('account_banned.why', 'This account has been permanently closed for violating our terms.')
-    : reason === 'auto_rate_limit'
-      ? whyAutomatic
-      : cause === 'reports'
-        ? whyReports
-        : t(
-            'account_on_hold.why',
-            "We pause accounts automatically when activity looks like spam, scams or harassment, so we can check before anyone gets hurt. You won't be able to message others.",
-          )
+    : signupReview
+      ? whySignupReview
+      : reason === 'auto_rate_limit'
+        ? whyAutomatic
+        : cause === 'reports'
+          ? whyReports
+          : t(
+              'account_on_hold.why',
+              "We pause accounts automatically when activity looks like spam, scams or harassment, so we can check before anyone gets hurt. You won't be able to message others.",
+            )
 
   const reassurance = t(
     'account_on_hold.reassurance',

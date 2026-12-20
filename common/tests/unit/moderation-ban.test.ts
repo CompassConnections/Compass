@@ -5,6 +5,7 @@ import {
   isHoldCause,
   isNewAccount,
   isNewForReports,
+  isQuietHold,
   reportersToHold,
 } from 'common/moderation/ban'
 
@@ -32,8 +33,14 @@ describe('reports that hold an account', () => {
   it('are stored as a provisional hold a store build already knows, with their own cause', () => {
     expect(isHoldCause('reports')).toBe(true)
     expect(holdReasonOfCause('reports')).toBe('under_review')
+    // So is the review of a signup from a listed VPN, which is a quiet hold: not said upfront.
+    expect(isHoldCause('signup_review')).toBe(true)
+    expect(holdReasonOfCause('signup_review')).toBe('under_review')
+    expect(isQuietHold('signup_review')).toBe(true)
+    expect(HOLD_CAUSES.filter(isQuietHold)).toEqual(['signup_review'])
+    expect(isQuietHold(undefined)).toBe(false)
     // Every other automatic hold keeps the reason it had.
-    for (const cause of HOLD_CAUSES.filter((c) => c !== 'reports')) {
+    for (const cause of HOLD_CAUSES.filter((c) => c !== 'reports' && c !== 'signup_review')) {
       expect(holdReasonOfCause(cause)).toBe('auto_rate_limit')
     }
     // Either way the member can still look around: nobody has judged them.

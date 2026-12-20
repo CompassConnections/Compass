@@ -86,11 +86,12 @@ export const vpnSignupDiscordMessage = (
   network: {asn: number; name: string},
   ip: string,
 ): string =>
-  `🔒 **Signup behind a VPN: on hold pending review**\n` +
+  `🔒 **Signup behind a VPN: quiet hold pending review**\n` +
   `**Member:** ${profileLink(member)} (@${member.username})\n` +
   `**Network:** ${network.name} (AS${network.asn})\n` +
   `**IP:** \`${ip}\`\n` +
-  `They can browse but not message anyone until someone lifts the hold. ` +
+  `They can browse and edit their profile but not message, post or comment until someone lifts ` +
+  `the hold, and they are not told before they try. ` +
   `Most VPN users are genuine. Check the profile before deciding.`
 
 /**

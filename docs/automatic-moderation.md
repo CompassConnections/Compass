@@ -16,18 +16,19 @@ The numbers are constants, to edit where the table says.
 
 ## What runs without a moderator
 
-| Measure                                | Rule                                                                                                         | What happens                                                | Constants                                                                                  |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| New-conversation limits                | more than 3 in 20 minutes, or 10 in 24 hours                                                                 | hold (`conversation_limit`), #reports post                  | `MAX_NEW_CHANNELS_PER_BURST`, `MAX_NEW_CHANNELS_PER_DAY` (`common/src/moderation/ban.ts`)  |
-| New-conversation limit, first 48 hours | more than 3 in 24 hours                                                                                      | refused (429), no hold                                      | `NEW_ACCOUNT_HOURS`, `MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT` (same file)                    |
-| Copied first message                   | nearly the same as one sent to someone else                                                                  | hold (`duplicate_opener`), #reports post                    | [`first-messages.md`](first-messages.md)                                                   |
-| Model review of first messages         | a scam pattern, or a message mostly about looks                                                              | hold (`opener_review`, `opener_looks`), #reports post       | [`first-messages.md`](first-messages.md)                                                   |
-| Model review unavailable, first 7 days | no verdict from the model, where it is configured                                                            | the first message is refused (503) and can be sent again    | `OPENER_REVIEW_REQUIRED_DAYS` (`backend/shared/src/moderation/opener-review.ts`)           |
-| Reports about an account               | 1 counting member in the account's first 7 days, 2 after                                                     | hold (`reports`), said on the report's #reports post        | `REPORTERS_TO_HOLD`, `REPORTERS_TO_HOLD_NEW_ACCOUNT`, ... (`common/src/moderation/ban.ts`) |
-| Reports about a forum post             | 2 established members                                                                                        | the post is hidden until a moderator restores or removes it | `FORUM_REPORTERS_TO_HIDE` (`common/src/forum.ts`)                                          |
-| Forum limits                           | 10 threads and 100 replies in 24 hours; 1 thread and 10 replies in a member's first 7 days                   | refused (429)                                               | `common/src/forum.ts` ([`forum.md`](forum.md) §6)                                          |
-| Signup checks                          | the signup address or device of a confirmed abuser (`banned-networks.ts`), and VPN networks (`vpn-check.ts`) | applied at signup; not described here                       | `backend/shared/src/moderation/`                                                           |
-| Signup with a banned account's address | the address of an account that was deleted while banned or on hold                                           | the new account starts under that ban, #reports post        | `BANNED_EMAIL_HOLD_TTL_DAYS` (`backend/shared/src/moderation/banned-emails.ts`)            |
+| Measure                                | Rule                                                                                       | What happens                                                                            | Constants                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| New-conversation limits                | more than 3 in 20 minutes, or 10 in 24 hours                                               | hold (`conversation_limit`), #reports post                                              | `MAX_NEW_CHANNELS_PER_BURST`, `MAX_NEW_CHANNELS_PER_DAY` (`common/src/moderation/ban.ts`)  |
+| New-conversation limit, first 48 hours | more than 3 in 24 hours                                                                    | refused (429), no hold                                                                  | `NEW_ACCOUNT_HOURS`, `MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT` (same file)                    |
+| Copied first message                   | nearly the same as one sent to someone else                                                | hold (`duplicate_opener`), #reports post                                                | [`first-messages.md`](first-messages.md)                                                   |
+| Model review of first messages         | a scam pattern, or a message mostly about looks                                            | hold (`opener_review`, `opener_looks`), #reports post                                   | [`first-messages.md`](first-messages.md)                                                   |
+| Model review unavailable, first 7 days | no verdict from the model, where it is configured                                          | the first message is refused (503) and can be sent again                                | `OPENER_REVIEW_REQUIRED_DAYS` (`backend/shared/src/moderation/opener-review.ts`)           |
+| Reports about an account               | 1 counting member in the account's first 7 days, 2 after                                   | hold (`reports`), said on the report's #reports post                                    | `REPORTERS_TO_HOLD`, `REPORTERS_TO_HOLD_NEW_ACCOUNT`, ... (`common/src/moderation/ban.ts`) |
+| Reports about a forum post             | 2 established members                                                                      | the post is hidden until a moderator restores or removes it                             | `FORUM_REPORTERS_TO_HIDE` (`common/src/forum.ts`)                                          |
+| Forum limits                           | 10 threads and 100 replies in 24 hours; 1 thread and 10 replies in a member's first 7 days | refused (429)                                                                           | `common/src/forum.ts` ([`forum.md`](forum.md) §6)                                          |
+| Signup checks                          | the signup address or device of a confirmed abuser (`banned-networks.ts`)                  | applied at signup; not described here                                                   | `backend/shared/src/moderation/`                                                           |
+| Signup from a listed VPN               | one of the networks of `vpn-asns.ts` (`vpn-check.ts`)                                      | a quiet hold (`signup_review`): not said until the member tries to write; #reports post | "The quiet hold of a VPN signup", below                                                    |
+| Signup with a banned account's address | the address of an account that was deleted while banned or on hold                         | the new account starts under that ban, #reports post                                    | `BANNED_EMAIL_HOLD_TTL_DAYS` (`backend/shared/src/moderation/banned-emails.ts`)            |
 
 ## What a hold does
 
@@ -44,6 +45,32 @@ A hold is `users.is_banned_from_posting` with a provisional `ban_reason` (`auto_
 - The member reads what happened and that a person will look within `AUTO_BAN_REVIEW_HOURS`
   (`AccountOnHoldNotice`, [`first-messages.md`](first-messages.md), "What a held member is told").
 - A moderator lifts or confirms it from the member's profile (`ban-user`).
+
+Everything that reaches another member goes through `assertCanWrite`, directly or through
+`assertCanInteract`: messages, new conversations, comments, forum posts, votes, events, likes, ships,
+declared interests, and since 2026-12-20 a reaction to a message and an RSVP to an event. Taking a
+reaction, a like or an RSVP back stays open to a held account.
+
+### The quiet hold of a VPN signup
+
+A signup from a listed VPN network is held like any other account, with one difference: **it is not told
+before it tries** (decided 2026-12-20). It browses and edits its profile, and its first screen has no
+"Your account is on hold".
+
+- **Stored** as `ban_reason = 'under_review'` with the cause `signup_review` (`placeAutomaticHold`), and
+  the cause rides on the signup response so the first page already knows. `isQuietHold`
+  (`common/src/moderation/ban.ts`) is the one test.
+- **What is left out** is the notice above the profile grid (`profile-grid.tsx`), which every other hold
+  shows on each visit. Nothing else changes: the profile is out of search, and the forum is closed to it.
+- **When it tries to write or post, it is told the truth.** The action is refused, never pretended:
+  "Your account is being reviewed. We check some new accounts by hand before they can write to other
+  members or post, and yours is one of them", with the 24 hours and the link to `/contact`. Nothing about
+  the network: the name of the cause says nothing of it either, since the member's own client reads it.
+- **Why.** Most VPN users are genuine and need not be met with a hold on their first screen; an account
+  made to scam learns nothing from the signup before a moderator has looked. A hold that pretended
+  messages were sent was considered and refused: a genuine member would write into the void.
+- **A store build from before this** does not know the cause and still shows its notice.
+- The #reports post says "quiet hold", and a moderator lifts or confirms it as any hold.
 
 ## Reports that hold an account
 
@@ -248,4 +275,8 @@ networks listed in `vpn-asns.ts`.
 - `backend/api/tests/unit/create-private-user-message-channel.unit.test.ts`: the new-account limit.
 - `backend/api/tests/unit/first-message-helper.unit.test.ts`: the refusal when the model has no verdict.
 - `common/tests/unit/moderation-ban.test.ts`: the thresholds at their edges.
-- `web/tests/unit/account-on-hold.test.ts`: what a member held by reports reads.
+- `web/tests/unit/account-on-hold.test.ts`: what a member held by reports reads, and what a signup under
+  review reads when it tries to write.
+- `backend/api/tests/unit/create-user-and-profile.unit.test.ts`: the quiet hold of a VPN signup and its
+  cause in the response. `backend/api/tests/unit/react-to-message.unit.test.ts`: no new reaction from a
+  held account.

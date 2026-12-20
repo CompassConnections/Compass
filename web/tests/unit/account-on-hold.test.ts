@@ -53,6 +53,23 @@ describe('AccountOnHoldNotice', () => {
     expect(container.textContent).not.toMatch(/scam/i)
   })
 
+  // A signup from a listed VPN (a quiet hold): read only when the member tries to write.
+  it('tells a signup under review that some new accounts are checked, and not why this one', () => {
+    storedCause = 'signup_review'
+    const {container} = renderNotice('under_review')
+    expect(screen.getByText('Your account is being reviewed')).toBeTruthy()
+    expect(container.textContent).toMatch(/We check some new accounts by hand/)
+    expect(container.textContent).not.toMatch(/VPN|network|spam|scam/i)
+  })
+
+  // The inbox composer passes `auto_rate_limit` for every hold.
+  it('says the same when the caller names the rate limit', () => {
+    storedCause = 'signup_review'
+    const {container} = renderNotice('auto_rate_limit')
+    expect(container.textContent).toMatch(/We check some new accounts by hand/)
+    expect(container.textContent).not.toMatch(/new conversations|automatic checks paused/)
+  })
+
   it('stays general when the cause is not known', () => {
     const {container} = renderNotice('auto_rate_limit')
     expect(container.textContent).toMatch(/Our automatic checks paused your account/)

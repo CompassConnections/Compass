@@ -66,6 +66,10 @@ export type BanReason = (typeof BAN_REASONS)[number]
  *   `ban_reason = 'under_review'` and not `auto_rate_limit` (`holdReasonOfCause`): a store build
  *   from before it existed then shows its general "on hold" paragraph, which is true, where the
  *   `auto_rate_limit` one would name conversations and first messages. Who reported is never told.
+ * - `signup_review`: the signup came from a listed VPN network (`vpn-check.ts`). A quiet hold
+ *   (`isQuietHold`): the same limits, and no notice until the member tries to write. Stored as
+ *   `under_review`, for the same reason as `reports`. The name says nothing of the network on
+ *   purpose: the member's own client reads this value.
  *
  * Kept beside `ban_reason` and not as new values of it: installed store apps treat a reason they do
  * not know as a full lockout (`canBrowseWhileBanned`). It lives in `private_users.data.holdCause`,
@@ -79,13 +83,30 @@ export const HOLD_CAUSES = [
   'opener_looks',
   'opener_review',
   'reports',
+  'signup_review',
 ] as const
 
 export type HoldCause = (typeof HOLD_CAUSES)[number]
 
-/** The `ban_reason` an automatic hold is stored with: `auto_rate_limit`, except for reports. */
+/**
+ * The `ban_reason` an automatic hold is stored with: `auto_rate_limit`, except for reports and for
+ * the review of a signup, which have nothing to do with conversations or first messages.
+ */
 export const holdReasonOfCause = (cause: HoldCause): BanReason =>
-  cause === 'reports' ? 'under_review' : 'auto_rate_limit'
+  cause === 'reports' || cause === 'signup_review' ? 'under_review' : 'auto_rate_limit'
+
+/**
+ * A hold the member is not told about until they try to do something it stops (write, post,
+ * comment). It takes away exactly what every hold does; only the notice shown beforehand, above the
+ * profile grid, is left out. For a signup from a listed VPN: most are genuine and need not be met
+ * with "Your account is on hold" on their first screen, and an account made to scam learns nothing
+ * from it before a moderator has looked. When they do try, they are told the truth
+ * (`AccountOnHoldNotice`): the action is refused, never pretended.
+ *
+ * A store build from before this does not know the cause and still shows its notice.
+ */
+export const isQuietHold = (cause: HoldCause | string | null | undefined) =>
+  cause === 'signup_review'
 
 /**
  * Reports that put an account on hold without a moderator (docs/automatic-moderation.md). Only

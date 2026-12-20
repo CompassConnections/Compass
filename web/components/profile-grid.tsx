@@ -6,7 +6,7 @@ import {FilterFields} from 'common/filters'
 import {formatFilters, locationType} from 'common/filters-format'
 import {Gender} from 'common/gender'
 import {formatDistance} from 'common/measurement-utils'
-import {isFullyBanned} from 'common/moderation/ban'
+import {isFullyBanned, isQuietHold} from 'common/moderation/ban'
 import {CompatibilityScore} from 'common/profiles/compatibility-score'
 import {Profile} from 'common/profiles/profile'
 import {CardSize, DisplayOptions, GridLayout} from 'common/profiles-rendering'
@@ -58,7 +58,7 @@ import {useLongPressReveal} from 'web/hooks/use-long-press-reveal'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
 import {useRenderedLines} from 'web/hooks/use-rendered-lines'
 import {useSpaces} from 'web/hooks/use-spaces'
-import {useUser} from 'web/hooks/use-user'
+import {usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 import {capitalizePure} from 'web/lib/util/time'
@@ -378,6 +378,7 @@ export const ProfileGrid = (props: {
   const isUniform = (gridLayout ?? 'masonry') === 'uniform'
 
   const user = useUser()
+  const privateUser = usePrivateUser()
   const t = useT()
   const choicesIdsToLabels = useChoicesContext()
   const {measurementSystem} = useMeasurementSystem()
@@ -557,9 +558,15 @@ export const ProfileGrid = (props: {
       {/* A provisional hold still browses, so it needs saying somewhere they'll see it — otherwise
           the first they learn of it is a message that won't send. Compact: it sits above the grid on
           every visit until a moderator lifts the hold. */}
-      {user?.isBannedFromPosting && !isFullyBanned(user) && (
-        <AccountOnHoldNotice reason={user.banReason} className="mb-4" compact />
-      )}
+      {/* Not a quiet hold (`isQuietHold`, a signup from a listed VPN): that one is said only when the
+          member tries to write. The cause is on the private user, so the notice waits for it to
+          load and a quiet hold never flashes it. */}
+      {user?.isBannedFromPosting &&
+        !isFullyBanned(user) &&
+        privateUser &&
+        !isQuietHold(privateUser.holdCause) && (
+          <AccountOnHoldNotice reason={user.banReason} className="mb-4" compact />
+        )}
       {isUniform ? (
         // Every tile the same size: `auto-rows-fr` makes each row as tall as its tallest card, so
         // the shorter ones end in empty space. Tidier than masonry, at that cost.

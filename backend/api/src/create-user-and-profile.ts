@@ -11,7 +11,7 @@ import {
   vpnSignupDiscordMessage,
 } from 'common/discord/messages'
 import {debug} from 'common/logger'
-import {BanReason} from 'common/moderation/ban'
+import {BanReason, HoldCause} from 'common/moderation/ban'
 import {trimStrings} from 'common/parsing'
 import {meetsSpaceRule, SPACES} from 'common/spaces'
 import {convertPrivateUser, convertUser} from 'common/supabase/users'
@@ -28,13 +28,13 @@ import {getBucket} from 'shared/firebase-utils'
 import {generateAvatarUrl} from 'shared/helpers/generate-and-update-avatar-urls'
 import {BannedEmailMatch, findBannedEmail} from 'shared/moderation/banned-emails'
 import {BannedNetworkMatch, findBannedNetwork} from 'shared/moderation/banned-networks'
+import {placeAutomaticHold} from 'shared/moderation/hold'
 import {isApplePrivateEmail} from 'shared/moderation/vpn-asns'
 import {isVpnTableComplete, lookupVpnNetwork} from 'shared/moderation/vpn-check'
 import {getReferrer, notifyReferrerOfSignup} from 'shared/outreach/referrals'
 import {removePinnedUrlFromPhotoUrls} from 'shared/profiles/parse-photos'
 import {upsertSpaceMember} from 'shared/spaces'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
-import {updateUser} from 'shared/supabase/users'
 import {insert} from 'shared/supabase/utils'
 import {getUserByUsername, log} from 'shared/utils'
 
@@ -337,10 +337,9 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
     vpnChecked = isVpnTableComplete()
     if (!vpnNetwork) return
     held = true
-    await updateUser(user.id, {
-      isBannedFromPosting: true,
-      banReason: 'under_review' satisfies BanReason,
-    })
+    // A quiet hold (`isQuietHold`): everything a hold takes away, and no notice until they try to
+    // write. Stored as `under_review` with the cause `signup_review`.
+    await placeAutomaticHold(pg, user.id, 'signup_review')
     // #reports rather than #members: a queue item for a moderator, not an announcement. A failed
     // webhook must not undo the hold — the account is held either way, it just waits longer for
     // someone to notice.
@@ -454,7 +453,10 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
       user: held
         ? {...user, isBannedFromPosting: true, banReason: 'under_review' satisfies BanReason}
         : user,
-      privateUser,
+      // With the cause, so the page they land on already knows the hold is a quiet one.
+      privateUser: held
+        ? {...privateUser, holdCause: 'signup_review' satisfies HoldCause}
+        : privateUser,
       profile: {
         ...newProfileRow,
         interests: interests ?? [],

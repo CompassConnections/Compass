@@ -171,16 +171,19 @@ rule was tripped, and a notice listing all of them tells a member who wrote most
 that they started too many conversations. `placeAutomaticHold()` (`shared/moderation/hold.ts`)
 therefore records a cause with the hold, one of `HOLD_CAUSES` in `common/src/moderation/ban.ts`:
 
-| Cause                | Placed by                                 | What the member reads                                         |
-| -------------------- | ----------------------------------------- | ------------------------------------------------------------- |
-| `conversation_limit` | the burst or daily new-conversation limit | the two limits, with their numbers                            |
-| `duplicate_opener`   | `findDuplicateOpener()`                   | the message was nearly identical to one sent to someone else  |
-| `opener_looks`       | the model review, `looksBased`            | the message said more about looks than about what they wrote  |
-| `opener_review`      | the model review, scam score              | the message was flagged by our automatic checks, nothing more |
-| `reports`            | enough members reported the account       | other members reported the account, not who or how many       |
+| Cause                | Placed by                                 | What the member reads                                                    |
+| -------------------- | ----------------------------------------- | ------------------------------------------------------------------------ |
+| `conversation_limit` | the burst or daily new-conversation limit | the two limits, with their numbers                                       |
+| `duplicate_opener`   | `findDuplicateOpener()`                   | the message was nearly identical to one sent to someone else             |
+| `opener_looks`       | the model review, `looksBased`            | the message said more about looks than about what they wrote             |
+| `opener_review`      | the model review, scam score              | the message was flagged by our automatic checks, nothing more            |
+| `reports`            | enough members reported the account       | other members reported the account, not who or how many                  |
+| `signup_review`      | a signup from a listed VPN network        | some new accounts are checked by hand first; only when it tries to write |
 
-`reports` is the one cause stored with `ban_reason = 'under_review'` (`holdReasonOfCause`), for the
-store builds that do not know it: see [`automatic-moderation.md`](automatic-moderation.md).
+`reports` and `signup_review` are the two causes stored with `ban_reason = 'under_review'`
+(`holdReasonOfCause`), for the store builds that do not know them: see
+[`automatic-moderation.md`](automatic-moderation.md), which also says why a signup under review is not
+told before it tries to write.
 
 The cause reaches the member twice: as `holdCause` in the details of the refusal that placed the
 hold (`holdCauseOfError()`), and from `private_users.data.holdCause` on every later visit, which is

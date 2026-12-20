@@ -727,6 +727,41 @@
     }
   }
 
+  /* The chat composer without focus, on a touch device (`TextEditor`'s `inlineToolbar`,
+     components/widgets/editor.tsx): the draft on one line, cut with an ellipsis, so the box is the
+     height of an input whatever it holds. Only the first block shows, at every depth (a quote, a
+     list), no taller than a line (a Shift+Enter in it would be a second one), and a first
+     paragraph followed by others ends on an ellipsis of its own, since nothing was cut from its
+     line. Pictures come down to the line's height. Nothing is removed from the draft: it is all
+     there again when the field has focus.
+     `white-space` on the paragraphs: on `.ProseMirror` the editor's own stylesheet sets it, and
+     that one is outside the layers, so it wins over anything here. */
+  .editor-one-line .ProseMirror {
+    & > * {
+      overflow: hidden;
+      max-height: 1.625em;
+      max-height: 1lh;
+    }
+    & > * ~ *,
+    & :is(blockquote, ul, ol, li) > * ~ * {
+      display: none;
+    }
+    & p {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    & > p:first-child:not(:last-child)::after {
+      content: ' \2026';
+    }
+    & .image {
+      margin-bottom: 0;
+    }
+    & .image img {
+      height: 1.5rem;
+    }
+  }
+
   /* Onboarding animations */
   @keyframes fade-in {
     from {

@@ -138,9 +138,10 @@ export function CommentInputTextArea(props: {
   /** Passed through to TextEditor — see its own doc comment. */
   overscrollContain?: boolean
   /**
-   * One line when empty, with the image and send buttons on the right of the text instead of in a
-   * row under it (TextEditor's `inlineToolbar`). Pair with `nRowsMin: 1` on the editor. The chat
-   * composer only.
+   * The row under the text has bold, italic and quote before the image button, and on a touch
+   * device the box folds while it is without focus: one line, the draft cut to it, with the image
+   * and send buttons on the right of the text (TextEditor's `inlineToolbar`). Pair with
+   * `nRowsMin: 1` on the editor. The chat composer only.
    */
   compact?: boolean
   /**
@@ -258,79 +259,82 @@ export function CommentInputTextArea(props: {
       hideEmbed
       inlineToolbar={compact}
     >
-      <Row className={''}>
-        {user && !isSubmitting && submit && commentTypes.includes('repost') && (
-          <Tooltip text={'Post question & comment to your followers'} className={'mt-2'}>
-            <button
-              disabled={isDisabled || !editor || isEmpty}
-              className="text-fg-subtle hover:text-fg-muted active:bg-surface-sunken disabled:text-fg-subtle px-2 transition-colors"
-              onClick={() => submitWithTrailingLink('repost')}
-            >
-              <BiRepost className="size-icon-lg" />
-            </button>
-          </Tooltip>
-        )}
-        {isEditing && (
-          <Row
-            className={cn(
-              'text-fg-muted items-center justify-between gap-2 text-small',
-              // Inline there is no row of its own to rule off: it is one more control beside send.
-              compact ? 'px-2' : 'border-line bg-surface border-t px-3 py-2',
-            )}
-          >
-            {/*<span>Editing message</span>*/}
-            <button
-              type="button"
-              className="text-accent-fg hover:underline"
-              onClick={cancelEditing}
-            >
-              {t('comment.cancel', 'Cancel')}
-            </button>
-          </Row>
-        )}
-        {/* hideSubmitButton lets a caller render its own send control outside the editor (the message
-            composer does, per its design) without losing keyboard submit, which also depends on
-            `submit` being passed. */}
-        {!hideSubmitButton &&
-          !isSubmitting &&
-          !isDisabled &&
-          submit &&
-          commentTypes.includes('comment') && (
-            <button
-              data-testid="conversation-message-submit"
-              aria-label={t('comment.send', 'Send')}
-              className={cn(
-                // A round icon button: quiet while there is nothing to send, the primary fill once
-                // there is, so typing visibly arms it. Before, it was the same grey either way.
-                baseButtonClasses,
-                'shrink-0 p-0',
-                // The 36px control step beside a one-line field; the 28px compact step in the
-                // 36px toolbar row under a comment box.
-                // In the toolbar row, as far in from the right edge as the image button's icon is
-                // from the left, so the filled circle clears the field's rounded corner.
-                compact ? 'size-9' : 'ml-2 mr-3 size-7',
-                isDisabled || !editor || isEmpty
-                  ? 'text-fg-subtle'
-                  : 'bg-primary text-fg-on-primary hover:bg-primary-hover hover:text-fg-on-primary-hover',
-              )}
-              disabled={isDisabled || !editor || isEmpty}
-              onClick={() => submitWithTrailingLink('comment')}
-            >
-              <PaperAirplaneIcon
-                className={compact ? 'size-icon-sm' : 'size-icon-xs'}
-                aria-hidden="true"
-              />
-            </button>
+      {(inline) => (
+        <Row className={''}>
+          {user && !isSubmitting && submit && commentTypes.includes('repost') && (
+            <Tooltip text={'Post question & comment to your followers'} className={'mt-2'}>
+              <button
+                disabled={isDisabled || !editor || isEmpty}
+                className="text-fg-subtle hover:text-fg-muted active:bg-surface-sunken disabled:text-fg-subtle px-2 transition-colors"
+                onClick={() => submitWithTrailingLink('repost')}
+              >
+                <BiRepost className="size-icon-lg" />
+              </button>
+            </Tooltip>
           )}
+          {isEditing && (
+            <Row
+              className={cn(
+                'text-fg-muted items-center justify-between gap-2 text-small',
+                // Inline there is no row of its own to rule off: it is one more control beside send.
+                compact ? 'px-2' : 'border-line bg-surface border-t px-3 py-2',
+              )}
+            >
+              {/*<span>Editing message</span>*/}
+              <button
+                type="button"
+                className="text-accent-fg hover:underline"
+                onClick={cancelEditing}
+              >
+                {t('comment.cancel', 'Cancel')}
+              </button>
+            </Row>
+          )}
+          {/* hideSubmitButton lets a caller render its own send control outside the editor (the message
+              composer does, per its design) without losing keyboard submit, which also depends on
+              `submit` being passed. */}
+          {!hideSubmitButton &&
+            !isSubmitting &&
+            !isDisabled &&
+            submit &&
+            commentTypes.includes('comment') && (
+              <button
+                data-testid="conversation-message-submit"
+                aria-label={t('comment.send', 'Send')}
+                className={cn(
+                  // A round icon button: quiet while there is nothing to send, the primary fill once
+                  // there is, so typing visibly arms it. Before, it was the same grey either way.
+                  baseButtonClasses,
+                  'shrink-0 p-0',
+                  // The 36px control step beside a one-line field; the 28px compact step in the
+                  // 36px toolbar row under a comment box, and under the chat composer unless it
+                  // is folded to one line (`inline`).
+                  // In the toolbar row, as far in from the right edge as the image button's icon is
+                  // from the left, so the filled circle clears the field's rounded corner.
+                  inline ? 'size-9' : 'ml-2 mr-3 size-7',
+                  isDisabled || !editor || isEmpty
+                    ? 'text-fg-subtle'
+                    : 'bg-primary text-fg-on-primary hover:bg-primary-hover hover:text-fg-on-primary-hover',
+                )}
+                disabled={isDisabled || !editor || isEmpty}
+                onClick={() => submitWithTrailingLink('comment')}
+              >
+                <PaperAirplaneIcon
+                  className={inline ? 'size-icon-sm' : 'size-icon-xs'}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
 
-        {submit && isSubmitting && (
-          <LoadingIndicator
-            size={'md'}
-            className={compact ? 'px-2' : 'px-4'}
-            spinnerClassName="border-line-strong"
-          />
-        )}
-      </Row>
+          {submit && isSubmitting && (
+            <LoadingIndicator
+              size={'md'}
+              className={inline ? 'px-2' : 'px-4'}
+              spinnerClassName="border-line-strong"
+            />
+          )}
+        </Row>
+      )}
     </TextEditor>
   )
 }

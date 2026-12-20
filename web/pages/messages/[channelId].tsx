@@ -1273,7 +1273,9 @@ export const PrivateChat = (props: {
                   // Same as mobile: enter starts a new paragraph, sending goes through the send button
                   // (or ctrl/cmd+enter), so a multi-paragraph message never gets fired off half-written.
                   submitOnEnter={false}
-                  // One 48px line while empty, image and send on the right; grows with the draft.
+                  // Bold, italic, quote, image and send in a row under the draft. On a touch
+                  // device that is while the caret is in it (the keyboard up); otherwise the box
+                  // is one 48px line, the draft cut to it, image and send on the right.
                   compact
                   // Focus is the edge in the focus colour, without the ring a form field adds to it.
                   // A form field holds focus for a moment, among others; the composer is the one

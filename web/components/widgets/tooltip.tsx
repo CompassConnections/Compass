@@ -24,6 +24,12 @@ export function Tooltip(props: {
   className?: string
   placement?: Placement
   noTap?: boolean
+  /**
+   * A press on the thing closes the label, and it stays closed until the pointer has left and come
+   * back. For a button that is pressed and then typed after (a format button of the chat composer):
+   * the label stayed over the first words for as long as the pointer rested on the button.
+   */
+  closeOnPress?: boolean
   noFade?: boolean
   hasSafePolygon?: boolean
   suppressHydrationWarning?: boolean
@@ -34,6 +40,7 @@ export function Tooltip(props: {
     children,
     className,
     noTap,
+    closeOnPress,
     noFade,
     hasSafePolygon,
     suppressHydrationWarning,
@@ -71,7 +78,7 @@ export function Tooltip(props: {
         suppressHydrationWarning={suppressHydrationWarning}
         className={className}
         ref={refs.setReference as any}
-        {...getReferenceProps()}
+        {...getReferenceProps(closeOnPress ? {onPointerDown: () => setOpen(false)} : undefined)}
       >
         {children}
       </span>

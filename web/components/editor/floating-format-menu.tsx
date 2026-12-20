@@ -12,7 +12,8 @@ import {cn} from 'web/lib/util/cn'
  * Bold, italic and link, on selection.
  *
  * Only rendered by editors whose toolbar is `minimal` (chat, comments) — there this is the *only*
- * formatting surface, since their bottom bar carries media buttons alone. Editors with the `full`
+ * formatting surface, since their bottom bar carries media buttons alone. (The chat composer's has
+ * bold, italic and quote, `StickyFormatMenu`'s `basic`; this stays for the link.) Editors with the `full`
  * toolbar deliberately don't show it: everything here is in their always-visible bar, and this menu
  * covers the line above the selection and collides with iOS's native selection callout, so keeping
  * both would mean the flakier of two redundant surfaces.

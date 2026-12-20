@@ -13,7 +13,16 @@ import StarterKit from '@tiptap/starter-kit'
 import {richTextToString} from 'common/util/parse'
 import Iframe from 'common/util/tiptap-iframe'
 import {debounce} from 'lodash'
-import {createElement, ReactNode, useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {
+  createElement,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {CustomLink} from 'web/components/links'
 import {MediaModal} from 'web/components/media-modal'
 import {fieldBox, fieldFocusWithin, fieldMaxHeight} from 'web/components/widgets/form-field'
@@ -410,7 +419,10 @@ export function TextEditor(props: {
    * `full` — also show block formatting (headings, lists, quote), for long-form fields like the bio.
    */
   toolbar?: 'minimal' | 'full'
-  children?: ReactNode // additional toolbar buttons
+  // additional toolbar buttons. As a function it is told whether the toolbar is drawn beside the
+  // text just now (`inlineToolbar`, while the field is without focus), for buttons that are sized
+  // differently there.
+  children?: ReactNode | ((inline: boolean) => ReactNode)
   className?: string
   onBlur?: () => void
   onChange?: () => void
@@ -424,11 +436,14 @@ export function TextEditor(props: {
    */
   overscrollContain?: boolean
   /**
-   * The toolbar (image button, the caller's send button) sits on the right of the text, level with
-   * its last line, instead of in a hairline-separated row under it. With a one-row minimum
-   * (`nRowsMin: 1`) an empty box is then one 48px line, like an input, and it grows only as the
-   * text does. For the chat composer, which should take as little of the conversation's height as
-   * it can; the bio and comment boxes keep the row underneath.
+   * The chat composer's toolbar: a row under the text, as in a comment box, with bold, italic and
+   * quote before the image button (`StickyFormatMenu`'s `basic`).
+   *
+   * On a touch device, where the keyboard takes half the screen, that is only while the field has
+   * focus. Without focus it is one 48px line, like an input: the draft cut to its first line with
+   * an ellipsis, and the toolbar (image button, the caller's send button) on the right of it. Pair
+   * with `nRowsMin: 1`. So the composer takes as little of the conversation's height as it can
+   * while the conversation is being read; the bio and comment boxes keep their row throughout.
    */
   inlineToolbar?: boolean
 }) {
@@ -461,42 +476,64 @@ export function TextEditor(props: {
   const contentRef = useRef<HTMLDivElement>(null)
 
   /**
-   * With `inlineToolbar`, whether the draft has outgrown one line. Beside a multi-line draft the
-   * toolbar became a column the whole height of the box, which on a phone took a third of the width
-   * from every line of text; from the second line on it moves under the text instead.
+   * With `inlineToolbar`, whether focus is in the field: the caret in the text, or a toolbar button
+   * reached with Tab. On a touch device the toolbar is beside the text without it and a row under
+   * the text with it.
    *
-   * Sticky until the draft is emptied: the text column widens when the toolbar leaves, so a draft
-   * that wrapped by a word would otherwise fit on one line again and send the toolbar back, over and
-   * over. The one-line state is the empty composer's; a draft only leaves it by growing.
+   * Where the toolbar goes depended on the draft before, not on focus: beside a one-line draft, and
+   * from the second line on in a row of its own under the text (beside a multi-line draft it was a
+   * column the whole height of the box, which on a phone took a third of the width from every line).
+   * That row held two buttons at its right end and nothing else, so it read as an empty line at the
+   * end of the draft. And any placement that follows the draft moves the buttons, or the lines, at
+   * the moment a line is added, under the eyes of the person writing. Focus changes when they
+   * start or stop writing, never while they write.
    */
-  const [wrapped, setWrapped] = useState(false)
+  const [focusWithin, setFocusWithin] = useState(false)
+  // Only where a keyboard comes up over the screen, which is where the room is short. With a mouse
+  // the row stays under the text whether or not the field has focus: the box grows upwards, so on
+  // a click into it the row arrived under the pointer, and the tooltip of whichever button landed
+  // there opened over the first words typed. Before paint, so a phone never shows the row first.
+  const [foldsWithoutFocus, setFoldsWithoutFocus] = useState(false)
+  useLayoutEffect(() => {
+    if (inlineToolbar) setFoldsWithoutFocus(hasOnScreenKeyboard())
+  }, [inlineToolbar])
+  const toolbarBeside = !!inlineToolbar && foldsWithoutFocus && !focusWithin
+  // When the toolbar last went from beside the text to under it.
+  const expandedAt = useRef(0)
+  // Whether a mouse button is held, or a tap is being turned into its mouse events.
+  const mouseDown = useRef(false)
   useEffect(() => {
-    if (!inlineToolbar || !editor) return
-    const check = () => {
-      if (editor.isDestroyed) return
-      if (editor.isEmpty) return setWrapped(false)
-      const dom = editor.view.dom as HTMLElement
-      const style = getComputedStyle(dom)
-      const textHeight =
-        dom.getBoundingClientRect().height -
-        parseFloat(style.paddingTop) -
-        parseFloat(style.paddingBottom)
-      const firstBlock = dom.firstElementChild as HTMLElement | null
-      const lineHeight = firstBlock ? parseFloat(getComputedStyle(firstBlock).lineHeight) : NaN
-      const multiLine =
-        editor.state.doc.childCount > 1 || (!!lineHeight && textHeight > lineHeight * 1.5)
-      if (multiLine) setWrapped(true)
-    }
-    check()
-    editor.on('update', check)
-    const observer = new ResizeObserver(check)
-    if (contentRef.current) observer.observe(contentRef.current)
+    if (!inlineToolbar) return
+    const down = () => (mouseDown.current = true)
+    const up = () => (mouseDown.current = false)
+    window.addEventListener('mousedown', down, true)
+    window.addEventListener('mouseup', up, true)
     return () => {
-      editor.off('update', check)
-      observer.disconnect()
+      window.removeEventListener('mousedown', down, true)
+      window.removeEventListener('mouseup', up, true)
     }
-  }, [editor, inlineToolbar])
-  const toolbarBeside = inlineToolbar && !wrapped
+  }, [inlineToolbar])
+
+  const enterField = () => {
+    if (toolbarBeside) expandedAt.current = Date.now()
+    setFocusWithin(true)
+  }
+  /**
+   * The box is shorter without focus (one line, no row under it), and it sits under the
+   * conversation, which moves down by the difference when it is scrolled to its end. A press on a
+   * link or a button of the conversation is what takes focus away, so folding at once moved that
+   * link from under the pointer between the press and the release, and the click was lost. The box
+   * folds when the button is released instead.
+   */
+  const leaveField = (root: HTMLElement) => {
+    const fold = () => {
+      // Focus came back in the meantime.
+      if (root.contains(document.activeElement)) return
+      setFocusWithin(false)
+    }
+    if (!mouseDown.current) return fold()
+    window.addEventListener('mouseup', () => setTimeout(fold, 0), {once: true, capture: true})
+  }
 
   /**
    * Keep what the user is looking at on screen while they type: the caret first, inside the editor's
@@ -660,12 +697,25 @@ export function TextEditor(props: {
         fieldBox,
         fieldFocusWithin,
         'w-full overflow-hidden',
-        // Text and toolbar side by side while the draft is one line; once it wraps, the toolbar
-        // goes under the text at the right (see `wrapped`).
-        toolbarBeside && 'flex items-end',
-        inlineToolbar && !toolbarBeside && 'flex flex-col',
+        // Text and toolbar side by side while the field is without focus, the draft on one line
+        // (`editor-one-line`, globals.css); with focus the toolbar is the row under the text
+        // (see `focusWithin`).
+        toolbarBeside && 'editor-one-line flex items-end',
         className,
       )}
+      onFocus={inlineToolbar ? enterField : undefined}
+      onBlur={
+        inlineToolbar
+          ? (e) => {
+              // Focus moved to a toolbar button: still in the field.
+              if (e.currentTarget.contains(e.relatedTarget)) return
+              // The window lost focus (another tab, the file picker the image button opens), not
+              // the field: it has it again when the window does.
+              if (!document.hasFocus()) return
+              leaveField(e.currentTarget)
+            }
+          : undefined
+      }
     >
       {/* Only where the bar has no formatting of its own — see FloatingFormatMenu's doc comment. */}
       {toolbar === 'minimal' && <FloatingFormatMenu editor={editor} />}
@@ -683,15 +733,39 @@ export function TextEditor(props: {
 
       <div
         ref={toolbarRef}
-        className={cn(inlineToolbar && 'shrink-0', inlineToolbar && !toolbarBeside && 'self-end')}
+        className={cn(toolbarBeside && 'shrink-0')}
+        // A press on the toolbar leaves the caret where it is. Without this, pressing the image or
+        // send button took focus out of the text, the toolbar went back beside it, and the button
+        // was no longer under the pointer when the press ended.
+        onMouseDown={
+          inlineToolbar
+            ? (e) => {
+                if (!(e.target as HTMLElement).closest('input, textarea')) e.preventDefault()
+              }
+            : undefined
+        }
+        // The box grows upwards when it gets focus, so the row arrives where the text was, under
+        // the pointer that has just clicked it: the second click of a double click (to select a
+        // word) landed on a button, the image one included. The row takes no click for the length
+        // of a double click after it appears.
+        onClickCapture={
+          inlineToolbar
+            ? (e) => {
+                if (Date.now() - expandedAt.current > 400) return
+                e.preventDefault()
+                e.stopPropagation()
+              }
+            : undefined
+        }
       >
         <StickyFormatMenu
           editor={editor}
           hideEmbed={hideEmbed}
           full={toolbar === 'full'}
-          inline={inlineToolbar}
+          basic={inlineToolbar && !toolbarBeside}
+          inline={toolbarBeside}
         >
-          {children}
+          {typeof children === 'function' ? children(toolbarBeside) : children}
         </StickyFormatMenu>
       </div>
     </div>

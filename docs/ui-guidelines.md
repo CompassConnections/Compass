@@ -299,6 +299,12 @@ tell.
   radius); it is a card from `lg` up. The composer keeps 8px under it, and at its sides below `lg`. Its focus
   is the 1px edge in the focus colour without the ring of a form field: it is the one field of the screen and
   holds focus for as long as the conversation is open, so a 2px edge was the heaviest mark on it throughout.
+  Its buttons are a row under the draft, as in a comment box: bold, italic, quote and image at the left, send at
+  the right (`TextEditor`'s `inlineToolbar`). On a touch device the row is there only while the caret is in the
+  draft; otherwise the composer is one 48px line, the draft cut to its first line with an ellipsis, with image and
+  send beside it, so reading the conversation has the room. Where the buttons go follows focus, never the length
+  of the draft: buttons that move as a line is added move under the eyes of the person writing. The composer
+  folds when a press that took focus away is released, not when it starts, so what was pressed stays put.
   A message shows its time of day ("14:32") beside the last bubble of its group, with no tooltip, and the day
   is a centred row above the day's first message ("Today", "Yesterday", then the date in full): not the
   message's age, which reads the same for two messages minutes apart. A day ends a run. In a bubble, 16px

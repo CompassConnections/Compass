@@ -22,13 +22,20 @@ export function StickyFormatMenu(props: {
   /** also show block-level formatting (headings, lists, quote) — for long-form fields like the bio */
   full?: boolean
   /**
-   * Drawn beside the text rather than under it (`TextEditor`'s `inlineToolbar`): no hairline or fill
-   * of its own, and as tall as a one-line field so its buttons centre on that line.
+   * Bold, italic and quote only, before the image button: the row under the chat composer
+   * (`TextEditor`'s `inlineToolbar`). A message has no use for headings, and lists and links write
+   * themselves there ("- ", a pasted address).
+   */
+  basic?: boolean
+  /**
+   * Drawn beside the text rather than under it (`TextEditor`'s `inlineToolbar`, on a touch device
+   * while the field is without focus): no hairline or fill of its own, and as tall as a one-line
+   * field so its buttons centre on that line.
    */
   inline?: boolean
   children?: React.ReactNode
 }) {
-  const {editor, hideEmbed, full, inline, children} = props
+  const {editor, hideEmbed, full, basic, inline, children} = props
   const upload = editor?.storage.upload.mutation
   const t = useT()
 
@@ -44,11 +51,20 @@ export function StickyFormatMenu(props: {
         // 46px: with the field's 1px border above and below, the box stays at the 48px of a
         // one-line field.
         inline ? 'h-11.5 gap-0.5 pr-1.5' : 'h-9 border-t border-line bg-surface',
+        // The chat composer's row starts on the draft's left edge: the bold icon 16px in, under the
+        // first letter of the text, as the send button ends 16px from the right. It also keeps the
+        // first button's keyboard ring off the field's rounded corner.
+        basic && !inline && 'pl-2',
       )}
     >
       <Row className="scrollbar-hide h-full min-w-0 flex-1 items-center overflow-x-auto">
-        {full && <FormatButtons editor={editor} />}
-        <UploadButton key={'upload-button'} upload={upload} inline={inline} />
+        {(full || basic) && <FormatButtons editor={editor} basic={basic && !full} />}
+        <UploadButton
+          key={'upload-button'}
+          upload={upload}
+          inline={inline}
+          evenPadding={basic && !full}
+        />
         {!hideEmbed && (
           <ToolbarButton
             key={'embed-button'}
@@ -93,8 +109,8 @@ export function StickyFormatMenu(props: {
  * Deliberately omitted: underline, which on the web reads as a broken link — and dropping it plus
  * folding H1/H2 into one cycling button is what keeps the row inside a 320px screen without scrolling.
  */
-function FormatButtons(props: {editor: Editor | null}) {
-  const {editor} = props
+function FormatButtons(props: {editor: Editor | null; basic?: boolean}) {
+  const {editor, basic} = props
   const t = useT()
 
   const [url, setUrl] = useState<string | null>(null)
@@ -189,6 +205,7 @@ function FormatButtons(props: {editor: Editor | null}) {
     <>
       <ToolbarButton
         label={t('sticky_format_menu.bold', 'Bold')}
+        noTapLabel={basic}
         isActive={active.bold}
         onClick={() => editor.chain().focus().toggleBold().run()}
       >
@@ -196,13 +213,14 @@ function FormatButtons(props: {editor: Editor | null}) {
       </ToolbarButton>
       <ToolbarButton
         label={t('sticky_format_menu.italic', 'Italic')}
+        noTapLabel={basic}
         isActive={active.italic}
         onClick={() => editor.chain().focus().toggleItalic().run()}
       >
         <Italic className="size-icon" aria-hidden="true" />
       </ToolbarButton>
-      <Divider />
-      {hasHeadings && (
+      {!basic && <Divider />}
+      {!basic && hasHeadings && (
         <ToolbarButton
           label={t('sticky_format_menu.heading', 'Heading')}
           isActive={active.h1 || active.h2}
@@ -218,34 +236,41 @@ function FormatButtons(props: {editor: Editor | null}) {
           )}
         </ToolbarButton>
       )}
-      <ToolbarButton
-        label={t('sticky_format_menu.bullet_list', 'Bulleted list')}
-        isActive={active.bulletList}
-        onClick={() => editor.chain().focus().toggleBulletList().run()}
-      >
-        <List className="size-icon" aria-hidden="true" />
-      </ToolbarButton>
-      <ToolbarButton
-        label={t('sticky_format_menu.ordered_list', 'Numbered list')}
-        isActive={active.orderedList}
-        onClick={() => editor.chain().focus().toggleOrderedList().run()}
-      >
-        <ListOrdered className="size-icon" aria-hidden="true" />
-      </ToolbarButton>
+      {!basic && (
+        <>
+          <ToolbarButton
+            label={t('sticky_format_menu.bullet_list', 'Bulleted list')}
+            isActive={active.bulletList}
+            onClick={() => editor.chain().focus().toggleBulletList().run()}
+          >
+            <List className="size-icon" aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarButton
+            label={t('sticky_format_menu.ordered_list', 'Numbered list')}
+            isActive={active.orderedList}
+            onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          >
+            <ListOrdered className="size-icon" aria-hidden="true" />
+          </ToolbarButton>
+        </>
+      )}
       <ToolbarButton
         label={t('sticky_format_menu.quote', 'Quote')}
+        noTapLabel={basic}
         isActive={active.blockquote}
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
       >
         <Quote className="size-icon" aria-hidden="true" />
       </ToolbarButton>
-      <ToolbarButton
-        label={t('sticky_format_menu.link', 'Link')}
-        isActive={active.link}
-        onClick={() => (active.link ? editor.chain().focus().unsetLink().run() : setUrl(''))}
-      >
-        <LinkIcon className="size-icon" aria-hidden="true" />
-      </ToolbarButton>
+      {!basic && (
+        <ToolbarButton
+          label={t('sticky_format_menu.link', 'Link')}
+          isActive={active.link}
+          onClick={() => (active.link ? editor.chain().focus().unsetLink().run() : setUrl(''))}
+        >
+          <LinkIcon className="size-icon" aria-hidden="true" />
+        </ToolbarButton>
+      )}
       <Divider />
     </>
   )
@@ -253,8 +278,8 @@ function FormatButtons(props: {editor: Editor | null}) {
 
 const Divider = () => <div className="bg-surface-sunken mx-1 h-5 w-px shrink-0" />
 
-function UploadButton(props: {upload: UploadMutation; inline?: boolean}) {
-  const {upload, inline} = props
+function UploadButton(props: {upload: UploadMutation; inline?: boolean; evenPadding?: boolean}) {
+  const {upload, inline, evenPadding} = props
   const t = useT()
 
   return (
@@ -266,10 +291,13 @@ function UploadButton(props: {upload: UploadMutation; inline?: boolean}) {
       <FileUploadButton
         onFiles={(files) => upload?.mutate(files)}
         className={cn(
-          'hover:text-fg-muted disabled:text-fg-subtle active:text-fg text-fg-subtle relative flex rounded-detail py-1 transition-colors',
+          'hover:text-fg-muted disabled:text-fg-subtle active:text-fg text-fg-subtle relative flex rounded-full py-1 transition-colors',
+          // The keyboard ring inside the button, as on the format buttons (`ToolbarButton`).
+          'focus-visible:-outline-offset-2',
           // Beside the send button there is no row edge to keep clear of, so the even padding of a
-          // toolbar button.
-          inline ? 'px-2' : 'px-3 pl-4',
+          // toolbar button. The same after the format buttons of the chat composer's row
+          // (`evenPadding`): the wider padding is for the button that starts the row.
+          inline || evenPadding ? 'px-2' : 'px-3 pl-4',
         )}
       >
         <Row className={'items-center justify-start gap-2'}>
@@ -290,22 +318,46 @@ function ToolbarButton(props: {
   label: string
   onClick: MouseEventHandler
   isActive?: boolean
+  /**
+   * A tap presses the button without opening its label, and a click closes the label that hover
+   * opened (`Tooltip`'s `noTap` and `closeOnPress`). For the chat composer's row: the label opened
+   * over the line being written and stayed there, until a tap somewhere else on a touch screen and
+   * until the pointer moved with a mouse.
+   */
+  noTapLabel?: boolean
   children: React.ReactNode
 }) {
-  const {label, onClick, isActive, children} = props
+  const {label, onClick, isActive, noTapLabel, children} = props
 
   return (
-    <Tooltip text={label} className="flex shrink-0 items-stretch" placement="bottom">
+    <Tooltip
+      text={label}
+      className="flex shrink-0 items-stretch"
+      placement="bottom"
+      noTap={noTapLabel}
+      closeOnPress={noTapLabel}
+    >
       <button
         type="button"
+        // The button holds an icon alone, and the tooltip names it only while it is open.
+        aria-label={label}
         onClick={onClick}
         // Keep the caret in the document: without this the mousedown blurs the editor, which both
         // loses the selection the command applies to and fires the editor's onBlur (a bio save).
         onMouseDown={(e) => e.preventDefault()}
         aria-pressed={isActive}
         className={cn(
-          'hover:text-fg-muted active:text-fg disabled:text-fg-subtle flex rounded-detail px-2 py-1 transition-colors',
-          isActive ? 'text-fg bg-surface' : 'text-fg-subtle',
+          // A pill, as every toggle is: the fill of a button that is on shows its shape (it did not
+          // while that fill was the row's own colour, and the corners were `rounded-detail`).
+          'active:text-fg disabled:text-fg-subtle flex rounded-full px-2 py-1 transition-colors',
+          // The keyboard ring inside the button: drawn outside it, 4px out, it ran into the field's
+          // border under the row and was cut by the field's rounded corner.
+          'focus-visible:-outline-offset-2',
+          // On: full ink on a fill that shows on the row (it was `bg-surface`, the row's own
+          // colour), and hover leaves both alone. The hover colour was on every button, the one
+          // that is on included, which it made lighter: the pointer resting on Bold after a click
+          // showed it as off.
+          isActive ? 'text-fg bg-surface-sunken' : 'text-fg-subtle hover:text-fg-muted',
         )}
       >
         {children}

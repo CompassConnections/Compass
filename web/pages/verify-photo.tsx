@@ -107,7 +107,7 @@ function Verification() {
   return (
     <div className="flex flex-col gap-8">
       {verified ? (
-        <Verified state={state} />
+        <Verified />
       ) : (
         <>
           {/* The result of the last selfie comes first, above everything else: it is what a member
@@ -129,7 +129,7 @@ function Verification() {
           <p className="text-lead/8 text-fg">
             {t(
               'verify_photo.lede',
-              'Take a live selfie, and it is compared with your main photo. If it matches, your photos carry a mark that says so. It takes about a minute.',
+              'Take a live selfie, and it is compared with your main photo. If it matches, your main photo carries a mark that says so. It takes about a minute.',
             )}
           </p>
           <Start state={state} />
@@ -327,12 +327,7 @@ function Start(props: {state: PhotoVerificationState}) {
             {provider: PHOTO_VERIFICATION_PROVIDER_NAME},
           )}
         </li>
-        <li>
-          {t(
-            'verify_photo.step.compare',
-            'The selfie is compared with your main photo, then your other photos with your main photo.',
-          )}
-        </li>
+        <li>{t('verify_photo.step.compare', 'The selfie is compared with your main photo.')}</li>
         <li>
           {t(
             'verify_photo.step.delete',
@@ -366,39 +361,20 @@ function Start(props: {state: PhotoVerificationState}) {
   )
 }
 
-function Verified(props: {state: PhotoVerificationState}) {
-  const {state} = props
+function Verified() {
   const t = useT()
-  const unmatched = state.photoCount - state.verifiedPhotoCount
   return (
     <section data-testid="verify-photo-verified">
       <Result tone="verified">
         {t('verify_photo.verified.title', 'Your main photo is verified')}
       </Result>
       <p className="mt-3 text-fg">
-        {t(
-          'verify_photo.verified.mark',
-          'Your profile carries the mark, on each photo that matched.',
-        )}
+        {t('verify_photo.verified.mark', 'Your profile carries the mark, on your main photo.')}
       </p>
-      {unmatched > 0 && (
-        <p className="mt-4 text-fg-muted" data-testid="verify-photo-unmatched">
-          {unmatched === 1
-            ? t(
-                'verify_photo.unmatched_one',
-                'One of your photos could not be matched with your main photo and carries no mark. This is usual for a photo without your face, or where it is small, turned away or covered.',
-              )
-            : t(
-                'verify_photo.unmatched_many',
-                '{count} of your photos could not be matched with your main photo and carry no mark. This is usual for photos without your face, or where it is small, turned away or covered.',
-                {count: unmatched},
-              )}
-        </p>
-      )}
       <p className="mt-4 text-fg-muted">
         {t(
           'verify_photo.verified_later',
-          'You can reorder your photos freely. A photo you add later is compared with your verified photos when you save, with no new selfie. Only a new main photo that cannot be matched asks for one.',
+          'If you make another photo your main photo, it is compared with the verified one when you save, with no new selfie. Keep the verified photo on your profile until then. Only a new main photo that cannot be matched asks for a new selfie.',
         )}
       </p>
     </section>

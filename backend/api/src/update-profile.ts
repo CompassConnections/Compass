@@ -162,8 +162,8 @@ export const updateProfileEndpoint: APIHandler<'update-profile'> = async (parsed
     throw APIErrors.internalServerError('Error updating profile')
   }
 
-  // A verified member who added a photo, or made another one their main photo: the new photos are
-  // compared with a verified one, so the marks follow without a second selfie
+  // A verified member who made another photo their main photo: it is compared with a verified
+  // one, so the mark follows without a second selfie
   // (docs/photo-verification.md). Before the response, since the row returned should carry them;
   // it does nothing, and asks the provider nothing, for anyone else.
   let result = data

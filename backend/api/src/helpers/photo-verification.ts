@@ -10,7 +10,7 @@ import {
 } from 'common/photo-verification'
 import {mapAsync} from 'common/util/promise'
 import {HOUR_MS} from 'common/util/time'
-import {uniq} from 'lodash'
+import {partition, uniq} from 'lodash'
 import {placeAutomaticHold} from 'shared/moderation/hold'
 import {log} from 'shared/monitoring/log'
 import {DIDIT_MAX_FACE_MATCH_BYTES} from 'shared/photo-verification/didit'
@@ -52,8 +52,14 @@ const ATTEMPT_COLUMNS = `id, user_id, provider, provider_session_id, status, pho
 /** A session nobody finished is given up on after this long, and deleted at the provider. */
 const PENDING_GIVE_UP_MS = HOUR_MS
 
-/** Photos compared in one go, and provider calls running at once. */
-const MAX_PHOTOS_PER_RUN = 12
+/**
+ * Photos other than the main one compared in one go (right after a selfie check, and on a save),
+ * and provider calls running at once. The main photo is always compared: it is what the filter,
+ * the switch and the hold read. At 0 a member costs the provider one session, and the mark sits on
+ * the main photo and on the photos that were the main one since. Above 0, each save that sends the
+ * photos compares that many more, until `MAX_COMPARISONS_PER_ATTEMPT`.
+ */
+const MAX_OTHER_PHOTOS_PER_RUN = 0
 const CONCURRENT_COMPARISONS = 3
 
 /**
@@ -341,7 +347,7 @@ export async function settlePhotoVerification(
       const profile = await getProfilePhotos(pg, attempt.user_id)
       const others = (profile ? shownPhotos(profile) : [])
         .filter((url) => url !== attempt.photo_url && !profile?.verified_photo_urls.includes(url))
-        .slice(0, MAX_PHOTOS_PER_RUN)
+        .slice(0, MAX_OTHER_PHOTOS_PER_RUN)
       const reference = others.length
         ? await fetchProfilePhoto(attempt.photo_url, DIDIT_MAX_FACE_MATCH_BYTES)
         : null
@@ -365,8 +371,9 @@ export async function settlePhotoVerification(
 }
 
 /**
- * Compares the photos a verified member added since, with one of their verified photos, so that a
- * new photo gets its mark, and a new main photo keeps the profile's, without a second selfie.
+ * Compares the main photo a verified member put first since, with one of their verified photos, so
+ * that a new main photo keeps the profile's mark without a second selfie. The other photos are
+ * compared too, up to `MAX_OTHER_PHOTOS_PER_RUN` (none at 0).
  *
  * Called when a profile save changes the photos. Does nothing for a member with no verified photo,
  * and asks about each photo once: what a photo answered is kept on the selfie check that vouches
@@ -392,9 +399,15 @@ export async function verifyAddedPhotos(pg: SupabaseDirectClient, userId: string
     const asked = (url: string) =>
       attempts.some((attempt) => isSettledComparison(attempt.photo_results?.[url]))
     const room = MAX_COMPARISONS_PER_ATTEMPT - Object.keys(latest.photo_results ?? {}).length
-    const toCompare = unverified
-      .filter((url) => !asked(url))
-      .slice(0, Math.min(MAX_PHOTOS_PER_RUN, Math.max(0, room)))
+    // The main photo first, and whatever the cap on the others: the profile's mark hangs on it.
+    const [main, others] = partition(
+      unverified.filter((url) => !asked(url)),
+      (url) => url === profile.pinned_url,
+    )
+    const toCompare = [...main, ...others.slice(0, MAX_OTHER_PHOTOS_PER_RUN)].slice(
+      0,
+      Math.max(0, room),
+    )
     if (!toCompare.length) return false
 
     // The photo the selfie itself matched when it is still there, otherwise any verified one.

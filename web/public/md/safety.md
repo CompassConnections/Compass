@@ -116,7 +116,7 @@ slow week. A scammer gets frustrated, then guilt-trips you, then leaves.
 You can do most of this in ten minutes, and it costs the honest person nothing.
 
 - **Look for the "Verified photo" mark.** A member can take a live selfie, which a provider compares with
-  their main photo; the photos that match carry the mark. It says one fact: the person in that photo was in
+  their main photo; a photo that matched carries the mark. It says one fact: the person in that photo was in
   front of a camera. It says nothing about their name, their age or what they wrote, and a profile without
   it is not suspect: the check is optional, and many genuine members have not taken it. In the search
   filters, "Main photo verified" keeps the profiles that have it.

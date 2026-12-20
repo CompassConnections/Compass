@@ -248,29 +248,26 @@ describe('the result of a selfie check', () => {
     expect(mockProvider.deleteSession).not.toHaveBeenCalled()
   })
 
-  it('marks the main photo and each other photo that matches it', async () => {
-    answers({[THIRD]: 'no_match'})
+  it('marks the main photo, and asks nothing about the photos behind it', async () => {
     const state = await verify(MEMBER)
 
     expect(state).toMatchObject({
       configured: true,
       hasMainPhoto: true,
       photoCount: 3,
-      verifiedPhotoCount: 2,
+      verifiedPhotoCount: 1,
       latest: {status: 'passed', failure: null},
     })
     expect(state.verifiedAt).not.toBeNull()
 
     const profile = await profileOf(MEMBER)
-    expect(profile.verified_photo_urls.sort()).toEqual([MAIN, SECOND].sort())
+    expect(profile.verified_photo_urls).toEqual([MAIN])
     expect(profile.main_photo_verified_at).not.toBeNull()
 
-    // The other photos were compared with the photo the selfie matched.
-    for (const [, reference] of mockProvider.compareFaces.mock.calls) {
-      expect(reference.bytes.toString()).toBe(MAIN)
-    }
+    // Each comparison is billed: a photo behind the main one waits until it is put first.
+    expect(mockProvider.compareFaces).not.toHaveBeenCalled()
     const [attempt] = await attemptsOf(MEMBER)
-    expect(attempt.photo_results).toEqual({[SECOND]: 'match', [THIRD]: 'no_match'})
+    expect(attempt.photo_results).toEqual({})
     expect(attempt.decided_time).not.toBeNull()
     // The selfie does not stay at the provider.
     expect(mockProvider.deleteSession).toHaveBeenCalledWith('session-1')
@@ -292,9 +289,7 @@ describe('the result of a selfie check', () => {
       call(photoVerificationWebhook, {session_id: 'session-1'}),
     ])
     expect(mockProvider.deleteSession).toHaveBeenCalledTimes(1)
-    expect((await profileOf(MEMBER)).verified_photo_urls.sort()).toEqual(
-      [MAIN, SECOND, THIRD].sort(),
-    )
+    expect((await profileOf(MEMBER)).verified_photo_urls).toEqual([MAIN])
   })
 
   it('is settled by the webhook, which believes only the session id', async () => {
@@ -321,13 +316,12 @@ describe('the result of a selfie check', () => {
       `update profiles set pinned_url = $2, photo_urls = $3 where user_id = $1`,
       [MEMBER, THIRD, [MAIN, SECOND]],
     )
-    answers({[THIRD]: 'no_match'})
     mockProvider.getDecision.mockResolvedValueOnce({status: 'passed'})
     const state = await call(getPhotoVerification, {}, MEMBER)
 
     expect(state).toMatchObject({verifiedAt: null, latest: {status: 'passed'}})
     // The photo that was checked is still theirs, and still verified, behind the new main one.
-    expect((await profileOf(MEMBER)).verified_photo_urls.sort()).toEqual([MAIN, SECOND].sort())
+    expect((await profileOf(MEMBER)).verified_photo_urls).toEqual([MAIN])
   })
 })
 
@@ -340,35 +334,47 @@ describe('photos changed after the check', () => {
     mockProvider.compareFaces.mockClear()
   })
 
-  it('compares a new photo with a verified one when the profile is saved', async () => {
-    const added = photo('added')
-    const {result} = await save({photo_urls: [SECOND, THIRD, added]})
+  it('compares a new main photo with a verified one when the profile is saved', async () => {
+    const {result} = await save({pinned_url: SECOND, photo_urls: [MAIN, THIRD]})
+    // The new main photo alone: the third photo, behind it, is not asked about.
     expect(mockProvider.compareFaces).toHaveBeenCalledTimes(1)
     const [compared, reference] = mockProvider.compareFaces.mock.calls[0]
-    expect(compared.bytes.toString()).toBe(added)
+    expect(compared.bytes.toString()).toBe(SECOND)
     expect(reference.bytes.toString()).toBe(MAIN)
     // The row the save returns already carries the new mark.
-    expect(result.verified_photo_urls.sort()).toEqual([MAIN, SECOND, added].sort())
+    expect(result.verified_photo_urls.sort()).toEqual([MAIN, SECOND].sort())
+    expect(result.main_photo_verified_at).not.toBeNull()
+  })
+
+  it('does not compare a photo added behind the main one', async () => {
+    const added = photo('added')
+    const {result} = await save({photo_urls: [SECOND, THIRD, added]})
+    expect(mockProvider.compareFaces).not.toHaveBeenCalled()
+    expect(result.verified_photo_urls).toEqual([MAIN])
+    expect(result.main_photo_verified_at).not.toBeNull()
   })
 
   it('keeps the mark of the profile when a verified photo is made the main one', async () => {
-    const {result} = await save({pinned_url: SECOND, photo_urls: [MAIN, THIRD]})
+    await save({pinned_url: SECOND, photo_urls: [MAIN, THIRD]})
+    mockProvider.compareFaces.mockClear()
+    const {result} = await save({pinned_url: MAIN, photo_urls: [SECOND, THIRD]})
     expect(result.main_photo_verified_at).not.toBeNull()
-    // Nothing new to ask: the one unverified photo already answered.
+    // Nothing to ask: the main photo is already verified.
     expect(mockProvider.compareFaces).not.toHaveBeenCalled()
   })
 
   it('asks about a photo once: one that did not match is not sent again', async () => {
-    await save({photo_urls: [THIRD, SECOND]})
-    await save({photo_urls: [SECOND, THIRD]})
-    expect(mockProvider.compareFaces).not.toHaveBeenCalled()
+    await save({pinned_url: THIRD, photo_urls: [MAIN, SECOND]})
+    await save({pinned_url: MAIN, photo_urls: [SECOND, THIRD]})
+    await save({pinned_url: THIRD, photo_urls: [MAIN, SECOND]})
+    expect(mockProvider.compareFaces).toHaveBeenCalledTimes(1)
   })
 
   it('leaves a new main photo that does not match without the mark', async () => {
     answers({[LANDSCAPE]: 'no_face'})
     const {result} = await save({pinned_url: LANDSCAPE, photo_urls: [MAIN, SECOND, THIRD]})
     expect(result.main_photo_verified_at).toBeNull()
-    expect(result.verified_photo_urls.sort()).toEqual([MAIN, SECOND].sort())
+    expect(result.verified_photo_urls).toEqual([MAIN])
   })
 
   it('asks the provider nothing for a member who never verified', async () => {
@@ -379,7 +385,7 @@ describe('photos changed after the check', () => {
   it('does not take the verified photos from the client', async () => {
     await save({verified_photo_urls: [THIRD], main_photo_verified_at: null} as any).catch(() => {})
     const profile = await profileOf(MEMBER)
-    expect(profile.verified_photo_urls.sort()).toEqual([MAIN, SECOND].sort())
+    expect(profile.verified_photo_urls).toEqual([MAIN])
     expect(profile.main_photo_verified_at).not.toBeNull()
   })
 })
@@ -491,6 +497,7 @@ describe('a verification a moderator asked for', () => {
 
     it('leaves alone a verified photo made the main one, and a save that sends no photo', async () => {
       await save({pinned_url: SECOND, photo_urls: [MAIN, THIRD]})
+      await save({pinned_url: MAIN, photo_urls: [SECOND, THIRD]})
       await save({bio_text: 'Another line about me.'})
       expect(await userOf(MEMBER)).toMatchObject(free)
     })

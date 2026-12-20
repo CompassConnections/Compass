@@ -79,7 +79,7 @@ Each one is already applied somewhere in the code. A new measure should pass all
 | Moderator        | "Private info" on a profile: signup address, its place and network, risk, distance to the stated place | read by hand                                                | `get-private-user-admin.ts`                          |
 | Moderator        | "Require photo verification": the account is held until a live selfie matches its main photo           | hold, which the member lifts by passing                     | §3.1                                                 |
 | Trust shown      | Verified badge in the Impact space (a claim about work or giving, not identity); public endorsements   |                                                             | [`spaces.md`](spaces.md) §5.2                        |
-| Trust shown      | "Verified photo" on each photo that matched a live selfie; the "Main photo verified" search filter     | the member's choice                                         | §3.1                                                 |
+| Trust shown      | "Verified photo" on the main photo that matched a live selfie; the "Main photo verified" search filter | the member's choice                                         | §3.1                                                 |
 
 What none of this covers:
 
@@ -105,7 +105,7 @@ generated photos: the member takes a live selfie, and it is compared with the ma
 
 - **A provider compares** (Didit), and is asked to delete the session once the result is known. Compass
   keeps the result and the date, never the selfie.
-- **Any member can verify by choice.** The mark is on each photo that matched and says only that: it is
+- **Any member can verify by choice.** The mark is on the photo that matched and says only that: it is
   not an identity check and says nothing about the rest of the profile. The selfie is taken once; photos
   moved or added later are compared with a verified photo, with no new selfie.
 - **Only a moderator can require it.** A doubt about the photos is a person's judgement, from the signs of

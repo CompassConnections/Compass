@@ -16,8 +16,8 @@ What Martin decided (2026-12-20):
   ask it**.
 - A filter in the advanced filters.
 - The mark means that the photo was verified, and nothing else about the profile.
-- **Each photo is verified, not only the main one,** without making a member take a new selfie for moving
-  or adding photos (§4).
+- **The mark is kept per photo, not for the profile,** so that a member does not take a new selfie for
+  putting another photo first (§4). Only the main photo is compared, and a photo made the main one later.
 - A member for whom the check fails is told that it is new and may be wrong, and how to reach us.
 
 ## 1. What the mark says
@@ -58,10 +58,13 @@ has it. What a verification costs (the console and their price list, December 20
 - the selfie check, liveness and face match with the main photo: 0.10 USD a session;
 - each other photo compared: 0.05 USD.
 
-So a member with only a main photo costs 0.10 USD and one with four photos 0.25 USD: the credit covers
-between 100 and 40 verifications a month. Past it, checks stop unless the account is topped up (50 USD
-at least). If the volume gets there, the lever is `MAX_PHOTOS_PER_RUN`: comparing fewer of the other
-photos, since the main one is what the filter, the switch and the hold read.
+Only the main photo is compared (`MAX_OTHER_PHOTOS_PER_RUN` is 0), so a member costs 0.10 USD whatever
+the number of their photos, and 0.05 USD more each time they put first a photo that was never compared:
+the credit covers about 100 verifications a month. Past it, checks stop unless the account is topped up
+(50 USD at least). The first check on production, on 2026-12-20, compared all six photos of a profile and
+cost 0.35 USD, which would have left 28 such members a month; the main photo is what the filter, the
+switch and the hold read, so the others were dropped. Raising `MAX_OTHER_PHOTOS_PER_RUN` brings them
+back, that many at the selfie check and that many more at each save that sends the photos.
 
 **How it stops a photo or a video held up to the camera.** The workflow's liveness step has three modes:
 passive (one frame), a 3D action (turn the head) and flashing colours read back from the face. On the web
@@ -108,28 +111,32 @@ It needs a main photo, held in our own storage. Without one the page says so and
 
 Verifying the main photo alone would make a member start again for putting another of their photos first.
 Verifying every photo with a selfie each time would make adding a photo a chore. So the selfie is taken
-once, and photos are then compared with each other:
+once, and a photo put first later is compared with a verified one:
 
 | Photo                                     | Compared with                    | When                                      |
 | ----------------------------------------- | -------------------------------- | ----------------------------------------- |
 | The main photo (`pinned_url`)             | the live selfie                  | the selfie check                          |
-| Every other photo                         | the photo the selfie matched     | right after it, in the same request       |
-| A photo added later                       | a photo that is already verified | when the profile is saved, with no selfie |
+| A photo made the main one later           | a photo that is already verified | when the profile is saved, with no selfie |
+| A photo behind the main one               | nothing                          | it carries no mark until it is put first  |
 | A photo with no face (a landscape, a cat) | the same; it answers "no face"   | it carries no mark, and takes none away   |
+
+The photos behind the main one were compared too until the first check on production showed the bill
+(§2): each comparison is charged, and nothing reads their marks but the profile page. The cap is
+`MAX_OTHER_PHOTOS_PER_RUN` in `backend/api/src/helpers/photo-verification.ts`, at 0.
 
 What follows for the member:
 
-- **Reordering is free.** The marks belong to the photos. A verified photo made the main one keeps the
-  profile verified, and keeps its date.
-- **Adding a photo needs nothing from them.** It is compared on save. It matches: it gets the mark. It
-  does not: it has none, and the rest is untouched.
+- **Reordering needs nothing from them.** The marks belong to the photos. A verified photo made the main
+  one keeps the profile verified, and keeps its date. A photo never compared, made the main one, is
+  compared on save with a verified photo: it matches, it gets the mark and the profile stays verified.
+- **Adding a photo changes nothing.** Behind the main photo it is not compared and has no mark.
 - **A new selfie is needed in one case only:** the main photo is replaced by one that cannot be matched
-  with a verified photo. The profile then stops being verified (filter, switch) until a selfie matches
-  the new main photo. The photos behind it keep their marks.
-- **Removing a photo forgets its mark.** Put back later, it is compared again.
+  with a verified photo, because it does not match or because no verified photo is left on the profile
+  to compare it with. The profile then stops being verified (filter, switch) until a selfie matches the
+  new main photo. The photos behind it keep their marks.
+- **Removing a photo forgets its mark.** Put back later as the main one, it is compared again.
 - A photo is asked about once. One that did not match is not sent again on the next save, and a passed
-  check stops at 30 comparisons, so re-saving cannot run up a bill. A selfie check compares at most 12
-  photos.
+  check stops at 30 comparisons, so re-saving cannot run up a bill.
 
 What this accepts: a stranger's photo behind a verified main photo carries no mark, but stays on the
 profile. The mark is per photo so that this is visible, and the sentence of §1 says no more than that.
@@ -248,8 +255,9 @@ sent with the photos and follow the photos' visibility ([`profile-visibility.md`
   id,** which is only a cue to ask the provider for the decision with our key. So it needs no signature,
   and a forged call can do no more than make us ask. An unknown session is answered like a known one.
 - `settlePhotoVerification()` (`helpers/photo-verification.ts`), shared by both. It claims the row with a
-  conditional update, so two callers settle once. On a pass: the checked photo and each other photo that
-  matches go into `verified_photo_urls`, the hold of §5.1 is lifted. Either way the session is deleted at
+  conditional update, so two callers settle once. On a pass: the checked photo goes into
+  `verified_photo_urls` (and, were `MAX_OTHER_PHOTOS_PER_RUN` raised, each other photo that matches), the
+  hold of §5.1 is lifted. Either way the session is deleted at
   the provider. All of it runs before the response: Cloud Run gives no CPU afterwards.
 - `verifyAddedPhotos()`, called by `update-profile` after a save that sent photos: §4's comparison of
   added photos. It never throws; a provider that is down leaves the photo unmarked until the next save.

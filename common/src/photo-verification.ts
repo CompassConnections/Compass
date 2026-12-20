@@ -2,9 +2,10 @@
  * Photo verification (docs/photo-verification.md): a member proves with a live selfie, checked by
  * a provider, that the photos of their profile are of them.
  *
- * The selfie is matched with the main photo. Every other photo is then matched with a photo that
- * is already verified, and so is a photo added later, so reordering or adding photos never asks
- * for a second selfie. What is recorded is per photo (`profiles.verified_photo_urls`), and the
+ * The selfie is matched with the main photo. A photo made the main one later is matched with a
+ * photo that is already verified, when the profile is saved, so reordering does not ask for a
+ * second selfie. The photos behind the main one are not compared (each comparison is billed). What
+ * is recorded is per photo (`profiles.verified_photo_urls`), and the
  * profile carries the mark while its main photo is one of them (`profiles.main_photo_verified_at`).
  *
  * The mark says that and nothing else: not the name, the age or anything the member wrote.

@@ -244,14 +244,14 @@ données pour notre compte, selon sa propre politique de confidentialité :
   l'accompagne.
 - **[Didit](https://didit.me/terms/privacy-policy/)** : la vérification des photos, qui est facultative.
   Lorsque vous la lancez, votre photo principale est envoyée à Didit, vous prenez un selfie en direct sur
-  la page de Didit, et Didit compare les deux ; vos autres photos sont ensuite comparées à une photo qui
-  correspondait. Comparer des visages de cette façon est un traitement de données biométriques : nous
-  demandons donc d'abord votre consentement explicite, et rien n'est envoyé sans lui. Rien qui vous nomme
-  n'accompagne les photos : ni nom, ni adresse e-mail, ni identifiant de compte. Dès que le résultat est
-  connu, nous demandons à Didit de supprimer la session, selfie compris, et les comparaisons de vos autres
-  photos sont envoyées avec l'instruction de ne pas les conserver. Nous gardons le résultat pour chaque
-  photo et sa date. Une photo ajoutée plus tard à un profil vérifié est comparée de la même façon à
-  l'enregistrement. Pour faire retirer la marque, [écrivez-nous](/contact).
+  la page de Didit, et Didit compare les deux. Comparer des visages de cette façon est un traitement de
+  données biométriques : nous demandons donc d'abord votre consentement explicite, et rien n'est envoyé
+  sans lui. Rien qui vous nomme n'accompagne les photos : ni nom, ni adresse e-mail, ni identifiant de
+  compte. Dès que le résultat est connu, nous demandons à Didit de supprimer la session, selfie compris. Si
+  vous placez plus tard une autre photo en premier, elle est comparée à une photo qui correspondait, à
+  l'enregistrement, et les deux sont envoyées avec l'instruction de ne pas les conserver. Les photos
+  placées derrière votre photo principale ne sont pas envoyées. Nous gardons le résultat pour chaque photo
+  comparée et sa date. Pour faire retirer la marque, [écrivez-nous](/contact).
 - **Google Fonts** : le site charge ses polices depuis les serveurs de Google, qui voit donc l'adresse IP de
   toute personne ouvrant une page. Les héberger nous-mêmes est une amélioration que nous n'avons pas encore
   faite.

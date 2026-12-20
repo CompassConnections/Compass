@@ -124,7 +124,7 @@ une semaine plus lente. Un escroc s'agace, puis vous culpabilise, puis s'en va.
 L'essentiel prend dix minutes, et ne coûte rien à une personne honnête.
 
 - **Cherchez la marque « Photo vérifiée ».** Un membre peut prendre un selfie en direct, qu'un prestataire
-  compare à sa photo principale ; les photos qui correspondent portent la marque. Elle dit un seul fait : la
+  compare à sa photo principale ; une photo qui correspondait porte la marque. Elle dit un seul fait : la
   personne sur cette photo était devant une caméra. Elle ne dit rien de son nom, de son âge ni de ce qu'elle
   a écrit, et un profil sans marque n'est pas suspect : la vérification est facultative, et beaucoup de
   membres sincères ne l'ont pas faite. Dans les filtres de recherche, « Photo principale vérifiée » garde

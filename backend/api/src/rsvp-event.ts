@@ -1,10 +1,17 @@
-import {APIErrors, APIHandler} from 'api/helpers/endpoint'
+import {APIErrors, APIHandler, assertCanWrite} from 'api/helpers/endpoint'
 import {tryCatch} from 'common/util/try-catch'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {insert, update} from 'shared/supabase/utils'
+import {getUser} from 'shared/utils'
 
 export const rsvpEvent: APIHandler<'rsvp-event'> = async (body, auth) => {
   const pg = createSupabaseDirectClient()
+
+  // An RSVP puts the member on the event's list, in front of the others: not for an account that is
+  // banned or on hold. Cancelling one (`cancel-rsvp`) stays open to it.
+  const user = await getUser(auth.uid)
+  if (!user) throw APIErrors.unauthorized('Your account was not found')
+  assertCanWrite(user)
 
   // Check if event exists and is active
   const event = await pg.oneOrNone<{

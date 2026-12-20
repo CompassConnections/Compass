@@ -1,8 +1,9 @@
 import {assertChannelWritable} from 'api/helpers/closed-conversation'
 import {broadcastPrivateMessages} from 'api/helpers/private-messages'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
+import {getUser} from 'shared/utils'
 
-import {APIErrors, APIHandler} from './helpers/endpoint'
+import {APIErrors, APIHandler, assertCanWrite} from './helpers/endpoint'
 
 // `reactions` maps each emoji to the ids of the members who used it. This takes one member ($2) off
 // one emoji ($1), and drops the emoji once they were the last on it. The scalar comparison covers old
@@ -38,6 +39,14 @@ export const reactToMessage: APIHandler<'react-to-message'> = async (
   // A closed 1:1 conversation takes no reaction either (docs/closed-conversations.md). The member who
   // closed it was already refused above, as someone who left.
   await assertChannelWritable(pg, message.channel_id, auth.uid)
+
+  // A reaction reaches the other member like a message does, so an account that is banned or on hold
+  // cannot add one. Taking one back stays open to it.
+  if (!toDelete) {
+    const user = await getUser(auth.uid)
+    if (!user) throw APIErrors.unauthorized('Your account was not found')
+    assertCanWrite(user)
+  }
 
   if (toDelete) {
     // Remove the reaction

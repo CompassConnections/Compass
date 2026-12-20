@@ -3,8 +3,10 @@ import * as messageHelpers from 'api/helpers/private-messages'
 import {reactToMessage} from 'api/react-to-message'
 import {sqlMatch} from 'common/test-utils'
 import * as supabaseInit from 'shared/supabase/init'
+import * as sharedUtils from 'shared/utils'
 
 jest.mock('shared/supabase/init')
+jest.mock('shared/utils')
 jest.mock('api/helpers/closed-conversation')
 jest.mock('api/helpers/private-messages')
 
@@ -17,6 +19,7 @@ describe('reactToMessage', () => {
       none: jest.fn(),
     }
     ;(supabaseInit.createSupabaseDirectClient as jest.Mock).mockReturnValue(mockPg)
+    ;(sharedUtils.getUser as jest.Mock).mockResolvedValue({id: '321'})
   })
   afterEach(() => {
     jest.restoreAllMocks()
@@ -126,6 +129,30 @@ describe('reactToMessage', () => {
         expect.stringContaining('broadcastPrivateMessages failed'),
         expect.any(Error),
       )
+    })
+  })
+
+  // docs/automatic-moderation.md, "What a hold does": a reaction reaches the other member.
+  describe('when the account is on hold', () => {
+    const held = {id: '321', isBannedFromPosting: true, banReason: 'under_review'}
+    const mockAuth = {uid: '321'} as AuthedUser
+
+    beforeEach(() => {
+      ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue({channel_id: 'mockChannelId'})
+      ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(held)
+      ;(messageHelpers.broadcastPrivateMessages as jest.Mock).mockResolvedValue(null)
+    })
+
+    it('refuses a new reaction', async () => {
+      await expect(
+        reactToMessage({messageId: 123, reaction: '👍', toDelete: false}, mockAuth, {} as any),
+      ).rejects.toThrow(/on hold/)
+      expect(mockPg.none).not.toHaveBeenCalled()
+    })
+
+    it('still lets it take a reaction back', async () => {
+      await reactToMessage({messageId: 123, reaction: '👍', toDelete: true}, mockAuth, {} as any)
+      expect(mockPg.none).toHaveBeenCalledTimes(1)
     })
   })
 })

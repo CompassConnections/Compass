@@ -104,6 +104,8 @@ straight from it to signed-out visitors. Writes are constrained
 - uploads are capped at 20 MB and restricted to `image/*` or `video/*` content types, which keeps a member
   from parking an SVG or HTML file (both of which execute script when opened directly) on our storage
   origin;
+- a file that exists cannot be replaced, even by its owner: a photo's address keeps serving the file it
+  was given, which is what the "Verified photo" mark and a moderator's reading of a profile rely on;
 - deletes are denied to all clients; account deletion runs server-side on the Admin SDK.
 
 ### Transport & Secrets

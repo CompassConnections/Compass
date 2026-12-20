@@ -35,8 +35,22 @@ service firebase.storage {
     // Deletes are denied along with everything else: `request.resource` is null for them, so the
     // conditions below are false. No client code deletes objects — `deleteUserFiles` runs in the
     // API on the admin SDK, which bypasses these rules entirely.
+    //
+    // `create`, not `write`: a file that exists cannot be replaced, not even by its owner. `get` is
+    // open to all, so an address keeps serving whatever sits at its path, and several things are
+    // tied to the address of a photo and not to its content: the "Verified photo" mark, given to
+    // the address a live selfie matched (docs/photo-verification.md), and what a moderator saw
+    // when they read a profile or a report. With `write` a member could pass the selfie check with
+    // their own photo and then upload someone else's under the same name, keeping the mark. The
+    // web app never needs to replace a file: every upload gets a new random name
+    // (web/lib/firebase/storage.ts).
+    //
+    // `resource == null` says the same thing a second time, on purpose: the local emulator checks
+    // every upload as a `create`, whether or not the file exists, so `create` alone lets a
+    // replacement through there and the rule could not be tested.
     match /user-images/{userId}/{allPaths=**} {
-      allow write: if request.auth != null
+      allow create: if resource == null
+        && request.auth != null
         && request.auth.uid == userId
         && request.resource.size <= 20 * 1024 * 1024 // 20MB
         && request.resource.contentType.matches('^(image/(jpeg|png|webp|avif|gif|heic|heif)|video/(mp4|webm|quicktime|3gpp|x-m4v))$');

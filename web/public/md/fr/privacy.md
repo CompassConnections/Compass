@@ -24,6 +24,9 @@ données. Cette page nomme chaque cookie et chaque prestataire concerné. Si que
 - **Messages de contact** : ce que vous écrivez dans le [formulaire de contact](/contact), avec le nom,
   l'adresse e-mail et l'objet que vous choisissez d'ajouter. Les trois sont facultatifs, et l'adresse ne sert
   qu'à vous répondre.
+- **Questions à l'assistant d'aide** : ce que vous demandez dans le champ des pages d'aide, de FAQ et de
+  contact, la réponse donnée, votre compte si vous étiez connecté, et l'adresse IP d'où venait la question.
+  Voir [Poser une question à l'assistant d'aide](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons).
 
 ## Qui voit votre profil
 
@@ -223,8 +226,8 @@ données pour notre compte, selon sa propre politique de confidentialité :
   e-mail et le contenu de ces messages.
 - **[Google Gemini](https://ai.google.dev/gemini-api/terms)** et
   **[OpenAI](https://openai.com/policies/privacy-policy/)** : l'assistant de profil facultatif et (Gemini
-  seulement) la vérification du premier message d'une conversation, tous deux décrits dans la section
-  suivante.
+  seulement) la vérification du premier message d'une conversation et l'assistant d'aide, tous décrits dans
+  la section suivante.
 - **[Notion](https://www.notion.so/privacy) et [Google Docs](https://policies.google.com/privacy)** : ce ne
   sont pas nos sous-traitants, mais si vous pointez l'assistant de profil vers une page hébergée chez eux,
   nous allons la chercher, et ils voient donc cette requête.
@@ -258,8 +261,8 @@ données pour notre compte, selon sa propre politique de confidentialité :
 
 ## Fonctions d'IA, et ce que nous leur envoyons
 
-Trois choses envoient votre contenu à un prestataire d'IA externe. Deux sont des fonctions que vous déclenchez
-vous-même. La troisième s'exécute une fois par conversation, sur son premier message, que vous l'ayez envoyé
+Quatre choses envoient votre contenu à un prestataire d'IA externe. Trois sont des fonctions que vous déclenchez
+vous-même. La quatrième s'exécute une fois par conversation, sur son premier message, que vous l'ayez envoyé
 ou reçu. En dehors de ces cas, le texte d'une page publique part chez Gemini lorsque nous
 [préparons un brouillon de profil à partir d'elle](/privacy#les-profils-que-nous-preparons-a-partir-d-une-page-publique),
 avant que la personne qui l'a publiée n'ait un compte.
@@ -320,6 +323,27 @@ La vérification ne peut pas être désactivée par membre. Elle tient les envoi
 des boîtes de réception, et l'alternative serait une personne lisant chaque premier message. Le modèle traite
 ce qui est écrit dans un message comme une donnée à juger, et ne suit pas les instructions qu'il contient. Si
 une décision vous semble contraire à [nos valeurs](/values), dites-le-nous via [/contact](/contact).
+
+### Poser une question à l'assistant d'aide
+
+Les pages d'aide, de FAQ et de contact ont un champ où vous pouvez poser une question sur Compass, connecté
+ou non. Il est facultatif : les pages qu'il lit sont publiques, et le formulaire de contact joint une personne.
+
+- **Ce qui est envoyé** : la question que vous avez saisie part à l'API Gemini de Google, avec le texte de nos
+  pages publiques (aide, FAQ, fonctionnement de Compass, à propos, cette politique, les conditions et quelques
+  autres) et les chiffres en direct de la [page de statistiques](/stats). Rien sur vous n'est envoyé avec
+  elle : ni votre compte, ni votre profil, ni vos messages, ni votre adresse IP. Le modèle ne peut rien
+  consulter au sujet d'un membre.
+- **Ce qu'est la réponse** : un court texte et les pages dont il provient. Un modèle de langage peut se
+  tromper : ce sont les pages liées qui font référence, pas sa réponse.
+- **Ce que nous gardons** : la question, la réponse, la page d'où vous l'avez posée, la langue de l'interface,
+  l'adresse IP d'où venait la question, et votre compte si vous étiez connecté. Les administrateurs les
+  lisent, pour voir ce à quoi les pages ne répondent pas et pour empêcher les abus. N'y mettez donc pas de
+  détails personnels.
+- **Combien de temps** : 12 mois, puis la question est supprimée. Une question posée en étant connecté
+  figure dans le téléchargement de vos données, et est supprimée avec votre compte.
+- **Limites** : quelques questions par heure, comptées par compte ou par adresse IP. Au-delà, et quand le
+  modèle est indisponible, le champ vous renvoie au formulaire de contact.
 
 ### Ce qui n'est pas envoyé à un modèle
 

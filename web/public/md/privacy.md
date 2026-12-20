@@ -21,6 +21,9 @@ a bug: [tell us](/contact) and we will fix the page or the code.
   [Third parties we rely on](/privacy#third-parties-we-rely-on).
 - **Contact messages**: what you write in the [contact form](/contact), with the name, email address and
   subject you choose to add. All three are optional, and the address is used only to reply to you.
+- **Questions to the help assistant**: what you ask in the box on the help, FAQ and contact pages, the
+  answer it gave, your account if you were signed in, and the IP address the question came from. See
+  [Asking the help assistant](/privacy#ai-features-and-what-we-send-them).
 
 ## Who sees your profile
 
@@ -199,7 +202,8 @@ under its own privacy policy:
   and the contents of those emails.
 - **[Google Gemini](https://ai.google.dev/gemini-api/terms)** and
   **[OpenAI](https://openai.com/policies/privacy-policy/)**: the optional profile assistant and (Gemini only)
-  the check on the first message of a conversation, both described in the next section.
+  the check on the first message of a conversation and the help assistant, all described in the next
+  section.
 - **[Notion](https://www.notion.so/privacy) and [Google Docs](https://policies.google.com/privacy)**: not
   processors of ours, but if you point the profile assistant at a page hosted there, we fetch it, so they see
   that request.
@@ -228,7 +232,7 @@ under its own privacy policy:
 
 ## AI features, and what we send them
 
-Three things send your material to an external AI provider. Two are features you start yourself. The third
+Four things send your material to an external AI provider. Three are features you start yourself. The fourth
 runs once per conversation, on its first message, whether you sent it or received it. Apart from these, the
 text of a public page goes to Gemini when we
 [prepare a draft profile from it](/privacy#profiles-we-prepare-from-a-public-doc), before its author has an
@@ -288,6 +292,25 @@ The check cannot be switched off per member. It keeps bulk messaging and scams o
 alternative would be a person reading every first message. The model treats what is written in a message as
 data to judge, and does not follow instructions it contains. If a decision seems out of line with
 [our values](/values), tell us through [/contact](/contact).
+
+### Asking the help assistant
+
+The help, FAQ and contact pages have a box where you can ask a question about Compass, signed in or not. It
+is optional: the pages it reads are public, and the contact form reaches a person.
+
+- **What is sent**: the question you typed goes to Google's Gemini API, together with the text of our public
+  pages (help, FAQ, how Compass works, about, this policy, the terms and a few more) and the live figures of
+  the [statistics page](/stats). Nothing about you is sent with it: not your account, your profile, your
+  messages or your IP address. The model cannot look anything up about a member.
+- **What the answer is**: a short text and the pages it came from. A language model can be wrong, so the
+  pages it links are the reference, not its answer.
+- **What we keep**: the question, the answer, the page you asked from, the language of the interface, the
+  IP address the question came from, and your account if you were signed in. Administrators read them, to
+  see what the pages fail to answer and to stop abuse of the box. So leave out personal details.
+- **For how long**: 12 months, then the question is deleted. A question asked while signed in is in the
+  download of your data, and is deleted with your account.
+- **Limits**: a few questions per hour, counted per account or per IP address. Past the limit, and when the
+  model is down, the box sends you to the contact form.
 
 ### What is not sent to a model
 

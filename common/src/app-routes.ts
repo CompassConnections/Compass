@@ -38,6 +38,7 @@ export const APP_ROUTES: AppRoutes = {
   '/[username]': '1.1.0',
   '/about': '1.1.0',
   '/admin': '1.15.0',
+  '/admin/assistant': '2.4.0',
   '/admin/blog': '1.44.0',
   '/admin/compatibility': '1.47.0',
   '/admin/compatibility-questions': '1.45.0',

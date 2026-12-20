@@ -7,8 +7,11 @@ import {
   MAX_DESCRIPTION_LENGTH,
 } from 'common/envs/constants'
 import {debug} from 'common/logger'
-import {FormEvent, ReactNode, useState} from 'react'
+import {textToJSONContent} from 'common/util/parse'
+import {useRouter} from 'next/router'
+import {FormEvent, ReactNode, useEffect, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
+import {AskBox} from 'web/components/assistant/ask-box'
 import {Button, buttonClass} from 'web/components/buttons/button'
 import {linkifyUrls} from 'web/components/editor/autolink'
 import {Col} from 'web/components/layout/col'
@@ -80,6 +83,26 @@ export function ContactComponent() {
     nRowsMin: 6,
   })
 
+  // The help assistant hands a question over when the pages do not answer it (docs/ai-assistant.md):
+  // from the box on this page, or from /help and /faq as `?question=`. Either way it lands in the
+  // message, for the sender to add to before sending.
+  const messageRef = useRef<HTMLDivElement>(null)
+  const writeQuestion = (question: string) => {
+    if (!editor) return
+    setSent(undefined)
+    editor.commands.setContent(textToJSONContent(question))
+    editor.commands.focus('end')
+    messageRef.current?.scrollIntoView({block: 'center', behavior: 'smooth'})
+  }
+  const router = useRouter()
+  const handedOver = typeof router.query.question === 'string' ? router.query.question : undefined
+  const filledFromQuery = useRef(false)
+  useEffect(() => {
+    if (!editor || !handedOver || filledFromQuery.current) return
+    filledFromQuery.current = true
+    if (editor.isEmpty) editor.commands.setContent(textToJSONContent(handedOver))
+  }, [editor, handedOver])
+
   // Subscribe to non-emptiness; the editor no longer re-renders us per keystroke (see editor.tsx).
   const hasMessage = useEditorState({
     editor,
@@ -131,6 +154,12 @@ export function ContactComponent() {
           'A question, a bug, an idea, a press or partnership request: write to our team here.',
         )}
       </p>
+
+      {/* Ask first: what the pages answer comes back at once, and what they do not goes into the
+          form below. Not shown to someone who arrived with a question the assistant already had. */}
+      {!sent && !handedOver && (
+        <AskBox page="contact" className="mb-8" onWriteToUs={writeQuestion} />
+      )}
 
       {sent ? (
         <div role="status" className={`${surface} p-6 sm:p-8`}>
@@ -187,7 +216,7 @@ export function ContactComponent() {
                 onChange={(e) => setSubject(e.target.value)}
               />
             </Field>
-            <Col className="w-full gap-1.5">
+            <Col ref={messageRef} className="w-full gap-1.5">
               {/* Not a <label>: the editor is a contenteditable, which `htmlFor` cannot point at. */}
               <span className={fieldLabel}>{t('contact.message.label', 'Message')}</span>
               <TextEditor editor={editor} />

@@ -8,6 +8,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      assistant_questions: {
+        Row: {
+          answer: string | null
+          answered: boolean
+          created_time: string
+          id: number
+          ip: string | null
+          locale: string | null
+          page: string
+          question: string
+          sources: string[]
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          answered?: boolean
+          created_time?: string
+          id?: never
+          ip?: string | null
+          locale?: string | null
+          page: string
+          question: string
+          sources?: string[]
+          user_id?: string | null
+        }
+        Update: {
+          answer?: string | null
+          answered?: boolean
+          created_time?: string
+          id?: never
+          ip?: string | null
+          locale?: string | null
+          page?: string
+          question?: string
+          sources?: string[]
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'assistant_questions_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       banned_emails: {
         Row: {
           ban_reason: string | null

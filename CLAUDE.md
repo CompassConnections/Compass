@@ -177,7 +177,11 @@ that is live, the ones not built ranked by importance, when to turn each on, and
 then a photo put first later with a verified one: what the "Verified photo" mark says, what moving or adding photos costs, the
 moderator's hold until verified, the switch for first messages, the filter, and turning it on),
 [`docs/forum.md`](docs/forum.md) (the members-only forum: its walls, categories and the space wall, notifications
-and announcements, the empty live signal, moderation and reports), [`docs/feed.md`](docs/feed.md),
+and announcements, the empty live signal, moderation and reports),
+[`docs/ai-assistant.md`](docs/ai-assistant.md) (the question box of `/help`, `/faq` and `/contact`, answered by a
+model from the public pages: what it reads, its limits, what is stored with the account and the IP address,
+and `/admin/assistant`),
+[`docs/feed.md`](docs/feed.md),
 [`docs/internationalization.md`](docs/internationalization.md),
 [`docs/profile-fields.md`](docs/profile-fields.md),
 [`docs/profile-visibility.md`](docs/profile-visibility.md) (who sees which profile field, and how it is enforced),

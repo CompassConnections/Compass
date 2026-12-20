@@ -32,6 +32,8 @@ import {getProfileSpaces} from 'shared/spaces'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 import {insertNotificationToSupabase} from 'shared/supabase/notifications'
 
+import {purgeAssistantQuestions} from './ask-help'
+
 /**
  * A staging snapshot is only promoted once every search has been processed, so a search whose email
  * keeps failing would otherwise pin the snapshot in place forever and no new profile would ever be
@@ -289,6 +291,14 @@ export const sendSearchNotifications = async () => {
     await purgePrebuiltProfiles(pg)
   } catch (e) {
     log.error('Failed to purge prebuilt profiles', {e})
+  }
+
+  // And the questions asked to the help assistant more than 12 months ago, the period /privacy
+  // states (docs/ai-assistant.md).
+  try {
+    await purgeAssistantQuestions(pg)
+  } catch (e) {
+    log.error('Failed to purge assistant questions', {e})
   }
 
   // A crashed run leaves its staging snapshot behind on purpose. Reusing it means the searches it

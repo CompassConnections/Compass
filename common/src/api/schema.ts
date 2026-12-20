@@ -10,6 +10,14 @@ import {
 } from 'common/api/zod-types'
 import {AppVersionsResponse} from 'common/app-routes'
 import {
+  ASSISTANT_BOX_PAGES,
+  ASSISTANT_QUESTION_FILTERS,
+  AssistantAnswer,
+  AssistantQuestion,
+  MAX_ASSISTANT_QUESTION_LENGTH,
+  MIN_ASSISTANT_QUESTION_LENGTH,
+} from 'common/assistant'
+import {
   AdminBlogPost,
   BLOG_POST_STATUSES,
   BLOG_POSTS_PER_PAGE,
@@ -2431,6 +2439,64 @@ export const API = (_apiTypeCheck = {
       last30Days: number
     },
     summary: 'Messages sent through the contact form, newest first. Admin only.',
+    tag: 'Admin',
+  },
+  /**
+   * Ask the help assistant a question about Compass
+   * A language model answers from the public pages (help, FAQ, how it works, about, the legal texts
+   * and a few more) and names the pages the answer came from. It reads no account, profile or
+   * conversation. Open to visitors. Limited per hour, per account or per IP address, and per day
+   * for everyone together: past a limit the answer is a 429. The question and the answer are stored
+   * with the account and the IP address (docs/ai-assistant.md).
+   *
+   * @returns Whether the pages answered, the answer as plain text, and the pages it came from
+   */
+  'ask-help': {
+    method: 'POST',
+    authed: false,
+    rateLimited: true,
+    props: z
+      .object({
+        question: z
+          .string()
+          .trim()
+          .min(MIN_ASSISTANT_QUESTION_LENGTH)
+          .max(MAX_ASSISTANT_QUESTION_LENGTH),
+        // Where the box was, for the log.
+        page: z.enum(ASSISTANT_BOX_PAGES),
+        // The language of the interface. The answer follows the language of the question; this is
+        // kept with the question.
+        locale: z.string().trim().max(10).optional(),
+      })
+      .strict(),
+    returns: {} as AssistantAnswer,
+    summary: 'Ask the help assistant a question about Compass',
+    tag: 'Contact',
+  },
+  'get-assistant-questions': {
+    method: 'GET',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        filter: z.enum(ASSISTANT_QUESTION_FILTERS).optional(),
+        // Matched against the question, the answer, the IP address, and a member's name and username.
+        search: z.string().trim().max(200).optional(),
+        // "Load more" asks again with a larger limit, as `get-contact-messages` does.
+        limit: z.coerce.number().int().min(1).max(1000).optional(),
+      })
+      .strict(),
+    returns: {} as {
+      questions: AssistantQuestion[]
+      /** Questions matching `filter` and `search`, for "Load more". */
+      matching: number
+      /** Every question kept, those of the last 30 days, and those the pages did not answer,
+       *  whatever the filters. */
+      total: number
+      last30Days: number
+      unanswered: number
+    },
+    summary: 'Questions asked to the help assistant, newest first. Admin only.',
     tag: 'Admin',
   },
   'get-place-suggestions': {

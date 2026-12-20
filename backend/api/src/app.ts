@@ -70,6 +70,7 @@ import {z, ZodFirstPartyTypeKind, ZodTypeAny} from 'zod'
 
 import {git} from './../metadata.json'
 import {version as pkgVersion} from './../package.json'
+import {askHelp} from './ask-help'
 import {banUser} from './ban-user'
 import {blockUser, unblockUser} from './block-user'
 import {cancelEvent} from './cancel-event'
@@ -104,6 +105,7 @@ import {deleteUnfinishedSignup} from './delete-unfinished-signup'
 import {editForumReply} from './edit-forum-reply'
 import {editForumThread} from './edit-forum-thread'
 import {getAppVersions} from './get-app-versions'
+import {getAssistantQuestions} from './get-assistant-questions'
 import {getBlogPost} from './get-blog-post'
 import {getBlogPosts} from './get-blog-posts'
 import {getBlogPostsAdmin} from './get-blog-posts-admin'
@@ -851,6 +853,8 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'get-supabase-token': getSupabaseToken,
   'get-user-journeys': getUserJourneys,
   'get-contact-messages': getContactMessages,
+  'ask-help': askHelp,
+  'get-assistant-questions': getAssistantQuestions,
   'get-place-suggestions': getPlaceSuggestions,
   'get-reports': getReports,
   'get-report-conversation': getReportConversation,

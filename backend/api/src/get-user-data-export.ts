@@ -160,6 +160,12 @@ export const getUserDataExport: APIHandler<'me/data'> = async (_, auth) => {
     [userId],
   )
 
+  // What they asked the help assistant while signed in, with the answers (docs/ai-assistant.md).
+  const assistantQuestions = await pg.manyOrNone<Row<'assistant_questions'>>(
+    'select * from assistant_questions where user_id = $1 order by created_time desc',
+    [userId],
+  )
+
   // What they answered to "Where did you hear about Compass?" and the places they suggested on
   // /referrals. Read by admins only, so it is personal data the member cannot see anywhere else.
   const placeSuggestions = await pg.manyOrNone<Row<'place_suggestions'>>(
@@ -205,6 +211,7 @@ export const getUserDataExport: APIHandler<'me/data'> = async (_, auth) => {
     hiddenProfiles,
     reports,
     contactMessages,
+    assistantQuestions,
     placeSuggestions,
     signupSource,
     forum: {

@@ -4,6 +4,7 @@ import {ChatBubbleLeftRightIcon, MagnifyingGlassIcon} from '@heroicons/react/24/
 import {discordLink} from 'common/constants'
 import Link from 'next/link'
 import {useEffect, useMemo, useRef, useState} from 'react'
+import {AskBox} from 'web/components/assistant/ask-box'
 import {buttonClass} from 'web/components/buttons/button'
 import {TopicIndex} from 'web/components/doc/topic-index'
 import {pageTitle, sectionTitle} from 'web/components/widgets/headings'
@@ -280,6 +281,11 @@ export function FaqContent({doc}: {doc: FaqDoc}) {
               </Link>
             </div>
           )}
+
+          {/* Under the answers, where a reader who did not find theirs arrives, and under the empty
+              state of a search. Not at the top: the page already opens on a search field, and two
+              fields to type into would each need explaining. */}
+          <AskBox page="faq" className="mt-12" />
         </div>
       </div>
 
@@ -311,13 +317,15 @@ function StillStuck() {
         <div className="max-w-lg">
           {/* A gold lifebuoy and a "Still stuck" eyebrow sat here, saying what the heading under
               them says. */}
+          {/* The question box sits right above this band and already says "ask": the band is the
+              way to a person, and says so, instead of asking a second time. */}
           <h2 className={cn(sectionTitle, 'mt-0 mb-3 text-fg-inverse')}>
-            {t('faq.stuck.title', "Didn't find your answer?")}
+            {t('faq.stuck.person_title', 'Would you rather ask a person?')}
           </h2>
           <p className="text-body leading-relaxed text-fg-inverse/70">
             {t(
-              'faq.stuck.text',
-              'Ask us anything; our answer will likely end up here for the next person.',
+              'faq.stuck.person_text',
+              'Write to the team. Our answer will likely end up here for the next reader.',
             )}
           </p>
         </div>

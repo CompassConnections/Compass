@@ -9,6 +9,7 @@ import {
   MapIcon,
   MapPinIcon,
   PencilSquareIcon,
+  QuestionMarkCircleIcon,
   ScaleIcon,
   SparklesIcon,
   TagIcon,
@@ -48,6 +49,13 @@ const ADMIN_PAGES: {
     description:
       'Everything sent through /contact, newest first, with who sent it and how to reply.',
     icon: InboxIcon,
+  },
+  {
+    href: '/admin/assistant',
+    name: 'Assistant questions',
+    description:
+      'Every question asked to the help assistant on /help, /faq and /contact, with its answer. The unanswered ones are the help entries to write.',
+    icon: QuestionMarkCircleIcon,
   },
   {
     href: '/admin/places',

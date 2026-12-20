@@ -4,6 +4,7 @@ import {MIN_BIO_CHARS_TO_MESSAGE, MIN_FIRST_MESSAGE_CHARS} from 'common/moderati
 import Head from 'next/head'
 import Link from 'next/link'
 import {useEffect, useRef, useState} from 'react'
+import {AskBox} from 'web/components/assistant/ask-box'
 import {buttonClass} from 'web/components/buttons/button'
 import {TopicIndex} from 'web/components/doc/topic-index'
 import {JsonLd} from 'web/components/json-ld'
@@ -69,6 +70,9 @@ export default function HelpPage() {
 
         <UrgentNote />
         <Elsewhere />
+        {/* After the two lines that say where else to look, and above the topics: a question in the
+            reader's own words, for when the topic list does not use them. */}
+        <AskBox page="help" className="mt-8" />
         <TopicIndex
           label={t('help.nav.label', 'Help topics')}
           topics={topics.map((topic) => ({href: `#${topic.id}`, title: topic.title}))}

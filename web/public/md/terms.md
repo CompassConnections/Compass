@@ -39,7 +39,7 @@ turned that on in settings, and turning it off removes it.
 
 ## AI features, and what leaves the platform
 
-Compass sends material to third-party AI services in two cases. The
+Compass sends material to third-party AI services in three cases. The
 [Privacy Policy](/privacy#ai-features-and-what-we-send-them) lists what is sent, what is kept and what
 happens to it.
 
@@ -54,6 +54,11 @@ happens to it.
   Depending on the answer, the message is delivered, returned to the sender to rewrite, or held together with
   the sender's account until a person reviews it, within 24 hours. Later messages in the conversation are not
   sent to any AI provider.
+- **The help assistant, which is optional.** A question you type in the box on the help, FAQ and contact
+  pages goes to Google's Gemini API with the text of our public pages, and a language model answers from
+  them. Its answer can be wrong and is not a commitment of ours: where it differs from these terms or the
+  Privacy Policy, they prevail. The question and the answer are kept for 12 months, with your account if
+  you are signed in and the IP address the question came from.
 
 The check cannot be switched off per member. By using messaging you accept that the first message of each
 conversation, and your profile, are reviewed this way, both when you write to someone and when someone writes

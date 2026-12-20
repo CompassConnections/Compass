@@ -40,7 +40,7 @@ Deux choses à savoir avant de publier :
 
 ## Fonctions d'IA, et ce qui quitte la plateforme
 
-Compass envoie du contenu à des services d'IA tiers dans deux cas. La
+Compass envoie du contenu à des services d'IA tiers dans trois cas. La
 [Politique de confidentialité](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons) indique ce qui est
 envoyé, ce qui est conservé et ce qu'il en advient.
 
@@ -56,6 +56,12 @@ envoyé, ce qui est conservé et ce qu'il en advient.
   et les bots hors des boîtes de réception. Selon la réponse, le message est remis, renvoyé à l'expéditeur
   pour être réécrit, ou retenu avec le compte de l'expéditeur jusqu'à ce qu'une personne l'examine, sous 24
   heures. Les messages suivants de la conversation ne sont envoyés à aucun prestataire d'IA.
+- **L'assistant d'aide, qui est facultatif.** Une question que vous saisissez dans le champ des pages d'aide,
+  de FAQ et de contact part à l'API Gemini de Google avec le texte de nos pages publiques, et un modèle de
+  langage y répond à partir d'elles. Sa réponse peut être fausse et ne nous engage pas : là où elle diffère
+  des présentes conditions ou de la Politique de confidentialité, ce sont elles qui prévalent. La question
+  et la réponse sont conservées 12 mois, avec votre compte si vous êtes connecté et l'adresse IP d'où
+  venait la question.
 
 La vérification ne peut pas être désactivée par membre. En utilisant la messagerie, vous acceptez que le
 premier message de chaque conversation, ainsi que votre profil, soient examinés de cette manière, quand vous

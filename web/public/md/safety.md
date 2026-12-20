@@ -233,6 +233,9 @@ What we do, and what we do not:
 
 - We review every report, and we remove accounts for scam behaviour, impersonation, harassment and
   underage use, including on patterns we detect ourselves, not only on reports.
+- When the photos of a profile look as if they show someone else, a moderator asks for a live selfie
+  check. Until the selfie matches the main photo, or a person has reviewed the account, it cannot write
+  to anyone and is out of the search.
 - Blocked members cannot message you or see you, and a removed account's conversations show a warning.
 - We do not run background checks or identity verification, and we do not vet members before they join.
   A "Verified" badge in a space (the Impact space has one) means a moderator checked the evidence for a

@@ -24,6 +24,12 @@ import {useT} from 'web/lib/locale'
  * So are the length a profile needs before its member can write to anyone and the length of a first
  * message, in the paragraph on scams (Martin's text of 2026-11-28). That paragraph says "within
  * {hours} hours", as the terms do, and not "usually within".
+ *
+ * Its last sentence, on the selfie check (Martin's wording of 2026-12-20), is the moderator's hold
+ * of docs/photo-verification.md §5.1: a person decides that photos look suspicious, nothing
+ * automatic does, and /terms and /safety say so in full. One sentence here, as for the other
+ * safeguards. /terms also gives a way out without a selfie (write to us), since consent to a
+ * biometric check has to be free, and no page may exceed /terms.
  */
 export function AboutAccountability() {
   const t = useT()
@@ -44,8 +50,8 @@ export function AboutAccountability() {
             are none: every app prints that one. Each figure is the constant the API enforces. */}
         <AboutText>
           {t(
-            'about.wrong.scams',
-            'We believe Compass is, by design, much safer than other apps. Scams and spam only succeed when bulk messaging is easy. But before contacting their target, a scammer would need to write a long bio ({bio}+ characters). They would then need to write a long opener about the other person ({chars}+ characters). If they send similar messages to different people or contact more than {day} people in a day, they are put on hold.',
+            'about.wrong.scams.v2',
+            'We believe Compass is, by design, much safer than other apps. Scams and spam only succeed when bulk messaging is easy. But before contacting their target, a scammer would need to write a long bio ({bio}+ characters). They would then need to write a long opener about the other person ({chars}+ characters). If they send similar messages to different people or contact more than {day} people in a day, they are put on hold. And most scammers use fake profile pictures, so we put accounts on hold until they pass a live selfie check.',
             {
               bio: MIN_BIO_CHARS_TO_MESSAGE,
               chars: MIN_FIRST_MESSAGE_CHARS,

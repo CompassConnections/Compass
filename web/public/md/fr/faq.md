@@ -32,7 +32,7 @@ véganes, ou un mélange des trois.
 - Les valeurs et les idées passent en premier. Les photos restent secondaires.
 - Un premier message n’est jamais un texte copié-collé, et il faut un profil rédigé avant de pouvoir en envoyer un.
 - Les inscriptions via VPN ou depuis des réseaux utilisés par d’anciens abuseurs sont retenues pour vérification
-  humaine avant de pouvoir écrire à qui que ce soit. Comme tout le monde voit le profil de tout le monde, les arnaques
+  humaine avant de pouvoir écrire à qui que ce soit. Quand les photos d’un compte paraissent suspectes, un modérateur le suspend jusqu’à ce qu’un selfie en direct montre que la personne derrière le compte est bien celle de sa photo principale. Comme tout le monde voit le profil de tout le monde, les arnaques
   sont vite signalées. Des membres nous disent que c’est l’une des rares plateformes où ils n’ont croisé ni arnaque ni
   bot.
 - Pas de publicité, pas d’abonnement, rien à débloquer. Le code et nos finances sont publics, et ce sont des bénévoles

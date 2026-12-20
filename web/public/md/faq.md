@@ -26,7 +26,7 @@ conversation than twenty openers. Most members spend their career leaving the wo
 - A first message is never a pasted opener, and you need a written profile before you can send one.
 - You can even search by keyword if you're exclusively looking for someone sharing your niche interest.
 - Members tell us it is one of the
-  few platforms where they have not run into scams or bots. Sign-ups from VPNs and from networks used by past abusers are held. Since everyone sees everyone else's profile, scams get reported quickly.
+  few platforms where they have not run into scams or bots. Sign-ups from VPNs and from networks used by past abusers are held. When the photos of an account look suspicious, a moderator puts it on hold until a live selfie shows that the person behind it is the one in its main photo. Since everyone sees everyone else's profile, scams get reported quickly.
 - No ads, no subscription, nothing to unlock. The code and our financials are public, and volunteers run it.
 
 ### Is Compass for dating or friendship?

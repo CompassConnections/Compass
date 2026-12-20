@@ -270,8 +270,10 @@ cards, the settings row, `VerifiedPhotoSendersNotice`, the filter row, the line 
 profile form (`VerifyPhotosLine`), the moderator's button, the new cause in `AccountOnHoldNotice`. Strings
 in English and French.
 
-**Public texts**, in English and French: `/safety` (what the mark says, twice), `/privacy` (what is kept,
-and Didit among the third parties), `/terms` (the moderator's hold). Their row in
+**Public texts**, in English and French: `/safety` (what the mark says, twice, and the moderator's hold),
+`/privacy` (what is kept, and Didit among the third parties), `/terms` (the moderator's hold). Since
+2026-12-20 the hold is also one sentence where a page speaks of scams or bad actors: About,
+`/how-it-works`, `/faq` and `/values` (English only, it has no French copy). Their row in
 [`page-roles.md`](page-roles.md) lists them.
 
 **Installed store builds** ([`app-updates.md`](app-updates.md)): they ignore the new profile columns and

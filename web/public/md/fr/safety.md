@@ -249,6 +249,9 @@ Ce que nous faisons, et ce que nous ne faisons pas :
 - Nous examinons chaque signalement, et nous supprimons des comptes pour arnaque, usurpation d'identité,
   harcèlement et usage par des mineurs, y compris sur des schémas que nous détectons nous-mêmes, pas seulement
   sur signalement.
+- Quand les photos d'un profil semblent montrer quelqu'un d'autre, un modérateur demande une vérification par
+  selfie en direct. Tant que le selfie ne correspond pas à la photo principale, ou qu'une personne n'a pas
+  examiné le compte, il ne peut écrire à personne et n'apparaît plus dans la recherche.
 - Les membres bloqués ne peuvent ni vous écrire ni vous voir, et les conversations d'un compte supprimé
   affichent un avertissement.
 - Nous ne faisons pas d'enquête d'antécédents ni de vérification d'identité, et nous ne filtrons pas les membres

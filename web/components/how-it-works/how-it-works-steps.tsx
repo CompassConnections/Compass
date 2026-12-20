@@ -181,6 +181,19 @@ export function HowItWorksSteps() {
             )}
           </AboutText>
         </AboutBlock>
+        {/* The other hold a member can meet (docs/photo-verification.md §5.1): a moderator's, when
+            the photos look like someone else's. Its reason is the one /terms gives. The selfie is
+            a choice for everyone else, which the last sentence says so that the rule does not read
+            as applying to all. The reason is about the held account only ("the person behind the
+            account"), never "the person you write to": no check runs on every member. */}
+        <AboutBlock>
+          <AboutText>
+            {t(
+              'how_it_works.message.photo_check',
+              'A moderator can put an account on hold when its photos look as if they show someone else. The hold lifts by itself once a live selfie matches the main photo, which shows that the person behind the account is the one in that photo. For everyone else the selfie is a choice, and a photo that matched carries a "Verified photo" mark.',
+            )}
+          </AboutText>
+        </AboutBlock>
         {/* The other thing a profile offers beside the Message button, and the two questions members
             ask about it: does the other person see anything (no, and it does not move you in their
             results: nothing reads a signal but the check for a mutual one), and what is it for. The

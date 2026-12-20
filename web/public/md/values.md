@@ -80,8 +80,9 @@ The person behind a
 profile is not a match to collect or an audience to sell to, and we hold ourselves to the same thing.
 
 An open directory works both ways, so we build for the many genuine members and make life hard for the
-few who are not: we review every report, act on patterns across accounts, and publish a plain
-[safety guide](/safety) on spotting scams and meeting safely.
+few who are not: we review every report, act on patterns across accounts, ask for a live selfie when the
+photos of a profile look like someone else's, and publish a plain [safety guide](/safety) on spotting
+scams and meeting safely.
 
 It also means being fair to the person on the other end of a safeguard. Most of ours are automatic,
 automatic systems make mistakes, and a human looks at what they flag.

@@ -133,7 +133,18 @@ export const PROFILE_FIELDS = {
     section: 'basics',
     columns: ['city', 'region_code', 'country', 'city_latitude', 'city_longitude', 'geodb_city_id'],
   },
-  photos: {section: 'photos', columns: ['pinned_url', 'photo_urls', 'image_descriptions']},
+  // Which photos are verified, and since when the main one is (docs/photo-verification.md), are
+  // about the photos, so they are hidden with them.
+  photos: {
+    section: 'photos',
+    columns: [
+      'pinned_url',
+      'photo_urls',
+      'image_descriptions',
+      'main_photo_verified_at',
+      'verified_photo_urls',
+    ],
+  },
   headline: {section: 'profile_card', columns: ['headline']},
   keywords: {section: 'profile_card', columns: ['keywords']},
   bio: {section: 'bio', columns: ['bio', 'bio_length', 'bio_text', 'bio_tsv', 'bio_snippet']},
@@ -279,6 +290,9 @@ export const ALWAYS_SHOWN_COLUMNS: ReadonlySet<string> = new Set([
   'can_reach',
   // Set beside it: this viewer would have to be verified to write first (docs/spaces.md §5.3).
   'needs_verification_to_write',
+  // The same for a member who takes first messages only from members whose main photo is verified
+  // (docs/photo-verification.md).
+  'needs_verified_photo_to_write',
   // Set by the redaction itself, below.
   'shares_more',
 ])
@@ -294,6 +308,9 @@ export const OWNER_ONLY_COLUMNS: ReadonlySet<string> = new Set([
   // "Who can find me". Other members learn its effect (they cannot find or write to the member),
   // never the setting.
   'discoverable_outside_spaces',
+  // "Only members with a verified main photo can write to me first". Others learn its effect where
+  // they try to write (`needs_verified_photo_to_write`), never the setting.
+  'verified_photo_senders_only',
 ])
 
 const COLUMN_TO_FIELD: Record<string, ProfileFieldKey> = Object.fromEntries(

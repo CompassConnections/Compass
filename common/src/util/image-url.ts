@@ -21,6 +21,38 @@ const OWN_WEB_ORIGINS = uniq([
 const STORAGE_ORIGIN = new URL(FIREBASE_STORAGE_URL).origin
 
 /**
+ * The bucket a Storage address names, or undefined when the address is not one of Google's Storage
+ * hosts (or our emulator). Says nothing about whose bucket it is.
+ */
+function storageBucketOf(url: URL): string | undefined {
+  const segments = url.pathname.split('/').filter(Boolean)
+  // Compared by origin, so the scheme counts too: only the Storage emulator and the local dev server
+  // are plain http.
+  if (url.origin === STORAGE_ORIGIN || url.origin === 'https://firebasestorage.googleapis.com') {
+    // `/v0/b/<bucket>/o/<path>` from the SDKs, `/<bucket>/<path>` from `generateAvatarUrl`.
+    return (segments[0] === 'v0' && segments[1] === 'b' ? segments[2] : segments[0]) ?? ''
+  }
+  if (url.origin === 'https://storage.googleapis.com') return segments[0] ?? ''
+  return undefined
+}
+
+/**
+ * The bucket of `src` when it is an object in one of our own Storage buckets, otherwise undefined.
+ * For the callers that need to know which environment's bucket holds a photo.
+ */
+export function ownStorageBucketOf(src: string | null | undefined): string | undefined {
+  if (!src || !/^https?:\/\//.test(src)) return undefined
+  let url: URL
+  try {
+    url = new URL(src)
+  } catch {
+    return undefined
+  }
+  const bucket = storageBucketOf(url)
+  return bucket && OWN_BUCKETS.includes(bucket) ? bucket : undefined
+}
+
+/**
  * Whether `src` is an image we serve ourselves, and so is safe to put in an `<img>` other members (or
  * their mail client) will load.
  *
@@ -47,16 +79,8 @@ export function isOwnImageUrl(src: string | null | undefined): boolean {
 
   const segments = url.pathname.split('/').filter(Boolean)
 
-  // Compared by origin, so the scheme counts too: only the Storage emulator and the local dev server
-  // are plain http.
-  if (url.origin === STORAGE_ORIGIN || url.origin === 'https://firebasestorage.googleapis.com') {
-    // `/v0/b/<bucket>/o/<path>` from the SDKs, `/<bucket>/<path>` from `generateAvatarUrl`.
-    const bucket = segments[0] === 'v0' && segments[1] === 'b' ? segments[2] : segments[0]
-    return OWN_BUCKETS.includes(bucket)
-  }
-  if (url.origin === 'https://storage.googleapis.com') {
-    return OWN_BUCKETS.includes(segments[0])
-  }
+  const bucket = storageBucketOf(url)
+  if (bucket !== undefined) return OWN_BUCKETS.includes(bucket)
   if (OWN_WEB_ORIGINS.includes(url.origin)) {
     return segments[0] === 'images'
   }

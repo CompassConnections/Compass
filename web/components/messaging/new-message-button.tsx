@@ -17,6 +17,10 @@ import {
   profileIncompleteIssues,
   ProfileIncompleteNotice,
 } from 'web/components/moderation/profile-incomplete'
+import {
+  isVerifiedPhotoSendersOnlyError,
+  VerifiedPhotoSendersNotice,
+} from 'web/components/profile/verified-photo-senders-notice'
 import {SelectUsers} from 'web/components/select-users'
 import {
   isVerifiedSendersOnlyError,
@@ -82,16 +86,21 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
   // One of the people picked takes first messages only from verified members of the Impact space,
   // and the sender is not one (docs/spaces.md §5.3). The API says so on create; it does not say who.
   const [refusedUnverified, setRefusedUnverified] = useState(false)
+  // The same for a member who takes them only from members whose main photo is verified
+  // (docs/photo-verification.md §5.2).
+  const [refusedUnverifiedPhoto, setRefusedUnverifiedPhoto] = useState(false)
 
   const [users, setUsersState] = useState<DisplayUser[]>([])
   // The refusal was about the people picked: a new pick starts again.
   const setUsers = (next: DisplayUser[]) => {
     setRefusedUnverified(false)
+    setRefusedUnverifiedPhoto(false)
     setUsersState(next)
   }
   const createChannel = async () => {
     setErrorText('')
     setRefusedUnverified(false)
+    setRefusedUnverifiedPhoto(false)
     setSubmitting(true)
     const res = await api('create-private-user-message-channel', {
       userIds: users.map((user) => user.id),
@@ -103,6 +112,7 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
         setOnHold(true)
         setHoldCause(holdCauseOfError(e))
       } else if (isVerifiedSendersOnlyError(e)) setRefusedUnverified(true)
+      else if (isVerifiedPhotoSendersOnlyError(e)) setRefusedUnverifiedPhoto(true)
       else setErrorText(String(e))
       return
     })
@@ -156,6 +166,11 @@ function MessageModal(props: {open: boolean; setOpen: (open: boolean) => void}) 
         {profileIssues && (
           <div className={'px-5 pb-2'}>
             <ProfileIncompleteNotice issues={profileIssues} compact />
+          </div>
+        )}
+        {refusedUnverifiedPhoto && (
+          <div className={'px-5 pb-2'}>
+            <VerifiedPhotoSendersNotice name={users.length === 1 ? users[0].name : undefined} />
           </div>
         )}
         {refusedUnverified && (

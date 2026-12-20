@@ -38,6 +38,11 @@ export const secrets = (
     // proxycheck.io, for the lookup of a signup IP under "Private info"
     // (backend/shared/src/moderation/ip-lookup.ts). Optional, see OPTIONAL_SECRETS.
     'PROXYCHECK_API_KEY',
+    // Didit, the provider of the photo verification (backend/shared/src/photo-verification/didit.ts):
+    // the API key and the id of the "Biometric Authentication" workflow made in its console.
+    // Optional, see OPTIONAL_SECRETS.
+    'DIDIT_API_KEY',
+    'DIDIT_WORKFLOW_ID',
     // Some typescript voodoo to keep the string literal types while being not readonly.
   ] as const
 ).concat()
@@ -47,8 +52,14 @@ type SecretId = (typeof secrets)[number]
 // Secrets whose feature turns itself off when they are missing, so a deployment without them still
 // starts, in prod too. Without PUSH_REPLY_TOKEN_SECRET, message notifications have no Reply action
 // (docs/push-notifications.md). Without PROXYCHECK_API_KEY, the IP lookup runs on the provider's
-// keyless allowance (100 a day per calling address, which Cloud Run shares with strangers).
-const OPTIONAL_SECRETS: readonly SecretId[] = ['PUSH_REPLY_TOKEN_SECRET', 'PROXYCHECK_API_KEY']
+// keyless allowance (100 a day per calling address, which Cloud Run shares with strangers). Without
+// the two DIDIT ones, photo verification is not offered (docs/photo-verification.md).
+const OPTIONAL_SECRETS: readonly SecretId[] = [
+  'PUSH_REPLY_TOKEN_SECRET',
+  'PROXYCHECK_API_KEY',
+  'DIDIT_API_KEY',
+  'DIDIT_WORKFLOW_ID',
+]
 
 // Fetches all secrets from google cloud.
 // For deployed google cloud service, no credential is needed.

@@ -1,5 +1,10 @@
 // Spaces (docs/spaces.md) are covered against real Postgres in tests/integration/spaces.integration.test.ts.
 // Plain functions, not `jest.fn`, so the suite's mock reset leaves them alone. Nobody is in a space, so who finds and writes to whom is as it was before spaces existed.
+// Nobody in these tests asks for first messages from verified photos only
+// (docs/photo-verification.md §5.2); the rule has its own integration test.
+jest.mock('shared/photo-verification/senders', () => ({
+  verifiedPhotoSendersOnlyAmong: async () => [],
+}))
 jest.mock('shared/spaces', () => ({
   canReachUsers: async () => true,
   verifiedSendersOnlyAmong: async () => [],

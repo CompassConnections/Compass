@@ -123,6 +123,12 @@ une semaine plus lente. Un escroc s'agace, puis vous culpabilise, puis s'en va.
 
 L'essentiel prend dix minutes, et ne coûte rien à une personne honnête.
 
+- **Cherchez la marque « Photo vérifiée ».** Un membre peut prendre un selfie en direct, qu'un prestataire
+  compare à sa photo principale ; les photos qui correspondent portent la marque. Elle dit un seul fait : la
+  personne sur cette photo était devant une caméra. Elle ne dit rien de son nom, de son âge ni de ce qu'elle
+  a écrit, et un profil sans marque n'est pas suspect : la vérification est facultative, et beaucoup de
+  membres sincères ne l'ont pas faite. Dans les filtres de recherche, « Photo principale vérifiée » garde
+  les profils qui l'ont.
 - **Faites une recherche d'image inversée** sur ses photos : Google Lens, TinEye ou Yandex. Une photo de banque
   d'images, le book d'un mannequin, ou le même visage sous trois noms met fin à la conversation.
 - **Cherchez des traces en dehors du profil.** Les vraies personnes laissent des traces désordonnées : un employeur, un
@@ -248,6 +254,8 @@ Ce que nous faisons, et ce que nous ne faisons pas :
 - Nous ne faisons pas d'enquête d'antécédents ni de vérification d'identité, et nous ne filtrons pas les membres
   avant leur inscription. Un badge « Vérifié·e » dans un espace (l'espace Impact en a un) signifie qu'un
   modérateur a examiné les justificatifs de ce qu'un membre déclare sur son travail, ses dons ou son
-  bénévolat ; ce n'est pas une vérification d'identité, et cela ne dit rien de son caractère. Un annuaire
+  bénévolat ; ce n'est pas une vérification d'identité, et cela ne dit rien de son caractère. Une marque
+  « Photo vérifiée » signifie que le selfie en direct d'un membre correspondait à cette photo, et rien de
+  plus. Un annuaire
   ouvert ne peut pas promettre que tout le monde y est sûr. Ce que nous pouvons vous donner, ce sont les
   outils et les informations pour décider vous-même.

@@ -93,6 +93,10 @@ export const profileSchema = z.object({
   birth_date: z.string().regex(STORED_BIRTH_DATE_REGEX).optional().nullable(),
   allow_direct_messaging: zBoolean.optional(),
   allow_interest_indicating: zBoolean.optional(),
+  // "Only members with a verified main photo can write to me first" (docs/photo-verification.md).
+  // `main_photo_verified_at` and `verified_photo_urls` are deliberately absent from this schema:
+  // only the API writes them.
+  verified_photo_senders_only: zBoolean.optional(),
   bio: contentSchema.optional().nullable(),
   bio_length: z.number().optional().nullable(),
   city: z.string().optional().nullable(),

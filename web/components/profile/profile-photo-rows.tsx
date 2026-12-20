@@ -3,6 +3,7 @@ import type {CSSProperties} from 'react'
 import {Col} from 'web/components/layout/col'
 import {isLonePortraitRow, PHOTO_GAP_PX, rowShare} from 'web/components/profile/photo-layout'
 import {SectionHeading} from 'web/components/profile/section'
+import {VerifiedPhotoMark} from 'web/components/profile/verified-photo-mark'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -124,6 +125,7 @@ function PhotoTile(props: {
             sizes={`(max-width: 768px) ${Math.ceil(share * 100)}vw, ${Math.ceil(share * BIO_COLUMN_MAX_PX)}px`}
           />
         )}
+        {ready && photo.verified && <VerifiedPhotoMark />}
       </PhotoFrame>
       {/* Secondary text in the caption role, not the accent: gold is for the one highlighted
           element on a page, and a caption under every photo would make it a tint. */}

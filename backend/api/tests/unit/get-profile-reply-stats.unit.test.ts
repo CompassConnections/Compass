@@ -3,6 +3,11 @@
 // tests/integration/first-message-replies.integration.test.ts; here the counts are stubbed and what is
 // tested is who gets what.
 let mockReachable = true
+// Nobody in these tests asks for first messages from verified photos only
+// (docs/photo-verification.md §5.2); the rule has its own integration test.
+jest.mock('shared/photo-verification/senders', () => ({
+  verifiedPhotoSendersOnlyAmong: async () => [],
+}))
 jest.mock('shared/spaces', () => ({
   canReachUsers: async () => mockReachable,
   verifiedSendersOnlyAmong: async () => [],

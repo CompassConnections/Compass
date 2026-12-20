@@ -39,8 +39,13 @@ describe('reports that hold an account', () => {
     expect(isQuietHold('signup_review')).toBe(true)
     expect(HOLD_CAUSES.filter(isQuietHold)).toEqual(['signup_review'])
     expect(isQuietHold(undefined)).toBe(false)
+    // So is a photo verification a moderator asked for, which the member is told about at once.
+    expect(isHoldCause('photo_verification')).toBe(true)
+    expect(holdReasonOfCause('photo_verification')).toBe('under_review')
+    expect(isQuietHold('photo_verification')).toBe(false)
     // Every other automatic hold keeps the reason it had.
-    for (const cause of HOLD_CAUSES.filter((c) => c !== 'reports' && c !== 'signup_review')) {
+    const underReview = ['reports', 'signup_review', 'photo_verification']
+    for (const cause of HOLD_CAUSES.filter((c) => !underReview.includes(c))) {
       expect(holdReasonOfCause(cause)).toBe('auto_rate_limit')
     }
     // Either way the member can still look around: nobody has judged them.

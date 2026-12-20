@@ -115,6 +115,11 @@ slow week. A scammer gets frustrated, then guilt-trips you, then leaves.
 
 You can do most of this in ten minutes, and it costs the honest person nothing.
 
+- **Look for the "Verified photo" mark.** A member can take a live selfie, which a provider compares with
+  their main photo; the photos that match carry the mark. It says one fact: the person in that photo was in
+  front of a camera. It says nothing about their name, their age or what they wrote, and a profile without
+  it is not suspect: the check is optional, and many genuine members have not taken it. In the search
+  filters, "Main photo verified" keeps the profiles that have it.
 - **Reverse image search their photos.** Google Lens, TinEye or Yandex. A stock photo, a model's portfolio,
   or the same face under three names is the end of the conversation.
 - **Look for traces outside the profile.** Real people accumulate untidy traces: a workplace, a club, an old
@@ -232,5 +237,6 @@ What we do, and what we do not:
 - We do not run background checks or identity verification, and we do not vet members before they join.
   A "Verified" badge in a space (the Impact space has one) means a moderator checked the evidence for a
   member's claim about their work, giving or volunteering; it is not an identity check and says nothing
-  about character. An open directory cannot promise that everyone in it is safe. What we can give you is
+  about character. A "Verified photo" mark means that a member's live selfie matched that photo, and
+  nothing more. An open directory cannot promise that everyone in it is safe. What we can give you is
   the tools and the information to decide for yourself.

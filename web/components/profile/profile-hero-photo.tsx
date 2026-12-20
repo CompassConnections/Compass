@@ -2,6 +2,7 @@ import {PhotoIcon} from '@heroicons/react/24/outline'
 import {clamp} from 'lodash'
 import {useState} from 'react'
 import {fitHeroPhotos} from 'web/components/profile/photo-layout'
+import {VerifiedPhotoMark} from 'web/components/profile/verified-photo-mark'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -43,8 +44,10 @@ export default function ProfileHeroPhoto(props: {
    * chat), the count is what says there are more.
    */
   count?: number
+  /** The photo is one the photo verification matched: it carries the mark. */
+  verified?: boolean
 }) {
-  const {url, textHeight, bandWidth, onClick, className, stacked, count} = props
+  const {url, textHeight, bandWidth, onClick, className, stacked, count, verified} = props
   const t = useT()
 
   const size = useHeroPhotoSize(textHeight, bandWidth)
@@ -70,6 +73,7 @@ export default function ProfileHeroPhoto(props: {
       style={{['--hero-photo-size' as string]: `${size ?? FALLBACK_SIZE}px`}}
     >
       <MediaTile url={url} priority sizes="(max-width: 768px) 100vw, 40vw" onClick={onClick} />
+      {verified && <VerifiedPhotoMark label />}
       {onClick && count != null && count > 1 && (
         <button
           type="button"
@@ -179,6 +183,8 @@ export function ProfileHeroPhotos(props: {
                 : `${Math.round(height * photo.aspect)}px`
             }
           />
+          {/* In words on the main photo, the icon alone on the others. */}
+          {photo.verified && <VerifiedPhotoMark label={photo.index === 0} />}
         </PhotoFrame>
       ))}
     </div>

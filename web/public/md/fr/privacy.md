@@ -18,6 +18,9 @@ données. Cette page nomme chaque cookie et chaque prestataire concerné. Si que
   administrateurs de Compass peuvent le lire.
 - **Données techniques** : l'adresse IP et le navigateur avec lesquels vos requêtes arrivent, que tout serveur
   web voit, ainsi que les rapports d'erreur quand quelque chose casse.
+- **La vérification des photos, si vous la choisissez** : lesquelles de vos photos correspondaient à votre
+  selfie en direct, et quand. Pas le selfie : vous le prenez sur la page du prestataire et nous ne le
+  recevons jamais. Voir Didit dans [Les tiers dont nous dépendons](/privacy#les-tiers-dont-nous-dependons).
 - **Messages de contact** : ce que vous écrivez dans le [formulaire de contact](/contact), avec le nom,
   l'adresse e-mail et l'objet que vous choisissez d'ajouter. Les trois sont facultatifs, et l'adresse ne sert
   qu'à vous répondre.
@@ -239,6 +242,16 @@ données pour notre compte, selon sa propre politique de confidentialité :
   adresse est envoyée à proxycheck.io, qui répond avec sa localisation approximative, son réseau et le fait
   qu'elle appartienne ou non à un VPN ou à un proxy. Seule l'adresse est envoyée : rien d'autre du compte ne
   l'accompagne.
+- **[Didit](https://didit.me/terms/privacy-policy/)** : la vérification des photos, qui est facultative.
+  Lorsque vous la lancez, votre photo principale est envoyée à Didit, vous prenez un selfie en direct sur
+  la page de Didit, et Didit compare les deux ; vos autres photos sont ensuite comparées à une photo qui
+  correspondait. Comparer des visages de cette façon est un traitement de données biométriques : nous
+  demandons donc d'abord votre consentement explicite, et rien n'est envoyé sans lui. Rien qui vous nomme
+  n'accompagne les photos : ni nom, ni adresse e-mail, ni identifiant de compte. Dès que le résultat est
+  connu, nous demandons à Didit de supprimer la session, selfie compris, et les comparaisons de vos autres
+  photos sont envoyées avec l'instruction de ne pas les conserver. Nous gardons le résultat pour chaque
+  photo et sa date. Une photo ajoutée plus tard à un profil vérifié est comparée de la même façon à
+  l'enregistrement. Pour faire retirer la marque, [écrivez-nous](/contact).
 - **Google Fonts** : le site charge ses polices depuis les serveurs de Google, qui voit donc l'adresse IP de
   toute personne ouvrant une page. Les héberger nous-mêmes est une amélioration que nous n'avons pas encore
   faite.

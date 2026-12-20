@@ -133,6 +133,12 @@ Certaines limites sont appliquées automatiquement :
   authentique. Une personne examine chaque cas, en principe sous 24 heures, et rétablit les comptes qui
   semblent authentiques. Rien de ce que vous avez écrit n'est perdu pendant ce temps.
 - **Les comptes en cours d'examen** sont limités jusqu'à ce qu'un modérateur les ait regardés.
+- **Un modérateur peut vous demander de vérifier votre photo principale** par un selfie en direct, lorsqu'un
+  profil semble montrer quelqu'un d'autre. Tant que le selfie ne correspond pas, le compte est suspendu :
+  vous pouvez naviguer et modifier votre profil, mais ni écrire ni publier. La suspension se lève d'elle-même
+  dès qu'il correspond. Cette vérification est nouvelle et peut se tromper : si vous pensez que c'est le
+  cas, ou si vous préférez ne pas prendre de selfie, [écrivez-nous](/contact) et une personne examinera
+  votre cas. Rien d'autre n'impose cette vérification : pour tous les autres membres, c'est un choix.
 - **L'exclusion pour abus confirmé (arnaque, spam, harcèlement) est définitive.** Il n'y a pas de réexamen, et
   nous ne disons pas quel signal a identifié le compte.
 

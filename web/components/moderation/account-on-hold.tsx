@@ -10,8 +10,10 @@ import {
   MAX_NEW_CHANNELS_PER_BURST,
   MAX_NEW_CHANNELS_PER_DAY,
 } from 'common/moderation/ban'
+import {PHOTO_VERIFICATION_PATH} from 'common/photo-verification'
 import {ShieldCheck, ShieldX} from 'lucide-react'
 import Link from 'next/link'
+import {buttonClass} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {usePrivateUser} from 'web/hooks/use-user'
@@ -57,6 +59,9 @@ export function holdCauseOfError(e: unknown): HoldCause | undefined {
  *   A signup under review (`signup_review`, a quiet hold: `isQuietHold`) reads this only when it
  *   tries to write: that some new accounts are checked by hand first, and nothing about the network
  *   that caused it.
+ *   A required photo verification (`photo_verification`) is the one hold the member lifts alone:
+ *   it says what a moderator asked for and carries the button to `/verify-photo`, with no promise
+ *   of a review, since none is needed.
  * - A confirmed scam / spam / harassment ban (`confirmed_abuse`). That decision is final, so the
  *   copy is short and flat: no duration, no promise of a review that isn't coming, and no hint at
  *   what gave them away — naming the signal just teaches the next account to avoid it. The one line
@@ -129,26 +134,38 @@ export function AccountOnHoldNotice(props: {
     'We check some new accounts by hand before they can write to other members or post, and yours is one of them. You can keep browsing and working on your profile in the meantime.',
   )
 
+  // A moderator asked for a verified main photo (docs/photo-verification.md §5.1). Before the
+  // reason too, for the same cause as above.
+  const photoVerification = !permanent && cause === 'photo_verification'
+  const whyPhotoVerification = t(
+    'account_on_hold.why_photo_verification',
+    'A moderator asked that your main photo be verified with a live selfie. Until it is, you can browse and edit your profile, but not write to other members or post. The hold is lifted as soon as your selfie matches, without waiting for anyone.',
+  )
+
   const title = permanent
     ? t('account_banned.title', 'This account has been closed')
-    : signupReview
-      ? t('account_on_hold.title_signup_review', 'Your account is being reviewed')
-      : reason === 'auto_rate_limit'
-        ? t('account_on_hold.title_rate_limit', 'Your account is on hold while we take a look')
-        : t('account_on_hold.title', 'Your account is on hold')
+    : photoVerification
+      ? t('account_on_hold.title_photo_verification', 'Please verify your main photo')
+      : signupReview
+        ? t('account_on_hold.title_signup_review', 'Your account is being reviewed')
+        : reason === 'auto_rate_limit'
+          ? t('account_on_hold.title_rate_limit', 'Your account is on hold while we take a look')
+          : t('account_on_hold.title', 'Your account is on hold')
 
   const why = permanent
     ? t('account_banned.why', 'This account has been permanently closed for violating our terms.')
-    : signupReview
-      ? whySignupReview
-      : reason === 'auto_rate_limit'
-        ? whyAutomatic
-        : cause === 'reports'
-          ? whyReports
-          : t(
-              'account_on_hold.why',
-              "We pause accounts automatically when activity looks like spam, scams or harassment, so we can check before anyone gets hurt. You won't be able to message others.",
-            )
+    : photoVerification
+      ? whyPhotoVerification
+      : signupReview
+        ? whySignupReview
+        : reason === 'auto_rate_limit'
+          ? whyAutomatic
+          : cause === 'reports'
+            ? whyReports
+            : t(
+                'account_on_hold.why',
+                "We pause accounts automatically when activity looks like spam, scams or harassment, so we can check before anyone gets hurt. You won't be able to message others.",
+              )
 
   const reassurance = t(
     'account_on_hold.reassurance',
@@ -170,8 +187,33 @@ export function AccountOnHoldNotice(props: {
         <span className="font-semibold text-fg">{title}</span>
       </Row>
       <p className="text-small text-fg-muted">{why}</p>
-      {!permanent && !compact && <p className="text-small text-fg-muted">{reassurance}</p>}
-      {permanent ? (
+      {!permanent && !compact && !photoVerification && (
+        <p className="text-small text-fg-muted">{reassurance}</p>
+      )}
+      {photoVerification ? (
+        <>
+          <Link
+            href={PHOTO_VERIFICATION_PATH}
+            className={cn(buttonClass('sm', 'primary'), 'self-start')}
+            data-testid="account-on-hold-verify-photo"
+          >
+            {t('account_on_hold.verify_photo', 'Verify my photos')}
+          </Link>
+          <p className="custom-link text-small text-fg-subtle">
+            {t(
+              'account_on_hold.photo_verification_contact_prefix',
+              'This check is new and may get it wrong. If it does, or you would rather not take a selfie, ',
+            )}
+            <Link href="/contact">
+              {t('account_on_hold.photo_verification_contact_link', 'tell us about it')}
+            </Link>
+            {t(
+              'account_on_hold.photo_verification_contact_suffix',
+              ' and a person will look at your account.',
+            )}
+          </p>
+        </>
+      ) : permanent ? (
         <p className="custom-link text-small text-fg-subtle">
           {t('account_banned.contact_prefix', 'If you believe this is a mistake, ')}
           <Link href="/contact">{t('account_banned.contact_link', 'contact us')}</Link>

@@ -363,6 +363,7 @@ export default function ProfileHero(props: {
               textHeight={textSize?.height}
               bandWidth={bandSize?.width}
               onClick={photos.isLocked ? undefined : () => photos.openUrl(photos.visibleUrls[0])}
+              verified={photos.allPhotos[0]?.verified}
               // No count: the rest of the set is in the rows under the bio, as on the full page.
             />
           )

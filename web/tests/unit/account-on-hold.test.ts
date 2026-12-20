@@ -70,6 +70,27 @@ describe('AccountOnHoldNotice', () => {
     expect(container.textContent).not.toMatch(/new conversations|automatic checks paused/)
   })
 
+  // A moderator asked for a verified main photo (docs/photo-verification.md): the one hold the
+  // member lifts alone, so it carries the way to do it and promises no review.
+  it('tells a member asked to verify their photo how to lift the hold themselves', () => {
+    storedCause = 'photo_verification'
+    const {container} = renderNotice('under_review')
+    expect(screen.getByText('Please verify your main photo')).toBeTruthy()
+    expect(container.textContent).toMatch(/lifted as soon as your selfie matches/)
+    expect(container.textContent).not.toMatch(/reviews every paused account|spam|scam/i)
+    const button = screen.getByTestId('account-on-hold-verify-photo')
+    expect(button.getAttribute('href')).toBe('/verify-photo')
+    // The check is new: where to write when it gets it wrong.
+    expect(container.textContent).toMatch(/This check is new and may get it wrong/)
+    expect(container.querySelector('a[href="/contact"]')).toBeTruthy()
+  })
+
+  it('says the same when the caller names the rate limit', () => {
+    storedCause = 'photo_verification'
+    renderNotice('auto_rate_limit')
+    expect(screen.getByText('Please verify your main photo')).toBeTruthy()
+  })
+
   it('stays general when the cause is not known', () => {
     const {container} = renderNotice('auto_rate_limit')
     expect(container.textContent).toMatch(/Our automatic checks paused your account/)

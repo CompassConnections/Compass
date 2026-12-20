@@ -60,6 +60,7 @@ import {MultiCheckbox} from 'web/components/multi-checkbox'
 import {AgeRangeField} from 'web/components/profile/age-range-field'
 import {BirthDateInput} from 'web/components/profile/birth-date-input'
 import {HealthAccessibilityFields} from 'web/components/profile/health-fields'
+import {VerifyPhotosLine} from 'web/components/profile/verify-photos-line'
 import {City, CityRow, profileToCity, useCitySearch} from 'web/components/search-location'
 import {SocialLinksSection} from 'web/components/social-links-section'
 import {
@@ -1030,6 +1031,7 @@ export const OptionalProfileUserForm = (props: {
               image_descriptions={profile.image_descriptions as Record<string, string>}
               onUpload={(uploading) => setUploadingImages(uploading)}
             />
+            <VerifyPhotosLine />
           </Col>
         </FormSlice>
         <FormSlice name="profile_card" step={step}>

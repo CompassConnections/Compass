@@ -67,6 +67,7 @@ const filterLabels: Record<string, string> = {
   neurotype: '',
   orderBy: '',
   hasPhoto: '',
+  hasVerifiedPhoto: '',
   // See `DIET_LABEL_FOR_OTHER` below for the one diet value that still gets the label.
   diet: '',
   political_beliefs: '',
@@ -229,6 +230,8 @@ export function formatFilters(
       )
     else if (key === 'hasPhoto')
       stringValue = value && translate('filter.has_photo.title', 'Has photos')
+    else if (key === 'hasVerifiedPhoto')
+      stringValue = value && translate('filter.has_verified_photo', 'Main photo verified')
     else if (key === 'twoWay')
       stringValue = inWords
         ? translate('filter.two_way.in_words', 'Looking for someone like you')

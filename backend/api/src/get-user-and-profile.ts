@@ -11,6 +11,7 @@ import {
 } from 'common/profiles/visibility'
 import {meetsSpaceRule, type ProfileSpace} from 'common/spaces'
 import {convertUser} from 'common/supabase/users'
+import {verifiedPhotoSendersOnlyAmong} from 'shared/photo-verification/senders'
 import {
   canReachUsers,
   getProfileSpaces,
@@ -174,6 +175,7 @@ export async function getUserAndProfile(
     spaces?: ProfileSpace[]
     can_reach?: boolean
     needs_verification_to_write?: boolean
+    needs_verified_photo_to_write?: boolean
   } = redactProfileFor(spaces.length ? {...profileWithItems, spaces} : profileWithItems, viewer)
   const shared = spaces.filter((s) => viewerSpaces.includes(s.space))
   // A member of no space, or one who keeps it from this reader, carries no `spaces` key at all.
@@ -205,6 +207,18 @@ export async function getUserAndProfile(
     (await verifiedSendersOnlyAmong(pg, realViewerId, [user.id])).length > 0 &&
     !(await haveConversation(pg, realViewerId, user.id))
 
+  // The same for a member who takes first messages only from members whose main photo is verified
+  // (docs/photo-verification.md §5.2): the composer shows the way to verify. Not on top of the
+  // space's notice, which is the one the reader has to answer first.
+  const needsVerifiedPhoto =
+    !!realViewerId &&
+    !isOwner &&
+    !isAdminId(realViewerId) &&
+    !cannotReach &&
+    !needsVerification &&
+    (await verifiedPhotoSendersOnlyAmong(pg, realViewerId, [user.id])).length > 0 &&
+    !(await haveConversation(pg, realViewerId, user.id))
+
   // How this member answers first messages, for the Message button and the composer
   // (docs/first-messages.md, "Reply statistics"). Only down here, past every gate above, so a reader
   // who may not see the profile gets nothing; only to a signed-in reader (a preview as a visitor has
@@ -221,6 +235,7 @@ export async function getUserAndProfile(
       ...profile,
       ...(cannotReach ? {can_reach: false} : {}),
       ...(needsVerification ? {needs_verification_to_write: true} : {}),
+      ...(needsVerifiedPhoto ? {needs_verified_photo_to_write: true} : {}),
       ...(replyStats !== undefined ? {reply_stats: replyStats} : {}),
     },
   }

@@ -78,6 +78,7 @@ import {
   OutreachRow,
   OutreachStats,
 } from 'common/outreach/outreach'
+import {PhotoVerificationState} from 'common/photo-verification'
 import {MAX_PLACE_LENGTH, MAX_PLACE_NOTE_LENGTH, PlaceSuggestion} from 'common/place-suggestions'
 import {PREBUILT_PROFILE_TOKEN, type PrebuiltProfileView} from 'common/prebuilt-profiles'
 import {CompatibilityScore} from 'common/profiles/compatibility-score'
@@ -491,6 +492,59 @@ export const API = (_apiTypeCheck = {
     summary: 'Ban or unban a user',
     tag: 'Admin',
   },
+  'require-photo-verification': {
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        userId: z.string(),
+        // False takes the requirement back, and lifts the hold it placed.
+        require: z.boolean(),
+      })
+      .strict(),
+    returns: {} as {success: true},
+    summary:
+      'Moderators: hold an account until its main photo is verified with a live selfie, or take that back',
+    tag: 'Admin',
+  },
+  'get-photo-verification': {
+    method: 'GET',
+    authed: true,
+    rateLimited: true,
+    props: z.object({}).strict(),
+    returns: {} as PhotoVerificationState,
+    summary:
+      "The caller's photo verification: whether their main photo is verified, their latest attempt (settled with the provider if it was still pending) and the attempts left today",
+    tag: 'Profiles',
+  },
+  'start-photo-verification': {
+    method: 'POST',
+    authed: true,
+    rateLimited: true,
+    props: z
+      .object({
+        // The member ticked the consent box: a selfie is biometric data, so it is asked each time.
+        consent: z.literal(true),
+      })
+      .strict(),
+    returns: {} as {url: string},
+    summary:
+      "Start a photo verification: returns the provider's page, where the member takes a live selfie that is compared with their main photo",
+    tag: 'Profiles',
+  },
+  'photo-verification-webhook': {
+    method: 'POST',
+    authed: false,
+    rateLimited: true,
+    // The provider's webhook. Only the session id is read, as a cue to ask the provider itself for
+    // the decision: nothing else in the body is trusted, so it needs no signature.
+    props: z.object({session_id: z.string().max(100)}).passthrough(),
+    returns: {} as {received: true},
+    summary:
+      "The verification provider's webhook: settles the session it names by asking the provider for its decision",
+    tag: 'Profiles',
+  },
   'get-private-user-admin': {
     method: 'GET',
     authed: true,
@@ -646,6 +700,8 @@ export const API = (_apiTypeCheck = {
             reply_stats?: ReplyStats | null
             // The caller would have to be verified in the Impact space to write first (docs/spaces.md §5.3).
             needs_verification_to_write?: boolean
+            // The caller would need a verified main photo to write first (docs/photo-verification.md §5.2).
+            needs_verified_photo_to_write?: boolean
             // False when the caller cannot write to the member, who is only open to their space (§6).
             can_reach?: boolean
           })
@@ -1504,6 +1560,7 @@ export const API = (_apiTypeCheck = {
         cannabis_pref: arraybeSchema.optional(),
         shortBio: zBoolean.optional().optional(),
         hasPhoto: zBoolean.optional().optional(),
+        hasVerifiedPhoto: zBoolean.optional(),
         geodbCityIds: arraybeSchema.optional(),
         lat: z.coerce.number().optional(),
         lon: z.coerce.number().optional(),

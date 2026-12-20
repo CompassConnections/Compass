@@ -1,5 +1,10 @@
 import {getConnectionInterests} from 'api/get-connection-interests'
-import {assertCanReach, assertNotClosedOn, assertVerifiedWhereAsked} from 'api/helpers/blocks'
+import {
+  assertCanReach,
+  assertNotClosedOn,
+  assertVerifiedPhotoWhereAsked,
+  assertVerifiedWhereAsked,
+} from 'api/helpers/blocks'
 import {APIErrors, APIHandler, assertCanWrite} from 'api/helpers/endpoint'
 import {addUsersToPrivateMessageChannel} from 'api/helpers/private-messages'
 import {isStaff, ownProfileGateIssues} from 'api/helpers/profile-gate'
@@ -123,6 +128,13 @@ export const createPrivateUserMessageChannel: APIHandler<
   // "Only verified members can write to me first" (docs/spaces.md §5.3). Also after the early return:
   // a member who asks for it and writes first can be answered by someone who is not verified.
   await assertVerifiedWhereAsked(
+    creatorId,
+    userIds.filter((id) => id !== creatorId),
+  )
+
+  // "Only members with a verified main photo can write to me first" (docs/photo-verification.md
+  // §5.2). After the early return too, for the same reason.
+  await assertVerifiedPhotoWhereAsked(
     creatorId,
     userIds.filter((id) => id !== creatorId),
   )

@@ -125,6 +125,11 @@ Some limits are enforced automatically:
   too. A person reviews each hold, normally within 24 hours, and restores accounts that look genuine. Nothing
   you have written is lost during a hold.
 - **Accounts under review** are limited until a moderator has looked at them.
+- **A moderator can ask you to verify your main photo** with a live selfie, when a profile looks as if it
+  shows someone else. Until the selfie matches, the account is on hold: you can browse and edit your
+  profile, and you cannot write or post. The hold lifts by itself when it matches. The check is new and can
+  be wrong: if you think it was, or would rather not take a selfie, [write to us](/contact) and a person
+  looks at it. Nothing else requires this check: for everyone else it is a choice.
 - **Removal for confirmed abuse (scams, spam, harassment) is permanent.** There is no review, and we do not
   say which signal identified the account.
 

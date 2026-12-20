@@ -79,6 +79,8 @@ export type profileQueryType = {
   genders?: string[] | undefined
   /** Filter for profiles with photos */
   hasPhoto?: boolean | undefined
+  /** Only profiles whose main photo was matched with a live selfie (docs/photo-verification.md). */
+  hasVerifiedPhoto?: boolean | undefined
   /** Filter by education level */
   education_levels?: string[] | undefined
   /** Filter by preferred gender for matches */
@@ -290,6 +292,8 @@ const PROFILE_CARD_COLS = [
   'bio_length',
   'keywords',
   'pinned_url',
+  // The mark over the card's photo (docs/photo-verification.md).
+  'main_photo_verified_at',
   'city',
   'country',
   'region_code',
@@ -652,6 +656,7 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     userId,
     genders,
     hasPhoto,
+    hasVerifiedPhoto,
     education_levels,
     pref_gender,
     pref_age_min,
@@ -1289,6 +1294,12 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
     // About what the card will show, like the bio filter above: a photo kept from members is no photo
     // to a searcher who asked for profiles with one.
     hasPhoto && where(`(pinned_url IS NOT NULL AND pinned_url != '') AND ${visibleSql('photos')}`),
+
+    // The mark is on the main photo, so a photo kept from members has no mark to show either.
+    hasVerifiedPhoto &&
+      where(
+        `(profiles.main_photo_verified_at is not null and pinned_url is not null and pinned_url != '') and ${visibleSql('photos')}`,
+      ),
 
     lastModificationWithin &&
       where(`last_modification_time >= NOW() - INTERVAL $(lastModificationWithin)`, {

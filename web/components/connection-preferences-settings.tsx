@@ -1,6 +1,9 @@
 import {CheckIcon} from '@heroicons/react/24/outline'
+import {hasVerifiedMainPhoto, PHOTO_VERIFICATION_PATH} from 'common/photo-verification'
+import Link from 'next/link'
 import {useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
+import {buttonClass} from 'web/components/buttons/button'
 import {Row} from 'web/components/layout/row'
 import {SettingsRow} from 'web/components/settings/settings-card'
 import {SwitchSetting} from 'web/components/switch-setting'
@@ -23,6 +26,13 @@ export function ConnectionPreferencesSettings() {
   )
   const [allowInterestIndicating, setAllowInterestIndicating] = useState(
     profile?.allow_interest_indicating !== false,
+  )
+
+  // "Only members with a verified main photo can write to me first" (docs/photo-verification.md
+  // §5.2). Offered to a member whose own main photo is verified; the others get the way to verify.
+  const photoVerified = hasVerifiedMainPhoto(profile)
+  const [verifiedPhotoSendersOnly, setVerifiedPhotoSendersOnly] = useState(
+    !!profile?.verified_photo_senders_only,
   )
 
   const [isUpdating, setIsUpdating] = useState(false)
@@ -52,6 +62,11 @@ export function ConnectionPreferencesSettings() {
     handleUpdate('allow_direct_messaging', checked)
   }
 
+  const handleVerifiedPhotoSendersOnlyChange = (checked: boolean) => {
+    setVerifiedPhotoSendersOnly(checked)
+    handleUpdate('verified_photo_senders_only', checked)
+  }
+
   const handleInterestIndicatingChange = (checked: boolean) => {
     setAllowInterestIndicating(checked)
     handleUpdate('allow_interest_indicating', checked)
@@ -79,6 +94,45 @@ export function ConnectionPreferencesSettings() {
             colorMode={'primary'}
           />
         </Row>
+      </SettingsRow>
+
+      <SettingsRow
+        label={t(
+          'settings.connection_preferences.verified_photo_senders',
+          'First messages from verified photos only',
+        )}
+        description={
+          photoVerified
+            ? t(
+                'settings.connection_preferences.verified_photo_senders_description',
+                'Only members whose main photo is verified with a live selfie can start a conversation with you. You can still write to anyone.',
+              )
+            : t(
+                'settings.connection_preferences.verified_photo_senders_locked',
+                'Verify your own main photo with a live selfie to ask the same of the people who write to you first.',
+              )
+        }
+      >
+        {photoVerified ? (
+          <Row className="flex-row-reverse items-center justify-end gap-3 sm:flex-row">
+            <SavedFlash field="verified_photo_senders_only" saved={saved} />
+            <SwitchSetting
+              testId="settings-verified-photo-senders-toggle"
+              checked={verifiedPhotoSendersOnly}
+              onChange={handleVerifiedPhotoSendersOnlyChange}
+              disabled={isUpdating}
+              colorMode={'primary'}
+            />
+          </Row>
+        ) : (
+          <Link
+            href={PHOTO_VERIFICATION_PATH}
+            className={buttonClass('sm', 'secondary')}
+            data-testid="settings-verify-photo"
+          >
+            {t('settings.connection_preferences.verify_photo', 'Verify my photos')}
+          </Link>
+        )}
       </SettingsRow>
 
       <SettingsRow

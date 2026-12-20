@@ -1,8 +1,10 @@
 import {APIErrors, assertCanWrite} from 'api/helpers/endpoint'
 import {CLOSED_CONTACT_CODE, CLOSED_CONTACT_MESSAGE} from 'common/closed-conversations'
 import {isAdminId} from 'common/envs/constants'
+import {VERIFIED_PHOTO_SENDERS_ONLY_CODE} from 'common/photo-verification'
 import {SPACE_ONLY_CODE, SPACES, VERIFIED_SENDERS_ONLY_CODE} from 'common/spaces'
 import {filterDefined} from 'common/util/array'
+import {verifiedPhotoSendersOnlyAmong} from 'shared/photo-verification/senders'
 import {canReachUsers, verifiedSendersOnlyAmong} from 'shared/spaces'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {getPrivateUser, getUser} from 'shared/utils'
@@ -57,6 +59,23 @@ export const assertVerifiedWhereAsked = async (userId: string, otherIds: string[
     throw APIErrors.forbidden(
       `This member only takes first messages from verified members of the ${SPACES[asking.space].name}.`,
       {context: VERIFIED_SENDERS_ONLY_CODE},
+    )
+  }
+}
+
+/**
+ * "Only members with a verified main photo can write to me first" (docs/photo-verification.md
+ * §5.2). The same shape as `assertVerifiedWhereAsked` above: one way, for a *new* conversation
+ * only (the caller runs it after looking for one that already exists), and an administrator is
+ * exempt.
+ */
+export const assertVerifiedPhotoWhereAsked = async (userId: string, otherIds: string[]) => {
+  if (isAdminId(userId)) return
+  const asking = await verifiedPhotoSendersOnlyAmong(createSupabaseDirectClient(), userId, otherIds)
+  if (asking.length) {
+    throw APIErrors.forbidden(
+      'This member only takes first messages from members whose main photo is verified.',
+      {context: VERIFIED_PHOTO_SENDERS_ONLY_CODE},
     )
   }
 }

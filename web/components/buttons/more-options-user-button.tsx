@@ -63,7 +63,7 @@ export function MoreOptionsUserButton(props: {
   )
   // The two red admin buttons ask first: one tap closes an account for good, the other takes a
   // photo off a profile, and neither can be taken back from this panel.
-  const [confirming, setConfirming] = useState<'ban' | 'photo' | undefined>(undefined)
+  const [confirming, setConfirming] = useState<'ban' | 'photo' | 'verify' | undefined>(undefined)
   const isAdmin = useAdmin()
   const isTrusted = useTrusted()
   const t = useT()
@@ -78,6 +78,22 @@ export function MoreOptionsUserButton(props: {
       success: () => t('more_options_user.user_banned', 'User banned!'),
       error: () => t('more_options_user.error_banning', 'Error banning user'),
     })
+  }
+
+  // Throws when the request fails, so that the question stays up for another try.
+  const requirePhotoVerification = async () => {
+    try {
+      await api('require-photo-verification', {userId, require: true})
+      toast.success(
+        t('more_options_user.photo_verification_required', 'They were asked to verify their photo'),
+      )
+    } catch (e) {
+      toast.error(
+        (e as Error)?.message ||
+          t('more_options_user.error_requiring_verification', 'Error asking for the verification'),
+      )
+      throw e
+    }
   }
 
   // Throws when the request fails, so that the question stays up for another try.
@@ -206,6 +222,17 @@ export function MoreOptionsUserButton(props: {
                   <Button size="sm" color="danger" onClick={() => setConfirming('photo')}>
                     {t('more_options_user.delete_pinned_photo', 'Delete pinned photo')}
                   </Button>
+                  {/* A hold the member lifts alone, by passing the selfie check
+                    (docs/photo-verification.md §5.1). Not for an account that is already held or
+                    banned: that one is decided on its banner. */}
+                  {!user.isBannedFromPosting && (
+                    <Button size="xs" color="secondary" onClick={() => setConfirming('verify')}>
+                      {t(
+                        'more_options_user.require_photo_verification',
+                        'Require photo verification',
+                      )}
+                    </Button>
+                  )}
                   {isAdmin && (
                     <Button size="xs" color="secondary" onClick={loadPrivateInfo}>
                       {t('more_options_user.private_info', 'Private info')}
@@ -240,6 +267,23 @@ export function MoreOptionsUserButton(props: {
           {t(
             'more_options_user.confirm_ban.body',
             'The account is closed for good, and they are told so, with no review promised. The IP address and the device they signed up from are blocked for new accounts. The ban can be lifted from the banner on their profile.',
+          )}
+        </ConfirmModal>
+        <ConfirmModal
+          open={confirming === 'verify'}
+          setOpen={(open) => setConfirming(open ? 'verify' : undefined)}
+          title={t(
+            'more_options_user.confirm_require_verification.title',
+            'Ask {name} to verify their photo?',
+            {name},
+          )}
+          confirmLabel={t('more_options_user.confirm_require_verification.confirm', 'Ask')}
+          onConfirm={requirePhotoVerification}
+          testId="confirm-require-photo-verification"
+        >
+          {t(
+            'more_options_user.confirm_require_verification.body',
+            'Their account is put on hold: they can browse and edit their profile, but not write or post. They are told on the site and by email, with the link to the selfie check. The hold is lifted by itself once their main photo is verified, or by "Genuine: unban" on the banner of their profile.',
           )}
         </ConfirmModal>
         <ConfirmModal

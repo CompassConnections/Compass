@@ -1,3 +1,4 @@
+import {isVerifiedPhoto} from 'common/photo-verification'
 import {Profile} from 'common/profiles/profile'
 import {isIdentityOnlyProfile} from 'common/profiles/visibility'
 import {buildArray} from 'common/util/array'
@@ -18,8 +19,11 @@ import {cn} from 'web/lib/util/cn'
 
 export type ProfilePhotos = ReturnType<typeof useProfilePhotos>
 
-/** A photo as placed on the page: its url, its place in upload order and its (clamped) shape. */
-export type PlacedPhoto = PhotoRowItem & {url: string}
+/**
+ * A photo as placed on the page: its url, its place in upload order, its (clamped) shape, and
+ * whether it is one the photo verification matched (docs/photo-verification.md).
+ */
+export type PlacedPhoto = PhotoRowItem & {url: string; verified?: boolean}
 
 /**
  * Shared state for the two places a profile's photos appear: the hero and the rows under the bio.
@@ -62,6 +66,7 @@ export function useProfilePhotos(profile: Profile, options?: {embedded?: boolean
     // Until the whole set is known everything under the bio is a placeholder at one shape, so the
     // placeholders hold still and the photos land once, in their final places.
     aspect: shapes.ready || i === 0 ? clampAspect(shapes.aspects[url]) : FALLBACK_ASPECT,
+    verified: isVerifiedPhoto(profile, url),
   }))
 
   const shownInHero = Math.min(embedded ? 1 : heroCount, visibleUrls.length)

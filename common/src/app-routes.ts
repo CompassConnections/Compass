@@ -110,6 +110,7 @@ export const APP_ROUTES: AppRoutes = {
   '/values': '1.47.0',
   '/vegan': '2.0.0',
   '/vegan/home': '2.0.0',
+  '/verify-photo': '2.4.0',
   '/vote': '1.4.0',
   '/vote/[id]': '1.15.0',
   '/whack-a-bug': '1.12.0',

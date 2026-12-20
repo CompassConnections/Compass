@@ -95,6 +95,34 @@ export const vpnSignupDiscordMessage = (
   `Most VPN users are genuine. Check the profile before deciding.`
 
 /**
+ * The #reports posts of a required photo verification (docs/photo-verification.md): a moderator
+ * asked for it, took it back, or the member's check came to a result. So that the moderators see
+ * that a hold one of them placed was lifted without them, or that the member tried and failed.
+ */
+export const photoVerificationDiscordMessage = (
+  member: DiscordMember,
+  event: 'required' | 'taken_back' | 'passed' | 'failed' | 'held_again',
+  detail?: string,
+): string =>
+  ({
+    required: `📷 **Photo verification required**
+`,
+    taken_back: `📷 **Photo verification no longer required: hold lifted**
+`,
+    passed: `📷 **Photo verification passed: hold lifted**
+`,
+    failed: `📷 **Photo verification failed: still on hold**
+`,
+    held_again: `📷 **Main photo no longer verified: on hold again**
+`,
+  })[event] +
+  `**Member:** ${profileLink(member)} (@${member.username})` +
+  (detail
+    ? `
+${detail}`
+    : '')
+
+/**
  * The #reports post for a signup whose IP or device is on the banned-networks list — the network or
  * device a confirmed abuser used.
  *

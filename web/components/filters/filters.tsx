@@ -33,6 +33,7 @@ import {ReligionFilter, ReligionFilterText} from 'web/components/filters/religio
 import {RomanticFilter, RomanticFilterText} from 'web/components/filters/romantic-filter'
 import {SearchAsMemberFilter} from 'web/components/filters/search-as-member-filter'
 import {VerifiedOnlyToggle} from 'web/components/filters/verified-only-toggle'
+import {VerifiedPhotoFilter} from 'web/components/filters/verified-photo-filter'
 import {
   getNoMinMaxWantsKids,
   WantsKidsFilter,
@@ -1021,6 +1022,9 @@ function Filters(props: {
         {/* A switch row, not a section: the section opened onto one checkbox with the section's own
             name, and showed "Yes" as its value. */}
         <HasPhotoFilter filters={filters} updateFilter={updateFilter} />
+
+        {/* MAIN PHOTO VERIFIED — beside the other question about photos. */}
+        <VerifiedPhotoFilter filters={filters} updateFilter={updateFilter} />
 
         {/* INCOMPLETE PROFILES — lives here rather than pinned above the list: it is a rarely-changed
             escape hatch, not something to weigh on every search. */}

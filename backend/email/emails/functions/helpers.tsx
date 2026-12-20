@@ -13,6 +13,7 @@ import {
 } from 'common/user-notification-preferences'
 import EmptyRoomEmail from 'email/empty-room'
 import NewSearchAlertsEmail from 'email/new-search-alerts'
+import PhotoVerificationRequiredEmail from 'email/photo-verification-required'
 import ShareCompassEmail, {hasNearbyCount, NEARBY_RADIUS_MILES} from 'email/share-compass'
 import SpaceAddedEmail from 'email/space-added'
 import UnfinishedSignupEmail from 'email/unfinished-signup'
@@ -215,6 +216,36 @@ export const sendWelcomeEmail = async (
         verificationLink={verificationLink}
         locale={locale}
         mentionSpaces={opts.mentionSpaces}
+      />,
+    ),
+  })
+}
+
+/**
+ * Tells a member a moderator asked them to verify their main photo (docs/photo-verification.md
+ * §5.1). Sent whatever their notification settings say: it is about the state of their account,
+ * and it carries the only way to lift the hold without writing to us.
+ */
+export const sendPhotoVerificationRequiredEmail = async (
+  toUser: User,
+  privateUser: PrivateUser,
+) => {
+  if (!privateUser.email) return
+  const locale = privateUser?.locale
+  const t = createT(locale)
+  return await sendEmail({
+    from: fromEmail,
+    subject: t(
+      'email.photo_verification_required.subject',
+      'Please verify your main photo on Compass',
+    ),
+    to: privateUser.email,
+    html: await render(
+      <PhotoVerificationRequiredEmail
+        toUser={toUser}
+        unsubscribeUrl={UNSUBSCRIBE_URL}
+        email={privateUser.email}
+        locale={locale}
       />,
     ),
   })

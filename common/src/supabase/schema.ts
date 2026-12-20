@@ -1256,6 +1256,64 @@ export type Database = {
           },
         ]
       }
+      photo_verifications: {
+        Row: {
+          created_time: string
+          decided_time: string | null
+          failure_reason: string | null
+          id: number
+          photo_results: NonNullable<Json>
+          photo_url: string
+          provider: string
+          provider_session_id: string | null
+          required_by: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_time?: string
+          decided_time?: string | null
+          failure_reason?: string | null
+          id?: never
+          photo_results?: NonNullable<Json>
+          photo_url: string
+          provider: string
+          provider_session_id?: string | null
+          required_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_time?: string
+          decided_time?: string | null
+          failure_reason?: string | null
+          id?: never
+          photo_results?: NonNullable<Json>
+          photo_url?: string
+          provider?: string
+          provider_session_id?: string | null
+          required_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'photo_verifications_required_by_fkey'
+            columns: ['required_by']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'photo_verifications_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       place_suggestions: {
         Row: {
           created_time: string
@@ -2016,6 +2074,7 @@ export type Database = {
           last_modification_time: string
           links: NonNullable<Json>
           looking_for_matches: boolean
+          main_photo_verified_at: string | null
           mbti: string | null
           neurotype: string[] | null
           neurotype_details: string | null
@@ -2058,6 +2117,8 @@ export type Database = {
           vegan_reasons: string[] | null
           vegan_scope: string[] | null
           vegan_since: number | null
+          verified_photo_senders_only: boolean
+          verified_photo_urls: string[]
           visibility: Database['public']['Enums']['profile_visibility']
           wants_kids_strength: number | null
         }
@@ -2124,6 +2185,7 @@ export type Database = {
           last_modification_time?: string
           links?: NonNullable<Json>
           looking_for_matches?: boolean
+          main_photo_verified_at?: string | null
           mbti?: string | null
           neurotype?: string[] | null
           neurotype_details?: string | null
@@ -2166,6 +2228,8 @@ export type Database = {
           vegan_reasons?: string[] | null
           vegan_scope?: string[] | null
           vegan_since?: number | null
+          verified_photo_senders_only?: boolean
+          verified_photo_urls?: string[]
           visibility?: Database['public']['Enums']['profile_visibility']
           wants_kids_strength?: number | null
         }
@@ -2231,6 +2295,7 @@ export type Database = {
           last_modification_time?: string
           links?: NonNullable<Json>
           looking_for_matches?: boolean
+          main_photo_verified_at?: string | null
           mbti?: string | null
           neurotype?: string[] | null
           neurotype_details?: string | null
@@ -2273,6 +2338,8 @@ export type Database = {
           vegan_reasons?: string[] | null
           vegan_scope?: string[] | null
           vegan_since?: number | null
+          verified_photo_senders_only?: boolean
+          verified_photo_urls?: string[]
           visibility?: Database['public']['Enums']['profile_visibility']
           wants_kids_strength?: number | null
         }
@@ -3610,6 +3677,7 @@ export type Database = {
           last_modification_time: string
           links: NonNullable<Json>
           looking_for_matches: boolean
+          main_photo_verified_at: string | null
           mbti: string | null
           neurotype: string[] | null
           neurotype_details: string | null
@@ -3652,6 +3720,8 @@ export type Database = {
           vegan_reasons: string[] | null
           vegan_scope: string[] | null
           vegan_since: number | null
+          verified_photo_senders_only: boolean
+          verified_photo_urls: string[]
           visibility: Database['public']['Enums']['profile_visibility']
           wants_kids_strength: number | null
         }[]

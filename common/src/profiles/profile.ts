@@ -62,6 +62,8 @@ export type Profile = ProfileWithoutUser & {
    * shows the notice in the editor's place.
    */
   needs_verification_to_write?: boolean
+  /** This viewer would need a verified main photo to write first (docs/photo-verification.md). */
+  needs_verified_photo_to_write?: boolean
   /**
    * How this member answers first messages (`common/profiles/reply-stats.ts`). Attached by
    * `get-profile` when asked with `withReplyStats`, for a reader past every gate; null when there is

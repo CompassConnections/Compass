@@ -84,6 +84,8 @@ describe('banUser', () => {
       // The time of the decision stays: reports from before it no longer count towards a new hold.
       expect(supabaseUsers.updatePrivateUser).toBeCalledWith(mockPg, mockUser.userId, {
         holdCause: null,
+        holdPlacedBy: null,
+        photoVerificationRequiredBy: null,
         holdReviewedTime: expect.any(Number),
       })
     })

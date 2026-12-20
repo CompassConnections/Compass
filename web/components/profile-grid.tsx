@@ -7,6 +7,7 @@ import {formatFilters, locationType} from 'common/filters-format'
 import {Gender} from 'common/gender'
 import {formatDistance} from 'common/measurement-utils'
 import {isFullyBanned, isQuietHold} from 'common/moderation/ban'
+import {hasVerifiedMainPhoto} from 'common/photo-verification'
 import {CompatibilityScore} from 'common/profiles/compatibility-score'
 import {Profile} from 'common/profiles/profile'
 import {CardSize, DisplayOptions, GridLayout} from 'common/profiles-rendering'
@@ -42,6 +43,7 @@ import {SendMessageButton} from 'web/components/messaging/send-message-button'
 import {AccountOnHoldNotice} from 'web/components/moderation/account-on-hold'
 import {ProfileAvatar} from 'web/components/profile/profile-avatar'
 import {ProfileLocation} from 'web/components/profile/profile-location'
+import {VerifiedPhotoMark} from 'web/components/profile/verified-photo-mark'
 import {getSeekingText} from 'web/components/profile-about'
 import {GetNotifiedButton} from 'web/components/searches/get-notified-button'
 import {ImpactPathMarks, spaceCardText, VerifiedBadge} from 'web/components/spaces/space-labels'
@@ -943,6 +945,8 @@ export function ProfilePreview(props: {
 
   const config = CARD_SIZE_CONFIG[cardSize ?? 'medium']
   const panelPhoto = photoPanel && showPhotos !== false ? profile.pinned_url : null
+  // Only where the photo itself is drawn: with photos off there is no photo for it to be about.
+  const photoVerified = showPhotos !== false && hasVerifiedMainPhoto(profile)
 
   // Opening a profile, in three quiet steps instead of the old shrink to 94%, dimmed text and 4px
   // gold arc circling the border (three signals for one fact, and the arc half-drawn looked like a
@@ -1341,6 +1345,7 @@ export function ProfilePreview(props: {
           {panelPhoto && (
             <div className="bg-surface-sunken relative w-24 shrink-0 self-stretch sm:w-28">
               <Image src={panelPhoto} fill sizes="7rem" alt="" className="object-cover" />
+              {photoVerified && <VerifiedPhotoMark className="left-1.5 top-1.5" />}
             </div>
           )}
           <Col
@@ -1352,11 +1357,17 @@ export function ProfilePreview(props: {
           >
             <Row className="items-start gap-3">
               {!panelPhoto && (
-                <ProfileAvatar
-                  profile={profile}
-                  sizePx={config.avatarPx}
-                  hidePhoto={showPhotos === false}
-                />
+                // The mark stands on the avatar's lower right edge, outside the round crop.
+                <div className="relative shrink-0">
+                  <ProfileAvatar
+                    profile={profile}
+                    sizePx={config.avatarPx}
+                    hidePhoto={showPhotos === false}
+                  />
+                  {photoVerified && (
+                    <VerifiedPhotoMark className="-bottom-1 -right-1 left-auto top-auto" />
+                  )}
+                </div>
               )}
               {/* Stretch to the avatar's height and center: without a location, the name would
                 otherwise sit at the top with a void beneath it. */}

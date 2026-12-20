@@ -16,6 +16,9 @@ a bug: [tell us](/contact) and we will fix the page or the code.
   when there are any. It tells us which places bring members, and only Compass administrators can read it.
 - **Technical data**: the IP address and browser your requests arrive with, which any web server sees, plus
   error reports when something breaks.
+- **Photo verification, if you choose it**: which of your photos matched your live selfie, and when. Not
+  the selfie: you take it on the provider's page and we never receive it. See Didit under
+  [Third parties we rely on](/privacy#third-parties-we-rely-on).
 - **Contact messages**: what you write in the [contact form](/contact), with the name, email address and
   subject you choose to add. All three are optional, and the address is used only to reply to you.
 
@@ -211,6 +214,15 @@ under its own privacy policy:
   When an administrator checks an account suspected of being fake or a scam, that address is sent to
   proxycheck.io, which answers with its approximate location, its network and whether it belongs to a VPN or
   a proxy. The address is all that is sent: nothing else about the account goes with it.
+- **[Didit](https://didit.me/terms/privacy-policy/)**: the photo verification, which is optional. When you
+  start it, your main photo is sent to Didit, you take a live selfie on Didit's page, and Didit compares
+  the two; your other photos are then compared with a photo that matched. Comparing faces this way is
+  processing biometric data, so we ask for your explicit consent first and send nothing without it. Nothing
+  that names you goes with the photos: no name, no email address, no account id. As soon as the result is
+  known we ask Didit to delete the session, selfie included, and the comparisons of your other photos are
+  sent with the instruction not to keep them. We keep the result for each photo and its date. A photo you
+  add later to a verified profile is compared in the same way when you save. To have the mark removed,
+  [write to us](/contact).
 - **Google Fonts**: the site loads its typefaces from Google's servers, so Google sees the IP address of
   anyone who opens a page. Hosting them ourselves is an improvement we have not made yet.
 

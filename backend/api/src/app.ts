@@ -131,6 +131,7 @@ import {getMyVoteChoices} from './get-my-vote-choices'
 import {getNotifications} from './get-notifications'
 import {getOutreachQueue} from './get-outreach-queue'
 import {getOutreachStats} from './get-outreach-stats'
+import {getPhotoVerification} from './get-photo-verification'
 import {getPlaceSuggestions} from './get-place-suggestions'
 import {getPrivateUserAdmin} from './get-private-user-admin'
 import {getProfileAccess} from './get-profile-access'
@@ -169,6 +170,7 @@ import {likeProfile} from './like-profile'
 import {llmExtractProfileEndpoint} from './llm-extract-profile'
 import {markAllNotifsRead} from './mark-all-notifications-read'
 import {moderateForumReply, moderateForumThread} from './moderate-forum'
+import {photoVerificationWebhook} from './photo-verification-webhook'
 import {
   claimPrebuiltProfile,
   deletePrebuiltProfileEndpoint,
@@ -185,6 +187,7 @@ import {requestProfileAccess} from './request-profile-access'
 import {requestReviewPrompt} from './request-review-prompt'
 import {requestSharePrompt} from './request-share-prompt'
 import {requestSpaceVerification} from './request-space-verification'
+import {requirePhotoVerification} from './require-photo-verification'
 import {resolveReport} from './resolve-report'
 import {rsvpEvent} from './rsvp-event'
 import {searchLocationEndpoint} from './search-location'
@@ -197,6 +200,7 @@ import {setProfileAccess} from './set-profile-access'
 import {setSpaceMemberAdmin} from './set-space-member-admin'
 import {shipProfiles} from './ship-profiles'
 import {starProfile} from './star-profile'
+import {startPhotoVerification} from './start-photo-verification'
 import {stats} from './stats'
 import {statsBadge} from './stats-badge'
 import {syncEmail} from './sync-email'
@@ -742,6 +746,10 @@ Commit: ${git.revision} (${git.commitDate})`,
 
 const handlers: {[k in APIPath]: APIHandler<k>} = {
   'ban-user': banUser,
+  'require-photo-verification': requirePhotoVerification,
+  'get-photo-verification': getPhotoVerification,
+  'start-photo-verification': startPhotoVerification,
+  'photo-verification-webhook': photoVerificationWebhook,
   'get-private-user-admin': getPrivateUserAdmin,
   'compatible-profiles': getCompatibleProfilesHandler,
   contact: contact,

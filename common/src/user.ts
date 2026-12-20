@@ -34,6 +34,14 @@ export type PrivateUser = {
   // When a moderator last decided on a ban of this account (placed, lifted or changed), in ms.
   // Reports older than it no longer count towards an automatic hold.
   holdReviewedTime?: number
+  // The moderator who placed the hold by hand, when one did: today only a required photo
+  // verification (docs/photo-verification.md). Cleared with `holdCause`.
+  holdPlacedBy?: string | null
+  // The moderator whose request for a verified main photo still stands (docs/photo-verification.md
+  // §5.1). It outlasts the hold: once the member has passed, a save that leaves their main photo
+  // unverified holds the account again. Cleared when a moderator takes the request back or decides
+  // on the account by hand.
+  photoVerificationRequiredBy?: string | null
 }
 
 export type UserActivity = {

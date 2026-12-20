@@ -44,6 +44,10 @@ import {
 } from 'web/components/moderation/profile-incomplete'
 import {ReplyStatsLine} from 'web/components/profile/reply-stats'
 import {
+  isVerifiedPhotoSendersOnlyError,
+  VerifiedPhotoSendersNotice,
+} from 'web/components/profile/verified-photo-senders-notice'
+import {
   isSpaceOnlyError,
   isVerifiedSendersOnlyError,
   VerifiedSendersNotice,
@@ -121,6 +125,9 @@ export const SendMessageButton = (props: {
   // The recipient is only open to people in their space, and the sender is outside it
   // (docs/spaces.md §6). Known from the profile the same way, and set here when the API says it first.
   const [refusedSpaceOnly, setRefusedSpaceOnly] = useState(false)
+  // The recipient takes first messages only from members whose main photo is verified, and the
+  // sender's is not (docs/photo-verification.md §5.2). Known the same two ways.
+  const [refusedUnverifiedPhoto, setRefusedUnverifiedPhoto] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   // "Tell {name} a short "no" is a fine answer", on by default, remembered from the last first
   // message.
@@ -222,6 +229,7 @@ export const SendMessageButton = (props: {
         setOnHold(true)
         setHoldCause(holdCauseOfError(e))
       } else if (isVerifiedSendersOnlyError(e)) setRefusedUnverified(true)
+      else if (isVerifiedPhotoSendersOnlyError(e)) setRefusedUnverifiedPhoto(true)
       else if (isSpaceOnlyError(e)) setRefusedSpaceOnly(true)
       else setError(e.message)
       setSubmitting(false)
@@ -296,6 +304,10 @@ export const SendMessageButton = (props: {
     refusedUnverified ||
     !!profile.needs_verification_to_write ||
     !!fullProfile?.profile?.needs_verification_to_write
+  const needsVerifiedPhoto =
+    refusedUnverifiedPhoto ||
+    !!profile.needs_verified_photo_to_write ||
+    !!fullProfile?.profile?.needs_verified_photo_to_write
   // The same for a member who is only open to people in their space: the button is shown to every
   // reader, and this is where an outsider learns they cannot write.
   const spaceOnly =
@@ -556,6 +568,8 @@ export const SendMessageButton = (props: {
                 // Before the sender's own profile, as on the server: a finished profile would not
                 // let them write to this member either.
                 <VerifiedSendersNotice name={firstName} className="max-w-xl mt-2" />
+              ) : needsVerifiedPhoto ? (
+                <VerifiedPhotoSendersNotice name={firstName} className="max-w-xl mt-2" />
               ) : profileIssues ? (
                 <ProfileIncompleteNotice issues={profileIssues} className="max-w-xl mt-2" />
               ) : firebaseUser?.emailVerified || skipEmailVerification ? (
@@ -654,7 +668,8 @@ export const SendMessageButton = (props: {
             !onHold &&
             !profileIssues &&
             !spaceOnly &&
-            !needsVerification && (
+            !needsVerification &&
+            !needsVerifiedPhoto && (
               <Col className={'w-full shrink-0 gap-3.5 pt-4'}>
                 {/* Progress toward the minimum length, with the count beside it. */}
                 <MessageLengthMeter charCount={charCount} />

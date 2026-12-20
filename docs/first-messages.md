@@ -179,11 +179,13 @@ therefore records a cause with the hold, one of `HOLD_CAUSES` in `common/src/mod
 | `opener_review`      | the model review, scam score              | the message was flagged by our automatic checks, nothing more            |
 | `reports`            | enough members reported the account       | other members reported the account, not who or how many                  |
 | `signup_review`      | a signup from a listed VPN network        | some new accounts are checked by hand first; only when it tries to write |
+| `photo_verification` | a moderator, until a live selfie matches  | a moderator asked for a verified main photo, with the button to do it    |
 
-`reports` and `signup_review` are the two causes stored with `ban_reason = 'under_review'`
-(`holdReasonOfCause`), for the store builds that do not know them: see
+`reports`, `signup_review` and `photo_verification` are the three causes stored with
+`ban_reason = 'under_review'` (`holdReasonOfCause`), for the store builds that do not know them: see
 [`automatic-moderation.md`](automatic-moderation.md), which also says why a signup under review is not
-told before it tries to write.
+told before it tries to write. `photo_verification` is the one hold a moderator places with a cause, and
+the one the member lifts alone ([`photo-verification.md`](photo-verification.md) §5.1).
 
 The cause reaches the member twice: as `holdCause` in the details of the refusal that placed the
 hold (`holdCauseOfError()`), and from `private_users.data.holdCause` on every later visit, which is

@@ -28,8 +28,15 @@ export const banUser: APIHandler<'ban-user'> = async (body, auth) => {
   // lifted, or replaced by their own reason. Left in place, the next hold's notice could name it.
   // The time of the decision is kept beside it: reports made before it have been read, so they
   // do not count towards a new automatic hold (`countingReporters`, helpers/report-holds.ts).
+  // A standing request for a verified main photo ends here too (docs/photo-verification.md §5.1):
+  // the moderator has decided, and a later change of photos must not hold the account again.
   try {
-    await updatePrivateUser(pg, userId, {holdCause: null, holdReviewedTime: Date.now()})
+    await updatePrivateUser(pg, userId, {
+      holdCause: null,
+      holdPlacedBy: null,
+      photoVerificationRequiredBy: null,
+      holdReviewedTime: Date.now(),
+    })
   } catch (e) {
     log.error('Could not clear the hold cause', {userId, error: String(e)})
   }

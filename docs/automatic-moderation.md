@@ -72,6 +72,19 @@ before it tries** (decided 2026-12-20). It browses and edits its profile, and it
 - **A store build from before this** does not know the cause and still shows its notice.
 - The #reports post says "quiet hold", and a moderator lifts or confirms it as any hold.
 
+### The hold that lifts when a photo is verified
+
+One hold is placed by a moderator and lifted with nobody moderating: "Require photo verification"
+([`photo-verification.md`](photo-verification.md) §5.1). It is the ordinary hold, stored as
+`ban_reason = 'under_review'` with the cause `photo_verification`, and the member is told at once, with
+the button to verify. A live selfie that matches the main photo lifts it in the same request, only while
+the cause is still `photo_verification`: a hold a moderator has since replaced is theirs to lift. Requiring
+it also writes `holdReviewedTime`, so reports the moderator had already read do not hold the account again
+once it is lifted. Nothing places this hold on an account no moderator asked. One case is automatic: a
+member who was asked, passed, and then saves a profile whose main photo is not verified is held again,
+with a line in #reports, until a selfie matches or a verified photo is the main one again. The request
+ends when a moderator takes it back or unbans the account.
+
 ## Reports that hold an account
 
 `holdIfReportedEnough` (`backend/api/src/helpers/report-holds.ts`) runs on every report, before the

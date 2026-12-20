@@ -49,6 +49,8 @@ export type FilterFields = {
   name: string | null | undefined
   shortBio: boolean | null | undefined
   hasPhoto: boolean | null | undefined
+  // Only profiles whose main photo was matched with a live selfie (docs/photo-verification.md).
+  hasVerifiedPhoto: boolean | null | undefined
   drinks_min: number | null | undefined
   drinks_max: number | null | undefined
   // Big Five personality filters (0-100 range)
@@ -159,6 +161,7 @@ export const initialFilters: Partial<FilterFields> = {
   // Was missing, and this list is what `pickKnownFilters` keeps: so "Has photos" was saved and then
   // dropped before it reached the search, the filter count or its own checkbox, which never ticked.
   hasPhoto: undefined,
+  hasVerifiedPhoto: undefined,
   drinks_min: undefined,
   drinks_max: undefined,
   big5_openness_min: undefined,

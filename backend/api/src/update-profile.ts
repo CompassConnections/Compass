@@ -1,4 +1,5 @@
 import {APIErrors, APIHandler} from 'api/helpers/endpoint'
+import {followMainPhotoOfRequiredMember, verifyAddedPhotos} from 'api/helpers/photo-verification'
 import {assertCanJoinSpace} from 'api/helpers/spaces'
 import {setProfileOptions} from 'api/update-options'
 import {trimStrings} from 'common/parsing'
@@ -12,6 +13,7 @@ import {
 } from 'common/spaces'
 import {type Row} from 'common/supabase/utils'
 import {tryCatch} from 'common/util/try-catch'
+import {omit} from 'lodash'
 import {recomputeCompatibilityScoresForUser} from 'shared/compatibility/compute-scores'
 import {removePinnedUrlFromPhotoUrls} from 'shared/profiles/parse-photos'
 import {getSpaceMemberships, removeSpaceMember, upsertSpaceMember} from 'shared/spaces'
@@ -60,7 +62,14 @@ export const updateProfileEndpoint: APIHandler<'update-profile'> = async (parsed
   // off and written through `setProfileOptions` in the same transaction as the row. They used to be
   // separate `update-options` calls from the profile form, and since every one of those rebuilt the
   // compatibility cache after its response, one save ran the recompute four times in parallel.
-  const {interests, causes, work, space_exit, space_join, ...profileFields} = parsedBody
+  const {interests, causes, work, space_exit, space_join, ...writableFields} = parsedBody
+  // Which photos are verified is for the API alone to write (docs/photo-verification.md). The
+  // request schema has neither column, so they never get this far; dropped here as well, so that
+  // the rule does not rest on the schema staying as it is.
+  const profileFields = omit(writableFields, [
+    'verified_photo_urls',
+    'main_photo_verified_at',
+  ]) as typeof writableFields
 
   // Spaces (docs/spaces.md). Three things a profile save can do to a membership (the third, joining
   // the Vegan space with the save that ticks vegan, is in the transaction below):
@@ -97,6 +106,17 @@ export const updateProfileEndpoint: APIHandler<'update-profile'> = async (parsed
       {
         context: SPACE_EXIT_CHOICE_CODE,
       },
+    )
+  }
+  // "Only members with a verified main photo can write to me first" is for a member whose own
+  // main photo is verified (docs/photo-verification.md §5.2): nobody asks of others what they have
+  // not done. Turning it off is always allowed.
+  if (
+    profileFields.verified_photo_senders_only === true &&
+    !existingProfile.main_photo_verified_at
+  ) {
+    throw APIErrors.badRequest(
+      'Verify your main photo before asking it of the people who write to you',
     )
   }
   const joinedSpaces: RuleSpaceSlug[] = (
@@ -142,10 +162,29 @@ export const updateProfileEndpoint: APIHandler<'update-profile'> = async (parsed
     throw APIErrors.internalServerError('Error updating profile')
   }
 
+  // A verified member who added a photo, or made another one their main photo: the new photos are
+  // compared with a verified one, so the marks follow without a second selfie
+  // (docs/photo-verification.md). Before the response, since the row returned should carry them;
+  // it does nothing, and asks the provider nothing, for anyone else.
+  let result = data
+  const photosSent =
+    profileFields.pinned_url !== undefined || profileFields.photo_urls !== undefined
+  if (photosSent && (await verifyAddedPhotos(pg, auth.uid))) {
+    result =
+      (await pg.oneOrNone<Row<'profiles'>>('select * from profiles where user_id = $1', [
+        auth.uid,
+      ])) ?? data
+  }
+  // A member a moderator asked to verify, who passed and now leaves their main photo unverified,
+  // is held again and the moderators are told (docs/photo-verification.md §5.1). After the
+  // comparison above, so a new main photo that matches a verified one changes nothing. Putting a
+  // verified photo back lifts that hold.
+  if (photosSent) await followMainPhotoOfRequiredMember(pg, auth.uid)
+
   // Most profile fields feed the compatibility score (common/profiles/compatibility-factors), so the
   // pair cache is rebuilt for this member after the response, as answering a prompt does.
   return {
-    result: data,
+    result,
     continue: async () => {
       await recomputeCompatibilityScoresForUser(auth.uid)
     },

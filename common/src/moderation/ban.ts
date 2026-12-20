@@ -70,6 +70,9 @@ export type BanReason = (typeof BAN_REASONS)[number]
  *   (`isQuietHold`): the same limits, and no notice until the member tries to write. Stored as
  *   `under_review`, for the same reason as `reports`. The name says nothing of the network on
  *   purpose: the member's own client reads this value.
+ * - `photo_verification`: a moderator asked the member to verify their main photo with a live selfie
+ *   (docs/photo-verification.md). The only cause a moderator places by hand, and the only hold the
+ *   member lifts on their own, by passing the check. Stored as `under_review`.
  *
  * Kept beside `ban_reason` and not as new values of it: installed store apps treat a reason they do
  * not know as a full lockout (`canBrowseWhileBanned`). It lives in `private_users.data.holdCause`,
@@ -84,16 +87,20 @@ export const HOLD_CAUSES = [
   'opener_review',
   'reports',
   'signup_review',
+  'photo_verification',
 ] as const
 
 export type HoldCause = (typeof HOLD_CAUSES)[number]
 
 /**
- * The `ban_reason` an automatic hold is stored with: `auto_rate_limit`, except for reports and for
- * the review of a signup, which have nothing to do with conversations or first messages.
+ * The `ban_reason` a hold with a cause is stored with: `auto_rate_limit`, except for reports, the
+ * review of a signup and a required photo verification, which have nothing to do with
+ * conversations or first messages.
  */
 export const holdReasonOfCause = (cause: HoldCause): BanReason =>
-  cause === 'reports' || cause === 'signup_review' ? 'under_review' : 'auto_rate_limit'
+  cause === 'reports' || cause === 'signup_review' || cause === 'photo_verification'
+    ? 'under_review'
+    : 'auto_rate_limit'
 
 /**
  * A hold the member is not told about until they try to do something it stops (write, post,

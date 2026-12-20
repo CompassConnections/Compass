@@ -171,6 +171,11 @@ your answer" group of the inbox, the mark on the messages icon, and the one remi
 the copy made at that moment, who reads it and the read log, resolution and deletion),
 [`docs/automatic-moderation.md`](docs/automatic-moderation.md) (what runs when nobody is moderating: the
 holds and what a hold does, reports that hold an account or hide a forum post, and the limits on new accounts),
+[`docs/bad-actors.md`](docs/bad-actors.md) (scammers, fake profiles, spammers and casual senders: every measure
+that is live, the ones not built ranked by importance, when to turn each on, and checking one account by hand),
+[`docs/photo-verification.md`](docs/photo-verification.md) (plan, not built: a live selfie matched with the profile
+photos by a provider, what the "Verified photos" mark says, the moderator's hold until verified, the switch for
+first messages and the filter),
 [`docs/forum.md`](docs/forum.md) (the members-only forum: its walls, categories and the space wall, notifications
 and announcements, the empty live signal, moderation and reports), [`docs/feed.md`](docs/feed.md),
 [`docs/internationalization.md`](docs/internationalization.md),

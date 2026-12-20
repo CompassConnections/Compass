@@ -145,8 +145,8 @@ none of the eight texts, and a few more are there only in the legal wording of `
 **Link only.** `/verify-photo` is in the table above but is not read: like `/stats`, the HTML the
 server sends for it holds no text. It is one of the 14 pages of the hand-written list (`read: false`
 in `ASSISTANT_PAGES`), with `/stats`, `/contact`, `/settings`, `/profile`, `/compatibility`,
-`/delete-account` and the pages of the last bullet above. What the selfie check does is on `/help`
-and `/privacy`, which are read. That leaves 18 pages read.
+`/delete-account` and the pages of the last bullet above. What the selfie check does is on `/safety`,
+`/privacy` and `/terms`, which are read. That leaves 18 pages read.
 
 **Live figures.** `/stats` is filled in the browser, so its text holds no number. The handler calls
 `stats` in-process and adds a short block (`liveFigures()`), with the date it was read:

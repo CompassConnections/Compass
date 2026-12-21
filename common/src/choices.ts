@@ -27,7 +27,7 @@ export const RELATIONSHIP_STATUS_CHOICES = {
 export const ROMANTIC_CHOICES = {
   Monogamous: 'mono',
   Polyamorous: 'poly',
-  'Open Relationship': 'open',
+  'Open relationship': 'open',
 } as const
 
 export const POLITICAL_CHOICES = {

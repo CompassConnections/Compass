@@ -259,6 +259,16 @@ Add the field to the profile edit form. Free-text companion fields use `<Input p
 **"Show more" in the form** uses the same pattern as the filter (§9) but reads `profile.my_field` to decide whether to
 expand by default.
 
+**Fields that depend on the connection type.** Only "Relationship style" (`pref_romantic_styles`) is hidden unless
+"Relationship" is ticked under "Who I'm looking for", because it describes the relationship sought and the profile page
+shows it under that goal. Everything else is offered to everyone, including Orientation, Kids and Desire for children:
+they say who someone is, and a member looking for friends may want them on their profile too. Do not hide a field that
+the profile page shows whatever the member is looking for, or a member who unticks "Relationship" keeps the answer on
+their profile and loses the means to change it. The price of asking everyone is that an answer no longer implies a
+relationship is sought, so anything that compares two members on it has to check that itself: desire for children
+counts in the compatibility score, the two-way search and the "Who I'm looking for" preset only when a relationship
+is sought (see [`filters.md`](filters.md) and [`compatibility-score.md`](compatibility-score.md)).
+
 ### 12. `web/lib/profile/profile-details.ts` and `web/components/profile-about.tsx`
 
 The row's words go in `profile-details.ts`, as a builder that returns a `DetailRow` (or null when there is

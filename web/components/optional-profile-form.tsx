@@ -1289,129 +1289,130 @@ export const OptionalProfileUserForm = (props: {
             />
           </Col>
 
-          {lookingRelationship && (
-            <>
-              {/* Full width, as for gender, so the audience chip on the label sits at the column's right edge
+          {/* Orientation and the Family answers below are open to everyone, whatever they are looking for:
+              they say who someone is, and the profile page shows them either way. Only the relationship
+              style depends on seeking a relationship, since it describes that relationship. */}
+          {/* Full width, as for gender, so the audience chip on the label sits at the column's right edge
                 whatever the width of the chips underneath. */}
-              <Row className={'w-full items-center gap-2'}>
-                <Col className={'w-full gap-1'}>
-                  <FieldLabel field="orientation">
-                    {t('profile.optional.orientation', 'Orientation')}
-                  </FieldLabel>
-                  <MultiCheckbox
-                    choices={
-                      Object.fromEntries(
-                        Object.entries(ORIENTATION_CHOICES).filter(
-                          ([, v]) =>
-                            showAllOrientations ||
-                            DEFAULT_ORIENTATIONS.includes(v as any) ||
-                            (profile['orientation'] ?? []).includes(v),
-                        ),
-                      ) as any
+          <Row className={'w-full items-center gap-2'}>
+            <Col className={'w-full gap-1'}>
+              <FieldLabel field="orientation">
+                {t('profile.optional.orientation', 'Orientation')}
+              </FieldLabel>
+              <MultiCheckbox
+                choices={
+                  Object.fromEntries(
+                    Object.entries(ORIENTATION_CHOICES).filter(
+                      ([, v]) =>
+                        showAllOrientations ||
+                        DEFAULT_ORIENTATIONS.includes(v as any) ||
+                        (profile['orientation'] ?? []).includes(v),
+                    ),
+                  ) as any
+                }
+                selected={profile['orientation'] ?? []}
+                translationPrefix={'profile.orientation'}
+                onChange={(selected) => setProfile('orientation', selected)}
+                trailing={
+                  !showAllOrientations && (
+                    <ShowMoreOptions
+                      label={t('profile.orientation.show_more', 'Show more options')}
+                      onClick={() => setShowAllOrientations(true)}
+                    />
+                  )
+                }
+              />
+              {showAllOrientations && (
+                <>
+                  <p className={cn(fieldSubLabel, 'mt-1')}>
+                    {t('profile.optional.details', 'Details')}
+                  </p>
+                  <Input
+                    type="text"
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      setProfile('orientation_details', e.target.value)
                     }
-                    selected={profile['orientation'] ?? []}
-                    translationPrefix={'profile.orientation'}
-                    onChange={(selected) => setProfile('orientation', selected)}
-                    trailing={
-                      !showAllOrientations && (
-                        <ShowMoreOptions
-                          label={t('profile.orientation.show_more', 'Show more options')}
-                          onClick={() => setShowAllOrientations(true)}
-                        />
-                      )
-                    }
+                    className={'w-full'}
+                    value={(profile as any)['orientation_details'] ?? undefined}
+                    placeholder={t(
+                      'profile.orientation.details_placeholder',
+                      'Any details about your sexual orientation…',
+                    )}
                   />
-                  {showAllOrientations && (
-                    <>
-                      <p className={cn(fieldSubLabel, 'mt-1')}>
-                        {t('profile.optional.details', 'Details')}
-                      </p>
-                      <Input
-                        type="text"
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                          setProfile('orientation_details', e.target.value)
-                        }
-                        className={'w-full'}
-                        value={(profile as any)['orientation_details'] ?? undefined}
-                        placeholder={t(
-                          'profile.orientation.details_placeholder',
-                          'Any details about your sexual orientation…',
-                        )}
-                      />
-                    </>
-                  )}
-                </Col>
-              </Row>
+                </>
+              )}
+            </Col>
+          </Row>
 
-              <Col className={cn(fieldCol)}>
-                <FieldLabel field="pref_romantic_styles">
-                  {t('profile.optional.relationship_style', 'Relationship style')}
-                </FieldLabel>
-                <MultiCheckbox
-                  choices={ROMANTIC_CHOICES}
-                  translationPrefix={'profile.romantic'}
-                  selected={profile['pref_romantic_styles'] || []}
-                  onChange={(selected) => {
-                    setProfile('pref_romantic_styles', selected)
-                  }}
-                />
-              </Col>
+          {lookingRelationship && (
+            <Col className={cn(fieldCol)}>
+              <FieldLabel field="pref_romantic_styles">
+                {t('profile.optional.relationship_style', 'Relationship style')}
+              </FieldLabel>
+              <MultiCheckbox
+                choices={ROMANTIC_CHOICES}
+                translationPrefix={'profile.romantic'}
+                selected={profile['pref_romantic_styles'] || []}
+                onChange={(selected) => {
+                  setProfile('pref_romantic_styles', selected)
+                }}
+              />
+            </Col>
+          )}
 
-              <Category section="family" title={t('profile.optional.category.family', 'Family')} />
+          <Category section="family" title={t('profile.optional.category.family', 'Family')} />
 
-              <Col className={cn(fieldCol)}>
-                <FieldLabel field="has_kids">{t('profile.optional.num_kids', 'Kids')}</FieldLabel>
-                {/* Pills, not a number box. An empty box did not say whether to type 0 or leave it,
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="has_kids">{t('profile.optional.num_kids', 'Kids')}</FieldLabel>
+            {/* Pills, not a number box. An empty box did not say whether to type 0 or leave it,
                     so "no kids" and "did not answer" ended up as the same blank; "None" is an answer
                     of its own here. It was also a full-width keyboard field for one digit. A number
                     above the top option, typed back when this was a box, lights "4+" and is only
                     replaced if another pill is picked. */}
-                <div data-testid="current-number-of-kids">
-                  <ChoicesToggleGroup
-                    currentChoice={
-                      typeof profile['has_kids'] === 'number'
-                        ? Math.min(profile['has_kids'], MAX_KIDS_CHOICE)
-                        : null
-                    }
-                    choicesMap={Object.fromEntries(kidsChoices)}
-                    // Spelled out because "1", "2" and "3" are integer-like keys, which an object
-                    // lists ahead of "None" whatever order they were written in.
-                    choiceOrder={kidsChoices.map(([label]) => label)}
-                    setChoice={(c) => setProfile('has_kids', c)}
-                  />
-                </div>
-              </Col>
+            <div data-testid="current-number-of-kids">
+              <ChoicesToggleGroup
+                currentChoice={
+                  typeof profile['has_kids'] === 'number'
+                    ? Math.min(profile['has_kids'], MAX_KIDS_CHOICE)
+                    : null
+                }
+                choicesMap={Object.fromEntries(kidsChoices)}
+                // Spelled out because "1", "2" and "3" are integer-like keys, which an object
+                // lists ahead of "None" whatever order they were written in.
+                choiceOrder={kidsChoices.map(([label]) => label)}
+                setChoice={(c) => setProfile('has_kids', c)}
+              />
+            </div>
+          </Col>
 
-              <Col className={cn(fieldCol)}>
-                <FieldLabel field="wants_kids">
-                  {/* A heading, not the first-person statement it used to be: the options answer it in
+          <Col className={cn(fieldCol)}>
+            <FieldLabel field="wants_kids">
+              {/* A heading, not the first-person statement it used to be: the options answer it in
                     the third person now, because the profile page and the search filter print the
                     same five strings and neither of those is the member speaking. */}
-                  {t('profile.optional.want_kids', 'Desire for children')}
-                </FieldLabel>
-                {/* The same pills every other single-choice field on this form uses, rather than the
+              {t('profile.optional.want_kids', 'Desire for children')}
+            </FieldLabel>
+            {/* The same pills every other single-choice field on this form uses, rather than the
                   five-dot agreement scale this used to be. That scale labelled only its two ends, so
                   the three answers in between were unreadable dots; it tinted every dot on a
                   red-to-teal ramp at low opacity, which made the two left-hand ones look chosen when
                   nothing was; and "Strongly disagree" is not how the answer is written anywhere else
                   — the profile page and the search filter both name the answers themselves. */}
-                <ChoicesToggleGroup
-                  currentChoice={profile.wants_kids_strength ?? undefined}
-                  choicesMap={Object.fromEntries(
-                    Object.entries(WANTS_KIDS_STRENGTH_NAMES).map(([strength, name]) => [
-                      t(`profile.wants_kids_${strength}`, name),
-                      Number(strength),
-                    ]),
-                  )}
-                  // -1 rather than null: that is what an unanswered kid-desire question has always been
-                  // stored as, and what the filters read as "no preference".
-                  setChoice={(choice) => {
-                    setProfile('wants_kids_strength', choice ?? -1)
-                  }}
-                />
-              </Col>
-            </>
-          )}
+            <ChoicesToggleGroup
+              currentChoice={profile.wants_kids_strength ?? undefined}
+              choicesMap={Object.fromEntries(
+                Object.entries(WANTS_KIDS_STRENGTH_NAMES).map(([strength, name]) => [
+                  t(`profile.wants_kids_${strength}`, name),
+                  Number(strength),
+                ]),
+              )}
+              // -1 rather than null: that is what an unanswered kid-desire question has always been
+              // stored as, and what the filters read as "no preference".
+              setChoice={(choice) => {
+                setProfile('wants_kids_strength', choice ?? -1)
+              }}
+            />
+          </Col>
 
           <Category
             section="politics"

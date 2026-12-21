@@ -474,7 +474,8 @@ function Filters(props: {
       )}
 
       {/* Relationship criteria - shown whenever the member is looking for a relationship. Orientation
-          and Has kids sit under Background instead: refinements, rarely dealbreakers on their own. */}
+          and Has kids sit under Background instead: refinements, rarely dealbreakers on their own, and
+          offered to everyone, as the profile form offers those two answers to everyone. */}
       {includeRelationshipFilters && (
         <>
           {/* Relationship Status */}
@@ -636,51 +637,47 @@ function Filters(props: {
           <LanguageFilter filters={filters} updateFilter={updateFilter} />
         </FilterSection>
 
-        {/* Orientation - gender already narrows who shows up, so this is a refinement on top. */}
-        {includeRelationshipFilters && (
-          <FilterSection
-            title={t('profile.optional.orientation', 'Orientation')}
-            label={t('filter.any_orientation', 'Orientation')}
-            openFilter={openFilter}
-            setOpenFilter={setOpenFilter}
-            isActive={hasAny((filters as any).orientation || undefined)}
-            selection={
-              <OrientationFilterText
-                options={(filters as any).orientation as string[] | undefined}
-              />
-            }
-          >
-            <OrientationFilter
-              filters={filters}
-              updateFilter={updateFilter}
-              profile={youProfile}
-              className={''}
-            />
-          </FilterSection>
-        )}
+        {/* Orientation - gender already narrows who shows up, so this is a refinement on top. Not
+            only for members looking for a relationship: someone after friends may look for people
+            of their own orientation. */}
+        <FilterSection
+          title={t('profile.optional.orientation', 'Orientation')}
+          label={t('filter.any_orientation', 'Orientation')}
+          openFilter={openFilter}
+          setOpenFilter={setOpenFilter}
+          isActive={hasAny((filters as any).orientation || undefined)}
+          selection={
+            <OrientationFilterText options={(filters as any).orientation as string[] | undefined} />
+          }
+        >
+          <OrientationFilter
+            filters={filters}
+            updateFilter={updateFilter}
+            profile={youProfile}
+            className={''}
+          />
+        </FilterSection>
 
-        {/* Has Kids */}
-        {includeRelationshipFilters && (
-          <FilterSection
-            title={t('profile.optional.has_kids', 'Has kids')}
-            label={t('filter.label.has_kids', 'Kids')}
-            openFilter={openFilter}
-            setOpenFilter={setOpenFilter}
-            isActive={filters.has_kids != null && filters.has_kids !== -1}
-            selection={
-              <HasKidsLabel
-                has_kids={filters.has_kids ?? -1}
-                // highlightedClass={
-                //   filters.has_kids != null && filters.has_kids !== -1
-                //     ? 'text-primary-700'
-                //     : 'text-ink-900'
-                // }
-              />
-            }
-          >
-            <HasKidsFilter filters={filters} updateFilter={updateFilter} />
-          </FilterSection>
-        )}
+        {/* Has Kids - for everyone too: a parent looking for other parents as friends. */}
+        <FilterSection
+          title={t('profile.optional.has_kids', 'Has kids')}
+          label={t('filter.label.has_kids', 'Kids')}
+          openFilter={openFilter}
+          setOpenFilter={setOpenFilter}
+          isActive={filters.has_kids != null && filters.has_kids !== -1}
+          selection={
+            <HasKidsLabel
+              has_kids={filters.has_kids ?? -1}
+              // highlightedClass={
+              //   filters.has_kids != null && filters.has_kids !== -1
+              //     ? 'text-primary-700'
+              //     : 'text-ink-900'
+              // }
+            />
+          }
+        >
+          <HasKidsFilter filters={filters} updateFilter={updateFilter} />
+        </FilterSection>
       </FilterGroup>
 
       {/* Lifestyle Group */}

@@ -633,9 +633,15 @@ const twoWayWhereClauses = (
       ),
 
     // Kid desire, within the same tolerance as the forward filter. -1/NULL is "no preference".
+    // Only between two people who both seek a relationship, the rule the compatibility score follows
+    // (`bothSeekRelationship` in compatibility-factors.ts): the profile form asks everyone about
+    // children, and two people after friendship do not clash over wanting them or not. A candidate
+    // who left the connection type blank is not seeking a relationship either, as in the score.
     !!kidsRange &&
+      !!viewer.pref_relation_styles?.includes('relationship') &&
       where(
-        `profiles.wants_kids_strength IS NULL OR profiles.wants_kids_strength = -1
+        `NOT ('relationship' = ANY(COALESCE(profiles.pref_relation_styles, '{}')))
+         OR profiles.wants_kids_strength IS NULL OR profiles.wants_kids_strength = -1
          OR (profiles.wants_kids_strength >= $(kidsMin) AND profiles.wants_kids_strength <= $(kidsMax))`,
         {kidsMin: kidsRange.min, kidsMax: kidsRange.max},
       ),

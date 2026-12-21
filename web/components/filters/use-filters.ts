@@ -85,8 +85,13 @@ export const getLookingForFilters = (
   // Kid desire is the one entry here that isn't a stated preference but an answer about yourself:
   // nobody fills in "which answers to the kids question I'll accept", so it is derived from their
   // own answer as a band around it. Undefined when they never answered, or when their answer sits
-  // centrally enough that the band would exclude nobody.
-  const wantsKidsRange = getWantsKidsRange(profile?.wants_kids_strength)
+  // centrally enough that the band would exclude nobody. Also undefined for a member who is not
+  // seeking a relationship: the profile form asks everyone about children, and that answer is no
+  // reason to narrow a search for friends or collaborators (the two-way search and the compatibility
+  // score follow the same rule).
+  const wantsKidsRange = profile?.pref_relation_styles?.includes('relationship')
+    ? getWantsKidsRange(profile.wants_kids_strength)
+    : undefined
   // Carried here as well as in the location state so that `isLookingForFilters` compares against the
   // same shape the location effect writes; whoever applies these has to set the location too, or the
   // effect will clear the three keys straight back out again.

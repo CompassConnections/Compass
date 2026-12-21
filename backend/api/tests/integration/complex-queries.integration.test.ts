@@ -125,6 +125,30 @@ describe('queries built at runtime', () => {
       expect((await search({twoWay: true})).count).toBe(0)
     })
 
+    it('two-way search compares kid desire only when both seek a relationship', async () => {
+      const pg = getTestDb()
+      const set = (userId: string, styles: string | null, wantsKids: number) =>
+        pg.none(
+          `update profiles set pref_relation_styles = $1, wants_kids_strength = $2 where user_id = $3`,
+          [styles, wantsKids, userId],
+        )
+      const found = async () => (await search({twoWay: true})).count
+
+      // Opposite answers, both after a relationship: a clash.
+      await set(VIEWER, '{relationship,friendship}', 0)
+      await set(MATCH, '{relationship,friendship}', 4)
+      expect(await found()).toBe(0)
+
+      // The same answers when one of the two is after friendship only, or left the type blank.
+      await set(MATCH, '{friendship}', 4)
+      expect(await found()).toBe(1)
+      await set(MATCH, null, 4)
+      expect(await found()).toBe(1)
+      await set(MATCH, '{relationship,friendship}', 4)
+      await set(VIEWER, '{friendship}', 0)
+      expect(await found()).toBe(1)
+    })
+
     it('runs with every filter set at once', async () => {
       await search({
         name: 'a,b',

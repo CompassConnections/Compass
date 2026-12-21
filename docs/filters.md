@@ -51,12 +51,18 @@ Languages and Orientation are the exceptions and count as refinements in the pan
 nice-to-have and sits under "More filters", in collapsed groups (Background, Lifestyle, Values &
 Beliefs, Personality, Advanced).
 
+Status, Style and Wants Kids are the only filters hidden from a member who is not looking for a
+relationship. Orientation and Has Kids, under Background, are shown to everyone, as the profile form
+asks everyone those two questions: a member after friends may look for people of their own orientation,
+or a parent for other parents.
+
 Two toggles sit above the list, both of which write a whole search rather than one field:
 
 - **Who I'm looking for** — copies the "Who I'm looking for" section of your own profile into the
   search: gender, age range, connection type, a band of kid-desire answers within 2 of your own (see
-  `getWantsKidsRange`), and — when you set a maximum distance — your own city at that radius (see
-  `getLookingForLocation`). It also sets the language you are reading the app in, which is the one
+  `getWantsKidsRange`) when you are looking for a relationship, and — when you set a maximum
+  distance — your own city at that radius (see `getLookingForLocation`). It also sets the language
+  you are reading the app in, which is the one
   entry not read off the profile. Replaces the current search rather than merging into it. The
   location is its own state rather than a filter field, so anything applying these has to set it
   alongside them or the "Living" section's effect clears `lat`/`lon`/`radius` straight back out.
@@ -64,7 +70,10 @@ Two toggles sit above the list, both of which write a whole search rather than o
   profile also has to accept _you_: their preferred gender has to include yours, your age has to fall
   in their range, your connection types have to overlap theirs, you have to sit inside the maximum
   distance they stated on their profile (`profiles.pref_max_distance`), and their kid desire has to be
-  within 2 of yours. Anything a profile left unstated passes — silence is not a rejection — except
+  within 2 of yours. That last check only applies when both of you are looking for a relationship, as
+  in the compatibility score: the profile form asks everyone about children, and two people after
+  friendship do not clash over wanting them. Anything a profile left unstated passes — silence is not
+  a rejection — except
   preferred gender, where a blank is read as the most common answer, "the other sex": a woman
   searching sees profiles that named women plus men who left it blank, a man sees profiles that named
   men plus women who left it blank, and a searcher of any other gender only sees profiles that named

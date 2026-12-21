@@ -340,6 +340,38 @@ describe('loadProfiles', () => {
           const [query] = mockPg.map.mock.calls[0]
           expect(query).not.toContain(`ANY(profiles.pref_gender)`)
         })
+
+        it('checks kid desire between two people who both seek a relationship', async () => {
+          mockPg.oneOrNone = jest.fn().mockResolvedValue({
+            ...viewer,
+            pref_relation_styles: ['relationship', 'friendship'],
+            wants_kids_strength: 0,
+          })
+
+          await profilesModule.loadProfiles({userId: 'viewer-id', twoWay: true})
+
+          const [query] = mockPg.map.mock.calls[0]
+          // A candidate who is not seeking a relationship passes whatever their answer.
+          expect(query).toContain(
+            `NOT ('relationship' = ANY(COALESCE(profiles.pref_relation_styles, '{}')))`,
+          )
+          expect(query).toContain(
+            `profiles.wants_kids_strength >= 0 AND profiles.wants_kids_strength <= 2`,
+          )
+        })
+
+        it('skips the kid desire check when the searcher is not seeking a relationship', async () => {
+          mockPg.oneOrNone = jest.fn().mockResolvedValue({
+            ...viewer,
+            pref_relation_styles: ['friendship'],
+            wants_kids_strength: 0,
+          })
+
+          await profilesModule.loadProfiles({userId: 'viewer-id', twoWay: true})
+
+          const [query] = mockPg.map.mock.calls[0]
+          expect(query).not.toContain(`wants_kids_strength`)
+        })
       })
 
       it('that contains a minimum age filter', async () => {

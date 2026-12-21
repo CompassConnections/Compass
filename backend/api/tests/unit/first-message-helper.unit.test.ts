@@ -298,12 +298,13 @@ describe('assertAcceptableOpener', () => {
         {context: OPENER_REVIEW_REJECTED_CODE},
       ])
       expect(updateUser).not.toBeCalled()
-      // No hold, so nothing for a moderator to decide: the post has the model's sentence only.
+      // No hold, but the message is not delivered and is stored nowhere: the post quotes it, so
+      // a moderator can tell whether the model was right to send it back.
       expect(sendDiscordMessage).toBeCalledWith(
         expect.stringContaining('sent back to the sender'),
         'reports',
       )
-      expect(sendDiscordMessage).not.toBeCalledWith(expect.stringContaining(goodOpener), 'reports')
+      expect(sendDiscordMessage).toBeCalledWith(expect.stringContaining(goodOpener), 'reports')
     })
 
     it('holds the account on a scam, without naming the signal to the sender', async () => {

@@ -352,6 +352,7 @@ async function reviewWithModel(
   const shadow = OPENER_REVIEW_MODE === 'shadow'
   const holdCause: HoldCause = decision.holdCause ?? 'opener_review'
   const held = !shadow && decision.action === 'hold'
+  const refused = !shadow && decision.action === 'reject'
   if (held) {
     await placeAutomaticHold(pg, sender.id, holdCause)
   }
@@ -361,10 +362,11 @@ async function reviewWithModel(
         action: decision.action,
         reason: decision.reason,
         shadow,
-        // Only a message that is not delivered is quoted to the moderators: they cannot lift or
-        // confirm the hold without reading it, and it is stored nowhere else. A message sent back,
-        // flagged or reviewed in shadow mode stays out of the channel.
-        text: held ? text : undefined,
+        // Only a message that is not delivered is quoted to the moderators, held or sent back:
+        // they cannot lift or confirm a hold without reading it, nor tell whether the model was
+        // right to send one back, and it is stored nowhere else. A message flagged or reviewed in
+        // shadow mode reached its recipient and stays out of the channel.
+        text: held || refused ? text : undefined,
       }),
       'reports',
     )

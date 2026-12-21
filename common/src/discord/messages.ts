@@ -183,10 +183,11 @@ export const bannedEmailSignupDiscordMessage = (
 const FENCE = '```'
 
 /**
- * `head` followed by the first message that put its sender on hold, for the moderator who decides
- * whether to lift the hold. A held message is refused before it is stored, so this post is the only
- * place it can be read, and "87% identical" or the model's one sentence is not enough to judge a
- * member on.
+ * `head` followed by the first message the checks refused: one that put its sender on hold, for the
+ * moderator who decides whether to lift the hold, or one the model sent back to its sender, for
+ * whoever checks that the model refuses the right messages. A refused message is not stored, so
+ * this post is the only place it can be read, and "87% identical" or the model's one sentence is
+ * not enough to judge a member, or the model, on.
  *
  * In a code block: the text shows as it was typed, so a link in it cannot hide behind other words
  * (`[my photos](https://...)`) and is not unfurled into a preview in the staff channel. Cropped
@@ -195,7 +196,7 @@ const FENCE = '```'
  * Only for a message that was not delivered. One that reached its recipient is a private
  * conversation, and is not quoted in a channel (docs/reported-conversations.md, "Discord").
  */
-const withHeldMessage = (head: string, text: string): string => {
+const withRefusedMessage = (head: string, text: string): string => {
   const label = `\n**Their message** (not delivered):\n${FENCE}\n`
   const close = `\n${FENCE}`
   const room = Math.max(DISCORD_MAX_LENGTH - head.length - label.length - close.length, 100)
@@ -208,14 +209,14 @@ const withHeldMessage = (head: string, text: string): string => {
  * The #reports post when a first message is put on hold for being a copy of one the sender already
  * sent to someone else. The similarity is shown so a reviewer can tell a verbatim paste (the usual
  * case) from a borderline one worth reading before deciding, and the message itself follows
- * (`withHeldMessage`).
+ * (`withRefusedMessage`).
  */
 export const duplicateOpenerDiscordMessage = (
   member: DiscordMember,
   recipient: DiscordMember,
   match: {similarity: number; earlierOpeners: number; text: string},
 ): string =>
-  withHeldMessage(
+  withRefusedMessage(
     `🔨 **Auto-hold: copy-pasted opener** 🔨\n` +
       `**User:** ${profileLink(member)} (@${member.username})\n` +
       `**Reason:** Their first message to ${profileLink(recipient)} is ` +
@@ -229,9 +230,9 @@ export const duplicateOpenerDiscordMessage = (
  * so the review queue can act; a flag is a note next to a message that was delivered anyway; in
  * shadow mode nothing was applied and the post says so, which is how the mode earns trust.
  *
- * `text` is the message, given only when the account was really put on hold for it: the message was
- * then not delivered, and the moderator needs it to decide (`withHeldMessage`). A message sent back
- * to its sender is theirs to rewrite, and a flagged or shadow one was delivered, so neither is quoted.
+ * `text` is the message, given only when the review really stopped it: the account was put on hold
+ * for it, or it was sent back to its sender. Either way it was not delivered, and the post is where
+ * it is read (`withRefusedMessage`). A flagged or shadow one was delivered, so it is not quoted.
  */
 export const openerReviewDiscordMessage = (
   member: DiscordMember,
@@ -249,5 +250,5 @@ export const openerReviewDiscordMessage = (
     `**User:** ${profileLink(member)} (@${member.username})\n` +
     `**To:** ${profileLink(recipient)}\n` +
     `**Review:** ${review.reason || '(no reason given)'}`
-  return review.text ? withHeldMessage(head, review.text) : head
+  return review.text ? withRefusedMessage(head, review.text) : head
 }

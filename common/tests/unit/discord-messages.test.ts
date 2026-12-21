@@ -148,6 +148,22 @@ describe('openerReviewDiscordMessage', () => {
     ).toBe(true)
   })
 
+  it('quotes a message sent back to its sender the same way', () => {
+    const message = openerReviewDiscordMessage(alice, bob, {
+      action: 'reject',
+      reason: 'Nothing here is about what Bob wrote.',
+      shadow: false,
+      text: 'Hey, how are you doing today?',
+    })
+    expect(message).toMatch(/^↩️ \*\*First message sent back to the sender\*\*/)
+    expect(
+      message.endsWith(
+        '**Review:** Nothing here is about what Bob wrote.\n**Their message** (not delivered):\n' +
+          '```\nHey, how are you doing today?\n```',
+      ),
+    ).toBe(true)
+  })
+
   // Discord refuses a post over its limit whole, and a crop by the sender would cut the closing fence.
   it('crops a long message so the post fits and the code block still closes', () => {
     const message = openerReviewDiscordMessage(alice, bob, {

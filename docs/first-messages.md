@@ -152,17 +152,21 @@ only logged.
 A hold placed for what a first message says (`duplicate_opener`, `opener_looks`, `opener_review`) is
 decided by a person, and the message is refused before it is stored: the #reports post is the only
 place it can be read. So both posts end with it, under "Their message (not delivered)"
-(`withHeldMessage()` in `common/src/discord/messages.ts`). It is the text the checks judged, with
+(`withRefusedMessage()` in `common/src/discord/messages.ts`). It is the text the checks judged, with
 whitespace collapsed, in a code block: a link shows as typed and is not unfurled, and markdown in
 it does not render. It is cropped so the post stays within Discord's limit with the block closed.
 
-Only a message that was not delivered is quoted. A message sent back to its sender (`reject`), a
-flagged one and anything reviewed in `shadow` mode post the model's sentence alone: the first is the
-sender's to rewrite, the others reached their recipient and are a private conversation, which is
-read on the admin page and never in a channel
+A message the model sends back to its sender (`reject`) is quoted the same way, though no account
+is held (since 2026-12-21; before, that post had the model's sentence alone). It is not stored
+either, and the model's sentence cannot be judged without the message it is about: reading the two
+together is how the precision of the model's refusals is checked.
+
+Only a message that was not delivered is quoted. A flagged one and anything reviewed in `shadow`
+mode post the model's sentence alone: they reached their recipient and are a private conversation,
+which is read on the admin page and never in a channel
 ([`reported-conversations.md`](reported-conversations.md), "Discord"). The `conversation_limit` hold
 has no message to show. The privacy policy states this ("Screening the first message of a
-conversation", "What we keep"), in its three languages.
+conversation", "What we keep"), in English and French.
 
 ### What a held member is told
 

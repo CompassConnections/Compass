@@ -52,6 +52,50 @@ export const brand = {
   logoRed: '#E94734',
 } as const
 
+// The Instagram posts about the spaces (scenes/SpacePostVegan.tsx). Deliberately louder than `brand`:
+// a feed post is seen among photographs, where the site's navy on light grey reads as a document.
+// Each space has a palette of its own, so three posts in a row do not look like one post three
+// times; the logo mark and the last slide's layout are what they share. These colours are not web
+// tokens and are used nowhere on the site.
+export const spacePalettes = {
+  vegan: {
+    forest: '#12402F', // the dark ground, and the text on the light ones
+    leaf: '#2E9E5E',
+    lime: '#D4EC6A', // the accent: curve, pills, arrows
+    cream: '#FFF8E8', // the light ground, and the text on forest
+    pink: '#FFC2D1',
+    sun: '#FFD166',
+    sky: '#A9DDF3',
+    coral: '#FF7A59',
+    onForestMuted: 'rgba(255, 248, 232, 0.74)',
+    onCreamMuted: 'rgba(18, 64, 47, 0.72)',
+  },
+  // The typographic one: three colours and paper, type that fills the slide, emoji as small marks.
+  // Navy and gold as on the site, a step brighter, with a coral the site does not have.
+  impact: {
+    navy: '#0C1D40', // the dark ground, and the text on the light ones
+    gold: '#F4B942', // the accent on navy, and a ground of its own
+    coral: '#FF6F59',
+    paper: '#FBF4E6', // the light ground, and the text on navy
+    onNavyMuted: 'rgba(251, 244, 230, 0.72)',
+    onNavyLine: 'rgba(251, 244, 230, 0.22)',
+    onPaperMuted: 'rgba(12, 29, 64, 0.7)',
+    onPaperLine: 'rgba(12, 29, 64, 0.16)',
+  },
+  // The checklist one: ticks, a profile card, a switch. Cool colours, apart from one yellow.
+  'covid-conscious': {
+    indigo: '#231F5C', // the dark ground, and the text on the light ones
+    teal: '#12706B',
+    aqua: '#BDEDE3',
+    violet: '#CDBDFF',
+    lilac: '#F3EEFF', // the light ground, and the text on the dark ones
+    sun: '#FFE07A',
+    white: '#FFFFFF',
+    onDarkMuted: 'rgba(243, 238, 255, 0.76)',
+    onLightMuted: 'rgba(35, 31, 92, 0.7)',
+  },
+} as const
+
 // System-font stack only — no network fetch at render time, so renders are reproducible offline.
 export const fonts = {
   display: '"Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif',

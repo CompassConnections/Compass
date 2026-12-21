@@ -270,6 +270,71 @@ silently.
 reports them ready. A missing or corrupt file **cancels the render** instead of falling back to
 Georgia — a card in the wrong typeface would ship unnoticed, a red render will not.
 
+### Space posts (`SpacePostVegan`, `SpacePostImpact`, `SpacePostCovidConscious`)
+
+The Instagram post about a space: a carousel of 4:5 slides (1080×1350), with the caption to paste
+under it. One command per space, which also fetches the fonts and the emoji:
+
+```bash
+npm run render:space vegan             # -> out/space-vegan/01-cover.jpg … 05-address.jpg, caption.txt
+npm run render:space impact            # -> out/space-impact/
+npm run render:space covid-conscious   # -> out/space-covid-conscious/
+```
+
+| Space           | Slides                                                       | Its look                                                                                    |
+| --------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Vegan           | `cover`, `dates`, `rule`, `numbers`, `address`               | Illustrated: animals in discs, speech bubbles, tiles of colour. Greens and cream.           |
+| Impact          | `cover`, `statement`, `paths`, `numbers`, `address`          | Typographic: type that fills the slide, hairlines, emoji as small marks. Navy, gold, coral. |
+| Covid-conscious | `cover`, `profile`, `rule`, `choice`, (`numbers`), `address` | Checklist: ticks, a drawn profile card, a switch. Indigo, teal, violet.                     |
+
+Every post opens on its page's headline, states the entry rule, shows the space's figures and ends
+on the page's last line with the address.
+
+**Render it the day it is posted.** The numbers of the `numbers` slide are not in the scenes:
+`scripts/render-space-post.mjs` reads them from the live `stats` endpoint and passes them as props,
+under the same floors as the space's page (`web/components/home/home-content.ts`), so a post never
+prints a figure the page would leave out, and the slide says the month. If the floors change on the
+site, change the constants copied at the top of the script. With fewer than two figures the slide is
+left out, which is the case for a space under 30 members: the Covid-conscious post has five slides
+until then, and its files skip from `04-choice` to `06-address`. The caption takes its member count
+from the same figures.
+
+**What a slide may say** is what the space's page says (its headline, lead, captions, rules block and
+last line) and that space's rule:
+
+- **Vegan** ([`docs/spaces.md`](../docs/spaces.md) §4): "vegan" is the entry rule, read from the
+  profile. Never "verified vegans".
+- **Impact** (`docs/spaces.md` §5): the people are described by what they do, never with a noun
+  ("altruists"). Joining is a statement each member confirms, so no slide says members are checked;
+  the Verified badge is left out of the post.
+- **Covid-conscious** ([`docs/covid-conscious-space.md`](../docs/covid-conscious-space.md) §6.1): the
+  members and never the people outside, no promise of safety ("safe", "verified"), no health claim,
+  nothing that implies a member is ill. "COVID" for the illness, "covid-conscious" for the people.
+
+No member's face or profile is on a slide; that would need both halves of "Let Compass feature your
+profile", as for the scroll b-roll above. The profile card of the Covid-conscious post is a drawing
+of the section, with the form's own choices and bars where a member's words would be.
+
+**The look is not the link cards', on purpose.** A feed post sits among photographs, where navy on
+light grey reads as a document. So each post has a palette of its own (`spacePalettes` in
+`src/theme.ts`), flat grounds that change from slide to slide, and emoji. What ties them to the
+site: the headlines are in Newsreader with the hero's curve under the marked words, and the Compass
+mark is on every slide. Margins are 84px, because the profile grid crops a 4:5 post to 3:4.
+
+**Each space has a scene of its own**, not a variant of one layout: three posts built from one
+layout with three sets of words would look like one post three times. What they share is in
+`src/components/SpacePostParts.tsx` (the canvas, the two type styles, the curve, the mark, the strip
+at the foot) and `src/components/Emoji.tsx`. A new space gets a palette in `spacePalettes`, a scene
+in `src/scenes/`, a `<Still>` in `src/Root.tsx` and an entry in `SPACES` in the render script, with a
+look the three others do not have.
+
+**Emoji are images, not text.** A typed emoji is drawn with the rendering machine's emoji font, so
+the same slide would differ between a Linux and a Mac render. `src/components/Emoji.tsx` draws
+Microsoft's Fluent Emoji instead ("Color" style, MIT licence, no credit line needed), fetched into
+`public/emoji/` by `npm run emoji`. The files are uncommitted, like the fonts (the root `.gitignore`
+excludes every `*.svg`). To use a new one, add its name to the list in `scripts/fetch-emoji.mjs`,
+as its folder is called in [the repository](https://github.com/microsoft/fluentui-emoji/tree/main/assets).
+
 ## Structure
 
 ```
@@ -277,15 +342,18 @@ media-creator/
 ├── package.json            standalone deps (npm)
 ├── remotion.config.ts      render settings (codec, quality)
 ├── public/logo.svg         Compass logo (copied from web/public/favicon.svg; uncommitted)
-├── public/fonts/           brand web faces, OG card only (npm run fonts; uncommitted)
+├── public/fonts/           brand web faces, OG card and space posts (npm run fonts; uncommitted)
+├── public/emoji/           emoji artwork of the space posts (npm run emoji; uncommitted)
 └── src/
     ├── index.ts            registerRoot
     ├── Root.tsx            composition registry
     ├── theme.ts            brand colors / fonts / output FORMATS
-    ├── components/         Background, Logo, BrandFonts, reusable animations
+    ├── components/         Background, Logo, BrandFonts, Emoji, SpacePostParts, reusable animations
     ├── scenes/Intro.tsx    the intro video (shared by both formats)
     ├── scenes/OgCard.tsx   the social preview cards (stills: default, Vegan, Impact)
-    └── scenes/OgCardV1.tsx the first card, og-card-v1.jpg (kept to rebuild it)
+    ├── scenes/OgCardV1.tsx the first card, og-card-v1.jpg (kept to rebuild it)
+    └── scenes/SpacePost*.tsx  the Instagram carousels about the spaces (stills): Vegan, Impact,
+                               Covid-conscious
 ```
 
 ## Adding another video

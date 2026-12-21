@@ -12,6 +12,22 @@ import {
 import {PROFILE_TOUR_DURATION, ProfileTour} from './scenes/ProfileTour'
 import {calculateSearchDemoMetadata, SearchDemo, SearchDemoProps} from './scenes/SearchDemo'
 import {calculateSearchAlertMetadata, SearchAlert, SearchAlertProps} from './scenes/SearchAlert'
+import {SpacePostProps} from './components/SpacePostParts'
+import {SpacePostCovidConscious} from './scenes/SpacePostCovidConscious'
+import {SpacePostImpact} from './scenes/SpacePostImpact'
+import {SpacePostVegan} from './scenes/SpacePostVegan'
+
+// What the studio shows for a space post before the render script passes the real figures.
+const SPACE_POST_PREVIEW: SpacePostProps = {
+  slide: 1,
+  figures: [
+    {kind: 'members', value: '000', label: 'members'},
+    {kind: 'countries', value: '00', label: 'countries'},
+    {kind: 'words', value: '000', label: 'words per profile, on average'},
+    {kind: 'replies', value: '00%', label: 'of first messages get a reply'},
+  ],
+  asOf: 'preview',
+}
 
 // Register every video composition here. The same Intro scenes render into two
 // Instagram-ready canvases; render with:
@@ -164,6 +180,34 @@ export const RemotionRoot: React.FC = () => {
         width={FORMATS.og.width}
         height={FORMATS.og.height}
         defaultProps={{variant: 'covid-conscious', surface: 'light'} as OgCardProps}
+      />
+      {/* The Instagram posts about the spaces: a carousel of 4:5 slides each, one Still per space
+          whose `slide` prop picks the slide. Rendered by the script, which reads the live figures
+          of the numbers slide and passes them as props:
+            npm run render:space vegan             -> out/space-vegan/01-cover.jpg …, caption.txt
+            npm run render:space impact            -> out/space-impact/
+            npm run render:space covid-conscious   -> out/space-covid-conscious/
+          The figures below are placeholders for the studio preview, never rendered into a post. */}
+      <Still
+        id="SpacePostVegan"
+        component={SpacePostVegan}
+        width={FORMATS.post.width}
+        height={FORMATS.post.height}
+        defaultProps={SPACE_POST_PREVIEW}
+      />
+      <Still
+        id="SpacePostImpact"
+        component={SpacePostImpact}
+        width={FORMATS.post.width}
+        height={FORMATS.post.height}
+        defaultProps={SPACE_POST_PREVIEW}
+      />
+      <Still
+        id="SpacePostCovidConscious"
+        component={SpacePostCovidConscious}
+        width={FORMATS.post.width}
+        height={FORMATS.post.height}
+        defaultProps={SPACE_POST_PREVIEW}
       />
       {/* The first card (og-card-v1.jpg), kept so it can be rebuilt; nothing uploads it any more. */}
       <Still

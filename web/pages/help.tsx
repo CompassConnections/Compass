@@ -29,10 +29,14 @@ const answerId = (topic: Topic, item: {id: string}) => `${topic.id}-${item.id}`
 /**
  * The help center.
  *
- * Most people land here with one concrete problem, so the answers come first: the emergency line,
- * one sentence pointing at the pages that hold what this one does not (how Compass works, FAQ, safety guide, a person),
- * then the topics. It used to open on three icon cards linking to those pages, which sent readers
- * away before they saw the answers underneath. The page closes on one block: how to report a bug
+ * Most people land here with one concrete problem, so the answers come first: the question box,
+ * then the topics. It used to open on three icon cards linking to the pages that hold what this one
+ * does not (how Compass works, FAQ, safety guide, a person), which sent readers away before they saw
+ * the answers underneath; then on one sentence with the same four links, which went on 2026-12-20.
+ * The links that are still needed are in the answers: How Compass works where one gives the rules
+ * of a first message, the safety guide in the safety topic, and the contact form in the closing
+ * block. The FAQ is not linked from this page (Martin, 2026-12-20): the answer on creating an
+ * account no longer says that Compass is free, which was the sentence that led to it. The page closes on one block: how to report a bug
  * well and every way to reach us. The topic answers stay open rather than collapsed, for the reason
  * `DocPage` gives — find-in-page is how people search a help page, and an accordion breaks it.
  *
@@ -68,10 +72,9 @@ export default function HelpPage() {
           </p>
         </div>
 
-        <UrgentNote />
-        <Elsewhere />
-        {/* After the two lines that say where else to look, and above the topics: a question in the
-            reader's own words, for when the topic list does not use them. */}
+        {/*<UrgentNote />*/}
+        {/* Under the title and above the topics: a question in the reader's own words, for when the
+            topic list does not use them. */}
         <AskBox page="help" className="mt-8" />
         <TopicIndex
           label={t('help.nav.label', 'Help topics')}
@@ -94,32 +97,19 @@ export default function HelpPage() {
  * A rule in `danger-fg` (the step that lightens in the dark theme, to stay above 3:1) and nothing else: no box, no icon. It is the only red on the page, which is
  * what makes it found; it used to be a gold-edged card under three other cards.
  */
-function UrgentNote() {
-  const t = useT()
-  return (
-    <div className="mt-8 max-w-2xl border-l-2 border-danger-fg pl-4">
-      <MarkdownBody className="text-fg!">
-        {t(
-          'help.urgent',
-          '**If you are in immediate danger, call your local emergency number** (112 in the EU and UK, 911 in the US and Canada). If someone has asked you for money or is threatening you, read [what to do next](/safety#if-something-has-gone-wrong) and report their account.',
-        )}
-      </MarkdownBody>
-    </div>
-  )
-}
-
-/** What this page does not answer, and where that lives. One sentence each, as text with links. */
-function Elsewhere() {
-  const t = useT()
-  return (
-    <MarkdownBody className="mt-6 max-w-2xl">
-      {t(
-        'help.elsewhere.v2',
-        'Every rule of Compass, with its reason, is on [How Compass works](/how-it-works). How it is funded and how the score is computed are in the [FAQ](/faq). Scams, fake profiles and meeting in person are in the [safety guide](/safety). For anything else, [write to us](/contact).',
-      )}
-    </MarkdownBody>
-  )
-}
+// function UrgentNote() {
+//   const t = useT()
+//   return (
+//     <div className="mt-8 max-w-2xl border-l-2 border-danger-fg pl-4">
+//       <MarkdownBody className="text-fg!">
+//         {t(
+//           'help.urgent',
+//           '**If you are in immediate danger, call your local emergency number** (112 in the EU and UK, 911 in the US and Canada). If someone has asked you for money or is threatening you, read [what to do next](/safety#if-something-has-gone-wrong) and report their account.',
+//         )}
+//       </MarkdownBody>
+//     </div>
+//   )
+// }
 
 function helpJsonLd(topics: Topic[]) {
   return {
@@ -146,8 +136,8 @@ function useTopics(): Topic[] {
           id: 'signup',
           q: t('help.topics.start.signup.q', 'How do I create an account?'),
           a: t(
-            'help.topics.start.signup.a',
-            '[Register](/register) with Google, with Apple on iPhone, or with an email and password. Compass is free: there is no paid tier and nothing to unlock.',
+            'help.topics.start.signup.a.v2',
+            '[Register](/register) with Google, with Apple on iPhone, or with an email and password.',
           ),
         },
         {
@@ -282,8 +272,8 @@ function useTopics(): Topic[] {
           id: 'first',
           q: t('help.topics.messages.first.q', 'What does a first message need?'),
           a: t(
-            'help.topics.messages.first.a',
-            'At least {chars} characters, about something the person wrote in their profile: a value, a prompt answer, a cause. Do not open on looks nor reuse an opener, otherwise your account will be put on hold for review. Replies have no such rules.',
+            'help.topics.messages.first.a.v2',
+            'At least {chars} characters, about something the person wrote in their profile: a value, a prompt answer, a cause. Do not open on looks nor reuse an opener, otherwise your account will be put on hold for review. Replies have no such rules. [How Compass works](/how-it-works#message) gives the reason for each rule.',
             {chars: MIN_FIRST_MESSAGE_CHARS},
           ),
         },

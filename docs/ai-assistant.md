@@ -64,7 +64,7 @@ on the other pages.
 
 | Page       | Where                                                                               |
 | ---------- | ----------------------------------------------------------------------------------- |
-| `/help`    | Under the two opening notes, above the list of topics                               |
+| `/help`    | Under the title and its one line, above the list of topics                          |
 | `/faq`     | Under the answers. The page opens on its own search field, so the box is not on top |
 | `/contact` | Above the form. Hidden once the message is sent, or when arriving with a question   |
 

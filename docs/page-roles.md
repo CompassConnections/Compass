@@ -84,7 +84,8 @@ the one before it at the same depth.
 - **It does not hold:** who runs Compass, the money, governance, the limits (all About); the full derivation
   of the score (`/compatibility-score`); the legal text (`/privacy`, `/terms`); advice (`/safety`,
   `/tips-bio`); step-by-step instructions for a setting (`/help`).
-- **Reached from** About, the footer and the first lines of `/help`. Not from home's hero.
+- **Reached from** About, the footer and the answer of `/help` on what a first message needs. Not from
+  home's hero.
 
 ## Space pages
 

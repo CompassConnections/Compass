@@ -116,12 +116,19 @@ also links to the rules the message was checked against, the "Writing to someone
   to the sender ("flagged by our automatic checks"); looks are, see "What a held member is told"
   below.
 
-  "Mostly about looks" is a comparison the prompt spells out for `looksBased`: the message says more
-  about the recipient's appearance or photos than about what they wrote. One compliment inside a
-  message that engages with the profile is not a hold; that message is scored on engagement like any
-  other, so it is delivered, or sent back if the rest is generic. A message about looks and nothing
-  else specific to the person is still a hold. The composer says the same above the editor
-  ("comments mostly on appearance").
+  "Mostly about looks" is what the prompt spells out for `looksBased`: the recipient's appearance or
+  photos are the main subject of the message, which dwells on them or says little else ("You are
+  gorgeous, I love your smile. Want to chat?"). A passing compliment is not a hold, whatever
+  surrounds it. Inside a message that engages with the profile it changes nothing: that message is
+  scored on engagement like any other. Inside one that is otherwise generic, or mostly about the
+  sender, the message is sent back as generic, and the model's sentence also asks to leave looks
+  out. The composer says the same above the editor ("comments mostly on appearance").
+
+  Until 2026-12-21 a message with one compliment and nothing specific to the person was held. That
+  is the message rule 2 of the terms answers ("could have been sent to anyone is sent back to be
+  rewritten"), its likeliest sender is the casual one, who is not held on a first offence
+  ([`bad-actors.md`](bad-actors.md) §1), and the notice told them their message was about looks
+  when it was about themselves. The recipient is protected either way: neither message is delivered.
 
 - **reject** when engagement is under `ENGAGEMENT_REJECT_THRESHOLD`: a 400 tagged
   `FIRST_MESSAGE_REJECTED_CODE` carrying the model's sentence, which the sender can act on.

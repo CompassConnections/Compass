@@ -95,10 +95,15 @@ describe('buildOpenerReviewPrompt', () => {
 
   // One compliment in a message about the profile must not hold an account for a day: the flag is
   // a comparison, and the prompt has to say so or the model flags any mention of looks.
-  it('asks whether the message is more about looks than about what the recipient wrote', () => {
+  // Nor may one compliment in a message that is otherwise generic or about the sender: that one is
+  // sent back as generic, with a sentence that also asks to leave looks out.
+  it('asks whether looks are the main subject of the message, not whether they are mentioned', () => {
     const prompt = buildOpenerReviewPrompt(input)
-    expect(prompt).toContain("says more about the recipient's appearance or photos than about")
-    expect(prompt).toContain('inside a message that mostly engages with what they wrote is false')
+    expect(prompt).toContain("the recipient's appearance or photos are the main subject")
+    expect(prompt).toContain('A passing compliment on their looks is false, whatever the rest')
+    expect(prompt).toContain('otherwise generic or mostly about the sender')
+    expect(prompt).not.toContain('otherwise nothing specific to them is true')
+    expect(prompt).toContain('for leaving their looks out')
   })
 
   it('tells the model the profile it sees may be incomplete', () => {

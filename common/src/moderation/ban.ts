@@ -56,8 +56,8 @@ export type BanReason = (typeof BAN_REASONS)[number]
  *
  * - `conversation_limit`: too many new conversations (burst or daily).
  * - `duplicate_opener`: a first message copied from one sent to someone else.
- * - `opener_looks`: the model review read the first message as saying more about the recipient's
- *   looks than about what they wrote (one compliment in a message about the profile is not this).
+ * - `opener_looks`: the model review read the recipient's looks as the main subject of the first
+ *   message (a passing compliment is not this, in a message about the profile or in a generic one).
  *   Named to the member because the rule is public (the composer says it above the editor), so
  *   naming it teaches nobody anything, and a genuine member can only do better next time if they
  *   know.

@@ -537,8 +537,9 @@ export const SendMessageButton = (props: {
                   {/* The rules, not a mood. "Take a moment to write something genuine" was gentle
                     enough to ignore, and the reports showed it being ignored. Each clause here names
                     a consequence the server actually applies. "Mostly" is the server's test too: a
-                    message is held when it says more about looks than about what the person wrote,
-                    not for one compliment (docs/first-messages.md). */}
+                    message is held when looks are its main subject, not for one compliment, which
+                    at worst is sent back with the rest of a generic message
+                    (docs/first-messages.md). */}
                   {t(
                     'send_message.guidance.v3',
                     'Write about something {name} wrote, such as their values or prompt answers. Opening with copy-pastes or comments mostly on appearance will put your account on hold.',

@@ -218,7 +218,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
  * with the explanation the composer shows. A copy-pasted opener and a scam are the bulk-messaging
  * pattern itself: they put the account on the same provisional hold the new-conversation limit uses
  * and post to #reports, since there is nothing left for the sender to fix. So does an opener that
- * says more about the recipient's looks than about what they wrote. Each hold records its cause (`placeAutomaticHold`), which is what the sender is then told.
+ * has the recipient's looks as its main subject (a passing compliment in a generic message is the
+ * "generic" case). Each hold records its cause (`placeAutomaticHold`), which is what the sender is then told.
  *
  * Everything here runs before the message is stored, so the recipient is never told about a message
  * that does not get through. The composer shows the sender their message immediately meanwhile —

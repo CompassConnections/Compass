@@ -1,4 +1,4 @@
-import {MIN_USERNAME_LENGTH, RESERVED_PATHS} from 'common/envs/constants'
+import {isReservedUsername, MIN_USERNAME_LENGTH} from 'common/envs/constants'
 import {debug} from 'common/logger'
 import {cleanUsername} from 'common/util/clean-username'
 import {randomString} from 'common/util/random'
@@ -29,7 +29,7 @@ export async function validateUsername(username: string): Promise<ValidationResu
     }
   }
 
-  if (RESERVED_PATHS.has(cleanUsernameStr)) {
+  if (isReservedUsername(cleanUsernameStr)) {
     const suggested = cleanUsernameStr + randomString(4)
     return {valid: false, message: 'This username is reserved', suggestedUsername: suggested}
   }

@@ -194,6 +194,17 @@ const RESERVED_NAMES = [
 
 export const RESERVED_PATHS = new Set([...RESERVED_NAMES, ...topLevelPageNames(APP_ROUTES)])
 
+const RESERVED_PATHS_LOWERCASE = new Set([...RESERVED_PATHS].map((name) => name.toLowerCase()))
+
+/**
+ * Whether a username is one nobody may take, whatever its casing. Usernames are unique without
+ * regard to case and `/Twitch` is looked up like `/twitch`, so "Twitch" is as reserved as "twitch".
+ * Ask this rather than `RESERVED_PATHS.has(name)`, which let a capitalised reserved name through
+ * signup while the profile page refused it.
+ */
+export const isReservedUsername = (username: string) =>
+  RESERVED_PATHS_LOWERCASE.has(username.toLowerCase())
+
 export function getStorageBucketId() {
   return ENV_CONFIG.firebaseConfig.storageBucket
 }

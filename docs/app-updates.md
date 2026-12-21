@@ -238,6 +238,11 @@ then on. A member who already has that username keeps it and can still save thei
 only refuses a reserved name being taken), though the page has their address. When a page is removed,
 move its name to `RESERVED_NAMES` unless members may take it.
 
+Reserved names are refused in any casing: ask `isReservedUsername(name)`, not `RESERVED_PATHS.has(name)`.
+Signup once compared with case, so "Twitch" got an account while `/Twitch` answered "Page not found".
+The profile page therefore skips the lookup only for a reserved name as it is spelled (`/twitch`) and
+looks up any other casing, which opens the profile of a member who holds one (`Twitch`, `Vegan`).
+
 The versions up to 2.0.0 were read off the release tags (the first tag whose tree has the page; none
 exists between 1.15.0 and 1.44.0, so pages from that stretch say 1.44.0). They only matter as "before
 2.1.0", the first build that reads the list.

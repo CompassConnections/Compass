@@ -1,6 +1,6 @@
 import {APP_ROUTES, readAppRoutes, topLevelPageNames} from 'common/app-routes'
 import {parseVersion} from 'common/app-version'
-import {RESERVED_PATHS} from 'common/envs/constants'
+import {isReservedUsername, RESERVED_PATHS} from 'common/envs/constants'
 
 describe('APP_ROUTES', () => {
   it('names pages as Next does, each with a version', () => {
@@ -61,5 +61,21 @@ describe('RESERVED_PATHS', () => {
 
   it('does not reserve the profile page itself', () => {
     expect(RESERVED_PATHS).not.toContain('[username]')
+  })
+})
+
+describe('isReservedUsername', () => {
+  // "Twitch" passed signup while `/Twitch` answered "Page not found": signup compared with case,
+  // the profile page without.
+  it('refuses a reserved name in any casing', () => {
+    for (const name of ['twitch', 'Twitch', 'TWITCH', 'Vegan', 'Help', 'linkaccount']) {
+      expect(isReservedUsername(name)).toBe(true)
+    }
+  })
+
+  it('lets through a name that only contains a reserved one', () => {
+    for (const name of ['Twitcher', 'vegan_ada', 'ada']) {
+      expect(isReservedUsername(name)).toBe(false)
+    }
   })
 })

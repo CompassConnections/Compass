@@ -1,5 +1,5 @@
 import {toUserAPIResponse} from 'common/api/user-types'
-import {MIN_USERNAME_LENGTH, RESERVED_PATHS} from 'common/envs/constants'
+import {isReservedUsername, MIN_USERNAME_LENGTH} from 'common/envs/constants'
 import {debug} from 'common/logger'
 import {cleanDisplayName, cleanUsername, impersonatesStaff} from 'common/util/clean-username'
 import {removeUndefinedProps} from 'common/util/object'
@@ -38,7 +38,7 @@ export const updateMe: APIHandler<'me/update'> = async (props, auth) => {
     // Only for a username being taken, not one being kept: the profile form sends the current
     // username with every save, and the reserved names grow with each new page. A member whose
     // username was reserved after they chose it must still be able to save their profile.
-    const reservedName = RESERVED_PATHS.has(cleanedUsername) && cleanedUsername !== user.username
+    const reservedName = isReservedUsername(cleanedUsername) && cleanedUsername !== user.username
     if (reservedName) throw APIErrors.forbidden('This username is reserved')
     const otherUserExists = await getUserByUsername(cleanedUsername)
     if (otherUserExists && otherUserExists.id !== auth.uid)

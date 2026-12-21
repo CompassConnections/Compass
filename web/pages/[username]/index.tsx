@@ -60,7 +60,11 @@ export const getStaticProps = async (
 
   // Skip DB lookup entirely for known non-user routes
   // Also block file extension requests — these are never valid usernames
-  if (RESERVED_PATHS.has(username.toLowerCase()) || username.includes('.')) {
+  // Only for a reserved name as it is spelled (`/twitch`), which is what a crawler or a mistyped page
+  // address asks for. Another casing (`/Twitch`) is looked up, because a member can hold it: signup
+  // used to compare reserved names with their case, and a name can be reserved after it was chosen.
+  // Their profile must open. Nobody can take such a name any more (`isReservedUsername`).
+  if (RESERVED_PATHS.has(username) || username.includes('.')) {
     return {notFound: true}
   }
 

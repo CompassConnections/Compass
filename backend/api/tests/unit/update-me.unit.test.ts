@@ -134,6 +134,19 @@ describe('updateMe', () => {
       expect(supabaseUsers.updateUser).not.toHaveBeenCalled()
     })
 
+    it('should throw if the username is a reserved name in another casing', async () => {
+      const mockProps = {username: 'Twitch'} as any
+      const mockAuth = {uid: '321'} as AuthedUser
+      const mockReq = {} as any
+
+      ;(sharedUtils.getUser as jest.Mock).mockResolvedValue({id: '321', username: 'ada'})
+
+      await expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'This username is reserved',
+      )
+      expect(supabaseUsers.updateUser).not.toHaveBeenCalled()
+    })
+
     // The admin badge is keyed off the user id, so the way to fake one is to make the name look
     // like it. Both routes are closed here, on the only endpoint that can change a name.
     it('should throw if the name claims to be staff', async () => {

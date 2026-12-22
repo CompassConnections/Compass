@@ -144,13 +144,22 @@ export const Button = forwardRef(function Button(
       ref={ref}
       {...rest}
     >
-      {loading && (
-        <LoadingIndicator
-          className="mr-2 w-fit self-stretch"
-          size={size === '2xs' || size === 'xs' ? 'sm' : 'md'}
-          spinnerClassName="w-[unset]! aspect-square"
-        />
-      )}
+      {/* The spinner has a place of its own, which is there whether or not it is shown. Put straight
+          into the button, it was inserted before the label's text node, and a browser translating
+          the page (Chrome, the Google app) replaces that node with `<font>` elements: React then
+          asked for an insertion before a node that had left, `insertBefore` threw, and the press
+          ended on "Something went wrong" (COMPASS-3W, on /signup). Inside this span it is appended,
+          which needs no neighbour. `contents` gives the span no box, so the spinner is laid out as
+          the button's own child, as before. */}
+      <span className="contents">
+        {loading && (
+          <LoadingIndicator
+            className="mr-2 w-fit self-stretch"
+            size={size === '2xs' || size === 'xs' ? 'sm' : 'md'}
+            spinnerClassName="w-[unset]! aspect-square"
+          />
+        )}
+      </span>
       {children}
     </button>
   )

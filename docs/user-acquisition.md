@@ -64,6 +64,10 @@ The channel that has worked. Members posting in their own circles is what grew t
   The QR code can be downloaded as a PNG ("Download the QR code", about 1800px a side) by a member who
   makes a flyer or a poster: it carries their `?referrer=`, so whoever scans the flyer is credited to
   them. Drawn in `web/lib/util/qr-paint.ts` from the same layout as the code on the page.
+  For a member who would not lay one out, `/flyer` ("Make a flyer or a poster", under that button) makes
+  the whole sheet: the page's own headline or the question of §10.1, an optional note in their words and
+  their name, the code, as a PDF or an image, in the language they choose
+  ([`invite-flyers.md`](invite-flyers.md)).
 - **The asks made in the product:** a short video of Martin asking to share or to give, shown after a
   member has just felt Compass work ([`share-prompt.md`](share-prompt.md)), and emails that give a member
   the honest number of people near them (`send-city-number-emails`, `send-empty-room-emails`): the reason
@@ -133,6 +137,10 @@ who bring people they know (§5.5, §7) is untested.
 Meetups, or a table at an event of one of the communities above. `/events` exists and has had nothing
 upcoming, so this starts with one event that happens, not with promoting the page.
 
+Its cheapest form is live since 2026-12-22: a flyer on a café board, a campus wall or a meetup table, made
+on `/flyer` as one poster or four handouts to cut ([`invite-flyers.md`](invite-flyers.md)). Nothing is
+known yet about what one brings; §4.9 says how it is read.
+
 ### 4.9 What is measured, and what is not
 
 Three things are recorded at sign-up:
@@ -152,6 +160,11 @@ visitor signs up. The apps from the stores give no referring site.
 **Tag the links we post ourselves:** `https://www.compassmeet.com/impact?utm_source=eaforum`. `utm_source` is
 the place (`eaforum`, `lesswrong`, `reddit-vegan`); `utm_campaign` only to tell two posts in the same place
 apart. Members' referral links stay as they are: the link says who, and the sign-up question asks where.
+
+**One exception: the flyers of `/flyer`.** Paper has no referring site, and someone who scans a code often
+skips the question. So the code of a flyer always carries `utm_medium=flyer`, and `utm_source` when its
+maker says where it will hang ("A vegan café in Brussels" becomes `a-vegan-cafe-in-brussels`). The query
+that reads them is in [`invite-flyers.md`](invite-flyers.md) §7.
 
 **Reading it.** For one member, an admin opens "…" on their profile and clicks **Private info**: under
 "Sign-up source" are who referred them, what they answered, the referring host and the three tags

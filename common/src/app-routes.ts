@@ -74,6 +74,7 @@ export const APP_ROUTES: AppRoutes = {
   '/events': '1.10.0',
   '/faq': '1.1.1',
   '/financials': '1.1.1',
+  '/flyer': '2.4.0',
   '/forum': '2.1.0',
   '/forum/[id]': '2.1.0',
   '/help': '1.5.0',

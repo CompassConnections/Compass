@@ -1,5 +1,6 @@
 import {type SpaceSlug} from 'common/spaces'
 import {type GroupShare, isReplyRatePublished, type ReplyRate, type Stats} from 'common/stats'
+import {heroFacts, heroHeadline} from 'web/components/home/hero-copy'
 import {MIN_COUNTRIES} from 'web/components/widgets/country-spread'
 import {useLocale, useT} from 'web/lib/locale'
 import {groupShareOf, MIN_MEMBERS_SHOWN, profileWordsShown} from 'web/lib/marketing-stats'
@@ -76,14 +77,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
     // are about how Compass works (search, first messages, money), which no space changes. What a
     // space adds (who gets in, who can find you) is said by its own block of rules further down.
     // Written once here, so the pages cannot drift apart.
-    facts: [
-      // `.v2` (2026-12-12), the words a visitor uses and not ours: "swiping" for "feed", and
-      // "no paywall" for "no investors", which meant little to someone outside the project. Why it
-      // is free ("no investors") is said in block 4, under "We earn nothing by keeping you here".
-      t('home.hero.fact1.v2', 'No swiping. You search people yourself.'),
-      t('home.hero.fact2', 'First messages must be a paragraph.'),
-      t('home.hero.fact3.v2', 'Truly free. No ads, no paywall.'),
-    ],
+    facts: heroFacts(t),
     profileNote: t('home.hero.profile_note', 'One of our members, shown with their permission.'),
     captions: [
       t('home.steps.search', 'Search for what matters to you.'),
@@ -148,12 +142,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
     return {
       space,
       hero: {
-        headline: t(
-          'vegan.hero.headline',
-          "Find a partner and close friends who can't ignore the suffering of animals.",
-        ),
-        headlineMark: t('vegan.hero.headline_mark', 'suffering of animals'),
-        headlineBreak: t('vegan.hero.headline_break', "who can't ignore"),
+        ...heroHeadline(t, space),
         lead: t(
           'vegan.hero.lead.v2',
           "Here you don't have to compromise or explain why you're vegan. Members write at length about who they are and discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
@@ -209,12 +198,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
     return {
       space,
       hero: {
-        headline: t(
-          'covid-conscious.hero.headline',
-          'Find a partner and close friends who still take COVID seriously.',
-        ),
-        headlineMark: t('covid-conscious.hero.headline_mark', 'still take COVID seriously'),
-        headlineBreak: t('covid-conscious.hero.headline_break', 'who still take'),
+        ...heroHeadline(t, space),
         lead: t(
           'covid-conscious.hero.lead',
           'Here nobody asks you to take your mask off, or why you still wear one. Members write at length about who they are, their precautions included, and discuss early whether your lives go together.',
@@ -269,12 +253,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
     return {
       space,
       hero: {
-        headline: t(
-          'impact.hero.headline',
-          'Find a partner and close friends who take doing good seriously.',
-        ),
-        headlineMark: t('impact.hero.headline_mark', 'take doing good seriously'),
-        headlineBreak: t('impact.hero.headline_break', 'who take'),
+        ...heroHeadline(t, space),
         lead: t(
           'impact.hero.lead.v2',
           "You built your life around helping others, and you want someone who did too. Members write at length about who they are and discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
@@ -335,13 +314,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
   const plantBased = groupShareOf(s, 'plantBased')
   return {
     hero: {
-      headline: t(
-        'home.hero.headline',
-        // 'Find a partner and close friends who talk about fit before they get attached.',
-        'Find a partner and close friends who say what they want.',
-      ),
-      headlineMark: t('home.hero.headline_mark', 'say what they want'),
-      headlineBreak: t('home.hero.headline_break', 'who say'),
+      ...heroHeadline(t),
       // Opens on what members write (length, and what has to match), which no other app can
       // print; the sentence about values follows it (docs/positioning.md, "Lead").
       lead: t(

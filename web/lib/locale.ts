@@ -20,6 +20,15 @@ const messageCache: Record<string, Record<string, string>> = {}
 
 export function useT() {
   const {locale} = useLocale()
+  return useTFor(locale)
+}
+
+/**
+ * `t` for a language that is not necessarily the reader's: the one a member picks for a flyer they
+ * print (`web/pages/flyer.tsx`), which is read where it hangs and not where its maker reads the
+ * site. Until the language's messages have loaded it answers in English, as `useT` does.
+ */
+export function useTFor(locale: string) {
   const [messages, setMessages] = useState<Record<string, string>>(messageCache[locale] ?? {})
 
   useEffect(() => {

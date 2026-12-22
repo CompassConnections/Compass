@@ -159,6 +159,9 @@ compatibility prompts), [`docs/compatibility-score.md`](docs/compatibility-score
 weights and aggregation of the overall score), [`docs/first-messages.md`](docs/first-messages.md) (what a first message
 must meet, and how it is enforced), [`docs/user-acquisition.md`](docs/user-acquisition.md) (the options for bringing valuable members in, what members can be
 offered for helping, and the ideas that would need a vote),
+[`docs/invite-flyers.md`](docs/invite-flyers.md) (`/flyer`, the printable flyer or poster a member makes with
+their invite link as a QR code: the inputs, what is printed, the tags on the link, and the one painter behind
+the preview and the file),
 [`docs/elsewhere.md`](docs/elsewhere.md) (`/elsewhere`, the members-only list of other places to meet people:
 who sees it and from where, what gets a place listed, and the list's upkeep),
 [`docs/reply-rates.md`](docs/reply-rates.md) (how often first messages are

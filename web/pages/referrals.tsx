@@ -281,6 +281,22 @@ export default function ReferralsPage() {
                     className={cn(!SHARE_VIDEO_AVAILABLE && 'lg:mt-4')}
                   />
                 )}
+                {/* For the member who would not lay one out: the flyer or poster already made, round
+                    this code (docs/invite-flyers.md). A link, as it goes to a page; the space picked
+                    above goes with it (the two pages share `referral-target`). */}
+                {isOurs && (
+                  <Link
+                    href="/flyer"
+                    className={cn(
+                      'text-accent-fg text-small',
+                      linkClass,
+                      !SHARE_VIDEO_AVAILABLE && 'lg:mt-3',
+                    )}
+                    data-testid="referral-flyer-link"
+                  >
+                    {t('referrals.flyer', 'Make a flyer or a poster')}
+                  </Link>
+                )}
                 {/* The code is gone, not greyed: a code that cannot be scanned still looks like one. */}
                 {!isOurs && (
                   <p

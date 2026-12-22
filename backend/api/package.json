@@ -1,6 +1,6 @@
 {
   "name": "@compass/api",
-  "version": "1.132.1",
+  "version": "1.133.0",
   "private": true,
   "description": "Backend API endpoints",
   "main": "src/serve.ts",

@@ -38,6 +38,12 @@ export const SENTRY_IGNORE_ERRORS: (string | RegExp)[] = [
   // own background. `runtime` is the extensions' API: a page has none, and neither our code nor the
   // bundle calls it.
   'Invalid call to runtime.sendMessage()',
+  // The namespace of the scripts Brave on iPhone runs in every page (reader mode, video quality),
+  // inherited from Firefox for iOS. When its set-up has not run in a page, each of them fails with
+  // "undefined is not an object (evaluating 'window.__firefox__.reader')" or "Can't find variable:
+  // __firefox__", in a frame that is the page's address and no file of ours. The name exists nowhere
+  // in our code.
+  '__firefox__',
 ]
 
 // A fetch that never got an answer, in the wording of Chrome, Safari and Firefox. Sentry's fetch

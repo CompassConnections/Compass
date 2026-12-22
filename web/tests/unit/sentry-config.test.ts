@@ -33,6 +33,11 @@ describe('SENTRY_IGNORE_ERRORS', () => {
     ['FirebaseError: Firebase: Error (auth/network-request-failed).'],
     ["ReferenceError: Can't find variable: EmptyRanges"],
     ['Error: Invalid call to runtime.sendMessage(). Tab not found.'],
+    ["TypeError: undefined is not an object (evaluating 'window.__firefox__.reader')"],
+    ["ReferenceError: Can't find variable: __firefox__"],
+    [
+      "TypeError: undefined is not an object (evaluating 'window.__firefox__.refresh_youtube_quality_CE645130236A4DFABF5791D542F0C869')",
+    ],
   ])('drops %s', (message) => {
     expect(isIgnored(message)).toBe(true)
   })

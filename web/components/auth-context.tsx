@@ -261,11 +261,13 @@ export function AuthProvider(props: {children: ReactNode; serverUser?: AuthUser}
         })
         void onFirebaseUser(fbUser)
       },
-      (waitedMs) => {
+      (waitedMs, sinceStartMs) => {
         Sentry.captureMessage('Firebase has not said who is signed in', {
           level: 'warning',
           tags: {flow: 'auth-start', stage: 'before-user'},
-          extra: {waitedMs, online: navigator.onLine},
+          // `waitedMs` is the time in view; `sinceStartMs` is longer when the page was first out of
+          // view, which tells a page that was brought back from one that was open all along.
+          extra: {waitedMs, sinceStartMs, online: navigator.onLine},
         })
       },
     )

@@ -37,7 +37,7 @@ export const spaceBarName = (space: SpaceSlug, t: T) =>
     : space === 'covid-conscious'
       ? // The initials, for the same width: "Covid-conscious space" took two lines, and so did
         // "Covid-conscious", which breaks at its hyphen.
-        t('spaces.covid-conscious.bar_name', 'CC')
+        t('spaces.covid-conscious.bar_name', 'CC space')
       : spaceName(space, t)
 
 /** With the article, for a sentence: "the Vegan space". */
@@ -305,7 +305,10 @@ export const ruleSpaceCopy = (space: RuleSpaceSlug, t: T) =>
           'Non-vegans can still find you. You can change that in your settings.',
         ),
         joinButton: t('spaces.vegan.join_button', 'Join the Vegan space'),
-        signupJoin: t('spaces.vegan.signup_join', 'Join the Vegan space when my profile is created'),
+        signupJoin: t(
+          'spaces.vegan.signup_join',
+          'Join the Vegan space when my profile is created',
+        ),
         saveJoin: t('spaces.vegan.save_join', 'Join the Vegan space'),
         joined: t('spaces.vegan.joined', "You're in the Vegan space."),
         saveFirst: t(

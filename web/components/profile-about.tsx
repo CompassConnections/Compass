@@ -729,7 +729,7 @@ export function ProfileAccessibility(props: {profile: Profile}) {
   const notes = (profile as any).accessibility_notes as string | null | undefined
   // "Disabled", "Chronically ill": the member's own word for themselves, above their notes
   // (docs/covid-conscious-space.md §3). In the ink colour, as a value of the Details rail; the notes
-  // stay quieter under them.
+  // under them are in the same colour.
   const ticks = healthTicks(profile, t)
 
   if (!notes && !ticks.length) return null
@@ -741,7 +741,7 @@ export function ProfileAccessibility(props: {profile: Profile}) {
           <DottedList items={ticks} />
         </div>
       )}
-      {notes && <div className="text-body whitespace-pre-wrap text-fg-muted">{notes}</div>}
+      {notes && <div className="text-body whitespace-pre-wrap text-fg">{notes}</div>}
     </Col>
   )
 }

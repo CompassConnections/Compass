@@ -562,23 +562,8 @@ function cleanHref(href: string): string {
 const isImportableImageSrc = (src: string) =>
   src.startsWith('http') || /^data:image\/[a-z]+;base64,/.test(src)
 
-export function extractGoogleDocId(url: string) {
-  const patterns = [
-    /\/document\/d\/([a-zA-Z0-9-_]+)\/edit/, // standard /d/{id}/edit format
-    /\/document\/d\/([a-zA-Z0-9-_]+)\/preview/, // standard /d/{id}/preview format
-    // /d/{id} with nothing after it. Not /d/e/{id}, a published page, which has no export.
-    /\/document\/d\/(?!e\/)([a-zA-Z0-9-_]+)\/?(?:[?#]|$)/,
-    // /id=([a-zA-Z0-9-_]+)/, // ?id= query param format (catches false negatives)
-    // /^([a-zA-Z0-9-_]+)$/, // raw ID passed directly (catches false negatives)
-  ]
-
-  for (const pattern of patterns) {
-    const match = url.match(pattern)
-    if (match) return match[1]
-  }
-
-  return null
-}
+// In its own file, which the tests can load (this one loads jsdom, which they cannot).
+export {extractGoogleDocId} from './google-docs'
 
 /**
  * Notion pages are client-rendered: a plain fetch only ever returns the SPA shell whose <noscript>

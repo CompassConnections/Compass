@@ -106,6 +106,15 @@ describe('buildOpenerReviewPrompt', () => {
     expect(prompt).toContain('for leaving their looks out')
   })
 
+  // The sentence a sender reads under a message sent back: what to do and why it helps, in the tone
+  // of advice. Its likeliest reader is a sincere member writing a first message here.
+  it('asks for the sentence to the sender as advice with its reason, not as a correction', () => {
+    const prompt = buildOpenerReviewPrompt(input)
+    expect(prompt).toContain('as advice from one member to another, not as a correction')
+    expect(prompt).toContain('the recipient has something to answer')
+    expect(prompt).toContain('No "please", no praise and no apology')
+  })
+
   it('tells the model the profile it sees may be incomplete', () => {
     // A detail from a part of the profile the prompt leaves out (a prompt answer past the cap, the
     // end of a long bio) must not get the message refused, or the sender told it is wrong.

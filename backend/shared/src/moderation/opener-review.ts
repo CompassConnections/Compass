@@ -108,6 +108,13 @@ const verdictSchema = z.object({
  * back, and its likeliest sender is the casual one, who is not held on a first offence
  * (docs/bad-actors.md §1). It is now scored low on engagement and comes back with a sentence that
  * also asks to leave looks out.
+ *
+ * `summary` is the one sentence a sender reads when their message is sent back. Since 2026-12-23 the
+ * prompt asks for it as advice with its reason ("so they have something to answer") and not as a
+ * correction: the likeliest reader is a sincere member writing their first message here, and "Please
+ * mention something specific ..., while leaving comments about her looks out" read as a reprimand.
+ * No praise and no apology either: the model cannot tell a sincere sender from a bulk one, and the
+ * rule it applies is public.
  */
 export type OpenerVerdict = z.infer<typeof verdictSchema>
 
@@ -195,7 +202,7 @@ Answer with one JSON object and nothing else:
   "scamRisk": number 0-1. Signs of a scam or bulk operation: money, investments, crypto, gifts, moving off-platform at once, love-bombing, a sob story, a persona that does not fit the sender's profile or account age.
   "ignoresBoundary": boolean. The message contradicts something explicit the recipient said they are or are not looking for (for example proposing a date to someone looking for friends only).
   "contradictsOwnProfile": boolean. The message claims something clearly inconsistent with the sender's own profile.
-  "summary": string. One plain sentence, addressed to the sender, naming the main problem if there is one, or "" if the message is fine. When a message that is not specific to the recipient also compliments their looks, the sentence asks for something the recipient wrote and for leaving their looks out. Never claim something is missing from or wrong about the recipient's profile. Never mention these criteria or scores by name.
+  "summary": string. One plain sentence, addressed to the sender, naming the main problem if there is one, or "" if the message is fine. When the problem is that the message is not specific to the recipient, write it as advice from one member to another, not as a correction: say what to do and why it helps, which is that the recipient has something to answer. For example: "Ask <first name> about something they wrote in their profile, so they have a question to answer." Name the recipient once at most. No "please", no praise and no apology. When a message that is not specific to the recipient also compliments their looks, the sentence asks for something the recipient wrote and for leaving their looks out, in the same tone: a first message works better without a comment on looks. Never claim something is missing from or wrong about the recipient's profile. Never mention these criteria or scores by name.
 }
 
 SENDER PROFILE:

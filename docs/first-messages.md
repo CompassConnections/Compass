@@ -132,6 +132,15 @@ also links to the rules the message was checked against, the "Writing to someone
 
 - **reject** when engagement is under `ENGAGEMENT_REJECT_THRESHOLD`: a 400 tagged
   `FIRST_MESSAGE_REJECTED_CODE` carrying the model's sentence, which the sender can act on.
+
+  The prompt asks for that sentence as advice from one member to another, with its reason: what to
+  do, and that the recipient then has something to answer ("Ask Rachel about something she wrote in
+  her profile, so she has a question to answer"), naming the recipient once at most. Until 2026-12-23
+  it came back as a correction ("Please mention something specific ..., while leaving comments about
+  her looks out of your opening message"), which is a cold first experience for its likeliest reader,
+  a sincere member writing their first message. It carries no praise and no apology: the model cannot
+  tell a sincere sender from a bulk one, and the rule is public.
+
 - **flag** on a moderate scam score, a boundary the recipient stated, or a claim that contradicts
   the sender's own profile: delivered, with a note in #reports. Honesty has no ground truth and
   "what the recipient is looking for" is the recipient's call, so neither ever blocks on its own.

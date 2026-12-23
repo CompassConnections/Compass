@@ -1,5 +1,5 @@
 import * as RxSlider from '@radix-ui/react-slider'
-import {ReactNode, useEffect, useState} from 'react'
+import {PointerEvent, ReactNode, useEffect, useState} from 'react'
 import {cn} from 'web/lib/util/cn'
 
 const colors = {
@@ -41,6 +41,96 @@ function usePointerFocus() {
   }
 }
 
+/** How far a finger has to travel sideways before it is dragging the thumb. */
+const DRAG_START_PX = 4
+
+/**
+ * What a finger on a slider turns out to be doing. A finger that lands on a slider is most often on
+ * its way down the page, so nothing it does changes the value until it has moved sideways:
+ *
+ * - it moves sideways: a drag, and from then on the thumb follows it;
+ * - it lifts where it landed, on the track: a tap, and the value it pointed at is applied then;
+ * - the browser takes it to scroll the page (`pointercancel`): the value stays as it was.
+ *
+ * Kept apart from the hook below so the three cases can be tested without a browser.
+ */
+export function touchDrag() {
+  let gesture: {
+    x: number
+    y: number
+    before: number[]
+    onTrack: boolean
+    dragging: boolean
+    held?: number[]
+  } | null = null
+
+  return {
+    /** A finger went down, on the track or on a thumb, with the slider at `before`. */
+    down(at: {clientX: number; clientY: number}, before: number[], onTrack: boolean) {
+      gesture = {x: at.clientX, y: at.clientY, before, onTrack, dragging: false}
+    },
+    move(at: {clientX: number; clientY: number}) {
+      if (!gesture || gesture.dragging) return
+      const dx = Math.abs(at.clientX - gesture.x)
+      const dy = Math.abs(at.clientY - gesture.y)
+      if (dx >= DRAG_START_PX && dx > dy) gesture.dragging = true
+    },
+    /** Whether `next` is kept back, the finger not having shown yet what it is doing. */
+    holds(next: number[]) {
+      if (!gesture || gesture.dragging) return false
+      gesture.held = next
+      return true
+    },
+    /** The finger lifted. Returns the values to apply when that was a tap on the track. */
+    up() {
+      const ended = gesture
+      gesture = null
+      return ended && !ended.dragging && ended.onTrack ? ended.held : undefined
+    },
+    /** The browser took the gesture. Returns the values to put back if the thumb had moved. */
+    cancel() {
+      const ended = gesture
+      gesture = null
+      return ended?.dragging ? ended.before : undefined
+    },
+    /** Not a finger (a mouse): nothing to wait for. */
+    clear() {
+      gesture = null
+    },
+  }
+}
+
+/**
+ * Lets a finger scroll the page across a slider. The root is `touch-pan-y`, so the browser scrolls on
+ * a vertical swipe that starts on it; but Radix moves the thumb as soon as a pointer goes down on the
+ * track, before anyone can tell a scroll from a drag, and the value it jumped to stayed once the page
+ * had scrolled away. This holds the value back until the finger is dragging sideways (see
+ * `touchDrag`). Spread on the slider root in place of `onValueChange`. A mouse is not held back.
+ */
+function useTouchDrag(values: number[], onChange: (values: number[]) => void) {
+  const [drag] = useState(touchDrag)
+  return {
+    onValueChange: (next: number[]) => {
+      if (!drag.holds(next)) onChange(next)
+    },
+    // Radix runs these before its own handlers, so the gesture is known by the time it reports a value.
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      if (e.pointerType === 'mouse') return drag.clear()
+      // A thumb is the `role="slider"` element; anything else under the root is the track.
+      drag.down(e, values, (e.target as HTMLElement).getAttribute('role') !== 'slider')
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => drag.move(e),
+    onPointerUp: () => {
+      const tapped = drag.up()
+      if (tapped) onChange(tapped)
+    },
+    onPointerCancel: () => {
+      const before = drag.cancel()
+      if (before) onChange(before)
+    },
+  }
+}
+
 export function Slider(props: {
   amount: number
   onChange: (newAmount: number) => void
@@ -68,19 +158,21 @@ export function Slider(props: {
 
   const [trackClasses, thumbClasses] = colors[color]
   const pointerFocus = usePointerFocus()
+  const touch = useTouchDrag([amount], ([val]) => onChange(val))
 
   return (
     <RxSlider.Root
       {...pointerFocus}
+      {...touch}
       className={cn(
-        'group/slider relative flex touch-none select-none items-center',
+        // `touch-pan-y`, not `touch-none`: a swipe down the page that starts here scrolls the page.
+        'group/slider relative flex touch-pan-y select-none items-center',
         // `mb-3`: the tick labels hang about 11px below this box, so whatever came next (the Big Five
         // help line) started right under them and read as part of the scale.
         marks ? 'mb-3 h-10.5' : 'h-5',
         className,
       )}
       value={[amount]}
-      onValueChange={([val]) => onChange(val)}
       min={min}
       max={max}
       step={step}
@@ -166,12 +258,18 @@ export function RangeSlider(props: {
   }, [dragValues])
 
   const pointerFocus = usePointerFocus()
+  const touch = useTouchDrag(dragValues, (vals) => {
+    setDragValues([vals[0], vals[1]]) // update continuously for UI feedback
+    if (live) setValues(vals[0], vals[1])
+  })
 
   return (
     <RxSlider.Root
       {...pointerFocus}
+      {...touch}
       className={cn(
-        'group/slider relative flex h-7 touch-none select-none items-center',
+        // `touch-pan-y`, not `touch-none`: a swipe down the page that starts here scrolls the page.
+        'group/slider relative flex h-7 touch-pan-y select-none items-center',
         // mark labels are absolutely positioned below the track, so they'd otherwise spill past
         // the container's own padding and get clipped
         marks && 'mb-5',
@@ -179,10 +277,6 @@ export function RangeSlider(props: {
       )}
       value={dragValues}
       step={step ?? 1}
-      onValueChange={(vals: number[]) => {
-        setDragValues([vals[0], vals[1]]) // update continuously for UI feedback
-        if (live) setValues(vals[0], vals[1])
-      }}
       min={min}
       max={max}
       disabled={disabled}

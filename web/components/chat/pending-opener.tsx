@@ -1,8 +1,10 @@
+import {Button} from 'web/components/buttons/button'
 import {THREAD_STEP_BACK} from 'web/components/chat/chat-message'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {OpenerReviewNote} from 'web/components/moderation/opener-review-note'
 import {Content} from 'web/components/widgets/editor'
+import {surface} from 'web/components/widgets/surface'
 import {useT} from 'web/lib/locale'
 import {PendingOpener} from 'web/lib/pending-openers'
 import {cn} from 'web/lib/util/cn'
@@ -14,6 +16,12 @@ import {cn} from 'web/lib/util/cn'
  * sent the moment the button was pressed; dimmed while the check runs, outlined when it comes back
  * refused with the reason under it. Not `ChatMessageItem` itself: that one offers edit, delete and
  * reactions on hover, none of which exist for a message that has no id yet.
+ *
+ * Two refusals, two tones. A message sent back to be rewritten is "Not sent yet" on the plain card
+ * of the other first-message notices (`ProfileIncompleteNotice`): nothing went wrong, the sender has
+ * a sentence to act on and a button to do it, and a red error card was their first experience of
+ * writing to someone. A refusal that put the account on hold keeps "Not sent" in the danger role:
+ * there is nothing to edit, and it must not read as something a second try fixes.
  */
 export function PendingOpenerBubble(props: {
   pending: PendingOpener
@@ -23,34 +31,59 @@ export function PendingOpenerBubble(props: {
   const {pending, onEdit} = props
   const t = useT()
   const refused = pending.status === 'rejected'
+  const held = refused && !!pending.hold
 
   return (
     <Row className={cn('mt-2 flex-row-reverse items-end justify-start gap-1', THREAD_STEP_BACK)}>
       <Col className="items-end gap-1 sm:max-w-[calc(100vw-6rem)] md:max-w-[70%]">
         <div
           className={cn(
-            'rounded-media rounded-r-none px-3 py-2 transition-opacity',
-            refused ? 'bg-page ring-1 ring-danger/30' : 'bg-accent-soft opacity-60',
+            // The shape of a sent bubble that starts a run (`message-bubble.tsx`): the chat radius,
+            // square at the bottom on the sender's side. It was `rounded-media rounded-r-none`.
+            // `max-w-160` is a sent bubble's own cap: without it this one was wider on a desktop than
+            // the delivered message that replaces it.
+            'max-w-160 rounded-field rounded-br-none px-3 py-2 transition-opacity',
+            !refused
+              ? 'bg-accent-soft opacity-60'
+              : held
+                ? 'bg-page ring-1 ring-danger/30'
+                : 'bg-page ring-1 ring-line',
           )}
           data-testid="pending-opener"
         >
-          <Content content={pending.content} size="sm" />
+          <Content
+            content={pending.content}
+            size="sm"
+            // The text of a sent bubble, 16px on 24px lines (`message-bubble.tsx`). At the 14px of
+            // `sm` prose the message shrank when sent and grew back when delivered or edited again.
+            className={cn('text-body!', 'leading-normal!', 'text-fg!')}
+          />
         </div>
         {refused ? (
-          <div className="max-w-md rounded-card border border-danger/30 bg-danger-soft p-3 text-left text-small dark:border-danger/50 dark:bg-danger-soft/30">
-            <p className="font-semibold text-danger-fg dark:text-danger-fg">
-              {t('messages.pending.refused', 'Not sent')}
+          <div
+            // Both edges are rings, like the bubble's above: a border is drawn inside the box and a
+            // ring outside it, which left the card 1px narrower than the bubble on each side.
+            className={cn(
+              'max-w-md p-3 text-left text-small',
+              held
+                ? 'rounded-card bg-danger-soft ring-1 ring-danger/30 dark:bg-danger-soft/30 dark:ring-danger/50'
+                : surface,
+            )}
+            data-testid={held ? 'pending-opener-held' : 'pending-opener-sent-back'}
+          >
+            <p className={cn('font-semibold', held ? 'text-danger-fg' : 'text-fg')}>
+              {held
+                ? t('messages.pending.refused', 'Not sent')
+                : t('messages.pending.not_yet', 'Not sent yet')}
             </p>
             {pending.reason && <p className="mt-1 text-fg-muted">{pending.reason}</p>}
             {pending.reviewed && !pending.hold && <OpenerReviewNote className="mt-2" />}
             {!pending.hold && (
-              <button
-                type="button"
-                onClick={onEdit}
-                className="mt-2 font-semibold text-accent-fg transition-colors hover:text-accent-fg"
-              >
+              // The card's one action, so the shared button and not a fourth gold label under the
+              // note's three links.
+              <Button size="sm" onClick={onEdit} className="mt-3">
                 {t('messages.pending.edit', 'Edit and try again')}
-              </button>
+              </Button>
             )}
           </div>
         ) : (

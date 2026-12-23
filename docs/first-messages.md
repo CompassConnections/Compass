@@ -232,12 +232,15 @@ What the receiver is shown from it is in [`closed-conversations.md`](closed-conv
 ### The sender does not wait
 
 The review runs inside the request, because a Cloud Run continuation gets almost no CPU. So the
-composer records the message in `web/lib/pending-openers.ts`, moves to the conversation at once,
-and lets the API call finish behind it. The conversation page draws the pending message in the
-sender's own bubble (`PendingOpenerBubble`), then either fetches the stored message and drops the
-bubble, or shows the refusal under it with an "Edit and try again" that puts the text back in the
-composer. The recipient is only notified by `createPrivateUserMessageMain`, which runs after every
-check has passed, so a refused message never reaches them.
+composer records the message in `web/lib/pending-openers.ts`, moves to the conversation at once, and
+lets the API call finish behind it. The conversation page draws the pending message in the sender's
+own bubble (`PendingOpenerBubble`), then either fetches the stored message and drops the bubble, or
+shows the refusal under it with an "Edit and try again" that puts the text back in the composer. A
+message sent back to be rewritten is titled "Not sent yet" on the plain card of the other
+first-message notices; only a refusal that put the account on hold is "Not sent" in the danger role,
+since there is nothing to edit and try again. The recipient is only notified by
+`createPrivateUserMessageMain`, which runs after every check has passed, so a refused message never
+reaches them.
 
 ### Where the two profiles differ
 

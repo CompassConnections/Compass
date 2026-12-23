@@ -2578,6 +2578,7 @@
   "send_message.reference_warning": "Ce message ne semble rien reprendre du profil de {name}. Les entrées en matière qui pourraient être envoyées à n’importe qui restent souvent sans réponse, et notre vérification peut le retenir.",
   "messages.pending.checking": "Envoi en cours. Les premiers messages sont vérifiés avant d’être remis.",
   "messages.pending.refused": "Non envoyé",
+  "messages.pending.not_yet": "Pas encore envoyé",
   "messages.pending.edit": "Modifier et réessayer",
   "badge.donor": "Soutien",
   "badge.donor.tooltip": "A donné {amount} au cours de l’année écoulée pour que Compass reste gratuit et indépendant.",

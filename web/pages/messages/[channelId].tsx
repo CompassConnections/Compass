@@ -624,7 +624,7 @@ export const PrivateChat = (props: {
       } catch (e) {
         // Refused by the model review: shown the same way as when the opener was sent from a
         // profile — the message in a refused bubble with the reason, "Edit and try again", and the
-        // note that the check is new and can be contested (`OpenerReviewNote`).
+        // note that the decision can be contested (`OpenerReviewNote`).
         if (!editingMessage && isOpenerReviewRejection(e)) {
           setPendingOpener(channelId, {
             content: cleanDoc(editor.getJSON()),

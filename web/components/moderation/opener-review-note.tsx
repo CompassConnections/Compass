@@ -5,11 +5,15 @@ import {cn} from 'web/lib/util/cn'
 
 /**
  * Shown under a first message the model review sent back. The refusal itself says what to fix; this
- * says what the check is: new, in testing, there to keep conversations deep, and fallible. A member
+ * says what the check is for, keeping connections deep, and that its decision can be contested. A member
  * who thinks it got it wrong is the signal we need to tune it, so the note asks them to tell us
  * rather than just rewrite and move on — and points at the rules the message was checked against
  * (the terms' "Community standards") and at `/values`, so "unfair" has something concrete to be
  * measured against.
+ *
+ * Two sentences in one paragraph since 2026-12-23. It used to open with the check being a new feature
+ * in testing, not perfect yet, and with "you can edit your message and try again": the button under
+ * the note says the last, and the rest made a card of five blocks out of a message sent back.
  *
  * The rules link is a translation key because section anchors derive from the translated heading
  * (see `slugify` in `web/lib/markdown-doc.ts`), so each locale's terms has its own.
@@ -25,10 +29,8 @@ export function OpenerReviewNote({className}: {className?: string}) {
       <p>
         {t(
           'messages.review_note.text',
-          'First-message checks are a new feature we are testing to keep connections on Compass deep. Like anything new, they are not perfect yet: you can edit your message and try again.',
-        )}
-      </p>
-      <p>
+          'First-message checks help keep connections on Compass deep.',
+        )}{' '}
         {t(
           'messages.review_note.unfair',
           'If this decision seems unfair or out of line with our values, please tell us.',

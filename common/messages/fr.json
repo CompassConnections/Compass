@@ -2625,7 +2625,7 @@
   "values.seo.description": "Ce que défend Compass : les six valeurs derrière chaque fonctionnalité et chaque règle.",
   "values.updated": "Dernière mise à jour : 20 décembre 2026",
   "footer.values": "Nos valeurs",
-  "messages.review_note.text": "La vérification des premiers messages est une nouvelle fonctionnalité que nous testons pour que les liens sur Compass restent profonds. Comme tout ce qui est nouveau, elle n'est pas encore parfaite : vous pouvez modifier votre message et réessayer.",
+  "messages.review_note.text": "La vérification des premiers messages aide à garder des liens profonds sur Compass.",
   "messages.review_note.unfair": "Si cette décision vous semble injuste ou contraire à nos valeurs, dites-le-nous.",
   "messages.review_note.rules": "Règles de la communauté",
   "terms.community_standards.href": "/terms#regles-de-la-communaute",

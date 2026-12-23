@@ -3,13 +3,15 @@ import {
   resolveImageFolderName,
   validateProfileFields,
 } from 'api/llm-extract-profile'
+import {sendDiscordMessage} from 'common/discord/core'
 import {lookup} from 'dns/promises'
-import {extractGoogleDocId} from 'shared/parse'
+import {convertToJSONContent, extractGoogleDocId} from 'shared/parse'
 import {FALLBACK_IMAGE_FOLDER_NAME} from 'shared/profiles/rehost-images'
 import {getUser, getUserByUsername} from 'shared/utils'
 import {Readable} from 'stream'
 
 jest.mock('shared/supabase/init')
+jest.mock('common/discord/core', () => ({sendDiscordMessage: jest.fn()}))
 jest.mock('dns/promises', () => ({lookup: jest.fn()}))
 jest.mock('shared/utils', () => ({
   getUser: jest.fn(),
@@ -162,6 +164,91 @@ describe('fetchOnlineProfile', () => {
       fetchSpy.mockResolvedValue({ok: false, status: 404, text: async () => ''} as Response)
 
       await expect(fetchOnlineProfile(url)).rejects.toThrow(/No Setup Sheet found/)
+    })
+  })
+
+  // A site can answer 200 with a word to our reader where the page should be. Google did, to the
+  // Chrome 120 the importer said it was three years after that version: "This browser version is no
+  // longer supported. Please upgrade to a supported browser." was imported as a bio.
+  describe('a notice in place of the page', () => {
+    const lookupMock = lookup as unknown as jest.Mock
+    const convertMock = convertToJSONContent as jest.Mock
+    const discordMock = sendDiscordMessage as jest.Mock
+    const banner =
+      'This browser version is no longer supported. Please upgrade to a supported browser.'
+    const para = (text: string) => ({type: 'paragraph', content: [{type: 'text', text}]})
+    const aboutMe = 'I am a software engineer who climbs on the weekend. '.repeat(6)
+
+    const answerWith = (...blocks: object[]) => {
+      fetchSpy.mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers({'content-type': 'text/html'}),
+        body: Readable.from([Buffer.from('<html></html>')]),
+      } as unknown as Response)
+      convertMock.mockReturnValue({type: 'doc', content: blocks})
+    }
+
+    beforeEach(() => {
+      lookupMock.mockReset()
+      lookupMock.mockResolvedValue([{address: '93.184.216.34', family: 4}])
+      discordMock.mockReset()
+    })
+
+    afterEach(() => {
+      convertMock.mockReset()
+    })
+
+    it('fails the import when the notice was all the page said, and reports the host', async () => {
+      answerWith(para(banner))
+
+      await expect(fetchOnlineProfile('https://only-a-notice.example.com/me')).rejects.toThrow(
+        /only-a-notice\.example\.com: it answered with a notice \(unsupported browser\)/,
+      )
+      expect(discordMock).toHaveBeenCalledTimes(1)
+      const [message, channel] = discordMock.mock.calls[0]
+      expect(channel).toBe('health')
+      expect(message).toContain('only-a-notice.example.com')
+      expect(message).toContain('unsupported browser')
+      // The kind of notice, never the words of the page.
+      expect(message).not.toContain('Please upgrade')
+    })
+
+    it('keeps the page and leaves the notice out when there is a page beside it', async () => {
+      answerWith(para(banner), para(aboutMe))
+
+      const parsed = await fetchOnlineProfile('https://notice-and-page.example.com/me')
+
+      expect(JSON.stringify(parsed)).toContain('software engineer')
+      expect(JSON.stringify(parsed)).not.toContain('no longer supported')
+      expect(discordMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('reports a host once, not at every import', async () => {
+      answerWith(para(banner), para(aboutMe))
+
+      await fetchOnlineProfile('https://asked-twice.example.com/me')
+      await fetchOnlineProfile('https://asked-twice.example.com/somebody-else')
+
+      expect(discordMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('says nothing about a page that is only a page', async () => {
+      answerWith(para(aboutMe))
+
+      await fetchOnlineProfile('https://only-a-page.example.com/me')
+
+      expect(discordMock).not.toHaveBeenCalled()
+    })
+
+    it('does not claim to be a browser of three years ago', async () => {
+      answerWith(para(aboutMe))
+
+      await fetchOnlineProfile('https://only-a-page.example.com/me')
+
+      const userAgent: string = fetchSpy.mock.calls[0][1].headers['User-Agent']
+      // 153 is the release the versions are counted from: see `shared/browser-user-agent`.
+      expect(Number(userAgent.match(/Chrome\/(\d+)/)?.[1])).toBeGreaterThanOrEqual(153)
     })
   })
 })

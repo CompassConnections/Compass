@@ -23,6 +23,7 @@ import {
   SUBSTANCE_INTENTION_CHOICES,
   SUBSTANCE_PREFERENCE_CHOICES,
 } from 'common/choices'
+import {sendDiscordMessage} from 'common/discord/core'
 import {normalizeCountry, UNITED_STATES} from 'common/geodb'
 import {debug} from 'common/logger'
 import {PREF_MAX_DISTANCE_CHOICES} from 'common/max-distance'
@@ -43,7 +44,7 @@ import {cleanUsername} from 'common/util/clean-username'
 import {isOwnImageUrl} from 'common/util/image-url'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {parseJsonContentToText, textToJSONContent} from 'common/util/parse'
-import {HOUR_MS, MINUTE_MS, sleep} from 'common/util/time'
+import {DAY_MS, HOUR_MS, MINUTE_MS, sleep} from 'common/util/time'
 import {createHash} from 'crypto'
 import {promises as fs} from 'fs'
 import {tmpdir} from 'os'
@@ -51,6 +52,7 @@ import {join} from 'path'
 import {browserUserAgents, chromeUserAgent} from 'shared/browser-user-agent'
 import {callGemini as callGeminiShared} from 'shared/llm/gemini'
 import {log} from 'shared/monitoring/log'
+import {dropPageNotices, PageNoticeKind} from 'shared/page-notices'
 import {
   convertToJSONContent,
   extractGoogleDocId,
@@ -132,7 +134,7 @@ interface ParsedBody {
 // Bump whenever the extraction prompt changes, or whenever we start reading a source differently.
 // The cache key is otherwise derived purely from the request, so a fix would keep returning the old
 // answer for the 24h TTL — which looks exactly like the fix not working.
-const PROMPT_VERSION = 8
+const PROMPT_VERSION = 9
 
 // Keyed by the caller as well as the request: the bio now carries images copied into *this* user's
 // storage folder, so handing a cached result to somebody else would leave their profile pointing at
@@ -1099,12 +1101,59 @@ export function assertProfileUrlIsFetchable(url: string) {
   }
 }
 
+/**
+ * How much text a page must hold besides a notice to be taken for the page. Under it, the notice was
+ * the answer: the sentence about our browser alone, or a login form with its few labels.
+ */
+const MIN_TEXT_BESIDE_NOTICE = 200
+
+/**
+ * One message per host and kind of notice a day, on each instance: the first import says everything
+ * the hundredth would. The host and the kind only, never a word of the page.
+ */
+const noticeReportedAt = new Map<string, number>()
+
+async function reportPageNotices(host: string, notices: PageNoticeKind[]) {
+  const now = Date.now()
+  const fresh = notices.filter((kind) => {
+    const last = noticeReportedAt.get(`${host}:${kind}`)
+    return last === undefined || now - last > DAY_MS
+  })
+  if (!fresh.length) return
+  for (const kind of fresh) noticeReportedAt.set(`${host}:${kind}`, now)
+  await sendDiscordMessage(
+    `Profile import: ${host} answered a member's link with a notice (${fresh.join(', ')}) where the page ` +
+      'should be. The notice was kept out of the profile, but the page may not have been read: see docs/profile-import.md.',
+    'health',
+  )
+}
+
+type OnlineProfileLimits = {
+  // The time covers the whole download, body included, so a larger page needs more of both.
+  maxPageBytes?: number
+  timeoutMs?: number
+  /** False for the daily check, which reports what it finds in one message of its own. */
+  reportNotices?: boolean
+}
+
+/** The page behind a link as rich text, for the importer. See {@link readOnlineProfile}. */
 export async function fetchOnlineProfile(
   url: string | undefined,
-  // The time covers the whole download, body included, so a larger page needs more of both.
-  limits: {maxPageBytes?: number; timeoutMs?: number} = {},
+  limits: OnlineProfileLimits = {},
 ): Promise<JSONContent> {
+  return (await readOnlineProfile(url, limits)).content
+}
+
+/**
+ * The page behind a link, and the notices that were taken out of it (`shared/page-notices`): a site's
+ * word to our reader about its browser, JavaScript, robots or a login, which is not the author's.
+ */
+export async function readOnlineProfile(
+  url: string | undefined,
+  limits: OnlineProfileLimits = {},
+): Promise<{content: JSONContent; notices: PageNoticeKind[]}> {
   let {maxPageBytes = MAX_PROFILE_PAGE_BYTES, timeoutMs} = limits
+  const {reportNotices = true} = limits
   if (!url) throw APIErrors.badRequest('Content or URL is required')
   assertProfileUrlIsFetchable(url)
 
@@ -1118,7 +1167,7 @@ export async function fetchOnlineProfile(
         pageId: notionPageId,
         blockCount: Object.keys(recordMap.block ?? {}).length,
       })
-      return notionRecordMapToJSONContent(recordMap, notionPageId)
+      return {content: notionRecordMapToJSONContent(recordMap, notionPageId), notices: []}
     }
 
     // 1b. Firefly shortcut — same story as Notion: the page has no content until its JS runs. Read
@@ -1132,7 +1181,7 @@ export async function fetchOnlineProfile(
           `The Firefly profile at ${url} has no text to read. Please copy the text and paste it instead.`,
         )
       }
-      return parsed
+      return {content: parsed, notices: []}
     }
 
     // 1c. Setup Sheet shortcut — a Vite app, so the fetched HTML is an empty `<div id="root">`.
@@ -1145,7 +1194,7 @@ export async function fetchOnlineProfile(
           `The Setup Sheet at ${url} has no text to read. Please copy the text and paste it instead.`,
         )
       }
-      return parsed
+      return {content: parsed, notices: []}
     }
 
     // 1d. Google Docs shortcut
@@ -1229,7 +1278,21 @@ export async function fetchOnlineProfile(
     debug({content})
 
     // 3. Route by content type
-    const parsed = convertToJSONContent(content, contentType, url)
+    const converted = convertToJSONContent(content, contentType, url)
+
+    // 4. Take out what the site said to our reader and not to its visitors. It answered 200, so
+    // nothing else would stop "This browser version is no longer supported" from becoming a bio.
+    const {content: parsed, notices} = dropPageNotices(converted)
+    if (notices.length) {
+      const host = new URL(url).hostname
+      log('Notice taken out of an imported page', {url, notices})
+      if (reportNotices) await reportPageNotices(host, notices)
+      if (parseJsonContentToText(parsed).trim().length < MIN_TEXT_BESIDE_NOTICE) {
+        throw APIErrors.badRequest(
+          `We could not read the page at ${host}: it answered with a notice (${notices.join(', ')}) in place of its content. Please copy the text and paste it instead.`,
+        )
+      }
+    }
 
     // A page that fetches fine but yields no text is a client-rendered app whose content never
     // reached us. Extracting from it would silently produce an empty profile, so say so instead.
@@ -1239,7 +1302,7 @@ export async function fetchOnlineProfile(
       )
     }
 
-    return parsed
+    return {content: parsed, notices}
   } catch (error) {
     log('Error fetching URL', {url, error})
     // Errors we raised ourselves already say something useful; only the rest need the generic one.

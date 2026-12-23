@@ -18,6 +18,9 @@ données. Cette page nomme chaque cookie et chaque prestataire concerné. Si que
   administrateurs de Compass peuvent le lire.
 - **Données techniques** : l'adresse IP et le navigateur avec lesquels vos requêtes arrivent, que tout serveur
   web voit, ainsi que les rapports d'erreur quand quelque chose casse.
+- **Où envoyer vos notifications** : si vous autorisez les notifications, l'adresse que votre téléphone ou
+  votre navigateur nous donne pour le joindre. Elle est supprimée quand vous vous déconnectez sur cet
+  appareil.
 - **La vérification des photos, si vous la choisissez** : lesquelles de vos photos correspondaient à votre
   selfie en direct, et quand. Pas le selfie : vous le prenez sur la page du prestataire et nous ne le
   recevons jamais. Voir Didit dans [Les tiers dont nous dépendons](/privacy#les-tiers-dont-nous-dependons).
@@ -217,11 +220,17 @@ Compass tourne sur l'infrastructure d'autres entreprises. Chacun de ces services
 données pour notre compte, selon sa propre politique de confidentialité :
 
 - **[Supabase](https://supabase.com/privacy)** : la base Postgres qui contient les profils, les messages et les
-  événements. Les messages de discussion sont stockés chiffrés (AES-256).
-- **[Firebase](https://firebase.google.com/support/privacy) (Google)** : connexion et stockage des photos. Si
-  vous utilisez Google Sign-In, Google sait que vous vous êtes connecté à Compass.
+  événements. Les messages de discussion sont stockés chiffrés (AES-256). La clé n'est pas chez Supabase :
+  c'est l'API qui la détient, sur Google Cloud.
+- **[Firebase](https://firebase.google.com/support/privacy) (Google)** : la connexion, le stockage des photos
+  et des autres images, et les notifications envoyées aux applications Android et iOS. Si vous utilisez
+  Google Sign-In, Google sait que vous vous êtes connecté à Compass.
 - **[Vercel](https://vercel.com/legal/privacy-policy)** : héberge le site.
-- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** : héberge l'API.
+- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** : héberge l'API, par laquelle passe
+  chaque message. [Ce qui arrive chez Google](/privacy#ce-qui-arrive-chez-google) en donne la liste complète,
+  Firebase compris.
+- **[Apple](https://www.apple.com/legal/privacy/)** : achemine les notifications de l'application iOS, et
+  sait que vous vous êtes connecté à Compass si vous utilisez « Se connecter avec Apple ».
 - **[Resend](https://resend.com/legal/privacy-policy)** : envoie nos e-mails, et traite donc votre adresse
   e-mail et le contenu de ces messages.
 - **[Google Gemini](https://ai.google.dev/gemini-api/terms)** et
@@ -258,6 +267,47 @@ données pour notre compte, selon sa propre politique de confidentialité :
 - **Google Fonts** : le site charge ses polices depuis les serveurs de Google, qui voit donc l'adresse IP de
   toute personne ouvrant une page. Les héberger nous-mêmes est une amélioration que nous n'avons pas encore
   faite.
+
+## Ce qui arrive chez Google
+
+Compass dépend de Google à plusieurs endroits, et certains transportent ce que vous écrivez. Vos messages sont
+stockés chez Supabase, pas chez Google, mais ils ne sont pas chiffrés de bout en bout : les services qui les
+transportent peuvent donc les lire. Voici toutes les façons dont vos données arrivent sur les serveurs de
+Google :
+
+- **L'API tourne sur Google Cloud.** Tout ce que vous envoyez à Compass passe par ce serveur, messages
+  compris. C'est là qu'un message est chiffré avant d'être stocké, et déchiffré quand une personne de la
+  conversation l'ouvre. La clé de chiffrement est conservée dans le coffre à secrets de Google Cloud. Les
+  journaux du serveur, eux aussi chez Google, enregistrent le chemin de chaque requête, l'adresse IP d'où
+  elle vient et le verdict de la vérification du premier message décrite plus bas, pas le texte des
+  messages.
+- **La connexion (Firebase Authentication).** Google détient votre adresse e-mail, votre mot de passe sous
+  forme hachée, la date de votre dernière connexion et l'adresse IP depuis laquelle vous vous êtes connecté.
+  Votre mot de passe va de votre appareil à Google et n'arrive jamais sur nos serveurs.
+- **Les photos et les images (Firebase Storage).** Vos photos de profil, et toute image ou vidéo que vous
+  placez dans votre bio ou dans un message, sont des fichiers chez Google. Une image envoyée dans un message
+  n'est pas couverte par le chiffrement des messages : c'est un fichier à l'adresse longue et aléatoire, et
+  toute personne qui a cette adresse peut l'ouvrir, comme pour une photo de profil. Ces fichiers sont
+  supprimés avec votre compte.
+- **Les notifications sur votre téléphone (Firebase Cloud Messaging).** Quand vous avez l'application
+  Android ou iOS et que quelqu'un vous écrit, la notification passe par Google, puis, pour l'application
+  iOS, de Google à Apple. Elle contient le nom de l'expéditeur, le texte du message (coupé s'il est long) et
+  l'adresse de sa photo. Google et Apple l'acheminent et sont en mesure de la lire. Les autres
+  notifications, par exemple une recherche enregistrée qui a trouvé quelqu'un ou une demande pour rejoindre
+  votre cercle, suivent le même chemin. Aucun réglage ne permet encore de retirer le texte d'une
+  notification. Couper les notifications d'une conversation arrête les siennes, et se déconnecter de
+  l'application les arrête toutes pour cet appareil.
+- **Les notifications dans un navigateur.** Elles passent par le service de notification de l'entreprise qui
+  édite votre navigateur (Google pour Chrome, Mozilla pour Firefox, Apple pour Safari), chiffrées de sorte
+  que seul votre navigateur puisse les lire. Cette entreprise voit qu'une notification est arrivée et
+  quand, pas ce qu'elle dit.
+- **Les fonctions d'IA.** Le premier message de chaque conversation, avec les deux profils, va à l'API
+  Gemini de Google, de même que ce que vous donnez à l'assistant de profil ou demandez à l'assistant d'aide.
+  La [section suivante](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons) donne le détail.
+- **Les polices et Google Sign-In**, comme indiqué plus haut.
+
+L'application Android contient les bibliothèques de Google pour les notifications et pour Google Sign-In, et
+aucune bibliothèque de mesure d'audience ou de publicité.
 
 ## Fonctions d'IA, et ce que nous leur envoyons
 

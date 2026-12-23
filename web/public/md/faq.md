@@ -110,7 +110,9 @@ running.
 - You choose who can see your profile: members only, or everyone on the web.
 - Messages are encrypted in the database with AES-256. They are not end-to-end encrypted yet; that may come in a later
   version.
-- Data is stored with Supabase and Firebase.
+- Data is stored with Supabase and Firebase, and the API runs on Google Cloud. A notification of a new message
+  on your phone carries its text through Google, and through Apple on an iPhone: the privacy policy lists
+  [what reaches Google](/privacy#what-reaches-google).
 - You can download what Compass holds about you, or delete your account, at any time from your [settings](/settings).
 
 The [privacy policy](/privacy) has the details.

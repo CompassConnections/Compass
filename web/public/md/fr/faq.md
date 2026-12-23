@@ -119,7 +119,9 @@ font fonctionner la plateforme.
 - Vous choisissez qui peut voir votre profil : les membres uniquement, ou tout le monde sur le web.
 - Les messages sont chiffrés dans la base de données en AES-256. Ils ne sont pas encore chiffrés de bout en bout ;
   cela pourra venir dans une version ultérieure.
-- Les données sont hébergées chez Supabase et Firebase.
+- Les données sont hébergées chez Supabase et Firebase, et l'API tourne sur Google Cloud. La notification d'un
+  nouveau message sur votre téléphone fait passer son texte par Google, et par Apple sur un iPhone : la
+  politique de confidentialité détaille [ce qui arrive chez Google](/privacy#ce-qui-arrive-chez-google).
 - Vous pouvez à tout moment télécharger ce que Compass détient sur vous, ou supprimer votre compte, depuis vos
   [paramètres](/settings).
 

@@ -16,6 +16,8 @@ a bug: [tell us](/contact) and we will fix the page or the code.
   when there are any. It tells us which places bring members, and only Compass administrators can read it.
 - **Technical data**: the IP address and browser your requests arrive with, which any web server sees, plus
   error reports when something breaks.
+- **Where to send your notifications**: if you allow notifications, the address your phone or browser gives
+  us to reach it. It is removed when you sign out on that device.
 - **Photo verification, if you choose it**: which of your photos matched your live selfie, and when. Not
   the selfie: you take it on the provider's page and we never receive it. See Didit under
   [Third parties we rely on](/privacy#third-parties-we-rely-on).
@@ -193,11 +195,16 @@ Compass runs on other companies' infrastructure. Each of these processes some of
 under its own privacy policy:
 
 - **[Supabase](https://supabase.com/privacy)**: the Postgres database holding profiles, messages and events.
-  Chat messages are stored encrypted (AES-256).
-- **[Firebase](https://firebase.google.com/support/privacy) (Google)**: sign-in and photo storage. If you use
-  Google Sign-In, Google sees that you signed in to Compass.
+  Chat messages are stored encrypted (AES-256). The key is not at Supabase: the API holds it, on Google
+  Cloud.
+- **[Firebase](https://firebase.google.com/support/privacy) (Google)**: sign-in, the storage of photos and
+  other images, and the notifications sent to the Android and iOS apps. If you use Google Sign-In, Google
+  sees that you signed in to Compass.
 - **[Vercel](https://vercel.com/legal/privacy-policy)**: hosts the website.
-- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)**: hosts the API.
+- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)**: hosts the API, which every message
+  passes through. [What reaches Google](/privacy#what-reaches-google) lists all of it, Firebase included.
+- **[Apple](https://www.apple.com/legal/privacy/)**: delivers the notifications of the iOS app, and sees that
+  you signed in to Compass if you use Sign in with Apple.
 - **[Resend](https://resend.com/legal/privacy-policy)**: sends our emails, so it processes your email address
   and the contents of those emails.
 - **[Google Gemini](https://ai.google.dev/gemini-api/terms)** and
@@ -229,6 +236,42 @@ under its own privacy policy:
   [write to us](/contact).
 - **Google Fonts**: the site loads its typefaces from Google's servers, so Google sees the IP address of
   anyone who opens a page. Hosting them ourselves is an improvement we have not made yet.
+
+## What reaches Google
+
+Compass depends on Google in several places, and some of them carry what you write. Your messages are stored
+at Supabase, not at Google, but they are not end-to-end encrypted, so the services that carry them can read
+them. This is every way your data reaches Google's servers:
+
+- **The API runs on Google Cloud.** Everything you send to Compass passes through that server, messages
+  included. It is where a message is encrypted before it is stored, and decrypted when someone in the
+  conversation opens it. The encryption key is kept in Google Cloud's secret store. The server's logs, also
+  at Google, record the path of each request, the IP address it came from and the verdict of the
+  first-message check described below, not the text of messages.
+- **Sign-in (Firebase Authentication).** Google holds your email address, your password in hashed form, when
+  you last signed in and the IP address you signed in from. Your password goes from your device to Google
+  and never reaches our servers.
+- **Photos and images (Firebase Storage).** Your profile photos, and any image or video you put in your bio
+  or in a message, are files at Google. An image sent in a message is not covered by the encryption of
+  messages: it is a file with a long random address, and anyone who has that address can open it, as with a
+  profile photo. These files are deleted with your account.
+- **Notifications on your phone (Firebase Cloud Messaging).** When you have the Android or iOS app and
+  someone writes to you, the notification goes through Google, and for the iOS app from Google on to Apple.
+  It carries the sender's name, the text of the message (a long one is cut) and the address of their photo.
+  Google and Apple deliver it and are able to read it. Other notifications, such as a saved search that
+  found someone or a request to join your circle, travel the same way. There is no setting yet that leaves
+  the text out of a notification. Muting a conversation stops its notifications, and signing out of the app
+  stops all of them for that device.
+- **Notifications in a browser.** They go through the notification service of the company that makes your
+  browser (Google for Chrome, Mozilla for Firefox, Apple for Safari), encrypted so that only your browser can
+  read them. That company sees that a notification arrived and when, not what it says.
+- **The AI features.** The first message of each conversation, with both profiles, goes to Google's Gemini
+  API, and so does what you give the profile assistant or ask the help assistant. The
+  [next section](/privacy#ai-features-and-what-we-send-them) has the details.
+- **Fonts and Google Sign-In**, as listed above.
+
+The Android app contains Google's libraries for notifications and for Google Sign-In, and no analytics or
+advertising library.
 
 ## AI features, and what we send them
 

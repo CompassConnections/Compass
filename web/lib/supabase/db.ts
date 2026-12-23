@@ -3,6 +3,16 @@ import {createClient} from 'common/supabase/utils'
 
 let currentToken: string | undefined
 
+// The web never signs in to Supabase: a member is known by their Firebase token, which
+// `updateSupabaseAuth` puts on the requests. Left on, Supabase's own session costs every request a
+// lock shared by all the tabs of the browser (`lock:sb-…-auth-token`): a tab that waits 5 seconds for
+// it takes it by force, and the tab that held it fails with "Lock broken by another request with the
+// 'steal' option". With no session to keep there is no lock, nothing written to localStorage, and no
+// token read from the address of the page.
+const NO_SUPABASE_SESSION = {
+  auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false},
+}
+
 export function initSupabaseClient() {
   // Prefer explicit env overrides when available (useful for local Supabase via Docker)
   const urlOverride = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL
@@ -10,7 +20,7 @@ export function initSupabaseClient() {
 
   if (urlOverride && anonKeyOverride) {
     // debug('Initializing Supabase client (env URL override)', {urlOverride, anonKeyOverride})
-    return createClient(urlOverride, anonKeyOverride)
+    return createClient(urlOverride, anonKeyOverride, NO_SUPABASE_SESSION)
   } else if (process.env.NEXT_PUBLIC_ISOLATED_ENV) {
     throw new Error(
       `You are running isolated tests (NEXT_PUBLIC_ISOLATED_ENV=true), so you do not want to call the remote supabase. ${{
@@ -29,7 +39,11 @@ export function initSupabaseClient() {
   // Default: use instanceId and anon key from ENV_CONFIG
   // Note: createClient accepts either instanceId or full URL
   // console.debug('Initializing Supabase client', ENV_CONFIG.supabaseInstanceId)
-  return createClient(ENV_CONFIG.supabaseInstanceId, ENV_CONFIG.supabaseAnonKey)
+  return createClient(
+    ENV_CONFIG.supabaseInstanceId,
+    ENV_CONFIG.supabaseAnonKey,
+    NO_SUPABASE_SESSION,
+  )
 }
 
 export function updateSupabaseAuth(token?: string) {

@@ -207,6 +207,21 @@ under its own privacy policy:
   you signed in to Compass if you use Sign in with Apple.
 - **[Resend](https://resend.com/legal/privacy-policy)**: sends our emails, so it processes your email address
   and the contents of those emails.
+- **[Discord](https://discord.com/privacy)**: where the team is told that something needs a person, and
+  where the community talks. A message that was delivered is never posted there, and neither is a reported
+  conversation. What is posted stays on Discord after your account is deleted: to have a post removed,
+  [write to us](/contact). Our server posts in two kinds of channels. **In channels only the team reads:**
+  what you write in the [contact form](/contact), with the name and
+  email address you added. A report: the names of the person reporting and the person reported, and the
+  description. A testimonial, a job application, a place you suggest, a request to be verified in a
+  space. A first message that was not delivered, as described under
+  [AI features](/privacy#ai-features-and-what-we-send-them). The notices of our automatic checks: an
+  account put on hold, the outcome of a photo verification a moderator required, and, for an account
+  created through a VPN or a banned network, the IP address it was created from. **In channels everyone in
+  our Discord server reads:** a line when a profile is created, with its display
+  name, a link to it and the username of the member who invited its owner, if any. An event you create,
+  with your name. A proposal you open: its title, the start of its text, and your name unless you posted
+  it anonymously. A space you propose, with your name and your answers.
 - **[Google Gemini](https://ai.google.dev/gemini-api/terms)** and
   **[OpenAI](https://openai.com/policies/privacy-policy/)**: the optional profile assistant and (Gemini only)
   the check on the first message of a conversation and the help assistant, all described in the next
@@ -234,6 +249,16 @@ under its own privacy policy:
   two are sent with the instruction not to keep them. The photos behind your main photo are not sent. We
   keep the result for each photo compared and its date. To have the mark removed,
   [write to us](/contact).
+- **[GeoDB Cities](http://geodb-cities-api.wirefreethought.com/)**, reached through
+  **[RapidAPI](https://rapidapi.com/privacy)**: the list of cities. When you type a place in a location
+  field, our server sends the name you typed and gets the matching cities back. A search within a distance
+  sends the city and the distance. The request comes from our server, so nothing about you goes with it:
+  not your IP address, not your account.
+- **[UI Avatars](https://ui-avatars.com/privacy)**: draws the placeholder picture, an initial on a plain
+  background, of a member who has no photo. If you create your account without a photo, our server sends it
+  your display name once and keeps the picture it returns. Where no picture was kept, the page or the email
+  asks UI Avatars for one directly, with the first letter of the name: it then sees that letter and the IP
+  address of whoever opens the page or the email.
 - **Google Fonts**: the site loads its typefaces from Google's servers, so Google sees the IP address of
   anyone who opens a page. Hosting them ourselves is an improvement we have not made yet.
 
@@ -323,7 +348,7 @@ profile goes to a model without you starting it.
   until a person reviews it, within 24 hours. A borderline message is delivered and noted for a moderator.
   The recipient never sees the model's answer, and a refused message never reaches them.
 - **What we keep**: the verdict in our server logs, with the sender's account id. When a message is held,
-  sent back or flagged, the model's one-line summary is posted to the moderators' private channel with the
+  sent back or flagged, the model's one-line summary is posted to the moderators' private channel on Discord with the
   two usernames, so a person can review the decision. When a first message is not delivered (this check sent
   it back to its sender or put their account on hold, or it repeats one they already sent to someone else,
   which also puts the account on hold), the text of that message is posted there too: the person reviewing a

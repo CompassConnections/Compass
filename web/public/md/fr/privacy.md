@@ -233,6 +233,23 @@ données pour notre compte, selon sa propre politique de confidentialité :
   sait que vous vous êtes connecté à Compass si vous utilisez « Se connecter avec Apple ».
 - **[Resend](https://resend.com/legal/privacy-policy)** : envoie nos e-mails, et traite donc votre adresse
   e-mail et le contenu de ces messages.
+- **[Discord](https://discord.com/privacy)** : c'est là que l'équipe apprend que quelque chose demande une
+  personne, et là que la communauté discute. Un message qui a été livré n'y est jamais publié, et une
+  conversation signalée non plus. Ce qui y est publié reste sur Discord après la suppression de votre
+  compte : pour faire retirer une publication, [écrivez-nous](/contact). Notre serveur publie dans deux
+  sortes de canaux. **Dans les canaux que seule l'équipe lit :** ce que vous écrivez dans le [formulaire de contact](/contact),
+  avec le nom et l'adresse e-mail que vous avez ajoutés. Un signalement : le nom de la personne qui
+  signale, celui de la personne signalée, et la description. Un témoignage, une candidature, un lieu que
+  vous suggérez, une demande de vérification dans un espace. Un premier message qui n'a pas été livré,
+  comme décrit dans [Fonctions d'IA](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons). Les avis de nos
+  vérifications automatiques : un compte mis en attente, le résultat d'une vérification de photo exigée
+  par un modérateur et, pour un compte créé derrière un VPN ou un réseau banni, l'adresse IP depuis
+  laquelle il a été créé. **Dans les canaux que lit tout le monde sur notre serveur Discord :** une ligne
+  quand un profil est créé, avec
+  son nom affiché, un lien vers lui et le nom d'utilisateur du membre qui a invité son auteur, s'il y en
+  a un. Un événement que vous créez, avec votre nom. Une proposition que vous ouvrez : son titre, le début
+  de son texte, et votre nom sauf si vous l'avez publiée anonymement. Un espace que vous proposez, avec
+  votre nom et vos réponses.
 - **[Google Gemini](https://ai.google.dev/gemini-api/terms)** et
   **[OpenAI](https://openai.com/policies/privacy-policy/)** : l'assistant de profil facultatif et (Gemini
   seulement) la vérification du premier message d'une conversation et l'assistant d'aide, tous décrits dans
@@ -264,6 +281,16 @@ données pour notre compte, selon sa propre politique de confidentialité :
   l'enregistrement, et les deux sont envoyées avec l'instruction de ne pas les conserver. Les photos
   placées derrière votre photo principale ne sont pas envoyées. Nous gardons le résultat pour chaque photo
   comparée et sa date. Pour faire retirer la marque, [écrivez-nous](/contact).
+- **[GeoDB Cities](http://geodb-cities-api.wirefreethought.com/)**, atteint par
+  **[RapidAPI](https://rapidapi.com/privacy)** : la liste des villes. Quand vous tapez un lieu dans un champ
+  de localisation, notre serveur envoie le nom que vous avez tapé et reçoit les villes correspondantes. Une
+  recherche dans un rayon envoie la ville et la distance. La requête part de notre serveur : rien de vous ne
+  l'accompagne, ni votre adresse IP, ni votre compte.
+- **[UI Avatars](https://ui-avatars.com/privacy)** : dessine l'image de remplacement, une initiale sur un
+  fond uni, d'un membre qui n'a pas de photo. Si vous créez votre compte sans photo, notre serveur lui
+  envoie une fois votre nom affiché et garde l'image qu'il renvoie. Là où aucune image n'a été gardée, la
+  page ou l'e-mail en demande une directement à UI Avatars, avec la première lettre du nom : il voit alors
+  cette lettre et l'adresse IP de la personne qui ouvre la page ou l'e-mail.
 - **Google Fonts** : le site charge ses polices depuis les serveurs de Google, qui voit donc l'adresse IP de
   toute personne ouvrant une page. Les héberger nous-mêmes est une amélioration que nous n'avons pas encore
   faite.
@@ -361,7 +388,7 @@ le seul endroit où votre profil part vers un modèle sans que vous l'ayez décl
   message refusé ne lui parvient jamais.
 - **Ce que nous gardons** : le verdict dans les journaux de notre serveur, avec l'identifiant de compte de
   l'expéditeur. Quand un message est mis en attente, renvoyé ou signalé, la phrase du modèle est publiée dans
-  le canal privé des modérateurs avec les deux noms d'utilisateur, pour qu'une personne puisse revoir la
+  le canal privé des modérateurs, sur Discord, avec les deux noms d'utilisateur, pour qu'une personne puisse revoir la
   décision. Quand un premier message n'est pas livré (cette vérification l'a renvoyé à son expéditeur ou a
   mis son compte en attente, ou il reprend un message déjà envoyé à quelqu'un d'autre, ce qui met aussi le
   compte en attente), le texte de ce message y est publié aussi : la personne qui examine une mise en attente

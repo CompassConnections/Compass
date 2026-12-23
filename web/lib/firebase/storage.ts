@@ -58,7 +58,10 @@ export const uploadImage = async (
   ]
 
   if (!ALLOWED_TYPES.includes(fileType || '')) {
-    captureMessage('Unsupported upload type', {attributes: {type: file.type, sniffed: fileType}})
+    // `extra`, not `attributes`: Sentry puts only the first on an event, and without them the report
+    // does not say which format was refused. The extension is there for the files the browser gives no
+    // type for and the sniffing does not know.
+    captureMessage('Unsupported upload type', {extra: {type: file.type, sniffed: fileType, ext}})
     return Promise.reject(
       /^(image|video)\//.test(fileType || '')
         ? 'This image or video format is not supported'

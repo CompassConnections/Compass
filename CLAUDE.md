@@ -189,6 +189,9 @@ and `/admin/assistant`),
 [`docs/profile-fields.md`](docs/profile-fields.md),
 [`docs/profile-visibility.md`](docs/profile-visibility.md) (who sees which profile field, and how it is enforced),
 [`docs/profile-export.md`](docs/profile-export.md) (saving a profile as PDF, Word, Markdown, text or JSON),
+[`docs/profile-import.md`](docs/profile-import.md) (reading the link a member pastes to fill their profile:
+the route each kind of link takes, the browser version worked out from the date, the notices taken out of a
+page, and the daily check of the import with the pages it reads),
 [`docs/profile-drafts.md`](docs/profile-drafts.md) (the unsaved changes of the profile forms, kept in the browser:
 what a draft holds, when it is offered or put back, and the "Leave without saving?" question),
 [`docs/prebuilt-profiles.md`](docs/prebuilt-profiles.md) (draft profiles built from a public date-me doc before

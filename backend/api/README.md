@@ -596,6 +596,21 @@ The copies of reported conversations are deleted 30 days after their report is r
 needed; `/internal/purge-reported-conversations` (same `x-api-key`, no body) runs it on its own, for a
 separate schedule or by hand. Running it twice is harmless.
 
+Set up the daily check of the profile import (`docs/profile-import.md`). It reads a few pages of ours
+the way an import reads a member's link, with no model call, and posts to the `health` channel on
+Discord when one does not come back as written: a site that changed, or that started refusing the
+browser the importer says it is. It answers 500 on a failure, so the run shows as failed here too.
+
+```bash
+gcloud scheduler jobs create http daily-profile-import-check \
+  --schedule="0 13 * * *" \
+  --uri="https://api.compassmeet.com/internal/check-profile-import" \
+  --http-method=POST \
+  --headers="x-api-key=<API_KEY>" \
+  --time-zone="UTC" \
+  --location=us-west1
+```
+
 ##### API Deploy CD
 
 ```shell

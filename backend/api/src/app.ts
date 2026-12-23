@@ -75,6 +75,7 @@ import {banUser} from './ban-user'
 import {blockUser, unblockUser} from './block-user'
 import {cancelEvent} from './cancel-event'
 import {cancelRsvp} from './cancel-rsvp'
+import {checkProfileImport} from './check-profile-import'
 import {getCompatibleProfilesHandler} from './compatible-profiles'
 import {createBlogPost} from './create-blog-post'
 import {createBookmarkedSearch} from './create-bookmarked-search'
@@ -1117,6 +1118,27 @@ internalOutreachJob(
   '/internal/send-answer-reminders',
   sendAnswerReminders,
   'Failed to send the reminders about unanswered first messages...',
+)
+
+/**
+ * The daily check of the link import: reads one page of ours by each route the importer takes, with
+ * no model call, and reports to the health channel what did not come back as written
+ * (docs/profile-import.md). It answers 500 on a failure so that Cloud Scheduler shows the run as
+ * failed; the body lists what failed either way.
+ */
+app.post(
+  pathWithPrefix('/internal/check-profile-import'),
+  requireInternalKey,
+  async (_req, res) => {
+    try {
+      const result = await checkProfileImport()
+      return res.status(result.failures.length ? 500 : 200).json(result)
+    } catch (err) {
+      log.error('Failed to run the profile import check', {err})
+      await sendDiscordMessage('Failed to run the daily check of the profile import...', 'health')
+      return res.status(500).json({error: 'Internal server error'})
+    }
+  },
 )
 
 // `/internal/send-search-notifications` is deliberately omitted from the public OpenAPI spec: it has no

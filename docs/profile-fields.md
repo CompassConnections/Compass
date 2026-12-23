@@ -180,6 +180,8 @@ the fields named here:
 
 Leave out a field its owner could not edit in the form, such as the Impact ones, shown to members of that space only.
 
+How the page behind a link is read before the model sees it is in [`profile-import.md`](profile-import.md).
+
 ### 6. `common/src/api/schema.ts`
 
 Add to the `get-profiles` props:

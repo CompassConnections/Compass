@@ -48,6 +48,7 @@ import {createHash} from 'crypto'
 import {promises as fs} from 'fs'
 import {tmpdir} from 'os'
 import {join} from 'path'
+import {browserUserAgents, chromeUserAgent} from 'shared/browser-user-agent'
 import {callGemini as callGeminiShared} from 'shared/llm/gemini'
 import {log} from 'shared/monitoring/log'
 import {
@@ -945,8 +946,7 @@ async function fetchNotionRecordMap(pageId: string): Promise<NotionRecordMap> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent':
-          'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'User-Agent': chromeUserAgent('linux'),
       },
       body: JSON.stringify({
         pageId,
@@ -1159,12 +1159,8 @@ export async function fetchOnlineProfile(
 
     // 2. Fetch with realistic browser headers to avoid scraping detection
     // Try multiple user agents for better success rate
-    const userAgents = [
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0',
-      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    ]
+    // The versions come from today's date, never from a constant: see `shared/browser-user-agent`.
+    const userAgents = browserUserAgents()
 
     const baseHeaders = {
       Accept:

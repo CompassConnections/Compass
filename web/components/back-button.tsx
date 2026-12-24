@@ -3,6 +3,7 @@ import {useRouter} from 'next/router'
 import React, {useEffect, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {useT} from 'web/lib/locale'
+import {useLeavingPage} from 'web/lib/navigation-pending'
 import {cn} from 'web/lib/util/cn'
 
 /**
@@ -16,6 +17,12 @@ import {cn} from 'web/lib/util/cn'
  * link, in a new tab). Without it the button is absent then. Give it on a page where Back is the
  * only way out: a conversation on a phone, which hides the bottom nav bar (`useHideBottomNav`).
  */
+/**
+ * Once pressed, it keeps its pressed look (the one a pointer gives it on hover) until the page it
+ * leads to is drawn (`useLeavingPage`). A phone has no hover, so a tap changed nothing on screen,
+ * and the line at the top shows only after 300ms: a return shorter than that, or not much longer
+ * (the inbox, from a conversation), left the tap unanswered (2026-12-24).
+ */
 export function BackButton(props: {
   className?: string
   variant?: 'link' | 'button'
@@ -25,6 +32,7 @@ export function BackButton(props: {
   const router = useRouter()
   const t = useT()
   const [canGoBack, setCanGoBack] = useState(false)
+  const {leaving, leave} = useLeavingPage(router.asPath)
 
   // Can't put this in a useMemo to avoid the page jump else we'll get hydration errors.
   // `navigation.canGoBack` where the browser has it (Chromium, so the Android app too, and recent
@@ -40,6 +48,7 @@ export function BackButton(props: {
   if (!canGoBack && !fallbackHref) return null
 
   const goBack = () => {
+    leave()
     if (canGoBack) router.back()
     else if (fallbackHref) void router.push(fallbackHref)
   }
@@ -51,7 +60,13 @@ export function BackButton(props: {
         onClick={goBack}
         // Icon only, so the name is given here.
         aria-label={t('common.back', 'Back')}
-        className={cn(buttonClass('sm', 'quiet'), 'shrink-0 px-2', className)}
+        className={cn(
+          buttonClass('sm', 'quiet'),
+          'shrink-0 px-2',
+          // The hover look of `quiet`, reached in 150ms and not the button's 500ms: it answers a tap.
+          leaving && 'bg-accent-soft text-accent-fg ring-accent duration-(--duration-fast)',
+          className,
+        )}
       >
         <ChevronLeftIcon className="size-icon-sm" aria-hidden="true" />
       </button>
@@ -70,6 +85,7 @@ export function BackButton(props: {
         // padding, so the chevron stays exactly where every caller already positions it.
         // `rounded-detail`: the radius of a focus outline, which follows the button's own corners.
         'text-fg-subtle hover:text-accent-fg -m-2 inline-flex items-center gap-1 rounded-detail p-2 text-small transition-all',
+        leaving && 'text-accent-fg',
         className,
       )}
     >

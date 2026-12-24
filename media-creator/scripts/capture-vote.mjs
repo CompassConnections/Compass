@@ -75,7 +75,7 @@ async function capture(browser, theme, {suffix, viewport}) {
     viewport,
     deviceScaleFactor: SCALE,
     // The app resolves the manual toggle and the system preference into the `dark` class on <html>
-    // (see web/public/init-theme.js). With no stored preference the default is 'auto', so emulating
+    // (see web/lib/init-theme.ts). With no stored preference the default is 'auto', so emulating
     // the media query is enough — no localStorage seeding needed.
     colorScheme: theme,
   })

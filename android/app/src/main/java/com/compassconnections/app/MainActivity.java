@@ -17,6 +17,7 @@ import android.webkit.WebView;
 import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
+import androidx.core.content.ContextCompat;
 
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.Plugin;
@@ -216,6 +217,10 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         super.onCreate(savedInstanceState);
 
         WebView webView = this.bridge.getWebView();
+
+        // A WebView is white until its page first paints, which in dark mode was a white flash
+        // between the splash screen and the app. Follows the system's theme, as the splash does.
+        webView.setBackgroundColor(ContextCompat.getColor(this, R.color.page_background));
 
        if (BuildConfig.ENABLE_WEBVIEW_DEBUG) {
             WebView.setWebContentsDebuggingEnabled(true);

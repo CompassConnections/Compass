@@ -265,7 +265,7 @@
    legible as text. The greys are neutral, not blue-tinted, to match the page.
 
    In the base layer so it outranks the theme layer above; `.dark` is set on <html> by
-   public/init-theme.js and hooks/use-theme.ts. */
+   lib/init-theme.ts and hooks/use-theme.ts. */
 @layer base {
   .dark {
     color-scheme: dark;

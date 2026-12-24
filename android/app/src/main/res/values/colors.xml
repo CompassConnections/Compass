@@ -3,4 +3,8 @@
     <!-- Accent the system applies to the notification small icon in the shade (the status-bar copy is
          always tinted white). Compass brand amber. -->
     <color name="ic_notification_color">#001026</color>
+
+    <!-- The web app's page colour (`page` in web/styles/tokens.css), behind the WebView until the page
+         has painted. The dark one is in values-night. -->
+    <color name="page_background">#F5F5F5</color>
 </resources>

@@ -1,4 +1,12 @@
-// run this in <head> as blocking to prevent flash of unstyled content. See theme-provider.tsx
+/**
+ * Sets the `dark` class and the font on `<html>` before anything is drawn. See `hooks/use-theme.ts`.
+ *
+ * Inlined in `<head>` by `_document.tsx`, like `MEMBER_HINT_SCRIPT`. It used to be
+ * `public/init-theme.js`, loaded with `next/script` and `beforeInteractive`: in the pages router that
+ * is emitted with `defer`, so the browser could paint the light page first, and in dark mode every
+ * load could open with a white flash.
+ */
+export const INIT_THEME_SCRIPT = `// run this in <head> as blocking to prevent flash of unstyled content. See theme-provider.tsx
 {
   // localStorage access throws a SecurityError when the browser denies site storage (cookies blocked,
   // embedded webviews). Read it through a guard so the page still renders with the defaults.
@@ -36,4 +44,4 @@
     '--font-main',
     fontFamilies[fontPreference] ?? fontFamilies.atkinson,
   )
-}
+}`

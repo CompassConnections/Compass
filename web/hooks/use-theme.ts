@@ -28,7 +28,7 @@ export const useThemeManager = () => {
   }, [])
 }
 
-// NOTE: If you change anything about how this works, make sure init-theme.js is also changed.
+// NOTE: If you change anything about how this works, make sure web/lib/init-theme.ts is also changed.
 // Here is how the theme works on a fresh load.
 // 1. HTML is sent to the client. An inline <style> sets background & text based on system theme
 // 2. A render-blocking <script> grabs the user preference out of localStorage, and sets "dark" class accordingly

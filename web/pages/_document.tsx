@@ -2,6 +2,7 @@ import {ENV_CONFIG} from 'common/envs/constants'
 import {IS_DEPLOYED} from 'common/hosting/constants'
 import {Head, Html, Main, NextScript} from 'next/document'
 import Script from 'next/script'
+import {INIT_THEME_SCRIPT} from 'web/lib/init-theme'
 import {MEMBER_HINT_SCRIPT} from 'web/lib/member-hint'
 import {cn} from 'web/lib/util/cn'
 
@@ -56,7 +57,8 @@ export default function Document() {
             its loading mark and not the visitor's page (see `web/lib/member-hint.ts`). A plain
             inline script: it has to run before the first paint. */}
         <script dangerouslySetInnerHTML={{__html: MEMBER_HINT_SCRIPT}} />
-        <Script src="/init-theme.js" strategy="beforeInteractive" />
+        {/* The theme, inline for the same reason (see `web/lib/init-theme.ts`). */}
+        <script dangerouslySetInnerHTML={{__html: INIT_THEME_SCRIPT}} />
         {IS_DEPLOYED && (
           <Script
             id="devtools-warning"

@@ -1047,7 +1047,7 @@
     }
   }
 
-  /* The line under "say what they want" in the home headline (and under the matching words of
+  /* The line under "nobody profits" in the home headline (and under the matching words of
      each space page's headline): drawn once from left to right, a
      moment after the page is there, then it stays. The path is one unit long (`pathLength`), so
      the dash is the whole line and the offset uncovers it. It fades in over the first tenth:

@@ -1,7 +1,7 @@
 import {formatSpotlightLocation, type PublicSpotlight} from 'common/profiles/spotlights'
 import Image from 'next/image'
 import Link from 'next/link'
-import {type ReactNode} from 'react'
+import {type CSSProperties, type ReactNode} from 'react'
 import {WriteProfileButton} from 'web/components/home/home-blocks'
 import {type HomeContent} from 'web/components/home/home-content'
 import {displayTitle, sectionTitle} from 'web/components/widgets/headings'
@@ -66,8 +66,13 @@ export function HomeHero(props: {
         member &&
           // The gap between the two is 2.5rem (it was 3.5): the sentence ends a few pixels short of
           // its column, so what is seen between it and the card is already more than the gap.
-          'min-[900px]:grid-cols-[minmax(0,54rem)_minmax(0,min(36rem,35%,max(20rem,calc((100svh-26rem)*4/3+3rem)),max(20rem,calc(100%-2.5rem-14.1*var(--text-hero)))))] min-[900px]:justify-between min-[900px]:gap-10',
+          // Since 2026-12-24 the 14.1 is `--hero-line`, set below from the page's own sentence: the
+          // main page's second line ("where nobody profits while you look.") is wider than its
+          // first, 16.19 times the font size, so that page asks for 16.5 and the others keep 14.1.
+          // The text column's cap follows it (3.83rem a unit, which is the 54rem above at 14.1).
+          'min-[900px]:grid-cols-[minmax(0,calc(var(--hero-line)*3.83rem))_minmax(0,min(36rem,35%,max(20rem,calc((100svh-26rem)*4/3+3rem)),max(20rem,calc(100%_-_2.5rem_-_var(--hero-line)_*_var(--text-hero)))))] min-[900px]:justify-between min-[900px]:gap-10',
       )}
+      style={{'--hero-line': hero.headlineLine ?? DEFAULT_HEADLINE_LINE} as CSSProperties}
     >
       {/* A size container, so the headline can be sized against the column's width (`cqw`). */}
       <div className={cn('@container', !member && 'max-w-208')}>
@@ -81,7 +86,7 @@ export function HomeHero(props: {
         <h1
           className={cn(
             displayTitle,
-            'mt-0 min-[900px]:mt-6 xl:text-[length:min(var(--text-hero),calc(100cqw/14.1))]',
+            'mt-0 min-[900px]:mt-6 xl:text-[length:min(var(--text-hero),calc(100cqw/var(--hero-line)))]',
           )}
         >
           <HeroHeadline
@@ -94,8 +99,11 @@ export function HomeHero(props: {
             button off the first screen. */}
         {/* 42rem, not 36: under a headline that now fills its column, the narrower paragraph left
             the band beside the card empty. About 70 characters a line at lead size. */}
-        <p className="text-fg mt-6 max-w-2xl text-body sm:text-lead">{hero.lead}</p>
-        <div className="mt-8 flex flex-col items-start gap-6">
+        {/* The two gaps are one step tighter on a phone since 2026-12-24: the main page's sentence
+            and lead are each a line longer there, and with the photo's three points (see
+            `HeroProfile`) that keeps the button where the space pages have it, above the bottom bar. */}
+        <p className="text-fg mt-4 max-w-2xl text-body sm:mt-6 sm:text-lead">{hero.lead}</p>
+        <div className="mt-6 flex flex-col items-start gap-6 sm:mt-8">
           {action ?? <WriteProfileButton space={content.space} />}
           {/* Three facts, each a full sentence: what a visitor would otherwise have to take on trust. */}
           <ul className="list-none pl-0 text-fg-muted space-y-1.5 text-body">
@@ -113,7 +121,15 @@ export function HomeHero(props: {
 }
 
 /**
- * The headline, with a drawn line under the words that carry it ("say what they want", and on the
+ * How wide the wider of a headline's two lines is, in times the font size, with a little room: the
+ * `--hero-line` of the hero. 14.1 is for "Find a partner and close friends" (13.87 measured), the
+ * widest line of every space page's sentence. A page whose second line is wider gives its own
+ * (`HomeContent['hero']['headlineLine']`).
+ */
+const DEFAULT_HEADLINE_LINE = 14.1
+
+/**
+ * The headline, with a drawn line under the words that carry it ("nobody profits", and on the
  * space pages "suffering of animals" and "take doing good seriously"): one thin
  * gold curve that draws itself from left to right once, a moment after the page is there, and
  * stays. The pen is the one that marks the passages of Nora's profile further down, where a member
@@ -124,9 +140,14 @@ export function HomeHero(props: {
  * way. Its sizes are in `em`, so it follows the headline's size. Without `mark`, or where a
  * translation words the headline otherwise, the headline is plain.
  *
- * `breakBefore` is where the second line starts on a wide screen ("who say"): "Find a partner and
- * close friends" / "who say what they want.", and never "…and close" / "friends who say…", which
- * is 2px wider than the first and which a browser at 125% zoom chose all the same.
+ * `breakBefore` is where the second line starts on a wide screen ("where nobody"): "Find a partner
+ * and close friends" / "where nobody profits while you look.", and never "…and close" / "friends
+ * where…". With the sentence before this one ("who say what they want.") that second way was 2px
+ * wider than the first, and a browser at 125% zoom chose it all the same.
+ *
+ * The marked words are few on purpose: they cannot wrap, and on a phone the column is about 10.5
+ * times the font size wide. "nobody profits while you look" is 13, and put the page 30px wider
+ * than a 390px screen; "nobody profits" is 6.5.
  */
 function HeroHeadline(props: {headline: string; mark?: string; breakBefore?: string}) {
   const {headline, mark, breakBefore} = props
@@ -185,7 +206,7 @@ function HeroHeadline(props: {headline: string; mark?: string; breakBefore?: str
  * Near enough one size whichever member is shown, so the daily change barely moves the layout: the
  * photo is as wide as the card, and the headline is clamped.
  *
- * Below 900px, where it sits above the sentence, it is the photo alone: no card, 42% of the screen's
+ * Below 900px, where it sits above the sentence, it is the photo alone: no card, 39% of the screen's
  * height whatever the phone, and edge to edge on a phone. The card's border and padding cost width
  * and pushed the button off the first screen. The name is not set large on the photo, which is what a
  * profile header looks like; first name, age and city go into the caption with the permission line,
@@ -220,7 +241,9 @@ function HeroProfile({member, note}: {member: PublicSpotlight; note: string}) {
       {/* The photo first, a square as wide as the card: square so the face is whole. */}
       {/* On a short window it gives up height rather than the card giving up width, down to 4:3: the card stays wide and the gap beside it small. */}
       {/* Stacked above the headline it is 42% of the screen's height (36% on a phone 700px tall or less, never under the floor of 30%), so the face is there on opening and the sentence and button still fit below. */}
-      <div className="bg-surface-sunken relative h-[42svh] min-h-48 w-full overflow-hidden sm:rounded-media [@media(max-height:700px)]:h-[36svh] min-[900px]:h-[clamp(75cqw,calc(100svh-26rem),100cqw)]">
+      {/* 39% and 33% since 2026-12-24: the main page's sentence takes four lines on a phone, not
+          three, and its lead five, not four. */}
+      <div className="bg-surface-sunken relative h-[39svh] min-h-48 w-full overflow-hidden sm:rounded-media [@media(max-height:700px)]:h-[33svh] min-[900px]:h-[clamp(75cqw,calc(100svh-26rem),100cqw)]">
         {member.photoUrl && (
           <Image
             src={member.photoUrl}

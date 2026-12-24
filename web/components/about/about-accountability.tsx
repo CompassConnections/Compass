@@ -16,8 +16,8 @@ import {useT} from 'web/lib/locale'
  * What the site commits to elsewhere is stated here as it is there: the 24 hours come from the terms
  * (holds are reviewed by a person within that time), the rest from the safety guide and the privacy
  * policy. A report and a data request are answered within a business day: Martin's decision of
- * 2026-11-27, and the same promise the home page makes in "We earn nothing by keeping you here"
- * (`home.rely.person.text`). The two pages must say the same delay; no delay was given here before.
+ * 2026-11-27, and the same promise the home page makes in its block 4, "We earn nothing while
+ * you're still looking" (`home.rely.person.text`). The two pages must say the same delay; no delay was given here before.
  *
  * The number of conversations that puts an account on hold, and the hours a hold waits, are the
  * constants the API enforces: the sentence said "more than five" after the limit had gone to ten.

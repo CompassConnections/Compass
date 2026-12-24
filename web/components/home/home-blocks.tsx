@@ -252,11 +252,27 @@ export function RelyOnIt(_props: {stats: Stats | null}) {
   //       )
 
   const facts = [
+    // The first fact is the proof of the heading since 2026-12-24: what Compass is paid by, then
+    // where to check it. Until then it was "We work in the open".
+    // {
+    //   title: t('home.rely.hidden.title', 'We work in the open'),
+    //   text: t(
+    //     'home.rely.hidden.text',
+    //     'No ads, no investors, no paid tier. The scoring code and our financials are public.',
+    //   ),
+    // },
     {
-      title: t('home.rely.hidden.title', 'We work in the open'),
+      title: t('home.rely.income.title', 'Donations are our only income'),
       text: t(
-        'home.rely.hidden.text',
-        'No ads, no investors, no paid tier. The scoring code and our financials are public.',
+        'home.rely.income.text',
+        'No ads, no subscription, no profit-hungry investors. Our financials and code are public.',
+      ),
+    },
+    {
+      title: t('home.rely.lasts.title', "We won't shut down"),
+      text: t(
+        'home.rely.lasts.text',
+        'Running Compass costs less than $100 a month. The founder pays it himself, whatever donations come in.',
       ),
     },
     {
@@ -267,13 +283,6 @@ export function RelyOnIt(_props: {stats: Stats | null}) {
         {
           address: supportEmail,
         },
-      ),
-    },
-    {
-      title: t('home.rely.lasts.title', "We won't shut down"),
-      text: t(
-        'home.rely.lasts.text',
-        'Running Compass costs less than $100 a month. The founder pays it himself, whatever donations come in.',
       ),
     },
     // {title: t('home.rely.here.title', 'People are here, and they answer'), text: here},
@@ -288,8 +297,20 @@ export function RelyOnIt(_props: {stats: Stats | null}) {
   return (
     <HomeBlock id="rely">
       <h2 className={cn(sectionTitle, 'max-w-2xl')}>
-        {t('home.rely.heading', 'We earn nothing by keeping you here')}
+        {/* {t('home.rely.heading', 'We earn nothing by keeping you here')} */}
+        {t('home.rely.heading.v2', "We earn nothing while you're still looking")}
       </h2>
+      {/* The one line of the page about the other ways of being paid (2026-12-24). It is about a
+          way of earning money and names no app (docs/page-roles.md, "Facts that several pages
+          state"); the full argument is on /values. */}
+      {/* `max-w-xl`, as the line under the next block's heading: at `max-w-2xl` its first line
+          ran to about 89 characters. */}
+      <p className="text-fg-muted mt-3 max-w-xl text-body">
+        {t(
+          'home.rely.models',
+          'An app paid by subscription earns from every month you stay single. One paid by ads earns from every hour you scroll.',
+        )}
+      </p>
       {/* As many columns as facts, so three fill the width instead of leaving a fourth empty. Three
           go side by side from md (two then one would leave an orphan), with a wider gap from lg. */}
       <dl
@@ -297,11 +318,16 @@ export function RelyOnIt(_props: {stats: Stats | null}) {
           'mt-8 grid gap-x-10 gap-y-8',
           facts.length === 4
             ? 'sm:grid-cols-2 lg:grid-cols-4'
-            : 'md:grid-cols-3 lg:gap-x-16 xl:gap-x-24',
+            : // Without the wider gap from `xl` (6rem) since 2026-12-24: "Donations are our only
+              // income" needs about 260px, and the columns it left at 1280px were 252px wide, so
+              // that title alone took two lines.
+              'md:grid-cols-3 lg:gap-x-16',
         )}
       >
+        {/* Each fact shares the two rows of the list (title, text), so where a title does wrap,
+            on a narrower window or in French, the three texts still start on one line. */}
         {facts.map((fact) => (
-          <div key={fact.title}>
+          <div key={fact.title} className="md:row-span-2 md:grid md:grid-rows-subgrid md:gap-y-0">
             <dt className={itemTitle}>{fact.title}</dt>
             <dd className="text-fg-muted mt-2 text-body">{fact.text}</dd>
           </div>

@@ -145,7 +145,7 @@ tell.
 - No italic and serif at the same time, except the profile tagline.
 - Do not accent a single word in a headline with italics/color/bold — that's a generic tell, not an emphasis technique.
   One exception, decided by Martin (2026-11-28): the headline of the home page and of each space page carries a thin
-  gold line under the words that say what the page is about ("say what they want", "suffering of animals", "do
+  gold line under the words that say what the page is about ("nobody profits", "suffering of animals", "do
   good"), drawn once on load (`HeroHeadline` in `web/components/home/home-hero.tsx`). The words keep their colour
   and weight. One per page, and only in that hero: no drawn underline, circle or highlight on another heading.
 - No tracked-out ALL-CAPS eyebrow labels above headings.

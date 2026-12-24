@@ -2,7 +2,7 @@
 
 # Compass
 
-### Find a partner and close friends who say what they want.
+### Find a partner and close friends where nobody profits while you look.
 
 A free directory where each member writes a page about who they are and what has to match. You search
 the profiles yourself, and a first message has to be a paragraph about what the other person wrote. No

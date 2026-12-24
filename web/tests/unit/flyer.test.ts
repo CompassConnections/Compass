@@ -85,7 +85,9 @@ describe('the link on the code', () => {
 describe('what is printed', () => {
   it('is complete with nothing typed', () => {
     const model = flyerModel(options(), english, DOMAIN)
-    expect(model.headline).toBe('Find a partner and close friends who say what they want.')
+    expect(model.headline).toBe(
+      'Find a partner and close friends where nobody profits while you look.',
+    )
     expect(model.answer).toBeUndefined()
     expect(model.facts).toHaveLength(4)
     expect(model.note).toBeUndefined()

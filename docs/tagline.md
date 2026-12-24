@@ -2,8 +2,8 @@
 
 _Draft of 2026-12-05. Nothing here is in the code. No tagline is chosen yet._
 
-A tagline sits next to the home headline ("Find a partner and close friends who say what they want."), not in
-its place. It would go in the footer, the social bios and the link card. It follows the rule in
+A tagline sits next to the home headline ("Find a partner and close friends where nobody profits while you
+look." since 2026-12-24; "who say what they want." when this was drafted), not in its place. It would go in the footer, the social bios and the link card. It follows the rule in
 [positioning.md](positioning.md): a claim another app could print is not a difference.
 
 ## Two candidates

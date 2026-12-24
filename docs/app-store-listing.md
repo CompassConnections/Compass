@@ -146,7 +146,7 @@ close to them. Spaces and "You decide who reads you" have no frame.
 
 | Section                             | What it states                                                   | Source of truth                                                                                    |
 | ----------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Opening                             | The pitch, then the home lead                                    | [positioning.md](positioning.md) §6; `home.hero.lead.v2`, `about.opening.p2`                       |
+| Opening                             | The pitch, then the home lead                                    | [positioning.md](positioning.md) §6; `home.hero.lead.v4`, `about.opening.p2`                       |
 | Profiles are long                   | What a profile holds, its length, what members say first         | `/how-it-works`, "Writing a profile"; the live average, above                                      |
 | You say how much each point matters | Difference 2, and the three answers per question                 | `/how-it-works`, "How people are ranked for you"; [compatibility-score.md](compatibility-score.md) |
 | No swiping, you search              | Hero fact 1; more than twenty filters; the search reads the bio  | `/how-it-works`, "Searching"                                                                       |
@@ -269,7 +269,7 @@ so the next person editing the copy sees it before Apple does.
 
 _Since 2026-11-29 the set is a different one (see [Store images](#store-images) below): frame 7 is the
 saved search, the statistics frame is out, and frame 8 keeps the wording above word for word. The rule
-is unchanged, and it is why the hero's third fact ("Truly free. No ads, no paywall.") is the one line of the
+is unchanged, and it is why the hero's fact on what is free ("Truly free. No ads, no subscription.", first of the three since 2026-12-24) is the one line of the
 home page that no frame carries._
 
 **This is metadata only.** The rule covers what App Store Connect holds — listing text, screenshots,

@@ -478,3 +478,62 @@ the listing text in the two consoles.
 Left as they were: the unfinished sign-up email, whose English says "long written profiles" (it is a
 notice, not a pitch, and its wording has its own constraints), and the alternate title "Compass: Long
 Profiles" in the listing's table of options.
+
+#### 2026-12-24: the headline says what Compass is paid for
+
+The home headline was "Find a partner and close friends who say what they want." That is close to "know what
+you want", which the table at the top of this file lists as a claim any app can print. The argument of
+[`user-acquisition.md`](user-acquisition.md) §10.1 (what an app is paid for decides what it builds) stood only
+in block 4, below the fold.
+
+- **Headline:** "Find a partner and close friends where nobody profits while you look." It keeps the offer,
+  friends included. Another app prints the same intent in a slogan; what it cannot print is the next line.
+- **Lead, the proof first:** "No ads, no subscription. We are a non-profit funded by donations, so nothing is
+  built to keep you scrolling. Members write at length about who they are and discuss early whether your
+  values go together." The sentence on a kind no left this lead to hold its length; the space pages keep it.
+  Martin's draft said "funded by donations from successful matches". "From successful matches" was left out:
+  `/financials` lists gifts and not why they were made, and block 4 says on the same page that the founder
+  pays what donations do not cover. It goes back in the day the accounts can show it.
+- **Third fact:** "Free. If you find someone, pay it forward." in place of "Truly free. No ads, no
+  paywall.", which the lead now says. It is the headline's other half: when Compass does ask for money. It
+  is an invitation, which is true whoever gives. Martin's draft, "Successful matches pay it forward", states
+  that they do, and the accounts cannot show it. What backs the invitation is the leaving screen: a member
+  who says they found someone here is asked for a gift (`DonateBeforeDelete`,
+  [`money-pages.md`](money-pages.md)). It is not the only ask (`/donate`, the email footer, the share
+  prompt), so the fact does not say "only". It is the one place of the hero that still says "free", and it
+  is on the space pages and the flyer too. Tried first and replaced the same day: "Every filter is free.
+  Nothing to buy." Considered and not taken: the kind no ("A no comes with a kind word"), which the space
+  leads already say, and "Members vote on what gets built", true and of little use to someone deciding in
+  thirty seconds.
+- **Later the same day, Martin's:** "No ads, no subscription" left the lead for the facts, and the lead
+  names Compass: "Compass is a non-profit funded by donations, so nothing is built to keep you scrolling.
+  Members write at length about who they are and discuss early whether your values go together." The three
+  facts are now "Truly free. No ads, no subscription." (first, as the proof the headline asks for), "No
+  swiping. Search everyone with any filter." and "First messages must be a paragraph." The invitation to
+  pay it forward is out of the hero. The search fact says what the search covers, which an app that deals a
+  daily handful cannot print. Tried and dropped: "freely" (it said "free" again under the line above),
+  "without restrictions" (abstract, untrue with hidden fields and the limits on new accounts, and two lines
+  on a phone), "every profile with every filter" (the repeated word). The flyer prints the same three in its
+  own order, the free one last.
+- **Block 4:** the heading is "We earn nothing while you're still looking", with one line under it, "An app
+  paid by subscription earns from every month you stay single. One paid by ads earns from every hour you
+  scroll." It is about a way of earning money and names no app. Home was "our side only" until now
+  ([`page-roles.md`](page-roles.md), the row on what an app is paid for). The first fact is the proof:
+  "Donations are our only income", then "No ads, no subscription, no profit-hungry investors. Our financials
+  and code are public."
+- **The underline** is under "nobody profits" alone. The marked words cannot wrap, and the whole clause is
+  wider than a phone's column.
+- **The layout followed.** The second line is now the wider one (16.19 times the font size, the first is
+  13.81), so the main page gives the hero its own line width (`headlineLine`), and on a phone the photo lost
+  three points of height and the two gaps a step each, which keeps the button above the bottom bar.
+
+Changed with it: the French copies, the README's headline, the default link card (`og-card-v4.jpg`, on three
+lines beside the dial), the flyer through the hero's own strings, `page-roles.md`.
+
+To do, by Martin: upload the card (`npm run upload:media` in `media-creator`, before the change is merged:
+the build fails on a card missing from the bucket).
+
+Left as they were, and now behind the page: store frame 1 and the feature graphic, which carry the old
+headline as an image (`media-creator/scripts/render-store.mjs`), the IzzyOnDroid summary
+([`apk-distribution.md`](apk-distribution.md)), and the closing line of the home page, "Your turn to say what
+you want", which no longer echoes the headline and still follows the story above it.

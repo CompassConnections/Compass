@@ -98,7 +98,9 @@ export function flyerModel(options: FlyerOptions, t: Translate, domain: string):
 
   const page = heroHeadline(t, space)
   const question = options.headline === 'question'
-  const [noSwiping, paragraph, free] = heroFacts(t)
+  // const [noSwiping, paragraph, free] = heroFacts(t)
+  // The hero lists "free" first since 2026-12-24; the flyer keeps its own order below.
+  const [free, noSwiping, paragraph] = heroFacts(t)
 
   return {
     headline: question

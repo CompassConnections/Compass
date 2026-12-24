@@ -21,7 +21,7 @@ export type HomeContent = {
     /**
      * The words of the headline that get the drawn underline, exactly as they stand in it (the
      * hero finds them there, so a translation that words them differently just gets no line).
-     * One passage per page: "say what they want" on the main page, "suffering of animals" on the
+     * One passage per page: "nobody profits" on the main page, "suffering of animals" on the
      * Vegan one, "take doing good seriously" on the Impact one.
      */
     headlineMark?: string
@@ -32,6 +32,13 @@ export type HomeContent = {
      * of each other, and which one a browser chose depended on its zoom.
      */
     headlineBreak?: string
+    /**
+     * How wide the wider of the headline's two lines is, in times the font size, with a little
+     * room, when that is not the first line ("Find a partner and close friends", 14.1, which the
+     * hero assumes without this). The hero sizes the headline and its column from it, so the
+     * sentence stands on two lines on a wide screen. Measured on the English sentence.
+     */
+    headlineLine?: number
     lead: string
     /** Three short facts beside the button. */
     facts: string[]
@@ -315,11 +322,35 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
   return {
     hero: {
       ...heroHeadline(t),
+      // "where nobody profits while you look." is 16.19 times the font size wide, more than the
+      // first line (13.81). That is the English sentence. In French the second half ("là où
+      // personne ne profite de votre recherche.") is wider than the column at any size, and a
+      // break put before it left "recherche." alone on a fourth line: there the hero gets no
+      // break, and at this width the browser balances three lines (four at 14.1). The flyer still
+      // cuts the French sentence at its break, which is why the translation keeps one
+      // (`heroHeadline`).
+      headlineLine: 16.5,
+      ...(locale === 'en' ? {} : {headlineBreak: undefined}),
       // Opens on what members write (length, and what has to match), which no other app can
       // print; the sentence about values follows it (docs/positioning.md, "Lead").
+      // `.v3` (2026-12-24): the proof of the headline comes first (what Compass is paid by, and
+      // what follows from it), then what members write. "When it doesn't fit, they tell you kindly
+      // instead of going quiet" left this lead to hold its length; the space pages keep it.
+      // "Funded by donations" and no more: who the donors are is not said, since nothing on
+      // /financials shows it, and block 4 says on this same page that the founder pays the rest.
+      // lead: t(
+      //   'home.hero.lead.v2',
+      //   "Members write at length about who they are and discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
+      // ),
+      // lead: t(
+      //   'home.hero.lead.v3',
+      //   'No ads, no subscription. We are a non-profit funded by donations, so nothing is built to keep you scrolling. Members write at length about who they are and discuss early whether your values go together.',
+      // ),
+      // `.v4` (2026-12-24, Martin's): "No ads, no subscription" moved to the first of the three
+      // facts (`heroFacts`), and the lead names Compass in place of "We".
       lead: t(
-        'home.hero.lead.v2',
-        "Members write at length about who they are and discuss early whether your values go together. When it doesn't fit, they tell you kindly instead of going quiet.",
+        'home.hero.lead.v4',
+        'Compass is a non-profit funded by donations, so nothing is built to keep you scrolling. Members write at length about who they are and discuss early whether your values go together.',
       ),
       facts: shared.facts,
       profileNote: shared.profileNote,

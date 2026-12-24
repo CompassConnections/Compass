@@ -253,6 +253,7 @@ function paintOne(
     note = noteBlock(note.size - 0.5)
   }
   // Where a slightly smaller size saves a line, that size is taken: "who say what they want."
+  // (the main page's sentence until 2026-12-24, "where nobody profits while you look." since)
   // unbroken under one stroke of gold, or "Trouvez un partenaire" on one line, reads better than
   // the same words larger and cut once more.
   const lineCount = (size: number) => {

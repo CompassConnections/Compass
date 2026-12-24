@@ -111,14 +111,15 @@ From top to bottom:
 2. **The headline**, in the display face, with the gold curve under its marked words. It is cut in two where
    the site's hero cuts it, and set a little smaller where that saves a line.
    - _The page's own headline_: the hero headline of the page the code opens ("Find a partner and close
-     friends who say what they want.", or the space's). Same rule as the link cards: a flyer cannot promise
+     friends where nobody profits while you look.", or the space's). Same rule as the link cards: a flyer cannot promise
      what its page does not say. The strings are the hero's own (`web/components/home/hero-copy.ts`), so
      they exist in every language of the site and change with the page.
    - _The question_ (§10.1, the argument to repeat): "When do dating apps earn money: when you find someone,
      or while you're still looking?", followed by "Compass earns nothing either way. Donations are its only
      income." It names a model, never an app.
 3. **The facts**, four short lines: "Profiles are a page long.", then the hero's three ("First messages
-   must be a paragraph.", "No swiping. You search people yourself.", "Truly free. No ads, no paywall."). For
+   must be a paragraph.", "No swiping. Search everyone with any filter.", "Truly free. No ads, no
+   subscription."; the hero lists the free one first, the flyer last). For
    a space, who is in it comes first ("Everyone in the Vegan space is vegan.").
 4. **The note**, when there is one: in quotation marks, with a gold rule on its left and the signature
    under it. Then "Non-profit, open source. Run by volunteers, paid for by donations." (without the

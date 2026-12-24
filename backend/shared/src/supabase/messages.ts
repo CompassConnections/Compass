@@ -1,5 +1,6 @@
 import {ChatMessage} from 'common/chat-message'
 import {convertSQLtoTS, Row, tsToMillis} from 'common/supabase/utils'
+import {stripForeignMedia} from 'common/util/rich-text-media'
 import {decryptMessage} from 'shared/encryption'
 
 export type DbChatMessage = ChatMessage & {
@@ -29,12 +30,18 @@ export function parseMessageObject(message: MessageObject) {
     console.warn('Cannot decrypt text (missing value):', message)
     return
   }
-  message.content = JSON.parse(
-    decryptMessage({
-      ciphertext: message.ciphertext,
-      iv: message.iv,
-      tag: message.tag,
-    }),
+  // Without the pictures and videos hosted elsewhere: a message written before they were taken out
+  // on write (`contentSchema`) is stored encrypted and is not rewritten, so it is cleaned each time
+  // it is read. Here, and not in the web app alone, since an app installed before that change draws
+  // whatever `src` it is sent, which tells the sender the reader's IP address and when they read it.
+  message.content = stripForeignMedia(
+    JSON.parse(
+      decryptMessage({
+        ciphertext: message.ciphertext,
+        iv: message.iv,
+        tag: message.tag,
+      }),
+    ),
   )
   delete (message as any).ciphertext
   delete (message as any).iv

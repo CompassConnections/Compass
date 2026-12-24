@@ -1,4 +1,5 @@
 import type {JSONContent} from '@tiptap/core'
+import {isOwnMediaSrc} from 'common/util/rich-text-media'
 import {RefObject, useState} from 'react'
 import {MediaModal} from 'web/components/media-modal'
 import {VideoThumbnail} from 'web/components/widgets/video-thumbnail'
@@ -40,10 +41,16 @@ export function MessagePictures(props: {
   /** The top of a run's first message: the sender-side top corner is rounded, as the bubble's is. */
   startsRun?: boolean
 }) {
-  const {media: images, isMe, longPressedRef, underText, startsRun} = props
+  const {media, isMe, longPressedRef, underText, startsRun} = props
   const [openIndex, setOpenIndex] = useState<number>()
+  // Only the pictures and videos we host, as in `Content`: one on the sender's own server would be
+  // requested when the conversation is opened, which tells the sender the reader's IP address and
+  // when they read the message. The API takes them out of a message on write and on read; this is
+  // for a message that reached the page another way.
+  const images = media.filter((image) => isOwnMediaSrc(image.attrs?.src))
   const urls = images.map((image) => image.attrs?.src ?? '')
   const single = images.length === 1
+  if (!images.length) return null
 
   return (
     <>

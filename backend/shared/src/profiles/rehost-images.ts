@@ -2,6 +2,7 @@ import {JSONContent} from '@tiptap/core'
 import {FIREBASE_STORAGE_URL} from 'common/envs/constants'
 import {isOwnImageUrl} from 'common/util/image-url'
 import {mapAsync} from 'common/util/promise'
+import {stripForeignMedia} from 'common/util/rich-text-media'
 import {YEAR_SECONDS} from 'common/util/time'
 import {createHash} from 'crypto'
 import {uniq} from 'lodash'
@@ -15,8 +16,14 @@ import {readBodyWithLimit, safeFetch} from 'shared/safe-fetch'
 // every visitor to the profile leaks a request to a third party, and next/image refuses any host
 // missing from `remotePatterns` in web/next.config.ts. So we copy each image into our own bucket at
 // import time and rewrite the src.
+//
+// An image that could not be copied is left out of the bio. It used to keep its original address,
+// which is the one thing rich text may not hold: a picture hosted elsewhere tells its host who reads
+// the profile (`stripForeignMedia`), and saving the profile would take it out anyway. The same goes
+// for an embedded photo (`data:`) that was not copied: it has no address to keep, and would put
+// megabytes in the bio.
 
-/** Beyond this we stop copying and leave the remaining images pointing at their original host. */
+/** Beyond this we stop copying, and the remaining images are left out of the bio. */
 const MAX_IMAGES = 30
 const MAX_BYTES_PER_IMAGE = 15 * 1024 ** 2
 // A doc with thirty photos sent all at once fills a home connection, and uploads are then cut off.
@@ -61,26 +68,18 @@ const EXTENSION_BY_CONTENT_TYPE: Record<string, string> = {
 const DATA_IMAGE = /^data:(image\/[a-z]+);base64,(.+)$/s
 
 /**
- * Hosts we already serve, or that next/image is already configured for — nothing to copy.
- *
- * The first entry is derived rather than written out because it is wherever {@link downloadUrl}
- * actually points, and that moves with the environment: under the Storage emulator it is
- * `localhost:9199`. A hardcoded list could never contain that, so a copy that had just been written
- * to our own bucket read back as somebody else's — which is how a local import ended up with the
- * photo in its bio and no profile picture pinned from it.
- */
-const OWN_HOSTS = uniq([
-  new URL(FIREBASE_STORAGE_URL).hostname.toLowerCase(),
-  'firebasestorage.googleapis.com',
-  'storage.googleapis.com',
-  'compassmeet.com',
-  'www.compassmeet.com',
-])
-
-/**
  * Copies every externally hosted image in `content` into `username`'s own folder in our storage
  * bucket and returns the content with those `src`s rewritten. Never throws: an image we cannot copy
- * keeps its original URL, which is exactly the behaviour we had before.
+ * is left out, and the rest of the page is kept.
+ *
+ * "Externally hosted" is anything `isOwnImageUrl` refuses, so by bucket and not by host. It was a
+ * list of hosts (ours, `firebasestorage.googleapis.com`, `storage.googleapis.com`), which left an
+ * image in somebody else's bucket on those hosts where it was: the owner of that bucket reads its
+ * access logs. `isOwnImageUrl` also knows wherever {@link downloadUrl} actually points, and that
+ * moves with the environment: under the Storage emulator it is `localhost:9199`. A hardcoded list
+ * could never contain that, so a copy that had just been written to our own bucket read back as
+ * somebody else's — which is how a local import ended up with the photo in its bio and no profile
+ * picture pinned from it.
  */
 export async function rehostExternalImages(
   content: JSONContent,
@@ -88,13 +87,13 @@ export async function rehostExternalImages(
 ): Promise<JSONContent> {
   try {
     const srcs = uniq(collectImageSrcs(content)).filter(shouldRehost)
-    if (srcs.length === 0) return content
+    if (srcs.length === 0) return stripForeignMedia(content)
 
     const bucket = getBucket()
     const folder = storageFolder(username)
     const rehosted = srcs.slice(0, MAX_IMAGES)
     if (srcs.length > rehosted.length) {
-      log('Too many images to rehost; leaving the rest hotlinked', {
+      log('Too many images to rehost; leaving the rest out', {
         total: srcs.length,
         rehosting: rehosted.length,
       })
@@ -111,11 +110,11 @@ export async function rehostExternalImages(
     >
 
     log('Rehosted imported images', {found: srcs.length, copied: Object.keys(urlBySrc).length})
-    return dropEmbeddedImages(rewriteImageSrcs(content, urlBySrc))
+    return stripForeignMedia(rewriteImageSrcs(content, urlBySrc))
   } catch (error) {
-    // An import that arrives with hotlinked images is still worth far more than a failed import.
-    log('Rehosting images failed; keeping the original URLs', {error})
-    return dropEmbeddedImages(content)
+    // An import that arrives without its images is still worth far more than a failed import.
+    log('Rehosting images failed; leaving the images out', {error})
+    return stripForeignMedia(content)
   }
 }
 
@@ -213,10 +212,10 @@ async function fetchImage(src: string) {
 
 /**
  * The first image in the document that we serve ourselves — the one worth pinning as the profile
- * photo. Deliberately never an image left hotlinked: an avatar is rendered through next/image
- * everywhere, which 400s on any host missing from `remotePatterns`. Stricter than {@link isOwnHost}:
- * a page can embed an image from somebody else's bucket on the same Google host, and the profile
- * schema refuses that as a `pinned_url` (see `isOwnImageUrl`).
+ * photo. Deliberately never an image hosted elsewhere: an avatar is rendered through next/image
+ * everywhere, which 400s on any host missing from `remotePatterns`. By bucket, not by host: a page
+ * can embed an image from somebody else's bucket on the same Google host, and the profile schema
+ * refuses that as a `pinned_url` (see `isOwnImageUrl`).
  */
 export function firstOwnedImageSrc(content: JSONContent): string | undefined {
   return collectImageSrcs(content).find(isOwnImageUrl)
@@ -289,15 +288,7 @@ export function dropPinnedPhoto(content: JSONContent, pinnedUrl: string | undefi
 }
 
 function shouldRehost(src: string): boolean {
-  return DATA_IMAGE.test(src) || (isHttp(src) && !isOwnHost(src))
-}
-
-function isOwnHost(src: string): boolean {
-  try {
-    return isHttp(src) && OWN_HOSTS.includes(new URL(src).hostname.toLowerCase())
-  } catch {
-    return false
-  }
+  return DATA_IMAGE.test(src) || (isHttp(src) && !isOwnImageUrl(src))
 }
 
 function isHttp(src: string): boolean {
@@ -316,17 +307,6 @@ function downloadUrl(bucket: Bucket, path: string): string {
 function collectImageSrcs(node: JSONContent): string[] {
   const here = node.type === 'image' && typeof node.attrs?.src === 'string' ? [node.attrs.src] : []
   return [...here, ...(node.content ?? []).flatMap(collectImageSrcs)]
-}
-
-/** An embedded photo that was not copied has no address to keep, and would put megabytes in the bio. */
-function dropEmbeddedImages(node: JSONContent): JSONContent {
-  if (!node.content) return node
-  return {
-    ...node,
-    content: node.content
-      .filter((child) => !(child.type === 'image' && DATA_IMAGE.test(child.attrs?.src ?? '')))
-      .map(dropEmbeddedImages),
-  }
 }
 
 function rewriteImageSrcs(node: JSONContent, urlBySrc: Record<string, string>): JSONContent {

@@ -44,6 +44,13 @@ Any link to a Google Doc is one with `/document/d/<id>` in it: `/edit`, `/previe
 `/mobilebasic`, `/copy`, nothing, with or without `/u/1`. A new Google link shape that is not the
 document's own page (Sheets, Slides, Forms, a Drive file) is read as any other page, and gives little.
 
+The images of the page are copied into our own storage (`rehostExternalImages` in
+`backend/shared/src/profiles/rehost-images.ts`) and the bio points at the copies. An image that cannot
+be copied (the host refuses, the file is not an image, there are more than 30) is left out of the bio:
+rich text holds only pictures we host, as a profile's photos do, since one hosted elsewhere tells its
+host who reads the profile. "Ours" is told by bucket, so an image in somebody else's bucket on a
+Google Storage host is copied like any other.
+
 ### What the reader refuses
 
 A link is a request leaving from our own network, so some are turned down before anything is read:

@@ -357,6 +357,12 @@ export function zodToOpenApiSchema(zodObj: ZodTypeAny): any {
     case 'ZodLazy':
       schema = {type: 'object', description: 'Lazy schema - details omitted'}
       break
+    case 'ZodEffects':
+      // A refinement or a transform changes nothing of what the caller sends: document what it
+      // wraps. Rich text (`contentSchema`) is one since it takes out media hosted elsewhere, and
+      // would otherwise fall through to "string".
+      schema = zodToOpenApiSchema(def.schema)
+      break
     case 'ZodUnion':
       schema = {
         oneOf: def.options.map((opt: ZodTypeAny) => zodToOpenApiSchema(opt)),

@@ -208,4 +208,9 @@ Each is the safe side of a question the draft left open; any can be reversed.
   reply notification between the two is dropped.
 - **Pictures** in a post are uploaded as everywhere in the editor (`user-images/<uid>/`, a random file
   name): the forum's walls cover the post, not the file, which anyone holding its link can open.
+  Only pictures and videos we host are kept, in a post as in any rich text (a bio, a message, a
+  comment): one hosted elsewhere would tell its host the IP address of every member who opens the
+  thread, and when. It is taken out when the post is saved (`contentSchema`,
+  `common/src/util/rich-text-media.ts`), left out of a paste, and not drawn where an older text still
+  holds one.
 - **Hidden threads keep their replies visible**, under "Removed by a moderator" in place of the thread.

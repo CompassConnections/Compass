@@ -11,6 +11,7 @@ import type {Content, JSONContent} from '@tiptap/react'
 import {Editor, EditorContent, Extensions, mergeAttributes, useEditor} from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import {richTextToString} from 'common/util/parse'
+import {isOwnMediaSrc} from 'common/util/rich-text-media'
 import Iframe from 'common/util/tiptap-iframe'
 import {debounce} from 'lodash'
 import {
@@ -47,6 +48,7 @@ import {BasicImage, DisplayImage} from '../editor/image'
 import {nodeViewMiddleware} from '../editor/nodeview-middleware'
 import {limitPastedSlice} from '../editor/paste-limit'
 import {markdownPasteHtml} from '../editor/paste-markdown'
+import {dropForeignMedia} from '../editor/paste-own-media'
 import {StickyFormatMenu} from '../editor/sticky-format-menu'
 import {Upload, useUploadMutation} from '../editor/upload-extension'
 import {DisplayMention} from '../editor/user-mention/mention-extension'
@@ -331,7 +333,12 @@ export function useTextEditor(props: {
         // enforced on the parsed slice in `transformPasted` below rather than by cropping the
         // clipboard's plain text, which is what used to flatten every paste into unformatted text.
       },
-      transformPasted: (slice) => (max ? limitPastedSlice(editor, slice, max) : slice),
+      // Pictures and videos hosted elsewhere are left out of a paste (`dropForeignMedia`), before
+      // the count: what is dropped takes none of `max`.
+      transformPasted: (pasted) => {
+        const slice = dropForeignMedia(pasted)
+        return max ? limitPastedSlice(editor, slice, max) : slice
+      },
       handleDrop(_view, event, _slice, moved) {
         // if dragged from outside
         if (!moved) {
@@ -888,6 +895,11 @@ function recurse(node: JSONContent, key: number, ctx: RenderCtx): ReactNode {
     case 'hardBreak':
       return <br key={key} />
     case 'image':
+      // Only a picture we host (`isOwnMediaSrc`): one on its author's own server would be requested
+      // by every reader's browser, which tells its author their IP address and when they read this.
+      // Nothing is written to such a node any more (`contentSchema`), but text stored before that
+      // can hold one, and it is not drawn.
+      if (!isOwnMediaSrc(node.attrs?.src)) return null
       // The wrapper (not the button) is what `imageRunClass` matches on, so a run of images has to
       // be a run of `.image` siblings here exactly as it is in the editor. Sizing lives there too.
       return (
@@ -906,6 +918,8 @@ function recurse(node: JSONContent, key: number, ctx: RenderCtx): ReactNode {
         </span>
       )
     case 'video':
+      // As for a picture: the cover frame alone is a request to wherever the video is.
+      if (!isOwnMediaSrc(node.attrs?.src)) return null
       return (
         <VideoThumbnail
           key={key}

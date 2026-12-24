@@ -16,6 +16,7 @@ import {
 } from 'common/spaces'
 import {arrify} from 'common/util/array'
 import {isOwnImageUrl} from 'common/util/image-url'
+import {stripForeignMedia} from 'common/util/rich-text-media'
 import {z} from 'zod'
 
 /**
@@ -29,13 +30,14 @@ export const ownImageUrl = z
 /* GET request array can be like ?a=1 or ?a=1&a=2  */
 export const arraybeSchema = z.array(z.string()).or(z.string()).transform(arrify)
 
-export const contentSchema: z.ZodType<JSONContent> = z.lazy(() =>
+/** The shape of a rich-text node, and of the nodes inside it. Says nothing about what they hold. */
+const contentNodeSchema: z.ZodType<JSONContent> = z.lazy(() =>
   z.intersection(
     z.record(z.any()),
     z.object({
       type: z.string().optional(),
       attrs: z.record(z.any()).optional(),
-      content: z.array(contentSchema).optional(),
+      content: z.array(contentNodeSchema).optional(),
       marks: z
         .array(
           z.intersection(
@@ -51,6 +53,17 @@ export const contentSchema: z.ZodType<JSONContent> = z.lazy(() =>
     }),
   ),
 )
+
+/**
+ * Rich text a member writes: a bio, a message, a comment, a forum post. Parsing it takes out the
+ * pictures and videos that are not hosted by us, the rule of {@link ownImageUrl} for the media
+ * inside rich text (see {@link stripForeignMedia}). They are taken out without an error, where a
+ * photo URL is refused: a picture pasted from another page is one node of a text worth keeping.
+ *
+ * Every endpoint that takes rich text uses this schema, and a handler is given the parsed value
+ * (`validate` in `backend/api/src/helpers/endpoint.ts`), so what is stored is what is left.
+ */
+export const contentSchema = contentNodeSchema.transform(stripForeignMedia)
 
 /** The stored values of a label → value choices map, as a non-empty tuple for `z.enum`. */
 const valuesOf = <T extends string>(choices: Record<string, T>) =>

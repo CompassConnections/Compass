@@ -43,7 +43,7 @@ const truncateFragment = (fragment: Fragment, budget: number) => {
 }
 
 /** How far you can descend into a fragment following only first (or last) children. */
-const openDepth = (fragment: Fragment, side: 'start' | 'end') => {
+export const openDepth = (fragment: Fragment, side: 'start' | 'end') => {
   let node = side === 'start' ? fragment.firstChild : fragment.lastChild
   let depth = 0
   while (node && !node.isLeaf && node.childCount) {

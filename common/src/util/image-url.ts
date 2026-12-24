@@ -65,6 +65,9 @@ export function ownStorageBucketOf(src: string | null | undefined): string | und
  * - static assets under `/images/` on our own site (the default avatar, the showcase portraits),
  *   absolute or root-relative. Any other path on our site is refused: one that redirects would lead
  *   the image request straight back off-site.
+ *
+ * The pictures and videos inside rich text (a bio, a message, a comment, a forum post) follow the
+ * same rule: `stripForeignMedia` in `common/util/rich-text-media`.
  */
 export function isOwnImageUrl(src: string | null | undefined): boolean {
   if (!src) return false

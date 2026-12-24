@@ -11,11 +11,18 @@ import {Readable} from 'stream'
 
 jest.mock('shared/firebase-utils')
 jest.mock('dns/promises', () => ({lookup: jest.fn()}))
+// `safeFetch` sends its requests with undici's own `fetch`: handed here to the global one, which is
+// the one these tests answer for.
+jest.mock('undici', () => ({
+  Agent: jest.fn(),
+  fetch: (...args: Parameters<typeof fetch>) => global.fetch(...args),
+}))
 jest.mock('shared/monitoring/log', () => ({log: jest.fn()}))
 
 const lookupMock = lookup as unknown as jest.Mock
 
 const USERNAME = 'awlego'
+const BUCKET = 'compass-57c3c.firebasestorage.app'
 const FOLDER = `user-images/${USERNAME}/imported`
 
 /** A bio holding one image per src, in the shape tiptap stores. */
@@ -34,7 +41,9 @@ function mockBucket(opts: {existingFiles?: string[]; failingSaves?: number} = {}
   let failures = opts.failingSaves ?? 0
   const saved: {path: string; buffer: Buffer; options: any}[] = []
   const bucket = {
-    name: 'compass-test.firebasestorage.app',
+    // One of our own buckets (the dev one): a copy in any other bucket is not ours, and is taken out
+    // of the bio like any image hosted elsewhere.
+    name: BUCKET,
     file: (path: string) => ({
       name: path,
       exists: async () => [opts.existingFiles?.includes(path) ?? false],
@@ -89,7 +98,7 @@ describe('rehostExternalImages', () => {
     expect(saved[0].options.public).toBe(true)
     expect(saved[0].options.metadata.contentType).toBe('image/jpeg')
     expect(imageSrcs(result)).toEqual([
-      `https://firebasestorage.googleapis.com/v0/b/compass-test.firebasestorage.app/o/${encodeURIComponent(
+      `https://firebasestorage.googleapis.com/v0/b/${BUCKET}/o/${encodeURIComponent(
         saved[0].path,
       )}?alt=media`,
     ])
@@ -150,7 +159,20 @@ describe('rehostExternalImages', () => {
     expect(imageSrcs(result)).toEqual([src])
   })
 
-  it('leaves the original src when the fetch fails', async () => {
+  it("copies an image held in somebody else's bucket on a Google host", async () => {
+    // By bucket, not by host: the owner of that bucket reads its access logs.
+    const {saved} = mockBucket()
+    fetchSpy.mockResolvedValue(mockImageResponse())
+    const theirs = 'https://firebasestorage.googleapis.com/v0/b/someone-else/o/a.jpg?alt=media'
+
+    const result = await rehostExternalImages(docWithImages(theirs), USERNAME)
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(saved).toHaveLength(1)
+    expect(imageSrcs(result)).toEqual([expect.stringContaining(`/v0/b/${BUCKET}/o/`)])
+  })
+
+  it('leaves the image out when the fetch fails, and keeps the text', async () => {
     mockBucket()
     fetchSpy.mockResolvedValue({
       ok: false,
@@ -160,17 +182,57 @@ describe('rehostExternalImages', () => {
 
     const result = await rehostExternalImages(docWithImages('https://awlego.com/a.jpg'), USERNAME)
 
-    expect(imageSrcs(result)).toEqual(['https://awlego.com/a.jpg'])
+    expect(imageSrcs(result)).toEqual([])
+    expect(result.content).toEqual([{type: 'paragraph', content: [{type: 'text', text: 'hi'}]}])
   })
 
-  it('leaves the original src when the host serves something that is not an image', async () => {
+  it('leaves the image out when the host serves something that is not an image', async () => {
     const {saved} = mockBucket()
     fetchSpy.mockResolvedValue(mockImageResponse('<html>nope</html>', 'text/html; charset=utf-8'))
 
     const result = await rehostExternalImages(docWithImages('https://awlego.com/a.jpg'), USERNAME)
 
     expect(saved).toHaveLength(0)
-    expect(imageSrcs(result)).toEqual(['https://awlego.com/a.jpg'])
+    expect(imageSrcs(result)).toEqual([])
+  })
+
+  it('keeps the images it copied when another one fails', async () => {
+    const {saved} = mockBucket()
+    fetchSpy.mockImplementation(async (input: any) =>
+      String(input).includes('broken')
+        ? ({ok: false, status: 404, headers: new Headers()} as unknown as Response)
+        : mockImageResponse(),
+    )
+
+    const result = await rehostExternalImages(
+      docWithImages('https://awlego.com/a.jpg', 'https://awlego.com/broken.jpg'),
+      USERNAME,
+    )
+
+    expect(saved).toHaveLength(1)
+    expect(imageSrcs(result)).toEqual([expect.stringContaining(encodeURIComponent(saved[0].path))])
+  })
+
+  it('takes out the paragraph that held nothing but an image it could not copy', async () => {
+    mockBucket()
+    fetchSpy.mockResolvedValue({
+      ok: false,
+      status: 403,
+      headers: new Headers(),
+    } as unknown as Response)
+
+    const result = await rehostExternalImages(
+      {
+        type: 'doc',
+        content: [
+          {type: 'paragraph', content: [{type: 'text', text: 'hi'}]},
+          {type: 'paragraph', content: [{type: 'image', attrs: {src: 'https://awlego.com/a.jpg'}}]},
+        ],
+      },
+      USERNAME,
+    )
+
+    expect(result.content).toEqual([{type: 'paragraph', content: [{type: 'text', text: 'hi'}]}])
   })
 
   it('never fetches an address inside our own network', async () => {
@@ -183,7 +245,7 @@ describe('rehostExternalImages', () => {
     )
 
     expect(fetchSpy).not.toHaveBeenCalled()
-    expect(imageSrcs(result)).toEqual(['https://metadata.example.com/a.jpg'])
+    expect(imageSrcs(result)).toEqual([])
   })
 
   it('re-checks the address after a redirect', async () => {
@@ -206,7 +268,7 @@ describe('rehostExternalImages', () => {
 
     // The first hop was allowed; the redirect target was not followed.
     expect(fetchSpy).toHaveBeenCalledTimes(1)
-    expect(imageSrcs(result)).toEqual(['https://evil.example.com/a.jpg'])
+    expect(imageSrcs(result)).toEqual([])
   })
 
   it('rejects a src that is neither http(s) nor an embedded photo', async () => {
@@ -215,7 +277,7 @@ describe('rehostExternalImages', () => {
     const result = await rehostExternalImages(docWithImages('file:///etc/passwd'), USERNAME)
 
     expect(fetchSpy).not.toHaveBeenCalled()
-    expect(imageSrcs(result)).toEqual(['file:///etc/passwd'])
+    expect(imageSrcs(result)).toEqual([])
   })
 
   it('copies a photo written into the page, as Google Docs exports them', async () => {

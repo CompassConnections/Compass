@@ -43,6 +43,11 @@ import {ChatMessage} from 'common/chat-message'
 import {COMMENT_TYPES, type ProfileComment} from 'common/comment'
 import {CONTACT_SENDER_FILTERS, ContactMessage} from 'common/contact'
 import {
+  ADMIN_DELETION_REASONS,
+  type AdminAccountSummary,
+  MAX_ADMIN_DELETION_NOTE_LENGTH,
+} from 'common/deletion'
+import {
   AdminDonation,
   DONATION_PROVIDERS,
   DonorBadge,
@@ -533,6 +538,38 @@ export const API = (_apiTypeCheck = {
       })
       .strict(),
     summary: 'Ban or unban a user',
+    tag: 'Admin',
+  },
+  'find-account-admin': {
+    method: 'GET',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        // An email address, a username (with or without its @) or a user id. Matched exactly.
+        query: z.string().trim().min(1).max(320),
+      })
+      .strict(),
+    returns: {} as {accounts: AdminAccountSummary[]},
+    summary:
+      'The account with this email address, username or user id, or the login that never became one, with what deleting it would remove. Admins only.',
+    tag: 'Admin',
+  },
+  'delete-account-admin': {
+    method: 'POST',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        userId: z.string().min(1).max(128),
+        reason: z.enum(ADMIN_DELETION_REASONS),
+        // For admins only; kept with the reason in `deleted_users`.
+        note: z.string().max(MAX_ADMIN_DELETION_NOTE_LENGTH).optional(),
+      })
+      .strict(),
+    returns: {} as {deleted: 'account' | 'login'; username: string | null},
+    summary:
+      "Delete someone else's account for good: its data, its files and its login. For a test account, or a member who asked and cannot sign in. Admins only.",
     tag: 'Admin',
   },
   'require-photo-verification': {

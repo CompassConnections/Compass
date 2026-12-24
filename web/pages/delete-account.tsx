@@ -27,7 +27,8 @@ import {cn} from 'web/lib/util/cn'
  * to process it by hand), so the page leads with the in-app path and keeps the email request for people
  * who genuinely cannot sign in any more.
  *
- * The "what is removed" list mirrors `backend/api/src/delete-me.ts`: the `users` row is deleted (and
+ * The "what is removed" list mirrors `removeAccount` (`backend/shared/src/delete-account.ts`, which
+ * `backend/api/src/delete-me.ts` calls; docs/account-deletion.md): the `users` row is deleted (and
  * cascades), photos are removed from storage, and the Firebase login is deleted. Messages are *not*
  * deleted — `private_user_messages.user_id` is `on delete set null` — so they stay in the other
  * person's conversation without your name on them. Update both together.

@@ -127,7 +127,7 @@ export const sweepUnfinishedSignups = async (opts?: {
     unfinished: 0,
     notified: 0,
     deleted: {grace_expired: 0, stale: 0, no_email: 0} as Record<
-      Exclude<UnfinishedSignupDeleteReason, 'self'>,
+      Exclude<UnfinishedSignupDeleteReason, 'self' | 'admin'>,
       number
     >,
     waiting: 0,
@@ -173,7 +173,8 @@ export const sweepUnfinishedSignups = async (opts?: {
         }
 
         if (action.kind === 'delete') {
-          if (action.reason === 'self') continue // never decided here; keeps the record type honest
+          // never decided here; keeps the record type honest
+          if (action.reason === 'self' || action.reason === 'admin') continue
           if (!dryRun) {
             await deleteUnfinishedLogin(
               {uid: fbUser.uid, authCreatedAt: login.createdAt, reason: action.reason},

@@ -95,6 +95,7 @@ import {createTestimonial} from './create-testimonial'
 import {createUserAndProfile} from './create-user-and-profile'
 import {decideSpaceVerification} from './decide-space-verification'
 import {declineFirstMessage} from './decline-first-message'
+import {deleteAccountAdmin} from './delete-account-admin'
 import {deleteBookmarkedSearch} from './delete-bookmarked-search'
 import {deleteCompatibilityAnswer} from './delete-compatibility-answer'
 import {deleteDonation} from './delete-donation'
@@ -105,6 +106,7 @@ import {deleteMe} from './delete-me'
 import {deleteUnfinishedSignup} from './delete-unfinished-signup'
 import {editForumReply} from './edit-forum-reply'
 import {editForumThread} from './edit-forum-thread'
+import {findAccountAdmin} from './find-account-admin'
 import {getAppVersions} from './get-app-versions'
 import {getAssistantQuestions} from './get-assistant-questions'
 import {getBanStatus} from './get-ban-status'
@@ -790,6 +792,8 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'get-my-proposal-ids': getMyProposalIds,
   'get-my-vote-choices': getMyVoteChoices,
   'delete-compatibility-answer': deleteCompatibilityAnswer,
+  'delete-account-admin': deleteAccountAdmin,
+  'find-account-admin': findAccountAdmin,
   'delete-message': deleteMessage,
   'edit-message': editMessage,
   'edit-vote': editVote,

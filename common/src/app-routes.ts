@@ -43,6 +43,7 @@ export const APP_ROUTES: AppRoutes = {
   '/admin/compatibility': '1.47.0',
   '/admin/compatibility-questions': '1.45.0',
   '/admin/contact': '2.1.0',
+  '/admin/delete-account': '2.4.0',
   '/admin/donations': '1.47.0',
   '/admin/expenses': '2.0.0',
   '/admin/journeys': '1.1.0',

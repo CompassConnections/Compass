@@ -43,3 +43,58 @@ export const parsePartingDonationAmount = (raw: string): number | null => {
   if (amount < 1 || amount > MAX_PARTING_DONATION_USD) return null
   return amount
 }
+
+/**
+ * Why an administrator deletes an account at `/admin/delete-account` (docs/account-deletion.md).
+ *
+ * - `test_account`    one of our own, made to try something, whose login is lost or no longer needed
+ * - `member_request`  the owner asked for it, by email or through /contact, because they cannot sign in
+ * - `other`           anything else; the note says what
+ */
+export const ADMIN_DELETION_REASONS = ['test_account', 'member_request', 'other'] as const
+export type AdminDeletionReason = (typeof ADMIN_DELETION_REASONS)[number]
+
+/**
+ * What `deleted_users.reason_category` holds for a deletion by an administrator. Prefixed, so that
+ * the reasons members give for leaving can be read without these among them.
+ */
+export const adminDeletionReasonCategory = (reason: AdminDeletionReason) => `admin_${reason}`
+
+export const MAX_ADMIN_DELETION_NOTE_LENGTH = 500
+
+/**
+ * One account as `/admin/delete-account` shows it before deleting: enough to tell that it is the
+ * right one, and what goes with it.
+ *
+ * Signing up is two steps (common/src/unfinished-signups.ts), so what an address or an id leads to
+ * is either an account (`hasAccount`), or a Firebase login whose owner never filled the profile form.
+ * A login alone has no name, no username and nothing in the database.
+ */
+export type AdminAccountSummary = {
+  /** The user id, which is also the Firebase uid. */
+  id: string
+  hasAccount: boolean
+  name: string | null
+  username: string | null
+  avatarUrl: string | null
+  /** As the account has it, or as the login has it when the account has none. */
+  email: string | null
+  /** ISO time the account was created, or the login when there is no account. */
+  createdTime: string | null
+  /** ISO time the member was last seen, null when never recorded. */
+  lastOnlineTime: string | null
+  /** False when the Firebase login is already gone: nobody can sign in to this account. */
+  hasLogin: boolean
+  /** How the login signs in: `password`, `google.com`, `apple.com`. */
+  signInProviders: string[]
+  hasProfile: boolean
+  isBanned: boolean
+  banReason: string | null
+  /** Messages they sent. These stay in the other person's conversation, without a name. */
+  messagesSent: number
+  conversations: number
+  /** Gifts recorded for them. These stay in the public accounts, without the member. */
+  donations: number
+  /** Why the API will refuse to delete this account, null when it will not. */
+  blocked: string | null
+}

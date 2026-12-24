@@ -37,12 +37,14 @@ export const UNFINISHED_SIGNUP_STALE_AFTER_DAYS = 180
  * - `stale`          older than `UNFINISHED_SIGNUP_STALE_AFTER_DAYS`, deleted without a notice
  * - `no_email`       no address to notify, deleted once the notice-plus-grace window had passed
  * - `self`           deleted by the person through the link in the notice
+ * - `admin`          deleted by an administrator at `/admin/delete-account` (docs/account-deletion.md)
  */
 export const UNFINISHED_SIGNUP_DELETE_REASONS = [
   'grace_expired',
   'stale',
   'no_email',
   'self',
+  'admin',
 ] as const
 export type UnfinishedSignupDeleteReason = (typeof UNFINISHED_SIGNUP_DELETE_REASONS)[number]
 

@@ -5,13 +5,12 @@ An account is deleted in one of two ways, and both remove the same things throug
 
 - **By its owner**, from the settings (`me/delete`, `backend/api/src/delete-me.ts`), with the leaving
   survey. `/delete-account` is the public page that says how, and what is removed.
-- **By an administrator**, at `/admin/delete-account` (`delete-account-admin`), for an account whose
-  owner cannot do it: a test account of ours whose login is lost, or a member who wrote to ask and
-  cannot sign in.
+- **By an administrator**, from the menu of the member's profile (`delete-account-admin`), for an
+  account whose owner cannot do it: a test account of ours whose login is lost, or a member who wrote to
+  ask and cannot sign in.
 
-A third thing is deleted that is not an account: a login whose owner never filled the profile form
-(`common/src/unfinished-signups.ts`). The sweep and the link of its notice do that; the admin page can
-too.
+A login whose owner never filled the profile form is not an account and has no profile to open
+(`common/src/unfinished-signups.ts`): the sweep deletes those, or the link of their notice.
 
 ## What goes, what stays
 
@@ -39,33 +38,24 @@ What stays is what the foreign keys set to null instead of deleting:
 | Proposals, testimonials, options it created | With no author                                                                              |
 | One row in `deleted_users`                  | The username, the reason and its details                                                    |
 
-## The admin page
+## Deleted by an administrator
 
-`/admin/delete-account`, administrators only (`throwErrorIfNotAdmin` in both endpoints, no moderators).
+"Delete account" sits in the admin section of the menu on a member's profile (the "…" button,
+`web/components/buttons/more-options-user-button.tsx`), next to "Ban User", and asks for a confirmation
+that names the member. Administrators only: the button is not shown to moderators, and the endpoint
+checks with `throwErrorIfNotAdmin`. A banned account keeps its profile page for an administrator, so it
+is deleted the same way.
 
-**Finding the account** (`find-account-admin`). By email address, by username (with or without its `@`)
-or by user id, matched exactly. The member search of the other admin pages (`search-users`) matches the
-start of a name and leaves out banned and paused accounts; here a near match is worse than none, and the
-account someone asks to have removed may be banned or paused. An address is looked up in `private_users`
-and in Firebase, because the two can differ and because a login without an account is only in Firebase.
+There is no survey and no testimonial. The row in `deleted_users` holds `admin` as its `reason_category`
+(`ADMIN_DELETION_REASON`), written in the transaction that deletes the account, which keeps these apart
+from the reasons members give for leaving. Which administrator did it is in the API log ("An
+administrator deleted an account"), not in the table. Afterwards the administrator is sent to the home
+page, since the profile is gone.
 
-Each match is shown with what tells it from another account and what goes with it: email, user id, when
-it joined and was last seen, how it signs in (or that its login is already gone), whether it has a
-profile, its conversations, the messages it sent and the gifts recorded for it.
+**Refused** by the API, with what to undo first:
 
-**Deleting it** (`delete-account-admin`). The administrator picks a reason and may add a note, then
-confirms in a dialog that names the account. There is no survey and no testimonial. The row in
-`deleted_users` holds `admin_test_account`, `admin_member_request` or `admin_other` as its
-`reason_category` and the note as `reason_details`, written in the transaction that deletes the account.
-The prefix keeps these apart from the reasons members give for leaving. Which administrator did it is in
-the API log ("An administrator deleted an account"), not in the table.
-
-A login without an account is deleted as the sweep deletes one (`deleteUnfinishedLogin`): the Firebase
-login, any photo uploaded on the way, and its row in `unfinished_signups` marked with the reason `admin`.
-
-**Refused**, by the API and said on the page (`adminDeletionBlock`):
-
-- an administrator's account, the caller's own included: take it out of `adminIds` first;
+- an administrator's account, the caller's own included: take it out of `adminIds` first (the button is
+  not shown there);
 - the store reviewers' account ([`demo-account.md`](demo-account.md)): clear `is_demo` first.
 
 ## What the admin deletion cannot do
@@ -79,8 +69,8 @@ login, any photo uploaded on the way, and its row in `unfinished_signups` marked
 
 ## Checking it
 
-`tests/integration/admin-account-deletion.integration.test.ts` covers the lookup's three keys, what the
-deletion removes and records, the login without an account, and the two refusals, against real Postgres
+`tests/integration/admin-account-deletion.integration.test.ts` covers what the deletion removes and
+records, an account whose login is already gone, a banned one, and the refusals, against real Postgres
 with a fake Firebase. In a browser, sign in as the Test Admin ([`testing.md`](testing.md#test-accounts))
 on dev or the local stack, and delete an account made for the check: never Alex Morel or the Test Admin,
 which other checks need.

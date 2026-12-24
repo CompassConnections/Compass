@@ -1,5 +1,6 @@
 import {EllipsisHorizontalIcon} from '@heroicons/react/24/outline'
 import {type APIResponse} from 'common/api/schema'
+import {isAdminId} from 'common/envs/constants'
 import {
   IP_FAR_FROM_STATED_KM,
   IP_RISK_HIGH,
@@ -62,9 +63,11 @@ export function MoreOptionsUserButton(props: {
   const [privateInfo, setPrivateInfo] = useState<APIResponse<'get-private-user-admin'> | undefined>(
     undefined,
   )
-  // The two red admin buttons ask first: one tap closes an account for good, the other takes a
-  // photo off a profile, and neither can be taken back from this panel.
-  const [confirming, setConfirming] = useState<'ban' | 'photo' | 'verify' | undefined>(undefined)
+  // The red admin buttons ask first: one tap closes an account for good, another takes a photo off
+  // a profile, the third deletes the account, and none can be taken back from this panel.
+  const [confirming, setConfirming] = useState<'ban' | 'photo' | 'verify' | 'delete' | undefined>(
+    undefined,
+  )
   const isAdmin = useAdmin()
   const isTrusted = useTrusted()
   const t = useT()
@@ -110,6 +113,25 @@ export function MoreOptionsUserButton(props: {
       throw e
     }
     Router.back()
+  }
+
+  // An administrator deletes the account for good (docs/account-deletion.md): a test account whose
+  // login is lost, or a member who asked and cannot sign in. Throws when the request fails, so that
+  // the question stays up; the server's reason is shown, since it says what to undo first.
+  const deleteAccount = async () => {
+    try {
+      await api('delete-account-admin', {userId})
+    } catch (e) {
+      toast.error(
+        (e as Error)?.message ||
+          t('more_options_user.error_deleting_account', 'Error deleting the account'),
+      )
+      throw e
+    }
+    toast.success(t('more_options_user.account_deleted', 'Account deleted'))
+    setIsModalOpen(false)
+    // The profile this panel was opened from is gone.
+    await Router.push('/')
   }
 
   const loadPrivateInfo = async () => {
@@ -227,6 +249,19 @@ export function MoreOptionsUserButton(props: {
                   <Button size="sm" color="danger" onClick={() => setConfirming('photo')}>
                     {t('more_options_user.delete_pinned_photo', 'Delete pinned photo')}
                   </Button>
+                  {/* The third red one, beside the two others. For administrators only, as the
+                    endpoint is. Not offered on an administrator's account, which the server
+                    refuses. */}
+                  {isAdmin && !isAdminId(userId) && (
+                    <Button
+                      size="xs"
+                      color="danger"
+                      onClick={() => setConfirming('delete')}
+                      data-testid="delete-account-admin"
+                    >
+                      {t('more_options_user.delete_account', 'Delete account')}
+                    </Button>
+                  )}
                   {/* A hold the member lifts alone, by passing the selfie check
                     (docs/photo-verification.md §5.1). Not for an account that is already held or
                     banned: that one is decided on its banner. */}
@@ -272,6 +307,22 @@ export function MoreOptionsUserButton(props: {
           {t(
             'more_options_user.confirm_ban.body',
             'The account is closed for good, and they are told so, with no review promised. The IP address and the device they signed up from are blocked for new accounts. The ban can be lifted from the banner on their profile.',
+          )}
+        </ConfirmModal>
+        <ConfirmModal
+          open={confirming === 'delete'}
+          setOpen={(open) => setConfirming(open ? 'delete' : undefined)}
+          tone="danger"
+          title={t('more_options_user.confirm_delete_account.title', "Delete {name}'s account?", {
+            name,
+          })}
+          confirmLabel={t('more_options_user.confirm_delete_account.confirm', 'Delete')}
+          onConfirm={deleteAccount}
+          testId="confirm-delete-account-admin"
+        >
+          {t(
+            'more_options_user.confirm_delete_account.body',
+            'The profile, the photos and the login are deleted for good, and they are not told. Messages they sent stay in the conversations, with no sender. It cannot be undone.',
           )}
         </ConfirmModal>
         <ConfirmModal

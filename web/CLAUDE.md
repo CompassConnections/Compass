@@ -44,8 +44,8 @@ web/
   and fail lint — don't hardcode colors. Merge a `className` prop into a component's own classes with `cn()` from `lib/util/cn`, not `clsx()`. Read [`../docs/ui-guidelines.md`](../docs/ui-guidelines.md) before building or restyling UI: it lists the
   roles, the shared components and recipes to build from, and the "looks AI-generated" anti-patterns.
 - **Check visual changes in the browser**: after any change to how something looks (a component, page, style or
-  token), run the `ui-check` skill before calling it done. It screenshots the real signed-in page through the
-  Playwright MCP browser and has the `ui-reviewer` agent judge the result against the UI guidelines.
+  token), run the `ui-check` skill before calling it done. It screenshots the real signed-in page with
+  headless Playwright and has the `ui-reviewer` agent judge the result against the UI guidelines.
   Admin screens too: they open only for an administrator, locally as well (there is no `IS_LOCAL` bypass),
   so the check signs in as the test administrator next to the member, with `scripts/two-accounts.mjs`
   ([`../docs/testing.md`](../docs/testing.md), "Checking an admin feature"), and looks at the member's side

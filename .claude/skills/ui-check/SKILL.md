@@ -1,6 +1,6 @@
 ---
 name: ui-check
-description: Visual check loop for UI changes in web/. Screenshots the changed page in the real, signed-in app through the Playwright MCP browser, has the independent ui-reviewer agent judge the screenshots against docs/ui-guidelines.md, fixes what it reports and repeats. Run after any change to how something looks (components, pages, styles, tokens), before calling the change done.
+description: Visual check loop for UI changes in web/. Screenshots the changed page in the real, signed-in app with headless Playwright, has the independent ui-reviewer agent judge the screenshots against docs/ui-guidelines.md, fixes what it reports and repeats. Run after any change to how something looks (components, pages, styles, tokens), before calling the change done.
 ---
 
 # UI check loop
@@ -8,38 +8,40 @@ description: Visual check loop for UI changes in web/. Screenshots the changed p
 Edit, screenshot, review, fix, up to three rounds. The reviewer is a separate agent on purpose: whoever
 wrote a change tends to approve it.
 
+## Which browser
+
+- **Headless Playwright, from a script: every screenshot that is judged.** Exact sizes, both themes and both
+  languages in one run, and the test accounts signed in without touching Martin's sessions. Section 4 has the
+  script.
+- **The Playwright window (MCP): only to click through a flow**, to find out how to reach a state. It renders
+  at 110% zoom: a phone set to 390 is laid out at 355, and shots of a scrolled page come out shifted or
+  clipped. Never judge a screenshot from it.
+- **The built-in browser of the desktop app: to look at a page together with Martin** and get feedback.
+  Its size follows the app window, so it does not replace the check.
+
 ## 1. Preconditions
 
 - **Dev server**: `curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/` must print `200`. If it
   does not, ask Martin to run `yarn dev`; a second `next dev` fails on `.next/dev/lock`.
-- **Browser tools**: load the Playwright MCP tools in one ToolSearch call
-  (`select:mcp__playwright__browser_navigate,mcp__playwright__browser_take_screenshot,mcp__playwright__browser_resize,mcp__playwright__browser_emulate_media,mcp__playwright__browser_evaluate,mcp__playwright__browser_snapshot,mcp__playwright__browser_click,mcp__playwright__browser_hover,mcp__playwright__browser_type,mcp__playwright__browser_press_key`).
-  If they are not available, say so and stop: do not fall back to a throwaway page under `web/pages/`.
-- **Signed in**: the browser keeps its own profile, so a login survives between sessions. Navigate to the
-  page; if it lands on `/signin`, ask Martin to sign in in the Playwright window and wait. Never type
-  credentials yourself.
+- **Test accounts**: `node scripts/two-accounts.mjs` must print two `ok` lines. It signs in as the member
+  (Alex Morel) and the administrator (Test Admin) in a headless browser, the way the script of section 4
+  does. If it fails on a sign-in, the account is not seeded on this database; run the seed command it
+  prints (dev data is yours to change, a re-seed included; never prod).
+- **Never type Martin's own credentials**, in any browser. The check signs in as the seeded accounts only.
+- If headless Playwright cannot run, say so and stop: do not fall back to a throwaway page under `web/pages/`.
 
 ### Admin screens, and anything an admin does to a member
 
 An `/admin` page, a control only an administrator sees (the ban bar on a profile, the moderation notes,
 a report), or the member's side of an admin action (the ban wall, a held message) is checked in the
-browser like any other change. The account in the Playwright window is Alex Morel, an ordinary member:
-an `/admin` page shows it "Not authorized", locally too, since there is no local bypass any more. So:
+browser like any other change. Alex Morel is an ordinary member:
+an `/admin` page shows them "Not authorized", locally too, since there is no local bypass any more. So:
 
 - **The administrator is a second account**, Test Admin (`admin@compass.showcase`). Its accounts,
   passwords and seeding are in `docs/testing.md`, "Test accounts". It is a seeded test account, so
-  signing in as it yourself is fine; the "never type credentials" rule above is about Martin's own.
-- **Both at once, in one script**: `scripts/two-accounts.mjs` opens a headless browser with the member
-  and the administrator each in a context of their own, already signed in
-  (`import {openTwoAccounts} from './scripts/two-accounts.mjs'`). Write the check as a small `.mjs`
-  script that drives `admin` and `member`, takes its screenshots into `.playwright-mcp/ui-check/` at
-  both widths (`page.setViewportSize`), and closes. Start with `node scripts/two-accounts.mjs`: if it
-  fails on the administrator's sign-in, the account is not seeded on this database; run the seed
-  command it prints (dev data is yours to change, a re-seed included; never prod).
-- **Or in the Playwright window**, when the member side is what is being shot: keep the default
-  context as the member and open the administrator in a second one inside `browser_run_code_unsafe`
-  (`const ctx = await page.context().browser().newContext()`), sign in through `/signin`, and close
-  the context when done. Never sign the default context out.
+  signing in as it yourself is fine; the credentials rule above is about Martin's own.
+- **Both at once, in one script**: `openTwoAccounts()` returns `member` and `admin`, each signed in in a
+  context of its own. Drive both from the script of section 4.
 - **Shoot both sides** of an action: the admin's screen before and after, and the member's screen
   after. Do not mock an admin endpoint to fill the page: the point is the real answer for a real
   administrator.
@@ -59,30 +61,81 @@ spend a round on a dash.
 From the diff (`git diff --stat`), list the routes where the change is visible and the states that matter.
 Shoot the real page, not a mock. For each route:
 
-- **Widths, both, every time**: phone `390x844` and desktop `1280x800` (`browser_resize`). Every state below is
+- **Widths, both, every time**: phone `390x844` and desktop `1280x800` (`page.setViewportSize`). Every state below is
   shot at both. A round with only one width is not a round: most layout defects show at one width only.
 - **Themes**: light and dark. The theme is read when the page loads, so switching needs a reload: call
-  `browser_emulate_media` with `colorScheme`, reload, then confirm with `browser_evaluate` that `<html>` has (or
+  `page.emulateMedia` with `colorScheme`, reload, then confirm with `page.evaluate` that `<html>` has (or
   lacks) the `dark` class before shooting. Name each file by the theme you confirmed, not the one you asked for.
 - **States**: the resting state, plus whichever of these the change touches: hover, keyboard focus (Tab to
   it, do not click), open menu or dialog, filled, empty, error, long text (French, the longer of the two
   locales the check covers).
-- **Locales**: English and French, the two languages of the interface.
+- **Locales**: English and French, the two languages of the interface. The `lang` cookie sets it.
 
 Dismiss the cookie banner first ("No thanks") so it does not cover the thing you are shooting.
 
 ## 4. Capture
 
-Save to `.playwright-mcp/ui-check/` (the only place the browser may write, and it is git-ignored), named
+Save to `.playwright-mcp/ui-check/` (git-ignored), named
 `<round>-<route>-<width>-<theme>-<state>.png`. Prefer an element screenshot of the changed area plus one of
 the whole viewport for context.
 
-Many shots are quicker as one `browser_run_code_unsafe` script that loops over widths and states than as
-separate calls. Scroll the changed element to the centre of the viewport first, so a sticky header or the
-floating Save button does not cover it. Hovering and focusing are safe on a form; do not type into fields or
-press Save on a real account unless the change needs it.
+Write one script that loops over the widths, themes and languages, and save it beside the shots, for example
+`.playwright-mcp/ui-check/shoot.mjs`:
 
-**Prove the screenshot shows the change.** Before trusting a shot, confirm with `browser_evaluate` that
+```js
+import {MEMBER, openTwoAccounts} from '../../scripts/two-accounts.mjs'
+
+const {member, close} = await openTwoAccounts()
+const round = 1
+const route = 'settings'
+try {
+  await member.goto(`${member.base}/${route}`)
+  const noThanks = member.getByRole('button', {name: 'No thanks'})
+  await noThanks.click({timeout: 5_000}).catch(() => {}) // already answered
+  for (const lang of ['en', 'fr'])
+    for (const colorScheme of ['light', 'dark'])
+      for (const [width, height] of [
+        [390, 844],
+        [1280, 800],
+      ]) {
+        await member.context().addCookies([{name: 'lang', value: lang, url: member.base}])
+        await member.setViewportSize({width, height})
+        await member.emulateMedia({colorScheme})
+        await member.goto(`${member.base}/${route}`)
+        // The page is drawn signed out, in English and with a spinner first. The link to the member's
+        // own profile comes after the language and the sign-in.
+        await member.locator(`nav a[href="/${MEMBER.username}"]:visible`).first().waitFor()
+        await member.waitForFunction(() =>
+          [...document.querySelectorAll('[role=status]')].every((e) => !e.getClientRects().length),
+        )
+        // Wait here for something only the new code renders.
+        const seen = await member.evaluate(() => ({
+          width: window.innerWidth,
+          dark: document.documentElement.classList.contains('dark'),
+        }))
+        if (seen.width !== width || seen.dark !== (colorScheme === 'dark'))
+          throw new Error(`Asked for ${width} ${colorScheme}, got ${JSON.stringify(seen)}`)
+        const path = `.playwright-mcp/ui-check/${round}-${route}-${width}-${colorScheme}-${lang}.png`
+        await member.screenshot({path})
+      }
+} finally {
+  await close()
+}
+```
+
+Run it from the repo root, then open the shots before sending them to the reviewer: a spinner, a skeleton or
+the wrong language means the script has to wait for something more.
+
+For an admin page, drive `admin` the same way: wait for the link to `ADMIN.username`, and answer the cookie
+banner there too, since each account has its own. For a page as a visitor sees it, take `browser` from
+`openTwoAccounts()` and open `browser.newContext({viewport, colorScheme})`: never sign an account out. The
+pages of the helper have a pixel ratio of 1; to look closely at a detail, take an element screenshot.
+
+Scroll the changed element to the centre of the viewport first, so a sticky header or the floating Save
+button does not cover it. Hovering and focusing are safe on a form; do not type into fields or press Save
+unless the change needs it, and put back what you changed.
+
+**Prove the screenshot shows the change.** Before trusting a shot, confirm with `page.evaluate` that
 something specific to the new code is in the DOM (a class, a test id, a text). A stale page looks exactly
 like a change that did not work.
 

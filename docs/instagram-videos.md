@@ -123,3 +123,105 @@ panel over the picture; the only card is the outro, after the last word.
 How it is made: ffmpeg for the cuts, the sound and the export; a transcription on the machine (faster-whisper)
 for the timing of each word, corrected by hand against the script; the pills drawn as a web page in the
 Compass faces and colours and laid over the picture. The files are not in the repository.
+
+---
+
+## 2. Open source
+
+**Status:** filmed and edited on 2026-12-24, from the script as Martin rewrote it below. Not posted yet.
+
+The follow-up to the first video. That one said what an app is paid for, which tells what it wants. This one
+is about what it does, and how anyone could check: the code is a recipe, and open source means the recipe is
+published.
+
+### Script
+
+About 205 words, 75 to 80 seconds spoken, to camera, the same length as the first.
+
+```text
+Most dating apps decides who you see. So why can't you see how they decide?
+Last time I said you just have to ask how they get paid. That will tell you right away what they want. But of course those dating apps will tell you that even with their shady ads and subscriptions, they are designed to be "deleted". So how do you know what the app actually does? How do you know that they are really trying their best to show you the greatest matches as you swipe? Because honestly it truly feels like they make us almost find someone. Their profiles we see keep us hopeful enough to stay, but they make sure they are never good enough to be your person.
+An app is made of code, and code is like a cooking recipe: a list of steps. Who is shown first. Who is hidden.
+All the apps you know keep that recipe secret. You get the dish, and you have to trust the cook.
+Open source means the recipe is published. Anyone can read it, question it, and suggest a better one.
+You can't read code yourself? You don't have to. Myself I can't judge every ingredient on a food label either. What matters is that anyone who can is free to look, and to say so when something is off.
+Also anyone may cook from that recipe. So if a cook ever slips in something you didn't order (think of ads and selling your data), it shows in the recipe, and someone else can open a kitchen without it (and outcompete the shady practices).
+That's why Compass is open source. Free, no ads, no subscription: you don't have to take my word for it. The recipe is public. Explore the code below.
+```
+
+The eight paragraphs are the eight beats: the hook, a question (first 5 seconds), the link to the first
+video, the recipe, the secret recipe, what open source means, the objection ("I can't read code"), what
+stops the cook, Compass (last 8 seconds).
+
+"Last time I said" assumes the first video is posted before this one. The line stands on its own for a
+viewer who has not seen it.
+
+If a cut has to be shorter, the food label paragraph (37 words) is the one to drop.
+
+### What the script has to keep
+
+- The pair with the first video: how an app is paid says what it wants, the code says what it does.
+- The recipe: code is a list of steps, and the three examples are things a member meets (who is shown first,
+  who is hidden, how the score is calculated).
+- What open source means, in three verbs a page backs: read it, question it, suggest a change (About, "Who
+  decides").
+- Nobody has to read code themselves. It is enough that anyone who can is free to look.
+- The tie to incentives: anyone may run their own copy, and the licence (AGPL) asks whoever runs a changed
+  copy to publish it. So a change made to earn from members would show, and a copy without it could be run.
+  This is said about "a cook", not as a promise about what Compass will never do.
+- "You don't have to take my word for it", not "this proves it": the code being public lets people check, it
+  is not a proof by itself.
+- No word of Compass before the last paragraph.
+
+### Caption
+
+```text
+A dating app decides who you see. So why can't you see how it decides?
+
+It decides with code, and code is like a cooking recipe: a list of steps that says who is shown first, who is hidden, how your match score is calculated. Most apps keep that recipe secret, so you get the dish and have to trust the cook.
+
+Open source means the recipe is published. Anyone can read it, question it, suggest a better one, or cook from it. You don't need to read code yourself: it's enough that anyone who can is free to look.
+
+That's why Compass is open source. Free, no ads, no subscription, and you don't have to take my word for it.
+
+Would knowing how an app picks who you see change which one you use? Tell me below.
+
+compassmeet.com (link in bio)
+
+#datingapps #onlinedating #opensource #transparency #nonprofit
+```
+
+For X (this one is 278 characters, the link counted for 23):
+
+```text
+A dating app decides who you see. Why can't you see how?
+
+Code is a recipe: who is shown first, who is hidden, how your match score is calculated. Most apps keep it secret.
+
+Compass publishes its recipe. Anyone can read it, question it, or cook from it.
+
+Code in the comments:
+```
+
+### Editing
+
+Done on the raw take of 2026-12-24 (107 s, one take), which gave a video of 99.6 s, outro included. Same
+style as the first video: captions, one small pill at a time, and the outro card after the last word.
+
+| Edit          | What                                                                                                                                                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pauses        | Every silence of 0.45 s or more is cut down to 0.22 s, or to 0.30 s between two beats (23 cuts). The take starts on the first word                                                                                                         |
+| One cut       | "an expert or anything", said after "when something is off", is taken out (1.6 s): the sentence ends on "off"                                                                                                                              |
+| Captions      | 91 captions of 2 to 5 words, in the same place as the first video. They follow what is said, which differs from the script in places. "Shady ads" is written as in the script; the transcription heard a ruder word there                  |
+| Gold words    | 24 phrases, such as "who you see", "a cooking recipe", "trust the cook", "is published", "You don't have to", "it shows in the recipe", "The recipe is public"                                                                             |
+| Two pills     | A red cross with "Recipe kept secret" from "All the apps you know" to "trust the cook"; a green check with "Recipe published" from "Open source means" to "suggest a better one"                                                           |
+| Address       | A pill with the logo and compassmeet.com, from "That's why Compass" to the last word                                                                                                                                                       |
+| Ending        | The picture stops 0.35 s after the last word and fades into an outro card held 3 s: logo, "Compass", "Free. No ads. Open source.", compassmeet.com                                                                                         |
+| Emphasis      | No zoom this time: the phone is held in the hand and close to the face, so a zoom would cut into the head                                                                                                                                  |
+| Picture       | A little brighter and less yellow, with a light denoise (the take is filmed in low light)                                                                                                                                                  |
+| Sound, format | Levelled to -15 LUFS with peaks under -1 dB; 1080×1920, 30 frames a second                                                                                                                                                                 |
+| File size     | 66 MB (5.2 Mbit/s), against 231 MB for the raw take. H.264 at a constant quality (CRF 23, preset slow) after the denoise: on an 8 s sample, the face and the text were compared at full size with a lossless copy and showed no difference |
+| Cover frame   | A still from the first two seconds with "Dating apps decide who you see. Why can't you see how?" on it                                                                                                                                     |
+
+The first video was exported at 9.7 Mbit/s (102 MB for 83 s). The same settings would probably halve it; that
+has not been tried.

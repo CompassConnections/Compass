@@ -1,8 +1,8 @@
 import {Editor, Extension} from '@tiptap/core'
 import toast from 'react-hot-toast'
 import {useMutation} from 'web/hooks/use-mutation'
-import {uploadImage} from 'web/lib/firebase/storage'
 import {useT} from 'web/lib/locale'
+import {uploadEachFile, uploadFailureMessage} from 'web/lib/upload-files'
 
 export const Upload = Extension.create({
   name: 'upload',
@@ -19,14 +19,26 @@ export const useUploadMutation = (editor: Editor | null, folder?: string) => {
       // of it — the caller cannot choose whose folder it writes to. This used to send the literal
       // 'default', which put every editor image in one shared folder that the old storage rules let
       // any signed-in member overwrite.
-      Promise.all(
-        files.map(async (file) => ({
-          src: await uploadImage(file, folder),
-          isVideo: file.type.startsWith('video'),
-        })),
-      ),
+      //
+      // Each file on its own (`uploadEachFile`): one that is refused (over 20 MB, a format we do not
+      // take) is named in a toast below, and the others are still inserted.
+      uploadEachFile(files, folder),
     {
-      onSuccess(uploads) {
+      onSuccess({uploaded, failures}) {
+        // Always a string to the toast, never the rejection itself: see `uploadFailureMessage`.
+        for (const failure of failures) {
+          toast.error(
+            uploadFailureMessage(
+              failure,
+              t,
+              t('editor.upload_failed', 'Could not upload that file. Please try again.'),
+            ),
+          )
+        }
+        const uploads = uploaded.map(({file, url}) => ({
+          src: url,
+          isVideo: file.type.startsWith('video'),
+        }))
         if (!editor || !uploads.length) return
         // Built as one node list and inserted in a single step. Chaining `setImage` per upload
         // inserts each one at the current selection, which lands after the previous node's

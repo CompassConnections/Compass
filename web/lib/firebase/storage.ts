@@ -7,6 +7,26 @@ import {nanoid} from 'nanoid'
 import {storage} from './init'
 import {auth} from './users'
 
+/** The largest file `uploadImage` sends, the same 20 MB the storage rules allow. */
+export const MAX_UPLOAD_BYTES = 20 * 1024 ** 2
+
+export type UploadRefusal = 'too_large' | 'unsupported_format' | 'not_media'
+
+/**
+ * A file `uploadImage` turned down before sending anything, with the reason as a code, so that
+ * whoever shows it can name the file and say it in the reader's language (`uploadFailureMessage` in
+ * `web/lib/upload-files.ts`). The message is the English sentence, for the logs.
+ */
+export class UploadRefusedError extends Error {
+  constructor(
+    readonly reason: UploadRefusal,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'UploadRefusedError'
+  }
+}
+
 /**
  * Uploads `file` to the public bucket and resolves with its download URL.
  *
@@ -64,8 +84,11 @@ export const uploadImage = async (
     captureMessage('Unsupported upload type', {extra: {type: file.type, sniffed: fileType, ext}})
     return Promise.reject(
       /^(image|video)\//.test(fileType || '')
-        ? 'This image or video format is not supported'
-        : 'Only images and videos can be uploaded',
+        ? new UploadRefusedError(
+            'unsupported_format',
+            'This image or video format is not supported',
+          )
+        : new UploadRefusedError('not_media', 'Only images and videos can be uploaded'),
     )
   }
 
@@ -83,8 +106,8 @@ export const uploadImage = async (
   console.log('filename', filename)
   const storageRef = ref(storage, `user-images/${uid}${prefix ? '/' + prefix : ''}/${filename}`)
 
-  if (file.size > 20 * 1024 ** 2) {
-    return Promise.reject('File is over 20 MB')
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return Promise.reject(new UploadRefusedError('too_large', 'File is over 20 MB'))
   }
 
   // 2️⃣ Re-encode every image through a canvas (images only; Compressor operates on raster images).

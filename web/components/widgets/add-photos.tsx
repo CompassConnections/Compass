@@ -6,8 +6,9 @@ import {useState} from 'react'
 import toast from 'react-hot-toast'
 import {Col} from 'web/components/layout/col'
 import {fieldBox, fieldFocus, fieldHelp, fieldText} from 'web/components/widgets/form-field'
-import {isVideo, uploadImage} from 'web/lib/firebase/storage'
+import {isVideo} from 'web/lib/firebase/storage'
 import {useT} from 'web/lib/locale'
+import {uploadEachFile, uploadFailureMessage} from 'web/lib/upload-files'
 import {cn} from 'web/lib/util/cn'
 
 export const AddPhotosWidget = (props: {
@@ -69,21 +70,25 @@ export const AddPhotosWidget = (props: {
     // Convert files to an array and take only the first 6 files
     const selectedFiles = Array.from(files).slice(0, 6)
 
-    const newUrls = await Promise.all(selectedFiles.map((f) => uploadImage(f, 'profiles'))).catch(
-      (e) => {
-        console.error(e)
-        // Only ever a string to the toast. react-hot-toast renders its argument as a React child, so
-        // handing it the rejection itself (a FirebaseError on, say, `storage/retry-limit-exceeded`)
-        // throws "Objects are not valid as a React child" out of the toaster's render and takes the
-        // whole page down through the error boundary.
-        toast.error(
-          e instanceof Error
-            ? e.message
-            : t('add_photos.upload_failed', 'Could not upload your photos. Please try again.'),
-        )
-        return []
-      },
-    )
+    // Each file on its own (`uploadEachFile`): one over 20 MB, or in a format we do not take, is left
+    // out and named in a toast, and the others are still added. They used to go together, so one
+    // refused file lost the whole selection.
+    const {uploaded, failures} = await uploadEachFile(selectedFiles, 'profiles')
+    for (const failure of failures) {
+      console.error(failure.error)
+      // Only ever a string to the toast. react-hot-toast renders its argument as a React child, so
+      // handing it the rejection itself (a FirebaseError on, say, `storage/retry-limit-exceeded`)
+      // throws "Objects are not valid as a React child" out of the toaster's render and takes the
+      // whole page down through the error boundary.
+      toast.error(
+        uploadFailureMessage(
+          failure,
+          t,
+          t('add_photos.upload_failed', 'Could not upload your photos. Please try again.'),
+        ),
+      )
+    }
+    const newUrls = uploaded.map((u) => u.url)
     commitOrder(uniq([...urls, ...newUrls]))
     setUploadingImages(false)
     onUpload?.(false)

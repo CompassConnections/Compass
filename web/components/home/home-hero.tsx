@@ -26,8 +26,10 @@ export function HomeHero(props: {
    * for: on a space's page, the way to join that space (`JoinPrompt` in `space-page.tsx`).
    */
   action?: ReactNode
+  /** The photo is loaded, or has failed to load. The mobile app shows the page then (`useHeroWait`). */
+  onPhotoSettled?: () => void
 }) {
-  const {content, member, action} = props
+  const {content, member, action, onPhotoSettled} = props
   const {hero} = content
   return (
     <section
@@ -115,7 +117,9 @@ export function HomeHero(props: {
           </ul>
         </div>
       </div>
-      {member && <HeroProfile member={member} note={hero.profileNote} />}
+      {member && (
+        <HeroProfile member={member} note={hero.profileNote} onPhotoSettled={onPhotoSettled} />
+      )}
     </section>
   )
 }
@@ -218,7 +222,8 @@ function HeroHeadline(props: {headline: string; mark?: string; breakBefore?: str
  * photo and the sentence are what a visitor should see first; the caption is there for whoever
  * looks for it. The two lines it gave back went to the photo (36% of the height before).
  */
-function HeroProfile({member, note}: {member: PublicSpotlight; note: string}) {
+function HeroProfile(props: {member: PublicSpotlight; note: string; onPhotoSettled?: () => void}) {
+  const {member, note, onPhotoSettled} = props
   const t = useT()
   const location = formatSpotlightLocation(member)
   const nameLine = [member.name, member.age].filter(Boolean).join(', ')
@@ -252,6 +257,9 @@ function HeroProfile({member, note}: {member: PublicSpotlight; note: string}) {
             priority
             sizes="(min-width: 900px) 528px, (min-width: 640px) 448px, 100vw"
             className="object-cover object-[center_20%]"
+            // `next/image` calls this once the photo is decoded, so it is drawn with the page.
+            onLoad={onPhotoSettled}
+            onError={onPhotoSettled}
           />
         )}
         {/* Who it is and that they agreed, below 900px: two short lines at the foot of the photo.

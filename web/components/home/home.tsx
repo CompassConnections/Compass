@@ -1,10 +1,12 @@
 import {type SpaceSlug} from 'common/spaces'
-import {type ReactNode, useMemo} from 'react'
+import {type ReactNode, useLayoutEffect, useMemo} from 'react'
 import {LastCall, RelyOnIt, SpacesBlock, WhosHere} from 'web/components/home/home-blocks'
 import {useHomeContent} from 'web/components/home/home-content'
 import {HomeHero} from 'web/components/home/home-hero'
+import {HomeLoadingAnimation} from 'web/components/home/home-loading-animation'
 import {HowItGoes} from 'web/components/home/how-it-goes'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
+import {homeWaitsForHero, useHeroWait} from 'web/hooks/use-hero-wait'
 import {
   type HomeData,
   homeTestimonialsProps,
@@ -13,6 +15,7 @@ import {
   pickHomeMembers,
   pickHomeTestimonial,
 } from 'web/lib/home/home-data'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The container of the home page and the space landing pages, shared with what must line up with
@@ -38,33 +41,64 @@ export const homeContainer = 'mx-auto w-full max-w-376 px-1 sm:px-2 lg:px-10'
  * not present the other spaces or the general directory.
  *
  * `home` is what the server picked when the page was built: the members shown and the numbers.
+ *
+ * In the mobile app nothing is picked at build time, and the page is held back behind the loading
+ * mark until its photo is there (`useHeroWait`).
  */
 export function HomePage(props: {
   home: HomeData
   space?: SpaceSlug
   /** Takes the place of the hero's sign-up button (see `HomeHero`). */
   heroAction?: ReactNode
+  /**
+   * Told whether the page is held back for its photo. For a caller that draws the loading mark
+   * itself (`/`, which has one for all its states); without it the mark is drawn here.
+   */
+  onWaitingChange?: (waiting: boolean) => void
 }) {
-  const {space, heroAction} = props
-  const home = useLiveHome(props.home, space)
+  const {space, heroAction, onWaitingChange} = props
+  const {home, answered} = useLiveHome(props.home, space)
+  const {waiting, hero, onPhotoSettled} = useHeroWait({
+    waits: homeWaitsForHero(props.home),
+    hero: home.hero,
+    answered,
+  })
+  // Before the paint, so that the caller's mark goes in the same frame as the page comes.
+  useLayoutEffect(() => onWaitingChange?.(waiting), [waiting])
   const content = useHomeContent(home.stats, space)
 
   return (
-    <div className={homeContainer}>
-      <HomeHero content={content} member={home.hero} action={heroAction} />
-      <HowItGoes content={content.howItGoes} />
-      <WhosHere content={content.whosHere} row={home.row} space={space} />
-      <RelyOnIt stats={home.stats} />
-      {space ? (
-        <></>
-      ) : (
-        // <HomeBlock id="rules">
-        //   <SpaceRules space={space} landing />
-        // </HomeBlock>
-        <SpacesBlock stats={home.stats} faces={home.spaceFaces} />
-      )}
-      <LastCall content={content.lastCall} testimonial={home.testimonial} space={space} />
-    </div>
+    <>
+      {waiting && !onWaitingChange && <HomeLoadingAnimation />}
+      <div className={cn(homeContainer, waiting && 'hidden')}>
+        {/* There but hidden while it is waited for, so that it is the photo on the page itself that
+            loads. */}
+        <HomeHero
+          content={content}
+          member={hero}
+          action={heroAction}
+          onPhotoSettled={onPhotoSettled}
+        />
+        {/* Not there yet, rather than hidden: the story measures where it stands when it mounts, and
+            these blocks' pictures would compete with the one being waited for. */}
+        {!waiting && (
+          <>
+            <HowItGoes content={content.howItGoes} />
+            <WhosHere content={content.whosHere} row={home.row} space={space} />
+            <RelyOnIt stats={home.stats} />
+            {space ? (
+              <></>
+            ) : (
+              // <HomeBlock id="rules">
+              //   <SpaceRules space={space} landing />
+              // </HomeBlock>
+              <SpacesBlock stats={home.stats} faces={home.spaceFaces} />
+            )}
+            <LastCall content={content.lastCall} testimonial={home.testimonial} space={space} />
+          </>
+        )}
+      </div>
+    </>
   )
 }
 
@@ -75,9 +109,14 @@ export function HomePage(props: {
  * swapping a face in after the text has rendered is exactly the flash the server-side pick avoids.
  * The one exception is a build that had nothing (the API was down): then the browser's answer is all
  * there is, and it fills the page.
+ *
+ * `answered` is whether the browser has its answer about the members, or has failed to get one.
  */
-function useLiveHome(built: HomeData, space: SpaceSlug | undefined): HomeData {
-  const {data: live} = useAPIGetter('get-spotlights', space ? {space} : {})
+function useLiveHome(
+  built: HomeData,
+  space: SpaceSlug | undefined,
+): {home: HomeData; answered: boolean} {
+  const {data: live, error} = useAPIGetter('get-spotlights', space ? {space} : {})
   const {data: stats} = useAPIGetter('stats', {})
   // The testimonial beside the last button; on a space's page, one set to that space where there
   // is one. The same rule as for the faces: one that a moderator has since taken down, or whose
@@ -85,7 +124,7 @@ function useLiveHome(built: HomeData, space: SpaceSlug | undefined): HomeData {
   // (One taken off this space only stays until the next rebuild: it is still one the page may show.)
   const {data: liveTestimonials} = useAPIGetter('get-testimonials', homeTestimonialsProps(space))
 
-  return useMemo(() => {
+  const home = useMemo((): HomeData => {
     // `built.testimonial` is absent, not null, in a page built before the field existed.
     const builtTestimonial = built.testimonial ?? null
     const builtEmpty = !built.hero && !built.row.length && !builtTestimonial
@@ -114,4 +153,6 @@ function useLiveHome(built: HomeData, space: SpaceSlug | undefined): HomeData {
       stats: built.stats ?? stats ?? null,
     }
   }, [built, live, stats, liveTestimonials])
+
+  return {home, answered: !!live || !!error}
 }

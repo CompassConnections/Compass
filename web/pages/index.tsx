@@ -11,6 +11,7 @@ import {OrganizationJsonLd} from 'web/components/organization-json-ld'
 import {PageBase} from 'web/components/page-base'
 import {ProfilesHome} from 'web/components/profiles/profiles-home'
 import {SEO} from 'web/components/SEO'
+import {homeWaitsForHero} from 'web/hooks/use-hero-wait'
 import {getRememberedHomeSpace, rememberHomeSpace, useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {EMPTY_HOME, getHomeStaticProps, type HomeData} from 'web/lib/home/home-data'
@@ -164,6 +165,10 @@ function Home(props: {
   const awaiting = user === undefined
   // Nothing but the loading mark: a member is expected, or is here and their spaces are not.
   const loadingOnly = (awaiting && maybeMember) || (!!user && !settled)
+  // The visitor's page is there and held back for its photo, in the mobile app (`useHeroWait`). It
+  // starts from the same rule as the page, so the mark is in the app's HTML from the first paint.
+  const [heroPending, setHeroPending] = useState(() => homeWaitsForHero(home))
+  const visitorWaits = !user && !loadingOnly && heroPending
 
   // One `PageBase` and one loading mark for every state, at the same place in the tree. The mark in
   // the served HTML is then the one React keeps through hydration, through Firebase's answer and
@@ -172,23 +177,33 @@ function Home(props: {
   return (
     <PageBase
       trackPageView={loadingOnly ? 'loading' : 'user profiles'}
-      className={cn('col-span-10', awaiting ? MEMBER_PENDING_MAIN : loadingOnly && LOADING_MAIN)}
-      hideFooter={loadingOnly}
+      className={cn(
+        'col-span-10',
+        visitorWaits ? LOADING_MAIN : awaiting ? MEMBER_PENDING_MAIN : loadingOnly && LOADING_MAIN,
+      )}
+      hideFooter={loadingOnly || visitorWaits}
       hideFooterWhileMemberPending
       wideFooter={!user}
     >
-      {(awaiting || loadingOnly) && (
+      {(awaiting || loadingOnly || visitorWaits) && (
         // While Firebase is awaited the mark shows only on a member's device, by the class on
-        // `<html>`. `contents`, so the mark is laid out as a child of `<main>` as it expects.
-        <div className={awaiting ? 'hidden in-[.maybe-member]:contents' : 'contents'}>
-          <HomeLoadingAnimation withoutSlowNote={awaiting && !maybeMember} />
+        // `<html>`, or while the visitor's page waits for its photo. `contents`, so the mark is laid
+        // out as a child of `<main>` as it expects.
+        <div
+          className={awaiting && !visitorWaits ? 'hidden in-[.maybe-member]:contents' : 'contents'}
+        >
+          <HomeLoadingAnimation withoutSlowNote={awaiting && !maybeMember && !visitorWaits} />
         </div>
       )}
       {!loadingOnly && (
         // Hidden on a member's device until Firebase answers, which is when the class goes.
         <Col className="items-center in-[.maybe-member]:hidden">
           <Col className={'w-full rounded-detail px-3 sm:px-4'}>
-            {user ? <ProfilesHome space={soleSpace} /> : <HomePage home={home} />}
+            {user ? (
+              <ProfilesHome space={soleSpace} />
+            ) : (
+              <HomePage home={home} onWaitingChange={setHeroPending} />
+            )}
           </Col>
         </Col>
       )}

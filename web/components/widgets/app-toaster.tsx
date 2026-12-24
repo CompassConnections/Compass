@@ -3,6 +3,7 @@ import {useEffect, useState} from 'react'
 import {createPortal} from 'react-dom'
 import toast, {ToastBar, Toaster, type ToasterProps} from 'react-hot-toast'
 import {useT} from 'web/lib/locale'
+import {cn} from 'web/lib/util/cn'
 
 /**
  * The app's toaster: `react-hot-toast`, dressed as one of our floating panels.
@@ -30,6 +31,9 @@ export function AppToaster(props: Pick<ToasterProps, 'position' | 'containerClas
   return createPortal(
     <Toaster
       {...props}
+      // `app-toaster`: named while a step card changes (globals.css), so a toast stays drawn over
+      // the card as it is the rest of the time.
+      containerClassName={cn('app-toaster', props.containerClassName)}
       gutter={8}
       toastOptions={{
         duration: 3000,

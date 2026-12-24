@@ -14,6 +14,7 @@ import {surface} from 'web/components/widgets/surface'
 import {useSpaces} from 'web/hooks/use-spaces'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
+import {runStepTransition} from 'web/lib/util/step-transition'
 
 /** What the space steps of sign-up hand to the rest of it: the membership to create with the profile. */
 export type SpaceSignup = {slug: SpaceSlug; paths: ImpactPath[]; openToAll: boolean}
@@ -54,10 +55,12 @@ export function SpaceOnboarding(props: {
   const count = statusOf(space)?.memberCount
   const isVegan = space === 'vegan'
   const isCovid = space === 'covid-conscious'
-  const go = (next: typeof step) => {
-    setStep(next)
-    scrollTo(0, 0)
-  }
+  // One card slides to the next, as between the steps of the sign-up around it.
+  const go = (next: typeof step) =>
+    runStepTransition('forward', () => {
+      setStep(next)
+      scrollTo(0, 0)
+    })
 
   if (step === 'confirm') {
     return isVegan ? (
@@ -112,14 +115,16 @@ export function SpaceOnboarding(props: {
         </Row>
       </Screen>
     ) : (
-      <div className={cn(surface, 'mx-auto w-full max-w-2xl p-6 sm:p-10')}>
-        <ImpactStatement
-          onConfirm={(picked) => {
-            setPaths(picked)
-            go('fields')
-          }}
-          onDecline={() => go('no')}
-        />
+      <div className={cn(surface, 'step-card mx-auto w-full max-w-2xl p-6 sm:p-10')}>
+        <div className="step-card-content">
+          <ImpactStatement
+            onConfirm={(picked) => {
+              setPaths(picked)
+              go('fields')
+            }}
+            onDecline={() => go('no')}
+          />
+        </div>
       </div>
     )
   }
@@ -349,9 +354,16 @@ export function SpaceOnboarding(props: {
 function Screen(props: {title: string; testId: string; children: ReactNode}) {
   const {title, testId, children} = props
   return (
-    <div className={cn(surface, 'mx-auto w-full max-w-2xl p-6 sm:p-10')} data-testid={testId}>
-      <h1 className={cn(screenTitle, 'mb-5')}>{title}</h1>
-      <div className="text-fg-muted space-y-4 text-body sm:text-lead/7">{children}</div>
+    // `step-card` and `step-card-content`: the card and what it holds, which move apart between two
+    // steps (globals.css).
+    <div
+      className={cn(surface, 'step-card mx-auto w-full max-w-2xl p-6 sm:p-10')}
+      data-testid={testId}
+    >
+      <div className="step-card-content">
+        <h1 className={cn(screenTitle, 'mb-5')}>{title}</h1>
+        <div className="text-fg-muted space-y-4 text-body sm:text-lead/7">{children}</div>
+      </div>
     </div>
   )
 }

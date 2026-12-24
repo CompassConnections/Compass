@@ -167,118 +167,128 @@ export function AnswerCompatibilityQuestionContent(props: {
     'Pick where you stand, then tick every answer you could accept from them.',
   )
   return (
-    <Col className="min-h-0 w-full gap-4">
-      <Col className="gap-1 shrink-0">
-        <Row className={'items-center gap-3'}>
-          {isFinite(index!) && isFinite(total!) && (
-            <Row className="min-w-0 flex-1 items-center gap-2">
-              {/* A bare "1 / 39" reads as a chore with no end in sight; the filling bar turns the
+    // The parts are named for the move from one question to the next (`step-card-*` in globals.css,
+    // `runStepTransition` in the dialog that walks through the questions): the bar and the row of
+    // buttons stay where they are, the question and its answers leave to the left and the next ones
+    // arrive from the right. The spacing is on each part (`mt-1`, `mt-4`) and not a gap of this
+    // column, since the bar and the question are no longer in one group.
+    <Col className="min-h-0 w-full">
+      <Row className={'step-card-progress shrink-0 items-center gap-3'}>
+        {isFinite(index!) && isFinite(total!) && (
+          <Row className="min-w-0 flex-1 items-center gap-2">
+            {/* A bare "1 / 39" reads as a chore with no end in sight; the filling bar turns the
                   same number into something that visibly moves every time you answer one. */}
-              <div className="bg-surface-sunken h-1 min-w-0 flex-1 overflow-hidden rounded-full">
-                <div
-                  className="bg-accent h-full rounded-full transition-[width] duration-(--duration-slow) ease-out"
-                  style={{width: `${(((index ?? 0) + 1) / (total || 1)) * 100}%`}}
-                />
-              </div>
-              <span className="text-fg-subtle shrink-0 text-caption tabular-nums">
-                {index! + 1} / {total}
-              </span>
-            </Row>
-          )}
-          {sort && setSort ? (
-            <CompatibilitySortWidget
-              className="shrink-0 text-small sm:flex"
-              sort={sort}
-              setSort={setSort}
-              user={user}
-              ignore={['your_important']}
-            />
-          ) : null}
-        </Row>
-        <Row className={'items-center gap-2'}>
-          {/* The instructions were a line of prose under the question, read once and then in the way
+            <div className="bg-surface-sunken h-1 min-w-0 flex-1 overflow-hidden rounded-full">
+              <div
+                className="bg-accent h-full rounded-full transition-[width] duration-(--duration-slow) ease-out"
+                style={{width: `${(((index ?? 0) + 1) / (total || 1)) * 100}%`}}
+              />
+            </div>
+            <span className="text-fg-subtle shrink-0 text-caption tabular-nums">
+              {index! + 1} / {total}
+            </span>
+          </Row>
+        )}
+        {sort && setSort ? (
+          <CompatibilitySortWidget
+            className="shrink-0 text-small sm:flex"
+            sort={sort}
+            setSort={setSort}
+            user={user}
+            ignore={['your_important']}
+          />
+        ) : null}
+      </Row>
+      <Col className="step-card-content mt-1 min-h-0 w-full flex-1 gap-4">
+        <Col className="gap-1 shrink-0">
+          <Row className={'items-center gap-2'}>
+            {/* The instructions were a line of prose under the question, read once and then in the way
               on every question after — and on a phone they cost two lines directly above the thing
               they describe. As an icon they sit with the rest of the prompt's metadata and stay
               available to anyone who wants them. */}
-          <Tooltip text={hint}>
-            <button
-              type="button"
-              aria-label={hint}
-              className="text-fg-subtle hover:text-fg flex items-center transition-colors"
-            >
-              <InformationCircleIcon className="size-icon-sm" />
-            </button>
-          </Tooltip>
-          {shortenedPopularity && (
-            <Tooltip
-              text={t(
-                'answers.content.people_answered',
-                '{count} people have answered this question',
-                {count: String(shortenedPopularity)},
-              )}
-            >
-              <Row className="select-none items-center text-small guidance">
-                {shortenedPopularity}
-                <UserIcon className="size-icon-sm" />
-              </Row>
+            <Tooltip text={hint}>
+              <button
+                type="button"
+                aria-label={hint}
+                className="text-fg-subtle hover:text-fg flex items-center transition-colors"
+              >
+                <InformationCircleIcon className="size-icon-sm" />
+              </button>
             </Tooltip>
+            {shortenedPopularity && (
+              <Tooltip
+                text={t(
+                  'answers.content.people_answered',
+                  '{count} people have answered this question',
+                  {count: String(shortenedPopularity)},
+                )}
+              >
+                <Row className="select-none items-center text-small guidance">
+                  {shortenedPopularity}
+                  <UserIcon className="size-icon-sm" />
+                </Row>
+              </Tooltip>
+            )}
+            <CommunityImportance percent={question.community_importance_percent} />
+            {/* 16px to match the metadata icons it sits with, rather than the 20px a prompt row uses. */}
+            <PinQuestionButton questionId={question.id} iconClassName="size-icon-sm" />
+            {question.category && (
+              <CompatibilityCategoryTag className="ml-auto" category={question.category} />
+            )}
+          </Row>
+          <div
+            data-testid="compatibility-question"
+            className="font-heading text-fg mt-1 text-lead leading-snug sm:text-lead/7"
+          >
+            {question.question}
+          </div>
+        </Col>
+        <Col
+          className={cn(
+            SCROLLABLE_MODAL_CLASS,
+            'scrollbar-subtle w-full gap-4 flex-1 min-h-0 pr-2',
           )}
-          <CommunityImportance percent={question.community_importance_percent} />
-          {/* 16px to match the metadata icons it sits with, rather than the 20px a prompt row uses. */}
-          <PinQuestionButton questionId={question.id} iconClassName="size-icon-sm" />
-          {question.category && (
-            <CompatibilityCategoryTag className="ml-auto" category={question.category} />
-          )}
-        </Row>
-        <div
-          data-testid="compatibility-question"
-          className="font-heading text-fg mt-1 text-lead leading-snug sm:text-lead/7"
         >
-          {question.question}
-        </div>
-      </Col>
-      <Col
-        className={cn(SCROLLABLE_MODAL_CLASS, 'scrollbar-subtle w-full gap-4 flex-1 min-h-0 pr-2')}
-      >
-        <AnswerMatrix
-          options={optionOrder}
-          choice={answer.multiple_choice}
-          setChoice={(choice) => setAnswer({...answer, multiple_choice: choice})}
-          prefChoices={answer.pref_choices ?? []}
-          setPrefChoices={(choices) => setAnswer({...answer, pref_choices: choices})}
-        />
-        <ImportanceScale
-          value={answer.importance ?? -1}
-          setValue={(importance) => setAnswer({...answer, importance})}
-        />
-        <Col className="gap-2">
-          <span className="text-fg-muted text-small">
-            {t('answers.content.your_thoughts', 'Your thoughts (optional, but recommended)')}
-          </span>
-          {/* `!` because these fight the shared ExpandingInput's own utilities for the same
+          <AnswerMatrix
+            options={optionOrder}
+            choice={answer.multiple_choice}
+            setChoice={(choice) => setAnswer({...answer, multiple_choice: choice})}
+            prefChoices={answer.pref_choices ?? []}
+            setPrefChoices={(choices) => setAnswer({...answer, pref_choices: choices})}
+          />
+          <ImportanceScale
+            value={answer.importance ?? -1}
+            setValue={(importance) => setAnswer({...answer, importance})}
+          />
+          <Col className="gap-2">
+            <span className="text-fg-muted text-small">
+              {t('answers.content.your_thoughts', 'Your thoughts (optional, but recommended)')}
+            </span>
+            {/* `!` because these fight the shared ExpandingInput's own utilities for the same
               properties, and same-specificity conflicts resolve by stylesheet order, not by the
               order they are written here. Its `border-line` is a cool grey (100/100/100 in dark)
               — the one cold edge in a warm palette — and the typed text was inheriting the modal's
               pure-white ink-1000. This puts the field on the same warm border and softer off-white
               the answer cells above it use. */}
-          <ExpandingInput
-            className={
-              'text-fg placeholder:text-fg-subtle border-line! focus:border-accent! focus:ring-accent/25! w-full rounded-card! py-2.5 leading-relaxed! focus:ring-2!'
-            }
-            data-testid="compatibility-question-thoughts"
-            rows={2}
-            placeholder={t(
-              'answers.content.thoughts_placeholder',
-              'What made you answer that way?',
-            )}
-            value={answer.explanation ?? ''}
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-              setAnswer({...answer, explanation: e.target.value})
-            }
-          />
+            <ExpandingInput
+              className={
+                'text-fg placeholder:text-fg-subtle border-line! focus:border-accent! focus:ring-accent/25! w-full rounded-card! py-2.5 leading-relaxed! focus:ring-2!'
+              }
+              data-testid="compatibility-question-thoughts"
+              rows={2}
+              placeholder={t(
+                'answers.content.thoughts_placeholder',
+                'What made you answer that way?',
+              )}
+              value={answer.explanation ?? ''}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                setAnswer({...answer, explanation: e.target.value})
+              }
+            />
+          </Col>
         </Col>
       </Col>
-      <Row className="border-line w-full shrink-0 items-center justify-between gap-3 border-t pt-3">
+      <Row className="step-card-actions border-line mt-4 w-full shrink-0 items-center justify-between gap-3 border-t pt-3">
         {noSkip ? (
           <div />
         ) : (

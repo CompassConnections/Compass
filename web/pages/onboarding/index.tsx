@@ -1,6 +1,6 @@
 import {ArrowRightIcon, CheckIcon} from '@heroicons/react/24/outline'
-import Router from 'next/router'
-import {useState} from 'react'
+import Router, {useRouter} from 'next/router'
+import {useEffect, useRef, useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {HouseRulesList} from 'web/components/house-rules'
 import {Col} from 'web/components/layout/col'
@@ -10,6 +10,7 @@ import {StepProgress} from 'web/components/widgets/step-progress'
 import {surface} from 'web/components/widgets/surface'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
+import {runStepTransition, supportsStepTransition} from 'web/lib/util/step-transition'
 
 const TOTAL_STEPS = 4
 
@@ -62,6 +63,9 @@ function Bullets({items}: {items: string[]}) {
  *
  * The screen is now a `surface` card on the page background rather than bare text floating in the
  * viewport, which gives the flow the same material as /home and /about.
+ *
+ * The `step-card*` classes name the four parts that move apart from one another between two steps
+ * (`styles/globals.css`): the card changes size, the text slides, the bar and the buttons stay.
  */
 function OnboardingScreen({
   step,
@@ -77,7 +81,7 @@ function OnboardingScreen({
   const t = useT()
 
   return (
-    <div className={cn(surface, 'w-full max-w-2xl p-6 sm:p-10')}>
+    <div className={cn(surface, 'step-card w-full max-w-2xl p-6 sm:p-10')}>
       <StepProgress
         current={step}
         total={TOTAL_STEPS}
@@ -85,29 +89,31 @@ function OnboardingScreen({
           current: step,
           total: TOTAL_STEPS,
         })}
-        className="mb-8"
+        className="step-card-progress mb-8"
       />
 
-      {/* The welcome used to replace the title for two seconds and then swap out. Now it is a
+      <div className="step-card-content">
+        {/* The welcome used to replace the title for two seconds and then swap out. Now it is a
           permanent line above the title, so the screen reads the same whenever you look at it. */}
-      {welcomeTitle && (
-        <p className="mb-2 text-body sm:text-lead font-semibold text-accent-fg">{welcomeTitle}</p>
-      )}
-      <h1 className={cn(screenTitle, 'mb-5')}>{title}</h1>
+        {welcomeTitle && (
+          <p className="mb-2 text-body sm:text-lead font-semibold text-accent-fg">{welcomeTitle}</p>
+        )}
+        <h1 className={cn(screenTitle, 'mb-5')}>{title}</h1>
 
-      <div className="text-body sm:text-lead/7 text-fg-muted leading-relaxed space-y-4">
-        {content}
+        <div className="text-body sm:text-lead/7 text-fg-muted leading-relaxed space-y-4">
+          {content}
+        </div>
+
+        {footerText && (
+          // Was `italic text-ink-500` — 3.5:1, and italic at 14px is the least legible thing on the
+          // screen. Now a bounded aside that reads as a footnote through position and rule, not slant.
+          <p className="mt-7 pl-4 border-l-2 border-accent/30 text-small text-fg-muted leading-relaxed">
+            {footerText}
+          </p>
+        )}
       </div>
 
-      {footerText && (
-        // Was `italic text-ink-500` — 3.5:1, and italic at 14px is the least legible thing on the
-        // screen. Now a bounded aside that reads as a footnote through position and rule, not slant.
-        <p className="mt-7 pl-4 border-l-2 border-accent/30 text-small text-fg-muted leading-relaxed">
-          {footerText}
-        </p>
-      )}
-
-      <Col className="gap-4 mt-9">
+      <Col className="step-card-actions gap-4 mt-9">
         {/* This is the one action the screen wants you to take, but it was rendering with `Button`'s
             default `gray-outline` — a hairline pill with `text-fg-muted` copy, quieter than the
             underlined "Skip onboarding" sitting right below it. `cta` is the conversion style the
@@ -374,17 +380,82 @@ function Step4HowWeWrite({onNext, onSkip, onBack}: OnboardingStepProps & {onBack
 //   )
 // }
 
+/** The step in `?step=`, which counts from 1, as an index. No `step` is the first screen. */
+function stepFromQuery(value: string | string[] | undefined) {
+  const n = Number(Array.isArray(value) ? value[0] : value)
+  return Number.isInteger(n) ? Math.min(Math.max(n, 1), TOTAL_STEPS) - 1 : 0
+}
+
+/**
+ * Each screen is a history entry of its own (`/onboarding`, then `?step=2` to `?step=4`), so the
+ * phone's back button and a swipe back lead to the previous screen. The steps used to live in a
+ * `useState` alone, and going back left the flow from whichever screen it was pressed on.
+ *
+ * The address is what decides the step, and the screen follows it through `runStepTransition`: the
+ * step on screen is its own state, so the old one is still there for the browser to take a picture
+ * of when the address has already changed. The entries are shallow routes of Next, not `pushState`
+ * as on `/signup`: the address holds the step, so it survives a reload and coming back from
+ * `/signup`, and the app's back button follows it like any other route.
+ */
 export default function OnboardingPage() {
-  const [currentStep, setCurrentStep] = useState(0)
+  const router = useRouter()
+  const urlStep = stepFromQuery(router.query.step)
+  const [currentStep, setCurrentStep] = useState(urlStep)
+  // The step on screen, for the effect below.
+  const shownStep = useRef(urlStep)
+  // False until the address has been read once: a page loaded on `?step=3` shows that step at
+  // once, it does not slide there from the first.
+  const addressRead = useRef(false)
+  // Set when the browser has animated the change of entry itself (a swipe back on iOS): sliding
+  // the screens as well would show the move twice. Read once by the effect below.
+  const shownByBrowser = useRef(false)
+  useEffect(() => {
+    const onPopState = (e: PopStateEvent) => {
+      shownByBrowser.current = !!(e as PopStateEvent & {hasUAVisualTransition?: boolean})
+        .hasUAVisualTransition
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    if (!router.isReady) return
+    const first = !addressRead.current
+    addressRead.current = true
+    const skip = first || shownByBrowser.current
+    shownByBrowser.current = false
+    const from = shownStep.current
+    if (urlStep === from) return
+    shownStep.current = urlStep
+    const forward = urlStep > from
+    runStepTransition(
+      forward ? 'forward' : 'back',
+      () => {
+        setCurrentStep(urlStep)
+        // Going back, Next puts the scroll back where that screen was left.
+        if (forward) window.scrollTo(0, 0)
+      },
+      {skip},
+    )
+  }, [router.isReady, urlStep])
+
+  // `scroll: false`: the scroll moves with the screens, inside the transition.
+  const goToStep = (step: number, method: 'push' | 'replace' = 'push') =>
+    router[method]({pathname: '/onboarding', query: step > 0 ? {step: step + 1} : {}}, undefined, {
+      shallow: true,
+      scroll: false,
+    })
 
   const handleNext = () => {
-    window.scrollTo(0, 0)
-    setCurrentStep(currentStep + 1)
+    if (currentStep + 1 < TOTAL_STEPS) goToStep(currentStep + 1)
+    else Router.push('/signup')
   }
 
+  // Through history, like the phone's back button, so the two never disagree on what is behind.
+  // A page opened on a later step with nothing behind it has no entry to go back to.
   const handleBack = () => {
-    window.scrollTo(0, 0)
-    setCurrentStep(currentStep - 1)
+    if (window.history.length > 1) router.back()
+    else goToStep(currentStep - 1, 'replace')
   }
 
   const handleSkip = () => {
@@ -426,7 +497,14 @@ export default function OnboardingPage() {
     <Col className="min-h-screen items-center justify-center px-5 py-10">
       {/* Keyed on the step so each screen enters rather than swapping in place — the three screens are
           near-identical in shape, and without the transition a click reads as "nothing happened". */}
-      <div key={currentStep} className="animate-fade-up w-full flex justify-center">
+      {/* That is now the fallback, for a browser without view transitions. With them the wrapper is
+          not built again: it enters once, with the page, and `runStepTransition` moves the screens.
+          A screen entering on its own would be at its first, transparent frame when the browser
+          takes the picture of the new step. */}
+      <div
+        key={supportsStepTransition() ? 'steps' : currentStep}
+        className="animate-fade-up w-full flex justify-center"
+      >
         {renderStep()}
       </div>
     </Col>

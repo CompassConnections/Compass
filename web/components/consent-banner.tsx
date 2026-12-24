@@ -61,7 +61,9 @@ export function ConsentBanner() {
         // corner (the profile form's submit button, see useFloatingAction()): the banner then sits
         // just above that button and lines up with its right edge, with the same margin on the left
         // of a phone. Under the button, "Allow" was covered. Anywhere else the fallbacks apply.
-        'fixed right-(--fa-clear-right,0.75rem) z-40',
+        // `consent-banner`: named while a step card changes (globals.css), so it stays drawn over
+        // the card as it is the rest of the time.
+        'consent-banner fixed right-(--fa-clear-right,0.75rem) z-40',
         'w-[min(21rem,calc(100vw-2*var(--fa-clear-right,0.75rem)))]',
         // Clears the mobile bottom nav (`--bnv`) and the device's own home indicator; on `lg` the nav
         // is gone, so it sits at the corner proper.

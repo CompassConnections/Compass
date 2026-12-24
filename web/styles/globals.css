@@ -797,6 +797,149 @@
     animation: fade-out-slow 3s ease-out forwards;
   }
 
+  /* Moving between the cards of a stepped flow (/onboarding, /signup), run by
+     `runStepTransition` (lib/util/step-transition.ts) through the View Transitions API.
+
+     Four parts, each a class on the page:
+       .step-card           the card itself: its box stretches from the old size to the new one
+       .step-card-content   what the step says or asks: the old one leaves to one side, the new one
+                            arrives from the other, mirrored when going back
+       .step-card-progress  the step bar (in the card on /onboarding, with the back arrow over it on
+                            /signup): fades in place, or slides back up when the page was scrolled
+       .step-card-actions   the buttons under the content: stay under the finger, follow the card's edge
+     A part that is not named is a picture inside its parent's, so it would be stretched with the card.
+
+     The names apply only while `data-step-nav` is on <html>, which is the length of the transition:
+     a named element is a stacking context, and the form inside these cards has menus and a fixed
+     button that must not be caught in one the rest of the time.
+
+     Durations are the tokens: the old content leaves over `fast`, the new one then arrives over
+     `base`, and the card takes `base` to change size. Reduced motion never gets
+     here: `runStepTransition` replaces the step at once. */
+  html[data-step-nav] .step-card {
+    view-transition-name: step-card;
+  }
+
+  html[data-step-nav] .step-card-content {
+    view-transition-name: step-card-content;
+  }
+
+  html[data-step-nav] .step-card-progress {
+    view-transition-name: step-card-progress;
+  }
+
+  html[data-step-nav] .step-card-actions {
+    view-transition-name: step-card-actions;
+  }
+
+  /* What floats over the card. A named part is drawn over everything that is not named, so without
+     a name of their own the consent banner and a toast would drop behind the card for the length of
+     the transition and come back over it at the end. They do not move: old and new are the same. */
+  html[data-step-nav] .consent-banner {
+    view-transition-name: consent-banner;
+  }
+
+  html[data-step-nav] .app-toaster {
+    view-transition-name: app-toaster;
+  }
+
+  /* The rest of the page (the step bar of /signup, the index of its last step) fades at the same pace. */
+  html[data-step-nav]::view-transition-old(root),
+  html[data-step-nav]::view-transition-new(root),
+  ::view-transition-group(step-card),
+  ::view-transition-group(step-card-content),
+  ::view-transition-group(step-card-progress),
+  ::view-transition-group(step-card-actions),
+  ::view-transition-old(step-card),
+  ::view-transition-new(step-card),
+  ::view-transition-old(step-card-progress),
+  ::view-transition-new(step-card-progress),
+  ::view-transition-old(step-card-actions),
+  ::view-transition-new(step-card-actions) {
+    animation-duration: var(--duration-base);
+    animation-timing-function: var(--ease-standard);
+  }
+
+  /* Both pictures of the card fill the box as it changes size, so its edge moves instead of one
+     outline fading into another. It holds no text of its own, so nothing is distorted but the corners. */
+  ::view-transition-old(step-card),
+  ::view-transition-new(step-card) {
+    height: 100%;
+  }
+
+  /* The content keeps its own size (text must not be scaled with the box) and is cut at the box's
+     edges, which move with the card's: a long step never spills under a short card, nor a wide one
+     past the sides of a narrow card (the name step of /signup is narrower than the next). The
+     margin is the distance the old content leaves by and the new one arrives from, so neither slide
+     is cut; it is less than the card's padding, so nothing crosses the card's edge. */
+  ::view-transition-group(step-card-content) {
+    overflow: clip;
+    overflow-clip-margin: 1.25rem;
+  }
+
+  ::view-transition-old(step-card-content),
+  ::view-transition-new(step-card-content) {
+    width: auto;
+    height: auto;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(step-card-content) {
+    animation: step-leave-left var(--duration-fast) ease-in both;
+  }
+
+  /* It starts when the old content has left (the delay is the old one's duration): overlapping, the
+     two texts showed through each other. Two animations, so it can decelerate into place while its
+     opacity rises evenly. */
+  ::view-transition-new(step-card-content) {
+    animation:
+      step-appear var(--duration-base) linear var(--duration-fast) both,
+      step-arrive-right var(--duration-base) cubic-bezier(0.16, 1, 0.3, 1) var(--duration-fast) both;
+  }
+
+  html[data-step-nav='back']::view-transition-old(step-card-content) {
+    animation-name: step-leave-right;
+  }
+
+  html[data-step-nav='back']::view-transition-new(step-card-content) {
+    animation-name: step-appear, step-arrive-left;
+  }
+
+  /* The old content travels less than the card's padding on a phone, so it never crosses the edge. */
+  @keyframes step-leave-left {
+    to {
+      opacity: 0;
+      transform: translateX(-1.25rem);
+    }
+  }
+
+  @keyframes step-leave-right {
+    to {
+      opacity: 0;
+      transform: translateX(1.25rem);
+    }
+  }
+
+  @keyframes step-appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The same distance as the old content leaves by, which is the clip margin of the content's box:
+     from further out, the new content started beyond the clip line and showed cut in mid-word. */
+  @keyframes step-arrive-right {
+    from {
+      transform: translateX(1.25rem);
+    }
+  }
+
+  @keyframes step-arrive-left {
+    from {
+      transform: translateX(-1.25rem);
+    }
+  }
+
   /* The line along the top of a profile card that is taking a moment to open: a third of the card's
      width, entering from the left edge and leaving past the right one. */
   @keyframes card-opening {

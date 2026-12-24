@@ -14,6 +14,7 @@ import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/
 import {screenTitle} from 'web/components/widgets/headings'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
+import {runStepTransition} from 'web/lib/util/step-transition'
 
 import {
   ANSWER_MODAL_PANEL_CLASS,
@@ -424,6 +425,9 @@ function AnswerCompatibilityQuestionModal(props: {
       <Col
         className={cn(
           MODAL_CLASS,
+          // The card of the move from one question to the next: it changes height with the
+          // question on desktop, where it is as tall as its content.
+          'step-card',
           // Size to content on desktop, capped at the viewport so it scrolls if the copy grows. The
           // fixed height MODAL_CLASS sets was leaving a large empty block under the "Do this later"
           // link on the onboarding screen, and just as much under a two-option question — the panel
@@ -456,7 +460,10 @@ function AnswerCompatibilityQuestionModal(props: {
               if (questionCursor === sortedQuestions.length - 1) {
                 finishRun()
               } else {
-                setQuestionIndex(questionCursor + 1)
+                // The question and its answers leave to the left, the next ones arrive from the
+                // right, as the steps of /onboarding and /signup do. Only forward: the run has
+                // no way back to a question.
+                runStepTransition('forward', () => setQuestionIndex(questionCursor + 1))
               }
             }}
             sort={inCoreRun ? undefined : sort}

@@ -379,6 +379,17 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
   Leaving is quicker than arriving. The timings inside one drawing (a chart's entrance, a keyframe animation) may
   stay local, like its coordinates (section 1).
 
+- **The steps of a flow slide from one card to the next** (`/onboarding`, `/signup`, the dialog that walks
+  through the compatibility questions): change the step inside `runStepTransition(direction, update)`
+  (`web/lib/util/step-transition.ts`) and give the card's parts the classes `step-card`, `step-card-content`,
+  `step-card-progress` and `step-card-actions` (`globals.css`). The card changes size, the content leaves to the
+  left and the next arrives from the right (mirrored going back), and what is named `step-card-progress` or
+  `step-card-actions` stays where it is: the step bar everywhere, the buttons where they are outside the
+  content (`/onboarding`, the questions). On `/signup` the buttons belong to each step's form and move with
+  it. It is the browser's View Transitions API: nothing has to stay mounted for the old step to leave, and a
+  browser without it replaces the step at once. A page holds one such card at a time (a name used twice
+  cancels the transition). Anything that floats over the card needs a name of its own for the length of the
+  transition, or it drops behind the card (the consent banner and the toaster have one).
 - Always respect `prefers-reduced-motion`.
 
 ## 5. Copy & microcopy

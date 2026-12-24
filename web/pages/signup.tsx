@@ -42,6 +42,7 @@ import {forgetSignupSource, getSignupSource} from 'web/lib/signup-source'
 import {cn} from 'web/lib/util/cn'
 import {safeLocalStorage} from 'web/lib/util/local'
 import {clearOnboardingFlag, getSignupSpace, setSignupSpace} from 'web/lib/util/signup'
+import {runStepTransition} from 'web/lib/util/step-transition'
 
 type Props = {
   /** Every locale's parsed bio guide (`/tips-bio`), keyed by locale code. */
@@ -105,9 +106,18 @@ export default function SignupPage({bioGuideDocs}: Props) {
       const historyStep = e.state?.signupStep ?? 0
       // The same step: the bio guide opening or closing over it, which sets the scroll itself.
       if (historyStep === stepRef.current) return
+      const direction = historyStep > stepRef.current ? 'forward' : 'back'
       stepRef.current = historyStep
-      setStep(historyStep)
-      scrollTo(0, 0)
+      // One card slides to the next (lib/util/step-transition.ts), unless the browser has already
+      // animated this entry itself: a swipe back on iOS, which would then be shown twice.
+      runStepTransition(
+        direction,
+        () => {
+          setStep(historyStep)
+          scrollTo(0, 0)
+        },
+        {skip: (e as PopStateEvent & {hasUAVisualTransition?: boolean}).hasUAVisualTransition},
+      )
     }
 
     window.addEventListener('popstate', handlePopState)
@@ -208,8 +218,10 @@ export default function SignupPage({bioGuideDocs}: Props) {
   const advanceToStep = (nextStep: number) => {
     window.history.pushState({...window.history.state, signupStep: nextStep, inPageEntry: true}, '')
     stepRef.current = nextStep
-    setStep(nextStep)
-    scrollTo(0, 0)
+    runStepTransition('forward', () => {
+      setStep(nextStep)
+      scrollTo(0, 0)
+    })
   }
 
   const handleFinalSubmit = async (finalProfile?: ProfileWithoutUser) => {
@@ -314,7 +326,10 @@ export default function SignupPage({bioGuideDocs}: Props) {
         // the same form gets on /profile, with the page's whole right half empty.
         // Hidden, not unmounted, under the bio guide: the form holds everything entered so far.
         <Col className={cn('w-full px-6 py-4', bioGuide.shown && 'hidden')}>
-          <div className="mx-auto w-full max-w-4xl">
+          {/* `step-card-progress`: its own part of the move between two steps (globals.css). Left to
+              the page's own fade, a step left with the page scrolled showed this header twice for
+              a moment, where it was and where it is at the top. Named, it slides back into place. */}
+          <div className="step-card-progress mx-auto w-full max-w-4xl">
             {/* No negative margin: the chevron lines up with the column's left edge, like every
                 other thing on the page. Pulled out by 2 it hung into the page gutter. */}
             <BackButton className="mb-2 self-start" />
@@ -344,27 +359,35 @@ export default function SignupPage({bioGuideDocs}: Props) {
               space={pendingSpace}
               profile={profileForm}
               setProfile={setProfileState}
-              onDone={(signup) => {
-                setSpaceSignup(signup)
-                scrollTo(0, 0)
-              }}
+              onDone={(signup) =>
+                runStepTransition('forward', () => {
+                  setSpaceSignup(signup)
+                  scrollTo(0, 0)
+                })
+              }
               onNotMember={() => {
                 // An ordinary sign-up from here on: nothing of the space is asked or registered.
                 setSignupSpace(undefined)
-                setPendingSpace(undefined)
-                scrollTo(0, 0)
+                runStepTransition('forward', () => {
+                  setPendingSpace(undefined)
+                  scrollTo(0, 0)
+                })
               }}
             />
           ) : step === 0 ? (
             // Card + centered, matching the /onboarding screens that lead directly here — two short
             // fields floating left in a wide column read as unfinished, not deliberate.
-            <div className={cn(surface, 'mx-auto w-full max-w-md p-6 sm:p-10')}>
-              <RequiredProfileUserForm
-                data={baseUser}
-                setData={setBaseUserState}
-                onSubmit={async () => advanceToStep(1)}
-                heardAbout={{value: heardAbout, onChange: setHeardAbout, viaLink}}
-              />
+            // `step-card` and `step-card-content`: the card and what it holds, which move apart
+            // between two steps (globals.css).
+            <div className={cn(surface, 'step-card mx-auto w-full max-w-md p-6 sm:p-10')}>
+              <div className="step-card-content">
+                <RequiredProfileUserForm
+                  data={baseUser}
+                  setData={setBaseUserState}
+                  onSubmit={async () => advanceToStep(1)}
+                  heardAbout={{value: heardAbout, onChange: setHeardAbout, viaLink}}
+                />
+              </div>
             </div>
           ) : formStep ? (
             // One form instance for every step after the name, with only the classes around it
@@ -385,33 +408,41 @@ export default function SignupPage({bioGuideDocs}: Props) {
                 <ProfileFormNav className="sticky top-8 hidden h-fit w-52 shrink-0 xl:flex" />
               )}
               <Col
-                className={cn('w-full min-w-0', isRest ? 'max-w-3xl' : cn(surface, 'p-6 sm:p-10'))}
+                className={cn(
+                  'w-full min-w-0',
+                  isRest ? 'max-w-3xl' : cn(surface, 'step-card p-6 sm:p-10'),
+                )}
               >
                 {isRest && <ProfileFormSectionBar className="mb-4 xl:hidden" />}
-                <OptionalProfileUserForm
-                  // Built again if a draft arrives with the form already on the page: the keywords
-                  // box and the height inputs take what they show from the profile once.
-                  key={draftRestored ? 'restored' : 'new'}
-                  profile={profileForm}
-                  setProfile={setProfileState}
-                  user={baseUser}
-                  bottomNavBarVisible={false}
-                  onSubmit={handleFinalSubmit}
-                  // "Next" was true of a button with a step after it. This one ends the flow.
-                  buttonLabel={t('signup.create_profile', 'Create profile')}
-                  step={formStep}
-                  signupSpace={spaceSignup?.slug}
-                  spaceJoins={spaceJoins}
-                  setSpaceJoins={setSpaceJoins}
-                  onStepDone={() => advanceToStep(step + 1)}
-                  onOpenBioGuide={bioGuide.open}
-                  onBioEditor={draft.setBioEditor}
-                  // Back through history rather than a jump, so the browser's Forward still leads
-                  // to the last step afterwards.
-                  onStepInvalid={(invalid) =>
-                    window.history.go(formSteps.indexOf(invalid) + 1 - step)
-                  }
-                />
+                {/* The wrapper is there on every step, so the form under it is never built again.
+                    Only a card step names it for the transition: the last step is a page, not a
+                    card, and fades in with the rest of the page. */}
+                <div className={cn(!isRest && 'step-card-content')}>
+                  <OptionalProfileUserForm
+                    // Built again if a draft arrives with the form already on the page: the keywords
+                    // box and the height inputs take what they show from the profile once.
+                    key={draftRestored ? 'restored' : 'new'}
+                    profile={profileForm}
+                    setProfile={setProfileState}
+                    user={baseUser}
+                    bottomNavBarVisible={false}
+                    onSubmit={handleFinalSubmit}
+                    // "Next" was true of a button with a step after it. This one ends the flow.
+                    buttonLabel={t('signup.create_profile', 'Create profile')}
+                    step={formStep}
+                    signupSpace={spaceSignup?.slug}
+                    spaceJoins={spaceJoins}
+                    setSpaceJoins={setSpaceJoins}
+                    onStepDone={() => advanceToStep(step + 1)}
+                    onOpenBioGuide={bioGuide.open}
+                    onBioEditor={draft.setBioEditor}
+                    // Back through history rather than a jump, so the browser's Forward still leads
+                    // to the last step afterwards.
+                    onStepInvalid={(invalid) =>
+                      window.history.go(formSteps.indexOf(invalid) + 1 - step)
+                    }
+                  />
+                </div>
               </Col>
             </div>
           ) : (

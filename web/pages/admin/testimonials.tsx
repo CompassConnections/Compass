@@ -43,7 +43,7 @@ const STATUS_ORDER: TestimonialStatus[] = ['pending', 'approved', 'hidden', 'rej
 const GROUP_NOTE: Record<TestimonialStatus, string> = {
   pending: 'Nobody has seen these yet. Approving one puts it on /testimonials.',
   approved:
-    'Live on /testimonials. Featured ones sort to the top. One with a home page excerpt also stands beside the last sign-up button of the home page: the first of them in this order. A space’s page shows the first of those set to it.',
+    'Live on /testimonials. Featured ones sort to the top. The home page shows three with an excerpt: the first in this order beside the last sign-up button, and the next two of at most 200 characters under the story. A space’s page starts with those set to it.',
   hidden: 'Was live, then taken down. Restoring puts it straight back.',
   rejected: 'Never published. The author can write a new one.',
 }

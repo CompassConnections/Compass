@@ -2694,6 +2694,7 @@
   "home.score.link.v3": "Comment c’est calculé",
   "home.score.text.v3": "Pour chaque question de compatibilité, tu donnes trois choses : ta réponse, les réponses que tu accepterais d’une autre personne, et l’importance que ça a pour toi. Le score compare ça avec l’autre personne, puis ajoute ce que vos profils disent sur les enfants, la distance, les langues, le mode de vie et plus.",
   "home.last_call.testimonial_by": "{name}, membre",
+  "home.members_say.heading": "Ce qu’en disent les membres",
   "home.last_call.testimonial_full": "Lire en entier",
   "home.seo.description.v3": "L’annuaire gratuit pour trouver un partenaire de vie et des amis proches. Les membres écrivent une page sur qui ils sont, et un premier message doit faire un paragraphe. Pas de pub.",
   "home.seo.description_words.v2": "L’annuaire gratuit pour trouver un partenaire de vie et des amis proches. Les profils font en moyenne {words} mots, et un premier message doit faire un paragraphe. Pas de pub.",

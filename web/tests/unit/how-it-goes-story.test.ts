@@ -21,8 +21,11 @@ import {
   getHomeData,
   homeTestimonialsProps,
   keepLiveSpaceFaces,
+  keepLiveStoryTestimonials,
+  MAX_STORY_EXCERPT_LENGTH,
   pickHomeMembers,
   pickHomeTestimonial,
+  pickStoryTestimonials,
 } from 'web/lib/home/home-data'
 
 jest.mock('web/lib/api', () => ({api: jest.fn()}))
@@ -330,5 +333,74 @@ describe('the testimonial beside the last sign-up button', () => {
   it('is none when no testimonial has an excerpt', () => {
     expect(pickHomeTestimonial([])).toBeNull()
     expect(pickHomeTestimonial([testimonial(1, null), testimonial(2, '  ')])).toBeNull()
+  })
+})
+
+describe('the two testimonials under the story', () => {
+  const testimonial = (
+    id: number,
+    homeExcerpt: string | null = 'what the member wrote',
+    username: string | null = `member${id}`,
+  ): PublicTestimonial => ({
+    id,
+    body: 'The whole of what the member wrote about Compass, published on the wall.',
+    headline: null,
+    rating: null,
+    source: 'member',
+    createdTime: '2026-11-01T00:00:00.000Z',
+    author: {name: `Member ${id}`, username, avatarUrl: null},
+    homeExcerpt,
+  })
+  const ids = (testimonials: PublicTestimonial[]) => testimonials.map((t) => t.id)
+  const long = 'a'.repeat(MAX_STORY_EXCERPT_LENGTH + 1)
+
+  it('are the next two after the closing one, in the order of the wall', () => {
+    const all = [testimonial(1), testimonial(2), testimonial(3), testimonial(4)]
+    expect(ids(pickStoryTestimonials(all, all[0], null))).toEqual([2, 3])
+  })
+
+  it('pass over an excerpt that is missing or too long for the place', () => {
+    const all = [
+      testimonial(1),
+      testimonial(2, long),
+      testimonial(3, null),
+      testimonial(4, 'a'.repeat(MAX_STORY_EXCERPT_LENGTH)),
+      testimonial(5),
+    ]
+    expect(ids(pickStoryTestimonials(all, all[0], null))).toEqual([4, 5])
+  })
+
+  it('never quote the member in the hero, and keep one who has no account left', () => {
+    const all = [testimonial(1), testimonial(2), testimonial(3, 'short', null), testimonial(4)]
+    const hero = {username: 'member2'} as Parameters<typeof pickStoryTestimonials>[2]
+    expect(ids(pickStoryTestimonials(all, all[0], hero))).toEqual([3, 4])
+  })
+
+  it('are none when there are not two to show', () => {
+    const all = [testimonial(1), testimonial(2), testimonial(3, long)]
+    expect(pickStoryTestimonials(all, all[0], null)).toEqual([])
+  })
+
+  it('show their live words, and go together once one is taken down or loses its excerpt', () => {
+    const built = [testimonial(2), testimonial(3)]
+    const corrected = testimonial(2, 'a corrected excerpt')
+    expect(keepLiveStoryTestimonials(built, [testimonial(3), corrected])).toEqual([
+      corrected,
+      testimonial(3),
+    ])
+    expect(keepLiveStoryTestimonials(built, [testimonial(2)])).toEqual([])
+    expect(keepLiveStoryTestimonials(built, [testimonial(2), testimonial(3, null)])).toEqual([])
+    // A page built before the field existed.
+    expect(keepLiveStoryTestimonials(undefined, built)).toEqual([])
+  })
+
+  it('come with the page the server builds', async () => {
+    ;(api as jest.Mock).mockImplementation(async (path: string) => {
+      if (path !== 'get-testimonials') throw new Error('down')
+      return {testimonials: [testimonial(1), testimonial(2), testimonial(3)]}
+    })
+    const home = await getHomeData()
+    expect(home.testimonial?.id).toBe(1)
+    expect(ids(home.storyTestimonials)).toEqual([2, 3])
   })
 })

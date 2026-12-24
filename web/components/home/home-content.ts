@@ -6,7 +6,7 @@ import {useLocale, useT} from 'web/lib/locale'
 import {groupShareOf, MIN_MEMBERS_SHOWN, profileWordsShown} from 'web/lib/marketing-stats'
 
 /**
- * What the home page says, as data. The page is six blocks that take their content as props
+ * What the home page says, as data. The page is seven blocks that take their content as props
  * (docs/ui-redesign-plan.md, phase 6), because a space's landing page is the same page with different
  * words: `/vegan` and `/impact` are derivations, not copies. This file is the one place the wording of
  * all three lives, so the three can be read side by side.

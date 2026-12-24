@@ -1,6 +1,12 @@
 import {type SpaceSlug} from 'common/spaces'
 import {type ReactNode, useLayoutEffect, useMemo} from 'react'
-import {LastCall, RelyOnIt, SpacesBlock, WhosHere} from 'web/components/home/home-blocks'
+import {
+  LastCall,
+  MembersSay,
+  RelyOnIt,
+  SpacesBlock,
+  WhosHere,
+} from 'web/components/home/home-blocks'
 import {useHomeContent} from 'web/components/home/home-content'
 import {HomeHero} from 'web/components/home/home-hero'
 import {HomeLoadingAnimation} from 'web/components/home/home-loading-animation'
@@ -12,8 +18,10 @@ import {
   homeTestimonialsProps,
   keepLiveRow,
   keepLiveSpaceFaces,
+  keepLiveStoryTestimonials,
   pickHomeMembers,
   pickHomeTestimonial,
+  pickStoryTestimonials,
 } from 'web/lib/home/home-data'
 import {cn} from 'web/lib/util/cn'
 
@@ -34,11 +42,11 @@ export const homeContainer = 'mx-auto w-full max-w-376 px-1 sm:px-2 lg:px-10'
  * belongs on the about page or on `/how-it-works` instead, are in docs/page-roles.md: read it before
  * adding a block or a paragraph here.
  *
- * Six blocks, in this order: the one sentence with a real profile beside it; the example of how it
- * goes; who is here; why it can be relied on; the spaces; the last call. A space's page is the same
- * six with that space's content (`space`), except that the list of spaces gives way to how the space
- * keeps its promise: a visitor who arrives there should feel the page was made for them, so it does
- * not present the other spaces or the general directory.
+ * Seven blocks, in this order: the one sentence with a real profile beside it; the example of how it
+ * goes; what two members say; who is here; why it can be relied on; the spaces; the last call. A
+ * space's page is the same seven with that space's content (`space`), except that the list of spaces
+ * gives way to how the space keeps its promise: a visitor who arrives there should feel the page was
+ * made for them, so it does not present the other spaces or the general directory.
  *
  * `home` is what the server picked when the page was built: the members shown and the numbers.
  *
@@ -84,6 +92,7 @@ export function HomePage(props: {
         {!waiting && (
           <>
             <HowItGoes content={content.howItGoes} />
+            <MembersSay testimonials={home.storyTestimonials} />
             <WhosHere content={content.whosHere} row={home.row} space={space} />
             <RelyOnIt stats={home.stats} />
             {space ? (
@@ -134,14 +143,27 @@ function useLiveHome(
         ? pickHomeTestimonial(liveTestimonials.testimonials)
         : // The live copy of the same one, so a corrected excerpt shows too.
           (liveTestimonials.testimonials.find((t) => t.id === builtTestimonial?.id) ?? null)
+    // The two under the story, by the same rule. Absent in a page built before the field existed.
+    const builtStory = built.storyTestimonials ?? []
+    const storyTestimonials = liveTestimonials
+      ? keepLiveStoryTestimonials(builtStory, liveTestimonials.testimonials)
+      : builtStory
 
-    if (!live) return {...built, testimonial, stats: built.stats ?? stats ?? null}
-    if (builtEmpty)
+    if (!live)
+      return {...built, testimonial, storyTestimonials, stats: built.stats ?? stats ?? null}
+    if (builtEmpty) {
+      const members = pickHomeMembers(live.spotlights, Date.now(), {spaceFaces: !space})
       return {
-        ...pickHomeMembers(live.spotlights, Date.now(), {spaceFaces: !space}),
+        ...members,
         testimonial,
+        storyTestimonials: pickStoryTestimonials(
+          liveTestimonials?.testimonials ?? [],
+          testimonial,
+          members.hero,
+        ),
         stats: stats ?? built.stats,
       }
+    }
     const stillThere = (id: number) => live.spotlights.some((s) => s.id === id)
     return {
       hero: built.hero && stillThere(built.hero.id) ? built.hero : null,
@@ -150,6 +172,7 @@ function useLiveHome(
       // A page built before this field existed has none; the next rebuild fills it.
       spaceFaces: keepLiveSpaceFaces(built.spaceFaces, stillThere),
       testimonial,
+      storyTestimonials,
       stats: built.stats ?? stats ?? null,
     }
   }, [built, live, stats, liveTestimonials])

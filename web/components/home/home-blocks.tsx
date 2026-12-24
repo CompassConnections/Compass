@@ -82,6 +82,26 @@ function MemberPhoto(props: {member: PublicSpotlight; sizes: string; className?:
 }
 
 /**
+ * Between blocks 2 and 3. Two short testimonials right under the story, whose people are made up:
+ * what happened to real members, before the numbers. In a smaller type than the closing quote, so
+ * the two do not compete with it. Two or none (`pickStoryTestimonials`).
+ */
+export function MembersSay({testimonials}: {testimonials: PublicTestimonial[]}) {
+  const t = useT()
+  if (!testimonials.length) return null
+  return (
+    <HomeBlock id="members-say">
+      <h2 className={sectionTitle}>{t('home.members_say.heading', 'What members say')}</h2>
+      <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-x-16">
+        {testimonials.map((testimonial) => (
+          <TestimonialExcerpt key={testimonial.id} testimonial={testimonial} small />
+        ))}
+      </div>
+    </HomeBlock>
+  )
+}
+
+/**
  * Block 3. The numbers first, each one a sentence a visitor could repeat, then four or five members
  * with their photo, first name, city and headline. Numbers and no adjectives: "62% atheist or
  * agnostic" tells a visitor they would not be the odd one out here, which "open-minded" never does.
@@ -571,7 +591,12 @@ export function LastCall(props: {
  * under it then says "translated": these are no longer the member's own words, and the link leads
  * to a card where the original is one click away.
  */
-function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
+function TestimonialExcerpt(props: {
+  testimonial: PublicTestimonial
+  /** One of the two under the story (`MembersSay`), rather than the closing quote. */
+  small?: boolean
+}) {
+  const {testimonial, small} = props
   const t = useT()
   const {locale} = useLocale()
   const {author} = testimonial
@@ -579,6 +604,7 @@ function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
   return (
     <QuoteFigure
       quote={homeExcerpt ?? ''}
+      small={small}
       // No photo for an anonymous one: a placeholder face beside a quote is a face all the same.
       photo={
         author && (
@@ -587,7 +613,7 @@ function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
             avatarUrl={author.avatarUrl}
             size="xl"
             noLink
-            className="size-12 sm:size-24"
+            className={cn('size-12', !small && 'sm:size-24')}
           />
         )
       }
@@ -627,19 +653,31 @@ function TestimonialExcerpt({testimonial}: {testimonial: PublicTestimonial}) {
  * column took half the width and the caption started in the middle of the screen. No item spans
  * two columns from `sm` either. There the second row is the flexible one so that, beside a quote
  * shorter than the photo, the spare height goes under the caption and not between it and the words.
+ *
+ * `small` is a quote of the pair under the story: the phone's layout at every width, in smaller type.
  */
-function QuoteFigure(props: {photo?: ReactNode; quote: string; children: ReactNode}) {
-  const {photo, quote, children} = props
+function QuoteFigure(props: {
+  photo?: ReactNode
+  quote: string
+  small?: boolean
+  children: ReactNode
+}) {
+  const {photo, quote, small, children} = props
   return (
     <figure
       className={cn(
+        photo && 'flex flex-wrap items-center gap-3',
+        photo && small && 'content-start',
         photo &&
-          'flex flex-wrap items-center gap-3 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-x-5',
+          !small &&
+          'sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-x-5',
       )}
     >
       <blockquote
         className={cn(
-          'font-heading text-fg max-w-2xl text-title text-pretty',
+          'font-heading text-fg max-w-2xl text-pretty',
+          // `text-title` shrinks to the size of `text-lead` on a phone, so the pair steps down there.
+          small ? 'text-body lg:text-lead' : 'text-title',
           // The whole width, so that the photo and the caption wrap to a row of their own.
           photo && 'w-full sm:col-start-2 sm:row-start-1',
         )}

@@ -786,7 +786,7 @@ and not a reassurance:
   space three until then). A line under the row says they are
   members, shown with their permission.
 
-**Page layout.** Six blocks, in this order. Numbers, names and wording in the
+**Page layout.** Seven blocks, in this order (six until 2026-12-24, when 2b was added). Numbers, names and wording in the
 sketch are placeholders, except the hero text, which is the one decided below.
 
 ```text
@@ -962,6 +962,7 @@ What each block is for:
 | --- | ---------------------- | --------------------------------------------------------------------------------- | ------------------------------- |
 | 1   | Hero                   | The one sentence, its proof, and a real profile to recognise                      | One real member, rotating       |
 | 2   | How it goes            | Search, read, write, get a reply: the positioning shown in use                    | Made up, AI-generated portraits |
+| 2b  | What members say       | Two short testimonials: real members right after the made-up ones                 | Two real members                |
 | 3   | Who's here             | Numbers, then faces                                                               | Four to six real members        |
 | 4   | Why you can rely on it | The incentive, then one fact against each fear: vanish, empty, nobody accountable | None                            |
 | 5   | Spaces                 | A door for the vegan or impact-minded visitor on the general page                 | Three or four real members each |
@@ -998,6 +999,13 @@ excerpt at `/admin/testimonials` ("Home page excerpt", stored in `testimonials.h
 - **Which one is shown:** the first approved testimonial with an excerpt, in the wall's order (featured first,
   then newest); on a space's page, the first of those set to that space. Taking it down, or emptying the
   excerpt, removes it from the home page within a minute. So does taking the space off, for the space's page.
+
+**The two testimonials under the story (block 2b).** Added on 2026-12-24 (Martin). The closing quote is about
+90% of the way down the page, and until then the only exchange shown is between made-up people. They are the
+next two of the same list, in the same order, with an excerpt of at most 200 characters
+(`MAX_STORY_EXCERPT_LENGTH`), leaving out the closing one and the member in the hero. With fewer than two the
+block is absent. So a moderator places them by cutting short excerpts and ranking them under the closing one:
+"featured" first is the last block, the next two short ones are here.
 
 **The scroll animation, frame by frame (block 2).** Everyone in it is made up: Sam, who is searching, Nora, and the two other
 women on the result cards.
@@ -1133,7 +1141,7 @@ Rules for building it:
 row scrolling sideways, the step list of the animation above its stage, the two space cards and the three facts
 one under the other.
 
-**A space landing page** (`/vegan`, `/impact`) is the same six blocks with different content:
+**A space landing page** (`/vegan`, `/impact`) is the same seven blocks with different content:
 
 | Block       | On the space page                                                                             |
 | ----------- | --------------------------------------------------------------------------------------------- |

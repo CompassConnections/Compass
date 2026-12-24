@@ -42,6 +42,11 @@ export type HomeData = {
    * ranked of all when none is. Null: none has been cut, and the button stands alone.
    */
   testimonial: PublicTestimonial | null
+  /**
+   * Two short testimonials under the made-up story of block 2, by other members than the closing one
+   * (`pickStoryTestimonials`). Always two or none.
+   */
+  storyTestimonials: PublicTestimonial[]
   stats: Stats | null
 }
 
@@ -79,6 +84,7 @@ export const EMPTY_HOME: HomeData = {
   row: [],
   spaceFaces: noSpaceFaces(),
   testimonial: null,
+  storyTestimonials: [],
   stats: null,
 }
 
@@ -351,6 +357,50 @@ export const homeTestimonialsProps = (space?: SpaceSlug) =>
 export const pickHomeTestimonial = (testimonials: PublicTestimonial[]): PublicTestimonial | null =>
   testimonials.find((t) => !!t.homeExcerpt?.trim()) ?? null
 
+/** How many testimonials stand under the story. */
+export const STORY_TESTIMONIALS = 2
+
+/**
+ * The longest excerpt that may stand under the story: about thirty-five words, five lines on a phone.
+ * The page shows and does not explain, so a longer one waits for the last block, which holds sixty.
+ */
+export const MAX_STORY_EXCERPT_LENGTH = 200
+
+/**
+ * The two testimonials under the made-up story: real members, right after the invented ones. The
+ * first two with a short excerpt, in the order the API gives, without the one in the last block
+ * (`closing`) and without the member in the hero, whose face the reader has just seen.
+ *
+ * None when there are not two: the block is left out rather than drawn half empty.
+ */
+export const pickStoryTestimonials = (
+  testimonials: PublicTestimonial[],
+  closing: PublicTestimonial | null,
+  hero: PublicSpotlight | null,
+): PublicTestimonial[] => {
+  const picked = testimonials
+    .filter((t) => {
+      const length = t.homeExcerpt?.trim().length ?? 0
+      if (!length || length > MAX_STORY_EXCERPT_LENGTH) return false
+      if (t.id === closing?.id) return false
+      return !hero?.username || t.author?.username !== hero.username
+    })
+    .slice(0, STORY_TESTIMONIALS)
+  return picked.length === STORY_TESTIMONIALS ? picked : []
+}
+
+/**
+ * The pair as built, in its live copy, and none at all once either has been taken down or lost its
+ * excerpt: the same rule as for the row of members (`keepLiveRow`).
+ */
+export const keepLiveStoryTestimonials = (
+  built: PublicTestimonial[] | undefined,
+  live: PublicTestimonial[],
+): PublicTestimonial[] => {
+  const kept = compact((built ?? []).map((b) => live.find((t) => t.id === b.id && t.homeExcerpt)))
+  return kept.length === STORY_TESTIMONIALS ? kept : []
+}
+
 /**
  * For `getStaticProps`. Every part is optional: a build with the API down still produces the page,
  * without faces or numbers, and the next rebuild fills them in.
@@ -367,10 +417,12 @@ export const getHomeData = async (space?: SpaceSlug): Promise<HomeData> => {
       .catch(() => [] as PublicTestimonial[]),
   ])
   const testimonial = pickHomeTestimonial(testimonials)
+  // A space's page draws no faces under the spaces, which may then use up no member.
+  const members = pickHomeMembers(spotlights, Date.now(), {spaceFaces: !space})
   return {
-    // A space's page draws no faces under the spaces, which may then use up no member.
-    ...pickHomeMembers(spotlights, Date.now(), {spaceFaces: !space}),
+    ...members,
     testimonial,
+    storyTestimonials: pickStoryTestimonials(testimonials, testimonial, members.hero),
     stats,
   }
 }

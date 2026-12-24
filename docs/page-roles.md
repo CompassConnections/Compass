@@ -21,7 +21,7 @@ the one before it at the same depth.
 
 | Page            | Reader                                                  | Job                                                     | Length                       |
 | --------------- | ------------------------------------------------------- | ------------------------------------------------------- | ---------------------------- |
-| `/` (home)      | Someone who has never heard of Compass                  | Make them want to join, in thirty seconds               | Six blocks, little prose     |
+| `/` (home)      | Someone who has never heard of Compass                  | Make them want to join, in thirty seconds               | Seven blocks, little prose   |
 | `/about`        | The sceptic who clicked "About" to check before joining | Say who is behind it, who is here, whether it will last | A letter, about 700 words    |
 | `/how-it-works` | Someone who wants the details, before or after joining  | The manual: every rule a member meets, with its reason  | Reference, about 1,600 words |
 
@@ -32,7 +32,7 @@ the one before it at the same depth.
 - **Job:** show what Compass is by showing it in use, and get one click on "Write your profile".
 - **It holds:** the one-sentence pitch, which since 2026-12-24 says what Compass is paid for ("where nobody
   profits while you look") with its proof in the lead under it; a real member's profile; the four-step story (search, read, write, get
-  a reply) with made-up people; a few numbers and a row of real members; one fact against each of the three
+  a reply) with made-up people; two short testimonials, so that real members follow the invented ones; a few numbers and a row of real members; one fact against each of the three
   fears (it will vanish, it is empty, nobody answers for it), under one line on what a subscription and
   advertising pay an app for; the spaces; a member's own words beside the last
   button, always a testimonial.
@@ -43,10 +43,12 @@ the one before it at the same depth.
   here and its full answer on About.
 - **One button.** Sign-up, in the hero and at the end. About is linked as text ("How we do it" under the
   reliability facts), never as a second button.
-- **Real members only** in the hero, the member row and the closing quote. The first two are profiles shown
+- **Real members only** in the hero, the member row and the three testimonials. The first two are profiles shown
   with the member's consent (`profile_spotlights`), and the member in the hero is not shown again in the row
   where enough others consent. The closing quote is a testimonial, never a profile again; on a space's page
-  one set to that space where there is one, and the highest ranked of all otherwise. The people in the story
+  one set to that space where there is one, and the highest ranked of all otherwise. The two under the story
+  are short (200 characters at most) and by other members than the closing one and the hero; with fewer than
+  two such, that block is left out. No fourth testimonial: the rest are on `/testimonials`. The people in the story
   are made up, with generated portraits, and the page says so.
 
 ### About (`/about`)
@@ -64,7 +66,7 @@ the one before it at the same depth.
   until 2026-11-28; "Who decides" now links to the proposals instead. Prose, no card grids, no icon per heading.
 - **It does not hold:** how the product works. That is `/how-it-works`, and About gives it one sentence and a
   link. It does not re-pitch what home already showed: the opening is short on purpose. No feature list, no
-  testimonials (home has one beside its last button), no mission and vision blocks.
+  testimonials (home has two under its story and one beside its last button), no mission and vision blocks.
 - **Its members are not home's.** The row takes members the home page does not show that day first
   (`pickAboutRow` in `web/lib/home/home-data.ts`).
 - **Short stays short.** If a part grows past what a sceptic needs to decide, the detail moves to the page
@@ -91,10 +93,10 @@ the one before it at the same depth.
 
 ## Space pages
 
-| Page                | Role                                                                                                                                                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/vegan`, `/impact` | Home for one group: the same six blocks with that space's members, numbers and wording. A visitor should feel the platform is for them, so the page does not present the other spaces or the general directory. |
-| `/spaces`           | The list of spaces, for discovering and joining. See [`spaces.md`](spaces.md) §9.1.                                                                                                                             |
+| Page                | Role                                                                                                                                                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/vegan`, `/impact` | Home for one group: the same seven blocks with that space's members, numbers and wording. A visitor should feel the platform is for them, so the page does not present the other spaces or the general directory. |
+| `/spaces`           | The list of spaces, for discovering and joining. See [`spaces.md`](spaces.md) §9.1.                                                                                                                               |
 
 `/covid-conscious` is a third page of the same kind (2026-12-10). Its wording and the rules it is held
 to (describe the members, promise no safety, make no health claim) are in

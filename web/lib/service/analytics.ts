@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/nextjs'
-import {ENV_CONFIG} from 'common/envs/constants'
+import {ENV_CONFIG, POSTHOG_ENABLED} from 'common/envs/constants'
 import {Json} from 'common/supabase/schema'
 import {run, SupabaseClient} from 'common/supabase/utils'
 import {removeUndefinedProps} from 'common/util/object'
@@ -85,6 +85,8 @@ export function isTrackingStarted() {
 }
 
 export function initTracking() {
+  // Checked here and not in `posthogEnabled()`, so that the consent banner still shows in development.
+  if (!POSTHOG_ENABLED) return
   if (posthogStarted || !posthogEnabled()) return
   posthogStarted = true
   posthog.init(ENV_CONFIG.posthogKey, {

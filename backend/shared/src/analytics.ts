@@ -1,4 +1,4 @@
-import {ENV_CONFIG} from 'common/envs/constants'
+import {ENV_CONFIG, POSTHOG_ENABLED} from 'common/envs/constants'
 import {Request} from 'express'
 import {PostHog} from 'posthog-node'
 import {log} from 'shared/utils'
@@ -12,6 +12,7 @@ const client = new PostHog(key, {
 })
 
 export const track = async (userId: string, eventName: string, properties?: any) => {
+  if (!POSTHOG_ENABLED) return
   try {
     client.capture({
       distinctId: userId,
@@ -24,6 +25,7 @@ export const track = async (userId: string, eventName: string, properties?: any)
 }
 
 export const trackPublicEvent = async (userId: string, eventName: string, properties?: any) => {
+  if (!POSTHOG_ENABLED) return
   try {
     client.capture({
       distinctId: userId,

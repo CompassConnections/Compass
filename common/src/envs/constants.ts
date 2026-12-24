@@ -23,6 +23,12 @@ export const IS_DEV = ENV === 'dev'
 
 export const ENV_CONFIG = IS_PROD ? PROD_CONFIG : DEV_CONFIG
 
+// Whether events go to PostHog, from the web app and from the API. There is one PostHog project, and
+// DEV_CONFIG inherits its key, so without this check local and dev use is counted with the members'.
+// Both conditions are needed: `yarn prod` runs against production from a laptop. Do not test for a
+// `localhost` host instead: the Android app is served from `https://localhost`.
+export const POSTHOG_ENABLED = IS_PROD && !IS_LOCAL
+
 export function isAdminId(id: string) {
   // if (IS_LOCAL) return true
   return isAdminUserId(id)

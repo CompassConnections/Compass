@@ -7,7 +7,7 @@ import {EnglishOnlyWarning} from 'web/components/news/english-only-warning'
 import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {itemTitle, pageTitle, sectionTitle} from 'web/components/widgets/headings'
-import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
+import {SkeletonRows} from 'web/components/widgets/skeleton'
 import {useIsClient} from 'web/hooks/use-is-client'
 import {useNewsUnread} from 'web/hooks/use-news-unread'
 import {useLocale, useT} from 'web/lib/locale'
@@ -106,7 +106,7 @@ export default function WhatsNew(props: {releases?: Release[]}) {
         {/*  </div>*/}
         {/*)}*/}
       </div>
-      {loading && <CompassLoadingIndicator />}
+      {loading && <SkeletonRows className="mx-auto w-full max-w-4xl px-4 pt-4" />}
       {!loading && !releases.length ? (
         <p className="text-fg-subtle text-center py-8">
           {t('news.failed', 'Failed to fetch releases.')}

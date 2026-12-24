@@ -1,7 +1,7 @@
 import {ArrowRightIcon} from '@heroicons/react/24/outline'
 import {TrophyIcon} from '@heroicons/react/24/solid'
 import {ReferralLeaderboardEntry} from 'common/referrals'
-import {countBy, uniq, uniqBy} from 'lodash'
+import {countBy, range, uniq, uniqBy} from 'lodash'
 import Link from 'next/link'
 import {ReactNode} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
@@ -11,8 +11,8 @@ import {PageBase} from 'web/components/page-base'
 import {SEO} from 'web/components/SEO'
 import {Avatar} from 'web/components/widgets/avatar'
 import {pageTitle} from 'web/components/widgets/headings'
-import {LoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {Reveal} from 'web/components/widgets/reveal'
+import {Skeleton, SkeletonBar, SkeletonDisc} from 'web/components/widgets/skeleton'
 import {eyebrow} from 'web/components/widgets/surface'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useUser} from 'web/hooks/use-user'
@@ -92,9 +92,8 @@ export default function LeaderboardPage() {
         </header>
 
         {!data ? (
-          <div className="flex justify-center py-24">
-            <LoadingIndicator />
-          </div>
+          // The outline of the board: the podium, then the rows under it.
+          <BoardSkeleton />
         ) : !data.entries.length ? (
           authResolved && <EmptyBoard signedOut={signedOut} />
         ) : (
@@ -229,6 +228,64 @@ function Podium(props: {entries: ReferralLeaderboardEntry[]; youId?: string; tie
         </li>
       ))}
     </ol>
+  )
+}
+
+/**
+ * The board while it loads, shaped as the board is: the line that counts the members, the three
+ * cards of the podium (side by side from `sm`, the first one in the middle and taller; stacked on a
+ * phone, the first one on top), then a few rows. The classes are those of `Podium`, `PodiumCard`
+ * and the list, so the cards and the rows arrive where their outlines stood.
+ */
+function BoardSkeleton() {
+  const orders = ['sm:order-2', 'sm:order-1', 'sm:order-3']
+  return (
+    <Skeleton>
+      {/* `mt-1`: the line is in the header, where its margin merges with the one under the title. */}
+      <div className="mt-1 flex h-5 items-center">
+        <SkeletonBar className="w-64 max-w-full" />
+      </div>
+      <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
+        {orders.map((order, i) => (
+          <div
+            key={order}
+            className={cn(
+              'ring-line/80 bg-surface flex min-w-0 flex-1 flex-col items-center gap-3 rounded-card px-4 ring-1',
+              i === 0 ? 'py-7' : 'py-5',
+              order,
+            )}
+          >
+            <SkeletonDisc className={i === 0 ? 'size-24' : 'size-12'} />
+            <div className="flex h-11 w-full flex-col items-center justify-center gap-2.5">
+              <SkeletonBar className="h-4 w-32" />
+              <SkeletonBar className="w-24" />
+            </div>
+            <div className="flex h-13 flex-col items-center justify-center gap-2.5">
+              <SkeletonBar className="h-4 w-20" />
+              <SkeletonBar className="w-24" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="border-line/70 mt-10 border-t">
+        {range(4).map((i) => (
+          // The padding, the gap and the rank's column of `BoardRow`.
+          <div
+            key={i}
+            className="border-line/70 flex items-center gap-3 border-b px-2 py-3 sm:gap-4 sm:px-3"
+          >
+            <div className="flex w-8 shrink-0 justify-end sm:w-10">
+              <SkeletonBar className="w-5" />
+            </div>
+            <SkeletonDisc className="size-8" />
+            <div className="flex h-11 min-w-0 flex-1 flex-col justify-center gap-2.5">
+              <SkeletonBar className="h-4 w-32" />
+              <SkeletonBar className="w-72 max-w-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Skeleton>
   )
 }
 

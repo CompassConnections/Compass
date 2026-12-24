@@ -23,6 +23,7 @@ import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {EmailVerificationPrompt} from 'web/components/messaging/email-verification-prompt'
 import {useInboxRowMenu} from 'web/components/messaging/inbox-row-menu'
+import {InboxSkeleton} from 'web/components/messaging/message-skeletons'
 import NewMessageButton from 'web/components/messaging/new-message-button'
 import {MultipleOrSingleAvatars} from 'web/components/multiple-or-single-avatars'
 import {PageBase} from 'web/components/page-base'
@@ -68,6 +69,19 @@ export default function MessagesPage() {
         description={t('messages.seo.description', 'Your Messages')}
         url={`/messages`}
       />
+      {/* The account is not known yet: the outline of the page, which was blank until then. Not for
+          a visitor (`null`), who is on the way to the sign-in page. */}
+      {currentUser === undefined && (
+        <Col className={INBOX_COLUMN}>
+          <Row className={INBOX_TITLE_ROW}>
+            <h1 className={cn(screenTitle)}>{t('messages.title', 'Messages')}</h1>
+            {/* The height the "New message" button gives the row, so the title does not move when
+                the button arrives. */}
+            <div className="h-11" aria-hidden />
+          </Row>
+          <InboxSkeleton />
+        </Col>
+      )}
       {currentUser &&
         firebaseUser &&
         (firebaseUser?.emailVerified ? (
@@ -78,6 +92,11 @@ export default function MessagesPage() {
     </PageBase>
   )
 }
+
+// The reading column of the inbox and the row of its title, shared with the outline drawn before
+// the account is known, so the title stands in one place from the first paint.
+const INBOX_COLUMN = 'mx-auto w-full max-w-3xl'
+const INBOX_TITLE_ROW = 'justify-between items-center mb-4'
 
 type MessagesView = InboxView
 
@@ -133,7 +152,12 @@ export function MessagesContent(props: {currentUser: User}) {
   const allUsers = useUsersInStore(allMemberIds, 'messages-page', MAX_DISPLAY_USERS)
   const usersById = keyBy(allUsers ?? [], 'id')
 
-  const rows = channels?.map((channel) => {
+  // The rows are drawn once the people in them are known. Until then the outline stays: rows with
+  // a face and no name were a second, different outline between the first one and the list.
+  // `allUsers` is only undefined before the first batch on this device (it is kept in the browser).
+  const listReady = channels !== undefined && (allUsers !== undefined || allMemberIds.length === 0)
+
+  const rows = (listReady ? channels : undefined)?.map((channel) => {
     // Who the row names: the people still here, or failing that the ones who left (`inboxRowUserIds`).
     const userIds = inboxRowUserIds(
       memberIdsByChannelId?.[channel.channel_id],
@@ -225,8 +249,8 @@ export function MessagesContent(props: {currentUser: User}) {
   return (
     // One reading column, the width of the notifications page. At the full page width a preview ran
     // to one 200-character line and the time sat a screen away from the name it belongs to.
-    <Col className="mx-auto w-full max-w-3xl">
-      <Row className="justify-between items-center mb-4">
+    <Col className={INBOX_COLUMN}>
+      <Row className={INBOX_TITLE_ROW}>
         <h1 className={cn(screenTitle)}>{t('messages.title', 'Messages')}</h1>
         {/* Optical nudge: the heading font draws its capitals below the middle of its line box, so
             box-centred controls read as sitting high next to "Messages". `relative top-1`, not
@@ -269,7 +293,7 @@ export function MessagesContent(props: {currentUser: User}) {
           )}
         </Row>
       </Row>
-      {!!channels?.length && (
+      {listReady && !!channels?.length && (
         <Row className="mb-4 items-center gap-3 flex-wrap">
           <Input
             value={query}
@@ -299,7 +323,10 @@ export function MessagesContent(props: {currentUser: User}) {
       {/* No `overflow-hidden`: the rows bleed past the column by their own padding (see the row). */}
       {/* `group/inbox`: lets the other rows fade while one's press menu is open (`INBOX_STEP_BACK`). */}
       <Col className={'group/inbox w-full'} data-testid="messages-table">
-        {channels && listedRows?.length === 0 && view === 'all' && (
+        {/* The outline of the rows while the conversations load. The list was empty until then,
+            which read as "no conversations" for a moment. */}
+        {!listReady && <InboxSkeleton />}
+        {listReady && listedRows?.length === 0 && view === 'all' && (
           <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
             <p className="text-fg-subtle text-small mb-1">
               {t('messages.empty', 'You have no messages, yet.')}

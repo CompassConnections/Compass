@@ -23,6 +23,7 @@ import {ForumPostEditor} from 'web/components/forum/forum-post-editor'
 import {ForumPostMenu} from 'web/components/forum/forum-post-menu'
 import {ForumReplyInput} from 'web/components/forum/forum-reply-input'
 import {ForumReplyRow} from 'web/components/forum/forum-reply-row'
+import {ForumThreadSkeleton} from 'web/components/forum/forum-skeletons'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {NoSEO} from 'web/components/NoSEO'
@@ -30,7 +31,6 @@ import {PageBase} from 'web/components/page-base'
 import {RelativeTimestamp} from 'web/components/relative-timestamp'
 import {Content} from 'web/components/widgets/editor'
 import {screenTitle, sectionTitle} from 'web/components/widgets/headings'
-import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {Select} from 'web/components/widgets/select'
 import ShortToggle from 'web/components/widgets/short-toggle'
 import {useAdmin} from 'web/hooks/use-admin'
@@ -61,7 +61,7 @@ export default function ForumThreadPage() {
     <PageBase trackPageView={'forum thread page'} className={'relative p-2 sm:pt-0'}>
       <NoSEO title={t('forum.title', 'Forum')} />
       {user === undefined || !router.isReady ? (
-        <CompassLoadingIndicator />
+        <ForumThreadSkeleton />
       ) : user === null ? (
         <ForumMembersOnly />
       ) : Number.isInteger(id) && id > 0 ? (
@@ -111,7 +111,7 @@ function ThreadView(props: {id: number; viewerId: string}) {
       </p>
     )
   }
-  if (!data) return <CompassLoadingIndicator />
+  if (!data) return <ForumThreadSkeleton />
 
   const {thread, replies, muted, cannotReplyReason} = data
   const isAuthor = !!thread.author && thread.author.id === viewerId

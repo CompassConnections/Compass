@@ -940,6 +940,38 @@
     }
   }
 
+  /* The outline of a page whose data is on the way (components/widgets/skeleton.tsx). It waits 300ms
+     before showing, like every loading state: data that arrives at once is not preceded by a flash
+     of grey bars. The delay stays with reduced motion; the fade and the pulse go. */
+  @keyframes skeleton-appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Not lower: the bars are one step from the page's colour, and at half strength the outline of
+     a light page was gone at the low point of each pulse. */
+  @keyframes skeleton-pulse {
+    50% {
+      opacity: 0.75;
+    }
+  }
+
+  /* The pulse starts when the fade has ended and takes the opacity over from it: both are on the one
+     element, so whatever lays the bars out is laid out by the skeleton's own class. */
+  .skeleton {
+    animation:
+      skeleton-appear var(--duration-fast) ease-out var(--duration-base) both,
+      skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1)
+        calc(var(--duration-base) + var(--duration-fast)) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: skeleton-appear 0.001s linear var(--duration-base) both;
+    }
+  }
+
   /* The line along the top of a profile card that is taking a moment to open: a third of the card's
      width, entering from the left edge and leaving past the right one. */
   @keyframes card-opening {

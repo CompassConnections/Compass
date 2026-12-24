@@ -8,6 +8,10 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {CompatibilityAnswerBlock} from 'web/components/answers/compatibility-questions-display'
 import {CompatibilityCategoryFilter, matchesCategory} from 'web/components/compatibility/category'
 import {
+  CompatibilityPageSkeleton,
+  CompatibilityQuestionsSkeleton,
+} from 'web/components/compatibility/compatibility-skeletons'
+import {
   compareBySort,
   CompatibilitySort,
   CompatibilitySortWidget,
@@ -23,6 +27,7 @@ import {Input} from 'web/components/widgets/input'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {pillBase, pillSelectedWhenChecked, pillUnselected} from 'web/components/widgets/pill'
 import {linkClass} from 'web/components/widgets/site-link'
+import {Skeleton, SkeletonBar} from 'web/components/widgets/skeleton'
 import {Title} from 'web/components/widgets/title'
 import {LoadMoreUntilNotVisible} from 'web/components/widgets/visibility-observer'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
@@ -139,6 +144,33 @@ export default function CompatibilityPage() {
     refreshPinnedQuestionIds()
   }, [refreshCompatibilityAnswers, refreshCompatibilityQuestions, refreshPinnedQuestionIds])
 
+  // The number in a tab's title. While the questions are on their way it is not known, and "(0)"
+  // over the outline of the questions said there were none: "…" then, which keeps the tab's two
+  // lines on a phone.
+  const tabCount = (questions: QuestionWithAnswer[]) =>
+    isLoading && !compatibilityQuestions?.length ? '…' : questions.length
+
+  // The title and the note under it, which need nothing from the server: drawn before the account
+  // is known too, so they do not move when the questions arrive.
+  const head = (
+    <>
+      <Title className="mb-3 sm:mb-3">
+        {t('compatibility.title', 'Your compatibility questions')}
+      </Title>
+      {/* Where the number these feed is explained. The prompts are the heaviest row of the score
+          but no longer the whole of it. */}
+      <p className="text-fg-muted mb-6 max-w-prose text-body">
+        {t(
+          'compatibility.page_note',
+          'Your answers count the most towards your compatibility score with someone. Your profiles supply the rest.',
+        )}{' '}
+        <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
+          {t('compatibility.page_note_link', 'How the score is computed')}
+        </Link>
+      </p>
+    </>
+  )
+
   return (
     <PageBase trackPageView={'compatibility'}>
       <SEO
@@ -151,20 +183,7 @@ export default function CompatibilityPage() {
       />
       {user ? (
         <Col className="w-full p-4">
-          <Title className="mb-3 sm:mb-3">
-            {t('compatibility.title', 'Your compatibility questions')}
-          </Title>
-          {/* Where the number these feed is explained. The prompts are the heaviest row of the score
-              but no longer the whole of it. */}
-          <p className="text-fg-muted mb-6 max-w-prose text-body">
-            {t(
-              'compatibility.page_note',
-              'Your answers count the most towards your compatibility score with someone. Your profiles supply the rest.',
-            )}{' '}
-            <Link href="/compatibility-score" className={cn('text-accent-fg', linkClass)}>
-              {t('compatibility.page_note_link', 'How the score is computed')}
-            </Link>
-          </p>
+          {head}
           {/* One 48px row: search, then the two filters, with the sort pushed to the far edge because
               it orders the list rather than narrowing it. No per-control margins: `Select` is
               `self-start` by default, so a `mt-4` on one of them made the row taller and left the
@@ -180,6 +199,14 @@ export default function CompatibilityPage() {
               }}
               searchIcon
             />
+            {/* The outline of the category filter while the questions load: the filter comes with
+                them, and without it the sort stood on the first line, then dropped to a second
+                one, and the tabs with it, when the filter arrived. */}
+            {isLoading && categories.length === 0 && (
+              <Skeleton quiet className="self-center">
+                <SkeletonBar className="h-12 w-36 rounded-full" />
+              </Skeleton>
+            )}
             <CompatibilityCategoryFilter
               size="toolbar"
               className="self-center"
@@ -213,7 +240,7 @@ export default function CompatibilityPage() {
             name={'compatibility-page'}
             tabs={[
               {
-                title: `${t('compatibility.tabs.answered', 'Answered')} ${sep}(${answered.length})`,
+                title: `${t('compatibility.tabs.answered', 'Answered')} ${sep}(${tabCount(answered)})`,
                 content: (
                   <QuestionList
                     questions={answered}
@@ -226,7 +253,7 @@ export default function CompatibilityPage() {
                 ),
               },
               {
-                title: `${t('compatibility.tabs.to_answer', 'To Answer')} ${sep}(${notAnswered.length})`,
+                title: `${t('compatibility.tabs.to_answer', 'To Answer')} ${sep}(${tabCount(notAnswered)})`,
                 content: (
                   <QuestionList
                     questions={notAnswered}
@@ -239,7 +266,7 @@ export default function CompatibilityPage() {
                 ),
               },
               {
-                title: `${t('compatibility.tabs.skipped', 'Skipped')} ${sep}(${skipped.length})`,
+                title: `${t('compatibility.tabs.skipped', 'Skipped')} ${sep}(${tabCount(skipped)})`,
                 content: (
                   <QuestionList
                     questions={skipped}
@@ -253,6 +280,13 @@ export default function CompatibilityPage() {
               },
             ]}
           />
+        </Col>
+      ) : user === undefined ? (
+        // The account is not known yet: the page's own title and note, then the outline of the
+        // controls and of the questions, each where the page puts it once it knows the account.
+        <Col className="w-full p-4">
+          {head}
+          <CompatibilityPageSkeleton />
         </Col>
       ) : (
         // Either auth is still resolving or the redirect to sign-in is on its way out.
@@ -299,7 +333,8 @@ function QuestionList({
   }, [visibleCount, questions.length])
 
   if (isLoading && questions.length === 0) {
-    return <CompassLoadingIndicator />
+    // The outline of the questions, with the gutters of the list below.
+    return <CompatibilityQuestionsSkeleton />
   }
 
   if (!isLoading && questions.length === 0) {

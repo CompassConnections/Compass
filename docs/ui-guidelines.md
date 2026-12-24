@@ -327,6 +327,12 @@ tell.
   background, no coloured bar. Errors stay 6s and have a dismiss button; the rest stay 3s.
 - **Waiting is quiet.** A loading screen is the page's own background, the mark and one moving element, shown only
   after 300ms. No copy unless the wait drags, and then one true sentence.
+- **A page waiting for its own data shows its outline, not a spinner.** `Skeleton` with `SkeletonBar`,
+  `SkeletonDisc`, `SkeletonLines` or `SkeletonRows` (`web/components/widgets/skeleton.tsx`): grey bars laid out
+  with the spacing of the rows they stand for, so the content arrives in place. It waits the same 300ms before
+  showing and pulses slowly, as a whole. Use the same outline for the wait before the account is known and
+  for the wait for the data, or the page goes from a spinner to an outline to its content. The spinner stays for
+  a wait with nothing to outline: an action in progress, a redirect on its way.
 - **Don't repeat a control the page already has.** The language picker is in the footer on the web, so the sidebar
   only shows it in the native app, which has no footer.
 - **Control heights: three, plus a compact step.**

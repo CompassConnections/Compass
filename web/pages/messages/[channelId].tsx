@@ -37,6 +37,7 @@ import {
 } from 'web/components/messaging/decline-draft'
 import {DeclineOffer} from 'web/components/messaging/decline-offer'
 import {LeaveChatModal} from 'web/components/messaging/leave-chat-modal'
+import {ConversationSkeleton} from 'web/components/messaging/message-skeletons'
 import {MuteChatModal, unmuteChat} from 'web/components/messaging/mute-chat-modal'
 import {ShortNoWelcomeSwitch} from 'web/components/messaging/short-no-welcome-switch'
 import {
@@ -124,10 +125,20 @@ export default function PrivateMessagesPage() {
       {router.isReady && channelId && user ? (
         <PrivateMessagesContent user={user} channelId={channelId} />
       ) : (
-        <CompassLoadingIndicator />
+        <ConversationPageSkeleton />
       )}
     </PageBase>
   )
+}
+
+/**
+ * The outline of the whole conversation screen, without the bottom nav bar, as the conversation
+ * itself is (`useHideBottomNav` in `PrivateChat`): with the bar under the outline, the bottom of
+ * the screen jumped when the conversation arrived and the composer took the bar's place.
+ */
+function ConversationPageSkeleton() {
+  useHideBottomNav()
+  return <ConversationSkeleton page />
 }
 
 export function PrivateMessagesContent(props: {user: User; channelId: number}) {
@@ -167,7 +178,7 @@ export function PrivateMessagesContent(props: {user: User; channelId: number}) {
           </div>
         )
       ) : (
-        <CompassLoadingIndicator />
+        <ConversationPageSkeleton />
       )}
     </>
   )
@@ -1017,6 +1028,13 @@ export const PrivateChat = (props: {
         {/* `@container`: the messages below are given this column's width (`100cqw`) beside the
           profile panel, whatever room the scrollbar takes. */}
         <Col className="@container relative min-h-0 flex-1 xl:px-0">
+          {/* The outline of a few messages while the real ones are fetched and placed: the list
+              below stays invisible until it has been scrolled to its end (`showMessages`), and the
+              room was blank until then. At the bottom, where the newest messages will be; it takes
+              no clicks and is gone the moment the list shows. */}
+          {!showMessages && (
+            <ConversationSkeleton className="pointer-events-none absolute inset-x-0 bottom-0 px-1 pb-4" />
+          )}
           {/* overscroll-contain: at the top of the feed, further upward scrolling stays here instead of
             chaining to the document and dragging the header/composer with it. */}
           {/* `scrollbar-subtle`: the browser's own bar was a wide grey stripe that swelled under the

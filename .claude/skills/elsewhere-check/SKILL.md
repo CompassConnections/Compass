@@ -53,8 +53,8 @@ with Compass members. A general dating forum does not qualify.
   Martin already knows. A channel there is a place to post about Compass, which is a different thing: it
   becomes a suggestion only if members could meet a partner or a close friend there.
 - The categories of the list (vegan, long written profiles, childfree), where a category is thin.
-- What `docs/elsewhere.md` §7 says is missing, above all a category for the Covid-conscious space, which
-  has no place listed.
+- What `docs/elsewhere.md` §7 says is missing, and any space whose category is empty or holds a single
+  place.
 - The spaces (`docs/spaces.md`, `docs/covid-conscious-space.md`) and who the members are.
 
 Search the web for candidates, then check each one the same way as a listed place: it exists, it is

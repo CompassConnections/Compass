@@ -22,6 +22,7 @@ import {
 } from 'web/components/profile/profile-access'
 import {ProfileBlockWall, useBlockWall} from 'web/components/profile/profile-block-wall'
 import {ProfileInfo, ProfileInfoSkeleton} from 'web/components/profile/profile-info'
+import {ProfileLoadFailed} from 'web/components/profile/profile-load-failed'
 import {SEO} from 'web/components/SEO'
 import {useAdminOrMod} from 'web/hooks/use-admin'
 import {useProfileByUser} from 'web/hooks/use-profile'
@@ -30,11 +31,11 @@ import {useSaveReferral} from 'web/hooks/use-save-referral'
 import {useTracking} from 'web/hooks/use-tracking'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
+import {loadProfilePage} from 'web/lib/load-profile-page'
 import {useT} from 'web/lib/locale'
 import {useProfilePageRefresher} from 'web/lib/profile-page-refresh'
 import {loadProfileForStaticPage} from 'web/lib/profile-static-props'
 import {safeLocalStorage} from 'web/lib/util/local'
-import {getPageData} from 'web/lib/util/page-data'
 import {isNativeMobile} from 'web/lib/util/webview'
 
 import Custom404 from '../404'
@@ -177,43 +178,34 @@ export default function UserPage(props: UserPageProps) {
   })
 
   const [loading, setLoading] = useState(!(fetchedProps.user && fetchedProps.profile))
+  // Nobody answered: not the same as there being no such profile, and not shown as such.
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // An answer that comes after the page has moved on to another member is dropped.
+    let current = true
     const load = async () => {
       setLoading(true)
+      setFailed(false)
 
-      // Native mobile — fetch from remote web server (ISR)
-      if (nativeMobile) {
-        try {
-          // console.log('Loading profile for native mobile', username)
-          const _props = await getPageData(username)
-          if (_props?.user && _props?.profile) {
-            setFetchedProps(_props)
-            setLoading(false)
-            return // ✅ done
-          }
-        } catch (e) {
-          console.error('Failed to fetch profile for native mobile', e)
-        }
-      }
-
+      // Native mobile — fetch from remote web server (ISR), then from the backend
       // ISR returned null — fetch directly from backend
-      if (props.notFoundCustomText === null) {
-        try {
-          const {user, profile} = await getUserAndProfile(username)
-          if (user && profile) {
-            setFetchedProps({username, user, profile})
-            setLoading(false)
-            return // ✅ done
-          }
-        } catch (e) {
-          console.error('Failed to load profile from backend', e)
+      if (nativeMobile || props.notFoundCustomText === null) {
+        const result = await loadProfilePage(username, {fromWebsite: nativeMobile})
+        if (!current) return
+        if (result.status === 'found') {
+          setFetchedProps({username, user: result.user, profile: result.profile})
+        } else if (result.status === 'missing') {
+          // All fallbacks exhausted
+          setFetchedProps({
+            ...props,
+            notFoundCustomText: 'profileNotFound',
+          })
+        } else if (fetchedProps.user?.username !== username || !fetchedProps.profile) {
+          // Unless this very profile is already in hand (just after signing up), which is kept.
+          setFailed(true)
         }
-        // All fallbacks exhausted
-        setFetchedProps({
-          ...props,
-          notFoundCustomText: 'profileNotFound',
-        })
         setLoading(false)
         return
       }
@@ -224,7 +216,10 @@ export default function UserPage(props: UserPageProps) {
     }
 
     load()
-  }, [username, nativeMobile])
+    return () => {
+      current = false
+    }
+  }, [username, nativeMobile, attempt])
 
   // A ban, its lifting or its confirmation, made from this page, changes the member it shows. The
   // buttons ask for this (`refreshOpenProfilePage`), so the page shows the new state at once: the
@@ -262,6 +257,10 @@ export default function UserPage(props: UserPageProps) {
         <ProfileInfoSkeleton />
       </PageBase>
     )
+  }
+
+  if (failed) {
+    return <ProfileLoadFailed onRetry={() => setAttempt((n) => n + 1)} />
   }
 
   if (fetchedProps.notFoundCustomText) {

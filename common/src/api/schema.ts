@@ -77,7 +77,12 @@ import {
 } from 'common/forum'
 import {type IpLookup, type StatedLocation} from 'common/ip-lookup'
 import {MemberValueRanking} from 'common/member-value'
-import {BAN_REASONS, MAX_CHANNEL_MEMBERS} from 'common/moderation/ban'
+import {
+  BAN_REASONS,
+  type BanReason,
+  type HoldCause,
+  MAX_CHANNEL_MEMBERS,
+} from 'common/moderation/ban'
 import {ProfileGateIssues} from 'common/moderation/first-message'
 import {StoredNotification} from 'common/notifications'
 import {
@@ -582,6 +587,24 @@ export const API = (_apiTypeCheck = {
     summary:
       "The verification provider's webhook: settles the session it names by asking the provider for its decision",
     tag: 'Profiles',
+  },
+  'get-ban-status': {
+    method: 'GET',
+    authed: true,
+    rateLimited: true,
+    props: z.object({userId: z.string()}).strict(),
+    // Why a member is banned or on hold, for the moderator's bar on their profile: the stored reason,
+    // and the cause of a hold (a signup from a VPN network, a photo verification waited for, reports,
+    // a limit on conversations), which the profile does not carry. Moderators and administrators.
+    returns: {} as {
+      banned: boolean
+      banReason: BanReason | null
+      holdCause: HoldCause | null
+      // Who asked for the photo verification, when that is the hold.
+      holdPlacedBy: {name: string; username: string} | null
+    },
+    summary: 'Why a member is banned or on hold: the reason and the cause of the hold. Staff only.',
+    tag: 'Admin',
   },
   'get-private-user-admin': {
     method: 'GET',

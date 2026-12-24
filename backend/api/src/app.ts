@@ -107,6 +107,7 @@ import {editForumReply} from './edit-forum-reply'
 import {editForumThread} from './edit-forum-thread'
 import {getAppVersions} from './get-app-versions'
 import {getAssistantQuestions} from './get-assistant-questions'
+import {getBanStatus} from './get-ban-status'
 import {getBlogPost} from './get-blog-post'
 import {getBlogPosts} from './get-blog-posts'
 import {getBlogPostsAdmin} from './get-blog-posts-admin'
@@ -767,6 +768,7 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'get-photo-verification': getPhotoVerification,
   'start-photo-verification': startPhotoVerification,
   'photo-verification-webhook': photoVerificationWebhook,
+  'get-ban-status': getBanStatus,
   'get-private-user-admin': getPrivateUserAdmin,
   'compatible-profiles': getCompatibleProfilesHandler,
   contact: contact,

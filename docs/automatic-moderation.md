@@ -46,6 +46,32 @@ A hold is `users.is_banned_from_posting` with a provisional `ban_reason` (`auto_
   (`AccountOnHoldNotice`, [`first-messages.md`](first-messages.md), "What a held member is told").
 - A moderator lifts or confirms it from the member's profile (`ban-user`).
 
+### What a moderator reads on the profile
+
+A banned or held profile is a wall for everyone but staff. A moderator or an administrator who opens
+it gets a bar above the profile (`BannedUserModBar`) with the two decisions, "Genuine: unban" and
+"Confirm scam/abuse: make permanent", and since 2026-12-23 which case it is, why, and what the member
+has been told:
+
+| Title                               | When                                                                                      |
+| ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| Banned for good                     | `ban_reason = 'confirmed_abuse'`. Only "Genuine: unban" is left.                          |
+| On hold since signup (VPN)          | cause `signup_review`: the quiet hold below.                                              |
+| On hold until the photo is verified | cause `photo_verification`, with the name of whoever asked.                               |
+| On hold after reports               | cause `reports`.                                                                          |
+| On hold                             | a cause about conversations or first messages (named under the title), or a hold by hand. |
+| Banned                              | no reason stored: a signup from a banned device or network.                               |
+
+`ban_reason` cannot say this alone: a signup from a VPN, a photo verification, reports and a hold by
+hand are all stored as `under_review` (`holdReasonOfCause`). The cause is in
+`private_users.data.holdCause`, which only the member's own client read before. The bar asks
+`get-ban-status` for it, an endpoint for moderators and administrators that returns the reason, the
+cause and who asked for a photo verification, and nothing else of the private record
+(`get-private-user-admin` stays for administrators only). The wording is in
+`web/components/moderation/ban-status.ts`, in English like the rest of the bar. After either button
+the profile page reads the member again (`web/lib/profile-page-refresh.ts`), so the bar changes or
+goes without a reload.
+
 Everything that reaches another member goes through `assertCanWrite`, directly or through
 `assertCanInteract`: messages, new conversations, comments, forum posts, votes, events, likes, ships,
 declared interests, and since 2026-12-20 a reaction to a message and an RSVP to an event. Taking a
@@ -288,6 +314,9 @@ networks listed in `vpn-asns.ts`.
 - `backend/api/tests/unit/create-private-user-message-channel.unit.test.ts`: the new-account limit.
 - `backend/api/tests/unit/first-message-helper.unit.test.ts`: the refusal when the model has no verdict.
 - `common/tests/unit/moderation-ban.test.ts`: the thresholds at their edges.
+- `backend/api/tests/unit/get-ban-status.unit.test.ts` and `web/tests/unit/ban-status.test.ts`: what
+  the moderator's bar is told and says for each case; `web/tests/unit/profile-page-refresh.test.ts`
+  for the page reading the member again.
 - `web/tests/unit/account-on-hold.test.ts`: what a member held by reports reads, and what a signup under
   review reads when it tries to write.
 - `backend/api/tests/unit/create-user-and-profile.unit.test.ts`: the quiet hold of a VPN signup and its

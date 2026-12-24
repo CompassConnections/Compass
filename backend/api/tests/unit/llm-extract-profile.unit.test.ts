@@ -1,4 +1,5 @@
 import {
+  assertProfileUrlIsFetchable,
   fetchOnlineProfile,
   resolveImageFolderName,
   validateProfileFields,
@@ -13,6 +14,12 @@ import {Readable} from 'stream'
 jest.mock('shared/supabase/init')
 jest.mock('common/discord/core', () => ({sendDiscordMessage: jest.fn()}))
 jest.mock('dns/promises', () => ({lookup: jest.fn()}))
+// `safeFetch` sends its requests with undici's own `fetch`: handed here to the global one, which is
+// the one these tests answer for.
+jest.mock('undici', () => ({
+  Agent: jest.fn(),
+  fetch: (...args: Parameters<typeof fetch>) => global.fetch(...args),
+}))
 jest.mock('shared/utils', () => ({
   getUser: jest.fn(),
   getUserByUsername: jest.fn(),
@@ -250,6 +257,54 @@ describe('fetchOnlineProfile', () => {
       // 153 is the release the versions are counted from: see `shared/browser-user-agent`.
       expect(Number(userAgent.match(/Chrome\/(\d+)/)?.[1])).toBeGreaterThanOrEqual(153)
     })
+  })
+})
+
+// A rule of the import alone, on top of what `safeFetch` refuses for every caller.
+describe('a link to an address or to a port of its own', () => {
+  it.each([
+    'http://93.184.216.34/me',
+    'https://8.8.8.8/',
+    'http://169.254.169.254/computeMetadata/v1/',
+    'http://[::ffff:169.254.169.254]/',
+    'http://[2606:4700:4700::1111]/',
+    'http://[::1]/',
+    // What `new URL()` reads as an address is one, however it is written.
+    'http://2852039166/',
+    'http://0xa9fea9fe/',
+    'http://127.1/',
+    'https://example.com:8443/me',
+    'http://example.com:8080/me',
+    'http://example.com:443/me',
+    'https://localhost:3000/',
+  ])('turns down %s', (url) => {
+    expect(() => assertProfileUrlIsFetchable(url)).toThrow(/IP address or to a port of their own/)
+  })
+
+  it.each([
+    'https://example.com/me',
+    'http://example.com/me',
+    // The port of the scheme is no port of its own.
+    'https://example.com:443/me',
+    'http://example.com:80/me',
+    'https://docs.google.com/document/d/abc/edit',
+    // A name that merely looks like an address.
+    'https://1.2.3.4.example.com/me',
+  ])('lets %s through', (url) => {
+    expect(() => assertProfileUrlIsFetchable(url)).not.toThrow()
+  })
+
+  it('turns such a link down before anything is resolved or requested', async () => {
+    const fetchSpy = jest.spyOn(global, 'fetch')
+    const lookupMock = lookup as unknown as jest.Mock
+    lookupMock.mockReset()
+
+    await expect(fetchOnlineProfile('http://93.184.216.34:8080/me')).rejects.toThrow(
+      /IP address or to a port of their own/,
+    )
+    expect(lookupMock).not.toHaveBeenCalled()
+    expect(fetchSpy).not.toHaveBeenCalled()
+    fetchSpy.mockRestore()
   })
 })
 

@@ -44,6 +44,23 @@ Any link to a Google Doc is one with `/document/d/<id>` in it: `/edit`, `/previe
 `/mobilebasic`, `/copy`, nothing, with or without `/u/1`. A new Google link shape that is not the
 document's own page (Sheets, Slides, Forms, a Drive file) is read as any other page, and gives little.
 
+### What the reader refuses
+
+A link is a request leaving from our own network, so some are turned down before anything is read:
+
+- A link that is not http(s), one to an address in place of a name (`http://203.0.113.7/`,
+  `http://[::1]/`) and one to a port of its own (`:8080`): `assertProfileUrlIsFetchable`, for the link
+  a member pastes. No profile is published at one.
+- A link that leads off the public internet, for the page and for each of its images: `safeFetch` in
+  `backend/shared/src/safe-fetch.ts`, where the ranges are listed. Loopback, the private and
+  link-local ranges, the cloud metadata address, and every way of writing an IPv4 address as an IPv6
+  one (`::ffff:169.254.169.254`, NAT64).
+
+`safeFetch` follows three redirects at most, by hand, and checks each. It opens its connection only to
+an address it resolved and checked itself, so a name that answers with a public address when it is
+checked and a private one a moment later (DNS rebinding) is refused as well. The member reads "… is
+not a public address we can read. Please copy the text of the profile and paste it instead."
+
 ## 1. The browser the importer says it is
 
 `backend/shared/src/browser-user-agent.ts`. The version in the strings is worked out from the date: one

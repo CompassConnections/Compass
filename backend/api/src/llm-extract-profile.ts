@@ -47,6 +47,7 @@ import {parseJsonContentToText, textToJSONContent} from 'common/util/parse'
 import {DAY_MS, HOUR_MS, MINUTE_MS, sleep} from 'common/util/time'
 import {createHash} from 'crypto'
 import {promises as fs} from 'fs'
+import {isIP} from 'net'
 import {tmpdir} from 'os'
 import {join} from 'path'
 import {browserUserAgents, chromeUserAgent} from 'shared/browser-user-agent'
@@ -1090,6 +1091,18 @@ export function assertProfileUrlIsFetchable(url: string) {
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     throw APIErrors.badRequest(
       'Only http and https links can be read. Please copy the text of the profile and paste it instead.',
+    )
+  }
+
+  // A profile is published under a name, on the port of its scheme. A link to a bare address
+  // (`http://203.0.113.7/`, `http://[::1]/`, `http://2852039166/`, which `new URL()` has already
+  // turned into dotted form) or to a port of its own is somebody looking for a service, not a page.
+  // On top of what `safeFetch` refuses, not in its place: that one decides by where an address
+  // leads, for every caller, and this one turns the whole kind of link down for the import alone.
+  // Only the link a member pastes is checked here; a redirect from it is `safeFetch`'s to judge.
+  if (isIP(parsed.hostname.replace(/^\[|]$/g, '')) || parsed.port) {
+    throw APIErrors.badRequest(
+      'Links to an IP address or to a port of their own cannot be read. Please copy the text of the profile and paste it instead.',
     )
   }
 

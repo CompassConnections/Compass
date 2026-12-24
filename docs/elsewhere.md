@@ -27,8 +27,8 @@ for anything. Under the list, once, the page invites a member who likes Compass 
   line of the empty state, and of the end-of-results block when the search found fewer than ten people
   (`FEW_RESULTS`). It comes after the filters to drop and the alert, which may still find someone on Compass.
 - **In a space, the line leads to that space's category** (`elsewhereHref`): `/elsewhere#vegan` from the
-  Vegan space, `/elsewhere#long-profiles` from the Impact space. The Covid-conscious space has no places
-  listed yet, so its directory shows no line.
+  Vegan space, `/elsewhere#long-profiles` from the Impact space, `/elsewhere#covid-conscious` from the
+  Covid-conscious space. A space with no category would show no line.
 
 ## 3. The list
 
@@ -37,7 +37,8 @@ place: name, link, platform, category, one short sentence, and the day it was la
 the English fallback of the key `elsewhere.place.<id>`.
 
 Categories: **Vegan**, **Long written profiles** (date-me docs and the ACX classifieds, both from the
-rationalist and effective altruist communities) and **Childfree**.
+rationalist and effective altruist communities), **Childfree** and **Covid-conscious** (one Facebook group so
+far, added 2026-12-24).
 
 **What gets a place listed:**
 
@@ -51,9 +52,9 @@ rationalist and effective altruist communities) and **Childfree**.
 list, with a link to `/safety`.
 
 **Upkeep.** Links rot: a Discord invite expires, a group dies or turns sour, the ACX thread is replaced by a
-new one a few times a year. Two entries carry a `TODO(Martin)` in the file: the invite of Vegan Dating Lounge
-expires on 2027-01-08, and the three Facebook groups link to Facebook's search for their name until their own
-addresses are filled in.
+new one a few times a year. One entry carries a `TODO(Martin)` in the file: the invite of Vegan Dating Lounge
+expires on 2027-01-08. A Facebook group cannot be read without an account, so the weekly check cannot tell
+whether one is still active: someone has to open it.
 
 ## 4. A member's own profile
 
@@ -102,4 +103,3 @@ the referrer on the link, and the referring site (`signup_sources`).
   different question (where Compass could be posted) and stays as it is.
 - **The line in the empty-room and city-number emails.**
 - **Places by location** (a city's vegan group), which would need the member's location and far more upkeep.
-- **A category for the Covid-conscious space.**

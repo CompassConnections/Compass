@@ -47,10 +47,7 @@ describe('elsewhereHref', () => {
   it("leads to a space's own category", () => {
     expect(elsewhereHref('vegan')).toBe('/elsewhere#vegan')
     expect(elsewhereHref('impact')).toBe('/elsewhere#long-profiles')
-  })
-
-  it('gives no link for a space with no places listed', () => {
-    expect(elsewhereHref('covid-conscious')).toBeUndefined()
+    expect(elsewhereHref('covid-conscious')).toBe('/elsewhere#covid-conscious')
   })
 
   it('only sends a space to a category that exists', () => {

@@ -16,7 +16,12 @@ import {type SpaceSlug} from './spaces'
  * texts are the fallbacks of the `elsewhere.*` translation keys (`common/messages`).
  */
 
-export const ELSEWHERE_CATEGORIES = ['vegan', 'long-profiles', 'childfree'] as const
+export const ELSEWHERE_CATEGORIES = [
+  'vegan',
+  'long-profiles',
+  'childfree',
+  'covid-conscious',
+] as const
 export type ElsewhereCategory = (typeof ELSEWHERE_CATEGORIES)[number]
 
 /** What the place is, said beside its name: "Reddit", "Discord server", "Facebook group". */
@@ -160,16 +165,40 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
     description:
       'Personal ads from people who do not want children, looking for a partner who does not either. Posts from undecided people are removed.',
   },
+  {
+    id: 'discord-cf4cf',
+    name: 'CF4CF',
+    // The server of r/cf4cf, run by the same moderators. The invite has no end date.
+    url: 'https://discord.gg/tN3mVmagNM',
+    platform: 'discord',
+    category: 'childfree',
+    description:
+      'Live chat among childfree people, with channels by region, for a partner or for friends.',
+    checked: '2026-12-24',
+  },
+
+  // ── Covid-conscious ──
+  {
+    id: 'facebook-still-coviding-dating',
+    name: 'Still Coviding, Dating Edition',
+    // No `checked`: a Facebook group cannot be read without an account, and its last public trace
+    // is from November 2024.
+    url: 'https://www.facebook.com/groups/698110098238060',
+    platform: 'facebook',
+    category: 'covid-conscious',
+    description:
+      'For covid-cautious people looking for a partner, with members screened before they join.',
+  },
 ]
 
 /**
  * The category a space's members are sent to. A space without one gets no link at all from its
- * directory: the Covid-conscious space has no places listed yet, and the other categories are not
- * an answer to "nobody covid-conscious near me".
+ * directory: the other categories are not an answer to "nobody like me near me".
  */
 export const ELSEWHERE_CATEGORY_OF_SPACE: Partial<Record<SpaceSlug, ElsewhereCategory>> = {
   vegan: 'vegan',
   impact: 'long-profiles',
+  'covid-conscious': 'covid-conscious',
 }
 
 export const ELSEWHERE_PATH = '/elsewhere'

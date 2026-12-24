@@ -65,6 +65,7 @@ function ElsewhereList() {
       ),
     },
     childfree: {title: t('elsewhere.category.childfree', 'Childfree')},
+    'covid-conscious': {title: t('elsewhere.category.covid-conscious', 'Covid-conscious')},
   }
 
   return (

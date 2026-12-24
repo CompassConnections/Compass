@@ -136,9 +136,12 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
   fetched from there, which keeps this codebase light (`.gitignore` already ignores media files; do not add
   an exception to it). Source files that were already past 50 kB (the translations, the generated schema,
   the lockfile, `CHANGELOG.md`) are edited as before.
-- **Security reviews**: start from `vulnerability-notes.md` at the repo root, a local file kept out of git
+- **Security reviews**: read [`docs/threat-model.md`](docs/threat-model.md) first (what is protected, from
+  whom, and what is accepted on purpose and not to be reported again), then start from
+  `vulnerability-notes.md` at the repo root, a local file kept out of git
   (`.git/info/exclude`) with the open findings from the last review. Update it when you finish: remove what
-  is fixed and add what you find. It may be missing on a fresh clone.
+  is fixed and add what you find. It may be missing on a fresh clone. Findings never go into a tracked
+  file, an issue or a pull request: the repository is public.
 - **Local notes in `martin/`** (the folder is in `.gitignore`, so they are missing on a fresh clone): work
   that is planned or left to do, kept out of `docs/` because it is not built yet.
   [`martin/rate-limiting.md`](martin/rate-limiting.md) is the plan for a rate limiter shared by all API
@@ -158,6 +161,13 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
   hold, and the facts several pages state. Check a suggestion against the page's role before making it.
 
 ## Docs
+
+**How Compass decides.** Three docs hold the principles, and a change is checked against them before it is
+designed: [`docs/product-principles.md`](docs/product-principles.md) (what to build and what to refuse, the
+ideas already turned down, and what needs a members' vote), [`docs/ui-guidelines.md`](docs/ui-guidelines.md)
+(how it looks and reads), [`docs/threat-model.md`](docs/threat-model.md) (what is protected, from whom,
+where authorization happens, and what is public on purpose). Read the first before proposing a feature or
+a growth idea, and the third before adding an endpoint, a table, a websocket topic or a provider.
 
 Architecture and patterns: [`docs/knowledge.md`](docs/knowledge.md),
 [`docs/architecture.md`](docs/architecture.md), [`docs/development.md`](docs/development.md).

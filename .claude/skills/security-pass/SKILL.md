@@ -17,6 +17,10 @@ pull request or any outside service.
 
 ## 1. Where to start
 
+0. Read `docs/threat-model.md`: what is protected and in what order (§1), who attacks (§2), where the
+   lines are (§3), what is accepted on purpose (§4) and the changes that cancel an acceptance (§5). Rank a
+   finding by §1, and do not report a line of §4 unless a commit broke its reason. If a commit trips one of
+   §5, that is a finding.
 1. Read `vulnerability-notes.md` at the repository root: the open findings from the last review. If it is
    missing (a fresh clone), say so and create it at the end with the same shape as described in §4.
 2. Read `martin/vulnerabilities.md` if it exists: findings of outside reviews kept for later, with the

@@ -50,6 +50,12 @@ backend/api/
   `shared/supabase/sql-builder`. SQL is lowercase by convention.
 - **Auth**: handler gets `(props, auth)`. `auth.uid` is the user ID, `auth.creds.kind` is
   `firebase` | `key` | `session`.
+- **Authorization is the handler's job**: `authed: true` says who is calling, not what they may see. An
+  account is free, so treat every caller as a member who wants someone else's data: check that the caller
+  owns the row or may see the profile, send profiles through `redactProfileFor`, and make a query that
+  lists or counts members respect visibility, blocks and the demo account. The browser's database key is
+  anonymous, so anything `anon` can read is public. What is protected, in order, and what is public on
+  purpose: [`../../docs/threat-model.md`](../../docs/threat-model.md).
 - **Errors**: `throw APIError(404, 'User not found')` — never raw `Error`. Standard codes: 400, 401, 403,
   404, 429, 500.
 - **Rate limiting**: every route is limited, by a count kept in Postgres and shared by all instances
@@ -96,6 +102,7 @@ SSH for logs / debugging: `./ssh-api.sh prod`. Secrets live in Google Cloud Secr
 
 ## Related docs
 
+- [`../../docs/threat-model.md`](../../docs/threat-model.md) — what is protected, from whom, where the lines are
 - [`../../docs/database-connection-pooling.md`](../../docs/database-connection-pooling.md) — pool tuning
 - [`../../docs/performance-optimization.md`](../../docs/performance-optimization.md) — query optimisation
 - [`../../docs/logging-monitoring.md`](../../docs/logging-monitoring.md)

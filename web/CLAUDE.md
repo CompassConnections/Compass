@@ -86,6 +86,8 @@ E2E (Playwright) runs from the root: `yarn test:e2e`. See [`../docs/testing.md`]
 
 ## Related docs
 
+- [`../docs/product-principles.md`](../docs/product-principles.md) — what to build and what to refuse (no feed, no
+  hidden ranking, nothing to buy), read before proposing a feature
 - [`../docs/ui-guidelines.md`](../docs/ui-guidelines.md) — design tokens, palette, typography, motion, anti-patterns
 - [`../docs/page-roles.md`](../docs/page-roles.md) — what each public page is for, and the facts they must agree on
 - [`../docs/next-js.md`](../docs/next-js.md) — Next.js patterns we use

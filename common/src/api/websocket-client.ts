@@ -8,6 +8,12 @@ const TIMEOUT_MS = 5000
 
 const RECONNECT_WAIT_MS = 5000
 
+// A connection the server refuses is tried again after twice as long each time, up to this. The server
+// refuses the upgrade past its limit of connections per address, and closes a connection that breaks
+// its limits (see WS_MAX_PAYLOAD_BYTES and the others in ./websockets): neither changes by asking
+// again five seconds later.
+const MAX_RECONNECT_WAIT_MS = 30 * 1000
+
 // Spreads out the tabs that all lost their connection at once, after a deploy for instance.
 const RECONNECT_JITTER_MS = 3000
 
@@ -108,6 +114,8 @@ export class APIRealtimeClient {
   lastActivity: number
   closedManually: boolean
   hasOpened: boolean
+  // connections in a row that the server refused, or that never opened
+  refusals: number
   reconnectHandlers: Set<() => void>
 
   constructor(url: string, getIdentity?: () => Promise<RealtimeIdentity | undefined>) {
@@ -121,6 +129,7 @@ export class APIRealtimeClient {
     this.lastActivity = Date.now()
     this.closedManually = false
     this.hasOpened = false
+    this.refusals = 0
     this.reconnectHandlers = new Set()
     this.connect()
     this.listenForActivity()
@@ -171,6 +180,7 @@ export class APIRealtimeClient {
     // you may wish to refer to https://websockets.spec.whatwg.org/
     // in order to check the semantics of events etc.
     this.ws = new WebSocket(this.url)
+    let opened = false
     this.ws.onmessage = (ev) => {
       this.receiveMessage(JSON.parse(ev.data))
     }
@@ -178,9 +188,10 @@ export class APIRealtimeClient {
       console.error('API websocket error: ', ev)
       // this can fire without an onclose if this is the first time we ever try
       // to connect, so we need to turn on our reconnect in that case
-      if (this.inUse) this.waitAndReconnect()
+      if (this.inUse) this.waitAndReconnect(this.reconnectWait())
     }
     this.ws.onopen = (_ev) => {
+      opened = true
       if (VERBOSE_LOGGING) {
         console.info('API websocket opened.')
       }
@@ -215,11 +226,21 @@ export class APIRealtimeClient {
       }
       this.txns.clear()
 
+      // Refused: it never opened, or the server closed it for a message it would not take (1008 for
+      // one that breaks its rules, 1009 for one that is too large).
+      const refused = !opened || ev.code === 1008 || ev.code === 1009
+      this.refusals = refused ? this.refusals + 1 : 0
+
       // 1000 is also what the server sends at the session limit, so it does not mean we are done.
       if (!this.closedManually && this.inUse) {
-        this.waitAndReconnect(ev.code === 1000 ? jitter() : RECONNECT_WAIT_MS)
+        this.waitAndReconnect(ev.code === 1000 ? jitter() : this.reconnectWait())
       }
     }
+  }
+
+  /** How long to wait before connecting again: 5 seconds, then longer for each refusal in a row. */
+  reconnectWait() {
+    return Math.min(RECONNECT_WAIT_MS * 2 ** Math.max(0, this.refusals - 1), MAX_RECONNECT_WAIT_MS)
   }
 
   waitAndReconnect(delayMs = RECONNECT_WAIT_MS) {

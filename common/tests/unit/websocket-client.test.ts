@@ -194,6 +194,69 @@ describe('APIRealtimeClient reconnection', () => {
     await flushMicrotasks()
     expect(handler).toBeCalledTimes(1)
   })
+
+  // The server refuses the upgrade past its limit of connections per address, and closes a connection
+  // that breaks its limits. Asking again every five seconds changes neither.
+  describe('when the server refuses', () => {
+    // How long each new socket took to be opened after the one before it went.
+    const waits = (refuse: () => void, times: number) => {
+      const result: number[] = []
+      for (let i = 0; i < times; i++) {
+        const before = FakeSocket.count
+        refuse()
+        let waited = 0
+        while (FakeSocket.count === before && waited < 120_000) {
+          jest.advanceTimersByTime(1000)
+          waited += 1000
+        }
+        result.push(waited)
+      }
+      return result
+    }
+
+    // What a browser reports for an upgrade answered with a 429: an error, then a close.
+    const upgradeRefused = () => {
+      FakeSocket.last.readyState = 3
+      FakeSocket.last.onerror?.({})
+      FakeSocket.last.onclose?.({code: 1006})
+    }
+
+    beforeEach(() => {
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    it('waits twice as long after each refused upgrade, up to 30 seconds', () => {
+      serverCloses(1006)
+      jest.advanceTimersByTime(5000)
+      expect(FakeSocket.count).toBe(2)
+
+      expect(waits(upgradeRefused, 6)).toEqual([5000, 5000, 10_000, 20_000, 30_000, 30_000])
+    })
+
+    it.each([1008, 1009])('waits longer each time it is closed with %d', (code) => {
+      const closedForALimit = () => {
+        FakeSocket.last.onopen?.({})
+        serverCloses(code)
+      }
+      expect(waits(closedForALimit, 5)).toEqual([5000, 10_000, 20_000, 30_000, 30_000])
+    })
+
+    it('goes back to five seconds once a connection has held', () => {
+      serverCloses(1006)
+      jest.advanceTimersByTime(5000)
+      waits(upgradeRefused, 4)
+
+      const droppedAfterOpening = () => {
+        FakeSocket.last.onopen?.({})
+        serverCloses(1006)
+      }
+      expect(waits(droppedAfterOpening, 2)).toEqual([5000, 5000])
+    })
+  })
 })
 
 describe('APIRealtimeClient lost messages', () => {

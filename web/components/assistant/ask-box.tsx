@@ -1,6 +1,5 @@
 import {APIError} from 'common/api/utils'
 import {
-  ASSISTANT_RETENTION_MONTHS,
   type AssistantAnswer,
   type AssistantBoxPage,
   assistantPage,
@@ -12,9 +11,8 @@ import {logApiError} from 'common/logger'
 import Link from 'next/link'
 import {FormEvent, useId, useState} from 'react'
 import {Button, buttonClass} from 'web/components/buttons/button'
-import {fieldHelp, fieldLabel} from 'web/components/widgets/form-field'
+import {fieldLabel} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
-import {MarkdownBody} from 'web/components/widgets/markdown-body'
 import {api} from 'web/lib/api'
 import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -101,15 +99,15 @@ export function AskBox(props: {
             {t('assistant.ask', 'Ask')}
           </Button>
         </div>
-        <div id={`${id}-help`}>
-          <MarkdownBody className={cn(fieldHelp, 'mt-2 text-small/5!')}>
-            {t(
-              'assistant.notice',
-              'An AI model answers from our public pages. [What we do with them](/privacy#ai-features-and-what-we-send-them).',
-              {months: ASSISTANT_RETENTION_MONTHS},
-            )}
-          </MarkdownBody>
-        </div>
+        {/*<div id={`${id}-help`}>*/}
+        {/*  <MarkdownBody className={cn(fieldHelp, 'mt-2 text-small/5!')}>*/}
+        {/*    {t(*/}
+        {/*      'assistant.notice',*/}
+        {/*      'An AI model answers from our public pages. [What we do with them](/privacy#ai-features-and-what-we-send-them).',*/}
+        {/*      {months: ASSISTANT_RETENTION_MONTHS},*/}
+        {/*    )}*/}
+        {/*  </MarkdownBody>*/}
+        {/*</div>*/}
       </form>
 
       {/* Announced: the answer arrives with focus still in the field or on the button. */}

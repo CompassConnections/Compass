@@ -135,8 +135,8 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
     platform: 'website',
     category: 'long-profiles',
     description:
-      'A public directory of date-me docs: long pages people write about themselves and who they hope to meet.',
-    checked: '2026-12-13',
+      'A free directory of date-me docs, open once you sign in: long pages people write about themselves and who they hope to meet.',
+    checked: '2026-12-24',
   },
   {
     id: 'acx-classifieds',

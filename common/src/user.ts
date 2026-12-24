@@ -26,6 +26,10 @@ export type PrivateUser = {
   initialDeviceToken?: string
   initialIpAddress?: string
   notificationPreferences: notification_preferences
+  // Who this member blocked, and who blocked them (docs/blocks.md). On the record the API sends to
+  // its owner (`me/private`) the two lists are filled from the `user_blocks` table, and that is where
+  // the web reads them. On the server, ask `shared/supabase/blocks` and not these two: the copies
+  // stored in `private_users.data` are only kept up for the releases that still read them.
   blockedUserIds: string[]
   blockedByUserIds: string[]
   locale?: string

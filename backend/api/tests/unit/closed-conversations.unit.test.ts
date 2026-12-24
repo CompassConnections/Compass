@@ -1,6 +1,7 @@
 // Closed conversations (docs/closed-conversations.md): the lock on a closed 1:1 conversation, reopening
 // it, and the kind decline. The one-way contact rule is in closed-contact.unit.test.ts.
 jest.mock('shared/supabase/init')
+jest.mock('shared/supabase/blocks')
 jest.mock('shared/utils')
 jest.mock('shared/websockets/server')
 jest.mock('shared/websockets/helpers')
@@ -24,6 +25,7 @@ import {
 } from 'common/closed-conversations'
 import {sqlMatch} from 'common/test-utils'
 import {User} from 'common/user'
+import * as blocks from 'shared/supabase/blocks'
 import * as supabaseInit from 'shared/supabase/init'
 import * as sharedUtils from 'shared/utils'
 import {broadcast} from 'shared/websockets/server'
@@ -57,6 +59,8 @@ beforeEach(() => {
   }
   mockPg.tx.mockImplementation((fn: (tx: any) => unknown) => fn(mockPg))
   ;(supabaseInit.createSupabaseDirectClient as jest.Mock).mockReturnValue(mockPg)
+  // No block between anyone, unless a test says so.
+  ;(blocks.getBlockedAmong as jest.Mock).mockResolvedValue([])
 })
 
 const errorOf = async (p: Promise<unknown>) => p.then(() => null).catch((e) => e)
@@ -266,12 +270,7 @@ describe('declineFirstMessage', () => {
     ],
     [
       'a block between the two',
-      () =>
-        (sharedUtils.getPrivateUser as jest.Mock).mockResolvedValue({
-          id: 'x',
-          blockedUserIds: [ME, OTHER],
-          blockedByUserIds: [],
-        }),
+      () => (blocks.getBlockedAmong as jest.Mock).mockResolvedValue([OTHER]),
       'You can no longer interact with this person',
     ],
     [

@@ -46,6 +46,7 @@ import {
   inSpaceSql,
   spaceRuleSql,
 } from 'shared/spaces'
+import {blockedBetweenSql} from 'shared/supabase/blocks'
 import {createSupabaseDirectClient, pgp, SupabaseDirectClient} from 'shared/supabase/init'
 import {expandSearchKeywords} from 'shared/supabase/options'
 import {
@@ -1374,22 +1375,16 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
       ),
 
     // Exclude blocked profiles, in both directions. Hiding is a one-way "not interested" and lives in
-    // its own table; blocking is mutual removal and lives on `private_users.data`, so it needs its own
+    // its own table; blocking is mutual removal and lives in `user_blocks`, so it needs its own
     // clause rather than an entry in `hidden_profiles`. Both sides are checked here because a block
     // the other person initiated should take them out of your grid too — otherwise the person who did
     // the blocking keeps seeing the profile of someone who wanted nothing to do with them.
     // An administrator is the exception: blocks do not take a profile out of what they can read.
+    // (Until `user_blocks`, this tested the searcher's two lists of ids in `private_users.data`
+    // against every candidate profile, which cost time in proportion to the length of the lists.)
     userId &&
       !isAdminId(userId) &&
-      where(
-        `NOT EXISTS (
-         SELECT 1 FROM private_users pu
-         WHERE pu.id = $(userId)
-           AND (pu.data->'blockedUserIds' @> to_jsonb(profiles.user_id)
-             OR pu.data->'blockedByUserIds' @> to_jsonb(profiles.user_id))
-       )`,
-        {userId},
-      ),
+      where(`not ${blockedBetweenSql('$(userId)', 'profiles.user_id')}`, {userId}),
   ]
 
   const profileCols =
@@ -1540,8 +1535,8 @@ export const loadProfiles = async (props: profileQueryType, db?: SupabaseDirectC
 
 export const getProfiles: APIHandler<'get-profiles'> = async (props, auth) => {
   // Ordering by someone else's compatibility scores is an admin tool. For anyone else it would page
-  // through another member's scores, skipping the block and visibility checks that
-  // `compatible-profiles` applies. Checked outside the try so it answers 403 rather than an empty page.
+  // through another member's scores, which `compatible-profiles` serves to their owner only, by the
+  // same rule. Checked outside the try so it answers 403 rather than an empty page.
   // The rule lives in `helpers/search-scope`, shared with the saved-search alerts.
   if (!mayUseCompatibilityOf(auth.uid, props.compatibleWithUserId)) {
     throw APIErrors.forbidden('Only admins can view compatibility scores for another member')

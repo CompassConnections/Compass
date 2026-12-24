@@ -31,7 +31,7 @@ import {ANSWER_REMINDER_AFTER_DAYS, ANSWER_REMINDER_UNTIL_DAYS} from 'common/wai
 import {sendAnswerReminderEmail} from 'email/functions/helpers'
 import {sendMobileNotifications, sendWebNotifications} from 'shared/mobile'
 
-import {getTestDb, resetDb, seedUser} from './helpers/db'
+import {getTestDb, removeBlock, resetDb, seedBlock, seedUser} from './helpers/db'
 
 const A = 'anna'
 const B = 'ben'
@@ -218,13 +218,14 @@ describe('waiting answers', () => {
 
   it('reminds nobody across a block, and follows the settings for new messages', async () => {
     const blocked = await opener(4)
-    await setPrivate(A, {blockedUserIds: [B]})
+    await seedBlock(A, B)
     expect(await sendAnswerReminders()).toMatchObject({candidates: 1, reminded: 0, skipped: 1})
     expect(sendAnswerReminderEmail).not.toHaveBeenCalled()
     // Left unclaimed: the window closes by itself.
     expect(await due()).toEqual([blocked])
 
-    await setPrivate(A, {blockedUserIds: [], notificationPreferences: {new_message: ['mobile']}})
+    await removeBlock(A, B)
+    await setPrivate(A, {notificationPreferences: {new_message: ['mobile']}})
     expect(await sendAnswerReminders()).toMatchObject({reminded: 1})
     expect(sendAnswerReminderEmail).not.toHaveBeenCalled()
     expect(sendWebNotifications).not.toHaveBeenCalled()

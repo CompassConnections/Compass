@@ -4,20 +4,22 @@ import {sqlMatch} from 'common/test-utils'
 import * as notificationPrefs from 'common/user-notification-preferences'
 import {richTextToString} from 'common/util/parse'
 import * as emailHelpers from 'email/functions/helpers'
+import * as blocks from 'shared/supabase/blocks'
 import * as supabaseInit from 'shared/supabase/init'
 import * as supabaseNotifications from 'shared/supabase/notifications'
 import * as sharedUtils from 'shared/utils'
 import * as websocketHelpers from 'shared/websockets/helpers'
 
 jest.mock('shared/supabase/init')
+jest.mock('shared/supabase/blocks')
 jest.mock('shared/supabase/notifications')
 jest.mock('email/functions/helpers')
 jest.mock('common/supabase/comment')
 jest.mock('shared/utils')
 jest.mock('common/user-notification-preferences')
 jest.mock('shared/websockets/helpers')
-// The real block guard, which reads private users through `shared/utils`; the closed-conversation
-// guard, which queries by itself, is stubbed (docs/closed-conversations.md).
+// The real block guard, which asks `shared/supabase/blocks` (stubbed above) who is blocked; the
+// closed-conversation guard, which queries by itself, is stubbed (docs/closed-conversations.md).
 jest.mock('api/helpers/blocks', () => ({
   ...jest.requireActual('api/helpers/blocks'),
   assertNotClosedOn: jest.fn(),
@@ -32,6 +34,8 @@ describe('createComment', () => {
       oneOrNone: jest.fn(),
     }
     ;(supabaseInit.createSupabaseDirectClient as jest.Mock).mockReturnValue(mockPg)
+    // No block between the author and anyone, unless a test says so.
+    ;(blocks.getBlockedAmong as jest.Mock).mockResolvedValue([])
   })
 
   afterEach(() => {
@@ -105,7 +109,9 @@ describe('createComment', () => {
       expect(mockPg.oneOrNone).toBeCalledWith(sqlMatch('select comments_enabled from profiles'), [
         mockProps.userId,
       ])
-      expect(sharedUtils.getPrivateUser).toHaveBeenCalledWith(mockAuth.uid)
+      // The block check is one query on `user_blocks`; the only record loaded is the one of the
+      // member to notify.
+      expect(blocks.getBlockedAmong).toHaveBeenCalledWith(mockPg, mockAuth.uid, [mockProps.userId])
       expect(sharedUtils.getPrivateUser).toHaveBeenCalledWith(mockOnUser.id)
       expect(mockPg.one).toBeCalledTimes(1)
       expect(mockPg.one).toBeCalledWith(sqlMatch('insert into profile_comments'), [
@@ -315,7 +321,10 @@ describe('createComment', () => {
       )
     })
 
-    it('throw if the user has blocked you', async () => {
+    // Whoever blocked whom: the direction is settled in one query on `user_blocks`
+    // (`getBlockedAmong`), covered in shared/tests/unit/blocks.unit.test.ts and, against a real
+    // database, in tests/integration/blocks.integration.test.ts.
+    it('throw if a block stands between you and the user', async () => {
       const mockAuth = {uid: '321'} as AuthedUser
       const mockReq = {} as any
       const mockReplyToCommentId = {} as any
@@ -354,38 +363,13 @@ describe('createComment', () => {
       }
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValueOnce(mockCreator)
-      ;(sharedUtils.getPrivateUser as jest.Mock).mockImplementation(async (id: string) =>
-        id === mockUserId.userId ? mockUserId : {id, blockedUserIds: []},
-      )
+      ;(blocks.getBlockedAmong as jest.Mock).mockResolvedValue([mockUserId.userId])
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue({comments_enabled: true})
 
       await expect(createComment(mockProps, mockAuth, mockReq)).rejects.toThrowError(
         'You can no longer interact with this person',
       )
-      expect(mockPg.one).not.toHaveBeenCalled()
-    })
-
-    it('throw if you have blocked the user', async () => {
-      const mockAuth = {uid: '321'} as AuthedUser
-      const mockCreator = {id: '321', name: 'Mock Creator', username: 'mock.creator'}
-      const mockProps = {
-        userId: '123',
-        content: {
-          type: 'doc',
-          content: [{type: 'paragraph', content: [{type: 'text', text: 'Hi'}]}],
-        },
-        replyToCommentId: undefined,
-      } as any
-
-      ;(sharedUtils.getUser as jest.Mock).mockResolvedValueOnce(mockCreator)
-      ;(sharedUtils.getPrivateUser as jest.Mock).mockImplementation(async (id: string) =>
-        id === mockAuth.uid ? {id, blockedUserIds: ['123']} : {id, blockedUserIds: []},
-      )
-      ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue({comments_enabled: true})
-
-      await expect(createComment(mockProps, mockAuth, {} as any)).rejects.toThrowError(
-        'You can no longer interact with this person',
-      )
+      expect(blocks.getBlockedAmong).toHaveBeenCalledWith(mockPg, mockAuth.uid, ['123'])
       expect(mockPg.one).not.toHaveBeenCalled()
     })
 

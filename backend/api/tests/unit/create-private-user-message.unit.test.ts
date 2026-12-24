@@ -1,5 +1,6 @@
 jest.mock('shared/utils')
 jest.mock('shared/supabase/init')
+jest.mock('shared/supabase/blocks')
 jest.mock('api/helpers/private-messages')
 jest.mock('api/helpers/first-message')
 // Keep the real constants but stub the staff checks: `isAdminId` returns true for everyone when
@@ -16,6 +17,7 @@ import {AuthedUser} from 'api/helpers/endpoint'
 import * as firstMessage from 'api/helpers/first-message'
 import * as helpersPrivateMessagesModules from 'api/helpers/private-messages'
 import * as constants from 'common/envs/constants'
+import * as blocks from 'shared/supabase/blocks'
 import * as supabaseInit from 'shared/supabase/init'
 import * as sharedUtils from 'shared/utils'
 
@@ -37,6 +39,8 @@ describe('createPrivateUserMessage', () => {
       blockedUserIds: [],
       blockedByUserIds: [],
     })
+    // No block between the sender and anyone, unless a test says so.
+    ;(blocks.getBlockedAmong as jest.Mock).mockResolvedValue([])
     ;(constants.isAdminId as jest.Mock).mockReturnValue(false)
     ;(constants.isModId as jest.Mock).mockReturnValue(false)
     // Default: the channel already has messages, so nothing here is an opener.
@@ -232,33 +236,20 @@ describe('createPrivateUserMessage', () => {
 
     // The channel-creation guard only runs once. Before this, blocking someone you had already
     // spoken to left the existing channel fully writable — the case blocking exists for.
-    it('should throw if the sender has blocked the other member', async () => {
+    // Whoever blocked whom: the direction is settled in one query on `user_blocks`
+    // (`getBlockedAmong`), covered in shared/tests/unit/blocks.unit.test.ts and, against a real
+    // database, in tests/integration/blocks.integration.test.ts.
+    it('should throw if a block stands between the sender and the other member', async () => {
       const mockAuth = {uid: '321'} as AuthedUser
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue({id: mockAuth.uid})
-      ;(sharedUtils.getPrivateUser as jest.Mock).mockImplementation(async (id: string) =>
-        id === mockAuth.uid
-          ? {id, blockedUserIds: [OTHER_USER_ID], blockedByUserIds: []}
-          : {id, blockedUserIds: [], blockedByUserIds: []},
-      )
+      ;(blocks.getBlockedAmong as jest.Mock).mockResolvedValue([OTHER_USER_ID])
 
       await expect(
         createPrivateUserMessage({content: {a: 'b'}, channelId: 123}, mockAuth, {} as any),
       ).rejects.toThrowError('You can no longer interact with this person')
-      expect(helpersPrivateMessagesModules.createPrivateUserMessageMain).not.toBeCalled()
-    })
-
-    it('should throw if the other member has blocked the sender', async () => {
-      const mockAuth = {uid: '321'} as AuthedUser
-      ;(sharedUtils.getUser as jest.Mock).mockResolvedValue({id: mockAuth.uid})
-      ;(sharedUtils.getPrivateUser as jest.Mock).mockImplementation(async (id: string) =>
-        id === mockAuth.uid
-          ? {id, blockedUserIds: [], blockedByUserIds: []}
-          : {id, blockedUserIds: [mockAuth.uid], blockedByUserIds: []},
-      )
-
-      await expect(
-        createPrivateUserMessage({content: {a: 'b'}, channelId: 123}, mockAuth, {} as any),
-      ).rejects.toThrowError('You can no longer interact with this person')
+      expect(blocks.getBlockedAmong).toBeCalledWith(expect.anything(), mockAuth.uid, [
+        OTHER_USER_ID,
+      ])
       expect(helpersPrivateMessagesModules.createPrivateUserMessageMain).not.toBeCalled()
     })
   })

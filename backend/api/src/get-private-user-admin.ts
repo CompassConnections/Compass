@@ -3,6 +3,7 @@ import {type IpLookup, type StatedLocation} from 'common/ip-lookup'
 import {type MemberSignupOrigin} from 'common/signup-source'
 import {throwErrorIfNotAdmin} from 'shared/helpers/auth'
 import {greatCircleKm, lookupIp} from 'shared/moderation/ip-lookup'
+import {getBlockLists} from 'shared/supabase/blocks'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {getPrivateUser, log} from 'shared/utils'
 
@@ -31,7 +32,9 @@ export const getPrivateUserAdmin: APIHandler<'get-private-user-admin'> = async (
     // (shared/moderation/ip-lookup.ts) now that an admin has opened the panel. It never throws: a
     // lookup that fails is a missing line, and the rest of the panel still comes back.
     getPrivateUser(body.userId).then(async (privateUser) => ({
-      privateUser,
+      // The two block lists come from `user_blocks` (docs/blocks.md), as in `me/private`: the panel
+      // counts them ("blocked", "blocked by").
+      privateUser: privateUser && {...privateUser, ...(await getBlockLists(pg, body.userId))},
       ipLookup: await lookupIp(privateUser?.initialIpAddress),
     })),
     // How they arrived, from the three places it is recorded at sign-up (docs/user-acquisition.md

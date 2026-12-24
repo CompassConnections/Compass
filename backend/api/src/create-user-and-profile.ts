@@ -131,6 +131,8 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
       initialIpAddress: ip,
       initialDeviceToken: deviceToken,
       notificationPreferences: getDefaultNotificationPreferences(),
+      // Blocks live in `user_blocks` (docs/blocks.md). The two empty lists are still stored because
+      // the releases before that table read them off this record without checking they are there.
       blockedUserIds: [],
       blockedByUserIds: [],
     }

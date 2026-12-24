@@ -31,6 +31,7 @@ import * as admin from 'firebase-admin'
 import {compact, uniq} from 'lodash'
 import {placeAutomaticHold} from 'shared/moderation/hold'
 import {getProfile} from 'shared/profiles/supabase'
+import {hasBlockWithin} from 'shared/supabase/blocks'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {getPrivateUser, getUser} from 'shared/utils'
 
@@ -61,11 +62,7 @@ export const createPrivateUserMessageChannel: APIHandler<
       )} not found`,
     )
 
-  if (
-    toPrivateUsers.some((user: any) =>
-      user.blockedUserIds.some((blockedId: string) => userIds.includes(blockedId)),
-    )
-  ) {
+  if (await hasBlockWithin(pg, userIds)) {
     throw APIErrors.forbidden('One of the users has blocked another user in the list')
   }
 

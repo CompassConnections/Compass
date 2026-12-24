@@ -2,9 +2,11 @@ import {getCurrentPrivateUser} from 'api/get-current-private-user'
 import {AuthedUser} from 'api/helpers/endpoint'
 import {sqlMatch} from 'common/test-utils'
 import {tryCatch} from 'common/util/try-catch'
+import * as blocks from 'shared/supabase/blocks'
 import * as supabaseInit from 'shared/supabase/init'
 
 jest.mock('shared/supabase/init')
+jest.mock('shared/supabase/blocks')
 jest.mock('common/util/try-catch')
 
 describe('getCurrentPrivateUser', () => {
@@ -31,14 +33,48 @@ describe('getCurrentPrivateUser', () => {
       }
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(null)
       ;(tryCatch as jest.Mock).mockResolvedValue({data: mockData, error: null})
+      ;(blocks.getBlockLists as jest.Mock).mockResolvedValue({
+        blockedUserIds: [],
+        blockedByUserIds: [],
+      })
 
       const result = await getCurrentPrivateUser(mockProps, mockAuth, mockReq)
 
-      expect(result).toBe(mockData.data)
+      expect(result).toEqual({...mockData.data, blockedUserIds: [], blockedByUserIds: []})
       expect(mockPg.oneOrNone).toBeCalledWith(
         sqlMatch('select * from private_users where id = $1'),
         [mockAuth.uid],
       )
+    })
+
+    it('sends the two block lists from the table, not the copies stored in the record', async () => {
+      const mockAuth = {uid: '321'} as AuthedUser
+      const stored = {
+        id: '321',
+        data: {
+          id: '321',
+          locale: 'fr',
+          // What an older release left in the record: a member blocked many times over, and one
+          // whose account is gone.
+          blockedUserIds: ['stale', 'stale', 'deleted'],
+          blockedByUserIds: ['stale'],
+        },
+      }
+      ;(tryCatch as jest.Mock).mockResolvedValue({data: stored, error: null})
+      ;(blocks.getBlockLists as jest.Mock).mockResolvedValue({
+        blockedUserIds: ['blockedByMe'],
+        blockedByUserIds: ['blockedMe'],
+      })
+
+      const result = await getCurrentPrivateUser({} as any, mockAuth, {} as any)
+
+      expect(blocks.getBlockLists).toBeCalledWith(mockPg, '321')
+      expect(result).toEqual({
+        id: '321',
+        locale: 'fr',
+        blockedUserIds: ['blockedByMe'],
+        blockedByUserIds: ['blockedMe'],
+      })
     })
   })
 

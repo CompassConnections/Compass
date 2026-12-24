@@ -3,11 +3,11 @@ import {CLOSED_CONTACT_CODE, CLOSED_CONTACT_MESSAGE} from 'common/closed-convers
 import {isAdminId} from 'common/envs/constants'
 import {VERIFIED_PHOTO_SENDERS_ONLY_CODE} from 'common/photo-verification'
 import {SPACE_ONLY_CODE, SPACES, VERIFIED_SENDERS_ONLY_CODE} from 'common/spaces'
-import {filterDefined} from 'common/util/array'
 import {verifiedPhotoSendersOnlyAmong} from 'shared/photo-verification/senders'
 import {canReachUsers, verifiedSendersOnlyAmong} from 'shared/spaces'
+import {getBlockedAmong} from 'shared/supabase/blocks'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
-import {getPrivateUser, getUser} from 'shared/utils'
+import {getUser} from 'shared/utils'
 
 /**
  * The guard for every write that reaches another member — a like, a ship, a star, a declared
@@ -82,27 +82,19 @@ export const assertVerifiedPhotoWhereAsked = async (userId: string, otherIds: st
 
 /**
  * Blocking is enforced **symmetrically**: once either side has blocked the other, neither can reach
- * the other. The stored data is one-directional (`blockedUserIds` on the blocker, `blockedByUserIds`
- * on the blocked) but the enforcement is not — a blocker who could still message the person they
+ * the other. The stored data is one-directional (a row of `user_blocks` names the blocker and the
+ * blocked) but the enforcement is not — a blocker who could still message the person they
  * blocked would be using the block as a one-way mute, which is not what the button promises.
  *
- * `blockedByUserIds` is deliberately not consulted here. It is a denormalised mirror maintained by
- * `block-user.ts` for cheap client-side checks; the authoritative fact is the blocker's own
- * `blockedUserIds`, so reading that on both users cannot go stale relative to itself.
+ * One query on `user_blocks`, both directions, whatever the number of people named
+ * (`shared/supabase/blocks.ts`, docs/blocks.md). It used to load the whole `private_users` record of
+ * the member and of each person named, to look into the list of ids kept there.
  */
 export const isBlockedBetween = async (userId: string, otherIds: string[]) => {
   const ids = otherIds.filter((id) => id !== userId)
   if (!ids.length) return false
 
-  const [self, others] = await Promise.all([
-    getPrivateUser(userId),
-    Promise.all(ids.map((id) => getPrivateUser(id))).then(filterDefined),
-  ])
-
-  const iBlockedThem = (self?.blockedUserIds ?? []).some((id) => ids.includes(id))
-  const theyBlockedMe = others.some((u) => (u.blockedUserIds ?? []).includes(userId))
-
-  return iBlockedThem || theyBlockedMe
+  return (await getBlockedAmong(createSupabaseDirectClient(), userId, ids)).length > 0
 }
 
 /** `isBlockedBetween`, as a guard. The message is deliberately vague about which way the block runs. */

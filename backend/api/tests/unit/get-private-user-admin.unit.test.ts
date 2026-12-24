@@ -1,4 +1,5 @@
 jest.mock('shared/supabase/init')
+jest.mock('shared/supabase/blocks')
 jest.mock('shared/utils')
 jest.mock('shared/helpers/auth')
 jest.mock('shared/moderation/ip-lookup')
@@ -6,6 +7,7 @@ jest.mock('shared/moderation/ip-lookup')
 import {getPrivateUserAdmin} from 'api/get-private-user-admin'
 import * as authHelpers from 'shared/helpers/auth'
 import * as ipLookupModule from 'shared/moderation/ip-lookup'
+import * as blocks from 'shared/supabase/blocks'
 import * as supabaseInit from 'shared/supabase/init'
 import * as sharedUtils from 'shared/utils'
 
@@ -17,6 +19,8 @@ describe('getPrivateUserAdmin', () => {
   const req = {} as any
   const pg = {oneOrNone: jest.fn()}
   const privateUser = {id: 'member1', email: 'nora@example.com', initialIpAddress: '50.145.54.26'}
+  // Who the member blocked and who blocked them, read from `user_blocks` and not from the record.
+  const blockLists = {blockedUserIds: ['member2'], blockedByUserIds: ['member3', 'member4']}
   const cupertino = {
     city: 'Cupertino',
     region: 'California',
@@ -51,6 +55,7 @@ describe('getPrivateUserAdmin', () => {
     jest.resetAllMocks()
     ;(supabaseInit.createSupabaseDirectClient as jest.Mock).mockReturnValue(pg)
     ;(sharedUtils.getPrivateUser as jest.Mock).mockResolvedValue(privateUser)
+    ;(blocks.getBlockLists as jest.Mock).mockResolvedValue(blockLists)
     pg.oneOrNone.mockResolvedValue(noOrigin)
     ;(ipLookupModule.lookupIp as jest.Mock).mockResolvedValue(null)
     ;(ipLookupModule.greatCircleKm as jest.Mock).mockImplementation(
@@ -87,7 +92,7 @@ describe('getPrivateUserAdmin', () => {
     expect(result).toEqual({
       ipLookup: null,
       statedLocation: null,
-      privateUser,
+      privateUser: {...privateUser, ...blockLists},
       signupOrigin: {
         utmSource: 'eaforum',
         utmMedium: 'post',
@@ -178,7 +183,7 @@ describe('getPrivateUserAdmin', () => {
 
     const result = (await getPrivateUserAdmin({userId: 'member1'}, auth, req)) as any
 
-    expect(result.privateUser).toEqual(privateUser)
+    expect(result.privateUser).toEqual({...privateUser, ...blockLists})
     expect(result.ipLookup).toBeNull()
     expect(result.statedLocation).toMatchObject({city: 'San Jose', distanceKm: null})
   })

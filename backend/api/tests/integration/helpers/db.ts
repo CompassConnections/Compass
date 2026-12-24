@@ -1,3 +1,4 @@
+import {deleteBlock, insertBlock} from 'shared/supabase/blocks'
 import {createSupabaseDirectClient, SupabaseTransaction} from 'shared/supabase/init'
 import {insert} from 'shared/supabase/utils'
 
@@ -48,6 +49,17 @@ export async function seedUser(id: string, {user, profile}: SeedUserOptions = {}
   } as any)
   await insert(pg, 'profiles', {user_id: id, ...profile} as any)
 }
+
+/**
+ * `blocker` blocks `blocked`: one row of `user_blocks` (docs/blocks.md), where every reader looks.
+ * Not the two lists in `private_users.data`, which nothing reads any more.
+ */
+export const seedBlock = (blocker: string, blocked: string) =>
+  insertBlock(getTestDb(), blocker, blocked)
+
+/** Takes back what `seedBlock` did. */
+export const removeBlock = (blocker: string, blocked: string) =>
+  deleteBlock(getTestDb(), blocker, blocked)
 
 /** Runs `fn` as the role the browser's anon key connects with, so RLS and grants apply. */
 export const asAnon = <T>(fn: (tx: SupabaseTransaction) => Promise<T>) =>

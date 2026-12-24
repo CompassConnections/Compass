@@ -244,11 +244,11 @@ describe('blocks', () => {
     await call(unblockUser, {id: TARGET}, VIEWER)
 
     expect((await profileOf(TARGET, VIEWER)).profile!.headline).toBe(SECRETS.headline)
-    const {blocked_ids} = await getTestDb().one(
-      `select data -> 'blockedUserIds' as blocked_ids from private_users where id = $1`,
+    const {blocks} = await getTestDb().one(
+      `select count(*)::int as blocks from user_blocks where blocker_id = $1`,
       [VIEWER],
     )
-    expect(blocked_ids).toEqual([])
+    expect(blocks).toBe(0)
   })
 })
 

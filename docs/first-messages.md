@@ -303,7 +303,7 @@ floors. A member's own line has no such floor.
   polite "no" included. The median is from the first message to the member's first reply, over the
   conversations they answered. Only metadata is read; nothing is decrypted.
 - **Exclusions** (per member only, so `/stats` is unchanged): a block in either direction between the
-  member and the sender (`private_users.data.blockedUserIds`); a sender the member reported (`reports`,
+  member and the sender (`user_blocks`, [`blocks.md`](blocks.md)); a sender the member reported (`reports`,
   reporter `user_id`, reported `content_owner_id`); a banned sender (the shared definition). An opener
   moderation stopped needs no clause: a refused or held opener throws before it is stored. A message the
   model review delivered with a #reports note ("flag") counts like any other.

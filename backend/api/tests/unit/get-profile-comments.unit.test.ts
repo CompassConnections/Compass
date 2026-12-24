@@ -3,11 +3,11 @@ import {AuthedUser} from 'api/helpers/endpoint'
 import * as profileVisibility from 'api/helpers/profile-visibility'
 import {type ProfileComment} from 'common/comment'
 import {sqlMatch} from 'common/test-utils'
+import * as blocks from 'shared/supabase/blocks'
 import * as supabaseInit from 'shared/supabase/init'
-import * as sharedUtils from 'shared/utils'
 
 jest.mock('shared/supabase/init')
-jest.mock('shared/utils')
+jest.mock('shared/supabase/blocks')
 jest.mock('api/helpers/profile-visibility')
 
 const row = (id: number, user_id: string) => ({
@@ -48,7 +48,7 @@ describe('getProfileComments', () => {
       'endorsements',
     )
     expect(mockPg.manyOrNone).toBeCalledWith(sqlMatch('and not hidden'), ['profileOwner'])
-    expect(sharedUtils.getPrivateUser).not.toBeCalled()
+    expect(blocks.getBlockedEitherWay).not.toBeCalled()
     expect(result.comments.map((c: ProfileComment) => c.id)).toEqual(['1', '2'])
     expect(result.comments[0]).toMatchObject({
       commentType: 'profile',
@@ -65,15 +65,11 @@ describe('getProfileComments', () => {
       row(2, 'blockedByMe'),
       row(3, 'blockedMe'),
     ])
-    ;(sharedUtils.getPrivateUser as jest.Mock).mockResolvedValue({
-      id: 'viewer',
-      blockedUserIds: ['blockedByMe'],
-      blockedByUserIds: ['blockedMe'],
-    })
+    ;(blocks.getBlockedEitherWay as jest.Mock).mockResolvedValue(['blockedByMe', 'blockedMe'])
 
     const result: any = await getProfileComments(mockProps, {uid: 'viewer'} as AuthedUser, mockReq)
 
-    expect(sharedUtils.getPrivateUser).toBeCalledWith('viewer')
+    expect(blocks.getBlockedEitherWay).toBeCalledWith(mockPg, 'viewer')
     expect(result.comments.map((c: ProfileComment) => c.userId)).toEqual(['a'])
   })
 

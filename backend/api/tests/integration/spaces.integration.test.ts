@@ -20,7 +20,7 @@ import * as emails from 'email/functions/helpers'
 import * as mobile from 'shared/mobile'
 import {getLocalDensity} from 'shared/outreach/local-density'
 
-import {asAnon, getTestDb, resetDb, seedUser} from './helpers/db'
+import {asAnon, getTestDb, resetDb, seedBlock, seedUser} from './helpers/db'
 
 jest.mock('common/discord/core', () => ({sendDiscordMessage: jest.fn()}))
 jest.mock('email/functions/helpers', () => ({
@@ -284,11 +284,7 @@ describe('the other lists', () => {
       `update profiles set field_visibility = '{"location": "only_me"}' where user_id = $1`,
       [OTHER_OUTSIDER],
     )
-    await getTestDb().none(
-      `update private_users set data = jsonb_set(data, '{blockedUserIds}', $2::jsonb)
-       where id = $1`,
-      [VEGAN_OPEN, JSON.stringify([OUTSIDER])],
-    )
+    await seedBlock(VEGAN_OPEN, OUTSIDER)
     const density = await getLocalDensity(OUTSIDER)
     expect(density?.count).toBe(2)
     expect(density?.nearby).toEqual([])

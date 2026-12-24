@@ -172,6 +172,9 @@ one-way contact rule, the Closed inbox view, and the kind decline of a first mes
 your answer" group of the inbox, the mark on the messages icon, and the one reminder on day 3),
 [`docs/reported-conversations.md`](docs/reported-conversations.md) (attaching a 1:1 conversation to a report,
 the copy made at that moment, who reads it and the read log, resolution and deletion),
+[`docs/blocks.md`](docs/blocks.md) (a member blocking another: the `user_blocks` table, the one module the
+server reads it through, the two lists `me/private` still sends, and the older lists in `private_users` with
+the trigger that bridges them until they are dropped),
 [`docs/automatic-moderation.md`](docs/automatic-moderation.md) (what runs when nobody is moderating: the
 holds and what a hold does, reports that hold an account or hide a forum post, and the limits on new accounts),
 [`docs/bad-actors.md`](docs/bad-actors.md) (scammers, fake profiles, spammers and casual senders: every measure

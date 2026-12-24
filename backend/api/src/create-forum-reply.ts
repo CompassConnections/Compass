@@ -11,6 +11,7 @@ import {type Notification} from 'common/notifications'
 import {type User} from 'common/user'
 import * as crypto from 'crypto'
 import {log} from 'shared/monitoring/log'
+import {blockedBetweenSql} from 'shared/supabase/blocks'
 import {createSupabaseDirectClient, type SupabaseDirectClient} from 'shared/supabase/init'
 import {insertNotificationToSupabase} from 'shared/supabase/notifications'
 import {getPrivateUser} from 'shared/utils'
@@ -111,6 +112,8 @@ export const notifyThreadParticipants = async (
      left join forum_subscriptions s on s.user_id = p.user_id and s.thread_id = $(threadId)
      where p.user_id <> $(authorId)
        and not u.is_banned_from_posting
+       -- A member who blocked the replier, or whom the replier blocked, does not hear from them.
+       and not ${blockedBetweenSql('$(authorId)', 'p.user_id')}
        and coalesce(s.muted, false) = false
        and (s.last_notified_time is null
             or s.last_notified_time < now() - make_interval(hours => $(hours)))`,
@@ -124,13 +127,6 @@ export const notifyThreadParticipants = async (
     const privateUser = await getPrivateUser(userId)
     if (!privateUser) continue
     if (privateUser.notificationPreferences?.opt_out_all?.includes('browser')) continue
-    // A member who blocked the replier, or whom the replier blocked, does not hear from them.
-    if (
-      privateUser.blockedUserIds?.includes(author.id) ||
-      privateUser.blockedByUserIds?.includes(author.id)
-    ) {
-      continue
-    }
 
     const notification: Notification = {
       id: crypto.randomUUID(),

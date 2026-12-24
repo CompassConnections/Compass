@@ -2,8 +2,8 @@ import {type APIHandler} from 'api/helpers/endpoint'
 import {canReadProfileContent} from 'api/helpers/profile-visibility'
 import {convertComment} from 'common/supabase/comment'
 import {Row} from 'common/supabase/utils'
+import {getBlockedEitherWay} from 'shared/supabase/blocks'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
-import {getPrivateUser} from 'shared/utils'
 
 /**
  * The comments on one member's profile, as the caller may see them.
@@ -19,20 +19,17 @@ export const getProfileComments: APIHandler<'get-profile-comments'> = async ({us
   if (!(await canReadProfileContent(auth?.uid, userId, 'endorsements'))) return {comments: []}
 
   const pg = createSupabaseDirectClient()
-  const [rows, viewer] = await Promise.all([
+  const [rows, blockedIds] = await Promise.all([
     pg.manyOrNone<Row<'profile_comments'>>(
       `select * from profile_comments
        where on_user_id = $1 and not hidden
        order by created_time`,
       [userId],
     ),
-    auth ? getPrivateUser(auth.uid) : null,
+    auth ? getBlockedEitherWay(pg, auth.uid) : [],
   ])
 
-  const hiddenAuthors = new Set([
-    ...(viewer?.blockedUserIds ?? []),
-    ...(viewer?.blockedByUserIds ?? []),
-  ])
+  const hiddenAuthors = new Set(blockedIds)
 
   return {
     comments: rows.filter((row) => !hiddenAuthors.has(row.user_id)).map(convertComment),

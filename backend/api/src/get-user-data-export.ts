@@ -1,5 +1,6 @@
 import {Row} from 'common/supabase/utils'
 import {parseJsonContentToText} from 'common/util/parse'
+import {getBlockLists} from 'shared/supabase/blocks'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {parseMessageObject} from 'shared/supabase/messages'
 
@@ -16,6 +17,11 @@ export const getUserDataExport: APIHandler<'me/data'> = async (_, auth) => {
     'select * from private_users where id = $1',
     [userId],
   )
+  // Who they blocked and who blocked them, from `user_blocks` (docs/blocks.md), under the two names
+  // the export has always used. The copies still stored in the record are not the reference.
+  if (privateUser) {
+    privateUser.data = {...(privateUser.data as object), ...(await getBlockLists(pg, userId))}
+  }
 
   const profile = await pg.oneOrNone(
     `

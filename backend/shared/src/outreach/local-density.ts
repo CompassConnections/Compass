@@ -1,5 +1,6 @@
 import {LocalDensity, OUTREACH_RADIUS_KM} from 'common/outreach/outreach'
 import {findableBySql} from 'shared/spaces'
+import {blockedBetweenSql} from 'shared/supabase/blocks'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 
 /** How many nearby members to name. Three is what the "link three profiles" ask asks for. */
@@ -42,17 +43,10 @@ export const getLocalDensity = async (
                              -- "near you" says where they live, so the samples below go by this.
                              coalesce(p.field_visibility ->> 'location', p.visibility::text)
                                                                             as location_audience,
-                             -- A block either way (blockedUserIds is the authoritative side; see
-                             -- api/helpers/blocks.ts). Kept out of the samples, not the count, which
-                             -- has to stay the number the outreach dashboard shows.
-                             (exists (select 1
-                                      from private_users pu
-                                      where pu.id = $(userId)
-                                        and coalesce(pu.data -> 'blockedUserIds', '[]'::jsonb) ? p.user_id)
-                                 or exists (select 1
-                                            from private_users pu
-                                            where pu.id = p.user_id
-                                              and coalesce(pu.data -> 'blockedUserIds', '[]'::jsonb) ? $(userId)))
+                             -- A block either way (user_blocks; see shared/supabase/blocks.ts).
+                             -- Kept out of the samples, not the count, which has to stay the number
+                             -- the outreach dashboard shows.
+                             ${blockedBetweenSql('$(userId)', 'p.user_id')}
                                                                             as blocked
                       from profiles p
                                join users u on u.id = p.user_id

@@ -219,11 +219,15 @@ export const FieldVal = {
 
   delete: () => (fieldName: string) => `- '${fieldName}'`,
 
-  arrayConcat:
+  // Adds the values to a list kept as a set, like Firebase's arrayUnion: any copy already stored is
+  // taken out before the values are appended, so repeating the call changes nothing and a list that
+  // held duplicates comes out with one. It replaces `arrayConcat`, a plain append: called in a loop
+  // on the block endpoint, that one grew another member's row by one more copy each time.
+  arrayUnion:
     (...values: string[]) =>
     (fieldName: string) => {
       return pgp.as.format(
-        `|| jsonb_build_object($1, coalesce(data->$1, '[]'::jsonb) || $2:json)`,
+        `|| jsonb_build_object($1, (coalesce(data->$1, '[]'::jsonb) - array[$2:list]::text[]) || $2:json)`,
         [fieldName, values],
       )
     },

@@ -30,7 +30,7 @@ export type AnswerReminderCandidate = {
  *   - neither member closed the conversation, and the receiver has not muted it;
  *   - neither is banned, and the receiver has not reported the sender.
  *
- * Blocks are checked by the caller: they live in the JSON of `private_users`. Only metadata is read,
+ * Blocks are checked by the caller (`isBlockedBetween`, over `user_blocks`). Only metadata is read,
  * nothing is decrypted.
  *
  * The channels are narrowed by their own age first, so the first message is looked up for the recent

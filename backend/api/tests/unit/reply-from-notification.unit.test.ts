@@ -1,5 +1,6 @@
 jest.mock('shared/utils')
 jest.mock('shared/supabase/init')
+jest.mock('shared/supabase/blocks')
 jest.mock('api/helpers/private-messages')
 jest.mock('api/helpers/first-message')
 // As in create-private-user-message.unit.test.ts: `isAdminId` is true for everyone locally.
@@ -23,6 +24,7 @@ import {CONVERSATION_CLOSED_CODE} from 'common/closed-conversations'
 import * as constants from 'common/envs/constants'
 import * as suspicious from 'common/moderation/suspicious'
 import {REPLY_TOKEN_TTL_MS, signReplyToken} from 'shared/push-reply-token'
+import * as blocks from 'shared/supabase/blocks'
 import * as supabaseInit from 'shared/supabase/init'
 import * as sharedUtils from 'shared/utils'
 
@@ -65,6 +67,8 @@ beforeEach(() => {
     blockedUserIds: [],
     blockedByUserIds: [],
   }))
+  // No block between the two, unless a test says so.
+  ;(blocks.getBlockedAmong as jest.Mock).mockResolvedValue([])
   ;(constants.isAdminId as jest.Mock).mockReturnValue(false)
   ;(constants.isModId as jest.Mock).mockReturnValue(false)
   ;(firstMessage.isOpener as jest.Mock).mockResolvedValue(false)
@@ -169,11 +173,7 @@ describe('replyFromNotification', () => {
     })
 
     it('when either member blocked the other', async () => {
-      ;(sharedUtils.getPrivateUser as jest.Mock).mockImplementation(async (id: string) => ({
-        id,
-        blockedUserIds: id === OTHER ? [ME] : [],
-        blockedByUserIds: [],
-      }))
+      ;(blocks.getBlockedAmong as jest.Mock).mockResolvedValue([OTHER])
       const error = await errorOf(call({token: tokenFor(), text: 'hi'}))
       expect(error?.code).toBe(403)
       expect(error?.message).toBe('You can no longer interact with this person')

@@ -8,7 +8,7 @@ import {
 import {REPLY_RATE_MAX_AGE_DAYS, REPLY_RATE_MIN_AGE_DAYS, type Stats} from 'common/stats'
 import * as supabaseInit from 'shared/supabase/init'
 
-import {getTestDb, resetDb, seedUser} from './helpers/db'
+import {getTestDb, resetDb, seedBlock, seedUser} from './helpers/db'
 
 // A member's reply figures against real Postgres (docs/first-messages.md, "Reply statistics"): the
 // definition shared with /stats, the window, the minimums, the per-member exclusions, the median, and
@@ -146,21 +146,13 @@ describe('first-message reply figures', () => {
       await conversation(excluded, MEMBER, MID)
     })
 
-    const blocks = (blocker: string, blocked: string) =>
-      getTestDb().none(
-        `update private_users
-         set data = jsonb_set(data, '{blockedUserIds}', (data -> 'blockedUserIds') || to_jsonb($2::text))
-         where id = $1`,
-        [blocker, blocked],
-      )
-
     it('drops a sender the member blocked', async () => {
-      await blocks(MEMBER, excluded)
+      await seedBlock(MEMBER, excluded)
       expect((await countsFor()).received).toBe(1)
     })
 
     it('drops a sender who blocked the member, who then cannot answer', async () => {
-      await blocks(excluded, MEMBER)
+      await seedBlock(excluded, MEMBER)
       expect((await countsFor()).received).toBe(1)
     })
 
@@ -229,11 +221,7 @@ describe('first-message reply figures', () => {
     })
 
     it('gives nothing to a reader with a block between them and the member', async () => {
-      await getTestDb().none(
-        `update private_users set data = jsonb_set(data, '{blockedUserIds}', jsonb_build_array($2::text))
-         where id = $1`,
-        [MEMBER, READER],
-      )
+      await seedBlock(MEMBER, READER)
       expect(await statsSeenBy(READER)).toBeUndefined()
     })
 

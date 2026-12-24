@@ -1,6 +1,6 @@
 import {APIHandler} from 'api/helpers/endpoint'
+import {getBlockedEitherWay} from 'shared/supabase/blocks'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
-import {getPrivateUser} from 'shared/utils'
 
 /**
  * Public events, split into upcoming and past, with their attendance as the caller may see it.
@@ -38,7 +38,7 @@ export const getEvents: APIHandler<'get-events'> = async (_props, auth) => {
 
   // Get participants for each event
   const eventIds = events.map((e) => e.id)
-  const [participants, viewer] = await Promise.all([
+  const [participants, blockedIds] = await Promise.all([
     eventIds.length > 0
       ? pg.manyOrNone<{
           event_id: string
@@ -51,7 +51,7 @@ export const getEvents: APIHandler<'get-events'> = async (_props, auth) => {
           [eventIds],
         )
       : [],
-    auth ? getPrivateUser(auth.uid) : null,
+    auth ? getBlockedEitherWay(pg, auth.uid) : [],
   ])
 
   // Get creator info for each event
@@ -71,10 +71,7 @@ export const getEvents: APIHandler<'get-events'> = async (_props, auth) => {
         )
       : []
 
-  const hiddenFromViewer = new Set([
-    ...(viewer?.blockedUserIds ?? []),
-    ...(viewer?.blockedByUserIds ?? []),
-  ])
+  const hiddenFromViewer = new Set(blockedIds)
   // Ids only for a signed-in viewer, and never those of someone on either side of a block with them.
   const visibleIds = (rows: {user_id: string}[]) =>
     auth ? rows.map((p) => p.user_id).filter((id) => !hiddenFromViewer.has(id)) : []

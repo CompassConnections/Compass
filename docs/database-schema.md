@@ -779,6 +779,31 @@ The sketch above is older than the table. In the migrations, the primary key is 
 `20261203145420_reported_conversations.sql` a report also carries its resolution: `resolved_time`,
 `resolved_by` (users, `on delete set null`) and `resolution_note`.
 
+### User Blocks Table
+
+A member blocking another, one row per block ([`blocks.md`](blocks.md)).
+
+```sql
+create table user_blocks (
+  blocker_id text not null references users (id) on delete cascade,
+  blocked_id text not null references users (id) on delete cascade,
+  created_time timestamptz not null default now (),
+  primary key (blocker_id, blocked_id),
+  constraint user_blocks_not_self check (blocker_id <> blocked_id)
+);
+
+create index user_blocks_blocked_id_idx on user_blocks (blocked_id);
+```
+
+- The pair is the primary key: a block exists once or not at all. Stored one way, enforced both ways by
+  the API (`backend/shared/src/supabase/blocks.ts`, the only code that names the table).
+- Both columns cascade from `users`, so deleting an account removes its blocks in both directions.
+- Row level security on, no policy, and no grant to `anon` or `authenticated`: API only.
+- Until both are dropped, the trigger `private_users_mirror_blocks` on `private_users` copies changes of
+  `data.blockedUserIds` into this table (function `mirror_blocks_from_private_user()`), for API releases
+  from before the table. `private_users.data` still holds `blockedUserIds` and `blockedByUserIds` for the
+  same reason; nothing on the server reads them.
+
 ### Reported Conversations Tables
 
 A 1:1 conversation a reporter chose to attach, copied as it stood when they reported

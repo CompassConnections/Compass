@@ -1,5 +1,6 @@
 import {type ReplyCounts} from 'common/profiles/reply-stats'
 import {REPLY_RATE_MAX_AGE_DAYS, REPLY_RATE_MIN_AGE_DAYS} from 'common/stats'
+import {blockedBetweenSql} from 'shared/supabase/blocks'
 import {type SupabaseDirectClient} from 'shared/supabase/init'
 
 /**
@@ -79,9 +80,9 @@ export const REPLY_WINDOW_PARAMS = {
  * The first messages `memberId` received, by the shared definition above, and how they answered.
  *
  * On top of it, three exclusions that only make sense for one recipient:
- *   - a block in either direction between the member and the sender (`private_users.data
- *     .blockedUserIds`, the authoritative side of a block; see `helpers/blocks.ts`): the member can no
- *     longer answer, whoever blocked whom;
+ *   - a block in either direction between the member and the sender (`user_blocks`, through
+ *     `blockedBetweenSql`; see `helpers/blocks.ts`): the member can no longer answer, whoever blocked
+ *     whom;
  *   - a sender the member reported (`reports.user_id` is the reporter, `content_owner_id` the person
  *     reported, whatever was reported: their profile or one of their messages);
  *   - a banned sender, already left out by the shared definition (a banned member on either side).
@@ -103,12 +104,7 @@ export async function getFirstMessageReplyCounts(
            where user_id = $(memberId)
          )`,
       eligibleSql: `f.opener <> $(memberId)
-         and not exists (
-           select 1
-           from private_users pu
-           where (pu.id = $(memberId) and coalesce(pu.data -> 'blockedUserIds', '[]'::jsonb) ? f.opener)
-              or (pu.id = f.opener and coalesce(pu.data -> 'blockedUserIds', '[]'::jsonb) ? $(memberId))
-         )
+         and not ${blockedBetweenSql('$(memberId)', 'f.opener')}
          and f.opener not in (
            -- \`not in\` over a set, not a correlated \`not exists\`: \`reports\` has no index on the
            -- reporter, and this way it is read once (a hashed subplan) instead of once per conversation.

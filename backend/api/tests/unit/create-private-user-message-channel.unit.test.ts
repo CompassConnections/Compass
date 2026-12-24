@@ -38,11 +38,14 @@ import {
 import {sqlMatch} from 'common/test-utils'
 import * as utilArrayModules from 'common/util/array'
 import * as admin from 'firebase-admin'
+import * as userBlocks from 'shared/supabase/blocks'
 import * as supabaseInit from 'shared/supabase/init'
 import {updatePrivateUser, updateUser} from 'shared/supabase/users'
 import * as sharedUtils from 'shared/utils'
 
 jest.mock('shared/supabase/init')
+// Blocks are read from `user_blocks` through this module, and no longer off the private users.
+jest.mock('shared/supabase/blocks')
 // Keep the real constants (DOMAIN, ...) but stub the staff checks: `isAdminId` returns true for
 // everyone when running locally, which would otherwise exempt the test user from the spam guard.
 jest.mock('common/envs/constants', () => ({
@@ -91,6 +94,9 @@ describe('createPrivateUserMessageChannel', () => {
     })
     ;(constants.isAdminId as jest.Mock).mockReturnValue(false)
     ;(constants.isModId as jest.Mock).mockReturnValue(false)
+    // No block between anyone, unless a test says so.
+    ;(userBlocks.hasBlockWithin as jest.Mock).mockResolvedValue(false)
+    ;(userBlocks.getBlockedAmong as jest.Mock).mockResolvedValue([])
   })
   afterEach(() => {
     jest.restoreAllMocks()
@@ -792,10 +798,13 @@ describe('createPrivateUserMessageChannel', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(mockCreator)
       ;(utilArrayModules.filterDefined as jest.Mock).mockReturnValue(mockPrivateUsers)
+      ;(userBlocks.hasBlockWithin as jest.Mock).mockResolvedValue(true)
 
-      expect(createPrivateUserMessageChannel(mockBody, mockAuth, mockReq)).rejects.toThrowError(
-        `One of the users has blocked another user in the list`,
-      )
+      await expect(
+        createPrivateUserMessageChannel(mockBody, mockAuth, mockReq),
+      ).rejects.toThrowError(`One of the users has blocked another user in the list`)
+      // Asked about the whole group, the creator included.
+      expect(userBlocks.hasBlockWithin).toBeCalledWith(mockPg, ['123', '321'])
     })
   })
 })

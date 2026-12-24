@@ -7,7 +7,7 @@ import {
   storeReviewUrl,
 } from 'common/reviews/prompt'
 import {safeJsonParse} from 'common/util/json'
-import {useEffect, useRef} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {api} from 'web/lib/api'
 import {track} from 'web/lib/service/analytics'
 import {safeLocalStorage} from 'web/lib/util/local'
@@ -431,8 +431,19 @@ export function useQuietReviewPrompt() {
   }, [user?.id])
 }
 
-/** Where a member-initiated "Rate Compass" control goes on this device, or null if nowhere. */
+/**
+ * Where a member-initiated "Rate Compass" control goes on this device, or null if nowhere.
+ *
+ * Null on the first render too: the platform is only known at runtime, and the app's HTML is built
+ * without it. Read during render, it put the "Rate Compass" row in a sidebar the served HTML had
+ * without one, on every page of the installed app. React then threw the served page away and drew it
+ * again, and the home page's loading mark went out and faded back in.
+ */
 export function useStoreReviewUrl() {
-  const platform = appPlatform()
-  return platform ? storeReviewUrl(platform) : null
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    const platform = appPlatform()
+    setUrl(platform ? storeReviewUrl(platform) : null)
+  }, [])
+  return url
 }

@@ -292,7 +292,7 @@ function ChatMessageRow(props: {
         isMe && 'flex-row-reverse',
         THREAD_STEP_BACK,
       )}
-      // The list makes room for it (`usePaginatedScrollingMessages`).
+      // The list goes to its end for it (`usePaginatedScrollingMessages`).
       data-entering={isEntering(chat) ? (isMe ? 'own' : 'other') : undefined}
     >
       <div className="group relative">

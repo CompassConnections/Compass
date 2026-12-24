@@ -436,8 +436,11 @@ export const PrivateChat = (props: {
     }
   }
 
-  const {showMessages, innerDiv, outerDiv, slideDiv, distanceFromBottom} =
-    usePaginatedScrollingMessages(transcript, user?.id, loadMoreMessages)
+  const {showMessages, innerDiv, outerDiv, distanceFromBottom} = usePaginatedScrollingMessages(
+    transcript,
+    user?.id,
+    loadMoreMessages,
+  )
 
   // When the keyboard opens the list shrinks by the keyboard height; re-anchor to the bottom so the
   // messages the user was reading stay on screen instead of sliding under the composer.
@@ -1140,9 +1143,7 @@ export const PrivateChat = (props: {
               className={cn(
                 // `group/thread`: lets the other messages fade while one's press menu is open
                 // (`THREAD_STEP_BACK` in chat-message.tsx).
-                // `overflow-y-clip`: while the messages slide up to make room for a new one, what is
-                // below the end of the list is not something to scroll to.
-                'group/thread relative overflow-y-clip px-1 pb-4 transition-all duration-(--duration-instant)',
+                'group/thread relative px-1 pb-4 transition-all duration-(--duration-instant)',
                 // As tall as the fade above, so the first message of a conversation rests clear of it.
                 // `w-[100cqw]`: the column's width, see the scroller above.
                 // Without the panel the strip is 8px and the bar's gutter 10px, hence the 2px less:
@@ -1156,112 +1157,110 @@ export const PrivateChat = (props: {
                 opacity: showMessages ? 1 : 0,
               }}
             >
-              <div ref={slideDiv}>
-                {groupedMessages === undefined ? (
-                  <CompassLoadingIndicator />
-                ) : (
-                  <>
-                    {groupedMessages.map((messages, i) => {
-                      const firstMessage = messages[0]
-                      // The day's row above the first messages of a day. A day also ends a run: the
-                      // same person writing again the next morning starts a new one, with their name
-                      // and the rounded corner, and their avatar closes the run of the day before.
-                      const newDay = startsNewDay(groupedMessages[i - 1], messages)
-                      const nextIsNewDay =
-                        i < groupedMessages.length - 1 &&
-                        startsNewDay(messages, groupedMessages[i + 1])
-                      const day = newDay && <DaySeparator time={firstMessage.createdTime} />
-                      if (firstMessage.visibility === 'system_status') {
-                        return (
-                          <Fragment key={firstMessage.id}>
-                            {day}
-                            <SystemChatMessageItem
-                              chats={messages}
-                              otherUsers={otherUsers
-                                ?.concat([user])
-                                .filter((user) => messages.some((m) => m.userId === user.id))}
-                            />
-                          </Fragment>
-                        )
-                      }
-                      const otherUser = otherUsers?.find((user) => user.id === firstMessage.userId)
+              {groupedMessages === undefined ? (
+                <CompassLoadingIndicator />
+              ) : (
+                <>
+                  {groupedMessages.map((messages, i) => {
+                    const firstMessage = messages[0]
+                    // The day's row above the first messages of a day. A day also ends a run: the
+                    // same person writing again the next morning starts a new one, with their name
+                    // and the rounded corner, and their avatar closes the run of the day before.
+                    const newDay = startsNewDay(groupedMessages[i - 1], messages)
+                    const nextIsNewDay =
+                      i < groupedMessages.length - 1 &&
+                      startsNewDay(messages, groupedMessages[i + 1])
+                    const day = newDay && <DaySeparator time={firstMessage.createdTime} />
+                    if (firstMessage.visibility === 'system_status') {
                       return (
-                        <Fragment key={firstMessage.clientKey ?? firstMessage.id}>
+                        <Fragment key={firstMessage.id}>
                           {day}
-                          <ChatMessageItem
+                          <SystemChatMessageItem
                             chats={messages}
-                            currentUser={user}
-                            otherUser={otherUser}
-                            hideAvatar={!showMessageAvatars}
-                            // Shown by the item only where avatars are (a group), above the first
-                            // message of a run: a 24px avatar alone does not tell two members apart.
-                            senderName={otherUser?.name ? getFirstName(otherUser.name) : undefined}
-                            onSelectSender={
-                              showMembersPanel && otherUser
-                                ? () => setPanelMemberId(otherUser.id)
-                                : undefined
-                            }
-                            beforeSameUser={
-                              i === groupedMessages.length - 1
-                                ? typingContinuesLastRun
-                                : !nextIsNewDay &&
-                                  groupedMessages[i + 1][0].userId === firstMessage.userId
-                            }
-                            firstOfUser={
-                              newDay || groupedMessages[i - 1]?.[0].userId !== firstMessage.userId
-                            }
-                            setMessages={setMessages}
-                            onRequestEdit={handleStartEdit}
-                            onReport={
-                              isOneOnOneChannel && !otherSideGone && otherUser
-                                ? (chat) => {
-                                    setReportTarget(otherUser)
-                                    setReportMessageId(chat.id)
-                                    setShowReport(true)
-                                  }
-                                : undefined
-                            }
-                            onReplyClick={(chat) =>
-                              setReplyToUserInfo({
-                                id: chat.userId,
-                                username: otherUser?.username ?? '',
-                              })
-                            }
+                            otherUsers={otherUsers
+                              ?.concat([user])
+                              .filter((user) => messages.some((m) => m.userId === user.id))}
                           />
                         </Fragment>
                       )
-                    })}
-                  </>
-                )}
-                {pendingOpener && pendingOpener.status !== 'sent' && messages && (
-                  <PendingOpenerBubble
-                    pending={pendingOpener}
-                    onEdit={() => {
-                      editor?.commands.setContent(pendingOpener.content)
-                      editor?.commands.focus('end')
-                      if (pendingOpener.shortNoWelcome !== undefined)
-                        setShortNoWelcome(pendingOpener.shortNoWelcome)
-                      clearPendingOpener(channelId)
-                    }}
-                  />
-                )}
-                <TypingIndicator
-                  typers={typers}
-                  showAvatars={showMessageAvatars}
-                  lastSenderId={lastSenderId}
-                  onSelectMember={showMembersPanel ? setPanelMemberId : undefined}
+                    }
+                    const otherUser = otherUsers?.find((user) => user.id === firstMessage.userId)
+                    return (
+                      <Fragment key={firstMessage.clientKey ?? firstMessage.id}>
+                        {day}
+                        <ChatMessageItem
+                          chats={messages}
+                          currentUser={user}
+                          otherUser={otherUser}
+                          hideAvatar={!showMessageAvatars}
+                          // Shown by the item only where avatars are (a group), above the first
+                          // message of a run: a 24px avatar alone does not tell two members apart.
+                          senderName={otherUser?.name ? getFirstName(otherUser.name) : undefined}
+                          onSelectSender={
+                            showMembersPanel && otherUser
+                              ? () => setPanelMemberId(otherUser.id)
+                              : undefined
+                          }
+                          beforeSameUser={
+                            i === groupedMessages.length - 1
+                              ? typingContinuesLastRun
+                              : !nextIsNewDay &&
+                                groupedMessages[i + 1][0].userId === firstMessage.userId
+                          }
+                          firstOfUser={
+                            newDay || groupedMessages[i - 1]?.[0].userId !== firstMessage.userId
+                          }
+                          setMessages={setMessages}
+                          onRequestEdit={handleStartEdit}
+                          onReport={
+                            isOneOnOneChannel && !otherSideGone && otherUser
+                              ? (chat) => {
+                                  setReportTarget(otherUser)
+                                  setReportMessageId(chat.id)
+                                  setShowReport(true)
+                                }
+                              : undefined
+                          }
+                          onReplyClick={(chat) =>
+                            setReplyToUserInfo({
+                              id: chat.userId,
+                              username: otherUser?.username ?? '',
+                            })
+                          }
+                        />
+                      </Fragment>
+                    )
+                  })}
+                </>
+              )}
+              {pendingOpener && pendingOpener.status !== 'sent' && messages && (
+                <PendingOpenerBubble
+                  pending={pendingOpener}
+                  onEdit={() => {
+                    editor?.commands.setContent(pendingOpener.content)
+                    editor?.commands.focus('end')
+                    if (pendingOpener.shortNoWelcome !== undefined)
+                      setShortNoWelcome(pendingOpener.shortNoWelcome)
+                    clearPendingOpener(channelId)
+                  }}
                 />
-                {transcript && transcript.length === 0 && !pendingOpener && (
-                  <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
-                    <p className="text-fg-subtle text-small">
-                      {t('messages.empty', 'No messages yet.')}
-                    </p>
-                    <p className="text-fg-subtle text-caption mt-1">
-                      {t('messages.empty_hint', 'Be the first to start the conversation!')}
-                    </p>
-                  </div>
-                )}
-              </div>
+              )}
+              <TypingIndicator
+                typers={typers}
+                showAvatars={showMessageAvatars}
+                lastSenderId={lastSenderId}
+                onSelectMember={showMembersPanel ? setPanelMemberId : undefined}
+              />
+              {transcript && transcript.length === 0 && !pendingOpener && (
+                <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
+                  <p className="text-fg-subtle text-small">
+                    {t('messages.empty', 'No messages yet.')}
+                  </p>
+                  <p className="text-fg-subtle text-caption mt-1">
+                    {t('messages.empty_hint', 'Be the first to start the conversation!')}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </Col>

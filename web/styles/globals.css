@@ -1133,27 +1133,21 @@
     cursor: pointer;
   }
 
-  /* A chat bubble that has just come in, sent or received, and the "… is typing" bubble. It grows out
-     of the square corner on its sender's side: the component sets `transform-origin`. Scaled and not
-     given a growing height, because the conversation is scrolled by the height of the list, which has
-     to be the final one from the start; the messages above slide up meanwhile (`slideInMessages`).
-     From half its size: from 85%, as it was, nobody saw it grow. The curves are even enough for the
-     growth to be seen, and the fade is over well before it is. */
+  /* A chat bubble that has just come in, sent or received, and the "… is typing" bubble. It is there
+     at once, whole, a little small and a little low, and settles into place: it rises as it grows
+     out of the square corner on its sender's side (the component sets `transform-origin`). No fade:
+     the first frames are the ones that show the most movement, and a bubble that is still
+     transparent then is not seen moving at all (it went from half size with a fade, and read as a
+     bubble that was simply there). Scaled and moved with `transform`, never given a growing height:
+     the list is at its final height from the start, so the messages above go to their place at once
+     and the new bubble is the only thing that moves. */
   @keyframes bubble-in {
     from {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-    30% {
-      opacity: 1;
+      transform: translateY(0.5rem) scale(0.92);
     }
   }
   .bubble-in {
     animation: bubble-in var(--duration-base) cubic-bezier(0.3, 0.7, 0.5, 1) backwards;
-  }
-  /* The reader's own: a slight overshoot, so what they sent lands rather than stops. */
-  .bubble-in-own {
-    animation-timing-function: cubic-bezier(0.4, 0.7, 0.5, 1.2);
   }
   @media (prefers-reduced-motion: reduce) {
     .bubble-in {

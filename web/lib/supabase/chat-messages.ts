@@ -7,7 +7,6 @@ import {forEach, last, minBy, orderBy, uniq, uniqBy} from 'lodash'
 import {Dispatch, SetStateAction, useEffect, useMemo, useRef, useState} from 'react'
 import {useEvent} from 'web/hooks/use-event'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
-import {slideInMessages} from 'web/lib/slide-in-messages'
 
 // export const getMessagesKey = (messages: ChatMessage[] | undefined) => {
 //   return messages
@@ -92,8 +91,6 @@ export const usePaginatedScrollingMessages = (
   const initialScroll = useRef(messages === undefined)
   const outerDiv = useRef<HTMLDivElement | null>(null)
   const innerDiv = useRef<HTMLDivElement | null>(null)
-  // Everything in `innerDiv`, which clips it: what is moved to make room for a new message.
-  const slideDiv = useRef<HTMLDivElement | null>(null)
   const isLoadingMore = useRef(false)
   // The oldest message for which the server answered that nothing comes before it.
   const startReachedAtId = useRef<number | undefined>(undefined)
@@ -205,18 +202,19 @@ export const usePaginatedScrollingMessages = (
     }
   }, [messages])
 
-  // Something new at the bottom (`data-entering`: a message, or the "is typing" dots). Before paint,
-  // so its bubble is on screen from the first frame of its growth. When the reader is at the bottom,
-  // or wrote it themselves; someone reading further up is left where they are. On every render: the
-  // dots come and go without the messages changing.
+  // Something new at the bottom (`data-entering`: a message, or the "is typing" dots). The list goes
+  // to its end at once and before paint, so the bubble is on screen from the first frame of its
+  // entrance (`bubble-in`): a smooth scroll brought it up from under the composer after it had
+  // settled. The older messages are not animated: the new bubble is the one thing that moves. When
+  // the reader is at the bottom, or wrote it themselves; someone reading further up is left where
+  // they are. On every render: the dots come and go without the messages changing.
   const heightBefore = useRef<number | undefined>(undefined)
   const enteredRows = useRef(new WeakSet<Element>()).current
   const distanceFromBottom = useRef(0)
   useSafeLayoutEffect(() => {
     const el = outerDiv.current
     const inner = innerDiv.current
-    const slide = slideDiv.current
-    if (!el || !inner || !slide) return
+    if (!el || !inner) return
     const before = heightBefore.current
     const height = inner.clientHeight
     heightBefore.current = height
@@ -229,11 +227,8 @@ export const usePaginatedScrollingMessages = (
     const hidden = before - el.clientHeight - el.scrollTop
     const wasAtBottom = hidden <= BOTTOM_TOLERANCE_PX || pendingScrollToBottom.current
     if (!wasAtBottom && !newRows.some((row) => row.dataset.entering === 'own')) return
-    const top = el.scrollTop
     el.scrollTo({top: el.scrollHeight, left: 0, behavior: 'instant'})
     distanceFromBottom.current = 0
-    // No further than a screen: from far up, the rest would only go by as a blur.
-    slideInMessages(slide, newRows, Math.min(el.scrollTop - top, el.clientHeight))
   })
 
   useEffect(() => {
@@ -284,7 +279,7 @@ export const usePaginatedScrollingMessages = (
 
     setPrevInnerDivHeight(innerDivHeight)
   }, [messages])
-  return {showMessages, outerDiv, innerDiv, slideDiv, distanceFromBottom}
+  return {showMessages, outerDiv, innerDiv, distanceFromBottom}
 }
 
 export const useGroupedMessages = <T extends ChatMessage>(messages: T[] | undefined) => {

@@ -396,12 +396,15 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
   browser without it replaces the step at once. A page holds one such card at a time (a name used twice
   cancels the transition). Anything that floats over the card needs a name of its own for the length of the
   transition, or it drops behind the card (the consent banner and the toaster have one).
-- **A new chat bubble grows out of the square corner on its sender's side** (`bubble-in` in `globals.css`,
-  `MessageBubble`), from half to full size over `--duration-base`, the reader's own with a slight overshoot. The
-  "is typing" bubble comes in the same way, and their message grows where the dots were. Only what arrives
-  while the conversation is open: not the messages it opens with, older ones, or those a reconnection
-  catches up on. It is scaled, never given a growing height. The list goes to its end at once and the older
-  messages slide up (`web/lib/slide-in-messages.ts`): a smooth scroll reveals the bubble after it has grown.
+- **A new chat bubble rises into place as it grows out of the square corner on its sender's side**
+  (`bubble-in` in `globals.css`, `MessageBubble`): whole from the first frame, at 92% of its size and half a
+  rem low, settling over `--duration-base`. No fade and no overshoot: the first frames carry most of the
+  movement, and a bubble still transparent then is not seen moving. The "is typing" bubble comes in the same
+  way, and their message comes in where the dots were. Only what arrives while the conversation is open: not
+  the messages it opens with, older ones, or those a reconnection catches up on. It is moved with `transform`,
+  never given a growing height. The list goes to its end at once, before paint, and the older messages are
+  not animated: the new bubble is the one thing that moves (a smooth scroll revealed it after it had settled,
+  and sliding the older messages up at the same time drew the eye away from it).
   A sent message is drawn at once, before the API has it (`web/lib/outgoing-messages.ts`), and the stored one
   takes over the same bubble. After 3 seconds without an answer its time reads "Sending…"; if it fails, the text
   goes back in the composer. The first message of a 1:1 conversation is not: it is reviewed before it is sent.

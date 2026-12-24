@@ -249,7 +249,7 @@ export function MessageBubble(props: {
           'flex',
           // The whole message, its pictures included, out of the corner on its sender's side.
           entering && 'bubble-in',
-          entering && (isMe ? 'bubble-in-own origin-bottom-right' : 'origin-bottom-left'),
+          entering && (isMe ? 'origin-bottom-right' : 'origin-bottom-left'),
         )}
         onAnimationEnd={(e) => {
           if (e.animationName === 'bubble-in' && e.target === e.currentTarget)

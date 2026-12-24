@@ -23,6 +23,7 @@ import {SEO} from 'web/components/SEO'
 import {type FormSpaceJoins} from 'web/components/spaces/profile-form-notes'
 import {ConfirmModal} from 'web/components/widgets/confirm-modal'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
+import {useAfterFirstPaint} from 'web/hooks/use-after-first-paint'
 import {useBioGuideInPlace} from 'web/hooks/use-bio-guide-in-place'
 import {useLeaveGuard} from 'web/hooks/use-leave-guard'
 import {useProfileByUser} from 'web/hooks/use-profile'
@@ -142,6 +143,9 @@ function ProfilePageInner(props: {
   const leaveGuard = useLeaveGuard(draft.hasChanges)
   // The bio guide over the form, in the native app.
   const bioGuide = useBioGuideInPlace({allowLeave: leaveGuard.allowPop})
+  // The form is drawn in two goes: its first sections with the page, the fifteen after them once
+  // the page is on screen. Drawn in one go, the page change waited for all of it.
+  const wholeForm = useAfterFirstPaint()
 
   // Where the draft's changes are, in the form's own words. The section titles are read from the
   // form on the page, as its index does (`ProfileFormNav`); a section the saved profile does not
@@ -165,7 +169,8 @@ function ProfilePageInner(props: {
       ]),
       more: other || titles.some((title) => !title),
     })
-  }, [offer])
+    // `wholeForm`: the titles are read from the page, and most sections are drawn in the second go.
+  }, [offer, wholeForm])
   // The date stays on the dialog while it fades out.
   const offeredAt = useRef(offer?.savedAt)
   if (offer) offeredAt.current = offer.savedAt
@@ -302,6 +307,7 @@ function ProfilePageInner(props: {
               setSpaceJoins={setSpaceJoins}
               onOpenBioGuide={bioGuide.open}
               onBioEditor={draft.setBioEditor}
+              restDeferred={!wholeForm}
             />
             <DraftOfferModal
               open={!!offer}

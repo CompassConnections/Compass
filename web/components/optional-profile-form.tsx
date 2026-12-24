@@ -216,14 +216,19 @@ export type ProfileFormStep = (typeof PROFILE_FORM_STEPS)[number] | 'rest'
 function FormSlice(props: {
   name: ProfileFormStep
   step: ProfileFormStep | undefined
+  /**
+   * Not drawn yet: the slice comes just after the page is on screen (`OptionalProfileUserForm`'s
+   * `restDeferred`). Nothing is lost by it, since a slice not drawn yet holds nothing.
+   */
+  deferred?: boolean
   children: ReactNode
 }) {
-  const {name, step, children} = props
+  const {name, step, deferred, children} = props
   const shown = !step || step === name
   return (
     // `data-form-step-hidden` is what ProfileFormNav reads to leave these sections out of its index.
     <div className={shown ? 'contents' : 'hidden'} data-form-step-hidden={shown ? undefined : ''}>
-      {children}
+      {!deferred && children}
     </div>
   )
 }
@@ -265,6 +270,12 @@ export const OptionalProfileUserForm = (props: {
    */
   spaceJoins?: FormSpaceJoins
   setSpaceJoins?: (joins: FormSpaceJoins) => void
+  /**
+   * The profile page only: leave the long remainder of the form (Work to Socials, fifteen sections)
+   * out of the drawing. The page passes `true` for its first drawing and `false` right after it is
+   * on screen (`useAfterFirstPaint`), so opening the form waits for its first sections only.
+   */
+  restDeferred?: boolean
 }) => {
   const {
     profile,
@@ -281,6 +292,7 @@ export const OptionalProfileUserForm = (props: {
     signupSpace,
     spaceJoins,
     setSpaceJoins,
+    restDeferred,
   } = props
   const isInImpactSpace = !!useSpaces().statusOf('impact')?.membership
   // One step on screen, as opposed to the whole form or the long remainder of it.
@@ -323,6 +335,7 @@ export const OptionalProfileUserForm = (props: {
   // The same for the two "own words" fields the profile page invites its owner to fill
   // (`ProfileSpaceSections`): `#diet-details` and `#impact-details`. The Impact fields only appear
   // once the member's spaces have loaded, so this looks again when they do, and jumps once.
+  // The same when the remainder of the form is drawn (`restDeferred`), where three of the four are.
   const jumpedToHashField = useRef(false)
   useEffect(() => {
     if (jumpedToHashField.current) return
@@ -333,7 +346,7 @@ export const OptionalProfileUserForm = (props: {
     jumpedToHashField.current = true
     field.scrollIntoView({block: 'center'})
     field.focus({preventScroll: true})
-  }, [isInImpactSpace])
+  }, [isInImpactSpace, restDeferred])
 
   // None, 1, 2, 3, 4+
   const kidsChoices: [string, number][] = range(0, MAX_KIDS_CHOICE + 1).map((n) => [
@@ -1195,7 +1208,7 @@ export const OptionalProfileUserForm = (props: {
             cityIsOnAnotherStep={isSingleStep}
           />
         </FormSlice>
-        <FormSlice name="rest" step={step}>
+        <FormSlice name="rest" step={step} deferred={restDeferred}>
           <Category section="work" title={t('profile.optional.category.work', 'Work')} />
 
           <Col className={cn(fieldCol)}>

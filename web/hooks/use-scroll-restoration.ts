@@ -20,8 +20,13 @@ let isBackNavigation = false
 /** asPath of the page currently on screen; Router.asPath only updates once the change completes. */
 let currentPath: string | undefined
 
-/** How long to keep re-applying the scroll while the restored page is still filling in. */
-const RESTORE_TIMEOUT_MS = 1000
+/**
+ * How long to keep re-applying the scroll while the restored page is still filling in. It stops as
+ * soon as the position is reached or the reader scrolls, so this is only the longest it waits.
+ * 2.5 seconds since the profile form draws its lower sections after the page is on screen, which
+ * on a slow phone is more than the second this used to be.
+ */
+const RESTORE_TIMEOUT_MS = 2500
 
 /** Call right before a `router.push` that is semantically a "back", so its scroll gets restored too. */
 export function markBackNavigation() {

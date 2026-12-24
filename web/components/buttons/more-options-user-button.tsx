@@ -32,6 +32,7 @@ import {useAdmin, useTrusted} from 'web/hooks/use-admin'
 import {usePrivateUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {refreshOpenProfilePage} from 'web/lib/profile-page-refresh'
 import {cn} from 'web/lib/util/cn'
 
 import {Row} from '../layout/row'
@@ -78,6 +79,10 @@ export function MoreOptionsUserButton(props: {
       success: () => t('more_options_user.user_banned', 'User banned!'),
       error: () => t('more_options_user.error_banning', 'Error banning user'),
     })
+    // The page reads the member again, so the moderator's bar and the "Banned" state show at once,
+    // and this panel gets out of the way of the bar, which is where the ban is reviewed from here on.
+    await refreshOpenProfilePage()
+    setIsModalOpen(false)
   }
 
   // Throws when the request fails, so that the question stays up for another try.

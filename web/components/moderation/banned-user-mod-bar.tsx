@@ -7,6 +7,7 @@ import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {api} from 'web/lib/api'
+import {refreshOpenProfilePage} from 'web/lib/profile-page-refresh'
 import {cn} from 'web/lib/util/cn'
 
 const REASON_LABEL: Record<BanReason, string> = {
@@ -42,6 +43,10 @@ export function BannedUserModBar(props: {user: User; className?: string}) {
       })
       setBanned(!unban)
       setReason(unban ? null : (newReason ?? null))
+      // On a profile page, the page reads the member again: restored, this bar goes and the profile
+      // is drawn as everyone sees it, with no reload. The "Reload" sentence below is for anywhere
+      // else this bar is shown.
+      await refreshOpenProfilePage()
     } finally {
       setSubmitting(false)
     }

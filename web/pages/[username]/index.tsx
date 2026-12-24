@@ -31,6 +31,7 @@ import {useTracking} from 'web/hooks/use-tracking'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {useProfilePageRefresher} from 'web/lib/profile-page-refresh'
 import {loadProfileForStaticPage} from 'web/lib/profile-static-props'
 import {safeLocalStorage} from 'web/lib/util/local'
 import {getPageData} from 'web/lib/util/page-data'
@@ -224,6 +225,14 @@ export default function UserPage(props: UserPageProps) {
 
     load()
   }, [username, nativeMobile])
+
+  // A ban, its lifting or its confirmation, made from this page, changes the member it shows. The
+  // buttons ask for this (`refreshOpenProfilePage`), so the page shows the new state at once: the
+  // moderator's bar appears or goes, and the profile is drawn as it now stands for this reader.
+  useProfilePageRefresher(async () => {
+    const {user, profile} = await getUserAndProfile(username)
+    if (user && profile) setFetchedProps({username, user, profile})
+  })
 
   debug(
     'UserPage state:',

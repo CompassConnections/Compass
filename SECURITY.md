@@ -29,6 +29,10 @@ This section describes what the codebase actually does today, with pointers into
 here can be checked. It is deliberately limited to controls that are in place; planned work is tracked in
 the [README roadmap](README.md) rather than described here as if it were already implemented.
 
+What these controls are for is in [`docs/threat-model.md`](docs/threat-model.md): what Compass protects and
+in what order, who it expects to attack, where authorization happens, and the choices below that look like
+gaps and are decisions (open CORS, the readable bucket, the public development credentials).
+
 ### Authentication & Authorization
 
 - **Firebase Authentication** handles user credentials; Compass never stores passwords.
@@ -50,7 +54,12 @@ token>` header, verified server-side with the Firebase Admin SDK. A second `Key`
   not match are rejected before the handler runs.
 - **Auth enforced by the schema**, not by each handler remembering to check: endpoints marked `authed` are
   wrapped by shared middleware.
-- **Rate limiting** on write endpoints, declared per endpoint via the `rateLimited` flag in the schema.
+- **Rate limiting** in front of every route, not only the ones that opt in: a token bucket per caller and
+  per class of route (`public`, `read`, `write`, and stricter classes for calls that reach other members,
+  list them, create accounts or cost money), counted in Postgres so the count is shared by all API
+  instances and survives a deploy. Calls to paid providers also take from a quota of the day. A count in
+  memory remains as the fallback when the shared one cannot be asked. See
+  [`docs/rate-limiting.md`](docs/rate-limiting.md).
 - **Body size limits** per endpoint (default 1 MB; endpoints carrying binary payloads opt into a larger
   `bodyLimit`).
 
@@ -181,4 +190,4 @@ Compass aims to comply with relevant data protection regulations:
 
 ---
 
-_Last Updated: September 2026_
+_Last Updated: December 2026_

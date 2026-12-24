@@ -4,11 +4,11 @@ import {CheckIcon, SparklesIcon} from 'lucide-react'
 import {useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
 import ReactMarkdown from 'react-markdown'
-import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {SendMessageButton} from 'web/components/messaging/send-message-button'
 import {ReplyStatsLine} from 'web/components/profile/reply-stats'
 import {Section} from 'web/components/profile/section'
+import {InfoTooltip} from 'web/components/widgets/info-tooltip'
 import {pillBase, pillDisabled, pillSelected, pillUnselected} from 'web/components/widgets/pill'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {shortenName} from 'web/components/widgets/user-link'
@@ -110,6 +110,13 @@ export function ConnectActions(props: {
   const hasSignalControls =
     !!profile.allow_interest_indicating && !noSharedTypes && profile.can_reach !== false
 
+  const signalIntro = t(
+    'profile.wont_be_notified_unless_mutual',
+    "Pick what you'd be open to with {name}. They're never notified unless they pick the same thing. Then you both hear about it at once. Until then nothing changes on their side, including where you appear in their results.",
+    {name: shortenName(user.name)},
+  )
+  const lastWordStart = signalIntro.lastIndexOf(' ') + 1
+
   return (
     <>
       {!props.hideMessageButton && (
@@ -175,21 +182,25 @@ export function ConnectActions(props: {
               // mutual check), and what it is for when the Message button is right above.
               // Capped: the section runs the width of the page's main column, where these lines
               // came to about 105 characters. At this width they are about 70.
-              <Col className="text-fg-subtle max-w-md gap-2 text-small">
-                <p>
-                  {t(
-                    'profile.wont_be_notified_unless_mutual',
-                    "Pick what you'd be open to with {name}. They're never notified unless they pick the same thing. Then you both hear about it at once. Until then nothing changes on their side, including where you appear in their results.",
-                    {name: shortenName(user.name)},
-                  )}
-                </p>
-                <p>
-                  {t(
-                    'profile.connect.signal_for_whom',
-                    'Made for someone you already know where disclosing feelings is uncomfortable. With a stranger, a message works better.',
-                  )}
-                </p>
-              </Col>
+              // One paragraph since 2026-12-24 (Martin): how it works stays on the page, and who it
+              // is for, which stood under it as a second paragraph, is behind the info icon.
+              // A div, not a p: the open tooltip is a div rendered beside its icon, and a p cannot
+              // hold one.
+              <div className="text-fg-subtle max-w-md text-small">
+                {signalIntro.slice(0, lastWordStart)}
+                {/* The last word and the icon do not wrap apart: on a phone the icon came alone on
+                    a line of its own. */}
+                <span className="whitespace-nowrap">
+                  {signalIntro.slice(lastWordStart)}{' '}
+                  <InfoTooltip
+                    size="sm"
+                    text={t(
+                      'profile.connect.signal_for_whom',
+                      'Made for someone you already know where disclosing feelings is uncomfortable. With a stranger, a message works better.',
+                    )}
+                  />
+                </span>
+              </div>
             )}
 
             {showHelp && (

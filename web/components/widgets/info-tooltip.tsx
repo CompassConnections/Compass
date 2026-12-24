@@ -26,16 +26,34 @@ export function InfoTooltip(props: {
           {children}
         </span>
       ) : (
-        <InformationCircleIcon
+        // A button, not a bare icon, as in `StatBaseNote`: it takes keyboard focus (Enter or Space
+        // opens the tooltip, the global ring shows where the focus is), and the text is its
+        // accessible name, so a screen reader hears it without opening anything.
+        // The padding widens the place to tap, and the negative margins take it back so the icon
+        // stays where a bare one stood. The bottom margin takes 4px more: inside a line of prose
+        // that drops the icon 4px under the baseline (it was `-mb-1` on the icon). On a centred row
+        // of its own, pass `-mb-1!` to undo the drop.
+        // The ring is drawn inside the button's edge (the global one sits 2px outside it): the
+        // icon stands one space after a word, and a ring outside the padding ran over its last letter.
+        <button
+          type="button"
+          aria-label={text}
           className={cn(
-            'text-fg-subtle -mb-1',
+            '-m-1 -mb-2 block cursor-help rounded-full p-1 -outline-offset-2',
             className,
-            size === 'sm' && 'size-icon-sm',
-            size === 'md' && 'size-icon',
-            size === 'lg' && 'size-icon-lg',
-            !size && 'size-icon',
           )}
-        />
+        >
+          <InformationCircleIcon
+            aria-hidden
+            className={cn(
+              'text-fg-subtle',
+              size === 'sm' && 'size-icon-sm',
+              size === 'md' && 'size-icon',
+              size === 'lg' && 'size-icon-lg',
+              !size && 'size-icon',
+            )}
+          />
+        </button>
       )}
     </Tooltip>
   )

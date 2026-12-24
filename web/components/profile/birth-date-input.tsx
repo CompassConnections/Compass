@@ -80,9 +80,10 @@ export const BirthDateInput = (props: {
         </label>
         <InfoTooltip
           size="sm"
-          // The icon carries a `-mb-1` for sitting inside a line of prose; on a centred row of its
-          // own that drops it below the label's midline.
-          className="mb-0!"
+          // The icon's button carries a bottom margin that drops it 4px for sitting inside a line of
+          // prose; on a centred row of its own that puts it below the label's midline. `-mb-1`
+          // keeps only the part that takes back the button's padding.
+          className="-mb-1!"
           text={t(
             'profile.optional.birth_year.why',
             'We ask for the year rather than your full date of birth as we take data privacy seriously. This means the age shown on your profile can be a year out around your birthday.',

@@ -14,8 +14,9 @@ import {isAdminId} from 'common/envs/constants'
  *   someone outside the space would list its members and their badges. `include_covid_open` widens
  *   the Covid-conscious directory and means nothing without it, so it goes with the scope.
  * - **Someone else's compatibility scores are an admin tool.** `compatibleWithUserId` orders and
- *   filters by another member's stored scores, which would page through them past the block and
- *   visibility checks of `compatible-profiles`.
+ *   filters by another member's stored scores, which would page through them. `compatible-profiles`,
+ *   the route that serves the scores themselves, asks `mayUseCompatibilityOf` too: a member is sent
+ *   their own and nobody else's.
  *
  * Administrators read past both, for moderation.
  */
@@ -27,7 +28,10 @@ type ScopedProps = {
   compatibleWithUserId?: string | null
 }
 
-/** Whether `searcherId` may rank or filter by the compatibility scores of `compatibleWithUserId`. */
+/**
+ * Whether `searcherId` may rank or filter by the compatibility scores of `compatibleWithUserId`, or
+ * read them (`compatible-profiles`).
+ */
 export const mayUseCompatibilityOf = (
   searcherId: string,
   compatibleWithUserId: string | null | undefined,

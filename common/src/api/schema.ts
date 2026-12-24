@@ -1205,6 +1205,8 @@ export const API = (_apiTypeCheck = {
     method: 'GET',
     authed: true,
     rateLimited: true,
+    // The caller's own id. Any other id is answered with an empty map, except for an administrator:
+    // a score belongs to the two members of the pair (`mayUseCompatibilityOf`).
     props: z.object({userId: z.string()}),
     returns: {} as {
       // profile: Profile
@@ -1213,7 +1215,7 @@ export const API = (_apiTypeCheck = {
         [userId: string]: CompatibilityScore
       }
     },
-    summary: 'Find profiles compatible with a given user',
+    summary: "The caller's compatibility scores with the members whose profile they can open",
     tag: 'Profiles',
   },
   'remove-pinned-photo': {

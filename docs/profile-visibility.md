@@ -220,6 +220,14 @@ compatibility score is the one deliberate exception.
   back out of it, and a score that ignored hidden fields would rank people worse precisely for being
   careful. Nothing changes in `compatibility_scores` or in the recompute. Sorting by compatibility is
   unaffected.
+- **Who is sent a score.** The two members of the pair, nobody else. `compatible-profiles` serves a
+  member their own scores and answers another member's id with an empty map; an administrator may read
+  anyone's, for moderation. It is the rule of the Compatible sort (`mayUseCompatibilityOf` in
+  `backend/api/src/helpers/search-scope.ts`), which already kept a member from ordering the grid by
+  someone else's scores. Within their own scores, a member gets no entry for a paused, banned or demo
+  account, nor across a block in either direction: the cases where the profile itself answers with the
+  name and nothing else. Not being listed (not looking for matches, no photo, found inside one's spaces
+  only) does not take the score away, since such a profile still opens by its link.
 - **Score breakdown.** The exception to the exception. The breakdown modal shows one row per factor
   (politics, religion, ...), and a single factor's score does give away a hidden field. It is also
   recomputed in the browser from the two profiles (`docs/compatibility-score.md`), and the browser will

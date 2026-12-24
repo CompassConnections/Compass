@@ -1,4 +1,4 @@
-import {getCompatibleProfiles} from 'api/compatible-profiles'
+import {getCompatibleProfiles, getCompatibleProfilesHandler} from 'api/compatible-profiles'
 import {getEvents} from 'api/get-events'
 import {getMemberValueRanking} from 'api/get-member-value-ranking'
 import {getOutreachQueue} from 'api/get-outreach-queue'
@@ -11,7 +11,7 @@ import {searchUsers} from 'api/search-users'
 import {stats} from 'api/stats'
 import {ENV_CONFIG} from 'common/envs/constants'
 
-import {getTestDb, resetDb, seedUser} from './helpers/db'
+import {getTestDb, resetDb, seedBlock, seedUser} from './helpers/db'
 
 const VIEWER = 'viewer'
 const MATCH = 'match'
@@ -229,6 +229,78 @@ describe('queries built at runtime', () => {
   it('compatible-profiles runs', async () => {
     const {compatibleProfiles} = (await getCompatibleProfiles(VIEWER)) as any
     expect(compatibleProfiles ?? []).toEqual(expect.any(Array))
+  })
+
+  // A stored score says nothing about who may be shown to whom: the pair table holds a row for every
+  // pair with no dealbreaker. The map a member is served is their own, without the accounts whose
+  // profile they could not open.
+  describe('compatible-profiles', () => {
+    const PAUSED = 'paused'
+    const BANNED = 'banned'
+    const DEMO = 'demo'
+    const BLOCKED_BY_VIEWER = 'blocked_by_viewer'
+    // The pair is stored smaller id first. These two ids sort after the viewer's, the others before,
+    // so the viewer is read on each side of a row, for a pair that is kept and one that is left out.
+    const BLOCKED_VIEWER = 'zz_blocked_viewer'
+    // Not listed in the directory, but their profile opens by its link and shows the score.
+    const NOT_LISTED = 'zz_not_listed'
+    const EVERYONE = [MATCH, PAUSED, BANNED, DEMO, BLOCKED_BY_VIEWER, BLOCKED_VIEWER, NOT_LISTED]
+    const ADMIN = ENV_CONFIG.adminIds[0]
+
+    const keysFor = async (userId: string, caller: string) => {
+      const {profileCompatibilityScores} = (await getCompatibleProfilesHandler(
+        {userId},
+        as(caller),
+        {} as any,
+      )) as any
+      return Object.keys(profileCompatibilityScores).sort()
+    }
+
+    beforeEach(async () => {
+      await seedUser(PAUSED, {profile: {disabled: true}})
+      await seedUser(BANNED, {user: {is_banned_from_posting: true}})
+      await seedUser(DEMO, {user: {is_demo: true}})
+      await seedUser(BLOCKED_BY_VIEWER)
+      await seedUser(BLOCKED_VIEWER)
+      await seedUser(NOT_LISTED, {profile: {looking_for_matches: false}})
+      await seedBlock(VIEWER, BLOCKED_BY_VIEWER)
+      await seedBlock(BLOCKED_VIEWER, VIEWER)
+      for (const other of EVERYONE) {
+        const [first, second] = [VIEWER, other].sort()
+        await getTestDb().none(
+          `insert into compatibility_scores (user_id_1, user_id_2, score, score_low, score_high, shared_answers)
+           values ($1, $2, 0.8, 0.7, 0.9, 12)`,
+          [first, second],
+        )
+      }
+      // A pair the viewer is no part of.
+      await getTestDb().none(
+        `insert into compatibility_scores (user_id_1, user_id_2, score) values ($1, $2, 0.5)`,
+        [MATCH, NOT_LISTED].sort(),
+      )
+    })
+
+    it('leaves out paused, banned, demo and blocked accounts, whoever blocked whom', async () => {
+      expect(await keysFor(VIEWER, VIEWER)).toEqual([MATCH, NOT_LISTED].sort())
+    })
+
+    it('keeps the score of each pair it serves', async () => {
+      const {profileCompatibilityScores} = (await getCompatibleProfiles(VIEWER)) as any
+      expect(profileCompatibilityScores[MATCH]).toMatchObject({
+        sharedAnswers: 12,
+        confidence: 'medium',
+      })
+      expect(profileCompatibilityScores[MATCH].score).toBeCloseTo(0.8)
+    })
+
+    it("answers another member's id with nothing", async () => {
+      expect(await keysFor(VIEWER, MATCH)).toEqual([])
+      expect(await keysFor(MATCH, VIEWER)).toEqual([])
+    })
+
+    it('serves an administrator every pair of any member', async () => {
+      expect(await keysFor(VIEWER, ADMIN)).toEqual([...EVERYONE].sort())
+    })
   })
 
   it.each([

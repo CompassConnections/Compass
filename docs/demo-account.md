@@ -32,7 +32,8 @@ The flag sits beside every check that leaves out a paused profile (`profiles.dis
 | The public feed                                  | `get-profile-feed.ts`                                                                    |
 | Search by name, the recipient picker             | `search-users.ts` (administrators still find it)                                         |
 | The profile page                                 | `get-user-and-profile.ts`: redacted, with `disabled` set so every client shows "paused"  |
-| Answers, endorsements, scores                    | `canReadProfileContent` in `helpers/profile-visibility.ts`                               |
+| Answers, endorsements                            | `canReadProfileContent` in `helpers/profile-visibility.ts`                               |
+| Compatibility scores                             | `compatible-profiles.ts`: no entry for it in a member's scores (`MEMBER_SQL`)            |
 | Requests to see hidden fields                    | `request-profile-access.ts`                                                              |
 | Starting a conversation                          | `create-private-user-message-channel.ts`                                                 |
 | The member counts of /stats, the home page       | `MEMBER_SQL` in `helpers/members.ts`                                                     |

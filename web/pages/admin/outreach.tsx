@@ -1,5 +1,4 @@
 import {BellIcon} from '@heroicons/react/24/outline'
-import {IS_LOCAL} from 'common/hosting/constants'
 import {
   getEffectiveStage,
   isAskReadyTrigger,
@@ -99,7 +98,7 @@ export default function Outreach() {
   >({})
 
   const isAdmin = useAdmin()
-  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isAdmin) return <AdminNotAuthorized />
 
   const rows = (data?.rows ?? []).map((row) => ({...row, ...edits[row.user.id]}))
 

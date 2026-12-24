@@ -1,6 +1,5 @@
 import {APIError} from 'common/api/utils'
 import {forumThreadHref} from 'common/forum'
-import {IS_LOCAL} from 'common/hosting/constants'
 import {
   AdminReport,
   REPORT_RESOLUTION_NOTE_MAX,
@@ -49,7 +48,7 @@ const STATUSES = {Open: 'open', Resolved: 'resolved', All: 'all'} satisfies Reco
  */
 export default function AdminReports() {
   const isAdmin = useAdmin()
-  const authorized = isAdmin || IS_LOCAL
+  const authorized = isAdmin
 
   const [status, setStatus] = useState<ReportStatusFilter>('open')
   const [limit, setLimit] = useState(REPORTS_PAGE_SIZE)

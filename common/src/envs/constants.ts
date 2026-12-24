@@ -32,6 +32,11 @@ export function isAdminId(id: string) {
 // admin *powers* to everyone running locally, which is fine for gating a debug button but wrong for
 // the visible admin badge: a badge that sits next to every name in dev is a badge nobody has
 // calibrated on. Use this wherever the answer is shown to a reader rather than used to authorize.
+//
+// Since 2026-12-23 `isAdminId` has no local escape hatch either (the line above stays commented out),
+// and the `/admin` pages lost theirs (`isAdmin || IS_LOCAL`): locally and on dev, as in production,
+// only an account on the list is an administrator. To check an admin feature, sign in as the test
+// administrator (docs/testing.md, "Test accounts").
 export function isAdminUserId(id: string) {
   return ENV_CONFIG.adminIds.includes(id)
 }

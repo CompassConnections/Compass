@@ -1,5 +1,4 @@
 import {CONTACT_MESSAGES_PAGE_SIZE, ContactMessage, ContactSenderFilter} from 'common/contact'
-import {IS_LOCAL} from 'common/hosting/constants'
 import Link from 'next/link'
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {adminList, AdminNotAuthorized, AdminPage, adminRow} from 'web/components/admin/admin-layout'
@@ -25,7 +24,7 @@ const FOLDED_HEIGHT_PX = 240
 
 export default function AdminContact() {
   const isAdmin = useAdmin()
-  const authorized = isAdmin || IS_LOCAL
+  const authorized = isAdmin
 
   const [sender, setSender] = useState<ContactSenderFilter>('all')
   const [searchInput, setSearchInput] = useState('')

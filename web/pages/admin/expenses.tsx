@@ -9,7 +9,6 @@ import {
   MAX_EXPENSE_NOTE_LENGTH,
   MAX_EXPENSE_USD,
 } from 'common/financials'
-import {IS_LOCAL} from 'common/hosting/constants'
 import {sumBy} from 'lodash'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
@@ -62,7 +61,7 @@ export default function AdminExpenses() {
   const isAdmin = useAdmin()
   const {data, refresh} = useAPIGetter('get-expenses-admin', {})
 
-  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isAdmin) return <AdminNotAuthorized />
 
   const expenses = data?.expenses ?? []
 

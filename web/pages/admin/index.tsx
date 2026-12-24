@@ -16,7 +16,6 @@ import {
   TrophyIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline'
-import {IS_LOCAL} from 'common/hosting/constants'
 import Link from 'next/link'
 import {ComponentType} from 'react'
 import {
@@ -151,7 +150,7 @@ const ADMIN_PAGES: {
 export default function AdminHome() {
   const isAdmin = useAdmin()
 
-  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isAdmin) return <AdminNotAuthorized />
 
   return (
     <AdminPage title="Admin" intro="Internal tools. Visible to admins only.">

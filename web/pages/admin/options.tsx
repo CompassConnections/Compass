@@ -1,5 +1,4 @@
 import {XMarkIcon} from '@heroicons/react/20/solid'
-import {IS_LOCAL} from 'common/hosting/constants'
 import {OPTION_TABLES, OptionTableKey} from 'common/profiles/constants'
 import {OptionSummary} from 'common/profiles/options'
 import {useMemo, useState} from 'react'
@@ -132,7 +131,7 @@ export default function AdminOptions() {
       return `"${alias}" no longer resolves to "${option.name}".`
     })
 
-  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isAdmin) return <AdminNotAuthorized />
 
   return (
     <AdminPage

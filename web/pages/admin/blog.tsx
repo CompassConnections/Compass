@@ -10,7 +10,6 @@ import {
   MAX_BLOG_TITLE_LENGTH,
   slugifyBlogTitle,
 } from 'common/blog/blog'
-import {IS_LOCAL} from 'common/hosting/constants'
 import {groupBy} from 'lodash'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
@@ -62,7 +61,7 @@ export default function AdminBlog() {
   // mounted while closed, so a half-written post survives a "Cancel" (docs/ui-guidelines.md §3).
   const [composing, setComposing] = useState(false)
 
-  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isAdmin) return <AdminNotAuthorized />
 
   const posts = data?.posts ?? []
   const byStatus = groupBy(posts, 'status')

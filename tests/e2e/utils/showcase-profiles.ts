@@ -163,6 +163,47 @@ export const SHOWCASE_VIEWER: ShowcaseProfile = {
   photoCount: 1,
 }
 
+/**
+ * The administrator account of the dev and local environments, for checking admin features (a ban, a
+ * report, an `/admin` page) in a browser next to the viewer above, who is an ordinary member.
+ *
+ * Its id is in `DEV_CONFIG.adminIds` (`common/src/envs/dev.ts`), which is the only thing that makes an
+ * account an administrator: there is no local bypass. The id is derived from the slug
+ * (`showcaseUserId`), so renaming the slug means changing that list too; `seedShowcaseAdmin` refuses
+ * to seed an account whose id is not on it.
+ *
+ * Passwords. On the local stack (`yarn dev:isolated`, the Auth emulator) it is the fixed one below. In
+ * the dev Firebase project it is `DEV_ADMIN_PASSWORD` from `.env`, never a value in this repository:
+ * the dev API is reachable from the internet, and this file is public. `seedShowcaseAdmin` creates no
+ * login on dev without it. See docs/testing.md, "Test accounts".
+ */
+export const SHOWCASE_ADMIN_EMAIL = 'admin@compass.showcase'
+export const SHOWCASE_ADMIN_EMULATOR_PASSWORD = 'showcase-admin-pass'
+
+export const SHOWCASE_ADMIN: ShowcaseProfile = {
+  ...SHOWCASE_VIEWER,
+  slug: 'testadmin',
+  name: 'Test Admin',
+  email: SHOWCASE_ADMIN_EMAIL,
+  headline: 'The administrator account of the test environments',
+  // Past `MIN_BIO_CHARS_TO_MESSAGE`, like the viewer's: an administrator who cannot write to a member
+  // cannot be used to check what a moderator's message looks like on the other side.
+  bio: [
+    'This is not a person. It is the administrator account of the development and local environments, used to check what an administrator sees and can do: the admin pages, a ban and its lifting, reports, and the moderation notes on a profile.',
+    'The other half of those checks is Alex Morel, an ordinary member, signed in next to this account in a second browser window, so that what a ban or a hold changes for the member is seen on the member side and not guessed from the admin side.',
+    'If you are reading this on the dev site, nothing here says anything about anyone. Changes made from this account during a check are put back when the check is over.',
+  ],
+  keywords: ['test account'],
+  occupation_title: 'Test account',
+  company: 'Compass',
+  interests: [],
+  causes: [],
+  work: [],
+  links: {},
+  // No portrait: the default avatar, which also tells it apart from the personas at a glance.
+  photoCount: 0,
+}
+
 export const SHOWCASE_PROFILES: ShowcaseProfile[] = [
   {
     slug: 'mayaokonkwo',

@@ -19,6 +19,34 @@ wrote a change tends to approve it.
   page; if it lands on `/signin`, ask Martin to sign in in the Playwright window and wait. Never type
   credentials yourself.
 
+### Admin screens, and anything an admin does to a member
+
+An `/admin` page, a control only an administrator sees (the ban bar on a profile, the moderation notes,
+a report), or the member's side of an admin action (the ban wall, a held message) is checked in the
+browser like any other change. The account in the Playwright window is Alex Morel, an ordinary member:
+an `/admin` page shows it "Not authorized", locally too, since there is no local bypass any more. So:
+
+- **The administrator is a second account**, Test Admin (`admin@compass.showcase`). Its accounts,
+  passwords and seeding are in `docs/testing.md`, "Test accounts". It is a seeded test account, so
+  signing in as it yourself is fine; the "never type credentials" rule above is about Martin's own.
+- **Both at once, in one script**: `scripts/two-accounts.mjs` opens a headless browser with the member
+  and the administrator each in a context of their own, already signed in
+  (`import {openTwoAccounts} from './scripts/two-accounts.mjs'`). Write the check as a small `.mjs`
+  script that drives `admin` and `member`, takes its screenshots into `.playwright-mcp/ui-check/` at
+  both widths (`page.setViewportSize`), and closes. Start with `node scripts/two-accounts.mjs`: if it
+  fails on the administrator's sign-in, the account is not seeded on this database; run the seed
+  command it prints (dev data is yours to change, a re-seed included; never prod).
+- **Or in the Playwright window**, when the member side is what is being shot: keep the default
+  context as the member and open the administrator in a second one inside `browser_run_code_unsafe`
+  (`const ctx = await page.context().browser().newContext()`), sign in through `/signin`, and close
+  the context when done. Never sign the default context out.
+- **Shoot both sides** of an action: the admin's screen before and after, and the member's screen
+  after. Do not mock an admin endpoint to fill the page: the point is the real answer for a real
+  administrator.
+- **Undo it**: lift the ban, release the hold, delete the test report. Alex Morel is the account every
+  other check signs in as; a ban left on it breaks them all. Say in the report what was changed and
+  put back.
+
 ## 2. Check the copy first
 
 Run `node scripts/check-ui-copy.mjs` from the repo root. It checks the lines the change adds for the text

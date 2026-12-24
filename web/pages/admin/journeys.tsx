@@ -1,4 +1,3 @@
-import {IS_LOCAL} from 'common/hosting/constants'
 import {Row as rowfor} from 'common/supabase/utils'
 import {groupBy, keyBy, orderBy} from 'lodash'
 import {AdminNotAuthorized, AdminPage} from 'web/components/admin/admin-layout'
@@ -48,7 +47,7 @@ export default function Journeys() {
 
   const isAdmin = useAdmin()
 
-  const authorized = isAdmin || IS_LOCAL
+  const authorized = isAdmin
 
   if (!authorized) return <AdminNotAuthorized />
 

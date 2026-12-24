@@ -1028,6 +1028,70 @@ These are seeded automatically by `yarn test:db:seed`:
 | `test1@example.com` | `password123` |
 | `test2@example.com` | `password123` |
 
+Two more accounts are for checks in a browser, by a person or by Claude Code. Both exist on the local
+stack and on the shared dev database, so `yarn dev` and `yarn dev:isolated` can sign in to either:
+
+| Account                   | Email                     | Password                                                                             | Role            |
+| ------------------------- | ------------------------- | ------------------------------------------------------------------------------------ | --------------- |
+| Alex Morel (`/alexmorel`) | `viewer@compass.showcase` | `showcase-viewer-pass`                                                               | Ordinary member |
+| Test Admin (`/testadmin`) | `admin@compass.showcase`  | Local stack: `showcase-admin-pass`. Dev: the value of `DEV_ADMIN_PASSWORD` in `.env` | Administrator   |
+
+The administrator's password on dev is not in the repository: the dev API is on the internet and the
+repository is public, so a password written here would make anyone an administrator of dev. Put a
+password of your choosing in `.env` as `DEV_ADMIN_PASSWORD`, then seed.
+
+The full seed creates both (`yarn test:db:seed` locally, `yarn dev:db:seed` on dev). To create or repair
+only these two:
+
+```bash
+./scripts/seed.sh seed-admin-only.ts          # the local stack
+./scripts/dev_db_seed.sh seed-admin-only.ts   # the shared dev database, reads DEV_ADMIN_PASSWORD from .env
+```
+
+Claude Code may run either: dev data is its to change, a re-seed included (root `CLAUDE.md`). Prod never.
+
+### Checking an admin feature
+
+**Who is an administrator.** An account whose id is in `adminIds` of the environment's config
+(`common/src/envs/dev.ts` for dev, the local stack and the tests; `prod.ts` for production), and nobody
+else. There is no local bypass: until 2026-12-23 the `/admin` pages opened for any account on
+`localhost` (`isAdmin || IS_LOCAL`), which showed a page the API then refused to fill, and hid what a
+member really gets. Now a member gets the "Not authorized" panel locally too, and the API has always
+checked the list itself. To see an admin page, sign in as an administrator.
+
+**Two accounts at once.** What an admin action does is half on the admin's screen and half on the
+member's: a ban is a button for one and a wall for the other. Check both sides, signed in as both at
+the same time:
+
+- By hand: sign in as one in a normal window and as the other in a private window. The two have
+  separate sessions.
+- From a script, and for Claude Code: `scripts/two-accounts.mjs` opens one headless browser with the
+  member and the administrator each in a context of their own.
+
+  ```bash
+  node scripts/two-accounts.mjs           # smoke check: /admin refuses the member and opens for the admin
+  node scripts/two-accounts.mjs --shots   # the same, with screenshots in .playwright-mcp/admin-check/
+  ```
+
+  ```js
+  // a script of your own, next to it or anywhere in the repository
+  import {openTwoAccounts} from './scripts/two-accounts.mjs'
+
+  const {member, admin, close} = await openTwoAccounts()
+  await admin.goto(admin.base + '/alexmorel') // the admin opens the member's profile and bans
+  await member.reload() // what the member sees now
+  await close()
+  ```
+
+**Put back what the check changed.** The two accounts are shared by everyone who uses dev, and Alex
+Morel is the account every other check and capture signs in as. A check that bans, holds, hides or
+deletes ends by undoing it (lift the ban, release the hold), and says so in its report. Do not delete
+either account.
+
+**A change to an admin screen is checked in the browser like any other** (`ui-check` skill): the real
+page, signed in as the administrator, at both widths. And when the change is something a member is on
+the receiving end of, the member's screen too.
+
 ---
 
 ## Troubleshooting

@@ -1,4 +1,3 @@
-import {IS_LOCAL} from 'common/hosting/constants'
 import {SPACE_LIST, type SpaceSlug} from 'common/spaces'
 import {
   getTestimonialExcerptError,
@@ -57,7 +56,7 @@ export default function AdminTestimonials() {
   const [edits, setEdits] = useState<Record<number, TestimonialPatch>>({})
   const [busyId, setBusyId] = useState<number | null>(null)
 
-  if (!(isMod || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isMod) return <AdminNotAuthorized />
 
   const rows: ModTestimonial[] = (data?.testimonials ?? []).map((row) => ({
     ...row,

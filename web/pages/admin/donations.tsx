@@ -10,7 +10,6 @@ import {
   MAX_DONATION_USD,
   sumPastYearCents,
 } from 'common/donations'
-import {IS_LOCAL} from 'common/hosting/constants'
 import {groupBy, sortBy} from 'lodash'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
@@ -59,7 +58,7 @@ export default function AdminDonations() {
   const isAdmin = useAdmin()
   const {data, refresh} = useAPIGetter('get-donations-admin', {})
 
-  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isAdmin) return <AdminNotAuthorized />
 
   const donations = data?.donations ?? []
   // Guest gifts count in the accounts, not on a badge.

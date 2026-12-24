@@ -10,6 +10,7 @@ import {fieldCol, fieldHelp, fieldLabel} from 'web/components/widgets/form-field
 import {screenTitle, sectionTitle} from 'web/components/widgets/headings'
 import {Input} from 'web/components/widgets/input'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
+import {useUser} from 'web/hooks/use-user'
 import {cn} from 'web/lib/util/cn'
 
 /**
@@ -209,6 +210,17 @@ export function MemberPicker(props: {
 
 /** For a page an account without the role opens. Same frame, so it does not look like a crash. */
 export function AdminNotAuthorized() {
+  // Until Firebase has restored the session, nobody knows who is asking, and "not an administrator"
+  // is only the default. An administrator used to be shown "Not authorized" for that moment on every
+  // admin page (locally it was hidden by the `IS_LOCAL` bypass, now gone). The empty frame instead.
+  const user = useUser()
+  if (user === undefined) {
+    return (
+      <PageBase trackPageView={false} className="px-4 py-6 sm:px-6">
+        <NoSEO />
+      </PageBase>
+    )
+  }
   return (
     <AdminPage title="Not authorized" intro="This page is for admins only.">
       {null}

@@ -1,5 +1,4 @@
 import {CompatibilityRankingEntry} from 'common/api/types'
-import {IS_LOCAL} from 'common/hosting/constants'
 import {Profile} from 'common/profiles/profile'
 import Link from 'next/link'
 import {useState} from 'react'
@@ -35,7 +34,7 @@ export default function AdminCompatibilityPage() {
   const isAdmin = useAdmin()
   const [picked, setPicked] = useState<PickedUser | null>(null)
 
-  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isAdmin) return <AdminNotAuthorized />
 
   return (
     <AdminPage

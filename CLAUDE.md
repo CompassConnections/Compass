@@ -117,8 +117,13 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
 - **Lodash** (`keyBy`, `uniq`, `uniqBy`, ...) over hand-rolled loops/Sets.
 - **i18n**: `useT()` from `web/lib/locale`, then `t('key', 'English fallback')`. Translation JSON in
   `common/messages/`. Details in [`docs/internationalization.md`](docs/internationalization.md).
-- **Scripts that mutate backend state or schema are run by the human, not Claude.** One exception: Claude may
-  run `yarn db:push:dev` while developing, to try a migration on the dev database. Never anything against prod.
+- **Scripts that mutate backend state or schema are run by the human, not Claude**, when they touch prod.
+  Never anything against prod. The dev environment is Claude's to change freely: its data (through the
+  app, a script or SQL), a re-seed (`yarn dev:db:seed`, or one part of it with
+  `./scripts/dev_db_seed.sh <entry>.ts`), the test accounts' logins in the dev Firebase project, and
+  `yarn db:push:dev` to try a migration there. Dev is shared, so say what was changed, and leave the two
+  test accounts usable (see the admin bullet below). Check that a command names dev before running it:
+  the dev project ref is `zbspxezubpzxmuxciurg`, the dev Firebase project `compass-57c3c`.
 - When editing files, do NOT remove comments or commented-out code.
 - **"Commit" means: on the current branch, by feature, this session's changes only.** When Martin says to
   commit, commit on the branch that is checked out (usually `main`) without creating a new one, make one
@@ -142,6 +147,12 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
   [`docs/rate-limiting.md`](docs/rate-limiting.md).
   [`martin/vulnerabilities.md`](martin/vulnerabilities.md) holds the findings of outside reviews kept for
   later: the follow-up to the move of blocks to `user_blocks`, the low findings and the dependency advisories.
+- **Admin features are checked as an administrator, with a member next to it.** Only an account in
+  `adminIds` is an administrator, on `localhost` as in production: no page or endpoint has a local bypass,
+  and none may be added. Two seeded accounts exist locally and on dev, a member (Alex Morel) and an
+  administrator (Test Admin); `scripts/two-accounts.mjs` signs in as both at once. Check the admin's
+  screen and the member's, then put back what the check changed. Accounts, passwords and seeding are in
+  [`docs/testing.md`](docs/testing.md#test-accounts).
 - **Before reviewing or editing a public page** (home, about, how-it-works, a space page, FAQ, help and the
   other info pages), read [`docs/page-roles.md`](docs/page-roles.md): what each page is for, what it must not
   hold, and the facts several pages state. Check a suggestion against the page's role before making it.

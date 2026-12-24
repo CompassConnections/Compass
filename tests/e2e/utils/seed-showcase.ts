@@ -3,6 +3,7 @@ import {tryCatch} from 'common/util/try-catch'
 import {PrivateUser} from 'common/user'
 import {getDefaultNotificationPreferences} from 'common/user-notification-preferences'
 import {randomString} from 'common/util/random'
+import {isAdminUserId} from 'common/envs/constants'
 import {isProd} from 'common/envs/is-prod'
 import {MIN_BIO_CHARS_TO_MESSAGE} from 'common/moderation/first-message'
 import {createHash} from 'crypto'
@@ -16,6 +17,8 @@ import {getUser} from 'shared/utils'
 
 import {fetchMissingShowcasePortraits} from './fetch-showcase-portraits'
 import {
+  SHOWCASE_ADMIN,
+  SHOWCASE_ADMIN_EMULATOR_PASSWORD,
   SHOWCASE_PROFILES,
   SHOWCASE_VIEWER,
   SHOWCASE_VIEWER_PASSWORD,
@@ -359,6 +362,7 @@ export async function seedShowcaseUsers() {
   await seedOptionAliases()
 
   await seedShowcaseViewer()
+  await seedShowcaseAdmin()
   return created
 }
 
@@ -440,6 +444,61 @@ export async function seedShowcaseViewer() {
   const created = await seedShowcaseProfile(SHOWCASE_VIEWER, uid)
   console.log(
     `[showcase] viewer account ${created ? 'created' : 'already present'}: ${SHOWCASE_VIEWER.email} ` +
+      `(${uid}), login: ${login ?? 'none'}`,
+  )
+  return created
+}
+
+/**
+ * Seeds the test administrator (`SHOWCASE_ADMIN`), the account admin features are checked with, next
+ * to the viewer above (docs/testing.md, "Test accounts").
+ *
+ * The same two routes to a login as the viewer, with one difference: in the dev Firebase project the
+ * password is `DEV_ADMIN_PASSWORD` from the environment, and without it no login is made there. The
+ * dev API is on the internet and this repository is public, so a password written here would make
+ * anyone an administrator of dev. On the Auth emulator, which only the machine running it can reach,
+ * the fixed password is fine.
+ *
+ * The row is written either way, as the viewer's is, and never rebuilt: reports handled and bans made
+ * during a check refer to this id.
+ */
+export async function seedShowcaseAdmin() {
+  const uid = showcaseUserId(SHOWCASE_ADMIN.slug)
+  // What makes it an administrator is the list, not this seed. A slug renamed without the list would
+  // seed an ordinary member called "Test Admin", and every check made with it would be of nothing.
+  if (!isAdminUserId(uid)) {
+    throw new Error(
+      `[showcase] ${uid} (${SHOWCASE_ADMIN.slug}) is not in DEV_CONFIG.adminIds ` +
+        `(common/src/envs/dev.ts): add it there, or put the slug back.`,
+    )
+  }
+
+  let login: 'emulator' | 'dev project' | null = null
+  const viaEmulator = await tryCatch(
+    createEmulatorUser(uid, SHOWCASE_ADMIN.email, SHOWCASE_ADMIN_EMULATOR_PASSWORD),
+  )
+  if (!viaEmulator.error) login = 'emulator'
+  else if (process.env.ENVIRONMENT?.toLowerCase() === 'dev') {
+    const password = process.env.DEV_ADMIN_PASSWORD
+    if (!password) {
+      console.warn(
+        `[showcase] ${SHOWCASE_ADMIN.email} gets no login in the dev Firebase project: set ` +
+          `DEV_ADMIN_PASSWORD in .env (any password of your choosing) and seed again.`,
+      )
+    } else {
+      const viaAdmin = await tryCatch(createDevProjectUser(uid, SHOWCASE_ADMIN.email, password))
+      if (!viaAdmin.error) login = 'dev project'
+      else
+        console.warn(
+          `[showcase] could not create a login for ${SHOWCASE_ADMIN.email} in the dev Firebase ` +
+            `project (${viaAdmin.error.message}).`,
+        )
+    }
+  }
+
+  const created = await seedShowcaseProfile(SHOWCASE_ADMIN, uid)
+  console.log(
+    `[showcase] admin account ${created ? 'created' : 'already present'}: ${SHOWCASE_ADMIN.email} ` +
       `(${uid}), login: ${login ?? 'none'}`,
   )
   return created

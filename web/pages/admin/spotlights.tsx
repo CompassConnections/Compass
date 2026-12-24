@@ -1,5 +1,4 @@
 import {CheckIcon, LockClosedIcon} from '@heroicons/react/20/solid'
-import {IS_LOCAL} from 'common/hosting/constants'
 import {
   AdminSpotlight,
   formatSpotlightLocation,
@@ -57,7 +56,7 @@ export default function AdminSpotlights() {
   const isAdmin = useAdmin()
   const {data, refresh} = useAPIGetter('get-spotlights-admin', {})
 
-  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isAdmin) return <AdminNotAuthorized />
 
   const spotlights = data?.spotlights ?? []
   const candidates = data?.candidates ?? []

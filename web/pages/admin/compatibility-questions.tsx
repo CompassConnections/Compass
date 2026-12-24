@@ -1,5 +1,4 @@
 import {PromptDegeneracy} from 'common/api/types'
-import {IS_LOCAL} from 'common/hosting/constants'
 import {presentCompatibilityCategories} from 'common/profiles/compatibility-categories'
 import {formatPercent} from 'common/util/format'
 import {sortBy} from 'lodash'
@@ -119,7 +118,7 @@ export default function AdminCompatibilityQuestions() {
     return sortBy(matched, (p) => [-share(count(p), p.answerCount), -p.answerCount])
   }, [questions, query, category, sort])
 
-  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isAdmin) return <AdminNotAuthorized />
 
   return (
     <AdminPage

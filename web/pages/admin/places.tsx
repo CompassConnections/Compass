@@ -1,4 +1,3 @@
-import {IS_LOCAL} from 'common/hosting/constants'
 import {
   PLACE_SUGGESTIONS_PAGE_SIZE,
   PlaceSuggestion,
@@ -28,7 +27,7 @@ const SOURCE_LABELS: Record<PlaceSuggestionSource, string> = {
  */
 export default function AdminPlaces() {
   const isAdmin = useAdmin()
-  const authorized = isAdmin || IS_LOCAL
+  const authorized = isAdmin
 
   const [limit, setLimit] = useState(PLACE_SUGGESTIONS_PAGE_SIZE)
   const {data, refresh} = useAPIGetter('get-place-suggestions', authorized ? {limit} : undefined)

@@ -1,4 +1,3 @@
-import {IS_LOCAL} from 'common/hosting/constants'
 import {
   type SpaceVerificationRequestAdmin,
   VERIFICATION_ANSWER_DAYS,
@@ -96,7 +95,7 @@ export default function AdminSpaces() {
   const isAdmin = useAdmin()
   const t = useT()
   const router = useRouter()
-  const allowed = isAdmin || IS_LOCAL
+  const allowed = isAdmin
   const {data: queue, refresh: refreshQueue} = useAPIGetter(
     'get-space-verification-requests',
     allowed ? {} : undefined,

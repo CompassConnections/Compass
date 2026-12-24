@@ -5,7 +5,6 @@ import {
   type AssistantQuestion,
   type AssistantQuestionFilter,
 } from 'common/assistant'
-import {IS_LOCAL} from 'common/hosting/constants'
 import Link from 'next/link'
 import {useEffect, useState} from 'react'
 import {adminList, AdminNotAuthorized, AdminPage, adminRow} from 'web/components/admin/admin-layout'
@@ -32,7 +31,7 @@ const FILTERS = {All: 'all', Unanswered: 'unanswered'} satisfies Record<
  */
 export default function AdminAssistant() {
   const isAdmin = useAdmin()
-  const authorized = isAdmin || IS_LOCAL
+  const authorized = isAdmin
 
   const [filter, setFilter] = useState<AssistantQuestionFilter>('all')
   const [searchInput, setSearchInput] = useState('')

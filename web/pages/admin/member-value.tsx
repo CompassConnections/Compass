@@ -1,5 +1,4 @@
 import {ChevronDownIcon} from '@heroicons/react/20/solid'
-import {IS_LOCAL} from 'common/hosting/constants'
 import {
   MEMBER_VALUE_PART_DESCRIPTIONS,
   MEMBER_VALUE_PART_LABELS,
@@ -145,7 +144,7 @@ export default function AdminMemberValue() {
 
   const shown = showAll ? visible : visible.slice(0, DEFAULT_LIMIT)
 
-  if (!(isAdmin || IS_LOCAL)) return <AdminNotAuthorized />
+  if (!isAdmin) return <AdminNotAuthorized />
 
   return (
     <AdminPage

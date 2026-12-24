@@ -203,6 +203,9 @@ location, interests, causes or work.
 - Usernames are the persona slug, so capture scripts can hard-code profile URLs
   (`/mayaokonkwo`, `/rafaelmendes`, …). Re-seeding is idempotent: ids are stable and the insert
   short-circuits if that user already exists.
+- **One administrator account** (`SHOWCASE_ADMIN`, `admin@compass.showcase`, username `testadmin`) is
+  seeded the same way, for checking admin features next to the viewer. It is not a face and appears in
+  no capture. Its password and what it is for are in [`testing.md`](testing.md#test-accounts).
 - **One viewer account** (`SHOWCASE_VIEWER`, `viewer@compass.showcase` / `showcase-viewer-pass`, username
   `alexmorel`) is seeded separately and _does_ get a Firebase login. It is created through the Auth
   emulator's **admin** endpoint (`Bearer owner`) rather than the public sign-up API, because that is the

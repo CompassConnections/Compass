@@ -18,7 +18,7 @@ import {
   ROUTE_QUOTAS,
 } from 'shared/rate-limit/limits'
 import {assertQuota, giveBackQuota, type QuotaCaller} from 'shared/rate-limit/quotas'
-import {rateLimitMode, type TakeResult, takeTokens} from 'shared/rate-limit/store'
+import {rateLimitMode, storePaused, type TakeResult, takeTokens} from 'shared/rate-limit/store'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 
 import {
@@ -145,26 +145,31 @@ export const giveBackUnspentQuota = async (res: Response) => {
 }
 
 let lastFallbackPost = 0
+/** For tests: forgets that the store's silence was posted. */
+export const resetFallbackPost = () => (lastFallbackPost = 0)
 
 /**
- * The store gave no answer. Counted, and posted to Discord once an hour at most by each instance:
- * the "once" is kept in memory, since the store is what is not answering.
+ * The store gave no answer. Counted, and posted to Discord once an hour at most by each instance
+ * when the store is being left alone: three checks in a row failed, or it is not there. The "once"
+ * is kept in memory, since the store is what is not answering.
+ *
+ * One check with no answer is not news. On 2026-12-24 a single slow check out of four thousand
+ * requests posted that the store did not answer, while every check around it was answered. The
+ * store logs each one with what it waited for (`Rate limiter: a check got no answer in time`).
  */
 const noteFallback = async (cls: string, reason: string) => {
   metrics.inc('api/rate_limit_fallback', {class: cls})
-  // The check ran out of time while its connection was opening, on a new instance or after a quiet
-  // spell (store.ts, `CONNECTING_GRACE`). The store is fine: counted above, and no news.
-  if (reason === 'connecting') return
+  if (!storePaused()) return
   const now = Date.now()
   if (now - lastFallbackPost < HOUR_MS) return
   lastFallbackPost = now
-  log.warn('Rate limiter: no answer from the store, counting in memory', {reason})
+  log.warn('Rate limiter: the store is left alone, counting in memory', {reason})
   // A developer's machine against a database the migration has not reached is not news.
   if (IS_LOCAL) return
   await sendDiscordMessage(
-    `Rate limiter: the store does not answer (${reason}). This instance is limiting by its own ` +
-      `count in memory, as before the shared limiter, and paid calls are refused. ` +
-      `See docs/rate-limiting.md.`,
+    `Rate limiter: the store does not answer (${reason}), three checks in a row or more. This ` +
+      `instance is limiting by its own count in memory, as before the shared limiter, and paid ` +
+      `calls are refused. See docs/rate-limiting.md.`,
     'health',
   )
 }
@@ -262,8 +267,10 @@ const check = async (
   if (mode === 'off') return inMemory()
 
   const address = requestAddress(req)
+  // `lease`: this instance takes tokens ahead and answers most calls from the ones it holds.
   let taken = await takeTokens(
     bucketsFor(name, user?.uid, address, {webServer: !user && isWebServerCall(req)}),
+    {lease: true},
   )
   // A member out of `directory` calls still reads their own account and profile, which the app does
   // through those routes on every page load: counted as a `read` instead.
@@ -272,7 +279,7 @@ const check = async (
     cls === 'directory' &&
     (await readsOwnRecord(name, req, user))
   ) {
-    taken = await takeTokens(bucketsFor(name, user?.uid, address, {ownRecord: true}))
+    taken = await takeTokens(bucketsFor(name, user?.uid, address, {ownRecord: true}), {lease: true})
   }
   if (taken.status === 'allowed') return mode === 'log' ? inMemory() : undefined
 

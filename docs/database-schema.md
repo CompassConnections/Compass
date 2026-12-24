@@ -819,8 +819,11 @@ with
   (fillfactor = 50);
 ```
 
-- Changed by one function, `rate_limit_take(keys, capacities, refills, costs)`, which takes from every
-  bucket named or from none and answers one row. Only the service role may execute it.
+- Changed by two functions. `rate_limit_take(keys, capacities, refills, costs)` takes from every
+  bucket named or from none and answers one row. `rate_limit_lease(keys, capacities, refills, costs,
+wants, share)` does the same and takes more than the cost when the bucket can spare it, for an API
+  instance to hold and hand out without asking again; it answers what it took from each bucket. Only
+  the service role may execute them.
 - Unlogged: a row is updated on every request, and Postgres empties the table after a crash, which
   leaves every bucket full.
 - Row level security on, no policy, and no grant to `anon` or `authenticated`: API only.

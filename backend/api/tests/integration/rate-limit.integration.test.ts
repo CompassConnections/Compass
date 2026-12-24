@@ -68,13 +68,117 @@ describe('rate_limit_take', () => {
     expect(await tokens('t:burst')).toBeCloseTo(0, 1)
   })
 
-  it('does the same through the limiter and its pool of three connections', async () => {
+  it('does the same through the limiter and its pool of six connections', async () => {
     const bucket = {key: 't:pool', capacity: 10, refillPerSecond: 0.0001}
     const results = await Promise.all(
       Array.from({length: 50}, () => takeTokens([bucket], {timeoutMs: 10_000, remember: false})),
     )
     expect(results.filter((r) => r.status === 'allowed')).toHaveLength(10)
     expect(results.filter((r) => r.status === 'refused')).toHaveLength(40)
+  })
+
+  describe('rate_limit_lease, for tokens taken ahead', () => {
+    const lease = (
+      keys: string[],
+      capacities: number[],
+      wants: number[],
+      costs = keys.map(() => 1),
+      refills = keys.map(() => 0.0001),
+    ) =>
+      pg.one<{
+        allowed: boolean
+        retry_after_seconds: number
+        refused_key: string | null
+        granted: number[] | null
+      }>(
+        `select * from rate_limit_lease($1::text[], $2::float8[], $3::float8[], $4::float8[],
+                                        $5::float8[], $6::float8)`,
+        [keys, capacities, refills, costs, wants, 0.25],
+      )
+
+    it('gives what was asked from a full bucket, and takes it from the row', async () => {
+      const row = await lease(['t:full'], [60], [12])
+      expect(row).toMatchObject({allowed: true, granted: [12]})
+      expect(await tokens('t:full')).toBeCloseTo(48, 1)
+    })
+
+    it('gives no more than a quarter of what the bucket holds, and never less than the cost', async () => {
+      // 20 in the bucket: a quarter is 5.
+      expect((await lease(['t:low'], [20], [12])).granted).toEqual([5])
+      // 15 left: 3. Then 12: 3. Then 9: 2. Then 7: 1. Then the cost alone, down to nothing.
+      const given: number[] = []
+      for (let i = 0; i < 12; i++) {
+        const row = await lease(['t:low'], [20], [12])
+        if (row.allowed) given.push(row.granted![0])
+      }
+      expect(given).toEqual([3, 3, 2, 1, 1, 1, 1, 1, 1, 1])
+      expect(await tokens('t:low')).toBeCloseTo(0, 1)
+    })
+
+    it('answers each bucket in the order it was named, whatever the order of the keys', async () => {
+      const row = await lease(['t:z', 't:a', 't:m'], [100, 8, 40], [10, 5, 1])
+      expect(row.granted).toEqual([10, 2, 1])
+      expect(await tokens('t:z')).toBeCloseTo(90, 1)
+      expect(await tokens('t:a')).toBeCloseTo(6, 1)
+      expect(await tokens('t:m')).toBeCloseTo(39, 1)
+    })
+
+    it('takes nothing from any bucket when one is short of the cost', async () => {
+      await take(['t:empty'], [1], [0.0001])
+      const row = await lease(['t:empty', 't:other'], [1, 60], [1, 12])
+      expect(row).toMatchObject({allowed: false, refused_key: 't:empty', granted: null})
+      expect(row.retry_after_seconds).toBeGreaterThan(1000)
+      expect(await tokens('t:other')).toBe(60)
+    })
+
+    it('ten instances asking at once never take more than the bucket held, and none is refused', async () => {
+      const rows = await Promise.all(Array.from({length: 10}, () => lease(['t:ten'], [60], [12])))
+      expect(rows.every((row) => row.allowed)).toBe(true)
+      const taken = rows.reduce((sum, row) => sum + row.granted![0], 0)
+      expect(taken).toBeLessThanOrEqual(60)
+      expect(await tokens('t:ten')).toBeCloseTo(60 - taken, 1)
+      // The bucket still holds something for an eleventh.
+      expect(await tokens('t:ten')).toBeGreaterThanOrEqual(1)
+    })
+
+    it('is closed to the anon role, like rate_limit_take', async () => {
+      await expect(
+        asAnon((tx) =>
+          tx.one(
+            `select * from rate_limit_lease(array['t:anon'], array[5.0]::float8[],
+               array[1.0]::float8[], array[1.0]::float8[], array[5.0]::float8[], 0.25)`,
+          ),
+        ),
+      ).rejects.toThrow(/permission denied/)
+    })
+  })
+
+  describe('the limiter, taking tokens ahead', () => {
+    // A fifth of the bucket is 12, and it refills fast enough for 12 to be asked ahead.
+    const bucket = {key: 't:ahead', capacity: 60, refillPerSecond: 0.05}
+    const ahead = () => takeTokens([bucket], {lease: true, remember: false, timeoutMs: 10_000})
+
+    it('asks the store once for the first twelve calls', async () => {
+      for (let i = 0; i < 12; i++) expect((await ahead()).status).toBe('allowed')
+      // One question took twelve: the row says 48, and nothing has been asked since.
+      expect(await tokens('t:ahead')).toBeCloseTo(48, 0)
+    })
+
+    it('lets exactly 60 calls through a bucket of 60, a hundred of them at once', async () => {
+      const results = await Promise.all(Array.from({length: 100}, ahead))
+      let allowed = results.filter((r) => r.status === 'allowed').length
+      expect(allowed).toBeLessThanOrEqual(60)
+      // What the calls refused at once left held here is still good, and no more than that.
+      while ((await ahead()).status === 'allowed') allowed++
+      expect(allowed).toBe(60)
+      expect(await tokens('t:ahead')).toBeLessThan(1)
+    })
+
+    it('gives a page load its calls with one question', async () => {
+      const results = await Promise.all(Array.from({length: 12}, ahead))
+      expect(results.every((r) => r.status === 'allowed')).toBe(true)
+      expect(await tokens('t:ahead')).toBeCloseTo(48, 0)
+    })
   })
 
   it('does not deadlock when calls name the same buckets in different orders', async () => {

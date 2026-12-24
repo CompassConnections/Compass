@@ -1,12 +1,14 @@
-import {uniqBy} from 'lodash'
+import {sortBy, uniq, uniqBy} from 'lodash'
 import {log} from 'shared/monitoring/log'
 import {metrics} from 'shared/monitoring/metrics'
 import {createRateLimitClient, RATE_LIMIT_POOL_SIZE} from 'shared/supabase/init'
 
-import {type Bucket, countedAddress, upgradeBucket} from './limits'
+import {type Bucket, countedAddress, LEASE_SHARE, leaseWant, upgradeBucket} from './limits'
 
 // The rate limiter's store: the `rate_limits` table, through the `rate_limit_take` function
-// (supabase/migrations/20261223191745_rate_limits.sql). One call per check, on a pool of its own.
+// (supabase/migrations/20261223191745_rate_limits.sql) and, for the limits asked on every request,
+// `rate_limit_lease` (20261224164106_rate_limit_lease.sql), which lets an instance take several
+// tokens in one question and answer the next calls from its memory. On a pool of its own.
 //
 // Nothing here throws. The limiter sits in front of every route, so a store that is slow, down or
 // not yet created answers 'unavailable' and the caller decides what that means for its route.
@@ -68,24 +70,35 @@ const BREAKER_MISSING_MS = 60_000
 const MISSING_CODES = ['42P01', '42883']
 
 /**
- * A check that timed out while the pool was opening a connection for it says nothing about the
- * store: the handshake alone can take longer than `STORE_TIMEOUT_MS`, on a new instance or after the
- * pooler closed an idle connection. Such a timeout answers 'unavailable' with the reason
+ * A check that timed out while the pool was opening a connection says nothing about the store: the
+ * handshake alone can take longer than `STORE_TIMEOUT_MS`, on a new instance or after the pooler
+ * closed an idle connection. That is the check the connection is opened for, and any check waiting
+ * for a free connection behind it. Such a timeout answers 'unavailable' with the reason
  * 'connecting', which does not count toward the breaker and is not announced. Only this many in a
  * row: a store that never lets a connection open looks the same from here, and must be noticed.
  */
-const CONNECTING_GRACE = 6
+const CONNECTING_GRACE = 2 * RATE_LIMIT_POOL_SIZE
 
 let failures = 0
 let breakerUntil = 0
 let connectingTimeouts = 0
+/** Checks whose connection is being opened right now. */
+let opening = 0
+
+/** Whether the store is being left alone: three checks in a row failed, or it is not there. */
+export const storePaused = () => Date.now() < breakerUntil
+
+type PoolCounts = {total: number; idle: number; waiting: number}
+const poolCounts = (db: unknown): PoolCounts | undefined => {
+  const pool = (db as {$pool?: {idleCount?: number; totalCount?: number; waitingCount?: number}})
+    .$pool
+  if (typeof pool?.idleCount !== 'number' || typeof pool.totalCount !== 'number') return undefined
+  return {total: pool.totalCount, idle: pool.idleCount, waiting: pool.waitingCount ?? 0}
+}
 
 /** Whether the pool has to open a connection for the next query: none is free, and it may open one. */
-const opensConnection = (db: unknown) => {
-  const pool = (db as {$pool?: {idleCount?: number; totalCount?: number}}).$pool
-  if (typeof pool?.idleCount !== 'number' || typeof pool.totalCount !== 'number') return false
-  return pool.idleCount === 0 && pool.totalCount < RATE_LIMIT_POOL_SIZE
-}
+const opensConnection = (counts: PoolCounts | undefined) =>
+  !!counts && counts.idle === 0 && counts.total < RATE_LIMIT_POOL_SIZE
 
 /**
  * A refusal is remembered for at most this long. While it is, the key is refused without asking the
@@ -109,6 +122,82 @@ const rememberRefusal = (key: string, retryAfterSeconds: number, now: number) =>
   refusals.set(key, {rememberUntil: now + Math.min(wait, REFUSAL_MEMORY_MS), refillAt: now + wait})
 }
 
+// The tokens this instance took ahead (limits.ts, `leaseWant`), by key. They were taken from the
+// store, so handing one out needs no question to it. They do not refill here and are not given back:
+// an instance that stops takes what it held with it, which the bounds of `leaseWant` keep small.
+const HELD_MAX_KEYS = 20_000
+const held = new Map<string, number>()
+
+const holding = (key: string) => held.get(key) ?? 0
+const hold = (key: string, tokens: number) => {
+  // Deleted first, so that the map stays in the order of the last change: the oldest goes first.
+  held.delete(key)
+  if (tokens <= 0) return
+  if (held.size >= HELD_MAX_KEYS) held.delete(held.keys().next().value as string)
+  held.set(key, tokens)
+}
+
+/** By key: the question this instance is asking the store right now for tokens ahead of that key. */
+const asking = new Map<string, Promise<TakeResult>>()
+/** How many times a check waits for another call's question before asking its own. */
+const MAX_WAITS = 2
+
+/** Set when `rate_limit_lease` is not in the database: every check then asks `rate_limit_take`. */
+let leaseMissing = false
+
+// What the limiter did in the last minute, in one log line: the only place its numbers can be read
+// on Cloud Run, where the metrics below are not exported (monitoring/metric-writer.ts). Written by
+// the first check after the minute has passed, and not by a timer: an instance with no request to
+// answer has no CPU.
+const SUMMARY_MS = 60_000
+const SUMMARY_MAX_SAMPLES = 2000
+const newSummary = () => ({
+  since: Date.now(),
+  checks: 0,
+  /** Answered from the tokens held here. */
+  fromMemory: 0,
+  /** The same, after waiting for the question another call was asking. */
+  afterWaiting: 0,
+  /** Questions to the store, and how long each took. */
+  asked: 0,
+  ms: [] as number[],
+  slowestMs: 0,
+  refused: 0,
+  remembered: 0,
+  timeouts: 0,
+  connecting: 0,
+  errors: 0,
+  paused: 0,
+  /** The most checks seen waiting for a free connection. */
+  mostWaiting: 0,
+})
+let summary = newSummary()
+
+const noteCheck = () => {
+  const now = Date.now()
+  if (now - summary.since >= SUMMARY_MS && summary.checks > 0) {
+    const {since, ms, ...counts} = summary
+    const sorted = sortBy(ms)
+    log.info('Rate limiter: the last minute', {
+      seconds: Math.round((now - since) / 1000),
+      ...counts,
+      medianMs: sorted[Math.floor(sorted.length / 2)],
+      p99Ms: sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))],
+      keysHeld: held.size,
+    })
+    summary = newSummary()
+  }
+  summary.checks++
+}
+
+const noteAsked = (ms: number, counts: PoolCounts | undefined) => {
+  summary.asked++
+  if (summary.ms.length < SUMMARY_MAX_SAMPLES) summary.ms.push(ms)
+  summary.slowestMs = Math.max(summary.slowestMs, ms)
+  summary.mostWaiting = Math.max(summary.mostWaiting, counts?.waiting ?? 0)
+  metrics.push('api/rate_limit_ms', ms)
+}
+
 export type TakeResult =
   | {status: 'allowed'}
   /** `remembered`: answered from this process's memory of an earlier refusal. */
@@ -121,84 +210,257 @@ export type TakeResult =
  *
  * `remember: false` neither reads nor writes the memory of refusals: for a caller that waits for the
  * bucket to refill and asks again.
+ *
+ * `lease: true` lets this instance take tokens ahead and answer from the ones it holds (limits.ts,
+ * `leaseWant`): for the limits by class, asked on every request. Without it the store is asked for
+ * the exact cost every time: the paid quotas, where a token is money.
  */
 export const takeTokens = async (
   buckets: Bucket[],
-  opts: {timeoutMs?: number; remember?: boolean} = {},
+  opts: {timeoutMs?: number; remember?: boolean; lease?: boolean} = {},
 ): Promise<TakeResult> => {
-  const {timeoutMs = storeTimeoutMs(), remember = true} = opts
+  const {timeoutMs = storeTimeoutMs(), remember = true, lease = false} = opts
   const unique = uniqBy(buckets, 'key')
   if (unique.length === 0) return {status: 'allowed'}
+  noteCheck()
+  const begun = Date.now()
 
-  const now = Date.now()
-  if (remember) {
+  for (let waits = 0; ; waits++) {
+    const now = Date.now()
+    // It waited for another call's question as long as it may wait for its own. Like a timeout for
+    // the caller, and no word about the store: the store did answer, to the other call.
+    if (waits > 0 && now - begun >= timeoutMs) {
+      summary.timeouts++
+      return {status: 'unavailable', reason: 'timeout'}
+    }
+    // The buckets this instance holds enough of, and the ones the store has to be asked about.
+    const ahead = lease && !leaseMissing
+    const covered: Bucket[] = []
+    const wanted: Wanted[] = []
     for (const bucket of unique) {
-      const refusal = refusals.get(bucket.key)
-      if (!refusal) continue
-      if (refusal.rememberUntil <= now) {
-        refusals.delete(bucket.key)
-        continue
-      }
-      return {
-        status: 'refused',
-        bucket,
-        retryAfterSeconds: Math.max(0, (refusal.refillAt - now) / 1000),
-        remembered: true,
+      const cost = bucket.cost ?? 1
+      const want = ahead ? leaseWant(bucket) : cost
+      if (want > cost && holding(bucket.key) >= cost) covered.push(bucket)
+      else wanted.push({bucket, want})
+    }
+
+    if (wanted.length === 0) {
+      for (const bucket of covered) hold(bucket.key, holding(bucket.key) - (bucket.cost ?? 1))
+      if (waits) summary.afterWaiting++
+      else summary.fromMemory++
+      return {status: 'allowed'}
+    }
+
+    // Only the buckets the store would be asked about: a token held here was taken before the
+    // refusal, and is good whatever the store said since.
+    if (remember) {
+      for (const {bucket} of wanted) {
+        const refusal = refusals.get(bucket.key)
+        if (!refusal) continue
+        if (refusal.rememberUntil <= now) {
+          refusals.delete(bucket.key)
+          continue
+        }
+        summary.remembered++
+        return {
+          status: 'refused',
+          bucket,
+          retryAfterSeconds: Math.max(0, (refusal.refillAt - now) / 1000),
+          remembered: true,
+        }
       }
     }
+
+    // Another call of this instance is asking for tokens ahead of one of these buckets: a page load
+    // sends a dozen calls at once. Its answer holds tokens for this call too, so wait for it and do
+    // not ask the same thing beside it.
+    const others = uniq(
+      wanted.flatMap(({bucket, want}) =>
+        want > (bucket.cost ?? 1) ? (asking.get(bucket.key) ?? []) : [],
+      ),
+    )
+    if (others.length > 0 && waits < MAX_WAITS) {
+      const answers = await Promise.all(others)
+      // The store did not answer that call: it would not answer this one either.
+      const unanswered = answers.find((answer) => answer.status === 'unavailable')
+      if (unanswered) return unanswered
+      continue
+    }
+
+    if (now < breakerUntil) {
+      summary.paused++
+      return {status: 'unavailable', reason: 'paused'}
+    }
+
+    // Taken from what is held before the store is asked, so that two calls cannot both count on the
+    // same token while they wait. Put back if the store does not let the call through.
+    for (const bucket of covered) hold(bucket.key, holding(bucket.key) - (bucket.cost ?? 1))
+    const question = askStore(wanted, timeoutMs, remember)
+    const aheadOf = wanted.filter(({bucket, want}) => want > (bucket.cost ?? 1))
+    for (const {bucket} of aheadOf) asking.set(bucket.key, question)
+    const answer = await question
+    for (const {bucket} of aheadOf) {
+      if (asking.get(bucket.key) === question) asking.delete(bucket.key)
+    }
+    if (answer.status !== 'allowed') {
+      for (const bucket of covered) hold(bucket.key, holding(bucket.key) + (bucket.cost ?? 1))
+    }
+    return answer
   }
+}
 
-  if (now < breakerUntil) return {status: 'unavailable', reason: 'paused'}
+/** A bucket the store is asked about, and how many of its tokens: the cost, or more to hold. */
+type Wanted = {bucket: Bucket; want: number}
 
+type StoreRow = {
+  allowed: boolean
+  retry_after_seconds: number
+  refused_key: string | null
+  granted?: number[] | null
+}
+
+/** Keeps what the store gave beyond the cost of the call that asked. */
+const holdGranted = (wanted: Wanted[], row: StoreRow) => {
+  wanted.forEach(({bucket, want}, i) => {
+    const cost = bucket.cost ?? 1
+    const granted = row.granted?.[i] ?? cost
+    if (want > cost && granted > cost) hold(bucket.key, holding(bucket.key) + granted - cost)
+  })
+}
+
+/** One question to the store. Never throws. */
+const askStore = async (
+  wanted: Wanted[],
+  timeoutMs: number,
+  remember: boolean,
+): Promise<TakeResult> => {
+  const ahead = wanted.some(({bucket, want}) => want > (bucket.cost ?? 1))
+  const started = Date.now()
   let timer: NodeJS.Timeout | undefined
+  let counts: PoolCounts | undefined
+  // When the question got its connection. Still undefined at the timeout: it never got one.
+  let connectedAt: number | undefined
+  // Whether `opening` still counts this question.
+  let opens = false
+  const opened = () => {
+    if (opens) opening--
+    opens = false
+  }
+  // What a log line says about this question. Never the keys: they hold account ids and addresses.
+  const details = () => ({
+    ms: Date.now() - started,
+    connectionMs: connectedAt === undefined ? undefined : connectedAt - started,
+    pool: counts,
+    opening: opening > 0,
+    buckets: wanted.length,
+    ahead,
+  })
+
   try {
     const db = createRateLimitClient(POOL_TIMEOUT_MS)
-    const connecting = opensConnection(db)
-    const query = db.one<{
-      allowed: boolean
-      retry_after_seconds: number
-      refused_key: string | null
-    }>(
-      `select allowed, retry_after_seconds, refused_key
-       from rate_limit_take($(keys)::text[], $(capacities)::float8[], $(refills)::float8[],
-                            $(costs)::float8[])`,
-      {
-        keys: unique.map((b) => b.key),
-        capacities: unique.map((b) => b.capacity),
-        refills: unique.map((b) => b.refillPerSecond),
-        costs: unique.map((b) => b.cost ?? 1),
-      },
-    )
+    counts = poolCounts(db)
+    opens = opensConnection(counts)
+    if (opens) opening++
+    const values = {
+      keys: wanted.map(({bucket}) => bucket.key),
+      capacities: wanted.map(({bucket}) => bucket.capacity),
+      refills: wanted.map(({bucket}) => bucket.refillPerSecond),
+      costs: wanted.map(({bucket}) => bucket.cost ?? 1),
+      wants: wanted.map(({want}) => want),
+      share: LEASE_SHARE,
+    }
+    // A task and not a bare query, to know when the connection was there: a check that waits is
+    // waiting for a connection or for the store, and only the second is the store's doing.
+    const query = db.task((t) => {
+      connectedAt = Date.now()
+      opened()
+      return t.one<StoreRow>(
+        ahead
+          ? `select allowed, retry_after_seconds, refused_key, granted
+             from rate_limit_lease($(keys)::text[], $(capacities)::float8[], $(refills)::float8[],
+                                   $(costs)::float8[], $(wants)::float8[], $(share)::float8)`
+          : `select allowed, retry_after_seconds, refused_key
+             from rate_limit_take($(keys)::text[], $(capacities)::float8[], $(refills)::float8[],
+                                  $(costs)::float8[])`,
+        values,
+      )
+    })
     // The query is left to finish when the timer wins. Its error then has nowhere to go.
-    query.catch(() => undefined)
+    query.catch(() => undefined).then(opened)
     const timeout = new Promise<'timeout'>((resolve) => {
       timer = setTimeout(() => resolve('timeout'), timeoutMs)
     })
     const row = await Promise.race([query, timeout])
-    metrics.push('api/rate_limit_ms', Date.now() - now)
+    noteAsked(Date.now() - started, counts)
 
     if (row === 'timeout') {
       // The connection goes on opening, and the next check finds it.
-      if (connecting && ++connectingTimeouts <= CONNECTING_GRACE) {
-        return {status: 'unavailable', reason: 'connecting'}
-      }
-      return unavailable('timeout')
+      const connecting =
+        connectedAt === undefined &&
+        (opens || opening > 0) &&
+        ++connectingTimeouts <= CONNECTING_GRACE
+      if (connecting) summary.connecting++
+      else summary.timeouts++
+      const reason = connecting ? 'connecting' : 'timeout'
+      const said = {reason, ...details()}
+      if (connecting) log.info('Rate limiter: a check got no answer in time', said)
+      else log.warn('Rate limiter: a check got no answer in time', said)
+      // The question is still on its way, and takes its tokens if it arrives. Then they are held
+      // here, less the cost of the call that went through without them.
+      query.then(
+        (late) => {
+          if (late.allowed) holdGranted(wanted, late)
+          log.info('Rate limiter: the answer came late', {reason, ms: Date.now() - started})
+        },
+        (error) =>
+          log.info('Rate limiter: the answer never came', {
+            reason,
+            ms: Date.now() - started,
+            error: String(error),
+          }),
+      )
+      return connecting ? {status: 'unavailable', reason: 'connecting'} : unavailable('timeout')
     }
 
     failures = 0
     connectingTimeouts = 0
-    if (row.allowed) return {status: 'allowed'}
+    if (row.allowed) {
+      holdGranted(wanted, row)
+      return {status: 'allowed'}
+    }
 
-    const bucket = unique.find((b) => b.key === row.refused_key) ?? unique[0]
-    if (remember) rememberRefusal(bucket.key, row.retry_after_seconds, Date.now())
+    summary.refused++
+    const bucket = wanted.find(({bucket}) => bucket.key === row.refused_key)?.bucket
+    const refused = bucket ?? wanted[0].bucket
+    if (remember) rememberRefusal(refused.key, row.retry_after_seconds, Date.now())
     return {
       status: 'refused',
-      bucket,
+      bucket: refused,
       retryAfterSeconds: row.retry_after_seconds,
       remembered: false,
     }
   } catch (error) {
-    const missing = MISSING_CODES.includes((error as {code?: string})?.code ?? '')
+    opened()
+    const code = (error as {code?: string})?.code ?? ''
+    // The database has `rate_limit_take` and not yet `rate_limit_lease`: the migration that adds it
+    // has not reached it. Asked the way that works, and no tokens are taken ahead from here on.
+    if (ahead && code === '42883' && !leaseMissing) {
+      leaseMissing = true
+      log.warn(
+        'Rate limiter: the rate_limit_lease function is missing. Every check asks the store ' +
+          'until the migration is applied and this instance restarts.',
+      )
+      return askStore(
+        wanted.map(({bucket}) => ({bucket, want: bucket.cost ?? 1})),
+        timeoutMs,
+        remember,
+      )
+    }
+    summary.errors++
+    const missing = MISSING_CODES.includes(code)
+    if (!missing) {
+      log.warn('Rate limiter: a check failed', {...details(), error: String(error)})
+    }
     return unavailable(missing ? 'missing' : 'error', error)
   } finally {
     clearTimeout(timer)
@@ -300,10 +562,15 @@ export const purgeRateLimits = async (pg: {
   return count
 }
 
-/** For tests: forgets the refusals, and that the store did not answer. */
+/** For tests: forgets the refusals, the tokens held, and that the store did not answer. */
 export const resetRateLimitMemory = () => {
   refusals.clear()
+  held.clear()
+  asking.clear()
+  leaseMissing = false
+  summary = newSummary()
   failures = 0
   breakerUntil = 0
   connectingTimeouts = 0
+  opening = 0
 }

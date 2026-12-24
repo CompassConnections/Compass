@@ -3916,6 +3916,22 @@ export type Database = {
         Returns: boolean
       }
       random_alphanumeric: {Args: {length: number}; Returns: string}
+      rate_limit_lease: {
+        Args: {
+          p_capacities: number[]
+          p_costs: number[]
+          p_keys: string[]
+          p_refills: number[]
+          p_share: number
+          p_wants: number[]
+        }
+        Returns: {
+          allowed: boolean
+          granted: number[]
+          refused_key: string
+          retry_after_seconds: number
+        }[]
+      }
       rate_limit_take: {
         Args: {
           p_capacities: number[]

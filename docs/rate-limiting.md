@@ -3,15 +3,16 @@
 Every route of the API is limited, and the calls that cost money have a quota a day. The counts are
 kept in Postgres, so they hold across all instances and outlive a deploy.
 
-| What                                                     | Where                                                                      |
-| -------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Every number                                             | `backend/shared/src/rate-limit/limits.ts`                                  |
-| The store: one call, its timeout, the fallback, the mode | `backend/shared/src/rate-limit/store.ts`                                   |
-| The paid quotas, their sentences, the Discord posts      | `backend/shared/src/rate-limit/quotas.ts`                                  |
-| The middleware in front of every route                   | `backend/api/src/helpers/rate-limit.ts`, wired in `backend/api/src/app.ts` |
-| The class of a route                                     | `rateLimit:` on its entry in `common/src/api/schema.ts`                    |
-| The table and the function                               | `supabase/migrations/20261223191745_rate_limits.sql`                       |
-| The count in memory, kept as the fallback                | `checkRateLimit` in `backend/api/src/helpers/endpoint.ts`                  |
+| What                                                    | Where                                                                      |
+| ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Every number                                            | `backend/shared/src/rate-limit/limits.ts`                                  |
+| The store: its questions, the tokens held, the fallback | `backend/shared/src/rate-limit/store.ts`                                   |
+| The paid quotas, their sentences, the Discord posts     | `backend/shared/src/rate-limit/quotas.ts`                                  |
+| The middleware in front of every route                  | `backend/api/src/helpers/rate-limit.ts`, wired in `backend/api/src/app.ts` |
+| The class of a route                                    | `rateLimit:` on its entry in `common/src/api/schema.ts`                    |
+| The table and `rate_limit_take`                         | `supabase/migrations/20261223191745_rate_limits.sql`                       |
+| `rate_limit_lease`, for tokens taken ahead              | `supabase/migrations/20261224164106_rate_limit_lease.sql`                  |
+| The count in memory, kept as the fallback               | `checkRateLimit` in `backend/api/src/helpers/endpoint.ts`                  |
 
 ## How a call is counted
 
@@ -22,6 +23,33 @@ none: a call refused by its minute bucket does not spend the day's.
 One call to the function `rate_limit_take` does it, with the rows locked in key order, so two
 instances cannot both take the last token and two calls cannot deadlock. It answers one row: allowed
 or not, how long until the refusing bucket holds a token again, and which bucket that was.
+
+**Tokens taken ahead.** One question to the store is a round trip from the API to the database:
+about 30 ms on production, and a page load sends a dozen calls at once. So for the limits by class,
+which every request meets, an instance asks for several tokens of a bucket in one question
+(`rate_limit_lease`) and answers the next calls from the ones it holds, with no question at all.
+
+- **How many**: a fifth of the bucket, what the bucket refills in five minutes, or 50, whichever is
+  least (`leaseWant` in `limits.ts`). 12 for an account's `read` bucket, 6 for `directory` and
+  `write`, 5 for the directory calls of a day, 50 for an address. Where that leaves nothing above the
+  cost, the store is asked on every call as before: `paid`, `signup`, and the small limits of a day
+  (blocks, reports, sign-ups, contact).
+- **Less when the bucket runs low**: the store never gives more than a quarter of what the bucket
+  holds (`LEASE_SHARE`), and never less than the call's cost. So ten instances asking at once cannot
+  empty a bucket between them while each holds tokens it may never use.
+- **Calls that arrive together share one question.** The first asks; the others wait for its answer
+  and take from what it brought. A call waits for another's question twice at most, and no longer
+  than it may wait for its own.
+- **What stays exact**: the rate. Every token an instance hands out was taken from the store first.
+- **What moves**: the burst. An instance can hold tokens while the bucket refills, so a caller whose
+  calls reach several instances can go past a bucket's capacity by what each of them holds, once.
+- **What is lost**: the tokens an instance holds when it stops (a deploy, a scale-down). At most the
+  numbers above for each caller, which is why the buckets of a day are taken five at a time.
+- **The paid quotas are never taken ahead.** `takeQuota` asks for the exact cost every time, and so
+  does everything else that calls `takeTokens` without `lease: true`.
+
+An API running against a database without `rate_limit_lease` (the migration has not reached it) asks
+`rate_limit_take` on every call instead, and says so once in the log.
 
 The middleware runs after the CORS headers (a browser can read the refusal) and before the body is
 read (a refused upload of 20 MB of audio is not read). It verifies the credentials once and hands them
@@ -165,7 +193,8 @@ CPU after it):
 - once a day at most for each ceiling, the first time it refuses a call;
 - once an hour at most when OpenAI or Gemini refuses the account (credit, quota, cap or key), with
   what that switches off;
-- once an hour at most by each instance when the store gives no answer.
+- once an hour at most by each instance when the store is left alone: three checks in a row got no
+  answer, or the table is missing. One check with no answer is logged and not posted.
 
 The first two are themselves buckets of one token, so ten instances make one post.
 
@@ -196,18 +225,18 @@ and they are what protects the providers' credit.
 
 ## When the store is slow, down or missing
 
-The limiter has its own pool of 3 connections an instance (`createRateLimitClient`), so a flood of
+The limiter has its own pool of 6 connections an instance (`createRateLimitClient`), so a flood of
 checks cannot take the 20 of the main pool. A check gives up after 300 ms for a class and 2 seconds
 for a paid quota. After three failures in a row the store is not asked for 10 seconds; when the table
 or the function is missing (a database the migration has not reached), not for 60 seconds.
 
 **Opening a connection is not a failure of the store.** The handshake alone can take longer than the
-300 ms a check may take, so the three connections are opened at boot (`warmRateLimitStore`, awaited in
+300 ms a check may take, so the six connections are opened at boot (`warmRateLimitStore`, awaited in
 `serve.ts`) and kept ten minutes when idle, not node-postgres's ten seconds. A check that still times
-out while the pool is opening a connection for it (after a quiet spell, or when the pooler closed one)
-is let through like any other with no answer, but it does not count toward the three, and Discord is
-not told. Six of those in a row count as real: a store that never lets a connection open looks the
-same from the API.
+out while the pool is opening a connection (after a quiet spell, or when the pooler closed one),
+whether the connection is opened for it or it waits for a free one behind that, is let through like
+any other with no answer, but it does not count toward the three, and Discord is not told. Twelve of
+those in a row count as real: a store that never lets a connection open looks the same from the API.
 
 | What was being checked               | When the store gives no answer                                                |
 | ------------------------------------ | ----------------------------------------------------------------------------- |
@@ -225,8 +254,8 @@ This is why `rateLimited: true` stays in the schema: it says which routes the co
 in `off` mode, in `log` mode and in the fallback. Keep setting it on a new route that can be abused.
 
 **Refusals are remembered** by each instance until the bucket refills, for 60 seconds at most and
-10,000 keys at most: a flood from one key costs one query, not one per request. Allowed calls are not
-cached; each asks the store.
+10,000 keys at most: a flood from one key costs one query, not one per request. A token the instance
+already holds is used before a remembered refusal is read: it was taken before the refusal.
 
 **The table is unlogged**: its writes skip the write-ahead log, which is most of what a row updated on
 every request would cost. Postgres empties it after a crash or an unclean restart; every bucket is
@@ -243,7 +272,10 @@ then full again, the quotas and ceilings included. A clean restart and a deploy 
   extracted profile. The same job deletes rows older than 24 hours.
 
 Neither table can be read or written with the anon key (row level security on, no grant), and
-`rate_limit_take` can only be executed by the service role.
+`rate_limit_take` and `rate_limit_lease` can only be executed by the service role.
+
+An instance also keeps in memory, for as long as it runs: the tokens it holds, by key (20,000 keys at
+most, the oldest dropped first), and the refusals it remembers.
 
 ## Reading what it does
 
@@ -251,13 +283,48 @@ Neither table can be read or written with the anon key (row level security on, n
   (`minute` or `day`) and the mode. Never the key, the token or the body. One line per refusal the
   store was asked about, not one per call of a flood. In `log` mode the same line is what would have
   been refused.
-- **Log**: `Rate limiter: no answer from the store, counting in memory`, once an hour an instance.
+- **Log**: `Rate limiter: the last minute`, one line a minute from each instance that had a check.
+  This is where the limiter's numbers are read on production:
+
+  | Field                                        | What it counts                                                   |
+  | -------------------------------------------- | ---------------------------------------------------------------- |
+  | `checks`                                     | Calls to the limiter                                             |
+  | `fromMemory`                                 | Answered from tokens held, with no question                      |
+  | `afterWaiting`                               | The same, after waiting for the question another call was asking |
+  | `asked`, `medianMs`, `p99Ms`, `slowestMs`    | Questions to the store, and how long they took                   |
+  | `refused`, `remembered`                      | Refusals by the store, and from the memory of one                |
+  | `timeouts`, `connecting`, `errors`, `paused` | Checks with no answer, by reason                                 |
+  | `mostWaiting`                                | The most checks seen waiting for a free connection               |
+  | `keysHeld`                                   | Buckets the instance holds tokens of                             |
+
+  The line is written by the first check after the minute, not by a timer (an instance with no
+  request has no CPU), so `seconds` can be more than 60 after a quiet spell.
+
+- **Log**: `Rate limiter: a check got no answer in time`, for every check that timed out, with
+  `reason` (`timeout`, or `connecting` at info level), `ms`, `connectionMs` (how long it waited for
+  its connection; absent when it never got one, which means the wait was for a connection and not
+  for the store), `pool` (`total`, `idle`, `waiting` when it asked), `opening`, the number of buckets
+  and whether it asked for tokens ahead. Then `Rate limiter: the answer came late` with the total
+  time, or `the answer never came` with the error. `Rate limiter: a check failed` for an error.
+  Never a key: they hold account ids and addresses. At most three real ones every ten seconds an
+  instance, since the store is then left alone.
+- **Log**: `Rate limiter: the store does not answer, left alone for a while`, when three in a row
+  failed. This, and the missing table, is what Discord is told about.
 - **Metrics** (`backend/shared/src/monitoring/metrics.ts`): `api/rate_limited` by class,
-  `api/rate_limit_fallback` by class, `api/rate_limit_ms` (the time of the store call).
+  `api/rate_limit_fallback` by class, `api/rate_limit_ms` (the time of a question). **Not exported
+  from Cloud Run**: `metric-writer.ts` writes from a VM only, so on production these three do not
+  exist in Cloud Monitoring and the log line above is the source.
 
 Measured on a local database on 2026-12-23: 0.36 ms inside Postgres for one call, 0.56 ms on average
-through the limiter's pool (p99 1.15 ms, two buckets a call). Production adds the round trip to the
-pooler, which `api/rate_limit_ms` shows.
+through the limiter's pool (p99 1.15 ms, two buckets a call).
+
+Measured on production on 2026-12-24, in `log` mode, with one question per call on a pool of 3: the
+question added about 30 ms to a call that came alone (`/stats`, signed out: 9 ms to 37 ms at the 25th
+percentile) and 50 to 130 ms to the median call of a page load (`/get-notifications`: 50 ms to 151 ms),
+whose dozen checks queued on the three connections. The API is in Oregon and the pooler in
+N. California. One check in about four thousand requests timed out at 300 ms and posted to Discord,
+with nothing around it failing. That day's three changes: the pool of 6, tokens taken ahead, and a
+post only when the store is left alone.
 
 ## Changing it
 
@@ -280,10 +347,11 @@ once).
 
 - `backend/shared/tests/unit/rate-limit.unit.test.ts`: the class of every route, the keys, the
   address, the store throwing, slow, missing and paused, a timeout while a connection opens, the
-  remembered refusals, the modes, the quotas, tokens given back, the wait in words.
+  remembered refusals, the modes, the quotas, tokens given back, the wait in words; tokens taken
+  ahead (how many, calls sharing one question, a late answer, the function missing) and the log lines.
 - `backend/api/tests/unit/rate-limit.unit.test.ts`: the middleware, per class and per mode, that its
-  own failure is never a 500, a member's own record, the web server's key, and a paid call given back
-  or kept. `transcribe-audio.unit.test.ts`: which failures leave the recording to be given back.
+  own failure is never a 500, a member's own record, the web server's key, a paid call given back
+  or kept, and the post to Discord only when the store is left alone. `transcribe-audio.unit.test.ts`: which failures leave the recording to be given back.
 - `web/tests/unit/city-search-limit.test.ts`, `profile-static-props.test.ts` and
   `common/tests/unit/web-server-key.test.ts`: the sentence of the city field, the profile page on a
   429, and the key sent from the server alone.
@@ -292,14 +360,18 @@ once).
 - `backend/api/tests/integration/rate-limit.integration.test.ts`, on a real Postgres: 50 calls at once
   on a bucket of 10 let exactly 10 through, all or nothing, the refill, the cleanup, the quotas by
   address, the extraction state, the 429 over HTTP, a negative cost, an import given back when its link
-  cannot be read, a member's own record past the day's directory calls, the web server's bucket, and
-  the API serving with the table and the function renamed away.
+  cannot be read, a member's own record past the day's directory calls, the web server's bucket, the
+  API serving with the table and the function renamed away; `rate_limit_lease` (what it gives from a
+  full bucket and a low one, ten instances at once), and a hundred calls at once through a bucket of
+  60 with tokens taken ahead letting exactly 60 through.
 
 ## What it does not do
 
 - It does not stop Cloud Run from billing a request it has already received. A refusal is cheap, so a
   flood from a few keys no longer adds instances; a flood from many addresses still does. The instance
   maximum is the only hard bound on that bill.
+- It does not hold the burst to the exact capacity across instances: each instance can hold tokens
+  taken ahead (see "Tokens taken ahead"). The rate is exact.
 - The `directory` limit slows enumeration and does not prevent it: one `get-profiles` call returns a
   page of cards.
 - Server-side calls from Vercel share one bucket (`s:web`) once `WEB_SERVER_KEY` is set on both

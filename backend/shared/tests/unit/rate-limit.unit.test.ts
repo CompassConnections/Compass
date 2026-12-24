@@ -1,5 +1,5 @@
 jest.mock('shared/supabase/init', () => ({
-  RATE_LIMIT_POOL_SIZE: 3,
+  RATE_LIMIT_POOL_SIZE: 6,
   createRateLimitClient: jest.fn(),
   createSupabaseDirectClient: jest.fn(),
 }))
@@ -8,12 +8,16 @@ jest.mock('common/discord/core', () => ({sendDiscordMessage: jest.fn()}))
 import {API, type APIPath} from 'common/api/schema'
 import {sendDiscordMessage} from 'common/discord/core'
 import {QUOTA_CEILING_CODE, QUOTA_OWN_CODE, QUOTA_UNAVAILABLE_CODE} from 'common/rate-limit'
+import {log} from 'shared/monitoring/log'
 import {
   ADDRESS_FACTOR,
   bucketsFor,
   CLASS_LIMITS,
   countedAddress,
+  dailyBucket,
   DIRECTORY_PER_DAY,
+  LEASE_SHARE,
+  leaseWant,
   PAID_QUOTAS,
   quotaBuckets,
   rateLimitClassOf,
@@ -36,6 +40,7 @@ import {
   REFUSAL_MEMORY_MS,
   resetRateLimitMemory,
   STORE_TIMEOUT_MS,
+  storePaused,
   takeTokens,
   warmRateLimitStore,
 } from 'shared/rate-limit/store'
@@ -49,8 +54,14 @@ const refusedBy = (key: string, seconds = 30) => ({
   refused_key: key,
 })
 
-/** The store: `one` answers each call to `rate_limit_take`. */
+/** The store: `one` answers each call to `rate_limit_take` or `rate_limit_lease`. */
 let one: jest.Mock
+/** The limiter's client. A task gets its connection at once, and runs its query on it. */
+const client = (pool?: object) => ({
+  one,
+  task: (run: (t: {one: jest.Mock}) => unknown) => run({one}),
+  $pool: pool,
+})
 /** The main pool, asked whether a caller has a `users` row. */
 let oneOrNone: jest.Mock
 
@@ -63,7 +74,7 @@ beforeEach(() => {
   delete process.env.RATE_LIMIT_STORE_TIMEOUT_MS
   one = jest.fn().mockResolvedValue(ALLOWED)
   oneOrNone = jest.fn().mockResolvedValue(null)
-  ;(createRateLimitClient as jest.Mock).mockReturnValue({one})
+  ;(createRateLimitClient as jest.Mock).mockReturnValue(client())
   ;(createSupabaseDirectClient as jest.Mock).mockReturnValue({oneOrNone})
 })
 
@@ -228,7 +239,7 @@ describe('takeTokens', () => {
     expect(one).toHaveBeenCalledTimes(1)
     const [sql, values] = one.mock.calls[0]
     expect(sql).toContain('rate_limit_take(')
-    expect(values).toEqual({
+    expect(values).toMatchObject({
       keys: ['u:read:user-1', 'a:read:203.0.113.7'],
       capacities: [60, 300],
       refills: [2, 10],
@@ -377,8 +388,12 @@ describe('takeTokens', () => {
     describe('while a connection is being opened', () => {
       // No connection is free and the pool may open one: the next query pays for a handshake.
       const opening = {idleCount: 0, totalCount: 0}
-      const useClient = (pool: object) =>
-        (createRateLimitClient as jest.Mock).mockReturnValue({one, $pool: pool})
+      // A task whose connection never comes: its query is not sent.
+      const useClient = (pool: object, connects = false) =>
+        (createRateLimitClient as jest.Mock).mockReturnValue({
+          ...client(pool),
+          ...(connects ? {} : {task: () => new Promise(() => undefined)}),
+        })
       const timedOut = async () => {
         const result = takeTokens([bucket])
         await jest.advanceTimersByTimeAsync(STORE_TIMEOUT_MS)
@@ -392,23 +407,40 @@ describe('takeTokens', () => {
           await expect(timedOut()).resolves.toEqual({status: 'unavailable', reason: 'connecting'})
         }
         // Four in a row, where three real failures would have paused the store: it is asked again.
+        useClient(opening, true)
         one.mockResolvedValue(ALLOWED)
         await expect(takeTokens([bucket])).resolves.toEqual({status: 'allowed'})
       })
 
-      it('a store that never lets a connection open is noticed after six', async () => {
+      it('a store that never lets a connection open is noticed after twelve', async () => {
         useClient(opening)
         one.mockReturnValue(new Promise(() => undefined))
-        for (let i = 0; i < 6; i++) await timedOut()
+        for (let i = 0; i < 12; i++) await timedOut()
         await expect(timedOut()).resolves.toEqual({status: 'unavailable', reason: 'timeout'})
       })
 
-      it('a timeout on a connection that was free is a real one', async () => {
-        useClient({idleCount: 1, totalCount: 1})
+      it('so does a check waiting for a free connection behind one that is opening', async () => {
+        useClient(opening)
+        one.mockReturnValue(new Promise(() => undefined))
+        const first = takeTokens([bucket])
+        // All six are taken, and one of them is still opening: this check waits in the queue.
+        useClient({idleCount: 0, totalCount: 6, waitingCount: 1})
+        const second = takeTokens([other])
+        await jest.advanceTimersByTimeAsync(STORE_TIMEOUT_MS)
+        await expect(first).resolves.toEqual({status: 'unavailable', reason: 'connecting'})
+        await expect(second).resolves.toEqual({status: 'unavailable', reason: 'connecting'})
+      })
+
+      it('a timeout on a connection that was there is a real one', async () => {
+        useClient({idleCount: 1, totalCount: 1}, true)
         one.mockReturnValue(new Promise(() => undefined))
         await expect(timedOut()).resolves.toEqual({status: 'unavailable', reason: 'timeout'})
-        // So is one when all the connections are busy: the store is behind.
-        useClient({idleCount: 0, totalCount: 3})
+        // So is one when all the connections are busy and none is opening: the store is behind.
+        useClient({idleCount: 0, totalCount: 6})
+        await expect(timedOut()).resolves.toEqual({status: 'unavailable', reason: 'timeout'})
+        // And one whose query was sent on a connection opened for it: the handshake is over.
+        resetRateLimitMemory()
+        useClient(opening, true)
         await expect(timedOut()).resolves.toEqual({status: 'unavailable', reason: 'timeout'})
       })
     })
@@ -455,10 +487,289 @@ describe('giving tokens back', () => {
   })
 })
 
-describe('warmRateLimitStore', () => {
-  it("opens the pool's three connections at once", async () => {
-    await warmRateLimitStore()
+describe('tokens taken ahead', () => {
+  const account = {key: 'u:read:user-1', capacity: 60, refillPerSecond: 2}
+  const address = {key: 'a:read:203.0.113.7', capacity: 300, refillPerSecond: 10}
+  const gave = (...granted: number[]) => ({...ALLOWED, granted})
+  const ahead = (buckets = [account]) => takeTokens(buckets, {lease: true})
+  /** An answer of the store that the test gives when it chooses. */
+  const later = () => {
+    let answer!: (row: unknown) => void
+    let fail!: (error: unknown) => void
+    const promise = new Promise((resolve, reject) => {
+      answer = resolve
+      fail = reject
+    })
+    return {promise, answer, fail}
+  }
+
+  describe('how many', () => {
+    it('a fifth of the bucket, what it refills in five minutes, or 50, whichever is least', () => {
+      expect(leaseWant(account)).toBe(12)
+      expect(leaseWant(address)).toBe(50)
+      expect(leaseWant(bucketsFor('get-profiles', 'u', '')[0])).toBe(6)
+      // The limit of a day: 1,500 a day is five every five minutes.
+      expect(leaseWant(dailyBucket('u:directory:day:u', DIRECTORY_PER_DAY))).toBe(5)
+    })
+
+    it('nothing ahead where a token is money, or the limit of a day is small', () => {
+      expect(leaseWant(bucketsFor('transcribe-audio', 'u', '')[0])).toBe(1)
+      expect(leaseWant(bucketsFor('create-user-and-profile', 'u', '')[0])).toBe(1)
+      expect(leaseWant(dailyBucket('u:blocks:day:u', 50))).toBe(1)
+      expect(leaseWant(quotaBuckets('transcribe', {memberId: 'u', address: ''}).ceiling)).toBe(1)
+    })
+
+    it('never less than the cost of the call', () => {
+      expect(leaseWant({key: 'k', capacity: 10, refillPerSecond: 0.001, cost: 3})).toBe(3)
+    })
+  })
+
+  it('asks for several tokens in one question, and answers the next calls from them', async () => {
+    one.mockResolvedValue(gave(12, 50))
+    await expect(ahead([account, address])).resolves.toEqual({status: 'allowed'})
+    const [sql, values] = one.mock.calls[0]
+    expect(sql).toContain('rate_limit_lease(')
+    expect(values).toMatchObject({costs: [1, 1], wants: [12, 50], share: LEASE_SHARE})
+
+    // Eleven more from the twelve of the account's bucket, with no question.
+    for (let i = 0; i < 11; i++) {
+      await expect(ahead([account, address])).resolves.toEqual({status: 'allowed'})
+    }
+    expect(one).toHaveBeenCalledTimes(1)
+
+    // The thirteenth asks again, and only about the bucket it has run out of.
+    one.mockResolvedValue(gave(12))
+    await ahead([account, address])
+    expect(one).toHaveBeenCalledTimes(2)
+    expect(keysSent(1)).toEqual([account.key])
+  })
+
+  it('holds only what the store gave: a bucket running low gives the cost alone', async () => {
+    one.mockResolvedValue(gave(1))
+    await ahead()
+    await ahead()
+    expect(one).toHaveBeenCalledTimes(2)
+  })
+
+  it('holds nothing without `lease`: the store is asked for the exact cost every time', async () => {
+    await takeTokens([account])
+    await takeTokens([account])
+    expect(one).toHaveBeenCalledTimes(2)
+    expect(one.mock.calls[1][0]).toContain('rate_limit_take(')
+  })
+
+  it('takes nothing from the tokens it holds when the store refuses the call', async () => {
+    one.mockResolvedValue(gave(50))
+    await ahead([address])
+    // 49 held. The account's bucket is empty: the call is refused, and the 49 are still there.
+    one.mockResolvedValue(refusedBy(account.key))
+    await expect(ahead([account, address])).resolves.toMatchObject({status: 'refused'})
+    one.mockClear()
+    for (let i = 0; i < 49; i++)
+      await expect(ahead([address])).resolves.toEqual({status: 'allowed'})
+    expect(one).not.toHaveBeenCalled()
+    one.mockResolvedValue(gave(50))
+    await ahead([address])
+    expect(one).toHaveBeenCalledTimes(1)
+  })
+
+  describe('calls that arrive together', () => {
+    it('share one question', async () => {
+      const store = later()
+      one.mockReturnValue(store.promise)
+      const calls = Array.from({length: 9}, () => ahead())
+      await Promise.resolve()
+      expect(one).toHaveBeenCalledTimes(1)
+      store.answer(gave(12))
+      await expect(Promise.all(calls)).resolves.toEqual(
+        Array.from({length: 9}, () => ({status: 'allowed'})),
+      )
+      expect(one).toHaveBeenCalledTimes(1)
+    })
+
+    it('ask again, once, when the first answer did not hold enough for all', async () => {
+      const first = later()
+      one.mockReturnValueOnce(first.promise).mockResolvedValue(gave(12))
+      const calls = Array.from({length: 9}, () => ahead())
+      // Four tokens: the call that asked and three of the eight that waited.
+      first.answer(gave(4))
+      await expect(Promise.all(calls)).resolves.toEqual(
+        Array.from({length: 9}, () => ({status: 'allowed'})),
+      )
+      expect(one).toHaveBeenCalledTimes(2)
+    })
+
+    it('all get the same word when the store does not answer, and it counts as one failure', async () => {
+      const store = later()
+      one.mockReturnValue(store.promise)
+      const calls = Array.from({length: 5}, () => ahead())
+      store.fail(new Error('connection refused'))
+      await expect(Promise.all(calls)).resolves.toEqual(
+        Array.from({length: 5}, () => ({status: 'unavailable', reason: 'error'})),
+      )
+      expect(one).toHaveBeenCalledTimes(1)
+      // One failure, not five: the store is not left alone.
+      expect(storePaused()).toBe(false)
+    })
+
+    it('do not wait for a question about a bucket asked exactly', async () => {
+      const store = later()
+      one.mockReturnValue(store.promise)
+      const calls = [takeTokens([account]), takeTokens([account])]
+      await Promise.resolve()
+      expect(one).toHaveBeenCalledTimes(2)
+      store.answer(ALLOWED)
+      await Promise.all(calls)
+    })
+  })
+
+  it('keeps the tokens of an answer that came after the timeout', async () => {
+    const store = later()
+    one.mockReturnValueOnce(store.promise)
+    const call = ahead()
+    await jest.advanceTimersByTimeAsync(STORE_TIMEOUT_MS)
+    await expect(call).resolves.toEqual({status: 'unavailable', reason: 'timeout'})
+
+    // The question arrived all the same, and took twelve: eleven are held, the call that went
+    // through on the count in memory has used one.
+    store.answer(gave(12))
+    await Promise.resolve()
+    await Promise.resolve()
+    one.mockClear()
+    for (let i = 0; i < 11; i++) await expect(ahead()).resolves.toEqual({status: 'allowed'})
+    expect(one).not.toHaveBeenCalled()
+  })
+
+  it('asks the old way when the database does not have the function yet', async () => {
+    one.mockImplementation(async (sql: string) => {
+      if (sql.includes('rate_limit_lease(')) {
+        throw Object.assign(new Error('function does not exist'), {code: '42883'})
+      }
+      return ALLOWED
+    })
+    await expect(ahead()).resolves.toEqual({status: 'allowed'})
+    expect(one).toHaveBeenCalledTimes(2)
+    // And never asks for it again: one question a call, as before.
+    await expect(ahead()).resolves.toEqual({status: 'allowed'})
     expect(one).toHaveBeenCalledTimes(3)
+    expect(one.mock.calls[2][0]).toContain('rate_limit_take(')
+    expect(storePaused()).toBe(false)
+  })
+})
+
+describe('what the limiter says about itself', () => {
+  const bucket = {key: 'u:read:user-1', capacity: 60, refillPerSecond: 2}
+  let info: jest.SpyInstance
+  let warn: jest.SpyInstance
+
+  beforeEach(() => {
+    info = jest.spyOn(log, 'info').mockImplementation(() => undefined)
+    warn = jest.spyOn(log, 'warn').mockImplementation(() => undefined)
+  })
+  afterEach(() => {
+    info.mockRestore()
+    warn.mockRestore()
+  })
+
+  const said = (spy: jest.SpyInstance, message: string) =>
+    spy.mock.calls.filter(([m]) => m === message).map(([, details]) => details)
+
+  it('one line a minute: the checks, how many needed no question, and how long the others took', async () => {
+    one.mockResolvedValue({...ALLOWED, granted: [12]})
+    for (let i = 0; i < 5; i++) await takeTokens([bucket], {lease: true})
+    expect(said(info, 'Rate limiter: the last minute')).toHaveLength(0)
+
+    jest.advanceTimersByTime(60_000)
+    await takeTokens([bucket], {lease: true})
+    expect(said(info, 'Rate limiter: the last minute')).toEqual([
+      expect.objectContaining({
+        seconds: 60,
+        checks: 5,
+        fromMemory: 4,
+        asked: 1,
+        timeouts: 0,
+        refused: 0,
+        medianMs: 0,
+        keysHeld: 1,
+      }),
+    ])
+
+    // The sixth check belongs to the next minute.
+    jest.advanceTimersByTime(60_000)
+    await takeTokens([bucket], {lease: true})
+    expect(said(info, 'Rate limiter: the last minute')[1]).toMatchObject({checks: 1, fromMemory: 1})
+  })
+
+  it('says nothing for a minute without a check', async () => {
+    jest.advanceTimersByTime(600_000)
+    await takeTokens([bucket])
+    expect(said(info, 'Rate limiter: the last minute')).toHaveLength(0)
+  })
+
+  it('every check with no answer: how long it waited, for what, and never the key', async () => {
+    ;(createRateLimitClient as jest.Mock).mockReturnValue(
+      client({idleCount: 2, totalCount: 6, waitingCount: 0}),
+    )
+    one.mockReturnValue(new Promise(() => undefined))
+    const call = takeTokens([bucket])
+    await jest.advanceTimersByTimeAsync(STORE_TIMEOUT_MS)
+    await call
+    const [details] = said(warn, 'Rate limiter: a check got no answer in time')
+    expect(details).toMatchObject({
+      reason: 'timeout',
+      ms: STORE_TIMEOUT_MS,
+      connectionMs: 0,
+      pool: {total: 6, idle: 2, waiting: 0},
+      buckets: 1,
+    })
+    expect(JSON.stringify(details)).not.toContain('user-1')
+  })
+
+  it('a check that never got its connection says so', async () => {
+    ;(createRateLimitClient as jest.Mock).mockReturnValue({
+      ...client({idleCount: 0, totalCount: 6, waitingCount: 4}),
+      task: () => new Promise(() => undefined),
+    })
+    const call = takeTokens([bucket])
+    await jest.advanceTimersByTimeAsync(STORE_TIMEOUT_MS)
+    await call
+    const [details] = said(warn, 'Rate limiter: a check got no answer in time')
+    expect(details.connectionMs).toBeUndefined()
+    expect(details.pool).toEqual({total: 6, idle: 0, waiting: 4})
+  })
+
+  it('and when its answer came after all', async () => {
+    let answer!: (row: unknown) => void
+    one.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const call = takeTokens([bucket])
+    await jest.advanceTimersByTimeAsync(STORE_TIMEOUT_MS)
+    await call
+    jest.advanceTimersByTime(120)
+    answer(ALLOWED)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(said(info, 'Rate limiter: the answer came late')).toEqual([
+      {reason: 'timeout', ms: STORE_TIMEOUT_MS + 120},
+    ])
+  })
+
+  it('a store that is left alone, after three in a row', async () => {
+    one.mockRejectedValue(new Error('connection refused'))
+    await takeTokens([bucket])
+    await takeTokens([bucket])
+    expect(storePaused()).toBe(false)
+    await takeTokens([bucket])
+    expect(storePaused()).toBe(true)
+    expect(said(warn, 'Rate limiter: a check failed')).toHaveLength(3)
+    jest.advanceTimersByTime(10_001)
+    expect(storePaused()).toBe(false)
+  })
+})
+
+describe('warmRateLimitStore', () => {
+  it("opens the pool's six connections at once", async () => {
+    await warmRateLimitStore()
+    expect(one).toHaveBeenCalledTimes(6)
     expect(one).toHaveBeenCalledWith('select 1 as ok')
   })
 

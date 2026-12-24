@@ -181,6 +181,39 @@ export const bucketsFor = (
   return buckets
 }
 
+/**
+ * Tokens an instance takes ahead of the calls that will use them (store.ts, `rate_limit_lease`).
+ *
+ * One question to the store is a round trip to the database, about 30 ms on production, and a page
+ * load sends a dozen calls at once. So an instance asks for several tokens of a bucket in one
+ * question and answers the next calls from its memory. Every token it hands out was taken from the
+ * store first, so the count stays shared and the rate is exact. What moves is the burst: an instance
+ * can hold tokens while the bucket refills, so a caller spread over several instances can go past a
+ * bucket's capacity by what each of them holds.
+ *
+ * `leaseWant` is the most an instance asks for at once: a fifth of the bucket, what the bucket
+ * refills in five minutes, or 50, whichever is least. The second bound is for the buckets of a day:
+ * tokens an instance still holds when it stops are lost, and a bucket that refills in a day does not
+ * get them back soon. A bucket where that leaves nothing above the cost is asked on every call, as
+ * before: the paid routes, the sign-up, the small limits of a day.
+ *
+ * The store gives less than was asked when the bucket runs low: at most `LEASE_SHARE` of what it
+ * holds, and never less than the call's cost.
+ */
+export const LEASE_SHARE = 0.25
+const LEASE_PART_OF_BUCKET = 5
+const LEASE_REFILL_SECONDS = 300
+const LEASE_MAX = 50
+export const leaseWant = (bucket: Bucket) => {
+  const cost = bucket.cost ?? 1
+  const ahead = Math.min(
+    bucket.capacity / LEASE_PART_OF_BUCKET,
+    bucket.refillPerSecond * LEASE_REFILL_SECONDS,
+    LEASE_MAX,
+  )
+  return Math.max(cost, Math.floor(ahead))
+}
+
 /** The bucket of WebSocket upgrades from one address. */
 export const upgradeBucket = (address: string): Bucket => ({
   key: addressKey(address, 'ws'),

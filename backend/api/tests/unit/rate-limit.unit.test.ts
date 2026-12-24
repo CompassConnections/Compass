@@ -4,6 +4,12 @@ jest.mock('common/discord/core', () => ({sendDiscordMessage: jest.fn()}))
 jest.mock('shared/rate-limit/store', () => ({
   ...jest.requireActual('shared/rate-limit/store'),
   takeTokens: jest.fn(),
+  storePaused: jest.fn(),
+}))
+// Deployed, as far as the post to Discord goes: a developer's machine posts nothing.
+jest.mock('common/hosting/constants', () => ({
+  ...jest.requireActual('common/hosting/constants'),
+  IS_LOCAL: false,
 }))
 jest.mock('shared/rate-limit/quotas', () => ({
   ...jest.requireActual('shared/rate-limit/quotas'),
@@ -25,6 +31,7 @@ import {
   giveBackUnspentQuota,
   keepQuota,
   rateLimit,
+  resetFallbackPost,
   resetOwnRecordMemory,
 } from 'api/helpers/rate-limit'
 import {API, type APIPath} from 'common/api/schema'
@@ -34,7 +41,7 @@ import {WEB_SERVER_KEY_HEADER} from 'common/rate-limit'
 import {getIp} from 'shared/analytics'
 import {rateLimitClassOf} from 'shared/rate-limit/limits'
 import {assertQuota, giveBackQuota} from 'shared/rate-limit/quotas'
-import {takeTokens} from 'shared/rate-limit/store'
+import {storePaused, takeTokens} from 'shared/rate-limit/store'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 
 const ALLOWED = {status: 'allowed'} as const
@@ -94,6 +101,8 @@ beforeEach(() => {
   delete process.env.API_RATE_LIMIT_PER_MIN_AUTHED
   delete process.env.WEB_SERVER_KEY
   resetOwnRecordMemory()
+  resetFallbackPost()
+  ;(storePaused as jest.Mock).mockReset().mockReturnValue(false)
   ;(takeTokens as jest.Mock).mockReset()
   ;(giveBackQuota as jest.Mock).mockReset()
   ;(sendDiscordMessage as jest.Mock).mockReset()
@@ -430,6 +439,36 @@ describe('a check that timed out while its connection was opening', () => {
     const {passed} = await call('get-notifications', 'user-1')
     expect(passed).toBe(true)
     expect(sendDiscordMessage).not.toHaveBeenCalled()
+  })
+})
+
+describe('the post to Discord about a store that does not answer', () => {
+  beforeEach(() =>
+    (takeTokens as jest.Mock).mockResolvedValue({status: 'unavailable', reason: 'timeout'}),
+  )
+
+  it('is not sent for one check with no answer', async () => {
+    for (let i = 0; i < 5; i++)
+      expect((await call('get-notifications', 'user-1')).passed).toBe(true)
+    expect(sendDiscordMessage).not.toHaveBeenCalled()
+  })
+
+  it('is sent once the store is left alone, and once only', async () => {
+    ;(storePaused as jest.Mock).mockReturnValue(true)
+    for (let i = 0; i < 5; i++)
+      expect((await call('get-notifications', 'user-1')).passed).toBe(true)
+    expect(sendDiscordMessage).toHaveBeenCalledTimes(1)
+    expect((sendDiscordMessage as jest.Mock).mock.calls[0]).toEqual([
+      expect.stringContaining('three checks in a row'),
+      'health',
+    ])
+  })
+})
+
+describe('tokens taken ahead', () => {
+  it('are asked for on the check by class', async () => {
+    await call('get-notifications', 'user-1')
+    expect((takeTokens as jest.Mock).mock.calls[0][1]).toEqual({lease: true})
   })
 })
 

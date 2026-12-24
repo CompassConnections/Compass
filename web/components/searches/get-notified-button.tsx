@@ -125,7 +125,12 @@ export function GetNotifiedButton(props: {
       aria-label={label}
     >
       <Bell className={cn('size-icon-sm mr-1.5', bookmarked && 'fill-current')} />
-      {loading ? '' : buttonText}
+      {/* In a span of its own, which stays while the label comes and goes. Straight in the button, the
+          label is a text node that React takes out when `loading` starts, and a browser translating
+          the page has already replaced that node with `<font>` elements: `removeChild` threw, and the
+          press ended on "Something went wrong" (COMPASS-79). As the only child of a span, the label
+          is written over whatever the span holds, so "Saved!" shows on a translated page too. */}
+      <span>{loading ? '' : buttonText}</span>
     </Button>
   )
 

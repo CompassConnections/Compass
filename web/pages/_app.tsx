@@ -26,6 +26,7 @@ import {ErrorBoundary} from 'web/components/error-boundary'
 import {LiveRegionProvider} from 'web/components/live-region'
 import {UnseenMessageChannelsProvider} from 'web/components/messaging/messages-icon'
 import {PrivateMessageMembershipsProvider} from 'web/components/messaging/private-message-memberships-context'
+import {RouteProgress} from 'web/components/nav/route-progress'
 import {ReviewPrompts} from 'web/components/review-prompts'
 import {SaveReferral} from 'web/components/save-referral'
 import {SharePrompts} from 'web/components/share-prompt'
@@ -420,6 +421,7 @@ function MyApp(props: AppProps<PageProps>) {
                           <HiddenProfilesProvider>
                             <UnseenMessageChannelsProvider>
                               <PrivateMessageMembershipsProvider>
+                                <RouteProgress />
                                 <ConsentBanner />
                                 <WebPush />
                                 <NativePush />

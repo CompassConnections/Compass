@@ -820,6 +820,21 @@
     }
   }
 
+  /* The line at the top of the screen while a page is taking a moment to open (`RouteProgress`): the
+     same line as on a card, and like it shown only after 300ms, so a page that opens at once shows
+     none of it. The wait is in the animation's delay and not in a timer: the phone is busy drawing
+     the next page by then and would run the timer late, while an opacity animation keeps its time. */
+  @keyframes route-progress-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  .route-progress {
+    opacity: 0;
+    animation: route-progress-in 1ms linear var(--duration-base) forwards;
+  }
+
   @keyframes profile-appear {
     from {
       opacity: 0;

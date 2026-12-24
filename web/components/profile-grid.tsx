@@ -63,6 +63,7 @@ import {useRenderedLines} from 'web/hooks/use-rendered-lines'
 import {useSpaces} from 'web/hooks/use-spaces'
 import {usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useLocale, useT} from 'web/lib/locale'
+import {showsOwnNavigationFeedback} from 'web/lib/navigation-pending'
 import {cn} from 'web/lib/util/cn'
 import {capitalizePure} from 'web/lib/util/time'
 
@@ -1174,6 +1175,8 @@ export function ProfilePreview(props: {
         }
       } else {
         setIsLoading(true)
+        // The card shows the wait itself, so the line at the top of the screen stays out of it.
+        showsOwnNavigationFeedback()
         ringTimeoutRef.current = setTimeout(() => {
           setShowRing(true)
         }, 300)

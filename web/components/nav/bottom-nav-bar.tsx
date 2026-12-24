@@ -3,7 +3,7 @@ import {Bars3Icon} from '@heroicons/react/24/solid'
 import {User} from 'common/user'
 import Link from 'next/link'
 import {useRouter} from 'next/router'
-import {Fragment, useState} from 'react'
+import {Fragment, useEffect, useRef, useState} from 'react'
 import {Col} from 'web/components/layout/col'
 import {Avatar} from 'web/components/widgets/avatar'
 import {useHideBottomNavOnScroll} from 'web/hooks/use-hide-bottom-nav-on-scroll'
@@ -11,6 +11,7 @@ import {useIsIframe} from 'web/hooks/use-is-iframe'
 import {useProfile} from 'web/hooks/use-profile'
 import {useUser} from 'web/hooks/use-user'
 import {useT} from 'web/lib/locale'
+import {pathOf, usePendingNavigation} from 'web/lib/navigation-pending'
 import {trackCallback} from 'web/lib/service/analytics'
 import {cn} from 'web/lib/util/cn'
 
@@ -21,6 +22,44 @@ const itemClass =
   'sm:hover:bg-surface-sunken block w-full py-1 px-3 text-center sm:hover:text-accent-fg transition-colors'
 const selectedItemClass = 'bg-page text-accent-fg'
 const touchItemClass = 'bg-accent-soft'
+
+/**
+ * The press on an item of the bar: lit while the finger is down, and for a moment after it lifts.
+ *
+ * The moment is what joins the press to the page change it starts (`usePendingNavigation`), which
+ * keeps the item lit until the page is there. The item used to go dark as the finger lifted and
+ * the page arrived up to two seconds later, with nothing on screen saying the tap was taken.
+ */
+function usePress() {
+  const [touched, setTouched] = useState(false)
+  const release = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(release.current), [])
+  return {
+    touched,
+    handlers: {
+      onTouchStart: () => {
+        clearTimeout(release.current)
+        setTouched(true)
+      },
+      // The click, and the page change with it, come just after the finger lifts.
+      onTouchEnd: () => {
+        clearTimeout(release.current)
+        release.current = setTimeout(() => setTouched(false), 150)
+      },
+      // A press that became a scroll or was taken over by the system: let go at once.
+      onTouchCancel: () => {
+        clearTimeout(release.current)
+        setTouched(false)
+      },
+    },
+  }
+}
+
+/** The first segment of the page being opened (`/messages` for `/messages/12`), if one is. */
+function usePendingBasePath() {
+  const pending = usePendingNavigation()
+  return pending ? '/' + (pathOf(pending.url).split('/')[1] ?? '') : undefined
+}
 
 // From https://codepen.io/chris__sev/pen/QWGvYbL
 export function BottomNavBar(props: {
@@ -80,15 +119,11 @@ export function BottomNavBar(props: {
   )
 }
 
-function ProfileItem(props: {
-  user: User
-  item: Item
-  touched: boolean
-  setTouched: (touched: boolean) => void
-  currentPage: string
-  track: () => void
-}) {
-  const {user, item, touched, setTouched, currentPage, track} = props
+function ProfileItem(props: {user: User; item: Item; currentPage: string; track: () => void}) {
+  const {user, item, currentPage, track} = props
+  const {touched, handlers} = usePress()
+  // Their own profile is on its way: the item stays lit until it is there.
+  const opening = usePendingBasePath()?.toLowerCase() === `/${user.username.toLowerCase()}`
   const profile = useProfile()
   const router = useRouter()
   // Lit on the member's own profile only. It was lit on `/[username]`, the route every profile is
@@ -101,10 +136,13 @@ function ProfileItem(props: {
   return (
     <Link
       href={item.href ?? '#'}
-      className={cn(touched && touchItemClass, onOwnProfile && selectedItemClass, itemClass)}
+      className={cn(
+        (touched || opening) && touchItemClass,
+        onOwnProfile && selectedItemClass,
+        itemClass,
+      )}
       onClick={track}
-      onTouchStart={() => setTouched(true)}
-      onTouchEnd={() => setTouched(false)}
+      {...handlers}
     >
       <Col>
         <div className="mx-auto my-1">
@@ -130,18 +168,10 @@ function NavBarItem(props: {
   const {item, currentPage, children, user} = props
   const t = useT()
   const track = trackCallback(`navbar: ${item.trackingEventName ?? item.name}`)
-  const [touched, setTouched] = useState(false)
+  const {touched, handlers} = usePress()
+  const pendingBasePath = usePendingBasePath()
   if (item.name === 'Profile' && user) {
-    return (
-      <ProfileItem
-        user={user}
-        item={item}
-        touched={touched}
-        setTouched={setTouched}
-        currentPage={currentPage}
-        track={track}
-      />
-    )
+    return <ProfileItem user={user} item={item} currentPage={currentPage} track={track} />
   }
 
   const element = (
@@ -160,25 +190,31 @@ function NavBarItem(props: {
           track()
           item.onClick?.()
         }}
-        onTouchStart={() => setTouched(true)}
-        onTouchEnd={() => setTouched(false)}
+        {...handlers}
       >
         {element}
       </button>
     )
   }
 
+  const itemPath = item.href.split('?')[0]
   const currentBasePath = '/' + (currentPage?.split('/')[1] ?? '')
   const isCurrentPage =
-    currentBasePath === item.href.split('?')[0] || !!item.alsoCurrentOn?.includes(currentBasePath)
+    currentBasePath === itemPath || !!item.alsoCurrentOn?.includes(currentBasePath)
+  // The page this item leads to is on its way: it stays lit, as under the finger, until it is
+  // there. Not for the page already on screen (a tap on its own item, a change of filters).
+  const opening = pendingBasePath === itemPath && !isCurrentPage
 
   return (
     <Link
       href={item.href}
-      className={cn(touched && touchItemClass, isCurrentPage && selectedItemClass, itemClass)}
+      className={cn(
+        (touched || opening) && touchItemClass,
+        isCurrentPage && selectedItemClass,
+        itemClass,
+      )}
       onClick={track}
-      onTouchStart={() => setTouched(true)}
-      onTouchEnd={() => setTouched(false)}
+      {...handlers}
     >
       {element}
     </Link>

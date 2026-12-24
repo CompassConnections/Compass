@@ -139,7 +139,10 @@ echo "Uploading to r2://${R2_BUCKET} ..."
 # upload "$OUT_DIR/og-card-vegan-v1.jpg" "images/og-card-vegan-v1.jpg" "image/jpeg"
 # upload "$OUT_DIR/og-card-impact-v2.jpg" "images/og-card-impact-v2.jpg" "image/jpeg"
 # upload "$OUT_DIR/og-card-covid-conscious-v1.jpg" "images/og-card-covid-conscious-v1.jpg" "image/jpeg"
-upload "$OUT_DIR/og-card-v3.jpg" "images/og-card-v3.jpg" "image/jpeg"
+# Note (2026-12-24): the default card is one more version up, with the home headline "where nobody
+# profits while you look". The line that uploaded the one before, kept for reference:
+# upload "$OUT_DIR/og-card-v3.jpg" "images/og-card-v3.jpg" "image/jpeg"
+upload "$OUT_DIR/og-card-v4.jpg" "images/og-card-v4.jpg" "image/jpeg"
 # The space cards, for /vegan and /impact (OG_SPACE_CARDS in common/hosting/constants.ts). Same
 # rule: a redesign goes up under the next version, never over this one.
 upload "$OUT_DIR/og-card-vegan-v2.jpg" "images/og-card-vegan-v2.jpg" "image/jpeg"

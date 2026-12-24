@@ -153,6 +153,8 @@ export const RemotionRoot: React.FC = () => {
       {/* Note (2026-12-12): all four are one version up, with the new line under the headline
           ("Profiles a page long", "no paywall"): og-card-v3.jpg, og-card-vegan-v2.jpg,
           og-card-impact-v3.jpg and og-card-covid-conscious-v2.jpg. */}
+      {/* Note (2026-12-24): the default card is og-card-v4.jpg, with the home headline "where nobody
+          profits while you look". */}
       <Still
         id="OgCard"
         component={OgCard}

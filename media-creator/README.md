@@ -184,7 +184,7 @@ One component, `src/scenes/OgCard.tsx`, renders the four cards:
 
 | Still                  | File (`out/`)                    | Where it shows                                           |
 | ---------------------- | -------------------------------- | -------------------------------------------------------- |
-| `OgCard`               | `og-card-v3.jpg`                 | Every page that sets no image of its own (`OG_CARD`)     |
+| `OgCard`               | `og-card-v4.jpg`                 | Every page that sets no image of its own (`OG_CARD`)     |
 | `OgCardVegan`          | `og-card-vegan-v2.jpg`           | `/vegan` (`OG_SPACE_CARDS.vegan`)                        |
 | `OgCardImpact`         | `og-card-impact-v3.jpg`          | `/impact` (`OG_SPACE_CARDS.impact`)                      |
 | `OgCardCovidConscious` | `og-card-covid-conscious-v2.jpg` | `/covid-conscious` (`OG_SPACE_CARDS['covid-conscious']`) |
@@ -218,7 +218,7 @@ Publishing is the usual R2 loop, plus one rule:
 
 ```bash
 npm run still:og
-npm run upload:media    # uploads og-card-v3.jpg, og-card-vegan-v2.jpg, og-card-impact-v3.jpg and
+npm run upload:media    # uploads og-card-v4.jpg, og-card-vegan-v2.jpg, og-card-impact-v3.jpg and
                         # og-card-covid-conscious-v2.jpg to images/ alongside the home portraits
                         # then deploy: the web build pulls them into web/public/images
 ```

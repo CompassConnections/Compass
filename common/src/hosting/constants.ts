@@ -48,13 +48,16 @@ export const PNG_LOGO = 'https://www.compassmeet.com/icons/icon-512x512.png'
 // `-v1` file stays in the bucket and in the build for links already shared.
 // Note (2026-12-12): `-v3`, and the three space cards one version up as well: the line under the
 // headline says "Profiles a page long" and "no paywall". The earlier files stay, as `-v1` does.
+// Note (2026-12-24): `-v4`, the default card alone: its headline is the home page's new one, "where
+// nobody profits while you look". The space cards keep their own headlines and their files.
 export const OG_CARD = {
-  url: 'https://www.compassmeet.com/images/og-card-v3.jpg',
+  url: 'https://www.compassmeet.com/images/og-card-v4.jpg',
   type: 'image/jpeg',
   width: '1200',
   height: '630',
   // What the card says, word for word.
-  alt: 'Compass: Find a partner and close friends who say what they want. Profiles a page long. First messages of a paragraph. Free, no ads, no paywall.',
+  // alt: 'Compass: Find a partner and close friends who say what they want. Profiles a page long. First messages of a paragraph. Free, no ads, no paywall.',
+  alt: 'Compass: Find a partner and close friends where nobody profits while you look. Profiles a page long. First messages of a paragraph. Free, no ads, no paywall.',
   // alt: "Compass: Don't Swipe. Search. Find your people based on your values and interests.",
 }
 

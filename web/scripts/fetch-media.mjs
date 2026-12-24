@@ -80,6 +80,10 @@ export const ASSETS = [
   {key: 'images/og-card-vegan-v2.jpg', dest: 'images/og-card-vegan-v2.jpg'},
   {key: 'images/og-card-impact-v3.jpg', dest: 'images/og-card-impact-v3.jpg'},
   {key: 'images/og-card-covid-conscious-v2.jpg', dest: 'images/og-card-covid-conscious-v2.jpg'},
+  // The default card with the home headline of 2026-12-24 ("where nobody profits while you look").
+  // OG_CARD points at it; og-card-v3.jpg above stays for links already shared. Same rule: upload
+  // it before merging.
+  {key: 'images/og-card-v4.jpg', dest: 'images/og-card-v4.jpg'},
   // Martin's share-or-donate ask (docs/share-prompt.md). ~50 MB, so web-only: the apps stream it from
   // the deployed site rather than carrying it in the bundle. Upload to R2 before enabling this line.
   {key: 'videos/share-ask-v1.mp4', dest: 'videos/share-ask-v1.mp4', webOnly: true},

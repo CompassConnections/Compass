@@ -8,7 +8,9 @@ import {brand, fonts} from '../theme'
 // compassmeet.com link. 1200×630, the 1.91:1 `summary_large_image` slot. One component, three
 // cards (README, "Social preview card"). Four since 2026-12-10, with the Covid-conscious space's:
 //
-//   default  og-card-v3.jpg          every page that sets no image of its own
+//   default  og-card-v4.jpg          every page that sets no image of its own (v4 since
+//                                    2026-12-24: the headline became "where nobody profits while
+//                                    you look"; v3 said "who say what they want")
 //   vegan    og-card-vegan-v2.jpg    /vegan
 //   impact   og-card-impact-v3.jpg   /impact (v2 since 2026-12-07: the headline became "who take
 //                                    doing good seriously"; v1 said "who do good")
@@ -57,8 +59,12 @@ const FIRST_LINE = 'Find a partner and close friends'
  */
 const COPY: Record<OgCardVariant, {lines: string[]; mark: string; sub: [string, string]}> = {
   default: {
-    lines: ['who say what they want.'],
-    mark: 'say what they want',
+    // lines: ['who say what they want.'],
+    // mark: 'say what they want',
+    // Two lines, as on the Vegan card: on one, "where nobody profits while you look." is 939px
+    // wide at this size and runs under the dial. The mark is the home hero's.
+    lines: ['where nobody profits', 'while you look.'],
+    mark: 'nobody profits',
     sub: ['Profiles a page long. First messages of a paragraph.', 'Free, no ads, no paywall.'],
   },
   vegan: {

@@ -49,6 +49,7 @@ import {GetNotifiedButton} from 'web/components/searches/get-notified-button'
 import {ImpactPathMarks, spaceCardText, VerifiedBadge} from 'web/components/spaces/space-labels'
 import {CompatibilityRing} from 'web/components/widgets/compatible-badge'
 import {DonorBadge} from 'web/components/widgets/donor-badge'
+import {DrawnNearScreen} from 'web/components/widgets/drawn-near-screen'
 import HideProfileButton from 'web/components/widgets/hide-profile-button'
 import {PressMenu} from 'web/components/widgets/press-menu'
 import {StarButton} from 'web/components/widgets/star-button'
@@ -539,20 +540,43 @@ export const ProfileGrid = (props: {
     return cols
   }, [other_profiles, columnCount])
 
+  // Coming back to a directory with 72 cards loaded drew all 72 before showing the page, 2.5
+  // seconds on a phone. A card that was on the page before is now an empty frame of the size it
+  // had, until it is near the screen (`DrawnNearScreen`). A card shown for the first time is drawn
+  // at once.
+  // The cards the list opens on are drawn with the page, so its top never shows as frames first.
+  const eagerIds = useMemo(
+    () =>
+      new Set(other_profiles.slice(0, Math.max(4, columnCount * 3)).map((profile) => profile.id)),
+    [other_profiles, columnCount],
+  )
+  // What a card's size depends on, besides the member and the width it is drawn at: the same card
+  // is not the same height in another size, another number of columns or a space's directory.
+  const cardLayout = [cardSize ?? 'medium', columnCount, isUniform ? 'u' : 'm', space ?? ''].join(
+    ':',
+  )
+
   const renderCard = (profile: Profile) => (
-    <ProfilePreview
+    <DrawnNearScreen
       key={profile.id}
-      profile={profile}
-      compatibilityScore={compatibilityScores?.[profile.user_id]}
-      hasStar={starredUserIds?.includes(profile.user_id) ?? false}
-      refreshStars={refreshStars}
-      onHide={onHide}
-      isHidden={hiddenUserIds?.includes(profile.user_id) ?? false}
-      onUndoHidden={onUndoHidden}
-      displayOptions={displayOptions}
-      fillHeight={isUniform}
-      space={space}
-    />
+      heightKey={`${cardLayout}:${profile.id}`}
+      eager={eagerIds.has(profile.id)}
+      className={cn(isUniform && 'h-full')}
+      frameClassName="rounded-card border border-line bg-surface"
+    >
+      <ProfilePreview
+        profile={profile}
+        compatibilityScore={compatibilityScores?.[profile.user_id]}
+        hasStar={starredUserIds?.includes(profile.user_id) ?? false}
+        refreshStars={refreshStars}
+        onHide={onHide}
+        isHidden={hiddenUserIds?.includes(profile.user_id) ?? false}
+        onUndoHidden={onUndoHidden}
+        displayOptions={displayOptions}
+        fillHeight={isUniform}
+        space={space}
+      />
+    </DrawnNearScreen>
   )
 
   return (

@@ -12,6 +12,9 @@ export type ColumnCountOptions = {
   gap?: number
 }
 
+/** The last count measured, by the options it was measured for. */
+const lastCounts = new Map<string, number>()
+
 /**
  * Column count for JS-driven masonry layouts, measured from the container rather than the
  * viewport — the people page has a sidebar and an optional docked filter panel, so the same
@@ -22,7 +25,11 @@ export function useColumnCount(
   options: ColumnCountOptions,
 ) {
   const {minCardWidth, maxColumns, gap = 16} = options
-  const [columnCount, setColumnCount] = useState(1)
+  // Starts from the count measured the last time, for the same cards: a grid that is opened again
+  // is laid out right from its first drawing. From 1, a wide screen drew the whole grid in one
+  // column, measured, and drew it again in three.
+  const key = `${minCardWidth}:${maxColumns}:${gap}`
+  const [columnCount, setColumnCount] = useState(() => lastCounts.get(key) ?? 1)
 
   useIsomorphicLayoutEffect(() => {
     const el = containerRef.current
@@ -33,14 +40,16 @@ export function useColumnCount(
       if (!width) return
       // n columns fit when (width - gap * (n - 1)) / n >= minCardWidth.
       const fits = Math.floor((width + gap) / (minCardWidth + gap))
-      setColumnCount(clamp(fits, 1, maxColumns))
+      const count = clamp(fits, 1, maxColumns)
+      lastCounts.set(key, count)
+      setColumnCount(count)
     }
 
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [containerRef, minCardWidth, maxColumns, gap])
+  }, [containerRef, minCardWidth, maxColumns, gap, key])
 
   return columnCount
 }

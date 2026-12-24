@@ -22,7 +22,6 @@ export const DEV_CONFIG: EnvConfig = {
     region: 'us-west1',
   },
   adminIds: [
-    'ULxLz04VW1V4vbnj5XLwvzCSkYd2', // Martin
     // The test administrator, "Test Admin" (`SHOWCASE_ADMIN` in tests/e2e/utils/showcase-profiles.ts):
     // seeded on the local stack and on dev, so that admin features can be checked in a browser by
     // anyone running the app, next to an ordinary member. This list also serves the local stack and

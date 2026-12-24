@@ -9,7 +9,7 @@ import * as Sentry from '@sentry/nextjs'
 import {defaultLocale, OG_DESCRIPTION} from 'common/constants'
 import {DEPLOYED_WEB_URL} from 'common/envs/constants'
 import {getExternalRedirect} from 'common/external-redirects'
-import {IS_VERCEL, OG_CARD} from 'common/hosting/constants'
+import {IS_VERCEL, IS_WEBVIEW, OG_CARD} from 'common/hosting/constants'
 import {debug} from 'common/logger'
 import {isUrl} from 'common/parsing'
 import type {AppProps} from 'next/app'
@@ -55,6 +55,7 @@ import {cn} from 'web/lib/util/cn'
 import {isKnownRoute} from 'web/lib/util/known-routes'
 import {safeSessionStorage} from 'web/lib/util/local'
 import {isNativeApp, nativePlatform} from 'web/lib/util/webview'
+import {installImageFallback} from 'web/lib/webview-image-fallback'
 
 import Custom404 from './404'
 
@@ -70,6 +71,10 @@ if (Capacitor.isNativePlatform()) {
     window.dispatchEvent(new CustomEvent('appBackButton'))
   })
 }
+
+// Before the first render, so that no picture can fail unseen. Not on the website, whose pictures come
+// from itself: when it does not answer, there is no page to show them on.
+if (IS_WEBVIEW && typeof window !== 'undefined') installImageFallback()
 
 // See https://nextjs.org/docs/basic-features/font-optimization#google-fonts
 // and if you add a font, you must add it to styles/tokens.css (`--font-*`) as well for it to work.

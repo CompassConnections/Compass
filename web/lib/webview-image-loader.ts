@@ -22,6 +22,9 @@ import {DEPLOYED_WEB_URL} from 'common/envs/constants'
  * A dev-flavoured app build therefore optimises through prod, which is fine: the endpoint only
  * fetches and resizes whatever remote URL it is handed, and prod's `remotePatterns` already cover
  * the Firebase and ui-avatars hosts the avatars actually live on.
+ *
+ * When the deployed optimiser does not answer with a picture, `webview-image-fallback.ts` loads the
+ * original.
  */
 export default function webviewImageLoader(props: {src: string; width: number; quality?: number}) {
   const {src, width, quality} = props

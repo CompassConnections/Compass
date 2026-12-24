@@ -2,6 +2,7 @@ import {debug} from 'common/logger'
 import {getImageProps} from 'next/image'
 import {useEffect, useState} from 'react'
 import {isVideo} from 'web/lib/firebase/storage'
+import {fallbackImageUrl} from 'web/lib/webview-image-fallback'
 
 /**
  * The shape (width / height) of each of a set of photos, read before any of them is laid out.
@@ -122,7 +123,13 @@ function probeImage(url: string): Promise<number | null> {
     const img = new window.Image()
     img.decoding = 'async'
     img.onload = () => resolve(img.naturalHeight ? img.naturalWidth / img.naturalHeight : null)
-    img.onerror = () => resolve(null)
+    img.onerror = () => {
+      // This picture is never on the page, where the app's own fallback would see it fail.
+      const fallback = fallbackImageUrl(src)
+      if (!fallback) return resolve(null)
+      img.onerror = () => resolve(null)
+      img.src = fallback
+    }
     img.src = src
   })
 }

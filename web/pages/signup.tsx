@@ -31,6 +31,7 @@ import {useProfileDraft} from 'web/hooks/use-profile-draft'
 import {useTracking} from 'web/hooks/use-tracking'
 import {api} from 'web/lib/api'
 import {auth, CACHED_REFERRAL_USERNAME_KEY} from 'web/lib/firebase/users'
+import {hapticSuccess} from 'web/lib/haptics'
 import {loadBioGuide} from 'web/lib/load-docs'
 import {useLocale, useT} from 'web/lib/locale'
 import {getLocale} from 'web/lib/locale-cookie'
@@ -267,6 +268,7 @@ export default function SignupPage({bioGuideDocs}: Props) {
       if (!result.user) throw new Error('Failed to create user and profile')
 
       track('complete registration')
+      hapticSuccess()
 
       // The profile exists: nothing is left to bring back.
       draft.finish()

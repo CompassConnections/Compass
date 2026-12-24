@@ -1,7 +1,9 @@
+import {difference} from 'lodash'
 import {Check, CircleAlert, X} from 'lucide-react'
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {createPortal} from 'react-dom'
-import toast, {ToastBar, Toaster, type ToasterProps} from 'react-hot-toast'
+import toast, {ToastBar, Toaster, type ToasterProps, useToasterStore} from 'react-hot-toast'
+import {hapticError} from 'web/lib/haptics'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -26,6 +28,18 @@ export function AppToaster(props: Pick<ToasterProps, 'position' | 'containerClas
   // The body only exists in the browser, hence the mount check.
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
+
+  // An error toast is felt in the native apps as it appears (lib/haptics.ts): the phone says
+  // "refused" before the eye has found the line. Here, so every error has it and no caller has to
+  // remember. Once for each toast, and once for several raised together.
+  const {toasts} = useToasterStore()
+  const feltErrors = useRef<string[]>([])
+  useEffect(() => {
+    const errors = toasts.filter((item) => item.type === 'error').map((item) => item.id)
+    if (difference(errors, feltErrors.current).length > 0) hapticError()
+    feltErrors.current = errors
+  }, [toasts])
+
   if (!mounted) return null
 
   return createPortal(

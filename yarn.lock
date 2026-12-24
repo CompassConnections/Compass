@@ -1431,6 +1431,11 @@
   dependencies:
     "@capacitor/synapse" "^1.0.3"
 
+"@capacitor/haptics@7.0.5":
+  version "7.0.5"
+  resolved "https://registry.yarnpkg.com/@capacitor/haptics/-/haptics-7.0.5.tgz#eae58647eec6d8ae6a49f2985e8e9a1e905c9fc6"
+  integrity sha512-ujXuUkL8UG1YLhuJo/q+jiHr0K5JmclGZHmV1RttmiUBRG1XpC4Fc4gXUJyEX+6IoyfwWhgtPvJFRUB31HYnRQ==
+
 "@capacitor/ios@7.4.4":
   version "7.4.4"
   resolved "https://registry.yarnpkg.com/@capacitor/ios/-/ios-7.4.4.tgz#051c37df4ffa878bd757b3849ce61668ac174083"

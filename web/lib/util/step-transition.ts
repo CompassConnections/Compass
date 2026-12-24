@@ -1,4 +1,5 @@
 import {flushSync} from 'react-dom'
+import {hapticTick} from 'web/lib/haptics'
 
 /**
  * Moving from one card of a stepped flow to the next (`/onboarding`, `/signup`), animated by the
@@ -45,6 +46,11 @@ export function runStepTransition(
   update: () => void,
   opts: {skip?: boolean} = {},
 ) {
+  // In the native apps the move is felt as well as seen: one tick as the step changes, whichever
+  // way it goes and whether or not it is animated. Not felt when the button that asked for the
+  // step has just given its own tap (lib/haptics.ts).
+  hapticTick()
+
   const doc = document as TransitionDocument
   if (
     opts.skip ||

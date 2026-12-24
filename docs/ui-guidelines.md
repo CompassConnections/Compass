@@ -396,6 +396,21 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
   browser without it replaces the step at once. A page holds one such card at a time (a name used twice
   cancels the transition). Anything that floats over the card needs a name of its own for the length of the
   transition, or it drops behind the card (the consent banner and the toaster have one).
+- **Haptics are six, in the native apps only** (`web/lib/haptics.ts`), and each has one meaning:
+  - a light tap on a `primary` button (`Button` does it);
+  - a firmer one when a press and hold takes effect (`useLongPressReveal`);
+  - a tick when a value moves one notch under the finger (every `Slider` and `RangeSlider`, the importance of a
+    compatibility answer) and when a stepped flow moves to its next card (`runStepTransition` does it). A tick
+    that would land with another feedback is dropped, so "Next" is felt once;
+  - the success pattern for the few things a member works towards: the profile is created, a first message is
+    accepted, the core questions are answered. Not for every success toast;
+  - the warning pattern when something is sent back to be changed and nothing is lost (a first message to
+    rewrite, a profile to complete before writing);
+  - the error pattern with every error toast (`AppToaster` does it) and when an account is put on hold.
+
+  Do not add one to every control: felt everywhere, they say nothing. A tab, a link, a toggle or a choice in a
+  list has none.
+
 - Always respect `prefers-reduced-motion`.
 
 ## 5. Copy & microcopy

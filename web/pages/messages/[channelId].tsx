@@ -91,6 +91,7 @@ import {useVisualViewportHeight} from 'web/hooks/use-visual-viewport-height'
 import {api} from 'web/lib/api'
 import {addChannelSeenTimes} from 'web/lib/channel-seen-times'
 import {canOfferDecline, closedBy} from 'web/lib/closed-conversations'
+import {hapticSuccess, hapticWarning} from 'web/lib/haptics'
 import {useT} from 'web/lib/locale'
 import {clearPendingOpener, setPendingOpener, usePendingOpener} from 'web/lib/pending-openers'
 import {track} from 'web/lib/service/analytics'
@@ -628,6 +629,8 @@ export const PrivateChat = (props: {
             content: content,
             ...(offersShortNoSwitch ? {shortNoWelcome} : {}),
           })
+          // A first message accepted: felt in the native apps (lib/haptics.ts). Not every message.
+          if (writingOpener) hapticSuccess()
           editor.commands.clearContent(true)
           editor.commands.focus()
           fetchMessages()
@@ -637,6 +640,9 @@ export const PrivateChat = (props: {
         // profile — the message in a refused bubble with the reason, "Edit and try again", and the
         // note that the decision can be contested (`OpenerReviewNote`).
         if (!editingMessage && isOpenerReviewRejection(e)) {
+          // Sent back to be rewritten: the "not yet" pattern. The other refusals are an error
+          // toast, which has the error pattern of its own (`AppToaster`).
+          hapticWarning()
           setPendingOpener(channelId, {
             content: cleanDoc(editor.getJSON()),
             status: 'rejected',
@@ -677,6 +683,7 @@ export const PrivateChat = (props: {
       setMessages,
       offersShortNoSwitch,
       shortNoWelcome,
+      writingOpener,
     ],
   )
 

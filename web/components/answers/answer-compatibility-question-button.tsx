@@ -12,6 +12,7 @@ import {compareBySort, CompatibilitySort} from 'web/components/compatibility/sor
 import {Col} from 'web/components/layout/col'
 import {Modal, MODAL_CLASS, SCROLLABLE_MODAL_CLASS} from 'web/components/layout/modal'
 import {screenTitle} from 'web/components/widgets/headings'
+import {hapticSuccess} from 'web/lib/haptics'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 import {runStepTransition} from 'web/lib/util/step-transition'
@@ -374,6 +375,12 @@ function AnswerCompatibilityQuestionModal(props: {
     if (inCoreRun) setShowCoreDone(true)
     else setOpen(false)
   }, [open, showOnboarding, showCoreDone, inCoreRun, sortedQuestions.length])
+
+  // The core questions are answered: felt in the native apps, once, as the screen that says so
+  // appears (lib/haptics.ts).
+  useEffect(() => {
+    if (showCoreDone) hapticSuccess()
+  }, [showCoreDone])
 
   // The submit path gets there first in practice — the list only shrinks once the refetch lands, so
   // waiting for it would flash the last question again before the screen appears.

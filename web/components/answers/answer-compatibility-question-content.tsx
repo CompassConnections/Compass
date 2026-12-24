@@ -18,6 +18,7 @@ import {Row} from 'web/components/layout/row'
 import {ExpandingInput} from 'web/components/widgets/expanding-input'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {api} from 'web/lib/api'
+import {hapticTick} from 'web/lib/haptics'
 import {useT} from 'web/lib/locale'
 import {track} from 'web/lib/service/analytics'
 import {cn} from 'web/lib/util/cn'
@@ -570,8 +571,12 @@ export const ImportanceScale = (props: {value: number; setValue: (value: number)
               aria-label={t(`answers.importance.${v}`, label)}
               aria-pressed={value === v}
               data-testid={`compatibility-question-importance-${v}`}
-              // Clicking the level you are on clears it, as the dots did.
-              onClick={() => setValue(value === v ? -1 : v)}
+              // Clicking the level you are on clears it, as the dots did. A tick under the finger in
+              // the native apps, as on a slider: the four bars are one scale.
+              onClick={() => {
+                hapticTick()
+                setValue(value === v ? -1 : v)
+              }}
               onMouseEnter={() => setHovered(v)}
               onFocus={() => setHovered(v)}
               onBlur={() => setHovered(-1)}

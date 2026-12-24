@@ -60,6 +60,7 @@ import {useShortNoWelcome} from 'web/hooks/use-short-no-welcome'
 import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {skipEmailVerification} from 'web/lib/dev-flags'
+import {hapticError, hapticSuccess, hapticWarning} from 'web/lib/haptics'
 import {useT} from 'web/lib/locale'
 import {setPendingOpener} from 'web/lib/pending-openers'
 import {cn} from 'web/lib/util/cn'
@@ -224,6 +225,15 @@ export const SendMessageButton = (props: {
       userIds: [toUser.id],
     }).catch((e) => {
       const issues = profileIncompleteIssues(e)
+      // Refused before anything is sent: felt in the native apps (lib/haptics.ts). A hold or a
+      // failure as an error; the rest as "not yet", each naming something the sender can change.
+      const notYet =
+        !!issues ||
+        isVerifiedSendersOnlyError(e) ||
+        isVerifiedPhotoSendersOnlyError(e) ||
+        isSpaceOnlyError(e)
+      if (notYet) hapticWarning()
+      else hapticError()
       if (issues) setProfileIssues(issues)
       else if (isAutoBanUnderReviewError(e)) {
         setOnHold(true)
@@ -248,8 +258,15 @@ export const SendMessageButton = (props: {
     setPendingOpener(channelId, {content, status: 'checking', shortNoWelcome})
     router.push(`/messages/${channelId}`)
     api('create-private-user-message', {channelId, content, shortNoWelcome})
-      .then(() => setPendingOpener(channelId, {content, status: 'sent', shortNoWelcome}))
-      .catch((e: any) =>
+      .then(() => {
+        // Accepted, a few seconds after "Send" was pressed: felt in the native apps.
+        hapticSuccess()
+        setPendingOpener(channelId, {content, status: 'sent', shortNoWelcome})
+      })
+      .catch((e: any) => {
+        // Sent back to be rewritten, or the account put on hold: the two tones of `PendingOpener`.
+        if (isAutoBanUnderReviewError(e)) hapticError()
+        else hapticWarning()
         setPendingOpener(channelId, {
           content,
           status: 'rejected',
@@ -258,8 +275,8 @@ export const SendMessageButton = (props: {
           hold: isAutoBanUnderReviewError(e),
           reviewed: isOpenerReviewRejection(e),
           shortNoWelcome,
-        }),
-      )
+        })
+      })
   }
 
   const [insertedChips, setInsertedChips] = useState<string[]>([])

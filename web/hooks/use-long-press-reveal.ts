@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
+import {hapticHold} from 'web/lib/haptics'
 
 /** How long a touch has to stay down before it reveals the hidden actions. */
 export const LONG_PRESS_MS = 400
@@ -58,6 +59,8 @@ export function useLongPressReveal<T extends HTMLElement = HTMLElement>() {
     timeoutRef.current = setTimeout(() => {
       timeoutRef.current = null
       longPressedRef.current = true
+      // In the native apps: the hold has taken, the finger can lift.
+      hapticHold()
       setRevealed(true)
     }, LONG_PRESS_MS)
   }

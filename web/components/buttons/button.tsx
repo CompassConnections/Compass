@@ -1,5 +1,6 @@
 import {ComponentPropsWithoutRef, forwardRef, MouseEventHandler, ReactNode, Ref} from 'react'
 import {LoadingIndicator} from 'web/components/widgets/loading-indicator'
+import {hapticTap} from 'web/lib/haptics'
 import {cn} from 'web/lib/util/cn'
 
 export type SizeType = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
@@ -133,6 +134,7 @@ export const Button = forwardRef(function Button(
     type = 'button',
     disabled = false,
     loading,
+    onClick,
     ...rest
   } = props
 
@@ -143,6 +145,13 @@ export const Button = forwardRef(function Button(
       disabled={disabled || loading}
       ref={ref}
       {...rest}
+      // A main action gives a tap under the finger in the native apps (lib/haptics.ts). Here, so
+      // every `primary` button has it and no caller has to remember. A `submit` button with no
+      // handler of its own passes through here too.
+      onClick={(e) => {
+        if (color === 'primary') hapticTap()
+        onClick?.(e)
+      }}
     >
       {/* The spinner has a place of its own, which is there whether or not it is shown. Put straight
           into the button, it was inserted before the label's text node, and a browser translating

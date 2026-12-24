@@ -1,5 +1,6 @@
 import * as RxSlider from '@radix-ui/react-slider'
 import {PointerEvent, ReactNode, useEffect, useState} from 'react'
+import {hapticTick} from 'web/lib/haptics'
 import {cn} from 'web/lib/util/cn'
 
 const colors = {
@@ -109,9 +110,16 @@ export function touchDrag() {
  */
 function useTouchDrag(values: number[], onChange: (values: number[]) => void) {
   const [drag] = useState(touchDrag)
+  // A value that moves is felt in the native apps, one tick a step (lib/haptics.ts): the thumb is
+  // under the finger, so the finger says what the eye cannot see. Only a value that is applied: not
+  // one held back, and not the one put back when the browser takes the gesture.
+  const apply = (next: number[]) => {
+    hapticTick()
+    onChange(next)
+  }
   return {
     onValueChange: (next: number[]) => {
-      if (!drag.holds(next)) onChange(next)
+      if (!drag.holds(next)) apply(next)
     },
     // Radix runs these before its own handlers, so the gesture is known by the time it reports a value.
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
@@ -122,7 +130,7 @@ function useTouchDrag(values: number[], onChange: (values: number[]) => void) {
     onPointerMove: (e: PointerEvent<HTMLElement>) => drag.move(e),
     onPointerUp: () => {
       const tapped = drag.up()
-      if (tapped) onChange(tapped)
+      if (tapped) apply(tapped)
     },
     onPointerCancel: () => {
       const before = drag.cancel()

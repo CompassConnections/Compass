@@ -156,6 +156,12 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
   administrator (Test Admin); `scripts/two-accounts.mjs` signs in as both at once. Check the admin's
   screen and the member's, then put back what the check changed. Accounts, passwords and seeding are in
   [`docs/testing.md`](docs/testing.md#test-accounts).
+- **Offer a visual explanation when it would save Martin reading.** Offer once, in one line at the end of the
+  reply, and make it only if he says yes. Offer an interactive page for a new or reworked system that spans
+  several packages, or a plan with a real tradeoff. Offer a short screen recording for motion, or a flow with
+  several steps or two accounts. Don't offer for small fixes, copy, dependencies, or anything a screenshot or
+  a paragraph explains. Pages stay private and videos stay out of git. Use test accounts only, and never show
+  open security findings. The page in `docs/` stays the reference, since a visual goes out of date.
 - **Before reviewing or editing a public page** (home, about, how-it-works, a space page, FAQ, help and the
   other info pages), read [`docs/page-roles.md`](docs/page-roles.md): what each page is for, what it must not
   hold, and the facts several pages state. Check a suggestion against the page's role before making it.

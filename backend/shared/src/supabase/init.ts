@@ -142,21 +142,25 @@ export function createSupabaseDirectClient(password?: string) {
 let rateLimitClient: IDatabase<object, IClient> | null = null
 
 /** The connections of the rate limiter's pool. */
-export const RATE_LIMIT_POOL_SIZE = 3
+export const RATE_LIMIT_POOL_SIZE = 6
 
 /**
- * The rate limiter's own pool (shared/rate-limit/store.ts): three connections, apart from the twenty
- * above. Every request asks the limiter first, so a flood that keeps these three busy makes the
+ * The rate limiter's own pool (shared/rate-limit/store.ts): six connections, apart from the twenty
+ * above. Every request asks the limiter first, so a flood that keeps these six busy makes the
  * limiter's checks time out, which it survives (it falls back to the count in memory), and cannot
  * take a connection from the handlers. On the same pool, the flood would starve the requests the
  * limiter is there to protect.
+ *
+ * Six and not three since 2026-12-24: a page load sends a dozen calls at once, a check is a round
+ * trip of about 30 ms on production, and on three connections the last checks of a page waited
+ * behind three rounds of the others.
  *
  * A query is dropped after `timeoutMs`, and so is the wait for a connection, a new one or a free one.
  *
  * An idle connection is kept for ten minutes, not node-postgres's ten seconds: opening one is a TLS
  * and a login round trip, which alone can take longer than a check may (`STORE_TIMEOUT_MS`), so a
  * pool that closed its connections after every quiet spell would make the first check after each
- * one time out. `warmRateLimitStore` opens the three at boot.
+ * one time out. `warmRateLimitStore` opens them all at boot.
  */
 export function createRateLimitClient(timeoutMs: number) {
   if (rateLimitClient) return rateLimitClient

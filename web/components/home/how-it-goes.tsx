@@ -530,7 +530,7 @@ function ProfileTop({story}: {story: Story}) {
 }
 
 /** The message box under the profile: the text being written, and the meter of the real composer. */
-function ComposerScene(props: {story: Story; text: string}) {
+export function ComposerScene(props: {story: Story; text: string}) {
   const {story, text} = props
   const t = useT()
   const longEnough = text.length >= MIN_FIRST_MESSAGE_CHARS
@@ -538,14 +538,20 @@ function ComposerScene(props: {story: Story; text: string}) {
     <div className="bg-surface border-line flex flex-col gap-3 rounded-t-card border-t p-4 shadow-overlay sm:p-5">
       <p className="text-fg text-small font-medium">{story.composerPlaceholder}</p>
       <div className={cn(fieldBox, 'text-fg min-h-28 px-4 py-3 text-body')}>
-        {text}
+        {/* The text in a span of its own, and the caret hidden rather than taken out: both stay in the
+            page while the scroll writes and unwrites the message. A browser translating the page puts
+            `<font>` elements in place of text nodes and can move what is beside them, so having React
+            take either out made `removeChild` throw, and the visitor landed on "Something went wrong"
+            (COMPASS-9P). As the only child of a span, the text is written over whatever is there. */}
+        <span>{text}</span>
         {/* A caret while there is still text to come; none once the message is whole. */}
-        {text.length < story.samMessage.length && (
-          <span
-            aria-hidden
-            className="bg-fg ml-px inline-block h-4 w-px animate-pulse align-middle"
-          />
-        )}
+        <span
+          aria-hidden
+          className={cn(
+            'bg-fg ml-px h-4 w-px animate-pulse align-middle',
+            text.length < story.samMessage.length ? 'inline-block' : 'hidden',
+          )}
+        />
       </div>
       <MessageLengthMeter charCount={text.length} />
       <div className="flex justify-end">

@@ -28,11 +28,13 @@ import {sendMobileNotifications, sendWebNotifications} from 'shared/mobile'
 import {log} from 'shared/monitoring/log'
 import {purgePrebuiltProfiles} from 'shared/prebuilt-profiles'
 import {refreshProfileAges} from 'shared/profiles/refresh-ages'
+import {purgeRateLimits} from 'shared/rate-limit/store'
 import {getProfileSpaces} from 'shared/spaces'
 import {createSupabaseDirectClient, SupabaseDirectClient} from 'shared/supabase/init'
 import {insertNotificationToSupabase} from 'shared/supabase/notifications'
 
 import {purgeAssistantQuestions} from './ask-help'
+import {purgeProfileExtractions} from './helpers/profile-extractions'
 
 /**
  * A staging snapshot is only promoted once every search has been processed, so a search whose email
@@ -299,6 +301,20 @@ export const sendSearchNotifications = async () => {
     await purgeAssistantQuestions(pg)
   } catch (e) {
     log.error('Failed to purge assistant questions', {e})
+  }
+
+  // And the rate limiter's buckets nobody has taken from for two days, which is how the IP addresses
+  // in their keys leave the table, with the profile extractions older than the day a result is kept
+  // (docs/rate-limiting.md).
+  try {
+    await purgeRateLimits(pg)
+  } catch (e) {
+    log.error('Failed to purge rate limit buckets', {e})
+  }
+  try {
+    await purgeProfileExtractions(pg)
+  } catch (e) {
+    log.error('Failed to purge profile extractions', {e})
   }
 
   // A crashed run leaves its staging snapshot behind on purpose. Reusing it means the searches it

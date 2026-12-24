@@ -12,8 +12,9 @@ export const ASSISTANT_HOURLY_LIMIT_SIGNED_OUT = 5
 export const ASSISTANT_HOURLY_LIMIT_SIGNED_IN = 20
 
 /** Questions per 24 hours from everyone together. Past it the box sends to /contact: it caps the
- *  model's bill whatever the limits above let through. */
-export const ASSISTANT_DAILY_CEILING = 500
+ *  model's bill whatever the limits above let through. A question costs about two cents, so this is
+ *  about two dollars a day (martin/rate-limiting.md). */
+export const ASSISTANT_DAILY_CEILING = 100
 
 /** A question and its answer are deleted this many months after they were asked. /privacy and the
  *  line under the box state the figure. */

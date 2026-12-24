@@ -1,6 +1,7 @@
 import {APIErrors} from 'common/api/utils'
 import {debug} from 'common/logger'
 import {log} from 'shared/monitoring/log'
+import {announceProviderRefusal} from 'shared/rate-limit/quotas'
 
 /**
  * Tried in order; the first that answers wins. A model being retired, rate-limited or briefly
@@ -14,6 +15,12 @@ const MODELS = [
   // Google-maintained alias, so the chain still has a live model after the pinned ones are retired.
   'gemini-flash-latest',
 ]
+
+/**
+ * What Gemini answers when it is the account that is refused: 429 for a quota or a credit that has
+ * run out, 403 for billing switched off or a key without the right, 402 for payment.
+ */
+const ACCOUNT_REFUSAL_STATUSES = [402, 403, 429]
 
 /** Default ceiling on prompt size, inherited from the profile extractor that this was factored out of. */
 export const DEFAULT_MAX_CONTEXT_LENGTH = 7 * 10 * 30 * 50
@@ -63,6 +70,13 @@ export async function callGemini(
       const errorText = await response.text()
       log(`Gemini API error with ${model}`, {status: response.status, error: errorText})
       if (model !== MODELS[MODELS.length - 1]) continue
+      // Every model refused, the last one for the account and not for the request: the credit is
+      // spent, the monthly cap is reached, or the key is turned down. The features that need the
+      // model are off until someone acts, and until now only a log line said so. Posted to Discord
+      // once an hour at most, before the caller gets its error.
+      if (ACCOUNT_REFUSAL_STATUSES.includes(response.status)) {
+        await announceProviderRefusal('gemini', response.status, errorText)
+      }
       throw APIErrors.internalServerError('Failed to reach the language model')
     }
 

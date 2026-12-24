@@ -134,6 +134,14 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
 - **Security reviews**: start from `vulnerability-notes.md` at the repo root, a local file kept out of git
   (`.git/info/exclude`) with the open findings from the last review. Update it when you finish: remove what
   is fixed and add what you find. It may be missing on a fresh clone.
+- **Local notes in `martin/`** (the folder is in `.gitignore`, so they are missing on a fresh clone): work
+  that is planned or left to do, kept out of `docs/` because it is not built yet.
+  [`martin/rate-limiting.md`](martin/rate-limiting.md) is the plan for a rate limiter shared by all API
+  instances and for quotas on the paid APIs, with Martin's decisions and what is built so far. Read it
+  before touching `checkRateLimit` or a `rateLimited` flag; the system as built is in
+  [`docs/rate-limiting.md`](docs/rate-limiting.md).
+  [`martin/vulnerabilities.md`](martin/vulnerabilities.md) holds the findings of outside reviews kept for
+  later: the follow-up to the move of blocks to `user_blocks`, the low findings and the dependency advisories.
 - **Before reviewing or editing a public page** (home, about, how-it-works, a space page, FAQ, help and the
   other info pages), read [`docs/page-roles.md`](docs/page-roles.md): what each page is for, what it must not
   hold, and the facts several pages state. Check a suggestion against the page's role before making it.
@@ -206,6 +214,9 @@ its author has an account: the table, the emailed link, claiming, deletion, and 
 [`docs/sentry.md`](docs/sentry.md) (reading Sentry errors through its MCP server, which errors are dropped,
 kept without an email or alerted on, and the traps when reading events),
 [`docs/websocket-auth.md`](docs/websocket-auth.md) (who may subscribe to what, and turning enforcement on),
+[`docs/rate-limiting.md`](docs/rate-limiting.md) (the rate limiter in front of every API route, counted in
+Postgres and shared by all instances: the classes, the limits of a day, the quotas on the paid APIs, the
+`RATE_LIMIT_MODE` and `PAID_QUOTA_MODE` switches, and what happens when the count cannot be read),
 [`docs/push-notifications.md`](docs/push-notifications.md) (who a message notifies, in a 1:1 conversation and in a
 group, how a conversation's message notifications are grouped on Android, iOS and the web, the Messages channel,
 and clearing them on read),

@@ -80,10 +80,18 @@ hard, since that is also where abuse of the endpoint comes from. The figures are
 | Questions per hour               | 5 per IP   | 20 per account |
 | Length of a question, characters | 3 to 500   | 3 to 500       |
 
-Above them, one ceiling for the whole site (500 questions in 24 hours), after which the box sends to
-`/contact`. It caps the bill whatever the per-IP limit lets through. The three limits are counted in
-the `assistant_questions` table, not in memory, so they hold across the instances of the API. A
-refused question gets a 429 and is not stored.
+Above them, one ceiling for the whole site (100 questions in 24 hours, `ASSISTANT_DAILY_CEILING`),
+after which the box sends to `/contact`. It caps the bill whatever the per-IP limit lets through. The
+three limits are counted in the `assistant_questions` table, not in memory, so they hold across the
+instances of the API. A refused question gets a 429 and is not stored.
+
+An account with no profile yet (a Firebase account with no `users` row) is held to the signed-out
+limits, by IP, and its questions are stored with no account: such accounts cost nothing to make.
+
+In front of these, the rate limiter holds the same ceiling and 15 questions a day per IP for anyone
+who is not a member, as buckets taken before the handler runs, so that calls arriving at once cannot
+each pass a count read a moment earlier ([`rate-limiting.md`](rate-limiting.md), the `assistant`
+quota).
 
 ### 3.2 What it reads
 
@@ -251,8 +259,8 @@ Every question and its answer, in the table `assistant_questions`
   passes the prompt's own length as `maxContextLength`. The question comes last, after the rules,
   the pages and the figures.
 - **Cost:** about 28,000 tokens in per question. On a flash model that is a cent or less; check the
-  current price before quoting one. At the ceiling of 500 questions a day it is a few dollars a day
-  at worst.
+  current price before quoting one. At the ceiling of 100 questions a day it is about two dollars a
+  day at worst at the price of 2026-12-23.
 - **Texts:** a fourth entry under "AI features" in `/privacy` and a third in `/terms`, in English
   and French, and the notice under the box.
 - **Tests:** `ask-help.unit.test.ts`, `assistant-helpers.unit.test.ts` and

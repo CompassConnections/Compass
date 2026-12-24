@@ -228,18 +228,19 @@ import compression from 'compression'
 app.use(compression())
 ```
 
-3. **Rate Limiting**: Implement rate limiting to prevent abuse
+3. **Rate Limiting**: every route is limited by class, and the calls that cost money have a quota a
+   day ([`rate-limiting.md`](rate-limiting.md)). There is no wrapper around a handler: the class is a
+   field of the route's schema entry.
 
 ```typescript
-// In API handlers
-export const rateLimitedHandler: APIHandler<'expensive-endpoint'> = withRateLimit(
-  expensiveOperation,
-  {
-    name: 'expensive-operation',
-    limit: 10,
-    windowMs: 60000,
-  },
-)
+// In common/src/api/schema.ts
+'expensive-endpoint': {
+  method: 'POST',
+  authed: true,
+  rateLimit: 'paid', // 10 a minute per account, shared by all instances
+  rateLimited: true, // and the count in memory, when the shared one cannot be asked
+  props: z.object({}),
+},
 ```
 
 ### Caching Strategies

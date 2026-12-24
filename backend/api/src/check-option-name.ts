@@ -1,10 +1,12 @@
 import {APIHandler} from 'api/helpers/endpoint'
+import {quotaCaller} from 'api/helpers/rate-limit'
 import {debug} from 'common/logger'
 import {normalizeOptionName, optionNameProblem, splitOptionNames} from 'common/profiles/option-name'
 import {OptionNameVerdict, OptionSummary, validateTable} from 'common/profiles/options'
 import {tryCatch} from 'common/util/try-catch'
 import {callGemini} from 'shared/llm/gemini'
 import {log} from 'shared/monitoring/log'
+import {takeQuota} from 'shared/rate-limit/quotas'
 import {createSupabaseDirectClient} from 'shared/supabase/init'
 import {findSimilarOptions, resolveOptionName} from 'shared/supabase/options'
 
@@ -33,7 +35,7 @@ const CANDIDATES_SHOWN = 3
  * endpoint is authed and rate-limited. If the model is unavailable or unconfigured the shortlist
  * from step 3 is still returned — a slightly worse suggestion, never a blocked creation.
  */
-export const checkOptionName: APIHandler<'check-option-name'> = async (props, _auth) => {
+export const checkOptionName: APIHandler<'check-option-name'> = async (props, auth, req) => {
   const {table, name: rawName, locale} = props
   validateTable(table)
 
@@ -61,7 +63,12 @@ export const checkOptionName: APIHandler<'check-option-name'> = async (props, _a
   const candidates = await findSimilarOptions(pg, table, name, locale, CANDIDATES_FOR_LLM)
   if (!candidates.length) return {verdict: {status: 'new', name}}
 
-  const judged = await tryCatch(askModelForDuplicates(name, candidates, table))
+  // The model is asked within the day's quota (docs/rate-limiting.md). Past it, or when the count
+  // cannot be read, this goes on as it does when the model fails: with the names that look alike.
+  const mayAsk = await takeQuota('option-check', quotaCaller(auth, req))
+  const judged = mayAsk.ok
+    ? await tryCatch(askModelForDuplicates(name, candidates, table))
+    : {data: null, error: null}
   if (judged.error) {
     // A model failure must never block someone from adding an interest, so fall back to the trigram
     // shortlist rather than surfacing the error.

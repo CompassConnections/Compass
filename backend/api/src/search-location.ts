@@ -1,10 +1,13 @@
 import {ValidatedAPIParams} from 'common/api/schema'
-import {geodbFetch, normalizeCountry} from 'common/geodb'
+import {normalizeCountry} from 'common/geodb'
 
 import {APIHandler} from './helpers/endpoint'
+import {pacedGeodbFetch, throwIfGeodbBusy} from './helpers/geodb'
 
 export const searchLocationEndpoint: APIHandler<'search-location'> = async (body) => {
-  return await searchLocation(body)
+  const result = await searchLocation(body)
+  throwIfGeodbBusy(result)
+  return result
 }
 
 export async function searchLocation(body: ValidatedAPIParams<'search-location'>) {
@@ -18,7 +21,9 @@ export async function searchLocation(body: ValidatedAPIParams<'search-location'>
   const safeLimit = Number.isFinite(limit) ? Math.trunc(limit as number) : 10
   const endpoint = `/cities?namePrefix=${namePrefix}&limit=${safeLimit}&offset=0&sort=-population`
   // const endpoint = `/countries?namePrefix=${term}&limit=${limit ?? 10}&offset=0`
-  const result = await geodbFetch(endpoint)
+  // In its turn: the provider takes one request a second (helpers/geodb.ts). The two lookups an
+  // extraction makes for itself come through here too, and wait like any other.
+  const result = await pacedGeodbFetch(endpoint)
 
   // GeoDB says "United States of America"; every profile written from a search result must hold the
   // one spelling we store, so normalize here rather than at each of the callers.

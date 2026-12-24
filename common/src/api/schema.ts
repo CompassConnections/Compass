@@ -170,6 +170,20 @@ const httpUrl = z
 export const DEFAULT_CACHE_STRATEGY = 'public, max-age=5, stale-while-revalidate=10'
 
 /**
+ * The classes of the shared rate limiter. What each allows: CLASS_LIMITS in
+ * backend/shared/src/rate-limit/limits.ts.
+ */
+export type RateLimitClass =
+  | 'read'
+  | 'directory'
+  | 'write'
+  | 'reach'
+  | 'paid'
+  | 'signup'
+  | 'public'
+  | 'none'
+
+/**
  * Generic API endpoint schema configuration
  *
  * Defines the structure and behavior of API endpoints including HTTP method,
@@ -195,8 +209,20 @@ export type APIGenericSchema = {
    * Rate limiting flag
    * When true, endpoint is subject to rate limiting based on configuration
    * @default false
+   *
+   * This is the older limiter, a count in the memory of each instance. It is what applies when
+   * `RATE_LIMIT_MODE` is `off`, and when the shared limiter's store does not answer. Every route is
+   * limited by the shared limiter whatever this says: see `rateLimit` below.
    */
   rateLimited?: boolean
+
+  /**
+   * The route's class in the shared rate limiter (docs/rate-limiting.md), when it is not the one its
+   * method and `authed` give: `public` signed out, `read` for a signed-in GET, `write` for any other
+   * signed-in call. The numbers of each class are in backend/shared/src/rate-limit/limits.ts.
+   * `none` takes the route out of the limiter; a test lists the routes that say so.
+   */
+  rateLimit?: RateLimitClass
 
   /**
    * Maximum request body size, as an `express.json({limit})` value (e.g. '20mb').
@@ -274,6 +300,7 @@ export const API = (_apiTypeCheck = {
   health: {
     method: 'GET',
     authed: false,
+    rateLimit: 'none',
     rateLimited: false,
     props: z.object({}),
     returns: {} as {
@@ -435,6 +462,7 @@ export const API = (_apiTypeCheck = {
   'user/by-id/:id': {
     method: 'GET',
     authed: true,
+    rateLimit: 'directory',
     rateLimited: true,
     cache: DEFAULT_CACHE_STRATEGY,
     returns: {} as FullUser,
@@ -462,7 +490,8 @@ export const API = (_apiTypeCheck = {
   'user/by-id/:id/block': {
     method: 'POST',
     authed: true,
-    rateLimited: false,
+    rateLimit: 'reach',
+    rateLimited: true,
     props: z.object({id: z.string()}).strict(),
     summary: 'Block a user by their ID',
     tag: 'Users',
@@ -479,7 +508,8 @@ export const API = (_apiTypeCheck = {
   'user/by-id/:id/unblock': {
     method: 'POST',
     authed: true,
-    rateLimited: false,
+    rateLimit: 'reach',
+    rateLimited: true,
     props: z.object({id: z.string()}).strict(),
     summary: 'Unblock a user by their ID',
     tag: 'Users',
@@ -579,6 +609,7 @@ export const API = (_apiTypeCheck = {
   'create-user-and-profile': {
     method: 'POST',
     authed: true,
+    rateLimit: 'signup',
     rateLimited: true,
     returns: {} as {user: User; privateUser: PrivateUser; profile: any},
     props: z
@@ -638,6 +669,7 @@ export const API = (_apiTypeCheck = {
   report: {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     props: z
       .object({
@@ -671,6 +703,7 @@ export const API = (_apiTypeCheck = {
   'get-user-and-profile': {
     method: 'GET',
     authed: false,
+    rateLimit: 'directory',
     rateLimited: true,
     props: z.object({
       username: z.string().min(1),
@@ -690,6 +723,7 @@ export const API = (_apiTypeCheck = {
   'get-profile': {
     method: 'GET',
     authed: true,
+    rateLimit: 'directory',
     rateLimited: true,
     props: z.object({
       username: z.string().min(1),
@@ -998,6 +1032,7 @@ export const API = (_apiTypeCheck = {
   'request-profile-access': {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     props: z.object({userId: z.string()}).strict(),
     returns: {} as {status: 'approved' | 'requested'},
@@ -1085,6 +1120,7 @@ export const API = (_apiTypeCheck = {
   'claim-prebuilt-profile': {
     method: 'POST',
     authed: true,
+    rateLimit: 'signup',
     rateLimited: true,
     props: z.object({token: z.string().regex(PREBUILT_PROFILE_TOKEN)}).strict(),
     returns: {} as PrebuiltProfileView,
@@ -1188,6 +1224,7 @@ export const API = (_apiTypeCheck = {
   'search-users': {
     method: 'GET',
     authed: true,
+    rateLimit: 'directory',
     rateLimited: true,
     cache: DEFAULT_CACHE_STRATEGY,
     returns: [] as FullUser[],
@@ -1294,6 +1331,7 @@ export const API = (_apiTypeCheck = {
   'get-profile-answers': {
     method: 'GET',
     authed: true,
+    rateLimit: 'directory',
     rateLimited: true,
     props: z.object({userId: z.string()}).strict(),
     returns: {} as {
@@ -1398,6 +1436,7 @@ export const API = (_apiTypeCheck = {
   'like-profile': {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     props: z.object({
       targetUserId: z.string(),
@@ -1427,6 +1466,7 @@ export const API = (_apiTypeCheck = {
   'star-profile': {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     props: z.object({
       targetUserId: z.string(),
@@ -1509,6 +1549,7 @@ export const API = (_apiTypeCheck = {
   'get-profiles': {
     method: 'GET',
     authed: true,
+    rateLimit: 'directory',
     rateLimited: true,
     props: z
       .object({
@@ -1778,6 +1819,7 @@ export const API = (_apiTypeCheck = {
   'create-comment': {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     props: z.object({
       userId: z.string(),
@@ -1922,6 +1964,7 @@ export const API = (_apiTypeCheck = {
   'create-private-user-message': {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     returns: {} as any,
     props: z.object({
@@ -1978,6 +2021,7 @@ export const API = (_apiTypeCheck = {
   'create-private-user-message-channel': {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     returns: {} as any,
     props: z.object({
@@ -2092,6 +2136,7 @@ export const API = (_apiTypeCheck = {
   'create-vote-comment': {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     returns: {} as any,
     props: z.object({
@@ -2231,6 +2276,7 @@ export const API = (_apiTypeCheck = {
   'create-forum-thread': {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     props: z
       .object({
@@ -2270,6 +2316,7 @@ export const API = (_apiTypeCheck = {
   'create-forum-reply': {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     props: z
       .object({
@@ -2321,6 +2368,7 @@ export const API = (_apiTypeCheck = {
   'report-forum-post': {
     method: 'POST',
     authed: true,
+    rateLimit: 'reach',
     rateLimited: true,
     props: z
       .object({
@@ -2808,10 +2856,13 @@ export const API = (_apiTypeCheck = {
   'llm-extract-profile': {
     method: 'POST',
     authed: true,
+    rateLimit: 'read',
     rateLimited: true,
     props: z
       .object({
-        content: z.string().min(1).optional(),
+        // The prompt is cut at 105,000 characters anyway (MAX_CONTEXT_LENGTH in
+        // llm-extract-profile.ts), so a longer text is refused here and not read, hashed and cut.
+        content: z.string().min(1).max(100_000).optional(),
         url: z.string().url().optional(),
         locale: z.string().optional(),
         // Where `content` came from. 'voice' means it is a speech transcript, so the LLM has to be
@@ -2838,6 +2889,7 @@ export const API = (_apiTypeCheck = {
   'transcribe-audio': {
     method: 'POST',
     authed: true,
+    rateLimit: 'paid',
     rateLimited: true,
     // Audio arrives base64-encoded in the JSON body, which is far bigger than the default 1mb.
     bodyLimit: '20mb',
@@ -3021,6 +3073,7 @@ export const API = (_apiTypeCheck = {
   'get-profile-feed': {
     method: 'GET',
     authed: false,
+    rateLimit: 'directory',
     rateLimited: true,
     props: z
       .object({

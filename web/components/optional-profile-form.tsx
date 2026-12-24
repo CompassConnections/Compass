@@ -37,6 +37,7 @@ import {isUrl} from 'common/parsing'
 import {ageFromBirthDate, MAX_PROFILE_AGE, MIN_PROFILE_AGE} from 'common/profiles/birth-date'
 import {Profile, ProfileWithoutUser} from 'common/profiles/profile'
 import {type ProfileSection} from 'common/profiles/visibility'
+import {quotaRefusal} from 'common/rate-limit'
 import {isVeganDiet, type SpaceSlug} from 'common/spaces'
 import {BaseUser} from 'common/user'
 import {removeNullOrUndefinedProps} from 'common/util/object'
@@ -61,7 +62,13 @@ import {AgeRangeField} from 'web/components/profile/age-range-field'
 import {BirthDateInput} from 'web/components/profile/birth-date-input'
 import {HealthAccessibilityFields} from 'web/components/profile/health-fields'
 import {VerifyPhotosLine} from 'web/components/profile/verify-photos-line'
-import {City, CityRow, profileToCity, useCitySearch} from 'web/components/search-location'
+import {
+  City,
+  CityRow,
+  citySearchLimitMessage,
+  profileToCity,
+  useCitySearch,
+} from 'web/components/search-location'
 import {SocialLinksSection} from 'web/components/social-links-section'
 import {
   CovidSpaceNotes,
@@ -385,6 +392,33 @@ export const OptionalProfileUserForm = (props: {
   const hasPhotos = !!profile.photo_urls?.length || !!profile.pinned_url
   const showPhotoReminder = remindAboutPhotos && !hasPhotos
 
+  /**
+   * What to say when the API refused an auto-fill for its quota (docs/rate-limiting.md), or null for
+   * any other error. A member's own quota for the day says when to come back; the ceiling of the
+   * whole site, and a count that cannot be read, say that auto-fill is paused.
+   */
+  const quotaSentence = (error: unknown, kind: 'voice' | 'import') => {
+    const refusal = quotaRefusal(error)
+    if (!refusal) return null
+    if (refusal.kind !== 'own') {
+      return t(
+        'profile.autofill.quota.paused',
+        'Auto-fill is paused for today. You can fill in the form by hand.',
+      )
+    }
+    return kind === 'voice'
+      ? t(
+          'profile.autofill.quota.voice',
+          "You have used today's voice recordings. Type or paste your text instead, or try again in about {hours} h.",
+          {hours: refusal.hours},
+        )
+      : t(
+          'profile.autofill.quota.import',
+          "You have used today's imports. Fill in the form by hand, or try again in about {hours} h.",
+          {hours: refusal.hours},
+        )
+  }
+
   const runExtraction = async (input: {
     content?: string
     url?: string
@@ -486,8 +520,12 @@ export const OptionalProfileUserForm = (props: {
       // A 400 is the backend telling the user something specific and actionable — that LinkedIn
       // cannot be scraped, say — which is far more use than the catch-all below.
       const apiMessage = error instanceof APIError && error.code === 400 ? error.message : null
+      // The day's imports are used up, or auto-fill is paused for everyone: said as that, and not
+      // reported, since nothing failed.
+      const quotaMessage = quotaSentence(error, 'import')
       setExtractionError(
-        apiMessage ??
+        quotaMessage ??
+          apiMessage ??
           t(
             'profile.llm.extract.error',
             'Profile extraction failed. No worries, you can fill in your profile manually, or save it now and come back to extract later.',
@@ -496,10 +534,12 @@ export const OptionalProfileUserForm = (props: {
       // The error alone. The payload is what the member pasted or linked to describe themselves, and
       // it does not go to Sentry (the privacy policy, under Sentry). The member is already on the
       // report, by id and username (`auth-context.tsx`).
-      Sentry.captureException(error, {
-        // contexts: {'Error Info': {}}, // only strings as values (not nested objects)
-        extra: {locale: payload.locale},
-      })
+      if (!quotaMessage) {
+        Sentry.captureException(error, {
+          // contexts: {'Error Info': {}}, // only strings as values (not nested objects)
+          extra: {locale: payload.locale},
+        })
+      }
     } finally {
       setIsExtracting(false)
     }
@@ -546,12 +586,17 @@ export const OptionalProfileUserForm = (props: {
       return transcript
     } catch (error) {
       console.error(error)
+      // The day's recordings are used up, or auto-fill is paused for everyone: said as that, and not
+      // reported, since nothing failed.
+      const quotaMessage = quotaSentence(error, 'voice')
       setExtractionError(
-        t(
-          'profile.voice.error.transcription',
-          'We could not transcribe your recording. Your recording is still here. Try again, or fill in your profile manually.',
-        ),
+        quotaMessage ??
+          t(
+            'profile.voice.error.transcription',
+            'We could not transcribe your recording. Your recording is still here. Try again, or fill in your profile manually.',
+          ),
       )
+      if (quotaMessage) return null
       // No `user` here: the report already carries the member's id and username, and nothing else of
       // the account goes to Sentry.
       Sentry.captureException(error, {
@@ -2162,7 +2207,7 @@ export const OptionalProfileUserForm = (props: {
 
 const CitySearchBox = (props: {onCitySelected: (city: City | undefined) => void}) => {
   // search results
-  const {cities, query, setQuery} = useCitySearch()
+  const {cities, query, setQuery, limited, retryAfterSeconds} = useCitySearch()
   const [focused, setFocused] = useState(false)
   const t = useT()
 
@@ -2186,6 +2231,11 @@ const CitySearchBox = (props: {onCitySelected: (city: City | undefined) => void}
         }}
         searchIcon
       />
+      {limited && (
+        <p role="alert" className="text-small text-fg-muted">
+          {citySearchLimitMessage(retryAfterSeconds, t)}
+        </p>
+      )}
       <div
         className="relative w-full"
         ref={dropdownRef}

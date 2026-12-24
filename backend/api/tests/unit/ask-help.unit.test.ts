@@ -39,7 +39,12 @@ describe('ask-help', () => {
 
   beforeEach(() => {
     jest.resetAllMocks()
-    mockPg = {one: jest.fn().mockResolvedValue({today: 0, mine: 0}), none: jest.fn()}
+    mockPg = {
+      one: jest.fn().mockResolvedValue({today: 0, mine: 0}),
+      none: jest.fn(),
+      // The `users` row of whoever asks: every signed-in asker of these tests is a member.
+      oneOrNone: jest.fn(async (_sql: string, {uid}: {uid: string}) => ({id: uid})),
+    }
     ;(supabaseInit.createSupabaseDirectClient as jest.Mock).mockReturnValue(mockPg)
     ;(getIp as jest.Mock).mockReturnValue('203.0.113.7')
     ;(getAssistantPages as jest.Mock).mockResolvedValue(PAGES)
@@ -89,6 +94,29 @@ describe('ask-help', () => {
     expect(sql).toContain('user_id is null and ip is not distinct from $(ip)')
     expect(params).toEqual({userId: null, ip: '203.0.113.7'})
     expect(mockPg.none.mock.calls[0][1]).toMatchObject({userId: null, ip: '203.0.113.7'})
+  })
+
+  it('treats an account with no users row as a visitor: stored and counted by IP address', async () => {
+    mockPg.oneOrNone.mockResolvedValue(null)
+    mockPg.one.mockResolvedValue({today: 0, mine: ASSISTANT_HOURLY_LIMIT_SIGNED_OUT - 1})
+
+    await askHelp(props, {uid: 'no-profile'} as AuthedUser, req)
+
+    const [sql, params] = mockPg.one.mock.calls[0]
+    expect(sql).toContain('user_id is null and ip is not distinct from $(ip)')
+    expect(params).toEqual({userId: null, ip: '203.0.113.7'})
+    // Null, so the row does not fail on the key to `users` once the model has answered.
+    expect(mockPg.none.mock.calls[0][1]).toMatchObject({userId: null, ip: '203.0.113.7'})
+  })
+
+  it('holds an account with no users row to the limit of a visitor', async () => {
+    mockPg.oneOrNone.mockResolvedValue(null)
+    mockPg.one.mockResolvedValue({today: 0, mine: ASSISTANT_HOURLY_LIMIT_SIGNED_OUT})
+
+    await expect(askHelp(props, {uid: 'no-profile'} as AuthedUser, req)).rejects.toMatchObject({
+      code: 429,
+    })
+    expect(callGemini).not.toHaveBeenCalled()
   })
 
   it('counts a member by account, not by IP address', async () => {

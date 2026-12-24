@@ -37,7 +37,7 @@ const NO_ANSWER: AssistantAnswer = {answered: false, answer: null, sources: []}
  */
 export const askHelp: APIHandler<'ask-help'> = async ({question, page, locale}, auth, req) => {
   const pg = createSupabaseDirectClient()
-  const userId = auth?.uid ?? null
+  const userId = await memberId(pg, auth?.uid)
   const ip = getIp(req) || null
 
   await assertUnderLimits(pg, userId, ip)
@@ -63,6 +63,21 @@ export const askHelp: APIHandler<'ask-help'> = async ({question, page, locale}, 
   )
 
   return answer
+}
+
+/**
+ * The account to store and count the question under, or null to store and count it by IP address.
+ *
+ * Signing in takes a Firebase account, which costs an email address and nothing else, and it is not
+ * yet a member: there is no `users` row until the sign-up form is sent. `assistant_questions.user_id`
+ * references `users`, so a question stored under such an account failed on that key, after the model
+ * had been paid for and with no row left to count. An account like that could ask without limit. It
+ * is now a visitor: five an hour from its address, like anyone signed out.
+ */
+async function memberId(pg: SupabaseDirectClient, uid: string | undefined) {
+  if (!uid) return null
+  const row = await pg.oneOrNone<{id: string}>('select id from users where id = $(uid)', {uid})
+  return row ? row.id : null
 }
 
 /**

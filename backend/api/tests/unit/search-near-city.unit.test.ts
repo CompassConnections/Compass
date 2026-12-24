@@ -1,4 +1,10 @@
 jest.mock('common/geodb')
+// The lookup's turn (helpers/geodb.ts) is always given here: tests/unit/geodb-turn.unit.test.ts has
+// the waiting. A plain function, so that `resetAllMocks` leaves it alone.
+jest.mock('shared/rate-limit/store', () => ({
+  ...jest.requireActual('shared/rate-limit/store'),
+  takeTokens: async () => ({status: 'allowed'}),
+}))
 
 import {AuthedUser} from 'api/helpers/endpoint'
 import * as citySearchModules from 'api/search-near-city'

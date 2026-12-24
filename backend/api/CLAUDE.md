@@ -16,7 +16,8 @@ backend/api/
 │   ├── app.ts                   Express setup + handlers map (~line 583)
 │   ├── routes.ts                Route definitions
 │   ├── helpers/
-│   │   ├── endpoint.ts          APIHandler<>, APIError, withRateLimit, auth glue
+│   │   ├── endpoint.ts          APIHandler<>, APIError, the count in memory, auth glue
+│   │   ├── rate-limit.ts        The rate limiter in front of every route (docs/rate-limiting.md)
 │   │   └── private-messages.ts
 │   ├── <verb>-<resource>.ts     One file per endpoint (get-me.ts, create-event.ts, ...)
 │   └── public/                  Static assets copied into dist
@@ -51,8 +52,15 @@ backend/api/
   `firebase` | `key` | `session`.
 - **Errors**: `throw APIError(404, 'User not found')` — never raw `Error`. Standard codes: 400, 401, 403,
   404, 429, 500.
-- **Rate limiting**: wrap with `withRateLimit(handler, {name, limit, windowMs})` when an endpoint can be
-  abused.
+- **Rate limiting**: every route is limited, by a count kept in Postgres and shared by all instances
+  (`helpers/rate-limit.ts`, in front of every route; numbers in `shared/rate-limit/limits.ts`). A route's
+  class comes from its method and `authed` (`public`, `read`, `write`); set `rateLimit: 'reach'`,
+  `'directory'`, `'paid'` or `'signup'` on its entry in `common/src/api/schema.ts` when it reaches other
+  members, lists them, costs money or creates accounts. Also set `rateLimited: true` when it can be
+  abused: that is the count in memory (`checkRateLimit` in `helpers/endpoint.ts`, 120 a minute an
+  instance), which applies whenever the shared one cannot be asked. A call that reaches a paid provider
+  takes a quota of the day (`assertQuota` / `takeQuota` from `shared/rate-limit/quotas`). Modes, numbers,
+  the fallback and what the caller gets: [`../../docs/rate-limiting.md`](../../docs/rate-limiting.md).
 - **WebSocket broadcasts**: import from `shared/websockets/helpers` (`broadcastUpdatedUser`, ...). Topics
   defined there are what `useApiSubscription` on the frontend can listen to.
 - **Logging**: `log.info / log.error` from `shared/monitoring/log`. Never `console.log`.

@@ -1788,6 +1788,34 @@ export type Database = {
           },
         ]
       }
+      profile_extractions: {
+        Row: {
+          cache_key: string
+          created_time: string
+          result: Json | null
+          status: string
+          uid: string
+          updated_time: string
+        }
+        ComputedFields: never
+        Insert: {
+          cache_key: string
+          created_time?: string
+          result?: Json | null
+          status: string
+          uid: string
+          updated_time?: string
+        }
+        Update: {
+          cache_key?: string
+          created_time?: string
+          result?: Json | null
+          status?: string
+          uid?: string
+          updated_time?: string
+        }
+        Relationships: []
+      }
       profile_interests: {
         Row: {
           id: number
@@ -2476,6 +2504,25 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      rate_limits: {
+        Row: {
+          key: string
+          tokens: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          tokens: number
+          updated_at?: string
+        }
+        Update: {
+          key?: string
+          tokens?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       report_conversation_messages: {
         Row: {
@@ -3869,6 +3916,19 @@ export type Database = {
         Returns: boolean
       }
       random_alphanumeric: {Args: {length: number}; Returns: string}
+      rate_limit_take: {
+        Args: {
+          p_capacities: number[]
+          p_costs: number[]
+          p_keys: string[]
+          p_refills: number[]
+        }
+        Returns: {
+          allowed: boolean
+          refused_key: string
+          retry_after_seconds: number
+        }[]
+      }
       rebuild_profile_search: {
         Args: {profile_id_param: number}
         Returns: undefined

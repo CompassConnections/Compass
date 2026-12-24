@@ -31,6 +31,7 @@ import {useTracking} from 'web/hooks/use-tracking'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
+import {loadProfileForStaticPage} from 'web/lib/profile-static-props'
 import {safeLocalStorage} from 'web/lib/util/local'
 import {getPageData} from 'web/lib/util/page-data'
 import {isNativeMobile} from 'web/lib/util/webview'
@@ -70,7 +71,9 @@ export const getStaticProps = async (
 
   debug('Starting getStaticProps in /[username]', username)
 
-  const {user, profile} = await getUserAndProfile(username)
+  // Not through `getUserAndProfile`, which answers "no such member" for any failure: a call the
+  // API's rate limiter refused is thrown, so that Next keeps the page it already built.
+  const {user, profile} = await loadProfileForStaticPage(username)
 
   debug('getStaticProps', {user, profile})
 

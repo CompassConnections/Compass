@@ -1,6 +1,8 @@
 import {JSONContent} from '@tiptap/core'
 import {getOptions} from 'api/get-options'
 import {APIErrors, APIHandler} from 'api/helpers/endpoint'
+import {EXTRACTION_RESULT_TTL_MS} from 'api/helpers/profile-extractions'
+import {quotaCaller} from 'api/helpers/rate-limit'
 import {searchLocation} from 'api/search-location'
 import {APIError} from 'common/api/utils'
 import {
@@ -44,7 +46,7 @@ import {cleanUsername} from 'common/util/clean-username'
 import {isOwnImageUrl} from 'common/util/image-url'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {parseJsonContentToText, textToJSONContent} from 'common/util/parse'
-import {DAY_MS, HOUR_MS, MINUTE_MS, sleep} from 'common/util/time'
+import {DAY_MS, MINUTE_MS, sleep} from 'common/util/time'
 import {createHash} from 'crypto'
 import {promises as fs} from 'fs'
 import {isIP} from 'net'
@@ -79,6 +81,8 @@ import {
   firstOwnedImageSrc,
   rehostExternalImages,
 } from 'shared/profiles/rehost-images'
+import {type Bucket} from 'shared/rate-limit/limits'
+import {assertQuota, giveBackQuota} from 'shared/rate-limit/quotas'
 import {
   BlockedUrlError,
   readTextWithLimit,
@@ -92,7 +96,7 @@ import {getUser, getUserByUsername} from 'shared/utils'
 const MAX_CONTEXT_LENGTH = 7 * 10 * 30 * 50
 const USE_CACHE = true
 const CACHE_DIR = join(tmpdir(), 'compass-llm-cache')
-const CACHE_TTL_MS = 24 * HOUR_MS
+const CACHE_TTL_MS = EXTRACTION_RESULT_TTL_MS
 // A failure is worth remembering only long enough to stop a retrying client hammering the same dead
 // URL. Keeping one for a day means a fixed bug, or a host that was briefly down, stays broken until
 // tomorrow — which looks exactly like the fix not having landed.
@@ -493,6 +497,119 @@ async function clearProcessing(cacheKey: string): Promise<void> {
   }
 }
 
+// ---------------------------------------------------------------------------------------------
+// The same state in the `profile_extractions` table, which every instance reads.
+//
+// The form starts an extraction, then asks once a second whether it is done. With the files above,
+// a poll that reached another instance found neither the mark nor the result, and started the
+// extraction again: the model was paid twice, or as many times as there were instances. The table
+// is where the state lives now. The files remain as what is used when the table cannot be read (a
+// database the migration has not reached), which is as good as it was before.
+// ---------------------------------------------------------------------------------------------
+
+export type ExtractionResult = {
+  profile: Partial<ProfileWithoutUser>
+  status: 'success' | 'error'
+  error?: string
+}
+
+/**
+ * How long a row counts, by its status: the three durations the files had. The columns are named
+ * with their table: in the `on conflict` of the claim, a bare `status` could also be the new row's.
+ */
+const LIVE_EXTRACTION = `profile_extractions.updated_time > now() - case profile_extractions.status
+       when 'success' then make_interval(secs => $(successSeconds))
+       when 'error' then make_interval(secs => $(errorSeconds))
+       else make_interval(secs => $(pendingSeconds)) end`
+const EXTRACTION_TTLS = {
+  successSeconds: CACHE_TTL_MS / 1000,
+  errorSeconds: ERROR_CACHE_TTL_MS / 1000,
+  pendingSeconds: PROCESSING_TTL_MS / 1000,
+}
+
+const noteExtractionTableUnavailable = (error: unknown) =>
+  log('profile_extractions could not be used, falling back to the files of this instance', {
+    error: String(error),
+  })
+
+/**
+ * What the table holds for this request: the result, 'pending' while it is being extracted, 'none'.
+ * Undefined when the table could not be read.
+ */
+export async function readExtraction(
+  cacheKey: string,
+): Promise<ExtractionResult | 'pending' | 'none' | undefined> {
+  if (!USE_CACHE) return 'none'
+  try {
+    const row = await createSupabaseDirectClient().oneOrNone<{
+      status: string
+      result: ExtractionResult | null
+    }>(
+      `select status, result from profile_extractions
+       where cache_key = $(cacheKey) and ${LIVE_EXTRACTION}`,
+      {cacheKey, ...EXTRACTION_TTLS},
+    )
+    if (!row) return 'none'
+    if (row.status === 'pending' || !row.result) return 'pending'
+    return row.result
+  } catch (error) {
+    noteExtractionTableUnavailable(error)
+    return undefined
+  }
+}
+
+/**
+ * Marks the extraction as started by this request. True when it is this request's to run; false when
+ * another one got there first, on this instance or another, and this one only has to wait for it.
+ * One statement, so two requests at once cannot both be told to run it. Undefined when the table
+ * could not be written.
+ */
+export async function claimExtraction(cacheKey: string, uid: string): Promise<boolean | undefined> {
+  if (!USE_CACHE) return true
+  try {
+    const row = await createSupabaseDirectClient().oneOrNone(
+      `insert into profile_extractions (cache_key, uid, status)
+       values ($(cacheKey), $(uid), 'pending')
+       on conflict (cache_key) do update
+         set uid = excluded.uid, status = 'pending', result = null,
+             created_time = now(), updated_time = now()
+         where not (${LIVE_EXTRACTION})
+       returning cache_key`,
+      {cacheKey, uid, ...EXTRACTION_TTLS},
+    )
+    return !!row
+  } catch (error) {
+    noteExtractionTableUnavailable(error)
+    return undefined
+  }
+}
+
+/**
+ * Stores the result where every instance finds it. False when the table could not be written.
+ * An insert when the row is not there: the extraction was marked in a file, the table being
+ * unreadable when it started.
+ */
+export async function storeExtraction(
+  cacheKey: string,
+  uid: string,
+  result: ExtractionResult,
+): Promise<boolean> {
+  if (!USE_CACHE) return true
+  try {
+    await createSupabaseDirectClient().none(
+      `insert into profile_extractions (cache_key, uid, status, result)
+       values ($(cacheKey), $(uid), $(status), $(result:json))
+       on conflict (cache_key) do update
+         set status = excluded.status, result = excluded.result, updated_time = now()`,
+      {cacheKey, uid, status: result.status, result},
+    )
+    return true
+  } catch (error) {
+    noteExtractionTableUnavailable(error)
+    return false
+  }
+}
+
 /**
  * Reads a page or a text into profile fields, and copies the page's photos into `imageFolderName`.
  * The whole import, without the request around it: `scripts/prebuild-profiles.ts` calls it too.
@@ -565,6 +682,10 @@ async function processAndCache(
   url?: string | undefined,
   locale?: string,
   source?: ExtractSource,
+  // Whose extraction it is, for the row of `profile_extractions`.
+  uid: string = FALLBACK_IMAGE_FOLDER_NAME,
+  // What this extraction took from the day's quota, given back if the link cannot be read.
+  quotaTaken: Bucket[] = [],
 ): Promise<void> {
   log('Extracting profile from content', {
     contentLength: content?.length,
@@ -572,9 +693,14 @@ async function processAndCache(
     locale,
     source,
   })
+  // In the table, where a poll on any instance finds it; in a file of this one when the table
+  // cannot be written.
+  const store = async (result: ExtractionResult) => {
+    if (!(await storeExtraction(cacheKey, uid, result))) await setCachedResult(cacheKey, result)
+  }
   try {
     const profile = await extractProfile(imageFolderName, {content, url, locale, source})
-    await setCachedResult(cacheKey, {profile, status: 'success'})
+    await store({profile, status: 'success'})
   } catch (error) {
     log('Async LLM processing failed', {cacheKey, error})
     // A 400 we raised ourselves is a sentence written for the person importing — "this page builds
@@ -582,7 +708,12 @@ async function processAndCache(
     // answered with `pending`, so riding along with the cached result is the only way it reaches
     // them. Anything else is a crash they can do nothing about, so it keeps the generic wording.
     const message = error instanceof APIError && error.code === 400 ? error.message : undefined
-    await setCachedResult(cacheKey, {profile: {}, status: 'error', error: message})
+    // Every 400 of ours is raised while the link is read (`readOnlineProfile` and the readers it
+    // calls), before the model is asked: nothing was spent, so the import goes back to the day's
+    // quota. A failure of the model call, or after it, keeps its place: the provider may have billed
+    // it, and a text written to make the answer unusable must not import without limit.
+    if (message !== undefined) await giveBackQuota(quotaTaken)
+    await store({profile: {}, status: 'error', error: message})
   } finally {
     await clearProcessing(cacheKey)
   }
@@ -1352,6 +1483,7 @@ export async function resolveImageFolderName(
 export const llmExtractProfileEndpoint: APIHandler<'llm-extract-profile'> = async (
   parsedBody,
   auth,
+  req,
 ) => {
   const {url, locale, source} = parsedBody
   const content = parsedBody.content
@@ -1368,10 +1500,12 @@ export const llmExtractProfileEndpoint: APIHandler<'llm-extract-profile'> = asyn
 
   // Check cache based on parsedBody hash
   const cacheKey = getCacheKey(parsedBody, uid ?? FALLBACK_IMAGE_FOLDER_NAME)
-  const cached = await getCachedResult(cacheKey)
-  if (cached) {
+  // The table every instance reads, or the files of this one when it cannot be read.
+  const stored = await readExtraction(cacheKey)
+  const cached = stored === undefined ? await getCachedResult(cacheKey) : null
+  if (cached || typeof stored === 'object') {
     log('Returning cached profile', {cacheKey: cacheKey.substring(0, 8)})
-    return cached as {
+    return (cached ?? stored) as {
       profile: Partial<ProfileWithoutUser>
       status: 'success' | 'error' | 'pending'
       error?: string
@@ -1379,20 +1513,37 @@ export const llmExtractProfileEndpoint: APIHandler<'llm-extract-profile'> = asyn
   }
 
   // Check if already processing
-  if (await isProcessing(cacheKey)) {
+  if (stored === 'pending' || (stored === undefined && (await isProcessing(cacheKey)))) {
     log('Profile extraction already in progress', {cacheKey: cacheKey.substring(0, 8)})
     return {profile: {}, status: 'pending'}
   }
 
+  // From here on this request starts an extraction, which is the call that costs money: it is taken
+  // from the day's quota (docs/rate-limiting.md). The polls above take nothing.
+  const quotaTaken = await assertQuota('extract', quotaCaller(auth, req))
+
   // Start processing asynchronously
-  await setProcessing(cacheKey)
+  const claimed =
+    stored === undefined
+      ? undefined
+      : await claimExtraction(cacheKey, uid ?? FALLBACK_IMAGE_FOLDER_NAME)
+  if (claimed === false) {
+    // Another request started it between the read above and here. That one took its own place in
+    // the quota; this one starts nothing and gives its place back.
+    await giveBackQuota(quotaTaken)
+    log('Profile extraction already in progress', {cacheKey: cacheKey.substring(0, 8)})
+    return {profile: {}, status: 'pending'}
+  }
+  if (claimed === undefined) await setProcessing(cacheKey)
 
   const imageFolderName = await resolveImageFolderName(uid, parsedBody.username)
 
   // Kick off async processing (don't await)
-  processAndCache(cacheKey, imageFolderName, content, url, locale, source).catch((err) => {
-    log('Unexpected error in async processing', {cacheKey, error: err})
-  })
+  processAndCache(cacheKey, imageFolderName, content, url, locale, source, uid, quotaTaken).catch(
+    (err) => {
+      log('Unexpected error in async processing', {cacheKey, error: err})
+    },
+  )
 
   log('Started async profile extraction', {cacheKey: cacheKey.substring(0, 8)})
   return {profile: {}, status: 'pending'}

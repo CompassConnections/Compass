@@ -1,6 +1,8 @@
 import {APIErrors, APIHandler} from 'api/helpers/endpoint'
+import {keepQuota} from 'api/helpers/rate-limit'
 import {debug} from 'common/logger'
 import {log} from 'shared/monitoring/log'
+import {announceProviderRefusal} from 'shared/rate-limit/quotas'
 
 // Whisper's own hard limit is 25 MB. We cap below that so we reject with a friendly message rather
 // than letting OpenAI 413 on us. Opus runs ~200-400 KB/minute, so this is many minutes of speech.
@@ -40,7 +42,7 @@ function toLanguageCode(locale: string | undefined): string | undefined {
   return code && /^[a-z]{2}$/.test(code) ? code : undefined
 }
 
-export const transcribeAudio: APIHandler<'transcribe-audio'> = async (props) => {
+export const transcribeAudio: APIHandler<'transcribe-audio'> = async (props, _auth, req) => {
   const {audio, mimeType, locale} = props
 
   const apiKey = process.env.OPENAI_API_KEY
@@ -86,8 +88,22 @@ export const transcribeAudio: APIHandler<'transcribe-audio'> = async (props) => 
   if (!response.ok) {
     const errorText = await response.text()
     log('OpenAI transcription API error', {status: response.status, error: errorText})
+    // A key that is refused, or a credit that has run out: nothing a member can do, and nobody
+    // would know. Said on Discord once an hour at most, before the response (the prod API has no
+    // CPU after it). A plain "slow down" 429 is not one of these.
+    if (
+      [401, 402, 403].includes(response.status) ||
+      /insufficient_quota|billing/i.test(errorText)
+    ) {
+      await announceProviderRefusal('openai', response.status, errorText)
+    }
     throw APIErrors.internalServerError('Failed to transcribe the recording')
   }
+
+  // OpenAI answered, so the recording is paid for: it keeps its place in the day's quota even if it
+  // held no speech. Every failure above this line gives the place back (`giveBackUnspentQuota`): a
+  // member who retries while the provider is down has not used up the day.
+  keepQuota(req)
 
   const transcript = (await response.text()).trim()
   debug({transcript})

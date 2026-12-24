@@ -79,6 +79,21 @@ export const CUSTOM_METRICS = {
     metricKind: 'GAUGE',
     valueKind: 'int64Value',
   },
+  // The rate limiter (shared/rate-limit): calls refused, or that would have been in `log` mode.
+  'api/rate_limited': {
+    metricKind: 'CUMULATIVE',
+    valueKind: 'int64Value',
+  },
+  // How long one call to the limiter's store took, in milliseconds.
+  'api/rate_limit_ms': {
+    metricKind: 'GAUGE',
+    valueKind: 'distributionValue',
+  },
+  // Checks the store did not answer, which fell back to the count in memory.
+  'api/rate_limit_fallback': {
+    metricKind: 'CUMULATIVE',
+    valueKind: 'int64Value',
+  },
   'vercel/revalidations_succeeded': {
     metricKind: 'CUMULATIVE',
     valueKind: 'int64Value',

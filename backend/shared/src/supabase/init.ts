@@ -139,6 +139,43 @@ export function createSupabaseDirectClient(password?: string) {
   return (pgpDirect = client)
 }
 
+let rateLimitClient: IDatabase<object, IClient> | null = null
+
+/** The connections of the rate limiter's pool. */
+export const RATE_LIMIT_POOL_SIZE = 3
+
+/**
+ * The rate limiter's own pool (shared/rate-limit/store.ts): three connections, apart from the twenty
+ * above. Every request asks the limiter first, so a flood that keeps these three busy makes the
+ * limiter's checks time out, which it survives (it falls back to the count in memory), and cannot
+ * take a connection from the handlers. On the same pool, the flood would starve the requests the
+ * limiter is there to protect.
+ *
+ * A query is dropped after `timeoutMs`, and so is the wait for a connection, a new one or a free one.
+ *
+ * An idle connection is kept for ten minutes, not node-postgres's ten seconds: opening one is a TLS
+ * and a login round trip, which alone can take longer than a check may (`STORE_TIMEOUT_MS`), so a
+ * pool that closed its connections after every quiet spell would make the first check after each
+ * one time out. `warmRateLimitStore` opens the three at boot.
+ */
+export function createRateLimitClient(timeoutMs: number) {
+  if (rateLimitClient) return rateLimitClient
+  // As above: with neither there is nothing to connect with, and a pool made anyway would knock on
+  // the remote database without a password on every check.
+  if (!process.env.DATABASE_URL && !getSupabasePwd()) {
+    throw new Error("Can't connect to Supabase; no process.env.SUPABASE_DB_PASSWORD.")
+  }
+  return (rateLimitClient = newClient({
+    instanceId: getInstanceId(),
+    password: getSupabasePwd(),
+    max: RATE_LIMIT_POOL_SIZE,
+    query_timeout: timeoutMs,
+    connectionTimeoutMillis: timeoutMs,
+    idleTimeoutMillis: 10 * 60 * 1000,
+    application_name: 'rate-limit',
+  }))
+}
+
 // let shortTimeoutPgpClient: IDatabase<object, IClient> | null = null
 // export const createShortTimeoutDirectClient = () => {
 //   if (shortTimeoutPgpClient) return shortTimeoutPgpClient

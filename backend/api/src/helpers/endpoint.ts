@@ -236,7 +236,9 @@ function rateLimitKey(name: string, req: Request, auth?: AuthedUser) {
   return `ip:${getIp(req)}`
 }
 
-function checkRateLimit(name: string, req: Request, res: Response, auth?: AuthedUser) {
+// Since the shared limiter (helpers/rate-limit.ts, docs/rate-limiting.md) this is what counts when
+// that one is off (`RATE_LIMIT_MODE=off`), in `log` mode, or when its store does not answer.
+export function checkRateLimit(name: string, req: Request, res: Response, auth?: AuthedUser) {
   const {authedLimit, unAuthLimit} = getRateLimitConfig()
 
   const key = rateLimitKey(name, req, auth)
@@ -293,15 +295,25 @@ export const typedEndpoint = <N extends APIPath>(name: N, handler: APIHandler<N>
     context.apiEndpoint = String(name)
 
     let authUser: AuthedUser | undefined = undefined
-    try {
-      authUser = await lookupUser(await parseCredentials(req))
-      context.apiUserId = authUser.uid
-    } catch (e) {
-      if (authRequired) return next(e)
+    // The rate limiter runs first (helpers/rate-limit.ts) and has verified the credentials already.
+    const limited = context.apiAuth
+    if (limited) {
+      authUser = limited.user
+      if (authUser) context.apiUserId = authUser.uid
+      else if (authRequired) return next(limited.error)
+    } else {
+      try {
+        authUser = await lookupUser(await parseCredentials(req))
+        context.apiUserId = authUser.uid
+      } catch (e) {
+        if (authRequired) return next(e)
+      }
     }
 
     // Apply rate limiting before invoking the handler
-    if (rateLimited) {
+    // Only when this endpoint was mounted without the limiter in front of it: with it, the count is
+    // already taken, in the shared store or here in memory.
+    if (rateLimited && !limited) {
       try {
         checkRateLimit(String(name), req, res, authUser)
       } catch (e) {

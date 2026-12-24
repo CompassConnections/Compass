@@ -10,6 +10,7 @@ import * as admin from 'firebase-admin'
 import {getServiceAccountCredentials} from 'shared/firebase-utils'
 import {initAdmin} from 'shared/init-admin'
 import {startVpnRangeRefresh} from 'shared/moderation/vpn-check'
+import {warmRateLimitStore} from 'shared/rate-limit/store'
 import {log} from 'shared/utils'
 import {listen as webSocketListen} from 'shared/websockets/server'
 
@@ -68,6 +69,11 @@ const credentials = IS_LOCAL
 const startupProcess = async () => {
   await loadSecretsToEnv(credentials)
   log('Secrets loaded.')
+
+  // The rate limiter's three connections, opened before the first request and not by it: a check
+  // may take 300 ms, and a handshake alone can take longer (shared/rate-limit/store.ts). Awaited,
+  // because on Cloud Run work started here and left behind gets no CPU until a request arrives.
+  await warmRateLimitStore()
 
   const PORT = process.env.PORT ?? 8088
   const httpServer = app.listen(PORT, () => {

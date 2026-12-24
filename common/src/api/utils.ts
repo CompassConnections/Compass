@@ -32,6 +32,13 @@ export interface ErrorDetails {
    * HOLD_CAUSES in common/moderation/ban.ts.
    */
   holdCause?: string
+  /**
+   * Which paid quota refused the call, beside `context: QUOTA_OWN_CODE` or `QUOTA_CEILING_CODE`
+   * (common/rate-limit.ts): 'transcribe', 'extract', ...
+   */
+  quota?: string
+  /** With `quota`: how many seconds until there is room again. */
+  retryAfterSeconds?: number
 }
 
 /**

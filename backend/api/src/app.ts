@@ -163,6 +163,7 @@ import {hasFreeLike} from './has-free-like'
 import {health} from './health'
 import {type APIHandler, typedEndpoint} from './helpers/endpoint'
 import {livenessProbe} from './helpers/liveness'
+import {giveBackUnspentQuota, rateLimit} from './helpers/rate-limit'
 import {reportApiError} from './helpers/report-error'
 import {purgeResolvedReportedConversations} from './helpers/reported-conversations'
 import {hideComment} from './hide-comment'
@@ -268,6 +269,13 @@ const requestMonitoring: RequestHandler = (req, _res, next) => {
 }
 
 const apiErrorHandler: ErrorRequestHandler = (error, req, res, _next) => {
+  // A paid call that failed before its provider answered goes back to the day's quota
+  // (helpers/rate-limit.ts). Before the answer: the prod API has no CPU once a response is sent.
+  // It never rejects, and does nothing on a request that took no quota.
+  void giveBackUnspentQuota(res).then(() => answerWithError(error, req, res))
+}
+
+const answerWithError = (error: unknown, req: express.Request, res: express.Response) => {
   if (error instanceof APIError && error.code !== 500) {
     log.info(error)
     if (!res.headersSent) {
@@ -960,9 +968,13 @@ Object.entries(handlers).forEach(([path, handler]) => {
 
   const apiRoute = [
     url,
+    // Before the limiter, so that a browser can read a refusal: without these headers a 429 from
+    // another origin reaches the page as a failed fetch with no status.
+    allowCorsUnrestricted,
+    // Before the body is read: a refused call is refused without parsing up to 20 MB of it.
+    rateLimit(path as APIPath),
     // Endpoints that carry binary payloads (e.g. base64 audio) declare a larger `bodyLimit`.
     express.json({limit: (api as any).bodyLimit ?? '1mb'}),
-    allowCorsUnrestricted,
     cache,
     typedEndpoint(path as any, handler as any),
     apiErrorHandler,

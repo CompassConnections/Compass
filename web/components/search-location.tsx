@@ -1,3 +1,4 @@
+import {APIError} from 'common/api/utils'
 import {OriginLocation} from 'common/filters'
 import {ProfileRow} from 'common/profiles/profile'
 import {useEffect, useRef, useState} from 'react'
@@ -76,10 +77,56 @@ export function CityRow(props: {city: City; onSelect: (city: City) => void; clas
   )
 }
 
+/**
+ * What the box says when a search was refused for coming too often, from the wait the API gave
+ * (`retryAfterSeconds`, in seconds). A search over the minute's limit waits a minute, but one over
+ * the day's quota waits until the quota gives a search again, which can be most of an hour: "try
+ * again in a minute" would then be wrong a minute later. No wait given reads as a minute.
+ */
+export const citySearchLimitMessage = (
+  retryAfterSeconds: number | undefined,
+  t: (key: string, fallback: string, values?: Record<string, unknown>) => string,
+) => {
+  const minutes = Math.ceil((retryAfterSeconds ?? 0) / 60)
+  if (minutes <= 1) {
+    return t('profile.optional.search_city_limited', 'Too many searches, try again in a minute.')
+  }
+  if (minutes < 60) {
+    return t(
+      'profile.optional.search_city_limited_minutes',
+      'Too many searches, try again in about {count} minutes.',
+      {count: minutes},
+    )
+  }
+  const hours = Math.ceil(minutes / 60)
+  return hours === 1
+    ? t(
+        'profile.optional.search_city_limited_hour',
+        'Too many searches, try again in about an hour.',
+      )
+    : t(
+        'profile.optional.search_city_limited_hours',
+        'Too many searches, try again in about {count} hours.',
+        {count: hours},
+      )
+}
+
+/** The wait a refused search announces, in seconds, when the API gave one (a paid quota does). */
+const retryAfterOf = (error: APIError) => {
+  const details = [error.details ?? []].flat()
+  const seconds = details.map((d) => (d as {retryAfterSeconds?: unknown})?.retryAfterSeconds)
+  return seconds.find((s): s is number => typeof s === 'number')
+}
+
 export const useCitySearch = () => {
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(false)
   const [cities, setCities] = useState<City[]>([])
+  // The last search was refused for coming too often (a 429, docs/rate-limiting.md): the box says
+  // so, where an empty list would read as "no such city".
+  const [limited, setLimited] = useState(false)
+  // How long the refusal said to wait, in seconds, when it said (`citySearchLimitMessage`).
+  const [retryAfterSeconds, setRetryAfterSeconds] = useState<number>()
 
   const searchCountRef = useRef(0)
 
@@ -94,6 +141,7 @@ export const useCitySearch = () => {
           throw new Error(response.data)
         }
         if (thisSearchCount == searchCountRef.current) {
+          setLimited(false)
           setCities(
             response.data.data.map((city: any) => ({
               geodb_city_id: city.id.toString(),
@@ -108,6 +156,9 @@ export const useCitySearch = () => {
         }
       } catch (error) {
         console.error('Error fetching cities', error)
+        const refused = error instanceof APIError && error.code === 429
+        setLimited(refused)
+        setRetryAfterSeconds(refused ? retryAfterOf(error) : undefined)
       } finally {
         setLoading(false)
       }
@@ -116,6 +167,7 @@ export const useCitySearch = () => {
     const debounce = setTimeout(() => {
       if (query.length < 2) {
         setCities([])
+        setLimited(false)
         return
       } else {
         fetchData()
@@ -127,5 +179,5 @@ export const useCitySearch = () => {
     }
   }, [query])
 
-  return {query, setQuery, loading, cities}
+  return {query, setQuery, loading, cities, limited, retryAfterSeconds}
 }

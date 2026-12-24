@@ -4,8 +4,18 @@ import {sleep} from 'common/util/time'
 
 export const geodbHost = 'wft-geo-db.p.rapidapi.com'
 
+/** How many times a lookup is sent before giving up, the first one included. */
+export const GEODB_MAX_TRIES = 3
+
+/**
+ * The wait before the second try. Each later wait is twice the one before: 1.1 s, then 2.2 s. The
+ * free plan allows one request a second, so anything under a second would be refused again.
+ */
+export const GEODB_RETRY_BASE_MS = 1100
+
 export const geodbFetch = async (
   endpoint: string,
+  attempt = 1,
 ): Promise<{status: 'success' | 'failure'; data: any}> => {
   const apiKey = process.env.GEODB_API_KEY
   if (!apiKey) {
@@ -24,10 +34,13 @@ export const geodbFetch = async (
     })
 
     if (!res.ok) {
-      if (res.status === 429) {
+      // Tried again a bounded number of times. It used to be forever: once the plan's allowance for
+      // the day is spent every answer is a 429, and each search then held its request open, asking
+      // again every second, until the caller went away.
+      if (res.status === 429 && attempt < GEODB_MAX_TRIES) {
         debug('geodbFetch', endpoint, 'Rate limited')
-        await sleep(1100)
-        return geodbFetch(endpoint)
+        await sleep(GEODB_RETRY_BASE_MS * 2 ** (attempt - 1))
+        return geodbFetch(endpoint, attempt + 1)
       }
       throw new Error(`HTTP error! Status: ${res.status} ${await res.text()}`)
     }

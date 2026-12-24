@@ -43,6 +43,11 @@ export const secrets = (
     // Optional, see OPTIONAL_SECRETS.
     'DIDIT_API_KEY',
     'DIDIT_WORKFLOW_ID',
+    // The key the web server signs its own calls with while it renders a page, so that the rate
+    // limiter counts them in a bucket of their own and not by Vercel's addresses
+    // (docs/rate-limiting.md). The same value is `WEB_SERVER_KEY` in Vercel. Optional, see
+    // OPTIONAL_SECRETS.
+    'WEB_SERVER_KEY',
     // Some typescript voodoo to keep the string literal types while being not readonly.
   ] as const
 ).concat()
@@ -53,12 +58,14 @@ type SecretId = (typeof secrets)[number]
 // starts, in prod too. Without PUSH_REPLY_TOKEN_SECRET, message notifications have no Reply action
 // (docs/push-notifications.md). Without PROXYCHECK_API_KEY, the IP lookup runs on the provider's
 // keyless allowance (100 a day per calling address, which Cloud Run shares with strangers). Without
-// the two DIDIT ones, photo verification is not offered (docs/photo-verification.md).
+// the two DIDIT ones, photo verification is not offered (docs/photo-verification.md). Without
+// WEB_SERVER_KEY, the web server's calls are counted by address like a visitor's.
 const OPTIONAL_SECRETS: readonly SecretId[] = [
   'PUSH_REPLY_TOKEN_SECRET',
   'PROXYCHECK_API_KEY',
   'DIDIT_API_KEY',
   'DIDIT_WORKFLOW_ID',
+  'WEB_SERVER_KEY',
 ]
 
 // Fetches all secrets from google cloud.

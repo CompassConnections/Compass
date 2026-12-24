@@ -280,20 +280,33 @@ const {data, error} = await db.from('profiles').select('*').eq('user_id', userId
 
 ## Rate Limiting
 
-The API includes built-in rate limiting:
+Every route is limited. The counts are kept in Postgres and shared by all instances; the middleware is
+`src/helpers/rate-limit.ts`, and every number is in `backend/shared/src/rate-limit/limits.ts`. Full
+description in [`docs/rate-limiting.md`](../../docs/rate-limiting.md).
+
+A route's class comes from its method and `authed`: signed out is `public`, a signed-in `GET` is `read`,
+any other signed-in route is `write`. An entry in `common/src/api/schema.ts` names another class when the
+route needs one:
 
 ```typescript
-export const myEndpoint: APIHandler<'myEndpoint'> = withRateLimit(
-  async (props, auth) => {
-    // Handler implementation
-  },
-  {
-    name: 'my-endpoint',
-    limit: 100,
-    windowMs: 60 * 1000, // 1 minute
-  },
-)
+'my-endpoint': {
+  method: 'POST',
+  authed: true,
+  rateLimit: 'reach', // 20 a minute per account: it reaches another member
+  rateLimited: true, // also counted in memory, which applies when the shared count cannot be asked
+  props: z.object({}),
+},
 ```
+
+- `RATE_LIMIT_MODE` (`enforce`, `log` or `off`; default `enforce`) switches the limiter; `PAID_QUOTA_MODE`
+  does the same for the quotas of the calls that cost money (voice transcription, profile import, the
+  assistant, the city search).
+- `rateLimited: true` is the count in memory that came first: `checkRateLimit` in
+  `src/helpers/endpoint.ts`, 120 calls a minute per account or per address on each instance
+  (`API_RATE_LIMIT_PER_MIN_AUTHED`, `API_RATE_LIMIT_PER_MIN_UNAUTHED`). It applies in `log` and `off`
+  mode and whenever the database gives the limiter no answer.
+- For a rule about what a member may do in a day (first conversations, forum posts), count rows in the
+  database in the handler, as `src/create-forum-thread.ts` does.
 
 ## Error Handling
 

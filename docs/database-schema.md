@@ -804,6 +804,51 @@ create index user_blocks_blocked_id_idx on user_blocks (blocked_id);
   from before the table. `private_users.data` still holds `blockedUserIds` and `blockedByUserIds` for the
   same reason; nothing on the server reads them.
 
+### Rate Limits Table
+
+The buckets of the rate limiter and of the paid quotas, one row per key
+([`rate-limiting.md`](rate-limiting.md)).
+
+```sql
+create unlogged table rate_limits (
+  key text primary key, -- 'u:read:<uid>', 'a:public:<address>', 'q:transcribe:u:<uid>', 'g:transcribe:new'
+  tokens double precision not null,
+  updated_at timestamptz not null default now ()
+)
+with
+  (fillfactor = 50);
+```
+
+- Changed by one function, `rate_limit_take(keys, capacities, refills, costs)`, which takes from every
+  bucket named or from none and answers one row. Only the service role may execute it.
+- Unlogged: a row is updated on every request, and Postgres empties the table after a crash, which
+  leaves every bucket full.
+- Row level security on, no policy, and no grant to `anon` or `authenticated`: API only.
+- Rows not touched for two days are deleted by the daily job.
+
+### Profile Extractions Table
+
+The state of a profile import (`llm-extract-profile`), so that a poll finds it on any instance of the API.
+
+```sql
+create table profile_extractions (
+  cache_key text primary key,
+  uid text not null,
+  status text not null check (status in ('pending', 'success', 'error')),
+  result jsonb,
+  created_time timestamptz not null default now (),
+  updated_time timestamptz not null default now ()
+);
+
+create index profile_extractions_created_time_idx on profile_extractions (created_time);
+```
+
+- `cache_key` is a hash of the request and the account. `uid` is not a foreign key: an import runs
+  before the `users` row exists.
+- A result counts for 24 hours, a failure for one minute, a pending mark for ten; rows older than 24
+  hours are deleted by the daily job.
+- Row level security on, no policy, and no grant to `anon` or `authenticated`: API only.
+
 ### Reported Conversations Tables
 
 A 1:1 conversation a reporter chose to attach, copied as it stood when they reported

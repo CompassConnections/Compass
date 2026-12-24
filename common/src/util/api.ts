@@ -1,5 +1,6 @@
 import {API, APIGenericSchema, APIParams, APIPath, APIResponse} from 'common/api/schema'
 import {APIError, getApiUrl, markApiCall} from 'common/api/utils'
+import {WEB_SERVER_KEY_HEADER} from 'common/rate-limit'
 import {removeUndefinedProps} from 'common/util/object'
 import {User} from 'firebase/auth'
 import {forEach} from 'lodash'
@@ -35,6 +36,12 @@ export async function typedAPICall<P extends APIPath>(
     const token = await user.getIdToken()
     headers.Authorization = `Bearer ${token}`
   }
+  // On the web server (a page being rendered), never in a browser: the key that has the API's rate
+  // limiter count these calls in a bucket of their own, where it would otherwise count every page
+  // Vercel renders as one visitor (docs/rate-limiting.md). The variable has no NEXT_PUBLIC_ prefix,
+  // so it is not in the browser's bundle; without it the call goes out as before.
+  const serverKey = typeof window === 'undefined' ? process.env.WEB_SERVER_KEY : undefined
+  if (serverKey) headers[WEB_SERVER_KEY_HEADER] = serverKey
   const req = new Request(actualUrl, {
     headers,
     method: method,

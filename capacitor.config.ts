@@ -80,6 +80,7 @@ const config: CapacitorConfig = {
     '@capacitor/app',
     '@capacitor/core',
     '@capacitor/filesystem',
+    '@capacitor/haptics',
     '@capacitor/keyboard',
     '@capacitor/push-notifications',
     '@capacitor/share',

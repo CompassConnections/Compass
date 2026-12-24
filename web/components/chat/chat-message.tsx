@@ -7,7 +7,7 @@ import Link from 'next/link'
 import {Dispatch, memo, SetStateAction, useState} from 'react'
 import {DeleteMessageModal} from 'web/components/chat/delete-message-modal'
 import {MessageActions} from 'web/components/chat/message-actions'
-import {MessageBubble} from 'web/components/chat/message-bubble'
+import {isEntering, MessageBubble} from 'web/components/chat/message-bubble'
 import {MessageReactions} from 'web/components/chat/message-reactions'
 import {MessageTime} from 'web/components/chat/message-time'
 import {splitEdgeMedia} from 'web/components/chat/picture-only'
@@ -20,6 +20,7 @@ import {Avatar} from 'web/components/widgets/avatar'
 import {Content} from 'web/components/widgets/editor'
 import {UserAvatarAndBadge} from 'web/components/widgets/user-link'
 import {useT} from 'web/lib/locale'
+import {TranscriptMessage} from 'web/lib/outgoing-messages'
 import {cn} from 'web/lib/util/cn'
 
 // Long-press on a message to open the emoji picker — off, along with every other way to add a
@@ -45,7 +46,7 @@ const SENDER_NAME = cn(
 )
 
 export function ChatMessageItem(props: {
-  chats: ChatMessage[]
+  chats: TranscriptMessage[]
   currentUser: DisplayUser | undefined | null
   otherUser?: DisplayUser | null
   onReplyClick?: (chat: ChatMessage) => void
@@ -144,7 +145,8 @@ export function ChatMessageItem(props: {
             ))}
           {chats.map((chat, i) => (
             <ChatMessageRow
-              key={chat.id}
+              // The same before and after a message being sent is stored, so its bubble stays put.
+              key={chat.clientKey ?? chat.id}
               chat={chat}
               isMe={isMe}
               // The run is every message in a row from this person, not only this item's (an item
@@ -175,7 +177,7 @@ export function ChatMessageItem(props: {
  * report form with that message marked (docs/reported-conversations.md).
  */
 function ChatMessageRow(props: {
-  chat: ChatMessage
+  chat: TranscriptMessage
   isMe: boolean
   /** The first message of a run from one person (`MessageBubble`). */
   startsRun: boolean
@@ -192,7 +194,8 @@ function ChatMessageRow(props: {
   // A message under a minute old showed no time while the time was its age: "12s" beside what was
   // just sent says nothing, and it would stay wrong until the next render. It is a time of day now
   // (`MessageTime`), true from the moment the message is sent, so it shows at once.
-  const canModify = isMe && chat.visibility !== 'system_status' && !!onReplyClick
+  // Not while it is being sent: there is no stored message to edit or delete yet.
+  const canModify = isMe && !chat.sending && chat.visibility !== 'system_status' && !!onReplyClick
 
   const ownerItems: DropdownItem[] = canModify
     ? [
@@ -274,7 +277,11 @@ function ChatMessageRow(props: {
           )}
         </Row>
       )}
-      <MessageTime time={chat.createdTime} className="hidden group-last/message:block" />
+      <MessageTime
+        time={chat.createdTime}
+        sending={chat.sending}
+        className="hidden group-last/message:block"
+      />
     </Row>
   )
 
@@ -285,6 +292,8 @@ function ChatMessageRow(props: {
         isMe && 'flex-row-reverse',
         THREAD_STEP_BACK,
       )}
+      // The list makes room for it (`usePaginatedScrollingMessages`).
+      data-entering={isEntering(chat) ? (isMe ? 'own' : 'other') : undefined}
     >
       <div className="group relative">
         <MessageBubble

@@ -47,6 +47,8 @@ export function clearPendingOpener(channelId: number) {
   emit()
 }
 
+export const hasPendingOpener = (channelId: number) => store.has(channelId)
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)

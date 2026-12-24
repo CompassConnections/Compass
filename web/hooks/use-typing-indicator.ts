@@ -1,6 +1,7 @@
 import {Editor} from '@tiptap/react'
 import {ChatMessage} from 'common/chat-message'
 import {useEffect, useRef} from 'react'
+import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
 import {useTypingByChannel} from 'web/hooks/use-typing-by-channel'
 import {api} from 'web/lib/api'
 
@@ -55,11 +56,18 @@ export function useTypingIndicator(props: {
   // conversation's are read from it, so switching chats starts with nobody typing.
   const {typingByChannel, stopTyping} = useTypingByChannel(userId)
 
-  // Their message arrived: they're done typing it.
+  // Their message arrived: they're done typing it. Left out in the very render that draws the message
+  // (`arrivedFrom`), so its bubble takes the place of the dots instead of coming in under them.
   const newestMessage = messages?.[0]
-  useEffect(() => {
+  const handledMessageId = useRef<number | undefined>(undefined)
+  const arrivedFrom =
+    newestMessage && newestMessage.id !== handledMessageId.current
+      ? newestMessage.userId
+      : undefined
+  useSafeLayoutEffect(() => {
+    handledMessageId.current = newestMessage?.id
     if (newestMessage) stopTyping(channelId, newestMessage.userId)
   }, [newestMessage?.id])
 
-  return typingByChannel[channelId] ?? []
+  return (typingByChannel[channelId] ?? []).filter((id) => id !== arrivedFrom)
 }

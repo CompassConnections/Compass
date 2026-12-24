@@ -2595,6 +2595,7 @@
   "profile_incomplete.bio": "Une bio d’au moins {chars} caractères, avec vos propres mots",
   "profile_incomplete.bio_cta": "Écrire ma bio",
   "profile_incomplete.answers": "Des réponses à au moins {count} questions de compatibilité",
+  "messages.sending": "Envoi…",
   "profile_incomplete.answers_cta": "Répondre aux questions",
   "send_message.reference_warning": "Ce message ne semble rien reprendre du profil de {name}. Les entrées en matière qui pourraient être envoyées à n’importe qui restent souvent sans réponse, et notre vérification peut le retenir.",
   "messages.pending.checking": "Envoi en cours. Les premiers messages sont vérifiés avant d’être remis.",

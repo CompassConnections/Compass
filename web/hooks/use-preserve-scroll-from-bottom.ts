@@ -13,9 +13,15 @@ import {RefObject, useEffect, useRef} from 'react'
  *
  * It also covers the other things that change the list's height: the bottom nav hiding while the keyboard
  * is open, and the composer growing as a long draft wraps onto more lines.
+ *
+ * `distanceFromBottom` is the distance that is kept. The caller sets it when it scrolls the list
+ * itself in the same frame as a resize: sending a long draft goes to the bottom and shrinks the
+ * composer at once, before the scroll event that would measure the new distance.
  */
-export const usePreserveScrollFromBottom = (ref: RefObject<HTMLElement | null>) => {
-  const distanceFromBottom = useRef(0)
+export const usePreserveScrollFromBottom = (
+  ref: RefObject<HTMLElement | null>,
+  distanceFromBottom: RefObject<number>,
+) => {
   const measuredAtClientHeight = useRef<number | undefined>(undefined)
 
   useEffect(() => {

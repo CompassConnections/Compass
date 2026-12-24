@@ -1133,6 +1133,34 @@
     cursor: pointer;
   }
 
+  /* A chat bubble that has just come in, sent or received, and the "… is typing" bubble. It grows out
+     of the square corner on its sender's side: the component sets `transform-origin`. Scaled and not
+     given a growing height, because the conversation is scrolled by the height of the list, which has
+     to be the final one from the start; the messages above slide up meanwhile (`slideInMessages`).
+     From half its size: from 85%, as it was, nobody saw it grow. The curves are even enough for the
+     growth to be seen, and the fade is over well before it is. */
+  @keyframes bubble-in {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+  .bubble-in {
+    animation: bubble-in var(--duration-base) cubic-bezier(0.3, 0.7, 0.5, 1) backwards;
+  }
+  /* The reader's own: a slight overshoot, so what they sent lands rather than stops. */
+  .bubble-in-own {
+    animation-timing-function: cubic-bezier(0.4, 0.7, 0.5, 1.2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bubble-in {
+      animation: none;
+    }
+  }
+
   /* "… is typing" dots in a chat. Each dot hops in turn, so the three read as one wave travelling
    left to right rather than three things blinking.
    The resting opacity is the dimmest a dot ever gets, and it has to keep the dot at 3:1 against the

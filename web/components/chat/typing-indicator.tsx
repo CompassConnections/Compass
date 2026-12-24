@@ -46,6 +46,7 @@ export function TypingIndicator(props: {
               // The gaps of the transcript: `mt-1` inside a run, `mt-2` between two people.
               className={cn('items-end gap-1', continuesRun ? 'mt-1' : 'mt-2')}
               data-testid="typing-indicator-row"
+              data-entering="other"
             >
               {/* The avatar stands on the bubble's bottom edge, as beside a message, so it does not
                   move when the dots turn into one. (It had `pb-1.5`, which centred the 24px avatar
@@ -75,7 +76,7 @@ export function TypingIndicator(props: {
       : t('messages.typing_many', 'Several people are typing…')
 
   return (
-    <Row className="mt-2 items-end" role="status">
+    <Row className="mt-2 items-end" role="status" data-entering="other">
       <TypingDots label={label} />
       <span className="sr-only">{label}</span>
     </Row>
@@ -92,6 +93,8 @@ function TypingDots(props: {label: string; continuesRun?: boolean}) {
     <div
       className={cn(
         'bg-surface border border-line flex h-9 items-center gap-1 rounded-field px-4',
+        // Grows in from the corner their message will grow from (`MessageBubble`).
+        'bubble-in origin-bottom-left',
         continuesRun ? 'rounded-l-none' : 'rounded-bl-none',
       )}
       title={label}

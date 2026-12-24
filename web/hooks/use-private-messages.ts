@@ -1,6 +1,6 @@
 import {ChatMessage} from 'common/chat-message'
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
-import {difference, orderBy, uniqBy} from 'lodash'
+import {difference, maxBy, orderBy, uniqBy} from 'lodash'
 import {usePathname} from 'next/navigation'
 import {useCallback, useEffect, useRef} from 'react'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
@@ -17,6 +17,7 @@ import {
   NEVER_SEEN,
   useChannelSeenTimes,
 } from 'web/lib/channel-seen-times'
+import {hasPendingOpener} from 'web/lib/pending-openers'
 import {mergeRefreshedMessages} from 'web/lib/supabase/chat-messages'
 import {getSortedChatMessageChannels, getTotalChatMessages} from 'web/lib/supabase/private-messages'
 
@@ -34,6 +35,11 @@ export function usePrivateMessages(channelId: number, limit: number, userId: str
   const key = `private-messages-${channelId}-${limit}-v1`
   const [messages, setMessages] = usePersistentLocalState<ChatMessage[] | undefined>(undefined, key)
 
+  // Messages that came while the conversation was open, by id, with the time each was first seen here:
+  // their bubbles grow in (`TranscriptMessage.enteredAt`). Not those that were waiting when it was
+  // opened, nor what a reconnection catches up on: nobody saw those arrive.
+  const arrivedAt = useRef(new Map<number, number>()).current
+
   /**
    * Fetches the newest page, the messages after `id`, or the page before `beforeId`, and merges it
    * into the list. Resolves with how many messages came, which for `beforeId` says whether anything
@@ -45,10 +51,13 @@ export function usePrivateMessages(channelId: number, limit: number, userId: str
    * deleted since. Decided by the request and not by which answer comes first: two answers can be
    * applied before a render, and the second then starts from the same stored copy as the first
    * (`useStateCheckEquality`).
+   *
+   * `live` is for a refresh made because something was just written: what it brings is noted in
+   * `arrivedAt`.
    */
   const load = useCallback(
-    async (props: {id?: number; beforeId?: number; opening?: boolean}) => {
-      const {id, beforeId, opening} = props
+    async (props: {id?: number; beforeId?: number; opening?: boolean; live?: boolean}) => {
+      const {id, beforeId, opening, live} = props
       const data = {channelId, limit, id, beforeId}
       const newMessages = await api('get-channel-messages', data)
       if (beforeId) {
@@ -68,16 +77,24 @@ export function usePrivateMessages(channelId: number, limit: number, userId: str
           ),
         )
       } else {
-        setMessages((prevMessages) =>
-          mergeRefreshedMessages(opening ? undefined : prevMessages, newMessages, limit),
-        )
+        setMessages((prevMessages) => {
+          if (live && prevMessages) {
+            const newestId = maxBy(prevMessages, (m) => m.id)?.id ?? 0
+            newMessages
+              .filter((m) => m.id > newestId && !arrivedAt.has(m.id))
+              // A first message is already on screen, in the bubble it was reviewed in.
+              .filter((m) => !(m.userId === userId && hasPendingOpener(channelId)))
+              .forEach((m) => arrivedAt.set(m.id, Date.now()))
+          }
+          return mergeRefreshedMessages(opening ? undefined : prevMessages, newMessages, limit)
+        })
       }
       return newMessages.length
     },
-    [channelId, limit],
+    [channelId, limit, userId],
   )
   const fetchMessages = useCallback(
-    (id?: number, beforeId?: number) => load({id, beforeId}),
+    (id?: number, beforeId?: number) => load({id, beforeId, live: true}),
     [load],
   )
 
@@ -97,10 +114,10 @@ export function usePrivateMessages(channelId: number, limit: number, userId: str
       // console.debug('private-user-messages broadcast', channelId)
       fetchMessages()
     },
-    onReconnect: () => fetchMessages(),
+    onReconnect: () => load({}),
   })
 
-  return {messages, fetchMessages, setMessages}
+  return {messages, fetchMessages, setMessages, arrivedAt}
 }
 
 /**

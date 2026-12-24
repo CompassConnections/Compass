@@ -1,7 +1,6 @@
 import {flip, FloatingPortal, offset, shift, useFloating} from '@floating-ui/react'
 import {ClipboardDocumentIcon, CursorArrowRaysIcon} from '@heroicons/react/24/outline'
 import {FaceSmileIcon} from '@heroicons/react/24/solid'
-import {ChatMessage} from 'common/chat-message'
 import {richTextToString} from 'common/util/parse'
 import {ReactNode, useRef, useState} from 'react'
 import {toast} from 'react-hot-toast'
@@ -14,9 +13,18 @@ import {Content} from 'web/components/widgets/editor'
 import {overlay} from 'web/components/widgets/surface'
 import {useLongPressReveal} from 'web/hooks/use-long-press-reveal'
 import {useT} from 'web/lib/locale'
+import {TranscriptMessage} from 'web/lib/outgoing-messages'
 import {cn} from 'web/lib/util/cn'
 import {copyToClipboard} from 'web/lib/util/copy'
 import {MESSAGE_REACTIONS_ENABLED} from 'web/lib/util/message-reactions'
+
+// The bubbles that have grown in, so that none does it twice: the list can draw a message again (a run
+// splits in two). Noted when the growth ends and not after a set time: on a slow device the page can
+// take over a second to draw a message, and the class came off before the browser had started.
+const grown = new Set<string>()
+const growthKey = (chat: TranscriptMessage) => `${chat.clientKey ?? chat.id}-${chat.enteredAt}`
+export const isEntering = (chat: TranscriptMessage) =>
+  chat.enteredAt !== undefined && !grown.has(growthKey(chat))
 
 const MENU_ITEM_CLASS =
   'text-fg flex w-full items-center gap-2 px-3 py-2 text-left text-small rounded-control hover:bg-surface-sunken'
@@ -47,7 +55,7 @@ const MENU_ITEM_CLASS =
  * side. `ChatMessageRow` works `split` out, since it decides where those two go.
  */
 export function MessageBubble(props: {
-  chat: ChatMessage
+  chat: TranscriptMessage
   isMe: boolean
   ownerItems?: DropdownItem[]
   otherItems?: DropdownItem[]
@@ -77,6 +85,7 @@ export function MessageBubble(props: {
   const {containerRef, revealed, setRevealed, handlers, longPressedRef} =
     useLongPressReveal<HTMLDivElement>()
   const [selectingText, setSelectingText] = useState(false)
+  const entering = isEntering(chat)
   // Set when the message is nothing but pictures and videos; a system notice always keeps its bubble.
   const pictures = chat.visibility === 'system_status' ? null : mediaOnlyNodes(chat.content)
   // `split` is set when the message is text with pictures or videos before or after it: the text
@@ -236,7 +245,16 @@ export function MessageBubble(props: {
     <>
       <div
         ref={containerRef}
-        className="flex"
+        className={cn(
+          'flex',
+          // The whole message, its pictures included, out of the corner on its sender's side.
+          entering && 'bubble-in',
+          entering && (isMe ? 'bubble-in-own origin-bottom-right' : 'origin-bottom-left'),
+        )}
+        onAnimationEnd={(e) => {
+          if (e.animationName === 'bubble-in' && e.target === e.currentTarget)
+            grown.add(growthKey(chat))
+        }}
         // Marks the held message, so the rest of the thread can step back (`THREAD_STEP_BACK`).
         data-press-open={revealed || undefined}
         {...handlers}

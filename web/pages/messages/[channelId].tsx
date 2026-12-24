@@ -7,7 +7,8 @@ import {isAdminUserId} from 'common/envs/constants'
 import {PrivateMessageChannel} from 'common/supabase/private-messages'
 import {User} from 'common/user'
 import {buildArray, filterDefined} from 'common/util/array'
-import {cleanDoc, richTextToString} from 'common/util/parse'
+import {cleanDoc, concatJSONContent, richTextToString} from 'common/util/parse'
+import {stripForeignMedia} from 'common/util/rich-text-media'
 import {DECLINE_QUERY_PARAM} from 'common/waiting-answers'
 import dayjs from 'dayjs'
 import {isEqual, keyBy, last, sortBy, uniq} from 'lodash'
@@ -93,6 +94,14 @@ import {addChannelSeenTimes} from 'web/lib/channel-seen-times'
 import {canOfferDecline, closedBy} from 'web/lib/closed-conversations'
 import {hapticSuccess, hapticWarning} from 'web/lib/haptics'
 import {useT} from 'web/lib/locale'
+import {
+  noteStoredMessages,
+  sendOutgoingMessage,
+  takeFailedMessages,
+  TranscriptMessage,
+  useOutgoingMessages,
+  withOutgoing,
+} from 'web/lib/outgoing-messages'
 import {clearPendingOpener, setPendingOpener, usePendingOpener} from 'web/lib/pending-openers'
 import {track} from 'web/lib/service/analytics'
 import {dismissMessageNotifications} from 'web/lib/service/message-notifications'
@@ -251,6 +260,7 @@ export const PrivateChat = (props: {
     messages: _messages,
     setMessages,
     fetchMessages,
+    arrivedAt,
   } = usePrivateMessages(channelId, totalMessagesToLoad, user.id)
 
   const messages = _messages?.map(
@@ -260,6 +270,17 @@ export const PrivateChat = (props: {
         id: m.id,
       }) as ChatMessage,
   )
+
+  // What the transcript draws: `messages`, and after them the ones on their way
+  // (web/lib/outgoing-messages.ts). Everything that is about stored messages (what was read, what can
+  // be edited, whether the conversation has begun) goes on using `messages`.
+  const outgoing = useOutgoingMessages(channelId)
+  const transcript = withOutgoing(messages, outgoing, user.id, channelId)?.map(
+    (m): TranscriptMessage => ({...m, enteredAt: m.enteredAt ?? arrivedAt.get(m.id)}),
+  )
+  useEffect(() => {
+    if (transcript) noteStoredMessages(channelId, transcript)
+  })
 
   // Someone else wrote in here, and it isn't a join/leave notice. The whole of what this page claims
   // to know: there was something in this thread worth feeling good about, and they have just read it.
@@ -273,7 +294,8 @@ export const PrivateChat = (props: {
   useSharePromptOnConversationExit(sawReply)
 
   const loadMoreMessages = useCallback(
-    (beforeId: number) => fetchMessages(undefined, beforeId),
+    // Below 0 is a message on its way, so nothing is stored yet and nothing is older.
+    async (beforeId: number) => (beforeId < 0 ? 0 : fetchMessages(undefined, beforeId)),
     [fetchMessages],
   )
 
@@ -414,15 +436,12 @@ export const PrivateChat = (props: {
     }
   }
 
-  const {showMessages, innerDiv, outerDiv} = usePaginatedScrollingMessages(
-    messages,
-    user?.id,
-    loadMoreMessages,
-  )
+  const {showMessages, innerDiv, outerDiv, slideDiv, distanceFromBottom} =
+    usePaginatedScrollingMessages(transcript, user?.id, loadMoreMessages)
 
   // When the keyboard opens the list shrinks by the keyboard height; re-anchor to the bottom so the
   // messages the user was reading stay on screen instead of sliding under the composer.
-  usePreserveScrollFromBottom(outerDiv)
+  usePreserveScrollFromBottom(outerDiv, distanceFromBottom)
 
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null)
   // console.log('editingMessage', editingMessage)
@@ -514,7 +533,7 @@ export const PrivateChat = (props: {
         ((messages ?? []).filter((m) => m.visibility !== 'system_status').at(-1)?.userId ?? null)
   const hasWritten =
     !!channel.has_written ||
-    (messages ?? []).some((m) => m.userId === user.id && m.visibility !== 'system_status')
+    (transcript ?? []).some((m) => m.userId === user.id && m.visibility !== 'system_status')
   const offerDecline = canOfferDecline({
     closed,
     isOneOnOne: isOneOnOneChannel,
@@ -589,7 +608,7 @@ export const PrivateChat = (props: {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // console.log('messages in privatechat', messages[0]?.reactions)
-  const groupedMessages = useGroupedMessages(messages)
+  const groupedMessages = useGroupedMessages(transcript)
   // Whose run of messages ends the transcript. If they are the first one typing, their dots are
   // drawn as the next bubble of that run, and the run's avatar moves down beside the dots.
   const lastRun = last(groupedMessages)
@@ -600,6 +619,44 @@ export const PrivateChat = (props: {
 
   // console.log('groupedMessages', groupedMessages)
 
+  /**
+   * Tells the member that a message was not sent. Returns true when the message is shown as refused in
+   * a bubble of its own, false when its text is still to be kept in the composer, or put back there.
+   */
+  const reportSendError = useEvent((e: unknown, content: JSONContent) => {
+    console.error(e)
+    // Refused by the model review: shown the same way as when the opener was sent from a
+    // profile — the message in a refused bubble with the reason, "Edit and try again", and the
+    // note that the decision can be contested (`OpenerReviewNote`).
+    if (isOpenerReviewRejection(e)) {
+      // Sent back to be rewritten: the "not yet" pattern. The other refusals are an error
+      // toast, which has the error pattern of its own (`AppToaster`).
+      hapticWarning()
+      setPendingOpener(channelId, {
+        content,
+        status: 'rejected',
+        reason: (e as Error).message,
+        reviewed: true,
+        shortNoWelcome,
+      })
+      return true
+    }
+    // A refused first message carries its reason — too short, nothing in it about the person,
+    // or the account was just put on hold for a copy-pasted opener — and that reason is the
+    // one thing the sender needs to read. Everything else gets the generic line.
+    const explained = isFirstMessageRejectedError(e) || isAutoBanUnderReviewError(e)
+    toast.error(
+      explained
+        ? (e as Error).message
+        : t(
+            'messages.toast.send_failed',
+            "Couldn't send message. Please try again later or contact support if the problem persists.",
+          ),
+      explained ? {duration: 12000} : undefined,
+    )
+    return false
+  })
+
   const submitMessage = useCallback(
     async (_type?: 'comment' | 'repost') => {
       if (!user) {
@@ -607,10 +664,26 @@ export const PrivateChat = (props: {
         return await promptSignIn()
       }
       if (!editor || editor.isEmpty || isSubmitting || !channelId) return
-      setIsSubmitting(true)
+      const content = cleanDoc(editor.getJSON())
 
+      // In the transcript at once, the composer free for the next one (web/lib/outgoing-messages.ts).
+      // Not the first message of a 1:1 conversation: the API reviews it, and may send it back.
+      const mayBeReviewed = isOneOnOneChannel && !messages?.length
+      if (!editingMessage && !mayBeReviewed) {
+        // As the API stores it (`contentSchema`), so the stored message looks the same and is
+        // recognised as this one.
+        sendOutgoingMessage(channelId, stripForeignMedia(content), messages?.[0], {
+          post: (content) => api('create-private-user-message', {channelId, content}),
+          refresh: () => fetchMessages(),
+          onError: reportSendError,
+        })
+        editor.commands.clearContent(true)
+        editor.commands.focus()
+        return
+      }
+
+      setIsSubmitting(true)
       try {
-        const content = cleanDoc(editor.getJSON())
         // console.log('submitting message\n', JSON.stringify(editor.getJSON()), JSON.stringify(content))
         if (editingMessage) {
           // console.log('editingMessage edit-message', editingMessage)
@@ -636,39 +709,12 @@ export const PrivateChat = (props: {
           fetchMessages()
         }
       } catch (e) {
-        // Refused by the model review: shown the same way as when the opener was sent from a
-        // profile — the message in a refused bubble with the reason, "Edit and try again", and the
-        // note that the decision can be contested (`OpenerReviewNote`).
-        if (!editingMessage && isOpenerReviewRejection(e)) {
-          // Sent back to be rewritten: the "not yet" pattern. The other refusals are an error
-          // toast, which has the error pattern of its own (`AppToaster`).
-          hapticWarning()
-          setPendingOpener(channelId, {
-            content: cleanDoc(editor.getJSON()),
-            status: 'rejected',
-            reason: (e as Error).message,
-            reviewed: true,
-            shortNoWelcome,
-          })
+        if (editingMessage) {
+          toast.error(t('messages.toast.edit_failed', "Couldn't edit message."))
+          console.error(e)
+        } else if (reportSendError(e, content)) {
           editor.commands.clearContent(true)
-          return
         }
-        // A refused first message carries its reason — too short, nothing in it about the person,
-        // or the account was just put on hold for a copy-pasted opener — and that reason is the
-        // one thing the sender needs to read. Everything else gets the generic line.
-        const explained = isFirstMessageRejectedError(e) || isAutoBanUnderReviewError(e)
-        toast.error(
-          explained
-            ? (e as Error).message
-            : editingMessage
-              ? t('messages.toast.edit_failed', "Couldn't edit message.")
-              : t(
-                  'messages.toast.send_failed',
-                  "Couldn't send message. Please try again later or contact support if the problem persists.",
-                ),
-          explained ? {duration: 12000} : undefined,
-        )
-        console.error(e)
       } finally {
         setIsSubmitting(false)
         setEditingMessage(null)
@@ -680,12 +726,28 @@ export const PrivateChat = (props: {
       isSubmitting,
       channelId,
       editingMessage,
+      messages,
+      isOneOnOneChannel,
       setMessages,
+      fetchMessages,
       offersShortNoSwitch,
       shortNoWelcome,
       writingOpener,
     ],
   )
+
+  // Messages that could not be sent go back in the composer, above whatever was written since. Not
+  // while it holds an edit or a decline, which they would become part of: they wait until it is done.
+  const someFailed = outgoing.some((m) => m.status === 'failed')
+  useEffect(() => {
+    if (!editor || !someFailed || editingMessage || declining) return
+    const texts = takeFailedMessages(channelId)
+    if (!texts.length) return
+    const draft = editor.isEmpty ? [] : [editor.getJSON()]
+    editor.commands.setContent([...texts, ...draft].reduce((a, b) => concatJSONContent(a, b)))
+    // Only moves the caret: a keyboard that is down stays down.
+    if (editor.isFocused) editor.commands.focus('end')
+  }, [editor, someFailed, editingMessage, declining, channelId])
 
   const submitDecline = useCallback(async () => {
     if (!editor || isSubmitting || !editor.getText().trim()) return
@@ -725,6 +787,8 @@ export const PrivateChat = (props: {
   // newest page.
   const editLastOwnMessage = useEvent(() => {
     if (editingMessage || declining || isSubmitting) return false
+    // The last message is still on its way and has no id to edit yet. Not the one before it instead.
+    if (transcript?.[0]?.sending) return false
     const lastOwn = messages?.find((m) => m.userId === user.id && m.visibility !== 'system_status')
     if (!lastOwn) return false
     handleStartEdit(lastOwn)
@@ -1076,7 +1140,9 @@ export const PrivateChat = (props: {
               className={cn(
                 // `group/thread`: lets the other messages fade while one's press menu is open
                 // (`THREAD_STEP_BACK` in chat-message.tsx).
-                'group/thread relative px-1 pb-4 transition-all duration-(--duration-instant)',
+                // `overflow-y-clip`: while the messages slide up to make room for a new one, what is
+                // below the end of the list is not something to scroll to.
+                'group/thread relative overflow-y-clip px-1 pb-4 transition-all duration-(--duration-instant)',
                 // As tall as the fade above, so the first message of a conversation rests clear of it.
                 // `w-[100cqw]`: the column's width, see the scroller above.
                 // Without the panel the strip is 8px and the bar's gutter 10px, hence the 2px less:
@@ -1090,110 +1156,112 @@ export const PrivateChat = (props: {
                 opacity: showMessages ? 1 : 0,
               }}
             >
-              {groupedMessages === undefined ? (
-                <CompassLoadingIndicator />
-              ) : (
-                <>
-                  {groupedMessages.map((messages, i) => {
-                    const firstMessage = messages[0]
-                    // The day's row above the first messages of a day. A day also ends a run: the
-                    // same person writing again the next morning starts a new one, with their name
-                    // and the rounded corner, and their avatar closes the run of the day before.
-                    const newDay = startsNewDay(groupedMessages[i - 1], messages)
-                    const nextIsNewDay =
-                      i < groupedMessages.length - 1 &&
-                      startsNewDay(messages, groupedMessages[i + 1])
-                    const day = newDay && <DaySeparator time={firstMessage.createdTime} />
-                    if (firstMessage.visibility === 'system_status') {
+              <div ref={slideDiv}>
+                {groupedMessages === undefined ? (
+                  <CompassLoadingIndicator />
+                ) : (
+                  <>
+                    {groupedMessages.map((messages, i) => {
+                      const firstMessage = messages[0]
+                      // The day's row above the first messages of a day. A day also ends a run: the
+                      // same person writing again the next morning starts a new one, with their name
+                      // and the rounded corner, and their avatar closes the run of the day before.
+                      const newDay = startsNewDay(groupedMessages[i - 1], messages)
+                      const nextIsNewDay =
+                        i < groupedMessages.length - 1 &&
+                        startsNewDay(messages, groupedMessages[i + 1])
+                      const day = newDay && <DaySeparator time={firstMessage.createdTime} />
+                      if (firstMessage.visibility === 'system_status') {
+                        return (
+                          <Fragment key={firstMessage.id}>
+                            {day}
+                            <SystemChatMessageItem
+                              chats={messages}
+                              otherUsers={otherUsers
+                                ?.concat([user])
+                                .filter((user) => messages.some((m) => m.userId === user.id))}
+                            />
+                          </Fragment>
+                        )
+                      }
+                      const otherUser = otherUsers?.find((user) => user.id === firstMessage.userId)
                       return (
-                        <Fragment key={firstMessage.id}>
+                        <Fragment key={firstMessage.clientKey ?? firstMessage.id}>
                           {day}
-                          <SystemChatMessageItem
+                          <ChatMessageItem
                             chats={messages}
-                            otherUsers={otherUsers
-                              ?.concat([user])
-                              .filter((user) => messages.some((m) => m.userId === user.id))}
+                            currentUser={user}
+                            otherUser={otherUser}
+                            hideAvatar={!showMessageAvatars}
+                            // Shown by the item only where avatars are (a group), above the first
+                            // message of a run: a 24px avatar alone does not tell two members apart.
+                            senderName={otherUser?.name ? getFirstName(otherUser.name) : undefined}
+                            onSelectSender={
+                              showMembersPanel && otherUser
+                                ? () => setPanelMemberId(otherUser.id)
+                                : undefined
+                            }
+                            beforeSameUser={
+                              i === groupedMessages.length - 1
+                                ? typingContinuesLastRun
+                                : !nextIsNewDay &&
+                                  groupedMessages[i + 1][0].userId === firstMessage.userId
+                            }
+                            firstOfUser={
+                              newDay || groupedMessages[i - 1]?.[0].userId !== firstMessage.userId
+                            }
+                            setMessages={setMessages}
+                            onRequestEdit={handleStartEdit}
+                            onReport={
+                              isOneOnOneChannel && !otherSideGone && otherUser
+                                ? (chat) => {
+                                    setReportTarget(otherUser)
+                                    setReportMessageId(chat.id)
+                                    setShowReport(true)
+                                  }
+                                : undefined
+                            }
+                            onReplyClick={(chat) =>
+                              setReplyToUserInfo({
+                                id: chat.userId,
+                                username: otherUser?.username ?? '',
+                              })
+                            }
                           />
                         </Fragment>
                       )
-                    }
-                    const otherUser = otherUsers?.find((user) => user.id === firstMessage.userId)
-                    return (
-                      <Fragment key={firstMessage.id}>
-                        {day}
-                        <ChatMessageItem
-                          chats={messages}
-                          currentUser={user}
-                          otherUser={otherUser}
-                          hideAvatar={!showMessageAvatars}
-                          // Shown by the item only where avatars are (a group), above the first
-                          // message of a run: a 24px avatar alone does not tell two members apart.
-                          senderName={otherUser?.name ? getFirstName(otherUser.name) : undefined}
-                          onSelectSender={
-                            showMembersPanel && otherUser
-                              ? () => setPanelMemberId(otherUser.id)
-                              : undefined
-                          }
-                          beforeSameUser={
-                            i === groupedMessages.length - 1
-                              ? typingContinuesLastRun
-                              : !nextIsNewDay &&
-                                groupedMessages[i + 1][0].userId === firstMessage.userId
-                          }
-                          firstOfUser={
-                            newDay || groupedMessages[i - 1]?.[0].userId !== firstMessage.userId
-                          }
-                          setMessages={setMessages}
-                          onRequestEdit={handleStartEdit}
-                          onReport={
-                            isOneOnOneChannel && !otherSideGone && otherUser
-                              ? (chat) => {
-                                  setReportTarget(otherUser)
-                                  setReportMessageId(chat.id)
-                                  setShowReport(true)
-                                }
-                              : undefined
-                          }
-                          onReplyClick={(chat) =>
-                            setReplyToUserInfo({
-                              id: chat.userId,
-                              username: otherUser?.username ?? '',
-                            })
-                          }
-                        />
-                      </Fragment>
-                    )
-                  })}
-                </>
-              )}
-              {pendingOpener && pendingOpener.status !== 'sent' && messages && (
-                <PendingOpenerBubble
-                  pending={pendingOpener}
-                  onEdit={() => {
-                    editor?.commands.setContent(pendingOpener.content)
-                    editor?.commands.focus('end')
-                    if (pendingOpener.shortNoWelcome !== undefined)
-                      setShortNoWelcome(pendingOpener.shortNoWelcome)
-                    clearPendingOpener(channelId)
-                  }}
+                    })}
+                  </>
+                )}
+                {pendingOpener && pendingOpener.status !== 'sent' && messages && (
+                  <PendingOpenerBubble
+                    pending={pendingOpener}
+                    onEdit={() => {
+                      editor?.commands.setContent(pendingOpener.content)
+                      editor?.commands.focus('end')
+                      if (pendingOpener.shortNoWelcome !== undefined)
+                        setShortNoWelcome(pendingOpener.shortNoWelcome)
+                      clearPendingOpener(channelId)
+                    }}
+                  />
+                )}
+                <TypingIndicator
+                  typers={typers}
+                  showAvatars={showMessageAvatars}
+                  lastSenderId={lastSenderId}
+                  onSelectMember={showMembersPanel ? setPanelMemberId : undefined}
                 />
-              )}
-              <TypingIndicator
-                typers={typers}
-                showAvatars={showMessageAvatars}
-                lastSenderId={lastSenderId}
-                onSelectMember={showMembersPanel ? setPanelMemberId : undefined}
-              />
-              {messages && messages.length === 0 && !pendingOpener && (
-                <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
-                  <p className="text-fg-subtle text-small">
-                    {t('messages.empty', 'No messages yet.')}
-                  </p>
-                  <p className="text-fg-subtle text-caption mt-1">
-                    {t('messages.empty_hint', 'Be the first to start the conversation!')}
-                  </p>
-                </div>
-              )}
+                {transcript && transcript.length === 0 && !pendingOpener && (
+                  <div className="bg-surface border border-line rounded-card p-8 text-center mt-4">
+                    <p className="text-fg-subtle text-small">
+                      {t('messages.empty', 'No messages yet.')}
+                    </p>
+                    <p className="text-fg-subtle text-caption mt-1">
+                      {t('messages.empty_hint', 'Be the first to start the conversation!')}
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </Col>

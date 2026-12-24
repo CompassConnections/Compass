@@ -20,7 +20,7 @@ look." since 2026-12-24; "who say what they want." when this was drafted), not i
   says why the app is called Compass. A compass gives a direction, and a direction is what members write down:
   children, where they will live, what their work is for. Another app could print the sentence; the name beside
   it is what makes it ours, so it works under the logo (a flyer, a social bio, the link card) and not as a
-  sentence alone in running text. Works for a partner and for friends. French: « Trouvez quelqu’un qui va
+  sentence alone in running text. Works for a partner and for friends. French: « Trouve quelqu’un qui va
   dans la même direction. »
 
 ## Other options

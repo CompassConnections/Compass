@@ -467,7 +467,7 @@ notifications and signing in with Google need Google Play services; signing in w
 `web/public/md/fr/faq.md`:
 
 ```markdown
-Sur un téléphone Android sans Google Play, installez plutôt [l’APK](https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk) publié sur GitHub. Les
+Sur un téléphone Android sans Google Play, installe plutôt [l’APK](https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk) publié sur GitHub. Les
 notifications push et la connexion avec Google nécessitent les services Google Play ; la connexion par e-mail fonctionne
 sans eux.
 ```

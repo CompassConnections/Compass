@@ -1,15 +1,15 @@
 # Comment le score de compatibilité fonctionne
 
 Le nombre affiché sur un profil estime une seule chose : **la probabilité que vous soyez heureux ensemble
-sur le long terme**, si vous formiez un couple. C’est de l’arithmétique sur ce que vous avez tous deux
+sur le long terme**, si vous formez un couple. C’est de l’arithmétique sur ce que vous avez tous deux
 écrit sur Compass, rien d’autre.
 
 ## Quelle confiance accorder au score
 
-**Gardez à l’esprit que le score n’est qu’une estimation approximative.** Aucune étude ne mesure
-rigoureusement la capacité des algorithmes d’appariement à prédire si une relation fonctionnera. Prenez-le
-donc comme un point de départ, restez ouvert et faites connaissance avec des personnes différentes pour
-découvrir ce qui vous convient le mieux.
+**Garde à l’esprit que le score n’est qu’une estimation approximative.** Aucune étude ne mesure
+rigoureusement la capacité des algorithmes d’appariement à prédire si une relation fonctionnera. Prends-le
+donc comme un point de départ, reste ouvert et fais connaissance avec des personnes différentes pour
+découvrir ce qui te convient le mieux.
 
 Concrètement, un score sous 50 % signifie en général que vous achoppez sur un point que l’un de vous
 considère comme rédhibitoire, comme les enfants, la distance ou l’âge. Un score élevé ne garantit pas que
@@ -127,7 +127,7 @@ est « un début », et qu’un algorithme peut au moins écarter les personnes 
 général.
 
 Nous sommes d’accord avec tout cela, et c’est pourquoi ce score est présenté comme un filtre et non comme une
-prédiction. Gardez à l’esprit qu’ils passent en revue une industrie qui n’a jamais laissé personne regarder :
+prédiction. Garde à l’esprit qu’ils passent en revue une industrie qui n’a jamais laissé personne regarder :
 « aucune preuve » signifie non testé, pas testé et raté.
 
 ### Les défauts pèsent plus que les atouts
@@ -169,7 +169,7 @@ explication et pas seulement une case cochée.
 
 [Aron et al., 1997](https://ggia.berkeley.edu/practice/36_questions_for_increasing_closeness). Des paires
 d’inconnus dans un cours de psychologie ont passé 45 minutes à répondre à 36 questions de plus en plus
-personnelles, de « aimeriez-vous être célèbre » à « quand avez-vous pleuré pour la dernière fois devant
+personnelles, de « aimerais-tu être célèbre » à « quand as-tu pleuré pour la dernière fois devant
 quelqu’un », pendant qu’un groupe témoin faisait la conversation. Ensuite, les paires aux 36 questions
 jugeaient leur nouvelle connaissance plus proche que la relation la plus proche dans la vie d’environ 30 %
 d’étudiants comparables, et des semaines plus tard 57 % s’étaient reparlé et 35 % avaient fait quelque chose
@@ -186,22 +186,22 @@ est un petit premier pas de ce genre.
 ### Ce que nous en retenons
 
 Les preuves sont faibles, et personne ne devrait prétendre qu’un
-algorithme peut choisir votre partenaire. À l’inverse, rien ne prouve non plus qu’un algorithme soit
+algorithme peut choisir ton partenaire. À l’inverse, rien ne prouve non plus qu’un algorithme soit
 inutile. Ce qui s’en dégage pour nous, c’est que le score peut remplir trois tâches étroites, et ne
 prétend rien de plus :
 
 - **Écarter les incompatibilités structurelles.** Un profil prédit avec justesse une absence de
   compatibilité quand il y a un critère éliminatoire : enfants, monogamie, lieu, âge, religion,
   alimentation (pour certains d’entre nous). Ils sont en tête de ce score, et nous les filtrons par
-  défaut dans vos résultats de recherche.
+  défaut dans tes résultats de recherche.
 - **Faire ressortir les points communs.** Les préférences (valeurs, habitudes, points communs) font
   ressortir des candidats prometteurs, mais sans la précision nécessaire pour désigner parmi eux la
   personne compatible. La similarité de valeurs, de projets et de parcours est liée à la stabilité, là
   où la similarité de traits de personnalité ne l’est guère. C’est pourquoi les questions portent sur
   les valeurs et les comportements, et pourquoi la ligne Big Five pèse peu.
-- **Vous donner de quoi parler.** L’essentiel de ce qui rend deux personnes compatibles ne se révèle
+- **Te donner de quoi parler.** L’essentiel de ce qui rend deux personnes compatibles ne se révèle
   qu’en interagissant. Une question accompagnée d’une explication est un petit acte de confidence : elle
-  crée de la proximité et catalyse l’interaction qui vous dira si une relation pourrait fonctionner.
+  crée de la proximité et catalyse l’interaction qui te dira si une relation pourrait fonctionner.
 
 ## Les critères éliminatoires d’abord
 
@@ -210,7 +210,7 @@ reçoit aucun score, et le profil en donne la raison à la place du nombre :
 
 - **Genre** : vous n’êtes pas le genre recherché l’un par l’autre.
 - **Type de lien** : l’un de vous cherche uniquement l’amitié et l’autre uniquement une relation. Laisser
-  le champ vide n’est jamais compté contre vous.
+  le champ vide n’est jamais compté contre toi.
 - **Style relationnel** : vous voulez tous deux une relation, et l’un est strictement monogame tandis que
   l’autre est strictement polyamoureux ou en relation ouverte.
 - **Enfants** : vous voulez tous deux une relation et avez donné des réponses opposées sur le désir
@@ -223,11 +223,11 @@ indiquée par quelqu’un coûte cher, mais c’est un coût, pas un mur.
 ## De quoi le score est fait
 
 Chaque ligne ci-dessous produit un nombre entre 0 et 1 et porte un poids. Les réponses aux questions
-sont la ligne la plus lourde dès que vous en avez répondu quelques-unes ; vos profils fournissent le
+sont la ligne la plus lourde dès que tu en as répondu quelques-unes ; vos profils fournissent le
 reste. Pas de modèle, pas de classement caché, pas de coup de pouce payant. Toutes les règles sont dans le
 [code open source](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts).
 
-- **Réponses aux questions** : poids jusqu’à 8, croissant avec les réponses communes. Pour chaque question à laquelle vous avez tous deux répondu : votre réponse, les réponses que vous accepteriez et l’importance que vous y accordez, dans les deux sens. Le poids part de 0 et atteint son maximum à 100 réponses communes.
+- **Réponses aux questions** : poids jusqu’à 8, croissant avec les réponses communes. Pour chaque question à laquelle vous avez tous deux répondu : ta réponse, les réponses que tu accepterais et l’importance que tu y accordes, dans les deux sens. Le poids part de 0 et atteint son maximum à 100 réponses communes.
 - **Tranche d’âge** : poids 3. Note maximale dans la tranche indiquée par l’autre. En dehors : la moitié pour 1 à 2 ans, un cinquième pour 3 à 5, presque rien au-delà. Le sens le plus défavorable compte.
 - **Désir d’enfants** : poids 3. Même réponse → 1, un cran d’écart → 0,85, deux crans → 0,6. Uniquement si vous voulez tous deux une relation.
 - **Distance** : poids 3. Note maximale jusqu’à 40 km, puis une pente douce qui ne descend jamais sous 0,6, sauf si l’un de vous a fixé une distance maximale : au-delà, la ligne chute progressivement jusqu’à presque rien à deux fois et demie la limite.
@@ -238,7 +238,7 @@ reste. Pas de modèle, pas de classement caché, pas de coup de pouce payant. To
 - **Religion** : poids 1,5. Quelque chose en commun → 1, rien → 0,4.
 - **Politique** : poids 1,5. Quelque chose en commun → 1, rien → 0,4.
 - **Style relationnel** : poids 1. Réponses identiques → 1, recoupement partiel → 0,8. Uniquement si vous voulez tous deux une relation.
-- **Cannabis**, **psychédéliques** : poids 1 chacun. Votre préférence déclarée sur l’usage d’un partenaire, face à son usage réel : « je préfère qu’il n’en consomme pas » avec un usage régulier → 0,1, « je préfère qu’il en consomme » avec jamais → 0,3, etc. Le sens le plus défavorable compte.
+- **Cannabis**, **psychédéliques** : poids 1 chacun. Ta préférence déclarée sur l’usage d’un partenaire, face à son usage réel : « je préfère qu’il n’en consomme pas » avec un usage régulier → 0,1, « je préfère qu’il en consomme » avec jamais → 0,3, etc. Le sens le plus défavorable compte.
 - **Personnalité Big Five** : poids 1. 1 moins l’écart moyen sur les cinq traits.
 - **Tabac** : poids 0,5. Pareil → 1, différent → 0,5.
 - **Alcool** : poids 0,5. Des consommations mensuelles proches notent mieux ; 20 verres d’écart ou plus → 0,4.
@@ -264,27 +264,27 @@ comme un nombre sûr de lui, et pourquoi la fourchette se resserre à mesure que
 davantage. La fourchette de la ligne des questions se resserre à mesure que vous répondez tous deux à
 plus de questions.
 
-**Le tri utilise le bas de la fourchette.** Quand vous triez les personnes par compatibilité, l’ordre
+**Le tri utilise le bas de la fourchette.** Quand tu tries les personnes par compatibilité, l’ordre
 suit le bas de chaque fourchette, pas le nombre du milieu. Deux profils affichant 86 % ne sont pas
 équivalents quand l’un est « 80 à 90 » et l’autre « 56 à 98 » : le second a laissé la plupart des
 champs vides et se trouve correspondre sur les quelques-uns remplis. Classer par le bas de la
-fourchette place en premier la paire dont on sait le plus, et cela signifie que remplir votre profil
-ou répondre aux questions vous fait monter. Laisser des champs vides, jamais. Le nombre affiché sur
+fourchette place en premier la paire dont on sait le plus, et cela signifie que remplir ton profil
+ou répondre aux questions te fait monter. Laisser des champs vides, jamais. Le nombre affiché sur
 une carte reste l’estimation du milieu.
 
 ## Ce qui est volontairement laissé de côté
 
 L’origine ethnique et la taille ne sont jamais notées : personne n’exprime de préférence à leur sujet sur
 Compass, et nous ne les noterions pas même si c’était le cas. Le MBTI est ignoré parce que sa validité
-est faible et que le Big Five couvre le terrain. Le neurotype, l’orientation sexuelle (votre préférence
-de genre porte déjà la correspondance), le lieu où vous avez grandi et tout texte libre (bio,
+est faible et que le Big Five couvre le terrain. Le neurotype, l’orientation sexuelle (ta préférence
+de genre porte déjà la correspondance), le lieu où tu as grandi et tout texte libre (bio,
 mots-clés, profession) ne sont pas notés non plus.
 
 ## Lire le détail
 
 Sur tout profil, le bloc de compatibilité dans la colonne de droite ouvre le détail : le score global, le
 score des questions seules, chaque ligne avec son poids et sa fourchette, et les lignes encore inconnues
-parce que l’un de vous a laissé un champ vide. Le détail est calculé en direct dans votre navigateur à
+parce que l’un de vous a laissé un champ vide. Le détail est calculé en direct dans ton navigateur à
 partir des deux profils ; le nombre stocké utilisé pour le tri se met à jour peu après qu’un de vous
 modifie son profil.
 
@@ -298,12 +298,12 @@ pour le score des questions.
 
 C’est la première version du score, et nous la testons. Tout ce qui précède est un ensemble de règles et
 de poids choisis à la main, pas un modèle entraîné sur des résultats, et nous comptons les faire évoluer
-à mesure que nous apprenons. Si une ligne vous semble fausse, si un poids vous paraît mal réglé, ou si
-le nombre ne correspond pas à votre expérience avec quelqu’un, dites-le-nous.
+à mesure que nous apprenons. Si une ligne te semble fausse, si un poids te paraît mal réglé, ou si
+le nombre ne correspond pas à ton expérience avec quelqu’un, dis-le-nous.
 
-Ce qui nous ferait le plus bouger, ce sont des preuves : une étude, des données ou votre propre
+Ce qui nous ferait le plus bouger, ce sont des preuves : une étude, des données ou ton propre
 expérience montrant que les profils et les algorithmes prédisent la compatibilité mieux que nous le
 pensons, ou moins bien. Nous sommes aussi prêts à rendre le score plus ambitieux qu’à le rendre plus
-modeste. Envoyez-les via le [formulaire de contact](/contact), le
-[formulaire de retour](https://forms.gle/tKnXUMAbEreMK6FC6), ou ouvrez un ticket sur
+modeste. Envoie-les via le [formulaire de contact](/contact), le
+[formulaire de retour](https://forms.gle/tKnXUMAbEreMK6FC6), ou ouvre un ticket sur
 [GitHub](https://github.com/CompassConnections/Compass/issues).

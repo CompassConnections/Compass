@@ -206,15 +206,16 @@ under _Grow > Store presence > Main store listing_.
 | ------------------ | ----- | ------------------------------------------------------------------------------- | ----- |
 | `title`            | 30    | `Compass : Rencontres & Amis`                                                   | 27    |
 | `shortDescription` | 80    | Des profils d’une page, pour trouver un partenaire de vie et des amis. Gratuit. | 79    |
-| `fullDescription`  | 4000  | Section for section, the English block                                          | 3,922 |
+| `fullDescription`  | 4000  | Section for section, the English block                                          | 3,829 |
 
 - **The wording is the site's.** A sentence that the site already says in French
   (`common/messages/fr.json`) follows its wording there: the lead, the hero facts, the rules of
   `/how-it-works`. A member who reads the listing and then the site meets the same words.
-- **"Vous",** as on the site.
+- **"Tu",** as on the site ([internationalization.md](internationalization.md#french-says-tu)). It was "vous" until
+  2026-12-24.
 - **The App Store cut** is made the same way as in English: drop the paragraph headed
-  "Gratuit, sans publicité et sans formule payante" (3,667 characters left).
-- **It runs close to the limit** (3,922 of 4,000). A sentence added in English needs one taken out
+  "Gratuit, sans publicité et sans formule payante" (3,579 characters left).
+- **It runs close to the limit** (3,829 of 4,000). A sentence added in English needs one taken out
   in French.
 - **Title.** With the word people search for, as in English since 2026-12-12. Before that:
   `Compass : Partenaire & Amis` (27).
@@ -506,12 +507,12 @@ partner,relationship,friendship,values,vegan,altruism,serious,single,love,match,
 For the French localisation of the App Store listing. Its description is the Play
 `fullDescription` in French without its paragraph about money (see "Localised listings").
 
-| Field            | Limit | French                                                                                                                                                                | Chars |
-| ---------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| Name             | 30    | `Compass : Rencontres & Amis`                                                                                                                                         | 27    |
-| Subtitle         | 30    | `Une page par profil, qu’on lit`                                                                                                                                      | 30    |
-| Promotional text | 170   | Les membres écrivent plusieurs centaines de mots sur qui ils sont et sur ce qui doit correspondre. C’est vous qui cherchez, et un premier message fait un paragraphe. | 165   |
-| Keywords         | 100   | `partenaire,relation,amitié,valeurs,végane,altruisme,sérieux,célibataire,amour,couple,opensource`                                                                     | 95    |
+| Field            | Limit | French                                                                                                                                                               | Chars |
+| ---------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Name             | 30    | `Compass : Rencontres & Amis`                                                                                                                                        | 27    |
+| Subtitle         | 30    | `Une page par profil, qu’on lit`                                                                                                                                     | 30    |
+| Promotional text | 170   | Les membres écrivent plusieurs centaines de mots sur qui ils sont et sur ce qui doit correspondre. C’est toi qui cherches, et un premier message fait un paragraphe. | 164   |
+| Keywords         | 100   | `partenaire,relation,amitié,valeurs,végane,altruisme,sérieux,célibataire,amour,couple,opensource`                                                                    | 95    |
 
 ---
 

@@ -182,7 +182,7 @@ export const createInterestIndicatorNotifications = async () => {
       locale: 'fr',
       title: 'Nouveau : Signaux d’intérêt privés',
       source_text:
-        'Vous pouvez désormais exprimer votre intérêt en privé à la fin de chaque profil. L’autre personne n’est informée que si l’intérêt est réciproque.',
+        'Tu peux désormais exprimer ton intérêt en privé à la fin de chaque profil. L’autre personne n’est informée que si l’intérêt est réciproque.',
     },
   ]
 

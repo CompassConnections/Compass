@@ -7,8 +7,8 @@ vie et des amis proches.
 
 ### Pourquoi la plateforme s’appelle Compass ?
 
-Parce qu’une boussole donne une direction. La plateforme vous oriente vers les personnes qui partagent vos valeurs et
-ce que vous attendez de la vie : d’abord un partenaire de vie, mais aussi d’autres relations durables, comme des amis
+Parce qu’une boussole donne une direction. La plateforme t’oriente vers les personnes qui partagent tes valeurs et
+ce que tu attends de la vie : d’abord un partenaire de vie, mais aussi d’autres relations durables, comme des amis
 proches ou des collaborateurs.
 
 ### Pour qui est Compass ?
@@ -23,11 +23,11 @@ véganes, ou un mélange des trois.
 - Un profil fait une page et dit ce qui doit correspondre et là où son auteur accepte volontiers la différence. Un
   premier message doit être un paragraphe sur ce que la personne a écrit. La première conversation porte donc le plus
   souvent sur la question de savoir si vos vies iraient ensemble.
-- Vous cherchez par mots-clés, ce qui permet de trouver des personnes qui partagent un intérêt de niche (« minimalisme
+- Tu cherches par mots-clés, ce qui permet de trouver des personnes qui partagent un intérêt de niche (« minimalisme
   », « Système 1 / Système 2 », « cinéma indépendant »).
-- L’annuaire est ouvert : vous voyez tous les profils, vous les filtrez et vous cherchez librement. Aucun algorithme
-  ne décide de qui vous est montré.
-- Vous pouvez enregistrer une recherche et être prévenu quand une nouvelle personne y correspond, sans avoir à faire
+- L’annuaire est ouvert : tu vois tous les profils, tu les filtres et tu cherches librement. Aucun algorithme
+  ne décide de qui t’est montré.
+- Tu peux enregistrer une recherche et être prévenu quand une nouvelle personne y correspond, sans avoir à faire
   défiler sans fin.
 - Les valeurs et les idées passent en premier. Les photos restent secondaires.
 - Un premier message n’est jamais un texte copié-collé, et il faut un profil rédigé avant de pouvoir en envoyer un.
@@ -41,16 +41,16 @@ véganes, ou un mélange des trois.
 ### Compass est-il destiné à la rencontre ou à l’amitié ?
 
 Compass est d’abord conçu pour les personnes qui cherchent un partenaire sur le long terme, et il convient aussi à
-d’autres relations durables. Sur votre profil, vous indiquez si vous cherchez une relation amoureuse, amicale ou
-collaborative, et vous pouvez filtrer les autres profils de la même façon.
+d’autres relations durables. Sur ton profil, tu indiques si tu cherches une relation amoureuse, amicale ou
+collaborative, et tu peux filtrer les autres profils de la même façon.
 
 ### Comment le score de compatibilité est-il calculé ?
 
 Le **score de compatibilité** estime la probabilité que deux personnes soient heureuses ensemble sur le long terme. Il
 repose sur deux types d’informations :
 
-- **Les questions de compatibilité.** Pour chaque question, vous donnez votre réponse, les réponses que vous
-  accepteriez chez les autres et l’importance que vous y accordez. Les correspondances sont évaluées selon
+- **Les questions de compatibilité.** Pour chaque question, tu donnes ta réponse, les réponses que tu
+  accepterais chez les autres et l’importance que tu y accordes. Les correspondances sont évaluées selon
   l’alignement des réponses et des réponses acceptées, dans les deux sens, pondéré par l’importance. Voir cette
   [vidéo](https://www.youtube.com/watch?v=m9PiPlRuy6E) pour les calculs.
 - **Vos profils.** Tranche d’âge, distance, désir d’enfants, style et statut relationnels, langues, religion,
@@ -60,14 +60,14 @@ repose sur deux types d’informations :
 
 Les lignes se combinent en une moyenne géométrique pondérée : une mauvaise ligne sur un sujet important fait baisser
 le score au lieu d’être noyée dans la moyenne. Chaque score est accompagné d’une fourchette probable, et sur tout
-profil vous pouvez ouvrir le **détail** pour voir chaque ligne. [Comment le score est calculé](/compatibility-score)
+profil tu peux ouvrir le **détail** pour voir chaque ligne. [Comment le score est calculé](/compatibility-score)
 explique chaque règle et chaque poids.
 
 L’[implémentation complète](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts) est **open source** et ouverte à la révision, aux retours et aux améliorations de la communauté.
 
 ### Comment rester en sécurité sur Compass ?
 
-Restez sur Compass tant que vous ne faites pas confiance à la personne, passez un appel vidéo avant de vous rencontrer, et n’envoyez jamais d’argent à quelqu’un que vous n’avez pas rencontré en personne. Le [guide de sécurité](/safety) détaille chacun de ces points, explique comment vérifier qu’un profil est réel et que faire si quelque chose s’est mal passé. Pour signaler ou bloquer quelqu’un, consultez [la page d’aide](/help#safety-report).
+Reste sur Compass tant que tu ne fais pas confiance à la personne, passe un appel vidéo avant de vous rencontrer, et n’envoie jamais d’argent à quelqu’un que tu n’as pas rencontré en personne. Le [guide de sécurité](/safety) détaille chacun de ces points, explique comment vérifier qu’un profil est réel et que faire si quelque chose s’est mal passé. Pour signaler ou bloquer quelqu’un, consulte [la page d’aide](/help#safety-report).
 
 ## Financement et gouvernance
 
@@ -115,14 +115,14 @@ font fonctionner la plateforme.
 
 ### Mes données sont-elles sécurisées ?
 
-- Vos données ne sont jamais vendues, et il n’y a aucune publicité à cibler.
-- Vous choisissez qui peut voir votre profil : les membres uniquement, ou tout le monde sur le web.
+- Tes données ne sont jamais vendues, et il n’y a aucune publicité à cibler.
+- Tu choisis qui peut voir ton profil : les membres uniquement, ou tout le monde sur le web.
 - Les messages sont chiffrés dans la base de données en AES-256. Ils ne sont pas encore chiffrés de bout en bout ;
   cela pourra venir dans une version ultérieure.
 - Les données sont hébergées chez Supabase et Firebase, et l'API tourne sur Google Cloud. La notification d'un
-  nouveau message sur votre téléphone fait passer son texte par Google, et par Apple sur un iPhone : la
+  nouveau message sur ton téléphone fait passer son texte par Google, et par Apple sur un iPhone : la
   politique de confidentialité détaille [ce qui arrive chez Google](/privacy#ce-qui-arrive-chez-google).
-- Vous pouvez à tout moment télécharger ce que Compass détient sur vous, ou supprimer votre compte, depuis vos
+- Tu peux à tout moment télécharger ce que Compass détient sur toi, ou supprimer ton compte, depuis tes
   [paramètres](/settings).
 
 La [politique de confidentialité](/privacy) donne le détail.
@@ -133,18 +133,18 @@ Compass fonctionne dans n’importe quel navigateur sur [compassmeet.com](https:
 d’application native sur les deux plateformes mobiles :
 [Android](https://play.google.com/store/apps/details?id=com.compassconnections.app) (Android 7.0 et plus) et
 [iPhone](https://apps.apple.com/app/compass-social-connections/id6804429364) (iOS 16.4 et plus). C’est le même compte et
-les mêmes données partout. [La page de téléchargement](/download) redirige votre téléphone vers la bonne boutique.
+les mêmes données partout. [La page de téléchargement](/download) redirige ton téléphone vers la bonne boutique.
 
-Sur un téléphone Android sans Google Play, installez plutôt [l’APK](https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk) publié sur GitHub. Les
+Sur un téléphone Android sans Google Play, installe plutôt [l’APK](https://github.com/CompassConnections/Compass/releases/latest/download/compass.apk) publié sur GitHub. Les
 notifications push et la connexion avec Google nécessitent les services Google Play ; la connexion par e-mail fonctionne
 sans eux.
 
-Les applications sont le moyen le plus simple de recevoir des notifications push lorsqu’une personne vous écrit :
-installez-les, connectez-vous et acceptez l’autorisation des notifications.
+Les applications sont le moyen le plus simple de recevoir des notifications push lorsqu’une personne t’écrit :
+installe-les, connecte-toi et accepte l’autorisation des notifications.
 
-Si vous préférez ne rien installer, le site est entièrement responsive et peut être ajouté à votre écran d’accueil en
-tant qu’application web progressive (PWA). Sur iPhone, cela ne fonctionne que depuis Safari (et non Chrome) : appuyez sur
-l’icône de partage, choisissez « Ajouter à l’écran d’accueil », puis ouvrez Compass depuis cette icône. iOS ne distribue
+Si tu préfères ne rien installer, le site est entièrement responsive et peut être ajouté à ton écran d’accueil en
+tant qu’application web progressive (PWA). Sur iPhone, cela ne fonctionne que depuis Safari (et non Chrome) : appuie sur
+l’icône de partage, choisis « Ajouter à l’écran d’accueil », puis ouvre Compass depuis cette icône. iOS ne distribue
 les notifications push qu’aux PWA Safari ajoutées de cette façon.
 
 ### Qu’est-ce que l’open source ?
@@ -171,18 +171,18 @@ améliorations.
 
 ### Comment puis-je aider ?
 
-- Faites passer le mot. C’est de loin le plus utile : parlez-en à vos proches, publiez sur Compass, ou partagez le [QR
+- Fais passer le mot. C’est de loin le plus utile : parle-en à tes proches, publie sur Compass, ou partage le [QR
   code](/referrals).
-- Donnez votre avis via le [formulaire de suggestions](https://forms.gle/tKnXUMAbEreMK6FC6).
-- Rejoignez la discussion sur [Discord](https://discord.gg/8Vd7jzqjun).
-- Faites des [propositions](/vote) et votez.
-- Contribuez au code sur [GitHub](https://github.com/CompassConnections/Compass).
-- [Faites un don](/donate) pour couvrir l’infrastructure.
+- Donne ton avis via le [formulaire de suggestions](https://forms.gle/tKnXUMAbEreMK6FC6).
+- Rejoins la discussion sur [Discord](https://discord.gg/8Vd7jzqjun).
+- Fais des [propositions](/vote) et vote.
+- Contribue au code sur [GitHub](https://github.com/CompassConnections/Compass).
+- [Fais un don](/donate) pour couvrir l’infrastructure.
 
 ### Où suivre ce qui se passe ?
 
 Les nouvelles versions et fonctionnalités sont sur la [page des nouveautés](/news). La [page des statistiques](/stats)
 affiche les chiffres en direct depuis le lancement en octobre 2025 : membres, messages, réponses aux questions de
 compatibilité, propositions et votes. La couverture presse, le kit média et les éléments de marque sont sur la [page
-presse](/press), et Compass est présent sur plusieurs [réseaux sociaux](/contact#elsewhere). Pour joindre l’équipe, utilisez le
+presse](/press), et Compass est présent sur plusieurs [réseaux sociaux](/contact#elsewhere). Pour joindre l’équipe, utilise le
 [formulaire de contact](/contact).

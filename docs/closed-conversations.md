@@ -159,7 +159,7 @@ survey's figure ("N% of members here would rather get a short no than no answer"
   It is warm by three small things: it greets the sender by name, it owns the decision ("I don't
   feel", not a verdict on the pair), and it ends on a wish. "Unfortunately" is as far as the regret
   goes: it holds no compliment, no "another time" and no apology, which would each read as a door left
-  open. The French answer says "vous".
+  open. The French answer says "tu", like the rest of the site.
 
   It is in the reader's interface language (English, French). There were three wordings at
   first ("Thank you", "Brief", "Warm", as chips under the composer) and an empty first line for a

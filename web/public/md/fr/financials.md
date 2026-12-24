@@ -1,7 +1,7 @@
 # Finances
 
-Chaque dépense et chaque don depuis les débuts de Compass, ligne par ligne, et les totaux qui en sont calculés. Si vous
-voulez partager la facture, vous pouvez [faire un don](/donate).
+Chaque dépense et chaque don depuis les débuts de Compass, ligne par ligne, et les totaux qui en sont calculés. Si tu
+veux partager la facture, tu peux [faire un don](/donate).
 
 ## Dépenses
 

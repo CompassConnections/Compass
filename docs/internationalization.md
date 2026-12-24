@@ -15,6 +15,15 @@ reading the old sentence, and nothing fails.
 - When only the wording changes (a typo, a tighter sentence that says the same thing), keep the key and
   check that the translations still match.
 
+### French says "tu"
+
+Every French text a reader meets addresses them as "tu": the message file, the pages in `web/public/md/fr`
+(legal pages included), emails, notifications and the store listing. The site mixed "vous" and "tu" until
+2026-12-24.
+
+"Vous" stays only where it means two people, the reader and the other member: "Aucun de vous deux ne peut
+trouver l'autre", "Vos profils diffèrent", "Vous êtes compatibles sur cette question".
+
 ### Adding a new language
 
 Adding a new language is very easy, especially with translating tools like large language models (ChatGPT, Claude, etc.)

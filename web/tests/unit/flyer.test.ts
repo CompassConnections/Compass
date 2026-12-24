@@ -154,7 +154,7 @@ describe('what is printed', () => {
 
   it('is in the language asked for', () => {
     const model = flyerModel(options({note: 'Ça marche.', name: 'Priya'}), inFrench, DOMAIN)
-    expect(model.headline).toMatch(/^Trouvez/)
+    expect(model.headline).toMatch(/^Trouve /)
     expect(model.note).toBe('«\u00a0Ça marche.\u00a0»')
     expect(model.signature).toBe('Priya, membre')
   })

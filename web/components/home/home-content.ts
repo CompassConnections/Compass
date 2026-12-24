@@ -324,7 +324,7 @@ export function useHomeContent(stats: Stats | null | undefined, space?: SpaceSlu
       ...heroHeadline(t),
       // "where nobody profits while you look." is 16.19 times the font size wide, more than the
       // first line (13.81). That is the English sentence. In French the second half ("là où
-      // personne ne profite de votre recherche.") is wider than the column at any size, and a
+      // personne ne profite de ta recherche.") is wider than the column at any size, and a
       // break put before it left "recherche." alone on a fourth line: there the hero gets no
       // break, and at this width the browser balances three lines (four at 14.1). The flyer still
       // cuts the French sentence at its break, which is why the translation keeps one

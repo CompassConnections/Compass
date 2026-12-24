@@ -141,9 +141,9 @@ describe('profile detail rows', () => {
   it('joins what they prefer in a partner with the reader’s word for "or"', () => {
     const fr = getTranslationMethod('fr', {
       'common.or': 'Ou',
-      'profile.pref_you': 'Préfère que vous',
-      'profile.substance_pref_viewer.use': 'en prenez',
-      'profile.substance_pref_viewer.not': "n'en prenez pas",
+      'profile.pref_you': 'Préfère que tu',
+      'profile.substance_pref_viewer.use': 'en prennes',
+      'profile.substance_pref_viewer.not': "n'en prennes pas",
     })
     const rows = getDetailRows(
       makeProfile({cannabis: 'occasionally', cannabis_pref: ['not', 'use']}),
@@ -151,7 +151,7 @@ describe('profile detail rows', () => {
       ctx,
     )
     expect(rows.find((r) => r.key === 'cannabis')?.note).toBe(
-      "Préfère que vous en prenez ou n'en prenez pas",
+      "Préfère que tu en prennes ou n'en prennes pas",
     )
   })
 })

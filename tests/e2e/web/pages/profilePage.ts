@@ -184,47 +184,25 @@ export class ProfilePage {
       | undefined,
   ) {
     if (!compatInfo) return
-    const questionIndex = await this.profileCompatibilitySection.count()
-    await expect(questionIndex).toBeGreaterThan(0)
     const target = compatInfo.question ?? ''
-    let matchIndex = -1
-    for (let i = 0; i < questionIndex; i++) {
-      const element = (await this.profileCompatibilitySection.nth(i).textContent()) ?? ''
-      if (target && element.includes(target)) {
-        matchIndex = i
-        break
-      }
-    }
+    await expect(target).not.toBe('')
+    // Closing the questions modal refetches the answers, and the list is empty until that comes back:
+    // wait for the answered question's row rather than counting the rows there are right now.
+    const section = this.profileCompatibilitySection.filter({hasText: target}).first()
+    await expect(section).toBeVisible()
 
-    await expect(matchIndex).toBeGreaterThanOrEqual(0)
-    await expect(this.profileCompatibilitySection.nth(matchIndex)).toBeVisible()
+    await expect(section.getByTestId('profile-compatibility-question')).toContainText(target)
+    await expect(section.getByTestId('profile-compatibility-importance')).toContainText(
+      compatInfo.importance[0],
+    )
+    await expect(section.getByTestId('profile-compatibility-question-answer')).toContainText(
+      compatInfo.my_answer ?? '',
+    )
+    await expect(
+      section.getByTestId('profile-compatibility-question-answer-explanation'),
+    ).toContainText(compatInfo.explanation)
 
-    const question = await this.profileCompatibilitySection
-      .nth(matchIndex)
-      .getByTestId('profile-compatibility-question')
-      .textContent()
-    await expect(question).toContain(compatInfo.question)
-
-    const importance = await this.profileCompatibilitySection
-      .nth(matchIndex)
-      .getByTestId('profile-compatibility-importance')
-      .textContent()
-    await expect(importance).toContain(compatInfo.importance[0])
-
-    const answer = await this.profileCompatibilitySection
-      .nth(matchIndex)
-      .getByTestId('profile-compatibility-question-answer')
-      .textContent()
-    await expect(answer).toContain(compatInfo.my_answer)
-
-    const answerExplanation = await this.profileCompatibilitySection
-      .nth(matchIndex)
-      .getByTestId('profile-compatibility-question-answer-explanation')
-      .textContent()
-    await expect(answerExplanation).toContain(compatInfo.explanation)
-
-    const acceptableAnswer = await this.profileCompatibilitySection
-      .nth(matchIndex)
+    const acceptableAnswer = await section
       .getByTestId('profile-compatibility-question-acceptable-answer')
       .textContent()
 

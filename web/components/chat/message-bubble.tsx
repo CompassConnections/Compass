@@ -315,7 +315,9 @@ export function MessageBubble(props: {
             <div
               ref={refs.setFloating}
               style={floatingStyles}
-              className="z-50"
+              // Unselectable, as in `PressMenu`: the finger is still down when the menu opens under
+              // it, and on iOS the rest of the hold would select the label it landed on.
+              className="z-50 select-none [-webkit-touch-callout:none]"
               // The portal puts the menu outside the container in the DOM, so the hook's
               // dismiss-on-outside-press would close it before a tap on an item lands. Stopping the
               // event here keeps it from reaching that document listener.

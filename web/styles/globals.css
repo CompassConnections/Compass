@@ -330,6 +330,25 @@
     user-select: none;
   }
 
+  /* While a finger rests on something a press and hold acts on (class set by
+   lockSelectionUntilLift(), gone when the finger lifts). The held element is unselectable already,
+   but on iOS a hold on unselectable content selects the nearest selectable text instead, so for the
+   length of the press nothing on the page is selectable. `user-select` on the root reaches every
+   element that does not set its own; the three utilities are the ones that do. */
+  html.holding-press,
+  html.holding-press :is(.select-text, .select-all, .select-auto) {
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* Not the fields being typed in: a message can be held with the keyboard up and a draft in the
+   composer, and an unselectable editor loses its caret. After the rule above, which it must beat. */
+  html.holding-press :is(input, textarea, [contenteditable='true']) {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+  }
+
   /* Replace default Tailwind behavior */
   .min-h-screen {
     min-height: calc(1dvh * 100 - var(--hloss));

@@ -72,7 +72,8 @@ export function PressMenu(props: {
           listener, which would otherwise close the menu first. */}
       <div
         aria-hidden
-        className="fixed inset-0 z-50"
+        // Unselectable, like the menu below: the finger that opened the menu is still down on it.
+        className="fixed inset-0 z-50 select-none [-webkit-touch-callout:none]"
         data-testid={testId ? `${testId}-backdrop` : undefined}
         onPointerDown={(e) => {
           e.stopPropagation()
@@ -91,7 +92,10 @@ export function PressMenu(props: {
       <div
         ref={refs.setFloating}
         style={floatingStyles}
-        className="z-50"
+        // The menu opens under a finger that is still down, outside the unselectable element that
+        // was held: on iOS the rest of the hold selected the label it landed on ("Message") and
+        // raised Copy / Translate / Share over the menu. A menu's labels are never text to select.
+        className="z-50 select-none [-webkit-touch-callout:none]"
         // The portal puts the menu outside the pressed element in the DOM, so the hook's
         // dismiss-on-outside-press would close it before a tap on an item lands. Stopping the event
         // here keeps it from reaching that document listener.

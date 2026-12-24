@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 import {hapticHold} from 'web/lib/haptics'
+import {lockSelectionUntilLift} from 'web/lib/util/hold-selection-lock'
 
 /** How long a touch has to stay down before it reveals the hidden actions. */
 export const LONG_PRESS_MS = 400
@@ -56,6 +57,10 @@ export function useLongPressReveal<T extends HTMLElement = HTMLElement>() {
 
     startRef.current = {x: e.clientX, y: e.clientY}
     cancel()
+    // On iOS the hold would otherwise select the nearest selectable text on the page, whatever
+    // `select-none` the held element carries. Only from here on: a press that is not a hold (a
+    // mouse, one of the revealed actions) leaves text selection as it is.
+    lockSelectionUntilLift()
     timeoutRef.current = setTimeout(() => {
       timeoutRef.current = null
       longPressedRef.current = true

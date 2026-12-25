@@ -85,10 +85,10 @@ where locale = 'fr' and multiple_choice_options ? $fr$Débattre et défendre vot
 update notification_template_translations t
 set source_text = v.new
 from (values
-  ($fr$Vous pouvez désormais créer des événements et y participer sur Compass ! Retrouvez d’autres membres en ligne ou en personne pour des ateliers, des événements sociaux, etc.$fr$,
-   $fr$Tu peux désormais créer des événements et y participer sur Compass ! Retrouve d’autres membres en ligne ou en personne pour des ateliers, des événements sociaux, etc.$fr$),
-  ($fr$L'application Compass pour Android est désormais disponible sur Google Play ! Téléchargez-la dès aujourd'hui pour rester connecté où que vous soyez.$fr$,
-   $fr$L'application Compass pour Android est désormais disponible sur Google Play ! Télécharge-la dès aujourd'hui pour rester connecté où que tu sois.$fr$),
+  ($fr$Vous pouvez désormais créer des événements et y participer sur Compass ! Retrouvez d’autres membres en ligne ou en personne pour des ateliers, des événements sociaux, etc.$fr$,
+   $fr$Tu peux désormais créer des événements et y participer sur Compass ! Retrouve d’autres membres en ligne ou en personne pour des ateliers, des événements sociaux, etc.$fr$),
+  ($fr$L'application Compass pour Android est désormais disponible sur Google Play ! Téléchargez-la dès aujourd'hui pour rester connecté où que vous soyez.$fr$,
+   $fr$L'application Compass pour Android est désormais disponible sur Google Play ! Télécharge-la dès aujourd'hui pour rester connecté où que tu sois.$fr$),
   ($fr$Vous pouvez désormais exprimer votre intérêt en privé à la fin de chaque profil. L’autre personne n’est informée que si l’intérêt est réciproque.$fr$,
    $fr$Tu peux désormais exprimer ton intérêt en privé à la fin de chaque profil. L’autre personne n’est informée que si l’intérêt est réciproque.$fr$)
 ) as v (old, new)

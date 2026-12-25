@@ -4,7 +4,11 @@ import {useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 
-jest.mock('web/lib/api', () => ({api: jest.fn()}))
+// `apiRecent` is `api` here: the read kept for a minute is tested in recent-reads.test.ts.
+jest.mock('web/lib/api', () => {
+  const api = jest.fn()
+  return {api, apiRecent: api, forgetRecent: jest.fn()}
+})
 jest.mock('web/hooks/use-user', () => ({useUser: jest.fn()}))
 
 const answer = {spaces: [], discoverableOutsideSpaces: true}

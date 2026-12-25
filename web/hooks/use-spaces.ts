@@ -10,7 +10,7 @@ import {
 import {safeJsonParse} from 'common/util/json'
 import {useEffect, useSyncExternalStore} from 'react'
 import {useUser} from 'web/hooks/use-user'
-import {api} from 'web/lib/api'
+import {api, apiRecent} from 'web/lib/api'
 import {safeLocalStorage} from 'web/lib/util/local'
 
 type SpacesResponse = APIResponse<'get-spaces'>
@@ -56,10 +56,12 @@ const subscribe = (listener: () => void) => {
   }
 }
 
-const load = (key: string, attempt = 0): Promise<void> => {
+// `recent`: asked by a component being drawn, which every page change does. The answer of less than
+// a minute ago will do; `refreshSpaces` and a retry read again.
+const load = (key: string, attempt = 0, recent = false): Promise<void> => {
   if (inFlight?.key === key) return inFlight.request
   clearTimeout(retryTimer)
-  const request = api('get-spaces', {})
+  const request = (recent ? apiRecent : api)('get-spaces', {})
     .then((data) => {
       // The member changed while the request was out: the answer is about someone else.
       if (store.key !== key) return
@@ -123,7 +125,7 @@ export function useSpaces() {
     // Nobody is signed in: there is nothing to ask. `get-spaces` needs a session, so the request
     // was refused every time, after the API client had waited ten seconds for one to appear.
     if (key === SIGNED_OUT_KEY) return
-    void load(key)
+    void load(key, 0, true)
   }, [key])
 
   const snapshot = useSyncExternalStore(

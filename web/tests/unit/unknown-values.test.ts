@@ -12,7 +12,11 @@ import {api} from 'web/lib/api'
 // with and is sent today's values: the 2.1.0 app, which has two spaces, crashed on every page for a
 // member of the third (`SPACES[space].href`, 2026-12-13). What reads a value the API sent leaves out
 // or names generically the one this build does not have.
-jest.mock('web/lib/api', () => ({api: jest.fn()}))
+// `apiRecent` is `api` here: the read kept for a minute is tested in recent-reads.test.ts.
+jest.mock('web/lib/api', () => {
+  const api = jest.fn()
+  return {api, apiRecent: api, forgetRecent: jest.fn()}
+})
 jest.mock('web/hooks/use-user', () => ({useUser: () => ({id: 'member1'})}))
 jest.mock('web/lib/locale', () => ({
   useT: () => (_key: string, fallback: string) => fallback,

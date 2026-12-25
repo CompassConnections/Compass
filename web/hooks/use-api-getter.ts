@@ -2,7 +2,7 @@ import {APIParams, APIPath, APIResponse} from 'common/api/schema'
 import {APIError} from 'common/api/utils'
 import {debug} from 'common/logger'
 import {useEffect} from 'react'
-import {api} from 'web/lib/api'
+import {api, apiRecent} from 'web/lib/api'
 
 import {useEvent} from './use-event'
 import {usePersistentInMemoryState} from './use-persistent-in-memory-state'
@@ -30,7 +30,10 @@ export const useAPIGetter = <P extends APIPath>(
   const key = `${path}-${propsStringToTriggerRefresh}-error`
   const [error, setError] = usePersistentInMemoryState<APIError | undefined>(undefined, key)
 
-  const refresh = useEvent(async () => {
+  // `recent`: the answer of the same call made less than a minute ago will do. That is the case when
+  // the component is drawn, since every page change draws it again; a caller of `refresh` wants
+  // what is true now.
+  const load = useEvent(async (recent: boolean) => {
     if (!props) return
 
     const cachedPromise = promiseCache[key]
@@ -38,15 +41,16 @@ export const useAPIGetter = <P extends APIPath>(
       await cachedPromise.then(setData).catch(setError)
     } else {
       debug('useAPIGetter use refresh')
-      const promise = api(path, props)
+      const promise = recent ? apiRecent(path, props) : api(path, props)
       promiseCache[key] = promise
       await promise.then(setData).catch(setError)
       promiseCache[key] = undefined
     }
   })
+  const refresh = useEvent(() => load(false))
 
   useEffect(() => {
-    refresh()
+    load(true)
   }, [propsStringToTriggerRefresh])
 
   return {data, error, refresh}

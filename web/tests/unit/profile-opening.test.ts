@@ -23,7 +23,10 @@ jest.mock('next/router', () => ({
   useRouter: jest.fn(),
 }))
 const mockApi = jest.fn()
-jest.mock('web/lib/api', () => ({api: (...args: unknown[]) => mockApi(...args)}))
+jest.mock('web/lib/api', () => ({
+  api: (...args: unknown[]) => mockApi(...args),
+  apiRecent: (...args: unknown[]) => mockApi(...args),
+}))
 jest.mock('web/hooks/use-photo-shapes', () => ({rememberPhotoShape: jest.fn()}))
 jest.mock('web/components/profile/opening-profile', () => ({OpeningProfile: () => null}))
 

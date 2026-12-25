@@ -198,6 +198,30 @@ CPU after it):
 
 The first two are themselves buckets of one token, so ten instances make one post.
 
+## What the web app does to stay under it
+
+A page asks for the member's own data when it is drawn (notifications, compatibility scores, spaces,
+starred members, the questions), so every page change asked again. Opening a profile from the grid and
+going back made about 37 calls, against 60 at once then 120 a minute for `read` at the time (doubled
+since, for the installed apps that keep the code they have): a member looking
+through profiles at a normal pace was refused. Three things in the web app bring that to 7, all of
+them about the profile opened:
+
+- **Reads kept for a minute** (`web/lib/recent-reads.ts`, `apiRecent` in `web/lib/api.ts`). The
+  answer of the same call made less than a minute ago is given again, and two askers at the same
+  moment share one request. Used where a component reads as it is drawn: `useAPIGetter`, the bell,
+  `useCompatibleProfiles`, `useSpaces`, the stars, the profile and its connection interests.
+- **Forgotten on any change.** A call that is not a `GET` forgets every kept read, when it starts and
+  when it ends, so what the member changes is read again at once. `refresh()` of `useAPIGetter` and
+  the other explicit refreshes never take a kept read. A notification arriving forgets the kept list.
+  What other members change shows up to a minute late on a page opened twice.
+- **"Online" said once a minute** (`web/hooks/use-online.ts`), where each page change sent
+  `set-last-online-time` once or twice, counted as `write`.
+
+A new read made by a component as it is drawn goes through `apiRecent` or `useAPIGetter`. A poll or a
+read after a change uses `api`. `.playwright-mcp/profile-open/count.mjs` (local, not in git) counts
+the calls of an open and back.
+
 ## Modes
 
 | Variable                                        | Default   | What it does                                                                               |

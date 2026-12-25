@@ -15,7 +15,7 @@ import {shortenName} from 'web/components/widgets/user-link'
 import {useAdmin} from 'web/hooks/use-admin'
 import {useProfile} from 'web/hooks/use-profile'
 import {useUser, useViewAs} from 'web/hooks/use-user'
-import {api} from 'web/lib/api'
+import {api, apiRecent} from 'web/lib/api'
 import {User} from 'web/lib/firebase/users'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -56,7 +56,7 @@ export function ConnectActions(props: {
 
   const loadPreferences = async () => {
     try {
-      const result = await api('get-connection-interests', {
+      const result = await apiRecent('get-connection-interests', {
         targetUserId: user.id,
       })
       // debug('Preferences:', result)

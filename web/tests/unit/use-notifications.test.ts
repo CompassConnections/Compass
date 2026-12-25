@@ -5,7 +5,11 @@ import {useApiSubscription} from 'web/hooks/use-api-subscription'
 import {useGroupedUnseenNotifications} from 'web/hooks/use-notifications'
 import {api} from 'web/lib/api'
 
-jest.mock('web/lib/api', () => ({api: jest.fn()}))
+// `apiRecent` is `api` here: the read kept for a minute is tested in recent-reads.test.ts.
+jest.mock('web/lib/api', () => {
+  const api = jest.fn()
+  return {api, apiRecent: api, forgetRecent: jest.fn()}
+})
 jest.mock('web/hooks/use-api-subscription', () => ({useApiSubscription: jest.fn()}))
 jest.mock('web/lib/locale', () => ({useLocale: () => ({locale: 'en'})}))
 jest.mock('common/logger', () => ({

@@ -6,6 +6,10 @@ import {typedAPICall} from 'common/util/api'
 import {sleep} from 'common/util/time'
 
 import {auth} from './firebase/users'
+import {forgetRecentReads, readRecent} from './recent-reads'
+
+// Writes that change nothing a page reads back: they leave the reads kept by `apiRecent` alone.
+const QUIET_WRITES: APIPath[] = ['set-last-online-time']
 
 export async function api<P extends APIPath>(path: P, params: APIParams<P> = {}) {
   const {authed} = API[path]
@@ -34,8 +38,34 @@ export async function api<P extends APIPath>(path: P, params: APIParams<P> = {})
     }
   }
 
-  return await typedAPICall(path, params, auth.currentUser)
+  // The member is changing something: what was read before may no longer be true, and neither may
+  // a read that is under way while the change is made (web/lib/recent-reads.ts).
+  const changes = API[path].method !== 'GET' && !QUIET_WRITES.includes(path)
+  if (changes) forgetRecentReads()
+  try {
+    return await typedAPICall(path, params, auth.currentUser)
+  } finally {
+    if (changes) forgetRecentReads()
+  }
 }
+
+/**
+ * `api` for a read that a page makes when it is drawn: the answer of the same call made less than a
+ * minute ago is given again, unless the member has changed something since (web/lib/recent-reads.ts).
+ * Not for a read that must be current: after a change made here, a poll, or an explicit refresh.
+ */
+export function apiRecent<P extends APIPath>(path: P, params: APIParams<P> = {}) {
+  return readRecent(recentReadKey(path, params), () => api(path, params))
+}
+
+/** Forgets what `apiRecent` kept for one route, whatever its arguments. */
+export function forgetRecent(path: APIPath) {
+  forgetRecentReads(`${auth.currentUser?.uid ?? ''} ${path} `)
+}
+
+// The account is part of the key: nothing read by one member is given to the next one.
+const recentReadKey = <P extends APIPath>(path: P, params: APIParams<P>) =>
+  `${auth.currentUser?.uid ?? ''} ${path} ${JSON.stringify(params)}`
 
 function curriedAPI<P extends APIPath>(path: P) {
   return (params: APIParams<P>) => api(path, params)

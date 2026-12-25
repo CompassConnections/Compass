@@ -10,7 +10,7 @@ import {createContext, ReactNode, useContext, useEffect, useRef} from 'react'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {useUser} from 'web/hooks/use-user'
-import {api} from 'web/lib/api'
+import {api, apiRecent} from 'web/lib/api'
 import {takeEarlyRead} from 'web/lib/early-profile-read'
 import {db} from 'web/lib/supabase/db'
 
@@ -97,7 +97,7 @@ export const useProfileByUser = (user: User | undefined, opts: {withReplyStats?:
       const fetched =
         early ??
         (signedIn
-          ? api('get-profile', {
+          ? apiRecent('get-profile', {
               username: user.username,
               ...(withReplyStats ? {withReplyStats: true} : {}),
             })

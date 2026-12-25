@@ -7,7 +7,7 @@ import {useAPIGetter} from 'web/hooks/use-api-getter'
 import {useFirebaseUser} from 'web/hooks/use-firebase-user'
 import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-state'
 import {useIsAuthorized} from 'web/hooks/use-user'
-import {api} from 'web/lib/api'
+import {api, apiRecent} from 'web/lib/api'
 import {useLocale} from 'web/lib/locale'
 import {getAllQuestions} from 'web/lib/supabase/questions'
 
@@ -51,17 +51,19 @@ export const useCompatibilityQuestionsWithAnswerCount = () => {
   >([], `compatibility-questions-with-count`)
   const [isLoading, setIsLoading] = useState(true)
 
-  async function refreshCompatibilityQuestions() {
+  // `recent`: when the hook is drawn, which every profile opened does, several times over.
+  async function loadCompatibilityQuestions(recent: boolean) {
     if (!firebaseUser) return
     setIsLoading(true)
-    return api('get-compatibility-questions', {locale}).then((res) => {
+    return (recent ? apiRecent : api)('get-compatibility-questions', {locale}).then((res) => {
       setCompatibilityQuestions(res.questions)
       setIsLoading(false)
     })
   }
+  const refreshCompatibilityQuestions = () => loadCompatibilityQuestions(false)
 
   useEffect(() => {
-    refreshCompatibilityQuestions()
+    loadCompatibilityQuestions(true)
   }, [firebaseUser, locale])
 
   return {

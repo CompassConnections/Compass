@@ -3,7 +3,7 @@ import {NOTIFICATIONS_PER_PAGE, type StoredNotification} from 'common/notificati
 import {type User} from 'common/user'
 import {first, groupBy, sortBy} from 'lodash'
 import {useEffect, useMemo} from 'react'
-import {api} from 'web/lib/api'
+import {api, apiRecent, forgetRecent} from 'web/lib/api'
 import {useLocale} from 'web/lib/locale'
 
 import {useApiSubscription} from './use-api-subscription'
@@ -71,9 +71,12 @@ function useNotifications(userId: string, count = 15 * NOTIFICATIONS_PER_PAGE) {
     StoredNotification[] | undefined
   >(undefined, 'notifications-' + userId)
   const {locale} = useLocale()
-  const fetchNotifications = () => {
+  // `recent`: when the hook is drawn. The bell is on every page, several times over (the sidebar,
+  // the bottom bar), so each page change asked for the list four times; what arrives in between
+  // comes through the subscription below.
+  const fetchNotifications = (recent = false) => {
     if (userId)
-      api('get-notifications', {limit: count, locale})
+      (recent ? apiRecent : api)('get-notifications', {limit: count, locale})
         .then((data) => {
           setNotifications(data)
         })
@@ -82,13 +85,15 @@ function useNotifications(userId: string, count = 15 * NOTIFICATIONS_PER_PAGE) {
         .catch((e) => logApiError('get-notifications', e))
   }
   useEffect(() => {
-    fetchNotifications()
+    fetchNotifications(true)
   }, [userId, locale])
   useApiSubscription({
     topics: [`user-notifications/${userId}`],
-    onReconnect: fetchNotifications,
+    onReconnect: () => fetchNotifications(),
     onBroadcast: ({data}) => {
       const notification = data.notification as Partial<StoredNotification> | undefined
+      // The list read a moment ago does not hold this one: a bell drawn next must not put it back.
+      forgetRecent('get-notifications')
       // A bulk announcement broadcasts only `{templateId, notificationId}` (createUserNotifications
       // in backend/shared/src/supabase/notifications.ts); prepended as it is, it drew a blank row
       // until the next reload. Fetch the full list instead, which carries its text.

@@ -5,7 +5,7 @@ import {
   updatePersistentInMemoryState,
   usePersistentInMemoryState,
 } from 'web/hooks/use-persistent-in-memory-state'
-import {api} from 'web/lib/api'
+import {apiRecent} from 'web/lib/api'
 
 /**
  * Keys the browse grid caches its last result set under (`profiles-home.tsx`). Exported so the
@@ -54,7 +54,9 @@ export const useCompatibleProfiles = (userId: string | null | undefined) => {
 
   useEffect(() => {
     if (userId) {
-      api('compatible-profiles', {userId})
+      // Asked by the grid and by every profile: the scores change only with the member's own
+      // answers or profile, and a change made here forgets the kept read.
+      apiRecent('compatible-profiles', {userId})
         .then(setData)
         .catch((e) => {
           if (e.code === 404) {

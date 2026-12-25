@@ -30,6 +30,10 @@ web/
 - **Data fetching**:
   - Server: `api('endpoint', props)` inside `getStaticProps` / `getServerSideProps`.
   - Client: `useAPIGetter('endpoint', props)` → `{data, refresh}`, in-memory cached.
+    The read made as the component is drawn takes the answer of the same call from less than a minute
+    ago, unless the member changed something since; `refresh()` always reads. Outside the hook,
+    `apiRecent` does the same for a read made on draw, `api` for everything else
+    ([`docs/rate-limiting.md`](../docs/rate-limiting.md), "What the web app does to stay under it").
   - Live updates: `useApiSubscription({topics, onBroadcast})`. Topics come from
     `backend/shared/src/websockets/helpers.ts`.
 - **State that should survive navigation**: use `usePersistentInMemoryState` /

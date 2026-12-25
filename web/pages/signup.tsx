@@ -6,6 +6,7 @@ import {BaseUser} from 'common/user'
 import {cleanDisplayName, cleanUsername} from 'common/util/clean-username'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {randomString} from 'common/util/random'
+import {sleep} from 'common/util/time'
 import {useRouter} from 'next/router'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
@@ -18,6 +19,11 @@ import {
   PROFILE_FORM_STEPS,
   ProfileFormStep,
 } from 'web/components/optional-profile-form'
+import {
+  CREATING_PROFILE_MIN_MS,
+  CREATING_PROFILE_READY_MS,
+  CreatingProfileScreen,
+} from 'web/components/profile/creating-profile-screen'
 import {ProfileFormNav, ProfileFormSectionBar} from 'web/components/profile-form-nav'
 import {initialRequiredState, RequiredProfileUserForm} from 'web/components/required-profile-form'
 import {type FormSpaceJoins} from 'web/components/spaces/profile-form-notes'
@@ -61,6 +67,10 @@ export default function SignupPage({bioGuideDocs}: Props) {
   // The bio guide over the form, in the native app. It is a history entry of its own, like a step.
   const bioGuide = useBioGuideInPlace()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // The profile exists: the creation screen says so before the profile opens.
+  const [isCreated, setIsCreated] = useState(false)
+  // The main photo of the profile as it was sent, for that screen.
+  const [submittedPhoto, setSubmittedPhoto] = useState<string | null>()
   const router = useRouter()
   useTracking('view signup page')
 
@@ -226,7 +236,9 @@ export default function SignupPage({bioGuideDocs}: Props) {
   }
 
   const handleFinalSubmit = async (finalProfile?: ProfileWithoutUser) => {
+    setSubmittedPhoto((finalProfile ?? profileForm).pinned_url)
     setIsSubmitting(true)
+    const startedAt = Date.now()
     const referredByUsername = safeLocalStorage
       ? (safeLocalStorage.getItem(CACHED_REFERRAL_USERNAME_KEY) ?? undefined)
       : undefined
@@ -268,7 +280,6 @@ export default function SignupPage({bioGuideDocs}: Props) {
       if (!result.user) throw new Error('Failed to create user and profile')
 
       track('complete registration')
-      hapticSuccess()
 
       // The profile exists: nothing is left to bring back.
       draft.finish()
@@ -283,6 +294,17 @@ export default function SignupPage({bioGuideDocs}: Props) {
       // Force onIdTokenChanged to re-fire — your AuthProvider listener
       // will then re-run getUserSafe, find the record, and call onAuthLoad
       await auth.currentUser?.getIdToken(true) // true = force refresh
+
+      // The creation screen is given the time to draw itself, then to say the profile is ready
+      // (`CreatingProfileScreen`). The page's code is fetched meanwhile. Timing of an animation,
+      // not a wait for the data: the profile is in hand already.
+      const profileUrl = `/${result.user.username}`
+      router.prefetch(profileUrl)
+      await sleep(CREATING_PROFILE_MIN_MS - (Date.now() - startedAt))
+      // Felt as the needle settles: one event, not two.
+      hapticSuccess()
+      setIsCreated(true)
+      await sleep(CREATING_PROFILE_READY_MS)
 
       router.push(`/${result.user.username}?fromSignup=true`)
     } catch (e) {
@@ -315,13 +337,7 @@ export default function SignupPage({bioGuideDocs}: Props) {
       )}
       <AppToaster position={'top-center'} containerClassName="bottom-17.5!" />
       {isSubmitting ? (
-        <Col className="flex-1 items-center justify-center py-20">
-          <CompassLoadingIndicator />
-          {/* Was `text-gray-500`, an off-palette literal that does not flip with the theme. */}
-          <div className="mt-4 text-body text-fg-muted">
-            {t('signup.creating_profile', 'Creating your profile...')}
-          </div>
-        </Col>
+        <CreatingProfileScreen ready={isCreated} name={name} photoUrl={submittedPhoto} />
       ) : (
         // Width is set per step rather than on the shared column. Step 1 is the eighteen-section form
         // plus its index, and inside a 4xl column the index left it about 550px wide — narrower than

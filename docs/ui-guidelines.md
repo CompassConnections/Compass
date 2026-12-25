@@ -408,6 +408,13 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
   A sent message is drawn at once, before the API has it (`web/lib/outgoing-messages.ts`), and the stored one
   takes over the same bubble. After 3 seconds without an answer its time reads "Sending…"; if it fails, the text
   goes back in the composer. The first message of a 1:1 conversation is not: it is reviewed before it is sent.
+- **Creating a profile takes the whole screen** (`CreatingProfileScreen`, shown by `/signup` after "Create
+  profile"): a compass dial around the member's main photo, or their initial without one. Its needle swings
+  while the profile is created and settles on north when it exists, the ring around the photo takes the accent
+  and "Creating your profile…" becomes "Your profile is ready". It shows for at least 1.6 seconds counted from
+  the press, alongside the request, then rests 1 second on "ready" before the profile opens, so a quick
+  answer does not cut it off. One idea, one thing that moves: do not add a second metaphor to it, or steps of
+  progress that are not real.
 - **Haptics are six, in the native apps only** (`web/lib/haptics.ts`), and each has one meaning:
   - a light tap on a `primary` button (`Button` does it);
   - a firmer one when a press and hold takes effect (`useLongPressReveal`);

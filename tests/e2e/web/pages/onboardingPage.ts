@@ -7,6 +7,7 @@ export class OnboardingPage {
   private readonly getStartedButton: Locator
   private readonly exploreProfilesNowButton: Locator
   private readonly refineProfileButton: Locator
+  private readonly stepBar: Locator
 
   constructor(public readonly page: Page) {
     this.continueButton = page.getByRole('button', {name: 'Continue', exact: true})
@@ -18,16 +19,36 @@ export class OnboardingPage {
       exact: true,
     })
     this.refineProfileButton = page.getByRole('button', {name: 'Edit my profile', exact: true})
+    this.stepBar = page.getByRole('progressbar')
+  }
+
+  /** The step of the screen that is shown, from 1, as the bar above its title states it. */
+  private async shownStep() {
+    return Number(await this.stepBar.getAttribute('aria-valuenow'))
+  }
+
+  /**
+   * Waits until the screen has moved to `step`. A step is a history entry, so a press on Continue or
+   * Back changes the address first and the screen follows it, with a slide: a press made right after
+   * another one lands on the screen that is leaving. Back then Continue, pressed without this wait,
+   * moved forward from the screen Back had not left yet, and the flow ended one step too far.
+   */
+  private async waitForStep(step: number) {
+    await expect(this.stepBar).toHaveAttribute('aria-valuenow', String(step))
   }
 
   async clickContinueButton() {
     await expect(this.continueButton).toBeVisible()
+    const step = await this.shownStep()
     await this.continueButton.click()
+    await this.waitForStep(step + 1)
   }
 
   async clickBackButton() {
     await expect(this.backButton).toBeVisible()
+    const step = await this.shownStep()
     await this.backButton.click()
+    await this.waitForStep(step - 1)
   }
 
   async clickSkipOnboardingButton() {

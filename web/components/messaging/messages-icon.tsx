@@ -142,7 +142,9 @@ export function PrivateMessagesIcon(props: {
       <Icon className={cn(classes.filter((c) => !isMargin(c)))} />
       {privateUser && (
         <InternalUnseenMessagesBubble
-          className={cn('absolute -right-1.5 -top-1.5', bubbleClassName)}
+          // Out to the side more than up: on the phone's bar the icon is 8px under the bar's
+          // hairline, and a mark 6px above it sat almost on that line.
+          className={cn('absolute -right-2 -top-1', bubbleClassName)}
           privateUser={privateUser}
         />
       )}
@@ -190,7 +192,8 @@ function InternalUnseenMessagesBubble(props: {privateUser: PrivateUser; classNam
   return (
     <div
       className={cn(
-        'text-fg-inverse bg-accent pointer-events-none flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-caption font-semibold leading-none',
+        // `fg-on-accent`: the digit was white, which is 2.2:1 on gold. Navy is 8.8:1.
+        'text-fg-on-accent bg-accent pointer-events-none flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-caption font-semibold leading-none',
         className,
       )}
     >

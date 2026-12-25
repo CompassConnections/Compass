@@ -18,6 +18,11 @@ export type Item = {
   dataId?: string
   onClick?: () => void
   icon?: React.ComponentType<{className?: string}>
+  /**
+   * The icon while this item is the page on screen, on the phone's bottom bar only: the filled
+   * twin of `icon`, so the current tab differs by shape and not by colour alone. The rail ignores it.
+   */
+  activeIcon?: React.ComponentType<{className?: string}>
 }
 
 /**

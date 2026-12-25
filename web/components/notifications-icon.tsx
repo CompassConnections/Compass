@@ -56,7 +56,8 @@ function UnseenNotificationsBubble(props: {privateUser: PrivateUser}) {
   }
 
   return (
-    <div className="-mt-0.75 text-fg-inverse bg-accent absolute ml-3.5 min-w-4 rounded-full p-0.5 text-center text-caption leading-3 lg:left-0 lg:-mt-1 lg:ml-2">
+    // `fg-on-accent`: the digit was white, which is 2.2:1 on gold. Navy is 8.8:1.
+    <div className="-mt-0.75 text-fg-on-accent bg-accent absolute ml-3.5 min-w-4 rounded-full p-0.5 text-center text-caption leading-3 lg:left-0 lg:-mt-1 lg:ml-2">
       {unseenNotifs > NOTIFICATIONS_PER_PAGE ? `${NOTIFICATIONS_PER_PAGE}+` : unseenNotifs}
     </div>
   )

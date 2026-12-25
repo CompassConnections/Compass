@@ -1,10 +1,9 @@
 import {Dialog, Transition} from '@headlessui/react'
-import {Bars3Icon} from '@heroicons/react/24/solid'
+import {Bars3Icon} from '@heroicons/react/24/outline'
 import {User} from 'common/user'
 import Link from 'next/link'
 import {useRouter} from 'next/router'
 import {Fragment, useEffect, useRef, useState} from 'react'
-import {Col} from 'web/components/layout/col'
 import {Avatar} from 'web/components/widgets/avatar'
 import {useHideBottomNavOnScroll} from 'web/hooks/use-hide-bottom-nav-on-scroll'
 import {useIsIframe} from 'web/hooks/use-is-iframe'
@@ -18,10 +17,22 @@ import {cn} from 'web/lib/util/cn'
 import Sidebar from './sidebar'
 import {Item, NavGroups} from './sidebar-item'
 
+// Each item is an icon in a pill with its label under it. The item is the whole column, so the tap
+// target is a fifth of the bar by its full height; the pill is only what lights up. `h-15` with the
+// hairline above is the 61px of `--bnv` (globals.css), which the pages pad their foot by.
+// The focus outline is drawn inside the item: outside, the screen's edges cut its foot off, and its
+// outer side on the first and last items.
 const itemClass =
-  'sm:hover:bg-surface-sunken block w-full py-1 px-3 text-center sm:hover:text-accent-fg transition-colors'
-const selectedItemClass = 'bg-page text-accent-fg'
-const touchItemClass = 'bg-accent-soft'
+  'flex h-15 w-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-center transition-colors sm:hover:text-fg focus-visible:-outline-offset-2'
+// The page you are on: the label in `fg` and semibold, the filled icon (`activeIcon`), the pill
+// tinted. It was a grey block the height of the bar with the label in the accent: navy does the
+// work (docs/ui-guidelines.md), and the icon's shape now says it too, not the colour alone.
+const selectedItemClass = 'text-fg font-semibold'
+const pillClass =
+  'relative flex h-7 w-14 items-center justify-center rounded-full transition-colors duration-(--duration-fast)'
+// One tint for the press and for the page you are on: the press is a step towards the selection,
+// not a second colour on the way to it. Stronger in the dark theme, where 8% of white is not seen.
+const litPillClass = 'bg-fg/8 dark:bg-fg/14'
 
 /**
  * The press on an item of the bar: lit while the finger is down, and for a moment after it lifts.
@@ -76,6 +87,7 @@ export function BottomNavBar(props: {
   const t = useT()
 
   useHideBottomNavOnScroll()
+  const {touched: moreTouched, handlers: moreHandlers} = usePress()
 
   const isIframe = useIsIframe()
   if (isIframe) {
@@ -103,13 +115,21 @@ export function BottomNavBar(props: {
           user={user}
         />
       ))}
-      <div
-        className={cn('relative', sidebarOpen ? selectedItemClass : '', itemClass)}
+      {/* A button: it was a `div` with a click handler, which the keyboard could not reach and a
+          screen reader did not announce. */}
+      <button
+        type="button"
+        className={cn(sidebarOpen && selectedItemClass, itemClass)}
+        aria-haspopup="dialog"
+        aria-expanded={sidebarOpen}
         onClick={() => setSidebarOpen(true)}
+        {...moreHandlers}
       >
-        <Bars3Icon className="mx-auto my-1 size-icon-lg" aria-hidden="true" />
-        {t('nav.more', 'More')}
-      </div>
+        <span className={cn(pillClass, (moreTouched || sidebarOpen) && litPillClass)}>
+          <Bars3Icon className="size-icon-lg" aria-hidden="true" />
+        </span>
+        <span className="max-w-full truncate">{t('nav.more', 'More')}</span>
+      </button>
       <MobileSidebar
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
@@ -121,6 +141,7 @@ export function BottomNavBar(props: {
 
 function ProfileItem(props: {user: User; item: Item; currentPage: string; track: () => void}) {
   const {user, item, currentPage, track} = props
+  const t = useT()
   const {touched, handlers} = usePress()
   // Their own profile is on its way: the item stays lit until it is there.
   const opening = usePendingBasePath()?.toLowerCase() === `/${user.username.toLowerCase()}`
@@ -136,24 +157,25 @@ function ProfileItem(props: {user: User; item: Item; currentPage: string; track:
   return (
     <Link
       href={item.href ?? '#'}
-      className={cn(
-        (touched || opening) && touchItemClass,
-        onOwnProfile && selectedItemClass,
-        itemClass,
-      )}
+      className={cn(onOwnProfile && selectedItemClass, itemClass)}
+      aria-current={onOwnProfile ? 'page' : undefined}
       onClick={track}
       {...handlers}
     >
-      <Col>
-        <div className="mx-auto my-1">
+      {/* The photo at the size of the other icons, with its label: larger and alone without one, it
+          read as the bar's main action. The ring is what a filled icon is for the others: 1px, so
+          that the photo with its ring stays inside the pill's height. */}
+      <span className={cn(pillClass, (touched || opening || onOwnProfile) && litPillClass)}>
+        <span className={cn('flex rounded-full', onOwnProfile && 'ring-fg ring-1')}>
           <Avatar
-            size={'md'}
+            size={'xs'}
             username={user.username}
             avatarUrl={profile?.pinned_url ?? user.avatarUrl}
             noLink
           />
-        </div>
-      </Col>
+        </span>
+      </span>
+      <span className="max-w-full truncate">{t(item.key, item.name)}</span>
     </Link>
   )
 }
@@ -174,25 +196,34 @@ function NavBarItem(props: {
     return <ProfileItem user={user} item={item} currentPage={currentPage} track={track} />
   }
 
-  const element = (
-    <>
-      {item.icon && <item.icon className="mx-auto my-1 size-icon-lg" />}
-      {children}
-      {t(item.key, item.name)}
-    </>
-  )
+  const element = (lit: boolean, current: boolean) => {
+    // Filled on the page you are on, outline elsewhere (`activeIcon` in `Item`).
+    const Icon = (current && item.activeIcon) || item.icon
+    // An icon with no filled twin (a space's, which is a line drawing) takes a heavier line instead.
+    const heavier = current && !item.activeIcon
+    return (
+      <>
+        <span className={cn(pillClass, lit && litPillClass)}>
+          {Icon && <Icon className={cn('size-icon-lg', heavier && 'stroke-[2.5]')} />}
+        </span>
+        {children}
+        <span className="max-w-full truncate">{t(item.key, item.name)}</span>
+      </>
+    )
+  }
 
   if (!item.href) {
     return (
       <button
-        className={cn(touched && touchItemClass, itemClass)}
+        type="button"
+        className={itemClass}
         onClick={() => {
           track()
           item.onClick?.()
         }}
         {...handlers}
       >
-        {element}
+        {element(touched, false)}
       </button>
     )
   }
@@ -208,15 +239,12 @@ function NavBarItem(props: {
   return (
     <Link
       href={item.href}
-      className={cn(
-        (touched || opening) && touchItemClass,
-        isCurrentPage && selectedItemClass,
-        itemClass,
-      )}
+      className={cn(isCurrentPage && selectedItemClass, itemClass)}
+      aria-current={isCurrentPage ? 'page' : undefined}
       onClick={track}
       {...handlers}
     >
-      {element}
+      {element(touched || opening || isCurrentPage, isCurrentPage)}
     </Link>
   )
 }

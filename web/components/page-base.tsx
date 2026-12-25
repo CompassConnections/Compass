@@ -9,14 +9,16 @@ import {
   NewspaperIcon,
   PencilSquareIcon,
   QuestionMarkCircleIcon,
+  UserCircleIcon,
   UsersIcon,
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline'
 import {
   CogIcon,
   HomeIcon as SolidHomeIcon,
+  QuestionMarkCircleIcon as SolidQuestionMarkCircleIcon,
   SparklesIcon,
-  UserCircleIcon,
+  UserCircleIcon as SolidUserCircleIcon,
   UsersIcon as SolidUsersIcon,
 } from '@heroicons/react/24/solid'
 import {IS_MAINTENANCE} from 'common/constants'
@@ -219,19 +221,21 @@ const COL_STARTS: Record<string, string> = {
   'col-span-10': 'lg:col-start-2',
 }
 
-// Outline in the rail, solid on the bottom bar — same split as Messages and Notifs.
+// Outline in the rail and on the bottom bar; solid on the bar for the page on screen (`activeIcon`)
+// — same split as Messages and Notifs. Every tab of the bar was a filled glyph before.
 const Profiles = {
   key: 'nav.people',
   name: 'People',
   href: '/',
   icon: UsersIcon,
+  activeIcon: SolidUsersIcon,
 }
-const ProfilesSolid = {...Profiles, icon: SolidUsersIcon}
 const Home = {
   key: 'nav.home',
   name: 'Home',
   href: '/',
   icon: HomeIcon,
+  activeIcon: SolidHomeIcon,
 }
 // Out of the rail: it is in the footer and linked from Help, and a thirteen-row rail hid the four
 // rows that matter. Still defined for the native drawer's `appOnly` cluster below, since the apps
@@ -247,24 +251,21 @@ const About = {
   name: 'About',
   href: '/about',
   icon: QuestionMarkCircleIcon,
+  activeIcon: SolidQuestionMarkCircleIcon,
 }
 const Signin = {
   key: 'nav.sign_in',
   name: 'Sign in',
   href: '/signin',
   icon: UserCircleIcon,
+  activeIcon: SolidUserCircleIcon,
 }
 const Notifs = {
   key: 'nav.notifs',
   name: 'Notifs',
   href: `/notifications`,
   icon: NotificationsIcon,
-}
-const NotifsSolid = {
-  key: 'nav.notifs',
-  name: 'Notifs',
-  href: `/notifications`,
-  icon: SolidNotificationsIcon,
+  activeIcon: SolidNotificationsIcon,
 }
 // App drawer only (see `appOnly`): /contact also lists the channels the web footer shows as icons.
 const Contact = {
@@ -358,7 +359,7 @@ const secondaryFor = (user: User | null | undefined) => [
 ]
 
 // Stable components for the Messages icon to prevent re-mounting on every render. Outline in the
-// rail, where the rows are line icons; solid on the bottom bar, where every tab is a filled glyph.
+// rail, where the rows are line icons, and on the bottom bar; solid on the bar for the page on screen.
 const MessagesIconOutline = (props: any) => <PrivateMessagesIcon {...props} />
 const MessagesIconSolid = (props: any) => <PrivateMessagesIcon solid {...props} />
 
@@ -367,9 +368,8 @@ const Messages: Item = {
   name: 'Messages',
   href: '/messages',
   icon: MessagesIconOutline,
+  activeIcon: MessagesIconSolid,
 }
-
-const MessagesSolid: Item = {...Messages, icon: MessagesIconSolid}
 
 /**
  * The one nav entry that exists to be *noticed* rather than navigated to.
@@ -463,15 +463,17 @@ function getBottomNavigation(user: User, profile: Profile | null | undefined, sp
     // One slot: a space-only member's first space stands where People does.
     spaceNav.replacesPeople && spaceNav.barItem
       ? spaceNav.barItem
-      : {...ProfilesSolid, alsoCurrentOn: spaceNav.peopleAlsoOn},
-    NotifsSolid,
+      : {...Profiles, alsoCurrentOn: spaceNav.peopleAlsoOn},
+    // Messages before Notifs, as in the rail (see `getDesktopNavigation`). The bar had Notifs
+    // second and Messages fourth, with the profile between them.
+    Messages,
+    Notifs,
     {
       key: 'nav.profile',
       name: 'Profile',
       href: profile === null ? '/signup' : `/${user.username}`,
       icon: SolidHomeIcon,
     },
-    MessagesSolid,
   )
 }
 

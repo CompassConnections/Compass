@@ -293,6 +293,13 @@ tell.
   group each person typing has their own dots, beside the avatar their messages carry (`MessageAvatar`), drawn as
   the message they announce: after that person's own last message the dots are the next bubble of the run (`mt-1`,
   left corners square) and the run's avatar moves down beside them.
+- **The phone's bottom bar marks the page with navy, not the accent.** Each item is an icon in a pill with its
+  label under it. On the page on screen the icon is its filled twin (`activeIcon` of the item), the label is
+  `fg` and semibold, and the pill takes a tint of `fg` (8%, 14% in the dark theme); the others are outline icons
+  in `fg-muted`. A press lights the same pill, so the press is a step towards the selection. The member's photo
+  is one of the icons: their size, a label, and a 1px ring of `fg` on their own profile. A space's icon is a line
+  drawing with no filled twin, and takes a heavier line when it is the page. The order is the rail's:
+  People, Messages, Notifs, Profile, then More. A count on gold has navy digits (`fg-on-accent`), never white.
 - **A conversation is a screen of its own.** Below `lg` it has no bottom nav bar (`useHideBottomNav`): the
   composer is the screen's bottom bar, and Back in the header is the way out, to the inbox when there is no
   history. The header is a flat bar there, on the page's ground with a hairline under it (page structure, so no

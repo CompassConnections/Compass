@@ -22,7 +22,7 @@ import {
 } from 'common/spaces'
 import {sortBy} from 'lodash'
 import Link from 'next/link'
-import {ReactNode, useState} from 'react'
+import {createContext, ReactNode, useContext, useState} from 'react'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -36,11 +36,29 @@ import {Linkify} from './widgets/linkify'
 import {linkClass} from './widgets/site-link'
 import {UserLink} from './widgets/user-link'
 
-export function NotificationItem(props: {notification: StoredNotification}) {
+/** How many identical notifications the row stands for (web/lib/notification-sections.ts). Read by
+ *  `NotificationFrame`, so that no renderer has to pass it on. */
+const RepeatCountContext = createContext(1)
+
+export function NotificationItem(props: {
+  notification: StoredNotification
+  /** Unread when the page was opened. The page marks every notification seen as it opens, so
+   *  `isSeen` no longer says it by the time a row of a later page is drawn. */
+  unread?: boolean
+  count?: number
+}) {
+  return (
+    <RepeatCountContext.Provider value={props.count ?? 1}>
+      <NotificationItemContent notification={props.notification} unread={props.unread} />
+    </RepeatCountContext.Provider>
+  )
+}
+
+function NotificationItemContent(props: {notification: StoredNotification; unread?: boolean}) {
   const {notification} = props
   const {sourceType, reason} = notification
 
-  const [highlighted, setHighlighted] = useState(!notification.isSeen)
+  const [highlighted, setHighlighted] = useState(props.unread ?? !notification.isSeen)
 
   const params = {
     notification,
@@ -95,6 +113,12 @@ export function BaseNotification(props: {
   const text = notification.sourceText?.trim()
   // Notices from Compass itself have no member behind them, so no face to show.
   const fromMember = !!(notification.sourceUserUsername || notification.sourceUserAvatarUrl)
+  const link = notification.sourceSlug || notification.isSeenOnHref
+  // The preview is one line. A notice that opens nowhere has no other place to be read, so it
+  // unfolds where it is, from a button of its own: a row that is not a link is not a control, and
+  // could not be reached from the keyboard.
+  const [expanded, setExpanded] = useState(false)
+  const canUnfold = !link && (text?.length ?? 0) > 60
   return (
     <NotificationFrame
       notification={notification}
@@ -109,14 +133,28 @@ export function BaseNotification(props: {
       }
       subtitle={
         title && text ? (
-          <div className="line-clamp-5">
-            <Linkify text={text} />
-          </div>
+          <>
+            <div className={cn(!expanded && 'line-clamp-1')}>
+              <Linkify text={text} />
+            </div>
+            {canUnfold && (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((e) => !e)}
+                className="text-fg mt-1 font-medium underline"
+              >
+                {expanded
+                  ? t('notifications.show_less', 'Show less')
+                  : t('notifications.show_more', 'Show more')}
+              </button>
+            )}
+          </>
         ) : undefined
       }
-      link={notification.sourceSlug || notification.isSeenOnHref}
+      link={link}
     >
-      <div className="line-clamp-3">
+      <div className={cn(!expanded && 'line-clamp-3')}>
         {title ? (
           <span>{title}</span>
         ) : text ? (
@@ -152,7 +190,7 @@ export function CommentOnProfileNotification(props: {
         />
       }
       subtitle={
-        <div className="line-clamp-2">
+        <div className="line-clamp-1">
           <Linkify text={sourceText} />
         </div>
       }
@@ -207,7 +245,7 @@ export function CommentOnProposalNotification(props: {
         />
       }
       subtitle={
-        <div className="line-clamp-2">
+        <div className="line-clamp-1">
           <Linkify text={sourceText} />
         </div>
       }
@@ -215,7 +253,7 @@ export function CommentOnProposalNotification(props: {
     >
       <div className="line-clamp-3">
         <NotificationUserLink name={sourceUserName} username={sourceUserUsername} /> {action}{' '}
-        <span className="font-semibold">{sourceTitle}</span>
+        <span>{sourceTitle}</span>
         {t('notifications.proposal.suffix', ', which you voted on')}
       </div>
     </NotificationFrame>
@@ -260,9 +298,9 @@ export function ForumNotification(props: {
       }
       subtitle={
         title ? (
-          <div className="line-clamp-2">{title}</div>
+          <div className="line-clamp-1">{title}</div>
         ) : spaceName ? (
-          <div className="line-clamp-2">{spaceName}</div>
+          <div className="line-clamp-1">{spaceName}</div>
         ) : undefined
       }
       link={notification.sourceSlug || '/forum'}
@@ -300,7 +338,7 @@ export function NewMatchNotification(props: {
       }
       link={getSourceUrl(notification)}
       subtitle={
-        <div className="line-clamp-2">
+        <div className="line-clamp-1">
           <Linkify text={sourceText} />
         </div>
       }
@@ -479,7 +517,7 @@ export function SearchAlertNotification(props: {
       }
       link={notification.sourceSlug}
       subtitle={
-        <div className="line-clamp-2">
+        <div className="line-clamp-1">
           <Linkify text={sourceText} />
         </div>
       }
@@ -533,15 +571,15 @@ export function ReferralJoinedNotification(props: {
       link={'/referrals'}
       subtitle={
         count > 1 ? (
-          <span>
+          <div className="line-clamp-1">
             {t('notifications.referral.total', '{count} people have joined from your link', {
               count,
             })}
-          </span>
+          </div>
         ) : (
-          <span>
+          <div className="line-clamp-1">
             {t('notifications.referral.first', 'The first person to join from your link.')}
-          </span>
+          </div>
         )
       }
     >
@@ -705,7 +743,8 @@ export function NotificationUserLink(props: {
   return (
     <UserLink
       user={{id: userId || '', name: name || '', username: username || ''}}
-      className={cn(className ?? 'hover:text-accent-fg relative shrink-0')}
+      // The name is the one bold part of a row: it is what the eye looks for down the list.
+      className={cn(className ?? 'hover:text-accent-fg relative shrink-0 font-semibold')}
       hideBadge={hideBadge}
     />
   )
@@ -719,9 +758,12 @@ export function AvatarNotificationIcon(props: {
   const {sourceUserName, sourceUserAvatarUrl, sourceUserUsername, sourceSlug} = notification
   const href = sourceUserUsername ? `/${sourceUserUsername}` : (sourceSlug ?? '/')
   return (
-    <div className="relative">
+    // Exactly the photo's size, with a block link: as an inline box it was taller than the photo by
+    // the line's descent, and the mark anchored to its bottom hung under the photo.
+    <div className="relative size-10">
       <Link
         href={href}
+        className="block size-10"
         target={href.startsWith('http') ? '_blank' : undefined}
         onClick={(e: React.MouseEvent<HTMLAnchorElement>) => e.stopPropagation}
       >
@@ -732,7 +774,9 @@ export function AvatarNotificationIcon(props: {
           noLink={true}
         />
         {symbol && (
-          <div className="bg-surface ring-line absolute -bottom-1.5 -right-1.5 flex size-icon items-center justify-center rounded-full text-caption leading-none ring-1">
+          // Inside the photo's corner: hanging off it, the mark sat in the gap before the text. The
+          // glyph is drawn at 10px whatever size its caller names, to fit the 16px disc.
+          <div className="bg-surface ring-line absolute bottom-0 right-0 flex size-4 items-center justify-center rounded-full text-caption leading-none ring-1 [&>svg]:size-2.5">
             {symbol}
           </div>
         )}
@@ -831,31 +875,51 @@ export function NotificationFrame(props: {
     customBackground,
   } = props
   const isMobile = useIsMobile()
+  const t = useT()
+  const count = useContext(RepeatCountContext)
 
+  // A row between hairlines on the page's own ground, with no card around the list
+  // (docs/ui-guidelines.md §3). The hairline belongs to the text column, so it starts at the text
+  // and the photos stand clear of it; the last row of a section has none.
   const frameObject = (
-    <Row className="w-full cursor-pointer items-start gap-3 py-3 pl-3 pr-3 text-small sm:pl-4 md:text-body">
-      <Col className="relative w-10 flex-none items-center pt-0.5">{icon}</Col>
-      <Col className="min-w-0 flex-1">
-        <span className="text-fg wrap-anywhere">{children}</span>
-        {/* empty:hidden keeps the spacing tight for notifications that pass no subtitle */}
-        <div className="text-fg-muted mt-1 line-clamp-3 text-caption empty:hidden md:text-small">
-          {subtitle}
-        </div>
-      </Col>
+    <Row
+      className={cn(
+        'w-full items-start gap-3 pl-4 text-small md:text-body',
+        (link || onClick) && 'cursor-pointer',
+      )}
+    >
+      <Col className="relative w-10 flex-none items-center pb-3 pt-3.5">{icon}</Col>
+      <Row className="border-line min-w-0 flex-1 items-start gap-3 border-b py-3 pr-4 group-last:border-b-0">
+        <Col className="min-w-0 flex-1">
+          <span className="text-fg wrap-anywhere">{children}</span>
+          {/* empty:hidden keeps the spacing tight for notifications that pass no subtitle. Each
+              subtitle clamps itself to one line: the row is a pointer to the page it opens. */}
+          <div className="text-fg-muted mt-0.5 text-caption empty:hidden md:text-small">
+            {subtitle}
+          </div>
+        </Col>
 
-      <Row className="flex-none items-center gap-1.5 pt-0.5">
-        <RelativeTimestampNoTooltip
-          time={notification.createdTime}
-          shortened={isMobile}
-          className={cn(
-            'whitespace-nowrap text-caption',
-            highlighted ? 'text-accent-fg font-medium' : 'text-fg-subtle',
+        <Row className="flex-none items-center gap-1.5 pt-0.5">
+          {/* Identical notifications are one row; the count sits with the time, since both say
+              when and how often, not what. */}
+          {count > 1 && (
+            <span
+              className="bg-surface-sunken text-fg-muted rounded-full px-1.5 text-caption font-medium"
+              aria-label={t('notifications.repeat_count', '{count} times', {count})}
+            >
+              ×{count}
+            </span>
           )}
-        />
-        {/* unread dot — the only unread cue that survives on mobile, so it is not hidden there */}
-        {highlighted && (
-          <span className="bg-accent size-2 flex-none rounded-full" aria-hidden="true" />
-        )}
+          <RelativeTimestampNoTooltip
+            time={notification.createdTime}
+            shortened={isMobile}
+            className="text-fg-muted whitespace-nowrap text-caption"
+          />
+          {/* unread dot — the only unread cue that survives on mobile, so it is not hidden there */}
+          {highlighted && (
+            <span className="bg-accent size-2 flex-none rounded-full" aria-hidden="true" />
+          )}
+        </Row>
       </Row>
     </Row>
   )
@@ -863,18 +927,19 @@ export function NotificationFrame(props: {
   return (
     <div
       className={cn(
-        'group relative transition-colors',
-        highlighted ? 'bg-accent-soft hover:bg-accent-soft' : 'hover:bg-page',
+        'group relative transition-colors duration-(--duration-fast)',
+        // Unread is a lighter row and the dot. It was a gold tint, a gold bar down the left edge, a
+        // gold time and the dot: four marks for one fact, and the accent on every new row.
+        highlighted ? 'bg-surface hover:bg-surface-sunken' : 'hover:bg-surface-sunken',
       )}
     >
       {customBackground}
-      {highlighted && (
-        <span className="bg-accent absolute inset-y-0 left-0 w-1" aria-hidden="true" />
-      )}
       {link && (
         <Link
           href={link}
-          className={cn('flex w-full flex-col')}
+          // The ring is drawn inside the row: rows reach the edges of a phone's screen, where a ring
+          // around them fell outside it, and under the next row's ground.
+          className={cn('flex w-full flex-col focus-visible:-outline-offset-2')}
           onClick={() => {
             if (highlighted) {
               setHighlighted(false)

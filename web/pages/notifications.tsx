@@ -50,14 +50,16 @@ export default function NotificationsPage() {
         {showSettings && (
           <Link
             href="/notifications"
-            className="text-fg-muted hover:text-fg -ml-1 mb-1 inline-flex items-center gap-1 self-start text-small"
+            className="text-fg-muted hover:text-fg -ml-1 mt-2 inline-flex min-h-9 items-center gap-1 self-start text-small sm:mt-0"
           >
             <ChevronLeftIcon className="size-icon-sm" aria-hidden />
             {t('notifications.title', 'Notifications')}
           </Link>
         )}
-        <Row className="items-center justify-between gap-3">
-          <Title className={'mb-0 sm:mb-0'}>{title}</Title>
+        {/* The margin is the row's: on the title alone, the gear centred on title plus margin and sat
+            above it. */}
+        <Row className={cn('items-center justify-between gap-3', showSettings ? 'mt-1' : 'mt-6')}>
+          <Title className={'mb-0 mt-0 sm:mb-0'}>{title}</Title>
           {!showSettings && (
             <Tooltip text={t('notifications.settings_title', 'Notification settings')}>
               <Link
@@ -204,8 +206,14 @@ function RenderNotificationRows(props: {
     <>
       <NotificationList className={showHeadings ? undefined : 'mt-4'}>
         {sections.map((section) => (
-          <section key={section.key} aria-label={headings[section.key]}>
-            {showHeadings && <h2 className={cn(itemTitle, 'px-4 pb-1 pt-5')}>{headings[section.key]}</h2>}
+          <section
+            key={section.key}
+            aria-label={headings[section.key]}
+            className={showHeadings ? 'pt-6 first:pt-4' : undefined}
+          >
+            {showHeadings && (
+              <h2 className={cn(itemTitle, 'mb-2 mt-0 px-4')}>{headings[section.key]}</h2>
+            )}
             {section.rows.map((row) => (
               <NotificationItem
                 key={row.notification.id}

@@ -92,6 +92,7 @@ import {useVisualViewportHeight} from 'web/hooks/use-visual-viewport-height'
 import {api} from 'web/lib/api'
 import {addChannelSeenTimes} from 'web/lib/channel-seen-times'
 import {canOfferDecline, closedBy} from 'web/lib/closed-conversations'
+import {isSlidingIn, pushWithSlide, useSlideOnHistoryChange} from 'web/lib/conversation-slide'
 import {hapticSuccess, hapticWarning} from 'web/lib/haptics'
 import {useT} from 'web/lib/locale'
 import {
@@ -121,6 +122,13 @@ export default function PrivateMessagesPage() {
   const {channelId: channelIdString} = router.query as {channelId: string}
   const channelId = router.isReady ? parseInt(channelIdString) : undefined
   const user = useUser()
+  useSlideOnHistoryChange()
+  // Whether this page has drawn the outline by itself, before the conversation below could start.
+  const outlineShown = useRef(false)
+  const ready = !!(router.isReady && channelId && user)
+  useEffect(() => {
+    if (!ready) outlineShown.current = true
+  }, [ready])
   if (user === null) {
     router.replace(`/signin?returnTo=${encodeURIComponent('/messages')}`)
     return <CompassLoadingIndicator />
@@ -133,7 +141,11 @@ export default function PrivateMessagesPage() {
         url={`/messages/${channelIdString}`}
       />
       {router.isReady && channelId && user ? (
-        <PrivateMessagesContent user={user} channelId={channelId} />
+        <PrivateMessagesContent
+          user={user}
+          channelId={channelId}
+          outlineShown={outlineShown.current}
+        />
       ) : (
         <ConversationPageSkeleton />
       )}
@@ -146,13 +158,26 @@ export default function PrivateMessagesPage() {
  * itself is (`useHideBottomNav` in `PrivateChat`): with the bar under the outline, the bottom of
  * the screen jumped when the conversation arrived and the composer took the bar's place.
  */
-function ConversationPageSkeleton() {
+function ConversationPageSkeleton(props: {waitingSince?: number}) {
   useHideBottomNav()
-  return <ConversationSkeleton page />
+  return <ConversationSkeleton page waitingSince={props.waitingSince} />
 }
 
-export function PrivateMessagesContent(props: {user: User; channelId: number}) {
+// More than an outline waits before it shows (`.skeleton` in globals.css): it is there at once.
+const OUTLINE_DELAY_OVER_MS = 500
+
+export function PrivateMessagesContent(props: {
+  user: User
+  channelId: number
+  /** The outline of the conversation is on screen already. */
+  outlineShown?: boolean
+}) {
   useRedirectIfSignedOut()
+  // One wait, whichever outline stands for it. It shows at once when it was on screen already, and
+  // when the conversation slides in: the screen that came in was empty for the length of the slide.
+  const [waitingSince] = useState(
+    () => performance.now() - (props.outlineShown || isSlidingIn() ? OUTLINE_DELAY_OVER_MS : 0),
+  )
 
   const {channelId, user} = props
   const t = useT()
@@ -174,6 +199,7 @@ export function PrivateMessagesContent(props: {user: User; channelId: number}) {
             memberIds={memberIds}
             leftMemberIds={leftMemberIds}
             refreshChannel={channelMembership.refresh}
+            waitingSince={waitingSince}
           />
         ) : (
           <div className="flex h-[50vh] flex-col items-center justify-center mx-4">
@@ -188,7 +214,7 @@ export function PrivateMessagesContent(props: {user: User; channelId: number}) {
           </div>
         )
       ) : (
-        <ConversationPageSkeleton />
+        <ConversationPageSkeleton waitingSince={waitingSince} />
       )}
     </>
   )
@@ -241,8 +267,10 @@ export const PrivateChat = (props: {
   leftMemberIds?: string[]
   /** Refetch this channel's membership: closing, declining and reopening change it. */
   refreshChannel?: () => Promise<void>
+  /** When the wait for the conversation began, for the outline of its messages. */
+  waitingSince?: number
 }) => {
-  const {user, channel, memberIds, leftMemberIds = [], refreshChannel} = props
+  const {user, channel, memberIds, leftMemberIds = [], refreshChannel, waitingSince} = props
   const t = useT()
   useHideBottomNav()
   useVisualViewportHeight()
@@ -1025,7 +1053,7 @@ export const PrivateChat = (props: {
               isOneOnOneChannel
                 ? // Stays on the page, which turns to its closed state with Reopen beside it.
                   () => refreshChannel?.()
-                : () => router.push('/messages')
+                : () => pushWithSlide('/messages')
             }
           />
           {showUsers && (
@@ -1107,7 +1135,10 @@ export const PrivateChat = (props: {
               room was blank until then. At the bottom, where the newest messages will be; it takes
               no clicks and is gone the moment the list shows. */}
           {!showMessages && (
-            <ConversationSkeleton className="pointer-events-none absolute inset-x-0 bottom-0 px-1 pb-4" />
+            <ConversationSkeleton
+              waitingSince={waitingSince}
+              className="pointer-events-none absolute inset-x-0 bottom-0 px-1 pb-4"
+            />
           )}
           {/* overscroll-contain: at the top of the feed, further upward scrolling stays here instead of
             chaining to the document and dragging the header/composer with it. */}
@@ -1157,9 +1188,8 @@ export const PrivateChat = (props: {
                 opacity: showMessages ? 1 : 0,
               }}
             >
-              {groupedMessages === undefined ? (
-                <CompassLoadingIndicator />
-              ) : (
+              {/* Nothing while they are fetched: the outline above stands for them. */}
+              {groupedMessages && (
                 <>
                   {groupedMessages.map((messages, i) => {
                     const firstMessage = messages[0]

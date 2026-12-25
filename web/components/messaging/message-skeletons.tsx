@@ -1,5 +1,7 @@
 import {range} from 'lodash'
+import {useState} from 'react'
 import {Skeleton, SkeletonBar, SkeletonDisc} from 'web/components/widgets/skeleton'
+import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
 /**
@@ -58,11 +60,32 @@ const BUBBLES: {own: boolean; size: string}[] = [
  * will be. `page` is the whole screen of a conversation, for the moments when the page has nothing
  * of it yet: the conversation's bar at the top, with its shape (a line under it on a phone, a card
  * from `lg`), the column's height, and room left under the messages for the composer.
+ *
+ * A conversation draws two of these in turn, the whole screen and then its messages alone under the
+ * real bar. `waitingSince` (`performance.now()`) is when the wait began, for the second to go on from
+ * the first: each has the 300ms before an outline shows, so the second left the screen blank again.
  */
-export function ConversationSkeleton(props: {page?: boolean; className?: string}) {
-  const {page, className} = props
+export function ConversationSkeleton(props: {
+  page?: boolean
+  waitingSince?: number
+  className?: string
+}) {
+  const {page, waitingSince, className} = props
+  const t = useT()
+  // Read once: a delay that changes while the animation runs makes it jump.
+  const [waited] = useState(() =>
+    waitingSince === undefined ? undefined : Math.round(performance.now() - waitingSince),
+  )
   return (
     <Skeleton
+      // The two animations of `.skeleton`, the fade and then the pulse, moved back by that much.
+      style={
+        waited === undefined
+          ? undefined
+          : {
+              animationDelay: `calc(var(--duration-base) - ${waited}ms), calc(var(--duration-base) + var(--duration-fast) - ${waited}ms)`,
+            }
+      }
       className={cn(
         'flex flex-col justify-between',
         // The height of the conversation's own column (`PrivateChat`).
@@ -72,10 +95,15 @@ export function ConversationSkeleton(props: {page?: boolean; className?: string}
       )}
     >
       {page && (
-        <div className="border-line lg:bg-surface flex h-14 shrink-0 items-center gap-3 border-b px-2 lg:rounded-card lg:border lg:px-4">
-          <SkeletonBar className="w-10" />
+        <div className="border-line lg:bg-surface flex h-14 shrink-0 items-center gap-2 border-b px-2 lg:rounded-card lg:border">
+          {/* Back as it is at each width: a round button on a phone, then an arrow and a word. */}
+          <SkeletonDisc className="mr-1 size-8 sm:hidden" />
+          {/* As wide as the word is in the reader's language, so the face after it is in its place. */}
+          <div className="bg-surface-sunken mr-2 h-3 overflow-hidden rounded-detail pr-2 pl-7 text-small max-sm:hidden lg:ml-2">
+            <span className="invisible">{t('common.back', 'Back')}</span>
+          </div>
           <SkeletonDisc className="size-8" />
-          <SkeletonBar className="h-4 w-28" />
+          <SkeletonBar className="ml-1 h-4 w-28" />
         </div>
       )}
       <div className={cn('flex flex-col gap-3', page && 'px-1')}>

@@ -396,6 +396,13 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
   browser without it replaces the step at once. A page holds one such card at a time (a name used twice
   cancels the transition). Anything that floats over the card needs a name of its own for the length of the
   transition, or it drops behind the card (the consent banner and the toaster have one).
+- **A conversation slides in from the right over the inbox, and back out over it** (`web/lib/conversation-slide.ts`,
+  `globals.css`): the whole screen on a phone, everything but the menu on a wide one, over `--duration-base`. Links
+  and buttons between the two go through `pushWithSlide(url)`; Back and Forward are caught by
+  `useSlideOnHistoryChange`, held by both pages. It is a view transition around Next's page change, so nothing on
+  screen moves until the next page is drawn: when its code takes more than 200ms to load, the page changes without
+  the slide. A conversation not kept on the device slides in as its outline, which stays until the messages are
+  there: no spinner in between.
 - **A new chat bubble rises into place as it grows out of the square corner on its sender's side**
   (`bubble-in` in `globals.css`, `MessageBubble`): whole from the first frame, at 92% of its size and half a
   rem low, settling over `--duration-base`. No fade and no overshoot: the first frames carry most of the

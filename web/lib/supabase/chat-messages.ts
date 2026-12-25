@@ -87,6 +87,8 @@ export const usePaginatedScrollingMessages = (
   userId: string | undefined,
   loadMore?: (oldestMessageId: number) => Promise<number>,
 ) => {
+  // Told apart from a conversation with no message in it, before the default below hides it.
+  const loaded = messages !== undefined
   messages = messages ?? []
   const initialScroll = useRef(messages === undefined)
   const outerDiv = useRef<HTMLDivElement | null>(null)
@@ -232,6 +234,9 @@ export const usePaginatedScrollingMessages = (
   })
 
   useEffect(() => {
+    // Nothing to place yet, and nothing to show: the outline stays until the messages are here. The
+    // empty list used to count as the messages, and uncovered a spinner between the two.
+    if (!loaded) return
     const outerDivHeight = outerDiv?.current?.clientHeight ?? 0
     const innerDivHeight = innerDiv?.current?.clientHeight ?? 0
     const outerDivScrollTop = outerDiv?.current?.scrollTop ?? 0

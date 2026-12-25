@@ -2,6 +2,7 @@ import {ChevronLeftIcon} from '@heroicons/react/24/outline'
 import {useRouter} from 'next/router'
 import React, {useEffect, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
+import {pushWithSlide} from 'web/lib/conversation-slide'
 import {useT} from 'web/lib/locale'
 import {useLeavingPage} from 'web/lib/navigation-pending'
 import {cn} from 'web/lib/util/cn'
@@ -50,7 +51,7 @@ export function BackButton(props: {
   const goBack = () => {
     leave()
     if (canGoBack) router.back()
-    else if (fallbackHref) void router.push(fallbackHref)
+    else if (fallbackHref) pushWithSlide(fallbackHref)
   }
 
   if (variant === 'button')

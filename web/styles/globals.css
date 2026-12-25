@@ -816,6 +816,90 @@
     animation: fade-out-slow 3s ease-out forwards;
   }
 
+  /* Between the inbox and a conversation (lib/conversation-slide.ts). The conversation slides over the
+     list from the right edge, and the list moves a quarter of the way to the left under it; going
+     back is the same, mirrored. `data-conversation-nav` is on <html> for the length of it.
+
+     The whole page moves, with the bottom bar, as a screen of a phone app does. On a wide screen the
+     menu at the left has a name of its own: it stays, and the pages pass under it. So do the consent
+     banner and the toasts, which float over both pages. */
+  @media (width >= 1024px) {
+    html[data-conversation-nav] #main-navigation {
+      view-transition-name: conversation-menu;
+    }
+  }
+
+  html[data-conversation-nav] .consent-banner {
+    view-transition-name: consent-banner;
+  }
+
+  html[data-conversation-nav] .app-toaster {
+    view-transition-name: app-toaster;
+  }
+
+  /* The same on both pages: no fade from one picture to the other. */
+  ::view-transition-old(conversation-menu) {
+    display: none;
+  }
+
+  ::view-transition-new(conversation-menu) {
+    animation: none;
+  }
+
+  html[data-conversation-nav]::view-transition-old(root),
+  html[data-conversation-nav]::view-transition-new(root) {
+    animation: var(--duration-base) cubic-bezier(0.32, 0.72, 0, 1) both;
+    mix-blend-mode: normal;
+  }
+
+  /* The edge of the page on top: both pages are the same colour, and nothing told where one ended. */
+  html[data-conversation-nav='forward']::view-transition-new(root),
+  html[data-conversation-nav='back']::view-transition-old(root) {
+    box-shadow: -1px 0 0 var(--color-line);
+  }
+
+  html[data-conversation-nav='forward']::view-transition-old(root) {
+    animation-name: conversation-list-leave;
+  }
+
+  html[data-conversation-nav='forward']::view-transition-new(root) {
+    animation-name: conversation-arrive;
+  }
+
+  /* Going back, the page being left is the one on top. */
+  html[data-conversation-nav='back']::view-transition-old(root) {
+    z-index: 1;
+    animation-name: conversation-leave;
+  }
+
+  html[data-conversation-nav='back']::view-transition-new(root) {
+    animation-name: conversation-list-return;
+  }
+
+  @keyframes conversation-arrive {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes conversation-leave {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes conversation-list-leave {
+    to {
+      transform: translateX(-25%);
+    }
+  }
+
+  @keyframes conversation-list-return {
+    from {
+      transform: translateX(-25%);
+    }
+  }
+
   /* Moving between the cards of a stepped flow (/onboarding, /signup), run by
      `runStepTransition` (lib/util/step-transition.ts) through the View Transitions API.
 

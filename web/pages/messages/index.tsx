@@ -50,6 +50,7 @@ import {isBlocked, usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useUsersInStore} from 'web/hooks/use-user-supabase'
 import {isUnread} from 'web/lib/channel-seen-times'
 import {closedBy, isClosedInboxRow, isWaitingForAnswer} from 'web/lib/closed-conversations'
+import {pushWithSlide, useSlideOnHistoryChange} from 'web/lib/conversation-slide'
 import {inboxRowUserIds, InboxView, inboxView} from 'web/lib/inbox-views'
 import {useLocale, useT} from 'web/lib/locale'
 import {DisplayUser, MAX_DISPLAY_USERS} from 'web/lib/supabase/users'
@@ -58,6 +59,7 @@ import {shortTimestamp} from 'web/lib/util/time'
 
 export default function MessagesPage() {
   useRedirectIfSignedOut()
+  useSlideOnHistoryChange()
 
   const currentUser = useUser()
   const firebaseUser = useFirebaseUser()
@@ -516,6 +518,12 @@ export const MessageChannelRow = (props: {
           : typingName
             ? t('messages.typing_one', '{name} is typing…', {name: typingName})
             : t('messages.typing', 'typing…')
+  // In place of the link's own page change, which the conversation slides in with. Not called for a
+  // click that opens a new tab.
+  const slideTo = (url: string) => (e: {preventDefault: () => void}) => {
+    e.preventDefault()
+    pushWithSlide(url)
+  }
   const row = (
     // A row between hairlines, and the whole row is the link: the avatar and the padding open the
     // conversation too, so the area that answers to the pointer is the area that lights up. The
@@ -525,6 +533,7 @@ export const MessageChannelRow = (props: {
     // ring outside it showed as two lines with no sides.
     <Link
       href={'/messages/' + channelId}
+      onNavigate={slideTo('/messages/' + channelId)}
       className={cn(
         'flex items-center gap-3 py-3 -mx-2 px-2 sm:-mx-3 sm:px-3 focus-visible:-outline-offset-2',
         // A waiting row's hairline is under its two actions, which are not part of the link, and
@@ -694,12 +703,17 @@ export const MessageChannelRow = (props: {
       {row}
       {waiting && (
         <Row className="gap-2 pb-3 pl-15">
-          <Link href={'/messages/' + channelId} className={buttonClass('2xs', 'secondary')}>
+          <Link
+            href={'/messages/' + channelId}
+            onNavigate={slideTo('/messages/' + channelId)}
+            className={buttonClass('2xs', 'secondary')}
+          >
             {t('messages.decline.reply', 'Reply')}
           </Link>
           {canDeclineFromRow(channel) && (
             <Link
               href={`/messages/${channelId}?${DECLINE_QUERY_PARAM}=1`}
+              onNavigate={slideTo(`/messages/${channelId}?${DECLINE_QUERY_PARAM}=1`)}
               className={buttonClass('2xs', 'quiet')}
               data-testid="messages-waiting-decline"
             >

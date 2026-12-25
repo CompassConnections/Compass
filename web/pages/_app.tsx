@@ -45,6 +45,7 @@ import {useUnknownNativeRoute} from 'web/hooks/use-unknown-native-route'
 import {useVisualViewportVars} from 'web/hooks/use-visual-viewport-height'
 import {updateBackendLocale} from 'web/lib/api'
 import {getConsent} from 'web/lib/consent'
+import {pushWithSlide} from 'web/lib/conversation-slide'
 import {DAYJS_LOCALE_IMPORTS, registerDatePickerLocale} from 'web/lib/dayjs'
 import {I18nContext} from 'web/lib/locale'
 import {getLocale, resetCachedLocale, setLocaleCookie} from 'web/lib/locale-cookie'
@@ -264,7 +265,7 @@ function MyApp(props: AppProps<PageProps>) {
         // A push is a forward navigation, so nothing would restore the scroll position of the page we're
         // going back to — useScrollRestoration needs to be told this one counts as a back.
         markBackNavigation()
-        router.push(path)
+        pushWithSlide(path)
       } else if (Capacitor.isNativePlatform()) {
         App.minimizeApp()
       }

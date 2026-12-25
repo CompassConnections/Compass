@@ -33,6 +33,11 @@ export function markBackNavigation() {
   isBackNavigation = true
 }
 
+/** Where the page at `path` was scrolled to when it was last left. */
+export function savedScrollPosition(path: string) {
+  return scrollPositions[path] ?? 0
+}
+
 function restoreScroll(path: string) {
   const target = scrollPositions[path]
   if (!target) return

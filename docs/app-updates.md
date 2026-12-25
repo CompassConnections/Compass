@@ -39,8 +39,8 @@ numerically segment by segment, so `2.10.0` is above `2.9.0`, and a missing segm
 
 They started at `minimum: '0.0.0'`, `recommended: '0.0.0'`, `latest: '2.0.0'` on both platforms, so no
 released version is blocked or nudged. `latest` went to `2.2.0` on both with the 2.2.0 release
-(2026-12-13); it was not raised for 2.1.0. It is `2.3.0` on both since 2026-12-15, the day 2.3.0 was
-submitted for review.
+(2026-12-13); it was not raised for 2.1.0. It went to `2.3.0` on both on 2026-12-15, the day 2.3.0 was
+submitted for review, and is `2.4.0` on both since 2026-12-25, the day of the 2.4.0 release.
 
 ### The endpoint
 
@@ -49,8 +49,8 @@ submitted for review.
 
 ```json
 {
-  "android": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.3.0"},
-  "ios": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.3.0"},
+  "android": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.4.0"},
+  "ios": {"minimum": "0.0.0", "recommended": "0.0.0", "latest": "2.4.0"},
   "routes": {"/": "1.1.0", "/[username]": "1.1.0", "/forum/[id]": "2.1.0"}
 }
 ```

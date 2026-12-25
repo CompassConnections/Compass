@@ -40,10 +40,11 @@ export type AppVersions = Record<AppPlatform, AppVersionPolicy>
  * Set on 2026-12-02 so that no released version is blocked or nudged: `0.0.0` lets every build
  * through. `latest` went from 2.0.0 to 2.2.0 on 2026-12-13, with the 2.2.0 release; it was not
  * raised for 2.1.0. It went to 2.3.0 on 2026-12-15, when that release was submitted for review.
+ * It went to 2.4.0 on 2026-12-25, with the 2.4.0 release.
  */
 export const APP_VERSIONS: AppVersions = {
-  android: {minimum: '0.0.0', recommended: '0.0.0', latest: '2.3.0'},
-  ios: {minimum: '0.0.0', recommended: '0.0.0', latest: '2.3.0'},
+  android: {minimum: '0.0.0', recommended: '0.0.0', latest: '2.4.0'},
+  ios: {minimum: '0.0.0', recommended: '0.0.0', latest: '2.4.0'},
 }
 
 /**

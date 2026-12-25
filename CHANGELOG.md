@@ -140,6 +140,236 @@ Enter or paste your release notes for fr-FR here
 
 ---
 
+## 2.4.0 — 2026-12-25
+
+**Verified photos, a help box and a new conversation screen**
+
+- **A "Verified photo" mark.** You can take a live selfie, which is matched with your main photo. A
+  photo that matched carries a "Verified photo" mark, and the search has a "Main photo verified"
+  filter. Once yours is verified, you can ask in your settings that first messages come from members
+  with a verified photo only
+- **A question box on the help pages.** On Help, the FAQ and Contact, you can ask a question about
+  Compass in your own words. The answer is written from the public pages of the site and links to
+  them. When they do not answer, the box hands your question over to the contact form
+- **A new conversation screen.** A message shows the time it was sent, under a row for its day, and
+  appears as soon as you send it. In a group, each person typing has their own dots beside their
+  photo. On a phone the conversation takes the whole screen, and the formatting buttons sit in a row
+  under your text
+- **A flyer or a poster with your invite link.** From the invite page, you can make a printable sheet
+  with your link as a QR code: one poster or four handouts, A4 or US Letter, in English or French.
+  The QR code can also be downloaded alone
+- **Orientation and children, whatever you are looking for.** The profile form offers Orientation,
+  Kids and Desire for children to all members. They were shown only to members looking for a
+  relationship. The search has the Orientation and Has kids filters for everyone too
+
+<!--more-->
+
+### Improvements
+
+- A profile across a block is one line in place of an empty profile. If you blocked the member, the
+  line says so and has an Unblock button. The page changes as soon as you block or unblock
+- Filling your profile from a link reads more: the photos of a Google Doc, a Google Doc of up to
+  20 MB, the vegan, health and Covid answers, and your maximum distance. The photo that becomes your
+  profile picture is no longer repeated in your bio
+- If we sent you a link to a draft profile built from your public date-me doc, you can read it as it
+  would look on Compass, then claim it or delete it. A draft is not visible to members and is deleted
+  after 30 days
+- A space's directory has the early-growth note too, with the day the space opened and its own
+  member count
+- When you add several pictures or videos and one is too large or in a format we cannot read, the
+  message names that file and the others are added
+- A first message sent back to be rewritten reads "Not sent yet" on a plain card, with one sentence
+  of advice and a shorter note under it. It was drawn as an error
+- A compliment in passing no longer puts an account on hold. A first message is held for looks only
+  when looks are its subject
+- The photo viewer closes on a click outside the photo, its arrows stop at the first and last
+  photo, and its background is dark in both themes
+- The forum, the inbox, a conversation, the compatibility questions, the leaderboard and the news
+  page show the outline of the page while it loads, in place of a spinner
+- The steps of onboarding, sign-up and the compatibility questions slide from one to the next, and
+  the browser's Back returns to the previous step of onboarding
+- A tap on the bottom bar or on Back stays lit until its page is there, and a thin line at the top
+  shows when a page change takes long
+- Coming back to the people list and opening the profile form are faster on a phone
+- In the apps, buttons, sliders and the steps of a flow give feedback under your finger
+- The apps open without a white flash in dark mode. When photos cannot be resized, the originals
+  are shown, and a profile that did not load says so with a button to try again
+- The home page says in its headline that nobody profits while you look, and shows two short
+  testimonials from members under the story
+- The help page opens on the question box and the topics
+- French says "tu" in all its texts. It mixed "tu" and "vous"
+- The site is in English and French. German is no longer offered, and readers who had chosen it get
+  English
+- The Covid-conscious space is named "CC" in the bottom bar, where its name took two lines
+- The list of other places to meet people has a Covid-conscious category, and the Discord server of
+  r/cf4cf under Childfree
+- An info icon can be reached and opened with the keyboard
+- The private signal section explains itself in one paragraph, with the rest behind an info icon
+- A conversation has a slim scrollbar, clear of your messages
+- A finger can scroll the page across a slider. The value moves on a sideways drag or a tap
+- On a profile, the notes under "Disabled" and "Chronically ill" are in the same colour as the ticks
+- The logo is redrawn with clean edges, and the QR code of the invite page carries it on white
+- The privacy policy lists what reaches Google and names Apple, Discord, GeoDB, UI Avatars and
+  proxycheck.io. It also says that the address an account was created from is kept
+
+### Fixes
+
+- On a page translated by the browser, pressing a button with a spinner, pressing "Get notified" or
+  scrolling the home page's example message could end on "Something went wrong"
+- A second press of the sign-up button could create the account twice and end on an error
+- A new member who skipped the compatibility questions saw nobody's score until their first answer
+  or profile edit
+- The consent banner was covered by the profile form's floating button, which hid "Allow"
+- The sign-in buttons stayed disabled for several seconds after the provider's window was closed
+- The home page could keep its loading mark until a reload when a request failed at start-up
+- Two profiles whose username is a reserved word with a capital letter answered "Page not found"
+- On an iPhone, holding a profile card or a message selected text and opened the system's Copy bar
+  over the menu
+- A link to a Google Doc ending in "/view" filled the bio with Google's own notice. A site's notice
+  about browsers, robots or sign-in is now kept out of an imported profile
+
+### Trust & safety
+
+- A moderator can require the selfie check from an account whose photos look like someone else's.
+  The account is on hold until its main photo is verified, and the hold lifts by itself. About, How
+  it works, the FAQ, the safety guide and Values say so
+- A bio, a message, a comment or a forum post shows only the pictures and videos uploaded to
+  Compass. One hosted elsewhere told its host who opened the text, and when
+- You receive your own compatibility scores only, and only with profiles you can open
+- An account on hold can no longer react to a message or RSVP to an event
+- A new account that is checked by hand before it can write is told so when it tries to write, in
+  place of a notice above the people list
+- A link pasted to fill a profile is refused when it leads anywhere but a public web page
+
+<!--tech-->
+
+### Backend & API
+
+- API 1.128.0 → 1.135.1. New endpoints: three for draft profiles (1.130.0), photo verification and
+  the help assistant, `get-ban-status` for moderators and the `rateLimit` field of a route
+  (1.134.0), and the administrator's account deletion (1.135.0). `compatible-profiles` answers any
+  id but the caller's with an empty map, except for an administrator. No endpoint or field that an
+  installed app reads was removed. `APP_VERSIONS.latest` is 2.3.0 on both platforms
+- Eight migrations: `prebuilt_profiles`, three for photo verification (`photo_verifications`,
+  `profiles.verified_photo_urls`, `main_photo_verified_at` kept by a trigger,
+  `verified_photo_senders_only`), `assistant_questions`, `user_blocks`, `rate_limits` and
+  `rate_limit_lease`
+- Rate limiting (`docs/rate-limiting.md`): every route takes from token buckets kept in Postgres
+  (`rate_limits`, unlogged, `rate_limit_take` and `rate_limit_lease`), by account and by address, so
+  the count is shared by all instances. The calls to paid providers take from a quota of the day.
+  `RATE_LIMIT_MODE` and `PAID_QUOTA_MODE` choose between enforce, log and off. The count in memory
+  stays as the fallback
+- WebSocket (`docs/websocket-auth.md`): a message is 16 KiB at most and one of the four the client
+  sends. A connection holds 100 topics, sends 120 messages in ten seconds and is closed after four
+  minutes, when the client reconnects. An address opens 20 connections an instance. `ws` 8.23.4
+- Blocks (`docs/blocks.md`): one row per block in `user_blocks`, read through
+  `shared/supabase/blocks`. `me/private` still sends the two lists, filled from the table, for the
+  web client and installed apps. A trigger keeps the lists of `private_users` during a deploy
+- Photo verification (`docs/photo-verification.md`): Didit, off until `DIDIT_API_KEY` and
+  `DIDIT_WORKFLOW_ID` are set. One session compares the main photo alone; a save compares a photo
+  newly put first with a verified one. Three tries in 24 hours
+- Help assistant (`docs/ai-assistant.md`): Gemini over the rendered public pages and the figures of
+  `/stats`. Questions and answers are in `assistant_questions`, kept 12 months, deleted with the
+  account and part of the data download. Five questions an hour per address signed out, 20 per
+  account, 500 a day for the site. `/admin/assistant` lists them
+- Draft profiles (`docs/prebuilt-profiles.md`): `backend/scripts/prebuild-profiles.ts` builds a
+  draft from a public date-me doc (a PDF on Drive through `pdf-doc.ts`), keyed by the hash of the
+  token in its link. The daily job purges expired and claimed drafts
+- Profile import (`docs/profile-import.md`): `safeFetch` connects only to an address it resolved
+  and checked, and follows three redirects by hand. The browser version is worked out from the date.
+  `POST /internal/check-profile-import` checks each route every day
+- Rich text: `contentSchema` and `stripForeignMedia` take out media that is not in our storage, on
+  save and on read
+- Account deletion (`docs/account-deletion.md`): `removeAccount` in `shared/delete-account.ts` is
+  the one routine behind a member's own deletion and the administrator's, from the menu of the
+  member's profile. The reason `admin` is kept in `deleted_users`
+- Moderation: the "Private info" panel looks up the signup address with proxycheck.io
+  (`PROXYCHECK_API_KEY`, optional), a VPN signup is held with the cause `signup_review`, reactions
+  and RSVPs go through `assertCanWrite`, and a first message sent back is quoted in #reports
+- Sign-up computes the new member's pair scores, and a request that loses a race for the same
+  account is answered 409
+- PostHog receives events from a deployed production build only (`POSTHOG_ENABLED`), from the web
+  app and the API
+- Storage rules: `user-images` is create-only from the client. The rules are deployed apart from
+  this release
+- Two scripts for the live database, run by hand: `2026-12-24-french-informal-tu.sql` (the
+  compatibility questions and three announcements) and
+  `2026-12-24-home-testimonials-translation-fr.sql`
+
+### Web
+
+- Conversation: `MessageTime`, `DaySeparator`, `useHideBottomNav`, `TypingIndicator` with the
+  typers as users, an optimistic bubble that the stored message takes over, and the composer's
+  format row. `BackButton` reads `navigation.canGoBack` and takes a `fallbackHref`
+- `/flyer` (`docs/invite-flyers.md`): one painter behind the preview and the file, PDF and PNG made
+  in the browser, `utm_medium=flyer` on the link. The hero's copy is in `hero-copy.ts`, and
+  `useTFor` gives the strings of another language than the interface's
+- `/verify-photo`, `/your-draft` (a `draft` prop of `ProfileInfo`) and the ask box of `/help`,
+  `/faq` and `/contact`
+- German is removed from `LOCALES`. A stored `de` goes through `toSupportedLocale` and reads as
+  English (`docs/internationalization.md`, "Removing a language")
+- Loading: `DrawnNearScreen` for the cards of the people list, `useAfterFirstPaint` for the lower
+  half of the profile form, `RouteProgress` and `lib/navigation-pending.ts` for a page change in
+  progress, skeleton rows in place of spinners, and the View Transitions API between steps
+- Text that a browser's translation replaces has a span of its own in `Button`, the "Get notified"
+  button and the home page's example message
+- The Supabase client is created without a session, so it takes no lock shared between tabs
+- The admin pages have no `IS_LOCAL` bypass. A test administrator is seeded locally and on dev
+  (`docs/testing.md`, "Test accounts")
+- Sentry drops the errors of a Safari extension and of Brave's own scripts on iPhone, and the
+  notifications fetch keeps its list when it fails
+
+### Mobile
+
+- `@capacitor/haptics`, six kinds of feedback in `web/lib/haptics.ts`
+- The iOS app is built on the `macos-15` runner again: a build made with the iOS 27 SDK and no
+  scene lifecycle closes at launch on iOS 27 (`docs/ios.md`, `ios/README.md`)
+- The Android WebView takes the page's background, and the theme script is inline in `<head>`
+- Android `versionCode` 224 → 229, iOS build 32 → 36, both on 2.4.0
+
+### Tooling, scripts & docs
+
+- New docs: `product-principles.md`, `threat-model.md`, `rate-limiting.md`, `blocks.md`,
+  `photo-verification.md`, `bad-actors.md`, `ai-assistant.md`, `prebuilt-profiles.md`,
+  `profile-import.md`, `invite-flyers.md`, `account-deletion.md` and `instagram-videos.md`
+- Skills for the checks that run on a schedule (`.claude/skills/`): docs, Sentry, security,
+  dependencies, public pages, `/elsewhere`, flaky tests, dead code and bundle size, with
+  `web/scripts/bundle-sizes.mjs`
+- `yarn dev` reads `.env.dev` and `yarn prod` reads `.env.prod` first. `scripts/two-accounts.mjs`
+  signs in as the member and the administrator at once
+- `media-creator` renders an Instagram carousel for each space and the link card with the new
+  headline (`og-card-v4.jpg`)
+- `AGENTS.md` points at the `CLAUDE.md` files, and `SECURITY.md` describes the rate limiter as built
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/2.3.0...2.4.0
+
+<!-- Store release notes. Play: paste the tagged block whole (500 chars/language).
+     App Store Connect: paste each language into "What's New in This Version" without the tags.
+
+<en-US>
+• Verify your main photo with a live selfie, and filter the search by verified photo
+• A question box on the help pages, answered from the site's own pages
+• Conversations show the time and the day of each message
+• Your message appears as soon as you send it
+• Make a flyer or a poster with your invite link
+• Orientation and children answers for all members
+• The app gives feedback under your finger
+• Faster page changes
+</en-US>
+<fr-FR>
+• Vérifie ta photo principale avec un selfie en direct, et filtre la recherche par photo vérifiée
+• Une boîte à questions sur les pages d’aide, qui répond à partir des pages du site
+• Les conversations affichent l’heure et le jour de chaque message
+• Ton message apparaît dès que tu l’envoies
+• Crée un flyer ou une affiche avec ton lien d’invitation
+• Orientation et enfants : des réponses pour tous les membres
+• L’application réagit sous ton doigt
+• Des changements de page plus rapides
+</fr-FR>
+-->
+
+---
+
 ## 2.3.0 — 2026-12-15
 
 **Other places to meet people, and a clearer gender choice**

@@ -233,6 +233,31 @@ function MyApp(props: AppProps<PageProps>) {
     }
   }, [])
 
+  useEffect(() => {
+    // Next could not change page (the code or the data of the page did not load) and loads the
+    // address as a whole new page instead: the page being left is lost, with its scroll and what it
+    // had loaded. Reported, to learn what fails: seen on the live site and never reproduced.
+    const reportFailedPageChange = (
+      error: {cancelled?: boolean; message?: string},
+      url: string,
+    ) => {
+      // Given up for a newer page change, which is not a failure.
+      if (error?.cancelled) return
+      Sentry.captureMessage('A page change failed, the page is loaded whole', {
+        level: 'warning',
+        tags: {flow: 'page-change'},
+        extra: {
+          from: window.location.pathname,
+          to: url,
+          error: error?.message,
+          online: navigator.onLine,
+        },
+      })
+    }
+    Router.events.on('routeChangeError', reportFailedPageChange)
+    return () => Router.events.off('routeChangeError', reportFailedPageChange)
+  }, [])
+
   useTrackedHistory()
   useScrollRestoration()
   // An address from a newer release, which this app has no page for: shown as not found, or as

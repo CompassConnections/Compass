@@ -1,5 +1,6 @@
 import {expect, Locator, Page} from '@playwright/test'
 import {sleep} from 'common/util/time'
+import {escapeRegExp} from 'lodash'
 
 export class MessagesPage {
   private readonly messagesPageHeader: Locator
@@ -73,19 +74,14 @@ export class MessagesPage {
 
   async findMessageConversation(displayName: string) {
     await expect(this.messagesTable).toBeVisible()
-    await this.page.waitForTimeout(1000)
-    const doMessagesExist = (await this.messagesRow.count()) > 0
-    if (doMessagesExist) {
-      const messages = await this.messagesRow.getByTestId('messages-username').all()
-
-      for (let i = 0; i < messages.length; i++) {
-        await expect(messages[i]).toBeVisible()
-        const messageFromUser = await messages[i].textContent()
-        if (messageFromUser?.toLowerCase() === displayName.toLowerCase()) await messages[i].click()
-      }
-    } else {
-      throw new Error('There are no messages on this account')
-    }
+    // The rows arrive after the table, so wait for the sender's own row. A row shows first names only.
+    const firstName = displayName.split(' ')[0]
+    const conversation = this.messagesRow
+      .getByTestId('messages-username')
+      .filter({hasText: new RegExp(`^${escapeRegExp(firstName)}$`, 'i')})
+      .first()
+    await expect(conversation, `No conversation found with ${displayName}`).toBeVisible()
+    await conversation.click()
   }
 
   /**

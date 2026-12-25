@@ -586,20 +586,15 @@ export class PeoplePage {
   async verifySavedPerson(displayName: string | null | undefined) {
     if (!displayName) throw new Error('No display name provided')
     await expect(this.savedPeopleHeading).toBeVisible()
-    await this.page.waitForTimeout(1000)
-    const isThereSavedPeople = (await this.savedPeopleList.count()) > 0
-
-    if (isThereSavedPeople) {
-      const listOfPeople = await this.savedPeopleList.all()
-      for (let i = 0; i < listOfPeople.length; i++) {
-        await expect(listOfPeople[i]).toBeVisible()
-        const profileName = await listOfPeople[i].textContent()
-        if (profileName?.toLowerCase() === displayName.toLowerCase()) return true
-      }
-      return false
-    } else {
-      throw new Error('There are no profiles in the saved people list')
-    }
+    // The list is fetched again after the star is clicked, so wait for the person's own row. The name
+    // is matched on its own element: the whole row's text also holds the username.
+    await expect(
+      this.savedPeopleList
+        .getByTestId('saved-person-display-name')
+        .filter({hasText: new RegExp(`^${escapeRegExp(displayName)}$`, 'i')})
+        .first(),
+      `${displayName} is not in the saved people list`,
+    ).toBeVisible()
   }
 }
 

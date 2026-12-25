@@ -28,13 +28,22 @@ on iOS 27 until the app has the UIScene lifecycle (README §7, "A build made wit
 ## Things that are easy to get wrong
 
 - **The root view controller is `NextExportViewController`, not `CAPBridgeViewController`.** It exists
-  solely to install `NextExportRouter`. Capacitor's stock router maps every extension-less path to
+  to install `NextExportRouter` (and to turn on the edge swipe, below). Capacitor's stock router maps every extension-less path to
   `index.html`, so a hard navigation to `/someone` or `/blog/a-post` silently served the home page
   while `next/link` navigation worked — which looks like a crash, not a routing bug. Our export emits
   `[username].html`, `blog/[slug].html`, `vote/[id].html`, `alerts/[id].html` and
   `messages/[channelId].html`, and the router resolves onto those. Android is unaffected: its
   `WebViewLocalServer` already resolves `.html` itself. If you add a dynamic route, no change is
   needed — the router finds the bracketed file by scanning the directory.
+
+- **The swipe from the screen's edge (back, and forward) is on from iOS 18 only.** WKWebView leaves it
+  off and Capacitor has no setting for it, so `NextExportViewController.capacitorDidLoad()` sets
+  `allowsBackForwardNavigationGestures`. The system slides the page itself during the swipe, and the
+  web pages that animate Back on their own (the inbox and a conversation, a profile closing into its
+  card, the steps of signup and onboarding) skip theirs when `popstate` carries
+  `hasUAVisualTransition`, which WebKit reports from iOS 18. On an earlier iOS the page would slide
+  twice. A new animation on Back has to read that flag too. The "Leave without saving?" question is
+  not asked on a swipe in the app (`web/hooks/use-leave-guard.ts`): the draft covers it.
 
 - **`ios.contentInset` is `never`, and must stay that way.** Safe areas are handled once, in CSS, by
   `env(safe-area-inset-*)` — the same model Android and the web use. With `always`, WKWebView shrinks

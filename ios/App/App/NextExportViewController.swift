@@ -72,10 +72,24 @@ struct NextExportRouter: Router {
     }
 }
 
-/// Exists only to install `NextExportRouter`. Referenced from `Base.lproj/Main.storyboard`, which
-/// otherwise instantiates `CAPBridgeViewController` directly.
+/// Installs `NextExportRouter`, and turns on the swipe from the screen's edge to go back. Referenced
+/// from `Base.lproj/Main.storyboard`, which otherwise instantiates `CAPBridgeViewController` directly.
 class NextExportViewController: CAPBridgeViewController {
     override func router() -> Router {
         return NextExportRouter()
+    }
+
+    /// A swipe from the left edge goes back, and from the right edge forward. WKWebView leaves both
+    /// off unless asked, and Capacitor has no setting for them.
+    ///
+    /// From iOS 18 only. The system slides the page itself during the swipe, and the web pages that
+    /// animate Back on their own (the inbox and a conversation, a profile closing into its card, the
+    /// steps of signup and onboarding) leave theirs out when `popstate` says so
+    /// (`hasUAVisualTransition`), which WebKit reports from iOS 18. Before that, the page slid twice.
+    override func capacitorDidLoad() {
+        super.capacitorDidLoad()
+        if #available(iOS 18.0, *) {
+            webView?.allowsBackForwardNavigationGestures = true
+        }
     }
 }

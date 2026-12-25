@@ -1,3 +1,4 @@
+import {logApiError} from 'common/logger'
 import {NOTIFICATIONS_PER_PAGE, type StoredNotification} from 'common/notifications'
 import {type User} from 'common/user'
 import {first, groupBy, sortBy} from 'lodash'
@@ -72,9 +73,13 @@ function useNotifications(userId: string, count = 15 * NOTIFICATIONS_PER_PAGE) {
   const {locale} = useLocale()
   const fetchNotifications = () => {
     if (userId)
-      api('get-notifications', {limit: count, locale}).then((data) => {
-        setNotifications(data)
-      })
+      api('get-notifications', {limit: count, locale})
+        .then((data) => {
+          setNotifications(data)
+        })
+        // Keeps the list there is. This runs on each reconnect, so often on a device just waking up
+        // with no network yet: the next reconnect or page load asks again.
+        .catch((e) => logApiError('get-notifications', e))
   }
   useEffect(() => {
     fetchNotifications()

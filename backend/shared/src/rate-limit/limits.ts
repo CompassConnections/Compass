@@ -36,9 +36,6 @@ export const CLASS_LIMITS: Record<
   Exclude<RateLimitClass, 'none'>,
   {burst: number; perMinute: number}
 > = {
-  // Doubled on 2026-12-25 from 60 then 120: a page change of the web made about 37 calls, and a member
-  // opening profiles at a normal pace was refused. The web now makes 7, but an installed app keeps
-  // the code it has until it is updated.
   read: {burst: 120, perMinute: 240},
   directory: {burst: 30, perMinute: 60},
   write: {burst: 30, perMinute: 60},

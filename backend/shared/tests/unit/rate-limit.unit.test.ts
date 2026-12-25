@@ -129,11 +129,11 @@ describe('the buckets of a call', () => {
 
   it('counts a signed-in call by account, and by address at five times the limit', () => {
     const [account, address] = bucketsFor('me', 'user-1', '203.0.113.7')
-    expect(account).toEqual({key: 'u:read:user-1', capacity: 60, refillPerSecond: 2})
+    expect(account).toEqual({key: 'u:read:user-1', capacity: 120, refillPerSecond: 4})
     expect(address).toEqual({
       key: 'a:read:203.0.113.7',
-      capacity: 60 * ADDRESS_FACTOR,
-      refillPerSecond: 2 * ADDRESS_FACTOR,
+      capacity: 120 * ADDRESS_FACTOR,
+      refillPerSecond: 4 * ADDRESS_FACTOR,
     })
   })
 

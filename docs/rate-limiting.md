@@ -76,7 +76,7 @@ other signed-in route is `write`. `rateLimit: '<class>'` on the schema entry nam
 
 | Class       | Routes                                                                                                                                             | Per account: burst, then a minute | Per address              |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------ |
-| `read`      | Signed-in `GET` routes, and the polls of an import (`llm-extract-profile`)                                                                         | 60, then 120                      | Five times the account's |
+| `read`      | Signed-in `GET` routes, and the polls of an import (`llm-extract-profile`)                                                                         | 120, then 240                     | Five times the account's |
 | `directory` | `get-profiles`, `get-profile`, `get-user-and-profile`, `user/by-id/:id`, `search-users`, `get-profile-answers`, `get-profile-feed`                 | 30, then 60                       | Five times the account's |
 | `write`     | Other signed-in routes                                                                                                                             | 30, then 60                       | Five times the account's |
 | `reach`     | Message, new conversation, comment, forum thread and reply, star, like, vote comment, block and unblock, the two reports, a profile access request | 10, then 20                       | Five times the account's |

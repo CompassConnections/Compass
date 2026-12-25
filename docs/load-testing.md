@@ -167,7 +167,7 @@ someone opens it and browses profiles:
 
 Steps 2 to 5 are skipped when `/me` fails, and 4 and 5 when the feed is empty. **Think time** (a Uniform Random Timer)
 pauses 2 to 5 seconds before each request, like a person reading. It also keeps each account under the API's rate
-limits ([`rate-limiting.md`](rate-limiting.md)), 60 profile and search calls a minute and 120 other reads: with no
+limits ([`rate-limiting.md`](rate-limiting.md)), 60 profile and search calls a minute and 240 other reads: with no
 pause, most requests would come back `429`. One HTTP Header Manager (with the token) and one Response Assertion
 (code `200`) sit directly under the Runtime Controller and cover every request in the visit.
 

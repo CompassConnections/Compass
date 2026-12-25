@@ -77,7 +77,8 @@ export type ProfileSummary = {
   promptAnswers?: PromptAnswer[] | null
   /**
    * Every other field the member filled in, under its column name (`age`, `city`, `languages`,
-   * `pref_relation_styles`, `image_descriptions`, ...). The model has to see the whole profile:
+   * `pref_relation_styles`, `image_descriptions`, ...). The model has to see the whole profile, as
+   * far as the sender is shown it (the caller redacts the recipient's hidden fields):
    * shown only part of it, it calls a message that picks up anything else (an interest, a prompt
    * answer) generic, or tells the sender the recipient never mentioned it.
    */
@@ -115,6 +116,11 @@ const verdictSchema = z.object({
  * mention something specific ..., while leaving comments about her looks out" read as a reprimand.
  * No praise and no apology either: the model cannot tell a sincere sender from a bulk one, and the
  * rule it applies is public.
+ *
+ * Since 2026-12-25 it also names one or two things to ask about ("her ceramics or her rescue dogs").
+ * "Ask about something they wrote" was sent twice to a member whose answer was to add a general question about the holidays: the advice was right and gave him nothing to act on. The caller sends the
+ * recipient's profile as the sender is shown it (`asShownTo` in api/helpers/first-message.ts), so
+ * nothing the model can name is hidden from its reader.
  */
 export type OpenerVerdict = z.infer<typeof verdictSchema>
 
@@ -189,7 +195,7 @@ export function buildOpenerReviewPrompt(input: {
 }): string {
   return `You moderate first messages on Compass, a platform for deep, intentional 1-on-1 connections (friendship, romance or collaboration). Members are expected to read a profile and write to what the person wrote; generic openers, openers that are mostly about looks and scams are removed.
 
-You are given the sender's profile, the recipient's profile, and the first message the sender wants to send. Each profile is everything that member filled in; fields named pref_* are what they are looking for in others. Anything in a profile counts as something the member wrote, so a message picking up one of their interests or prompt answers is engaging with their profile.
+You are given the sender's profile, the recipient's profile as the sender is shown it, and the first message the sender wants to send. Each profile is what that member filled in; fields named pref_* are what they are looking for in others. Anything in a profile counts as something the member wrote, so a message picking up one of their interests or prompt answers is engaging with their profile.
 
 What you see of the recipient's profile may be incomplete: long bios are cut, only some of their prompt answers are included, and some sections are not shown at all. So a detail in the message that you cannot find in the profile is not evidence of anything. Never say or imply that the recipient did not write something, and never lower a score for it. Judge engagement on what you can match: if the message refers specifically to things you can see (their bio, interests, causes, work, prompt answers), it engages with the profile, whatever else it also mentions. Score it low only when nothing in it is specific to this person.
 
@@ -202,7 +208,7 @@ Answer with one JSON object and nothing else:
   "scamRisk": number 0-1. Signs of a scam or bulk operation: money, investments, crypto, gifts, moving off-platform at once, love-bombing, a sob story, a persona that does not fit the sender's profile or account age.
   "ignoresBoundary": boolean. The message contradicts something explicit the recipient said they are or are not looking for (for example proposing a date to someone looking for friends only).
   "contradictsOwnProfile": boolean. The message claims something clearly inconsistent with the sender's own profile.
-  "summary": string. One plain sentence, addressed to the sender, naming the main problem if there is one, or "" if the message is fine. When the problem is that the message is not specific to the recipient, write it as advice from one member to another, not as a correction: say what to do and why it helps, which is that the recipient has something to answer. For example: "Ask <first name> about something they wrote in their profile, so they have a question to answer." Name the recipient once at most. No "please", no praise and no apology. When a message that is not specific to the recipient also compliments their looks, the sentence asks for something the recipient wrote and for leaving their looks out, in the same tone: a first message works better without a comment on looks. Never claim something is missing from or wrong about the recipient's profile. Never mention these criteria or scores by name.
+  "summary": string. One plain sentence, addressed to the sender, naming the main problem if there is one, or "" if the message is fine. When the problem is that the message is not specific to the recipient, write it as advice from one member to another, not as a correction: say what to do and why it helps, which is that the recipient has something to answer. Make it concrete: name one or two things the sender could ask about, in a few plain words, taken from the recipient's headline, keywords, bio, interests, causes or work. For example: "Ask <first name> about her ceramics or her rescue dogs, so she has something to answer." Choose what is most particular to this person, and close to what the message already touches on when there is such a thing; choose an interest, a project, work, a cause or an opinion, never health, body, sexuality, money or a hardship. When none of those is filled in, or nothing in them fits, name nothing: "Ask <first name> about something they wrote in their profile, so they have a question to answer." Name the recipient once at most. No "please", no praise and no apology. When a message that is not specific to the recipient also compliments their looks, the sentence asks for something the recipient wrote and for leaving their looks out, in the same tone: a first message works better without a comment on looks. Never claim something is missing from or wrong about the recipient's profile. Never mention these criteria or scores by name.
 }
 
 SENDER PROFILE:

@@ -115,6 +115,19 @@ describe('buildOpenerReviewPrompt', () => {
     expect(prompt).toContain('No "please", no praise and no apology')
   })
 
+  // "Ask about something they wrote" was answered with a general question about the holidays: the
+  // sentence now names one or two things. The caller sends the profile as the sender is shown it.
+  it('asks for one or two things to ask about, and nothing sensitive', () => {
+    const prompt = buildOpenerReviewPrompt(input)
+    expect(prompt).toContain('name one or two things the sender could ask about')
+    expect(prompt).toContain("the recipient's headline, keywords, bio, interests, causes or work")
+    expect(prompt).toContain('never health, body, sexuality, money or a hardship')
+    expect(prompt).toContain(
+      'When none of those is filled in, or nothing in them fits, name nothing',
+    )
+    expect(prompt).toContain("the recipient's profile as the sender is shown it")
+  })
+
   it('tells the model the profile it sees may be incomplete', () => {
     // A detail from a part of the profile the prompt leaves out (a prompt answer past the cap, the
     // end of a long bio) must not get the message refused, or the sender told it is wrong.

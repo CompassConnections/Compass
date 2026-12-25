@@ -1,4 +1,5 @@
 import {type JSONContent} from '@tiptap/core'
+import {getProfileViewer} from 'api/helpers/profile-visibility'
 import {APIError, APIErrors} from 'common/api/utils'
 import {sendDiscordMessage} from 'common/discord/core'
 import {duplicateOpenerDiscordMessage, openerReviewDiscordMessage} from 'common/discord/messages'
@@ -14,8 +15,10 @@ import {
   profileVocabulary,
   referencesProfile,
 } from 'common/moderation/first-message'
+import {canViewerSeeField, ProfileViewer, redactProfileFor} from 'common/profiles/visibility'
 import {User} from 'common/user'
 import {richTextToString} from 'common/util/parse'
+import {omit} from 'lodash'
 import {placeAutomaticHold} from 'shared/moderation/hold'
 import {
   decideOpener,
@@ -94,6 +97,9 @@ type MemberRow = {
   prompt_answers: PromptAnswer[] | null
   /** The rest of the profile row, minus the columns in `NOT_PROFILE_CONTENT`. */
   details: Record<string, unknown> | null
+  /** Who reads the profile, and the fields that differ (docs/profile-visibility.md). */
+  visibility: string | null
+  field_visibility: unknown
 }
 
 /**
@@ -155,6 +161,8 @@ async function memberRow(pg: SupabaseDirectClient, userId: string): Promise<Memb
             p.keywords,
             p.bio_text,
             p.bio,
+            p.visibility,
+            p.field_visibility,
             to_jsonb(p) - $2::text[] as details,
             (select array_agg(o.name order by o.name)
              from profile_interests po
@@ -205,6 +213,46 @@ const summaryOf = (row: MemberRow): ProfileSummary => ({
   promptAnswers: row.prompt_answers,
   details: row.details,
 })
+
+/**
+ * The recipient as the sender reads them on the profile page: every field the recipient keeps for
+ * their circle or for themselves is blanked, by the redaction the profile endpoints use
+ * (docs/profile-visibility.md). The model is sent this and nothing more. A sender can only write
+ * about what they are shown, so the rest adds nothing to the judgement, and the sentence sent back
+ * names things from the profile: read from the whole row, it could tell a stranger what is hidden.
+ */
+function asShownTo(recipient: MemberRow, viewer: ProfileViewer): MemberRow {
+  const {headline, keywords, bio, bio_text, interests, causes, work, ...details} = redactProfileFor(
+    {
+      ...recipient.details,
+      visibility: recipient.visibility,
+      field_visibility: recipient.field_visibility,
+      headline: recipient.headline,
+      keywords: recipient.keywords,
+      bio: recipient.bio,
+      bio_text: recipient.bio_text,
+      interests: recipient.interests,
+      causes: recipient.causes,
+      work: recipient.work,
+    },
+    viewer,
+  )
+  return {
+    ...recipient,
+    headline,
+    keywords,
+    bio,
+    bio_text,
+    interests,
+    causes,
+    work,
+    prompt_answers: canViewerSeeField(recipient, 'answers', viewer)
+      ? recipient.prompt_answers
+      : null,
+    // The two the redaction keeps or adds say how the profile is shared, not what is on it.
+    details: omit(details, ['visibility', 'shares_more']),
+  }
+}
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -289,7 +337,8 @@ export async function assertAcceptableOpener(
     )
   }
 
-  return {reviewPassed: await reviewWithModel(pg, sender, recipient, text)}
+  const shown = asShownTo(recipient, await getProfileViewer(sender.id, recipientId))
+  return {reviewPassed: await reviewWithModel(pg, sender, shown, text)}
 }
 
 /**

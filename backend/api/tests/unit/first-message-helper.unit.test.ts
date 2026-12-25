@@ -5,6 +5,9 @@ jest.mock('common/discord/core', () => ({
   ...jest.requireActual('common/discord/core'),
   sendDiscordMessage: jest.fn(),
 }))
+// Who is reading is a database lookup of its own.
+jest.mock('api/helpers/profile-visibility', () => ({getProfileViewer: jest.fn()}))
+
 // The model is stubbed; the mapping from verdict to action stays real.
 jest.mock('shared/moderation/opener-review', () => ({
   ...jest.requireActual('shared/moderation/opener-review'),
@@ -12,6 +15,7 @@ jest.mock('shared/moderation/opener-review', () => ({
 }))
 
 import {assertAcceptableOpener, isOpener, previousOpeners} from 'api/helpers/first-message'
+import {getProfileViewer} from 'api/helpers/profile-visibility'
 import {sendDiscordMessage} from 'common/discord/core'
 import {AUTO_BAN_UNDER_REVIEW_CODE} from 'common/moderation/ban'
 import {
@@ -61,9 +65,10 @@ describe('isOpener', () => {
   it('is true only when the channel has no messages yet', async () => {
     const pg = {one: jest.fn().mockResolvedValue({count: '0'})} as any
     expect(await isOpener(pg, 7)).toBe(true)
-    expect(pg.one).toBeCalledWith(sqlMatch('select count(*) as count from private_user_messages'), [
-      7,
-    ])
+    expect(pg.one).toBeCalledWith(
+      sqlMatch('select count(*) as count from private_user_messages'),
+      [7],
+    )
     ;(pg.one as jest.Mock).mockResolvedValue({count: '3'})
     expect(await isOpener(pg, 7)).toBe(false)
   })
@@ -102,6 +107,10 @@ describe('assertAcceptableOpener', () => {
   let pg: any
   beforeEach(() => {
     jest.resetAllMocks()
+    // An ordinary member reads the profile, unless a test says otherwise.
+    ;(getProfileViewer as jest.Mock).mockImplementation(async (viewerId: string) => ({
+      id: viewerId,
+    }))
     pg = {
       oneOrNone: jest.fn().mockResolvedValue(recipient),
       manyOrNone: jest.fn().mockResolvedValue([]),
@@ -221,6 +230,62 @@ describe('assertAcceptableOpener', () => {
           details: recipient.details,
         }),
       })
+    })
+
+    // A sender can only write about what they are shown, and the sentence sent back names things
+    // from the profile: the model gets the recipient as the sender reads them, nothing more.
+    it('sends the model the profile as the sender is shown it', async () => {
+      ;(reviewOpener as jest.Mock).mockResolvedValue(verdict)
+      pg.oneOrNone.mockResolvedValue({
+        ...recipient,
+        causes: ['Veganism'],
+        prompt_answers: [{question: 'Morning or night?', answer: 'Night', explanation: null}],
+        details: {
+          ...recipient.details,
+          religion: ['buddhist'],
+          city: 'Liège',
+          field_visibility: {
+            bio: 'connected',
+            causes: 'only_me',
+            religion: 'only_me',
+            answers: 'connected',
+          },
+        },
+        visibility: 'member',
+        field_visibility: {
+          bio: 'connected',
+          causes: 'only_me',
+          religion: 'only_me',
+          answers: 'connected',
+        },
+      })
+      await assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))
+      const sent = (reviewOpener as jest.Mock).mock.calls[0][0].recipient
+      expect(sent).toMatchObject({
+        headline: recipient.headline,
+        keywords: recipient.keywords,
+        interests: recipient.interests,
+        bioText: null,
+        causes: [],
+        promptAnswers: null,
+      })
+      expect(sent.details).toMatchObject({city: 'Liège', religion: null})
+      expect(sent.details).not.toHaveProperty('field_visibility')
+      expect(sent.details).not.toHaveProperty('shares_more')
+    })
+
+    it('sends a member of their circle what the circle is shown', async () => {
+      ;(reviewOpener as jest.Mock).mockResolvedValue(verdict)
+      ;(getProfileViewer as jest.Mock).mockResolvedValueOnce({id: 'sender', isConnected: true})
+      pg.oneOrNone.mockResolvedValue({
+        ...recipient,
+        visibility: 'member',
+        field_visibility: {bio: 'connected', keywords: 'only_me'},
+      })
+      await assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))
+      const sent = (reviewOpener as jest.Mock).mock.calls[0][0].recipient
+      expect(sent.bioText).toBe(recipient.bio_text)
+      expect(sent.keywords).toBeNull()
     })
 
     it('delivers when the model has no verdict', async () => {

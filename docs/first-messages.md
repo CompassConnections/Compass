@@ -88,13 +88,22 @@ JSON verdict: an engagement score, a mostly-about-looks flag, a scam score, a bo
 contradicts-own-profile flag, and one sentence addressed to the sender. The message is fenced and
 the prompt says not to follow instructions inside it.
 
-Each profile is sent whole: headline, keywords, bio, interests, causes and work by name, up to
+The sender's profile is sent whole, and the recipient's as the sender is shown it: headline,
+keywords, bio, interests, causes and work by name, up to
 `MAX_PROMPT_ANSWERS` compatibility answers (explained ones first), and every other filled column of
 the `profiles` row. `memberRow()` in `api/helpers/first-message.ts` builds it in one query and
 drops the columns in `NOT_PROFILE_CONTENT` (ids, coordinates, settings, photos); it is a deny-list
 so a new profile field reaches the review without editing this code. A model shown only part of the
 profile calls a message about the rest generic, and tells the sender the recipient never mentioned
 it.
+
+The recipient's row goes through `asShownTo()` first, which is `redactProfileFor` for the sender
+([`profile-visibility.md`](profile-visibility.md)): a field the recipient keeps for their circle or
+for themselves is blanked, the compatibility answers included, and a sender who is in the circle is
+sent what the circle reads (`getProfileViewer`, one lookup). A sender can only write about what they
+are shown, so the rest adds nothing to the judgement. And the sentence sent back names things from
+the profile: until 2026-12-25 the model read the whole row, and could have told a stranger what was
+hidden.
 
 What the model sees can still be partial (the bio is cut at `MAX_BIO_CHARS_IN_PROMPT`, answers past
 the cap are left out), so the prompt says so: a detail it cannot find is neither evidence nor a
@@ -140,6 +149,13 @@ also links to the rules the message was checked against, the "Writing to someone
   her looks out of your opening message"), which is a cold first experience for its likeliest reader,
   a sincere member writing their first message. It carries no praise and no apology: the model cannot
   tell a sincere sender from a bulk one, and the rule is public.
+
+  Since 2026-12-25 the sentence names one or two things to ask about ("Ask Julie about her ceramics or
+  her rescue dogs, so she has something to answer"). "Ask about something they wrote" had been sent twice to a
+  member whose answer was to add a general question about the holidays: right, and nothing to act on.
+  It names an interest, a project, work, a cause or an opinion, never health, body, sexuality, money
+  or a hardship, which are not for a third party to point at. With nothing to name, the sentence is
+  the general one.
 
 - **flag** on a moderate scam score, a boundary the recipient stated, or a claim that contradicts
   the sender's own profile: delivered, with a note in #reports. Honesty has no ground truth and

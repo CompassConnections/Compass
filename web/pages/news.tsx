@@ -84,7 +84,10 @@ export default function WhatsNew(props: {releases?: Release[]}) {
   }, [nativeMobile])
 
   return (
-    <PageBase trackPageView={'news'} className={'mx-auto'}>
+    // `w-full` with the auto margins: on their own they shrink `main` to its content, which is the
+    // title and the tagline while the releases load, so the page was narrower then and the title
+    // moved outwards when the list came in.
+    <PageBase trackPageView={'news'} className={'mx-auto w-full'}>
       <SEO
         title={t('news.title', "What's new")}
         description={

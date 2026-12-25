@@ -35,6 +35,16 @@ function buildVersion(): string | undefined {
 
 const nextConfig: NextConfig = {
   output: isAppBuild ? 'export' : undefined,
+  // A build id of its own for each deployment. On Vercel, Next otherwise gives every deployment the
+  // same one ('build-TfctsWXpff2fKS'), since it tells deployments apart by a header of the page data
+  // (`x-nextjs-deployment-id`) instead. But a page's data then keeps its address from one deployment to
+  // the next, the browser keeps its copy, and the 304 that says "unchanged" does not carry the header:
+  // the copy keeps the header of the deployment it came from. Next reads that as "from an outdated
+  // deployment" and loads the page whole, at every opening of that profile until the profile changes.
+  // Seen in production on 2026-12-25: the profile opened from the grid arrived as a full page load, and
+  // going back reloaded the grid from the top. `null` (not on Vercel) leaves Next's random id.
+  generateBuildId: async () =>
+    process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? null,
   // productionBrowserSourceMaps: !isAppBuild, // no source maps in Android build
   reactStrictMode: true,
   modularizeImports: {

@@ -1,4 +1,5 @@
 import {ReactNode, startTransition, useEffect, useLayoutEffect, useRef, useState} from 'react'
+import {flushSync} from 'react-dom'
 import {cn} from 'web/lib/util/cn'
 
 /**
@@ -16,9 +17,9 @@ export function forgetDrawnSizes() {
  * One observer for every frame on the page, not one each: a list left after three pages has some
  * seventy of them, all set up in the same drawing.
  */
-const whenNear = new Map<Element, () => void>()
+const whenNear = new Map<Element, (now?: boolean) => void>()
 let nearObserver: IntersectionObserver | undefined
-function observeNear(el: Element, onNear: () => void) {
+function observeNear(el: Element, onNear: (now?: boolean) => void) {
   nearObserver ??= new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -38,6 +39,25 @@ function observeNear(el: Element, onNear: () => void) {
     whenNear.delete(el)
     nearObserver?.unobserve(el)
   }
+}
+
+/**
+ * Draws the items on screen now, without waiting for the observer. For a page change animated by the
+ * browser: it takes its picture of the new page before the observer has run, and the list was empty
+ * frames in it.
+ */
+export function drawOnScreenNow() {
+  const onScreen = [...whenNear].filter(([el]) => {
+    const {top, bottom} = el.getBoundingClientRect()
+    return bottom > 0 && top < window.innerHeight
+  })
+  flushSync(() => {
+    for (const [el, callback] of onScreen) {
+      whenNear.delete(el)
+      nearObserver?.unobserve(el)
+      callback(true)
+    }
+  })
 }
 
 /** Layout effect in the browser, so a frame of the wrong width is replaced before it is painted. */
@@ -103,7 +123,9 @@ export function DrawnNearScreen(props: {
     }
     if (phase === 'frame') {
       // A transition: drawn in slices between frames, so a scroll or a tap is not held up by it.
-      return observeNear(el, () => startTransition(() => setPhase('settling')))
+      return observeNear(el, (now) =>
+        now ? setPhase('settling') : startTransition(() => setPhase('settling')),
+      )
     }
     const frame = requestAnimationFrame(() => setPhase('drawn'))
     return () => cancelAnimationFrame(frame)

@@ -3,7 +3,8 @@ import {OG_DESCRIPTION} from 'common/constants'
 import {RESERVED_PATHS} from 'common/envs/constants'
 import {debug} from 'common/logger'
 import {getProfileOgImageUrl} from 'common/profiles/og-image'
-import {ProfileRow} from 'common/profiles/profile'
+import {Profile, ProfileRow} from 'common/profiles/profile'
+import {isIdentityOnlyProfile} from 'common/profiles/visibility'
 import {User} from 'common/user'
 import {parseJsonContentToText} from 'common/util/parse'
 import {GetStaticPropsContext} from 'next'
@@ -14,6 +15,7 @@ import {HomeLoadingAnimation} from 'web/components/home/home-loading-animation'
 import {Col} from 'web/components/layout/col'
 import {BannedUserModBar} from 'web/components/moderation/banned-user-mod-bar'
 import {PageBase} from 'web/components/page-base'
+import {OpeningProfile} from 'web/components/profile/opening-profile'
 import {
   ProfilePreview,
   type ViewAsAudience,
@@ -33,6 +35,7 @@ import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
 import {loadProfilePage} from 'web/lib/load-profile-page'
 import {useT} from 'web/lib/locale'
+import {openedCard, useCloseOnHistoryChange, withCardFields} from 'web/lib/profile-opening'
 import {useProfilePageRefresher} from 'web/lib/profile-page-refresh'
 import {loadProfileForStaticPage} from 'web/lib/profile-static-props'
 import {safeLocalStorage} from 'web/lib/util/local'
@@ -159,6 +162,12 @@ export default function UserPage(props: UserPageProps) {
   const currentUser = useUser()
   const username = (props.username ?? router.query.username) as string
   const fromSignup = router?.query?.fromSignup === 'true'
+  useCloseOnHistoryChange()
+  // Opened from a card of the grid: what the card holds is shown while the profile loads.
+  const card = useMemo(
+    () => (currentUser ? openedCard(username) : undefined),
+    [!!currentUser, username],
+  )
 
   // Hydrate from localStorage if coming from registration,
   // before any null checks that would block UserPageInner
@@ -254,7 +263,7 @@ export default function UserPage(props: UserPageProps) {
   if (loading) {
     return (
       <PageBase trackPageView={'user page'} className={'relative px-0! sm:pt-0 mt-0! col-span-10'}>
-        <ProfileInfoSkeleton />
+        {card ? <OpeningProfile profile={card} /> : <ProfileInfoSkeleton />}
       </PageBase>
     )
   }
@@ -287,12 +296,12 @@ export default function UserPage(props: UserPageProps) {
 
   // console.log('fetchedProps', fetchedProps)
 
-  return <UserPageInner {...(fetchedProps as ActiveUserPageProps)} />
+  return <UserPageInner {...(fetchedProps as ActiveUserPageProps)} card={card} />
 }
 
-function UserPageInner(props: ActiveUserPageProps) {
+function UserPageInner(props: ActiveUserPageProps & {card?: Profile}) {
   debug('Starting UserPageInner in /[username]', props)
-  const {user, username} = props
+  const {user, username, card} = props
   const router = useRouter()
   const t = useT()
   const {query} = router
@@ -317,7 +326,12 @@ function UserPageInner(props: ActiveUserPageProps) {
   const viewAsBar = <ViewAsBar value={viewAs} onChange={setViewAs} className="px-4 pb-6 sm:px-8" />
 
   // Show the previous profile while loading another one
-  const profile = clientProfile ?? staticProfile
+  // The static one is the public copy, down to the name alone for a members-only profile. Opened from
+  // a card of the grid, it is completed with what the card showed, so the photo does not go and come
+  // back before the full profile is there.
+  const profile =
+    clientProfile ?? (card && staticProfile ? withCardFields(staticProfile, card) : staticProfile)
+  const partial = !clientProfile && !!card && isIdentityOnlyProfile(staticProfile)
 
   // debug('profile:', user?.username, profile, clientProfile, staticProfile)
 
@@ -410,6 +424,8 @@ function UserPageInner(props: ActiveUserPageProps) {
                 user={user}
                 refreshProfile={refreshProfile}
                 fromSignup={fromSignup}
+                partial={partial}
+                appear={!card}
               />
             </ViewAsControlContext.Provider>
           ) : (

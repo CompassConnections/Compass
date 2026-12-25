@@ -11,6 +11,7 @@ import {usePersistentInMemoryState} from 'web/hooks/use-persistent-in-memory-sta
 import {usePersistentLocalState} from 'web/hooks/use-persistent-local-state'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
+import {takeEarlyRead} from 'web/lib/early-profile-read'
 import {db} from 'web/lib/supabase/db'
 
 /**
@@ -91,14 +92,17 @@ export const useProfileByUser = (user: User | undefined, opts: {withReplyStats?:
       // with per-field visibility it no longer does — the anon RPC cannot redact field by field, so
       // it returns nothing but identity for any profile with a hidden field, while the API returns
       // the fields that are public (docs/profile-visibility.md). Both go through the API now.
-      const fetched = (
-        signedIn
+      // Opened from a card of the grid, the profile has been on its way since the tap.
+      const early = signedIn && withReplyStats ? takeEarlyRead(user.username) : undefined
+      const fetched =
+        early ??
+        (signedIn
           ? api('get-profile', {
               username: user.username,
               ...(withReplyStats ? {withReplyStats: true} : {}),
             })
           : api('get-user-and-profile', {username: user.username})
-      ).then((r) => r.profile ?? null)
+        ).then((r) => r.profile ?? null)
       fetched
         .then((profile) => {
           if (refresh !== latestRefresh.current) return

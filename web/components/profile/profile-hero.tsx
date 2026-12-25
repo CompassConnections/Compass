@@ -75,9 +75,20 @@ export default function ProfileHero(props: {
   embedded?: boolean
   /** The profile's photos, shared with the rows under the bio (see `useProfilePhotos`). */
   photos: ProfilePhotos
+  /** See ProfileInfo's prop of the same name. */
+  partial?: boolean
 }) {
-  const {user, profile, isHiddenFromMe, simpleView, locked, refreshProfile, embedded, photos} =
-    props
+  const {
+    user,
+    profile,
+    isHiddenFromMe,
+    simpleView,
+    locked,
+    refreshProfile,
+    embedded,
+    photos,
+    partial,
+  } = props
   const currentUser = useUser()
   const isCurrentUser = currentUser?.id === user.id
   const isMod = useAdminOrMod()
@@ -86,9 +97,9 @@ export default function ProfileHero(props: {
   // No id: a draft with no account behind it (see ProfileInfo's `draft`).
   const {data: donorBadge} = useAPIGetter(
     'get-donor-badge',
-    locked || !user.id ? undefined : {userId: user.id},
+    locked || partial || !user.id ? undefined : {userId: user.id},
   )
-  const donorAmountCents = donorBadge?.amountCents ?? 0
+  const donorAmountCents = donorBadge?.amountCents ?? profile.donor_past_year_cents ?? 0
 
   // Mirrors the `shortBio` filter in the backend's `get-profiles`: keep the two in sync.
   // A bio or headline its owner keeps from members does not count: search goes by what a member
@@ -271,7 +282,7 @@ export default function ProfileHero(props: {
       {currentUser && isCurrentUser && !locked && !profile.disabled && (
         <OwnVisibilityNotice profile={profile} />
       )}
-      {currentUser && !isCurrentUser && !locked && !simpleView && (
+      {currentUser && !isCurrentUser && !locked && !partial && !simpleView && (
         <ProfileAccessBar user={user} profile={profile} />
       )}
       {currentUser && isCurrentUser && profile.disabled && (

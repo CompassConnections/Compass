@@ -403,6 +403,14 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
   screen moves until the next page is drawn: when its code takes more than 200ms to load, the page changes without
   the slide. A conversation not kept on the device slides in as its outline, which stays until the messages are
   there: no spinner in between.
+- **A card of the people grid grows into the profile, and the profile shrinks back into its card**
+  (`web/lib/profile-opening.ts`, `globals.css`), over `--duration-base`, the round photo becoming the page's main
+  photo. It is a view transition around the real page change, as the slide is: the card grows when Next has the page,
+  and shows its line until then. Nothing is drawn in the page's place meanwhile: a profile drawn over the grid had
+  its address, Back, presses and scroll imitated, and each went wrong. The page shows what the card holds, with an
+  outline of the rest, until the full profile is there. A card says who was opened and where they are in the grid,
+  which a slide does not: use the slide for a list one level above its items, this for a grid. Going back works from
+  anywhere in the profile. A page opened from elsewhere, or whose card is no longer on screen, changes without it.
 - **A new chat bubble rises into place as it grows out of the square corner on its sender's side**
   (`bubble-in` in `globals.css`, `MessageBubble`): whole from the first frame, at 92% of its size and half a
   rem low, settling over `--duration-base`. No fade and no overshoot: the first frames carry most of the

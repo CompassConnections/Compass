@@ -64,6 +64,7 @@ import {useSpaces} from 'web/hooks/use-spaces'
 import {usePrivateUser, useUser} from 'web/hooks/use-user'
 import {useLocale, useT} from 'web/lib/locale'
 import {showsOwnNavigationFeedback} from 'web/lib/navigation-pending'
+import {openFromCard} from 'web/lib/profile-opening'
 import {cn} from 'web/lib/util/cn'
 import {capitalizePure} from 'web/lib/util/time'
 
@@ -889,7 +890,12 @@ function SpaceSizeLine({space}: {space: SpaceSlug}) {
 }
 
 /** The card's frame: a link to the profile, or a plain box for an `inert` card. */
-function CardFrame(props: React.ComponentProps<'div'> & {href?: string}) {
+function CardFrame(
+  props: React.ComponentProps<'div'> & {
+    href?: string
+    onNavigate?: React.ComponentProps<typeof Link>['onNavigate']
+  },
+) {
   const {href, ...rest} = props
   if (href)
     return <Link href={href} {...(rest as Omit<React.ComponentProps<typeof Link>, 'href'>)} />
@@ -988,6 +994,14 @@ export function ProfilePreview(props: {
   const [isLoading, setIsLoading] = useState(false)
   const [showRing, setShowRing] = useState(false)
   const ringTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const stopLoading = () => {
+    setIsLoading(false)
+    setShowRing(false)
+    if (ringTimeoutRef.current) {
+      clearTimeout(ringTimeoutRef.current)
+      ringTimeoutRef.current = null
+    }
+  }
   const pointerStartRef = useRef<{x: number; y: number} | null>(null)
   /** Holds back the touch press feedback until the finger has stayed put (`isPressed` above). */
   const pressTimeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -1167,12 +1181,7 @@ export function ProfilePreview(props: {
       // If moved more than 10px, treat as drag/scroll - cancel loading
       // Also cancel if opening in new tab
       if (dx > 10 || dy > 10 || isNewTab) {
-        setIsLoading(false)
-        setShowRing(false)
-        if (ringTimeoutRef.current) {
-          clearTimeout(ringTimeoutRef.current)
-          ringTimeoutRef.current = null
-        }
+        stopLoading()
       } else {
         setIsLoading(true)
         // The card shows the wait itself, so the line at the top of the screen stays out of it.
@@ -1336,6 +1345,8 @@ export function ProfilePreview(props: {
         !showRing && 'group-has-[[data-opening]]/grid:opacity-40',
       )}
       data-testid="people-profile-results"
+      // Finds the card again when its profile shrinks back into it (`lib/profile-opening.ts`).
+      data-profile-card={inert ? undefined : user.username}
       data-press-open={showActions || undefined}
       data-opening={(isLoading && showRing) || undefined}
     >
@@ -1349,6 +1360,11 @@ export function ProfilePreview(props: {
               onPointerUp: handlePointerUp,
               onPointerCancel: handlePointerCancel,
               onClick: handleClick,
+              // In place of the link's own page change, when the card grows into the profile. Not
+              // called for a click that opens a new tab.
+              onNavigate: (e: {preventDefault: () => void}) => {
+                if (openFromCard(`/${user.username}`, profile, cardRef.current)) e.preventDefault()
+              },
               onContextMenu: handleContextMenu,
             })}
         className={cn(
@@ -1385,7 +1401,7 @@ export function ProfilePreview(props: {
             <Row className="items-start gap-3">
               {!panelPhoto && (
                 // The mark stands on the avatar's lower right edge, outside the round crop.
-                <div className="relative shrink-0">
+                <div className="relative shrink-0" data-profile-card-photo>
                   <ProfileAvatar
                     profile={profile}
                     sizePx={config.avatarPx}

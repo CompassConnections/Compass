@@ -124,12 +124,15 @@ export function PhotoFrame(props: {
   label: string
   className?: string
   style?: CSSProperties
+  /** The page's main photo, found by this to be animated from the card it was opened from. */
+  heroPhoto?: boolean
   children: ReactNode
 }) {
-  const {onClick, label, className, style, children} = props
+  const {onClick, label, className, style, heroPhoto, children} = props
+  const mark = heroPhoto ? {'data-profile-hero-photo': true} : {}
   if (!onClick) {
     return (
-      <div className={className} style={style}>
+      <div className={className} style={style} {...mark}>
         {children}
       </div>
     )
@@ -146,6 +149,7 @@ export function PhotoFrame(props: {
         className,
       )}
       style={style}
+      {...mark}
     >
       {children}
     </button>

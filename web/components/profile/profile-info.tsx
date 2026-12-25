@@ -73,8 +73,25 @@ export function ProfileInfo(props: {
    * and its actions, and the sign-up button. The empty `user.id` is what stops the requests.
    */
   draft?: boolean
+  /**
+   * Only what the member's card holds is known yet (`lib/profile-opening.ts`): the top of the page is
+   * drawn from it, with the outline of the rest under it.
+   */
+  partial?: boolean
+  /** False when the page takes the place of one already showing the same top: it is not faded in. */
+  appear?: boolean
 }) {
-  const {profile, refreshProfile, fromProfilePage, fromSignup, embedded, previewBar, draft} = props
+  const {
+    profile,
+    refreshProfile,
+    fromProfilePage,
+    fromSignup,
+    embedded,
+    previewBar,
+    draft,
+    partial,
+    appear = true,
+  } = props
   const t = useT()
 
   const currentUser = useUser()
@@ -85,7 +102,8 @@ export function ProfileInfo(props: {
 
   debug('Rendering Profile for', user.username, user.name, props)
 
-  const {data: starredUsers, refresh: refreshStars} = useGetter('stars', currentUser?.id, getStars)
+  // Under the same key as the grid (`ProfilesHome`), so the bookmark is right at once when opened from it.
+  const {data: starredUsers, refresh: refreshStars} = useGetter('star', currentUser?.id, getStars)
   const starredUserIds = starredUsers?.map((u) => u.id)
 
   const {hiddenProfiles} = useHiddenProfiles()
@@ -123,7 +141,7 @@ export function ProfileInfo(props: {
 
   // Not asked for when the profile is gated: "last online" is still something about the person, and
   // a request in the network tab is a request whether or not anything renders from it.
-  const {data: userActivity} = useUserActivity(isProfileVisible ? user?.id : undefined)
+  const {data: userActivity} = useUserActivity(isProfileVisible && !partial ? user?.id : undefined)
 
   // A draft is drawn as a signed-out reader gets it, through the same context as a preview, but it is
   // not one: its photos open and its links work.
@@ -274,7 +292,7 @@ export function ProfileInfo(props: {
               top, sit level with the eyebrow. */}
           {/* Removed: a watermark of the initial, at 4% of the accent, was too faint to read as a
               decision and showed as a stray glyph above the photo. */}
-          <div className="animate-profile-appear relative min-w-0">
+          <div className={cn('relative min-w-0', appear && 'animate-profile-appear')}>
             <ProfileHero
               user={user}
               userActivity={userActivity}
@@ -285,10 +303,15 @@ export function ProfileInfo(props: {
               refreshProfile={refreshProfile}
               embedded={embedded}
               photos={photos}
+              partial={partial}
             />
           </div>
         </div>
-        {isProfileVisible ? (
+        {partial ? (
+          <div className="animate-pulse">
+            <ProfileContentSkeleton />
+          </div>
+        ) : isProfileVisible ? (
           <ProfileContent
             user={user}
             userActivity={userActivity}
@@ -424,33 +447,57 @@ export function ProfileInfoSkeleton() {
           </Col>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 items-start gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,650px)_minmax(300px,1fr)]">
+        <ProfileContentSkeleton />
+      </div>
+    </>
+  )
+}
+
+/**
+ * The outline of what is under the hero: Compatibility and the bio, and the Details rail. The headings
+ * are real ones around a bar, so that the content arrives where its outline stood.
+ */
+function ProfileContentSkeleton() {
+  const heading = <span className="bg-surface-sunken inline-block h-5 w-36 rounded-detail" />
+  return (
+    <div
+      aria-hidden
+      className="mt-10 grid grid-cols-1 items-start gap-x-12 gap-y-14 lg:grid-cols-[minmax(0,650px)_minmax(300px,1fr)]"
+    >
+      <Col className="gap-14">
+        <Section title={heading}>
           <Col className="gap-3">
-            <div className="bg-surface-sunken h-3 w-20 rounded-detail mb-3" />
+            <div className="bg-surface-sunken h-7 w-24 rounded-detail" />
+            <div className="bg-surface-sunken h-1 w-full rounded-full" />
+            {/* The two links under the bar, each a bar in a line of its own text size. */}
+            <span className="text-small">
+              <span className="bg-surface-sunken inline-block h-3 w-32 rounded-detail" />
+            </span>
+            <span className="text-caption">
+              <span className="bg-surface-sunken inline-block h-3 w-28 rounded-detail" />
+            </span>
+          </Col>
+        </Section>
+        <Section title={heading}>
+          <Col className="gap-3">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="bg-surface-sunken h-4 w-full rounded-detail" />
             ))}
             <div className="bg-surface-sunken h-4 w-2/3 rounded-detail" />
           </Col>
+        </Section>
+      </Col>
 
-          <div>
-            <div className="bg-surface-sunken h-3 w-20 rounded-detail mb-3" />
-            <div className="border-line mb-4 border-t" />
-            <Col className="gap-4">
-              {[...Array(6)].map((_, i) => (
-                <Row key={i} className="items-center gap-2.5">
-                  <div className="bg-surface-sunken size-8 flex-none rounded-field" />
-                  <Col className="flex-1 gap-1.5">
-                    <div className="bg-surface-sunken h-3 w-20 rounded-detail" />
-                    <div className="bg-surface-sunken h-4 w-3/5 rounded-detail" />
-                  </Col>
-                </Row>
-              ))}
-            </Col>
+      <div>
+        <RailHeading>{heading}</RailHeading>
+        {[...Array(6)].map((_, i) => (
+          <div key={i} className="grid grid-cols-[84px_minmax(0,1fr)] items-center gap-x-4 py-3.5">
+            <div className="bg-surface-sunken h-3 w-14 rounded-detail" />
+            <div className="bg-surface-sunken h-4 w-3/5 rounded-detail" />
           </div>
-        </div>
+        ))}
       </div>
-    </>
+    </div>
   )
 }
 

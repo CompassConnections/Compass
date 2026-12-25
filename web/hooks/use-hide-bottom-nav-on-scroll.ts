@@ -11,6 +11,14 @@ const EDGE_PX = 80
 
 const HIDDEN_CLASS = 'bottom-nav-hidden'
 
+/**
+ * Brings the bars back at once. For a page drawn inside a view transition, whose picture is taken
+ * before any scroll event says that it is at the top.
+ */
+export function showBars() {
+  document.body.classList.remove(HIDDEN_CLASS)
+}
+
 type ScrollTally = {lastY: number; travelled: number}
 
 /**

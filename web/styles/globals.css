@@ -900,6 +900,203 @@
     }
   }
 
+  /* Between a card and its profile (lib/profile-opening.ts). The box of the card stretches to the page,
+     its content gives way to the page's, and the round photo becomes the page's main photo. Going
+     back is the same, the other way. `data-profile-nav` is on <html> for the length of it, and the
+     names `profile-card` and `profile-photo` are put on the elements by the script.
+
+     The rest of the grid fades behind. What floats over both pages keeps a name of its own, or the
+     page would grow over it: the menu, the bottom bar, the consent banner and the toasts. */
+  html[data-profile-nav] #main-navigation {
+    view-transition-name: profile-menu;
+  }
+
+  html[data-profile-nav] .bottom-nav {
+    view-transition-name: profile-bottom-bar;
+  }
+
+  html[data-profile-nav] .consent-banner {
+    view-transition-name: consent-banner;
+  }
+
+  html[data-profile-nav] .app-toaster {
+    view-transition-name: app-toaster;
+  }
+
+  html[data-profile-nav]::view-transition-group(*) {
+    animation-duration: var(--duration-base);
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  html[data-profile-nav]::view-transition-old(*),
+  html[data-profile-nav]::view-transition-new(*) {
+    animation-duration: var(--duration-base);
+  }
+
+  /* The box: cut at its edges as it changes size. Both pictures are as wide as it is, at their own
+     proportions, so a text is scaled and never squeezed. */
+  html[data-profile-nav]::view-transition-image-pair(profile-card) {
+    overflow: clip;
+    animation: var(--duration-base) cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  html[data-profile-nav='open']::view-transition-image-pair(profile-card) {
+    animation-name: profile-box-to-page;
+  }
+
+  html[data-profile-nav='close']::view-transition-image-pair(profile-card) {
+    animation-name: profile-box-to-card;
+  }
+
+  /* The box draws the card's edge: with its own as well, the card was a smaller outline inside it. */
+  html[data-profile-nav] .person-card {
+    transition: none;
+  }
+
+  html[data-profile-nav] [style*='view-transition-name: profile-card'] .person-card {
+    border-color: transparent;
+  }
+
+  /* The card's corners, edge and colour are gone once the box is the page: a page has none. */
+  @keyframes profile-box-to-page {
+    from {
+      background: var(--color-surface);
+      border-radius: var(--radius-card);
+      box-shadow: 0 0 0 1px var(--color-line);
+    }
+    to {
+      background: var(--color-page);
+      border-radius: 0;
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  @keyframes profile-box-to-card {
+    from {
+      background: var(--color-page);
+      border-radius: 0;
+      box-shadow: 0 0 0 0 transparent;
+    }
+    to {
+      background: var(--color-surface);
+      border-radius: var(--radius-card);
+      box-shadow: 0 0 0 1px var(--color-line);
+    }
+  }
+
+  /* Fades of our own: the browser's also animate the blend mode, which no rule can then set, and its
+     additive blend over the box's own colour turns dark text white. */
+  html[data-profile-nav]::view-transition-old(profile-card) {
+    animation-name: profile-content-out;
+    mix-blend-mode: normal;
+  }
+
+  html[data-profile-nav]::view-transition-new(profile-card) {
+    animation-name: profile-content-in;
+    mix-blend-mode: normal;
+  }
+
+  @keyframes profile-content-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes profile-content-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The one that leaves is gone early: two texts over each other for the whole length read as a blur. */
+  html[data-profile-nav='open']::view-transition-old(profile-card) {
+    animation-duration: var(--duration-fast);
+  }
+
+  html[data-profile-nav='close']::view-transition-old(profile-card) {
+    animation-duration: var(--duration-instant);
+  }
+
+  /* The profile's bar is sticky on a phone, and Chrome leaves a sticky bar out of the moving picture
+     of the page it is in: the bar came in at the end. The page arrives scrolled to the top, where
+     in the flow is the same place. */
+  html[data-profile-nav='open'] .hides-on-scroll {
+    position: relative;
+  }
+
+  /* The box goes between the card and the part of the page on screen, not the page's whole length:
+     the browser's own animation would have its lower edge past the screen in the first frames. */
+  html[data-profile-nav='open']::view-transition-group(profile-card) {
+    animation-name: profile-card-open;
+  }
+
+  @keyframes profile-card-open {
+    from {
+      transform: translate(var(--profile-card-left), var(--profile-card-top));
+      width: var(--profile-card-width);
+      height: var(--profile-card-height);
+    }
+    to {
+      height: 100vh;
+    }
+  }
+
+  html[data-profile-nav='close']::view-transition-group(profile-card) {
+    animation-name: profile-card-return;
+  }
+
+  html[data-profile-nav='close']::view-transition-old(profile-card) {
+    translate: 0 var(--profile-page-offset);
+  }
+
+  @keyframes profile-card-return {
+    from {
+      transform: translateX(var(--profile-page-left));
+      width: var(--profile-page-width);
+      height: 100vh;
+    }
+  }
+
+  /* The photo: the large one all along, in a box that goes from the round crop to its own shape. The
+     small one stays under it, for a large one that is still loading. */
+  html[data-profile-nav]::view-transition-image-pair(profile-photo) {
+    overflow: clip;
+    border-radius: var(--radius-media);
+    animation: var(--duration-base) cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  html[data-profile-nav='open']::view-transition-image-pair(profile-photo) {
+    animation-name: profile-photo-from-round;
+  }
+
+  html[data-profile-nav='close']::view-transition-image-pair(profile-photo) {
+    animation-name: profile-photo-to-round;
+  }
+
+  html[data-profile-nav]::view-transition-old(profile-photo),
+  html[data-profile-nav]::view-transition-new(profile-photo) {
+    height: 100%;
+    object-fit: cover;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  html[data-profile-nav='close']::view-transition-old(profile-photo) {
+    z-index: 1;
+  }
+
+  @keyframes profile-photo-from-round {
+    from {
+      border-radius: 50%;
+    }
+  }
+
+  @keyframes profile-photo-to-round {
+    to {
+      border-radius: 50%;
+    }
+  }
+
   /* Moving between the cards of a stepped flow (/onboarding, /signup), run by
      `runStepTransition` (lib/util/step-transition.ts) through the View Transitions API.
 

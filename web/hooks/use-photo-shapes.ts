@@ -62,7 +62,9 @@ export function usePhotoShapes(urls: string[]) {
   const current = state.key === key
   return {
     /** Raw shapes by url, width / height. Missing until read, and for any that failed. */
-    aspects: current ? state.aspects : ({} as Record<string, number>),
+    // The ones known already are given at once: the first photo stood at the fallback shape for a
+    // frame when the others were added to it.
+    aspects: current ? state.aspects : fromCache(urls).aspects,
     ready: current && state.ready,
   }
 }
@@ -77,6 +79,11 @@ const PROBE_WIDTH_PX = 48
 
 const shapeCache = new Map<string, number>()
 const pendingProbes = new Map<string, Promise<number | null>>()
+
+/** A shape already read from a picture on screen, so that it is not read again. */
+export function rememberPhotoShape(url: string, aspect: number) {
+  shapeCache.set(url, aspect)
+}
 
 function fromCache(urls: string[]) {
   const aspects: Record<string, number> = {}

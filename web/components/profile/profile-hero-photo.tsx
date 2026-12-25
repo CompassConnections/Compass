@@ -5,6 +5,7 @@ import {fitHeroPhotos} from 'web/components/profile/photo-layout'
 import {VerifiedPhotoMark} from 'web/components/profile/verified-photo-mark'
 import {useSafeLayoutEffect} from 'web/hooks/use-safe-layout-effect'
 import {useT} from 'web/lib/locale'
+import {openedCardPhoto} from 'web/lib/profile-opening'
 import {cn} from 'web/lib/util/cn'
 
 import {MediaTile, PhotoFrame, PlacedPhoto} from './profile-photos'
@@ -169,9 +170,14 @@ export function ProfileHeroPhotos(props: {
             // on a phone at the stacked height, beside the text from `md` at the fallback size.
             height == null && 'h-[min(40dvh,22rem)] max-w-full md:h-(--hero-photo-size)',
           )}
-          style={
-            height == null ? {aspectRatio: photo.aspect} : {height, width: height * photo.aspect}
-          }
+          style={{
+            ...(height == null
+              ? {aspectRatio: photo.aspect}
+              : {height, width: height * photo.aspect}),
+            ...(photo.index === 0 && cardPhotoBehind(photo.url)),
+          }}
+          // What the photo of the card grows into (`lib/profile-opening.ts`).
+          heroPhoto={photo.index === 0}
         >
           <MediaTile
             url={photo.url}
@@ -189,6 +195,14 @@ export function ProfileHeroPhotos(props: {
       ))}
     </div>
   )
+}
+
+/** The small picture the card showed, already in the browser, under the large one until it loads. */
+function cardPhotoBehind(url: string) {
+  const src = openedCardPhoto(url)
+  return src
+    ? {backgroundImage: `url("${src}")`, backgroundSize: 'cover', backgroundPosition: 'center'}
+    : undefined
 }
 
 /**

@@ -15,7 +15,7 @@ test.describe('settings', () => {
     const before = await notificationPreferencesOf(account.username)
 
     await app.home.clickNotifsLink()
-    await app.page.locator('a[href="#"]', {hasText: 'Settings'}).click()
+    await app.notifs.openSettings()
     await app.page.getByRole('switch').first().click()
 
     await expect.poll(async () => notificationPreferencesOf(account.username)).not.toEqual(before)

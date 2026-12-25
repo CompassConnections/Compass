@@ -19,7 +19,9 @@ export class OnboardingPage {
       exact: true,
     })
     this.refineProfileButton = page.getByRole('button', {name: 'Edit my profile', exact: true})
-    this.stepBar = page.getByRole('progressbar')
+    // By its range: the line at the top of the screen while a page opens (`RouteProgress`) is a
+    // progressbar too, without a value, and both are on the screen right after a press.
+    this.stepBar = page.locator('[role="progressbar"][aria-valuemax]')
   }
 
   /** The step of the screen that is shown, from 1, as the bar above its title states it. */

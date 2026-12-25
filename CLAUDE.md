@@ -156,6 +156,10 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
   administrator (Test Admin); `scripts/two-accounts.mjs` signs in as both at once. Check the admin's
   screen and the member's, then put back what the check changed. Accounts, passwords and seeding are in
   [`docs/testing.md`](docs/testing.md#test-accounts).
+- **A refused MCP server: ask Martin to add it, if it makes sense.** `.claude/mcp-whitelist.py` (a local hook,
+  kept out of git) refuses the MCP servers that are not on its list. When a call is refused and the server
+  would really help the task, ask him to add it: the server's name, what it is for, what it can read or
+  change, and the line to add. Otherwise carry on without it. Never edit the hook or work around it.
 - **Offer a visual explanation when it would save Martin reading.** Offer once, in one line at the end of the
   reply, and make it only if he says yes. Offer an interactive page for a new or reworked system that spans
   several packages, or a plan with a real tradeoff. Offer a short screen recording for motion, or a flow with

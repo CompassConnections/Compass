@@ -40,6 +40,11 @@ Categories: **Vegan**, **Long written profiles** (date-me docs and the ACX class
 rationalist and effective altruist communities), **Childfree** and **Covid-conscious** (one Facebook group so
 far, added 2026-12-24).
 
+**The list has a second reader: the sign-up question.** "Where did you hear about Compass?" suggests the
+places of this list on the platform the new member tapped (`heardAboutSuggestions` in
+`common/src/heard-about.ts`; [`user-acquisition.md`](user-acquisition.md) §4.9). Only the name is shown
+there, so a place added here needs nothing more to be suggested.
+
 **What gets a place listed:**
 
 - it is run by its own community, not by a company selling subscriptions or advertising (listing one would

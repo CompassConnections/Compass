@@ -11,11 +11,14 @@ type SignupOriginRow = {
   utm_source: string | null
   utm_medium: string | null
   utm_campaign: string | null
+  utm_content: string | null
   referring_host: string | null
   referred_by_username: string | null
   referrer_username: string | null
   referrer_name: string | null
   heard_about: string | null
+  heard_about_channel: string | null
+  heard_about_post: string | null
   city: string | null
   region_code: string | null
   country: string | null
@@ -45,6 +48,7 @@ export const getPrivateUserAdmin: APIHandler<'get-private-user-admin'> = async (
       `select s.utm_source,
               s.utm_medium,
               s.utm_campaign,
+              s.utm_content,
               s.referring_host,
               p.referred_by_username,
               r.username as referrer_username,
@@ -54,16 +58,19 @@ export const getPrivateUserAdmin: APIHandler<'get-private-user-admin'> = async (
               p.country,
               p.city_latitude,
               p.city_longitude,
-              (select ps.place
-               from place_suggestions ps
-               where ps.user_id = u.id
-                 and ps.source = 'signup'
-               order by ps.created_time
-               limit 1) as heard_about
+              ps.place as heard_about,
+              ps.channel as heard_about_channel,
+              ps.note as heard_about_post
        from users u
                 left join profiles p on p.user_id = u.id
                 left join users r on r.id = p.referred_by_user_id
                 left join signup_sources s on s.user_id = u.id
+                left join lateral (select h.place, h.channel, h.note
+                                   from place_suggestions h
+                                   where h.user_id = u.id
+                                     and h.source = 'signup'
+                                   order by h.created_time
+                                   limit 1) ps on true
        where u.id = $(userId)`,
       {userId: body.userId},
     ),
@@ -105,11 +112,14 @@ function toSignupOrigin(row: SignupOriginRow): MemberSignupOrigin {
     utmSource: row.utm_source,
     utmMedium: row.utm_medium,
     utmCampaign: row.utm_campaign,
+    utmContent: row.utm_content,
     referringHost: row.referring_host,
     referredByUsername: row.referred_by_username,
     referrer: row.referrer_username
       ? {username: row.referrer_username, name: row.referrer_name ?? row.referrer_username}
       : null,
     heardAbout: row.heard_about,
+    heardAboutChannel: row.heard_about_channel,
+    heardAboutPost: row.heard_about_post,
   }
 }

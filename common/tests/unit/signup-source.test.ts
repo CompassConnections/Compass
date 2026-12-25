@@ -15,10 +15,27 @@ describe('signup source', () => {
   const ownHost = 'www.compassmeet.com'
 
   describe('readSignupSource', () => {
+    it('takes a link with fbclid and no referring page as coming from Facebook', () => {
+      expect(
+        readSignupSource({search: '?fbclid=IwY2xjawWb189leHRuA2FlbQ', referrer: '', ownHost}),
+      ).toEqual({referringHost: 'facebook.com'})
+    })
+
+    it('keeps the referring page it was given over fbclid, and never the value of the tag', () => {
+      const source = readSignupSource({
+        search: '?fbclid=IwY2xjawWb189leHRuA2FlbQ',
+        referrer: 'https://l.instagram.com/',
+        ownHost,
+      })
+      expect(source).toEqual({referringHost: 'l.instagram.com'})
+      expect(JSON.stringify(source)).not.toContain('IwY2')
+    })
+
     it('reads the utm tags and the referring host of a landing page', () => {
       expect(
         readSignupSource({
-          search: '?utm_source=EAForum&utm_medium=post&utm_campaign=December-Launch&referrer=nora',
+          search:
+            '?utm_source=EAForum&utm_medium=post&utm_campaign=December-Launch&utm_content=Vegan-Date&referrer=nora',
           referrer: 'https://forum.effectivealtruism.org/posts/abc/some-private-thread?q=dating',
           ownHost,
         }),
@@ -26,6 +43,7 @@ describe('signup source', () => {
         utmSource: 'eaforum',
         utmMedium: 'post',
         utmCampaign: 'december-launch',
+        utmContent: 'vegan-date',
         referringHost: 'forum.effectivealtruism.org',
       })
     })

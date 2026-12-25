@@ -75,6 +75,7 @@ import {
   MAX_FORUM_REPORT_LENGTH,
   MAX_FORUM_TITLE_LENGTH,
 } from 'common/forum'
+import {HEARD_ABOUT_CHANNELS} from 'common/heard-about'
 import {type IpLookup, type StatedLocation} from 'common/ip-lookup'
 import {MemberValueRanking} from 'common/member-value'
 import {
@@ -681,6 +682,11 @@ export const API = (_apiTypeCheck = {
         // Optional: store builds from before it do not send it. Stored in `place_suggestions`, never
         // on the profile, and only when something was written.
         heardAbout: z.string().trim().max(MAX_PLACE_LENGTH).optional(),
+        // The same question, asked in steps (common/src/heard-about.ts): the channel they tapped
+        // ("Facebook"), with `heardAbout` above then holding the group or subreddit, and which post
+        // when they said. Both optional, as above. `place_suggestions.channel` and `.note`.
+        heardAboutChannel: z.enum(HEARD_ABOUT_CHANNELS).optional(),
+        heardAboutPost: z.string().trim().max(MAX_PLACE_NOTE_LENGTH).optional(),
         // The `utm_*` tags of the link the visitor followed and the site it was on, read on the page
         // they landed on (common/src/signup-source.ts). Optional, and left out by the web when there
         // is none: store builds from before it do not send it. Stored in `signup_sources`, never on
@@ -690,6 +696,7 @@ export const API = (_apiTypeCheck = {
             utmSource: zSignupSourceValue,
             utmMedium: zSignupSourceValue,
             utmCampaign: zSignupSourceValue,
+            utmContent: zSignupSourceValue,
             referringHost: zSignupSourceValue,
           })
           .strict()

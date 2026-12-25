@@ -1,9 +1,10 @@
 import {APIError} from 'common/api/utils'
+import {type HeardAboutAnswer} from 'common/heard-about'
 import {debug} from 'common/logger'
-import {MAX_PLACE_LENGTH} from 'common/place-suggestions'
 import {cleanDisplayName, impersonatesStaff} from 'common/util/clean-username'
 import {useState} from 'react'
 import {Button} from 'web/components/buttons/button'
+import {HeardAboutQuestion} from 'web/components/heard-about-question'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {fieldLabel} from 'web/components/widgets/form-field'
@@ -47,11 +48,16 @@ export const RequiredProfileUserForm = (props: {
   onSubmit?: () => void
   profileCreatedAlready?: boolean
   /**
-   * Sign-up only: "Where did you hear about Compass?" under the username, optional, stored for the
-   * admins and never on the profile (common/src/place-suggestions.ts). `viaLink`: a referrer is
-   * cached, so the link already says who sent them, and the question asks where they saw it.
+   * Sign-up only: "Where did you hear about Compass?" under the username, optional, asked in steps
+   * (common/src/heard-about.ts), stored for the admins and never on the profile
+   * (common/src/place-suggestions.ts). `viaLink`: a referrer is cached, so the link already says who
+   * sent them, and the question asks where they saw it.
    */
-  heardAbout?: {value: string; onChange: (value: string) => void; viaLink: boolean}
+  heardAbout?: {
+    value: HeardAboutAnswer
+    onChange: (value: HeardAboutAnswer) => void
+    viaLink: boolean
+  }
 }) => {
   const {onSubmit, profileCreatedAlready, data, setData, heardAbout} = props
 
@@ -186,32 +192,11 @@ export const RequiredProfileUserForm = (props: {
             )}
 
             {step === 0 && heardAbout && (
-              <Col className="gap-2">
-                <label htmlFor="signup-heard-about" className={cn(fieldLabel)}>
-                  {heardAbout.viaLink
-                    ? t('signup.heard_about.label_link', 'Where did you see the link to Compass?')
-                    : t('signup.heard_about.label', 'Where did you hear about Compass?')}
-                  {/* The marker the contact form uses: the field says it is optional, rather than
-                      the required ones carrying an asterisk. */}{' '}
-                  <span className="font-normal text-fg-muted">
-                    {t('signup.heard_about.optional', '(optional)')}
-                  </span>
-                </label>
-                <Input
-                  id="signup-heard-about"
-                  type="text"
-                  maxLength={MAX_PLACE_LENGTH}
-                  placeholder={t(
-                    'signup.heard_about.placeholder',
-                    'A friend, r/vegan, a newsletter…',
-                  )}
-                  value={heardAbout.value}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                    heardAbout.onChange(e.target.value)
-                  }
-                  data-testid="signup-heard-about"
-                />
-              </Col>
+              <HeardAboutQuestion
+                answer={heardAbout.value}
+                onChange={heardAbout.onChange}
+                viaLink={heardAbout.viaLink}
+              />
             )}
 
             {/*{step === 1 && (*/}

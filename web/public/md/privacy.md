@@ -13,7 +13,9 @@ a bug: [tell us](/contact) and we will fix the page or the code.
   [Cookies and local storage](/privacy#cookies-and-local-storage) describes how this is collected.
 - **Where you came from**: when you create an account, the site that linked you to Compass (its address
   only, such as `reddit.com`, never the page) and the campaign tags on that link (`utm_source` and the like),
-  when there are any. It tells us which places bring members, and only Compass administrators can read it.
+  when there are any. If you answer the optional question "Where did you hear about Compass?", your answer
+  is kept too: the channel, the group you name and the post, when you say. It tells us which places bring
+  members, and only Compass administrators can read it.
 - **Technical data**: the IP address and browser your requests arrive with, which any web server sees, plus
   error reports when something breaks.
 - **Where to send your notifications**: if you allow notifications, the address your phone or browser gives

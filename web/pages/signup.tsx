@@ -1,5 +1,11 @@
 import {LOCALE_TO_LANGUAGE} from 'common/choices'
 import {defaultLocale} from 'common/constants'
+import {
+  guessHeardAbout,
+  type HeardAboutAnswer,
+  heardAboutProps,
+  restoreHeardAbout,
+} from 'common/heard-about'
 import {ProfileWithoutUser} from 'common/profiles/profile'
 import {meetsSpaceRule, RULE_SPACE_SLUGS, type SpaceSlug} from 'common/spaces'
 import {BaseUser} from 'common/user'
@@ -7,6 +13,7 @@ import {cleanDisplayName, cleanUsername} from 'common/util/clean-username'
 import {removeNullOrUndefinedProps} from 'common/util/object'
 import {randomString} from 'common/util/random'
 import {sleep} from 'common/util/time'
+import {isEmpty} from 'lodash'
 import {useRouter} from 'next/router'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import toast from 'react-hot-toast'
@@ -91,9 +98,18 @@ export default function SignupPage({bioGuideDocs}: Props) {
   // "Where did you hear about Compass?" on the name step, sent with the profile and stored apart from
   // it (common/src/place-suggestions.ts). Asked as "where did you see the link" when a referrer is
   // cached: the link says who, not where. Read in an effect, since it lives in localStorage.
-  const [heardAbout, setHeardAbout] = useState('')
+  //
+  // Asked in steps (common/src/heard-about.ts), and preselected from what the link already says:
+  // the referring site or its `utm_source` gives the channel, `utm_content` the group when it names
+  // a listed one. The guess is marked as one, and is not sent unless the visitor changes it. A
+  // draft brought back below replaces it: what they entered themselves wins.
+  const [heardAbout, setHeardAbout] = useState<HeardAboutAnswer>({})
   const [viaLink, setViaLink] = useState(false)
-  useEffect(() => setViaLink(!!safeLocalStorage?.getItem(CACHED_REFERRAL_USERNAME_KEY)), [])
+  useEffect(() => {
+    setViaLink(!!safeLocalStorage?.getItem(CACHED_REFERRAL_USERNAME_KEY))
+    const guess = guessHeardAbout(getSignupSource())
+    if (guess) setHeardAbout((prev) => (isEmpty(prev) ? guess : prev))
+  }, [])
 
   const [baseUser, setBaseUser] = useState<BaseUser>(getInitialBaseUser())
 
@@ -156,7 +172,7 @@ export default function SignupPage({bioGuideDocs}: Props) {
     profile: profileForm,
     name: '',
     username: '',
-    extra: {heardAbout: '', spaceJoins: {}},
+    extra: {heardAbout: {}, spaceJoins: {}},
   }))
   const draftKey = baseUser.id ? signupDraftKey(baseUser.id) : undefined
   // Nothing is written before the stored draft has been looked at, or it would be replaced by the
@@ -167,7 +183,11 @@ export default function SignupPage({bioGuideDocs}: Props) {
   // The form holds a draft built from their public page: there is nothing left to fill in from a
   // text or a link, so the auto-fill step is not shown.
   const [fromPrebuilt, setFromPrebuilt] = useState(false)
-  const draftExtra = useMemo(() => ({heardAbout, spaceJoins}), [heardAbout, spaceJoins])
+  // A guess they have not touched is not something they entered: it is not kept in the draft.
+  const draftExtra = useMemo(
+    () => ({heardAbout: heardAbout.guessed ? {} : heardAbout, spaceJoins}),
+    [heardAbout, spaceJoins],
+  )
   const draft = useProfileDraft({
     storageKey: draftKey,
     base: draftBase,
@@ -184,7 +204,10 @@ export default function SignupPage({bioGuideDocs}: Props) {
         name: found.name ?? prev.name,
         username: found.username ?? prev.username,
       }))
-      if (typeof found.extra?.heardAbout === 'string') setHeardAbout(found.extra.heardAbout)
+      // Only an answer of their own: a draft that holds none (or the guess, as it was) leaves the
+      // guess above in place.
+      const restored = restoreHeardAbout(found.extra?.heardAbout)
+      if (restored.channel && !restored.guessed) setHeardAbout(restored)
       if (found.extra?.spaceJoins) setSpaceJoins(found.extra.spaceJoins as FormSpaceJoins)
       setDraftRestored(true)
       toast(t('signup.draft_restored', 'We brought back what you had entered.'))
@@ -272,7 +295,8 @@ export default function SignupPage({bioGuideDocs}: Props) {
         causes,
         work,
         // Left out when empty, so an API that predates the question is not sent a prop it refuses.
-        heardAbout: heardAbout.trim() || undefined,
+        // The channel, the place and the post, each only when it was given.
+        ...heardAboutProps(heardAbout),
         // The `utm_*` tags and the referring site of the visit that brought them
         // (web/lib/signup-source.ts). Undefined, so left out, when there is none.
         signupSource: getSignupSource(),

@@ -86,6 +86,7 @@ describe('createUserAndProfile, where they came from', () => {
         utmSource: 'eaforum',
         utmMedium: 'post',
         utmCampaign: 'december',
+        utmContent: 'vegan-date',
         referringHost: 'forum.effectivealtruism.org',
       },
     })
@@ -100,6 +101,7 @@ describe('createUserAndProfile, where they came from', () => {
           utm_source: 'eaforum',
           utm_medium: 'post',
           utm_campaign: 'december',
+          utm_content: 'vegan-date',
           referring_host: 'forum.effectivealtruism.org',
         },
       ],

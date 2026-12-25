@@ -3,7 +3,9 @@
  * members name them. Two ways in, both stored in `place_suggestions` and read by admins only:
  *
  * - `signup`: the optional "Where did you hear about Compass?" on the name step of /signup, sent with
- *   `create-user-and-profile`.
+ *   `create-user-and-profile`. It is asked in steps (common/src/heard-about.ts): the channel they
+ *   tapped is in `channel`, the group or subreddit in `place` (the channel again when they named
+ *   none), and which post in `note`.
  * - `referrals`: the "Know a place where Compass would fit?" form on /referrals
  *   (`create-place-suggestion`), which also posts the suggestion to the staff contact channel on
  *   Discord.
@@ -33,7 +35,10 @@ export type PlaceSuggestion = {
   createdTime: number
   source: PlaceSuggestionSource
   place: string
+  /** From /referrals, what they added. From the sign-up, which post it was. */
   note: string | null
+  /** Sign-up answers only: the channel tapped (`HeardAboutChannel`). Null for the older ones. */
+  channel: string | null
   /** Null only in the moment between an account's deletion and the cascade that removes its rows. */
   member: {
     id: string

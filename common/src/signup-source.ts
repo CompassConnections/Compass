@@ -24,7 +24,16 @@ export type SignupSource = {
   utmMedium?: string
   /** `utm_campaign`: one post among several in the same place. */
   utmCampaign?: string
-  /** Host of the page the visitor came from, without `www.` (`forum.effectivealtruism.org`). */
+  /**
+   * `utm_content`: the exact group or post the link was put in (`vegan-date`), under a source that
+   * holds many (`facebook`). It is what the referring site never says: Facebook and Reddit give
+   * their domain alone.
+   */
+  utmContent?: string
+  /**
+   * Host of the page the visitor came from, without `www.` (`forum.effectivealtruism.org`). When
+   * the browser names none and the link carries Facebook's `fbclid`, it is `facebook.com`.
+   */
   referringHost?: string
 }
 
@@ -37,6 +46,7 @@ export type MemberSignupOrigin = {
   utmSource: string | null
   utmMedium: string | null
   utmCampaign: string | null
+  utmContent: string | null
   referringHost: string | null
   /** The name on `?referrer=`, as it was typed on the link (`profiles.referred_by_username`). */
   referredByUsername: string | null
@@ -45,8 +55,15 @@ export type MemberSignupOrigin = {
    * username they have today. Null when the name matched no member, or that member has left.
    */
   referrer: {username: string; name: string} | null
-  /** Their answer on the name step of /signup (`place_suggestions`, source `signup`). */
+  /**
+   * Their answer on the name step of /signup (`place_suggestions`, source `signup`): the place
+   * they named, or the channel alone when they named none (common/src/heard-about.ts).
+   */
   heardAbout: string | null
+  /** The channel they tapped. Null for an answer from before the question had steps. */
+  heardAboutChannel: string | null
+  /** Which post, when they said: a link or a few words. */
+  heardAboutPost: string | null
 }
 
 /** Longest value kept. A tag is a word or two; a host is 253 characters at most and rarely past 40. */
@@ -95,12 +112,16 @@ export function cleanSignupSource(value: unknown): SignupSource | undefined {
       utmSource: clean(raw.utmSource),
       utmMedium: clean(raw.utmMedium),
       utmCampaign: clean(raw.utmCampaign),
+      utmContent: clean(raw.utmContent),
       referringHost: clean(raw.referringHost),
     },
     Boolean,
   )
   return isEmpty(source) ? undefined : source
 }
+
+/** What `referringHost` holds for a link that carries `fbclid` and names no referring page. */
+const FACEBOOK_HOST = 'facebook.com'
 
 /** The source a landing page shows: its query string and the page that led to it. */
 export function readSignupSource(args: {
@@ -116,6 +137,12 @@ export function readSignupSource(args: {
     utmSource: params.get('utm_source'),
     utmMedium: params.get('utm_medium'),
     utmCampaign: params.get('utm_campaign'),
-    referringHost: referringHostOf(args.referrer, args.ownHost),
+    utmContent: params.get('utm_content'),
+    referringHost:
+      referringHostOf(args.referrer, args.ownHost) ??
+      // Facebook adds `fbclid` to every link clicked on it, and its apps often send no referring
+      // page at all. The tag then says what the referrer would have: the click came from Facebook.
+      // Only that fact is kept, never the value, which identifies the click.
+      (params.has('fbclid') ? FACEBOOK_HOST : undefined),
   })
 }

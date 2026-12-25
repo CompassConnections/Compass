@@ -92,6 +92,46 @@ describe('createUserAndProfile, where they heard about Compass', () => {
     expect(JSON.stringify(profileValues)).not.toContain('r/vegan')
   })
 
+  it('stores the channel, the group and the post each in its own column', async () => {
+    await signUp({
+      heardAboutChannel: 'facebook',
+      heardAbout: 'Vegan Date',
+      heardAboutPost: 'https://www.facebook.com/groups/390503597684016/posts/1',
+    })
+
+    expect(inserts('place_suggestions')).toEqual([
+      [
+        tx,
+        'place_suggestions',
+        {
+          user_id: 'member1',
+          source: 'signup',
+          channel: 'facebook',
+          place: 'Vegan Date',
+          note: 'https://www.facebook.com/groups/390503597684016/posts/1',
+        },
+      ],
+    ])
+  })
+
+  it('names the channel as the place when no group was given', async () => {
+    await signUp({heardAboutChannel: 'reddit'})
+
+    expect(inserts('place_suggestions')).toEqual([
+      [
+        tx,
+        'place_suggestions',
+        {user_id: 'member1', source: 'signup', channel: 'reddit', place: 'Reddit'},
+      ],
+    ])
+  })
+
+  it('does not store a post that comes with no channel and no place', async () => {
+    await signUp({heardAboutPost: 'some post'})
+
+    expect(inserts('place_suggestions')).toEqual([])
+  })
+
   it('stores nothing for an empty or whitespace-only answer', async () => {
     await signUp({heardAbout: ''})
     await signUp({heardAbout: '   '})
@@ -120,5 +160,9 @@ describe('createUserAndProfile, where they heard about Compass', () => {
     expect(props.safeParse({...base, heardAbout: 'x'.repeat(MAX_PLACE_LENGTH + 1)}).success).toBe(
       false,
     )
+    // The channel is one of the list, and the post is capped like a note.
+    expect(props.safeParse({...base, heardAboutChannel: 'facebook'}).success).toBe(true)
+    expect(props.safeParse({...base, heardAboutChannel: 'myspace'}).success).toBe(false)
+    expect(props.safeParse({...base, heardAboutPost: 'x'.repeat(1001)}).success).toBe(false)
   })
 })

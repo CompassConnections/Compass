@@ -39,11 +39,14 @@ describe('getPrivateUserAdmin', () => {
     utm_source: null,
     utm_medium: null,
     utm_campaign: null,
+    utm_content: null,
     referring_host: null,
     referred_by_username: null,
     referrer_username: null,
     referrer_name: null,
     heard_about: null,
+    heard_about_channel: null,
+    heard_about_post: null,
     city: null,
     region_code: null,
     country: null,
@@ -80,11 +83,14 @@ describe('getPrivateUserAdmin', () => {
       utm_source: 'eaforum',
       utm_medium: 'post',
       utm_campaign: 'launch',
+      utm_content: 'vegan-date',
       referring_host: 'forum.effectivealtruism.org',
       referred_by_username: 'old-nora',
       referrer_username: 'nora',
       referrer_name: 'Nora',
-      heard_about: 'A friend sent me the EA Forum post',
+      heard_about: 'Vegan Date',
+      heard_about_channel: 'facebook',
+      heard_about_post: 'the post about long profiles',
     })
 
     const result = (await getPrivateUserAdmin({userId: 'member1'}, auth, req)) as any
@@ -97,16 +103,19 @@ describe('getPrivateUserAdmin', () => {
         utmSource: 'eaforum',
         utmMedium: 'post',
         utmCampaign: 'launch',
+        utmContent: 'vegan-date',
         referringHost: 'forum.effectivealtruism.org',
         referredByUsername: 'old-nora',
         referrer: {username: 'nora', name: 'Nora'},
-        heardAbout: 'A friend sent me the EA Forum post',
+        heardAbout: 'Vegan Date',
+        heardAboutChannel: 'facebook',
+        heardAboutPost: 'the post about long profiles',
       },
     })
     const [sql, values] = pg.oneOrNone.mock.calls[0]
     expect(values).toEqual({userId: 'member1'})
     // Only the answer given at sign-up, not a place suggested later on /referrals.
-    expect(sql).toContain(`ps.source = 'signup'`)
+    expect(sql).toContain(`h.source = 'signup'`)
     // The member pinned at sign-up, not whoever holds that username today.
     expect(sql).toContain('r.id = p.referred_by_user_id')
   })
@@ -118,10 +127,13 @@ describe('getPrivateUserAdmin', () => {
       utmSource: null,
       utmMedium: null,
       utmCampaign: null,
+      utmContent: null,
       referringHost: null,
       referredByUsername: null,
       referrer: null,
       heardAbout: null,
+      heardAboutChannel: null,
+      heardAboutPost: null,
     })
   })
 

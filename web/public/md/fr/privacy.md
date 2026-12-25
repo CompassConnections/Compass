@@ -14,8 +14,10 @@ données. Cette page nomme chaque cookie et chaque prestataire concerné. Si que
   décrit cette collecte.
 - **D'où tu viens** : quand tu crées un compte, le site qui t'a mené à Compass (son adresse
   seulement, par exemple `reddit.com`, jamais la page) et les balises de campagne de ce lien (`utm_source`
-  et les autres), s'il y en a. Cela nous dit quels endroits amènent des membres, et seuls les
-  administrateurs de Compass peuvent le lire.
+  et les autres), s'il y en a. Si tu réponds à la question facultative « Comment as-tu entendu parler de
+  Compass ? », ta réponse est gardée aussi : le canal, le groupe que tu nommes et la publication, si tu la
+  précises. Cela nous dit quels endroits amènent des membres, et seuls les administrateurs de Compass
+  peuvent le lire.
 - **Données techniques** : l'adresse IP et le navigateur avec lesquels tes requêtes arrivent, que tout serveur
   web voit, ainsi que les rapports d'erreur quand quelque chose casse.
 - **Où envoyer tes notifications** : si tu autorises les notifications, l'adresse que ton téléphone ou

@@ -145,21 +145,75 @@ known yet about what one brings; §4.9 says how it is read.
 
 Three things are recorded at sign-up:
 
-| What                         | Where                                           | How it gets there                                                        |
-| ---------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
-| Who invited them             | `profiles.referred_by_user_id`                  | `?referrer=<username>` on the link                                       |
-| Where they say they heard    | `place_suggestions` (source `signup`)           | The optional question on the name step, read on `/admin/places`          |
-| Where the link was, and tags | `signup_sources` ([schema](database-schema.md)) | `utm_source`, `utm_medium`, `utm_campaign` and the referring site's host |
+| What                         | Where                                           | How it gets there                                               |
+| ---------------------------- | ----------------------------------------------- | --------------------------------------------------------------- |
+| Who invited them             | `profiles.referred_by_user_id`                  | `?referrer=<username>` on the link                              |
+| Where they say they heard    | `place_suggestions` (source `signup`)           | The optional question on the name step, read on `/admin/places` |
+| Where the link was, and tags | `signup_sources` ([schema](database-schema.md)) | The four `utm_*` tags below and the referring site's host       |
 
 **The third is automatic** (`common/src/signup-source.ts`). The browser reads the tags and the referring
 host on the page the visitor lands on and sends them with the sign-up. The first source seen is kept, on the
 device (`localStorage`) until the account exists, so someone who comes back another day is still counted.
 It is written without asking and is listed on `/privacy`: it holds no identifier and reaches us only if the
-visitor signs up. The apps from the stores give no referring site.
+visitor signs up. The apps from the stores give no referring site. A link that
+carries Facebook's `fbclid` and names no referring page is recorded as coming from `facebook.com`: the
+Facebook apps often send no referrer, and the tag says the same thing. Its value, which identifies the
+click, is not kept.
 
 **Tag the links we post ourselves:** `https://www.compassmeet.com/impact?utm_source=eaforum`. `utm_source` is
 the place (`eaforum`, `lesswrong`, `reddit-vegan`); `utm_campaign` only to tell two posts in the same place
 apart. Members' referral links stay as they are: the link says who, and the sign-up question asks where.
+
+**In a place that holds many groups, name the group in `utm_content`:**
+`https://www.compassmeet.com/vegan?utm_source=facebook&utm_content=vegan-date`. Facebook, Reddit and Discord
+give their domain alone as the referring site, never the group or the post, so the tag is the only way to
+know it without asking. `utm_content` is saved since 2026-12-25 (it was dropped before). When it names a
+group of `/elsewhere` (its id in `common/src/elsewhere.ts`, with or without the platform in front:
+`facebook-vegan-date` or `vegan-date`), the sign-up question opens with that group already picked.
+
+**The question is asked in steps** (`common/src/heard-about.ts`, 2026-12-25). As one line of free text, it got
+"Facebook" from most people: a complete answer to "where did you hear about us?", and no help in knowing
+which group or post brings members. Now:
+
+1. **The channel**, as a row of pills: a friend, Facebook, Reddit, Discord, Instagram, a search engine or AI, a
+   website or newsletter, a flyer, elsewhere.
+2. **The place**, worded for the channel ("Which group or page?", "Which subreddit?", "Who told you about
+   it?"). Under Facebook, Reddit, Discord and a website, the places of [`/elsewhere`](elsewhere.md) on that
+   platform are suggested in a list, followed by "Another one", which opens a field to type it, and "I don't
+   remember". A group added to `/elsewhere` is suggested here. A few places where Compass is posted without
+   being a place to meet people (r/vegan, r/covidlonghaulers, r/cc4cc) are suggested too, from
+   `EXTRA_SUGGESTIONS` in the same file.
+3. **The post**, under Facebook and Reddit, once a group or a subreddit is named: its link or a few words.
+
+Every step is optional and appears only once the one before it is answered, so someone who skips the
+question sees one row of pills and nothing more. The three answers are stored apart (`channel`, `place` and
+`note` of `place_suggestions`), so they can be counted.
+
+**The channel is preselected when the link already says it** (`guessHeardAbout`): from `utm_source`, else
+from the referring site (`facebook.com`, the Reddit app, a search engine or an AI assistant), and `utm_medium=flyer` for a
+flyer. The visitor can change it, since the last click is not always where they first heard of Compass. A
+preselection they do not touch is not stored as their answer: `signup_sources` holds it already, and it
+would record our guess as their word.
+
+Members by channel and group, over 90 days:
+
+```sql
+select
+  ps.channel,
+  ps.place,
+  count(*) as members,
+  count(ps.note) as said_which_post
+from
+  place_suggestions ps
+where
+  ps.source = 'signup'
+  and ps.created_time >= now () - interval '90 days'
+group by
+  1,
+  2
+order by
+  3 desc;
+```
 
 **One exception: the flyers of `/flyer`.** Paper has no referring site, and someone who scans a code often
 skips the question. So the code of a flyer always carries `utm_medium=flyer`, and `utm_source` when its
@@ -167,7 +221,8 @@ maker says where it will hang ("A vegan café in Brussels" becomes `a-vegan-cafe
 that reads them is in [`invite-flyers.md`](invite-flyers.md) §7.
 
 **Reading it.** For one member, an admin opens "…" on their profile and clicks **Private info**: under
-"Sign-up source" are who referred them, what they answered, the referring host and the three tags
+"Sign-up source" are who referred them, what they answered (channel, place and post), the referring host
+and the four tags
 (`get-private-user-admin`). Across members there is no page yet; it is read in SQL. Members by source, with
 those who went on to write the 500 characters needed to message anyone:
 

@@ -722,9 +722,16 @@ CREATE TABLE place_suggestions (
   user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   source TEXT NOT NULL, -- 'signup' or 'referrals' (CHECK)
   place TEXT NOT NULL, -- a name or a link, up to 300 characters (checked by the API)
-  note TEXT -- /referrals only, up to 1000 characters
+  note TEXT, -- up to 1000 characters: what they added on /referrals, which post at sign-up
+  channel TEXT -- sign-up only: 'facebook', 'reddit', 'friend'… (the list is checked by the API)
 );
 ```
+
+The sign-up question is asked in steps (`common/src/heard-about.ts`,
+[`user-acquisition.md`](user-acquisition.md) §4.9): `channel` is the channel the member tapped, `place` the
+group or subreddit they named (the channel again, in English, when they named none) and `note` which post
+it was. `channel` is null for an answer from before the steps (2026-12-25) and for a suggestion from
+`/referrals`.
 
 The answers are free text and often personal ("my friend Anna told me"), so they are never on the
 profile and go with the account (`ON DELETE CASCADE`). RLS is on with no policy and `anon`/`authenticated`
@@ -735,7 +742,7 @@ have no grants on the table or its sequence, like `job_applications`: only the A
 Where a new member came from, read without asking (`common/src/signup-source.ts`): the `utm_*` tags of the
 link they followed and the host of the page that link was on. The browser reads them on the page the
 visitor lands on and sends them with `create-user-and-profile`, which writes the row in the transaction
-that creates the account. One row per member at most; a member with none of the four values (a typed
+that creates the account. One row per member at most; a member with none of the five values (a typed
 address) has no row. `?referrer=<username>` is a different thing, on `profiles.referred_by_user_id`.
 
 ```sql
@@ -745,6 +752,7 @@ CREATE TABLE signup_sources (
   utm_source TEXT, -- the place the link was posted: 'eaforum', 'feed'
   utm_medium TEXT, -- the kind of link: 'rss', 'email'
   utm_campaign TEXT, -- one post among several in the same place
+  utm_content TEXT, -- the exact group or post the link was put in: 'vegan-date'
   referring_host TEXT -- host only, without 'www.', never the path
 );
 ```

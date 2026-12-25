@@ -395,11 +395,16 @@ function PrivateInfo(props: {
   const originRows: InfoRow[] = signupOrigin
     ? [
         ['referred by', <ReferredBy key="referrer" origin={signupOrigin} />],
+        // The channel they tapped, then the group they named, then which post
+        // (common/src/heard-about.ts). An answer from before the steps has the place alone.
+        ['heard via', signupOrigin.heardAboutChannel],
         ['heard about', signupOrigin.heardAbout],
+        ['which post', signupOrigin.heardAboutPost],
         ['referring host', signupOrigin.referringHost],
         ['utm source', signupOrigin.utmSource],
         ['utm medium', signupOrigin.utmMedium],
         ['utm campaign', signupOrigin.utmCampaign],
+        ['utm content', signupOrigin.utmContent],
       ]
     : []
   return (

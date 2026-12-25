@@ -1364,6 +1364,7 @@ export type Database = {
       }
       place_suggestions: {
         Row: {
+          channel: string | null
           created_time: string
           id: number
           note: string | null
@@ -1373,6 +1374,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          channel?: string | null
           created_time?: string
           id?: never
           note?: string | null
@@ -1381,6 +1383,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          channel?: string | null
           created_time?: string
           id?: never
           note?: string | null
@@ -2850,6 +2853,7 @@ export type Database = {
           referring_host: string | null
           user_id: string
           utm_campaign: string | null
+          utm_content: string | null
           utm_medium: string | null
           utm_source: string | null
         }
@@ -2859,6 +2863,7 @@ export type Database = {
           referring_host?: string | null
           user_id: string
           utm_campaign?: string | null
+          utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
         }
@@ -2867,6 +2872,7 @@ export type Database = {
           referring_host?: string | null
           user_id?: string
           utm_campaign?: string | null
+          utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
         }

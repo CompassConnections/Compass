@@ -1,3 +1,4 @@
+import {HEARD_ABOUT_CHANNEL_LABELS, type HeardAboutChannel} from 'common/heard-about'
 import {
   PLACE_SUGGESTIONS_PAGE_SIZE,
   PlaceSuggestion,
@@ -47,7 +48,7 @@ export default function AdminPlaces() {
     <AdminPage
       title="Places"
       meta={shown ? `${shown.total} in all` : 'Loading…'}
-      intro="Where members say they heard about Compass, from the optional question on the sign-up name step, and the places they suggest from /referrals. When a referrer link was used, the sign-up question asked where they saw the link. Visible to admins only; members were told that nothing is posted in their name."
+      intro="Where members say they heard about Compass, from the optional question on the sign-up name step (the channel they tapped, the group or subreddit they named and, when they said, which post), and the places they suggest from /referrals. When a referrer link was used, the sign-up question asked where they saw the link. Visible to admins only; members were told that nothing is posted in their name."
       onRefresh={refresh}
     >
       <Col className="gap-6">
@@ -80,7 +81,11 @@ export default function AdminPlaces() {
 }
 
 function PlaceRow(props: {suggestion: PlaceSuggestion}) {
-  const {member, source, place, note, createdTime} = props.suggestion
+  const {member, source, place, note, channel, createdTime} = props.suggestion
+  // A sign-up answer asked in steps (common/src/heard-about.ts): the channel tapped, the group or
+  // subreddit as the place, and which post as the note. Someone who named no group has the
+  // channel as their place, so it is not printed twice.
+  const channelLabel = HEARD_ABOUT_CHANNEL_LABELS[channel as HeardAboutChannel]
 
   return (
     <li className={cn(adminRow, 'flex flex-col gap-2')}>
@@ -96,9 +101,21 @@ function PlaceRow(props: {suggestion: PlaceSuggestion}) {
         </Row>
       </Row>
 
+      {channelLabel && channelLabel !== place && (
+        <span className="text-fg-muted text-small">{channelLabel}</span>
+      )}
+
       <Place text={place} />
 
-      {note && <p className="text-fg-muted max-w-prose whitespace-pre-wrap text-small">{note}</p>}
+      {note &&
+        (channel ? (
+          <Col className="gap-1">
+            <span className="text-fg-muted text-small">Which post</span>
+            <Place text={note} />
+          </Col>
+        ) : (
+          <p className="text-fg-muted max-w-prose whitespace-pre-wrap text-small">{note}</p>
+        ))}
     </li>
   )
 }

@@ -10,6 +10,7 @@ import {
   newMemberDiscordMessage,
   vpnSignupDiscordMessage,
 } from 'common/discord/messages'
+import {HEARD_ABOUT_CHANNEL_LABELS} from 'common/heard-about'
 import {debug} from 'common/logger'
 import {BanReason, HoldCause} from 'common/moderation/ban'
 import {trimStrings} from 'common/parsing'
@@ -61,6 +62,8 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
     causes,
     work,
     heardAbout,
+    heardAboutChannel,
+    heardAboutPost,
     signupSource,
   } = props
   await removePinnedUrlFromPhotoUrls(profile)
@@ -255,11 +258,19 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
     // the answer exists exactly when the account does; never on the profile, which other members
     // read. Already trimmed by `trimStrings`, so whitespace alone stores nothing. Store builds from
     // before the question do not send it.
-    if (heardAbout) {
+    //
+    // Asked in steps (common/src/heard-about.ts): the channel they tapped, then the group or
+    // subreddit, which is `heardAbout`, then which post. Someone who tapped "Facebook" and named no
+    // group has the channel as their place, so `place` always says something. A post with no
+    // channel and no place has nothing to belong to and is not stored.
+    const heardAboutPlace =
+      heardAbout || (heardAboutChannel && HEARD_ABOUT_CHANNEL_LABELS[heardAboutChannel])
+    if (heardAboutPlace) {
       await insert(tx, 'place_suggestions', {
         user_id: auth.uid,
         source: 'signup',
-        place: heardAbout,
+        place: heardAboutPlace,
+        ...pickBy({channel: heardAboutChannel, note: heardAboutPost}, Boolean),
       })
     }
 
@@ -272,6 +283,7 @@ export const createUserAndProfile: APIHandler<'create-user-and-profile'> = async
         utm_source: signupSource?.utmSource,
         utm_medium: signupSource?.utmMedium,
         utm_campaign: signupSource?.utmCampaign,
+        utm_content: signupSource?.utmContent,
         referring_host: signupSource?.referringHost,
       },
       Boolean,

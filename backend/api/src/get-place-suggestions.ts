@@ -14,6 +14,7 @@ type PlaceSuggestionRow = {
   source: PlaceSuggestionSource
   place: string
   note: string | null
+  channel: string | null
   user_id: string
   name: string | null
   username: string | null
@@ -39,6 +40,7 @@ export const getPlaceSuggestions: APIHandler<'get-place-suggestions'> = async (p
               s.source,
               s.place,
               s.note,
+              s.channel,
               s.user_id,
               u.name,
               u.username,
@@ -62,6 +64,7 @@ function toPlaceSuggestion(row: PlaceSuggestionRow): PlaceSuggestion {
     source: row.source,
     place: row.place,
     note: row.note,
+    channel: row.channel,
     member: row.username
       ? {
           id: row.user_id,

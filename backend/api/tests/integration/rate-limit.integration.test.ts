@@ -587,12 +587,20 @@ describe('over HTTP', () => {
 
   it('limits a route that had no limit before, by account', async () => {
     await seedUser('member')
-    const {burst} = CLASS_LIMITS.read
-    for (let i = 0; i < burst; i++) {
-      // A new address each time: it is the account that runs out.
-      expect((await get('me', `198.51.100.${i}`, 'member')).status).toBe(200)
+    const {burst, perMinute} = CLASS_LIMITS.read
+    // The bucket refills while it is being emptied (4 calls a second at 240 a minute), so the call
+    // right after `burst` is not always the refused one: on a slow machine a few more pass. What is
+    // checked is that the account passes its burst, and no more than the time spent gave back.
+    const start = Date.now()
+    let passed = 0
+    // A new address each time: it is the account that runs out.
+    while ((await get('me', `198.51.100.${passed % 250}`, 'member')).status === 200) {
+      passed++
+      if (passed > burst * 3) break
     }
-    expect((await get('me', '198.51.100.200', 'member')).status).toBe(429)
+    const refilled = Math.ceil(((Date.now() - start) / 1000) * (perMinute / 60))
+    expect(passed).toBeGreaterThanOrEqual(burst)
+    expect(passed).toBeLessThanOrEqual(burst + refilled)
   })
 
   it("lets a member out of directory calls load their own account, and nobody else's", async () => {

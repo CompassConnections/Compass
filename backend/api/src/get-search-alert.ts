@@ -62,7 +62,7 @@ export const getSearchAlert: APIHandler<'get-search-alert'> = async (props, auth
     createdTime: new Date(send.created_time).valueOf(),
     // Named rather than silently shortened: a list that came up two people short with no explanation
     // reads as the alert having lied.
-    // Deleted accounts are counted rather than listed: `delete-me` removes their ids.
+    // Deleted accounts are counted rather than listed: `removeAccount` removes their ids.
     goneCount: send.deleted_match_count + send.matched_user_ids.length - profiles.length,
   }
 }

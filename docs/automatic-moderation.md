@@ -174,7 +174,7 @@ with a clean record: a hold placed overnight was escaped by deleting the account
 woke up, and a confirmed ban by deleting and coming back. An account can always be deleted, banned or
 not; what is closed is the way back in.
 
-- **On deletion** (`delete-me`), an account with `is_banned_from_posting` leaves a row in
+- **On deletion** (`removeAccount`), an account with `is_banned_from_posting` leaves a row in
   `banned_emails`: a fingerprint of its address and the `ban_reason` it had. Never the address. The
   fingerprint is an HMAC-SHA256 of the normalised address under the server's key (`keyedFingerprint` in
   `shared/encryption.ts`, the key messages are encrypted with), so it cannot be read back, and cannot

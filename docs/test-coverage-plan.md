@@ -58,8 +58,8 @@ Each of these is in `backend/api/tests/integration/`.
 Turning off block checks, ban checks, the members-only gate and the search block filter in the source each made
 these tests fail.
 
-Still not covered: rate limiting, websocket subscriptions, the `/internal` job endpoints, and the results of the
-outreach and ranking queries.
+Still not covered: websocket subscriptions, the `/internal` job endpoints, and the results of the outreach and
+ranking queries. (Rate limiting is, since 2026-12-24: `rate-limit`.)
 
 ## Step 4: web, by user journey (done)
 

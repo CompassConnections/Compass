@@ -167,9 +167,9 @@ someone opens it and browses profiles:
 
 Steps 2 to 5 are skipped when `/me` fails, and 4 and 5 when the feed is empty. **Think time** (a Uniform Random Timer)
 pauses 2 to 5 seconds before each request, like a person reading. It also keeps each account under the API's rate
-limit of 120 requests a minute per user (`API_RATE_LIMIT_PER_MIN_AUTHED`): with no pause, most rate-limited requests
-would come back `429`. One HTTP Header Manager (with the token) and one Response Assertion (code `200`) sit directly
-under the Runtime Controller and cover every request in the visit.
+limits ([`rate-limiting.md`](rate-limiting.md)), 60 profile and search calls a minute and 120 other reads: with no
+pause, most requests would come back `429`. One HTTP Header Manager (with the token) and one Response Assertion
+(code `200`) sit directly under the Runtime Controller and cover every request in the visit.
 
 **3 - Delete accounts** (tearDown, 1 thread, one loop per line of `created_accounts.txt`):
 
@@ -447,7 +447,10 @@ instead: that only removes the login, and the app user stays in the database. Th
 older version of the plan usually does this once, and its `TEARDOWN |` rows say `Account already deleted`: that's
 expected.
 
-**Requests fail with `429`.** The think time is too short for the rate limit; raise `thinkTimeMs`.
+**Requests fail with `429`.** Either the think time is too short for an account's rate limit (raise `thinkTimeMs`), or
+the accounts together reach the limits of the one address they call from: 10 new profiles a day, and five times an
+account's calls a minute. A run of more than 10 accounts needs an API with `RATE_LIMIT_MODE` set to `log` or `off`
+([`rate-limiting.md`](rate-limiting.md)), or one on the same machine, since a loopback address is not counted.
 
 **A smoke test only shows a few requests, one sample each.** The 2 to 5 second think time used up the run. Add
 `-JthinkTimeMs=0 -JthinkRandomMs=0`, as in the [smoke test command](#commands).

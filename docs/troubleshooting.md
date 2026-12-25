@@ -322,7 +322,9 @@ psql postgresql://postgres:postgres@localhost:54322/postgres
 1. Check rate limiting configuration:
 
 ```bash
-# In development, you can adjust limits
+# In development, you can turn off the limiter shared by all instances (docs/rate-limiting.md)
+RATE_LIMIT_MODE=off
+# and adjust the count in memory, which applies in its place
 API_RATE_LIMIT_PER_MIN_AUTHED=1000
 API_RATE_LIMIT_PER_MIN_UNAUTHED=100
 ```

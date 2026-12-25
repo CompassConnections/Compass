@@ -144,8 +144,8 @@ export const useWebsocketPrivateUser = (userId: string | undefined) => {
  * while the reverse was hidden.
  *
  * This is the display-layer check only. The authoritative enforcement is server-side — see
- * `backend/api/src/helpers/blocks.ts` — because `blockedByUserIds` is a denormalised mirror and a
- * client can simply not call this.
+ * `backend/api/src/helpers/blocks.ts` — because the two lists are a copy sent to the
+ * browser (docs/blocks.md) and a client can simply not call this.
  */
 export const isBlocked = (privateUser: PrivateUser | null | undefined, otherUserId: string) =>
   !!privateUser &&

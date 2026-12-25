@@ -13,7 +13,7 @@ context lives in the [root CLAUDE.md](../../CLAUDE.md).
 backend/api/
 ├── src/
 │   ├── serve.ts                 Entry point (tsx watch in dev)
-│   ├── app.ts                   Express setup + handlers map (~line 583)
+│   ├── app.ts                   Express setup + handlers map (~line 766)
 │   ├── routes.ts                Route definitions
 │   ├── helpers/
 │   │   ├── endpoint.ts          APIHandler<>, APIError, the count in memory, auth glue

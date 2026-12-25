@@ -577,8 +577,8 @@ export function LastCall(props: {
 }
 
 /**
- * A testimonial in the last block: the passage a moderator cut from it (`homeExcerpt`), who wrote it,
- * and a link to the whole of it on the wall.
+ * A testimonial in the last block or under the story: the passage a moderator cut from it
+ * (`homeExcerpt`), who wrote it, and a link to the whole of it on the wall.
  *
  * The link is not optional. The passage leaves out part of what the member wrote, `[…]` says where,
  * and the wall says its testimonials are published unedited: the reader has to be one click from

@@ -42,9 +42,10 @@ export const MAX_TESTIMONIAL_AUTHOR_NAME_LENGTH = 100
 export const MAX_MODERATOR_NOTE_LENGTH = 500
 
 /**
- * The cut of a testimonial shown on the home page, beside the last sign-up button. The floor is the
- * body's own: shorter is a fragment. The ceiling is what that slot holds at its type size, about
- * seventy words; the whole testimonial is one link away on the wall.
+ * The cut of a testimonial shown on the home page, beside the last sign-up button or, when it is
+ * short, under the story. The floor is the body's own: shorter is a fragment. The ceiling is what the
+ * slot beside the button holds at its type size, about seventy words; the whole testimonial is one
+ * link away on the wall.
  */
 export const MIN_TESTIMONIAL_EXCERPT_LENGTH = 40
 export const MAX_TESTIMONIAL_EXCERPT_LENGTH = 600

@@ -10,8 +10,8 @@ import {SupabaseDirectClient} from 'shared/supabase/init'
  *
  * An account can always be deleted, banned or not: that is the member's right. What is kept is a
  * fingerprint of the address (`keyedFingerprint`), never the address: enough to recognise it when
- * it comes back, and nothing anyone can read or write to. `delete-me` records it, a signup looks it
- * up (`create-user-and-profile`), and `ban-user` forgets it when a moderator lifts the ban of the
+ * it comes back, and nothing anyone can read or write to. `removeAccount` records it, a signup looks
+ * it up (`create-user-and-profile`), and `ban-user` forgets it when a moderator lifts the ban of the
  * account that came back.
  *
  * It closes one door only. A banned person with a second address walks in through it; the device

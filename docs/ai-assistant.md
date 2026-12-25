@@ -190,7 +190,7 @@ reads and the links it may give.
 - A page that fails to load keeps its last copy. With no page at all, the model is not called and
   the box sends to `/contact`.
 - An element marked `data-assistant-skip` is left out of the text. The box itself carries it, so its
-  own label and notice are not read back as content.
+  own label is not read back as content.
 - The local API reads the pages of the local site (`http://localhost:3000`), so both must run.
 
 ### 3.3 What it returns, and what it never does
@@ -231,8 +231,8 @@ Every question and its answer, in the table `assistant_questions`
 
 - **The account id and the IP address are stored** (Martin, 2026-12-20, against the first draft of
   this doc, which kept neither). They are what the limits count on, and they let an administrator
-  write back to a member or stop an address. The notice under the box says so and asks for no
-  personal details, and `/privacy` and `/terms` state it.
+  write back to a member or stop an address. `/privacy` and `/terms` state it. The box itself no
+  longer does: the notice under it was taken out on 2026-12-24.
 - **Not sent to the model:** the account, the IP address, the profile. Only the question, the pages
   and the figures go to Gemini.
 - **Row-level security on, no policy**, like the other tables the browser must not read: the rows
@@ -262,7 +262,7 @@ Every question and its answer, in the table `assistant_questions`
   current price before quoting one. At the ceiling of 100 questions a day it is about two dollars a
   day at worst at the price of 2026-12-23.
 - **Texts:** a fourth entry under "AI features" in `/privacy` and a third in `/terms`, in English
-  and French, and the notice under the box.
+  and French.
 - **Tests:** `ask-help.unit.test.ts`, `assistant-helpers.unit.test.ts` and
   `get-assistant-questions.unit.test.ts` in `backend/api/tests/unit/`.
 

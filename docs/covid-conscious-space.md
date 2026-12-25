@@ -303,7 +303,7 @@ the outreach of §9.
 ### 6.1 The landing page: draft wording
 
 **A draft, to review with covid-conscious members before it is live** (§10). The page is the home page's
-six blocks with this space's words ([`page-roles.md`](page-roles.md), "Space pages"), set in
+seven blocks with this space's words ([`page-roles.md`](page-roles.md), "Space pages"), set in
 `web/components/home/home-content.ts` like the two others.
 
 | Block                    | What changes for this space                                                                                                                                                                                                                                                                                                                                          |

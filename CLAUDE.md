@@ -89,7 +89,7 @@ entry. Details in [`docs/releases.md`](docs/releases.md).
 
 1. **Schema** — add entry (method, `authed`, Zod `props`, `returns`) in `common/src/api/schema.ts`.
 2. **Handler** — `export const x: APIHandler<'endpoint-name'>` in `backend/api/src/<verb>-<resource>.ts`.
-3. **Register** — add to the `handlers` map in `backend/api/src/app.ts` (~line 583).
+3. **Register** — add to the `handlers` map in `backend/api/src/app.ts` (~line 766).
 
 Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `api('endpoint-name', props)`
 (server-side). Full details in [`backend/api/CLAUDE.md`](backend/api/CLAUDE.md) and

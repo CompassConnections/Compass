@@ -25,8 +25,8 @@ export const DEV_CONFIG: EnvConfig = {
     // The test administrator, "Test Admin" (`SHOWCASE_ADMIN` in tests/e2e/utils/showcase-profiles.ts):
     // seeded on the local stack and on dev, so that admin features can be checked in a browser by
     // anyone running the app, next to an ordinary member. This list also serves the local stack and
-    // the tests; the production list (prod.ts) does not have it and must not. Kept after Martin's id:
-    // tests take `adminIds[0]` as "an administrator".
+    // the tests; the production list (prod.ts) does not have it and must not. Tests take
+    // `adminIds[0]` as "an administrator".
     'showcase597f5441e7d174b60787',
   ],
 }

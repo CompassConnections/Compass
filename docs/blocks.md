@@ -71,7 +71,8 @@ app build from before the table works as it did ([`app-updates.md`](app-updates.
 
 `POST user/by-id/:id/block` and `POST user/by-id/:id/unblock` (`backend/api/src/block-user.ts`).
 
-- Both are rate limited (`rateLimited: true`: 120 calls a minute per account, per instance).
+- Both are rate limited: the class `reach`, 10 calls at once then 20 a minute per account, and at most 50
+  blocks a day ([`rate-limiting.md`](rate-limiting.md)).
 - Each runs in one transaction that first locks both members' private records, in the order of their ids,
   and reads whether the block exists. Two calls from the same member therefore wait for each other, and
   two members blocking each other at the same moment cannot deadlock.

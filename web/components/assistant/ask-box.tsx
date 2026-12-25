@@ -36,7 +36,7 @@ export const contactHrefFor = (question: string) =>
  * pages are picked from `ASSISTANT_PAGES` by path.
  *
  * `data-assistant-skip` keeps the box out of what the assistant reads: /help and /faq are among its
- * pages, and its own label and notice are not their content.
+ * pages, and its own label is not their content.
  */
 export function AskBox(props: {
   page: AssistantBoxPage

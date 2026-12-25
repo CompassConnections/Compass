@@ -206,9 +206,10 @@ const HOME_SPACE_OPTIONS: {value: SpaceSlug | typeof NO_SPACE; label: string}[] 
 ]
 
 /**
- * The cut of a testimonial that stands beside the last sign-up button of the home page.
+ * The cut of a testimonial that stands on the home page, beside the last sign-up button or, when it
+ * is short, under the story.
  *
- * A testimonial is published whole on the wall, and that slot holds about seventy words, so the
+ * A testimonial is published whole on the wall, and the first slot holds about seventy words, so the
  * moderator copies the sentences that carry it. Copies, not writes: the check below (and the same one
  * in the API) refuses anything that is not in the testimonial, so the home page cannot say under a
  * member's name what the member did not say. Saved with its own button, not when the field is left

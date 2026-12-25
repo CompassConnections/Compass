@@ -597,6 +597,12 @@ docker --version
 Starts everything from scratch, seeds the database, and runs all tests.
 Use this the first time, after schema changes, or to reproduce CI failures.
 
+It wipes the local Supabase stack (`supabase stop --no-backup`, then a reset and a seed). That is fine,
+and needs no question first: the local database can always be wiped, and so can the shared dev database
+(`./scripts/dev_db_reset.sh`, which re-seeds it). Only prod is never touched. The run needs ports 3000 and
+8088 free: with a `yarn dev` left running, the tests would reach that server and the dev database instead
+of the isolated stack.
+
 ```bash
 yarn test:e2e
 ```

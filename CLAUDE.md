@@ -121,9 +121,13 @@ Frontend then calls it via `useAPIGetter('endpoint-name', props)` (client) or `a
   Never anything against prod. The dev environment is Claude's to change freely: its data (through the
   app, a script or SQL), a re-seed (`yarn dev:db:seed`, or one part of it with
   `./scripts/dev_db_seed.sh <entry>.ts`), the test accounts' logins in the dev Firebase project, and
-  `yarn db:push:dev` to try a migration there. Dev is shared, so say what was changed, and leave the two
-  test accounts usable (see the admin bullet below). Check that a command names dev before running it:
-  the dev project ref is `zbspxezubpzxmuxciurg`, the dev Firebase project `compass-57c3c`.
+  `yarn db:push:dev` to try a migration there. **The local database and the dev database can always be
+  wiped, without asking**: nothing in either is worth keeping. That covers `yarn test:e2e` and
+  `yarn test:db:reset` (both wipe the local stack) and `./scripts/dev_db_reset.sh` (wipes dev, then
+  re-seeds it). Dev is shared, so say what was changed, and leave the two test accounts usable (see the
+  admin bullet below): after a wipe of dev, the re-seed brings them back. Check that a command names dev
+  before running it: the dev project ref is `zbspxezubpzxmuxciurg`, the dev Firebase project
+  `compass-57c3c`.
 - When editing files, do NOT remove comments or commented-out code.
 - **"Commit" means: on the current branch, by feature, this session's changes only.** When Martin says to
   commit, commit on the branch that is checked out (usually `main`) without creating a new one, make one

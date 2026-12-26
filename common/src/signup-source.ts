@@ -3,8 +3,7 @@ import {isEmpty, pickBy} from 'lodash'
 /**
  * Where a new member came from, read without asking: the `utm_*` tags of the link they followed and
  * the site that link was on. It answers "which place brings members worth having" for the members
- * who skip "Where did you hear about Compass?" (common/src/place-suggestions.ts), which is optional
- * free text.
+ * who skip "Where did you hear about Compass?" (common/src/heard-about.ts), which is optional.
  *
  * - **Read** once per page load, on the page the visitor lands on (`web/lib/signup-source.ts`).
  * - **Kept** on the device (`localStorage`) until the visitor creates an account, so it is still

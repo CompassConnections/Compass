@@ -3,7 +3,7 @@
  *
  * Every page asks for the member's own data when it is drawn (notifications, compatibility scores,
  * spaces, starred members, ...), and so asked again at each page change: opening a profile from the
- * grid and going back made about 35 calls, against a limit of 60 at once then 120 a minute
+ * grid and going back made about 37 calls, against a limit then of 60 at once and 120 a minute
  * (docs/rate-limiting.md). A member looking through profiles at a normal pace was refused.
  *
  * A read kept here is given again to whoever asks for the same thing within `RECENT_READ_MS`, and

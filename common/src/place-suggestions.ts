@@ -22,7 +22,7 @@ export type PlaceSuggestionSource = (typeof PLACE_SUGGESTION_SOURCES)[number]
 /** The place: a name or a link, on one line. */
 export const MAX_PLACE_LENGTH = 300
 
-/** "Anything we should know?" under the place on /referrals. */
+/** "Anything we should know?" under the place on /referrals, and "Which post was it?" at sign-up. */
 export const MAX_PLACE_NOTE_LENGTH = 1000
 
 /** How many answers `/admin/places` asks for at a time. */

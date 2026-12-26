@@ -227,14 +227,22 @@ export async function recomputeCompatibilityScoresForUser(userId: string) {
     rows.push(toRow(userId, other.user_id, result))
   }
 
+  // An account can be deleted between the read above and this write, and one pair naming it would fail
+  // the whole statement on the foreign key to `users`. `present` keeps the accounts that still exist
+  // and locks them until the rows are in, so a deletion under way is waited for and its pairs left out.
+  // The lock is the one the foreign key check takes on the same rows anyway.
   const keptIds = rows.map(([u1, u2]) => (u1 === userId ? u2 : u1))
   await pg.none(
-    `with dropped as (
+    `with present as (
+       select id from users where id = $1 or id = any ($2::text[]) for key share),
+     dropped as (
        delete from compatibility_scores
        where (user_id_1 = $1 and user_id_2 <> all ($2))
           or (user_id_2 = $1 and user_id_1 <> all ($2)))
      insert into compatibility_scores (${SCORE_COLUMNS.join(', ')})
-     select * from ${unnestSql(3)}
+     select * from ${unnestSql(3)} as scored (${SCORE_COLUMNS.join(', ')})
+     where user_id_1 in (select id from present)
+       and user_id_2 in (select id from present)
      ${UPSERT_SQL}`,
     [userId, keptIds, ...toColumns(rows)],
   )

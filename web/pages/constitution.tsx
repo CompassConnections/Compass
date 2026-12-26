@@ -28,7 +28,7 @@ export default function Page({docs}: Props) {
         title={t('constitution.seo.title', 'Constitution')}
         description={t(
           'constitution.seo.description',
-          'How the Compass community governs itself: membership, voting, committees and the safeguards against capture.',
+          'How Compass is governed: equal members, a member veto, the role of the team and the safeguards against capture.',
         )}
         url="/constitution"
       />

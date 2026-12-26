@@ -2,89 +2,66 @@
 
 ## Préambule
 
-Nous, la communauté de Compass, nous engageons à construire et maintenir ce projet dans l’intérêt public, en veillant à ce qu’il reste ouvert, collaboratif et résistant à toute capture centralisée. Nous adoptons cette constitution pour nous gouverner démocratiquement, protéger l’intégrité du projet et garantir une participation équitable.
+Nous, la communauté de Compass, nous engageons à construire et maintenir ce projet dans l’intérêt public, en veillant à ce qu’il reste ouvert, collaboratif et résistant à toute capture centralisée. Nous adoptons cette constitution pour établir qui dirige le projet, comment les membres peuvent bloquer les décisions contraires à leur intérêt et comment l’intégrité du projet est protégée.
 
 ## Article I : Objectifs et Valeurs
 
-1. **Objectif** : Développer et maintenir Compass en tant que projet open-source au bénéfice de ses utilisateurs et contributeurs.
-2. **Valeurs fondamentales** : Ouverture, transparence, collaboration, participation démocratique, protections contre toute capture.
+1. **Objectif** : Développer et maintenir Compass en tant que plateforme open-source favorisant des liens humains qui comptent, au bénéfice de ses utilisateurs et contributeurs.
+2. **Valeurs fondamentales** : Ouverture, transparence, collaboration, égalité de tous les membres, protections contre toute capture.
 
-## Article II : Niveaux d’adhésion
+## Article II : Statut juridique
 
-1. **Définition** :
-   1. Un _Membre_ est toute personne possédant un compte.
-   2. Un _Bénévole_ est un membre avec droit de vote (également appelé **membre votant**).
-   3. Un _Administrateur_ est un type spécifique de _Bénévole_ disposant de pouvoirs supplémentaires et d’un accès en
-      écriture au code.
+1. **Non contraignante en elle-même** : Cette constitution énonce la manière dont Compass entend être gouverné. Elle n’est **pas juridiquement contraignante** en elle-même.
+2. **Contraignante par les statuts** : Elle ne devient juridiquement contraignante qu’une fois ses dispositions inscrites dans les statuts (les règles de fonctionnement) de l’organisation à but non lucratif qui exploite Compass, et seulement dans la mesure où elles y sont inscrites.
+3. **D’ici là** : Elle repose sur la bonne foi de l’Équipe et sur la transparence exigée à l’Article VI.
+4. **Primauté** : En cas de divergence entre cette constitution et les statuts, les statuts prévalent.
 
-2. **Éligibilité** :
-   1. Pour devenir Bénévole, un individu doit :
-      - Avoir un entretien individuel avec un Bénévole actuel.
-      - Contribuer de manière significative au projet (code, documentation, design, sensibilisation, modération de la
-        communauté) pendant au moins 5 heures.
-      - Être approuvé par le Comité des Membres (voir Article IV) par un **vote à la supermajorité**.
-      - Pour devenir Administrateur, tous les Administrateurs actuels doivent voter à l’unanimité pour lui accorder ce
-        rôle.
+## Article III : Adhésion
 
-3. **Bénévoles provisoires** : Les nouveaux participants peuvent rejoindre les discussions mais ne peuvent pas voter avant d’avoir rempli les critères.
-4. **Perte de l’adhésion** : Les Bénévoles peuvent être retirés pour :
-   - Inactivité prolongée (ex. moins de 10 heures de contribution sur 12 mois).
-   - Conduite de mauvaise foi avérée (manipulation de votes, harcèlement, sabotage). Le retrait nécessite un **vote des
-     2/3 des Bénévoles**.
+1. **Définition** : Un _Membre_ est toute personne possédant un compte.
+2. **Égalité** : Tous les Membres ont les mêmes droits au titre de cette constitution. Il n’existe pas de niveaux d’adhésion, et aucun droit ne s’acquiert par le bénévolat, les dons ou l’ancienneté.
+3. **Une personne, une voix** : Un Membre compte une seule fois dans un veto, quel que soit le nombre de comptes qu’il détient.
 
-[Liste des bénévoles et administrateurs actuels](/members)
+## Article IV : L’Équipe
 
-## Article III : Structure de gouvernance
+1. **Définition** : L’_Équipe_ est composée du _Mainteneur Fondateur_ et des _Administrateurs_. Un _Administrateur_ est une personne disposant d’un accès en écriture au code et de responsabilités plus étendues.
+2. **Décisions** : L’Équipe prend toutes les décisions concernant la plateforme, y compris les fonctionnalités, le design, les priorités, le fonctionnement et le financement. Les Membres ne votent pas sur ces décisions.
+3. **Nomination** : Pour devenir Administrateur, tous les Administrateurs actuels doivent accepter à l’unanimité de lui accorder ce rôle.
+4. **Pas de voix supplémentaire** : Dans un veto, les membres de l’Équipe sont des Membres comme les autres. Ils disposent chacun d’une voix et ne peuvent pas passer outre le résultat.
+5. **Déclaration de conflits d’intérêts** : Les membres de l’Équipe doivent déclarer tout intérêt financier direct dans une entité concurrente ou contrôlante.
 
-### Section 1 : Gouvernance intérimaire
+[Liste des administrateurs actuels](/members)
 
-- Jusqu’à ce que la communauté atteigne **5 membres votants**, les décisions de gouvernance seront prises par le
-  _Mainteneur Fondateur_.
-- Le Mainteneur Fondateur peut nommer des coordinateurs temporaires pour des tâches spécifiques.
-- Une fois la communauté composée de **5 membres votants**, les postes de direction seront pourvus par élection
-  communautaire comme décrit ci-dessous.
+## Article V : Veto des Membres
 
-### Section 2 : Gouvernance démocratique
-
-1. **Pouvoir de vote** : Un Bénévole = un vote.
-2. **Quorum** : Au moins **40%** des Bénévoles actifs doivent participer pour qu’un vote soit valide.
-3. **Seuils de décision** :
-   - Majorité simple (50%+1) : Décisions opérationnelles quotidiennes.
-   - Supermajorité (2/3) : Modifications constitutionnelles, approbation/retrait de membres, décisions majeures de
-     financement, changements de périmètre du projet.
-
-4. **Période de délibération** : Toutes les propositions doivent rester ouvertes à discussion pendant au moins **7 jours** avant le début du vote.
-5. Tous les administrateurs disposent d’un droit de veto sur les votes.
-6. Les membres peuvent soumettre des retours et voter sur notre Formulaire de Feedback, mais ce n’est pas un vote officiel ; il sert aux Bénévoles et Administrateurs pour prise en compte.
-
-## Article IV : Comités
-
-1. **Comité des Membres** : Examine les candidatures bénévoles, gère les litiges sur l’éligibilité.
-2. **Comité Technique** : Supervise la qualité du code et veille à la conformité open-source.
-3. **Comité de Gouvernance** : Maintient la constitution, modère les votes communautaires, enquête sur les problèmes de gouvernance.
-4. **Élections** : Les comités sont élus annuellement par les Bénévoles une fois que la communauté compte 5 membres votants.
-
-## Article V : Protections contre la capture
-
-1. **Seuils de contribution** : Les droits de vote sont acquis par une contribution soutenue, pas simplement par l’inscription.
-2. **Période de probation** : Les nouveaux Bénévoles obtiennent le droit de vote seulement après 1 mois.
-3. **Vérification d’identité** : Chaque Bénévole doit posséder une identité unique et vérifiable pour éviter les faux comptes.
-4. **Déclaration de conflits d’intérêts** : Tout Bénévole ayant un intérêt financier direct dans une entité concurrente ou contrôlante doit le déclarer avant de voter.
+1. **Seul pouvoir** : Le seul pouvoir collectif des Membres est le veto. Les Membres ne votent pas pour proposer, choisir ou prioriser des fonctionnalités ni aucune autre décision. Les propositions sur lesquelles les membres votent sur [la page de vote](/vote) servent surtout à aider l’Équipe à décider quelles fonctionnalités développer.
+2. **Portée** : Les Membres peuvent opposer leur veto à toute décision de l’Équipe, y compris un amendement à cette constitution, avant ou après son entrée en vigueur.
+3. **Demande de veto** : Tout Membre peut proposer un veto. Le vote s’ouvre une fois la proposition co-signée par **10% des Membres actifs**.
+4. **Vote** : Le vote reste ouvert pendant **7 jours**. Un Membre = une voix.
+5. **Seuil** : Le veto est adopté si **2/3** des suffrages exprimés y sont favorables et si au moins **40%** des Membres actifs participent.
+6. **Effet** : Une décision frappée de veto n’est pas mise en œuvre, ou est annulée si elle est déjà en vigueur. L’Équipe ne peut pas passer outre un veto.
+7. **Membre actif** : Un Membre qui s’est connecté au cours des 30 jours précédant l’ouverture du vote.
+8. **Ancienneté du compte** : Un compte doit avoir au moins **1 mois** pour co-signer ou voter.
 
 ## Article VI : Transparence
 
-1. **Archives publiques** : Tous les procès-verbaux, modifications de code et votes de gouvernance doivent être accessibles publiquement.
+1. **Archives publiques** : Tous les procès-verbaux, modifications de code et votes de veto doivent être accessibles publiquement.
 2. **Délibérations ouvertes** : Les discussions se tiennent dans des canaux publics accessibles.
 
 ## Article VII : Amendements
 
-1. **Proposition** : Les amendements nécessitent la co-signature d’au moins **10% des Bénévoles**.
-2. **Approbation** : Une **majorité des 2/3** est requise. Tout administrateur peut opposer son veto.
-3. **Délibération** : Une période minimale de discussion de 7 jours avant le vote.
+1. **Proposition** : Les amendements sont proposés par l’Équipe.
+2. **Préavis** : Un amendement est publié au moins **7 jours** avant son entrée en vigueur.
+3. **Veto** : Les Membres peuvent opposer leur veto à un amendement conformément à l’Article V.
 
 ## Article VIII : Dissolution
 
-Si le projet est dissous, la plateforme sera arrêtée et rendue inaccessible. Le code source restera toujours disponible publiquement sur GitHub. Les fonds seront donnés à une œuvre caritative choisie par les Membres.
+- En cas de dissolution, la plateforme sera arrêtée.
+- Le code source restera disponible publiquement sur GitHub.
+- Les fonds restants seront donnés à une œuvre caritative choisie par l’Équipe, sous réserve du veto des Membres.
 
-_Adopté le : 11 août 2025_
-_Mainteneur Fondateur : Martin Braquet_
+**Adopté le : 11 août 2025**
+
+**Dernière révision : 26 décembre 2026**
+
+**Mainteneur Fondateur :** Martin Braquet

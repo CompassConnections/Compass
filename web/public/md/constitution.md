@@ -3,94 +3,81 @@
 ## Preamble
 
 We, the community of Compass, commit to building and maintaining this project in the public interest, ensuring it
-remains open, collaborative, and resistant to centralized capture. We adopt this constitution to govern ourselves
-democratically, protect the integrity of the project, and ensure fair participation.
+remains open, collaborative, and resistant to centralized capture. We adopt this constitution to set out who runs the
+project, how members can stop decisions that go against their interest, and how the integrity of the project is
+protected.
 
 ## Article I: Purpose and Values
 
 1. **Purpose**: To develop and maintain Compass as an open-source platform for meaningful human connections, benefiting
    users and contributors.
-2. **Core Values**: Openness, transparency, collaboration, democratic participation, anti-capture safeguards.
+2. **Core Values**: Openness, transparency, collaboration, equal standing of all members, anti-capture safeguards.
 
-## Article II: Membership Levels
+## Article II: Legal Status
 
-1. **Definition**:
-   1. A _Member_ is any individual who has an account.
-   2. A _Voting Member_ is a member with voting rights. It can be a volunteer or supporting member.
-   3. An _Administrator_ is a _member_ with write access to the code and higher-level
-      responsibilities.
+1. **Not binding on its own**: This constitution is a statement of how Compass intends to be governed. It is **not
+   legally binding** by itself.
+2. **Binding through the statutes**: It becomes legally binding only once, and only to the extent that, its provisions
+   are written into the statutes (the governing rules) of the non-profit organization that operates Compass.
+3. **Until then**: It is upheld by the good faith of the Team and by the transparency required in Article VI.
+4. **Precedence**: Where this constitution and the statutes differ, the statutes prevail.
 
-2. **Eligibility**:
-   1. To become a Voting Member, an individual must:
-      - Contribute meaningfully to the project (code, documentation, design, outreach, community moderation) for a
-        minimum of **5 hours** (volunteer) or contribute **$20 USD/year** (supporting member).
-      - Have a 1:1 with a current administrator.
-      - Be approved by the Membership Committee by a **supermajority vote**.
+## Article III: Membership
 
-   2. To become an Administrator, all current Administrators must unanimously vote for them to have the role.
+1. **Definition**: A _Member_ is any individual who has an account.
+2. **Equal Standing**: All Members have the same rights under this constitution. There are no membership levels, and no
+   rights are earned through volunteering, donating, or seniority.
+3. **One Person, One Voice**: A Member counts once in a veto, whatever number of accounts they hold.
 
-3. **Provisional Voting Members**: New voting members can join discussions but must wait for a month before gaining
-   voting rights.
+## Article IV: The Team
 
-4. **Loss of Membership**: Voting Members may be removed for:
-   - Sustained inactivity (e.g., less than 10 hours of contribution for a year or lapsed financial support for
-     Supporting Members).
-   - Proven bad-faith conduct (vote manipulation, harassment, sabotage). Removal requires a **2/3 vote** of Volunteers.
+1. **Definition**: The _Team_ is the _Founding Maintainer_ and the _Administrators_. An _Administrator_ is a person with
+   write access to the code and higher-level responsibilities.
+2. **Decisions**: The Team makes all decisions about the platform, including features, design, priorities, operations,
+   and funding. Members do not vote on these decisions.
+3. **Appointment**: To become an Administrator, all current Administrators must unanimously agree to give them the role.
+4. **No Extra Voice**: In a veto, Team members are Members like any other. They have one vote each and cannot override
+   the result.
+5. **Conflict of Interest Disclosure**: Team members must disclose any direct financial interest in competing or
+   controlling entities.
 
-[Current voting members and administrators](/members)
+[Current administrators](/members)
 
-## Article III: Governance Structure
+## Article V: Member Veto
 
-### Section 1: Interim Governance
-
-- Until **5 voting members** exist, decisions are made by the _Founding Maintainer_.
-- Temporary coordinators may be appointed for specific tasks.
-- Once **5 voting members** exist, leadership positions are filled via community election.
-
-### Section 2: Democratic Governance
-
-1. **Voting Power**: One Voting Member = one vote.
-2. **Quorum**: Minimum **40%** of active Voting Members must participate for a valid vote.
-3. **Decision Thresholds**:
-   - Simple majority (50%+1): Day-to-day operational decisions.
-   - Supermajority (2/3): Constitutional amendments, membership approvals/removals, major funding decisions, or
-     changes to project scope.
-
-4. **Deliberation Period**: All proposals open for discussion at least **7 days** before voting.
-5. **Administrator Veto**: Administrators may veto any vote.
-
-## Article IV: Committees
-
-1. **Membership Committee**: Reviews Voting Member applications and eligibility disputes.
-2. **Technical Committee**: Ensures code quality, compliance with open-source principles, and maintains the platform.
-3. **Governance Committee**: Maintains the constitution, moderates votes, investigates governance concerns.
-4. **Elections**: Committees elected annually by Voting Members once the community reaches **5 voting members**.
-
-## Article V: Anti-Capture Safeguards
-
-1. **Contribution-Based Rights**: Voting rights earned through meaningful contribution or financial support..
-2. **Probation**: New Voting Members gain voting rights after 1 month of active contribution.
-3. **Identity Verification**: Voting Members must have unique, verifiable identities.
-4. **Conflict of Interest Disclosure**: Voting Members must disclose any direct financial interest in competing or
-   controlling entities before voting.
+1. **Only Power**: The only collective power of Members is the veto. Members do not vote to propose, choose, or
+   prioritize features or any other decision. The proposals members vote on in [the vote page](/vote) are mostly for the Team to decide what features to build.
+2. **Scope**: Members may veto any decision of the Team, including an amendment to this constitution, before or after
+   it takes effect.
+3. **Calling a Veto**: Any Member may propose a veto. The vote opens once the proposal is co-signed by **10% of active
+   Members**.
+4. **Vote**: The vote stays open for **7 days**. One Member = one vote.
+5. **Threshold**: The veto carries if **2/3** of the votes cast are in favor and at least **40%** of active Members
+   take part.
+6. **Effect**: A vetoed decision is not carried out, or is reversed if it is already in effect. The Team cannot
+   override a veto.
+7. **Active Member**: A Member who has signed in during the 30 days before the vote opens.
+8. **Account Age**: An account must be at least **1 month** old to co-sign or vote.
 
 ## Article VI: Transparency
 
-1. **Public Records**: All minutes, code changes, and votes must be publicly available.
+1. **Public Records**: All minutes, code changes, and veto votes must be publicly available.
 2. **Open Deliberations**: Discussions take place in accessible, public channels.
 
 ## Article VII: Amendments
 
-1. **Proposal**: Amendments require co-signature of **10% of Voting Members**.
-2. **Deliberation**: Minimum **7-day discussion** period before voting.
-3. **Approval**: **2/3 majority** of Voting Members; Administrators may veto.
+1. **Proposal**: Amendments are proposed by the Team.
+2. **Notice**: An amendment is published at least **7 days** before it takes effect.
+3. **Veto**: Members may veto an amendment under Article V.
 
 ## Article VIII: Dissolution
 
 - Upon dissolution, the platform will shut down.
 - The source code remains publicly available on GitHub.
-- Remaining funds are donated to a charity chosen by Voting Members.
+- Remaining funds are donated to a charity chosen by the Team, subject to the Member veto.
 
 **Adopted on: August 11, 2025**
+
+**Last revised: December 26, 2026**
 
 **Founding Maintainer:** Martin Braquet

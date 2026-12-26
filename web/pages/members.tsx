@@ -12,7 +12,7 @@ type Props = {
 }
 
 /**
- * The current voting members and administrators, linked from the constitution. Markdown parsed at
+ * The current administrators, linked from the constitution. Markdown parsed at
  * build time, like `/values`; a list this short takes the guide template.
  */
 export const getStaticProps = async () => ({props: {docs: loadDocs('members')}})
@@ -25,11 +25,8 @@ export default function Page({docs}: Props) {
   return (
     <PageBase trackPageView="members" className="col-span-8">
       <SEO
-        title={t('members.seo.title', 'Members and administrators')}
-        description={t(
-          'members.seo.description',
-          'The current voting members and administrators of Compass.',
-        )}
+        title={t('members.seo.title', 'Administrators')}
+        description={t('members.seo.description', 'The current administrators of Compass.')}
         url="/members"
       />
       <GuidePage doc={doc} />

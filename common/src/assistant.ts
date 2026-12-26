@@ -109,7 +109,7 @@ export const ASSISTANT_PAGES = [
     read: false,
     about: 'The proposals members make, comment on and vote on.',
   },
-  {path: '/members', title: 'Voting members', read: false, about: 'The list of voting members.'},
+  {path: '/members', title: 'Administrators', read: false, about: 'The list of administrators.'},
   {path: '/events', title: 'Events', read: false, about: 'Community events, online and in person.'},
   {
     path: '/referrals',

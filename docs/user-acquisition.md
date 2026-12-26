@@ -181,8 +181,11 @@ which group or post brings members. Now:
    it?"). Under Facebook, Reddit, Discord and a website, the places of [`/elsewhere`](elsewhere.md) on that
    platform are suggested in a list, followed by "Another one", which opens a field to type it, and "I don't
    remember". A group added to `/elsewhere` is suggested here. A few places where Compass is posted without
-   being a place to meet people (r/vegan, r/covidlonghaulers, r/cc4cc) are suggested too, from
-   `EXTRA_SUGGESTIONS` in the same file.
+   being a place to meet people (r/vegan, and for the Covid-conscious space r/covidlonghaulers,
+   r/ChronicIllness, r/ZeroCovidCommunity, r/LongCovid and r/mecfs) are suggested too, from
+   `EXTRA_SUGGESTIONS` in the same file. Someone who signs up from a space sees that space's places first (the
+   category `ELSEWHERE_CATEGORY_OF_SPACE` gives it): the covid-conscious groups before the vegan ones
+   from the Covid-conscious space. The others follow, and none is removed.
 3. **The post**, under Facebook and Reddit, once a group or a subreddit is named: its link or a few words.
 
 Every step is optional and appears only once the one before it is answered, so someone who skips the

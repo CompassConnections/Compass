@@ -16,23 +16,60 @@ import {
 describe('heard about', () => {
   describe('heardAboutSuggestions', () => {
     it('suggests the places of /elsewhere on the platform of the channel', () => {
-      expect(heardAboutSuggestions('facebook')).toEqual(
-        ELSEWHERE_PLACES.filter((p) => p.platform === 'facebook'),
-      )
+      // Those of /elsewhere first, then the ones suggested here alone.
+      expect(heardAboutSuggestions('facebook').map((p) => p.id)).toEqual([
+        ...ELSEWHERE_PLACES.filter((p) => p.platform === 'facebook').map((p) => p.id),
+        'facebook-so-are-we-still-coviding',
+      ])
+      expect(heardAboutSuggestions('discord').map((p) => p.name)).toContain('Vegan World')
       // The subreddits of /elsewhere, then those where Compass is posted without being listed there.
       expect(heardAboutSuggestions('reddit').map((p) => p.name)).toEqual([
         'r/VeganDating',
         'r/veganr4r',
         'r/cf4cf',
+        'r/cc4cc',
         'r/vegan',
         'r/covidlonghaulers',
-        'r/cc4cc',
+        'r/ChronicIllness',
+        'r/ZeroCovidCommunity',
+        'r/LongCovid',
+        'r/mecfs',
       ])
       // A website and a blog are both under "Website or newsletter".
       expect(heardAboutSuggestions('website').map((p) => p.id)).toEqual([
         'dateme-directory',
         'acx-classifieds',
       ])
+    })
+
+    it('puts the places of the space they sign up from first, and removes none', () => {
+      const all = heardAboutSuggestions('facebook').map((p) => p.id)
+      const fromSpace = heardAboutSuggestions('facebook', 'covid-conscious').map((p) => p.id)
+      expect(fromSpace.slice(0, 2)).toEqual([
+        'facebook-still-coviding-dating',
+        'facebook-so-are-we-still-coviding',
+      ])
+      // The vegan groups follow, in the order of the list.
+      expect(fromSpace.slice(2)).toEqual(all.filter((id) => !fromSpace.slice(0, 2).includes(id)))
+
+      // The subreddits that are not on /elsewhere belong to a space too.
+      expect(heardAboutSuggestions('reddit', 'covid-conscious').map((p) => p.name)).toEqual([
+        'r/cc4cc',
+        'r/covidlonghaulers',
+        'r/ChronicIllness',
+        'r/ZeroCovidCommunity',
+        'r/LongCovid',
+        'r/mecfs',
+        'r/VeganDating',
+        'r/veganr4r',
+        'r/cf4cf',
+        'r/vegan',
+      ])
+      expect(
+        heardAboutSuggestions('reddit', 'vegan')
+          .map((p) => p.name)
+          .slice(0, 3),
+      ).toEqual(['r/VeganDating', 'r/veganr4r', 'r/vegan'])
     })
 
     it('suggests nothing where the place can only be typed', () => {

@@ -427,7 +427,13 @@ export default function SignupPage({bioGuideDocs}: Props) {
                   data={baseUser}
                   setData={setBaseUserState}
                   onSubmit={async () => advanceToStep(1)}
-                  heardAbout={{value: heardAbout, onChange: setHeardAbout, viaLink}}
+                  heardAbout={{
+                    value: heardAbout,
+                    onChange: setHeardAbout,
+                    viaLink,
+                    // Signing up from a space: its groups come first in the suggestions.
+                    space: spaceSignup?.slug ?? pendingSpace,
+                  }}
                 />
               </div>
             </div>

@@ -37,13 +37,14 @@ place: name, link, platform, category, one short sentence, and the day it was la
 the English fallback of the key `elsewhere.place.<id>`.
 
 Categories: **Vegan**, **Long written profiles** (date-me docs and the ACX classifieds, both from the
-rationalist and effective altruist communities), **Childfree** and **Covid-conscious** (one Facebook group so
-far, added 2026-12-24).
+rationalist and effective altruist communities), **Childfree** and **Covid-conscious** (the Facebook group
+Still Coviding, Dating Edition, added 2026-12-24, and r/cc4cc, added 2026-12-26).
 
 **The list has a second reader: the sign-up question.** "Where did you hear about Compass?" suggests the
 places of this list on the platform the new member tapped (`heardAboutSuggestions` in
 `common/src/heard-about.ts`; [`user-acquisition.md`](user-acquisition.md) §4.9). Only the name is shown
-there, so a place added here needs nothing more to be suggested.
+there, so a place added here needs nothing more to be suggested. When the new member signs up from a space,
+the places of that space's category come first in the list.
 
 **What gets a place listed:**
 
@@ -52,6 +53,9 @@ there, so a place added here needs nothing more to be suggested.
 - it is free to join;
 - it is about meeting people who share something with our members. General dating forums are left out:
   the same scams and empty posts as anywhere.
+- it is made for meeting someone. A general community, where people talk about a subject and meeting is
+  a side effect, is not listed: Martin took Vegan World (Discord) and So...Are we still COVIDing? (Facebook) off the list on 2026-12-26.
+  Both are still suggested by the sign-up question (`EXTRA_SUGGESTIONS` in `common/src/heard-about.ts`).
 
 **Listing is not vouching.** Compass does not moderate these places, and the page says so once, above the
 list, with a link to `/safety`.

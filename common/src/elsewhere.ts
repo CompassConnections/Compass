@@ -75,16 +75,6 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
     checked: '2026-12-13',
   },
   {
-    id: 'discord-vegan-world',
-    name: 'Vegan World',
-    url: 'https://discord.gg/vegan',
-    platform: 'discord',
-    category: 'vegan',
-    description:
-      'Talk about veganism, in text and voice channels. More for making friends than dating.',
-    checked: '2026-12-13',
-  },
-  {
     id: 'facebook-plenty-of-vegan-singles',
     name: 'Plenty of Vegan Singles',
     url: 'https://www.facebook.com/groups/152789098654541',
@@ -181,13 +171,25 @@ export const ELSEWHERE_PLACES: ElsewherePlace[] = [
   {
     id: 'facebook-still-coviding-dating',
     name: 'Still Coviding, Dating Edition',
-    // No `checked`: a Facebook group cannot be read without an account, and its last public trace
-    // is from November 2024.
+    // No `checked` by the weekly check: a Facebook group cannot be read without an account. Martin
+    // opened it on 2026-12-26 and pasted its "About", which the sentence below is written from.
     url: 'https://www.facebook.com/groups/698110098238060',
     platform: 'facebook',
     category: 'covid-conscious',
     description:
-      'For covid-cautious people looking for a partner, with members screened before they join.',
+      'For covid-cautious people looking for a partner, or for advice on dating safely. Members are asked to mask indoors in public and not to eat inside restaurants.',
+    checked: '2026-12-26',
+  },
+  {
+    id: 'reddit-cc4cc',
+    // Added by Martin on 2026-12-26 as a dating subreddit. The sentence is written from its name
+    // ("covid-cautious for covid-cautious", after r/cf4cf) and not from the page: correct it if
+    // the subreddit describes itself otherwise.
+    name: 'r/cc4cc',
+    url: 'https://www.reddit.com/r/cc4cc/',
+    platform: 'reddit',
+    category: 'covid-conscious',
+    description: 'Personal ads from covid-cautious people looking for a partner who is too.',
   },
 ]
 

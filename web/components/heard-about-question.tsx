@@ -10,6 +10,7 @@ import {
   heardAboutSuggestions,
 } from 'common/heard-about'
 import {MAX_PLACE_LENGTH, MAX_PLACE_NOTE_LENGTH} from 'common/place-suggestions'
+import {type SpaceSlug} from 'common/spaces'
 import {invert} from 'lodash'
 import {Col} from 'web/components/layout/col'
 import {ChoicesToggleGroup} from 'web/components/widgets/choices-toggle-group'
@@ -56,15 +57,17 @@ export function HeardAboutQuestion(props: {
   onChange: (answer: HeardAboutAnswer) => void
   /** A referrer is cached: the link says who sent them, so the question asks where they saw it. */
   viaLink: boolean
+  /** The space they are signing up from: its groups and subreddits come first in the list. */
+  space?: SpaceSlug
 }) {
-  const {answer, onChange, viaLink} = props
+  const {answer, onChange, viaLink, space} = props
   const t = useT()
   const {channel} = answer
 
   const set = (changes: Partial<HeardAboutAnswer>) =>
     onChange({...answer, ...changes, guessed: undefined})
 
-  const suggestions = channel ? heardAboutSuggestions(channel) : []
+  const suggestions = channel ? heardAboutSuggestions(channel, space) : []
   const question = channel && {
     label: t(`signup.heard_about.place.${channel}`, PLACE_QUESTIONS[channel].label),
     hint: t(`signup.heard_about.place_hint.${channel}`, PLACE_QUESTIONS[channel].hint),

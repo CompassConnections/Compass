@@ -1,6 +1,7 @@
 import {APIError} from 'common/api/utils'
 import {type HeardAboutAnswer} from 'common/heard-about'
 import {debug} from 'common/logger'
+import {type SpaceSlug} from 'common/spaces'
 import {cleanDisplayName, impersonatesStaff} from 'common/util/clean-username'
 import {useState} from 'react'
 import {Button} from 'web/components/buttons/button'
@@ -57,6 +58,8 @@ export const RequiredProfileUserForm = (props: {
     value: HeardAboutAnswer
     onChange: (value: HeardAboutAnswer) => void
     viaLink: boolean
+    /** The space they are signing up from, whose places are suggested first. */
+    space?: SpaceSlug
   }
 }) => {
   const {onSubmit, profileCreatedAlready, data, setData, heardAbout} = props
@@ -196,6 +199,7 @@ export const RequiredProfileUserForm = (props: {
                 answer={heardAbout.value}
                 onChange={heardAbout.onChange}
                 viaLink={heardAbout.viaLink}
+                space={heardAbout.space}
               />
             )}
 

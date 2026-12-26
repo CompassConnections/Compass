@@ -1,5 +1,13 @@
-import {ELSEWHERE_PLACES, type ElsewherePlatform} from './elsewhere'
+import {sortBy} from 'lodash'
+
+import {
+  ELSEWHERE_CATEGORY_OF_SPACE,
+  ELSEWHERE_PLACES,
+  type ElsewhereCategory,
+  type ElsewherePlatform,
+} from './elsewhere'
 import {type SignupSource} from './signup-source'
+import {type SpaceSlug} from './spaces'
 
 /**
  * "Where did you hear about Compass?" on the name step of /signup, asked in steps
@@ -71,29 +79,64 @@ export type HeardAboutSuggestion = {
   name: string
   /** Its address, when it has one worth matching a referring site against. */
   url?: string
+  /** The category of `/elsewhere` it belongs to, which puts it first for a space's sign-up. */
+  category?: ElsewhereCategory
 }
 
 /**
  * Suggested here and not listed on `/elsewhere`: places where Compass gets posted or talked about,
  * which are not places to meet a partner, so they do not meet what gets a place listed there
  * (docs/elsewhere.md §3). Added by Martin, 2026-12-25. They come after the places of `/elsewhere`.
+ *
+ * Vegan World and So...Are we still COVIDing? were on `/elsewhere` with "more for friends than
+ * dating" in their sentence; Martin took them off it on 2026-12-26 and kept them here.
  */
 const EXTRA_SUGGESTIONS: Partial<Record<HeardAboutChannel, HeardAboutSuggestion[]>> = {
+  facebook: [
+    {
+      id: 'facebook-so-are-we-still-coviding',
+      name: 'So...Are we still COVIDing?',
+      url: 'https://www.facebook.com/groups/SoAreWeStill/',
+      category: 'covid-conscious',
+    },
+  ],
+  discord: [
+    {
+      id: 'discord-vegan-world',
+      name: 'Vegan World',
+      url: 'https://discord.gg/vegan',
+      category: 'vegan',
+    },
+  ],
   reddit: [
-    {id: 'reddit-vegan', name: 'r/vegan'},
-    {id: 'reddit-covidlonghaulers', name: 'r/covidlonghaulers'},
-    {id: 'reddit-cc4cc', name: 'r/cc4cc'},
+    {id: 'reddit-vegan', name: 'r/vegan', category: 'vegan'},
+    {id: 'reddit-covidlonghaulers', name: 'r/covidlonghaulers', category: 'covid-conscious'},
+    {id: 'reddit-chronicillness', name: 'r/ChronicIllness', category: 'covid-conscious'},
+    {id: 'reddit-zerocovidcommunity', name: 'r/ZeroCovidCommunity', category: 'covid-conscious'},
+    {id: 'reddit-longcovid', name: 'r/LongCovid', category: 'covid-conscious'},
+    {id: 'reddit-mecfs', name: 'r/mecfs', category: 'covid-conscious'},
   ],
 }
 
 /**
  * The places to suggest under a channel: those of `/elsewhere` on its platform, in the order of
  * that list, then the extra ones above. None for most channels.
+ *
+ * `space` is the space the visitor is signing up from, when there is one. Its places come first
+ * (the category `ELSEWHERE_CATEGORY_OF_SPACE` gives it), in the same order among themselves:
+ * someone who joins from the Covid-conscious space most likely saw Compass in a covid-conscious
+ * group, and should not scroll past six vegan ones to find it. The rest follow, none is removed.
  */
-export function heardAboutSuggestions(channel: HeardAboutChannel): HeardAboutSuggestion[] {
+export function heardAboutSuggestions(
+  channel: HeardAboutChannel,
+  space?: SpaceSlug,
+): HeardAboutSuggestion[] {
   const platforms = SUGGESTED_PLATFORMS[channel]
   const listed = platforms ? ELSEWHERE_PLACES.filter((p) => platforms.includes(p.platform)) : []
-  return [...listed, ...(EXTRA_SUGGESTIONS[channel] ?? [])]
+  const all = [...listed, ...(EXTRA_SUGGESTIONS[channel] ?? [])]
+  const first = space && ELSEWHERE_CATEGORY_OF_SPACE[space]
+  // `sortBy` is stable: within each half the order of the list is kept.
+  return first ? sortBy(all, (p) => p.category !== first) : all
 }
 
 /**

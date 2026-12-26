@@ -378,10 +378,11 @@ porte sur le physique, ressemble à une arnaque, ou ignore quelque chose que le 
 le seul endroit où ton profil part vers un modèle sans que tu l'aies déclenché.
 
 - **Ce qui est envoyé** : le texte du premier message, l'ancienneté du compte de l'expéditeur, et les deux
-  profils tels qu'ils se lisent sur le site : nom, titre, mots-clés, biographie, centres d'intérêt, causes,
-  travail, jusqu'à 30 réponses de compatibilité, et tout autre champ que tu as rempli, ce qui peut
-  inclure les données sensibles citées plus haut. Les photos, les coordonnées, l'adresse e-mail et les
-  réglages ne sont pas envoyés.
+  profils : nom, titre, mots-clés, biographie, centres d'intérêt, causes, travail, jusqu'à 30 réponses de
+  compatibilité, et tout autre champ rempli, ce qui peut inclure les données sensibles citées plus haut. Le
+  profil de l'expéditeur est envoyé en entier, y compris les champs qu'il cache aux autres. Celui du
+  destinataire est envoyé tel que l'expéditeur a le droit de le voir : un champ que le destinataire lui cache
+  n'est pas envoyé. Les photos, les coordonnées, l'adresse e-mail et les réglages ne sont pas envoyés.
 - **Les messages suivants** de la conversation ne sont envoyés à aucun prestataire d'IA.
 - **Ce que fait la réponse** : un message que le modèle juge générique est renvoyé à l'expéditeur avec une
   phrase d'explication. Un message qui ressemble à une arnaque ou qui porte sur le physique du destinataire

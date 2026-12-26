@@ -340,10 +340,12 @@ sent to Google's Gemini API together with both profiles. The model is asked whet
 about looks, a likely scam, or ignores something the recipient asked for. This is the one place where your
 profile goes to a model without you starting it.
 
-- **What is sent**: the text of the first message, the sender's account age, and both profiles as they read
-  on the site: name, headline, keywords, bio, interests, causes, work, up to 30 compatibility answers, and
-  any other field you filled in, which can include the sensitive ones listed above. Photos, coordinates,
-  email address and settings are not sent.
+- **What is sent**: the text of the first message, the sender's account age, and both profiles: name,
+  headline, keywords, bio, interests, causes, work, up to 30 compatibility answers, and any other field
+  filled in, which can include the sensitive ones listed above. The sender's profile is sent whole, the
+  fields they hide from others included. The recipient's is sent as the sender is allowed to see it: a field
+  the recipient hides from the sender is left out. Photos, coordinates, email address and settings are not
+  sent.
 - **Later messages** in the conversation are not sent to any AI provider.
 - **What the answer does**: a message the model finds generic is returned to the sender with a one-line
   reason. A message that reads as a scam or is about the recipient's looks puts the sender's account on hold

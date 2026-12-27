@@ -38,6 +38,9 @@ describe('SENTRY_IGNORE_ERRORS', () => {
     [
       "TypeError: undefined is not an object (evaluating 'window.__firefox__.refresh_youtube_quality_CE645130236A4DFABF5791D542F0C869')",
     ],
+    [
+      "TypeError: undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')",
+    ],
   ])('drops %s', (message) => {
     expect(isIgnored(message)).toBe(true)
   })
@@ -54,6 +57,8 @@ describe('SENTRY_IGNORE_ERRORS', () => {
     ['APIError: Too Many Requests: rate limit exceeded.'],
     ['APIError: Firebase JWT expired.'],
     ['Error: permission denied for table bookmarked_searches'],
+    // Seen from in-app browsers, but Capacitor uses the same object in our iOS app.
+    ["TypeError: undefined is not an object (evaluating 'window.webkit.messageHandlers')"],
     ["TypeError: Cannot read properties of undefined (reading 'id')"],
     ["ReferenceError: Can't find variable: profile"],
   ])('keeps %s', (message) => {

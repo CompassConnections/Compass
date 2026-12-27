@@ -44,6 +44,11 @@ export const SENTRY_IGNORE_ERRORS: (string | RegExp)[] = [
   // __firefox__", in a frame that is the page's address and no file of ours. The name exists nowhere
   // in our code.
   '__firefox__',
+  // Brave on iPhone resetting its own crypto wallet object in a page where it was not set up:
+  // "undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')", in a
+  // frame that is the page's address. `window.ethereum` is what wallets add to a page; the name
+  // exists nowhere in our code.
+  'window.ethereum',
 ]
 
 // A fetch that never got an answer, in the wording of Chrome, Safari and Firefox. Sentry's fetch

@@ -52,6 +52,7 @@ import toast from 'react-hot-toast'
 import {AddOptionEntry} from 'web/components/add-option-entry'
 import {SignupBio} from 'web/components/bio/editable-bio'
 import {Button} from 'web/components/buttons/button'
+import {mediaOnlyNodes} from 'web/components/chat/picture-only'
 import {GendersPicker} from 'web/components/genders-picker'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
@@ -551,14 +552,23 @@ export const OptionalProfileUserForm = (props: {
   const failedExtractionText = useRef<string | null>(null)
 
   const handleLLMExtract = async (): Promise<Partial<ProfileWithoutUser>> => {
-    const llmContent = parsingEditor?.getText?.() ?? ''
+    // Trimmed before the check: a box holding only a picture gives blank lines, which are no text to
+    // read, and the API refuses them (COMPASS-5X).
+    const llmContent = (parsingEditor?.getText?.() ?? '').trim()
     if (!llmContent) {
-      toast.error(t('profile.llm.extract.error_empty', 'Please enter content to extract from'))
+      toast.error(
+        mediaOnlyNodes(parsingEditor?.getJSON?.())
+          ? t(
+              'profile.llm.extract.error_picture_only',
+              'We cannot read pictures. Paste a link or your text instead.',
+            )
+          : t('profile.llm.extract.error_empty', 'Please enter content to extract from'),
+      )
       return {}
     }
     const extracted = await (isUrl(llmContent)
-      ? runExtraction({url: urlize(llmContent).trim(), source: 'url'})
-      : runExtraction({content: llmContent.trim(), source: 'text'}))
+      ? runExtraction({url: urlize(llmContent), source: 'url'})
+      : runExtraction({content: llmContent, source: 'text'}))
     failedExtractionText.current = Object.keys(extracted).length ? null : llmContent
     return extracted
   }
@@ -686,8 +696,8 @@ export const OptionalProfileUserForm = (props: {
     // content the user would not expect us to drop just because they switched tabs before saving.
     // Except a link or a text that has already failed, which sits in the box of an earlier sign-up
     // step: reading it again only makes the member wait for the same failure.
-    const pendingText = parsingEditor?.getText?.() ?? ''
-    if (pendingText.trim() && pendingText !== failedExtractionText.current) {
+    const pendingText = (parsingEditor?.getText?.() ?? '').trim()
+    if (pendingText && pendingText !== failedExtractionText.current) {
       const extractedProfile = await handleLLMExtract()
       finalProfile = {...profile, ...extractedProfile}
     }

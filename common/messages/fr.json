@@ -3384,6 +3384,7 @@
   "profile.leave.title": "Quitter sans enregistrer ?",
   "profile.llm.extract.error": "L’extraction du profil a échoué. Pas de souci : tu peux remplir ton profil à la main, ou l’enregistrer maintenant et revenir plus tard pour l’extraction.",
   "profile.llm.extract.error_empty": "Saisis un contenu à extraire",
+  "profile.llm.extract.error_picture_only": "Nous ne pouvons pas lire les images. Colle plutôt un lien ou ton texte.",
   "profile.llm.extract.success": "Données de profil extraites ! Vérifie-les ci-dessous.",
   "profile.optional.big5": "Big Five",
   "profile.optional.cannabis": "Cannabis",

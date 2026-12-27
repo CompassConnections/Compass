@@ -54,8 +54,14 @@ export function openerReviewConfigured() {
 export const SCAM_HOLD_THRESHOLD = 0.75
 /** Above this (and below the hold threshold) a moderator is told, and the message still goes. */
 export const SCAM_FLAG_THRESHOLD = 0.4
-/** Below this the message is sent back to the sender with the model's one-line reason. */
-export const ENGAGEMENT_REJECT_THRESHOLD = 0.35
+/**
+ * Below this the message is sent back to the sender with the model's one-line reason.
+ *
+ * 0.35 until 2026-12-27. Of the twenty or so refusals read in #reports that week, the ones that were
+ * unfair to a sincere member scored 0.3 to 0.4 when replayed, and the fair ones 0 to 0.2: 0.25 sits
+ * between the two groups. A small sample, so read the refusals again before moving it further.
+ */
+export const ENGAGEMENT_REJECT_THRESHOLD = 0.25
 
 const MAX_BIO_CHARS_IN_PROMPT = 30_000
 

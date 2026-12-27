@@ -149,7 +149,9 @@ also links to the rules the message was checked against, the "Writing to someone
   ([`bad-actors.md`](bad-actors.md) §1), and the notice told them their message was about looks
   when it was about themselves. The recipient is protected either way: neither message is delivered.
 
-- **reject** when engagement is under `ENGAGEMENT_REJECT_THRESHOLD`: a 400 tagged
+- **reject** when engagement is under `ENGAGEMENT_REJECT_THRESHOLD` (0.25; 0.35 until 2026-12-27,
+  when the refusals that were unfair to a sincere member replayed at 0.3 to 0.4 and the fair ones at
+  0 to 0.2): a 400 tagged
   `FIRST_MESSAGE_REJECTED_CODE` carrying the model's sentence, which the sender can act on.
 
   The prompt asks for that sentence as advice from one member to another, with its reason: what to

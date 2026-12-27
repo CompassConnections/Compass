@@ -4,8 +4,9 @@ Voici les règles d'utilisation de Compass. En créant un compte ou en utilisant
 ainsi que la [Politique de confidentialité](/privacy), qui explique ce qu'il advient de tes données. Si une
 clause te paraît obscure, [dis-le-nous](/contact) et nous la réécrirons.
 
-Compass est un projet gratuit et open source, gouverné par sa communauté. Il n'y a ni abonnement ni
-publicité, et toute modification de ces règles passe par [un vote](/vote).
+Compass est un projet gratuit et open source, géré selon une [constitution](/constitution) publique. Il n'y a
+ni abonnement ni publicité. Les membres peuvent opposer leur veto à toute modification de ces règles, et les
+engagements qu'elles contiennent ne peuvent être annulés que par [un vote](/vote).
 
 ## Qui peut utiliser Compass
 
@@ -182,9 +183,13 @@ les membres écrivent.
 ## Gouvernance communautaire
 
 Les changements importants (de licence, de monétisation, de ces conditions, ou de la manière dont la
-plateforme est gouvernée) passent par le [processus de gouvernance](/constitution) : les propositions sont
-publiées, discutées et [soumises au vote](/vote), et les décisions sont publiques. Les engagements pris dans
-ces conditions ne peuvent être annulés que par un vote auquel tu peux participer.
+plateforme est gouvernée) suivent le processus fixé par la [constitution](/constitution) : l'équipe décide,
+les décisions sont publiques, et les membres peuvent y opposer leur veto, avant ou après leur entrée en
+vigueur. La constitution précise qui peut demander un veto et ce qu'il faut pour qu'il soit adopté, et
+indique qu'elle n'est pas juridiquement contraignante en elle-même.
+
+Un veto ne suffit pas pour les engagements pris dans ces conditions : ils ne peuvent être annulés que par un
+[vote](/vote) auquel tu peux participer.
 
 ## Disponibilité et responsabilité
 

@@ -4,8 +4,9 @@ These are the rules for using Compass. By creating an account or using the site 
 [Privacy Policy](/privacy), which explains what happens to your data. If a clause is unclear,
 [tell us](/contact) and we will rewrite it.
 
-Compass is a free, open-source project governed by its community. There is no subscription and no
-advertising, and changes to these rules go through [a vote](/vote).
+Compass is a free, open-source project run under a public [constitution](/constitution). There is no
+subscription and no advertising. Members can veto changes to these rules, and the commitments in them can be
+reversed only by [a vote](/vote).
 
 ## Who can use Compass
 
@@ -168,9 +169,12 @@ write.
 ## Community governance
 
 Material changes (to licensing, to monetisation, to these Terms, or to how the platform is governed) go
-through the [governance process](/constitution): proposals are published, discussed and
-[voted on](/vote), and the decisions are public. The commitments in these Terms can be reversed only by a
-vote you can take part in.
+through the process set out in the [constitution](/constitution): the team decides, the decisions are
+public, and members can veto them, before or after they take effect. The constitution sets who can call a
+veto and what it takes to carry, and says that it is not legally binding by itself.
+
+A veto is not enough for the commitments in these Terms: they can be reversed only by a [vote](/vote) you can
+take part in.
 
 ## Availability and liability
 

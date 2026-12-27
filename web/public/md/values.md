@@ -69,10 +69,10 @@ Compass runs on [donations](/donate) and volunteer work, and a donation buys no 
 goes is published in the [financials](/financials), and votes and decisions are on the record. We would
 rather show you how something works than ask you to trust it.
 
-**Owned by its community.** Compass is governed democratically under a public
-[constitution](/constitution), with safeguards against capture by any company or individual. Major
-decisions (scope, funding, rules) are [voted](/vote) on by contributors, and introducing ads, paid
-features or data monetisation would take a community vote.
+**Owned by its community.** Compass is governed under a public [constitution](/constitution), with
+safeguards against capture by any company or individual. The team makes the decisions, and members can
+veto any of them, with one vote each. Introducing ads, paid features or data monetisation would take a
+community vote.
 
 ## Treat people as people
 

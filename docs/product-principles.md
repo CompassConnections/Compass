@@ -75,10 +75,10 @@ the linked doc.
 
 ## What needs a vote
 
-Some changes are not Martin's or a contributor's to make alone. `/values` promises that **introducing ads,
-paid features or data monetisation would take a community vote**, and the constitution asks a two-thirds
-vote for a major funding decision or a change of the project's scope. Until there are five voting members
-the Founding Maintainer decides (Article III, Section 1), and the promise of `/values` still stands.
+Some changes are not Martin's or a contributor's to make alone. `/values` and `/terms` promise that
+**introducing ads, paid features or data monetisation would take a community vote**, and `/terms` that its
+commitments can be reversed only by one. The constitution names this vote as the exception (Article IV): the
+Team makes every other decision, funding included, and members may veto it (Article V).
 
 When an idea falls here, say "this needs a vote" and stop at the proposal. Do not build it behind a flag.
 The ones already identified, all in [`user-acquisition.md`](user-acquisition.md):

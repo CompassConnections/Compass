@@ -34,7 +34,11 @@ protected.
 1. **Definition**: The _Team_ is the _Founding Maintainer_ and the _Administrators_. An _Administrator_ is a person with
    write access to the code and higher-level responsibilities.
 2. **Decisions**: The Team makes all decisions about the platform, including features, design, priorities, operations,
-   and funding. Members do not vote on these decisions.
+   and funding. Members do not vote on these decisions, with one exception: introducing advertising, paid features or
+   data monetisation, or reversing a commitment made in the [Terms](/terms), requires a vote of the Members.
+   The Team calls that vote, and it follows the same rules as a veto vote: it stays open for **7 days**, and the change
+   passes if **2/3** of the votes cast are in favor and at least **40%** of active Members take part. Who may vote, and
+   how votes are counted, is as set out for a veto in Articles III to VI.
 3. **Appointment**: To become an Administrator, all current Administrators must unanimously agree to give them the role.
 4. **No Extra Voice**: In a veto, Team members are Members like any other. They have one vote each and cannot override
    the result.
@@ -45,7 +49,7 @@ protected.
 
 ## Article V: Member Veto
 
-1. **Only Power**: The only collective power of Members is the veto. Members do not vote to propose, choose, or
+1. **Only Power**: Apart from the vote required by Article IV, the only collective power of Members is the veto. Members do not vote to propose, choose, or
    prioritize features or any other decision. The proposals members vote on in [the vote page](/vote) are mostly for the Team to decide what features to build.
 2. **Scope**: Members may veto any decision of the Team, including an amendment to this constitution, before or after
    it takes effect.

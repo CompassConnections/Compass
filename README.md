@@ -57,8 +57,8 @@ hosting (less than $100 a month), whatever the donations bring in. Members are s
 so there may be few people near you yet. There is no moderation team yet.
 
 Members make and vote on [proposals](https://www.compassmeet.com/vote), which are consulted before a
-decision. Under the [constitution](https://www.compassmeet.com/constitution), decisions stay with the
-founding maintainer until there are five voting members.
+decision. Under the [constitution](https://www.compassmeet.com/constitution), the team (today, its founder)
+makes the decisions and members can veto them.
 
 The [About page](https://www.compassmeet.com/about) says the rest: who is here, what it costs, who decides,
 and what Compass is not good at yet.

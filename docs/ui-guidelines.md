@@ -479,6 +479,19 @@ Noticeable motion is wanted for this project, but it needs to be deliberate, not
 - No section label above a heading that says the same thing in fewer words.
 - No "thing" or "things" in copy. It stands in for a word the writer did not look for. Name what is meant: "the
   same commitment", not "the same thing"; "the hard questions", not "the hard things".
+- No staged reaction before a point: "But the line that really got me was the one about...", "What struck me most
+  was...", "The part that stayed with me is...", "Here is what surprised me". The sentence announces a feeling about
+  what comes next instead of saying it. Cut the lead-in and state the point. If the point is strong, the reader
+  reacts without being told to. The same goes for any wording that ranks a line, a moment or a detail by its
+  effect on the writer ("the sentence I keep coming back to", "the bit that hit hardest").
+- No first-person superlative: "is the best X I've ever read", "the most honest app I have used", "unlike any
+  other X I have seen", "hands down the best X", "I have never seen an X this good". It cannot be checked and it
+  reads as a planted review. Say what the X does, with a detail the reader can verify.
+- No counted teaser followed by a graded pair: "Three things I'd rather say now. The easy one: [...]. The harder
+  one: [...]", "Two lessons came out of this. The obvious one [...], the less obvious one [...]", "There are two
+  answers, the short one and the honest one". The count and the easy/hard labels promise structure in place of
+  content. Say the points directly, in the order they matter. If there are several, use a list without ranking
+  them by how hard they are to say.
 - No filler marketing language ("seamless," "empower," "unlock", "actually", "real", "every", "here", "everyone", "anyone", "nothing", "nobody") unless it's genuinely
   doing work in
   that sentence.
@@ -514,3 +527,8 @@ Reject any of these unless there's a specific reason for this exact screen:
 - Emojis (if really necessary, use React icons)
 - Em dashes in copy (section 5)
 - "Thing" or "things" in copy (section 5)
+- A staged reaction before a point: "But the line that really got me was the one about..." and its variants
+  (section 5)
+- A first-person superlative: "is the best X I've ever read" and its variants (section 5)
+- A counted teaser with a graded pair: "X things I'd rather say now. The easy one [...], the harder one [...]"
+  and its variants (section 5)

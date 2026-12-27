@@ -110,6 +110,16 @@ the cap are left out), so the prompt says so: a detail it cannot find is neither
 reason to lower the score, a message is judged on the parts it can match, and the summary never
 claims the recipient did not write something.
 
+Shared ground counts as engaging with the profile (since 2026-12-27). A message that names what the
+two have in common as the reason for writing ("another night-shift nurse who climbs, and so close by")
+is written to that person and can be answered, even with no question, and the prompt scores it 0.5
+or more, above `ENGAGEMENT_REJECT_THRESHOLD`. Before, it was scored as "could have been sent to
+anyone", and a new member's first message to someone asking for exactly such friends was sent back.
+It has to name things that are on the recipient's profile: two or more, or one that few members
+share. One broad word ("vegan", "music") with nothing else about the recipient does not count, nor
+does a list of the recipient's keywords, nor a list of what the sender is looking for. A note pasted
+to everyone who shares a trait is the copy-paste check's to stop, above.
+
 A model refusal carries a second detail, `OPENER_REVIEW_REJECTED_CODE`, next to
 `FIRST_MESSAGE_REJECTED_CODE`. The composer uses it to show `OpenerReviewNote` under the refused
 bubble: the checks help keep connections deep, and a decision that seems unfair or out of line with

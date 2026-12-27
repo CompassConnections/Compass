@@ -128,6 +128,17 @@ describe('buildOpenerReviewPrompt', () => {
     expect(prompt).toContain("the recipient's profile as the sender is shown it")
   })
 
+  // "Nice to meet another night-shift nurse who climbs, and so close by" asks nothing, but it is
+  // written to that person and says why. It was sent back as generic. One broad word still is.
+  it('counts what the two have in common as engaging with the profile, but not one broad word', () => {
+    const prompt = buildOpenerReviewPrompt(input)
+    expect(prompt).toContain('Shared ground counts.')
+    expect(prompt).toContain('even with no question: score it 0.5 or more')
+    expect(prompt).toContain('two or more of them, or one that few members share')
+    expect(prompt).toContain('one broad word many members share')
+    expect(prompt).toContain('0.5 = names what the two have in common as the reason for writing')
+  })
+
   it('tells the model the profile it sees may be incomplete', () => {
     // A detail from a part of the profile the prompt leaves out (a prompt answer past the cap, the
     // end of a long bio) must not get the message refused, or the sender told it is wrong.

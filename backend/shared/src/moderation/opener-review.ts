@@ -225,19 +225,8 @@ ${input.opener}
 </message>`
 }
 
-/**
- * The model's verdict, or null when there is none to act on: the key is not configured, the model
- * is unreachable or slow, or the answer did not parse. Null means "deliver it" — a model outage must
- * not stop every first message on the platform, and the deterministic checks still ran. The one
- * exception is the caller's: a new account's message is refused (`OPENER_REVIEW_REQUIRED_DAYS`).
- */
-export async function reviewOpener(input: {
-  opener: string
-  sender: SenderSummary
-  recipient: ProfileSummary
-}): Promise<OpenerVerdict | null> {
-  if (OPENER_REVIEW_MODE === 'off') return null
-  const prompt = buildOpenerReviewPrompt(input)
+/** One answer from the model, or null when there is none to act on. */
+async function askOnce(prompt: string): Promise<OpenerVerdict | null> {
   try {
     const timeout = new Promise<null>((resolve) =>
       setTimeout(() => resolve(null), OPENER_REVIEW_TIMEOUT_MS).unref?.(),
@@ -257,4 +246,37 @@ export async function reviewOpener(input: {
     log.error('Opener review failed', {error: String(e)})
     return null
   }
+}
+
+/**
+ * The model's verdict, or null when there is none to act on: the key is not configured, the model
+ * is unreachable or slow, or the answer did not parse. Null means "deliver it" — a model outage must
+ * not stop every first message on the platform, and the deterministic checks still ran. The one
+ * exception is the caller's: a new account's message is refused (`OPENER_REVIEW_REQUIRED_DAYS`).
+ *
+ * A message is sent back only when the model says so twice. The same message, with the same prompt
+ * at temperature 0, came back delivered four times in six and sent back twice: near the threshold
+ * the answer is partly chance, and a sincere member should not lose a first message to it. So a
+ * verdict that would send the message back is asked for again, and the second answer stands when it
+ * does not. A plainly generic message fails both times; a message that passes costs one call, as
+ * before. With no second answer the first one stands. Holds are not asked for twice: a scam or a
+ * message about looks is reviewed by a person within the day.
+ */
+export async function reviewOpener(input: {
+  opener: string
+  sender: SenderSummary
+  recipient: ProfileSummary
+}): Promise<OpenerVerdict | null> {
+  if (OPENER_REVIEW_MODE === 'off') return null
+  const prompt = buildOpenerReviewPrompt(input)
+  const first = await askOnce(prompt)
+  if (!first || decideOpener(first).action !== 'reject') return first
+  const second = await askOnce(prompt)
+  if (!second) return first
+  if (decideOpener(second).action === 'reject') return second
+  log.info('Opener review: sent back once, not twice', {
+    first: first.engagement,
+    second: second.engagement,
+  })
+  return second
 }

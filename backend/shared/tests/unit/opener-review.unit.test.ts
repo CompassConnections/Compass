@@ -187,4 +187,48 @@ describe('reviewOpener', () => {
     ;(callGemini as jest.Mock).mockRejectedValue(new Error('down'))
     expect(await reviewOpener(input)).toBeNull()
   })
+
+  // Near the threshold the model's answer is partly chance: the same message was delivered four
+  // times in six. A message goes back to its sender only when the model says so twice.
+  describe('a verdict that would send the message back', () => {
+    const generic = {...fine, engagement: 0.1, summary: 'Ask Julie about her piano.'}
+    const answers = (...verdicts: unknown[]) =>
+      verdicts.reduce<jest.Mock>(
+        (mock, v) =>
+          typeof v === 'string' || v == null
+            ? mock.mockResolvedValueOnce(v)
+            : mock.mockResolvedValueOnce(JSON.stringify(v)),
+        callGemini as jest.Mock,
+      )
+
+    it('is asked for again, and stands when the model repeats it', async () => {
+      answers(generic, {...generic, engagement: 0.2})
+      expect(await reviewOpener(input)).toMatchObject({engagement: 0.2})
+      expect(callGemini).toBeCalledTimes(2)
+    })
+
+    it('gives way to a second answer that delivers the message', async () => {
+      answers(generic, fine)
+      expect(await reviewOpener(input)).toEqual(fine)
+    })
+
+    it('stands when there is no second answer', async () => {
+      answers(generic, null)
+      expect(await reviewOpener(input)).toEqual(generic)
+    })
+
+    it('is the only one asked for twice: a pass, a hold and a flag are not', async () => {
+      for (const verdict of [
+        fine,
+        {...fine, looksBased: true},
+        {...fine, scamRisk: SCAM_HOLD_THRESHOLD},
+        {...fine, ignoresBoundary: true},
+      ]) {
+        ;(callGemini as jest.Mock).mockReset()
+        answers(verdict)
+        expect(await reviewOpener(input)).toEqual(verdict)
+        expect(callGemini).toBeCalledTimes(1)
+      }
+    })
+  })
 })

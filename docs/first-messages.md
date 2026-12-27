@@ -167,6 +167,14 @@ also links to the rules the message was checked against, the "Writing to someone
   or a hardship, which are not for a third party to point at. With nothing to name, the sentence is
   the general one.
 
+  A message is sent back only when the model says so twice (since 2026-12-27). Replayed six times
+  with the same prompt at temperature 0, one message was delivered four times and sent back twice:
+  near the threshold the answer is partly chance. So `reviewOpener()` asks again when the first
+  verdict would send the message back, and the second answer stands when it does not. A plainly
+  generic message fails both times, a message that passes costs one call as before, and with no
+  second answer the first stands. A refusal therefore takes a few seconds longer. Holds are not asked
+  for twice: a person reviews them within the day.
+
 - **flag** on a moderate scam score, a boundary the recipient stated, or a claim that contradicts
   the sender's own profile: delivered, with a note in #reports. Honesty has no ground truth and
   "what the recipient is looking for" is the recipient's call, so neither ever blocks on its own.

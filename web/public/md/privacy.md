@@ -41,8 +41,8 @@ links, your compatibility answers, and the endorsements other people leave on yo
 - **Only me**: no other member. Compass administrators can still read the field, as described below.
 
 A profile-wide setting, Everyone or Members, applies to each field you have not set yourself. A single field
-can be wider or narrower than that. New profiles start on Everyone, and the setting is the first thing in the
-profile form, so you can change it before you write anything.
+can be wider or narrower than that. The setting is the first thing in the profile form, so you can choose it
+before you write anything.
 
 How these settings behave:
 

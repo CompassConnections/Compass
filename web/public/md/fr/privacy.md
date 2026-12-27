@@ -47,9 +47,8 @@ laissent sur ta page.
   comme décrit plus bas.
 
 Un réglage global, Tout le monde ou Membres, s'applique à chaque champ que tu n'as pas réglé toi-même.
-Un champ peut être plus ouvert ou plus restreint que ce réglage. Les nouveaux profils commencent sur Tout le
-monde, et ce réglage est le premier élément du formulaire de profil : tu peux le changer avant d'écrire
-quoi que ce soit.
+Un champ peut être plus ouvert ou plus restreint que ce réglage. Ce réglage est le premier élément du
+formulaire de profil : tu peux le choisir avant d'écrire quoi que ce soit.
 
 Comment ces réglages se comportent :
 

@@ -27,8 +27,8 @@ export function AboutInShort() {
         </AboutText>
         <AboutText>
           {t(
-            'about.short.p2',
-            'Only members can read your profile, by default. You can also make it public, or give each field its own audience.',
+            'about.short.p2.v2',
+            'You choose who can read your profile: only members, or everyone on the web, in which case search engines can index it. You can also give each field its own audience.',
           )}
         </AboutText>
       </AboutBlock>

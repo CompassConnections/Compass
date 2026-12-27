@@ -39,7 +39,7 @@ export class OrganizationPage {
     const links: [string, string][] = [
       ['About', '/about'],
       ['Constitution', '/constitution'],
-      ['Members and administrators', '/members'],
+      ['Administrators', '/members'],
       ['Statistics', '/stats'],
       ['Press', '/press'],
       ['Financials', '/financials'],

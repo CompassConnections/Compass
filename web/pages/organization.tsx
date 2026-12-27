@@ -123,7 +123,7 @@ const EXTRA: Record<string, FooterLink[]> = {
   // 'footer.community': [{key: 'nav.forum', name: 'Forum', href: '/forum', membersOnly: true}],
   'footer.organization': [
     {key: 'organization.constitution', name: 'Constitution', href: '/constitution'},
-    {key: 'organization.members', name: 'Members and administrators', href: '/members'},
+    {key: 'organization.members', name: 'Administrators', href: '/members'},
     // "Testimonials" is in the footer's community column since 2026-11-28, so it comes from there.
   ],
 }

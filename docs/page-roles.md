@@ -120,7 +120,7 @@ page.
 | `/compatibility-score` | How the score is computed: dealbreakers, factors, weights, the research and what it leaves out.             |
 | `/stats`               | Every live number about the membership. Other pages quote a few and link here.                              |
 | `/financials`          | The accounts, line by line (`expenses` and `donations`, read through `get-financials`), and the supporters. |
-| `/constitution`        | The rules of governance. `/members` lists the voting members; `/vote` holds the proposals.                  |
+| `/constitution`        | The rules of governance. `/members` lists the administrators; `/vote` holds the proposals.                  |
 | `/values`              | What Compass stands for, gathered in one place.                                                             |
 | `/safety`              | Scams, fake profiles, meeting in person, what to do when something has gone wrong.                          |
 | `/security`            | How to report a vulnerability.                                                                              |

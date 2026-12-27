@@ -138,7 +138,7 @@ none of the eight texts, and a few more are there only in the legal wording of `
 - The smaller pages: each space's access rule and how to propose a space (`/spaces`); Add to Home
   Screen on iPhone and email notifications on a phone without Google Play services (`/download`);
   what the selfie check does and what a required one blocks (`/verify-photo`); the supporter badge
-  (`/donate`); the open position (`/careers`); the rules of the vote (`/constitution`).
+  (`/donate`); the open position (`/careers`); the rules of the members' veto (`/constitution`).
 
 **Left out, on purpose:**
 

@@ -14,13 +14,13 @@ import {useT} from 'web/lib/locale'
  * (`VoteEvidence`) is no longer shown here, and the paragraphs on the constitution described below
  * are gone; the notes are kept for whoever brings either back.
  *
- * How one becomes a voting member (five hours of work or $20 a year, a talk with an administrator,
- * approval, then a month's wait) had a paragraph of its own. It is in Article II of the constitution,
- * which the first paragraph links to, and it is not what a visitor came to check.
+ * How one became a voting member (five hours of work or $20 a year, a talk with an administrator,
+ * approval, then a month's wait) had a paragraph of its own. The constitution has had no voting
+ * members since 2026-12-26: all members have equal standing (Article III).
  *
- * The second paragraph says the part a page selling "community governed" would leave out: the
- * constitution keeps decisions with the founding maintainer until there are five voting members
- * (Article III, section 1), and there are fewer than that.
+ * The second paragraph said the part a page selling "community governed" would leave out: the
+ * constitution kept decisions with the founding maintainer until there were five voting members.
+ * Since 2026-12-26 the team makes the decisions (Article IV), and members can veto them (Article V).
  */
 export function AboutWhoDecides() {
   const t = useT()

@@ -181,8 +181,9 @@ which group or post brings members. Now:
    it?"). Under Facebook, Reddit, Discord and a website, the places of [`/elsewhere`](elsewhere.md) on that
    platform are suggested in a list, followed by "Another one", which opens a field to type it, and "I don't
    remember". A group added to `/elsewhere` is suggested here. A few places where Compass is posted without
-   being a place to meet people (r/vegan, and for the Covid-conscious space r/covidlonghaulers,
-   r/ChronicIllness, r/ZeroCovidCommunity, r/LongCovid and r/mecfs) are suggested too, from
+   being a place to meet people (r/vegan and Vegan World on Discord, and for the Covid-conscious space
+   r/covidlonghaulers, r/ChronicIllness, r/ZeroCovidCommunity, r/LongCovid, r/mecfs and the Facebook group
+   So...Are we still COVIDing?) are suggested too, from
    `EXTRA_SUGGESTIONS` in the same file. Someone who signs up from a space sees that space's places first (the
    category `ELSEWHERE_CATEGORY_OF_SPACE` gives it): the covid-conscious groups before the vegan ones
    from the Covid-conscious space. The others follow, and none is removed.
@@ -308,8 +309,8 @@ The only reward that needs no design, and the one to say first.
 
 | Incentive                                           | State    | Note                                                                                     |
 | --------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------- |
-| Voting membership for 5 hours of work or $20 a year | live     | [`/constitution`](../web/public/md/constitution.md), Article II. Outreach counts as work |
-| Voting rights or proposal rights tied to inviting   | proposed | [`reputation.md`](reputation.md). Changes the constitution, so **needs a vote**          |
+| Voting membership for 5 hours of work or $20 a year | ended    | Removed from [`/constitution`](../web/public/md/constitution.md) on 2026-12-26           |
+| Voting rights or proposal rights tied to inviting   | proposed | [`reputation.md`](reputation.md). Against the constitution, Article III (equal standing) |
 
 ### 5.4 Visibility
 
@@ -399,7 +400,7 @@ Secondary to §1, and listed because growth needs a budget.
 | Option                                                            | State    | Note                                                           |
 | ----------------------------------------------------------------- | -------- | -------------------------------------------------------------- |
 | Donations                                                         | live     | `/donate`. Asked in the share video, on `/contribute`, by hand |
-| Supporting membership, $20 a year for a vote                      | live     | The constitution. Hardly promoted today                        |
+| Supporting membership, $20 a year for a vote                      | ended    | Removed from the constitution on 2026-12-26                    |
 | A named goal ("$150 pays a month of X")                           | idea     | A gift that funds one visible thing is easier to ask for       |
 | Grants, and tax receipts once Compass is a registered association | idea     | [`asbl.md`](asbl.md)                                           |
 | A priority place for supporters                                   | idea     | §6, option 3. **Needs a vote**                                 |

@@ -101,8 +101,8 @@ The recipient's row goes through `asShownTo()` first, which is `redactProfileFor
 ([`profile-visibility.md`](profile-visibility.md)): a field the recipient keeps for their circle or
 for themselves is blanked, the compatibility answers included, and a sender who is in the circle is
 sent what the circle reads (`getProfileViewer`, one lookup). A sender can only write about what they
-are shown, so the rest adds nothing to the judgement. And the sentence sent back names things from
-the profile: until 2026-12-25 the model read the whole row, and could have told a stranger what was
+are shown, so the rest adds nothing to the judgement. And the sentence sent back is the model's own
+words: until 2026-12-25 the model read the whole row, and could have told a stranger what was
 hidden.
 
 What the model sees can still be partial (the bio is cut at `MAX_BIO_CHARS_IN_PROMPT`, answers past
@@ -160,12 +160,11 @@ also links to the rules the message was checked against, the "Writing to someone
   a sincere member writing their first message. It carries no praise and no apology: the model cannot
   tell a sincere sender from a bulk one, and the rule is public.
 
-  Since 2026-12-25 the sentence names one or two things to ask about ("Ask Julie about her ceramics or
-  her rescue dogs, so she has something to answer"). "Ask about something they wrote" had been sent twice to a
-  member whose answer was to add a general question about the holidays: right, and nothing to act on.
-  It names an interest, a project, work, a cause or an opinion, never health, body, sexuality, money
-  or a hardship, which are not for a third party to point at. With nothing to name, the sentence is
-  the general one.
+  The sentence names nothing from the recipient's profile. From 2026-12-25 to 2026-12-27 it named one
+  or two things to ask about ("her ceramics or her rescue dogs"), after a member answered the general
+  advice with a general question. Taken out: read by the sender, a sentence quoting the other
+  member's profile back looked like the site reading over their shoulder and writing the message for
+  them. Choosing what to pick up is the sender's.
 
   A message is sent back only when the model says so twice (since 2026-12-27). Replayed six times
   with the same prompt at temperature 0, one message was delivered four times and sent back twice:

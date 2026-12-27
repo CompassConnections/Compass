@@ -115,16 +115,13 @@ describe('buildOpenerReviewPrompt', () => {
     expect(prompt).toContain('No "please", no praise and no apology')
   })
 
-  // "Ask about something they wrote" was answered with a general question about the holidays: the
-  // sentence now names one or two things. The caller sends the profile as the sender is shown it.
-  it('asks for one or two things to ask about, and nothing sensitive', () => {
+  // For two days the sentence named things from the recipient's profile ("her ceramics or her
+  // rescue dogs"). Read by the sender, it looked intrusive: it names nothing now.
+  it("asks for a sentence that names nothing from the recipient's profile", () => {
     const prompt = buildOpenerReviewPrompt(input)
-    expect(prompt).toContain('name one or two things the sender could ask about')
-    expect(prompt).toContain("the recipient's headline, keywords, bio, interests, causes or work")
-    expect(prompt).toContain('never health, body, sexuality, money or a hardship')
-    expect(prompt).toContain(
-      'When none of those is filled in, or nothing in them fits, name nothing',
-    )
+    expect(prompt).toContain("Do not name, quote or hint at anything from the recipient's profile")
+    expect(prompt).toContain('about something they wrote in their profile')
+    expect(prompt).not.toContain('name one or two things')
     expect(prompt).toContain("the recipient's profile as the sender is shown it")
   })
 

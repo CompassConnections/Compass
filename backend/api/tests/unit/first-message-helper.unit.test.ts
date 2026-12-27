@@ -232,8 +232,8 @@ describe('assertAcceptableOpener', () => {
       })
     })
 
-    // A sender can only write about what they are shown, and the sentence sent back names things
-    // from the profile: the model gets the recipient as the sender reads them, nothing more.
+    // A sender can only write about what they are shown, and the sentence sent back is the
+    // model's own words: the model gets the recipient as the sender reads them, nothing more.
     it('sends the model the profile as the sender is shown it', async () => {
       ;(reviewOpener as jest.Mock).mockResolvedValue(verdict)
       pg.oneOrNone.mockResolvedValue({

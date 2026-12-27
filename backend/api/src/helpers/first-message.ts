@@ -219,7 +219,7 @@ const summaryOf = (row: MemberRow): ProfileSummary => ({
  * their circle or for themselves is blanked, by the redaction the profile endpoints use
  * (docs/profile-visibility.md). The model is sent this and nothing more. A sender can only write
  * about what they are shown, so the rest adds nothing to the judgement, and the sentence sent back
- * names things from the profile: read from the whole row, it could tell a stranger what is hidden.
+ * is the model's own words: read from the whole row, it could tell a stranger what is hidden.
  */
 function asShownTo(recipient: MemberRow, viewer: ProfileViewer): MemberRow {
   const {headline, keywords, bio, bio_text, interests, causes, work, ...details} = redactProfileFor(

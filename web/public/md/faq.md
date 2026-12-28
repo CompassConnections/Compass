@@ -118,6 +118,41 @@ running.
 
 The [privacy policy](/privacy) has the details.
 
+### Does Compass make money from my data?
+
+No. Your data is not sold and not shared for anyone's advertising, there are no ads, and no model is trained on
+what you write.
+
+Your data is used to run the platform: to show your profile to the people you chose to show it to, and to tell us
+what to improve next. The companies that host the service receive what that job needs, and the privacy policy
+[names each of them](/privacy#third-parties-we-rely-on). The [statistics page](/stats) publishes totals that
+identify nobody.
+
+We know that a profile here holds very sensitive information: beliefs, politics, orientation, health, what you want
+from your life. We do the best we can to keep them safe, and we say where the limits are, under
+[Is my data safe?](/faq#is-my-data-safe) and in the privacy policy's section on
+[storage and security](/privacy#storage-and-security). Also, since our platform is an open directory (visible potentially thousands of member in the future), we recommend you only share general information about you on your profile and keep sensitive information for later when you interact with someone in private.
+
+### Where does Compass use AI?
+
+In two places: to write the code, and in a few features.
+
+- **Writing the code.** Like most production platforms you're using today (Instagram, WhatsApp, Gmail, etc.), Compass is built with AI coding assistants. That is AI-assisted engineering, not vibe
+  coding, where what a model writes is accepted without being read. Here an engineer decides what to build, reads
+  and tests each change, and answers for it. The [code is public](https://github.com/CompassConnections/Compass),
+  so anyone can check.
+- **Features you choose to use.** The profile assistant fills in the form from a text, a link or your voice, and
+  the question box on the help pages answers from our public pages. Both are optional: every field can be typed
+  by hand, and the contact form reaches a person.
+- **One check you cannot switch off (yet).** The first message of each conversation is read by a model, to keep spam,
+  scams and bots out of inboxes. Its text and the age of the sender's account are sent, without either profile
+  and without a name. It is there to keep bad actors out, not as a convenience. We'll add an opt-out very soon.
+
+Today these run on Google's Gemini API, and dictation on OpenAI. We plan to host the models ourselves as soon as
+we can (mostly limited by funding), so that what you write no longer goes to an AI company. The compatibility score
+uses no AI: it is arithmetic on your answers. The privacy policy says
+[what is sent in each case](/privacy#ai-features-and-what-we-send-them).
+
 ### What platforms does Compass run on?
 
 Compass runs in any browser at [compassmeet.com](https://www.compassmeet.com/), and as a native app on both phones:

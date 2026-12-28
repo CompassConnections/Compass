@@ -128,6 +128,49 @@ font fonctionner la plateforme.
 
 La [politique de confidentialité](/privacy) donne le détail.
 
+### Compass gagne-t-il de l’argent avec mes données ?
+
+Non. Tes données ne sont ni vendues ni partagées pour la publicité de qui que ce soit, il n’y a aucune publicité,
+et aucun modèle n’est entraîné sur ce que tu écris. Les dons sont le seul revenu, et les
+[comptes](/financials) sont publics. Changer l’un de ces points demanderait un vote des membres, comme le prévoit
+la [constitution](/constitution).
+
+Tes données servent à faire fonctionner la plateforme : montrer ton profil aux personnes à qui tu as choisi de
+le montrer, et nous indiquer quoi améliorer ensuite. Les entreprises qui hébergent le service reçoivent ce que
+ce travail exige, et la politique de confidentialité
+[les nomme une à une](/privacy#les-tiers-dont-nous-dependons). La [page des statistiques](/stats) publie des
+totaux qui n’identifient personne.
+
+Nous savons qu’un profil contient ici des choses très sensibles : convictions, opinions politiques, orientation,
+santé, ce que tu attends de ta vie. Nous faisons de notre mieux pour les protéger, et nous disons où sont les
+limites, sous [Mes données sont-elles sécurisées ?](/faq#mes-donnees-sont-elles-securisees) et dans la section
+[stockage et sécurité](/privacy#stockage-et-securite) de la politique de confidentialité.
+
+### Où Compass utilise-t-il l’IA ?
+
+À deux endroits : pour écrire le code, et dans quelques fonctions.
+
+- **Écrire le code.** Compass est construit avec des assistants de programmation par IA. C’est de l’ingénierie
+  assistée par IA, pas du « vibe coding », où l’on accepte ce qu’un modèle écrit sans le lire. Ici, un ingénieur
+  décide quoi construire, relit et teste chaque changement, et en répond. Le
+  [code est public](https://github.com/CompassConnections/Compass), chacun peut donc vérifier.
+- **Les fonctions que tu choisis d’utiliser.** L’assistant de profil remplit le formulaire à partir d’un texte,
+  d’un lien ou de ta voix, et la zone de question des pages d’aide répond à partir de nos pages publiques. Les
+  deux sont facultatifs : chaque champ peut être saisi à la main, et le formulaire de contact arrive chez une
+  personne.
+- **Une vérification que tu ne peux pas désactiver.** Le premier message de chaque conversation est lu par un
+  modèle, pour garder le spam, les arnaques et les bots hors des boîtes de réception. Son texte et l’ancienneté
+  du compte de l’expéditeur sont envoyés, sans aucun des deux profils et sans nom. Elle sert à écarter les
+  personnes malveillantes, pas à offrir un confort.
+- **Un détail.** Quand tu ajoutes un centre d’intérêt, une cause ou un métier qui ressemble à un autre déjà
+  existant, le nom que tu as saisi est envoyé, sans rien sur toi, pour vérifier que ce n’est pas un doublon.
+
+Aujourd’hui, ces fonctions tournent sur l’API Gemini de Google, et la dictée sur OpenAI. Nous prévoyons
+d’héberger les modèles nous-mêmes dès que possible, pour que ce que tu écris ne parte plus chez une entreprise
+d’IA. Il n’y a pas encore de date. Le score de compatibilité n’utilise aucune IA : c’est un calcul sur tes
+réponses. La politique de confidentialité indique
+[ce qui est envoyé dans chaque cas](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons).
+
 ### Sur quelles plateformes Compass fonctionne-t-il ?
 
 Compass fonctionne dans n’importe quel navigateur sur [compassmeet.com](https://www.compassmeet.com/), et sous forme

@@ -258,8 +258,9 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
  * Refuses a first message that is too short, that is a copy of one the sender already opened
- * another conversation with, or that a model reading it next to both profiles finds generic,
- * mostly about looks or a scam. Whether it picks up a word from the recipient's profile is checked too,
+ * another conversation with, or that a model reading it finds generic, mostly about looks or a
+ * scam (the message alone since 2026-12-28, next to both profiles before:
+ * `OPENER_REVIEW_SENDS_PROFILES`). Whether it picks up a word from the recipient's profile is checked too,
  * but only logged: the composer shows the same result as a warning.
  *
  * The length and the model's "generic" case are the sender's to fix, so they come back as 400s
@@ -342,7 +343,9 @@ export async function assertAcceptableOpener(
 }
 
 /**
- * The model's read of the message next to both profiles — `shared/moderation/opener-review.ts`.
+ * The model's read of the message — `shared/moderation/opener-review.ts`. Both summaries are
+ * built and handed over here whatever `OPENER_REVIEW_SENDS_PROFILES` says; `reviewOpener` leaves
+ * them out of what it sends while the switch is off, and uses the account age alone.
  * No verdict (model off, unreachable, slow, or unparseable) means the message goes through: the
  * deterministic checks above still ran, and an outage must not stop every first message. Except
  * from an account in its first `OPENER_REVIEW_REQUIRED_DAYS`, where the model is configured: that

@@ -51,7 +51,7 @@ happens to it.
   sexual orientation, ethnicity, neurotype, health, substance use), you are sending them to a third-party
   provider. Every field can be filled in by hand instead.
 - **The check on first messages, which is automatic.** The first message of each conversation is sent to
-  Google's Gemini API with the profiles of both people, to keep spam, scams and bots out of inboxes.
+  Google's Gemini API, without the profile of either person, to keep spam, scams and bots out of inboxes.
   Depending on the answer, the message is delivered, returned to the sender to rewrite, or held together with
   the sender's account until a person reviews it, within 24 hours. Later messages in the conversation are not
   sent to any AI provider.
@@ -62,7 +62,7 @@ happens to it.
   you are signed in and the IP address the question came from.
 
 The check cannot be switched off per member. By using messaging you accept that the first message of each
-conversation, and your profile, are reviewed this way, both when you write to someone and when someone writes
+conversation is reviewed this way, both when you write to someone and when someone writes
 to you. Its inputs, thresholds and
 [code are public](https://github.com/CompassConnections/Compass/blob/main/backend/shared/src/moderation/opener-review.ts),
 and you can report a decision that seems out of line with [our values](/values) through [/contact](/contact).

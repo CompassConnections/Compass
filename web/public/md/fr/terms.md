@@ -53,7 +53,7 @@ envoyé, ce qui est conservé et ce qu'il en advient.
   origine, neurotype, santé, consommation de substances), tu les envoies à un prestataire tiers. Chaque
   champ peut aussi être rempli à la main.
 - **La vérification des premiers messages, qui est automatique.** Le premier message de chaque conversation
-  est envoyé à l'API Gemini de Google avec les profils des deux personnes, pour tenir le spam, les arnaques
+  est envoyé à l'API Gemini de Google, sans le profil d'aucune des deux personnes, pour tenir le spam, les arnaques
   et les bots hors des boîtes de réception. Selon la réponse, le message est remis, renvoyé à l'expéditeur
   pour être réécrit, ou retenu avec le compte de l'expéditeur jusqu'à ce qu'une personne l'examine, sous 24
   heures. Les messages suivants de la conversation ne sont envoyés à aucun prestataire d'IA.
@@ -65,7 +65,7 @@ envoyé, ce qui est conservé et ce qu'il en advient.
   venait la question.
 
 La vérification ne peut pas être désactivée par membre. En utilisant la messagerie, tu acceptes que le
-premier message de chaque conversation, ainsi que ton profil, soient examinés de cette manière, quand tu
+premier message de chaque conversation soit examiné de cette manière, quand tu
 écris à quelqu'un comme quand quelqu'un t'écrit. Ses entrées, ses seuils et son
 [code sont publics](https://github.com/CompassConnections/Compass/blob/main/backend/shared/src/moderation/opener-review.ts),
 et tu peux signaler via [/contact](/contact) une décision qui te semble contraire à

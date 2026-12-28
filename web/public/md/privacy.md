@@ -292,8 +292,8 @@ them. This is every way your data reaches Google's servers:
 - **Notifications in a browser.** They go through the notification service of the company that makes your
   browser (Google for Chrome, Mozilla for Firefox, Apple for Safari), encrypted so that only your browser can
   read them. That company sees that a notification arrived and when, not what it says.
-- **The AI features.** The first message of each conversation, with both profiles, goes to Google's Gemini
-  API, and so does what you give the profile assistant or ask the help assistant. The
+- **The AI features.** The text of the first message of each conversation goes to Google's Gemini
+  API, without either profile, and so does what you give the profile assistant or ask the help assistant. The
   [next section](/privacy#ai-features-and-what-we-send-them) has the details.
 - **Fonts and Google Sign-In**, as listed above.
 
@@ -336,16 +336,15 @@ improve Google's products:
 ### Screening the first message of a conversation
 
 When you write the first message to someone, or someone writes their first message to you, that message is
-sent to Google's Gemini API together with both profiles. The model is asked whether the message is generic,
-about looks, a likely scam, or ignores something the recipient asked for. This is the one place where your
-profile goes to a model without you starting it.
+sent to Google's Gemini API. The model is asked whether the message is generic or made of filler, about
+looks, or a likely scam. This is the one place where something you wrote goes to a model without you
+starting it.
 
-- **What is sent**: the text of the first message, the sender's account age, and both profiles: name,
-  headline, keywords, bio, interests, causes, work, up to 30 compatibility answers, and any other field
-  filled in, which can include the sensitive ones listed above. The sender's profile is sent whole, the
-  fields they hide from others included. The recipient's is sent as the sender is allowed to see it: a field
-  the recipient hides from the sender is left out. Photos, coordinates, email address and settings are not
-  sent.
+- **What is sent**: the text of the first message and the age of the sender's account in days, and nothing
+  else. Neither profile is sent, and no name: not the sender's, not the recipient's. Until 28 December 2026
+  both profiles were sent with the message. We stopped because the model is run by another company, and
+  the profiles stay out until the check runs on a model we host ourselves. What the message itself says
+  about either person is part of its text and is sent with it.
 - **Later messages** in the conversation are not sent to any AI provider.
 - **What the answer does**: a message the model finds generic is returned to the sender with a one-line
   reason. A message that reads as a scam or is about the recipient's looks puts the sender's account on hold

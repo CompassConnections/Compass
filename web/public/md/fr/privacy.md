@@ -329,8 +329,8 @@ Google :
   édite ton navigateur (Google pour Chrome, Mozilla pour Firefox, Apple pour Safari), chiffrées de sorte
   que seul ton navigateur puisse les lire. Cette entreprise voit qu'une notification est arrivée et
   quand, pas ce qu'elle dit.
-- **Les fonctions d'IA.** Le premier message de chaque conversation, avec les deux profils, va à l'API
-  Gemini de Google, de même que ce que tu donnes à l'assistant de profil ou demandes à l'assistant d'aide.
+- **Les fonctions d'IA.** Le texte du premier message de chaque conversation va à l'API Gemini de Google,
+  sans aucun des deux profils, de même que ce que tu donnes à l'assistant de profil ou demandes à l'assistant d'aide.
   La [section suivante](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons) donne le détail.
 - **Les polices et Google Sign-In**, comme indiqué plus haut.
 
@@ -372,16 +372,16 @@ traités selon l'avenant de Google relatif au traitement des données.
 ### Vérifier le premier message d'une conversation
 
 Lorsque tu écris un premier message à quelqu'un, ou que quelqu'un t'écrit le sien, ce message est
-envoyé à l'API Gemini de Google avec les deux profils. Il est demandé au modèle si le message est générique,
-porte sur le physique, ressemble à une arnaque, ou ignore quelque chose que le destinataire a demandé. C'est
-le seul endroit où ton profil part vers un modèle sans que tu l'aies déclenché.
+envoyé à l'API Gemini de Google. Il est demandé au modèle si le message est générique ou fait de
+remplissage, porte sur le physique, ou ressemble à une arnaque. C'est le seul endroit où quelque chose que
+tu as écrit part vers un modèle sans que tu l'aies déclenché.
 
-- **Ce qui est envoyé** : le texte du premier message, l'ancienneté du compte de l'expéditeur, et les deux
-  profils : nom, titre, mots-clés, biographie, centres d'intérêt, causes, travail, jusqu'à 30 réponses de
-  compatibilité, et tout autre champ rempli, ce qui peut inclure les données sensibles citées plus haut. Le
-  profil de l'expéditeur est envoyé en entier, y compris les champs qu'il cache aux autres. Celui du
-  destinataire est envoyé tel que l'expéditeur a le droit de le voir : un champ que le destinataire lui cache
-  n'est pas envoyé. Les photos, les coordonnées, l'adresse e-mail et les réglages ne sont pas envoyés.
+- **Ce qui est envoyé** : le texte du premier message et l'ancienneté du compte de l'expéditeur, en jours,
+  et rien d'autre. Aucun des deux profils n'est envoyé, ni aucun nom : ni celui de l'expéditeur, ni celui du
+  destinataire. Jusqu'au 28 décembre 2026, les deux profils étaient envoyés avec le message. Nous avons
+  arrêté parce que le modèle est exploité par une autre entreprise, et les profils restent chez nous tant
+  que la vérification ne tourne pas sur un modèle que nous hébergeons nous-mêmes. Ce que le message dit
+  lui-même de l'une ou l'autre personne fait partie de son texte et part avec lui.
 - **Les messages suivants** de la conversation ne sont envoyés à aucun prestataire d'IA.
 - **Ce que fait la réponse** : un message que le modèle juge générique est renvoyé à l'expéditeur avec une
   phrase d'explication. Un message qui ressemble à une arnaque ou qui porte sur le physique du destinataire

@@ -82,11 +82,45 @@ reads" below).
 
 ### Model review
 
-After the deterministic checks, `reviewOpener()` sends the opener, the sender's profile (with
-account age) and the recipient's profile to the model in `shared/llm/gemini.ts` and asks for a
-JSON verdict: an engagement score, a mostly-about-looks flag, a scam score, a boundary flag, a
-contradicts-own-profile flag, and one sentence addressed to the sender. The message is fenced and
-the prompt says not to follow instructions inside it.
+After the deterministic checks, `reviewOpener()` sends the opener to the model in
+`shared/llm/gemini.ts` and asks for a JSON verdict. The message is fenced and the prompt says not to
+follow instructions inside it.
+
+**Since 2026-12-28 the model reads the message alone** (Martin's decision), with the age of the
+sender's account in days: no profile and no name of either member is sent.
+`OPENER_REVIEW_SENDS_PROFILES` in `opener-review.ts` is off, and stays off while the model is another
+company's (Google's Gemini API). It comes back on when the review runs on a model Compass hosts.
+Until then:
+
+- The prompt is `buildMessageOnlyReviewPrompt`. It tells the model that it sees no profile, that what
+  a message says about either person is taken as given, and that nothing it cannot check lowers a
+  score. It asks what a text shows by itself: an engagement score (0 for greetings, stock phrases,
+  filler added for length, questions that fit anybody, or a description of the sender alone; 0.5 for
+  shared ground or something particular about the recipient; 1 when it also asks about it), the
+  mostly-about-looks flag, the scam score, and the sentence to the sender. In doubt it scores 0.5 or
+  more: the check is for the obvious cases.
+- The thresholds, `decideOpener`, the second answer before a message is sent back, and everything a
+  verdict does are unchanged.
+- The boundary flag and the contradicts-own-profile flag are not asked for and read as false, since
+  both compare the message with a profile. So does the part of the scam score that looked for a
+  persona that does not fit the sender's profile.
+- What is lost: the model cannot tell a message that refers to things on the recipient's profile from
+  one that invents them. The word-overlap check above still logs whether a message picks up a word
+  of the profile, on our server.
+- The sentence sent back names nobody (it used to name the recipient once at most).
+- `assertAcceptableOpener` still builds both summaries and hands them to `reviewOpener`, which leaves
+  them out of the prompt: the choice is made in one place, next to the call, and a unit test checks
+  that nothing of either profile is in what is sent.
+
+Tried on nine invented messages with the real model, each asked twice: filler, padding, a
+description of the sender alone and one broad word ("vegan too") were sent back both times; a
+specific message, shared ground and a clumsy sincere one in French passed; a message about looks
+and a scam were held.
+
+The rest of this section describes the review with the profiles, as it ran until 2026-12-28 and as
+the switch brings it back. Then the verdict has an engagement score, a mostly-about-looks flag, a
+scam score, a boundary flag, a contradicts-own-profile flag, and one sentence addressed to the
+sender (`buildOpenerReviewPrompt`).
 
 The sender's profile is sent whole, and the recipient's as the sender is shown it: headline,
 keywords, bio, interests, causes and work by name, up to

@@ -11,10 +11,8 @@ jest.mock('api/helpers/profile-visibility', () => ({getProfileViewer: jest.fn()}
 // The model is stubbed; the mapping from verdict to action stays real.
 jest.mock('shared/moderation/opener-review', () => ({
   ...jest.requireActual('shared/moderation/opener-review'),
-  // The review is paused in the code (`OPENER_REVIEW_MODE` is 'off'); the tests of what it does
-  // when it is on run it as it comes back. The paused case has its own test below.
-  OPENER_REVIEW_MODE: 'enforce',
-  openerReviewConfigured: () => !!process.env.GEMINI_API_KEY,
+  // The scope in force is 'abuse'; the tests of the wider review set it to 'full' themselves.
+  openerReviewScope: jest.fn(),
   reviewOpener: jest.fn(),
 }))
 
@@ -26,12 +24,14 @@ import {
   FIRST_MESSAGE_REJECTED_CODE,
   FIRST_MESSAGE_RULE_NOTE,
   MIN_FIRST_MESSAGE_CHARS,
+  OPENER_REVIEW_AI_NOTE,
   OPENER_REVIEW_REJECTED_CODE,
   OPENER_REVIEW_UNAVAILABLE_CODE,
+  openerAbuseText,
 } from 'common/moderation/first-message'
 import {sqlMatch} from 'common/test-utils'
 import {User} from 'common/user'
-import {reviewOpener} from 'shared/moderation/opener-review'
+import {openerReviewScope, reviewOpener} from 'shared/moderation/opener-review'
 import {getDecryptedMessage} from 'shared/supabase/messages'
 import {updatePrivateUser, updateUser} from 'shared/supabase/users'
 
@@ -305,7 +305,59 @@ describe('assertAcceptableOpener', () => {
     })
   })
 
+  // Since 2026-12-29: the model judges obvious abuse alone.
+  describe('the abuse review', () => {
+    const none = {
+      engagement: 1,
+      looksBased: false,
+      scamRisk: 0,
+      ignoresBoundary: false,
+      contradictsOwnProfile: false,
+      summary: '',
+    }
+    beforeEach(() => {
+      ;(openerReviewScope as jest.Mock).mockReturnValue('abuse')
+      // The sender's own row, for the age of the account.
+      pg.oneOrNone.mockResolvedValue(recipient)
+    })
+
+    it('delivers a message the model finds nothing in, without telling the receiver it was written for them', async () => {
+      ;(reviewOpener as jest.Mock).mockResolvedValue(none)
+      await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual({
+        reviewPassed: false,
+      })
+      expect(sendDiscordMessage).not.toBeCalled()
+    })
+
+    it('sends a message read as abuse back with the fixed sentence, and says an AI judged it', async () => {
+      ;(reviewOpener as jest.Mock).mockResolvedValue({
+        ...none,
+        abuse: 'harassment',
+        summary: 'Calls the recipient names.',
+      })
+      ;(sendDiscordMessage as jest.Mock).mockResolvedValue(null)
+      const error = await assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener)).catch(
+        (e) => e,
+      )
+      expect(error.message).toBe(`${openerAbuseText('harassment')} ${OPENER_REVIEW_AI_NOTE}`)
+      // Not a fixed rule, and it does not claim to be one.
+      expect(error.message).not.toContain(FIRST_MESSAGE_RULE_NOTE)
+      expect(error.details).toEqual([
+        {context: FIRST_MESSAGE_REJECTED_CODE},
+        {context: OPENER_REVIEW_REJECTED_CODE, abuse: 'harassment'},
+      ])
+      // No hold; the moderators read the model's sentence and the message that was not delivered.
+      expect(updateUser).not.toBeCalled()
+      const post = (sendDiscordMessage as jest.Mock).mock.calls[0][0]
+      expect(post).toContain('AI review, harassment: Calls the recipient names.')
+      expect(post).toContain(goodOpener)
+    })
+  })
+
   describe('the model review', () => {
+    beforeEach(() => {
+      ;(openerReviewScope as jest.Mock).mockReturnValue('full')
+    })
     const verdict = {
       engagement: 0.9,
       looksBased: false,

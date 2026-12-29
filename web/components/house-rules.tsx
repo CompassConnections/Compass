@@ -19,7 +19,7 @@ export type HouseRule = {title: string; text: string}
  * what happens to a generic message) plus two rules
  * the app enforces elsewhere (write your own profile first, respect what they are looking for) and
  * the one on links, which the composer explains when it applies;
- * change one, change the other. Since 2026-12-29 the model review is paused, so the code enforces
+ * change one, change the other. Since 2026-12-29 the model review judges obvious abuse alone, so the code enforces
  * the third rule and the length only: the first, second and fourth rest on members' reports
  * (docs/first-messages.md, "What the rules do not catch"). `/values` no longer lists rules, it links to the terms.
  */
@@ -49,7 +49,7 @@ export function useHouseRules(): HouseRule[] {
     },
     {
       title: t('house_rules.looks.title', 'Don’t open on looks'),
-      // v2: the hold came from the model review, paused since 2026-12-29. What is left is members'
+      // v2: the hold came from the model review, which judges obvious abuse alone since 2026-12-29. What is left is members'
       // reports, which do hold an account (docs/automatic-moderation.md).
       text: t(
         'house_rules.looks.text.v2',

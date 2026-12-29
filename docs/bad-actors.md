@@ -66,8 +66,8 @@ Each one is already applied somewhere in the code. A new measure should pass all
 | First message    | 200 characters                                                                                         | refused                                                     | `MIN_FIRST_MESSAGE_CHARS`                            |
 | First message    | Repetition counted once, no link                                                                       | sent back with the exact reason, checked by code            | `firstMessageIssue`                                  |
 | First message    | Words about money; an email address, a phone number or an @name                                        | delivered, #reports told the words or the kinds             | `moneyTerms`, `contactDetails`                       |
-| First message    | Model review (paused since 2026-12-29): generic                                                        | sent back with one sentence                                 | `opener-review.ts`                                   |
-| First message    | Model review (paused since 2026-12-29): scam pattern, or mostly about looks                            | hold                                                        | `opener-review.ts`                                   |
+| First message    | Model review: sexual, hateful, harassing, threatening                                                  | sent back with one sentence                                 | `opener-review.ts`                                   |
+| First message    | Model review: obvious scam                                                                             | hold                                                        | `opener-review.ts`                                   |
 | First message    | Nearly the same as one sent to someone else                                                            | hold                                                        | `findDuplicateOpener`                                |
 | First message    | Where the two profiles differ (gender, kind of connection, monogamy, children, age, distance)          | told to both sides, nothing refused                         | `stated-mismatches.ts`                               |
 | Volume           | 3 new conversations in 20 minutes, 10 a day                                                            | hold                                                        | `common/src/moderation/ban.ts`                       |
@@ -285,7 +285,7 @@ In the order that settles most for the least time. No single line is proof in ei
 4. **Linked accounts.** The same device, network or address on another account (by SQL today, §4.2).
 5. **The journey.** `/admin/journeys`: what they read before signing up, and how long the profile took.
 6. **What they do next.** Who they write to and what the opener review says. A new account can open 3
-   conversations a day, each first message passes the fixed rules (the model review is paused), and one report holds it, so waiting a day costs
+   conversations a day, each first message passes the fixed rules and the model check for obvious abuse, and one report holds it, so waiting a day costs
    little.
 7. **Ask.** A friendly message from the moderator. If the photos are in doubt, require photo verification
    (§3.1): the account is held until a live selfie matches its main photo.

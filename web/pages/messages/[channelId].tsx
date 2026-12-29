@@ -49,7 +49,10 @@ import {
   AccountOnHoldNotice,
   isAutoBanUnderReviewError,
 } from 'web/components/moderation/account-on-hold'
-import {firstMessageIssueOfError} from 'web/components/moderation/first-message-issue'
+import {
+  firstMessageIssueOfError,
+  openerAbuseOfError,
+} from 'web/components/moderation/first-message-issue'
 import {
   isFirstMessageRejectedError,
   isOpenerReviewRejection,
@@ -669,6 +672,7 @@ export const PrivateChat = (props: {
         status: 'rejected',
         reason: (e as Error).message,
         reviewed: true,
+        abuse: openerAbuseOfError(e),
         shortNoWelcome,
       })
       return true

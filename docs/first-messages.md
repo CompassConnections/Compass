@@ -12,18 +12,18 @@ the last onboarding screen, in the same words everywhere.
 
 ## The rules
 
-| Rule                                          | Where it is enforced                                                                                                                                                        | What happens                                                                                                           |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Your own profile first                        | `create-private-user-message-channel.ts`, before a new channel is created; previewed by `get-profile-gate` when a composer opens                                            | 403 tagged `PROFILE_INCOMPLETE_CODE`; the client shows `ProfileIncompleteNotice` with links                            |
-| The recipient asks for verified senders       | `assertVerifiedWhereAsked` in `create-private-user-message-channel.ts`, before a new channel is created; said in the composer when it opens ([`spaces.md`](spaces.md) §5.3) | 403 tagged `VERIFIED_SENDERS_ONLY_CODE`; the client shows `VerifiedSendersNotice` with the way to get verified         |
-| At least `MIN_FIRST_MESSAGE_CHARS` characters | `api/helpers/first-message.ts`, on the first message of a 1:1 channel                                                                                                       | 400 tagged `FIRST_MESSAGE_REJECTED_CODE`; the composer never lets it get this far                                      |
-| Repetition counts once, no link               | `firstMessageIssue()` in the composer (the button stays locked, with the reason) and in `api/helpers/first-message.ts`; see "The fixed rules on the text"                   | 400 tagged `FIRST_MESSAGE_REJECTED_CODE` with the rule and what it found; sent back to be rewritten, no hold           |
-| Words about money, contact details            | `moneyTerms()` and `contactDetails()` in `api/helpers/first-message.ts`                                                                                                     | nothing is refused; a #reports note with the words, or the kinds of contact details                                    |
-| Says something about the recipient            | advisory: `referencesProfile()` in the composer (a warning once the button unlocks) and in `api/helpers/first-message.ts` (logged)                                          | nothing is refused for this alone; the model review decides whether an opener is generic                               |
-| Not a copy of an earlier opener               | same place, `findDuplicateOpener()` against the sender's recent openers                                                                                                     | `auto_rate_limit` hold, #reports post, 403 tagged `AUTO_BAN_UNDER_REVIEW_CODE`                                         |
-| Too many new conversations                    | `create-private-user-message-channel.ts` (burst and daily limits, `common/src/moderation/ban.ts`)                                                                           | `auto_rate_limit` hold, #reports post                                                                                  |
-| Too many new conversations, first 48 hours    | same file: `MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT` a day while under `NEW_ACCOUNT_HOURS` old ([`automatic-moderation.md`](automatic-moderation.md))                          | 429 with a sentence saying so; no hold                                                                                 |
-| Model review, **paused since 2026-12-29**     | `shared/moderation/opener-review.ts`, after everything above passes                                                                                                         | nothing while paused. When on: reject with the model's sentence, `auto_rate_limit` hold, or a #reports note; see below |
+| Rule                                          | Where it is enforced                                                                                                                                                        | What happens                                                                                                   |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Your own profile first                        | `create-private-user-message-channel.ts`, before a new channel is created; previewed by `get-profile-gate` when a composer opens                                            | 403 tagged `PROFILE_INCOMPLETE_CODE`; the client shows `ProfileIncompleteNotice` with links                    |
+| The recipient asks for verified senders       | `assertVerifiedWhereAsked` in `create-private-user-message-channel.ts`, before a new channel is created; said in the composer when it opens ([`spaces.md`](spaces.md) §5.3) | 403 tagged `VERIFIED_SENDERS_ONLY_CODE`; the client shows `VerifiedSendersNotice` with the way to get verified |
+| At least `MIN_FIRST_MESSAGE_CHARS` characters | `api/helpers/first-message.ts`, on the first message of a 1:1 channel                                                                                                       | 400 tagged `FIRST_MESSAGE_REJECTED_CODE`; the composer never lets it get this far                              |
+| Repetition counts once, no link               | `firstMessageIssue()` in the composer (the button stays locked, with the reason) and in `api/helpers/first-message.ts`; see "The fixed rules on the text"                   | 400 tagged `FIRST_MESSAGE_REJECTED_CODE` with the rule and what it found; sent back to be rewritten, no hold   |
+| Words about money, contact details            | `moneyTerms()` and `contactDetails()` in `api/helpers/first-message.ts`                                                                                                     | nothing is refused; a #reports note with the words, or the kinds of contact details                            |
+| Says something about the recipient            | advisory: `referencesProfile()` in the composer (a warning once the button unlocks) and in `api/helpers/first-message.ts` (logged)                                          | nothing is refused for this alone; the model review decides whether an opener is generic                       |
+| Not a copy of an earlier opener               | same place, `findDuplicateOpener()` against the sender's recent openers                                                                                                     | `auto_rate_limit` hold, #reports post, 403 tagged `AUTO_BAN_UNDER_REVIEW_CODE`                                 |
+| Too many new conversations                    | `create-private-user-message-channel.ts` (burst and daily limits, `common/src/moderation/ban.ts`)                                                                           | `auto_rate_limit` hold, #reports post                                                                          |
+| Too many new conversations, first 48 hours    | same file: `MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT` a day while under `NEW_ACCOUNT_HOURS` old ([`automatic-moderation.md`](automatic-moderation.md))                          | 429 with a sentence saying so; no hold                                                                         |
+| Model review, obvious abuse only              | `shared/moderation/opener-review.ts`, after everything above passes                                                                                                         | abuse: sent back with a fixed sentence and "judged by an AI"; obvious scam: `auto_rate_limit` hold; see below  |
 
 The verified-senders row is the recipient's own choice, not a rule about the message: a member of the
 Impact space may take first messages from verified members only. Administrators pass it; mods do not.
@@ -48,8 +48,8 @@ error-handling path if the preview and the real check disagree.
 
 ### The fixed rules on the text
 
-Since 2026-12-29 (Martin's decision) the text of a first message is judged by fixed rules alone, and
-the model review is paused (see "Model review"). Every refusal gives its exact reason, with what was
+Since 2026-12-29 (Martin's decision) the text of a first message is judged by fixed rules first, and
+the model review after them looks for obvious abuse alone (see "Model review"). Every refusal gives its exact reason, with what was
 counted or found, and says who checked: "This was checked by a fixed rule in our code, not by an AI."
 (`FIRST_MESSAGE_RULE_NOTE`).
 
@@ -100,20 +100,18 @@ and the limit, and `AccountOnHoldNotice` adds the same sentence under the `conve
 
 ### What the rules do not catch
 
-With the model paused, nothing reads a message for its meaning. Not caught any more:
+The model after the rules reads for obvious abuse alone, never for effort. Not caught any more:
 
 - **A generic message.** One that could be sent to anyone, long enough and not repeated, is
   delivered. The word-overlap warning below still shows in the composer and refuses nothing.
-- **A message mostly about looks.** No rule holds it; the `opener_looks` hold is not placed while
-  the model is off. Members' reports ("Commented on my looks") are what is left.
-- **A scam written in plain words.** Love-bombing, a sob story, a request for money without a link,
-  a number or a listed word. Money words reach #reports; the rest relies on the copy-paste hold, the
+- **A message mostly about looks.** No rule holds it; the `opener_looks` hold is not placed by
+  the abuse review. Members' reports ("Commented on my looks") are what is left.
+- **A scam that is not obvious.** The model holds an obvious one (a request for money, an
+  investment offer). Love-bombing or a sob story with no ask passes. Money words reach #reports; the rest relies on the copy-paste hold, the
   conversation limits, reports and photo verification ([`bad-actors.md`](bad-actors.md)).
 - **A move off the platform at once.** An email address, a number or an @name in a first message is
   delivered. The moderators are told when the code recognises one, and not when it is written
   around ("my insta is sam_sender", a number spelled in words).
-- **New accounts are not held back by an outage** any more: `OPENER_REVIEW_REQUIRED_DAYS` only
-  applied while a verdict could be expected.
 - The receiver is no longer told that a message "passed our first-message checks"
   (`opener_review_passed` stays false): the rules cannot say a message was written for them.
 
@@ -155,16 +153,31 @@ reads" below).
 
 ### Model review
 
-**Paused since 2026-12-29** (Martin's decision): `OPENER_REVIEW_MODE` in `opener-review.ts` is
-`off`, `reviewOpener()` returns at once and no first message is sent to Gemini. The fixed rules
-above decide alone. Nothing was removed: setting the mode back to `enforce` turns on everything this
-section describes, which is kept as it was written. The public pages say so since the same day, in English and French: the FAQ on AI use ("Not on your
-messages"), the privacy policy ("Checking the first message of a conversation", three AI features
-where it said four) and the terms (two AI cases where they said three, and a seventh rule under
-"Writing to someone" on links). In the app: the house rule on looks and the
-composer's guidance no longer promise a hold for a message about looks, and the answer of `/help`
-on a first message names the rules and says they are code. Turning the review back on means
-putting those back first: the privacy policy says it will say so before the check returns.
+**Narrowed on 2026-12-29** (Martin's decision: "only for obviously bad usage (like sexual content,
+hate speech, etc), not the level of effort"). `OPENER_REVIEW_MODE` is `enforce` and
+`OPENER_REVIEW_SCOPE` is `abuse`:
+
+- **What is sent**: the message alone (`buildAbuseReviewPrompt`). No profile, no name, no account age.
+- **What is asked**: one category among `sexual`, `hate`, `harassment`, `threat`, `scam`, `none`,
+  and a sentence for the moderator. The prompt lists what must not be judged (effort, length, a
+  generic message, a compliment, flirting) and says to answer `none` in doubt.
+- **Abuse** (the first four, `OPENER_ABUSE_KINDS`): the message goes back to its sender, after the
+  model said so twice. The sender reads the fixed sentence of the kind (`openerAbuseText`, translated
+  as `first_message.abuse.*`), never the model's words, then "This was judged by an AI model, not by
+  a fixed rule, and it can be wrong" (`OPENER_REVIEW_AI_NOTE`, `AiCheckNote` in the app) and the
+  links to contest it. No hold. #reports gets the kind, the model's sentence and the message.
+- **Obvious scam**: the `opener_review` hold, as before.
+- **Everything else** is delivered. `opener_review_passed` stays false: this review cannot say a
+  message was written for its receiver.
+- **No verdict**: delivered, except in the account's first 7 days (`OPENER_REVIEW_REQUIRED_DAYS`).
+
+The review was off for a few hours on 2026-12-29 (`11f8cd2e` put "paused" on the public pages).
+The pages now describe the two steps, in English and French: the FAQ on AI use, the privacy policy
+("Checking the first message of a conversation", four AI features), the terms (three AI cases) and
+the `/help` answer on a first message.
+
+The rest of this section describes the wider review (`OPENER_REVIEW_SCOPE` `full`), kept in the
+code and in the tests, not in force.
 
 After the deterministic checks, `reviewOpener()` sends the opener to the model in
 `shared/llm/gemini.ts` and asks for a JSON verdict. The message is fenced and the prompt says not to

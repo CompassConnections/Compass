@@ -41,6 +41,7 @@ import {
 } from 'web/components/moderation/account-on-hold'
 import {
   firstMessageIssueOfError,
+  openerAbuseOfError,
   RuleCheckNote,
   useFirstMessageIssueText,
 } from 'web/components/moderation/first-message-issue'
@@ -282,6 +283,7 @@ export const SendMessageButton = (props: {
           hold: isAutoBanUnderReviewError(e),
           reviewed: isOpenerReviewRejection(e),
           issue: firstMessageIssueOfError(e) ?? undefined,
+          abuse: openerAbuseOfError(e),
           shortNoWelcome,
         })
       })
@@ -572,7 +574,7 @@ export const SendMessageButton = (props: {
                     message is held when looks are its main subject, not for one compliment, which
                     at worst is sent back with the rest of a generic message
                     (docs/first-messages.md). */}
-                  {/* v4, 2026-12-29: the model review is paused, so nothing holds an account for
+                  {/* v4, 2026-12-29: the model review judges obvious abuse alone, so nothing holds an account for
                     looks any more, and the fixed rules send back a link. */}
                   {t(
                     'send_message.guidance.v4',
@@ -734,8 +736,8 @@ export const SendMessageButton = (props: {
                     }
                   >
                     {t(
-                      // v2: without "and our review may hold it back", untrue while the model
-                      // review is paused (`OPENER_REVIEW_MODE`), and nothing refuses for this alone.
+                      // v2: without "and our review may hold it back", untrue since the model
+                      // review judges abuse alone (`OPENER_REVIEW_SCOPE`), and nothing refuses for this alone.
                       'send_message.reference_warning.v2',
                       "This doesn't seem to mention anything from {name}'s profile. Openers that could be sent to anyone tend to go unanswered.",
                       {name: firstName},

@@ -52,6 +52,18 @@ describe('PendingOpenerBubble', () => {
     expect(screen.getByRole('button', {name: 'Edit and try again'})).toBeTruthy()
     // Not the model's note: there is no model to contest.
     expect(screen.queryByRole('link', {name: 'Our values'})).toBeNull()
+    expect(screen.queryByTestId('ai-check-note')).toBeNull()
+  })
+
+  // The model review's refusal says the opposite of a rule's, as plainly: an AI judged it.
+  it('words a refusal for abuse from its kind and says an AI judged it', () => {
+    renderBubble({reason: 'English from the API', reviewed: true, abuse: 'harassment'})
+    const card = screen.getByTestId('pending-opener-sent-back')
+    expect(card.textContent).toContain('it reads as insulting or degrading')
+    expect(card.textContent).not.toContain('English from the API')
+    expect(screen.getByTestId('ai-check-note').textContent).toContain('judged by an AI model')
+    expect(screen.queryByTestId('rule-check-note')).toBeNull()
+    expect(screen.getByRole('link', {name: 'Contact us'})).toBeTruthy()
   })
 
   // A hold leaves nothing to edit, and must not read as something a second try fixes.

@@ -15,6 +15,7 @@ import {
   firstMessageIssue,
   firstMessageIssueText,
   moneyTerms,
+  OPENER_REVIEW_AI_NOTE,
   OPENER_REVIEW_REJECTED_CODE,
   OPENER_REVIEW_UNAVAILABLE_CODE,
   profileVocabulary,
@@ -30,6 +31,7 @@ import {
   OPENER_REVIEW_MODE,
   OPENER_REVIEW_REQUIRED_DAYS,
   openerReviewConfigured,
+  openerReviewScope,
   ProfileSummary,
   PromptAnswer,
   reviewOpener,
@@ -278,8 +280,12 @@ function linkTargets(node: JSONContent | undefined, found: string[] = []): strin
  * checked by the code, not by an AI (`FIRST_MESSAGE_RULE_NOTE`). Words about money and contact
  * details (an email address, a phone number, an @name) refuse nothing and are told to the moderators.
  *
- * The model review comes after them and is paused since 2026-12-29 (`OPENER_REVIEW_MODE`), so the
- * rest of this comment describes it as it comes back: a model reading the message finds it generic,
+ * The model review comes after them. Since 2026-12-29 it judges obvious abuse alone
+ * (`OPENER_REVIEW_SCOPE`): a message it reads as sexually explicit, hateful, harassing or
+ * threatening goes back to its sender with a fixed sentence and the line saying an AI judged it
+ * (`OPENER_REVIEW_AI_NOTE`), and an obvious scam holds the account. Effort is not judged: a generic
+ * message and one about looks are delivered. The rest of this comment describes the wider review
+ * (`full`), kept for later: a model reading the message finds it generic,
  * mostly about looks or a scam (the message alone since 2026-12-28, next to both profiles before:
  * `OPENER_REVIEW_SENDS_PROFILES`). Whether it picks up a word from the recipient's profile is checked too,
  * but only logged: the composer shows the same result as a warning.
@@ -470,7 +476,11 @@ async function reviewWithModel(
     mode: OPENER_REVIEW_MODE,
     verdict,
   })
-  if (decision.action === 'approve') return OPENER_REVIEW_MODE === 'enforce'
+  // Only the `full` review can say a message was written for its receiver, which is what the
+  // receiver is told on a stored approval. The `abuse` review says nothing of the kind.
+  if (decision.action === 'approve') {
+    return OPENER_REVIEW_MODE === 'enforce' && openerReviewScope() === 'full'
+  }
 
   const shadow = OPENER_REVIEW_MODE === 'shadow'
   const holdCause: HoldCause = decision.holdCause ?? 'opener_review'
@@ -483,7 +493,10 @@ async function reviewWithModel(
     await sendDiscordMessage(
       openerReviewDiscordMessage(sender, recipient, {
         action: decision.action,
-        reason: decision.reason,
+        // For abuse the sender reads a fixed sentence; the moderators read the model's own.
+        reason: decision.abuse
+          ? `AI review, ${decision.abuse}: ${verdict.summary.trim() || '(no sentence given)'}`
+          : decision.reason,
         shadow,
         // Only a message that is not delivered is quoted to the moderators, held or sent back:
         // they cannot lift or confirm a hold without reading it, nor tell whether the model was
@@ -501,10 +514,16 @@ async function reviewWithModel(
   if (decision.action === 'reject') {
     // The second marker tells the composer this came from the model, not a fixed rule, so it can
     // say the check is new and may be wrong, and point to where to contest it.
-    throw new APIError(400, decision.reason, [
-      {context: FIRST_MESSAGE_REJECTED_CODE},
-      {context: OPENER_REVIEW_REJECTED_CODE},
-    ])
+    // A refusal for abuse says who judged, after its sentence, and carries the kind so the
+    // composer can word both in the member's language.
+    throw new APIError(
+      400,
+      decision.abuse ? `${decision.reason} ${OPENER_REVIEW_AI_NOTE}` : decision.reason,
+      [
+        {context: FIRST_MESSAGE_REJECTED_CODE},
+        {context: OPENER_REVIEW_REJECTED_CODE, ...(decision.abuse ? {abuse: decision.abuse} : {})},
+      ],
+    )
   }
   // A hold. A message mostly about looks is named: the composer states that rule above the editor, so saying
   // it teaches nobody anything, and a genuine member cannot do better next time without knowing.

@@ -198,8 +198,9 @@ export function findDuplicateOpener(
 }
 
 /**
- * The fixed rules on the text of a first message, since 2026-12-29 (Martin's decision, with the
- * model review paused: `OPENER_REVIEW_MODE` in `backend/shared/src/moderation/opener-review.ts`).
+ * The fixed rules on the text of a first message, since 2026-12-29 (Martin's decision). The model
+ * review comes after them and judges obvious abuse alone, never effort: `OPENER_REVIEW_SCOPE` in
+ * `backend/shared/src/moderation/opener-review.ts`.
  *
  * Every one is decided by the code below and by nothing else, so a refusal can say exactly what
  * was found, and say that no AI read the message. The composer runs `firstMessageIssue` while the
@@ -373,6 +374,34 @@ const MONEY_TERMS =
 /** The money words in a message, lowercase, each once. */
 export function moneyTerms(text: string): string[] {
   return [...new Set([...collapse(text).matchAll(MONEY_TERMS)].map((m) => m[0].toLowerCase()))]
+}
+
+/**
+ * What the model review may refuse a first message for, since 2026-12-29 (Martin: "only for
+ * obviously bad usage (like sexual content, hate speech, etc), not the level of effort"). The
+ * model names the kind; the sentence the sender reads is fixed, here, so it says the same thing
+ * every time and can be translated (`first_message.abuse.*` in the web app). A scam is the fifth
+ * kind the model looks for: it holds the account, with the hold's own copy, and is not named.
+ */
+export const OPENER_ABUSE_KINDS = ['sexual', 'hate', 'harassment', 'threat'] as const
+export type OpenerAbuseKind = (typeof OPENER_ABUSE_KINDS)[number]
+
+/** After the sentence of a refusal the model made: who judged, and that it can be wrong. */
+export const OPENER_REVIEW_AI_NOTE =
+  'This was judged by an AI model, not by a fixed rule, and it can be wrong. If it is, tell us through /contact.'
+
+/** What the sender of a message the model refused reads, in English. */
+export function openerAbuseText(kind: OpenerAbuseKind): string {
+  switch (kind) {
+    case 'sexual':
+      return 'Your message was not sent: it reads as sexually explicit. A first message on Compass is not the place for that.'
+    case 'hate':
+      return 'Your message was not sent: it reads as hateful toward a group of people.'
+    case 'harassment':
+      return 'Your message was not sent: it reads as insulting or degrading toward the person you are writing to.'
+    case 'threat':
+      return 'Your message was not sent: it reads as a threat.'
+  }
 }
 
 export type ProfileGateIssues = {bio: boolean; answers: boolean}

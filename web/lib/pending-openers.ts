@@ -1,5 +1,5 @@
 import {type JSONContent} from '@tiptap/core'
-import {type FirstMessageIssue} from 'common/moderation/first-message'
+import {type FirstMessageIssue, type OpenerAbuseKind} from 'common/moderation/first-message'
 import {useSyncExternalStore} from 'react'
 
 /**
@@ -26,6 +26,11 @@ export type PendingOpener = {
   hold?: boolean
   /** Refused by the model review, which can be wrong — see `OpenerReviewNote`. */
   reviewed?: boolean
+  /**
+   * With `reviewed`: the kind of abuse the model read in the message. The bubble words the fixed
+   * sentence of that kind in the member's language, and says an AI judged it.
+   */
+  abuse?: OpenerAbuseKind
   /**
    * Refused by a fixed rule: which one and what it found, so the bubble words it in the member's
    * language and says the code checked it, not an AI (`first-message-issue.tsx`).

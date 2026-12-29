@@ -4,6 +4,10 @@ import {
   FirstMessageIssue,
   firstMessageIssueText,
   MIN_FIRST_MESSAGE_CHARS,
+  OPENER_ABUSE_KINDS,
+  OPENER_REVIEW_REJECTED_CODE,
+  OpenerAbuseKind,
+  openerAbuseText,
 } from 'common/moderation/first-message'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -76,6 +80,51 @@ export function RuleCheckNote({className}: {className?: string}) {
       {t(
         'first_message.rule.checked_by_code',
         'This was checked by a fixed rule in our code, not by an AI.',
+      )}
+    </p>
+  )
+}
+
+/** The kind of abuse the model review refused a first message for, from the error's detail. */
+export function openerAbuseOfError(e: unknown): OpenerAbuseKind | undefined {
+  const details = (e as APIError)?.details
+  const list = Array.isArray(details) ? details : details ? [details] : []
+  const d = list.find((d) => d?.context === OPENER_REVIEW_REJECTED_CODE)
+  return OPENER_ABUSE_KINDS.find((k) => k === d?.abuse)
+}
+
+/** The fixed sentence of a refusal for abuse, translated (`openerAbuseText` in English). */
+export function useOpenerAbuseText() {
+  const t = useT()
+  return (kind: OpenerAbuseKind) => {
+    switch (kind) {
+      case 'sexual':
+        return t('first_message.abuse.sexual', openerAbuseText('sexual'))
+      case 'hate':
+        return t('first_message.abuse.hate', openerAbuseText('hate'))
+      case 'harassment':
+        return t('first_message.abuse.harassment', openerAbuseText('harassment'))
+      case 'threat':
+        return t('first_message.abuse.threat', openerAbuseText('threat'))
+    }
+  }
+}
+
+/**
+ * Under a refusal the model review made: who judged. The opposite of `RuleCheckNote`, and as
+ * plain: an AI read this message, and it can be wrong. `OpenerReviewNote` under it has the links
+ * to contest it.
+ */
+export function AiCheckNote({className}: {className?: string}) {
+  const t = useT()
+  return (
+    <p
+      className={cn('text-caption leading-relaxed text-fg-muted', className)}
+      data-testid="ai-check-note"
+    >
+      {t(
+        'first_message.review.by_ai',
+        'This was judged by an AI model, not by a fixed rule, and it can be wrong.',
       )}
     </p>
   )

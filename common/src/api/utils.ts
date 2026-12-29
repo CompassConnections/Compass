@@ -40,6 +40,11 @@ export interface ErrorDetails {
   counted?: number
   found?: string
   /**
+   * What the model review refused a first message for, beside `context:
+   * OPENER_REVIEW_REJECTED_CODE`: an `OpenerAbuseKind` of common/moderation/first-message.ts.
+   */
+  abuse?: string
+  /**
    * Which paid quota refused the call, beside `context: QUOTA_OWN_CODE` or `QUOTA_CEILING_CODE`
    * (common/rate-limit.ts): 'transcribe', 'extract', ...
    */

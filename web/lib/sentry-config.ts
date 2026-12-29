@@ -49,6 +49,10 @@ export const SENTRY_IGNORE_ERRORS: (string | RegExp)[] = [
   // frame that is the page's address. `window.ethereum` is what wallets add to a page; the name
   // exists nowhere in our code.
   'window.ethereum',
+  // The import refusing a site it cannot read (LinkedIn and the like). The form shows the member this
+  // sentence, so nothing failed. Ours, from `backend/api/src/llm-extract-profile.ts`: the one entry
+  // that would stop matching if that sentence is reworded.
+  'profiles cannot be read automatically',
 ]
 
 // A fetch that never got an answer, in the wording of Chrome, Safari and Firefox. Sentry's fetch

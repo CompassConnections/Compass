@@ -41,6 +41,9 @@ describe('SENTRY_IGNORE_ERRORS', () => {
     [
       "TypeError: undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')",
     ],
+    [
+      'APIError: LinkedIn profiles cannot be read automatically. Please copy the text of the profile and paste it instead.',
+    ],
   ])('drops %s', (message) => {
     expect(isIgnored(message)).toBe(true)
   })
@@ -56,6 +59,8 @@ describe('SENTRY_IGNORE_ERRORS', () => {
     // A request that failed for the member.
     ['APIError: Too Many Requests: rate limit exceeded.'],
     ['APIError: Firebase JWT expired.'],
+    // An import that failed, as opposed to one refused on purpose.
+    ['Error: Failed to extract profile'],
     ['Error: permission denied for table bookmarked_searches'],
     // Seen from in-app browsers, but Capacitor uses the same object in our iOS app.
     ["TypeError: undefined is not an object (evaluating 'window.webkit.messageHandlers')"],

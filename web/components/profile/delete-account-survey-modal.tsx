@@ -299,9 +299,28 @@ export function DeleteAccountSurveyModal() {
                 htmlFor="otherReason"
                 className={cn('block text-small font-medium', !detailsRequired && 'text-fg-subtle')}
               >
-                {t('delete_survey.other_placeholder', 'Please share more details')}
+                {/* When it worked, this box is no longer "why are you leaving?" but a word for the
+                    people who run Compass, asked even of those who skip the public testimonial. */}
+                {foundOnCompass
+                  ? t(
+                      'delete_survey.found.note_label',
+                      'A word for the people who made this possible',
+                    )
+                  : t('delete_survey.other_placeholder', 'Please share more details')}
                 {detailsRequired && '*'}
               </label>
+              {foundOnCompass && (
+                <p
+                  id="otherReasonHint"
+                  className="text-fg-muted mt-1 text-small leading-relaxed"
+                  data-testid="delete-survey-found-note-hint"
+                >
+                  {t(
+                    'delete_survey.found.note_hint',
+                    'Even if you would rather skip the testimonial, tell us how it went. Only the team behind Compass reads this. Knowing that Compass was useful to you makes us so happy.',
+                  )}
+                </p>
+              )}
               <div className="mt-1">
                 <textarea
                   id="otherReason"
@@ -312,7 +331,15 @@ export function DeleteAccountSurveyModal() {
                   // obvious the testimonial replaced it.
                   disabled={!detailsRequired}
                   className={cn('block', fieldTextarea)}
-                  placeholder={t('delete_survey.other_placeholder', 'Please share more details')}
+                  aria-describedby={foundOnCompass ? 'otherReasonHint' : undefined}
+                  placeholder={
+                    foundOnCompass
+                      ? t(
+                          'delete_survey.found.note_placeholder',
+                          'How you met, what helped, or simply hello…',
+                        )
+                      : t('delete_survey.other_placeholder', 'Please share more details')
+                  }
                   value={reasonFreeText}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                     setReasonFreeText(e.target.value)

@@ -4201,5 +4201,8 @@
   "assistant.page.events": "Événements",
   "assistant.page.referrals": "Inviter quelqu’un",
   "assistant.page.press": "Presse",
-  "assistant.page.testimonials": "Témoignages"
+  "assistant.page.testimonials": "Témoignages",
+  "delete_survey.found.note_label": "Un mot pour celles et ceux qui ont rendu cela possible",
+  "delete_survey.found.note_hint": "Même si tu préfères ne pas écrire de témoignage, raconte-nous comment ça s’est passé. Seule l’équipe derrière Compass lit ce mot, et il n’est jamais publié. Savoir que Compass t’a été utile nous rend vraiment heureux.",
+  "delete_survey.found.note_placeholder": "Comment vous vous êtes rencontrés, ce qui t’a aidé, ou un simple bonjour…"
 }

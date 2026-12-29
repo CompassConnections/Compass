@@ -3,12 +3,16 @@ import {test} from '../fixtures/signInFixture'
 test.describe('a verified account should', () => {
   // A first message has to be at least 200 characters and pick up something from the recipient's
   // profile (common/src/moderation/first-message.ts); quoting their seeded headline does both.
+  // Repeated characters, words and sentences count once towards the 200 (`countedLength`), so the
+  // sentences after the headline are all different and reach it on their own, whatever the headline.
   // No quotes and no trailing space: the editor normalises both, and `verifyMessage` compares the
   // rendered text with this string exactly.
   const opener = (receiver: {headline?: string}) =>
     [
       `I read your headline, ${receiver.headline}, and it stuck with me.`,
-      ...Array(3).fill('What made you put it that way? This is a message to find out.'),
+      'What made you put it that way?',
+      'I would like to hear the story behind those words, and whether they still describe you today.',
+      'I am asking because a headline is short, and I am curious about everything it had to leave out.',
     ].join(' ')
   test('be able to send a message from the messages page', async ({
     app,

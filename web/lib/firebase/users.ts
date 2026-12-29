@@ -278,6 +278,11 @@ export function describeSignInFailure(e: any, label: string): string {
       `turned on. Switch it off in Settings › Accessibility, or continue with email instead.`
     )
   }
+  // iPhones only allow a pop-up right after the tap, and on a slow connection Firebase is not ready in
+  // time (COMPASS-70). By the next tap it usually is.
+  if (e?.code === 'auth/popup-blocked') {
+    return 'Your browser blocked the sign-in window. Tap the button again, or continue with email.'
+  }
   return `Failed to sign in with ${label}${e?.message ? `: ${e.message}` : ''}`
 }
 

@@ -74,8 +74,9 @@ export function setOpenerReviewScopeForTests(scope: OpenerReviewScope | undefine
 export const OPENER_REVIEW_SENDS_PROFILES: boolean = false
 
 /**
- * How long the sender waits for the model before the message goes through unreviewed, or, from an
- * account under `OPENER_REVIEW_REQUIRED_DAYS`, is sent back to try again.
+ * How long one answer from the model may take before the message goes through unreviewed, or, from
+ * an account under `OPENER_REVIEW_REQUIRED_DAYS`, is sent back to try again. `reviewOpener` can ask
+ * twice, each time with this limit; a second answer that is too slow leaves the first one standing.
  */
 export const OPENER_REVIEW_TIMEOUT_MS = 30_000
 

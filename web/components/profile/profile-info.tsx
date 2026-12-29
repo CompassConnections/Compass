@@ -361,9 +361,8 @@ export function ProfileInfo(props: {
  *
  * The grey bars this replaces were a lie in two directions: they mimicked three lines of hidden text
  * that may not exist, and they implied the rest of the page was merely unrendered when in fact none
- * of it was ever sent. Saying plainly what is behind the gate — and that the same gate is on by
- * default for their own profile — is both honest and a better argument for signing up than a
- * teaser is.
+ * of it was ever sent. Saying plainly what is behind the gate is both honest and a better argument
+ * for signing up than a teaser is.
  */
 function MembersOnlyPanel(props: {name: string}) {
   const {name} = props

@@ -341,7 +341,9 @@ it does not render. It is cropped so the post stays within Discord's limit with 
 A message the model sends back to its sender (`reject`) is quoted the same way, though no account
 is held (since 2026-12-21; before, that post had the model's sentence alone). It is not stored
 either, and the model's sentence cannot be judged without the message it is about: reading the two
-together is how the precision of the model's refusals is checked.
+together is how the precision of the model's refusals is checked. When the refusal was a mistake,
+`backend/scripts/2026-12-27-deliver-refused-first-message.ts` sends the message for its author, from a
+file holding its text: a dry run by default, and only into a 1:1 conversation that is still empty.
 
 Only a message that was not delivered is quoted. A flagged one and anything reviewed in `shadow`
 mode post the model's sentence alone: they reached their recipient and are a private conversation,

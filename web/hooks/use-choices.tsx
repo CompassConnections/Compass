@@ -159,13 +159,15 @@ const useChoices = (label: OptionTableKey) => {
     async (ids: string[]) => {
       const missing = ids.filter((id) => !seen.current[id])
       if (!missing.length) return
-      const {options} = await api('search-options', {
-        table: label,
-        locale,
-        ids: missing,
-        limit: missing.length,
-      })
-      merge(options)
+      try {
+        // No `limit`: the API returns every id asked for whatever the limit is, and refuses a limit
+        // above 100, which a member with more rare options than that went past (COMPASS-15).
+        const {options} = await api('search-options', {table: label, locale, ids: missing})
+        merge(options)
+      } catch (err: any) {
+        // Nobody awaits this. The ids stay out of `seen`, so the next call asks for them again.
+        console.error('Error fetching option names:', err?.message ?? err)
+      }
     },
     [label, locale, merge],
   )

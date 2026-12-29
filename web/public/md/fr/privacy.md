@@ -393,11 +393,10 @@ seul endroit où quelque chose que tu as écrit part vers un modèle sans que tu
   ou l'autre personne fait partie de son texte et part avec lui. Un message refusé par nos règles n'est pas
   envoyé.
 - **Ce que fait la réponse** : un message que le modèle lit comme abusif est renvoyé à son expéditeur avec
-  une phrase fixe qui nomme le type d'abus, et une ligne indiquant qu'un modèle d'IA l'a jugé et peut se
-  tromper. La question est posée deux fois au modèle avant qu'un message soit renvoyé. Un message qu'il lit
-  comme une arnaque évidente met le compte de l'expéditeur en attente jusqu'à ce qu'une personne l'examine,
-  sous 24 heures. Tout autre message est remis. Le destinataire ne voit jamais la réponse du modèle, et un
-  message refusé ne lui parvient jamais.
+  une phrase fixe qui nomme le type d'abus. La question est posée deux fois au modèle avant qu'un message
+  soit renvoyé. Un message qu'il lit comme une arnaque évidente met le compte de l'expéditeur en attente
+  jusqu'à ce qu'une personne l'examine, sous 24 heures. Tout autre message est remis. Le destinataire ne
+  voit jamais la réponse du modèle, et un message refusé ne lui parvient jamais.
 - **Les messages suivants** de la conversation ne sont pas vérifiés et ne sont envoyés à aucun prestataire
   d'IA.
 - **Ce que nous gardons** : la règle qui a refusé un message, ou la réponse du modèle, dans les journaux de

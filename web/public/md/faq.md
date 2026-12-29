@@ -149,7 +149,7 @@ In two places: to write the code, and in a few features.
   else. A message that passes them is then read by a model, for one thing only: obvious abuse (sexually explicit
   content, hate speech, harassment, threats, scams). The model does not judge effort or how well a message is
   written. Only the text is sent, without either profile, any name or anything about the sender. Every refusal
-  says exactly why, and whether a rule in our code or the model made it.
+  says exactly why.
 
 Today these run on Google's Gemini API, and dictation on OpenAI. We plan to host the models ourselves as soon as
 we can (mostly limited by funding), so that what you write no longer goes to an AI company. The compatibility score

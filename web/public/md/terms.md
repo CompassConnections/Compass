@@ -64,8 +64,7 @@ happens to it.
 
 The check cannot be switched off per member. By using messaging you accept that the first message you write
 is checked this way: first by fixed rules in our own code, then by the model, for abuse only. A message that
-is returned says exactly why, and whether a rule in our code or the model decided; a copy of a first message
-already sent to someone else holds the sender's account until a person reviews it, within 24 hours. The rules
+is returned says exactly why; a copy of a first message already sent to someone else holds the sender's account until a person reviews it, within 24 hours. The rules
 are listed under [Writing to someone](/terms#writing-to-someone), the rules, the question put to the model and
 their
 [code are public](https://github.com/CompassConnections/Compass/blob/main/common/src/moderation/first-message.ts),

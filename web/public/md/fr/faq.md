@@ -164,7 +164,7 @@ limites, sous [Mes données sont-elles sécurisées ?](/faq#mes-donnees-sont-ell
   par un modèle, pour une seule chose : les abus évidents (contenu sexuellement explicite, propos haineux,
   harcèlement, menaces, arnaques). Le modèle ne juge ni l’effort ni la qualité d’écriture. Seul le texte est
   envoyé, sans aucun des deux profils, sans nom et sans rien sur l’expéditeur. Chaque refus dit exactement
-  pourquoi, et si c’est une règle de notre code ou le modèle qui l’a décidé.
+  pourquoi.
 - **Un détail.** Quand tu ajoutes un centre d’intérêt, une cause ou un métier qui ressemble à un autre déjà
   existant, le nom que tu as saisi est envoyé, sans rien sur toi, pour vérifier que ce n’est pas un doublon.
 

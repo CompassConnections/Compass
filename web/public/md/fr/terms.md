@@ -68,8 +68,8 @@ envoyé, ce qui est conservé et ce qu'il en advient.
 
 La vérification ne peut pas être désactivée par membre. En utilisant la messagerie, tu acceptes que le
 premier message que tu écris soit vérifié de cette manière : d'abord par des règles fixes de notre propre
-code, puis par le modèle, pour les abus seulement. Un message renvoyé dit exactement pourquoi, et si c'est une
-règle de notre code ou le modèle qui l'a décidé ; la copie d'un premier message déjà envoyé à quelqu'un
+code, puis par le modèle, pour les abus seulement. Un message renvoyé dit exactement pourquoi ;
+la copie d'un premier message déjà envoyé à quelqu'un
 d'autre retient le compte de l'expéditeur jusqu'à ce qu'une personne l'examine, sous 24 heures. Les règles
 figurent sous [Écrire à quelqu'un](/terms#ecrire-a-quelqu-un), les règles, la question posée au modèle et
 leur

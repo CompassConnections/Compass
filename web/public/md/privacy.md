@@ -356,10 +356,9 @@ to a model without you starting it.
   account detail of the sender or the recipient. What the message itself says about either person is part of
   its text and is sent with it. A message our rules refused is not sent.
 - **What the answer does**: a message the model reads as abusive is returned to its sender with a fixed
-  sentence naming the kind, and a line saying that an AI model judged it and can be wrong. The model is asked
-  twice before a message is returned. A message it reads as an obvious scam puts the sender's account on hold
-  until a person reviews it, within 24 hours. Every other message is delivered. The recipient never sees the
-  model's answer, and a refused message never reaches them.
+  sentence naming the kind. The model is asked twice before a message is returned. A message it reads as an
+  obvious scam puts the sender's account on hold until a person reviews it, within 24 hours. Every other
+  message is delivered. The recipient never sees the model's answer, and a refused message never reaches them.
 - **Later messages** in the conversation are not checked and are not sent to any AI provider.
 - **What we keep**: which rule refused a message, or the model's answer, in our server logs, with the
   sender's account id. When a first message is not delivered (a link, a copy, or the model's answer), its

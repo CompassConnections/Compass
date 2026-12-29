@@ -30,6 +30,7 @@ import {Modal, MODAL_CLASS} from 'web/components/layout/modal'
 import {Row} from 'web/components/layout/row'
 import {ChatMembersPanel} from 'web/components/messaging/chat-members-panel'
 import {ChatProfilePanel} from 'web/components/messaging/chat-profile-panel'
+import {useChatSplit} from 'web/components/messaging/chat-split'
 import {ClosedConversationNotice} from 'web/components/messaging/closed-conversation-notice'
 import {
   DeclineDraft,
@@ -60,6 +61,7 @@ import {
 import {MultipleOrSingleAvatars} from 'web/components/multiple-or-single-avatars'
 import {PageBase} from 'web/components/page-base'
 import {blockUser, unblockUser} from 'web/components/profile/block-user'
+import {ProfileInfoSkeleton} from 'web/components/profile/profile-info'
 import {ReportUser} from 'web/components/profile/report-user'
 import {ConversationSafetyTip} from 'web/components/safety-note'
 import {SEO} from 'web/components/SEO'
@@ -74,7 +76,6 @@ import {
   UserAvatarAndBadge,
 } from 'web/components/widgets/user-link'
 import {useApiSubscription} from 'web/hooks/use-api-subscription'
-import {useElementSize} from 'web/hooks/use-element-size'
 import {useEvent} from 'web/hooks/use-event'
 import {useHideBottomNav} from 'web/hooks/use-hide-bottom-nav'
 import {useIsMobile} from 'web/hooks/use-is-mobile'
@@ -164,7 +165,14 @@ export default function PrivateMessagesPage() {
  */
 function ConversationPageSkeleton(props: {waitingSince?: number}) {
   useHideBottomNav()
-  return <ConversationSkeleton page waitingSince={props.waitingSince} />
+  // With the profile's outline beside it where the profile will be (wide screens only).
+  return (
+    <ConversationSkeleton
+      page
+      waitingSince={props.waitingSince}
+      profilePanel={<ProfileInfoSkeleton />}
+    />
+  )
 }
 
 // More than an outline waits before it shows (`.skeleton` in globals.css): it is there at once.
@@ -382,20 +390,8 @@ export const PrivateChat = (props: {
   // Measured on the page area rather than the window so a collapsed sidebar counts, and decided in
   // JS rather than CSS so the panel's requests never fire on screens that wouldn't show it.
   const layoutRef = useRef<HTMLDivElement>(null)
-  const layoutSize = useElementSize(layoutRef)
-  const rootFontPx =
-    typeof window === 'undefined'
-      ? 16
-      : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+  const split = useChatSplit(layoutRef)
   const isOneOnOne = displayedMemberIds.length === 1
-  // Everything left of the chat (sidebar, page gutter), re-read whenever the area resizes, which is
-  // also what a sidebar collapse or a window resize does.
-  const layoutLeft =
-    layoutSize && layoutRef.current ? layoutRef.current.getBoundingClientRect().left : 0
-  const chatColumnPx =
-    typeof window === 'undefined'
-      ? CHAT_COLUMN_REM * rootFontPx
-      : Math.max(CHAT_COLUMN_REM * rootFontPx, window.innerWidth / 2 - layoutLeft)
   // "Name | Messages | Compass" in the tab once we know who this is with: first names only, as in
   // the header. Until then the page's plain "Messages" title stands.
   const memberNames = members.map((member) =>
@@ -410,10 +406,7 @@ export const PrivateChat = (props: {
           ? memberNames[0]
           : groupChatName(memberNames)
 
-  const showProfilePanel =
-    displayedMemberIds.length > 0 &&
-    !!layoutSize &&
-    layoutSize.width >= chatColumnPx + (PANEL_GAP_REM + PROFILE_PANEL_MIN_REM) * rootFontPx
+  const showProfilePanel = displayedMemberIds.length > 0 && split.fits
   // A group's panel: nobody's profile is open until the reader picks a member, so it starts on the
   // list of members. Kept per conversation, so coming back from someone's full profile finds the
   // panel as it was left.
@@ -853,13 +846,7 @@ export const PrivateChat = (props: {
     <div
       ref={layoutRef}
       className={cn('w-full', showProfilePanel && 'grid lg:-mt-2')}
-      style={
-        showProfilePanel
-          ? {
-              gridTemplateColumns: `${Math.round(chatColumnPx + PANEL_GAP_REM * rootFontPx)}px minmax(0, 1fr)`,
-            }
-          : undefined
-      }
+      style={showProfilePanel ? {gridTemplateColumns: split.gridTemplateColumns} : undefined}
     >
       {chatTitle && (
         <SEO
@@ -1477,17 +1464,6 @@ export const PrivateChat = (props: {
     </div>
   )
 }
-
-// Widths for the wide-screen profile panel, in rem so they follow zoom and font settings. The chat
-// column is an 80-character bubble (~40rem of 16px text plus padding), the "…"/timestamp column
-// beside it, and a ~3rem gutter so their messages stop short of the edge. That is the minimum: the
-// column also grows until sidebar plus chat cover half the window (see chatColumnPx).
-const CHAT_COLUMN_REM = 47
-// Between the chat and the hairline that divides it from the panel: the chat column's right padding
-// (`pr-4`), added to its grid track so the chat content keeps the width above. The panel's own
-// content is inset from the line by its own padding.
-const PANEL_GAP_REM = 1
-const PROFILE_PANEL_MIN_REM = 20
 
 const setAsSeen = async (channelId: number, userId: string, newestMessageTime?: number) => {
   // The conversation is read, so its push notifications have nothing left to say.

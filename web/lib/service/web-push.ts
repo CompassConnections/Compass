@@ -1,5 +1,5 @@
 import {debug} from 'common/logger'
-import {urlBase64ToUint8Array} from 'common/util/parse'
+import {urlBase64ToUint8Array} from 'common/util/base64'
 import {useEffect} from 'react'
 import {useUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'

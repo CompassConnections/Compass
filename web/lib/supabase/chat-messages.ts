@@ -1,6 +1,6 @@
+import {type JSONContent} from '@tiptap/core'
 import {ChatMessage} from 'common/chat-message'
 import {debug, logApiError} from 'common/logger'
-import {richTextToString} from 'common/util/parse'
 import {HOUR_MS, MINUTE_MS} from 'common/util/time'
 import dayjs from 'dayjs'
 import {forEach, last, minBy, orderBy, uniq, uniqBy} from 'lodash'
@@ -358,8 +358,15 @@ export const startsNewDay = (previous: ChatMessage[] | undefined, group: ChatMes
   return !before || !dayjs(group[0].createdTime).isSame(before.createdTime, 'day')
 }
 
+/**
+ * The words of a message, without its layout. Not `richTextToString`: that one needs the text editor
+ * (about 190 kB gzipped), and this file is loaded by every page, for the unread count.
+ */
+const textOf = (node: JSONContent | undefined): string =>
+  node?.text ?? node?.content?.map(textOf).join('') ?? ''
+
 const systemStatusType = (message: ChatMessage) => {
-  const chatContent = richTextToString(message.content)
+  const chatContent = textOf(message.content)
   return chatContent.includes('left the chat')
     ? 'left'
     : chatContent.includes('joined the chat')

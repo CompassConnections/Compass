@@ -35,6 +35,20 @@ describe('useGroupedMessages', () => {
     expect(grouped([message(1, 'a', 0), message(2, 'a', 1)])).toEqual([[1, 2]])
   })
 
+  it('leaves out the line saying that someone left the chat', () => {
+    const left = {
+      type: 'doc',
+      content: [{type: 'paragraph', content: [{type: 'text', text: 'Eve left the chat'}]}],
+    }
+    expect(
+      grouped([
+        message(1, 'a', 0),
+        message(2, 'b', 5, {visibility: 'system_status', content: left}),
+        message(3, 'a', 10),
+      ]),
+    ).toEqual([[1], [3]])
+  })
+
   it('splits when the author changes', () => {
     expect(grouped([message(1, 'a', 0), message(2, 'b', 1)])).toEqual([[1], [2]])
   })

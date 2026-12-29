@@ -122,7 +122,10 @@ export function ImpactPathMarks(props: {
 }
 
 /**
- * The spaces a member is in, as labels under their name, with the badge beside it where it applies.
+ * The spaces a member is in, as labels under their name. Where the membership is verified, the
+ * Verified badge sits inside that space's label (2026-12-29): beside the name it said "verified"
+ * about the person at large, and a reader could take it for an identity or photo check. Inside the
+ * label it says what was verified: their place in this space.
  *
  * With `linked`, each label leads to its space's page (2026-11-29): on a profile it was plain text,
  * so a reader who met "Impact space" under a name had no way to learn what it is, and meeting its
@@ -133,11 +136,8 @@ export function SpaceLabels(props: {
   spaces: ProfileSpace[] | undefined
   className?: string
   linked?: boolean
-  /** Leave the Verified badge out, for a caller that shows it elsewhere (the profile hero, beside
-   * the name). */
-  hideVerified?: boolean
 }) {
-  const {className, linked, hideVerified} = props
+  const {className, linked} = props
   const t = useT()
   // A label of a space opened after this build was made is left out, not drawn from a `SPACES`
   // entry it does not have (docs/app-updates.md, "Values a build does not know").
@@ -145,10 +145,13 @@ export function SpaceLabels(props: {
   if (!spaces?.length) return null
   return (
     <span className={cn('inline-flex flex-wrap items-center gap-x-3 gap-y-1', className)}>
-      {spaces.map((space) => (
-        <span key={space.space} className="inline-flex items-center gap-1.5">
-          {linked ? (
+      {spaces.map((space) => {
+        const name = spaceName(space.space, t)
+        const testId = `space-label-${space.space}`
+        if (!space.verified) {
+          return linked ? (
             <Link
+              key={space.space}
               href={SPACES[space.space].href}
               // Hover is a step towards the ink colour, as on a choice pill: the edge and the text
               // darken. No underline: the outline already says it can be pressed.
@@ -156,18 +159,45 @@ export function SpaceLabels(props: {
                 tag,
                 'hover:border-fg-subtle hover:text-fg transition-colors duration-(--duration-fast)',
               )}
-              data-testid={`space-label-${space.space}`}
+              data-testid={testId}
             >
-              {spaceName(space.space, t)}
+              {name}
             </Link>
           ) : (
-            <span className={tag} data-testid={`space-label-${space.space}`}>
-              {spaceName(space.space, t)}
+            <span key={space.space} className={tag} data-testid={testId}>
+              {name}
             </span>
-          )}
-          {space.verified && !hideVerified && <VerifiedBadge />}
-        </span>
-      ))}
+          )
+        }
+        // Verified: one pill holding the space's name and the badge. The badge is a sibling of the
+        // link, not part of it, so a tap on it opens its tooltip instead of the space's page. The
+        // link reaches the pill's left, top and bottom edges (the negative margins undo the pill's
+        // padding), and the edge darkens only while the link itself is hovered.
+        return (
+          <span
+            key={space.space}
+            className={cn(
+              tag,
+              'inline-flex items-center gap-1.5',
+              linked &&
+                'has-[a:hover]:border-fg-subtle transition-colors duration-(--duration-fast)',
+            )}
+          >
+            {linked ? (
+              <Link
+                href={SPACES[space.space].href}
+                className="hover:text-fg -my-0.5 -ml-2.5 py-0.5 pl-2.5 transition-colors duration-(--duration-fast)"
+                data-testid={testId}
+              >
+                {name}
+              </Link>
+            ) : (
+              <span data-testid={testId}>{name}</span>
+            )}
+            <VerifiedBadge />
+          </span>
+        )
+      })}
     </span>
   )
 }

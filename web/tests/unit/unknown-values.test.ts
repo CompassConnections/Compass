@@ -23,8 +23,8 @@ jest.mock('web/lib/locale', () => ({
 }))
 jest.mock('next/link', () => ({
   __esModule: true,
-  default: (props: {href: string; children: unknown}) =>
-    createElement('a', {href: props.href}, props.children as never),
+  default: ({children, ...rest}: {href: string; children: unknown}) =>
+    createElement('a', rest, children as never),
 }))
 
 const t = (_key: string, fallback: string) => fallback
@@ -61,6 +61,26 @@ describe('a space this build does not have', () => {
 
     const links = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))
     expect(links).toEqual(['/vegan'])
+  })
+
+  it('puts the Verified badge inside the label of the space that verified, beside its link', () => {
+    const spaces = [
+      {space: 'vegan', paths: [], verified: false},
+      {space: 'impact', paths: [], verified: true},
+    ] as unknown as ProfileSpace[]
+
+    const {container} = render(createElement(SpaceLabels, {spaces, linked: true}))
+
+    const badges = container.querySelectorAll('[data-testid="space-verified-badge"]')
+    expect(badges).toHaveLength(1)
+    const link = container.querySelector('[data-testid="space-label-impact"]')
+    expect(link?.getAttribute('href')).toBe('/impact')
+    // In the same pill as the link, and not inside the link: a tap on it must not navigate.
+    expect(link?.parentElement?.contains(badges[0])).toBe(true)
+    expect(link?.contains(badges[0])).toBe(false)
+    expect(container.querySelector('[data-testid="space-label-vegan"]')?.textContent).toBe(
+      'Vegan space',
+    )
   })
 
   it('draws nothing when it is the only one', () => {

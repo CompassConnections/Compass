@@ -3,7 +3,9 @@ import {StarIcon as StarSolid} from '@heroicons/react/24/solid'
 import {useState} from 'react'
 import {cn} from 'web/lib/util/cn'
 
-const SIZES = {sm: 'size-icon-xs', md: 'size-icon', lg: 'size-icon-lg'} as const
+// `xl` is the rating input's size. It is 28px, past the icon scale on purpose: there the star is the
+// control itself, not an icon beside text, and it has to be easy to hit with a thumb.
+const SIZES = {sm: 'size-icon-xs', md: 'size-icon', lg: 'size-icon-lg', xl: 'size-7'} as const
 
 /** Read-only rating on a published testimonial. */
 export function RatingStars({
@@ -40,11 +42,20 @@ export function RatingStars({
  * Hover previews the value it would set, which is the only affordance that makes a row of stars read
  * as a control rather than a decoration. Clicking the current value clears it — the rating is optional
  * and there is otherwise no way back to "no rating" once a star has been touched.
+ *
+ * The preview is for a mouse only. A touch tap also fires the compatibility `mouseenter`, and then no
+ * `mouseleave` until the next tap somewhere else, so a preview driven by mouse events stayed stuck on
+ * a phone and hid the real value: tapping the selected star cleared it while the stars stayed filled.
+ * Pointer events say which kind of pointer it is, so a tap or a pen never starts a preview.
+ *
+ * The preview ends when the pointer leaves the whole row, not each star, and the stars touch (their
+ * spacing is padding, not a gap). Otherwise the preview dropped to the saved value for a frame on the
+ * way from one star to the next, which flashed.
  */
 export function RatingStarsInput({
   value,
   onChange,
-  size = 'md',
+  size = 'xl',
   label,
 }: {
   value: number | null
@@ -56,7 +67,14 @@ export function RatingStarsInput({
   const shown = hovered ?? value ?? 0
 
   return (
-    <div className="flex items-center gap-1" role="radiogroup" aria-label={label}>
+    // The negative margin takes back the stars' padding, so the row sits where a row of bare icons
+    // would while each star keeps a 44px-tall tap target.
+    <div
+      className="-mx-1 -my-2 flex items-center self-start"
+      role="radiogroup"
+      aria-label={label}
+      onPointerLeave={() => setHovered(null)}
+    >
       {[1, 2, 3, 4, 5].map((n) => {
         const filled = n <= shown
         const Icon = filled ? StarSolid : StarOutline
@@ -67,19 +85,26 @@ export function RatingStarsInput({
             role="radio"
             aria-checked={value === n}
             aria-label={`${n}`}
-            onMouseEnter={() => setHovered(n)}
-            onMouseLeave={() => setHovered(null)}
-            onFocus={() => setHovered(n)}
-            onBlur={() => setHovered(null)}
-            onClick={() => onChange(value === n ? null : n)}
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') setHovered(n)
+            }}
+            onClick={() => {
+              // Drop the preview so the stars show what the click did, which matters most when it
+              // cleared the rating. It comes back when the mouse reaches another star.
+              setHovered(null)
+              onChange(value === n ? null : n)
+            }}
             className={cn(
-              'rounded-field p-0.5 transition-transform duration-(--duration-instant)',
+              'group/star rounded-field flex min-h-11 items-center px-1',
               'focus-visible:ring-focus focus-visible:outline-hidden focus-visible:ring-2',
-              filled ? 'scale-105' : 'hover:scale-105',
             )}
           >
             <Icon
-              className={cn(SIZES[size], filled ? 'text-accent-fg' : 'text-fg-subtle')}
+              className={cn(
+                SIZES[size],
+                'transition-transform duration-(--duration-instant)',
+                filled ? 'text-accent-fg scale-105' : 'text-fg-subtle group-hover/star:scale-105',
+              )}
               aria-hidden
             />
           </button>

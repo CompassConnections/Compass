@@ -1,3 +1,4 @@
+import {debug} from 'common/logger'
 import {sendEmailVerification, User} from 'firebase/auth'
 import toast from 'react-hot-toast'
 
@@ -45,7 +46,16 @@ export const sendVerificationEmail = async (user: User | null | undefined, t: an
       if (!user) return false
 
       // Refresh user record from Firebase
-      await user.reload()
+      try {
+        await user.reload()
+      } catch (e: any) {
+        // A lost connection is expected here: the member has gone to their mail app. Anything else
+        // means the session is over (signed out, or the account deleted: COMPASS-A6), so stop asking.
+        if (e?.code !== 'auth/network-request-failed') {
+          debug('Stopped waiting for the email verification', e)
+          return false
+        }
+      }
 
       if (user.emailVerified) {
         // IMPORTANT: force a new ID token with updated claims

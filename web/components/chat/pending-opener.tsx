@@ -3,7 +3,6 @@ import {THREAD_STEP_BACK} from 'web/components/chat/chat-message'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {
-  AiCheckNote,
   RuleCheckNote,
   useFirstMessageIssueText,
   useOpenerAbuseText,
@@ -97,7 +96,7 @@ export function PendingOpenerBubble(props: {
             </p>
             {reason && <p className="mt-1 text-fg-muted">{reason}</p>}
             {pending.issue && <RuleCheckNote className="mt-2" />}
-            {pending.reviewed && !pending.hold && <AiCheckNote className="mt-2" />}
+            {/*{pending.reviewed && !pending.hold && <AiCheckNote className="mt-2" />}*/}
             {pending.reviewed && !pending.hold && <OpenerReviewNote className="mt-2" />}
             {!pending.hold && (
               // The card's one action, so the shared button and not a fourth gold label under the

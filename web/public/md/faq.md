@@ -144,11 +144,12 @@ In two places: to write the code, and in a few features.
 - **Features you choose to use.** The profile assistant fills in the form from a text, a link or your voice, and
   the question box on the help pages answers from our public pages. Both are optional: every field can be typed
   by hand, and the contact form reaches a person.
-- **One check you cannot switch off (yet).** The first message of each conversation is read by a model, to keep spam,
-  scams and bots out of inboxes. Its text and the age of the sender's account are sent, without either profile
-  and without a name. It is there to keep bad actors out, not as a convenience. We'll add an opt-out very soon.
+- **Not on your messages.** The first message of each conversation is checked by fixed rules in our code, not
+  by an AI: its length, with repetition counted once, no link, and not a copy of one already
+  sent to someone else. A message that is sent back comes with the exact reason, and no message goes to an AI
+  company.
 
-Today these run on Google's Gemini API, and dictation on OpenAI. We plan to host the models ourselves as soon as
+Today the two optional features run on Google's Gemini API, and dictation on OpenAI. We plan to host the models ourselves as soon as
 we can (mostly limited by funding), so that what you write no longer goes to an AI company. The compatibility score
 uses no AI: it is arithmetic on your answers. The privacy policy says
 [what is sent in each case](/privacy#ai-features-and-what-we-send-them).

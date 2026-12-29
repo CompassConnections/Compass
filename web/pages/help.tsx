@@ -272,8 +272,8 @@ function useTopics(): Topic[] {
           id: 'first',
           q: t('help.topics.messages.first.q', 'What does a first message need?'),
           a: t(
-            'help.topics.messages.first.a.v2',
-            'At least {chars} characters, about something the person wrote in their profile: a value, a prompt answer, a cause. Do not open on looks nor reuse an opener, otherwise your account will be put on hold for review. Replies have no such rules. [How Compass works](/how-it-works#message) gives the reason for each rule.',
+            'help.topics.messages.first.a.v3',
+            'At least {chars} characters, about something the person wrote in their profile: a value, a prompt answer, a cause. Keep links for once they have answered: a first message with one is sent back, with the exact reason. Do not reuse an opener, or your account is put on hold for review, and do not open on looks. These checks are fixed rules in our code, not an AI. Replies have no such rules. [How Compass works](/how-it-works#message) gives the reason for each rule.',
             {chars: MIN_FIRST_MESSAGE_CHARS},
           ),
         },

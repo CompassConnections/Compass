@@ -40,7 +40,7 @@ turned that on in settings, and turning it off removes it.
 
 ## AI features, and what leaves the platform
 
-Compass sends material to third-party AI services in three cases. The
+Compass sends material to third-party AI services in two cases. The
 [Privacy Policy](/privacy#ai-features-and-what-we-send-them) lists what is sent, what is kept and what
 happens to it.
 
@@ -50,24 +50,22 @@ happens to it.
   you are happy for us to read. If your material mentions sensitive subjects (religion, political views,
   sexual orientation, ethnicity, neurotype, health, substance use), you are sending them to a third-party
   provider. Every field can be filled in by hand instead.
-- **The check on first messages, which is automatic.** The first message of each conversation is sent to
-  Google's Gemini API, without the profile of either person, to keep spam, scams and bots out of inboxes.
-  Depending on the answer, the message is delivered, returned to the sender to rewrite, or held together with
-  the sender's account until a person reviews it, within 24 hours. Later messages in the conversation are not
-  sent to any AI provider.
 - **The help assistant, which is optional.** A question you type in the box on the help, FAQ and contact
   pages goes to Google's Gemini API with the text of our public pages, and a language model answers from
   them. Its answer can be wrong and is not a commitment of ours: where it differs from these terms or the
   Privacy Policy, they prevail. The question and the answer are kept for 12 months, with your account if
   you are signed in and the IP address the question came from.
 
-The check cannot be switched off per member. By using messaging you accept that the first message of each
-conversation is reviewed this way, both when you write to someone and when someone writes
-to you. Its inputs, thresholds and
-[code are public](https://github.com/CompassConnections/Compass/blob/main/backend/shared/src/moderation/opener-review.ts),
+The first message of each conversation is checked before it is delivered, by fixed rules in our own code and
+not by an AI: it is not sent to any AI provider. A message that breaks a rule is returned to its sender with
+the exact reason, or, when it copies one already sent to someone else, held together with the sender's
+account until a person reviews it, within 24 hours. The rules are listed under
+[Writing to someone](/terms#writing-to-someone), their
+[code is public](https://github.com/CompassConnections/Compass/blob/main/common/src/moderation/first-message.ts),
 and you can report a decision that seems out of line with [our values](/values) through [/contact](/contact).
+Until 29 December 2026 a model at Google's Gemini API also read first messages; that check is paused.
 
-Nothing else on Compass sends your bio, compatibility answers, search history or private messages to an AI
+Nothing on Compass sends your bio, compatibility answers, search history or private messages to an AI
 model. The compatibility score is arithmetic on your answers and profile fields, with no model involved.
 Administrators moderating the site or preparing an introduction may use assistive tools, including AI
 assistants, on profile content and on conversations they are themselves a party to. They do not use them on
@@ -100,22 +98,24 @@ granularity you choose.
 
 ### Writing to someone
 
-Six more rules apply when you start a conversation. The first message of each conversation is checked against
-them before it is delivered.
+Seven more rules apply when you start a conversation. Our code checks the first message of each conversation
+against rules 1, 4 and 7, and its length (at least 200 characters, repetition counted once), before it is
+delivered. The others rest on members' reports.
 
 1. **Write your own profile first.** You need a bio and some compatibility answers of your own before you
    can start a conversation, so the other person has something to go on too.
 2. **React to what they wrote.** Your first message must pick up something specific from the profile: a
    value, a vision for their relationship, a prompt answer, a cause. A first message that could have been
-   sent to anyone is sent back to be rewritten.
+   sent to anyone can be reported.
 3. **Be curious about what they value.** Ask what matters to them, what they believe and what they want from
    a relationship, not only what they do on weekends.
 4. **Never send the same opener twice.** A first message that matches one you already sent to someone else
    puts your account on hold for review.
-5. **Don't open on looks.** Comments on someone's appearance get reported, and an opener about looks puts
-   your account on hold.
+5. **Don't open on looks.** Comments on someone's appearance get reported, and reports put an account on
+   hold.
 6. **Respect what they are looking for.** Don't propose a date to someone looking for friends only, and stop
    when someone has disengaged.
+7. **Keep links for later.** A first message with a link is sent back to be rewritten. Share it once the person has answered.
 
 ## Safety tools, moderation, and holds
 

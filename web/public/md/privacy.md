@@ -217,7 +217,7 @@ under its own privacy policy:
   email address you added. A report: the names of the person reporting and the person reported, and the
   description. A testimonial, a job application, a place you suggest, a request to be verified in a
   space. A first message that was not delivered, as described under
-  [AI features](/privacy#ai-features-and-what-we-send-them). The notices of our automatic checks: an
+  [Checking the first message of a conversation](/privacy#checking-the-first-message-of-a-conversation). The notices of our automatic checks: an
   account put on hold, the outcome of a photo verification a moderator required, and, for an account
   created through a VPN or a banned network, the IP address it was created from. **In channels everyone in
   our Discord server reads:** a line when a profile is created, with its display
@@ -226,8 +226,7 @@ under its own privacy policy:
   it anonymously. A space you propose, with your name and your answers.
 - **[Google Gemini](https://ai.google.dev/gemini-api/terms)** and
   **[OpenAI](https://openai.com/policies/privacy-policy/)**: the optional profile assistant and (Gemini only)
-  the check on the first message of a conversation and the help assistant, all described in the next
-  section.
+  the help assistant, both described in the next section.
 - **[Notion](https://www.notion.so/privacy) and [Google Docs](https://policies.google.com/privacy)**: not
   processors of ours, but if you point the profile assistant at a page hosted there, we fetch it, so they see
   that request.
@@ -273,8 +272,8 @@ them. This is every way your data reaches Google's servers:
 - **The API runs on Google Cloud.** Everything you send to Compass passes through that server, messages
   included. It is where a message is encrypted before it is stored, and decrypted when someone in the
   conversation opens it. The encryption key is kept in Google Cloud's secret store. The server's logs, also
-  at Google, record the path of each request, the IP address it came from and the verdict of the
-  first-message check described below, not the text of messages.
+  at Google, record the path of each request, the IP address it came from and, when a first message is refused, which rule
+  of the first-message check described below refused it, not the text of messages.
 - **Sign-in (Firebase Authentication).** Google holds your email address, your password in hashed form, when
   you last signed in and the IP address you signed in from. Your password goes from your device to Google
   and never reaches our servers.
@@ -292,9 +291,8 @@ them. This is every way your data reaches Google's servers:
 - **Notifications in a browser.** They go through the notification service of the company that makes your
   browser (Google for Chrome, Mozilla for Firefox, Apple for Safari), encrypted so that only your browser can
   read them. That company sees that a notification arrived and when, not what it says.
-- **The AI features.** The text of the first message of each conversation goes to Google's Gemini
-  API, without either profile, and so does what you give the profile assistant or ask the help assistant. The
-  [next section](/privacy#ai-features-and-what-we-send-them) has the details.
+- **The AI features.** What you give the profile assistant or ask the help assistant goes to Google's
+  Gemini API. The [next section](/privacy#ai-features-and-what-we-send-them) has the details.
 - **Fonts and Google Sign-In**, as listed above.
 
 The Android app contains Google's libraries for notifications and for Google Sign-In, and no analytics or
@@ -302,8 +300,9 @@ advertising library.
 
 ## AI features, and what we send them
 
-Four things send your material to an external AI provider. Three are features you start yourself. The fourth
-runs once per conversation, on its first message, whether you sent it or received it. Apart from these, the
+Three things send your material to an external AI provider, and all three are features you start yourself.
+No message is sent to one: the check on the first message of a conversation is made by our own code, as
+described [further down](/privacy#checking-the-first-message-of-a-conversation). Apart from these, the
 text of a public page goes to Gemini when we
 [prepare a draft profile from it](/privacy#profiles-we-prepare-from-a-public-doc), before its author has an
 account.
@@ -333,38 +332,32 @@ improve Google's products:
 > responses to improve our products, and will process your prompts and responses in accordance with the Data Processing
 > Addendum for Products Where Google is a Data Processor.
 
-### Screening the first message of a conversation
+### Checking the first message of a conversation
 
-When you write the first message to someone, or someone writes their first message to you, that message is
-sent to Google's Gemini API. The model is asked whether the message is generic or made of filler, about
-looks, or a likely scam. This is the one place where something you wrote goes to a model without you
-starting it.
+When you write the first message to someone, it is checked before it is delivered. The check is made by
+fixed rules in our own code, on our server. No AI reads the message and it is not sent to any AI provider.
 
-- **What is sent**: the text of the first message and the age of the sender's account in days, and nothing
-  else. Neither profile is sent, and no name: not the sender's, not the recipient's. Until 28 December 2026
-  both profiles were sent with the message. We stopped because the model is run by another company, and
-  the profiles stay out until the check runs on a model we host ourselves. What the message itself says
-  about either person is part of its text and is sent with it.
-- **Later messages** in the conversation are not sent to any AI provider.
-- **What the answer does**: a message the model finds generic is returned to the sender with a one-line
-  reason. A message that reads as a scam or is about the recipient's looks puts the sender's account on hold
-  until a person reviews it, within 24 hours. A borderline message is delivered and noted for a moderator.
-  The recipient never sees the model's answer, and a refused message never reaches them.
-- **What we keep**: the verdict in our server logs, with the sender's account id. When a message is held,
-  sent back or flagged, the model's one-line summary is posted to the moderators' private channel on Discord with the
-  two usernames, so a person can review the decision. When a first message is not delivered (this check sent
-  it back to its sender or put their account on hold, or it repeats one they already sent to someone else,
-  which also puts the account on hold), the text of that message is posted there too: the person reviewing a
-  hold has to read it to decide, and reading the messages sent back is how we check that the model refuses
-  the right ones. A first message that was delivered is not posted there. Apart from that, this step stores
-  no copy of the message or the profiles.
-- **If the model does not answer** within 30 seconds, or is down, the message goes through on our rule-based
-  checks alone.
+- **What the rules are**: at least 200 characters, where repeated characters, words and sentences count
+  once; no link; and not a copy of
+  a first message you already sent to someone else.
+- **What happens**: a message that breaks a rule is returned to its sender with the exact reason, including
+  what was found or counted, and a line saying that a fixed rule in our code checked it, not an AI. They can
+  change it and send it again. A copy of an earlier first message puts the sender's account on hold until a
+  person reviews it, within 24 hours. A message with words about money (an investment, a transfer, a cryptocurrency) or with contact details (an email address, a phone number, an @name) is delivered, and the moderators are told which words or which kind of contact detail, not the message, the address or the number. The recipient
+  never sees a refused message.
+- **Later messages** in the conversation are not checked.
+- **What we keep**: which rule refused a message, in our server logs, with the sender's account id. When a
+  first message is not delivered because of a link or a copy, its text is posted to the
+  moderators' private channel on Discord with the two usernames: the person reviewing a hold has to read it
+  to decide, and reading the messages sent back is how we check that a rule does not refuse sincere ones. A
+  first message that was delivered is not posted there. Apart from that, this step stores no copy of the
+  message.
+- **Until 29 December 2026** the first message was also sent to Google's Gemini API, where a model was asked
+  whether it was generic, about looks or a likely scam (with both profiles until 28 December 2026, then the
+  message alone). That check is paused. If it comes back, this page will say so before it does.
 
-The check cannot be switched off per member. It keeps bulk messaging and scams out of inboxes, and the
-alternative would be a person reading every first message. The model treats what is written in a message as
-data to judge, and does not follow instructions it contains. If a decision seems out of line with
-[our values](/values), tell us through [/contact](/contact).
+The rules and their [code are public](https://github.com/CompassConnections/Compass/blob/main/common/src/moderation/first-message.ts).
+If a refusal seems out of line with [our values](/values), tell us through [/contact](/contact).
 
 ### Asking the help assistant
 
@@ -387,7 +380,7 @@ is optional: the pages it reads are public, and the contact form reaches a perso
 
 ### What is not sent to a model
 
-Apart from the first-message check, your bio, compatibility answers, search history and private messages are
+Your bio, compatibility answers, search history and private messages, the first one included, are
 not sent to any AI provider. The compatibility score is arithmetic on your answers and profile fields: see
 [how it works](/compatibility-score) and
 [its code](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts).

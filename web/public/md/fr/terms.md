@@ -41,7 +41,7 @@ Deux choses à savoir avant de publier :
 
 ## Fonctions d'IA, et ce qui quitte la plateforme
 
-Compass envoie du contenu à des services d'IA tiers dans trois cas. La
+Compass envoie du contenu à des services d'IA tiers dans deux cas. La
 [Politique de confidentialité](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons) indique ce qui est
 envoyé, ce qui est conservé et ce qu'il en advient.
 
@@ -52,11 +52,6 @@ envoyé, ce qui est conservé et ce qu'il en advient.
   lisions. Si ton contenu évoque des sujets sensibles (religion, opinions politiques, orientation sexuelle,
   origine, neurotype, santé, consommation de substances), tu les envoies à un prestataire tiers. Chaque
   champ peut aussi être rempli à la main.
-- **La vérification des premiers messages, qui est automatique.** Le premier message de chaque conversation
-  est envoyé à l'API Gemini de Google, sans le profil d'aucune des deux personnes, pour tenir le spam, les arnaques
-  et les bots hors des boîtes de réception. Selon la réponse, le message est remis, renvoyé à l'expéditeur
-  pour être réécrit, ou retenu avec le compte de l'expéditeur jusqu'à ce qu'une personne l'examine, sous 24
-  heures. Les messages suivants de la conversation ne sont envoyés à aucun prestataire d'IA.
 - **L'assistant d'aide, qui est facultatif.** Une question que tu saisis dans le champ des pages d'aide,
   de FAQ et de contact part à l'API Gemini de Google avec le texte de nos pages publiques, et un modèle de
   langage y répond à partir d'elles. Sa réponse peut être fausse et ne nous engage pas : là où elle diffère
@@ -64,14 +59,17 @@ envoyé, ce qui est conservé et ce qu'il en advient.
   et la réponse sont conservées 12 mois, avec ton compte si tu es connecté et l'adresse IP d'où
   venait la question.
 
-La vérification ne peut pas être désactivée par membre. En utilisant la messagerie, tu acceptes que le
-premier message de chaque conversation soit examiné de cette manière, quand tu
-écris à quelqu'un comme quand quelqu'un t'écrit. Ses entrées, ses seuils et son
-[code sont publics](https://github.com/CompassConnections/Compass/blob/main/backend/shared/src/moderation/opener-review.ts),
+Le premier message de chaque conversation est vérifié avant d'être remis, par des règles fixes de notre
+propre code et non par une IA : il n'est envoyé à aucun prestataire d'IA. Un message qui enfreint une règle
+est renvoyé à son expéditeur avec la raison exacte ou, lorsqu'il copie un message déjà envoyé à quelqu'un
+d'autre, retenu avec le compte de l'expéditeur jusqu'à ce qu'une personne l'examine, sous 24 heures. Les
+règles figurent sous [Écrire à quelqu'un](/terms#ecrire-a-quelqu-un), leur
+[code est public](https://github.com/CompassConnections/Compass/blob/main/common/src/moderation/first-message.ts),
 et tu peux signaler via [/contact](/contact) une décision qui te semble contraire à
-[nos valeurs](/values).
+[nos valeurs](/values). Jusqu'au 29 décembre 2026, un modèle de l'API Gemini de Google lisait aussi les
+premiers messages ; cette vérification est en pause.
 
-Rien d'autre sur Compass n'envoie ta biographie, tes réponses de compatibilité, ton historique de
+Rien sur Compass n'envoie ta biographie, tes réponses de compatibilité, ton historique de
 recherche ou tes messages privés à un modèle d'IA. Le score de compatibilité est un calcul sur tes réponses et
 les champs de ton profil, sans aucun modèle. Les administrateurs qui modèrent le site ou préparent une mise
 en relation peuvent utiliser des outils d'assistance, y compris des assistants d'IA, sur des contenus de
@@ -107,22 +105,25 @@ une ville, à la précision que tu choisis.
 
 ### Écrire à quelqu'un
 
-Six règles de plus s'appliquent quand tu démarres une conversation. Le premier message de chaque
-conversation est vérifié à leur aune avant d'être remis.
+Sept règles de plus s'appliquent quand tu démarres une conversation. Notre code vérifie le premier message
+de chaque conversation à l'aune des règles 1, 4 et 7, ainsi que sa longueur (au moins 200 caractères, les
+répétitions ne comptant qu'une fois), avant qu'il soit remis. Les autres reposent sur les signalements des
+membres.
 
 1. **Écris d'abord ton propre profil.** Il te faut une bio et quelques réponses de compatibilité avant
    de pouvoir démarrer une conversation, pour que l'autre personne ait elle aussi de quoi te répondre.
 2. **Écris à propos de ce que la personne a écrit.** Ton premier message doit reprendre quelque chose de
    précis du profil : une valeur, une vision de la relation, une réponse à une question, une cause. Un premier
-   message qui aurait pu être envoyé à n'importe qui t'est renvoyé pour être réécrit.
+   message qui aurait pu être envoyé à n'importe qui peut être signalé.
 3. **Sois curieux de ce qui compte pour la personne.** Demande ce qui compte pour elle, ce qu'elle croit et
    ce qu'elle attend d'une relation, pas seulement ce qu'elle fait le week-end.
 4. **N'envoie jamais deux fois la même entrée en matière.** Un premier message identique à un autre déjà
    envoyé à quelqu'un d'autre met ton compte en attente de vérification.
-5. **Ne commence pas par le physique.** Les commentaires sur l'apparence sont signalés, et un premier message
-   sur le physique met ton compte en attente de vérification.
+5. **Ne commence pas par le physique.** Les commentaires sur l'apparence sont signalés, et les signalements
+   mettent un compte en attente.
 6. **Respecte ce que la personne recherche.** Ne propose pas un rendez-vous amoureux à quelqu'un qui cherche
    uniquement des amis, et arrête quand la personne s'est retirée.
+7. **Garde les liens pour plus tard.** Un premier message qui contient un lien t'est renvoyé pour être réécrit. Donne-le une fois que la personne a répondu.
 
 ## Outils de sécurité, modération et suspensions
 

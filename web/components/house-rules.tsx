@@ -17,8 +17,11 @@ export type HouseRule = {title: string; text: string}
  * The terms state these in the "Writing to someone" part of their "Community standards" section
  * (`web/public/md/terms.md` and its `fr/` and `de/` translations), in the same words (the terms add
  * what happens to a generic message) plus two rules
- * the app enforces elsewhere (write your own profile first, respect what they are looking for);
- * change one, change the other. `/values` no longer lists rules, it links to the terms.
+ * the app enforces elsewhere (write your own profile first, respect what they are looking for) and
+ * the one on links, which the composer explains when it applies;
+ * change one, change the other. Since 2026-12-29 the model review is paused, so the code enforces
+ * the third rule and the length only: the first, second and fourth rest on members' reports
+ * (docs/first-messages.md, "What the rules do not catch"). `/values` no longer lists rules, it links to the terms.
  */
 export function useHouseRules(): HouseRule[] {
   const t = useT()
@@ -46,9 +49,11 @@ export function useHouseRules(): HouseRule[] {
     },
     {
       title: t('house_rules.looks.title', 'Don’t open on looks'),
+      // v2: the hold came from the model review, paused since 2026-12-29. What is left is members'
+      // reports, which do hold an account (docs/automatic-moderation.md).
       text: t(
-        'house_rules.looks.text',
-        'Comments on someone’s appearance get reported, and openers about looks put your account on hold.',
+        'house_rules.looks.text.v2',
+        'Comments on someone’s appearance get reported, and reports put an account on hold.',
       ),
     },
   ]

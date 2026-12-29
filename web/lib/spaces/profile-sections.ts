@@ -237,7 +237,7 @@ export function covidSection(profile: Profile, t: T): SpaceSection | null {
   if (needs) {
     facts.push({
       key: 'partner_needs',
-      label: t('profile.covid_section.partner_needs', 'What I need in a partner'),
+      label: t('profile.covid_section.partner_needs', 'What I need in a partner or friends'),
       items: [needs],
       prose: true,
     })

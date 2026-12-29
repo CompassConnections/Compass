@@ -316,7 +316,7 @@ describe('covidSection', () => {
         },
         {
           key: 'partner_needs',
-          label: 'What I need in a partner',
+          label: 'What I need in a partner or friends',
           items: ['Someone who masks indoors, or is willing to.'],
           prose: true,
         },

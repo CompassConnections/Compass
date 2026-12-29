@@ -289,7 +289,7 @@ export function CovidFields({profile, setProfile, nested}: FieldsProps) {
       </Col>
       <Col className={fieldCol}>
         <label htmlFor="covid-partner-needs" className={fieldLabel}>
-          {t('spaces.covid-conscious.partner_needs', 'What I need in a partner')}
+          {t('spaces.covid-conscious.partner_needs', 'What I need in a partner or friends')}
         </label>
         <LongTextarea
           id="covid-partner-needs"

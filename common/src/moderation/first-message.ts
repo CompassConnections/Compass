@@ -2,8 +2,8 @@
  * The rules a first message has to meet, and the state a member has to be in to send one.
  *
  * Pure functions shared by the composer (live feedback while someone writes) and the API (the
- * floor that is actually enforced). Keeping them in one place is what lets the client say "mention
- * something from their profile" before the server has to say "no".
+ * floor that is actually enforced). Keeping them in one place is what lets the client say "take
+ * the link out" before the server has to say "no".
  *
  * Why these exist at all: generic openers and comments on looks are what members report most, and
  * a bulk-messager's cost per opener is the only thing that reliably changes their behaviour. A
@@ -157,8 +157,8 @@ export function profileReferences(message: string, vocabulary: string[]): string
  * How many profile words a message has to pick up. A profile with almost nothing on it gives a
  * sender nothing to anchor to, and that is the recipient's doing, not the sender's — so it asks for
  * nothing. Otherwise one is enough: the check is advisory (a warning in the composer, a log line in
- * the API), so a message that picks up a single keyword must not be told it mentions nothing. The
- * model review is what judges whether an opener is generic.
+ * the API), so a message that picks up a single keyword must not be told it mentions nothing.
+ * Nothing judges whether an opener is generic since 2026-12-29.
  */
 export function requiredReferences(vocabulary: string[]): number {
   return vocabulary.length < 5 ? 0 : 1

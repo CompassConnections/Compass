@@ -19,11 +19,11 @@ the last onboarding screen, in the same words everywhere.
 | At least `MIN_FIRST_MESSAGE_CHARS` characters | `api/helpers/first-message.ts`, on the first message of a 1:1 channel                                                                                                       | 400 tagged `FIRST_MESSAGE_REJECTED_CODE`; the composer never lets it get this far                              |
 | Repetition counts once, no link               | `firstMessageIssue()` in the composer (the button stays locked, with the reason) and in `api/helpers/first-message.ts`; see "The fixed rules on the text"                   | 400 tagged `FIRST_MESSAGE_REJECTED_CODE` with the rule and what it found; sent back to be rewritten, no hold   |
 | Words about money, contact details            | `moneyTerms()` and `contactDetails()` in `api/helpers/first-message.ts`                                                                                                     | nothing is refused; a #reports note with the words, or the kinds of contact details                            |
-| Says something about the recipient            | advisory: `referencesProfile()` in the composer (a warning once the button unlocks) and in `api/helpers/first-message.ts` (logged)                                          | nothing is refused for this alone; the model review decides whether an opener is generic                       |
+| Says something about the recipient            | advisory: `referencesProfile()` in the composer (a warning once the button unlocks) and in `api/helpers/first-message.ts` (logged)                                          | nothing is refused for this; no check judges whether an opener is generic                                      |
 | Not a copy of an earlier opener               | same place, `findDuplicateOpener()` against the sender's recent openers                                                                                                     | `auto_rate_limit` hold, #reports post, 403 tagged `AUTO_BAN_UNDER_REVIEW_CODE`                                 |
 | Too many new conversations                    | `create-private-user-message-channel.ts` (burst and daily limits, `common/src/moderation/ban.ts`)                                                                           | `auto_rate_limit` hold, #reports post                                                                          |
 | Too many new conversations, first 48 hours    | same file: `MAX_NEW_CHANNELS_PER_DAY_NEW_ACCOUNT` a day while under `NEW_ACCOUNT_HOURS` old ([`automatic-moderation.md`](automatic-moderation.md))                          | 429 with a sentence saying so; no hold                                                                         |
-| Model review, obvious abuse only              | `shared/moderation/opener-review.ts`, after everything above passes                                                                                                         | abuse: sent back with a fixed sentence and "judged by an AI"; obvious scam: `auto_rate_limit` hold; see below  |
+| Model review, obvious abuse only              | `shared/moderation/opener-review.ts`, after everything above passes                                                                                                         | abuse: sent back with a fixed sentence; obvious scam: `auto_rate_limit` hold; see below                        |
 
 The verified-senders row is the recipient's own choice, not a rule about the message: a member of the
 Impact space may take first messages from verified members only. Administrators pass it; mods do not.
@@ -126,10 +126,9 @@ and one otherwise: a single shared keyword is enough to keep the warning quiet.
 
 This check is advisory on both sides. Word matching is too blunt to refuse a message on: a paraphrase
 of the bio, or a reply to a photo caption, shares none of its words. The composer unlocks the send
-button on length alone and shows a warning under the message once it is long enough and still picks
-up nothing; the API logs the same result ("Opener references nothing from the profile") and leaves
-the verdict to the model review. Whether to make it a hard gate again is a tuning question: compare
-the warning rate with the model's rejection rate first.
+button on the fixed rules alone and shows a warning under the message once it passes them and still
+picks up nothing; the API logs the same result ("Opener references nothing from the profile") and
+refuses nothing for it. The model review does not judge it either since 2026-12-29.
 
 The stopword list carries the looks vocabulary on purpose: "beautiful" matching a profile that
 happens to contain it must not count as having read it.
@@ -163,9 +162,10 @@ hate speech, etc), not the level of effort"). `OPENER_REVIEW_MODE` is `enforce` 
   generic message, a compliment, flirting) and says to answer `none` in doubt.
 - **Abuse** (the first four, `OPENER_ABUSE_KINDS`): the message goes back to its sender, after the
   model said so twice. The sender reads the fixed sentence of the kind (`openerAbuseText`, translated
-  as `first_message.abuse.*`), never the model's words, then "This was judged by an AI model, not by
-  a fixed rule, and it can be wrong" (`OPENER_REVIEW_AI_NOTE`, `AiCheckNote` in the app) and the
-  links to contest it. No hold. #reports gets the kind, the model's sentence and the message.
+  as `first_message.abuse.*`), never the model's words, then the links to contest it
+  (`OpenerReviewNote`). The API's message also says "This was judged by an AI model, not by a fixed
+  rule, and it can be wrong" (`OPENER_REVIEW_AI_NOTE`); the app does not show that line since 6447f6d6
+  (`AiCheckNote` is commented out of `PendingOpenerBubble`). No hold. #reports gets the kind, the model's sentence and the message.
 - **Obvious scam**: the `opener_review` hold, as before.
 - **Everything else** is delivered. `opener_review_passed` stays false: this review cannot say a
   message was written for its receiver.
@@ -272,7 +272,7 @@ also links to the rules the message was checked against, the "Writing to someone
   surrounds it. Inside a message that engages with the profile it changes nothing: that message is
   scored on engagement like any other. Inside one that is otherwise generic, or mostly about the
   sender, the message is sent back as generic, and the model's sentence also asks to leave looks
-  out. The composer says the same above the editor ("comments mostly on appearance").
+  out. The composer said the same above the editor until 2026-12-29 ("comments mostly on appearance").
 
   Until 2026-12-21 a message with one compliment and nothing specific to the person was held. That
   is the message rule 2 of the terms answers ("could have been sent to anyone is sent back to be
@@ -347,7 +347,7 @@ Only a message that was not delivered is quoted. A flagged one and anything revi
 mode post the model's sentence alone: they reached their recipient and are a private conversation,
 which is read on the admin page and never in a channel
 ([`reported-conversations.md`](reported-conversations.md), "Discord"). The `conversation_limit` hold
-has no message to show. The privacy policy states this ("Screening the first message of a
+has no message to show. The privacy policy states this ("Checking the first message of a
 conversation", "What we keep"), in English and French.
 
 ### What a held member is told
@@ -361,7 +361,7 @@ therefore records a cause with the hold, one of `HOLD_CAUSES` in `common/src/mod
 | -------------------- | ----------------------------------------- | ------------------------------------------------------------------------ |
 | `conversation_limit` | the burst or daily new-conversation limit | the two limits, with their numbers                                       |
 | `duplicate_opener`   | `findDuplicateOpener()`                   | the message was nearly identical to one sent to someone else             |
-| `opener_looks`       | the model review, `looksBased`            | the message said more about looks than about what they wrote             |
+| `opener_looks`       | the `full` review only, not in force      | the message said more about looks than about what they wrote             |
 | `opener_review`      | the model review, scam score              | the message was flagged by our automatic checks, nothing more            |
 | `reports`            | enough members reported the account       | other members reported the account, not who or how many                  |
 | `signup_review`      | a signup from a listed VPN network        | some new accounts are checked by hand first; only when it tries to write |
@@ -381,8 +381,8 @@ a member out entirely on a reason they do not know. `ban-user` clears it wheneve
 or replaces the hold. A hold with no stored cause (placed before causes existed) gets a general
 paragraph that names both families, limits and flagged first messages.
 
-Looks are named and scams are not, for one reason each. The looks rule is public: the composer says
-above the editor that comments mostly on appearance put an account on hold, so naming it teaches nobody
+Looks are named and scams are not, for one reason each. The looks rule is public (the house rules and
+the terms state it; the composer did too until 2026-12-29), so naming it teaches nobody
 anything, and a genuine member can only write a better message next time if they know. A scam
 signal is exactly what the next account would avoid. The sender is given the fact only, in fixed
 translated words; the model's own sentence goes to #reports, since it may mention whatever else the
@@ -522,8 +522,8 @@ that reference the profile, and the hold-to-unban ratio.
 - `backend/api/tests/unit/first-message-helper.unit.test.ts` for the opener helper, the
   `create-private-user-message*.unit.test.ts` files for how the handlers call it, and
   `get-profile-gate.unit.test.ts` for the composer's preview of the profile gate.
-- `backend/shared/tests/unit/opener-review.unit.test.ts` for the pause, then, with the review run
-  as if it were on, the verdict-to-action mapping, the prompt and the model's failure modes.
+- `backend/shared/tests/unit/opener-review.unit.test.ts` for the abuse review in force, and, with the
+  scope set to `full`, the verdict-to-action mapping, the prompts and the model's failure modes.
 - Reply statistics: `common/tests/unit/reply-stats.test.ts` (minimums, rounding),
   `backend/api/tests/unit/get-profile-reply-stats.unit.test.ts` (who is sent what) and
   `backend/api/tests/integration/first-message-replies.integration.test.ts` (the SQL: window edges,

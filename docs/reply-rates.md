@@ -271,6 +271,8 @@ A reply rate is also a verdict on the openers. Two checks before building anythi
 
 - **Does the model's engagement score predict a reply?** Join the logged verdicts to the report. If
   low-scoring openers that were let through go unanswered, raise `ENGAGEMENT_REJECT_THRESHOLD`.
+  Only verdicts logged before 2026-12-29 can tell: since then the model judges obvious abuse alone
+  and gives no score, and the threshold is not in force ([`first-messages.md`](first-messages.md)).
 - **Were the unanswered openers ever answerable?** If many went to members whose stated preferences
   (age range, distance, kind of connection) exclude the sender, or across one of the dealbreakers the
   score already computes (wants children against child-free, monogamy;

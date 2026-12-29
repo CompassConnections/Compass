@@ -28,7 +28,7 @@ export type PendingOpener = {
   reviewed?: boolean
   /**
    * With `reviewed`: the kind of abuse the model read in the message. The bubble words the fixed
-   * sentence of that kind in the member's language, and says an AI judged it.
+   * sentence of that kind in the member's language.
    */
   abuse?: OpenerAbuseKind
   /**

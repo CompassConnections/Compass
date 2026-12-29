@@ -113,7 +113,7 @@ export function useOpenerAbuseText() {
 /**
  * Under a refusal the model review made: who judged. The opposite of `RuleCheckNote`, and as
  * plain: an AI read this message, and it can be wrong. `OpenerReviewNote` under it has the links
- * to contest it.
+ * to contest it. Not shown today: its one use, in `PendingOpenerBubble`, is commented out.
  */
 export function AiCheckNote({className}: {className?: string}) {
   const t = useT()

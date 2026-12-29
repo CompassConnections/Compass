@@ -112,7 +112,8 @@ type MemberRow = {
 /**
  * Profile columns that are not something the member wrote about themselves: ids, coordinates,
  * search indexes, settings and consents, timestamps, photos. Everything else on the row goes to the
- * model. A deny-list on purpose, so a new profile field reaches the review without anyone having to
+ * review, which sends it to the model only in the `full` scope with `OPENER_REVIEW_SENDS_PROFILES`
+ * on. A deny-list on purpose, so a new profile field reaches the review without anyone having to
  * remember this file. `birth_date` is left out because `age` says the same with less.
  */
 const NOT_PROFILE_CONTENT = [
@@ -151,7 +152,7 @@ const NOT_PROFILE_CONTENT = [
   'donor_badge_hidden',
 ]
 
-/** Most prompt answers sent to the model per member, the explained and most important first. */
+/** Most prompt answers handed to the review per member, the explained and most important first. */
 const MAX_PROMPT_ANSWERS = 30
 
 /**
@@ -224,7 +225,8 @@ const summaryOf = (row: MemberRow): ProfileSummary => ({
 /**
  * The recipient as the sender reads them on the profile page: every field the recipient keeps for
  * their circle or for themselves is blanked, by the redaction the profile endpoints use
- * (docs/profile-visibility.md). The model is sent this and nothing more. A sender can only write
+ * (docs/profile-visibility.md). The model is sent this at most, and none of it since
+ * 2026-12-28. A sender can only write
  * about what they are shown, so the rest adds nothing to the judgement, and the sentence sent back
  * is the model's own words: read from the whole row, it could tell a stranger what is hidden.
  */
@@ -350,7 +352,7 @@ export async function assertAcceptableOpener(
     bioText: bioTextOf(recipient),
   })
   // Advisory only. Word matching is too blunt to refuse on — a paraphrase of the bio shares none
-  // of its words — so the composer warns and the model review below judges. Logged so the share of
+  // of its words — so the composer warns and nothing is refused for it. Logged so the share of
   // openers that pick up nothing stays measurable (docs/first-messages.md).
   const anchored = referencesProfile(text, vocabulary)
   if (!anchored) {
@@ -421,16 +423,16 @@ export async function assertAcceptableOpener(
 /**
  * The model's read of the message — `shared/moderation/opener-review.ts`. Both summaries are
  * built and handed over here whatever `OPENER_REVIEW_SENDS_PROFILES` says; `reviewOpener` leaves
- * them out of what it sends while the switch is off, and uses the account age alone.
+ * them out of what it sends while the switch is off, and in the `abuse` scope the account age too.
  * No verdict (model off, unreachable, slow, or unparseable) means the message goes through: the
  * deterministic checks above still ran, and an outage must not stop every first message. Except
  * from an account in its first `OPENER_REVIEW_REQUIRED_DAYS`, where the model is configured: that
  * message is refused with a 503 asking to try again, and nothing is stored
  * (docs/automatic-moderation.md).
  *
- * Answers whether the model approved the message with its verdict applied ('enforce'): only then may
- * the receiver be told it passed our checks (docs/closed-conversations.md). No verdict, shadow mode
- * and a 'flag' all deliver the message and answer false.
+ * Answers whether the `full` review approved the message with its verdict applied ('enforce'): only
+ * then may the receiver be told it passed our checks (docs/closed-conversations.md). The `abuse`
+ * review, no verdict, shadow mode and a 'flag' all deliver the message and answer false.
  */
 async function reviewWithModel(
   pg: SupabaseDirectClient,

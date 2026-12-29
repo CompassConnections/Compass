@@ -231,7 +231,7 @@ describe('assertAcceptableOpener', () => {
   })
 
   it('lets through a long message that says nothing about the recipient, for the model to judge', async () => {
-    // The word-matching check is advisory: the composer warns, and only the model review can
+    // The word-matching check is advisory: the composer warns, and only the `full` model review can
     // refuse a generic opener. The stubbed model gives no verdict here, so it goes through.
     const generic =
       'Hey Julie, I came across your profile and really liked what I saw. I think we would get ' +

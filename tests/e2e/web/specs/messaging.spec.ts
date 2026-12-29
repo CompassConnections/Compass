@@ -1,8 +1,8 @@
 import {test} from '../fixtures/signInFixture'
 
 test.describe('a verified account should', () => {
-  // A first message has to be at least 200 characters and pick up something from the recipient's
-  // profile (common/src/moderation/first-message.ts); quoting their seeded headline does both.
+  // A first message has to be at least 200 characters, and the composer warns when it picks up nothing
+  // from the recipient's profile (common/src/moderation/first-message.ts): it quotes their headline.
   // Repeated characters, words and sentences count once towards the 200 (`countedLength`), so the
   // sentences after the headline are all different and reach it on their own, whatever the headline.
   // No quotes and no trailing space: the editor normalises both, and `verifyMessage` compares the

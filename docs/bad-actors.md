@@ -156,7 +156,7 @@ and the fit with §2. "Source" says where the idea comes from.
 ### 4.1 Check the early messages of a conversation
 
 The known hole, and the cheapest to close. Not every message for ever: that reads every private
-conversation, costs a model call per line and stretches what `/privacy` says today ("Screening the first
+conversation, costs a model call per line and stretches what `/privacy` says today ("Checking the first
 message of a conversation").
 
 - **Scope.** A sender's first few messages in a conversation (say 5), for accounts in their first 30 days,

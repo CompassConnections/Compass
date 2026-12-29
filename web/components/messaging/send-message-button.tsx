@@ -371,8 +371,8 @@ export const SendMessageButton = (props: {
   const issue = firstMessageIssue(draft)
   const blockingIssue = longEnough && issue ? issue : null
   // Advisory, not a gate: the word-matching check is too blunt to refuse a message on (a paraphrase
-  // of the bio shares none of its words). Length alone unlocks the button; a message that picks up
-  // nothing from the profile gets a warning beside it, and the API's model review has the last word.
+  // of the bio shares none of its words). The fixed rules alone unlock the button; a message that picks
+  // up nothing from the profile gets a warning beside it, and the API refuses nothing for it.
   // Only shown once the button has unlocked, so it does not nag while the message is still short.
   const anchored = referencesProfile(draft, vocabulary)
   const isReady = longEnough && !issue
@@ -578,7 +578,7 @@ export const SendMessageButton = (props: {
                     looks any more, and the fixed rules send back a link. */}
                   {t(
                     'send_message.guidance.v4',
-                    'Write about something {name} wrote, such as their values or prompt answers. A copy-pasted opener puts your account on hold, and a link waits until {name} has answered. No AI used for the check.',
+                    'Write about something {name} wrote, such as their values or prompt answers. A copy-pasted opener puts your account on hold, and a link waits until {name} has answered.',
                     {name: firstName},
                   )}
                 </p>

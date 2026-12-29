@@ -30,8 +30,8 @@ import {cn} from 'web/lib/util/cn'
  *
  * A message a fixed rule sent back (`pending.issue`) gives the exact reason, what was found or
  * counted, and says under it that the code checked it and no AI did (`RuleCheckNote`). A message
- * the model review sent back (`pending.reviewed`) says the opposite as plainly: an AI judged it and
- * can be wrong (`AiCheckNote`), with the links to contest it under that.
+ * the model review sent back (`pending.reviewed`) has the links to contest it under its sentence
+ * (`OpenerReviewNote`). The line saying an AI judged it (`AiCheckNote`) is commented out below.
  */
 export function PendingOpenerBubble(props: {
   pending: PendingOpener

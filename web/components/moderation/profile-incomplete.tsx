@@ -33,8 +33,8 @@ export function profileIncompleteIssues(e: unknown): ProfileGateIssues | null {
 }
 
 /**
- * True when the API refused a first message for what it said (too short, or nothing in it about the
- * recipient) — a reason worth showing verbatim rather than as "something went wrong".
+ * True when the API refused a first message for what it said (a fixed rule it breaks, or abuse the
+ * model read in it) — a reason worth showing verbatim rather than as "something went wrong".
  */
 export function isFirstMessageRejectedError(e: unknown) {
   return detailsOf(e).some((d) => d?.context === FIRST_MESSAGE_REJECTED_CODE)

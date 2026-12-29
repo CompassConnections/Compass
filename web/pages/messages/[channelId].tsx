@@ -685,8 +685,8 @@ export const PrivateChat = (props: {
       setPendingOpener(channelId, {content, status: 'rejected', issue, shortNoWelcome})
       return true
     }
-    // A refused first message carries its reason — too short, nothing in it about the person,
-    // or the account was just put on hold for a copy-pasted opener — and that reason is the
+    // A refused first message carries its reason — a rule this build does not know, or the
+    // account was just put on hold for a copy-pasted opener — and that reason is the
     // one thing the sender needs to read. Everything else gets the generic line.
     const explained = isFirstMessageRejectedError(e) || isAutoBanUnderReviewError(e)
     toast.error(

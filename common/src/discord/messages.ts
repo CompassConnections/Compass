@@ -184,8 +184,9 @@ const FENCE = '```'
 
 /**
  * `head` followed by the first message the checks refused: one that put its sender on hold, for the
- * moderator who decides whether to lift the hold, or one the model sent back to its sender, for
- * whoever checks that the model refuses the right messages. A refused message is not stored, so
+ * moderator who decides whether to lift the hold, or one the model or the rule on links sent back to
+ * its sender, for whoever checks that they refuse the right messages. A refused message is not
+ * stored, so
  * this post is the only place it can be read, and "87% identical" or the model's one sentence is
  * not enough to judge a member, or the model, on.
  *
@@ -226,7 +227,8 @@ export const duplicateOpenerDiscordMessage = (
   )
 
 /**
- * The #reports post for what the model review made of a first message. A hold names the sender
+ * The #reports post for what the model review, or a fixed rule, made of a first message. A hold
+ * names the sender
  * so the review queue can act; a flag is a note next to a message that was delivered anyway; in
  * shadow mode nothing was applied and the post says so, which is how the mode earns trust.
  *

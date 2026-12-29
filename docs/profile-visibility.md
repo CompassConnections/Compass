@@ -191,7 +191,7 @@ Every place a profile leaves the server calls it:
 | SSG page props, OG tags, OG image             | No              | `public` fields only                                              |
 | Feed (`get-profile-feed`)                     | No              | `public` fields only; no feed setting of its own                  |
 | Emails that quote a profile                   | Yes (recipient) | Same function, recipient as viewer                                |
-| First-message review (the model)              | Yes (sender)    | The recipient's profile, sender as viewer (`asShownTo`)           |
+| First-message review (the model)              | Yes (sender)    | Not sent since 2026-12-28; if it is again, through `asShownTo`    |
 | Compatibility score                           | Per pair        | Computed on full profiles; only the breakdown is redacted (below) |
 
 The RPC is the awkward one: it is SQL, so it would need its own copy of the field map.

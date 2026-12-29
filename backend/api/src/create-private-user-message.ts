@@ -57,8 +57,8 @@ export async function sendPrivateUserMessage(
   ).map((r) => r.user_id)
   await assertNotBlocked(creator.id, otherMemberIds)
 
-  // The first message of a 1:1 conversation has to meet the first-message rules (length, says
-  // something about the recipient, not a copy of an earlier opener) — see
+  // The first message of a 1:1 conversation has to meet the first-message rules (length, no link,
+  // not a copy of an earlier opener, not obviously abusive) — see
   // `api/helpers/first-message.ts`. Staff are exempt for the same reason as in the channel guard:
   // support and moderation legitimately open many near-identical conversations. Group channels are
   // left alone; there is no one profile for an opener to anchor to.

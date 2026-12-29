@@ -1,5 +1,6 @@
 import {ComponentProps, useLayoutEffect, useRef} from 'react'
 import Textarea from 'react-expanding-textarea'
+import {useTypedText} from 'web/hooks/use-typed-text'
 
 /**
  * A growing textarea (`react-expanding-textarea`) that is never shorter than its placeholder.
@@ -9,10 +10,18 @@ import Textarea from 'react-expanding-textarea'
  * `min-h-*` cannot fix that at every width: the placeholder is two lines on a desktop and five on a
  * phone. So this measures it instead, at the box's current width, and uses that as the minimum
  * height, again whenever the width changes.
+ *
+ * The letters show as they are typed and `onChange` is called a moment after the last one
+ * (`useTypedText`): the profile form it sits in draws all of itself at each change.
  */
 export function PlaceholderSizedTextarea(props: ComponentProps<typeof Textarea>) {
   const ref = useRef<HTMLTextAreaElement | null>(null)
-  const {placeholder} = props
+  const {placeholder, value, onChange, onBlur, ...rest} = props
+  const typed = useTypedText<HTMLTextAreaElement>({
+    value: value as string | undefined,
+    onChange,
+    onBlur,
+  })
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -54,5 +63,5 @@ export function PlaceholderSizedTextarea(props: ComponentProps<typeof Textarea>)
     return () => observer.disconnect()
   }, [placeholder])
 
-  return <Textarea {...props} ref={ref} />
+  return <Textarea {...rest} placeholder={placeholder} {...typed} ref={ref} />
 }

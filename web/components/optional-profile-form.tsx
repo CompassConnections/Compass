@@ -47,7 +47,6 @@ import {MINUTE_MS, sleep} from 'common/util/time'
 import {WANTS_KIDS_STRENGTH_NAMES} from 'common/wants-kids'
 import {invert, range} from 'lodash'
 import {ReactNode, useEffect, useRef, useState} from 'react'
-import Textarea from 'react-expanding-textarea'
 import toast from 'react-hot-toast'
 import {AddOptionEntry} from 'web/components/add-option-entry'
 import {SignupBio} from 'web/components/bio/editable-bio'
@@ -95,6 +94,7 @@ import {PlaceholderSizedTextarea} from 'web/components/widgets/placeholder-sized
 import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {Slider} from 'web/components/widgets/slider'
 import {overlay} from 'web/components/widgets/surface'
+import {TypedInput, TypedTextarea} from 'web/components/widgets/typed-text'
 import {ChoiceMap, useChoicesContext} from 'web/hooks/use-choices'
 import {useFloatingAction} from 'web/hooks/use-floating-action'
 import {useMeasurementSystem} from 'web/hooks/use-measurement-system'
@@ -1029,7 +1029,7 @@ export const OptionalProfileUserForm = (props: {
                   <p className={cn(fieldSubLabel, 'mt-1')}>
                     {t('profile.optional.details', 'Details')}
                   </p>
-                  <Input
+                  <TypedInput
                     type="text"
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                       setProfile('gender_details', e.target.value)
@@ -1274,7 +1274,7 @@ export const OptionalProfileUserForm = (props: {
                   })
                 : t('profile.optional.job_title', 'Job title')}
             </FieldLabel>
-            <Input
+            <TypedInput
               data-testid="job-title"
               type="text"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -1286,7 +1286,7 @@ export const OptionalProfileUserForm = (props: {
 
           <Col className={cn(fieldCol)}>
             <FieldLabel field="company">{t('profile.optional.company', 'Company')}</FieldLabel>
-            <Input
+            <TypedInput
               data-testid="company"
               type="text"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -1330,7 +1330,7 @@ export const OptionalProfileUserForm = (props: {
             <FieldLabel field="university">
               {t('profile.optional.university', 'University')}
             </FieldLabel>
-            <Input
+            <TypedInput
               data-testid="university"
               type="text"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -1395,7 +1395,7 @@ export const OptionalProfileUserForm = (props: {
                   <p className={cn(fieldSubLabel, 'mt-1')}>
                     {t('profile.optional.details', 'Details')}
                   </p>
-                  <Input
+                  <TypedInput
                     type="text"
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                       setProfile('orientation_details', e.target.value)
@@ -1498,7 +1498,7 @@ export const OptionalProfileUserForm = (props: {
               onChange={(selected) => setProfile('political_beliefs', selected)}
             />
             <p className={cn(fieldSubLabel, 'mt-3')}>{t('profile.optional.details', 'Details')}</p>
-            <Input
+            <TypedInput
               data-testid="political-belief-details"
               type="text"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -1525,7 +1525,7 @@ export const OptionalProfileUserForm = (props: {
               onChange={(selected) => setProfile('religion', selected)}
             />
             <p className={cn(fieldSubLabel, 'mt-3')}>{t('profile.optional.details', 'Details')}</p>
-            <Input
+            <TypedInput
               data-testid="religious-belief-details"
               type="text"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -1824,7 +1824,7 @@ export const OptionalProfileUserForm = (props: {
                 <p className={cn(fieldSubLabel, 'mt-1')}>
                   {t('profile.optional.details', 'Details')}
                 </p>
-                <Input
+                <TypedInput
                   type="text"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                     setProfile('neurotype_details' as any, e.target.value)
@@ -2152,7 +2152,7 @@ export const OptionalProfileUserForm = (props: {
                 'Where do you hang out and engage with others online? Forums, group chats, servers, newsletters, etc.',
               )}
             </label>
-            <Textarea
+            <TypedTextarea
               data-testid="online_communities"
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                 setProfile('online_communities' as any, e.target.value)

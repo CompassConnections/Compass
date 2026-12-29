@@ -1,13 +1,13 @@
 import {type ProfileWithoutUser} from 'common/profiles/profile'
 import {type ProfileFieldKey} from 'common/profiles/visibility'
 import {type ReactNode} from 'react'
-import Textarea from 'react-expanding-textarea'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
 import {FieldAudienceChip, FieldLabel} from 'web/components/profile/field-visibility'
 import {CovidFields} from 'web/components/spaces/space-fields'
 import {Checkbox} from 'web/components/widgets/checkbox'
 import {fieldCol, fieldHelp, fieldTextareaAuto} from 'web/components/widgets/form-field'
+import {TypedTextarea} from 'web/components/widgets/typed-text'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -175,7 +175,7 @@ export function HealthAccessibilityFields(props: {
           'Anything practical that helps someone meet you well: access needs, energy levels, sensory preferences.',
         )}
       </label>
-      <Textarea
+      <TypedTextarea
         data-testid="accessibility_notes"
         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
           setProfile('accessibility_notes', e.target.value)

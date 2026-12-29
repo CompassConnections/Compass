@@ -5,7 +5,8 @@
 - Age — age range.
 - Gender — woman, man or non-binary (multi-select), with a "Trans too" switch next to them once Woman or Man is
   ticked, off until it is pressed: Woman alone shows women who did not tick "Trans" on their profile, Woman with
-  the switch shows trans women too.
+  the switch shows trans women too. "Cis and trans separately" after them opens five options (Woman (cis), Woman
+  (trans), Man (cis), Man (trans), Non-binary) for a search the switch cannot say, such as trans men alone.
 - Orientation — sexual orientation (multi-select of seven, with all but the first three hidden behind "Show more").
 - Status — current relationship status (e.g., single, in a relationship).
 - Style — preferred romantic relationship structure (e.g., monogamous, polyamorous).

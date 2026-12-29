@@ -68,6 +68,14 @@ Values from the older twenty-option list are folded onto the five by `normalizeG
 
 ### 2. `common/src/supabase/schema.ts`
 
+Cis and trans can also be chosen one by one, asked for in proposal 82 of `/vote` by a member open to trans men and
+not to cis men. A quiet "Cis and trans separately" link after the options opens the same five checkboxes, in the
+order Women (cis), Women (trans), Men (cis), Men (trans), Non-binary. Opening them rewrites nothing: Men ticked is
+still `male`, now labelled "Men (cis)" because a bare "Men" next to "Men (trans)" would read as every man. So cis
+stays the default: one click on a gender stores the cis value, and trans is always something the member adds or
+picks. "Fewer options" goes back to the three options, and is only shown while the list is one the switch can say.
+The "(cis)" label exists in this picker alone (`profile.gender.only_cis`); a reader of the profile sees "men".
+
 Add the column to the `Row`, `Insert`, and `Update` blocks of the `profiles` table (around line 1115):
 
 ```ts

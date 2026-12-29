@@ -134,6 +134,13 @@ export function collapseTransGenders(
 export const INCLUDING_TRANS_FALLBACK = '{gender} (cis and trans)'
 
 /**
+ * English fallback for the `profile.gender.only_cis` translation key: how Women / Men are labelled
+ * in a picker once cis and trans are chosen separately, where "Women" next to "Women (trans)" would
+ * read as every woman. Only there: a reader of the profile still sees "women".
+ */
+export const ONLY_CIS_FALLBACK = '{gender} (cis)'
+
+/**
  * Where each value of the old twenty-option list landed when gender was cut down to five. The same
  * table as the `simplify_genders` migration, kept here for whatever still sends an old value after it
  * ran: a browser tab on the previous release, filters saved in localStorage, a link with a query string.

@@ -31,7 +31,78 @@ is in Wallonia, the statutes, the filings and all official documents must be **i
   open-source digital tools, and by any activity that directly or indirectly contributes to this purpose.)
 
 - [ ] **VAT (TVA).** Check whether you need a VAT registration if the association will sell anything, such as
-      paid features or merchandise. Donations alone usually don't require one.
+      merchandise. Donations alone usually don't require one. Paid features are ruled out by the commitments
+      below.
+
+## Commitments to lock into the statutes
+
+The [constitution](../web/public/md/constitution.md) says it is only legally binding once its provisions are
+written into the statutes (Article II). These six commitments must therefore be in the statutes at
+registration, not only on the website:
+
+1. No advertising or paid visibility.
+2. No subscriptions or premium features.
+3. No sale or commercial exploitation of member data.
+4. No distribution of profits to founders or members.
+5. An asset lock preventing the platform's assets from being transferred to private commercial interests.
+6. Restrictions on changing these commitments.
+
+### What the law already gives, and what the statutes must add
+
+| Commitment                        | Already in the CSA?                                                                                                        | What the statutes must add                                                   |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 1. No ads or paid visibility      | No                                                                                                                         | An explicit ban                                                              |
+| 2. No subscriptions or premium    | No                                                                                                                         | An explicit ban, with donations still allowed                                |
+| 3. No sale or use of member data  | No. GDPR limits it but does not forbid it with consent                                                                     | An explicit ban                                                              |
+| 4. No distribution of profits     | Yes. Art. 1:2 bans any direct or indirect patrimonial advantage to founders, members, directors or anyone else             | Restate it, so the list is complete in one place                             |
+| 5. Asset lock                     | Partly. On liquidation the surplus cannot go to members or directors (art. 2:132). Nothing covers a sale while it is alive | A ban on transferring the platform to a for-profit, and a named kind of heir |
+| 6. Restrictions on changing these | Partly. Any amendment needs 2/3 of members present and 2/3 of votes; purpose and activities need 4/5 (art. 9:21)           | Make the commitments part of the purpose and activities, so 4/5 applies      |
+
+### Draft clauses (French, to adapt)
+
+> **Article X – Engagements permanents**
+>
+> Les engagements suivants font partie intégrante du but désintéressé et de l'objet de l'association.
+> L'association s'interdit :
+>
+> 1. de diffuser de la publicité sur sa plateforme et de vendre toute forme de visibilité ou de mise en avant ;
+> 2. de subordonner l'accès à sa plateforme, ou à l'une de ses fonctionnalités, à un abonnement ou à tout autre
+>    paiement. Les dons volontaires restent autorisés et ne donnent droit à aucun avantage sur la plateforme ;
+> 3. de vendre, louer ou céder les données de ses utilisateurs, et de les exploiter à des fins commerciales ;
+> 4. de distribuer ou de procurer, directement ou indirectement, un quelconque avantage patrimonial à ses
+>    fondateurs, à ses membres, à ses administrateurs ou à toute autre personne, sauf dans le but désintéressé
+>    déterminé par les présents statuts ;
+> 5. de céder ou de transférer, à titre gratuit ou onéreux, sa plateforme, son nom, ses marques, ses noms de
+>    domaine ou ses bases de données à une personne poursuivant un but lucratif.
+>
+> **Article Y – Dissolution**
+>
+> En cas de dissolution, l'actif net est affecté à une association ou à une fondation qui poursuit un but
+> désintéressé similaire et dont les statuts contiennent des engagements équivalents à ceux de l'article X.
+>
+> **Article Z – Modification des engagements**
+>
+> Toute modification des articles X, Y ou Z est une modification du but désintéressé et de l'objet de
+> l'association. Elle requiert la majorité des quatre cinquièmes des voix des membres présents ou représentés.
+
+In English: Article X makes the five bans part of the purpose and activities. Article Y sends the net assets,
+on dissolution, to a non-profit bound by the same bans. Article Z says that changing any of the three articles
+counts as changing the purpose, so it needs four fifths of the votes.
+
+### Limits to know before signing
+
+- [ ] **The lock holds against outsiders, not against the founders.** The "members" who vote in the general
+      assembly are the ASBL's legal members (membres effectifs), not the people with an account. With two
+      founders as the only legal members, four fifths means both of them. To make commitment 6 hold against
+      the founders too, add independent legal members, or write the constitution's member veto into the
+      statutes.
+- [ ] **The constitution's member veto is not in these clauses.** Account holders would be at most adherent
+      members (membres adhérents), whose rights exist only if the statutes spell them out.
+- [ ] **A threshold above four fifths is unverified.** Requiring unanimity or an outside party's consent would be
+      stronger, but check with a lawyer that such a clause is valid under art. 9:21 before relying on it.
+- [ ] **Open source is not an asset the lock can hold.** Anyone may already copy the code under its licence.
+      The lock covers the name, the domain, the trademarks and the member database.
+- [ ] **Have a Belgian lawyer or ASBL support service read the three articles** before filing.
 
 ## Creating the ASBL
 
@@ -42,6 +113,7 @@ is in Wallonia, the statutes, the filings and all official documents must be **i
    - membership rules: admission, resignation and exclusion
    - how the board works: appointment, powers and representation
    - what happens to the assets if the ASBL is dissolved (they must go to a disinterested purpose)
+   - the six commitments, as in [Commitments to lock into the statutes](#commitments-to-lock-into-the-statutes)
 
    Free French model statutes are available from Captain.legal and monasbl.be.
 
@@ -90,4 +162,6 @@ A Belgian accountant or ASBL support service can handle all of this for a small 
 - [Captain.legal – Créer une ASBL sous le CSA](https://www.captain.legal/be/blog/creer-asbl-belgique-csa/)
 - [Degand & Partners – Créer une ASBL en 2026](https://blog.degandpartners.com/fr/article/creer-une-asbl-en-2026-le-guide-complet-de-constitution-et-de-mise-en-conformite-sous-le-csa/30003)
 - [Jubel – Vous avez créé une ASBL, et maintenant ?](https://www.jubel.be/fr/vous-avez-cree-une-asbl-et-maintenant-obligations-principales/)
+- [Captain.legal – PV d'AG extraordinaire, modification des statuts (art. 9:21)](https://www.captain.legal/be/association/pv-d-ag-extraordinaire-asbl-modification-des-statuts-modele/)
+- [IBR-IRE – Liquidation d'ASBL, répartition du patrimoine (art. 1:2 et 2:132)](https://www.ibr-ire.be/fr/actualites/news-detail/liquidation-d-asbl-r-partition-du-patrimoine)
 - [Diocèse de Namur – Calendrier des obligations ASBL](https://diocesedenamur.be/wp-content/uploads/2026/03/Revue-communications-janvier_35.pdf)

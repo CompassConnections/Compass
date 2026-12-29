@@ -29,6 +29,11 @@ import {sendDiscordMessage} from 'common/discord/core'
 import {normalizeCountry, UNITED_STATES} from 'common/geodb'
 import {debug} from 'common/logger'
 import {PREF_MAX_DISTANCE_CHOICES} from 'common/max-distance'
+import {
+  BIG5_ASPECT_KEYS,
+  BIG5_ASPECT_LABELS,
+  normalizeBig5Aspects,
+} from 'common/profiles/big5-aspects'
 import {ageFromBirthDate, birthDateFromStated} from 'common/profiles/birth-date'
 import {OPTION_TABLES} from 'common/profiles/constants'
 import {ProfileWithoutUser} from 'common/profiles/profile'
@@ -139,7 +144,7 @@ interface ParsedBody {
 // Bump whenever the extraction prompt changes, or whenever we start reading a source differently.
 // The cache key is otherwise derived purely from the request, so a fix would keep returning the old
 // answer for the 24h TTL — which looks exactly like the fix not working.
-const PROMPT_VERSION = 9
+const PROMPT_VERSION = 12
 
 // Keyed by the caller as well as the request: the bio now carries images copied into *this* user's
 // storage folder, so handing a cached result to somebody else would leave their profile pointing at
@@ -278,6 +283,7 @@ export async function validateProfileFields(
     'big5_extraversion',
     'big5_agreeableness',
     'big5_neuroticism',
+    ...BIG5_ASPECT_KEYS,
     'pref_age_min',
     'pref_age_max',
     'city_latitude',
@@ -293,6 +299,12 @@ export async function validateProfileFields(
       result[key] = isNaN(num) ? undefined : num
     }
   }
+
+  // An aspect is kept only with the score of its trait, and as a whole number from 0 to 100
+  // (`common/src/profiles/big5-aspects.ts`). One that is not is left out, as a field the
+  // source did not give: nothing is worked out in the person's name.
+  const aspects = normalizeBig5Aspects(result)
+  for (const key of BIG5_ASPECT_KEYS) result[key] = aspects[key] ?? undefined
 
   const toBoolean: (keyof ProfileWithoutUser)[] = ['is_smoker', ...TICK_FIELDS]
   for (const key of toBoolean) {
@@ -923,6 +935,15 @@ export async function callLLM(
     big5_extraversion: 'Number 0–100. Only if explicitly self-reported, never infer.',
     big5_agreeableness: 'Number 0–100. Only if explicitly self-reported, never infer.',
     big5_neuroticism: 'Number 0–100. Only if explicitly self-reported, never infer.',
+    // The two aspects of each trait (Big Five Aspect Scales), under the same rule as the traits. An
+    // aspect is taken only with its trait's score; the check is in `validateProfileFields`, and
+    // saying so here keeps the model from filling one under a trait it left out.
+    ...Object.fromEntries(
+      BIG5_ASPECT_KEYS.map((key) => [
+        key,
+        `Number 0–100. Their Big Five Aspect Scales score for the "${BIG5_ASPECT_LABELS[key]}" aspect. Only if explicitly self-reported, never infer. Only together with the score of the trait it belongs to: leave it out otherwise.`,
+      ]),
+    ),
 
     // Neurotype is an identity here, not a diagnosis: only ever take the person's own words for it.
     neurotype: `Array. Any of: ${validChoices.neurotype?.join(', ')}. Only if they identify this way themselves — never infer it from how they describe their personality, focus, energy or social life.`,

@@ -122,6 +122,48 @@ describe('profile detail rows', () => {
     expect(rows[1].text).toBe('Openness 80')
   })
 
+  it('adds the Big Five aspects that are filled in, in the order of the traits', () => {
+    const rows = getPersonalityRows(
+      makeProfile({
+        big5_neuroticism: 30,
+        big5_aspect_volatility: 35,
+        big5_aspect_withdrawal: 41,
+        big5_aspect_intellect: 90,
+        big5_aspect_openness: 70,
+      }),
+      t,
+    )
+    expect(rows.map((r) => r.key)).toEqual(['mbti', 'big5', 'big5_aspects'])
+    expect(rows[2]).toMatchObject({
+      title: 'Big Five aspects',
+      text: 'Intellect 90, Aesthetic openness 70, Withdrawal 41, Volatility 35',
+    })
+  })
+
+  it('lists one aspect set alone under its trait', () => {
+    const rows = getPersonalityRows(makeProfile({big5_aspect_intellect: 92}), t)
+    expect(rows[2].text).toBe('Intellect 92')
+  })
+
+  it('leaves out the aspects of a trait that has no score', () => {
+    const rows = getPersonalityRows(
+      makeProfile({
+        big5_aspect_intellect: 90,
+        big5_aspect_openness: 70,
+        big5_aspect_enthusiasm: 60,
+        big5_aspect_assertiveness: 40,
+      }),
+      t,
+    )
+    expect(rows[2].text).toBe('Intellect 90, Aesthetic openness 70')
+    expect(
+      getPersonalityRows(
+        makeProfile({big5_openness: null, big5_aspect_intellect: 90, big5_aspect_openness: 70}),
+        t,
+      ).map((r) => r.key),
+    ).toEqual(['mbti'])
+  })
+
   it('lists what they prefer in a partner from using it to not using it, whatever the stored order', () => {
     const rows = getDetailRows(
       makeProfile({

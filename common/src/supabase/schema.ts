@@ -2097,6 +2097,16 @@ export type Database = {
           allow_direct_messaging: boolean
           allow_interest_indicating: boolean
           big5_agreeableness: number | null
+          big5_aspect_assertiveness: number | null
+          big5_aspect_compassion: number | null
+          big5_aspect_enthusiasm: number | null
+          big5_aspect_industriousness: number | null
+          big5_aspect_intellect: number | null
+          big5_aspect_openness: number | null
+          big5_aspect_orderliness: number | null
+          big5_aspect_politeness: number | null
+          big5_aspect_volatility: number | null
+          big5_aspect_withdrawal: number | null
           big5_conscientiousness: number | null
           big5_extraversion: number | null
           big5_neuroticism: number | null
@@ -2208,6 +2218,16 @@ export type Database = {
           allow_direct_messaging?: boolean
           allow_interest_indicating?: boolean
           big5_agreeableness?: number | null
+          big5_aspect_assertiveness?: number | null
+          big5_aspect_compassion?: number | null
+          big5_aspect_enthusiasm?: number | null
+          big5_aspect_industriousness?: number | null
+          big5_aspect_intellect?: number | null
+          big5_aspect_openness?: number | null
+          big5_aspect_orderliness?: number | null
+          big5_aspect_politeness?: number | null
+          big5_aspect_volatility?: number | null
+          big5_aspect_withdrawal?: number | null
           big5_conscientiousness?: number | null
           big5_extraversion?: number | null
           big5_neuroticism?: number | null
@@ -2318,6 +2338,16 @@ export type Database = {
           allow_direct_messaging?: boolean
           allow_interest_indicating?: boolean
           big5_agreeableness?: number | null
+          big5_aspect_assertiveness?: number | null
+          big5_aspect_compassion?: number | null
+          big5_aspect_enthusiasm?: number | null
+          big5_aspect_industriousness?: number | null
+          big5_aspect_intellect?: number | null
+          big5_aspect_openness?: number | null
+          big5_aspect_orderliness?: number | null
+          big5_aspect_politeness?: number | null
+          big5_aspect_volatility?: number | null
+          big5_aspect_withdrawal?: number | null
           big5_conscientiousness?: number | null
           big5_extraversion?: number | null
           big5_neuroticism?: number | null
@@ -3756,6 +3786,16 @@ export type Database = {
           allow_direct_messaging: boolean
           allow_interest_indicating: boolean
           big5_agreeableness: number | null
+          big5_aspect_assertiveness: number | null
+          big5_aspect_compassion: number | null
+          big5_aspect_enthusiasm: number | null
+          big5_aspect_industriousness: number | null
+          big5_aspect_intellect: number | null
+          big5_aspect_openness: number | null
+          big5_aspect_orderliness: number | null
+          big5_aspect_politeness: number | null
+          big5_aspect_volatility: number | null
+          big5_aspect_withdrawal: number | null
           big5_conscientiousness: number | null
           big5_extraversion: number | null
           big5_neuroticism: number | null

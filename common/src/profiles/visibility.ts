@@ -1,3 +1,4 @@
+import {BIG5_ASPECT_KEYS} from 'common/profiles/big5-aspects'
 import {ProfileRow} from 'common/profiles/profile'
 import {User} from 'common/user'
 
@@ -222,6 +223,8 @@ export const PROFILE_FIELDS = {
       'big5_extraversion',
       'big5_agreeableness',
       'big5_neuroticism',
+      // The two aspects of each trait are part of the same answer, so they follow its audience.
+      ...BIG5_ASPECT_KEYS,
     ],
   },
   height: {section: 'demographics', columns: ['height_in_inches']},

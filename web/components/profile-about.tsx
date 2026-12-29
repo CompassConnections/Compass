@@ -14,6 +14,7 @@ import {useLocale, useT} from 'web/lib/locale'
 import {
   alcoholRow,
   BIG5_KEYS,
+  big5Aspects,
   big5Traits,
   cannabisRow,
   childrenRow,
@@ -706,6 +707,7 @@ export function hasPersonality(profile: Profile) {
 
 /** Big Five is its own rail section, so it needs its own emptiness check. */
 export function hasBigFive(profile: Profile) {
+  // The traits alone: an aspect is shown only under a trait that has a score (`big5Aspects`).
   return BIG5_KEYS.some((key) => profile[key] != null)
 }
 
@@ -798,13 +800,19 @@ export function ProfilePersonality(props: {profile: Profile}) {
       <Neurotype profile={profile} />
       <MBTI profile={profile} />
       <Big5Traits profile={profile} />
+      <Big5Aspects profile={profile} />
     </Col>
   )
 }
 
 /** Big Five as a rail section of its own — see `ProfileInterests` for why the inner labels went away. */
 export function ProfileBigFive(props: {profile: Profile}) {
-  return <Big5Traits profile={props.profile} />
+  return (
+    <>
+      <Big5Traits profile={props.profile} />
+      <Big5Aspects profile={props.profile} />
+    </>
+  )
 }
 
 function MBTI(props: {profile: Profile}) {
@@ -880,6 +888,35 @@ function Big5Traits(props: {profile: Profile}) {
           )
         })}
       </div>
+    </AboutRow>
+  )
+}
+
+/**
+ * The two aspects of each trait, as the row under the Big Five: each name in full with its score, in
+ * the order of the bars above, wrapping like a sentence so the row fits the narrow rail as well as
+ * the wide one. Names rather than initials and bars: ten of them have no word like OCEAN to be read
+ * by, and ten more bars would turn a detail of the row above into the largest thing in the section.
+ */
+function Big5Aspects(props: {profile: Profile}) {
+  const t = useT()
+  const aspects = big5Aspects(props.profile, t)
+
+  if (!aspects.length) return null
+
+  return (
+    <AboutRow
+      title={t('profile.big5_aspects', 'Big Five aspects')}
+      testId="profile-about-big-five-aspects"
+    >
+      <dl className="flex max-w-[50ch] flex-wrap gap-x-4 gap-y-1">
+        {aspects.map((aspect) => (
+          <div key={aspect.key} className="flex items-baseline gap-1.5">
+            <dt className="text-small text-fg-muted">{aspect.label}</dt>
+            <dd className="text-body text-fg tabular-nums">{aspect.value}</dd>
+          </div>
+        ))}
+      </dl>
     </AboutRow>
   )
 }

@@ -206,7 +206,8 @@ that is left out is what an unanswered field already looked like, so v1 stays.
 
 Field keys in `sections[].fields[].key`: `connection_goals`, `work`, `education`, `children`, `politics`,
 `religion`, `diet`, `exercise`, `smoking`, `alcohol`, `cannabis`, `psychedelics`, `orientation`,
-`languages`, `gender_identity`, `ethnicity`, `raised_in`, `height`, `neurotype`, `mbti`, `big5`.
+`languages`, `gender_identity`, `ethnicity`, `raised_in`, `height`, `neurotype`, `mbti`, `big5`,
+`big5_aspects`.
 
 ## Tests
 

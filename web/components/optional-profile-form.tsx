@@ -34,6 +34,7 @@ import {debug} from 'common/logger'
 import {NO_MAX_DISTANCE, PREF_MAX_DISTANCE_CHOICES} from 'common/max-distance'
 import {formatDistance} from 'common/measurement-utils'
 import {isUrl} from 'common/parsing'
+import {BIG5_ASPECT_KEYS, BIG5_ASPECT_LABELS, BIG5_ASPECTS} from 'common/profiles/big5-aspects'
 import {ageFromBirthDate, MAX_PROFILE_AGE, MIN_PROFILE_AGE} from 'common/profiles/birth-date'
 import {Profile, ProfileWithoutUser} from 'common/profiles/profile'
 import {type ProfileSection} from 'common/profiles/visibility'
@@ -376,8 +377,25 @@ export const OptionalProfileUserForm = (props: {
   const heightInches =
     typeof profile.height_in_inches === 'number' ? profile.height_in_inches % 12 : undefined
 
-  const anyBig5Set = BIG5_KEYS.some((k) => typeof profile[k] === 'number')
-  const resetBig5 = () => BIG5_KEYS.forEach((k) => setProfile(k, null))
+  const big5Labels: Record<(typeof BIG5_KEYS)[number], string> = {
+    big5_openness: t('profile.big5_openness', 'Openness'),
+    big5_conscientiousness: t('profile.big5_conscientiousness', 'Conscientiousness'),
+    big5_extraversion: t('profile.big5_extraversion', 'Extraversion'),
+    big5_agreeableness: t('profile.big5_agreeableness', 'Agreeableness'),
+    big5_neuroticism: t('profile.big5_neuroticism', 'Neuroticism'),
+  }
+  const anyBig5AspectSet = BIG5_ASPECT_KEYS.some((k) => typeof profile[k] === 'number')
+  // An aspect counts too: a row written past the form may hold one under a trait left blank.
+  const anyBig5Set = BIG5_KEYS.some((k) => typeof profile[k] === 'number') || anyBig5AspectSet
+  // Reset clears the aspects with the traits: they are one answer, under one label.
+  const resetBig5 = () => [...BIG5_KEYS, ...BIG5_ASPECT_KEYS].forEach((k) => setProfile(k, null))
+  // The five traits come first. A trait's two aspects are offered once it has a score. Each is a
+  // score of its own, as a test reports it: moving one leaves the other and the trait where they
+  // are (`common/src/profiles/big5-aspects.ts`).
+  const anyBig5TraitSet = BIG5_KEYS.some((k) => typeof profile[k] === 'number')
+  // `null`, not `undefined`: see the note above the Reset button.
+  const clearBig5Aspects = (key: (typeof BIG5_KEYS)[number]) =>
+    BIG5_ASPECTS[key].forEach((aspect) => setProfile(aspect, null))
 
   const [isExtracting, setIsExtracting] = useState(false)
   const [autofillMode, setAutofillMode] = useState<'voice' | 'link'>('voice')
@@ -1856,7 +1874,7 @@ export const OptionalProfileUserForm = (props: {
                 <button
                   type="button"
                   onClick={resetBig5}
-                  className="text-small font-medium text-accent-fg hover:underline shrink-0"
+                  className="text-small rounded-detail font-medium text-accent-fg hover:underline shrink-0"
                 >
                   {t('profile.big5_reset', 'Reset')}
                 </button>
@@ -1884,36 +1902,44 @@ export const OptionalProfileUserForm = (props: {
               {t('profile.big5_guidance_end', '.')}
             </p>
             <div className={cn('space-y-4', 'w-full max-w-137.5')}>
-              <Big5Slider
-                label={t('profile.big5_openness', 'Openness')}
-                value={profile.big5_openness ?? 50}
-                isSet={typeof profile.big5_openness === 'number'}
-                onChange={(v) => setProfile('big5_openness', v)}
-              />
-              <Big5Slider
-                label={t('profile.big5_conscientiousness', 'Conscientiousness')}
-                value={profile.big5_conscientiousness ?? 50}
-                isSet={typeof profile.big5_conscientiousness === 'number'}
-                onChange={(v) => setProfile('big5_conscientiousness', v)}
-              />
-              <Big5Slider
-                label={t('profile.big5_extraversion', 'Extraversion')}
-                value={profile.big5_extraversion ?? 50}
-                isSet={typeof profile.big5_extraversion === 'number'}
-                onChange={(v) => setProfile('big5_extraversion', v)}
-              />
-              <Big5Slider
-                label={t('profile.big5_agreeableness', 'Agreeableness')}
-                value={profile.big5_agreeableness ?? 50}
-                isSet={typeof profile.big5_agreeableness === 'number'}
-                onChange={(v) => setProfile('big5_agreeableness', v)}
-              />
-              <Big5Slider
-                label={t('profile.big5_neuroticism', 'Neuroticism')}
-                value={profile.big5_neuroticism ?? 50}
-                isSet={typeof profile.big5_neuroticism === 'number'}
-                onChange={(v) => setProfile('big5_neuroticism', v)}
-              />
+              {BIG5_KEYS.map((key) => (
+                <div key={key} className="space-y-4">
+                  <Big5Slider
+                    label={big5Labels[key]}
+                    value={profile[key] ?? 50}
+                    isSet={typeof profile[key] === 'number'}
+                    onChange={(v) => setProfile(key, v)}
+                  />
+                  {/* Each trait's two aspects sit right under it, set in from the left: that is how
+                      a test result lists them, so a member copies it top to bottom. They appear
+                      once the trait has a score, and start unset with the thumb on that score,
+                      the likeliest place for an aspect of it to be. */}
+                  {typeof profile[key] === 'number' && (
+                    <div className="space-y-4 pl-6">
+                      {BIG5_ASPECTS[key].map((aspect) => (
+                        <Big5Slider
+                          key={aspect}
+                          label={t(`profile.${aspect}`, BIG5_ASPECT_LABELS[aspect])}
+                          value={profile[aspect] ?? profile[key] ?? 50}
+                          isSet={typeof profile[aspect] === 'number'}
+                          onChange={(v) => setProfile(aspect, v)}
+                        />
+                      ))}
+                      {/* The same reason as Reset above: no gesture on a slider takes a score back. */}
+                      {BIG5_ASPECTS[key].some((aspect) => typeof profile[aspect] === 'number') && (
+                        <button
+                          type="button"
+                          onClick={() => clearBig5Aspects(key)}
+                          className="text-small rounded-detail font-medium text-accent-fg hover:underline"
+                          data-testid={`${key}-clear-aspects`}
+                        >
+                          {t('profile.big5_aspects_clear', 'Clear aspects')}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
             <p className={fieldHelp}>
               {t(
@@ -1921,6 +1947,14 @@ export const OptionalProfileUserForm = (props: {
                 'Drag each slider to set where you see yourself on these traits (0 = low, 100 = high).',
               )}
             </p>
+            {anyBig5TraitSet && (
+              <p className={fieldHelp}>
+                {t(
+                  'profile.big5_aspects_hint.v3',
+                  'Once a trait has a score, you can add its two aspects, from the Big Five Aspect Scales. The test linked above gives a score for each. They are optional: fill in the ones you know.',
+                )}
+              </p>
+            )}
           </Col>
 
           {/* After the Big Five, not before it: the better-supported model comes first. */}

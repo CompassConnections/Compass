@@ -27,6 +27,7 @@ import {
 import {getGoogleMapsUrl, getLocationText} from 'common/geodb'
 import {MAX_KIDS_CHOICE} from 'common/has-kids'
 import {formatDistance, formatHeight, MeasurementSystem} from 'common/measurement-utils'
+import {BIG5_ASPECT_LABELS, BIG5_ASPECTS} from 'common/profiles/big5-aspects'
 import {Profile} from 'common/profiles/profile'
 import {isVeganDiet} from 'common/spaces'
 import {WANTS_KIDS_STRENGTH_NAMES} from 'common/wants-kids'
@@ -684,6 +685,34 @@ export function big5Row(profile: Profile, t: Translate): DetailRow | null {
   }
 }
 
+/**
+ * The aspects to show, in the order of the traits (`common/src/profiles/big5-aspects.ts`), so every
+ * entry sits by the other aspect of its trait. An aspect is listed only under a trait that has a
+ * score: it is a detail of that score, and the database does not hold a row to that, so one written
+ * past the form may carry an aspect with no trait above it.
+ */
+export function big5Aspects(profile: Profile, t: Translate) {
+  return BIG5_KEYS.flatMap((trait) =>
+    profile[trait] == null
+      ? []
+      : BIG5_ASPECTS[trait].flatMap((key) => {
+          const value = profile[key]
+          return value == null ? [] : [{key, label: t(`profile.${key}`, BIG5_ASPECT_LABELS[key]), value}]
+        }),
+  )
+}
+
+/** The aspects a member filled in as one text row, for the export. The page draws them as a small list. */
+export function big5AspectsRow(profile: Profile, t: Translate): DetailRow | null {
+  const aspects = big5Aspects(profile, t)
+  if (!aspects.length) return null
+  return {
+    key: 'big5_aspects',
+    title: t('profile.big5_aspects', 'Big Five aspects'),
+    text: aspects.map((aspect) => `${aspect.label} ${aspect.value}`).join(', '),
+  }
+}
+
 /** The Details rows in the order the page shows them. See the order note in `ProfileAbout`. */
 export function getDetailRows(profile: Profile, t: Translate, ctx: DetailsContext): DetailRow[] {
   return [
@@ -713,7 +742,10 @@ export function getDetailRows(profile: Profile, t: Translate, ctx: DetailsContex
 
 /** The Personality rows in the order the page shows them. */
 export function getPersonalityRows(profile: Profile, t: Translate): DetailRow[] {
-  return [neurotypeRow(profile, t), mbtiRow(profile, t), big5Row(profile, t)].filter(
-    (row): row is DetailRow => row != null,
-  )
+  return [
+    neurotypeRow(profile, t),
+    mbtiRow(profile, t),
+    big5Row(profile, t),
+    big5AspectsRow(profile, t),
+  ].filter((row): row is DetailRow => row != null)
 }

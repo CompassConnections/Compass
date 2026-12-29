@@ -15,6 +15,20 @@ Choose the right storage type before starting:
 
 Array fields need a GIN index; scalar choice/text fields use btree.
 
+**The Big Five and its aspects.** The five traits are five `SMALLINT` columns (`big5_openness`, ...), 0 to 100.
+Each trait has two aspects from the Big Five Aspect Scales, ten more columns (`big5_aspect_intellect`, ...),
+listed once in `common/src/profiles/big5-aspects.ts`. The traits come first: the form shows a trait's two
+aspect sliders once the trait has a score. Each aspect is a score of its own, 0 to 100, as the linked test
+reports it: the two need not average to the trait, one can be filled without the other, and moving a slider
+moves nothing else, so a member copies their results as they are. "Clear aspects" empties one trait's pair,
+and "Reset" empties everything. The profile import keeps an aspect only with its trait's score
+(`normalizeBig5Aspects`). The database and the API schema hold each column to 0 to 100 and nothing more, so the
+profile lists an aspect only under a trait that has a score, as a "Big Five aspects" row under the trait
+scores. They are part of the `big5` field,
+so they follow its audience. They have no filter and no part in the compatibility
+score ([`product-principles.md`](product-principles.md), "Matching on personality types"), so steps 5 to 10 and
+13 do not apply to them.
+
 ---
 
 ## Step-by-step checklist

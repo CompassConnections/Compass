@@ -70,6 +70,10 @@ yarn test:e2e
 > any given change. Run only the workspaces a change actually touches, and prefer naming the specific
 > files. The full suite is CI's job.
 
+> **On a machine shared with other agents or terminals, run one heavy job at a time** (typecheck, tests,
+> build, dev server, emulator), through the shared lock. The rule is in
+> [`CLAUDE.md`](../CLAUDE.md#one-heavy-job-at-a-time).
+
 ### Where to put test files
 
 ```filetree
@@ -1129,6 +1133,9 @@ npx playwright test --ui
 
 ### Port already in use
 
+These commands stop every emulator on the machine, including another session's: on a shared machine, see
+[One heavy job at a time](../CLAUDE.md#one-heavy-job-at-a-time) first.
+
 ```bash
 # Supabase port conflict
 supabase stop --no-backup
@@ -1180,7 +1187,8 @@ This is safe to ignore for emulators. They don't connect to real Firebase.
 ⚠ It seems that you are running multiple instances of the emulator suite
 ```
 
-Kill stale processes:
+Kill stale processes (on a shared machine, see
+[One heavy job at a time](../CLAUDE.md#one-heavy-job-at-a-time) first: this stops other sessions' emulators too):
 
 ```bash
 pkill -f "firebase emulators"; pkill -f "java.*emulator"

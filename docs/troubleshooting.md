@@ -143,7 +143,8 @@ supabase status
 java -version
 ```
 
-2. Kill stale emulator processes:
+2. Kill stale emulator processes (on a machine shared with other agents or terminals, these may be
+   another session's: see [One heavy job at a time](../CLAUDE.md#one-heavy-job-at-a-time) first):
 
 ```bash
 pkill -f "firebase emulators"
@@ -171,7 +172,8 @@ lsof -i :8088   # Backend API
 lsof -i :3000   # Next.js
 ```
 
-2. Kill conflicting processes:
+2. Kill conflicting processes (only ones you started: see
+   [One heavy job at a time](../CLAUDE.md#one-heavy-job-at-a-time)):
 
 ```bash
 kill -9 <PID>

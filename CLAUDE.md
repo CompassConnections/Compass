@@ -58,6 +58,30 @@ yarn --cwd=backend/api test path/to/file.unit.test.ts
 yarn --cwd=web test -t "renders profile card"
 ```
 
+### One heavy job at a time
+
+Several agents and terminals often share one laptop, and it ran out of memory when they ran checks at the
+same time. On a shared machine:
+
+- **Start every heavy job through the shared lock**: `flock /tmp/compass-heavy.lock <command>`, for
+  example `flock /tmp/compass-heavy.lock yarn --cwd=web typecheck`. Heavy means a typecheck, a Jest or
+  Playwright run, a build (`next build`, Gradle, Xcode), a dev server (`yarn dev`, `yarn dev:isolated`,
+  the Firebase emulators) and an Android emulator or iOS simulator. The command waits for its turn, then
+  runs: a wait is normal, so give it time instead of starting it without the lock. Lint, Prettier and the
+  commit hook (lint-staged, on the staged files only) are light and need no lock.
+- **Run only the tests the change needs, with few workers**: name the files, and pass `--maxWorkers=2` to
+  Jest (the local default is half the cores) or `--workers=1` to Playwright (the local default is 4).
+- **Stop what you started as soon as you are done with it**: dev servers, browsers, emulators, the local
+  Supabase stack. A dev server holds the lock for as long as it runs, and everyone else waits behind it.
+- **Never stop a process you did not start**, by name or by port (`pkill`, `kill`, `supabase stop`,
+  `scripts/firebase_stop.sh`): it may be another session's, or Martin's. `yarn test:e2e` does this on its
+  own when it starts (it stops every Firebase emulator and the local Supabase stack, then takes ports
+  3000, 8088 and 9099), so before it, check with `lsof -i :3000 -i :8088 -i :9099` that nothing else is
+  there. If someone else's process is in the way, or the lock never frees, say so and leave it running.
+
+`flock` comes with Linux and WSL. Where it is missing (macOS without `brew install flock`), or where
+nothing else shares the machine (CI), run the command directly, one heavy job at a time.
+
 Database:
 
 ```bash

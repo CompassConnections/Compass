@@ -1,11 +1,13 @@
 import {useEditorState} from '@tiptap/react'
 import {isUrl} from 'common/parsing'
+import {AiMark} from 'web/components/widgets/ai-mark'
 import {fieldLabel} from 'web/components/widgets/form-field'
 import {useT} from 'web/lib/locale'
 
 import {BaseTextEditor} from './bio/editable-bio'
 import {Button} from './buttons/button'
 import {Col} from './layout/col'
+import {Row} from './layout/row'
 import {ExtractionProgressBar} from './widgets/extraction-progress-bar'
 
 interface LLMExtractSectionProps {
@@ -36,9 +38,17 @@ export function LLMExtractSection({
 
   return (
     <Col className={'gap-4'}>
-      <div className={fieldLabel}>
-        {t('profile.llm.extract.title', 'Paste a link or your text')}
-      </div>
+      <Row className="items-center gap-2">
+        <div className={fieldLabel}>
+          {t('profile.llm.extract.title', 'Paste a link or your text')}
+        </div>
+        <AiMark
+          text={t(
+            'ai_mark.autofill_text',
+            "An AI model (Google's Gemini) reads your text, or the page you linked, to pre-fill the form. Nothing is saved until you have reviewed it. Every field can also be typed by hand.",
+          )}
+        />
+      </Row>
       <div className="guidance">
         {t(
           'profile.llm.extract.description',

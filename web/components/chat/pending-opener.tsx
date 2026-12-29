@@ -8,6 +8,7 @@ import {
   useOpenerAbuseText,
 } from 'web/components/moderation/first-message-issue'
 import {OpenerReviewNote} from 'web/components/moderation/opener-review-note'
+import {AiMark} from 'web/components/widgets/ai-mark'
 import {Content} from 'web/components/widgets/editor'
 import {surface} from 'web/components/widgets/surface'
 import {useT} from 'web/lib/locale'
@@ -31,7 +32,10 @@ import {cn} from 'web/lib/util/cn'
  * A message a fixed rule sent back (`pending.issue`) gives the exact reason, what was found or
  * counted, and says under it that the code checked it and no AI did (`RuleCheckNote`). A message
  * the model review sent back (`pending.reviewed`) has the links to contest it under its sentence
- * (`OpenerReviewNote`). The line saying an AI judged it (`AiCheckNote`) is commented out below.
+ * (`OpenerReviewNote`). The line saying an AI judged it (`AiCheckNote`) is commented out below:
+ * its sentence is the tooltip of the "AI" mark (`AiMark`) beside "Not sent yet". The same mark
+ * stands beside "Sending…" while the check runs, since a message that passes the rules is read by
+ * the model.
  */
 export function PendingOpenerBubble(props: {
   pending: PendingOpener
@@ -89,11 +93,22 @@ export function PendingOpenerBubble(props: {
             )}
             data-testid={held ? 'pending-opener-held' : 'pending-opener-sent-back'}
           >
-            <p className={cn('font-semibold', held ? 'text-danger-fg' : 'text-fg')}>
-              {held
-                ? t('messages.pending.refused', 'Not sent')
-                : t('messages.pending.not_yet', 'Not sent yet')}
-            </p>
+            {/* A row, not the p alone: the mark's open tooltip is a div, which a p cannot hold. */}
+            <Row className="items-center justify-between gap-3">
+              <p className={cn('font-semibold', held ? 'text-danger-fg' : 'text-fg')}>
+                {held
+                  ? t('messages.pending.refused', 'Not sent')
+                  : t('messages.pending.not_yet', 'Not sent yet')}
+              </p>
+              {pending.reviewed && (
+                <AiMark
+                  text={t(
+                    'first_message.review.by_ai',
+                    'This was judged by an AI model, not by a fixed rule, and it can be wrong.',
+                  )}
+                />
+              )}
+            </Row>
             {reason && <p className="mt-1 text-fg-muted">{reason}</p>}
             {pending.issue && <RuleCheckNote className="mt-2" />}
             {/*{pending.reviewed && !pending.hold && <AiCheckNote className="mt-2" />}*/}
@@ -107,12 +122,20 @@ export function PendingOpenerBubble(props: {
             )}
           </div>
         ) : (
-          <span className="px-2 text-caption text-fg-subtle">
-            {t(
-              'messages.pending.checking',
-              'Sending. First messages are checked before they are delivered.',
-            )}
-          </span>
+          <Row className="items-center gap-2 px-2">
+            <span className="text-caption text-fg-subtle">
+              {t(
+                'messages.pending.checking',
+                'Sending. First messages are checked before they are delivered.',
+              )}
+            </span>
+            <AiMark
+              text={t(
+                'ai_mark.first_message',
+                "After the fixed rules in our code, an AI model (Google's Gemini) reads a first message to catch obvious abuse, and nothing else. Only the text is sent, with nothing about you or the person you are writing to.",
+              )}
+            />
+          </Row>
         )}
       </Col>
     </Row>

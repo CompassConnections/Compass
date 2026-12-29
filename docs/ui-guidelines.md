@@ -86,6 +86,11 @@ classes. A light surface nested inside a band gets the light values back.
   `web/components/widgets/surface.tsx`; a card uses `surface` from the same file. Don't re-type either.
 - **Forms** take their label, help text, sub-label and control widths from `web/components/widgets/form-field.ts`,
   and choice pills from `web/components/widgets/pill.ts`. A field reads label (strongest), help (quieter), control.
+- **A feature that sends something to an AI model carries the "AI" mark** (`AiMark` in
+  `web/components/widgets/ai-mark.tsx`): a small sparkle and "AI" beside the feature's label, in `fg-muted`, with a
+  tooltip that opens on hover, tap or Enter and says which model, what it is sent and what its answer does. One
+  mark, the same everywhere, and no other AI badge, gradient or colour. Its sentences agree with the FAQ and the
+  privacy policy, and change with them.
 - **Go through the shared components** (`Button`, `Card`, `Input`, `Select`, the toggle groups, the `surface` and
   `overlay` recipes). Shapes and colours are defined there, once. A hand-rolled button or card is one more thing to
   find later.

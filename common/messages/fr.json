@@ -4223,5 +4223,12 @@
   "delete_survey.found.note_hint": "Même si tu préfères ne pas écrire de témoignage, raconte-nous comment ça s’est passé. Seule l’équipe derrière Compass lit ce mot, et il n’est jamais publié. Savoir que Compass t’a été utile nous rend vraiment heureux.",
   "delete_survey.found.note_placeholder": "Comment vous vous êtes rencontrés, ce qui t’a aidé, ou un simple bonjour…",
   "auth.in_app_browser.ios": "Ces boutons peuvent ne pas fonctionner dans {app}. Ouvre cette page dans Safari, ou continue avec ton e-mail.",
-  "auth.in_app_browser.other": "Ces boutons peuvent ne pas fonctionner dans {app}. Ouvre cette page dans ton navigateur, ou continue avec ton e-mail."
+  "auth.in_app_browser.other": "Ces boutons peuvent ne pas fonctionner dans {app}. Ouvre cette page dans ton navigateur, ou continue avec ton e-mail.",
+  "ai_mark.label": "IA",
+  "ai_mark.autofill_text": "Un modèle d’IA (Gemini de Google) lit ton texte, ou la page dont tu donnes le lien, pour préremplir le formulaire. Rien n’est ajouté à ton profil avant que tu l’aies relu. Chaque champ peut aussi être rempli à la main.",
+  "ai_mark.autofill_voice": "Ton enregistrement est transcrit par OpenAI, puis un modèle d’IA (Gemini de Google) transforme le texte en champs de profil. Rien n’est ajouté à ton profil avant que tu l’aies relu.",
+  "ai_mark.first_message": "Après les règles fixes de notre code, un modèle d’IA (Gemini de Google) lit le premier message pour repérer les abus évidents, et rien d’autre. Seul le texte est envoyé, sans rien sur toi ni sur la personne à qui tu écris.",
+  "ai_mark.option_name": "Avant l’ajout d’une nouvelle option, un modèle d’IA (Gemini de Google) compare son nom à ceux qui existent pour repérer les doublons. Le nom que tu as tapé est envoyé, sans rien sur toi.",
+  "ai_mark.assistant": "Un modèle d’IA (Gemini de Google) répond à partir de nos pages publiques, et il peut se tromper : les pages qu’il cite font référence. Ta question lui est envoyée sans rien sur toi.",
+  "ai_mark.draft": "Un modèle d’IA (Gemini de Google) a transformé le texte de ta page en champs de profil. Relis-les avant de reprendre le brouillon."
 }

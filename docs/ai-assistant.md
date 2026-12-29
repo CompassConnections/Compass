@@ -232,7 +232,9 @@ Every question and its answer, in the table `assistant_questions`
 - **The account id and the IP address are stored** (Martin, 2026-12-20, against the first draft of
   this doc, which kept neither). They are what the limits count on, and they let an administrator
   write back to a member or stop an address. `/privacy` and `/terms` state it. The box itself no
-  longer does: the notice under it was taken out on 2026-12-24.
+  longer does: the notice under it was taken out on 2026-12-24. Since 2026-12-29 the label carries
+  the "AI" mark (`AiMark`), whose tooltip says that a model answers from the public pages, that it
+  can be wrong, and that the question is sent with nothing about the asker.
 - **Not sent to the model:** the account, the IP address, the profile. Only the question, the pages
   and the figures go to Gemini.
 - **Row-level security on, no policy**, like the other tables the browser must not read: the rows

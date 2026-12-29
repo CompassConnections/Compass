@@ -6,6 +6,7 @@ import {useCallback, useEffect, useMemo, useState} from 'react'
 import {Button} from 'web/components/buttons/button'
 import {Row} from 'web/components/layout/row'
 import {MultiCheckbox} from 'web/components/multi-checkbox'
+import {AiMark} from 'web/components/widgets/ai-mark'
 import {ShowMoreOptions} from 'web/components/widgets/show-more-options'
 import {useChoicesContext} from 'web/hooks/use-choices'
 import {api} from 'web/lib/api'
@@ -236,7 +237,7 @@ function VerdictPanel(props: {
 
   if (verdict.status === 'invalid') {
     return (
-      <div className="rounded-control border border-line bg-surface px-3 py-2 text-small">
+      <div className="rounded-field border border-line bg-surface px-3 py-2 text-small">
         <span className="text-danger">{invalidMessage(verdict, t)}</span>
         {verdict.parts && verdict.parts.length > 1 && (
           <Row className="mt-2 flex-wrap gap-2">
@@ -254,10 +255,23 @@ function VerdictPanel(props: {
   if (verdict.status !== 'suggestion') return null
 
   return (
-    <div className="rounded-control border border-line bg-surface px-3 py-2">
-      <div className="text-small text-fg-muted">
-        {t('option-picker.did_you_mean', 'Did you mean one of these?')}
-      </div>
+    // `rounded-field`, not the pill of a control: the panel holds several lines, and a pill's ends
+    // curved away under the question, the mark and the last line.
+    <div className="rounded-field border border-line bg-surface px-3 py-2">
+      {/* The mark stands on both kinds of suggestion (`verdict.reason`): the model is asked about
+          every name that reaches this panel, and the ones offered are its picks or, when it named
+          none, the names that look alike. It follows the question, as it follows a label elsewhere. */}
+      <Row className="items-center gap-2">
+        <div className="text-small text-fg-muted">
+          {t('option-picker.did_you_mean', 'Did you mean one of these?')}
+        </div>
+        <AiMark
+          text={t(
+            'ai_mark.option_name',
+            "Before a new option is added, an AI model (Google's Gemini) compares its name with the existing ones to spot duplicates. The name you typed is sent, with nothing about you.",
+          )}
+        />
+      </Row>
       <Row className="mt-2 flex-wrap gap-2">
         {verdict.candidates.map((candidate) => (
           <Button

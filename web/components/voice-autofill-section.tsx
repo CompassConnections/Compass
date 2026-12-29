@@ -10,6 +10,7 @@ import Textarea from 'react-expanding-textarea'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {AiMark} from 'web/components/widgets/ai-mark'
 import {AudioPlayer} from 'web/components/widgets/audio-player'
 import {ExtractionProgressBar} from 'web/components/widgets/extraction-progress-bar'
 import {fieldLabel} from 'web/components/widgets/form-field'
@@ -146,7 +147,15 @@ export function VoiceAutofillSection(props: {
 
   return (
     <Col className="gap-4">
-      <div className={fieldLabel}>{t('profile.voice.title', 'Rather talk than type?')}</div>
+      <Row className="items-center gap-2">
+        <div className={fieldLabel}>{t('profile.voice.title', 'Rather talk than type?')}</div>
+        <AiMark
+          text={t(
+            'ai_mark.autofill_voice',
+            "Your recording is transcribed by OpenAI, then an AI model (Google's Gemini) turns the text into profile fields. Nothing is saved until you have reviewed it.",
+          )}
+        />
+      </Row>
       <div className="guidance">
         {t(
           'profile.voice.description',

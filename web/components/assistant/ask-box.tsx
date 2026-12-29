@@ -11,6 +11,7 @@ import {logApiError} from 'common/logger'
 import Link from 'next/link'
 import {FormEvent, useId, useState} from 'react'
 import {Button, buttonClass} from 'web/components/buttons/button'
+import {AiMark} from 'web/components/widgets/ai-mark'
 import {fieldLabel} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
 import {api} from 'web/lib/api'
@@ -73,9 +74,19 @@ export function AskBox(props: {
   return (
     <section data-assistant-skip className={cn('w-full max-w-2xl', className)}>
       <form onSubmit={ask}>
-        <label htmlFor={id} className={fieldLabel}>
-          {t('assistant.label', 'Ask a question about Compass')}
-        </label>
+        {/* The mark stands beside the label, not inside it: a button in a label is read out as part
+            of the field's name. Its tooltip carries what the notice commented out below said. */}
+        <div className="flex items-center gap-2">
+          <label htmlFor={id} className={fieldLabel}>
+            {t('assistant.label', 'Ask a question about Compass')}
+          </label>
+          <AiMark
+            text={t(
+              'ai_mark.assistant',
+              "An AI model (Google's Gemini) answers from our public pages, and it can be wrong: the pages it links are the reference. Your question is sent to it with nothing about you.",
+            )}
+          />
+        </div>
         <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
           <Input
             id={id}

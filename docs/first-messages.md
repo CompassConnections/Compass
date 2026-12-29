@@ -165,7 +165,9 @@ hate speech, etc), not the level of effort"). `OPENER_REVIEW_MODE` is `enforce` 
   as `first_message.abuse.*`), never the model's words, then the links to contest it
   (`OpenerReviewNote`). The API's message also says "This was judged by an AI model, not by a fixed
   rule, and it can be wrong" (`OPENER_REVIEW_AI_NOTE`); the app does not show that line since 6447f6d6
-  (`AiCheckNote` is commented out of `PendingOpenerBubble`). No hold. #reports gets the kind, the model's sentence and the message.
+  (`AiCheckNote` is commented out of `PendingOpenerBubble`). Since 2026-12-29 that sentence is the
+  tooltip of the "AI" mark (`AiMark`) beside "Not sent yet", and the same mark stands beside
+  "Sending…" while the check runs, saying what the model reads and what it is sent. No hold. #reports gets the kind, the model's sentence and the message.
 - **Obvious scam**: the `opener_review` hold, as before.
 - **Everything else** is delivered. `opener_review_passed` stays false: this review cannot say a
   message was written for its receiver.

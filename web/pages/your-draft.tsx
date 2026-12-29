@@ -7,6 +7,7 @@ import {Row} from 'web/components/layout/row'
 import {NoSEO} from 'web/components/NoSEO'
 import {PageBase} from 'web/components/page-base'
 import {DraftProfile} from 'web/components/profile/draft-profile'
+import {AiMark} from 'web/components/widgets/ai-mark'
 import {screenTitle} from 'web/components/widgets/headings'
 import {CompassLoadingIndicator} from 'web/components/widgets/loading-indicator'
 import {linkClass} from 'web/components/widgets/site-link'
@@ -160,11 +161,22 @@ function DraftIntro(props: {
       data-testid="your-draft-intro"
     >
       <div className="min-w-0 flex-1">
-        <h1 className="text-body text-fg my-0! font-semibold">
-          {confirming
-            ? t('your_draft.delete_title', 'Delete this draft?')
-            : t('your_draft.title', 'Your draft profile')}
-        </h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-body text-fg my-0! font-semibold">
+            {confirming
+              ? t('your_draft.delete_title', 'Delete this draft?')
+              : t('your_draft.title', 'Your draft profile')}
+          </h1>
+          {!confirming && (
+            <AiMark
+              placement="bottom"
+              text={t(
+                'ai_mark.draft',
+                "An AI model (Google's Gemini) turned the text of your page into these profile fields. Check them before you claim the draft.",
+              )}
+            />
+          )}
+        </div>
         <p className="text-small text-fg-muted my-0!">
           {confirming ? (
             t(

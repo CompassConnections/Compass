@@ -398,7 +398,9 @@ export const OptionalProfileUserForm = (props: {
     BIG5_ASPECTS[key].forEach((aspect) => setProfile(aspect, null))
 
   const [isExtracting, setIsExtracting] = useState(false)
-  const [autofillMode, setAutofillMode] = useState<'voice' | 'link'>('voice')
+  // Text first: pasting a link or some text works everywhere and asks for no microphone. Voice stays
+  // one tab away, and is the tab shown when a recording from before a reload is waiting there.
+  const [autofillMode, setAutofillMode] = useState<'voice' | 'link'>('link')
   const [parsingEditor, setParsingEditor] = useState<any>(null)
   const [extractionError, setExtractionError] = useState<string | null>(null)
   // Auto-fill can populate every field on the page, which makes the profile *look* finished — and a
@@ -898,8 +900,8 @@ export const OptionalProfileUserForm = (props: {
           <Row className="border-line w-full gap-6 border-b">
             {(
               [
-                ['voice', t('profile.autofill.by_voice', 'By voice')],
                 ['link', t('profile.autofill.by_link', 'By link or text')],
+                ['voice', t('profile.autofill.by_voice', 'By voice')],
               ] as const
             ).map(([mode, label]) => (
               <button
@@ -933,6 +935,7 @@ export const OptionalProfileUserForm = (props: {
               }}
               isExtracting={isExtracting}
               isSubmitting={isSubmitting}
+              onRestored={() => setAutofillMode('voice')}
             />
           </div>
           <div className={cn(autofillMode !== 'link' && 'hidden')}>

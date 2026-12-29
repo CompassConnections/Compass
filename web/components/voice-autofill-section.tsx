@@ -5,7 +5,7 @@ import {
   PlayIcon,
   StopIcon,
 } from '@heroicons/react/24/solid'
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import Textarea from 'react-expanding-textarea'
 import {Button} from 'web/components/buttons/button'
 import {Col} from 'web/components/layout/col'
@@ -53,8 +53,18 @@ export function VoiceAutofillSection(props: {
   onExtract: (transcript: string) => Promise<boolean>
   isExtracting: boolean
   isSubmitting: boolean
+  /**
+   * A recording left behind by a reload or an earlier session was found and put back. The form opens
+   * on the text tab, so it uses this to show the voice tab, where that recording is.
+   */
+  onRestored?: () => void
 }) {
   const {onTranscribe, onExtract, isExtracting, isSubmitting} = props
+  // In a ref so that a caller's inline function does not run the restore below a second time.
+  const onRestoredRef = useRef(props.onRestored)
+  useEffect(() => {
+    onRestoredRef.current = props.onRestored
+  })
   const t = useT()
   const talkingPoints = useTalkingPoints()
   const recorder = useAudioRecorder({
@@ -82,6 +92,7 @@ export function VoiceAutofillSection(props: {
       if (cancelled || !pending) return
       restore(pending.blob, pending.seconds)
       if (pending.transcript) setTranscript(pending.transcript)
+      onRestoredRef.current?.()
     })
     return () => {
       cancelled = true

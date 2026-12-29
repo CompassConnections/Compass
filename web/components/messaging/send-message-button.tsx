@@ -1,4 +1,3 @@
-import {CheckIcon} from '@heroicons/react/24/outline'
 import {type JSONContent} from '@tiptap/core'
 import {useEditorState} from '@tiptap/react'
 import {isDeclineOfferedFor} from 'common/closed-conversations'
@@ -34,6 +33,7 @@ import {
   ComposerMismatchNotice,
   useStatedMismatches,
 } from 'web/components/messaging/stated-mismatches'
+import {TopicChip} from 'web/components/messaging/topic-chip'
 import {
   AccountOnHoldNotice,
   holdCauseOfError,
@@ -625,24 +625,12 @@ export const SendMessageButton = (props: {
                       </p>
                       <div className={'flex flex-wrap gap-2'}>
                         {profile.keywords.map((k) => (
-                          <button
+                          <TopicChip
                             key={k}
-                            type={'button'}
-                            onClick={() => toggleChip(k)}
-                            // Same chip language as the filter rail, so selecting a topic here reads the
-                            // same as narrowing a search there.
-                            className={cn(
-                              'inline-flex items-center gap-1.5 text-small font-medium px-4 py-2 rounded-full border transition-colors duration-(--duration-fast) whitespace-nowrap',
-                              insertedChips.includes(k)
-                                ? 'bg-primary border-primary text-fg-on-primary'
-                                : 'bg-surface border-line text-fg-muted hover:bg-accent-soft hover:border-accent',
-                            )}
-                          >
-                            {insertedChips.includes(k) && (
-                              <CheckIcon className={'size-icon-xs'} strokeWidth={3} />
-                            )}
-                            {k}
-                          </button>
+                            topic={k}
+                            selected={insertedChips.includes(k)}
+                            onToggle={() => toggleChip(k)}
+                          />
                         ))}
                       </div>
                     </div>

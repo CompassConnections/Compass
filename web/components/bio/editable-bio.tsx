@@ -354,7 +354,7 @@ export function BaseBio({defaultValue, onBlur, onEditor, onOpenGuide, toolbarEnd
  * default and may send a first message. A plain count while short, the count with a check once there.
  * Not a live region: it changes on every keystroke.
  */
-function BioCharCount({textLength}: {textLength: number}) {
+export function BioCharCount({textLength}: {textLength: number}) {
   const t = useT()
   const reached = textLength >= MIN_BIO_LENGTH
   return (
@@ -373,18 +373,27 @@ function BioCharCount({textLength}: {textLength: number}) {
     >
       {/* A `span`, not a `p`: it sits inside the tips' `prose` block, which gives paragraphs margins. */}
       <span className="text-small text-fg-muted flex cursor-help items-center gap-1 tabular-nums">
-        {reached && (
-          <>
-            <Check className="text-success-fg size-icon-sm shrink-0" aria-hidden />
-            <span className="sr-only">{t('profile.bio.min_reached', 'Minimum reached:')}</span>
-          </>
-        )}
-        {reached
-          ? t('profile.bio.char_count', '{count} characters', {count: textLength})
-          : t('profile.bio.char_count_min', '{count} characters, {min} minimum', {
-              count: textLength,
-              min: MIN_BIO_LENGTH,
-            })}
+        {/* The check has a place of its own, there whether or not it is shown, as the spinner of
+            `Button` has: put straight before the count, it crashed the page when the browser had
+            translated it, on the keystroke that reached the minimum (COMPASS-3W). */}
+        <span className="contents">
+          {reached && (
+            <>
+              <Check className="text-success-fg size-icon-sm shrink-0" aria-hidden />
+              <span className="sr-only">{t('profile.bio.min_reached', 'Minimum reached:')}</span>
+            </>
+          )}
+        </span>
+        {/* A new element for each count: on a translated page React would go on writing in the text
+            node the translation took out, and the count on screen would stand still. */}
+        <span key={textLength}>
+          {reached
+            ? t('profile.bio.char_count', '{count} characters', {count: textLength})
+            : t('profile.bio.char_count_min', '{count} characters, {min} minimum', {
+                count: textLength,
+                min: MIN_BIO_LENGTH,
+              })}
+        </span>
       </span>
     </Tooltip>
   )

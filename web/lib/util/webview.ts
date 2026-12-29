@@ -69,3 +69,21 @@ export function deviceOS(): DeviceOS {
   if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return 'ios'
   return 'desktop'
 }
+
+/**
+ * The social app whose built-in browser the page is open in, if any.
+ *
+ * Instagram and Facebook open links in a browser of their own, which can block the Google and Apple
+ * sign-in window however fast it opens (COMPASS-68), and Google refuses sign-in from browsers embedded
+ * in apps. Tapping again does not help there: the page has to be opened in a real browser.
+ *
+ * Browser-only, like `deviceOS()`: read it after mount.
+ */
+export function inAppBrowser(): 'Instagram' | 'Facebook' | undefined {
+  if (typeof navigator === 'undefined' || isNativeApp()) return undefined
+
+  const ua = navigator.userAgent
+  if (/Instagram/i.test(ua)) return 'Instagram'
+  if (/FBAN|FBAV|FB_IAB/.test(ua)) return 'Facebook'
+  return undefined
+}

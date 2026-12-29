@@ -19,6 +19,7 @@ import {
   AuthShell,
   AuthSocialButtons,
   AuthSubmitButton,
+  InAppBrowserNote,
   LastUsedBadge,
 } from 'web/components/auth/auth-form'
 import {buttonClass} from 'web/components/buttons/button'
@@ -360,6 +361,7 @@ function RegisterComponent() {
                     : t('register.button.email', 'Sign up with Email')}
                 </AuthSubmitButton>
                 <AuthDivider label={t('register.or_sign_up_with', 'Or')} />
+                <InAppBrowserNote />
                 <AuthSocialButtons>
                   <GoogleButton
                     onClick={requireAgreement(googleSigninSignup)}

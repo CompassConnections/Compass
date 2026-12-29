@@ -4205,5 +4205,7 @@
   "assistant.page.testimonials": "Témoignages",
   "delete_survey.found.note_label": "Un mot pour celles et ceux qui ont rendu cela possible",
   "delete_survey.found.note_hint": "Même si tu préfères ne pas écrire de témoignage, raconte-nous comment ça s’est passé. Seule l’équipe derrière Compass lit ce mot, et il n’est jamais publié. Savoir que Compass t’a été utile nous rend vraiment heureux.",
-  "delete_survey.found.note_placeholder": "Comment vous vous êtes rencontrés, ce qui t’a aidé, ou un simple bonjour…"
+  "delete_survey.found.note_placeholder": "Comment vous vous êtes rencontrés, ce qui t’a aidé, ou un simple bonjour…",
+  "auth.in_app_browser.ios": "Ces boutons peuvent ne pas fonctionner dans {app}. Ouvre cette page dans Safari, ou continue avec ton e-mail.",
+  "auth.in_app_browser.other": "Ces boutons peuvent ne pas fonctionner dans {app}. Ouvre cette page dans ton navigateur, ou continue avec ton e-mail."
 }

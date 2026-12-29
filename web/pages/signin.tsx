@@ -16,6 +16,7 @@ import {
   AuthShell,
   AuthSocialButtons,
   AuthSubmitButton,
+  InAppBrowserNote,
   LastUsedBadge,
 } from 'web/components/auth/auth-form'
 import {AppleButton, GoogleButton} from 'web/components/buttons/sign-up-button'
@@ -300,6 +301,7 @@ function RegisterComponent() {
               {isLoading ? 'Signing in...' : t('signin.submit', 'Sign in with Email')}
             </AuthSubmitButton>
             <AuthDivider label={t('signin.continue', 'Or')} />
+            <InAppBrowserNote />
             <AuthSocialButtons>
               <GoogleButton
                 onClick={handleGoogleSignIn}

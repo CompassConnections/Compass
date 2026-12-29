@@ -1,6 +1,8 @@
-import {Children, InputHTMLAttributes, ReactNode} from 'react'
+import {Children, InputHTMLAttributes, ReactNode, useEffect, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
+import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
+import {deviceOS, inAppBrowser} from 'web/lib/util/webview'
 
 // Shared building blocks for the /register and /signin pages so the two stay in
 // visual lockstep. Mirrors the home page design language: warm tokens, a soft
@@ -163,6 +165,33 @@ export function LastUsedBadge({label}: {label: string}) {
 export function AuthSocialButtons({children}: {children: ReactNode}) {
   const count = Children.toArray(children).length
   return <div className={cn('grid gap-3', count > 1 && 'sm:grid-cols-2')}>{children}</div>
+}
+
+/**
+ * Said above the Google and Apple buttons, before the tap, to someone who opened the page inside
+ * Instagram or Facebook, where the sign-in window can be blocked (`inAppBrowser`). Nothing elsewhere.
+ */
+export function InAppBrowserNote() {
+  const t = useT()
+  // After mount: the server and the first client render do not know the browser.
+  const [app, setApp] = useState<ReturnType<typeof inAppBrowser>>()
+  useEffect(() => setApp(inAppBrowser()), [])
+  if (!app) return null
+  return (
+    <p className="text-center text-small text-fg-muted text-balance">
+      {deviceOS() === 'ios'
+        ? t(
+            'auth.in_app_browser.ios',
+            'These buttons may not work inside {app}. Open this page in Safari, or continue with email.',
+            {app},
+          )
+        : t(
+            'auth.in_app_browser.other',
+            'These buttons may not work inside {app}. Open this page in your browser, or continue with email.',
+            {app},
+          )}
+    </p>
+  )
 }
 
 /** Centered error message. Renders nothing when empty. */

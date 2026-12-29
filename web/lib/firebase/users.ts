@@ -26,7 +26,7 @@ import {
   signInWithPopup,
   updateProfile,
 } from 'firebase/auth'
-import {isIosApp, isNativeApp} from 'web/lib/util/webview'
+import {deviceOS, inAppBrowser, isIosApp, isNativeApp} from 'web/lib/util/webview'
 
 import {safeLocalStorage} from '../util/local'
 import {app} from './init'
@@ -281,6 +281,11 @@ export function describeSignInFailure(e: any, label: string): string {
   // iPhones only allow a pop-up right after the tap, and on a slow connection Firebase is not ready in
   // time (COMPASS-70). By the next tap it usually is.
   if (e?.code === 'auth/popup-blocked') {
+    const app = inAppBrowser()
+    if (app) {
+      const browser = deviceOS() === 'ios' ? 'Safari' : 'your browser'
+      return `${label} sign-in does not work inside ${app}. Open this page in ${browser}, or continue with email.`
+    }
     return 'Your browser blocked the sign-in window. Tap the button again, or continue with email.'
   }
   return `Failed to sign in with ${label}${e?.message ? `: ${e.message}` : ''}`

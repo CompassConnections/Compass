@@ -144,12 +144,14 @@ In two places: to write the code, and in a few features.
 - **Features you choose to use.** The profile assistant fills in the form from a text, a link or your voice, and
   the question box on the help pages answers from our public pages. Both are optional: every field can be typed
   by hand, and the contact form reaches a person.
-- **Not on your messages.** The first message of each conversation is checked by fixed rules in our code, not
-  by an AI: its length, with repetition counted once, no link, and not a copy of one already
-  sent to someone else. A message that is sent back comes with the exact reason, and no message goes to an AI
-  company.
+- **One check you cannot switch off.** The first message of each conversation is first checked by fixed rules
+  in our code: its length, with repetition counted once, no link, and not a copy of one already sent to someone
+  else. A message that passes them is then read by a model, for one thing only: obvious abuse (sexually explicit
+  content, hate speech, harassment, threats, scams). The model does not judge effort or how well a message is
+  written. Only the text is sent, without either profile, any name or anything about the sender. Every refusal
+  says exactly why, and whether a rule in our code or the model made it.
 
-Today the two optional features run on Google's Gemini API, and dictation on OpenAI. We plan to host the models ourselves as soon as
+Today these run on Google's Gemini API, and dictation on OpenAI. We plan to host the models ourselves as soon as
 we can (mostly limited by funding), so that what you write no longer goes to an AI company. The compatibility score
 uses no AI: it is arithmetic on your answers. The privacy policy says
 [what is sent in each case](/privacy#ai-features-and-what-we-send-them).

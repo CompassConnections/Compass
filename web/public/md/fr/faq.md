@@ -158,14 +158,17 @@ limites, sous [Mes données sont-elles sécurisées ?](/faq#mes-donnees-sont-ell
   d’un lien ou de ta voix, et la zone de question des pages d’aide répond à partir de nos pages publiques. Les
   deux sont facultatifs : chaque champ peut être saisi à la main, et le formulaire de contact arrive chez une
   personne.
-- **Pas sur tes messages.** Le premier message de chaque conversation est vérifié par des règles fixes de
-  notre code, pas par une IA : sa longueur, les répétitions ne comptant qu’une fois, pas de lien, et pas la copie d’un message déjà envoyé à quelqu’un d’autre. Un message renvoyé arrive avec la
-  raison exacte, et aucun message ne part chez une entreprise d’IA. Jusqu’au 29 décembre 2026, un modèle lisait
-  les premiers messages ; cette vérification est en pause.
+- **Une vérification que tu ne peux pas désactiver.** Le premier message de chaque conversation est d’abord
+  vérifié par des règles fixes de notre code : sa longueur, les répétitions ne comptant qu’une fois, pas de
+  lien, et pas la copie d’un message déjà envoyé à quelqu’un d’autre. Un message qui les passe est ensuite lu
+  par un modèle, pour une seule chose : les abus évidents (contenu sexuellement explicite, propos haineux,
+  harcèlement, menaces, arnaques). Le modèle ne juge ni l’effort ni la qualité d’écriture. Seul le texte est
+  envoyé, sans aucun des deux profils, sans nom et sans rien sur l’expéditeur. Chaque refus dit exactement
+  pourquoi, et si c’est une règle de notre code ou le modèle qui l’a décidé.
 - **Un détail.** Quand tu ajoutes un centre d’intérêt, une cause ou un métier qui ressemble à un autre déjà
   existant, le nom que tu as saisi est envoyé, sans rien sur toi, pour vérifier que ce n’est pas un doublon.
 
-Aujourd’hui, les fonctions facultatives tournent sur l’API Gemini de Google, et la dictée sur OpenAI. Nous prévoyons
+Aujourd’hui, ces fonctions tournent sur l’API Gemini de Google, et la dictée sur OpenAI. Nous prévoyons
 d’héberger les modèles nous-mêmes dès que possible, pour que ce que tu écris ne parte plus chez une entreprise
 d’IA. Il n’y a pas encore de date. Le score de compatibilité n’utilise aucune IA : c’est un calcul sur tes
 réponses. La politique de confidentialité indique

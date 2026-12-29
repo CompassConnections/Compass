@@ -55,13 +55,14 @@ describe('PendingOpenerBubble', () => {
     expect(screen.queryByTestId('ai-check-note')).toBeNull()
   })
 
-  // The model review's refusal says the opposite of a rule's, as plainly: an AI judged it.
-  it('words a refusal for abuse from its kind and says an AI judged it', () => {
+  // The model review's refusal is worded from its kind, with the links to contest it. The line
+  // saying an AI judged it (`AiCheckNote`) is not shown since 2026-12-29.
+  it('words a refusal for abuse from its kind, with the links to contest it', () => {
     renderBubble({reason: 'English from the API', reviewed: true, abuse: 'harassment'})
     const card = screen.getByTestId('pending-opener-sent-back')
     expect(card.textContent).toContain('it reads as insulting or degrading')
     expect(card.textContent).not.toContain('English from the API')
-    expect(screen.getByTestId('ai-check-note').textContent).toContain('judged by an AI model')
+    expect(screen.queryByTestId('ai-check-note')).toBeNull()
     expect(screen.queryByTestId('rule-check-note')).toBeNull()
     expect(screen.getByRole('link', {name: 'Contact us'})).toBeTruthy()
   })

@@ -64,8 +64,9 @@ export function setOpenerReviewScopeForTests(scope: OpenerReviewScope | undefine
  * holds what a member wrote for other members, sensitive fields included, and the member did not
  * start this check. It comes back on when the review runs on a model we host ourselves.
  *
- * Off, the model is sent the text of the message and the age of the sender's account, nothing else:
- * no name, no profile field of either member (`buildMessageOnlyReviewPrompt`). It can still tell
+ * Off, the `full` review sends the model the text of the message and the age of the sender's account,
+ * nothing else: no name, no profile field of either member (`buildMessageOnlyReviewPrompt`). The
+ * `abuse` review sends the text alone, whatever this says. The `full` review can still tell
  * spam, a scam, a message about looks and one made of filler; it cannot tell whether what a message
  * says about the recipient is on their profile, and the two flags that compare the message with a
  * profile (`ignoresBoundary`, `contradictsOwnProfile`) stay false. The callers still build both
@@ -202,9 +203,10 @@ export type OpenerDecision = {
 
 /**
  * Verdict to action. Only the two things the model can see well enough to act on — a scam pattern
- * and an opener mostly about looks — hold the account; a message that does not engage goes back to the
- * sender with the reason, which they can fix; everything else is a note for a moderator and the
- * message is delivered.
+ * and an opener mostly about looks — hold the account; an abusive message goes back to the sender with
+ * the fixed sentence of its kind, and one that does not engage with the reason, which they can fix;
+ * everything else is a note for a moderator and the message is delivered. The `abuse` review only
+ * ever holds for a scam, sends back for abuse, or approves (`fromAbuseAnswer`).
  */
 export function decideOpener(v: OpenerVerdict): OpenerDecision {
   const reason = v.summary.trim()
@@ -213,7 +215,7 @@ export function decideOpener(v: OpenerVerdict): OpenerDecision {
   }
   if (v.abuse) {
     // The sender reads the fixed sentence of the kind, never the model's own words; those go to
-    // the moderators with the message (`moderatorNote` in api/helpers/first-message.ts).
+    // the moderators with the message (`reviewWithModel` in api/helpers/first-message.ts).
     return {action: 'reject', reason: openerAbuseText(v.abuse), abuse: v.abuse}
   }
   if (v.looksBased) {

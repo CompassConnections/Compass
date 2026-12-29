@@ -4,13 +4,18 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.util.Log;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -18,6 +23,8 @@ import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
+import androidx.core.splashscreen.SplashScreen;
+import androidx.core.splashscreen.SplashScreenViewProvider;
 
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.Plugin;
@@ -54,8 +61,8 @@ import ee.forgr.capacitor.social.login.SocialLoginPlugin;
  *       login rather than at first launch.</li>
  * </ul>
  *
- * What is left is what Capacitor has no plugin for: the Downloads-folder writer and the in-app
- * update prompt.
+ * What is left is what Capacitor has no plugin for: the Downloads-folder writer, the in-app
+ * update prompt and the launch screen's handover to the web page (see {@link #holdLaunchScreen}).
  */
 public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {
 
@@ -115,6 +122,28 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
                 Log.w("CompassApp", "Could not read the installer package", e);
                 return "";
             }
+        }
+
+        /**
+         * By how many dp the centre of the screen, where the launch screen draws the mark, is below
+         * the centre of the WebView. The web page's opening screen moves its mark by that much
+         * ({@code web/lib/native-splash.ts}). Zero where the WebView covers the whole screen.
+         */
+        @JavascriptInterface
+        public float splashOffsetY() {
+            return splashOffsetYDp;
+        }
+
+        /** The web page has drawn its copy of the launch screen: the system's one can go. */
+        @JavascriptInterface
+        public void splashPainted() {
+            runOnUiThread(MainActivity.this::releaseLaunchScreen);
+        }
+
+        /** The web page's opening screen has opened and gone: back to the page's own colour. */
+        @JavascriptInterface
+        public void splashOpened() {
+            runOnUiThread(MainActivity.this::endLaunchBackground);
         }
 
         @JavascriptInterface
@@ -214,13 +243,19 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     @Override
     public void onCreate(Bundle savedInstanceState) {
         Log.i("CompassApp", "onCreate called");
+        // Before super.onCreate: it reads the launch theme and then sets the app's own.
+        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
 
         WebView webView = this.bridge.getWebView();
 
         // A WebView is white until its page first paints, which in dark mode was a white flash
         // between the splash screen and the app. Follows the system's theme, as the splash does.
-        webView.setBackgroundColor(ContextCompat.getColor(this, R.color.page_background));
+        // Since the launch screen is navy with the mark, that colour comes only once the web page's
+        // opening screen has gone (endLaunchBackground). Until then the WebView is transparent over
+        // a window that shows the launch screen.
+        // webView.setBackgroundColor(ContextCompat.getColor(this, R.color.page_background));
+        holdLaunchScreen(splashScreen, webView);
 
        if (BuildConfig.ENABLE_WEBVIEW_DEBUG) {
             WebView.setWebContentsDebuggingEnabled(true);
@@ -238,6 +273,112 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
 
         appUpdateManager = AppUpdateManagerFactory.create(this);
         checkForUpdates();
+    }
+
+    // The launch screen is kept at most this long for the web page to draw its own copy.
+    private static final long LAUNCH_PAINT_LIMIT_MS = 3000;
+    // And the window stays in the launch screen's picture at most this long. The web page opens its
+    // screen 4 s after it started at the latest, and the opening lasts half a second.
+    private static final long LAUNCH_BACKGROUND_LIMIT_MS = 8000;
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private volatile boolean launchScreenReleased = false;
+    private boolean launchBackgroundUp = false;
+    // Read by the web page from its own thread (WebAppInterface.splashOffsetY).
+    private volatile float splashOffsetYDp = 0;
+
+    /**
+     * The handover from the launch screen to the web page, with nothing seen to change.
+     *
+     * <p>The launch screen (navy, the mark at the centre: {@code AppTheme.NoActionBarLaunch}) is
+     * what Android shows while the app starts. By itself it leaves at the app's first frame, which
+     * was an empty WebView, then the page's loading mark. The page now opens with a copy of the
+     * launch screen ({@code web/lib/native-splash.ts}), so:
+     *
+     * <ul>
+     *   <li>the launch screen stays until the page says its copy is drawn
+     *       ({@code AndroidBridge.splashPainted()}), or {@link #LAUNCH_PAINT_LIMIT_MS};</li>
+     *   <li>it leaves at once, with no animation of its own: what is under it is the same picture;
+     *       </li>
+     *   <li>the window's background is that picture too and the WebView is transparent, so whatever
+     *       frame falls between the two is still navy with the mark. Both go back to the page's
+     *       colour when the page says its screen has opened ({@code splashOpened()}), or after
+     *       {@link #LAUNCH_BACKGROUND_LIMIT_MS}: a page that never says so cannot leave the launch
+     *       screen behind every later page load.</li>
+     * </ul>
+     */
+    private void holdLaunchScreen(SplashScreen splashScreen, WebView webView) {
+        splashScreen.setKeepOnScreenCondition(() -> !launchScreenReleased);
+        splashScreen.setOnExitAnimationListener(SplashScreenViewProvider::remove);
+
+        getWindow().setBackgroundDrawableResource(R.drawable.splash_window);
+        webView.setBackgroundColor(Color.TRANSPARENT);
+        launchBackgroundUp = true;
+
+        settleStatusBarLayout();
+
+        // Where the WebView is not the whole window, its centre is not where the mark is.
+        webView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> updateSplashOffset(v));
+
+        mainHandler.postDelayed(this::releaseLaunchScreen, LAUNCH_PAINT_LIMIT_MS);
+        mainHandler.postDelayed(this::endLaunchBackground, LAUNCH_BACKGROUND_LIMIT_MS);
+    }
+
+    /**
+     * Puts the window in the layout the web page asks for at its start, before anything is drawn.
+     *
+     * <p>{@code web/pages/_app.tsx} calls {@code StatusBar.setOverlaysWebView({overlay: false})} as
+     * soon as its script runs: the WebView below the status bar, not under it. That used to happen
+     * behind the page's loading mark. It now happens behind the page's copy of the launch screen,
+     * where a WebView that moves makes the mark jump (seen once in four starts on Android 16: the
+     * mark 20dp lower under a black band for a moment). Done here, the page's call changes nothing.
+     * These are the same flags as the plugin's, and the launch screen's navy for the status bar.
+     */
+    @SuppressWarnings("deprecation")
+    private void settleStatusBarLayout() {
+        View decor = getWindow().getDecorView();
+        decor.setSystemUiVisibility(decor.getSystemUiVisibility()
+                & ~View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                & ~View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.splash_background));
+    }
+
+    private void updateSplashOffset(View webView) {
+        View decor = getWindow().getDecorView();
+        if (decor.getHeight() == 0 || webView.getHeight() == 0) return;
+        int[] webViewAt = new int[2];
+        int[] decorAt = new int[2];
+        webView.getLocationInWindow(webViewAt);
+        decor.getLocationInWindow(decorAt);
+        float screenCentre = decorAt[1] + decor.getHeight() / 2f;
+        float webViewCentre = webViewAt[1] + webView.getHeight() / 2f;
+        splashOffsetYDp = (screenCentre - webViewCentre) / getResources().getDisplayMetrics().density;
+    }
+
+    private void releaseLaunchScreen() {
+        if (launchScreenReleased) return;
+        launchScreenReleased = true;
+        Log.i("CompassApp", "launch screen released");
+        // The condition is read before a frame is drawn, so ask for one.
+        getWindow().getDecorView().invalidate();
+    }
+
+    private void endLaunchBackground() {
+        releaseLaunchScreen();
+        if (!launchBackgroundUp) return;
+        launchBackgroundUp = false;
+        Log.i("CompassApp", "launch background ended");
+        int page = ContextCompat.getColor(this, R.color.page_background);
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().setBackgroundColor(page);
+        }
+        getWindow().setBackgroundDrawable(new ColorDrawable(page));
+    }
+
+    @Override
+    public void onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     @Override

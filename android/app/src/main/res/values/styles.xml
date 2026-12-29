@@ -19,7 +19,12 @@
     </style>
 
 
+    <!-- The launch screen: navy from edge to edge with the mark in cream, and no tile. MainActivity
+         keeps it up until the web page has drawn its own copy of it (web/lib/native-splash.ts).
+         values-v33/styles.xml repeats it with one more item. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

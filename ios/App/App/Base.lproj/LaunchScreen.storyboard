@@ -4,19 +4,37 @@
     <dependencies>
         <deployment identifier="iOS"/>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="17105"/>
-        <capability name="System colors in document resources" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
         <!--View Controller-->
+        <!-- The launch screen: navy (#001026) from edge to edge, the compass mark in cream at the
+             centre of the screen, in a square of 288 points. The same in light and dark mode. The web
+             page opens with a copy of it, the mark at the same place and size
+             (web/lib/native-splash.ts), then splits it open. The mark is the SplashMark image set,
+             whose SVG scripts/ios_splash_mark.mjs writes at each build.
+             It used to be the Splash image set, an icon on white or black filling the screen. -->
         <scene sceneID="EHf-IW-A2E">
             <objects>
                 <viewController id="01J-lp-oVM" sceneMemberID="viewController">
-                    <imageView key="view" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="Splash" id="snD-IY-ifK">
+                    <view key="view" userInteractionEnabled="NO" contentMode="scaleToFill" id="snD-IY-ifK">
                         <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
-                        <autoresizingMask key="autoresizingMask"/>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                    </imageView>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="SplashMark" translatesAutoresizingMaskIntoConstraints="NO" id="mRk-Sp-L01">
+                                <rect key="frame" x="43.5" y="189.5" width="288" height="288"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="288" id="mRk-Wd-L02"/>
+                                    <constraint firstAttribute="height" constant="288" id="mRk-Ht-L03"/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
+                        <color key="backgroundColor" red="0.0" green="0.062745098039215685" blue="0.14901960784313725" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="mRk-Sp-L01" firstAttribute="centerX" secondItem="snD-IY-ifK" secondAttribute="centerX" id="mRk-Cx-L04"/>
+                            <constraint firstItem="mRk-Sp-L01" firstAttribute="centerY" secondItem="snD-IY-ifK" secondAttribute="centerY" id="mRk-Cy-L05"/>
+                        </constraints>
+                    </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
@@ -24,9 +42,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="Splash" width="1366" height="1366"/>
-        <systemColor name="systemBackgroundColor">
-            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-        </systemColor>
+        <image name="SplashMark" width="288" height="288"/>
     </resources>
 </document>

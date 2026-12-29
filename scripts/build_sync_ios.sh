@@ -20,6 +20,10 @@ node scripts/ios_plugin_classlist.mjs
 # (see the *.png rule in the root .gitignore), so this has to run on every build, CI included.
 npx capacitor-assets generate --ios
 
+# The mark of the launch screen (LaunchScreen.storyboard): an SVG, ignored by git like the PNGs above,
+# written from the shapes in web/lib/native-splash.ts.
+node scripts/ios_splash_mark.mjs
+
 # `pod install` runs as part of `cap sync` when CocoaPods is present (macOS only). On Linux
 # everything above still works — it is only the Xcode archive that needs a Mac.
 # Then: npx cap open ios, or let .github/workflows/cd-ios.yml build and upload to TestFlight.

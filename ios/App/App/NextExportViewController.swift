@@ -1,5 +1,6 @@
 import Capacitor
 import Foundation
+import WebKit
 
 /// Resolves a URL path against the files Next.js's static export actually wrote.
 ///
@@ -91,5 +92,55 @@ class NextExportViewController: CAPBridgeViewController {
         if #available(iOS 18.0, *) {
             webView?.allowsBackForwardNavigationGestures = true
         }
+        holdLaunchColour()
+    }
+
+    private var launchColourHeld = false
+
+    /// Keeps the web view in the launch screen's navy until the web page's opening screen has gone.
+    ///
+    /// The launch screen (`LaunchScreen.storyboard`: navy, the mark at the centre) leaves at the
+    /// app's first frame, and the page then opens with a copy of it (`web/lib/native-splash.ts`).
+    /// Between the two the web view shows its own background, white or black by default: a flash
+    /// between two navy screens. So it is navy until the page says its screen has opened (a message
+    /// to the `nativeSplash` handler), or after 8 seconds for a page that never says so. Then it
+    /// goes back to what Capacitor had set, which is what shows behind a page that is pulled past
+    /// its end.
+    private func holdLaunchColour() {
+        guard let webView = webView else { return }
+        let navy = UIColor(red: 0, green: 16.0 / 255.0, blue: 38.0 / 255.0, alpha: 1)
+        let webColour = webView.backgroundColor
+        let scrollColour = webView.scrollView.backgroundColor
+        webView.backgroundColor = navy
+        webView.scrollView.backgroundColor = navy
+        launchColourHeld = true
+
+        let restore: () -> Void = { [weak self, weak webView] in
+            guard let self = self, self.launchColourHeld else { return }
+            self.launchColourHeld = false
+            webView?.backgroundColor = webColour
+            webView?.scrollView.backgroundColor = scrollColour
+        }
+        webView.configuration.userContentController.add(
+            LaunchScreenMessageHandler(onOpened: restore),
+            name: "nativeSplash"
+        )
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: restore)
+    }
+}
+
+/// Receives the web page's "my opening screen has gone" (`tellNative` in `web/lib/native-splash.ts`).
+private final class LaunchScreenMessageHandler: NSObject, WKScriptMessageHandler {
+    private let onOpened: () -> Void
+
+    init(onOpened: @escaping () -> Void) {
+        self.onOpened = onOpened
+    }
+
+    func userContentController(
+        _ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage
+    ) {
+        onOpened()
     }
 }

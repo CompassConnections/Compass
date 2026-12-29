@@ -49,6 +49,12 @@ import {pushWithSlide} from 'web/lib/conversation-slide'
 import {DAYJS_LOCALE_IMPORTS} from 'web/lib/dayjs'
 import {I18nContext} from 'web/lib/locale'
 import {getLocale, resetCachedLocale, setLocaleCookie} from 'web/lib/locale-cookie'
+import {
+  isNativeSplashUp,
+  onNativeSplashParting,
+  releaseNativeSplash,
+  SPLASH_NAVY,
+} from 'web/lib/native-splash'
 import {closeToCard} from 'web/lib/profile-opening'
 import {initTracking, trackPageView} from 'web/lib/service/analytics'
 import NativePush from 'web/lib/service/native-push'
@@ -64,6 +70,9 @@ import Custom404 from './404'
 if (Capacitor.isNativePlatform()) {
   // Only runs on iOS/Android native
   // Note sure it's doing anything, though. Need to check
+  // While the app's opening screen is up, the status bar is its navy (`web/lib/native-splash.ts`).
+  // Said before the call below, which puts back the last colour the plugin was given: black.
+  if (isNativeSplashUp()) StatusBar.setBackgroundColor({color: SPLASH_NAVY}).catch(console.warn)
   StatusBar.setOverlaysWebView({overlay: false}).catch(console.warn)
 
   // NOTE: don't use the event's `canGoBack` — it reflects the native WebView's
@@ -217,6 +226,11 @@ function MyApp(props: AppProps<PageProps>) {
 
   useEffect(() => {
     updateStatusBar()
+    // The app's opening screen (`web/lib/native-splash.ts`): the status bar takes the page's colours
+    // when the screen parts, and the app lets go of its own hold now that the first render is done.
+    // An effect here runs after those of everything below, so the pages' holds are already in.
+    onNativeSplashParting(updateStatusBar)
+    releaseNativeSplash('boot')
   }, [])
 
   useEffect(() => {

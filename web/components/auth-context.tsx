@@ -7,6 +7,7 @@ import {randomString} from 'common/util/random'
 import {onAuthStateChanged, onIdTokenChanged, User as FirebaseUser} from 'firebase/auth'
 import {createContext, ReactNode, useEffect, useLayoutEffect, useState} from 'react'
 import {useEffectCheckEquality} from 'web/hooks/use-effect-check-equality'
+import {useNativeSplashHold} from 'web/hooks/use-native-splash-hold'
 import {useStateCheckEquality} from 'web/hooks/use-state-check-equality'
 import {useWebsocketPrivateUser, useWebsocketUser} from 'web/hooks/use-user'
 import {api} from 'web/lib/api'
@@ -297,6 +298,8 @@ export function AuthProvider(props: {children: ReactNode; serverUser?: AuthUser}
   useLayoutEffect(() => {
     if (authResolved) clearMemberPending()
   }, [authResolved])
+  // The mobile app's opening screen stays closed until then (`web/lib/native-splash.ts`).
+  useNativeSplashHold('auth', !authResolved)
 
   const uid = authUser ? authUser.user.id : authUser
   const username = authUser?.user.username

@@ -45,6 +45,14 @@ on iOS 27 until the app has the UIScene lifecycle (README §7, "A build made wit
   twice. A new animation on Back has to read that flag too. The "Leave without saving?" question is
   not asked on a swipe in the app (`web/hooks/use-leave-guard.ts`): the draft covers it.
 
+- **The launch screen is navy with the mark, and the web page opens with a copy of it.**
+  `Base.lproj/LaunchScreen.storyboard` centres the `SplashMark` image set (288 points) on `#001026`.
+  The image set's SVG is ignored by git like the PNGs, and `scripts/ios_splash_mark.mjs` (run by
+  `build_sync_ios.sh`) writes it from the shapes in `web/lib/native-splash.ts`: without that step the
+  launch screen has no mark. `NextExportViewController.holdLaunchColour()` keeps the web view navy
+  until the page says its opening screen has gone. Written on Linux in December 2026 and not yet seen
+  on a device: check the first TestFlight build.
+
 - **`ios.contentInset` is `never`, and must stay that way.** Safe areas are handled once, in CSS, by
   `env(safe-area-inset-*)` — the same model Android and the web use. With `always`, WKWebView shrinks
   the viewport by the bottom inset only as the scroll reaches the end (`innerHeight` 848 at the top of

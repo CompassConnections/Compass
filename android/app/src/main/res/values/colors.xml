@@ -7,4 +7,9 @@
     <!-- The web app's page colour (`page` in web/styles/tokens.css), behind the WebView until the page
          has painted. The dark one is in values-night. -->
     <color name="page_background">#F5F5F5</color>
+
+    <!-- The launch screen: navy with the mark in cream, the same in light and dark mode. Also in
+         web/lib/native-splash.ts (SPLASH_NAVY, SPLASH_CREAM) and in the iOS launch screen. -->
+    <color name="splash_background">#001026</color>
+    <color name="splash_mark">#F6EDDF</color>
 </resources>

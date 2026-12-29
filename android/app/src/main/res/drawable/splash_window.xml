@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launch screen as a window background: what is behind the WebView, which is transparent until
+     the web page says its opening screen has gone (MainActivity). Between the system's launch screen
+     leaving and the page's first paint, this is what shows, and it is the same picture. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+    <item
+        android:width="288dp"
+        android:height="288dp"
+        android:drawable="@drawable/splash_mark"
+        android:gravity="center" />
+</layer-list>

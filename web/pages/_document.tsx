@@ -4,6 +4,17 @@ import {Head, Html, Main, NextScript} from 'next/document'
 import Script from 'next/script'
 import {INIT_THEME_SCRIPT} from 'web/lib/init-theme'
 import {MEMBER_HINT_SCRIPT} from 'web/lib/member-hint'
+import {
+  NATIVE_SPLASH_HEAD_SCRIPT,
+  NATIVE_SPLASH_ID,
+  NATIVE_SPLASH_PAINTED_SCRIPT,
+  NATIVE_SPLASH_STYLE,
+  SPLASH_MARK_BOX,
+  SPLASH_MARK_HEART,
+  SPLASH_MARK_ROSE,
+  SPLASH_MARK_SCALE,
+  SPLASH_MARK_TRANSLATE,
+} from 'web/lib/native-splash'
 import {cn} from 'web/lib/util/cn'
 
 declare global {
@@ -16,8 +27,42 @@ declare global {
       clearConversations?: () => void
       // Absent from builds older than the APK on GitHub Releases. See web/hooks/use-app-update.ts.
       installerPackage?: () => string
+      // The three below are absent from builds older than the opening screen. See native-splash.ts.
+      splashOffsetY?: () => number
+      splashPainted?: () => void
+      splashOpened?: () => void
     }
   }
+}
+
+/**
+ * The mobile app's opening screen: two navy halves, each with its half of the mark, and the line
+ * between them. In the HTML of every page and not displayed, except in the app at its first page
+ * (see `web/lib/native-splash.ts`). Plain markup with no state, outside React's root.
+ */
+function NativeSplashMarkup() {
+  const box = `0 0 ${SPLASH_MARK_BOX} ${SPLASH_MARK_BOX}`
+  return (
+    <div id={NATIVE_SPLASH_ID} aria-hidden>
+      <i className="ns-l">
+        <svg viewBox={box}>
+          <g
+            id="ns-mark"
+            transform={`translate(${SPLASH_MARK_TRANSLATE.join(' ')}) scale(${SPLASH_MARK_SCALE})`}
+          >
+            <path fillRule="evenodd" d={SPLASH_MARK_ROSE} />
+            <path d={SPLASH_MARK_HEART} />
+          </g>
+        </svg>
+      </i>
+      <i className="ns-r">
+        <svg viewBox={box}>
+          <use href="#ns-mark" />
+        </svg>
+      </i>
+      <b />
+    </div>
+  )
 }
 
 export default function Document() {
@@ -59,6 +104,10 @@ export default function Document() {
         <script dangerouslySetInnerHTML={{__html: MEMBER_HINT_SCRIPT}} />
         {/* The theme, inline for the same reason (see `web/lib/init-theme.ts`). */}
         <script dangerouslySetInnerHTML={{__html: INIT_THEME_SCRIPT}} />
+        {/* The mobile app's opening screen, shown from the first paint in the app and never on the
+            website (see `web/lib/native-splash.ts`). */}
+        <style dangerouslySetInnerHTML={{__html: NATIVE_SPLASH_STYLE}} />
+        <script dangerouslySetInnerHTML={{__html: NATIVE_SPLASH_HEAD_SCRIPT}} />
         {IS_DEPLOYED && (
           <Script
             id="devtools-warning"
@@ -81,6 +130,8 @@ export default function Document() {
         )}
       </Head>
       <body className={cn('bg-page text-fg', 'safe-top')}>
+        <NativeSplashMarkup />
+        <script dangerouslySetInnerHTML={{__html: NATIVE_SPLASH_PAINTED_SCRIPT}} />
         <Main />
         {/* Where Headless UI renders dialogs and menus. Declared here, as a sibling of the app root
             and not inside it, so a dialog opened from another dialog is not frozen along with the

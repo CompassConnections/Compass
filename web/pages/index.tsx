@@ -12,6 +12,7 @@ import {PageBase} from 'web/components/page-base'
 import {ProfilesHome} from 'web/components/profiles/profiles-home'
 import {SEO} from 'web/components/SEO'
 import {homeWaitsForHero} from 'web/hooks/use-hero-wait'
+import {useNativeSplashHold} from 'web/hooks/use-native-splash-hold'
 import {getRememberedHomeSpace, rememberHomeSpace, useSpaces} from 'web/hooks/use-spaces'
 import {useUser} from 'web/hooks/use-user'
 import {EMPTY_HOME, getHomeStaticProps, type HomeData} from 'web/lib/home/home-data'
@@ -169,6 +170,9 @@ function Home(props: {
   // starts from the same rule as the page, so the mark is in the app's HTML from the first paint.
   const [heroPending, setHeroPending] = useState(() => homeWaitsForHero(home))
   const visitorWaits = !user && !loadingOnly && heroPending
+  // The mobile app's opening screen stays closed while the page is nothing but its loading mark
+  // (`web/lib/native-splash.ts`): it opens on the page, not on a second wait.
+  useNativeSplashHold('home', awaiting || loadingOnly || visitorWaits)
 
   // One `PageBase` and one loading mark for every state, at the same place in the tree. The mark in
   // the served HTML is then the one React keeps through hydration, through Firebase's answer and

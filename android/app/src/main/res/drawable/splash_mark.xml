@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The compass mark of the launch screen, in cream on a transparent ground: the shapes of
+     web/public/favicon.svg in one colour. Android 12+ draws a splash icon without a background in a
+     square of 288dp and keeps the circle of 192dp at its centre, so the mark is scaled to fit inside
+     that circle. The same scale and offset are in web/lib/native-splash.ts, whose overlay takes over
+     from this screen with the mark at the same place: change them together
+     (web/tests/unit/native-splash.test.ts compares the two). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:scaleX="0.27"
+        android:scaleY="0.27"
+        android:translateX="48.96"
+        android:translateY="51.66">
+        <path
+            android:fillColor="@color/splash_mark"
+            android:fillType="evenOdd"
+            android:pathData="M365.94 119.42A233 233 0 0 1 508.62 179.49L544.12 155.72A3 3 0 0 1 548.28 159.88L524.51 195.38A233 233 0 0 1 583.54 325.98L692.69 349.56A2.5 2.5 0 0 1 692.69 354.44L583.54 378.02A233 233 0 0 1 524.51 508.62L548.28 544.12A3 3 0 0 1 544.12 548.28L508.62 524.51A233 233 0 0 1 374.14 583.95L354.45 676.95A2.5 2.5 0 0 1 349.55 676.95L329.86 583.95A233 233 0 0 1 195.38 524.51L159.88 548.28A3 3 0 0 1 155.72 544.12L179.49 508.62A233 233 0 0 1 120.46 378.02L11.31 354.44A2.5 2.5 0 0 1 11.31 349.56L120.46 325.98A233 233 0 0 1 179.49 195.38L155.72 159.88A3 3 0 0 1 159.88 155.72L195.38 179.49A233 233 0 0 1 338.06 119.42L334.16 142.96A209.8 209.8 0 0 0 144.54 320.78L226.94 302.98A42.97 42.97 0 0 0 241.46 333.16L96.5 352L276.82 375.44L323.53 416.36L352 574.1L380.47 416.36L427.18 375.44L607.5 352L462.54 333.16A42.97 42.97 0 0 0 477.06 302.98L559.46 320.78A209.8 209.8 0 0 0 369.84 142.96ZM559.46 383.22A209.8 209.8 0 0 1 379.21 560.03L404.69 439.73L453.36 468.97A1.2 1.2 0 0 0 455.01 467.32L422.28 412.85ZM144.54 383.22A209.8 209.8 0 0 0 324.79 560.03L299.31 439.73L250.64 468.97A1.2 1.2 0 0 1 248.99 467.32L281.72 412.85Z" />
+        <path
+            android:fillColor="@color/splash_mark"
+            android:pathData="M349.55 6.19A2.5 2.5 0 0 1 354.45 6.19L394.63 204.53L367.88 223.79L352 100L336.12 223.79L309.37 204.53ZM352 267.52C363.5 249.69 381.67 228.81 408.55 228.81C433.15 228.81 458.13 251.62 458.13 283.37C458.13 310.68 434.24 336.25 414.45 353.59L352 408.3L289.55 353.59C269.76 336.25 245.87 310.68 245.87 283.37C245.87 251.62 270.85 228.81 295.45 228.81C322.33 228.81 340.5 249.69 352 267.52Z" />
+    </group>
+</vector>

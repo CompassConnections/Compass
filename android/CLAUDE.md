@@ -44,6 +44,18 @@ adb logcat | grep -E 'CompassApp|com.compassconnections.app|Capacitor'
 # WebView console → chrome://inspect/#devices
 ```
 
+## Launch screen
+
+Navy (`#001026`) from edge to edge with the compass mark in cream, the same in light and dark mode:
+`AppTheme.NoActionBarLaunch` in `res/values/styles.xml` (and `values-v33`), the mark in
+`res/drawable/splash_mark.xml`. The web page opens with a copy of that screen and then splits it open
+(`web/lib/native-splash.ts`). `MainActivity.holdLaunchScreen` makes the handover: the system's screen
+stays until the page says its copy is drawn (3 s at most), and the window behind the transparent WebView
+shows the same picture until the page says it has opened (8 s at most). The mark's shapes, scale and
+offset are the same in `splash_mark.xml` and in `native-splash.ts`, and
+`web/tests/unit/native-splash.test.ts` fails when they differ. The `splash.png` drawables that
+`capacitor-assets` generates are no longer used.
+
 ## Releases
 
 Push to `main` with a bumped `versionCode` in `app/build.gradle` triggers

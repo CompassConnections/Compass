@@ -5,11 +5,16 @@ import {sendDiscordMessage} from 'common/discord/core'
 import {duplicateOpenerDiscordMessage, openerReviewDiscordMessage} from 'common/discord/messages'
 import {AUTO_BAN_REVIEW_HOURS, AUTO_BAN_UNDER_REVIEW_CODE, HoldCause} from 'common/moderation/ban'
 import {
+  contactDetails,
   DUPLICATE_OPENER_LOOKBACK_DAYS,
   DUPLICATE_OPENER_SAMPLE,
+  DUPLICATE_OPENER_SIMILARITY,
   findDuplicateOpener,
   FIRST_MESSAGE_REJECTED_CODE,
-  MIN_FIRST_MESSAGE_CHARS,
+  FIRST_MESSAGE_RULE_NOTE,
+  firstMessageIssue,
+  firstMessageIssueText,
+  moneyTerms,
   OPENER_REVIEW_REJECTED_CODE,
   OPENER_REVIEW_UNAVAILABLE_CODE,
   profileVocabulary,
@@ -256,10 +261,26 @@ function asShownTo(recipient: MemberRow, viewer: ProfileViewer): MemberRow {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+/** Where every linked word of a rich-text message points: the plain text shows the word alone. */
+function linkTargets(node: JSONContent | undefined, found: string[] = []): string[] {
+  if (!node) return found
+  for (const mark of node.marks ?? []) {
+    if (mark.type === 'link' && typeof mark.attrs?.href === 'string') found.push(mark.attrs.href)
+  }
+  for (const child of node.content ?? []) linkTargets(child, found)
+  return found
+}
+
 /**
- * Refuses a first message that is too short, that is a copy of one the sender already opened
- * another conversation with, or that a model reading it finds generic, mostly about looks or a
- * scam (the message alone since 2026-12-28, next to both profiles before:
+ * Refuses a first message that breaks a fixed rule (too short, filled with repetition, holding a
+ * link: `firstMessageIssue`), or that is a copy of one the sender already opened
+ * another conversation with. Each of these refusals gives its exact reason and says it was
+ * checked by the code, not by an AI (`FIRST_MESSAGE_RULE_NOTE`). Words about money and contact
+ * details (an email address, a phone number, an @name) refuse nothing and are told to the moderators.
+ *
+ * The model review comes after them and is paused since 2026-12-29 (`OPENER_REVIEW_MODE`), so the
+ * rest of this comment describes it as it comes back: a model reading the message finds it generic,
+ * mostly about looks or a scam (the message alone since 2026-12-28, next to both profiles before:
  * `OPENER_REVIEW_SENDS_PROFILES`). Whether it picks up a word from the recipient's profile is checked too,
  * but only logged: the composer shows the same result as a warning.
  *
@@ -281,15 +302,39 @@ export async function assertAcceptableOpener(
   content: JSONContent,
 ) {
   const text = richTextToString(content).replace(/\s+/g, ' ').trim()
-  if (text.length < MIN_FIRST_MESSAGE_CHARS) {
-    throw APIErrors.badRequest(
-      `A first message is at least ${MIN_FIRST_MESSAGE_CHARS} characters. Say something about the person you're writing to.`,
-      {context: FIRST_MESSAGE_REJECTED_CODE},
-    )
-  }
+  const issue = firstMessageIssue(text, linkTargets(content))
+  const refuse = (found: NonNullable<typeof issue>) =>
+    // The issue rides in the detail so the composer can word it in the member's language; the
+    // message is the same explanation in English, for a client that does not know the rule.
+    APIErrors.badRequest(`${firstMessageIssueText(found)} ${FIRST_MESSAGE_RULE_NOTE}`, {
+      context: FIRST_MESSAGE_REJECTED_CODE,
+      ...found,
+    })
+  // Length first, before anything is looked up: the composer never lets it get this far.
+  if (issue && (issue.rule === 'too_short' || issue.rule === 'repetition')) throw refuse(issue)
 
   const recipient = await memberRow(pg, recipientId)
   if (!recipient) throw APIErrors.notFound('The person you are writing to was not found')
+
+  if (issue) {
+    log.info('Opener refused by a fixed rule', {senderId: sender.id, rule: issue.rule})
+    // Quoted to the moderators like a message the model sent back: it is stored nowhere, and
+    // reading the refusals is how a rule that is unfair to sincere members gets noticed.
+    try {
+      await sendDiscordMessage(
+        openerReviewDiscordMessage(sender, recipient, {
+          action: 'reject',
+          reason: `Fixed rule, no AI: ${issue.rule} (${issue.found})`,
+          shadow: false,
+          text,
+        }),
+        'reports',
+      )
+    } catch (e) {
+      console.error('Failed to send first-message rule discord report', e)
+    }
+    throw refuse(issue)
+  }
 
   const vocabulary = profileVocabulary({
     name: recipient.name,
@@ -328,14 +373,39 @@ export async function assertAcceptableOpener(
     }
     // Same code as the conversation limit, so the client shows the "on hold, being reviewed"
     // explanation rather than a bare refusal; most people who trip either are genuine.
+    const pct = (n: number) => Math.round(n * 100)
     throw APIErrors.forbidden(
-      `This first message is nearly the same as one you already sent to someone else, so your account is temporarily on hold. We do this automatically to protect our members from bulk messaging. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine. Nothing you've written is lost.`,
+      `This first message is ${pct(duplicate.similarity)}% the same as one you already sent to someone else, measured on the words the two share (the limit is ${pct(DUPLICATE_OPENER_SIMILARITY)}%), so your account is temporarily on hold. ${FIRST_MESSAGE_RULE_NOTE} We do this automatically to protect our members from bulk messaging. Our team reviews every case within ${AUTO_BAN_REVIEW_HOURS} hours and restores accounts that look genuine. Nothing you've written is lost.`,
       {
         context: AUTO_BAN_UNDER_REVIEW_CODE,
         holdCause: 'duplicate_opener' satisfies HoldCause,
         resolution: 'Contact us at /contact if you want to tell us about your account.',
       },
     )
+  }
+
+  // Delivered, and the moderators are told which money words and which kinds of contact details:
+  // the message itself stays private, and so do the address and the number.
+  const money = moneyTerms(text)
+  const contact = contactDetails(text)
+  if (money.length || contact.length) {
+    log.info('Opener noted for the moderators', {senderId: sender.id, terms: money, contact})
+    const noted = [
+      money.length ? `words about money (${money.join(', ')})` : '',
+      contact.length ? `contact details (${contact.join(', ')})` : '',
+    ].filter(Boolean)
+    try {
+      await sendDiscordMessage(
+        openerReviewDiscordMessage(sender, recipient, {
+          action: 'flag',
+          reason: `Fixed rule, no AI: ${noted.join(' and ')}`,
+          shadow: false,
+        }),
+        'reports',
+      )
+    } catch (e) {
+      console.error('Failed to send first-message note discord report', e)
+    }
   }
 
   const shown = asShownTo(recipient, await getProfileViewer(sender.id, recipientId))

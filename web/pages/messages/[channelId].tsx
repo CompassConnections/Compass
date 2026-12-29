@@ -49,6 +49,7 @@ import {
   AccountOnHoldNotice,
   isAutoBanUnderReviewError,
 } from 'web/components/moderation/account-on-hold'
+import {firstMessageIssueOfError} from 'web/components/moderation/first-message-issue'
 import {
   isFirstMessageRejectedError,
   isOpenerReviewRejection,
@@ -670,6 +671,14 @@ export const PrivateChat = (props: {
         reviewed: true,
         shortNoWelcome,
       })
+      return true
+    }
+    // Refused by a fixed rule: the same bubble, with the exact reason in the member's language and
+    // the sentence saying the code checked it, not an AI (`first-message-issue.tsx`).
+    const issue = firstMessageIssueOfError(e)
+    if (issue) {
+      hapticWarning()
+      setPendingOpener(channelId, {content, status: 'rejected', issue, shortNoWelcome})
       return true
     }
     // A refused first message carries its reason — too short, nothing in it about the person,

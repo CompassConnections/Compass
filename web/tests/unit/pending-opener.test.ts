@@ -40,6 +40,20 @@ describe('PendingOpenerBubble', () => {
     expect(screen.queryByRole('link', {name: 'Our values'})).toBeNull()
   })
 
+  // A fixed rule's refusal is worded from the rule, and says who checked: the code, not an AI.
+  it('explains a refusal by a fixed rule and says no AI checked it', () => {
+    renderBubble({reason: 'English from the API', issue: {rule: 'link', found: 'example.org'}})
+    const card = screen.getByTestId('pending-opener-sent-back')
+    expect(card.textContent).toContain('Your message contains a link')
+    expect(card.textContent).not.toContain('English from the API')
+    expect(screen.getByTestId('rule-check-note').textContent).toBe(
+      'This was checked by a fixed rule in our code, not by an AI.',
+    )
+    expect(screen.getByRole('button', {name: 'Edit and try again'})).toBeTruthy()
+    // Not the model's note: there is no model to contest.
+    expect(screen.queryByRole('link', {name: 'Our values'})).toBeNull()
+  })
+
   // A hold leaves nothing to edit, and must not read as something a second try fixes.
   it('keeps "Not sent" in the danger role when the account was put on hold', () => {
     renderBubble({reason: 'Your account is on hold.', hold: true})

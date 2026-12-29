@@ -5,6 +5,8 @@ import {isDeclineOfferedFor} from 'common/closed-conversations'
 import {MAX_COMMENT_LENGTH} from 'common/comment'
 import {HoldCause} from 'common/moderation/ban'
 import {
+  countedLength,
+  firstMessageIssue,
   MIN_FIRST_MESSAGE_CHARS,
   ProfileGateIssues,
   profileVocabulary,
@@ -37,6 +39,11 @@ import {
   holdCauseOfError,
   isAutoBanUnderReviewError,
 } from 'web/components/moderation/account-on-hold'
+import {
+  firstMessageIssueOfError,
+  RuleCheckNote,
+  useFirstMessageIssueText,
+} from 'web/components/moderation/first-message-issue'
 import {
   isOpenerReviewRejection,
   profileIncompleteIssues,
@@ -274,6 +281,7 @@ export const SendMessageButton = (props: {
           // A copy-pasted or scam-flagged opener holds the account; there is nothing to resend.
           hold: isAutoBanUnderReviewError(e),
           reviewed: isOpenerReviewRejection(e),
+          issue: firstMessageIssueOfError(e) ?? undefined,
           shortNoWelcome,
         })
       })
@@ -300,6 +308,7 @@ export const SendMessageButton = (props: {
   }
 
   const MIN_CHARS = MIN_FIRST_MESSAGE_CHARS
+  const issueText = useFirstMessageIssueText()
 
   // A card hands us the `card` projection — a truncated `bio_snippet`, no `bio` — and the live
   // "mention something from their profile" check below needs the whole bio, or it would refuse a
@@ -351,15 +360,21 @@ export const SendMessageButton = (props: {
       editor,
       selector: ({editor}) => editor?.getText().trim() ?? '',
     }) ?? ''
-  const charCount = draft.length
+  // The length the rule counts: repeated characters, words and sentences once
+  // (`withoutRepetition`), so the bar does not fill with filler the API would then refuse.
+  const charCount = countedLength(draft)
   const longEnough = charCount >= MIN_CHARS
+  // The fixed rules the API applies to the text (`firstMessageIssue`), run on every keystroke: a
+  // link locks the button, with the exact reason under the bar.
+  const issue = firstMessageIssue(draft)
+  const blockingIssue = longEnough && issue ? issue : null
   // Advisory, not a gate: the word-matching check is too blunt to refuse a message on (a paraphrase
   // of the bio shares none of its words). Length alone unlocks the button; a message that picks up
   // nothing from the profile gets a warning beside it, and the API's model review has the last word.
   // Only shown once the button has unlocked, so it does not nag while the message is still short.
   const anchored = referencesProfile(draft, vocabulary)
-  const isReady = longEnough
-  const showReferenceWarning = longEnough && !anchored
+  const isReady = longEnough && !issue
+  const showReferenceWarning = isReady && !anchored
   const firstName = toUser.name.split(' ')[0]
   // Where the two profiles differ on what each member stated (docs/first-messages.md). From the
   // whole profile, which a card is not: the fetch above brings it when the composer was opened from
@@ -557,9 +572,11 @@ export const SendMessageButton = (props: {
                     message is held when looks are its main subject, not for one compliment, which
                     at worst is sent back with the rest of a generic message
                     (docs/first-messages.md). */}
+                  {/* v4, 2026-12-29: the model review is paused, so nothing holds an account for
+                    looks any more, and the fixed rules send back a link. */}
                   {t(
-                    'send_message.guidance.v3',
-                    'Write about something {name} wrote, such as their values or prompt answers. Opening with copy-pastes or comments mostly on appearance will put your account on hold.',
+                    'send_message.guidance.v4',
+                    'Write about something {name} wrote, such as their values or prompt answers. A copy-pasted opener puts your account on hold, and a link waits until {name} has answered. No AI used for the check.',
                     {name: firstName},
                   )}
                 </p>
@@ -692,6 +709,20 @@ export const SendMessageButton = (props: {
                 {/* Progress toward the minimum length, with the count beside it. */}
                 <MessageLengthMeter charCount={charCount} />
 
+                {/* What a fixed rule found in the message, before it is sent: the same sentence
+                  the API would answer, and who checks it. */}
+                {blockingIssue && (
+                  <div
+                    data-testid="send-message-rule-issue"
+                    className={
+                      'text-accent-fg bg-accent-soft border border-accent/30 rounded-field px-3 py-2 text-small'
+                    }
+                  >
+                    <p>{issueText(blockingIssue)}</p>
+                    <RuleCheckNote className="mt-1" />
+                  </div>
+                )}
+
                 {/* The brand amber ramp rather than Tailwind's amber-50: the ramp inverts in dark mode,
                   so the fill stays a tint of the surface and primary-700 stays legible on it. A raw
                   amber-50 fill under dark-mode ink was a cream box with near-white text. */}
@@ -703,8 +734,10 @@ export const SendMessageButton = (props: {
                     }
                   >
                     {t(
-                      'send_message.reference_warning',
-                      "This doesn't seem to mention anything from {name}'s profile. Openers that could be sent to anyone tend to go unanswered, and our review may hold it back.",
+                      // v2: without "and our review may hold it back", untrue while the model
+                      // review is paused (`OPENER_REVIEW_MODE`), and nothing refuses for this alone.
+                      'send_message.reference_warning.v2',
+                      "This doesn't seem to mention anything from {name}'s profile. Openers that could be sent to anyone tend to go unanswered.",
                       {name: firstName},
                     )}
                   </p>
@@ -723,9 +756,11 @@ export const SendMessageButton = (props: {
                 >
                   {isReady
                     ? t('send_message.send', 'Send message')
-                    : t('send_message.unlock', 'Write {count} more characters to unlock', {
-                        count: MIN_CHARS - charCount,
-                      })}
+                    : blockingIssue
+                      ? t('send_message.fix_first', 'Change the message to send it')
+                      : t('send_message.unlock', 'Write {count} more characters to unlock', {
+                          count: MIN_CHARS - charCount,
+                        })}
                 </button>
               </Col>
             )}

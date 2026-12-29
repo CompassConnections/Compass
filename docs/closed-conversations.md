@@ -217,6 +217,9 @@ had until 2026-12-19, it did not fit one line on a phone with a name in it.
 (`short_no_welcome`) only with the opener of a 1:1 conversation. An old client omits it: stored as
 null, shown as the general line.
 
+The checks line is not shown for messages sent since 2026-12-29, while the model review is paused
+([`first-messages.md`](first-messages.md), "Model review"): the fixed rules cannot say a message was
+written for its receiver, so `opener_review_passed` stays false.
 The checks line needs `opener_review_passed`, stored with the opener: true only when the model review
 approved it in `'enforce'` mode. Staff openers (which skip the review), no verdict, shadow mode and a
 `'flag'` decision all store false. See [`first-messages.md`](first-messages.md).

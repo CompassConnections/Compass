@@ -9,10 +9,13 @@ import {
   buildOpenerReviewPrompt,
   decideOpener,
   ENGAGEMENT_REJECT_THRESHOLD,
+  OPENER_REVIEW_MODE,
+  openerReviewConfigured,
   OpenerVerdict,
   reviewOpener,
   SCAM_FLAG_THRESHOLD,
   SCAM_HOLD_THRESHOLD,
+  setOpenerReviewModeForTests,
 } from 'shared/moderation/opener-review'
 
 const fine: OpenerVerdict = {
@@ -190,8 +193,27 @@ describe('buildMessageOnlyReviewPrompt', () => {
   })
 })
 
+describe('the pause', () => {
+  it('is on: the review is off in the code, asks the model nothing and expects no verdict', async () => {
+    expect(OPENER_REVIEW_MODE).toBe('off')
+    const key = process.env.GEMINI_API_KEY
+    process.env.GEMINI_API_KEY = 'set'
+    ;(callGemini as jest.Mock).mockResolvedValue(JSON.stringify(fine))
+    expect(await reviewOpener(input)).toBeNull()
+    expect(callGemini).not.toBeCalled()
+    expect(openerReviewConfigured()).toBe(false)
+    if (key === undefined) delete process.env.GEMINI_API_KEY
+    else process.env.GEMINI_API_KEY = key
+  })
+})
+
+// The review as it comes back when the pause ends.
 describe('reviewOpener', () => {
-  beforeEach(() => jest.resetAllMocks())
+  beforeEach(() => {
+    jest.resetAllMocks()
+    setOpenerReviewModeForTests('enforce')
+  })
+  afterAll(() => setOpenerReviewModeForTests(undefined))
 
   it('sends the model the message and the account age, and nothing from either profile', async () => {
     ;(callGemini as jest.Mock).mockResolvedValue(JSON.stringify(fine))

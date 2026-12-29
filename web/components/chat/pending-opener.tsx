@@ -2,6 +2,10 @@ import {Button} from 'web/components/buttons/button'
 import {THREAD_STEP_BACK} from 'web/components/chat/chat-message'
 import {Col} from 'web/components/layout/col'
 import {Row} from 'web/components/layout/row'
+import {
+  RuleCheckNote,
+  useFirstMessageIssueText,
+} from 'web/components/moderation/first-message-issue'
 import {OpenerReviewNote} from 'web/components/moderation/opener-review-note'
 import {Content} from 'web/components/widgets/editor'
 import {surface} from 'web/components/widgets/surface'
@@ -22,6 +26,9 @@ import {cn} from 'web/lib/util/cn'
  * a sentence to act on and a button to do it, and a red error card was their first experience of
  * writing to someone. A refusal that put the account on hold keeps "Not sent" in the danger role:
  * there is nothing to edit, and it must not read as something a second try fixes.
+ *
+ * A message a fixed rule sent back (`pending.issue`) gives the exact reason, what was found or
+ * counted, and says under it that the code checked it and no AI did (`RuleCheckNote`).
  */
 export function PendingOpenerBubble(props: {
   pending: PendingOpener
@@ -30,7 +37,10 @@ export function PendingOpenerBubble(props: {
 }) {
   const {pending, onEdit} = props
   const t = useT()
+  const issueText = useFirstMessageIssueText()
   const refused = pending.status === 'rejected'
+  // A fixed rule's refusal is worded here, in the member's language; the others bring their sentence.
+  const reason = pending.issue ? issueText(pending.issue) : pending.reason
   const held = refused && !!pending.hold
 
   return (
@@ -76,7 +86,8 @@ export function PendingOpenerBubble(props: {
                 ? t('messages.pending.refused', 'Not sent')
                 : t('messages.pending.not_yet', 'Not sent yet')}
             </p>
-            {pending.reason && <p className="mt-1 text-fg-muted">{pending.reason}</p>}
+            {reason && <p className="mt-1 text-fg-muted">{reason}</p>}
+            {pending.issue && <RuleCheckNote className="mt-2" />}
             {pending.reviewed && !pending.hold && <OpenerReviewNote className="mt-2" />}
             {!pending.hold && (
               // The card's one action, so the shared button and not a fourth gold label under the

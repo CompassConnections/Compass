@@ -33,6 +33,13 @@ export interface ErrorDetails {
    */
   holdCause?: string
   /**
+   * Which fixed rule refused a first message, beside `context: FIRST_MESSAGE_REJECTED_CODE`, with
+   * what it counted or found: a `FirstMessageIssue` of common/moderation/first-message.ts.
+   */
+  rule?: string
+  counted?: number
+  found?: string
+  /**
    * Which paid quota refused the call, beside `context: QUOTA_OWN_CODE` or `QUOTA_CEILING_CODE`
    * (common/rate-limit.ts): 'transcribe', 'extract', ...
    */

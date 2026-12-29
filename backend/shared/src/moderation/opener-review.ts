@@ -5,6 +5,9 @@ import {log} from 'shared/monitoring/log'
 import {z} from 'zod'
 
 /**
+ * PAUSED since 2026-12-29 (`OPENER_REVIEW_MODE` is `off`): nothing here runs, and no first message
+ * leaves our servers. What follows describes the review as it was and as it comes back.
+ *
  * A model's read of a first message — the second tier after the deterministic checks in
  * `common/src/moderation/first-message.ts`. Since 2026-12-28 the model reads the message alone, with
  * the age of the sender's account: neither profile leaves our servers (`OPENER_REVIEW_SENDS_PROFILES`).
@@ -27,7 +30,23 @@ import {z} from 'zod'
  * the decision is applied.
  */
 export type OpenerReviewMode = 'off' | 'shadow' | 'enforce'
-export const OPENER_REVIEW_MODE: OpenerReviewMode = 'enforce'
+/**
+ * `off` since 2026-12-29: the model review is paused, on Martin's decision, and no first message
+ * goes to Gemini. The fixed rules of `common/src/moderation/first-message.ts` (`firstMessageIssue`)
+ * decide alone meanwhile, and each refusal says it was checked by the code and not by an AI.
+ * Everything below is kept as it was, to be turned back on with `enforce` here. It was `enforce`
+ * until then. What is not caught while it is off: docs/first-messages.md, "What the rules do not
+ * catch".
+ */
+export const OPENER_REVIEW_MODE: OpenerReviewMode = 'off'
+
+let modeForTests: OpenerReviewMode | undefined
+/** The mode in force. Read through here in this file, so its tests can run the paused review. */
+export const openerReviewMode = (): OpenerReviewMode => modeForTests ?? OPENER_REVIEW_MODE
+/** For the unit tests of this file alone: the review as if it were on. Undefined puts it back. */
+export function setOpenerReviewModeForTests(mode: OpenerReviewMode | undefined) {
+  modeForTests = mode
+}
 
 /**
  * Whether the two profiles go to the model with the message. Off since 2026-12-28, on Martin's
@@ -64,7 +83,7 @@ export const OPENER_REVIEW_REQUIRED_DAYS = 7
  * case, not an outage, and no first message is refused for it.
  */
 export function openerReviewConfigured() {
-  return OPENER_REVIEW_MODE !== 'off' && !!process.env.GEMINI_API_KEY
+  return openerReviewMode() !== 'off' && !!process.env.GEMINI_API_KEY
 }
 
 /** Above this the message is treated as a scam attempt and the account held. */
@@ -328,7 +347,7 @@ export async function reviewOpener(input: {
   sender: SenderSummary
   recipient: ProfileSummary
 }): Promise<OpenerVerdict | null> {
-  if (OPENER_REVIEW_MODE === 'off') return null
+  if (openerReviewMode() === 'off') return null
   const prompt = OPENER_REVIEW_SENDS_PROFILES
     ? buildOpenerReviewPrompt(input)
     : buildMessageOnlyReviewPrompt({

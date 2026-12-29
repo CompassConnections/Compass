@@ -187,6 +187,18 @@ export function AccountOnHoldNotice(props: {
         <span className="font-semibold text-fg">{title}</span>
       </Row>
       <p className="text-small text-fg-muted">{why}</p>
+      {/* The two holds a fixed rule places say so: a count of conversations and a comparison of
+        words, made by the code. No AI reads anything for either. */}
+      {!permanent &&
+        reason === 'auto_rate_limit' &&
+        (cause === 'conversation_limit' || cause === 'duplicate_opener') && (
+          <p className="text-small text-fg-muted" data-testid="account-on-hold-checked-by-code">
+            {t(
+              'account_on_hold.checked_by_code',
+              'This was checked by a fixed rule in our code, not by an AI.',
+            )}
+          </p>
+        )}
       {!permanent && !compact && !photoVerification && (
         <p className="text-small text-fg-muted">{reassurance}</p>
       )}

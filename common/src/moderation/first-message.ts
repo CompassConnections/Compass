@@ -35,7 +35,9 @@ export const PROFILE_INCOMPLETE_CODE = 'profile-incomplete'
 export const FIRST_MESSAGE_REJECTED_CODE = 'first-message-rejected'
 /**
  * Sent alongside `FIRST_MESSAGE_REJECTED_CODE` when the refusal was the model review's call rather
- * than a fixed rule, so the composer can say the check is new and can be contested.
+ * than a fixed rule, so the composer can say the check is new and can be contested. A refusal by a
+ * fixed rule carries the `FirstMessageIssue` in the same detail instead (`rule`, `counted`,
+ * `found`), which is how the composer words it in the member's language.
  */
 export const OPENER_REVIEW_REJECTED_CODE = 'opener-review-rejected'
 /**
@@ -193,6 +195,184 @@ export function findDuplicateOpener(
     }
   })
   return best
+}
+
+/**
+ * The fixed rules on the text of a first message, since 2026-12-29 (Martin's decision, with the
+ * model review paused: `OPENER_REVIEW_MODE` in `backend/shared/src/moderation/opener-review.ts`).
+ *
+ * Every one is decided by the code below and by nothing else, so a refusal can say exactly what
+ * was found, and say that no AI read the message. The composer runs `firstMessageIssue` while the
+ * member writes and the API runs it again on what is sent, so the two cannot disagree.
+ *
+ * - `too_short`: under `MIN_FIRST_MESSAGE_CHARS`.
+ * - `repetition`: long enough as typed, and under the minimum once repetition counts once
+ *   (`withoutRepetition`): the filler that reaches the minimum without saying anything.
+ * - `link`: a web address. The usual vehicle of a scam, and of a move off the platform at once.
+ *
+ * Contact details refuse nothing (Martin, 2026-12-29: "just refuse on links"). A sincere member
+ * may offer an email address or a number, and the rule was easy to write around. `contactDetails`
+ * says which kinds a message holds, and the API tells the moderators, as it does for money words.
+ *
+ * What these cannot see is in docs/first-messages.md ("What the rules do not catch").
+ */
+export type FirstMessageRule = 'too_short' | 'repetition' | 'link'
+
+export type FirstMessageIssue = {
+  rule: FirstMessageRule
+  /** `too_short`, `repetition`: the length the rule counted. */
+  counted?: number
+  /** `link`: the address found, as typed, so the sender knows what to take out. */
+  found?: string
+}
+
+/** On every refusal by a fixed rule, after its explanation. */
+export const FIRST_MESSAGE_RULE_NOTE = 'This was checked by a fixed rule in our code, not by an AI.'
+
+const collapse = (text: string) => text.replace(/\s+/g, ' ').trim()
+
+/**
+ * The message with repetition counted once: a character typed more than three times in a row is
+ * kept three times, a word repeated straight after itself once, and a sentence of two words or
+ * more that already appeared is dropped. What is left is what the minimum length is measured on.
+ */
+export function withoutRepetition(text: string): string {
+  const runs = collapse(text).replace(/(.)\1{3,}/gu, '$1$1$1')
+  let previous = ''
+  const tokens = runs.split(' ').filter((token) => {
+    const key = normalizeWord(token) || token
+    const repeated = key === previous
+    previous = key
+    return !repeated
+  })
+  const seen = new Set<string>()
+  const sentences = (tokens.join(' ').match(/[^.!?…]+[.!?…]*\s*|[.!?…]+\s*/g) ?? []).filter(
+    (sentence) => {
+      const key = words(sentence)
+      if (key.length < 2) return true
+      const joined = key.join(' ')
+      if (seen.has(joined)) return false
+      seen.add(joined)
+      return true
+    },
+  )
+  return sentences.join('').trim()
+}
+
+/** The length the minimum is measured on. */
+export const countedLength = (text: string) => withoutRepetition(text).length
+
+const trimFound = (found: string) => found.replace(/[.,;:!?)\]'"»]+$/, '')
+
+/** Our own addresses are not links out. */
+const OWN_LINK = /^(?:https?:\/\/)?(?:www\.)?compassmeet\.com(?:[/?#]|$)/i
+
+/**
+ * Endings a bare address ("example.com", no http) is recognised by. Short on purpose: a missing
+ * space after a full stop ("...at home.it was...") must not read as an address, so endings that
+ * are also common words in English, French or German are left out.
+ */
+const BARE_ENDINGS = 'com|org|net|io|fr|eu|uk|ru|xyz|biz|ly|gg|cc|tv'
+const LINK_PATTERNS = [
+  /(?:https?:\/\/|www\.)[^\s<>"']+/giu,
+  new RegExp(
+    `(?<![\\p{L}\\p{N}@._-])(?:[a-z0-9-]{2,}\\.)+(?:${BARE_ENDINGS})(?![\\p{L}\\p{N}-])(?:/[^\\s<>"']*)?`,
+    'giu',
+  ),
+  // The short addresses of Telegram and WhatsApp.
+  /(?<![\p{L}\p{N}@._-])(?:t|wa)\.me\/[^\s<>"']+/giu,
+]
+
+const firstMatch = (text: string, pattern: RegExp, keep: (m: string) => boolean = () => true) => {
+  for (const m of text.matchAll(pattern)) {
+    const found = trimFound(m[0])
+    if (found && keep(found)) return found
+  }
+  return undefined
+}
+
+/** The first web address in the text, or among `hrefs` (the targets of linked words). */
+export function findLink(text: string, hrefs: string[] = []): string | undefined {
+  for (const pattern of LINK_PATTERNS) {
+    const found = firstMatch(text, pattern, (m) => !OWN_LINK.test(m))
+    if (found) return found
+  }
+  return hrefs.find((href) => /^(?:https?:|www\.)/i.test(href) && !OWN_LINK.test(href))
+}
+
+export const findEmail = (text: string) =>
+  firstMatch(text, /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu)
+
+/**
+ * Nine to fifteen digits written as one number, with the separators people use. A range
+ * ("10 000 - 15 000") has spaces around its dash and is not one.
+ */
+export const findPhone = (text: string) =>
+  firstMatch(text, /(?<![\p{L}\p{N}])(?:\+|00)?\(?\d[\d\s().\-/]{6,}\d(?![\p{L}\p{N}])/gu, (m) => {
+    const digits = m.replace(/\D/g, '').length
+    return digits >= 9 && digits <= 15 && !/\s[-/]\s/.test(m)
+  })
+
+/** An @name of three characters or more, as on Instagram, Telegram or Discord. */
+export const findHandle = (text: string) =>
+  firstMatch(text, /(?<![\p{L}\p{N}@._-])@[A-Za-z0-9_][A-Za-z0-9_.]{1,28}[A-Za-z0-9_]/gu)
+
+/**
+ * The first rule the message breaks, or null. `hrefs` are the targets of linked words in the
+ * rich text, which the plain text does not show; the API passes them, the composer has none yet.
+ */
+export function firstMessageIssue(text: string, hrefs: string[] = []): FirstMessageIssue | null {
+  const typed = collapse(text)
+  const counted = countedLength(typed)
+  if (counted < MIN_FIRST_MESSAGE_CHARS) {
+    return {rule: typed.length < MIN_FIRST_MESSAGE_CHARS ? 'too_short' : 'repetition', counted}
+  }
+  const link = findLink(typed, hrefs)
+  if (link) return {rule: 'link', found: link}
+  return null
+}
+
+export type ContactDetailKind = 'email' | 'phone' | 'handle'
+
+/**
+ * Which kinds of contact details a message holds. Not a rule: the message is delivered, and the
+ * moderators are told the kinds, never the address or the number itself.
+ */
+export function contactDetails(text: string): ContactDetailKind[] {
+  const typed = collapse(text)
+  const kinds: ContactDetailKind[] = []
+  if (findEmail(typed)) kinds.push('email')
+  if (findPhone(typed)) kinds.push('phone')
+  if (findHandle(typed)) kinds.push('handle')
+  return kinds
+}
+
+/**
+ * The exact explanation of a refusal, in English: what the API answers, and the fallback of the
+ * translated sentences in `web/components/moderation/first-message-issue.tsx`.
+ */
+export function firstMessageIssueText(issue: FirstMessageIssue): string {
+  switch (issue.rule) {
+    case 'too_short':
+      return `A first message is at least ${MIN_FIRST_MESSAGE_CHARS} characters. Yours is ${issue.counted}.`
+    case 'repetition':
+      return `A first message is at least ${MIN_FIRST_MESSAGE_CHARS} characters, and repeated characters, words and sentences count once. Counted that way, yours is ${issue.counted}.`
+    case 'link':
+      return `Your message contains a link ("${issue.found}"). A link from a stranger is how most scams reach people, and the person you are writing to cannot know yet that yours is safe. You can share it as soon as they have answered.`
+  }
+}
+
+/**
+ * Words about money, in English and French. Never a reason to refuse: "I work in investment" is
+ * an ordinary thing to say. A message that has one is delivered and the moderators are told which
+ * words, since requests for money and investment offers are what the scams here are made of.
+ */
+const MONEY_TERMS =
+  /(?<![\p{L}\p{N}])(?:bitcoins?|btc|crypto[\p{L}-]*|ethereum|usdt|nfts?|forex|trading|traders?|invest[\p{L}]*|gift ?cards?|cartes? cadeaux?|western union|paypal|wire transfers?|virements?|bank accounts?|comptes? bancaires?|send (?:me )?money|envoyer de l['’]argent|passive income|revenus? passifs?|inheritance|héritage)(?![\p{L}\p{N}])/giu
+
+/** The money words in a message, lowercase, each once. */
+export function moneyTerms(text: string): string[] {
+  return [...new Set([...collapse(text).matchAll(MONEY_TERMS)].map((m) => m[0].toLowerCase()))]
 }
 
 export type ProfileGateIssues = {bio: boolean; answers: boolean}

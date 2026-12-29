@@ -11,6 +11,10 @@ jest.mock('api/helpers/profile-visibility', () => ({getProfileViewer: jest.fn()}
 // The model is stubbed; the mapping from verdict to action stays real.
 jest.mock('shared/moderation/opener-review', () => ({
   ...jest.requireActual('shared/moderation/opener-review'),
+  // The review is paused in the code (`OPENER_REVIEW_MODE` is 'off'); the tests of what it does
+  // when it is on run it as it comes back. The paused case has its own test below.
+  OPENER_REVIEW_MODE: 'enforce',
+  openerReviewConfigured: () => !!process.env.GEMINI_API_KEY,
   reviewOpener: jest.fn(),
 }))
 
@@ -20,6 +24,7 @@ import {sendDiscordMessage} from 'common/discord/core'
 import {AUTO_BAN_UNDER_REVIEW_CODE} from 'common/moderation/ban'
 import {
   FIRST_MESSAGE_REJECTED_CODE,
+  FIRST_MESSAGE_RULE_NOTE,
   MIN_FIRST_MESSAGE_CHARS,
   OPENER_REVIEW_REJECTED_CODE,
   OPENER_REVIEW_UNAVAILABLE_CODE,
@@ -121,12 +126,108 @@ describe('assertAcceptableOpener', () => {
     const error = await assertAcceptableOpener(pg, sender, 'julie', doc('Hi Julie!')).catch(
       (e) => e,
     )
-    expect(error.message).toContain(`at least ${MIN_FIRST_MESSAGE_CHARS} characters`)
-    expect(error.details).toMatchObject({context: FIRST_MESSAGE_REJECTED_CODE})
+    expect(error.message).toContain(`at least ${MIN_FIRST_MESSAGE_CHARS} characters. Yours is 9.`)
+    expect(error.message).toContain(FIRST_MESSAGE_RULE_NOTE)
+    expect(error.details).toMatchObject({
+      context: FIRST_MESSAGE_REJECTED_CODE,
+      rule: 'too_short',
+      counted: 9,
+    })
     // A fixed rule, not the model's call: no "this check is new" note.
     expect(JSON.stringify(error.details)).not.toContain(OPENER_REVIEW_REJECTED_CODE)
     // Nothing was looked up: the length alone decided it.
     expect(pg.oneOrNone).not.toBeCalled()
+  })
+
+  it('counts repetition once: filler that reaches the minimum is refused with the count', async () => {
+    const error = await assertAcceptableOpener(
+      pg,
+      sender,
+      'julie',
+      doc('Hi Julie, I like your profile. ' + 'I like your profile. '.repeat(12)),
+    ).catch((e) => e)
+    expect(error.details).toMatchObject({context: FIRST_MESSAGE_REJECTED_CODE, rule: 'repetition'})
+    expect(error.message).toContain('count once')
+    expect(error.message).toContain(FIRST_MESSAGE_RULE_NOTE)
+    expect(pg.oneOrNone).not.toBeCalled()
+  })
+
+  it('sends back a message with a link, naming what was found', async () => {
+    ;(sendDiscordMessage as jest.Mock).mockResolvedValue(null)
+    const text = `${goodOpener} More about me on https://example.org/me.`
+    const found = 'https://example.org/me'
+    const error = await assertAcceptableOpener(pg, sender, 'julie', doc(text)).catch((e) => e)
+    expect(error.details).toMatchObject({context: FIRST_MESSAGE_REJECTED_CODE, rule: 'link', found})
+    expect(error.message).toContain(`"${found}"`)
+    // Every refusal by a rule says who checked.
+    expect(error.message).toContain(FIRST_MESSAGE_RULE_NOTE)
+    // Fixable by the sender: no hold, and the moderators read the message that was not delivered.
+    expect(updateUser).not.toBeCalled()
+    expect(sendDiscordMessage).toBeCalledWith(
+      expect.stringContaining('Fixed rule, no AI'),
+      'reports',
+    )
+    expect(sendDiscordMessage).toBeCalledWith(expect.stringContaining(found), 'reports')
+    expect(reviewOpener).not.toBeCalled()
+  })
+
+  // Martin, 2026-12-29: only a link refuses. Contact details are the sender's to give.
+  it('delivers a message with an email address, a number and an @name, and tells the moderators the kinds only', async () => {
+    ;(sendDiscordMessage as jest.Mock).mockResolvedValue(null)
+    const text = `${goodOpener} Write to sam@example.org or +32 470 12 34 56, I am @sam_sender too.`
+    await expect(assertAcceptableOpener(pg, sender, 'julie', doc(text))).resolves.toEqual({
+      reviewPassed: false,
+    })
+    const post = (sendDiscordMessage as jest.Mock).mock.calls[0][0]
+    expect(post).toContain('contact details (email, phone, handle)')
+    expect(post).not.toContain('sam@example.org')
+    expect(post).not.toContain('470')
+    expect(updateUser).not.toBeCalled()
+  })
+
+  it('refuses a linked word whose address the text does not show', async () => {
+    const linked = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            {type: 'text', text: `${goodOpener} `},
+            {
+              type: 'text',
+              text: 'my page',
+              marks: [{type: 'link', attrs: {href: 'https://example.org/me'}}],
+            },
+          ],
+        },
+      ],
+    }
+    const error = await assertAcceptableOpener(pg, sender, 'julie', linked).catch((e) => e)
+    expect(error.details).toMatchObject({rule: 'link', found: 'https://example.org/me'})
+  })
+
+  it('delivers a message that names an app without giving contact details', async () => {
+    await expect(
+      assertAcceptableOpener(
+        pg,
+        sender,
+        'julie',
+        doc(`${goodOpener} I am on Signal too, if you prefer it later.`),
+      ),
+    ).resolves.toEqual({reviewPassed: false})
+    expect(sendDiscordMessage).not.toBeCalled()
+  })
+
+  it('delivers a message with words about money and tells the moderators which, not the message', async () => {
+    ;(sendDiscordMessage as jest.Mock).mockResolvedValue(null)
+    const text = `${goodOpener} I also invest in bitcoin on the side.`
+    await expect(assertAcceptableOpener(pg, sender, 'julie', doc(text))).resolves.toEqual({
+      reviewPassed: false,
+    })
+    const post = (sendDiscordMessage as jest.Mock).mock.calls[0][0]
+    expect(post).toContain('words about money (invest, bitcoin)')
+    expect(post).not.toContain('Moral philosophy')
+    expect(updateUser).not.toBeCalled()
   })
 
   it('lets through a long message that says nothing about the recipient, for the model to judge', async () => {
@@ -167,7 +268,8 @@ describe('assertAcceptableOpener', () => {
       context: AUTO_BAN_UNDER_REVIEW_CODE,
       holdCause: 'duplicate_opener',
     })
-    expect(error.message).toContain('nearly the same as one you already sent')
+    expect(error.message).toMatch(/is \d+% the same as one you already sent .*the limit is 60%/)
+    expect(error.message).toContain(FIRST_MESSAGE_RULE_NOTE)
     expect(updateUser).toBeCalledWith('sender', {
       isBannedFromPosting: true,
       banReason: 'auto_rate_limit',

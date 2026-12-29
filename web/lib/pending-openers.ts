@@ -1,4 +1,5 @@
 import {type JSONContent} from '@tiptap/core'
+import {type FirstMessageIssue} from 'common/moderation/first-message'
 import {useSyncExternalStore} from 'react'
 
 /**
@@ -25,6 +26,11 @@ export type PendingOpener = {
   hold?: boolean
   /** Refused by the model review, which can be wrong — see `OpenerReviewNote`. */
   reviewed?: boolean
+  /**
+   * Refused by a fixed rule: which one and what it found, so the bubble words it in the member's
+   * language and says the code checked it, not an AI (`first-message-issue.tsx`).
+   */
+  issue?: FirstMessageIssue
   /**
    * "Tell {name} a short "no" is a fine answer", as ticked when it was sent, so "Edit and try again" puts the
    * choice back with the text (docs/closed-conversations.md).

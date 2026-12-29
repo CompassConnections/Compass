@@ -46,7 +46,7 @@ import {useVisualViewportVars} from 'web/hooks/use-visual-viewport-height'
 import {updateBackendLocale} from 'web/lib/api'
 import {getConsent} from 'web/lib/consent'
 import {pushWithSlide} from 'web/lib/conversation-slide'
-import {DAYJS_LOCALE_IMPORTS, registerDatePickerLocale} from 'web/lib/dayjs'
+import {DAYJS_LOCALE_IMPORTS} from 'web/lib/dayjs'
 import {I18nContext} from 'web/lib/locale'
 import {getLocale, resetCachedLocale, setLocaleCookie} from 'web/lib/locale-cookie'
 import {closeToCard} from 'web/lib/profile-opening'
@@ -160,7 +160,6 @@ function MyApp(props: AppProps<PageProps>) {
     setLocaleState(newLocale)
     resetCachedLocale()
     DAYJS_LOCALE_IMPORTS[newLocale]?.()
-    registerDatePickerLocale(newLocale)
     updateBackendLocale(newLocale)
   }
 

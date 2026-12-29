@@ -12,6 +12,7 @@ import {fieldInput, fieldTextarea} from 'web/components/widgets/form-field'
 import {Select} from 'web/components/widgets/select'
 import {Event} from 'web/hooks/use-events'
 import {api} from 'web/lib/api'
+import {registerDatePickerLocale} from 'web/lib/datepicker-locale'
 import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
@@ -26,6 +27,11 @@ export function CreateEventModal(props: {
   const isEditing = !!event
   const t = useT()
   const {locale} = useLocale()
+  // The picker reads its language when it renders, so it is drawn again once the language is loaded.
+  const [, setPickerLocale] = useState<string>()
+  useEffect(() => {
+    registerDatePickerLocale(locale).then(() => setPickerLocale(locale))
+  }, [locale])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

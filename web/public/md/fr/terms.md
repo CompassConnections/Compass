@@ -219,7 +219,8 @@ exposés dans la [Politique de confidentialité](/privacy).
 ## Mettre fin à ton utilisation
 
 Tu peux supprimer ton compte à tout moment depuis [/delete-account](/delete-account). La suppression
-retire ton profil, tes contenus et tes messages, et efface l'identité analytique stockée sur ton appareil.
+retire ton profil, et efface l'identité analytique stockée sur ton appareil. Les messages que tu as envoyés
+restent dans la conversation de l'autre personne, sans lien avec ton profil.
 
 Nous pouvons suspendre ou supprimer un compte qui enfreint ces conditions, comme décrit plus haut dans la
 section modération.

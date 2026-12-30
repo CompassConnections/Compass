@@ -467,8 +467,8 @@ Tu peux faire ceci toi-même, sans nous le demander :
 - **Consulter et modifier** tout ce qui figure sur ton profil dans les [paramètres](/settings).
 - **Exporter** tes données : les paramètres proposent un téléchargement de ce que nous détenons.
 - **Supprimer ton compte**, depuis [/delete-account](/delete-account). La suppression retire ton profil,
-  tes messages et tes contenus, et efface l'identité analytique ainsi que le stockage local sur ton appareil.
-  Une chose est conservée si le compte est exclu ou en attente au moment de sa suppression : une empreinte de
+  et efface l'identité analytique ainsi que le stockage local sur ton appareil. Les messages que tu as envoyés
+  restent dans la conversation de l'autre personne, sans lien avec ton profil. Une autre chose est conservée si le compte est exclu ou en attente au moment de sa suppression : une empreinte de
   son adresse e-mail (un hachage à clé, dont l'adresse ne peut pas être relue), afin qu'un nouveau compte créé
   avec la même adresse commence sous la même mesure. L'empreinte d'un compte qui n'était qu'en attente est
   supprimée au bout de 90 jours.

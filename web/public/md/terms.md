@@ -197,7 +197,8 @@ GDPR, which are set out in the [Privacy Policy](/privacy).
 ## Ending your use
 
 You can delete your account at any time from [/delete-account](/delete-account). Deletion removes your
-profile, your content and your messages, and clears the analytics identity stored on your device.
+profile, and clears the analytics identity stored on your device. The messages you sent stay in the other
+person's conversation, no longer linked to your profile.
 
 We may suspend or terminate an account that breaks these Terms, as described under moderation above.
 

@@ -3029,7 +3029,7 @@
   "about.control.find_q": "Qui peut me trouver ?",
   "about.control.heading": "Ce que tu contrôles",
   "about.control.intro": "Nous prenons ta vie privée et ta sécurité très au sérieux, c'est pourquoi nous t'en donnons le contrôle total. Voici les questions à te poser avant de publier ton profil.",
-  "about.control.leave_a": "Les deux. Ton profil s'exporte en PDF, en document Word, en Markdown, en texte brut ou en JSON. Les paramètres te permettent aussi de télécharger tout ce que nous détenons sur toi. [Supprimer ton compte](/delete-account) efface ton profil, tes messages et ce que tu as publié.",
+  "about.control.leave_a": "Les deux. Ton profil s'exporte en PDF, en document Word, en Markdown, en texte brut ou en JSON. Les paramètres te permettent aussi de télécharger tout ce que nous détenons sur toi. [Supprimer ton compte](/delete-account) efface ton profil. Les messages que tu as envoyés restent dans la conversation de l’autre personne, sans lien avec ton profil.",
   "about.control.leave_note": "Les messages sont stockés chiffrés (AES-256). Ils ne sont pas encore chiffrés de bout en bout.",
   "about.control.leave_q": "Puis-je emporter mon profil, ou le supprimer ?",
   "about.control.read_a1": "Tu choisis entre les membres uniquement et tout le monde sur le web. Avec les membres uniquement, un visiteur non connecté ne voit que ton nom.",

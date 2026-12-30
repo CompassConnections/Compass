@@ -113,7 +113,7 @@ export function HowItWorksControl() {
         <AboutText>
           {t(
             'about.control.leave_a',
-            'Both. Your profile exports as a PDF, a Word document, Markdown, plain text or JSON. Settings also gives you a download of everything we hold about you. [Deleting your account](/delete-account) removes your profile, your messages and what you posted.',
+            'Both. Your profile exports as a PDF, a Word document, Markdown, plain text or JSON. Settings also gives you a download of everything we hold about you. [Deleting your account](/delete-account) removes your profile. The messages you sent stay in the other person’s conversation, no longer linked to your profile.',
           )}
         </AboutText>
       </AboutBlock>

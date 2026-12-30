@@ -15,8 +15,8 @@ proches ou des collaborateurs.
 
 Pour les personnes qui veulent une relation durable et sont prêtes à s’y investir : qui écrivent ce qui compte pour
 elles et ce qu’elles attendent d’un partenaire, qui lisent un profil avant d’écrire à la personne, et qui préfèrent
-une vraie conversation à vingt premiers messages. La plupart des membres sont altruistes efficaces, rationalistes ou
-véganes, ou un mélange des trois.
+une vraie conversation à vingt premiers messages. Nous comptons beaucoup de véganes, de personnes covid-conscientes,
+de personnes qui travaillent dans le secteur associatif et d’altruistes efficaces.
 
 ### En quoi Compass est-il différent des autres applications de rencontre ?
 

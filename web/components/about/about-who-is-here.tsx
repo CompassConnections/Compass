@@ -151,30 +151,26 @@ export function AboutWhoIsHere(props: {row: PublicSpotlight[]}) {
         </AboutText>
         {/* One paragraph: who has come, how much they write and that they answer. Each figure is
             left out on its own when missing (words under the floor, no conversation old enough to
-            count yet), and the first half stands alone when both are. */}
+            count yet), and the first half stands alone when both are. The first sentence is
+            written once, and the reply rate takes the place of the word count when both exist. */}
         <AboutText>
-          {words !== undefined && replyPct !== undefined
-            ? t(
-                'about.who.kind_words_replies',
-                'So far we have drawn many effective altruists, vegans and non-profit workers. Members reply to {pct}% of first messages.',
-                {words: n(words), pct: replyPct},
-              )
-            : words !== undefined
-              ? t(
-                  'about.who.kind_words',
-                  'So far we have drawn many effective altruists, vegans and non-profit workers. Members write {words} words on average on their profile.',
-                  {words: n(words)},
-                )
-              : replyPct !== undefined
-                ? t(
-                    'about.who.kind_replies',
-                    'So far we have drawn many effective altruists, vegans and non-profit workers. Members reply to {pct}% of first messages.',
-                    {pct: replyPct},
-                  )
-                : t(
-                    'about.who.kind',
-                    'So far we have drawn many effective altruists, vegans and non-profit workers.',
-                  )}
+          {[
+            t(
+              'about.who.kind',
+              'So far we have drawn many vegans, COVID-conscious people, non-profit workers and effective altruists.',
+            ),
+            replyPct !== undefined
+              ? t('about.who.replies', 'Members reply to {pct}% of first messages.', {
+                  pct: replyPct,
+                })
+              : words !== undefined
+                ? t('about.who.words', 'Members write {words} words on average on their profile.', {
+                    words: n(words),
+                  })
+                : undefined,
+          ]
+            .filter(Boolean)
+            .join(' ')}
         </AboutText>
       </AboutBlock>
 

@@ -14,7 +14,7 @@ life: first of all a life partner, and also other lasting connections such as cl
 
 People who want a lasting relationship and are willing to work for it: who write down what they value and what they
 need from a partner, who read a profile before writing to the person behind it, and who would rather have one real
-conversation than twenty openers. Most members spend their career leaving the world a better place. They are intellectually curious, analytical, introspective, and emotionally transparent. We have many effective altruists, rationalists, vegans, and non-profit workers. Some fields that our community cares about most include AI safety, animal welfare, and global development.
+conversation than twenty openers. Most members spend their career leaving the world a better place. They are intellectually curious, analytical, introspective, and emotionally transparent. We have many vegans, COVID-conscious people, non-profit workers and effective altruists. Some fields that our community cares about most include AI safety, animal welfare, and global development.
 
 ### Why is Compass different from other meeting apps?
 

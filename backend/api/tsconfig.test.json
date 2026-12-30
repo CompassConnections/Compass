@@ -5,6 +5,14 @@
     // ../shared and ../../common are within the configured rootDir.
     // This avoids TS6059 during ts-jest compilation.
     "rootDir": "../..",
+    // Each file is compiled on its own, so Jest transpiles a test without type-checking it and its
+    // imports (about 10 s per file before). The types are checked once for all the tests by
+    // `yarn typecheck`, which runs `tsc -p tsconfig.test.json`.
+    "isolatedModules": true,
+    // The parent is a composite project, which wants every imported file listed in `include`. This
+    // one is only ever checked, never built or referenced.
+    "composite": false,
+    "tsBuildInfoFile": null,
     "baseUrl": ".",
     "paths": {
       "api/*": ["src/*"],

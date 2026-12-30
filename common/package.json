@@ -9,7 +9,7 @@
     "lint": "npx eslint . --max-warnings 0",
     "lint-fix": "npx eslint . --fix",
     "test": "jest --config jest.config.ts --passWithNoTests",
-    "typecheck": "npx tsc --noEmit"
+    "typecheck": "npx tsc --noEmit && npx tsc -p tsconfig.test.json --noEmit"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.98.0",

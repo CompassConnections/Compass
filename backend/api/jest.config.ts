@@ -17,6 +17,8 @@ module.exports = {
   moduleFileExtensions: ['tsx', 'ts', 'js', 'json'],
   clearMocks: true,
 
+  // tsconfig.test.json sets `isolatedModules`, so a test is transpiled without being type-checked
+  // (about 10 s per file before): `yarn typecheck` checks the tests' types.
   transform: {
     '^.+\\.tsx?$': [
       'ts-jest',

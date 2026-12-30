@@ -1,7 +1,16 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["jest"]
+    // The tests sit beside `src`, not under it.
+    "rootDir": ".",
+    // Each file is compiled on its own, so Jest transpiles a test without type-checking it and its
+    // imports. The types are checked once for all the tests by `yarn typecheck`, which runs
+    // `tsc -p tsconfig.test.json`.
+    "isolatedModules": true,
+    // The parent is a composite project. This one is only ever checked, never built or referenced.
+    "composite": false,
+    "tsBuildInfoFile": null,
+    "types": ["jest", "node"]
   },
   "include": ["src/**/*.ts", "messages/*.json", "tests/**/*.ts"],
   "exclude": []

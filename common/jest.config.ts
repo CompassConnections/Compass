@@ -10,6 +10,11 @@ module.exports = {
     prefix: '<rootDir>/',
   }),
   testMatch: ['**/*.test.ts'],
+  // tsconfig.test.json sets `isolatedModules`, so a test is transpiled without being type-checked:
+  // `yarn typecheck` checks the tests' types.
+  transform: {
+    '^.+\\.tsx?$': ['ts-jest', {tsconfig: '<rootDir>/tsconfig.test.json'}],
+  },
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts'],
   // The ratchet: only ever raise these, see docs/testing.md.
   coverageThreshold: {

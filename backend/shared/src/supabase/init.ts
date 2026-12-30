@@ -7,7 +7,7 @@ import {METRICS_INTERVAL_MS} from 'shared/monitoring/metric-writer'
 
 import {log, metrics} from '../utils'
 
-export {SupabaseClient} from 'common/supabase/utils'
+export type {SupabaseClient} from 'common/supabase/utils'
 
 export const pgp = pgPromise({
   error(err: any, e: pgPromise.IEventContext) {

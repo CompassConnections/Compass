@@ -22,7 +22,7 @@
     "test": "jest --config jest.config.ts",
     "test:coverage": "jest --config jest.config.ts --coverage",
     "test:integration": "jest --config jest.integration.config.ts",
-    "typecheck": "yarn build && npx tsc --noEmit",
+    "typecheck": "yarn build && npx tsc --noEmit && npx tsc -p tsconfig.test.json --noEmit",
     "watch:compile": "npx concurrently \"tsc -b --watch --preserveWatchOutput\" \"(cd ../../common && tsc-alias --watch)\" \"(cd ../shared && tsc-alias --watch)\" \"(cd ../email && tsc-alias --watch)\" \"tsc-alias --watch\"",
     "watch:serve": "tsx watch src/serve.ts"
   },

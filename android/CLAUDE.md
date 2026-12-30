@@ -48,10 +48,13 @@ adb logcat | grep -E 'CompassApp|com.compassconnections.app|Capacitor'
 
 Navy (`#001026`) from edge to edge with the compass mark in cream, the same in light and dark mode:
 `AppTheme.NoActionBarLaunch` in `res/values/styles.xml` (and `values-v33`), the mark in
-`res/drawable/splash_mark.xml`. The web page opens with a copy of that screen and then splits it open
-(`web/lib/native-splash.ts`). `MainActivity.holdLaunchScreen` makes the handover: the system's screen
+`res/drawable/splash_mark.xml`. The web page opens with a copy of that screen. While the app loads the heart beats,
+slowly and gently. When it is ready
+the mark shrinks away into the screen together with a last beat, and the plain screen splits open down the middle
+(`web/lib/native-splash.ts`): all of that motion is the web page's. `MainActivity.holdLaunchScreen` makes the handover: the system's screen
 stays until the page says its copy is drawn (3 s at most), and the window behind the transparent WebView
-shows the same picture until the page says it has opened (8 s at most). The mark's shapes, scale and
+shows the same picture until the page says it has opened (12 s at most). The page opens when its
+loading mark has gone (for a member, on the grid's grey placeholders), and after 8 s whatever is there. The mark's shapes, scale and
 offset are the same in `splash_mark.xml` and in `native-splash.ts`, and
 `web/tests/unit/native-splash.test.ts` fails when they differ. The `splash.png` drawables that
 `capacitor-assets` generates are no longer used.

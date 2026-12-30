@@ -8,19 +8,36 @@ import {readFileSync} from 'fs'
 import {join} from 'path'
 import {
   createSplashGate,
+  heartIsAtRest,
   MAX_SPLASH_MS,
   NATIVE_SPLASH_CLASS,
   NATIVE_SPLASH_HEAD_SCRIPT,
   NATIVE_SPLASH_KEY,
   NATIVE_SPLASH_PAINTED_SCRIPT,
   NATIVE_SPLASH_STYLE,
+  SPLASH_BEAT_MS,
+  SPLASH_BEAT_PART,
+  SPLASH_BEAT_SCALE,
   SPLASH_CREAM,
+  SPLASH_HEART_MIDDLE,
+  SPLASH_LAST_BEAT_MS,
+  SPLASH_LAST_BEAT_SCALE,
+  SPLASH_LEAD_MS,
+  SPLASH_LINE_MS,
   SPLASH_MARK_BOX,
   SPLASH_MARK_HEART,
+  SPLASH_MARK_HEART_ONLY,
+  SPLASH_MARK_NEEDLE,
   SPLASH_MARK_ROSE,
   SPLASH_MARK_SCALE,
   SPLASH_MARK_TRANSLATE,
   SPLASH_NAVY,
+  SPLASH_PRESS_INTO_BEAT_MS,
+  SPLASH_PRESS_MS,
+  SPLASH_PRESS_SCALE,
+  SPLASH_SLIDE_MS,
+  SPLASH_STEADY_LIMIT_MS,
+  whenFramesAreSteady,
 } from 'web/lib/native-splash'
 
 const root = join(__dirname, '../../..')
@@ -189,6 +206,144 @@ describe('the overlay', () => {
     expect(NATIVE_SPLASH_STYLE).toContain('#native-splash{display:none}')
     expect(NATIVE_SPLASH_STYLE).toContain(`.${NATIVE_SPLASH_CLASS} #native-splash{display:block`)
     expect(NATIVE_SPLASH_PAINTED_SCRIPT).toContain(`contains('${NATIVE_SPLASH_CLASS}'))return`)
+  })
+})
+
+describe('the opening', () => {
+  it('runs in order: the shrinking away, the line, the halves', () => {
+    const pressAt = SPLASH_LEAD_MS + SPLASH_PRESS_INTO_BEAT_MS
+    const lineAt = pressAt + SPLASH_PRESS_MS
+    expect(NATIVE_SPLASH_STYLE).toContain(
+      `.ns-open span{animation:ns-press ${SPLASH_PRESS_MS}ms cubic-bezier(.4,0,.8,.6) ${pressAt}ms forwards}`,
+    )
+    expect(NATIVE_SPLASH_STYLE).toContain(`ease-out ${lineAt}ms,opacity`)
+    expect(NATIVE_SPLASH_STYLE).toContain(`cubic-bezier(.65,0,.35,1) ${lineAt + SPLASH_LINE_MS}ms}`)
+    // About a second from ready to open.
+    expect(lineAt + SPLASH_LINE_MS + SPLASH_SLIDE_MS).toBeLessThanOrEqual(1100)
+  })
+
+  it('has the mark gone before the line starts: the halves part plain, and the heart is never cut', () => {
+    expect(NATIVE_SPLASH_STYLE).toContain(
+      `@keyframes ns-press{55%{opacity:1}to{transform:scale(${SPLASH_PRESS_SCALE});opacity:0}}`,
+    )
+    // `forwards` keeps it gone, and the line waits for the end of it.
+    expect(NATIVE_SPLASH_STYLE).toMatch(/\.ns-open span\{animation:ns-press [^}]* forwards\}/)
+    // It shrinks away: all the way down, not to a smaller mark.
+    expect(SPLASH_PRESS_SCALE).toBe(0)
+  })
+
+  it('beats the heart while the app loads, in one slow gentle swell with a rest', () => {
+    expect(NATIVE_SPLASH_STYLE).toContain(
+      `.ns-live .ns-h{animation:ns-beat ${SPLASH_BEAT_MS}ms ease-in-out infinite}`,
+    )
+    const beat = NATIVE_SPLASH_STYLE.split('\n').find((line) =>
+      line.startsWith('@keyframes ns-beat'),
+    )
+    // At rest at both ends, so a beat that repeats does not jump, and for most of the time.
+    expect(beat).toContain(`0%,${SPLASH_BEAT_PART * 100}%,to{transform:none}`)
+    // One swell, with no sharp peak: a hold of a third of a second in it is hard to see.
+    expect(beat?.match(/scale\(/g)).toHaveLength(1)
+    expect(beat).toContain(`${SPLASH_BEAT_PART * 50}%{transform:scale(${SPLASH_BEAT_SCALE})}`)
+    expect(SPLASH_BEAT_SCALE).toBeLessThanOrEqual(1.08)
+    // Half a swell, up or down, takes at least 0.4 s.
+    expect((SPLASH_BEAT_MS * SPLASH_BEAT_PART) / 2).toBeGreaterThanOrEqual(400)
+    // Nothing takes the beat away when the overlay opens: a beat under way is not cut.
+    expect(NATIVE_SPLASH_STYLE).not.toMatch(/\.ns-open \.ns-h\{[^}]*animation/)
+  })
+
+  it('shrinks the mark away together with a last beat', () => {
+    // The last beat is the same heart, a little quicker and larger, and ends at rest.
+    expect(NATIVE_SPLASH_STYLE).toContain(
+      `.ns-last .ns-h{animation:ns-last ${SPLASH_LAST_BEAT_MS}ms ease-in-out ${SPLASH_LEAD_MS}ms}`,
+    )
+    expect(NATIVE_SPLASH_STYLE).toContain('@keyframes ns-last{0%,to{transform:none}')
+    // The shrinking starts within the beat and after its start.
+    expect(SPLASH_PRESS_INTO_BEAT_MS).toBeGreaterThan(0)
+    expect(SPLASH_PRESS_INTO_BEAT_MS).toBeLessThan(SPLASH_LAST_BEAT_MS)
+    expect(SPLASH_LAST_BEAT_SCALE).toBeGreaterThan(SPLASH_BEAT_SCALE)
+    expect(SPLASH_LAST_BEAT_SCALE).toBeLessThanOrEqual(1.12)
+  })
+
+  it('starts a last beat only where the heart is at rest', () => {
+    const beatEnds = SPLASH_BEAT_MS * SPLASH_BEAT_PART
+    // In a beat: that one is the last, and it is left to finish.
+    expect(heartIsAtRest(0)).toBe(false)
+    expect(heartIsAtRest(beatEnds - 1)).toBe(false)
+    expect(heartIsAtRest(SPLASH_BEAT_MS * 3 + 100)).toBe(false)
+    // At rest: a last beat starts.
+    expect(heartIsAtRest(beatEnds)).toBe(true)
+    expect(heartIsAtRest(SPLASH_BEAT_MS - 1)).toBe(true)
+    expect(heartIsAtRest(SPLASH_BEAT_MS * 2 + beatEnds + 50)).toBe(true)
+  })
+
+  it('moves nothing until the app says so, but the bail-out', () => {
+    const idle = NATIVE_SPLASH_STYLE.split('\n').filter(
+      (line) =>
+        !['.ns-open', '.ns-live', '.ns-last'].some((cls) => line.includes(cls)) &&
+        !line.startsWith('@keyframes'),
+    )
+    const moving = idle.filter((line) => /animation:|transition:/.test(line))
+    expect(moving).toHaveLength(1)
+    expect(moving[0]).toContain('ns-bail')
+  })
+
+  it('only fades with reduced motion', () => {
+    const reduced = NATIVE_SPLASH_STYLE.split('@media (prefers-reduced-motion:reduce)')[1]
+    expect(reduced).toContain(
+      '.ns-live .ns-h,#native-splash.ns-last .ns-h,#native-splash.ns-open span{animation:none}',
+    )
+    expect(reduced).toContain('.ns-open i{transform:none;transition:none}')
+  })
+
+  it('beats the heart about its own middle, the same point in both halves', () => {
+    const x = SPLASH_MARK_TRANSLATE[0] + SPLASH_HEART_MIDDLE[0] * SPLASH_MARK_SCALE
+    const y = SPLASH_MARK_TRANSLATE[1] + SPLASH_HEART_MIDDLE[1] * SPLASH_MARK_SCALE
+    expect(NATIVE_SPLASH_STYLE).toContain(
+      `.ns-h{transform-origin:${+x.toFixed(2)}px ${+y.toFixed(2)}px`,
+    )
+    // On the centre line of the mark, which is the seam between the halves.
+    expect(x).toBeCloseTo(SPLASH_MARK_BOX / 2, 1)
+  })
+
+  it('draws the heart apart from the north point, and both make the one path of the mark', () => {
+    expect(SPLASH_MARK_NEEDLE + SPLASH_MARK_HEART_ONLY).toBe(SPLASH_MARK_HEART)
+    expect(SPLASH_MARK_HEART_ONLY).toMatch(/^M352 267\.52/)
+  })
+})
+
+describe('whenFramesAreSteady', () => {
+  // Frames arrive at the given times; returns the time at which the opening started.
+  const startedAt = (times: number[]) => {
+    const queue = [...times]
+    let clock = 0
+    let started: number | undefined
+    const pending: (() => void)[] = []
+    whenFramesAreSteady({
+      frame: (fn) => pending.push(fn),
+      now: () => clock,
+      run: () => (started = clock),
+    })
+    while (pending.length && queue.length) {
+      clock = queue.shift() as number
+      pending.shift()?.()
+    }
+    return started
+  }
+
+  it('starts after three frames on time when the page is free', () => {
+    expect(startedAt([16, 33, 50, 66, 83])).toBe(50)
+  })
+
+  it('waits out a stall and counts the frames again after it', () => {
+    // Two frames on time, then nothing for 400 ms while the content is drawn.
+    expect(startedAt([16, 33, 433, 450, 466, 483, 500])).toBe(483)
+  })
+
+  it('starts at the limit when the frames never come on time', () => {
+    const slow = Array.from({length: 30}, (_, i) => (i + 1) * 60)
+    const at = startedAt(slow) as number
+    expect(at).toBeGreaterThanOrEqual(SPLASH_STEADY_LIMIT_MS)
+    expect(at).toBeLessThan(SPLASH_STEADY_LIMIT_MS + 60)
   })
 })
 

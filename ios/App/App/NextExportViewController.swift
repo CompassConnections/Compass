@@ -103,9 +103,10 @@ class NextExportViewController: CAPBridgeViewController {
     /// app's first frame, and the page then opens with a copy of it (`web/lib/native-splash.ts`).
     /// Between the two the web view shows its own background, white or black by default: a flash
     /// between two navy screens. So it is navy until the page says its screen has opened (a message
-    /// to the `nativeSplash` handler), or after 8 seconds for a page that never says so. Then it
-    /// goes back to what Capacitor had set, which is what shows behind a page that is pulled past
-    /// its end.
+    /// to the `nativeSplash` handler), or after 12 seconds for a page that never says so (the page
+    /// opens 8 s after it started at the latest, `MAX_SPLASH_MS` in `web/lib/native-splash.ts`).
+    /// Then it goes back to what Capacitor had set, which is what shows behind a page that is
+    /// pulled past its end.
     private func holdLaunchColour() {
         guard let webView = webView else { return }
         let navy = UIColor(red: 0, green: 16.0 / 255.0, blue: 38.0 / 255.0, alpha: 1)
@@ -125,7 +126,7 @@ class NextExportViewController: CAPBridgeViewController {
             LaunchScreenMessageHandler(onOpened: restore),
             name: "nativeSplash"
         )
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: restore)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12, execute: restore)
     }
 }
 

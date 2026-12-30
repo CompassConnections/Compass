@@ -278,8 +278,9 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     // The launch screen is kept at most this long for the web page to draw its own copy.
     private static final long LAUNCH_PAINT_LIMIT_MS = 3000;
     // And the window stays in the launch screen's picture at most this long. The web page opens its
-    // screen 4 s after it started at the latest, and the opening lasts half a second.
-    private static final long LAUNCH_BACKGROUND_LIMIT_MS = 8000;
+    // screen 8 s after it started at the latest (MAX_SPLASH_MS in web/lib/native-splash.ts), and
+    // the opening lasts up to two seconds.
+    private static final long LAUNCH_BACKGROUND_LIMIT_MS = 12000;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private volatile boolean launchScreenReleased = false;

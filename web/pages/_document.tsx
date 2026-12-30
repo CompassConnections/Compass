@@ -10,7 +10,8 @@ import {
   NATIVE_SPLASH_PAINTED_SCRIPT,
   NATIVE_SPLASH_STYLE,
   SPLASH_MARK_BOX,
-  SPLASH_MARK_HEART,
+  SPLASH_MARK_HEART_ONLY,
+  SPLASH_MARK_NEEDLE,
   SPLASH_MARK_ROSE,
   SPLASH_MARK_SCALE,
   SPLASH_MARK_TRANSLATE,
@@ -42,24 +43,25 @@ declare global {
  */
 function NativeSplashMarkup() {
   const box = `0 0 ${SPLASH_MARK_BOX} ${SPLASH_MARK_BOX}`
+  const place = `translate(${SPLASH_MARK_TRANSLATE.join(' ')}) scale(${SPLASH_MARK_SCALE})`
+  // The whole mark, once in each half: the compass, and the heart on a layer of its own, to beat.
+  const mark = (
+    <span>
+      <svg viewBox={box}>
+        <g transform={place}>
+          <path fillRule="evenodd" d={SPLASH_MARK_ROSE} />
+          <path d={SPLASH_MARK_NEEDLE} />
+        </g>
+      </svg>
+      <svg className="ns-h" viewBox={box}>
+        <path transform={place} d={SPLASH_MARK_HEART_ONLY} />
+      </svg>
+    </span>
+  )
   return (
     <div id={NATIVE_SPLASH_ID} aria-hidden>
-      <i className="ns-l">
-        <svg viewBox={box}>
-          <g
-            id="ns-mark"
-            transform={`translate(${SPLASH_MARK_TRANSLATE.join(' ')}) scale(${SPLASH_MARK_SCALE})`}
-          >
-            <path fillRule="evenodd" d={SPLASH_MARK_ROSE} />
-            <path d={SPLASH_MARK_HEART} />
-          </g>
-        </svg>
-      </i>
-      <i className="ns-r">
-        <svg viewBox={box}>
-          <use href="#ns-mark" />
-        </svg>
-      </i>
+      <i className="ns-l">{mark}</i>
+      <i className="ns-r">{mark}</i>
       <b />
     </div>
   )

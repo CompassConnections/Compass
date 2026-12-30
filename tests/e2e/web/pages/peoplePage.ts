@@ -5,7 +5,7 @@ import {
   ConnectionTypeTuple,
   DietTuple,
   EducationTuple,
-  InterestedInGenderTuple,
+  GenderTuple,
   LanguageTuple,
   LastActiveTuple,
   PersonalityKey,
@@ -82,7 +82,7 @@ export type DisplayFilter = {
 export type PeoplePageFilter = {
   connectionFilter?: ConnectionTypeTuple
   ageFilter?: MinMaxNumbers
-  genderFilter?: InterestedInGenderTuple
+  genderFilter?: GenderTuple
   backgroundFilter?: BackgroundFilter
   lifestyleFilter?: LifestyleFilter
   valuesAndBeliefsFilter?: BeliefsFilter
@@ -282,8 +282,60 @@ export class PeoplePage {
   async useSearch(item: string) {
     await expect(this.searchBox).toBeVisible()
     await this.searchBox.click()
+    // No fixed wait: the search applies half a second after the last key, so what follows has to be
+    // a check that waits (a card by its name with `profileCard`, or the empty state), never a
+    // snapshot of the grid.
     await this.searchBox.fill(item)
-    await this.page.waitForTimeout(1000)
+  }
+
+  /**
+   * The card of the member with this display name. A locator, so a check on it waits for the search
+   * or the filter that brings the card in, where a card read from the grid at one moment may be
+   * gone the next.
+   */
+  profileCard(displayName: string): Locator {
+    return this.profileResults
+      .filter({
+        has: this.page
+          .getByTestId('people-profile-name')
+          .getByText(new RegExp(`^${escapeRegExp(displayName)}$`, 'i')),
+      })
+      .first()
+  }
+
+  get noProfilesFound(): Locator {
+    return this.page.getByText('No profiles found', {exact: true})
+  }
+
+  /** The number of people the search finds, once the count is on screen. */
+  async readProfileCount(): Promise<number> {
+    await expect(this.profileCount).toBeVisible()
+    return parseInt((await this.profileCount.textContent()) ?? '')
+  }
+
+  /**
+   * Saves the first profile of the grid, waits for the server to agree, and returns its name.
+   *
+   * The name is read and the star pressed on the card of that name, and both are tried again if the
+   * grid was drawn anew in between (it is, some time after the filters are cleared): "the first
+   * card" a moment later can be someone else, and the test then looked for the wrong person. The
+   * wait for the server is there because the saved list is read when it is opened, so opening it
+   * before the request has landed showed a list without the person.
+   */
+  async saveFirstProfile(): Promise<string> {
+    await expect(this.profileGrid).toBeVisible()
+    const saved = this.page.waitForResponse(
+      (response) => response.url().includes('star-profile') && response.ok(),
+    )
+    // Reported by the block below if the star is never pressed.
+    saved.catch(() => undefined)
+    let name = ''
+    await expect(async () => {
+      name = (await getCardName(this.profileResults.first(), 5000)) ?? ''
+      await this.profileCard(name).getByTestId('star-profile-button').click({timeout: 5000})
+    }).toPass()
+    await saved
+    return name
   }
 
   /**
@@ -365,7 +417,7 @@ export class PeoplePage {
     await this.sliderHelper(ageRange)
   }
 
-  async setGenderTypeFilter(genderType: InterestedInGenderTuple) {
+  async setGenderTypeFilter(genderType: GenderTuple) {
     await this.openFilters()
     await this.selectOption(this.genderDropdown, genderType[0])
     // await expect(this.genderDropdown).toBeVisible()
@@ -526,31 +578,34 @@ export class PeoplePage {
   }
 
   /**
-   * A random card from the grid. Pass `has` to draw only from cards that contain it, e.g. the cards
-   * that show an age: not every profile gives one.
+   * The first card of the grid. Pass `has` to take the first card that contains it, e.g. one that
+   * shows an age: not every profile gives one. The first and not a random one, so that a failure
+   * can be run again on the same card.
    */
   async getProfileInfo(has?: Locator) {
     await expect(this.profileGrid).toBeVisible()
     const results = has ? this.profileResults.filter({has}) : this.profileResults
-    const totalResults = await results.count()
-    if (totalResults === 0) throw Error('No profiles found')
-    const chosenProfileNumber = Math.floor(Math.random() * totalResults)
-    const chosenProfile = await results.nth(chosenProfileNumber)
-    return chosenProfile
+    const firstProfile = results.first()
+    await expect(firstProfile, 'No profiles found').toBeVisible()
+    return firstProfile
   }
 
-  async verifyProfileCount(totalProfiles: string) {
-    const exists = (await this.profileCountLocator.count()) > 0
-
-    if (exists) {
-      const filterdProfiles = await this.profileCountLocator.textContent()
-
-      if (!totalProfiles || !filterdProfiles) return
-      await expect(parseInt(totalProfiles)).not.toEqual(parseInt(filterdProfiles))
-    } else {
-      const noProfilesFound = await this.page.getByText('No profiles found', {exact: true})
-      await expect(noProfilesFound).toBeVisible()
-    }
+  /**
+   * The count has moved away from `totalProfiles`, or the search found nobody. Both arrive some time
+   * after the filter is set, so this waits for one of them.
+   */
+  async verifyProfileCount(totalProfiles: number) {
+    await expect
+      .poll(
+        async () => {
+          if (await this.noProfilesFound.isVisible()) return 'no profiles'
+          if (!(await this.profileCount.isVisible())) return 'loading'
+          const filteredProfiles = parseInt((await this.profileCount.textContent()) ?? '')
+          return filteredProfiles === totalProfiles ? 'unchanged' : 'changed'
+        },
+        {message: `The filter left the count at ${totalProfiles}`},
+      )
+      .toMatch(/^(changed|no profiles)$/)
   }
 
   async selectProfile(displayName: string) {
@@ -563,13 +618,7 @@ export class PeoplePage {
     // Find the card by its name rather than walking a snapshot of the results: the search applies a
     // moment after it is typed, and a card read from the unfiltered list is gone by the time its
     // name is asked for, which left `textContent()` waiting until the test timed out.
-    const card = this.profileResults
-      .filter({
-        has: this.page
-          .getByTestId('people-profile-name')
-          .getByText(new RegExp(`^${escapeRegExp(displayName)}$`, 'i')),
-      })
-      .first()
+    const card = this.profileCard(displayName)
     await expect(card, `No profile card found for ${displayName}`).toBeVisible()
     // Card actions are revealed on hover (opacity-0 until lg:group-hover), so hover the card
     // before reaching for the button rather than relying on the click's implicit hover.
@@ -598,8 +647,8 @@ export class PeoplePage {
   }
 }
 
-export async function getCardName(profile: Locator) {
-  return await profile.getByTestId('people-profile-name').textContent()
+export async function getCardName(profile: Locator, timeout?: number) {
+  return await profile.getByTestId('people-profile-name').textContent({timeout})
 }
 
 export async function getCardAgeGender(profile: Locator) {

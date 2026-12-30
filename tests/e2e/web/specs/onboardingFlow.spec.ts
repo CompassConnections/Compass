@@ -137,7 +137,6 @@ test.describe('when given valid input', () => {
 
     //Verify Database Information
     const dbInfo = await userInformationFromDb(onboardingAccount)
-    console.log(dbInfo.profile)
 
     await expect(dbInfo.user.name).toBe(onboardingAccount.display_name)
     await expect(dbInfo.user.username).toBe(onboardingAccount.username)

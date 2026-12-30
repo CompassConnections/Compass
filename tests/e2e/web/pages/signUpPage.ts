@@ -159,15 +159,21 @@ export class SignUpPage {
     this.addWorkAreaButton = this.workAreaSection.getByRole('button', {name: 'Add'})
     this.politicalBeliefDetailsField = page.getByTestId('political-belief-details')
     this.religiousBeliefsDetailsField = page.getByTestId('religious-belief-details')
-    this.opennessPersonalitySlider = page.getByRole('slider').first()
+    // Each trait's slider is found from its own value label (`Big5Slider` in
+    // optional-profile-form.tsx: the label's row and the slider share one block), not by its place
+    // among the sliders of the page: setting a trait adds the sliders of its two aspects below it,
+    // which moved every later trait.
+    const big5Slider = (trait: string) =>
+      page.getByTestId(`${trait}-value`).locator('xpath=../..').getByRole('slider')
+    this.opennessPersonalitySlider = big5Slider('openness')
     this.opennessPersonalityValue = page.getByTestId('openness-value')
-    this.conscientiousnessPersonalitySlider = page.getByRole('slider').nth(1)
+    this.conscientiousnessPersonalitySlider = big5Slider('conscientiousness')
     this.conscientiousnessPersonalityValue = page.getByTestId('conscientiousness-value')
-    this.extraversionPersonalitySlider = page.getByRole('slider').nth(2)
+    this.extraversionPersonalitySlider = big5Slider('extraversion')
     this.extraversionPersonalityValue = page.getByTestId('extraversion-value')
-    this.agreeablenessPersonalitySlider = page.getByRole('slider').nth(3)
+    this.agreeablenessPersonalitySlider = big5Slider('agreeableness')
     this.agreeablenessPersonalityValue = page.getByTestId('agreeableness-value')
-    this.neuroticismPersonalitySlider = page.getByRole('slider').nth(4)
+    this.neuroticismPersonalitySlider = big5Slider('neuroticism')
     this.neuroticismPersonalityValue = page.getByTestId('neuroticism-value')
     this.smokerField = page.getByText('Yes', {exact: true})
     this.nonSmokerField = page.getByText('No', {exact: true})
@@ -179,7 +185,8 @@ export class SignUpPage {
     // gained or lost another one.
     this.addSocialPlatformButton = page.getByTestId('social-link-add')
     this.photoUploadButton = page.getByTestId('profile-upload-photo')
-    this.saveButton = page.getByRole('button', {name: 'Save'})
+    // Exact: the AI mark is a button too, and its label holds the word "saved".
+    this.saveButton = page.getByRole('button', {name: 'Save', exact: true})
   }
 
   get nextButtonLocator(): Locator {
@@ -546,7 +553,11 @@ export class SignUpPage {
     await slider.click()
 
     const readValue = async () => parseInt((await valueLabel.textContent()) ?? '')
-    if (isNaN(await readValue())) await slider.press('ArrowRight')
+    if (isNaN(await readValue())) {
+      await slider.press('ArrowRight')
+      // The label follows the key press a render later: read at once, it could still be "–".
+      await expect(valueLabel).toHaveText(/\d/)
+    }
 
     const MAX_ITERATIONS = 200
     for (let i = 0; ; i++) {
@@ -557,6 +568,9 @@ export class SignUpPage {
       if (isNaN(actual)) throw new Error('Big Five slider has no numeric value')
       if (actual === value) return
       await slider.press(actual < value ? 'ArrowRight' : 'ArrowLeft')
+      // Wait for the label to move before reading it again, or the same value is read twice and
+      // the slider goes one step too far.
+      await expect.poll(readValue).not.toBe(actual)
     }
   }
 

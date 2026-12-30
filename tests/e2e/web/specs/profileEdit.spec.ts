@@ -1,5 +1,3 @@
-import {sleep} from 'common/util/time'
-
 import {userInformationFromDb} from '../../utils/databaseUtils'
 import {expect, test} from '../fixtures/signInFixture'
 
@@ -33,15 +31,14 @@ test.describe('editing a profile', () => {
     signedOutAccount: searcher,
   }) => {
     await searcherApp.signinWithEmail(searcher)
+    // The search applies a moment after it is typed: each check below waits for what it expects.
     const search = async () => {
       await searcherApp.home.clickPeopleLink()
       await searcherApp.people.clearFilters()
       await searcherApp.people.useSearch(account.display_name)
-      await sleep(1000)
     }
-    const noResults = searcherApp.page.getByText('No profiles found')
     await search()
-    await expect(noResults).toHaveCount(0)
+    await expect(searcherApp.people.profileCard(account.display_name)).toBeVisible()
 
     await app.page.goto('/settings')
     await app.settings.pauseProfile()
@@ -51,6 +48,6 @@ test.describe('editing a profile', () => {
       .toBe(true)
     await searcherApp.page.reload()
     await search()
-    await expect(noResults).toBeVisible()
+    await expect(searcherApp.people.noProfilesFound).toBeVisible()
   })
 })

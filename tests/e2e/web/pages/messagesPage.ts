@@ -1,5 +1,4 @@
 import {expect, Locator, Page} from '@playwright/test'
-import {sleep} from 'common/util/time'
 import {escapeRegExp} from 'lodash'
 
 export class MessagesPage {
@@ -43,21 +42,15 @@ export class MessagesPage {
     await expect(this.newMessageButton).toBeVisible()
     await this.newMessageButton.click()
     await expect(this.newMessageSearchUsers).toBeVisible()
-    for (let i = 0; i < username.length; i++) {
-      await this.newMessageSearchUsers.fill(username[i])
-      await sleep(1000)
-      await expect(this.newMessageSearchResults).toBeVisible()
-      const results = await this.newMessageSearchResults
+    for (const name of username) {
+      await this.newMessageSearchUsers.fill(name)
+      // The results arrive after the search's round trip, so wait for the member's own row instead
+      // of reading the list once after a fixed second.
+      await this.newMessageSearchResults
         .getByTestId('search-results-username')
-        .all()
-      const targetUser = username[i].toLowerCase()
-      for (let j = 0; j < results.length; j++) {
-        const usernameResults = (await results[j].textContent())?.toLowerCase()
-        if (usernameResults === targetUser) {
-          await results[j].click()
-          break
-        }
-      }
+        .filter({hasText: new RegExp(`^${escapeRegExp(name)}$`, 'i')})
+        .first()
+        .click()
     }
 
     await expect(this.newMessageSearchCreateButton).toBeVisible()

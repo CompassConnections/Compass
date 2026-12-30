@@ -120,32 +120,28 @@ export class SettingsPage {
 
   async verifyHiddenProfiles(profiles: string[]) {
     await expect(this.hiddenProfilesSection).toBeVisible()
-    for (let i = 0; i < profiles.length; i++) {
-      try {
-        await expect(
-          this.hiddenProfilesSection.getByRole('link', {name: `${profiles[i]}`}),
-        ).toBeVisible({timeout: 2000})
-      } catch (error) {
-        throw new Error(`Profile ${profiles[i]} has not been hidden`)
-      }
+    for (const profile of profiles) {
+      await expect(
+        this.hiddenProfilesSection.getByRole('link', {name: profile}),
+        `Profile ${profile} has not been hidden`,
+      ).toBeVisible()
     }
   }
 
+  /**
+   * Unhides one member from the list, and waits for their row to leave it: the list is read again
+   * once the server has agreed, so a test that moves on before that may still find them hidden.
+   */
   async unhideProfiles(profile: string) {
     await expect(this.hiddenProfilesSection).toBeVisible()
-    const hiddenProfiles = await this.hiddenProfilesSection.count()
-    let matchIndex = -1
-    for (let i = 0; i < hiddenProfiles; i++) {
-      const target = await this.hiddenProfilesSection.getByRole('link', {name: `${profile}`})
-      if (target) {
-        matchIndex = i
-      }
-    }
+    const link = this.hiddenProfilesSection.getByRole('link', {name: profile})
+    // `has` is looked for inside each row, so it is built from the page and not from the section.
     await this.hiddenProfilesSection
-      .locator('div')
-      .nth(matchIndex)
+      .locator('> *')
+      .filter({has: this.page.getByRole('link', {name: profile})})
       .getByRole('button', {name: 'Unhide'})
       .click()
+    await expect(link).toHaveCount(0)
   }
 
   async toggleDirectMessagingPreferences() {

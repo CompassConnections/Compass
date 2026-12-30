@@ -6,6 +6,22 @@ import {App} from '../pages/app'
 import {testAccounts, UserAccountInformation} from '../utils/accountInformation'
 import {deleteUser} from '../utils/deleteUser'
 
+/**
+ * Seeds the account's user and profile, and copies onto it what the seed wrote in the profile: a
+ * test writing to this account needs to refer to its profile — see the first-message rules.
+ */
+async function seedAccount(account: UserAccountInformation) {
+  const seeded = await seedUser(
+    account.email,
+    account.password,
+    undefined,
+    account.display_name,
+    account.username,
+    true,
+  )
+  Object.assign(account, {headline: seeded.headline, bio: seeded.bio, keywords: seeded.keywords})
+}
+
 export const test = base.extend<{
   app: App
   app2: App
@@ -33,70 +49,32 @@ export const test = base.extend<{
   },
   signedInAccount: async ({app}: {app: App}, use) => {
     const account = testAccounts.faker_account()
-    const seeded = await seedUser(
-      account.email,
-      account.password,
-      undefined,
-      account.display_name,
-      account.username,
-      true,
-    )
-    Object.assign(account, {headline: seeded.headline, bio: seeded.bio, keywords: seeded.keywords})
+    await seedAccount(account)
     await app.signinWithEmail(account)
     await use(account)
     await deleteUser('Email/Password', account)
   },
   signedOutAccount: async ({}, use) => {
     const account = testAccounts.faker_account()
-    const seeded = await seedUser(
-      account.email,
-      account.password,
-      undefined,
-      account.display_name,
-      account.username,
-      true,
-    )
-    // A test writing to this account needs to refer to its profile — see the first-message rules.
-    Object.assign(account, {headline: seeded.headline, bio: seeded.bio, keywords: seeded.keywords})
+    await seedAccount(account)
     await use(account)
     await deleteUser('Email/Password', account)
   },
   devOneAccount: async ({}, use) => {
     const account = testAccounts.dev_one_account()
-    await seedUser(
-      account.email,
-      account.password,
-      undefined,
-      account.display_name,
-      account.username,
-      true,
-    )
+    await seedAccount(account)
     await use(account)
     await deleteUser('Email/Password', account)
   },
   devTwoAccount: async ({}, use) => {
     const account = testAccounts.dev_two_account()
-    await seedUser(
-      account.email,
-      account.password,
-      undefined,
-      account.display_name,
-      account.username,
-      true,
-    )
+    await seedAccount(account)
     await use(account)
     await deleteUser('Email/Password', account)
   },
   specAccount: async ({}, use) => {
     const account = testAccounts.spec_account()
-    await seedUser(
-      account.email,
-      account.password,
-      undefined,
-      account.display_name,
-      account.username,
-      true,
-    )
+    await seedAccount(account)
     await use(account)
     await deleteUser('Email/Password', account)
   },

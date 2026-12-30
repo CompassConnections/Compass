@@ -101,7 +101,7 @@ describe('reactToMessage', () => {
 
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(false)
 
-      expect(reactToMessage(mockProps, mockAuth, mockReq)).rejects.toThrow(
+      await expect(reactToMessage(mockProps, mockAuth, mockReq)).rejects.toThrow(
         'Not authorized to react to this message',
       )
     })

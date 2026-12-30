@@ -63,7 +63,7 @@ describe('deleteCompatibilityAnswers', () => {
 
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(false)
 
-      expect(deleteCompatibilityAnswer(mockProps, mockAuth, mockReq)).rejects.toThrow(
+      await expect(deleteCompatibilityAnswer(mockProps, mockAuth, mockReq)).rejects.toThrow(
         'Item not found',
       )
     })

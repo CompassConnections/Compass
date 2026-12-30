@@ -528,7 +528,7 @@ describe('tokens taken ahead', () => {
     one.mockResolvedValue(gave(12, 50))
     await expect(ahead([account, address])).resolves.toEqual({status: 'allowed'})
     const [sql, values] = one.mock.calls[0]
-    expect(sql).toContain('rate_limit_lease(')
+    await expect(sql).toContain('rate_limit_lease(')
     expect(values).toMatchObject({costs: [1, 1], wants: [12, 50], share: LEASE_SHARE})
 
     // Eleven more from the twelve of the account's bucket, with no question.

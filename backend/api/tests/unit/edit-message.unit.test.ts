@@ -91,7 +91,7 @@ describe('editMessage', () => {
 
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(null)
 
-      expect(editMessage(mockProps, mockAuth, mockReq)).rejects.toThrow('Message not found')
+      await expect(editMessage(mockProps, mockAuth, mockReq)).rejects.toThrow('Message not found')
     })
 
     it('should throw if the message broadcast failed', async () => {

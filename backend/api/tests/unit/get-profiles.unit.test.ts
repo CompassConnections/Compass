@@ -252,7 +252,6 @@ describe('loadProfiles', () => {
         })
 
         const [query, _values, _cb] = mockPg.map.mock.calls[0]
-        console.log(query)
 
         expect(mockPg.map.mock.calls).toHaveLength(1)
         expect(query).toContain(`pref_gender`)

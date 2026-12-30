@@ -656,9 +656,9 @@ describe('createPrivateUserMessageChannel', () => {
         getUser: jest.fn().mockResolvedValue({emailVerified: false}),
       })
 
-      expect(createPrivateUserMessageChannel(mockBody, mockAuth, mockReq)).rejects.toThrowError(
-        'You must verify your email to contact people.',
-      )
+      await expect(
+        createPrivateUserMessageChannel(mockBody, mockAuth, mockReq),
+      ).rejects.toThrowError('You must verify your email to contact people.')
 
       expect(admin.auth().getUser).toHaveBeenCalledWith(mockAuth.uid)
     })
@@ -672,9 +672,9 @@ describe('createPrivateUserMessageChannel', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(false)
 
-      expect(createPrivateUserMessageChannel(mockBody, mockAuth, mockReq)).rejects.toThrowError(
-        'Your account was not found',
-      )
+      await expect(
+        createPrivateUserMessageChannel(mockBody, mockAuth, mockReq),
+      ).rejects.toThrowError('Your account was not found')
     })
 
     it('should throw if the authId is banned from posting', async () => {
@@ -689,9 +689,9 @@ describe('createPrivateUserMessageChannel', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(mockCreator)
 
-      expect(createPrivateUserMessageChannel(mockBody, mockAuth, mockReq)).rejects.toThrowError(
-        'Your account has been suspended',
-      )
+      await expect(
+        createPrivateUserMessageChannel(mockBody, mockAuth, mockReq),
+      ).rejects.toThrowError('Your account has been suspended')
     })
 
     it('should throw if the array lengths dont match (privateUsers, userIds)', async () => {
@@ -714,9 +714,9 @@ describe('createPrivateUserMessageChannel', () => {
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(mockCreator)
       ;(utilArrayModules.filterDefined as jest.Mock).mockReturnValue(mockPrivateUsers)
 
-      expect(createPrivateUserMessageChannel(mockBody, mockAuth, mockReq)).rejects.toThrowError(
-        `Private user ${mockAuth.uid} not found`,
-      )
+      await expect(
+        createPrivateUserMessageChannel(mockBody, mockAuth, mockReq),
+      ).rejects.toThrowError(`Private user ${mockAuth.uid} not found`)
     })
 
     it('should throw if the recipient has disabled direct messaging', async () => {

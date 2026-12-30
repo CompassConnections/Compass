@@ -114,7 +114,9 @@ describe('startProfile', () => {
       ;(mockPg.none as jest.Mock).mockResolvedValue(null)
       ;(tryCatch as jest.Mock).mockResolvedValueOnce({error: Error})
 
-      expect(starProfile(mockProps, mockAuth, mockReq)).rejects.toThrow('Failed to remove star')
+      await expect(starProfile(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'Failed to remove star',
+      )
     })
 
     it('should throw if unable to add a star', async () => {
@@ -131,7 +133,7 @@ describe('startProfile', () => {
         .mockResolvedValueOnce({error: Error})
       ;(supabaseUtils.insert as jest.Mock).mockReturnValue(null)
 
-      expect(starProfile(mockProps, mockAuth, mockReq)).rejects.toThrow('Failed to add star')
+      await expect(starProfile(mockProps, mockAuth, mockReq)).rejects.toThrow('Failed to add star')
     })
   })
 })

@@ -122,7 +122,9 @@ describe('deleteMe', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(null)
 
-      expect(deleteMe(mockRef, mockAuth, mockRef)).rejects.toThrow('Your account was not found')
+      await expect(deleteMe(mockRef, mockAuth, mockRef)).rejects.toThrow(
+        'Your account was not found',
+      )
     })
 
     it('should throw an error if there is no userId', async () => {
@@ -134,7 +136,7 @@ describe('deleteMe', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(mockUser)
 
-      expect(deleteMe(mockRef, mockAuth, mockRef)).rejects.toThrow('Invalid user ID')
+      await expect(deleteMe(mockRef, mockAuth, mockRef)).rejects.toThrow('Invalid user ID')
     })
 
     it('should throw if unable to remove user from firebase auth', async () => {

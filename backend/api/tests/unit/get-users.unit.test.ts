@@ -69,7 +69,7 @@ describe('getUser', () => {
 
         ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(false)
 
-        expect(getUser(mockProps)).rejects.toThrow('User not found')
+        await expect(getUser(mockProps)).rejects.toThrow('User not found')
       })
     })
     describe('when fetching by username', () => {
@@ -78,7 +78,7 @@ describe('getUser', () => {
 
         ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(false)
 
-        expect(getUser(mockProps)).rejects.toThrow('User not found')
+        await expect(getUser(mockProps)).rejects.toThrow('User not found')
       })
     })
   })

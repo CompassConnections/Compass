@@ -81,7 +81,7 @@ describe('recomputeCompatibilityScoresForUser', () => {
     expect(readSql).toContain('as interests_names')
     expect(readSql).toContain('as work_names')
     // Eligibility and the four dealbreakers are the database's filter.
-    expect(readSql).toContain('(me.eligible or (p.looking_for_matches')
+    await expect(readSql).toContain('(me.eligible or (p.looking_for_matches')
     expect(readSql).toContain('me.pref_gender[1]')
     expect(readSql).toContain('me.pref_relation_styles && p.pref_relation_styles')
     expect(readSql).toContain('me.pref_romantic_styles && p.pref_romantic_styles')

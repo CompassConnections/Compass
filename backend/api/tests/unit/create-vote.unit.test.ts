@@ -143,7 +143,9 @@ describe('createVote', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(null)
 
-      expect(createVote(mockProps, mockAuth, mockReq)).rejects.toThrow('Your account was not found')
+      await expect(createVote(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'Your account was not found',
+      )
     })
 
     it('should throw if unable to create a question', async () => {
@@ -159,7 +161,9 @@ describe('createVote', () => {
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(mockCreator)
       ;(tryCatch as jest.Mock).mockResolvedValue({data: null, error: Error})
 
-      expect(createVote(mockProps, mockAuth, mockReq)).rejects.toThrow('Error creating question')
+      await expect(createVote(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'Error creating question',
+      )
     })
   })
 })

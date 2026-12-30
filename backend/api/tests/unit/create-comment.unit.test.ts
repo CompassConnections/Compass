@@ -225,7 +225,7 @@ describe('createComment', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValueOnce(null)
 
-      expect(createComment(mockProps, mockAuth, mockReq)).rejects.toThrowError(
+      await expect(createComment(mockProps, mockAuth, mockReq)).rejects.toThrowError(
         'Your account was not found',
       )
     })
@@ -270,7 +270,7 @@ describe('createComment', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValueOnce(mockCreator)
 
-      expect(createComment(mockProps, mockAuth, mockReq)).rejects.toThrowError(
+      await expect(createComment(mockProps, mockAuth, mockReq)).rejects.toThrowError(
         'Your account has been suspended',
       )
     })
@@ -439,7 +439,7 @@ describe('createComment', () => {
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValueOnce(mockCreator)
       ;(sharedUtils.getPrivateUser as jest.Mock).mockResolvedValue(mockUserId)
 
-      expect(createComment(mockProps, mockAuth, mockReq)).rejects.toThrowError(
+      await expect(createComment(mockProps, mockAuth, mockReq)).rejects.toThrowError(
         'Comment is too long',
       )
     })

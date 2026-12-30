@@ -137,7 +137,7 @@ describe('contact', () => {
 
       ;(tryCatch as jest.Mock).mockResolvedValue({data: null, error: Error})
 
-      expect(contact(mockProps, mockAuth, mockReq)).rejects.toThrowError(
+      await expect(contact(mockProps, mockAuth, mockReq)).rejects.toThrowError(
         'Failed to submit contact message',
       )
     })

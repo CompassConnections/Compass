@@ -49,7 +49,6 @@ describe('updateOptions', () => {
       const mockReq = {} as any
       const mockProfileIdResult = {id: 123}
 
-      jest.spyOn(Array.prototype, 'includes').mockReturnValue(true)
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(mockProfileIdResult)
       ;(tryCatch as jest.Mock).mockImplementation(async (fn: any) => {
         try {
@@ -130,9 +129,7 @@ describe('updateOptions', () => {
       const mockAuth = {uid: '321'} as AuthedUser
       const mockReq = {} as any
 
-      jest.spyOn(Array.prototype, 'includes').mockReturnValue(true)
-
-      expect(updateOptions(mockProps, mockAuth, mockReq)).rejects.toThrow('No ids provided')
+      await expect(updateOptions(mockProps, mockAuth, mockReq)).rejects.toThrow('No ids provided')
     })
 
     it('should throw if unable to find profile', async () => {
@@ -143,10 +140,9 @@ describe('updateOptions', () => {
       const mockAuth = {uid: '321'} as AuthedUser
       const mockReq = {} as any
 
-      jest.spyOn(Array.prototype, 'includes').mockReturnValue(true)
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(false)
 
-      expect(updateOptions(mockProps, mockAuth, mockReq)).rejects.toThrow('Profile not found')
+      await expect(updateOptions(mockProps, mockAuth, mockReq)).rejects.toThrow('Profile not found')
     })
 
     it('should throw if the transaction fails', async () => {
@@ -158,12 +154,11 @@ describe('updateOptions', () => {
       const mockReq = {} as any
       const mockProfileIdResult = {id: 123}
 
-      jest.spyOn(Array.prototype, 'includes').mockReturnValue(true)
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(mockProfileIdResult)
       ;(tryCatch as jest.Mock).mockResolvedValue({data: null, error: Error})
       ;(mockPg.tx as jest.Mock).mockResolvedValue(null)
 
-      expect(updateOptions(mockProps, mockAuth, mockReq)).rejects.toThrow(
+      await expect(updateOptions(mockProps, mockAuth, mockReq)).rejects.toThrow(
         'Error updating profile options',
       )
     })

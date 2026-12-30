@@ -127,7 +127,7 @@ describe('saveSubscriptionMobile', () => {
       const mockAuth = {uid: '321'} as AuthedUser
       const mockReq = {} as any
 
-      expect(saveSubscriptionMobile(mockBody, mockAuth, mockReq)).rejects.toThrow(
+      await expect(saveSubscriptionMobile(mockBody, mockAuth, mockReq)).rejects.toThrow(
         'Invalid subscription object',
       )
     })
@@ -140,7 +140,7 @@ describe('saveSubscriptionMobile', () => {
       ;(mockPg.none as jest.Mock).mockRejectedValue(new Error('Saving error'))
       const _errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
 
-      expect(saveSubscriptionMobile(mockBody, mockAuth, mockReq)).rejects.toThrow(
+      await expect(saveSubscriptionMobile(mockBody, mockAuth, mockReq)).rejects.toThrow(
         'Failed to save subscription',
       )
       // expect(errorSpy).toBeCalledTimes(1);

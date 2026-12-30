@@ -90,7 +90,7 @@ describe('getCurrentPrivateUser', () => {
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(null)
       ;(tryCatch as jest.Mock).mockResolvedValue({data: mockData, error: Error})
 
-      expect(getCurrentPrivateUser(mockProps, mockAuth, mockReq)).rejects.toThrow(
+      await expect(getCurrentPrivateUser(mockProps, mockAuth, mockReq)).rejects.toThrow(
         'Error fetching private user data: ',
       )
     })
@@ -103,7 +103,7 @@ describe('getCurrentPrivateUser', () => {
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(null)
       ;(tryCatch as jest.Mock).mockResolvedValue({data: null, error: null})
 
-      expect(getCurrentPrivateUser(mockProps, mockAuth, mockReq)).rejects.toThrow(
+      await expect(getCurrentPrivateUser(mockProps, mockAuth, mockReq)).rejects.toThrow(
         'Your account was not found',
       )
     })

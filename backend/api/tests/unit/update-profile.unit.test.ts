@@ -124,7 +124,7 @@ describe('updateProfiles', () => {
 
       ;(tryCatch as jest.Mock).mockResolvedValue({data: false})
 
-      expect(updateProfileEndpoint(mockProps, mockAuth, mockReq)).rejects.toThrow(
+      await expect(updateProfileEndpoint(mockProps, mockAuth, mockReq)).rejects.toThrow(
         'Profile not found',
       )
     })
@@ -140,7 +140,7 @@ describe('updateProfiles', () => {
         .mockResolvedValueOnce({data: true})
         .mockResolvedValueOnce({data: null, error: Error})
 
-      expect(updateProfileEndpoint(mockProps, mockAuth, mockReq)).rejects.toThrow(
+      await expect(updateProfileEndpoint(mockProps, mockAuth, mockReq)).rejects.toThrow(
         'Error updating profile',
       )
     })

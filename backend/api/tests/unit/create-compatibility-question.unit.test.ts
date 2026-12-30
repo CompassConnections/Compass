@@ -88,7 +88,7 @@ describe('createCompatibilityQuestion', () => {
 
       ;(shareUtils.getUser as jest.Mock).mockResolvedValue(false)
 
-      expect(createCompatibilityQuestion(mockProps, mockAuth, mockReq)).rejects.toThrowError(
+      await expect(createCompatibilityQuestion(mockProps, mockAuth, mockReq)).rejects.toThrowError(
         'Your account was not found',
       )
     })
@@ -106,7 +106,7 @@ describe('createCompatibilityQuestion', () => {
       ;(shareUtils.getUser as jest.Mock).mockResolvedValue(mockCreator)
       ;(tryCatch as jest.Mock).mockResolvedValue({data: null, error: Error})
 
-      expect(createCompatibilityQuestion(mockProps, mockAuth, mockReq)).rejects.toThrowError(
+      await expect(createCompatibilityQuestion(mockProps, mockAuth, mockReq)).rejects.toThrowError(
         'Error creating question',
       )
     })

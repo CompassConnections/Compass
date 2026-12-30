@@ -206,8 +206,6 @@ describe('getChannelMemberships', () => {
 
       const results: any = await getChannelMemberships(mockProps, mockAuth, mockReq)
 
-      console.log(results)
-
       expect(results).toStrictEqual({
         channels: [],
         memberIdsByChannelId: {},
@@ -282,7 +280,7 @@ describe('getChannelMessagesEndpoint', () => {
       ;(mockPg.map as jest.Mock).mockResolvedValue(null)
       ;(tryCatch as jest.Mock).mockResolvedValue({data: null, error: Error})
 
-      expect(
+      await expect(
         getPrivateMessages.getChannelMessagesEndpoint(mockProps, mockAuth, mockReq),
       ).rejects.toThrow('Error getting messages')
     })

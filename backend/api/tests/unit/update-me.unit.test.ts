@@ -88,7 +88,9 @@ describe('updateMe', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(false)
 
-      expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow('Your account was not found')
+      await expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'Your account was not found',
+      )
     })
 
     it('should throw if the username is invalid', async () => {
@@ -103,7 +105,7 @@ describe('updateMe', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(true)
 
-      expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow('Invalid username')
+      await expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow('Invalid username')
     })
 
     it('should throw if the username is reserved', async () => {
@@ -118,7 +120,9 @@ describe('updateMe', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(true)
 
-      expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow('This username is reserved')
+      await expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'This username is reserved',
+      )
     })
 
     it('should throw if the username is a page, for a member taking it', async () => {
@@ -200,13 +204,13 @@ describe('updateMe', () => {
       } as any
       const mockAuth = {uid: '321'} as AuthedUser
       const mockReq = {} as any
-      const arraySpy = jest.spyOn(Array.prototype, 'includes')
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(true)
-      arraySpy.mockReturnValue(false)
       ;(sharedUtils.getUserByUsername as jest.Mock).mockReturnValue(true)
 
-      expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow('Username is already taken')
+      await expect(updateMe(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'Username is already taken',
+      )
     })
   })
 })

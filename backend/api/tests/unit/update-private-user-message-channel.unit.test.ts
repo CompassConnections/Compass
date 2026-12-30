@@ -66,7 +66,7 @@ describe('updatePrivateUserMessageChannel', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(false)
 
-      expect(updatePrivateUserMessageChannel(mockBody, mockAuth, mockReq)).rejects.toThrow(
+      await expect(updatePrivateUserMessageChannel(mockBody, mockAuth, mockReq)).rejects.toThrow(
         'Your account was not found',
       )
     })
@@ -82,7 +82,7 @@ describe('updatePrivateUserMessageChannel', () => {
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(true)
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(false)
 
-      expect(updatePrivateUserMessageChannel(mockBody, mockAuth, mockReq)).rejects.toThrow(
+      await expect(updatePrivateUserMessageChannel(mockBody, mockAuth, mockReq)).rejects.toThrow(
         'You are not authorized to this channel',
       )
     })

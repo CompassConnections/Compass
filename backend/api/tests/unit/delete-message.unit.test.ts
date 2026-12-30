@@ -72,7 +72,9 @@ describe('deleteMessage', () => {
 
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(null)
 
-      expect(deleteMessage(mockMessageId, mockAuth, mockReq)).rejects.toThrow('Message not found')
+      await expect(deleteMessage(mockMessageId, mockAuth, mockReq)).rejects.toThrow(
+        'Message not found',
+      )
     })
 
     it('should throw if the message was not broadcasted', async () => {

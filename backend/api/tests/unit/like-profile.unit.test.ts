@@ -128,7 +128,9 @@ describe('likeProfile', () => {
 
       ;(tryCatch as jest.Mock).mockResolvedValueOnce({data: mockData, error: Error})
 
-      expect(likeProfile(mockProps, mockAuth, mockReq)).rejects.toThrow('Failed to remove like: ')
+      await expect(likeProfile(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'Failed to remove like: ',
+      )
     })
 
     it('should throw if user has already used their free like', async () => {
@@ -150,7 +152,7 @@ describe('likeProfile', () => {
         .mockResolvedValueOnce({data: mockData, error: null})
       ;(likeModules.getHasFreeLike as jest.Mock).mockResolvedValue(false)
 
-      expect(likeProfile(mockProps, mockAuth, mockReq)).rejects.toThrow(
+      await expect(likeProfile(mockProps, mockAuth, mockReq)).rejects.toThrow(
         'You already liked someone today!',
       )
     })
@@ -175,7 +177,9 @@ describe('likeProfile', () => {
       ;(likeModules.getHasFreeLike as jest.Mock).mockResolvedValue(true)
       ;(mockPg.one as jest.Mock).mockResolvedValue(null)
 
-      expect(likeProfile(mockProps, mockAuth, mockReq)).rejects.toThrow('Failed to add like: ')
+      await expect(likeProfile(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'Failed to add like: ',
+      )
     })
   })
 })

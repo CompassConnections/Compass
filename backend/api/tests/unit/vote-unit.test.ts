@@ -58,7 +58,7 @@ describe('vote', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(false)
 
-      expect(vote(mockProps, mockAuth, mockReq)).rejects.toThrow('Your account was not found')
+      await expect(vote(mockProps, mockAuth, mockReq)).rejects.toThrow('Your account was not found')
     })
 
     it('should throw if the choice is invalid', async () => {
@@ -72,7 +72,7 @@ describe('vote', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(mockUser)
 
-      expect(vote(mockProps, mockAuth, mockReq)).rejects.toThrow('Invalid choice')
+      await expect(vote(mockProps, mockAuth, mockReq)).rejects.toThrow('Invalid choice')
     })
 
     it('should throw if unable to record vote', async () => {
@@ -88,7 +88,7 @@ describe('vote', () => {
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(mockUser)
       ;(mockPg.one as jest.Mock).mockRejectedValue(new Error('Result error'))
 
-      expect(vote(mockProps, mockAuth, mockReq)).rejects.toThrow('Error recording vote')
+      await expect(vote(mockProps, mockAuth, mockReq)).rejects.toThrow('Error recording vote')
     })
   })
 })

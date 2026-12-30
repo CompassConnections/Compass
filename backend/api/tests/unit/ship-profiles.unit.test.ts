@@ -166,7 +166,7 @@ describe('shipProfiles', () => {
       ;(tryCatch as jest.Mock).mockResolvedValue(mockExisting)
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(null)
 
-      expect(shipProfiles(mockProps, mockAuth, mockReq)).rejects.toThrow(
+      await expect(shipProfiles(mockProps, mockAuth, mockReq)).rejects.toThrow(
         'Error when checking ship: ',
       )
     })
@@ -190,7 +190,9 @@ describe('shipProfiles', () => {
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(null)
       ;(mockPg.none as jest.Mock).mockResolvedValue(null)
 
-      expect(shipProfiles(mockProps, mockAuth, mockReq)).rejects.toThrow('Failed to remove ship: ')
+      await expect(shipProfiles(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'Failed to remove ship: ',
+      )
     })
 
     it('should return success when creating a new profile ship', async () => {
@@ -212,7 +214,9 @@ describe('shipProfiles', () => {
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(null)
       ;(supabaseUtils.insert as jest.Mock).mockReturnValue(null)
 
-      expect(shipProfiles(mockProps, mockAuth, mockReq)).rejects.toThrow('Failed to create ship: ')
+      await expect(shipProfiles(mockProps, mockAuth, mockReq)).rejects.toThrow(
+        'Failed to create ship: ',
+      )
     })
   })
 })

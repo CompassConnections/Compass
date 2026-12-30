@@ -174,7 +174,7 @@ describe('createPrivateUserMessage', () => {
       const mockAuth = {uid: '321'} as AuthedUser
       const mockReq = {} as any
 
-      expect(createPrivateUserMessage(mockBody, mockAuth, mockReq)).rejects.toThrowError(
+      await expect(createPrivateUserMessage(mockBody, mockAuth, mockReq)).rejects.toThrowError(
         `Message JSON should be less than ${MAX_COMMENT_JSON_LENGTH}`,
       )
     })
@@ -189,7 +189,7 @@ describe('createPrivateUserMessage', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(false)
 
-      expect(createPrivateUserMessage(mockBody, mockAuth, mockReq)).rejects.toThrowError(
+      await expect(createPrivateUserMessage(mockBody, mockAuth, mockReq)).rejects.toThrowError(
         `Your account was not found`,
       )
     })
@@ -207,7 +207,7 @@ describe('createPrivateUserMessage', () => {
 
       ;(sharedUtils.getUser as jest.Mock).mockResolvedValue(mockCreator)
 
-      expect(createPrivateUserMessage(mockBody, mockAuth, mockReq)).rejects.toThrowError(
+      await expect(createPrivateUserMessage(mockBody, mockAuth, mockReq)).rejects.toThrowError(
         `Your account has been suspended`,
       )
     })

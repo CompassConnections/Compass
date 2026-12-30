@@ -157,7 +157,7 @@ describe('hideComment', () => {
 
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(false)
 
-      expect(hideComment(mockProps, mockAuth, mockReq)).rejects.toThrow('Comment not found')
+      await expect(hideComment(mockProps, mockAuth, mockReq)).rejects.toThrow('Comment not found')
     })
 
     it('should throw if the user is not an admin, the comments author or the one being commented on', async () => {
@@ -183,7 +183,7 @@ describe('hideComment', () => {
       ;(mockPg.oneOrNone as jest.Mock).mockResolvedValue(mockComment)
       jest.spyOn(envConsts, 'isAdminId').mockReturnValue(false)
 
-      expect(hideComment(mockProps, mockAuth, mockReq)).rejects.toThrow(
+      await expect(hideComment(mockProps, mockAuth, mockReq)).rejects.toThrow(
         'You are not allowed to hide this comment',
       )
     })

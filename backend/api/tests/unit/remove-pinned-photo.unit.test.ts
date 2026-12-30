@@ -56,7 +56,7 @@ describe('removePinnedPhoto', () => {
           new Error('User 321 must be an admin or trusted to perform this action.'),
         )
 
-      expect(removePinnedPhoto(mockBody, mockAuth, mockReq)).rejects.toThrow(
+      await expect(removePinnedPhoto(mockBody, mockAuth, mockReq)).rejects.toThrow(
         'User 321 must be an admin or trusted to perform this action.',
       )
     })
@@ -70,7 +70,7 @@ describe('removePinnedPhoto', () => {
       ;(mockPg.none as jest.Mock).mockResolvedValue(null)
       ;(tryCatch as jest.Mock).mockResolvedValue({error: Error})
 
-      expect(removePinnedPhoto(mockBody, mockAuth, mockReq)).rejects.toThrow(
+      await expect(removePinnedPhoto(mockBody, mockAuth, mockReq)).rejects.toThrow(
         'Failed to remove pinned photo',
       )
     })

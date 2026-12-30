@@ -26,7 +26,6 @@ describe('getOptions', () => {
       const mockReq = {} as any
       const mockData = [{name: 'mockName'}]
 
-      jest.spyOn(Array.prototype, 'includes').mockReturnValue(true)
       ;(mockPg.manyOrNone as jest.Mock).mockResolvedValue(null)
       ;(tryCatch as jest.Mock).mockResolvedValue({data: mockData, error: null})
 
@@ -46,15 +45,16 @@ describe('getOptions', () => {
 
   describe('when an error occurs', () => {
     it('should throw if the table is invalid', async () => {
-      const mockTable = 'causes'
+      // A table that is really not one of the option tables. `Array.prototype.includes` used to be
+      // mocked instead, which changed it for Jest and everything else running in the test too.
+      const mockTable = 'not_a_table' as any
       const mockAuth = {uid: '321'} as AuthedUser
       const mockReq = {} as any
 
-      jest.spyOn(Array.prototype, 'includes').mockReturnValue(false)
-
-      expect(getOptionsEndpoint({table: mockTable}, mockAuth, mockReq)).rejects.toThrow(
+      await expect(getOptionsEndpoint({table: mockTable}, mockAuth, mockReq)).rejects.toThrow(
         'Invalid table',
       )
+      expect(mockPg.manyOrNone).not.toHaveBeenCalled()
     })
 
     it('should throw if unable to get profile options', async () => {
@@ -62,11 +62,10 @@ describe('getOptions', () => {
       const mockAuth = {uid: '321'} as AuthedUser
       const mockReq = {} as any
 
-      jest.spyOn(Array.prototype, 'includes').mockReturnValue(true)
       ;(mockPg.manyOrNone as jest.Mock).mockResolvedValue(null)
       ;(tryCatch as jest.Mock).mockResolvedValue({data: null, error: Error})
 
-      expect(getOptionsEndpoint({table: mockTable}, mockAuth, mockReq)).rejects.toThrow(
+      await expect(getOptionsEndpoint({table: mockTable}, mockAuth, mockReq)).rejects.toThrow(
         'Error getting profile options',
       )
     })

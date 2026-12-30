@@ -138,11 +138,11 @@ export function HowItWorksSteps() {
           </AboutText>
           {/* The two conditions the API checks before it opens a conversation, each with its reason:
               the verified address (`emailVerified` in `create-private-user-message-channel.ts`) was
-              voted in by members, which is the ballot shown on the about page. */}
+              voted in by members: the link opens that proposal. */}
           <AboutText>
             {t(
               'how_it_works.message.before',
-              'Before you can write messages, you must verify your email address (members [voted for that](/about#decides)) and your bio needs {count} characters, so that the person you write to can know you too.',
+              'Before you can write messages, you must verify your email address (members [voted for that](/vote/8)) and your bio needs {count} characters, so that the person you write to can know you too.',
               {count: MIN_BIO_CHARS_TO_MESSAGE},
             )}
           </AboutText>

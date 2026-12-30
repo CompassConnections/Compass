@@ -149,8 +149,9 @@ yarn test:integration delete-me              # one file
 ```
 
 They run in a throwaway `compass_integration` database inside the local Supabase cluster, rebuilt from
-`supabase/migrations/` on every run, so local dev data is untouched. `resetDb()` truncates every
-table, so seed what the test needs in `beforeEach`. `asAnon()` runs SQL as the browser's anon role, so RLS and
+`supabase/migrations/` on every run, so local dev data is untouched. `resetDb()` empties every
+table (it deletes from the ones that hold a row, and restarts the sequences), so seed what the test
+needs in `beforeEach`. `asAnon()` runs SQL as the browser's anon role, so RLS and
 grants apply. `yarn --cwd=backend/api test` does not run them. The wider
 plan is in [test-coverage-plan.md](test-coverage-plan.md).
 
@@ -158,6 +159,15 @@ plan is in [test-coverage-plan.md](test-coverage-plan.md).
 
 Web tests run in `node`. One that needs a DOM opts in with a first line of `/** @jest-environment jsdom */`, then
 uses `@testing-library/react`. See `web/tests/unit/use-profile.test.ts`.
+
+### Types in tests
+
+Jest does not type-check. Each workspace's `tsconfig.test.json` sets `isolatedModules`, so ts-jest transpiles a
+test file on its own: with the type check, every file of `backend/api` took about 10 seconds and the suite
+9 minutes, against 40 seconds now. The types of the tests are checked by `yarn typecheck`, which runs
+`tsc -p tsconfig.test.json` in `web`, `common` and `backend/api`, and `tsc -p tests/e2e/tsconfig.json` for
+the Playwright tests, specs included. So a test with a type error still runs:
+run the workspace's `typecheck` before calling a change to tests done.
 
 ### Coverage ratchet
 
@@ -196,6 +206,12 @@ standards ensures consistency, maintainability, and comprehensive test coverage.
 2. Keep tests independent - Tests should not rely on the execution order
 3. Use meaningful assertions - Assert that functions are called, what they are called with and the results
 4. Avoid testing implementation details - Focus on behavior and outputs
+   - `await` every assertion on a promise: `await expect(fn()).rejects.toThrow('...')`. Without the `await`
+     the test ends before the assertion runs, and passes whatever the promise does.
+   - Do not mock a built-in for the whole process (`jest.spyOn(Array.prototype, 'includes')`): Jest and every
+     library in the test get the mock too. Pass an input that takes the branch instead.
+   - No fixed delay before an assertion that something happened: wait for it (`waitFor`, or the promise
+     itself). A short delay is only for checking that nothing happened.
 5. Mock external dependencies - Isolate the unit being tested
 
 #### Running Tests
@@ -568,6 +584,14 @@ E2E tests live in `tests/e2e/` and follow the `*.spec.ts` naming convention, whe
 5. Store authentication state - Persist login state via `storageState` and reuse it across tests where needed.
 6. Use fixtures for setup and teardown - Keeps test files lightweight.
 7. Use web-first assertions - Use Playwright's built-in `expect` assertions (e.g., `toBeVisible`, `toHaveText`) which auto-retry until the condition is met.
+   - No fixed wait (`sleep`, `waitForTimeout`): a search or a filter applies some time after the action, and a
+     second is too long on a fast machine and too short on a busy one. Wait for what the test expects instead:
+     a card by its name (`app.people.profileCard(name)`), the empty state, a count that moved
+     (`verifyProfileCount`), or the response of the request (`saveFirstProfile`).
+   - No snapshot read after an action (`count()`, `all()`, `isVisible()`, `textContent()` on a list that is
+     still loading). Build a locator that names the row and assert on it.
+   - Assert that something is there, not that something is absent, right after an action: "No profiles found"
+     is also absent before the search has applied.
 8. Use environment variables for config - Store credentials, base URLs, and environment-specific settings in env vars rather than hardcoding them in test files.
 9. Organise tests with a clear folder structure - Separate test files, page objects, fixtures, and helpers into distinct directories for scalability and maintainability.
 10. Integrate with CI/CD - Run Playwright tests in headless mode in your pipeline, alerting you of possible issues early.
@@ -609,6 +633,8 @@ of the isolated stack.
 
 ```bash
 yarn test:e2e
+yarn test:e2e tests/e2e/web/specs/people.spec.ts   # the same clean stack, one spec
+yarn test:e2e -g "hide profile"                    # or the tests whose title matches
 ```
 
 This will:
@@ -617,7 +643,9 @@ This will:
 2. Start Supabase and apply migrations
 3. Start Firebase emulators
 4. Seed test data
-5. Start backend API and Next.js
+5. Start the backend API, then build the web app and serve the build (`next build`, `next start`): the
+   pages are what members get, compiled before the tests and not at each page's first visit.
+   `E2E_WEB_DEV=true yarn test:e2e` serves it with `next dev` instead, as it was until 2026-12-30
 6. Run all Playwright tests
 7. Clean up everything on exit
 

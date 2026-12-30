@@ -50,7 +50,7 @@
     "test:integration": "./scripts/test_integration.sh",
     "test:update": "yarn workspaces run test --updateSnapshot",
     "test:watch": "yarn workspaces run test --watch",
-    "typecheck": "yarn --cwd=web typecheck && yarn --cwd=backend/api typecheck && yarn --cwd=common typecheck && yarn --cwd=backend/shared typecheck && yarn --cwd=backend/email typecheck"
+    "typecheck": "yarn --cwd=web typecheck && yarn --cwd=backend/api typecheck && yarn --cwd=common typecheck && yarn --cwd=backend/shared typecheck && yarn --cwd=backend/email typecheck && npx tsc --noEmit -p tests/e2e/tsconfig.json"
   },
   "resolutions": {
     "@tiptap/core": "2.10.4",

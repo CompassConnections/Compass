@@ -18,6 +18,8 @@
       "web/*": ["../../web/*"]
     }
   },
-  "include": ["./**/*.ts"],
-  "exclude": ["**/*.test.ts", "**/*.spec.ts"]
+  // The specs too, and the Playwright config: `yarn typecheck` runs `tsc --noEmit -p` on this file, and
+  // nothing else checks the types of the E2E tests (Playwright runs them without checking).
+  "include": ["./**/*.ts", "../../playwright.config.ts"],
+  "exclude": []
 }

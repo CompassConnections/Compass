@@ -43,5 +43,6 @@ export function useApiSubscription(opts: SubscriptionOptions) {
         }
       }
     }
+    return undefined
   }, [opts.enabled, JSON.stringify(opts.topics)])
 }

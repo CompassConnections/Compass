@@ -9,6 +9,12 @@ export const getTestDb = () => createSupabaseDirectClient()
 /**
  * Empties every public table. This also clears the rows the migrations insert into `banned_networks`,
  * since that table has a foreign key to `users`, so a test must seed everything it relies on.
+ *
+ * Only the tables that hold a row are emptied, with `delete` and not `truncate`: a test writes to a
+ * handful of the 80 or so, and truncating them all took about 135 ms before each test, most of the
+ * suite's time. Foreign keys and triggers are off while it deletes (`session_replication_role`, for
+ * this transaction only), so the order of the tables does not matter and no trigger writes a row
+ * back. Every sequence that was used starts again from 1, so ids are the same in every test.
  */
 export async function resetDb() {
   const pg = getTestDb()
@@ -19,12 +25,23 @@ export async function resetDb() {
     throw new Error(`Refusing to truncate "${connectedTo}": expected "${INTEGRATION_DB}"`)
   }
 
-  const tables = await pg.map(
-    `select tablename from pg_tables where schemaname = 'public'`,
-    [],
-    (row) => row.tablename as string,
-  )
-  await pg.none('truncate table $1:name restart identity cascade', [tables])
+  await pg.none(`
+    do $$
+    declare
+      name text;
+      has_rows boolean;
+    begin
+      set local session_replication_role = replica;
+      for name in select tablename from pg_tables where schemaname = 'public' loop
+        execute format('select exists (select from public.%I)', name) into has_rows;
+        if has_rows then execute format('delete from public.%I', name); end if;
+      end loop;
+      for name in
+        select sequencename from pg_sequences where schemaname = 'public' and last_value is not null
+      loop
+        execute format('alter sequence public.%I restart', name);
+      end loop;
+    end $$`)
 }
 
 type SeedUserOptions = {

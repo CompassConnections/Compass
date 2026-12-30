@@ -23,6 +23,15 @@ print_warning(){ echo -e "${YELLOW}[WARN]${NC} $1"; }
 # Array to track background process PIDs
 PIDS=()
 
+# Stops a process and everything below it, children first.
+kill_tree() {
+  local child
+  for child in $(pgrep -P "$1" 2>/dev/null || true); do
+    kill_tree "$child"
+  done
+  kill "$1" 2>/dev/null || true
+}
+
 # Function to clean up background processes
 cleanup() {
   print_status "Cleaning up..."
@@ -30,10 +39,12 @@ cleanup() {
   # Stop Firebase emulators
   ./scripts/firebase_stop.sh
 
-  # Kill all background processes
+  # Kill all background processes, each with what it started: the pid kept is `yarn`, and the server
+  # is its grandchild (`tsx watch`, `next dev`). Killing `yarn` alone sometimes left the API and the
+  # web server running on ports 8088 and 3000 after the run.
   for pid in "${PIDS[@]:-}"; do
     if kill -0 "$pid" 2>/dev/null; then
-      kill "$pid" 2>/dev/null || true
+      kill_tree "$pid"
       wait "$pid" 2>/dev/null || true
     fi
   done
@@ -65,7 +76,10 @@ sleep 2  # Give ports time to free up
 
 # Install Playwright browsers
 print_status "Installing Playwright browsers..."
-npx playwright install chromium # --with-deps
+# Not fatal: the install refuses a system Playwright does not know yet ("does not support chromium on
+# ubuntu26.04"), also where the browser is already there from an earlier install. If it is really
+# missing, the tests say so themselves.
+npx playwright install chromium || print_warning "Could not install Chromium; using the installed one, if any" # --with-deps
 
 # Start Firebase emulators
 print_status "Starting Firebase emulators..."
@@ -111,9 +125,26 @@ npx wait-on http://localhost:8088/health --timeout 30000 || {
   exit 1
 }
 
-# Start Next.js app
-print_status "Starting Next.js app..."
-yarn --cwd=web dev & PIDS+=($!)
+# Start Next.js app: a production build (`next build`, then `next start`), as members get it. The
+# development server compiled each page at its first visit, during the tests, and behaves differently
+# in places (pages built ahead and cached, no double rendering, no error overlay). The build needs the
+# API up, for the pages it renders ahead. `E2E_WEB_DEV=true` goes back to the development server.
+#   - NODE_ENV: `.env.test` sets it to `test` for the API, and Next wants `production` here.
+#   - NEXT_PUBLIC_FIREBASE_ENV=DEV: what `yarn --cwd=web dev` sets, and so what the tests ran with.
+#   - `next build` and not `yarn build`: the media and the sitemap the latter fetches and writes first
+#     are not needed here, and fetching them needs the network.
+if [ "${E2E_WEB_DEV:-}" = "true" ]; then
+  print_status "Starting Next.js app (development server)..."
+  yarn --cwd=web dev & PIDS+=($!)
+else
+  print_status "Building Next.js app..."
+  (cd web && NODE_ENV=production NEXT_PUBLIC_FIREBASE_ENV=DEV npx next build) || {
+    print_error "Next.js build failed"
+    exit 1
+  }
+  print_status "Starting Next.js app..."
+  (cd web && NODE_ENV=production NEXT_PUBLIC_FIREBASE_ENV=DEV exec npx next start -H 0.0.0.0 -p 3000) & PIDS+=($!)
+fi
 
 # Wait for Next.js to be ready
 print_status "Waiting for Next.js..."
@@ -130,8 +161,11 @@ print_status "  - Front end: http://127.0.0.1:3000"
 print_status "  - Supabase UI: http://127.0.0.1:54323"
 print_status "  - Firebase UI: http://127.0.0.1:4000"
 
+# The arguments go to Playwright as they are, so a spec file or `-g` runs that alone
+# (`yarn test:e2e tests/e2e/web/specs/people.spec.ts`). With none, or with flags only (`--shard=1/2`),
+# Playwright runs its `testDir`, which is tests/e2e.
 TEST_FAILED=0
-npx playwright test tests/e2e "$@" || TEST_FAILED=$?
+npx playwright test "$@" || TEST_FAILED=$?
 
 if [ $TEST_FAILED -eq 0 ]; then
   print_status "${GREEN}All tests passed!${NC}"

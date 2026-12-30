@@ -155,7 +155,7 @@ export const WelcomeEmail = ({
         <LetterParagraph>
           {t(
             'email.welcome.spaces',
-            'We also have two exclusive spaces, one for vegans and one for people who dedicate their life to doing good. If you fit one of them, join it! Some of its members can be found only there: ',
+            'We also have three exclusive spaces: one for vegans, one for people who dedicate their life to doing good, and one for people who still take precautions against COVID. If you fit one of them, join it! Some of its members can be found only there: ',
           )}
           <TextLink href={`${DEPLOYED_WEB_URL}/spaces`}>
             {t('email.welcome.spaces_link', 'see the spaces')}

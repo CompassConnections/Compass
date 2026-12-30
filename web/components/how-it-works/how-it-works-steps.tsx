@@ -241,13 +241,13 @@ export function HowItWorksSteps() {
           <AboutText>
             {t(
               'about.how.spaces_p1.v2',
-              "A [space](/spaces) is a part of Compass reserved for people who share one way of living. We currently have a [Vegan space](/vegan) and an [Impact space](/impact), for people who made helping others central to their life. Those spaces are exclusive: we verify their members to the extent that it's possible (such as through LinkedIn).",
+              "A [space](/spaces) is a part of Compass reserved for people who share one way of living. We currently have a [Vegan space](/vegan), an [Impact space](/impact), for people who made helping others central to their life, and a [Covid-conscious space](/covid-conscious), for people who still take precautions against COVID. Those spaces are exclusive: we verify their members to the extent that it's possible (such as through LinkedIn).",
             )}
           </AboutText>
           <AboutText>
             {t(
               'about.how.spaces_p2.v2',
-              'Members of a space can choose to be found only by each other. You can be in both spaces, and you can leave one whenever you like. You can report people for not belonging in a space.',
+              'Members of a space can choose to be found only by each other. You can be in several spaces, and you can leave one whenever you like. You can report people for not belonging in a space.',
             )}
           </AboutText>
         </AboutBlock>

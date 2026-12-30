@@ -46,9 +46,10 @@ There is no feed and nothing to swipe. You search with filters or a keyword, and
 the day someone who fits joins. [How it works](https://www.compassmeet.com/how-it-works) is the full manual,
 with the reason for each rule.
 
-Two spaces hold members who share one commitment, each with its own directory:
-[Vegan](https://www.compassmeet.com/vegan) and [Impact](https://www.compassmeet.com/impact) (people who give
-their work, their money or their time to others).
+Three spaces hold members who share one way of living, each with its own directory:
+[Vegan](https://www.compassmeet.com/vegan), [Impact](https://www.compassmeet.com/impact) (people who give
+their work, their money or their time to others) and
+[Covid-conscious](https://www.compassmeet.com/covid-conscious) (people who still take precautions against COVID).
 
 ## Where it stands
 

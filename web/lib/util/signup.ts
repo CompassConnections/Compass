@@ -125,11 +125,26 @@ const toastSocialFailure = (label: string) => (e: any) => {
 
 export type SocialProvider = 'google' | 'apple'
 
-export const googleSigninSignup = async () =>
-  socialSigninSignup(googleLogin, 'google').catch(toastSocialFailure('Google'))
+/**
+ * `login`, telling `onSignedIn` once the provider has accepted them, which is before the redirect:
+ * from there a page draws the loading mark in place of its form. These are also click handlers, so
+ * an event passed as `onSignedIn` counts as none.
+ */
+const tellingSignedIn = (login: () => Promise<any>, onSignedIn?: unknown) => async () => {
+  const creds = await login()
+  if (typeof onSignedIn === 'function') onSignedIn()
+  return creds
+}
 
-export const appleSigninSignup = async () =>
-  socialSigninSignup(appleLogin, 'apple').catch(toastSocialFailure('Apple'))
+export const googleSigninSignup = async (onSignedIn?: (() => void) | unknown) =>
+  socialSigninSignup(tellingSignedIn(googleLogin, onSignedIn), 'google').catch(
+    toastSocialFailure('Google'),
+  )
+
+export const appleSigninSignup = async (onSignedIn?: (() => void) | unknown) =>
+  socialSigninSignup(tellingSignedIn(appleLogin, onSignedIn), 'apple').catch(
+    toastSocialFailure('Apple'),
+  )
 
 /**
  * The space a visitor is signing up into, carried from a space's landing page to the moment the

@@ -51,3 +51,12 @@ export function isMemberPending() {
 export function clearMemberPending() {
   if (typeof document !== 'undefined') document.documentElement.classList.remove(MEMBER_HINT_CLASS)
 }
+
+/**
+ * Someone has just signed in, and their account is not loaded yet: the page is marked as at the
+ * device's start, so what is drawn meanwhile is the loading mark and not the visitor's page.
+ * `AuthProvider` takes the mark off when the account has loaded, as it does at the start.
+ */
+export function markMemberPending() {
+  if (typeof document !== 'undefined') document.documentElement.classList.add(MEMBER_HINT_CLASS)
+}

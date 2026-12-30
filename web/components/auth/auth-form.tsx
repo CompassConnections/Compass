@@ -1,5 +1,6 @@
 import {Children, InputHTMLAttributes, ReactNode, useEffect, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
+import {HomeLoadingAnimation} from 'web/components/home/home-loading-animation'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 import {deviceOS, inAppBrowser} from 'web/lib/util/webview'
@@ -7,6 +8,21 @@ import {deviceOS, inAppBrowser} from 'web/lib/util/webview'
 // Shared building blocks for the /register and /signin pages so the two stay in
 // visual lockstep. Mirrors the home page design language: warm tokens, a soft
 // radial glow for depth, and staggered fade-up entrances.
+
+/**
+ * The `PageBase` classes that go with `AuthLoading`, as on the loading page (`pages/loading.tsx`):
+ * the mark has the whole content area.
+ */
+export const AUTH_LOADING_MAIN = 'col-span-10 lg:mt-0! xl:px-0!'
+
+/**
+ * What `/signin` and `/register` draw in place of the form once the credentials are accepted, until
+ * the redirect: the mark the home page loads with, so it carries on turning there. The form stayed
+ * up for as long as the account took to load, as if nothing had happened.
+ */
+export function AuthLoading() {
+  return <HomeLoadingAnimation />
+}
 
 /** Page wrapper: centers the card and paints the hero-style radial glow behind it. */
 export function AuthShell({children}: {children: ReactNode}) {

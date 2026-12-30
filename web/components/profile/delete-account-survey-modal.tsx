@@ -1,6 +1,5 @@
 import {RadioGroup} from '@headlessui/react'
 import {FOUND_ON_COMPASS_DELETION_REASON} from 'common/deletion'
-import router from 'next/router'
 import {useState} from 'react'
 import toast from 'react-hot-toast'
 import {fieldTextarea} from 'web/components/widgets/form-field'
@@ -115,10 +114,8 @@ export function DeleteAccountSurveyModal() {
           }),
           {
             loading: t('delete_yourself.toast.loading', 'Deleting account...'),
-            success: () => {
-              router.push('/')
-              return t('delete_yourself.toast.success', 'Your account has been deleted.')
-            },
+            // `deleteAccount` has already gone to the home page.
+            success: t('delete_yourself.toast.success', 'Your account has been deleted.'),
             error: () => {
               setDeleteError(t('delete_yourself.toast.error', 'Failed to delete account.'))
               return t('delete_yourself.toast.error', 'Failed to delete account.')

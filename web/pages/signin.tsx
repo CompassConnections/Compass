@@ -6,6 +6,7 @@ import Link from 'next/link'
 import {useSearchParams} from 'next/navigation'
 import React, {Suspense, useEffect, useRef, useState} from 'react'
 import {
+  AUTH_LOADING_MAIN,
   AuthDivider,
   AuthError,
   AuthFieldGroup,
@@ -13,6 +14,7 @@ import {
   AuthForm,
   AuthHeader,
   AuthInput,
+  AuthLoading,
   AuthShell,
   AuthSocialButtons,
   AuthSubmitButton,
@@ -63,6 +65,10 @@ function RegisterComponent() {
   const [redirectPath, setRedirectPath] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [_, setIsLoadingGoogle] = useState(false)
+  // The credentials were accepted, or a member opened this page: until the redirect the page is the
+  // loading mark (`AuthLoading`), not the form. A refused sign-in never sets it, so the form and
+  // what was typed in it are still there under the error.
+  const [accepted, setAccepted] = useState(false)
   // The social attempt the buttons are waiting on, and whether its popup is still to be answered.
   const socialAttempt = useRef(0)
   const [popupOpen, setPopupOpen] = useState(false)
@@ -91,10 +97,14 @@ function RegisterComponent() {
   const checkAndRedirect = async (userId: string | undefined) => {
     if (userId) {
       debug('User signed in:', userId)
+      setAccepted(true)
       try {
         await signinSignupRedirect(userId, redirectPath)
       } catch (error) {
         console.error('Error fetching profile:', error)
+        // Back to the form, with a reason: the mark would otherwise turn for good.
+        setAccepted(false)
+        setError('An error occurred during login')
       }
       setIsLoading(false)
       setIsLoadingGoogle(false)
@@ -133,8 +143,11 @@ function RegisterComponent() {
       await socialSigninSignup(
         async () => {
           const creds = await login()
-          // Signed in. What is left is the redirect, and the buttons stay off through it.
-          if (isCurrent()) setPopupOpen(false)
+          // Signed in. What is left is the redirect, and the form is replaced through it.
+          if (isCurrent()) {
+            setPopupOpen(false)
+            setAccepted(true)
+          }
           return creds
         },
         provider,
@@ -144,6 +157,7 @@ function RegisterComponent() {
       console.error('Error signing in:', error)
       const label = provider === 'apple' ? 'Apple' : 'Google'
       setError(describeSignInFailure(error, label))
+      setAccepted(false)
     } finally {
       // `finally`, not the catch: the success path navigates away, and on the rare occasion it does
       // not — an existing account whose redirect is a no-op — a spinner left running forever is
@@ -155,6 +169,7 @@ function RegisterComponent() {
         setIsLoading(false)
         setIsLoadingGoogle(false)
         setPopupOpen(false)
+        setAccepted(false)
       }
     }
   }
@@ -183,6 +198,7 @@ function RegisterComponent() {
   const handleEmailPasswordSignIn = async (email: string, password: string) => {
     try {
       const creds = await signInWithEmailAndPassword(auth, email, password)
+      setAccepted(true)
       rememberSignInMethod('email')
       await checkAndRedirect(creds?.user?.uid)
       debug(creds)
@@ -195,6 +211,7 @@ function RegisterComponent() {
       setError(message)
       setIsLoading(false)
       setIsLoadingGoogle(false)
+      setAccepted(false)
     }
   }
 
@@ -221,6 +238,20 @@ function RegisterComponent() {
       setError('An error occurred during login')
       setIsLoading(false)
     }
+  }
+
+  // The same `PageBase` as below, at the same place: it stays as it is, and only what is in it changes.
+  if (accepted) {
+    return (
+      <PageBase trackPageView={'signin'} className={AUTH_LOADING_MAIN} hideFooter>
+        <SEO
+          title={t('signin.seo.title', 'Sign in')}
+          description={t('signin.seo.description', 'Sign in to your account')}
+          url={`/signin`}
+        />
+        <AuthLoading />
+      </PageBase>
+    )
   }
 
   return (

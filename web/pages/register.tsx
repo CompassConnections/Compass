@@ -9,6 +9,7 @@ import {useRouter} from 'next/router'
 import React, {Suspense, useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
 import {
+  AUTH_LOADING_MAIN,
   AuthDivider,
   AuthError,
   AuthFieldGroup,
@@ -16,6 +17,7 @@ import {
   AuthForm,
   AuthHeader,
   AuthInput,
+  AuthLoading,
   AuthShell,
   AuthSocialButtons,
   AuthSubmitButton,
@@ -65,6 +67,9 @@ function RegisterComponent() {
   const [isLoading, setIsLoading] = useState(false)
   const [registrationSuccess, setRegistrationSuccess] = useState(false)
   const [registeredEmail, _] = useState('')
+  // The account was created, or the provider accepted them: until the redirect the page is the
+  // loading mark (`AuthLoading`), not the form. A refused sign-up never sets it.
+  const [accepted, setAccepted] = useState(false)
   // Resolved after mount: `canAppleLogin` reads the Capacitor bridge, which the server and the
   // first client render do not have — deciding during render would be a hydration mismatch.
   const [showApple, setShowApple] = useState(false)
@@ -144,11 +149,21 @@ function RegisterComponent() {
     setIsLoading(false)
   }
 
+  /**
+   * A social button: the form is replaced from the moment the provider accepts them, and comes back
+   * when the attempt ends without leaving the page (a failure, which `googleSigninSignup` and
+   * `appleSigninSignup` report in a toast).
+   */
+  const socialSignUp = (signUp: (onSignedIn: () => void) => Promise<void>) => () => {
+    void signUp(() => setAccepted(true)).finally(() => setAccepted(false))
+  }
+
   const handleEmailPasswordSignUp = async (email: string, password: string) => {
     try {
       setOnboardingFlag()
       const creds = await createUserWithEmailAndPassword(auth, email, password)
       debug('User signed up:', creds.user)
+      setAccepted(true)
       rememberSignInMethod('email')
       await checkProfileAndRedirect(creds)
     } catch (error: any) {
@@ -156,6 +171,7 @@ function RegisterComponent() {
       toast.error(t('register.toast.signup_failed', 'Failed to sign up: ') + (error?.message ?? ''))
       setError(error?.message ?? t('register.error.unknown', 'Registration failed'))
       setIsLoading(false)
+      setAccepted(false)
       if (error instanceof Error && error.message.includes('email-already-in-use')) {
         throw new Error(t('register.error.email_in_use', 'This email is already registered'))
       }
@@ -214,6 +230,20 @@ function RegisterComponent() {
       handleError(error)
       setIsLoading(false)
     }
+  }
+
+  // The same `PageBase` as below, at the same place: it stays as it is, and only what is in it changes.
+  if (accepted) {
+    return (
+      <PageBase trackPageView={'register'} className={AUTH_LOADING_MAIN} hideFooter>
+        <SEO
+          title={t('register.seo.title', 'Register')}
+          description={t('register.seo.description', 'Register for a new account')}
+          url={`/register`}
+        />
+        <AuthLoading />
+      </PageBase>
+    )
   }
 
   return (
@@ -364,7 +394,7 @@ function RegisterComponent() {
                 <InAppBrowserNote />
                 <AuthSocialButtons>
                   <GoogleButton
-                    onClick={requireAgreement(googleSigninSignup)}
+                    onClick={requireAgreement(socialSignUp(googleSigninSignup))}
                     isLoading={isLoading}
                     label="Sign up with Google"
                     badge={badgeFor('google')}
@@ -372,7 +402,7 @@ function RegisterComponent() {
                   {/* App Store guideline 4.8 — see the same block in signin.tsx. */}
                   {showApple && (
                     <AppleButton
-                      onClick={requireAgreement(appleSigninSignup)}
+                      onClick={requireAgreement(socialSignUp(appleSigninSignup))}
                       isLoading={isLoading}
                       // "Sign up with Apple" rather than the default "Sign in with Apple": both are
                       // Apple's own permitted strings, and this page creates an account.

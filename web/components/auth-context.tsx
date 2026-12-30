@@ -5,7 +5,7 @@ import {debug} from 'common/logger'
 import {type PrivateUser, type User, type UserAndPrivateUser} from 'common/user'
 import {randomString} from 'common/util/random'
 import {onAuthStateChanged, onIdTokenChanged, User as FirebaseUser} from 'firebase/auth'
-import {createContext, ReactNode, useEffect, useLayoutEffect, useState} from 'react'
+import {createContext, ReactNode, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {useEffectCheckEquality} from 'web/hooks/use-effect-check-equality'
 import {useNativeSplashHold} from 'web/hooks/use-native-splash-hold'
 import {useStateCheckEquality} from 'web/hooks/use-state-check-equality'
@@ -15,7 +15,12 @@ import {clearLocalStoragePreservingConsent} from 'web/lib/consent'
 import {watchAuthStall} from 'web/lib/firebase/auth-stall'
 import {auth} from 'web/lib/firebase/users'
 import {getLocale} from 'web/lib/locale-cookie'
-import {clearMemberPending, forgetMember, rememberMember} from 'web/lib/member-hint'
+import {
+  clearMemberPending,
+  forgetMember,
+  markMemberPending,
+  rememberMember,
+} from 'web/lib/member-hint'
 import {loadMember} from 'web/lib/member-load'
 import {identifyUser, setUserProperty} from 'web/lib/service/analytics'
 import {setCookie} from 'web/lib/util/cookie'
@@ -151,6 +156,9 @@ export function AuthProvider(props: {children: ReactNode; serverUser?: AuthUser}
     serverUser ? serverUser.privateUser : undefined,
   )
   const [authLoaded, setAuthLoaded] = useState(false)
+  // For the Firebase listener below, which is set up once and so cannot read `user` itself.
+  const userRef = useRef(user)
+  userRef.current = user
   const firebaseUser = useAndSetupFirebaseUser()
   const CACHED_USER_KEY = `CACHED_USER_KEY_V1-${firebaseUser?.uid}`
 
@@ -236,6 +244,14 @@ export function AuthProvider(props: {children: ReactNode; serverUser?: AuthUser}
         )
         setUser(null)
         return
+      }
+      // Someone has just signed in: Firebase had said nobody was, so `user` is null and every page
+      // draws what it draws for a visitor, the home page its sign-up page. Until their account has
+      // loaded, the answer goes back to "not known yet" and the page is marked as a member's
+      // (`markMemberPending`), so they get the loading mark and then their own page.
+      if (userRef.current === null) {
+        markMemberPending()
+        setUser(undefined)
       }
       // Asked again until the API answers (`loadMember`): one failed request used to leave the
       // member on the loading mark for good.

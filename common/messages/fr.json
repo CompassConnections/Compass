@@ -2582,6 +2582,7 @@
   "email.unfinished_signup.greeting": "Bonjour,",
   "email.unfinished_signup.title": "Tu as commencé un compte Compass",
   "email.unfinished_signup.what_exists.v2": "Le {date}, tu t'es connecté à Compass avec cette adresse sans terminer la création d'un profil. Compass est un annuaire public et gratuit pour trouver des amis ou un partenaire, consultable par valeurs partagées. Rien n'est encore visible pour qui que ce soit.",
+  "email.unfinished_signup.spaces": "Nous avons aussi un espace Végane, un espace Impact et un espace Covid-conscient.",
   "email.unfinished_signup.finish": "Si c'était toi et que tu souhaites terminer, le formulaire reprend là où tu t'es arrêté :",
   "email.unfinished_signup.finish_button": "Terminer mon profil",
   "email.unfinished_signup.or_not": "Si tu préfères ne pas continuer, tu n'as rien à faire : les identifiants jamais terminés sont supprimés automatiquement {days} jours après cet e-mail, et l'adresse avec eux. Tu peux aussi le supprimer tout de suite :",

@@ -78,6 +78,16 @@ export const UnfinishedSignupEmail = ({
         )}
       </LetterParagraph>
 
+      {/* The spaces, in one sentence (2026-12-30): someone who stopped at the general sign-up form may
+          never have seen that one of them is made for people like them. Like the sentence above it
+          says what exists and stops there: the three names, no link, no "join it", no numbers. */}
+      <LetterParagraph>
+        {t(
+          'email.unfinished_signup.spaces',
+          'We also have a Vegan space, an Impact space, and a COVID-conscious space.',
+        )}
+      </LetterParagraph>
+
       <LetterParagraph>
         {t(
           'email.unfinished_signup.finish',

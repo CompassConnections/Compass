@@ -1,4 +1,5 @@
 /** @jest-environment jsdom */
+import {waitFor} from '@testing-library/react'
 import {pushWithSlide, slideDirection} from 'web/lib/conversation-slide'
 
 /**
@@ -37,8 +38,6 @@ function mockViewTransitions() {
   return {start, end: () => end()}
 }
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 10))
-
 beforeEach(() => {
   mockRouter.asPath = '/messages'
   mockRouter.push = jest.fn().mockResolvedValue(true)
@@ -63,13 +62,14 @@ describe('pushWithSlide', () => {
   it('opens the page inside the transition, and takes the direction off at the end', async () => {
     const transition = mockViewTransitions()
     pushWithSlide('/messages/12')
-    await settle()
+    // Waits for each step and not for a fixed delay: the steps are a chain of promises and timers,
+    // which a busy machine does not finish in a set number of milliseconds.
+    await waitFor(() => expect(mockRouter.push).toHaveBeenCalledTimes(1))
     expect(transition.start).toHaveBeenCalledTimes(1)
-    expect(mockRouter.push).toHaveBeenCalledTimes(1)
     expect(document.documentElement.dataset.conversationNav).toBe('forward')
     transition.end()
-    await settle()
-    expect(document.documentElement.dataset.conversationNav).toBeUndefined()
+    await waitFor(() => expect(document.documentElement.dataset.conversationNav).toBeUndefined())
+    expect(mockRouter.push).toHaveBeenCalledTimes(1)
   })
 
   it.each([
@@ -108,7 +108,9 @@ describe('pushWithSlide', () => {
     mockViewTransitions()
     pushWithSlide('/messages/12')
     pushWithSlide('/messages/13')
-    await settle()
+    await waitFor(() => expect(mockRouter.push).toHaveBeenCalled())
+    // A moment more, in which the first one would open too if it were going to.
+    await new Promise((resolve) => setTimeout(resolve, 20))
     expect(mockRouter.push.mock.calls).toEqual([['/messages/13']])
   })
 })

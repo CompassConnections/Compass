@@ -1,4 +1,5 @@
 /** @jest-environment jsdom */
+import {waitFor} from '@testing-library/react'
 import Router from 'next/router'
 import {closeToCard, openedCard, openFromCard, withCardFields} from 'web/lib/profile-opening'
 
@@ -47,7 +48,9 @@ function mockViewTransitions() {
   ;(document as Doc).startViewTransition = start
   return start
 }
-const settle = () => new Promise((resolve) => setTimeout(resolve, 200))
+// Only before a check that nothing happened: there is no event to wait for. What does happen is
+// waited for with `waitFor`.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 50))
 
 let card: HTMLElement
 beforeEach(() => {
@@ -79,11 +82,11 @@ describe('openFromCard', () => {
     expect(start).not.toHaveBeenCalled()
     expect(mockRouter.push).not.toHaveBeenCalled()
     ready()
-    await settle()
+    await waitFor(() => expect(mockRouter.push).toHaveBeenCalled())
+    await waitFor(() => expect(document.documentElement.dataset.profileNav).toBeUndefined())
     expect(start).toHaveBeenCalledTimes(1)
     expect(mockRouter.push.mock.calls).toEqual([['/maud']])
     expect(mockApi).toHaveBeenCalledTimes(1)
-    expect(document.documentElement.dataset.profileNav).toBeUndefined()
     expect(card.style.getPropertyValue('view-transition-name')).toBe('')
     expect(document.querySelectorAll('[style*=view-transition-name]')).toHaveLength(0)
   })
@@ -104,6 +107,8 @@ describe('openFromCard', () => {
     mockViewTransitions()
     openFromCard('/maud', profile, card)
     openFromCard('/ines', {...profile, user: {...profile.user, username: 'ines'}}, card)
+    await waitFor(() => expect(mockRouter.push).toHaveBeenCalled())
+    // A moment more, in which the first one would open too if it were going to.
     await settle()
     expect(mockRouter.push.mock.calls).toEqual([['/ines']])
   })
@@ -128,7 +133,7 @@ describe('openFromCard', () => {
     const start = mockViewTransitions()
     card.getBoundingClientRect = () => ({top: -500, bottom: -300, height: 200}) as DOMRect
     openFromCard('/maud', profile, card)
-    await settle()
+    await waitFor(() => expect(mockRouter.push).toHaveBeenCalled())
     expect(start).not.toHaveBeenCalled()
     expect(mockRouter.push.mock.calls).toEqual([['/maud']])
   })
@@ -145,9 +150,8 @@ describe('closeToCard', () => {
     expect(closeToCard('/messages', navigate)).toBe(false)
     expect(navigate).not.toHaveBeenCalled()
     expect(closeToCard('/', navigate)).toBe(true)
-    await settle()
-    expect(navigate).toHaveBeenCalledTimes(1)
-    expect(document.documentElement.dataset.profileNav).toBeUndefined()
+    await waitFor(() => expect(navigate).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(document.documentElement.dataset.profileNav).toBeUndefined())
   })
 })
 

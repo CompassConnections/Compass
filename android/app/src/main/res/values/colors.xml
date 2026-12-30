@@ -4,8 +4,8 @@
          always tinted white). Compass brand amber. -->
     <color name="ic_notification_color">#001026</color>
 
-    <!-- The web app's page colour (`page` in web/styles/tokens.css), behind the WebView until the page
-         has painted. The dark one is in values-night. -->
+    <!-- The web app's page colour (`page` in web/styles/tokens.css), behind the web page once its
+         opening screen has gone (MainActivity.endLaunchBackground). The dark one is in values-night. -->
     <color name="page_background">#F5F5F5</color>
 
     <!-- The launch screen: navy with the mark in cream, the same in light and dark mode. Also in

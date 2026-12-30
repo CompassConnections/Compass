@@ -83,13 +83,13 @@ The tick works like `vegan` in the diet field ([`spaces.md`](spaces.md) §4, §7
   ticked when it appears, for the member to untick (`spaces.md` §7.2, items 1 and 6).
 - **Its questions,** all optional, shown to anyone who ticked, in the space or not:
 
-| Question                     | Answer            | Column                    |
-| ---------------------------- | ----------------- | ------------------------- |
-| **Indoors, I mask**          | One of two.       | `covid_precautions`       |
-| **I also**                   | Several of three. | `covid_precautions`       |
-| **Other precautions**        | Free text.        | `covid_precautions_other` |
-| **Why I'm covid-conscious**  | Free text.        | `covid_details`           |
-| **What I need in a partner** | Free text.        | `covid_partner_needs`     |
+| Question                                | Answer            | Column                    |
+| --------------------------------------- | ----------------- | ------------------------- |
+| **Indoors, I mask**                     | One of two.       | `covid_precautions`       |
+| **I also**                              | Several of three. | `covid_precautions`       |
+| **Other precautions**                   | Free text.        | `covid_precautions_other` |
+| **Why I'm covid-conscious**             | Free text.        | `covid_details`           |
+| **What I need in a partner or friends** | Free text.        | `covid_partner_needs`     |
 
 The precautions are two lead-ins and the endings a member picks (Martin, 2026-12-12), all stored in the
 one column, with the short form the profile and a card in the space print:
@@ -180,7 +180,7 @@ below "About me",** like the vegan and Impact sections (`spaces.md` §8.1, "On t
   covid-conscious" without them.
 - **Under it:** the member's words at the bio's size, then quiet labelled lines, each only when filled:
   "Precautions" with the ticked items, "Other precautions" with what they wrote (labelled "Precautions"
-  when nothing is ticked), and "What I need in a partner" with their words.
+  when nothing is ticked), and "What I need in a partner or friends" with their words.
 - **The Details rail has one row,** "Covid-conscious", so the tick is read even with no answer filled.
   None of the answers is repeated there.
 - **On their own profile** the section has the bio's pencil, and a quiet "Add why you're

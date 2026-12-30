@@ -163,7 +163,7 @@ function SpaceSectionView(props: {
 }) {
   const {section, edit, children} = props
   // Ticked answers sit beside their label, in one grid. A fact that is the member's own sentences
-  // ("What I need in a partner") is prose: its label above it, the text at the bio's size.
+  // ("What I need in a partner or friends") is prose: its label above it, the text at the bio's size.
   const lines = section.facts.filter((fact) => !fact.prose)
   const prose = section.facts.filter((fact) => fact.prose)
   return (

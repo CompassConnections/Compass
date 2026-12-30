@@ -41,8 +41,9 @@ export const SPLASH_CREAM = '#f6eddf'
 export const SPLASH_MARK_BOX = 288
 /**
  * The mark in that square: the shapes of `web/public/favicon.svg`, scaled to fit the circle of 192dp
- * Android keeps of a splash icon. The same numbers are in `splash_mark.xml` (Android) and in
- * `scripts/ios_splash_mark.mjs` (iOS); `tests/unit/native-splash.test.ts` holds them together.
+ * Android keeps of a splash icon. The same numbers are in `splash_mark.xml` (Android), and
+ * `scripts/ios_splash_mark.mjs` (iOS) reads them from here; `tests/unit/native-splash.test.ts` holds
+ * them together.
  */
 export const SPLASH_MARK_SCALE = 0.27
 export const SPLASH_MARK_TRANSLATE = [48.96, 51.66] as const

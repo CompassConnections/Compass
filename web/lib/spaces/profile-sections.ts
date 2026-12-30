@@ -41,8 +41,8 @@ export type SpaceSectionFact = {
   label: string
   items: string[]
   /**
-   * The one item is the member's own sentences ("What I need in a partner"), not a ticked answer:
-   * the page sets it as prose under its label, where a ticked answer sits beside it.
+   * The one item is the member's own sentences ("What I need in a partner or friends"), not a ticked
+   * answer: the page sets it as prose under its label, where a ticked answer sits beside it.
    */
   prose?: boolean
 }

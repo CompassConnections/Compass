@@ -46,8 +46,10 @@ with the cursor still in the bio never gets that far. The form hands the editor 
 (`onBioEditor`).
 
 Measured on `/profile` in a dev build on 2026-12-12, 60 key presses took the same time with and
-without drafts (about 8.6 s against 9.1 s in the headline, 0.6 s in the bio). The headline's cost is
-the form rendering again on every key, which is older than this and not changed by it.
+without drafts (about 8.6 s against 9.1 s in the headline, 0.6 s in the bio). The headline's cost was
+the form rendering again on every key, which was older than this and not changed by it. Since 2026-12-29
+the text fields show what is typed from their own state and tell the form 250 ms after the last key press,
+or when the field loses focus (`web/hooks/use-typed-text.ts`), so the form no longer renders on every key.
 
 ## Giving it back
 

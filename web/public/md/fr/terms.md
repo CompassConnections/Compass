@@ -120,8 +120,8 @@ répétitions ne comptant qu'une fois), avant qu'il soit remis. Un modèle le li
 [Fonctions d'IA](/terms#fonctions-d-ia-et-ce-qui-quitte-la-plateforme). Les autres règles reposent sur les
 signalements des membres.
 
-1. **Écris d'abord ton propre profil.** Il te faut une bio et quelques réponses de compatibilité avant
-   de pouvoir démarrer une conversation, pour que l'autre personne ait elle aussi de quoi te répondre.
+1. **Écris d'abord ton propre profil.** Il te faut une bio d'au moins 500 caractères et une adresse e-mail
+   vérifiée avant de pouvoir démarrer une conversation, pour que l'autre personne ait elle aussi de quoi te répondre.
 2. **Écris à propos de ce que la personne a écrit.** Ton premier message doit reprendre quelque chose de
    précis du profil : une valeur, une vision de la relation, une réponse à une question, une cause. Un premier
    message qui aurait pu être envoyé à n'importe qui peut être signalé.

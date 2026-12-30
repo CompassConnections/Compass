@@ -108,8 +108,8 @@ against rules 1, 4 and 7, and its length (at least 200 characters, repetition co
 delivered. A model then reads it for obvious abuse only, as described under
 [AI features](/terms#ai-features-and-what-leaves-the-platform). The other rules rest on members' reports.
 
-1. **Write your own profile first.** You need a bio and some compatibility answers of your own before you
-   can start a conversation, so the other person has something to go on too.
+1. **Write your own profile first.** You need a bio of at least 500 characters and a verified email
+   address before you can start a conversation, so the other person has something to go on too.
 2. **React to what they wrote.** Your first message must pick up something specific from the profile: a
    value, a vision for their relationship, a prompt answer, a cause. A first message that could have been
    sent to anyone can be reported.

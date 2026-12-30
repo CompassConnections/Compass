@@ -89,7 +89,7 @@ mapping below.
 
 ---
 
-## Full description: 3,204 / 4,000 characters on Play, 2,985 on the App Store
+## Full description: 3,305 / 4,000 characters on Play, 3,086 on the App Store
 
 ```
 Compass is a directory of written profiles, a page each, for finding a life partner and close friends.
@@ -112,10 +112,10 @@ Nobody fits yet? Get notified
 Compass is still small and its members live in many countries, so you may find few people near you. Save a search and we email you the day someone who matches it joins. You don't have to come back and look.
 
 Spaces
-A space is a part of Compass for people who share one way of living. There are two today: a Vegan space, and an Impact space for people who made helping others central to their life. Members of a space can choose to be found only by each other.
+A space is a part of Compass for people who share one way of living. There are three today: a Vegan space, an Impact space for people who made helping others central to their life, and a Covid-conscious space. Members of a space can choose to be found only by each other.
 
 You decide who reads you
-Your profile is for members only unless you open it to the web. Each field can have an audience of its own: the web, members, the people you approved one by one, or only you. You can hide a profile, block or report someone, pause your profile, export it, or delete your account with your profile and your messages. Messages are stored encrypted.
+Your profile is for members only unless you open it to the web. Each field can have an audience of its own: the web, members, the people you approved one by one, or only you. You can hide a profile, block or report someone, pause your profile, export it, or delete it with your account. The messages you sent then stay in the other person’s conversation, no longer linked to your profile. Messages are stored encrypted.
 
 Free, with no ads and no paid tier
 Running Compass costs less than $100 a month, which its founder pays, and the accounts are public line by line. We earn no money by deciding who you see or by keeping you in the app.
@@ -153,12 +153,12 @@ close to them. Spaces and "You decide who reads you" have no frame.
 | First messages are a paragraph      | 200 characters, about the person                                 | `MIN_FIRST_MESSAGE_CHARS` (`common/src/moderation/first-message.ts`)                               |
 |                                     | A verified email address and a bio of 500 characters first       | `MIN_BIO_CHARS_TO_MESSAGE` (same file); [first-messages.md](first-messages.md)                     |
 | Nobody fits yet?                    | The limit said plainly, and the saved search that answers it     | About, "There may be few people for you"; `/how-it-works`, "If you don't find anyone"              |
-| Spaces                              | The Vegan and Impact spaces, and being found only inside one     | [spaces.md](spaces.md)                                                                             |
+| Spaces                              | The Vegan, Impact and Covid-conscious spaces; found only in one  | [spaces.md](spaces.md)                                                                             |
 | You decide who reads you            | Members-only by default, an audience per field, export, deletion | [profile-visibility.md](profile-visibility.md); `/how-it-works`, "What you control"                |
 |                                     | Messages are stored encrypted (AES-256, not end to end)          | `about.control.leave_note`                                                                         |
 | Free, with no ads and no paid tier  | Less than $100 a month, paid by the founder; public accounts     | [page-roles.md](page-roles.md), facts table; [money-pages.md](money-pages.md)                      |
 | Built in the open                   | Public code, proposals and votes, volunteers, no investors       | About, "Who decides"; `/vote`                                                                      |
-| Last lines                          | Three languages; adults only                                     | `LOCALES` in `common/src/constants.ts`; the profile form refuses an age under 18                   |
+| Last lines                          | Two languages; adults only                                       | `LOCALES` in `common/src/constants.ts`; the profile form refuses an age under 18                   |
 
 When one of these rules changes, the listing changes with it, in both languages.
 
@@ -206,7 +206,7 @@ under _Grow > Store presence > Main store listing_.
 | ------------------ | ----- | ------------------------------------------------------------------------------- | ----- |
 | `title`            | 30    | `Compass : Rencontres & Amis`                                                   | 27    |
 | `shortDescription` | 80    | Des profils d’une page, pour trouver un partenaire de vie et des amis. Gratuit. | 79    |
-| `fullDescription`  | 4000  | Section for section, the English block                                          | 3,829 |
+| `fullDescription`  | 4000  | Section for section, the English block                                          | 3,918 |
 
 - **The wording is the site's.** A sentence that the site already says in French
   (`common/messages/fr.json`) follows its wording there: the lead, the hero facts, the rules of
@@ -214,8 +214,8 @@ under _Grow > Store presence > Main store listing_.
 - **"Tu",** as on the site ([internationalization.md](internationalization.md#french-says-tu)). It was "vous" until
   2026-12-24.
 - **The App Store cut** is made the same way as in English: drop the paragraph headed
-  "Gratuit, sans publicité et sans formule payante" (3,579 characters left).
-- **It runs close to the limit** (3,829 of 4,000). A sentence added in English needs one taken out
+  "Gratuit, sans publicité et sans formule payante" (3,668 characters left).
+- **It runs close to the limit** (3,918 of 4,000). A sentence added in English needs one taken out
   in French.
 - **Title.** With the word people search for, as in English since 2026-12-12. Before that:
   `Compass : Partenaire & Amis` (27).
@@ -440,7 +440,8 @@ Offered alongside Google on both the sign-in and registration screens.
 
 ACCOUNT DELETION (guideline 5.1.1(v))
 Settings > General > "Delete account", reachable in-app without contacting support. It deletes the
-profile, messages and uploaded media, and removes the authentication record.
+profile and uploaded media, and removes the authentication record. Messages the member sent stay in the other
+person's conversation, no longer linked to their profile.
 
 USER-GENERATED CONTENT AND MODERATION (guideline 1.2)
 - Report: the "..." menu at the top of any profile, and inside any conversation.

@@ -131,9 +131,7 @@ La [politique de confidentialité](/privacy) donne le détail.
 ### Compass gagne-t-il de l’argent avec mes données ?
 
 Non. Tes données ne sont ni vendues ni partagées pour la publicité de qui que ce soit, il n’y a aucune publicité,
-et aucun modèle n’est entraîné sur ce que tu écris. Les dons sont le seul revenu, et les
-[comptes](/financials) sont publics. Changer l’un de ces points demanderait un vote des membres, comme le prévoit
-la [constitution](/constitution).
+et aucun modèle n’est entraîné sur ce que tu écris.
 
 Tes données servent à faire fonctionner la plateforme : montrer ton profil aux personnes à qui tu as choisi de
 le montrer, et nous indiquer quoi améliorer ensuite. Les entreprises qui hébergent le service reçoivent ce que
@@ -144,7 +142,9 @@ totaux qui n’identifient personne.
 Nous savons qu’un profil contient ici des choses très sensibles : convictions, opinions politiques, orientation,
 santé, ce que tu attends de ta vie. Nous faisons de notre mieux pour les protéger, et nous disons où sont les
 limites, sous [Mes données sont-elles sécurisées ?](/faq#mes-donnees-sont-elles-securisees) et dans la section
-[stockage et sécurité](/privacy#stockage-et-securite) de la politique de confidentialité.
+[stockage et sécurité](/privacy#stockage-et-securite) de la politique de confidentialité. Et comme Compass est un
+annuaire ouvert, que des milliers de membres pourraient consulter à l’avenir, nous te conseillons de ne mettre sur ton
+profil que des informations générales, et de garder les plus sensibles pour tes échanges en privé.
 
 ### Où Compass utilise-t-il l’IA ?
 

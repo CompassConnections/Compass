@@ -50,3 +50,42 @@ export const parsePartingDonationAmount = (raw: string): number | null => {
  * reasons members give for leaving can be read without these among them.
  */
 export const ADMIN_DELETION_REASON = 'admin'
+
+/** How many rows `/admin/deleted-accounts` asks for at a time. */
+export const DELETED_ACCOUNTS_PAGE_SIZE = 100
+
+/**
+ * One row of `deleted_users`, as `/admin/deleted-accounts` shows it: everything the table holds
+ * except the address kept for the follow-up email, which is there for that one message and for
+ * nothing else (the page only says that it was asked for).
+ */
+export type DeletedAccount = {
+  id: string
+  /** Milliseconds since the epoch: a `Date` in a return type would reach the browser as a string. */
+  deletedTime: number
+  /** What the account was called. Null on a row whose username was not recorded. */
+  username: string | null
+  /** A key of the leaving survey, `ADMIN_DELETION_REASON`, or null when no reason was picked. */
+  reasonCategory: string | null
+  /** What the member wrote in the survey's details box. */
+  reasonDetails: string | null
+  /** They ticked "email me once in a few months" on the way out. */
+  followUpRequested: boolean
+  /** When that message went out, in milliseconds. Null while it has not. */
+  followUpSentTime: number | null
+}
+
+/**
+ * The reasons of the leaving survey (`delete-account-survey-modal.tsx`, which holds the translated
+ * wording members see) and the administrator's, in English for the admin page. A key that is not
+ * here, from an older survey or a script, is shown as stored.
+ */
+export const DELETION_REASON_LABELS: Record<string, string> = {
+  [FOUND_ON_COMPASS_DELETION_REASON]: 'Found a meaningful connection on Compass',
+  found_connection_elsewhere: 'Found a connection elsewhere',
+  not_enough_relevant_people: 'Not enough relevant people nearby',
+  conversations_didnt_progress: 'Conversations didn’t turn into real connections',
+  taking_a_break: 'Taking a break from meeting apps',
+  other: 'Other',
+  [ADMIN_DELETION_REASON]: 'Deleted by an administrator',
+}

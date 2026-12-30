@@ -15,6 +15,7 @@ import {
   TagIcon,
   TrophyIcon,
   UserGroupIcon,
+  UserMinusIcon,
 } from '@heroicons/react/24/outline'
 import Link from 'next/link'
 import {ComponentType} from 'react'
@@ -69,6 +70,13 @@ const ADMIN_PAGES: {
     description:
       'Every report, open or resolved, and the conversations reporters attached. Opening one is logged.',
     icon: FlagIcon,
+  },
+  {
+    href: '/admin/deleted-accounts',
+    name: 'Deleted accounts',
+    description:
+      'Every account deleted, newest first, with the reason and the notes of the leaving survey.',
+    icon: UserMinusIcon,
   },
   {
     href: '/admin/member-value',

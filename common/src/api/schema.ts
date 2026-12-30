@@ -42,6 +42,7 @@ import {
 import {ChatMessage} from 'common/chat-message'
 import {COMMENT_TYPES, type ProfileComment} from 'common/comment'
 import {CONTACT_SENDER_FILTERS, ContactMessage} from 'common/contact'
+import {DeletedAccount} from 'common/deletion'
 import {
   AdminDonation,
   DONATION_PROVIDERS,
@@ -2606,6 +2607,26 @@ export const API = (_apiTypeCheck = {
     },
     summary:
       'Where members heard about Compass, and the places they suggest posting it, newest first. Admin only.',
+    tag: 'Admin',
+  },
+  'get-deleted-accounts': {
+    method: 'GET',
+    authed: true,
+    rateLimited: false,
+    props: z
+      .object({
+        // "Load more" asks again with a larger limit, as on /admin/contact.
+        limit: z.coerce.number().int().min(1).max(1000).optional(),
+      })
+      .strict(),
+    returns: {} as {
+      accounts: DeletedAccount[]
+      /** Every deletion recorded, and those of the last 30 days. */
+      total: number
+      last30Days: number
+    },
+    summary:
+      'Deleted accounts with the reason given in the leaving survey, newest first. Admin only.',
     tag: 'Admin',
   },
   'get-reports': {

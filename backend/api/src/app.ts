@@ -118,6 +118,7 @@ import {getConnectionInterestsEndpoint} from './get-connection-interests'
 import {getContactMessages} from './get-contact-messages'
 import {getCountries} from './get-countries'
 import {getCurrentPrivateUser} from './get-current-private-user'
+import {getDeletedAccounts} from './get-deleted-accounts'
 import {getDonationsAdmin} from './get-donations-admin'
 import {getDonorBadge} from './get-donor-badge'
 import {getEvents} from './get-events'
@@ -875,6 +876,7 @@ const handlers: {[k in APIPath]: APIHandler<k>} = {
   'ask-help': askHelp,
   'get-assistant-questions': getAssistantQuestions,
   'get-place-suggestions': getPlaceSuggestions,
+  'get-deleted-accounts': getDeletedAccounts,
   'get-reports': getReports,
   'get-report-conversation': getReportConversation,
   'resolve-report': resolveReport,

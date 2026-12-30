@@ -38,6 +38,18 @@ What stays is what the foreign keys set to null instead of deleting:
 | Proposals, testimonials, options it created | With no author                                                                              |
 | One row in `deleted_users`                  | The username, the reason and its details                                                    |
 
+## Reading the reasons
+
+`/admin/deleted-accounts` lists the rows of `deleted_users`, newest first, a hundred at a time: the
+username, the date, the reason picked in the leaving survey
+(`web/components/profile/delete-account-survey-modal.tsx`) and what was written under it. The reasons
+are shown in English from `DELETION_REASON_LABELS` (`common/src/deletion.ts`); a key that is not there,
+from an older survey or from the load test (`jmeter-load-test`), is shown as stored. Administrators
+only, through `get-deleted-accounts`: the notes are free text written by someone who has left.
+
+The address kept for the follow-up email (`follow_up_email`) never leaves the API. The page only says
+that a follow-up was asked for, and when it was sent.
+
 ## Deleted by an administrator
 
 "Delete account" sits in the admin section of the menu on a member's profile (the "…" button,

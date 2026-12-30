@@ -1,5 +1,4 @@
 import {ReportProps} from 'common/report'
-import {capitalize} from 'lodash'
 import {useState} from 'react'
 import {toast} from 'react-hot-toast'
 import {Button} from 'web/components/buttons/button'
@@ -56,7 +55,7 @@ export const ReportModal = (props: {
   const onReport = async () => {
     await toast.promise(reportContent(report), {
       loading: 'Reporting...',
-      success: `${capitalize(label)} reported! Admins will take a look within 24 hours.`,
+      success: t('forum.report.sent', 'Reported. An admin will look at it within a business day.'),
       error: `Error reporting ${label}`,
     })
     setIsReported(true)
@@ -68,7 +67,10 @@ export const ReportModal = (props: {
         <Title>Report {label}</Title>
         <span className={'mb-4 text-small'}>
           {isReported
-            ? `You've reported this ${label}. Our team will take a look within 24 hours`
+            ? t(
+                'report.content.reported',
+                'You have reported this. Our team will look at it within a business day',
+              )
             : `Report this ${label} for objectionable content that violates our `}
           {!isReported && (
             <a href="/terms" className="text-accent-fg hover:text-accent-fg hover:underline">

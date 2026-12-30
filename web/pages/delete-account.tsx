@@ -190,7 +190,7 @@ function EmailPath() {
           ),
           t(
             'delete.email.timing',
-            'We process requests as soon as we can, and always within 30 days, as data protection law requires.',
+            'We look at your request within a business day, and the deletion is always done within 30 days, as data protection law requires.',
           ),
           t(
             'delete.email.confirm',

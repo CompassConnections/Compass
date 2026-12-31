@@ -14,6 +14,7 @@
  */
 
 import {MIN_BIO_LENGTH} from 'common/constants'
+import {findListedWords} from 'common/moderation/first-message-words'
 
 /** Shortest first message the composer and the API accept, in characters of plain text. */
 export const MIN_FIRST_MESSAGE_CHARS = 200
@@ -210,6 +211,9 @@ export function findDuplicateOpener(
  * - `repetition`: long enough as typed, and under the minimum once repetition counts once
  *   (`withoutRepetition`): the filler that reaches the minimum without saying anything.
  * - `link`: a web address. The usual vehicle of a scam, and of a move off the platform at once.
+ * - `threat`, `slur`, `explicit`, `scam` (since 2026-12-31, when the model review was turned off):
+ *   words and phrases from the lists of `first-message-words.ts`, in English, French and German.
+ *   The refusal quotes the words found, so a sincere member who tripped a list can rephrase.
  *
  * Contact details refuse nothing (Martin, 2026-12-29: "just refuse on links"). A sincere member
  * may offer an email address or a number, and the rule was easy to write around. `contactDetails`
@@ -217,13 +221,34 @@ export function findDuplicateOpener(
  *
  * What these cannot see is in docs/first-messages.md ("What the rules do not catch").
  */
-export type FirstMessageRule = 'too_short' | 'repetition' | 'link'
+export type FirstMessageRule =
+  | 'too_short'
+  | 'repetition'
+  | 'link'
+  | 'threat'
+  | 'slur'
+  | 'explicit'
+  | 'scam'
+
+/** Every rule, for a client that checks the detail of a refusal against the ones it knows. */
+export const FIRST_MESSAGE_RULES: FirstMessageRule[] = [
+  'too_short',
+  'repetition',
+  'link',
+  'threat',
+  'slur',
+  'explicit',
+  'scam',
+]
 
 export type FirstMessageIssue = {
   rule: FirstMessageRule
   /** `too_short`, `repetition`: the length the rule counted. */
   counted?: number
-  /** `link`: the address found, as typed, so the sender knows what to take out. */
+  /**
+   * `link`: the address found, as typed, so the sender knows what to take out. The four word-list
+   * rules: the words found, lowercase, up to three, joined by `", "`.
+   */
   found?: string
 }
 
@@ -330,7 +355,7 @@ export function firstMessageIssue(text: string, hrefs: string[] = []): FirstMess
   }
   const link = findLink(typed, hrefs)
   if (link) return {rule: 'link', found: link}
-  return null
+  return findListedWords(typed)
 }
 
 export type ContactDetailKind = 'email' | 'phone' | 'handle'
@@ -360,6 +385,14 @@ export function firstMessageIssueText(issue: FirstMessageIssue): string {
       return `A first message is at least ${MIN_FIRST_MESSAGE_CHARS} characters, and repeated characters, words and sentences count once. Counted that way, yours is ${issue.counted}.`
     case 'link':
       return `Your message contains a link ("${issue.found}"). A link from a stranger is how most scams reach people, and the person you are writing to cannot know yet that yours is safe. You can share it as soon as they have answered.`
+    case 'threat':
+      return `Your message was not sent: it contains words that read as a threat ("${issue.found}"). If that is not what you meant, rephrase it and send it again.`
+    case 'slur':
+      return `Your message was not sent: it contains words that read as an insult or a slur ("${issue.found}"). If that is not what you meant, rephrase it and send it again.`
+    case 'explicit':
+      return `Your message was not sent: it contains sexually explicit words ("${issue.found}"). A first message on Compass is not the place for that. If that is not what you meant, rephrase it and send it again.`
+    case 'scam':
+      return `Your message was not sent: it contains words that requests for money and paid offers are made of ("${issue.found}"). A first message cannot ask for money or offer a way to earn some. If that is not what you meant, rephrase it and send it again.`
   }
 }
 

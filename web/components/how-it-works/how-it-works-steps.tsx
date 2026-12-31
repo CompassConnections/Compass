@@ -244,7 +244,7 @@ export function HowItWorksSteps() {
           <AboutText>
             {t(
               'about.how.spaces_p1.v2',
-              "A [space](/spaces) is a part of Compass reserved for people who share one way of living. We currently have a [Vegan space](/vegan), an [Impact space](/impact), for people who made helping others central to their life, and a [Covid-conscious space](/covid-conscious), for people who still take precautions against COVID. Those spaces are exclusive: we verify their members to the extent that it's possible (such as through LinkedIn).",
+              "A [space](/spaces) is a part of Compass reserved for people who share one way of living. We currently have a [Vegan space](/vegan), an [Impact space](/impact), and a [Covid-conscious space](/covid-conscious). Those spaces are exclusive: we verify their members to the extent that it's possible.",
             )}
           </AboutText>
           <AboutText>

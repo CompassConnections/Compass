@@ -1,8 +1,9 @@
 import {RadioGroup} from '@headlessui/react'
 import {FOUND_ON_COMPASS_DELETION_REASON} from 'common/deletion'
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import toast from 'react-hot-toast'
 import {fieldTextarea} from 'web/components/widgets/form-field'
+import {hasAppleProvider, prepareSignInWindow} from 'web/lib/firebase/users'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 import {deleteAccount} from 'web/lib/util/delete'
@@ -37,6 +38,11 @@ export function DeleteAccountSurveyModal() {
   const [testimonialOptedOut, setTestimonialOptedOut] = useState(false)
   const [followUpEmailConsent, setFollowUpEmailConsent] = useState(false)
   const t = useT()
+
+  // Deleting an account made with Apple opens an Apple window first (`revokeAppleToken`).
+  useEffect(() => {
+    if (hasAppleProvider()) prepareSignInWindow()
+  }, [])
 
   /**
    * Deliberately short. A leaving screen is not a research survey: fourteen options made the page a

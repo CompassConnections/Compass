@@ -1,6 +1,7 @@
 import {Children, InputHTMLAttributes, ReactNode, useEffect, useState} from 'react'
 import {buttonClass} from 'web/components/buttons/button'
 import {HomeLoadingAnimation} from 'web/components/home/home-loading-animation'
+import {prepareSignInWindow} from 'web/lib/firebase/users'
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 import {deviceOS, inAppBrowser} from 'web/lib/util/webview'
@@ -177,9 +178,12 @@ export function LastUsedBadge({label}: {label: string}) {
  * Google and Apple, side by side from `sm` up and stacked on phones, where the full labels no longer
  * fit in half the width. Side by side halves the white area the pair takes on the dark canvas, and it
  * keeps the two exactly equal, which Apple requires. With only one provider it spans the full width.
+ *
+ * Showing them also gets their window ready, so that it can open right at the tap.
  */
 export function AuthSocialButtons({children}: {children: ReactNode}) {
   const count = Children.toArray(children).length
+  useEffect(() => prepareSignInWindow(), [])
   return <div className={cn('grid gap-3', count > 1 && 'sm:grid-cols-2')}>{children}</div>
 }
 

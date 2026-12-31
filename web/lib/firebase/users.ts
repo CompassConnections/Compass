@@ -13,6 +13,8 @@ import {type User} from 'common/user'
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 import {
+  browserLocalPersistence,
+  browserSessionPersistence,
   connectAuthEmulator,
   getAuth,
   GoogleAuthProvider,
@@ -30,6 +32,7 @@ import {deviceOS, inAppBrowser, isIosApp, isNativeApp} from 'web/lib/util/webvie
 
 import {safeLocalStorage} from '../util/local'
 import {app} from './init'
+import {preloadSignInWindow, signInWindowResolver} from './sign-in-window'
 
 dayjs.extend(utc)
 
@@ -45,7 +48,10 @@ export type {User}
  *
  * `initializeAuth` with no `popupRedirectResolver` skips that machinery entirely. The native shells
  * never need it: Google and Apple sign-in both go through `@capgo/capacitor-social-login` and
- * `signInWithCredential`. The browser keeps `getAuth`, where `signInWithPopup` is the whole point.
+ * `signInWithCredential`. The browser needs it only to open a sign-in window, and is given it there:
+ * at start-up, a script of Google's that does not answer would hold back who is signed in
+ * (`web/lib/firebase/sign-in-window.ts`). The persistences are those of `getAuth`, in its order, so
+ * that sessions already in a browser are found. The server keeps `getAuth`, which has none of this.
  *
  * Android happens to work either way — Capacitor serves it from `https://localhost`, which gapi
  * accepts. iOS cannot copy that: the scheme has to stay `capacitor://` for `getUserMedia` (voice
@@ -53,7 +59,15 @@ export type {User}
  */
 export const auth = isNativeApp()
   ? initializeAuth(app, {persistence: indexedDBLocalPersistence})
-  : getAuth(app)
+  : typeof window === 'undefined'
+    ? getAuth(app)
+    : initializeAuth(app, {
+        persistence: [
+          indexedDBLocalPersistence,
+          browserLocalPersistence,
+          browserSessionPersistence,
+        ],
+      })
 
 if (IS_FIREBASE_EMULATOR) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', {disableWarnings: true})
@@ -386,7 +400,7 @@ export async function appleWebLogin() {
   provider.addScope('email')
   provider.addScope('name')
 
-  const userCredential = await signInWithPopup(auth, provider)
+  const userCredential = await signInWithPopup(auth, provider, signInWindowResolver())
   debug('Firebase user:', userCredential.user)
   return userCredential
 }
@@ -411,6 +425,14 @@ export function canAppleLogin() {
   return HAS_APPLE_SERVICES_ID
 }
 
+/**
+ * Gets the Google and Apple windows ready before the tap. Called by whatever shows a button that opens
+ * one; the apps sign in natively and need nothing.
+ */
+export function prepareSignInWindow() {
+  if (!isNativeApp()) preloadSignInWindow(auth)
+}
+
 export async function googleLogin() {
   if (isNativeApp()) {
     debug('Running in the native app')
@@ -418,7 +440,7 @@ export async function googleLogin() {
   }
   debug('Running in web')
   const provider = new GoogleAuthProvider()
-  return signInWithPopup(auth, provider).then(async (result) => {
+  return signInWithPopup(auth, provider, signInWindowResolver()).then(async (result) => {
     return result
   })
 }
@@ -472,7 +494,7 @@ export async function revokeAppleToken(): Promise<'revoked' | 'not-applicable' |
       const provider = new OAuthProvider(APPLE_PROVIDER_ID)
       provider.addScope('email')
       provider.addScope('name')
-      const reauthed = await reauthenticateWithPopup(user, provider)
+      const reauthed = await reauthenticateWithPopup(user, provider, signInWindowResolver())
       accessToken = OAuthProvider.credentialFromResult(reauthed)?.accessToken
     }
 

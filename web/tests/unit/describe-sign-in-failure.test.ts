@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 import {describeSignInFailure} from 'web/lib/firebase/users'
 
-jest.mock('firebase/auth', () => ({getAuth: () => ({}), connectAuthEmulator: jest.fn()}))
+jest.mock('firebase/auth', () => ({initializeAuth: () => ({}), connectAuthEmulator: jest.fn()}))
 jest.mock('web/lib/firebase/init', () => ({app: {}}))
 
 describe('describeSignInFailure', () => {

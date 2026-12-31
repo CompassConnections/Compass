@@ -8,7 +8,6 @@ import {Row} from 'web/components/layout/row'
 import {SettingsRow} from 'web/components/settings/settings-card'
 import {SwitchSetting} from 'web/components/switch-setting'
 import {useThirdPartyAiText} from 'web/components/third-party-ai-setting'
-import {AiMark} from 'web/components/widgets/ai-mark'
 import {useProfile} from 'web/hooks/use-profile'
 import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
@@ -159,13 +158,8 @@ export function ConnectionPreferencesSettings() {
       </SettingsRow>
 
       <SettingsRow
-        label={
-          // A row, so the mark's open tooltip (a div) has somewhere to stand beside the label.
-          <Row className="items-center gap-2">
-            {aiText.label}
-            <AiMark text={aiText.mark} />
-          </Row>
-        }
+        // No "AI" mark beside the label (Martin, 2026-12-31): see `third-party-ai-setting.tsx`.
+        label={aiText.label}
         description={
           // Two paragraphs: what AI brings, then how to refuse it.
           <>

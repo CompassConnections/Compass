@@ -1,6 +1,5 @@
 import {Switch} from '@headlessui/react'
 import {Row} from 'web/components/layout/row'
-import {AiMark} from 'web/components/widgets/ai-mark'
 import {fieldHelp, fieldLabel} from 'web/components/widgets/form-field'
 import ShortToggle from 'web/components/widgets/short-toggle'
 import {useT} from 'web/lib/locale'
@@ -42,7 +41,6 @@ export function useThirdPartyAiText() {
       'third_party_ai.off',
       'Prefer no AI? Turn it off: your full experience on Compass, including any data you enter, will never use AI.',
     ),
-    mark: '',
   }
 }
 
@@ -62,10 +60,9 @@ export function ThirdPartyAiField(props: {checked: boolean; onChange: (checked: 
       data-testid="third-party-ai-field"
     >
       <Row className="items-center justify-between gap-4">
-        <Row className="items-center gap-2">
-          <Switch.Label className={cn(fieldLabel, 'cursor-pointer')}>{text.label}</Switch.Label>
-          <AiMark text={text.mark} />
-        </Row>
+        {/* No "AI" mark beside the label (Martin, 2026-12-31): the label says it, and the mark's
+            tooltip had nothing left to add to the two paragraphs below. */}
+        <Switch.Label className={cn(fieldLabel, 'cursor-pointer')}>{text.label}</Switch.Label>
         <ShortToggle on={checked} setOn={onChange} testId="third-party-ai-toggle" />
       </Row>
       <p className={fieldHelp}>{text.benefits}</p>

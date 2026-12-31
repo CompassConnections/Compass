@@ -37,8 +37,8 @@ declare global {
 }
 
 /**
- * The mobile app's opening screen: two navy halves, each with its half of the mark, and the line
- * between them. In the HTML of every page and not displayed, except in the app at its first page
+ * The mobile app's opening screen: two navy halves, each with the whole mark cut at its edge, and the
+ * line between them. In the HTML of every page and not displayed, except in the app at its first page
  * (see `web/lib/native-splash.ts`). Plain markup with no state, outside React's root.
  */
 function NativeSplashMarkup() {

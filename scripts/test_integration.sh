@@ -2,7 +2,7 @@
 
 # Runs the real-Postgres integration tests. Needs the local Supabase stack (./scripts/supabase_start.sh).
 #
-# The tests truncate tables, so they get their own throwaway database inside the local cluster, rebuilt
+# The tests empty every table, so they get their own throwaway database inside the local cluster, rebuilt
 # from supabase/migrations on every run. The `postgres` database that holds local dev data is never touched.
 
 set -euo pipefail

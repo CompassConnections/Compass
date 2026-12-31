@@ -22,10 +22,10 @@ mocked.
 - **Database:** a throwaway `compass_integration` database inside the local Supabase cluster, rebuilt from
   `supabase/migrations/` on every run. It is separate from the `postgres` database, so local dev data is
   untouched, and building from the migrations also proves they still rebuild the schema.
-- **Isolation:** tables are truncated before each test, and tests run serially. Rolling back a transaction per
+- **Isolation:** tables are emptied before each test, and tests run serially. Rolling back a transaction per
   test does not fit, because handlers get their connection from `createSupabaseDirectClient()` rather than
   taking it as an argument.
-- **Safety:** the connection string is hardcoded to the local cluster, and truncation refuses to run unless
+- **Safety:** the connection string is hardcoded to the local cluster, and `resetDb()` refuses to run unless
   Postgres itself reports `compass_integration` as the connected database.
 - **CI:** an `integration` job in `ci.yml`.
 
@@ -93,7 +93,7 @@ has no tests, so it has no threshold. How the ratchet works is in [testing.md](t
 
 ## Open questions
 
-- **`banned_networks` reference rows.** Truncation clears the 12 rows the migrations insert, because the table
+- **`banned_networks` reference rows.** The reset clears the 12 rows the migrations insert, because the table
   has a foreign key to `users`. Tests seed what they need. Revisit if many tests want those rows.
 
 ## Findings so far

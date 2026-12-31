@@ -517,7 +517,7 @@ space, the Impact space above all:
    directory. The button remains for a member whose saved profile already says vegan.
 7. **The space label on a profile is a link** to that space's page. Meeting a member is how most people
    come across a space, and the label was plain text.
-8. **The welcome email** says in one sentence that the two spaces exist, with a link to `/spaces`. It is
+8. **The welcome email** says in one sentence that the three spaces exist, with a link to `/spaces`. It is
    left out for a member who joined a space while signing up.
 9. **A member of a space can invite to it** from `/referrals` (2026-11-29). "Invite to" offers Compass and
    each space they are in; picking a space turns the link into that space's page with their referrer

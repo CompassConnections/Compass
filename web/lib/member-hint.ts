@@ -15,8 +15,9 @@ import {safeLocalStorage} from 'web/lib/util/local'
  *
  * `AuthProvider` owns both halves: it writes the hint when a member's account has loaded, removes it
  * when Firebase says nobody is signed in, and takes the class off `<html>` once Firebase has
- * answered either way. The class therefore means "probably a member, and not known yet", and a
- * style written against it stops applying by itself.
+ * answered either way. It also puts the class back when someone signs in, until their account has
+ * loaded (`markMemberPending`). The class therefore means "probably a member, and not known yet",
+ * and a style written against it stops applying by itself.
  *
  * It is a hint and nothing more. A session that expired since the last visit shows the loading mark
  * for the moment Firebase takes to say so, then the visitor's page.
@@ -39,7 +40,7 @@ export function forgetMember() {
   safeLocalStorage?.removeItem(MEMBER_HINT_KEY)
 }
 
-/** Whether the page was marked as probably a member's, and Firebase has not answered yet. */
+/** Whether the page is marked as probably a member's, and their account has not loaded yet. */
 export function isMemberPending() {
   return (
     typeof document !== 'undefined' &&

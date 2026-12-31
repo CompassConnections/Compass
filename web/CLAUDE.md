@@ -41,7 +41,8 @@ web/
   load.
 - **Before Firebase answers** (`useUser() === undefined`, which is always the case in the served HTML): a page
   built for a visitor must not show a member the visitor's version. A script in `<head>` puts `maybe-member` on
-  `<html>` when a member was signed in at the device's last visit, until Firebase answers; style against it
+  `<html>` when a member was signed in at the device's last visit, until Firebase answers, and
+  `AuthProvider` puts it back at a sign-in until the account has loaded; style against it
   (`in-[.maybe-member]:hidden`) rather than wait for React. See `lib/member-hint.ts` and `pages/index.tsx`.
 - **Styling**: Tailwind utilities. Tokens live in `styles/tokens.css` (no `tailwind.config.js`). Use the role
   tokens (`bg-surface`, `text-fg`, `border-line`, ...); palette steps (`bg-red-500`, `text-ink-900`) no longer exist

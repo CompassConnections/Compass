@@ -1,7 +1,8 @@
 import {useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
 
-// The "app is loading" screen, shown on the home page while the user is still resolving.
+// The "app is loading" screen, shown on the home page while the user is still resolving, on /signin
+// and /register once the credentials are accepted, and on the settings while the account is deleted.
 //
 // It is the compass mark and one turning arc, on the page's own flat background. It used to be the
 // full "Compass App Loading" design: an igniting rose, a radar sweep, sonar rings, blips, a glow, a

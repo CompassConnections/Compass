@@ -587,13 +587,15 @@ export const PrivateChat = (props: {
   // (`?decline=1`, docs/waiting-answers.md): the short no is ready in the composer, as if the button
   // here had been pressed. Nothing is sent, and only where the decline is offered at all. The
   // parameter then leaves the address, so that coming back to the page does not fill the composer
-  // again.
+  // again. It waits for the sender's account to load: the short no greets them by name, and written
+  // before that it read "Hi Deleted user" on a conversation this device had not opened yet.
   const wantsDecline = router.query[DECLINE_QUERY_PARAM] === '1'
+  const otherUsersLoaded = otherUsers !== undefined
   useEffect(() => {
-    if (!wantsDecline || !offerDecline || !editor) return
+    if (!wantsDecline || !offerDecline || !editor || !otherUsersLoaded) return
     startDecline()
     void router.replace(`/messages/${channelId}`, undefined, {shallow: true})
-  }, [wantsDecline, offerDecline, !!editor])
+  }, [wantsDecline, offerDecline, !!editor, otherUsersLoaded])
 
   const typingUserIds = useTypingIndicator({
     channelId,

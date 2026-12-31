@@ -18,10 +18,10 @@ Personne ne correspond encore ? Sois prévenu
 Compass est encore petit et ses membres vivent dans de nombreux pays : tu trouveras peut-être peu de personnes près de chez toi. Enregistre une recherche, et nous t’écrivons le jour où quelqu’un qui y correspond nous rejoint. Tu n’as pas à revenir regarder.
 
 Les espaces
-Un espace est une partie de Compass réservée aux personnes qui partagent une même façon de vivre. Il y en a deux aujourd’hui : un espace Végane, et un espace Impact pour celles et ceux qui ont placé l’aide aux autres au centre de leur vie. Les membres d’un espace peuvent choisir de n’être trouvés que les uns par les autres.
+Un espace est une partie de Compass réservée aux personnes qui partagent une même façon de vivre. Il y en a trois aujourd’hui : un espace Végane, un espace Impact pour celles et ceux qui ont placé l’aide aux autres au centre de leur vie, et un espace Covid-conscient. Les membres d’un espace peuvent choisir de n’être trouvés que les uns par les autres.
 
 Tu décides qui te lit
-Ton profil est réservé aux membres, sauf si tu l’ouvres au web. Chaque champ peut avoir sa propre audience : le web, les membres, les personnes que tu as approuvées une par une, ou toi uniquement. Tu peux masquer un profil, bloquer ou signaler quelqu’un, mettre ton profil en pause, l’exporter, ou supprimer ton compte avec ton profil et tes messages. Les messages sont stockés chiffrés.
+Ton profil est réservé aux membres, sauf si tu l’ouvres au web. Chaque champ peut avoir sa propre audience : le web, les membres, les personnes que tu as approuvées une par une, ou toi uniquement. Tu peux masquer un profil, bloquer ou signaler quelqu’un, mettre ton profil en pause, l’exporter, ou le supprimer avec ton compte. Les messages envoyés restent alors chez l’autre personne, sans lien avec ton profil. Les messages sont stockés chiffrés.
 
 Gratuit, sans publicité et sans formule payante
 Faire tourner Compass coûte moins de 100 $ par mois, que son fondateur paie, et les comptes sont publics, ligne par ligne. Nous ne gagnons rien à décider qui tu vois ni à te garder dans l’application.

@@ -140,6 +140,197 @@ Enter or paste your release notes for fr-FR here
 
 ---
 
+## 2.5.0 — 2026-12-31
+
+**An AI features switch, pronouns and a new app opening**
+
+- **One switch for the AI features.** "AI features" is asked at sign-up and kept in your settings,
+  under Privacy. Turned off, auto-fill and the question box of the help pages are hidden.
+  Where a feature calls an AI model, a small "AI" mark says which model, what is sent to it and what
+  its answer does
+- **First messages are checked without AI.** No first message is sent to an AI model. Fixed rules
+  check it: 200 characters with a repeated sentence counted once, no link, no copy of an earlier
+  first message, and no threat, insult, explicit word or scam phrase. A message sent back names the
+  rule and what it found, so you can rephrase
+- **Pronouns, Big Five aspects, and cis and trans chosen separately.** Your profile has an optional
+  pronouns field, shown after your gender, with its own audience. Each Big Five trait takes its two
+  aspects once the trait has a score. Where you pick who you want to meet, and in the Gender filter
+  of the search, "Cis and trans separately" opens the five options
+- **An app that moves with you.** The app opens on a navy launch screen that parts once the page is
+  ready. A card of the people list grows into the profile and shrinks back, a conversation slides in
+  over the inbox, and on an iPhone a swipe from the left edge goes back. The bottom bar marks the
+  current page with a pill
+- **A new constitution.** The team makes the decisions, and members can veto any of them, an
+  amendment included. Introducing advertising, subscriptions or the sale of data takes a vote of the
+  members. All members have the same standing, and the membership levels are gone. The terms, the
+  FAQ and the values page say the same
+
+<!--more-->
+
+### Improvements
+
+- The notifications page is the list alone, under New, This week and Earlier. An unread row has a
+  gold dot, identical notifications are one row with their count, and the settings open from a gear
+- "Where did you hear about Compass?" is asked in steps at sign-up: the channel, then the group or
+  subreddit, then the post. Each step is optional
+- While your profile is created, a compass dial is drawn around your main photo, and its needle
+  settles on north when the profile exists
+- In "New message", picking one person you never wrote to opens the first-message window, with the
+  same rules and notices as the Message button of a profile
+- Auto-fill opens on "By link or text". Voice is one tab away
+- Letters typed in the text fields of the profile form show at once
+- Opening a profile and going back asks for far less data, and pages load less code
+- The page of your profile card shows the card at once, in place of waiting for its image
+- After you sign in, and while an account is deleted, the page shows the loading mark until the next
+  page is there
+- On a wide screen, a conversation that loads shows the outline of its two columns
+- On a profile, the Verified badge sits inside the Impact space pill
+- The star rating has larger tap areas
+- When you delete your account because you found someone on Compass, the form invites a word to the
+  team
+- The Covid-conscious heading reads "What I need in a partner or friends"
+- The list of other places to meet people has r/cc4cc under Covid-conscious
+- In the browser built into Instagram or Facebook, the sign-in page says to open it in Safari or
+  your browser, or to continue with email. A blocked sign-in window says what to do
+- How it works advises on what to put in a profile and what to keep for a private conversation, and
+  recommends a video call early
+- The FAQ says where Compass uses AI, whether it makes money from member data, why it is free and how
+  it is funded, and who its members are
+- The terms state what writing to someone requires: a bio of 500 characters and a verified email
+  address
+- How it works, the privacy policy and the terms say that the messages you sent stay in the other
+  person's conversation, with no sender, when you delete your account
+- A report and a deletion request are looked at within a business day, on all pages
+- Google Search shows the current logo as the site's icon
+
+### Fixes
+
+- On phones and in Safari, the app could stay on the loading mark when a script of Google's did not
+  answer
+- A profile opened from the people list could arrive as a whole page load, and going back then
+  reloaded the list from the top
+- A member opening profiles at a normal pace could be told they made too many requests
+- A privacy switch turned off came back "on" after a reload, although the change was saved. A switch
+  being saved no longer holds the others
+- The notification switches are saved one by one, and show the settings of the account once it has
+  loaded
+- "Not for me" in the inbox and "Decline kindly" in the reminder email could write "Hi Deleted user"
+- On a page translated by the browser, the character count of the bio and the topics of the message
+  window could end on "Something went wrong"
+- On a phone, a tap on the selected star cleared the rating while the stars stayed filled
+- A profile with more than 100 rare interests showed numbers in place of their names
+- Auto-fill given a picture alone said only that it failed. It now says it cannot read pictures
+- The title of What's new moved when the releases arrived
+
+### Trust & safety
+
+- The privacy policy and the terms list the AI features, all optional, and what each one sends. They
+  no longer say administrators may use AI tools on profiles
+- A first message with words about money or with contact details is not refused. The moderators are
+  told
+- Administrators have a page listing the deleted accounts with the reason given when leaving
+
+<!--tech-->
+
+### Backend & API
+
+- API 1.135.1 → 1.140.0. New: `get-deleted-accounts` (administrators), `heardAboutChannel`,
+  `heardAboutPost` and `utmContent` at sign-up, `recipientId` and `aiCheck` on `get-profile-gate`,
+  `noAi` on the option name check. No endpoint or field that an installed app reads was removed.
+  `APP_VERSIONS.latest` is 2.4.0 on both platforms
+- Four migrations: `heard_about_steps` (the channel and the post, `signup_sources.utm_content`),
+  `big5_aspects` (ten `big5_aspect_*` columns), `third_party_ai` (`profiles.third_party_ai`, true by
+  default, owner only) and `add_pronouns`
+- First messages (`docs/first-messages.md`): `OPENER_REVIEW_MODE` is `off`, so `reviewOpener` sends
+  nothing to Gemini. The fixed rules are in `common/src/moderation/first-message.ts` and the word
+  lists in `first-message-words.ts` (English, French, German). Between 25 and 31 December the model
+  review was narrowed in steps (the recipient's profile as the sender is shown it, a second answer
+  before a refusal, a threshold of 0.25, the message alone, obvious abuse only), and the code of
+  the last step stays behind the switch
+- The AI features switch (`docs/third-party-ai.md`): `ThirdPartyAiField` at sign-up and in the
+  settings, `AiMark` beside the features that call a model. The endpoints of auto-fill and of the
+  assistant are hidden in the app, not refused by the API
+- Rate limiting: the read limit is doubled, to 120 at once, then 240 a minute. The directory limit
+  is unchanged
+- The write of a member's compatibility scores locks the accounts that still exist and leaves out
+  the pairs of an account deleted meanwhile
+- Three scripts, run by hand: `2026-12-27-deliver-refused-first-message.ts` delivers a first message
+  refused by mistake, `2026-12-29-notify-space-ai-check-opt-out.ts` tells the members of a space
+  about the switch, and `2026-12-24-french-informal-tu.sql` now matches the no-break space of two
+  announcements
+
+### Web
+
+- A read made when a page is drawn takes the answer of the same call from the last minute. Any call
+  that is not a GET forgets them, and an explicit refresh reads. Opening a profile and going back
+  makes 7 calls in place of about 37, and "online" is said once a minute
+- Each Vercel deployment has its own build id, so page data kept by the browser is not read as an
+  outdated deployment
+- The shared JavaScript goes from 839 to 604 kB gzipped: `_app` no longer reaches tiptap and
+  ProseMirror, and `react-datepicker` loads with the event dialog alone
+- View transitions around the page change for a card of the grid and a conversation. The pages that
+  animate Back leave it out when `popstate` carries `hasUAVisualTransition`
+- Firebase starts without the part that opens sign-in windows (`apis.google.com/js/api.js`). The
+  pages with a Google or Apple button load it ahead of the tap
+- The profile card is drawn from one layout (`web/components/og/profile-card.tsx`) by the page and
+  by the link-preview image
+- `useTypedText` keeps a text field of the profile form in its own state, `useChatSplit` measures
+  the two columns of a conversation, and `useUser()` is "not known yet" between sign-in and the
+  account
+- A page change that fails and loads the page whole is reported to Sentry. Sentry drops the errors
+  of Brave's wallet script and the links the profile import refuses on purpose
+- `/admin/deleted-accounts` is in `APP_ROUTES`. The web manifest lists the two PNG icons that exist
+
+### Mobile
+
+- The launch screen (`native-splash.ts`): the Android launch theme and the iOS launch screen are
+  navy with the mark, held until the page has drawn the same screen, which opens after 8 seconds at
+  most. `scripts/ios_splash_mark.mjs` draws the iOS mark
+- The iOS view controller turns on the back and forward gestures of WKWebView, from iOS 18
+- Android `versionCode` 229 → 233, iOS build 36 → 38, both on 2.5.0
+
+### Tooling, scripts & docs
+
+- Tests: the API and common tests are transpiled in Jest and their types checked in
+  `yarn typecheck`, with the E2E tests. The integration tests empty the tables with deletes (523
+  tests in 41 s, from 111 s). 60 promise assertions that were not awaited are awaited. The E2E tests
+  run on a production build of the web app and wait for what they check
+- `yarn.lock` holds the versions the `resolutions` ask for, and six locked dependencies are
+  refreshed (`undici`, `body-parser`, `qs`, `path-to-regexp`, `proxy-addr`, `parse5`)
+- New doc: `third-party-ai.md`. `asbl.md` lists the commitments to write into the statutes, and
+  `ui-guidelines.md` bans three more phrase patterns
+- `CLAUDE.md`: one heavy job at a time on a shared machine, and the local and dev databases can
+  always be wiped
+
+**Full Changelog**: https://github.com/CompassConnections/Compass/compare/2.4.0...2.5.0
+
+<!-- Store release notes. Play: paste the tagged block whole (500 chars/language).
+     App Store Connect: paste each language into "What's New in This Version" without the tags.
+
+<en-US>
+• One switch turns the AI features off, at sign-up and in your settings
+• First messages are checked by fixed rules, with no AI
+• Add your pronouns and the two aspects of each Big Five trait
+• Choose cis and trans separately in who you want to meet
+• The app opens on a new launch screen
+• A profile grows out of its card, and a conversation slides in
+• Notifications grouped by time
+• Faster pages
+</en-US>
+<fr-FR>
+• Un seul réglage désactive les fonctions d’IA, à l’inscription et dans tes paramètres
+• Les premiers messages sont vérifiés par des règles fixes, sans IA
+• Ajoute tes pronoms et les deux aspects de chaque trait du Big Five
+• Choisis cis et trans séparément parmi les personnes à rencontrer
+• L’application s’ouvre sur un nouvel écran de lancement
+• Un profil s’ouvre depuis sa carte, et une conversation glisse à l’écran
+• Les notifications sont groupées par date
+• Des pages plus rapides
+</fr-FR>
+-->
+
+---
+
 ## 2.4.0 — 2026-12-25
 
 **Verified photos, a help box and a new conversation screen**

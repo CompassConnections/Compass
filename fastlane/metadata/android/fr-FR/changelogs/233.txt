@@ -1,0 +1,8 @@
+• Un seul réglage désactive les fonctions d’IA, à l’inscription et dans tes paramètres
+• Les premiers messages sont vérifiés par des règles fixes, sans IA
+• Ajoute tes pronoms et les deux aspects de chaque trait du Big Five
+• Choisis cis et trans séparément parmi les personnes à rencontrer
+• L’application s’ouvre sur un nouvel écran de lancement
+• Un profil s’ouvre depuis sa carte, et une conversation glisse à l’écran
+• Les notifications sont groupées par date
+• Des pages plus rapides

@@ -76,9 +76,11 @@ the linked doc.
 ## What needs a vote
 
 Some changes are not Martin's or a contributor's to make alone. `/values` and `/terms` promise that
-**introducing ads, paid features or data monetisation would take a community vote**, and `/terms` that its
-commitments can be reversed only by one. The constitution names this vote as the exception (Article IV): the
-Team makes every other decision, funding included, and members may veto it (Article V).
+**introducing ads or data monetisation would take a community vote**. The constitution names
+this vote as the exception (Article IV, which since 2026-12-31 words it as monetisation that gives an
+incentive to keep members on the platform: advertising, subscriptions, selling data): the Team makes every
+other decision, funding included, and members may veto it (Article V). A change to the Terms themselves
+needs no vote since the same date: members may veto it like any other decision.
 
 When an idea falls here, say "this needs a vote" and stop at the proposal. Do not build it behind a flag.
 The ones already identified, all in [`user-acquisition.md`](user-acquisition.md):

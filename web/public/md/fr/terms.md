@@ -5,8 +5,7 @@ ainsi que la [Politique de confidentialité](/privacy), qui explique ce qu'il ad
 clause te paraît obscure, [dis-le-nous](/contact) et nous la réécrirons.
 
 Compass est un projet gratuit et open source, géré selon une [constitution](/constitution) publique. Il n'y a
-ni abonnement ni publicité. Les membres peuvent opposer leur veto à toute modification de ces règles, et les
-engagements qu'elles contiennent ne peuvent être annulés que par [un vote](/vote).
+ni abonnement ni publicité. Les membres peuvent opposer leur veto à toute modification de ces règles.
 
 ## Qui peut utiliser Compass
 
@@ -167,8 +166,9 @@ Les dons sont volontaires et financent l'hébergement et les frais de fonctionne
 visibilité, ni fonctionnalités, ni décisions de modération. L'usage de l'argent est publié sur
 [/financials](/financials).
 
-Introduire de la publicité, des fonctions payantes ou une monétisation des données exigerait un vote de la
-communauté, selon le processus de gouvernance décrit plus bas.
+Introduire une monétisation qui inciterait Compass à retenir ses membres sur la plateforme, comme la
+publicité, les abonnements ou la vente de données, exigerait un vote des membres, selon le processus de
+gouvernance décrit plus bas.
 
 ## Open source et licences
 
@@ -193,8 +193,9 @@ les décisions sont publiques, et les membres peuvent y opposer leur veto, avant
 vigueur. La constitution précise qui peut demander un veto et ce qu'il faut pour qu'il soit adopté, et
 indique qu'elle n'est pas juridiquement contraignante en elle-même.
 
-Un veto ne suffit pas pour les engagements pris dans ces conditions : ils ne peuvent être annulés que par un
-[vote](/vote) auquel tu peux participer.
+Une décision ne revient pas à l'équipe : introduire la monétisation décrite sous
+[Compass est gratuit, et le reste](/terms#compass-est-gratuit-et-le-reste) exige un vote des membres, comme le dit l'Article IV de la
+constitution.
 
 ## Disponibilité et responsabilité
 

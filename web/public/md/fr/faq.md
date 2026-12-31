@@ -81,7 +81,7 @@ bouche-à-oreille. Toutes les recettes et dépenses sont publiées sur la [page 
 
 Compass est géré selon une [constitution](/constitution) publique. L’équipe prend les décisions, et les membres peuvent
 opposer leur veto à chacune d’elles : chaque membre a une voix, et aucune voix ne s’acquiert par un don ou du bénévolat.
-Introduire de la publicité, des fonctions payantes ou une monétisation des données exigerait un vote de la communauté.
+Introduire de la publicité ou une monétisation des données exigerait un vote de la communauté.
 Les membres font aussi des [propositions](/vote) et votent dessus, ce qui aide l’équipe à décider quoi développer.
 Compass restera toujours un projet appartenant à sa communauté, à l’abri de toute mainmise d’une entreprise.
 

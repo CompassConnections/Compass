@@ -71,8 +71,7 @@ rather show you how something works than ask you to trust it.
 
 **Owned by its community.** Compass is governed under a public [constitution](/constitution), with
 safeguards against capture by any company or individual. The team makes the decisions, and members can
-veto any of them, with one vote each. Introducing ads, paid features or data monetisation would take a
-community vote.
+veto any of them, with one vote each. Introducing ads or data monetisation would take a community vote.
 
 ## Treat people as people
 

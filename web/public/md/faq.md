@@ -74,8 +74,8 @@ word. All income and spending is published on the [financials page](/financials)
 ### How does governance work?
 
 Compass is run under a public [constitution](/constitution). The team makes the decisions, and members can veto any of
-them: every member has one vote, and no vote is earned by donating or volunteering. Introducing ads, paid features or
-data monetisation would take a community vote. Members also make and vote on [proposals](/vote), which help the team
+them: every member has one vote, and no vote is earned by donating or volunteering. Introducing ads or data
+monetisation would take a community vote. Members also make and vote on [proposals](/vote), which help the team
 decide what to build. Compass will always remain a community-owned project, protected from corporate capture.
 
 ### Who started Compass?

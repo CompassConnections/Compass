@@ -94,6 +94,14 @@ export default function Document() {
           rel="stylesheet"
         />
 
+        {/* Geist, regular: the face of the profile card. The card's image is drawn in it (it is the
+            font Next's copy of `@vercel/og` carries), so the card drawn in the page
+            (`ProfileCardViewer`) uses it too. The file itself is fetched only by a page that shows a card. */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Geist:wght@400&display=swap"
+          rel="stylesheet"
+        />
+
         {/* PWA primary color */}
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f5" />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c" />

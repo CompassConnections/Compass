@@ -16,7 +16,8 @@ export type ogProps = {
   // profile props
   age: string
   city: string
-  country: string
+  // Not sent by `getProfileOgProps`, whose `city` is the whole place already.
+  country?: string
   gender: string
   interests: string | string[]
   keywords: string | string[]
@@ -29,11 +30,15 @@ export const flatten = (arr: NestedStringArray): string[] =>
     .flatMap((item) => (Array.isArray(item) ? flatten(item) : [item]))
     .filter((item): item is string => item != null && item !== '')
 
-export function getProfileOgImageUrl(
+/**
+ * What the profile card shows of a member. The image of a link preview gets it in its address
+ * (`getProfileOgImageUrl`), the card on screen gets it as props.
+ */
+export function getProfileOgProps(
   user: User,
   profile?: Profile | null,
   // choicesIdsToLabels?: Record<string, any> | null,
-) {
+): ogProps {
   const headline =
     profile?.headline ||
     parseJsonContentToText(profile?.bio as JSONContent) ||
@@ -51,7 +56,7 @@ export function getProfileOgImageUrl(
       .map(capitalize)
       .join(' • ')
 
-  const props = {
+  return {
     avatarUrl: profile?.pinned_url ?? '',
     username: user.username ?? '',
     name: user.name ?? '',
@@ -62,6 +67,8 @@ export function getProfileOgImageUrl(
     interests: '',
     keywords: (profile?.keywords ?? []).join(',') ?? '',
   }
+}
 
-  return buildOgUrl(props as any, 'profile')
+export function getProfileOgImageUrl(user: User, profile?: Profile | null) {
+  return buildOgUrl(getProfileOgProps(user, profile) as any, 'profile')
 }

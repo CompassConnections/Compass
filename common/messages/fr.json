@@ -1790,7 +1790,6 @@
   "profile.wont_be_notified_unless_mutual": "Choisis ce que tu envisagerais avec {name}. Cette personne n'est jamais prévenue, sauf si elle choisit la même chose. Vous l'apprenez alors tous les deux en même temps. D'ici là, rien ne change de son côté, y compris ta place dans ses résultats.",
   "profile.big5_reset": "Réinitialiser",
   "profile_card.alt": "Carte de profil de {username}",
-  "profile_card.crafting": "Création de la carte de profil...",
   "profile_card.loading": "Chargement de ta carte, cela peut prendre quelques secondes...",
   "profile_grid.hidden_notice": "Tu as masqué cette personne, elle n'apparaîtra plus dans tes résultats de recherche.",
   "profile_grid.hide_profile": "Ne plus afficher dans les résultats de recherche",

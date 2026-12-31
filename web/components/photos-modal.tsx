@@ -64,13 +64,8 @@ import {ProfileCardViewer} from './profile-card-viewer'
 //   )
 // }
 
-export const ViewProfileCardButton = (props: {
-  user: User
-  profile: Profile
-  width?: number
-  height?: number
-}) => {
-  const {user, profile, width, height} = props
+export const ViewProfileCardButton = (props: {user: User; profile: Profile}) => {
+  const {user, profile} = props
   const [open, setOpen] = useState<boolean>(false)
   const t = useT()
   if (!user || !profile) return
@@ -89,14 +84,7 @@ export const ViewProfileCardButton = (props: {
         </svg>
         {t('share_profile.view_profile_card', 'Card')}
       </button>
-      <ProfileCardModal
-        user={user}
-        profile={profile}
-        width={width}
-        height={height}
-        open={open}
-        setOpen={setOpen}
-      />
+      <ProfileCardModal user={user} profile={profile} open={open} setOpen={setOpen} />
     </>
   )
 }
@@ -108,19 +96,17 @@ export const ViewProfileCardButton = (props: {
 export const ProfileCardModal = (props: {
   user: User
   profile: Profile
-  width?: number
-  height?: number
   open: boolean
   setOpen: (open: boolean) => void
 }) => {
-  const {user, profile, width, height, open, setOpen} = props
+  const {user, profile, open, setOpen} = props
   // Whether the card is one's own, and so whether the share speaks of the profile as theirs, is
   // read by `ShareProfileButton` itself, as is the share link with its `?referrer=`.
   return (
     <>
       <Modal open={open} setOpen={setOpen} size={'lg'} className={''}>
         <Col className="gap-4 bg-page/75 rounded-card justify-center">
-          <ProfileCardViewer user={user} profile={profile} width={width} height={height} />
+          <ProfileCardViewer user={user} profile={profile} />
           {/* One primary share action rather than the former X / LinkedIn / share trio: the OS share
               sheet already covers every destination those two buttons hard-coded, so the row was three
               controls competing to be the same thing. Same CTA styling as the /about closing block.

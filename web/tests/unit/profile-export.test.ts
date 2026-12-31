@@ -226,6 +226,12 @@ describe('buildProfileExport', () => {
     expect(data.url).toMatch(/\/jane$/)
   })
 
+  it('puts the pronouns after the gender, as typed, and keeps them when the gender is hidden', () => {
+    const profile = makeProfile({pronouns: 'she/her', field_visibility: {gender: 'only_me'}})
+    expect(build(profile).summary).toEqual(['Lyon, France', '34', 'Woman', 'she/her'])
+    expect(build(profile, {audience: 'member'}).summary).toEqual(['Lyon, France', '34', 'she/her'])
+  })
+
   it('exports answered prompts with their labels, and leaves skipped ones out', () => {
     expect(build().answers).toEqual([
       {

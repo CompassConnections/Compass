@@ -122,6 +122,7 @@ export async function seedDbUser(
     big5_agreeableness: userInfo.big5_agreeableness,
     big5_neuroticism: userInfo.big5_neuroticism,
     gender_details: 'Some gender details',
+    pronouns: 'they/them',
   }
 
   const profileData =

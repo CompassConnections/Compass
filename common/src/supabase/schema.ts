@@ -2175,6 +2175,7 @@ export type Database = {
           pinned_url: string | null
           political_beliefs: string[] | null
           political_details: string | null
+          pronouns: string | null
           pref_age_max: number | null
           pref_age_min: number | null
           pref_gender: string[] | null
@@ -2296,6 +2297,7 @@ export type Database = {
           pinned_url?: string | null
           political_beliefs?: string[] | null
           political_details?: string | null
+          pronouns?: string | null
           pref_age_max?: number | null
           pref_age_min?: number | null
           pref_gender?: string[] | null
@@ -2416,6 +2418,7 @@ export type Database = {
           pinned_url?: string | null
           political_beliefs?: string[] | null
           political_details?: string | null
+          pronouns?: string | null
           pref_age_max?: number | null
           pref_age_min?: number | null
           pref_gender?: string[] | null
@@ -3864,6 +3867,7 @@ export type Database = {
           pinned_url: string | null
           political_beliefs: string[] | null
           political_details: string | null
+          pronouns: string | null
           pref_age_max: number | null
           pref_age_min: number | null
           pref_gender: string[] | null

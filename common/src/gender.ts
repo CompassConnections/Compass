@@ -27,6 +27,13 @@ export function convertGenderPlural(gender: string): string {
 }
 
 /** The options shown up front, in every gender picker. */
+/**
+ * The longest `profiles.pronouns` may be. It is the member's own words ("she/her", "they/them or
+ * she/her", "no pronouns, use my name") shown in the line under the name, so it stays a few words.
+ * The same number is in the column's check constraint (the `add_pronouns` migration).
+ */
+export const MAX_PRONOUNS_LENGTH = 30
+
 export const DEFAULT_GENDERS: string[] = [GENDERS.Woman, GENDERS.Man, GENDERS['Non-binary']]
 
 /** The trans pair: added to Women / Men by the "Trans too" switch when picking who to look for. */

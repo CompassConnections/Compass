@@ -88,6 +88,16 @@ member's own word in the free-text `gender_details`, shown on the profile but ig
 Values from the older twenty-option list are folded onto the five by `normalizeGender` (the same table as the
 `simplify_genders` migration).
 
+**Pronouns** (`profiles.pronouns`) are free text and nothing else: how the member asks to be addressed, in
+their own words, held to 30 characters (`MAX_PRONOUNS_LENGTH` in `common/src/gender.ts`, the same number in the
+column's check constraint) by the form, the API schema and the database. In the form they sit in Basics, behind
+an "Add pronouns" link in the gender row, and open from the start once they hold something. They are shown as
+typed in the line under the name, after the gender (`ProfilePrimaryInfo`), and in the same line of the profile
+export. They are a field of their own in `PROFILE_FIELDS`, not a column of `gender`, so a member can hide their
+gender and still say how to address them. The profile import fills them only when the text states them, never
+from the gender. No filter, no keyword search and no part in matching, so steps 1, 5 to 10, 12 and 13 do not
+apply to them.
+
 ### 2. `common/src/supabase/schema.ts`
 
 Add the column to the `Row`, `Insert`, and `Update` blocks of the `profiles` table (around line 1115):

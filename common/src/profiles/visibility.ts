@@ -130,6 +130,9 @@ type FieldDef = {section: ProfileSection; columns: readonly string[]}
 export const PROFILE_FIELDS = {
   age: {section: 'basics', columns: ['age', 'birth_date']},
   gender: {section: 'basics', columns: ['gender', 'gender_details']},
+  // A field of its own, not a column of `gender`: a member may hide their gender and still say how
+  // to address them.
+  pronouns: {section: 'basics', columns: ['pronouns']},
   location: {
     section: 'basics',
     columns: ['city', 'region_code', 'country', 'city_latitude', 'city_longitude', 'geodb_city_id'],

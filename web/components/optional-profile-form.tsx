@@ -28,7 +28,13 @@ import {
   SUBSTANCE_PREFERENCE_CHOICES,
 } from 'common/choices'
 import {DRINKS_FREQUENCIES, drinksFrequency} from 'common/drinks'
-import {canBeTrans, DEFAULT_GENDERS, joinGender, splitGender} from 'common/gender'
+import {
+  canBeTrans,
+  DEFAULT_GENDERS,
+  joinGender,
+  MAX_PRONOUNS_LENGTH,
+  splitGender,
+} from 'common/gender'
 import {MAX_KIDS_CHOICE} from 'common/has-kids'
 import {debug} from 'common/logger'
 import {NO_MAX_DISTANCE, PREF_MAX_DISTANCE_CHOICES} from 'common/max-distance'
@@ -320,6 +326,10 @@ export const OptionalProfileUserForm = (props: {
     () => !!(profile as any).gender_details?.trim(),
   )
   const genderDetailsVisible = showGenderDetails || profile.gender === GENDERS['Non-binary']
+  // Pronouns are folded behind an "Add pronouns" link next to it. Read from the profile on every
+  // render, not once at mount: an import or a restored draft can fill them after the form opened.
+  const [showPronouns, setShowPronouns] = useState(false)
+  const pronounsVisible = showPronouns || !!profile.pronouns?.trim()
   // Stored as one of five values, edited as one of three options plus a "trans" checkbox.
   const {base: genderBase, trans: genderIsTrans} = splitGender(profile.gender)
   // "Show more" reveals the rest of the options and the free-text line under them. Open from the start
@@ -1044,6 +1054,12 @@ export const OptionalProfileUserForm = (props: {
                     onClick={() => setShowGenderDetails(true)}
                   />
                 )}
+                {!pronounsVisible && (
+                  <ShowMoreOptions
+                    label={t('profile.optional.pronouns_add', 'Add pronouns')}
+                    onClick={() => setShowPronouns(true)}
+                  />
+                )}
               </ChoicesToggleGroup>
               {genderDetailsVisible && (
                 <>
@@ -1066,6 +1082,28 @@ export const OptionalProfileUserForm = (props: {
               )}
             </Col>
           </Row>
+
+          {/* Free text and short: shown after the gender in the line under the name. Behind the
+            "Add pronouns" link of the gender row until it is opened or holds something. */}
+          {pronounsVisible && (
+            <Col className={cn(fieldCol)}>
+              <FieldLabel field="pronouns">{t('profile.optional.pronouns', 'Pronouns')}</FieldLabel>
+              <TypedInput
+                type="text"
+                data-testid="pronouns"
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                  // Kept open once typed in, so emptying the box does not fold it away mid-edit.
+                  setShowPronouns(true)
+                  setProfile('pronouns', e.target.value)
+                }}
+                // A few words, not a line: the box is as wide as the longest answer it takes.
+                className={'w-full max-w-xs'}
+                value={profile['pronouns'] ?? undefined}
+                maxLength={MAX_PRONOUNS_LENGTH}
+                placeholder={t('profile.optional.pronouns_placeholder', 'e.g. she/her, they/them')}
+              />
+            </Col>
+          )}
 
           <Col className={cn(fieldCol)}>
             <FieldLabel field="location">{t('profile.optional.location', 'Location')}</FieldLabel>

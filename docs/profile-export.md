@@ -61,7 +61,7 @@ The member chooses:
   Compatibility answers follow the `answers` field's visibility the same way.
 - **Photos** and **Compatibility answers**, on by default.
 
-The content and its order follow the profile page: name; place, age and gender; headline; keywords
+The content and its order follow the profile page: name; place, age, gender and pronouns; headline; keywords
 (with the first photo beside them in the PDF); bio; why they are vegan and why they take doing good seriously (the
 sections under the bio on the page, with its headings, docs/spaces.md §8.1); Details; the other photos; Personality; interests;
 causes; links and online communities; accessibility; answered compatibility prompts (skipped ones are

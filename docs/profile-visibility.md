@@ -77,7 +77,7 @@ section headings (the full map is written in phase 1):
 
 | Form section        | Field keys (indicative)                                                                        |
 | ------------------- | ---------------------------------------------------------------------------------------------- |
-| Basics              | `age`, `gender`, `location`, `headline`, `keywords`                                            |
+| Basics              | `age`, `gender`, `pronouns`, `location`, `headline`, `keywords`                                |
 | Photos              | `photos` (`pinned_url`, `photo_urls`, `image_descriptions`, avatar)                            |
 | Bio                 | `bio`                                                                                          |
 | Who I'm looking for | `pref_gender`, `pref_age`, `pref_max_distance`, `pref_relation_styles`, `pref_romantic_styles` |

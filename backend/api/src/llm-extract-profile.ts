@@ -26,6 +26,7 @@ import {
   SUBSTANCE_PREFERENCE_CHOICES,
 } from 'common/choices'
 import {sendDiscordMessage} from 'common/discord/core'
+import {MAX_PRONOUNS_LENGTH} from 'common/gender'
 import {normalizeCountry, UNITED_STATES} from 'common/geodb'
 import {debug} from 'common/logger'
 import {PREF_MAX_DISTANCE_CHOICES} from 'common/max-distance'
@@ -144,7 +145,7 @@ interface ParsedBody {
 // Bump whenever the extraction prompt changes, or whenever we start reading a source differently.
 // The cache key is otherwise derived purely from the request, so a fix would keep returning the old
 // answer for the 24h TTL — which looks exactly like the fix not working.
-const PROMPT_VERSION = 12
+const PROMPT_VERSION = 13
 
 // Keyed by the caller as well as the request: the bio now carries images copied into *this* user's
 // storage folder, so handing a cached result to somebody else would leave their profile pointing at
@@ -250,6 +251,7 @@ export async function validateProfileFields(
     'religious_beliefs',
     'political_details',
     'gender_details',
+    'pronouns',
     'orientation_details',
     'neurotype_details',
     'accessibility_notes',
@@ -270,6 +272,13 @@ export async function validateProfileFields(
         result[key] = undefined
       }
     }
+  }
+
+  // Held to the length the column takes. A longer answer is not pronouns as the form means them,
+  // and cut short it would say something the member did not write, so it is left out.
+  if (typeof result.pronouns === 'string') {
+    const pronouns = result.pronouns.trim()
+    result.pronouns = pronouns && pronouns.length <= MAX_PRONOUNS_LENGTH ? pronouns : undefined
   }
 
   const toNumber: (keyof ProfileWithoutUser)[] = [
@@ -884,6 +893,7 @@ export async function callLLM(
     gender: `String. One of: ${validChoices.pref_gender?.join(', ')}. If multiple mentioned, use the most likely one. Infer if you have enough evidence`,
     gender_details:
       'String. Free-form elaboration on their gender identity, only if they say more than the label itself.',
+    pronouns: `String, at most ${MAX_PRONOUNS_LENGTH} characters. The pronouns they ask to be addressed by, as they write them (e.g. "she/her", "they/them"). Only if they state them — never infer them from the gender, a name or how the text refers to them.`,
     orientation: `Array. Any of: ${validChoices.orientation?.join(', ')}. Only if stated — never infer from the gender of a partner or of who they are looking for.`,
     orientation_details:
       'String. Free-form elaboration on their orientation, only if they say more than the label itself.',

@@ -9,7 +9,7 @@ import {useT} from 'web/lib/locale'
 import {ProfileLocation} from './profile-location'
 
 /**
- * Place, age, gender as one editorial line separated by hairline slashes.
+ * Place, age, gender and pronouns as one editorial line separated by hairline slashes.
  *
  * The icons this used to carry were doing no work — nobody needs a pictogram to parse "32" as an age
  * once it sits in this sequence — and four of them turned the line under the name into visual clutter
@@ -34,6 +34,9 @@ export default function ProfilePrimaryInfo(props: {profile: Profile; short?: boo
     !short &&
       profile.gender &&
       capitalize(t(`profile.gender.${profile.gender}`, convertGender(profile.gender as Gender))),
+    // The member's own words, so as typed: no capital put on "she/her". After the gender, and there
+    // without it when the gender is hidden from this reader.
+    !short && profile.pronouns?.trim(),
   )
 
   if (parts.length === 0) return null

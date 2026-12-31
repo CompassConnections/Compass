@@ -387,6 +387,18 @@ describe('validateProfileFields', () => {
     expect(result.raised_in_country).toBe('USA')
   })
 
+  // The column takes 30 characters. A sentence is not pronouns, and half of one says something else.
+  it('keeps short pronouns as written and leaves out an answer the column would refuse', async () => {
+    const short = await validateProfileFields({pronouns: ' they/them '} as any, {})
+    const long = await validateProfileFields(
+      {pronouns: 'she or they, whichever comes to you first'} as any,
+      {},
+    )
+
+    expect(short.pronouns).toBe('they/them')
+    expect(long.pronouns).toBeUndefined()
+  })
+
   it('leaves other countries alone', async () => {
     const result = await validateProfileFields({country: 'Belgium'} as any, {})
 

@@ -1,7 +1,7 @@
 import {type JSONContent} from '@tiptap/core'
 import {MAX_DESCRIPTION_LENGTH} from 'common/envs/constants'
 import {FEED_VISIBILITY_LEVELS} from 'common/feed/feed'
-import {normalizeGender, normalizeGenders} from 'common/gender'
+import {MAX_PRONOUNS_LENGTH, normalizeGender, normalizeGenders} from 'common/gender'
 import {MAX_PREF_MAX_DISTANCE, MIN_PREF_MAX_DISTANCE} from 'common/max-distance'
 import {normalizeOrientations} from 'common/orientation'
 import {MAX_PROFILE_AGE, MIN_PROFILE_AGE, STORED_BIRTH_DATE_REGEX} from 'common/profiles/birth-date'
@@ -253,6 +253,15 @@ export const profileSchema = z.object({
   // See `common/donations.ts`.
   donor_badge_hidden: zBoolean.optional(),
   gender_details: z.string().optional().nullable(),
+  // How the member asks to be addressed, in their own words. Short, because it sits in the line under
+  // the name; an empty box is stored as no answer.
+  pronouns: z
+    .string()
+    .trim()
+    .max(MAX_PRONOUNS_LENGTH)
+    .transform((value) => value || null)
+    .optional()
+    .nullable(),
   // Folded like gender: the list was cut down, and a tab on the previous release still sends old values.
   orientation: z.array(z.string()).transform(normalizeOrientations).optional().nullable(),
   orientation_details: z.string().optional().nullable(),

@@ -60,7 +60,7 @@ export type ProfileExport = {
   url: string
   name: string
   username: string
-  /** Place, age and gender, as the line under the name on the page. */
+  /** Place, age, gender and pronouns, as the line under the name on the page. */
   summary: string[]
   headline?: string
   keywords: string[]
@@ -210,6 +210,7 @@ export function buildProfileExport(input: ExportInput): ProfileExport {
     getLocationText(profile),
     profile.age ? String(profile.age) : null,
     gender,
+    profile.pronouns?.trim(),
   ].filter((part): part is string => !!part)
 
   const bioBlocks = richTextToBlocks(profile.bio as JSONContent | string | null)

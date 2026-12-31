@@ -35,6 +35,7 @@ export function useFieldNames(): Record<ProfileFieldKey, string> {
   return {
     age: t('profile.field.age', 'Age'),
     gender: t('profile.field.gender', 'Gender'),
+    pronouns: t('profile.field.pronouns', 'Pronouns'),
     location: t('profile.field.location', 'Location'),
     photos: t('profile.field.photos', 'Photos'),
     headline: t('profile.field.headline', 'Headline'),

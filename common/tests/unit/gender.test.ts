@@ -1,3 +1,4 @@
+import {profileSchema} from 'common/api/zod-types'
 import {GENDERS, INVERTED_GENDERS} from 'common/choices'
 import {
   canBeTrans,
@@ -8,6 +9,7 @@ import {
   INCLUDING_TRANS_FALLBACK,
   joinGender,
   joinGenders,
+  MAX_PRONOUNS_LENGTH,
   normalizeGender,
   normalizeGenders,
   splitGender,
@@ -179,4 +181,19 @@ describe('transLeftOut', () => {
 
 it('names both words when a gender is sought with its trans counterpart', () => {
   expect(INCLUDING_TRANS_FALLBACK.replace('{gender}', 'women')).toBe('women (cis and trans)')
+})
+
+describe('pronouns in the profile schema', () => {
+  const parse = (pronouns: unknown) => profileSchema.partial().safeParse({pronouns})
+
+  it('trims what was typed and stores an empty box as no answer', () => {
+    expect(parse(' she/her ').data?.pronouns).toBe('she/her')
+    expect(parse('   ').data?.pronouns).toBeNull()
+    expect(parse(null).data?.pronouns).toBeNull()
+  })
+
+  it('refuses more than the column takes', () => {
+    expect(parse('x'.repeat(MAX_PRONOUNS_LENGTH)).success).toBe(true)
+    expect(parse('x'.repeat(MAX_PRONOUNS_LENGTH + 1)).success).toBe(false)
+  })
 })

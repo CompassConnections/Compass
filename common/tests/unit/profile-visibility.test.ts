@@ -58,7 +58,7 @@ describe('the profile field map', () => {
 
   it('groups fields by form section', () => {
     expect(fieldsOfSection('politics')).toEqual(['political_beliefs'])
-    expect(fieldsOfSection('basics')).toEqual(['age', 'gender', 'location'])
+    expect(fieldsOfSection('basics')).toEqual(['age', 'gender', 'pronouns', 'location'])
   })
 })
 

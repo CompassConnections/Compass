@@ -5,8 +5,7 @@ import {
   notification_preference,
   notification_preferences,
 } from 'common/user-notification-preferences'
-import {debounce} from 'lodash'
-import {useCallback} from 'react'
+import toast from 'react-hot-toast'
 import {Col} from 'web/components/layout/col'
 import {SwitchSetting} from 'web/components/switch-setting'
 import {WithPrivateUser} from 'web/components/user/with-user'
@@ -28,10 +27,14 @@ export const NotificationSettings = () => (
 
 function LoadedNotificationSettings(props: {privateUser: PrivateUser}) {
   const {privateUser} = props
-  const [prefs, setPrefs] = usePersistentInMemoryState<notification_preferences>(
-    privateUser.notificationPreferences,
-    'notification-preferences',
+  // What the member changed here, over what the account says. The account can be the copy kept in
+  // the browser when this is first drawn, and the fresh one arrives after: kept whole in state from
+  // the first draw, the switches stayed on that older copy.
+  const [chosenPrefs, setPrefs] = usePersistentInMemoryState<Partial<notification_preferences>>(
+    {},
+    'notification-preferences-chosen',
   )
+  const prefs: notification_preferences = {...privateUser.notificationPreferences, ...chosenPrefs}
 
   const t = useT()
 
@@ -177,6 +180,7 @@ const NotificationOption = (props: {
   optOut: notification_destination_types[]
 }) => {
   const {type, question, selected, onUpdate, optOut} = props
+  const t = useT()
 
   const selectedValues = {
     email: selected?.includes('email'),
@@ -194,33 +198,18 @@ const NotificationOption = (props: {
     const result = Array.from(newDestinations)
 
     onUpdate(result)
-    save(selected, result)
+    // One save per switch, sent at once, and the API changes that one medium of that one type alone:
+    // two switches tapped quickly cannot overwrite each other. This went through a debounce that kept
+    // only the last tap of a row, so "By email" then "In the app" within half a second saved the
+    // second and dropped the first.
+    api('update-notif-settings', {type, medium: destinationType, enabled: checked}).catch(() => {
+      toast.error(
+        t('settings.connection_preferences.update_failed', 'Failed to update preferences'),
+      )
+      // Not saved: back to what it was.
+      onUpdate(selected)
+    })
   }
-
-  const save = useCallback(
-    debounce(
-      (
-        oldDestinations: notification_destination_types[],
-        newDestinations: notification_destination_types[],
-      ) => {
-        // for each medium, if it changed, trigger a save
-        const mediums = ['email', 'browser'] as const
-        mediums.forEach((medium) => {
-          const wasEnabled = oldDestinations.includes(medium)
-          const isEnabled = newDestinations.includes(medium)
-          if (wasEnabled !== isEnabled) {
-            api('update-notif-settings', {
-              type,
-              medium,
-              enabled: isEnabled,
-            })
-          }
-        })
-      },
-      500,
-    ),
-    [],
-  )
 
   if (!selected) return
 

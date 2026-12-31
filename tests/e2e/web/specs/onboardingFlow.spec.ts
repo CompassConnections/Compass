@@ -14,7 +14,7 @@ test.describe('when given valid input', () => {
     await app.signUp.fillDisplayName(onboardingAccount.display_name)
     await app.signUp.fillUsername(onboardingAccount.username)
     await app.signUp.clickNextButton()
-    await app.signUp.skipProfileSteps(2) //Auto-fill, then who can see it
+    await app.signUp.skipProfileSteps(2) //Who can see it, then auto-fill
     await app.signUp.chooseGender(onboardingAccount.gender)
     await app.signUp.fillAge(onboardingAccount.age)
     await app.signUp.clickStepNextButton() //Basics

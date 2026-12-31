@@ -254,6 +254,9 @@ then a photo put first later with a verified one: what the "Verified photo" mark
 moderator's hold until verified, the switch for first messages, the filter, and turning it on),
 [`docs/forum.md`](docs/forum.md) (the members-only forum: its walls, categories and the space wall, notifications
 and announcements, the empty live signal, moderation and reports),
+[`docs/third-party-ai.md`](docs/third-party-ai.md) (the member's "AI features" switch, on unless turned off:
+what it turns off, the first-message check following the receiver's choice, the mark a sender sees, and the
+notice to the space that asked),
 [`docs/ai-assistant.md`](docs/ai-assistant.md) (the question box of `/help`, `/faq` and `/contact`, answered by a
 model from the public pages: what it reads, its limits, what is stored with the account and the IP address,
 and `/admin/assistant`),

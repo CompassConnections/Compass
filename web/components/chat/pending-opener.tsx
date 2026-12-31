@@ -34,8 +34,8 @@ import {cn} from 'web/lib/util/cn'
  * the model review sent back (`pending.reviewed`) has the links to contest it under its sentence
  * (`OpenerReviewNote`). The line saying an AI judged it (`AiCheckNote`) is commented out below:
  * its sentence is the tooltip of the "AI" mark (`AiMark`) beside "Not sent yet". The same mark
- * stands beside "Sending…" while the check runs, since a message that passes the rules is read by
- * the model.
+ * stands beside "Sending…" while the check runs, where a message that passes the rules is read by
+ * the model: that is the receiver's choice, so not for every first message (`pending.aiCheck`).
  */
 export function PendingOpenerBubble(props: {
   pending: PendingOpener
@@ -129,12 +129,17 @@ export function PendingOpenerBubble(props: {
                 'Sending. First messages are checked before they are delivered.',
               )}
             </span>
-            <AiMark
-              text={t(
-                'ai_mark.first_message',
-                "After the fixed rules in our code, an AI model (Google's Gemini) reads a first message to catch obvious abuse, and nothing else. Only the text is sent, with nothing about you or the person you are writing to.",
-              )}
-            />
+            {/* Only where the model reads it: the person written to may have turned that check off
+                (`pending.aiCheck`, docs/first-messages.md, "The receiver's switch"). */}
+            {pending.aiCheck && (
+              <AiMark
+                text={t(
+                  // v2: says why (the receiver's choice) and that it is the first message only.
+                  'ai_mark.first_message.v2',
+                  "The person you are writing to has AI features turned on, so after the fixed rules in our code an AI model run by a third party (Google's Gemini) reads this message to catch obvious abuse, and nothing else. Only the text is sent, with nothing about you or them. This is for the first message only.",
+                )}
+              />
+            )}
           </Row>
         )}
       </Col>

@@ -2144,6 +2144,7 @@ export type Database = {
           exercise: string | null
           feed_visibility: Database['public']['Enums']['profile_feed_visibility']
           field_visibility: NonNullable<Json>
+          third_party_ai: boolean
           gender: string | null
           gender_details: string | null
           geodb_city_id: string | null
@@ -2266,6 +2267,7 @@ export type Database = {
           exercise?: string | null
           feed_visibility?: Database['public']['Enums']['profile_feed_visibility']
           field_visibility?: NonNullable<Json>
+          third_party_ai?: boolean
           gender?: string | null
           gender_details?: string | null
           geodb_city_id?: string | null
@@ -2387,6 +2389,7 @@ export type Database = {
           exercise?: string | null
           feed_visibility?: Database['public']['Enums']['profile_feed_visibility']
           field_visibility?: NonNullable<Json>
+          third_party_ai?: boolean
           gender?: string | null
           gender_details?: string | null
           geodb_city_id?: string | null
@@ -3836,6 +3839,7 @@ export type Database = {
           exercise: string | null
           feed_visibility: Database['public']['Enums']['profile_feed_visibility']
           field_visibility: NonNullable<Json>
+          third_party_ai: boolean
           gender: string | null
           gender_details: string | null
           geodb_city_id: string | null

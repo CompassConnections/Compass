@@ -40,7 +40,7 @@ turned that on in settings, and turning it off removes it.
 
 ## AI features, and what leaves the platform
 
-Compass sends material to third-party AI services in three cases. The
+Compass sends material to third-party AI services in two cases, both started by you. The
 [Privacy Policy](/privacy#ai-features-and-what-we-send-them) lists what is sent, what is kept and what
 happens to it.
 
@@ -50,31 +50,26 @@ happens to it.
   you are happy for us to read. If your material mentions sensitive subjects (religion, political views,
   sexual orientation, ethnicity, neurotype, health, substance use), you are sending them to a third-party
   provider. Every field can be filled in by hand instead.
-- **The check on first messages, which is automatic.** After the fixed rules in our code, the first message
-  of each conversation is sent to Google's Gemini API, alone: no profile, no name, nothing about the sender. A
-  model is asked whether it is obviously abusive (sexually explicit, hateful, harassing, threatening, or an
-  obvious scam), and nothing about its effort or quality. Depending on the answer, the message is delivered,
-  returned to the sender with the reason, or, for a scam, held together with the sender's account until a
-  person reviews it, within 24 hours. Later messages in the conversation are not sent to any AI provider.
+- **The check on first messages, which uses no AI.** The first message of a conversation is checked by fixed
+  rules in our own code before it is delivered, and since 31 December 2026 it is not sent to any AI provider.
+  Later messages in the conversation are not checked and are not sent to one either.
 - **The help assistant, which is optional.**The help assistant, which is optional.\*\* A question you type in the box on the help, FAQ and contact
   pages goes to Google's Gemini API with the text of our public pages, and a language model answers from
   them. Its answer can be wrong and is not a commitment of ours: where it differs from these terms or the
   Privacy Policy, they prevail. The question and the answer are kept for 12 months, with your account if
   you are signed in and the IP address the question came from.
 
-The check cannot be switched off per member. By using messaging you accept that the first message you write
-is checked this way: first by fixed rules in our own code, then by the model, for abuse only. A message that
-is returned says exactly why; a copy of a first message already sent to someone else holds the sender's account until a person reviews it, within 24 hours. The rules
-are listed under [Writing to someone](/terms#writing-to-someone), the rules, the question put to the model and
-their
+Each member chooses whether to use the AI features, with the "AI features" switch (asked during signup, then
+in Settings, under Privacy; on unless turned off). Off, the profile assistant and the help assistant are
+hidden for that member. By using messaging you accept that the first message you write is checked by the
+fixed rules in our own code. A message that is returned says exactly why; a copy of a first message already
+sent to someone else holds the sender's account until a person reviews it, within 24 hours. The rules
+are listed under [Writing to someone](/terms#writing-to-someone), the rules and their
 [code are public](https://github.com/CompassConnections/Compass/blob/main/common/src/moderation/first-message.ts),
 and you can report a decision that seems out of line with [our values](/values) through [/contact](/contact).
 
 Nothing else on Compass sends your bio, compatibility answers, search history or private messages to an AI
 model. The compatibility score is arithmetic on your answers and profile fields, with no model involved.
-Administrators moderating the site or preparing an introduction may use assistive tools, including AI
-assistants, on profile content and on conversations they are themselves a party to. They do not use them on
-private conversations between other people.
 
 ## Community standards
 
@@ -104,9 +99,9 @@ granularity you choose.
 ### Writing to someone
 
 Seven more rules apply when you start a conversation. Our code checks the first message of each conversation
-against rules 1, 4 and 7, and its length (at least 200 characters, repetition counted once), before it is
-delivered. A model then reads it for obvious abuse only, as described under
-[AI features](/terms#ai-features-and-what-leaves-the-platform). The other rules rest on members' reports.
+against rules 1, 4 and 7, its length (at least 200 characters, repetition counted once), and lists of words
+(threats, insults and slurs, sexually explicit words, and requests for money or paid offers, in English, French and German), before it
+is delivered. A message a list refuses comes back with the words found, so you can rephrase it. No AI reads it. The other rules rest on members' reports.
 
 1. **Write your own profile first.** You need a bio of at least 500 characters and a verified email
    address before you can start a conversation, so the other person has something to go on too.

@@ -40,10 +40,12 @@ export function OptionPicker(props: {
   onChange: (selected: string[] | null) => void
   /** Off on the filter rail: filtering by an option nobody holds can only ever return nothing. */
   allowCreate?: boolean
+  /** The member turned third-party AI off: the duplicate check leaves the model out. */
+  noAi?: boolean
   className?: string
   optionsClassName?: string
 }) {
-  const {label, selected, onChange, allowCreate, className, optionsClassName} = props
+  const {label, selected, onChange, allowCreate, noAi, className, optionsClassName} = props
   const t = useT()
   const {locale} = useLocale()
   const {tables} = useChoicesContext()
@@ -137,7 +139,12 @@ export function OptionPicker(props: {
    * panel gets a chance to appear instead of a new option appearing.
    */
   const addOption = async (raw: string) => {
-    const {verdict} = await api('check-option-name', {table: label, name: raw, locale})
+    const {verdict} = await api('check-option-name', {
+      table: label,
+      name: raw,
+      locale,
+      ...(noAi ? {noAi: true} : {}),
+    })
     if (verdict.status === 'existing') {
       select(verdict.option.id)
       return null

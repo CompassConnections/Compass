@@ -36,7 +36,7 @@ const CANDIDATES_SHOWN = 3
  * from step 3 is still returned — a slightly worse suggestion, never a blocked creation.
  */
 export const checkOptionName: APIHandler<'check-option-name'> = async (props, auth, req) => {
-  const {table, name: rawName, locale} = props
+  const {table, name: rawName, locale, noAi} = props
   validateTable(table)
 
   const problem = optionNameProblem(rawName)
@@ -65,7 +65,16 @@ export const checkOptionName: APIHandler<'check-option-name'> = async (props, au
 
   // The model is asked within the day's quota (docs/rate-limiting.md). Past it, or when the count
   // cannot be read, this goes on as it does when the model fails: with the names that look alike.
-  const mayAsk = await takeQuota('option-check', quotaCaller(auth, req))
+  // A member who turned third-party AI off (docs/third-party-ai.md) gets the names that look alike
+  // and no model: `noAi` from the form at signup, where no profile row exists yet to read it from.
+  const own = noAi
+    ? null
+    : await pg.oneOrNone<{third_party_ai: boolean}>(
+        `select third_party_ai from profiles where user_id = $1`,
+        [auth.uid],
+      )
+  const aiOff = !!noAi || own?.third_party_ai === false
+  const mayAsk = aiOff ? {ok: false} : await takeQuota('option-check', quotaCaller(auth, req))
   const judged = mayAsk.ok
     ? await tryCatch(askModelForDuplicates(name, candidates, table))
     : {data: null, error: null}

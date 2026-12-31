@@ -148,30 +148,18 @@ profil que des informations générales, et de garder les plus sensibles pour te
 
 ### Où Compass utilise-t-il l’IA ?
 
-À deux endroits : pour écrire le code, et dans quelques fonctions.
+À deux endroits. Le code est écrit avec des assistants de programmation par IA : un ingénieur décide quoi construire,
+relit et teste chaque changement, et en répond, et le
+[code est public](https://github.com/CompassConnections/Compass).
 
-- **Écrire le code.** Compass est construit avec des assistants de programmation par IA. C’est de l’ingénierie
-  assistée par IA, pas du « vibe coding », où l’on accepte ce qu’un modèle écrit sans le lire. Ici, un ingénieur
-  décide quoi construire, relit et teste chaque changement, et en répond. Le
-  [code est public](https://github.com/CompassConnections/Compass), chacun peut donc vérifier.
-- **Les fonctions que tu choisis d’utiliser.** L’assistant de profil remplit le formulaire à partir d’un texte,
-  d’un lien ou de ta voix, et la zone de question des pages d’aide répond à partir de nos pages publiques. Les
-  deux sont facultatifs : chaque champ peut être saisi à la main, et le formulaire de contact arrive chez une
-  personne.
-- **Une vérification que tu ne peux pas désactiver.** Le premier message de chaque conversation est d’abord
-  vérifié par des règles fixes de notre code : sa longueur, les répétitions ne comptant qu’une fois, pas de
-  lien, et pas la copie d’un message déjà envoyé à quelqu’un d’autre. Un message qui les passe est ensuite lu
-  par un modèle, pour une seule chose : les abus évidents (contenu sexuellement explicite, propos haineux,
-  harcèlement, menaces, arnaques). Le modèle ne juge ni l’effort ni la qualité d’écriture. Seul le texte est
-  envoyé, sans aucun des deux profils, sans nom et sans rien sur l’expéditeur. Chaque refus dit exactement
-  pourquoi.
-- **Un détail.** Quand tu ajoutes un centre d’intérêt, une cause ou un métier qui ressemble à un autre déjà
-  existant, le nom que tu as saisi est envoyé, sans rien sur toi, pour vérifier que ce n’est pas un doublon.
+Quelques fonctions utilisent aussi des modèles de Google et d’OpenAI : remplir ton profil à partir d’un texte, d’un
+lien ou de ta voix, la zone de question des pages d’aide, et repérer les doublons quand tu ajoutes un centre d’intérêt,
+une cause ou un métier. Tu déclenches chacune toi-même, et le réglage « Fonctions d’IA », dans les Paramètres, sous
+Confidentialité, les désactive pour toi. Aucun message n’est lu par une IA : les premiers messages sont vérifiés par
+les seules règles fixes de notre code. Nous prévoyons d’héberger les modèles nous-mêmes dès que nos moyens le
+permettront. Le score de compatibilité n’utilise aucune IA.
 
-Aujourd’hui, ces fonctions tournent sur l’API Gemini de Google, et la dictée sur OpenAI. Nous prévoyons
-d’héberger les modèles nous-mêmes dès que possible, pour que ce que tu écris ne parte plus chez une entreprise
-d’IA. Il n’y a pas encore de date. Le score de compatibilité n’utilise aucune IA : c’est un calcul sur tes
-réponses. La politique de confidentialité indique
+La politique de confidentialité indique
 [ce qui est envoyé dans chaque cas](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons).
 
 ### Sur quelles plateformes Compass fonctionne-t-il ?

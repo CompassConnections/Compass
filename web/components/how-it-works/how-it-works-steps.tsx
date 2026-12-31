@@ -158,9 +158,12 @@ export function HowItWorksSteps() {
         // }
         >
           <AboutText>
+            {/* `how_it_works.message.rules`, since 2026-12-31: no model reads a first message
+                (`OPENER_REVIEW_MODE`). The sentence it replaces ('about.how.message_p2') still said
+                a language model sent generic messages back, which ended on 2026-12-29. */}
             {t(
-              'about.how.message_p2',
-              'If our language model finds the message generic, it comes back to you with one line saying why. If it reads as a scam or copy-paste, we put the account on hold until our team has reviewed it, normally within {hours} hours.',
+              'how_it_works.message.rules',
+              'Your first message is checked by fixed rules in our code, and no AI reads it. If it is too short, has a link, or contains insults, threats, sexually explicit words or a request for money, it comes back to you with the exact reason. If it is a copy of one you already sent, we put the account on hold until our team has reviewed it, normally within {hours} hours.',
               {hours: AUTO_BAN_REVIEW_HOURS},
             )}
           </AboutText>

@@ -13,6 +13,10 @@ import {cn} from 'web/lib/util/cn'
  * assistant and a draft profile prepared from a public page. A feature that calls a model and has
  * no mark is a bug: add one where its result shows.
  *
+ * A member can turn third-party AI off (docs/third-party-ai.md). The mark on a first message stands
+ * only where the person written to has it on, and the features that would send the member's own
+ * material are not drawn for them at all.
+ *
  * The sentences must agree with the FAQ ("Where does Compass use AI?") and the privacy policy ("AI
  * features, and what we send them"), provider names included: change them together.
  *

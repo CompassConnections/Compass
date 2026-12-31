@@ -218,6 +218,12 @@ Two limits apply only to new accounts and place no hold:
 - **3 new conversations a day in the first 48 hours.** The fourth is refused with a sentence saying
   so. A keen newcomer is the likeliest to reach it, so it is a refusal and not a hold; an account that
   sends them all at once still trips the burst limit, which comes first and does hold.
+- **Since 2026-12-31 the fixed rules also hold four word lists** (threats, insults and slurs, sexually
+  explicit words, scam phrases; [`first-messages.md`](first-messages.md), "The word lists"): a message
+  with one is sent back with the words found and quoted to #reports, with no hold.
+- **Since 2026-12-31 the model review is off** (`OPENER_REVIEW_MODE`,
+  [`first-messages.md`](first-messages.md), "Model review"): the two "Model review" rows of the table
+  above and the two points below describe it as it runs when it is on.
 - **Since 2026-12-29 the model judges obvious abuse alone**
   ([`first-messages.md`](first-messages.md), "Model review"). The wait below is unchanged.
 - **A first message waits for the model review in the first 7 days.** For older accounts an outage of

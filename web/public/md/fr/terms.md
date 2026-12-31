@@ -41,7 +41,7 @@ Deux choses à savoir avant de publier :
 
 ## Fonctions d'IA, et ce qui quitte la plateforme
 
-Compass envoie du contenu à des services d'IA tiers dans trois cas. La
+Compass envoie du contenu à des services d'IA tiers dans deux cas, que tu déclenches toi-même. La
 [Politique de confidentialité](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons) indique ce qui est
 envoyé, ce qui est conservé et ce qu'il en advient.
 
@@ -52,13 +52,10 @@ envoyé, ce qui est conservé et ce qu'il en advient.
   lisions. Si ton contenu évoque des sujets sensibles (religion, opinions politiques, orientation sexuelle,
   origine, neurotype, santé, consommation de substances), tu les envoies à un prestataire tiers. Chaque
   champ peut aussi être rempli à la main.
-- **La vérification des premiers messages, qui est automatique.** Après les règles fixes de notre code, le
-  premier message de chaque conversation est envoyé à l'API Gemini de Google, seul : sans profil, sans nom,
-  sans rien sur l'expéditeur. Il est demandé à un modèle s'il est manifestement abusif (sexuellement
-  explicite, haineux, harcelant, menaçant, ou une arnaque évidente), et rien sur l'effort ou la qualité. Selon
-  la réponse, le message est remis, renvoyé à l'expéditeur avec la raison ou, pour une arnaque, retenu avec le
-  compte de l'expéditeur jusqu'à ce qu'une personne l'examine, sous 24 heures. Les messages suivants de la
-  conversation ne sont envoyés à aucun prestataire d'IA.
+- **La vérification des premiers messages, qui n'utilise aucune IA.** Le premier message d'une conversation
+  est vérifié par des règles fixes de notre propre code avant d'être remis, et depuis le 31 décembre 2026 il
+  n'est envoyé à aucun prestataire d'IA. Les messages suivants de la conversation ne sont pas vérifiés et n'y
+  sont pas envoyés non plus.
 - **L'assistant d'aide, qui est facultatif.**L'assistant d'aide, qui est facultatif.\*\* Une question que tu saisis dans le champ des pages d'aide,
   de FAQ et de contact part à l'API Gemini de Google avec le texte de nos pages publiques, et un modèle de
   langage y répond à partir d'elles. Sa réponse peut être fausse et ne nous engage pas : là où elle diffère
@@ -66,23 +63,20 @@ envoyé, ce qui est conservé et ce qu'il en advient.
   et la réponse sont conservées 12 mois, avec ton compte si tu es connecté et l'adresse IP d'où
   venait la question.
 
-La vérification ne peut pas être désactivée par membre. En utilisant la messagerie, tu acceptes que le
-premier message que tu écris soit vérifié de cette manière : d'abord par des règles fixes de notre propre
-code, puis par le modèle, pour les abus seulement. Un message renvoyé dit exactement pourquoi ;
-la copie d'un premier message déjà envoyé à quelqu'un
+Chaque membre choisit d'utiliser ou non les fonctions d'IA, avec le réglage « Fonctions d'IA » (demandé à
+l'inscription, puis dans les Paramètres, sous Confidentialité ; activé tant qu'il n'est pas désactivé).
+Désactivé, l'assistant de profil et l'assistant d'aide sont masqués pour ce membre. En utilisant la
+messagerie, tu acceptes que le premier message que tu écris soit vérifié par les règles fixes de notre propre
+code. Un message renvoyé dit exactement pourquoi ; la copie d'un premier message déjà envoyé à quelqu'un
 d'autre retient le compte de l'expéditeur jusqu'à ce qu'une personne l'examine, sous 24 heures. Les règles
-figurent sous [Écrire à quelqu'un](/terms#ecrire-a-quelqu-un), les règles, la question posée au modèle et
-leur
+figurent sous [Écrire à quelqu'un](/terms#ecrire-a-quelqu-un), les règles et leur
 [code sont publics](https://github.com/CompassConnections/Compass/blob/main/common/src/moderation/first-message.ts),
 et tu peux signaler via [/contact](/contact) une décision qui te semble contraire à
 [nos valeurs](/values).
 
 Rien d'autre sur Compass n'envoie ta biographie, tes réponses de compatibilité, ton historique de
 recherche ou tes messages privés à un modèle d'IA. Le score de compatibilité est un calcul sur tes réponses et
-les champs de ton profil, sans aucun modèle. Les administrateurs qui modèrent le site ou préparent une mise
-en relation peuvent utiliser des outils d'assistance, y compris des assistants d'IA, sur des contenus de
-profil et sur des conversations auxquelles ils participent eux-mêmes. Ils ne les utilisent pas sur des
-conversations privées entre d'autres personnes.
+les champs de ton profil, sans aucun modèle.
 
 ## Règles de la communauté
 
@@ -114,10 +108,10 @@ une ville, à la précision que tu choisis.
 ### Écrire à quelqu'un
 
 Sept règles de plus s'appliquent quand tu démarres une conversation. Notre code vérifie le premier message
-de chaque conversation à l'aune des règles 1, 4 et 7, ainsi que sa longueur (au moins 200 caractères, les
-répétitions ne comptant qu'une fois), avant qu'il soit remis. Un modèle le lit ensuite pour les abus
-évidents seulement, comme décrit sous
-[Fonctions d'IA](/terms#fonctions-d-ia-et-ce-qui-quitte-la-plateforme). Les autres règles reposent sur les
+de chaque conversation à l'aune des règles 1, 4 et 7, de sa longueur (au moins 200 caractères, les
+répétitions ne comptant qu'une fois) et de listes de mots (menaces, insultes et injures visant un groupe, mots
+sexuellement explicites, demandes d'argent ou offres rémunérées, en français, anglais et allemand), avant qu'il
+soit remis. Un message refusé par une liste te revient avec les mots trouvés, pour que tu puisses le reformuler. Aucune IA ne le lit. Les autres règles reposent sur les
 signalements des membres.
 
 1. **Écris d'abord ton propre profil.** Il te faut une bio d'au moins 500 caractères et une adresse e-mail

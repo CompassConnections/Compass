@@ -1,4 +1,8 @@
-jest.mock('shared/supabase/init', () => ({createSupabaseDirectClient: jest.fn(() => ({}))}))
+// The member's own row, read for their switch over third-party AI (docs/third-party-ai.md).
+const mockOneOrNone = jest.fn()
+jest.mock('shared/supabase/init', () => ({
+  createSupabaseDirectClient: jest.fn(() => ({oneOrNone: mockOneOrNone})),
+}))
 jest.mock('shared/supabase/options', () => ({
   resolveOptionName: jest.fn(),
   findSimilarOptions: jest.fn(),
@@ -28,10 +32,38 @@ const props = {table: 'interests' as const, name: 'Computer programming', locale
 const check = () => checkOptionName(props, {uid: 'member'} as any, {} as any) as Promise<any>
 
 beforeEach(() => {
+  mockOneOrNone.mockReset().mockResolvedValue({third_party_ai: true})
   ;(resolveOptionName as jest.Mock).mockResolvedValue(null)
   ;(findSimilarOptions as jest.Mock).mockResolvedValue(candidates)
   ;(callGemini as jest.Mock).mockResolvedValue(JSON.stringify({same: ['Programming']}))
   ;(takeQuota as jest.Mock).mockResolvedValue({ok: true})
+})
+
+describe('check-option-name for a member who turned third-party AI off', () => {
+  beforeEach(() => {
+    ;(callGemini as jest.Mock).mockClear()
+    ;(takeQuota as jest.Mock).mockClear()
+  })
+
+  it('offers the names that look alike without the model, and takes nothing from the quota', async () => {
+    mockOneOrNone.mockResolvedValue({third_party_ai: false})
+    const {verdict} = await check()
+    expect(callGemini).not.toHaveBeenCalled()
+    expect(takeQuota).not.toHaveBeenCalled()
+    expect(verdict).toMatchObject({status: 'suggestion', reason: 'similar'})
+  })
+
+  it('does the same on the word of the form at signup, where no profile row exists yet', async () => {
+    mockOneOrNone.mockResolvedValue(null)
+    const {verdict} = (await checkOptionName(
+      {...props, noAi: true},
+      {uid: 'member'} as any,
+      {} as any,
+    )) as any
+    expect(callGemini).not.toHaveBeenCalled()
+    expect(mockOneOrNone).not.toHaveBeenCalled()
+    expect(verdict).toMatchObject({status: 'suggestion', reason: 'similar'})
+  })
 })
 
 describe('check-option-name and the quota of the model', () => {

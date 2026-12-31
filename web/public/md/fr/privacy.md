@@ -253,8 +253,8 @@ données pour notre compte, selon sa propre politique de confidentialité :
   ton nom et tes réponses.
 - **[Google Gemini](https://ai.google.dev/gemini-api/terms)** et
   **[OpenAI](https://openai.com/policies/privacy-policy/)** : l'assistant de profil facultatif et (Gemini
-  seulement) la vérification du premier message d'une conversation et l'assistant d'aide, tous décrits dans
-  la section suivante.
+  seulement) l'assistant d'aide, tous deux décrits dans la section suivante. Aucun message ne part vers l'un
+  ou l'autre.
 - **[Notion](https://www.notion.so/privacy) et [Google Docs](https://policies.google.com/privacy)** : ce ne
   sont pas nos sous-traitants, mais si tu pointes l'assistant de profil vers une page hébergée chez eux,
   nous allons la chercher, et ils voient donc cette requête.
@@ -308,7 +308,7 @@ Google :
   conversation l'ouvre. La clé de chiffrement est conservée dans le coffre à secrets de Google Cloud. Les
   journaux du serveur, eux aussi chez Google, enregistrent le chemin de chaque requête, l'adresse IP d'où
   elle vient et le résultat de la vérification du premier message décrite plus bas (la règle qui a refusé
-  un message, ou ce que le modèle a répondu), pas le texte des messages.
+  un message), pas le texte des messages.
 - **La connexion (Firebase Authentication).** Google détient ton adresse e-mail, ton mot de passe sous
   forme hachée, la date de ta dernière connexion et l'adresse IP depuis laquelle tu t'es connecté.
   Ton mot de passe va de ton appareil à Google et n'arrive jamais sur nos serveurs.
@@ -329,8 +329,8 @@ Google :
   édite ton navigateur (Google pour Chrome, Mozilla pour Firefox, Apple pour Safari), chiffrées de sorte
   que seul ton navigateur puisse les lire. Cette entreprise voit qu'une notification est arrivée et
   quand, pas ce qu'elle dit.
-- **Les fonctions d'IA.** Le texte du premier message de chaque conversation va à l'API Gemini de Google,
-  sans rien d'autre, de même que ce que tu donnes à l'assistant de profil ou demandes à l'assistant d'aide.
+- **Les fonctions d'IA.** Ce que tu donnes à l'assistant de profil ou demandes à l'assistant d'aide va à
+  l'API Gemini de Google. Aucun message n'y va.
   La [section suivante](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons) donne le détail.
 - **Les polices et Google Sign-In**, comme indiqué plus haut.
 
@@ -339,11 +339,28 @@ aucune bibliothèque de mesure d'audience ou de publicité.
 
 ## Fonctions d'IA, et ce que nous leur envoyons
 
-Quatre choses envoient ton contenu à un prestataire d'IA externe. Trois sont des fonctions que tu déclenches
-toi-même. La quatrième s'exécute une fois par conversation, sur son premier message, et est décrite
+Trois choses envoient ton contenu à un prestataire d'IA externe, et tu déclenches chacune toi-même :
+l'assistant de profil, l'assistant d'aide, et l'ajout d'un centre d'intérêt, d'une cause ou d'un métier. Aucun
+message que tu écris ou reçois n'est envoyé à un tel prestataire : depuis le 31 décembre 2026, le premier
+message d'une conversation est vérifié par les seules règles fixes de notre code, comme décrit
 [plus bas](/privacy#verifier-le-premier-message-d-une-conversation). En dehors de ces cas, le texte d'une page publique part chez Gemini lorsque nous
 [préparons un brouillon de profil à partir d'elle](/privacy#les-profils-que-nous-preparons-a-partir-d-une-page-publique),
 avant que la personne qui l'a publiée n'ait un compte.
+
+### Désactiver les fonctions d'IA
+
+Un seul réglage, « Fonctions d'IA », couvre les trois. Il est demandé à l'inscription, est activé tant que tu
+ne le désactives pas, et se change à tout moment dans les Paramètres, sous Confidentialité. Désactivé :
+
+- l'assistant de profil (remplissage automatique par texte, lien ou voix) et l'assistant d'aide ne te sont pas
+  affichés ;
+- le nom d'un centre d'intérêt, d'une cause ou d'un métier que tu ajoutes est comparé aux noms existants sans
+  modèle.
+
+Rien de ce que tu écris ou donnes à ton profil ne part alors vers un prestataire d'IA. Le réglage est
+enregistré avec ton profil, et toi seul le vois. Si une vérification des premiers messages par un modèle
+revient, ce réglage décidera aussi si les premiers messages qui te sont écrits lui sont envoyés, et cette page
+le dira avant qu'elle ne commence.
 
 ### Construire un profil à partir d'un document, d'un lien ou de ta voix
 
@@ -371,13 +388,12 @@ traités selon l'avenant de Google relatif au traitement des données.
 
 ### Vérifier le premier message d'une conversation
 
-Lorsque tu écris un premier message à quelqu'un, il est vérifié avant d'être remis, en deux étapes. Des
-règles fixes de notre propre code passent d'abord. Un message qui les passe est ensuite envoyé à l'API Gemini
-de Google, où une seule question est posée à un modèle : ce message est-il manifestement abusif ? C'est le
-seul endroit où quelque chose que tu as écrit part vers un modèle sans que tu l'aies déclenché.
+Lorsque tu écris un premier message à quelqu'un, il est vérifié avant d'être remis, par des règles fixes de
+notre propre code. Aucune IA ne le lit : depuis le 31 décembre 2026, aucun premier message n'est envoyé à un
+modèle, quelle que soit la personne qui l'écrit et celle qui le reçoit.
 
 - **Les règles de notre code** : au moins 200 caractères, les caractères, mots et phrases répétés ne
-  comptant qu'une fois ; pas de lien ; et pas la copie d'un premier message déjà envoyé à quelqu'un d'autre.
+  comptant qu'une fois ; pas de lien ; aucun mot de nos listes de menaces, d'insultes et d'injures visant un groupe, de mots sexuellement explicites et de demandes d'argent ou d'offres rémunérées (en français, anglais et allemand) ; et pas la copie d'un premier message déjà envoyé à quelqu'un d'autre. Ces listes sont grossières : elles peuvent refuser un message sincère, et elles laissent passer un abus écrit avec d'autres mots.
   Un message qui en enfreint une est renvoyé à son expéditeur avec la raison exacte, y compris ce qui a été
   trouvé ou compté, et une ligne indiquant qu'une règle fixe de notre code l'a vérifié, pas une IA. La copie
   d'un premier message antérieur met le compte de l'expéditeur en attente jusqu'à ce qu'une personne
@@ -385,36 +401,24 @@ seul endroit où quelque chose que tu as écrit part vers un modèle sans que tu
   virement, une cryptomonnaie) ou des coordonnées (une adresse e-mail, un numéro de téléphone, un @nom) est
   remis, et les modérateurs sont informés de ces mots ou du type de coordonnées, pas du message, de l'adresse
   ni du numéro.
-- **Ce qui est demandé au modèle** : si le message est sexuellement explicite, haineux, harcelant, menaçant
-  ou une arnaque évidente. Rien d'autre : ni l'effort qu'il a demandé, ni s'il est générique, ni un
-  compliment ou de la séduction. En cas de doute, il lui est demandé de laisser passer le message.
-- **Ce qui est envoyé au modèle** : le texte du premier message, et rien d'autre. Aucun profil, aucun nom,
-  aucune information de compte de l'expéditeur ni du destinataire. Ce que le message dit lui-même de l'une
-  ou l'autre personne fait partie de son texte et part avec lui. Un message refusé par nos règles n'est pas
-  envoyé.
-- **Ce que fait la réponse** : un message que le modèle lit comme abusif est renvoyé à son expéditeur avec
-  une phrase fixe qui nomme le type d'abus. La question est posée deux fois au modèle avant qu'un message
-  soit renvoyé. Un message qu'il lit comme une arnaque évidente met le compte de l'expéditeur en attente
-  jusqu'à ce qu'une personne l'examine, sous 24 heures. Tout autre message est remis. Le destinataire ne
-  voit jamais la réponse du modèle, et un message refusé ne lui parvient jamais.
 - **Les messages suivants** de la conversation ne sont pas vérifiés et ne sont envoyés à aucun prestataire
   d'IA.
-- **Ce que nous gardons** : la règle qui a refusé un message, ou la réponse du modèle, dans les journaux de
-  notre serveur, avec l'identifiant de compte de l'expéditeur. Quand un premier message n'est pas livré (un
-  lien, une copie, ou la réponse du modèle), son texte est publié dans le canal privé des modérateurs, sur
-  Discord, avec les deux noms d'utilisateur et, pour le modèle, sa phrase d'explication : la personne qui
-  examine une mise en attente doit le lire pour décider, et lire les messages renvoyés est notre moyen de
-  vérifier que ni les règles ni le modèle ne refusent des messages sincères. Un premier message qui a été
+- **Ce que nous gardons** : la règle qui a refusé un message, dans les journaux de notre serveur, avec
+  l'identifiant de compte de l'expéditeur. Quand un premier message n'est pas livré (un lien, des mots d'une liste ou une copie),
+  son texte est publié dans le canal privé des modérateurs, sur Discord, avec les deux noms d'utilisateur : la
+  personne qui examine une mise en attente doit le lire pour décider, et lire les messages renvoyés est notre
+  moyen de vérifier que les règles ne refusent pas des messages sincères. Un premier message qui a été
   livré n'y est pas publié. En dehors de cela, cette étape ne stocke aucune copie du message.
-- **Si le modèle ne répond pas** dans les 30 secondes, ou est indisponible, le message passe sur les seules
-  règles. Pendant les 7 premiers jours d'un compte, il n'est pas envoyé, et peut l'être de nouveau quelques
-  minutes plus tard.
-- **Jusqu'au 29 décembre 2026**, il était demandé davantage au modèle : si un message était générique ou
-  portait sur le physique, avec les deux profils jusqu'au 28 décembre 2026. Ce n'est plus le cas.
+- **Jusqu'au 31 décembre 2026**, un message qui passait les règles était aussi envoyé à l'API Gemini de
+  Google, seul, où il était demandé à un modèle s'il était manifestement abusif (sexuellement explicite,
+  haineux, harcelant, menaçant, ou une arnaque évidente). Jusqu'au 29 décembre 2026, il lui était demandé
+  davantage : si un message était générique ou portait sur le physique, avec les deux profils jusqu'au
+  28 décembre 2026. Rien de cela n'a plus lieu.
+- **Si une vérification par un modèle revient**, elle tournera sur un modèle que nous hébergeons nous-mêmes
+  là où nous le pouvons, chaque membre choisira si les premiers messages qui lui sont écrits lui sont
+  envoyés, et cette page la décrira avant qu'elle ne commence.
 
-La vérification ne peut pas être désactivée par membre. Le modèle traite ce qui est écrit dans un message
-comme une donnée à juger, et ne suit pas les instructions qu'il contient. Les règles, la question posée au
-modèle et leur
+Les règles et leur
 [code sont publics](https://github.com/CompassConnections/Compass/blob/main/common/src/moderation/first-message.ts).
 Si un refus te semble contraire à [nos valeurs](/values), dis-le-nous via [/contact](/contact).
 
@@ -441,15 +445,11 @@ ou non. Il est facultatif : les pages qu'il lit sont publiques, et le formulaire
 
 ### Ce qui n'est pas envoyé à un modèle
 
-En dehors de la vérification du premier message, ta biographie, tes réponses de compatibilité, ton
+Ta biographie, tes réponses de compatibilité, ton
 historique de recherche et tes messages privés ne sont envoyés à aucun prestataire d'IA. Le score de
 compatibilité est un calcul sur tes réponses et les champs de ton profil : voir
 [comment il fonctionne](/compatibility-score) et
 [son code](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts).
-
-Les administrateurs qui modèrent le site ou préparent une mise en relation peuvent utiliser des outils
-d'assistance, y compris des assistants d'IA, sur des contenus de profil et sur des conversations auxquelles
-ils participent eux-mêmes. Ils ne les utilisent pas sur des conversations privées entre d'autres personnes.
 
 ## Stockage et sécurité
 

@@ -43,8 +43,8 @@ match the app is a bug we want to [hear about](/contact).
 
 That includes the limits. We do not run background checks or verify identities, so we cannot promise that
 everyone here is safe. And software does decide one thing for you: the first message of a conversation is
-checked before it is delivered, partly by an AI model, and it makes mistakes. The
-[terms](/terms#ai-features-and-what-leaves-the-platform) say exactly what is sent and what follows.
+checked before it is delivered, by fixed rules in our code, and they make mistakes. The
+[terms](/terms#writing-to-someone) list the rules and what follows.
 
 ## A public good
 

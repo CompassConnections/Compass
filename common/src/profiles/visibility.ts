@@ -317,6 +317,9 @@ export const OWNER_ONLY_COLUMNS: ReadonlySet<string> = new Set([
   // "Only members with a verified main photo can write to me first". Others learn its effect where
   // they try to write (`needs_verified_photo_to_write`), never the setting.
   'verified_photo_senders_only',
+  // Whether first messages written to this member go to the AI check. A sender learns its effect
+  // in the composer (`get-profile-gate`), never the setting from the profile.
+  'third_party_ai',
 ])
 
 const COLUMN_TO_FIELD: Record<string, ProfileFieldKey> = Object.fromEntries(

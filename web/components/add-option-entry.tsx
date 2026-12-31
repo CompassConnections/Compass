@@ -32,6 +32,8 @@ export function AddOptionEntry(props: {
       <OptionPicker
         label={label}
         allowCreate
+        // A member who turned third-party AI off: the duplicate check leaves the model out.
+        noAi={profile.third_party_ai === false}
         selected={(profile[label] ?? []).map((s) => String(s))}
         onChange={(selected) => setProfile(label, selected as string[] | undefined)}
       />

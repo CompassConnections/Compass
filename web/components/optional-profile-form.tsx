@@ -84,6 +84,7 @@ import {
   ImpactSpaceNote,
 } from 'web/components/spaces/profile-form-notes'
 import {ImpactFields, VeganFields} from 'web/components/spaces/space-fields'
+import {ThirdPartyAiField} from 'web/components/third-party-ai-setting'
 import {VoiceAutofillSection} from 'web/components/voice-autofill-section'
 import {Carousel} from 'web/components/widgets/carousel'
 import {ChoicesToggleGroup} from 'web/components/widgets/choices-toggle-group'
@@ -211,8 +212,11 @@ function PrefMaxDistanceField(props: {
  * All of them can be skipped.
  */
 export const PROFILE_FORM_STEPS = [
-  'autofill',
+  // Before auto-fill since 2026-12-29: this step also asks whether Compass may use third-party AI
+  // (docs/third-party-ai.md), and auto-fill, which sends what it is given to a model, is skipped
+  // when the answer is no. It was the second step.
   'visibility',
+  'autofill',
   'basics',
   'photos',
   'profile_card',
@@ -236,9 +240,12 @@ function FormSlice(props: {
    * `restDeferred`). Nothing is lost by it, since a slice not drawn yet holds nothing.
    */
   deferred?: boolean
+  /** Left out altogether: auto-fill, for a member who turned third-party AI off. */
+  off?: boolean
   children: ReactNode
 }) {
-  const {name, step, deferred, children} = props
+  const {name, step, deferred, off, children} = props
+  if (off) return null
   const shown = !step || step === name
   return (
     // `data-form-step-hidden` is what ProfileFormNav reads to leave these sections out of its index.
@@ -406,6 +413,9 @@ export const OptionalProfileUserForm = (props: {
   // `null`, not `undefined`: see the note above the Reset button.
   const clearBig5Aspects = (key: (typeof BIG5_KEYS)[number]) =>
     BIG5_ASPECTS[key].forEach((aspect) => setProfile(aspect, null))
+
+  // The member's switch over third-party AI (docs/third-party-ai.md). On unless turned off.
+  const thirdPartyAi = profile.third_party_ai !== false
 
   const [isExtracting, setIsExtracting] = useState(false)
   // Text first: pasting a link or some text works everywhere and asks for no microphone. Voice stays
@@ -893,6 +903,17 @@ export const OptionalProfileUserForm = (props: {
                 </FieldLabel>
               </>
             )}
+            {/* The signup step asks one more thing here (Martin, 2026-12-29, after proposal 81):
+              whether Compass may use third-party AI for this member. On unless they turn it off,
+              and asked before the auto-fill step, which is skipped when it is off, and before
+              anyone can write to them. On /profile the switch is in the settings, under Privacy
+              (docs/third-party-ai.md). */}
+            {step && (
+              <ThirdPartyAiField
+                checked={thirdPartyAi}
+                onChange={(checked) => setProfile('third_party_ai', checked)}
+              />
+            )}
             {/* Only once the profile exists: during signup there is nobody to have approved yet, and
               no account for the request to be made as. */}
             {profile.id != null && (
@@ -900,7 +921,9 @@ export const OptionalProfileUserForm = (props: {
             )}
           </Col>
         </FormSlice>
-        <FormSlice name="autofill" step={step}>
+        {/* Not drawn at all for a member who turned third-party AI off (docs/third-party-ai.md):
+          everything in it sends what it is given to a model. Signup skips the step too. */}
+        <FormSlice name="autofill" step={step} off={!thirdPartyAi}>
           <Category title={t('profile.llm.extract.title', 'Auto-fill')} className={'mt-0'} />
           {/* Two ways in, one at a time: showing both a recorder and a text editor at once reads as
             two things to do rather than a choice between them. */}

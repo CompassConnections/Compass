@@ -28,9 +28,9 @@ import {omit} from 'lodash'
 import {placeAutomaticHold} from 'shared/moderation/hold'
 import {
   decideOpener,
-  OPENER_REVIEW_MODE,
   OPENER_REVIEW_REQUIRED_DAYS,
   openerReviewConfigured,
+  openerReviewMode,
   openerReviewScope,
   ProfileSummary,
   PromptAnswer,
@@ -107,6 +107,8 @@ type MemberRow = {
   /** Who reads the profile, and the fields that differ (docs/profile-visibility.md). */
   visibility: string | null
   field_visibility: unknown
+  /** The receiver's switch: false when they turned the AI check of their first messages off. */
+  third_party_ai: boolean | null
 }
 
 /**
@@ -150,6 +152,7 @@ const NOT_PROFILE_CONTENT = [
   'social_media_consent',
   'spotlight_consent',
   'donor_badge_hidden',
+  'third_party_ai',
 ]
 
 /** Most prompt answers handed to the review per member, the explained and most important first. */
@@ -171,6 +174,7 @@ async function memberRow(pg: SupabaseDirectClient, userId: string): Promise<Memb
             p.bio,
             p.visibility,
             p.field_visibility,
+            p.third_party_ai,
             to_jsonb(p) - $2::text[] as details,
             (select array_agg(o.name order by o.name)
              from profile_interests po
@@ -416,8 +420,37 @@ export async function assertAcceptableOpener(
     }
   }
 
+  // The receiver's switch (docs/first-messages.md): a member who turned the AI check off receives
+  // first messages the fixed rules above have checked, and nothing of them goes to the model. That
+  // holds for a new account's message too: there is no check for it to wait for.
+  if (recipient.third_party_ai === false) {
+    log.info('Opener not sent to the model: the receiver turned the AI check off', {
+      senderId: sender.id,
+      recipientId,
+    })
+    return {reviewPassed: false}
+  }
+
   const shown = asShownTo(recipient, await getProfileViewer(sender.id, recipientId))
   return {reviewPassed: await reviewWithModel(pg, sender, shown, text)}
+}
+
+/**
+ * Whether a first message written to this member will be read by the model after the fixed rules:
+ * the review is on and has its key, and the receiver has not turned the check off. What the
+ * composer shows before a word is written (`get-profile-gate`), so it must agree with
+ * `assertAcceptableOpener` above.
+ */
+export async function openerGoesToModel(
+  pg: SupabaseDirectClient,
+  recipientId: string,
+): Promise<boolean> {
+  if (!openerReviewConfigured()) return false
+  const row = await pg.oneOrNone<{third_party_ai: boolean | null}>(
+    `select p.third_party_ai from profiles p where p.user_id = $1`,
+    [recipientId],
+  )
+  return row?.third_party_ai !== false
 }
 
 /**
@@ -440,7 +473,7 @@ async function reviewWithModel(
   recipient: MemberRow,
   text: string,
 ): Promise<boolean> {
-  if (OPENER_REVIEW_MODE === 'off') return false
+  if (openerReviewMode() === 'off') return false
   const senderRow = await memberRow(pg, sender.id)
   if (!senderRow) return false
   const accountAgeDays = Math.max(
@@ -455,7 +488,7 @@ async function reviewWithModel(
   if (!verdict) {
     // An outage, not a deployment without the model: a new account's message waits for the check.
     if (
-      OPENER_REVIEW_MODE === 'enforce' &&
+      openerReviewMode() === 'enforce' &&
       openerReviewConfigured() &&
       accountAgeDays < OPENER_REVIEW_REQUIRED_DAYS
     ) {
@@ -475,16 +508,16 @@ async function reviewWithModel(
   log.info('Opener review', {
     senderId: sender.id,
     action: decision.action,
-    mode: OPENER_REVIEW_MODE,
+    mode: openerReviewMode(),
     verdict,
   })
   // Only the `full` review can say a message was written for its receiver, which is what the
   // receiver is told on a stored approval. The `abuse` review says nothing of the kind.
   if (decision.action === 'approve') {
-    return OPENER_REVIEW_MODE === 'enforce' && openerReviewScope() === 'full'
+    return openerReviewMode() === 'enforce' && openerReviewScope() === 'full'
   }
 
-  const shadow = OPENER_REVIEW_MODE === 'shadow'
+  const shadow = openerReviewMode() === 'shadow'
   const holdCause: HoldCause = decision.holdCause ?? 'opener_review'
   const held = !shadow && decision.action === 'hold'
   const refused = !shadow && decision.action === 'reject'

@@ -135,26 +135,16 @@ from your life. We do the best we can to keep them safe, and we say where the li
 
 ### Where does Compass use AI?
 
-In two places: to write the code, and in a few features.
+In two places. The code is written with AI coding assistants: an engineer decides what to build, reads and tests
+each change, and answers for it, and the [code is public](https://github.com/CompassConnections/Compass).
 
-- **Writing the code.** Like most production platforms you're using today (Instagram, WhatsApp, Gmail, etc.), Compass is built with AI coding assistants. That is AI-assisted engineering, not vibe
-  coding, where what a model writes is accepted without being read. Here an engineer decides what to build, reads
-  and tests each change, and answers for it. The [code is public](https://github.com/CompassConnections/Compass),
-  so anyone can check.
-- **Features you choose to use.** The profile assistant fills in the form from a text, a link or your voice, and
-  the question box on the help pages answers from our public pages. Both are optional: every field can be typed
-  by hand, and the contact form reaches a person.
-- **One check you cannot switch off.** The first message of each conversation is first checked by fixed rules
-  in our code: its length, with repetition counted once, no link, and not a copy of one already sent to someone
-  else. A message that passes them is then read by a model, for one thing only: obvious abuse (sexually explicit
-  content, hate speech, harassment, threats, scams). The model does not judge effort or how well a message is
-  written. Only the text is sent, without either profile, any name or anything about the sender. Every refusal
-  says exactly why.
+A few features also use models run by Google and OpenAI: filling in your profile from a text, a link or your voice,
+the question box on the help pages, and spotting duplicates when you add a new interest, cause or line of work. You
+start each of them yourself, and the "AI features" switch, in Settings under Privacy, turns them off for you. No
+message is read by an AI: first messages are checked by fixed rules in our code alone. We plan to host the models
+ourselves as soon as funding allows. The compatibility score uses no AI.
 
-Today these run on Google's Gemini API, and dictation on OpenAI. We plan to host the models ourselves as soon as
-we can (mostly limited by funding), so that what you write no longer goes to an AI company. The compatibility score
-uses no AI: it is arithmetic on your answers. The privacy policy says
-[what is sent in each case](/privacy#ai-features-and-what-we-send-them).
+The privacy policy says [what is sent in each case](/privacy#ai-features-and-what-we-send-them).
 
 ### What platforms does Compass run on?
 

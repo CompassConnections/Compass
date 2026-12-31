@@ -675,7 +675,7 @@ export class SignUpPage {
 
   /**
    * The button under one of the signup steps that sit between the name and the rest of the form
-   * (auto-fill, who can see it, basics, photos, profile card, who they are looking for). It reads
+   * (who can see it, auto-fill, basics, photos, profile card, who they are looking for). It reads
    * "Skip" over an empty step and "Next" over a filled one, hence the test id.
    */
   async clickStepNextButton() {

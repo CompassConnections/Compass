@@ -110,6 +110,9 @@ export const profileSchema = z.object({
   // `main_photo_verified_at` and `verified_photo_urls` are deliberately absent from this schema:
   // only the API writes them.
   verified_photo_senders_only: zBoolean.optional(),
+  // Whether a first message written to this member goes to the third-party AI model that looks for
+  // obvious abuse (docs/first-messages.md, "The receiver's switch"). On unless the member turns it off.
+  third_party_ai: zBoolean.optional(),
   bio: contentSchema.optional().nullable(),
   bio_length: z.number().optional().nullable(),
   city: z.string().optional().nullable(),

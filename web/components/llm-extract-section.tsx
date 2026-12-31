@@ -45,7 +45,7 @@ export function LLMExtractSection({
         <AiMark
           text={t(
             'ai_mark.autofill_text',
-            "An AI model (Google's Gemini) reads your text, or the page you linked, to pre-fill the form. Nothing is saved until you have reviewed it. Every field can also be typed by hand.",
+            "An AI model (Google's Gemini) reads your text, or the page you linked, to pre-fill the form. Nothing is saved until you have reviewed it.",
           )}
         />
       </Row>

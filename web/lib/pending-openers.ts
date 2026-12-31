@@ -41,6 +41,11 @@ export type PendingOpener = {
    * choice back with the text (docs/closed-conversations.md).
    */
   shortNoWelcome?: boolean
+  /**
+   * The message is read by the AI model after the fixed rules, because the person written to has
+   * that check on: the "AI" mark stands beside "Sending" only then (docs/first-messages.md).
+   */
+  aiCheck?: boolean
 }
 
 const store = new Map<number, PendingOpener>()

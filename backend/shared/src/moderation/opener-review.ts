@@ -34,7 +34,30 @@ import {z} from 'zod'
  * the decision is applied.
  */
 export type OpenerReviewMode = 'off' | 'shadow' | 'enforce'
-export const OPENER_REVIEW_MODE: OpenerReviewMode = 'enforce'
+/**
+ * `off` since 2026-12-31, on Martin's decision ("turn off every first message AI check for now"):
+ * no first message is sent to a model, whoever writes it and whoever receives it. The fixed rules of
+ * `common/src/moderation/first-message.ts` alone decide, with the limits on new accounts and the
+ * reports. In thirteen months of #reports no abusive first message was found that the model had
+ * stopped, and the check was what the members who refuse AI objected to most. It was `enforce`
+ * until then.
+ *
+ * Off, `openerReviewConfigured()` is false: the "AI" mark of the first-message window never
+ * shows (`openerGoesToModel`), and the rule that refuses a new account's message without a verdict
+ * (`OPENER_REVIEW_REQUIRED_DAYS`) does not apply. Everything below stays, the receiver's switch
+ * included (`profiles.third_party_ai`, docs/third-party-ai.md), for the day it comes back, which
+ * is meant to be on a model we host. Turning it back on changes what the public pages say (FAQ,
+ * privacy policy, terms, the text of the "AI features" switch): change them together.
+ */
+export const OPENER_REVIEW_MODE: OpenerReviewMode = 'off'
+
+let modeForTests: OpenerReviewMode | undefined
+/** The mode in force. Read through here, so the tests can still run the review while it is off. */
+export const openerReviewMode = (): OpenerReviewMode => modeForTests ?? OPENER_REVIEW_MODE
+/** For the unit tests alone. Undefined puts it back. */
+export function setOpenerReviewModeForTests(mode: OpenerReviewMode | undefined) {
+  modeForTests = mode
+}
 
 /**
  * What the model is asked. `abuse`, since 2026-12-29 on Martin's decision ("only for obviously bad
@@ -95,7 +118,7 @@ export const OPENER_REVIEW_REQUIRED_DAYS = 7
  * case, not an outage, and no first message is refused for it.
  */
 export function openerReviewConfigured() {
-  return OPENER_REVIEW_MODE !== 'off' && !!process.env.GEMINI_API_KEY
+  return openerReviewMode() !== 'off' && !!process.env.GEMINI_API_KEY
 }
 
 /** Above this the message is treated as a scam attempt and the account held. */
@@ -447,7 +470,7 @@ export async function reviewOpener(input: {
   sender: SenderSummary
   recipient: ProfileSummary
 }): Promise<OpenerVerdict | null> {
-  if (OPENER_REVIEW_MODE === 'off') return null
+  if (openerReviewMode() === 'off') return null
   if (openerReviewScope() === 'abuse') {
     const prompt = buildAbuseReviewPrompt({opener: input.opener})
     const first = await askAbuseOnce(prompt)

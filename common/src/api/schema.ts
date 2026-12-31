@@ -1392,8 +1392,11 @@ export const API = (_apiTypeCheck = {
     method: 'GET',
     authed: true,
     rateLimited: true,
-    props: z.object({}).strict(),
-    returns: {} as {issues: ProfileGateIssues | null},
+    // `recipientId`: the member a first message is being written to, when the composer knows them.
+    props: z.object({recipientId: z.string().optional()}).strict(),
+    // `aiCheck`, answered with a `recipientId`: whether a first message to that member will be read
+    // by the AI model after the fixed rules (the receiver's switch, docs/first-messages.md).
+    returns: {} as {issues: ProfileGateIssues | null; aiCheck?: boolean},
     summary: 'What the signed-in member still has to fill in before starting a conversation',
     tag: 'Compatibility',
   },
@@ -1753,6 +1756,8 @@ export const API = (_apiTypeCheck = {
         table: z.enum(OPTION_TABLES),
         name: z.string(),
         locale: z.string().optional(),
+        // The member turned third-party AI off: answer from the names that look alike, no model.
+        noAi: zBoolean.optional(),
       })
       .strict(),
     returns: {} as {verdict: OptionNameVerdict},

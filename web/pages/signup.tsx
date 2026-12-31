@@ -341,7 +341,12 @@ export default function SignupPage({bioGuideDocs}: Props) {
   // The name, then the profile's essentials one screen each, then the rest of the form on one page.
   // Step 0 is the name; every step after it is a slice of the same mounted form.
   const formSteps: ProfileFormStep[] = [
-    ...PROFILE_FORM_STEPS.filter((formStep) => !(fromPrebuilt && formStep === 'autofill')),
+    // No auto-fill step either for a member who turned third-party AI off in the step before it
+    // (docs/third-party-ai.md).
+    ...PROFILE_FORM_STEPS.filter(
+      (formStep) =>
+        !((fromPrebuilt || profileForm.third_party_ai === false) && formStep === 'autofill'),
+    ),
     'rest',
   ]
   const TOTAL_STEPS = 1 + formSteps.length

@@ -60,6 +60,7 @@ import {
   isVerifiedSendersOnlyError,
   VerifiedSendersNotice,
 } from 'web/components/spaces/verified-senders-notice'
+import {AiMark} from 'web/components/widgets/ai-mark'
 import {useTextEditor} from 'web/components/widgets/editor'
 import {Tooltip} from 'web/components/widgets/tooltip'
 import {useAPIGetter} from 'web/hooks/use-api-getter'
@@ -74,9 +75,36 @@ import {setPendingOpener} from 'web/lib/pending-openers'
 import {cn} from 'web/lib/util/cn'
 import {promptSignIn} from 'web/lib/util/signup'
 
+/**
+ * The conversation the member already has with `userId` alone, open or closed, by whoever: the id
+ * of its channel, or undefined when the two have never written. Asked by the Message button of a
+ * profile and by the inbox's "New message", which both open that conversation instead of the
+ * first-message window.
+ */
+export function useDirectChannelIdWith() {
+  const {memberIdsByChannelId, leftMemberIdsByChannelId} = usePrivateMessageMembershipsContext()
+  return (userId: string) => {
+    // The conversation with them, if there is one, whoever of the two closed it: a closed one opens on
+    // its closed notice (and, for the member who closed it, Reopen) rather than on a composer whose
+    // message the API would refuse (docs/closed-conversations.md).
+    const otherIdsByChannelId = mergeWith(
+      {},
+      memberIdsByChannelId,
+      leftMemberIdsByChannelId,
+      (a: string[] | undefined, b: string[] | undefined) => (a ?? []).concat(b ?? []),
+    )
+    return findKey(otherIdsByChannelId, (dm) => dm.includes(userId) && dm.length === 1)
+  }
+}
+
 export const SendMessageButton = (props: {
-  toUser: User
+  // The fields the window reads: a `DisplayUser` has them too, which is what the inbox's
+  // "New message" holds for the member it picked.
+  toUser: Pick<User, 'id' | 'name' | 'username'>
   profile: Profile
+  // The first-message window alone, opened and closed by the caller, with no button: the inbox's
+  // "New message" shows it once one member is picked (`new-message-button.tsx`).
+  windowOnly?: {open: boolean; setOpen: (open: boolean) => void}
   includeLabel?: boolean
   circleButton?: boolean
   text?: string
@@ -90,6 +118,7 @@ export const SendMessageButton = (props: {
   const {
     toUser,
     profile,
+    windowOnly,
     includeLabel,
     circleButton,
     text,
@@ -104,10 +133,12 @@ export const SendMessageButton = (props: {
   const router = useRouter()
   const privateUser = usePrivateUser()
   const currentUser = useUser()
-  const {memberIdsByChannelId, leftMemberIdsByChannelId} = usePrivateMessageMembershipsContext()
+  const directChannelIdWith = useDirectChannelIdWith()
   const t = useT()
 
-  const [openComposeModal, setOpenComposeModal] = useState(false)
+  const [ownOpen, setOwnOpen] = useState(false)
+  const openComposeModal = windowOnly ? windowOnly.open : ownOpen
+  const setOpenComposeModal = windowOnly ? windowOnly.setOpen : setOwnOpen
   const [error, setError] = useState('')
   // Set instead of `error` when the new-conversation limit auto-banned them: that case gets the
   // full explanation panel rather than a one-line red error, since the outcome deserves context.
@@ -122,11 +153,15 @@ export const SendMessageButton = (props: {
   const [profileIssues, setProfileIssues] = useState<ProfileGateIssues | null>(null)
   const {data: gate} = useAPIGetter(
     'get-profile-gate',
-    openComposeModal && currentUser ? {} : undefined,
+    openComposeModal && currentUser ? {recipientId: toUser.id} : undefined,
   )
   useEffect(() => {
     if (gate) setProfileIssues(gate.issues)
   }, [gate])
+  // Whether this first message will be read by the AI model after the fixed rules: only where the
+  // person written to has that check on (docs/first-messages.md, "The receiver's switch"). The "AI"
+  // mark beside the title says so before a word is written, and the pending bubble while it is sent.
+  const aiCheck = gate?.aiCheck === true
   // The recipient takes first messages only from verified members of the Impact space, and the
   // sender is not one (docs/spaces.md §5.3). Normally known from the profile before a word is
   // written (see `needsVerification` below); set here only when the API is the first to say so.
@@ -148,17 +183,8 @@ export const SendMessageButton = (props: {
 
   // The conversation with them, if there is one, whoever of the two closed it: a closed one opens on
   // its closed notice (and, for the member who closed it, Reopen) rather than on a composer whose
-  // message the API would refuse (docs/closed-conversations.md).
-  const otherIdsByChannelId = mergeWith(
-    {},
-    memberIdsByChannelId,
-    leftMemberIdsByChannelId,
-    (a: string[] | undefined, b: string[] | undefined) => (a ?? []).concat(b ?? []),
-  )
-  const previousDirectMessageChannel = findKey(
-    otherIdsByChannelId,
-    (dm) => dm.includes(toUser.id) && dm.length === 1,
-  )
+  // message the API would refuse (docs/closed-conversations.md). (`useDirectChannelIdWith`.)
+  const previousDirectMessageChannel = directChannelIdWith(toUser.id)
 
   const previousChannelId =
     previousDirectMessageChannel !== undefined ? previousDirectMessageChannel : undefined
@@ -263,7 +289,7 @@ export const SendMessageButton = (props: {
     // seconds, and a send button that hangs for that long reads as broken. The conversation page
     // swaps the pending bubble for the stored message once the API accepts it, or shows why it was
     // refused; the recipient hears nothing until then. See `web/lib/pending-openers.ts`.
-    setPendingOpener(channelId, {content, status: 'checking', shortNoWelcome})
+    setPendingOpener(channelId, {content, status: 'checking', shortNoWelcome, aiCheck})
     router.push(`/messages/${channelId}`)
     api('create-private-user-message', {channelId, content, shortNoWelcome})
       .then(() => {
@@ -396,98 +422,100 @@ export const SendMessageButton = (props: {
     <>
       {/* `w-fit`: Tooltip's reference element is a plain span, so in a flex column it stretched to the
           full width and armed the tooltip across all the empty space beside the button. */}
-      <Tooltip
-        // `flex`: as a block the wrapper is a line box around the button, 1px taller than it, which
-        // put this button half a pixel above the ones beside it.
-        className="flex w-fit"
-        text={
-          tooltipText ||
-          (putAccent
-            ? t('send_message.follow_up', 'Follow up')
-            : t('send_message.button_label', 'Message'))
-        }
-        noTap
-      >
-        {text ? (
-          <Button
-            // Solid fill, an envelope leading the label: the one control in Connect that should read
-            // as a button at a glance. It had a tighter radius of its own (`rounded-field!`); buttons
-            // are fully rounded (docs/ui-guidelines.md §3), so it takes the shared one. The `cta` glow is dropped — at this size it
-            // haloed the button against the page instead of sitting on it.
-            // `lg` for the height (48px) and the body-size label; it used to set its own padding
-            // and came out at 50px.
-            size="lg"
-            className={cn('gap-2 shadow-none!', disabled && 'opacity-50 cursor-not-allowed')}
-            // `cta`, not `primary`: `primary` is the *tinted secondary* pill (see button.tsx), which
-            // in the dark ramp is brown-on-brown and read as disabled on the one control that is the
-            // whole point of the Connect section.
-            // (Since then `primary` has become the solid main-action fill, and `cta` is gone.)
-            color={'primary'}
-            onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-              e.preventDefault()
-              onPointerDown?.()
-              messageButtonClicked()
-            }}
-            onPointerDown={onPointerDown}
-            disabled={disabled}
-          >
-            <BiEnvelope className="size-icon-sm flex-none" />
-            {text}
-          </Button>
-        ) : circleButton ? (
-          <button
-            className={cn(
-              'size-icon-lg rounded-full transition-colors',
-              disabled
-                ? 'bg-surface-sunken cursor-not-allowed'
-                : 'bg-surface-inverse hover:bg-accent',
-            )}
-            onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-              e.preventDefault()
-              onPointerDown?.()
-              messageButtonClicked()
-            }}
-            onPointerDown={onPointerDown}
-            disabled={disabled}
-          >
-            <BiEnvelope
+      {!windowOnly && (
+        <Tooltip
+          // `flex`: as a block the wrapper is a line box around the button, 1px taller than it, which
+          // put this button half a pixel above the ones beside it.
+          className="flex w-fit"
+          text={
+            tooltipText ||
+            (putAccent
+              ? t('send_message.follow_up', 'Follow up')
+              : t('send_message.button_label', 'Message'))
+          }
+          noTap
+        >
+          {text ? (
+            <Button
+              // Solid fill, an envelope leading the label: the one control in Connect that should read
+              // as a button at a glance. It had a tighter radius of its own (`rounded-field!`); buttons
+              // are fully rounded (docs/ui-guidelines.md §3), so it takes the shared one. The `cta` glow is dropped — at this size it
+              // haloed the button against the page instead of sitting on it.
+              // `lg` for the height (48px) and the body-size label; it used to set its own padding
+              // and came out at 50px.
+              size="lg"
+              className={cn('gap-2 shadow-none!', disabled && 'opacity-50 cursor-not-allowed')}
+              // `cta`, not `primary`: `primary` is the *tinted secondary* pill (see button.tsx), which
+              // in the dark ramp is brown-on-brown and read as disabled on the one control that is the
+              // whole point of the Connect section.
+              // (Since then `primary` has become the solid main-action fill, and `cta` is gone.)
+              color={'primary'}
+              onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+                e.preventDefault()
+                onPointerDown?.()
+                messageButtonClicked()
+              }}
+              onPointerDown={onPointerDown}
+              disabled={disabled}
+            >
+              <BiEnvelope className="size-icon-sm flex-none" />
+              {text}
+            </Button>
+          ) : circleButton ? (
+            <button
               className={cn(
-                'm-auto size-icon text-fg-inverse drop-shadow-sm',
-                includeLabel && 'mr-2',
+                'size-icon-lg rounded-full transition-colors',
+                disabled
+                  ? 'bg-surface-sunken cursor-not-allowed'
+                  : 'bg-surface-inverse hover:bg-accent',
               )}
-            />
-          </button>
-        ) : (
-          <button
-            onPointerDown={onPointerDown}
-            disabled={disabled}
-            onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-              e.preventDefault()
-              onPointerDown?.()
-              messageButtonClicked()
-            }}
-            className={cn(
-              // The `quiet` button itself, as the save and hide buttons beside it: one hairline ring,
-              // `text-fg`, the same gold hover and transition (docs/ui-guidelines.md, "Controls in
-              // one row share one label colour"). It was written out by hand with a border and
-              // `fg-subtle`, which made it 38px and grey beside 36px ink ones.
-              'relative',
-              buttonClass('xs', 'quiet'),
-              disabled && 'opacity-50 cursor-not-allowed',
-              className,
-              // Already messaged stays green on hover too.
-              putAccent &&
-                'bg-success-soft ring-success text-success-fg! hover:bg-success-soft hover:ring-success',
-            )}
-          >
-            {putAccent && (
-              <span className="absolute top-1 right-1 size-2 rounded-full bg-success border-[1.5px] border-surface" />
-            )}
-            <BiEnvelope className={cn(size, includeLabel && 'mr-2')} />{' '}
-            {includeLabel && <>{t('send_message.button_label', 'Message')}</>}
-          </button>
-        )}
-      </Tooltip>
+              onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+                e.preventDefault()
+                onPointerDown?.()
+                messageButtonClicked()
+              }}
+              onPointerDown={onPointerDown}
+              disabled={disabled}
+            >
+              <BiEnvelope
+                className={cn(
+                  'm-auto size-icon text-fg-inverse drop-shadow-sm',
+                  includeLabel && 'mr-2',
+                )}
+              />
+            </button>
+          ) : (
+            <button
+              onPointerDown={onPointerDown}
+              disabled={disabled}
+              onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+                e.preventDefault()
+                onPointerDown?.()
+                messageButtonClicked()
+              }}
+              className={cn(
+                // The `quiet` button itself, as the save and hide buttons beside it: one hairline ring,
+                // `text-fg`, the same gold hover and transition (docs/ui-guidelines.md, "Controls in
+                // one row share one label colour"). It was written out by hand with a border and
+                // `fg-subtle`, which made it 38px and grey beside 36px ink ones.
+                'relative',
+                buttonClass('xs', 'quiet'),
+                disabled && 'opacity-50 cursor-not-allowed',
+                className,
+                // Already messaged stays green on hover too.
+                putAccent &&
+                  'bg-success-soft ring-success text-success-fg! hover:bg-success-soft hover:ring-success',
+              )}
+            >
+              {putAccent && (
+                <span className="absolute top-1 right-1 size-2 rounded-full bg-success border-[1.5px] border-surface" />
+              )}
+              <BiEnvelope className={cn(size, includeLabel && 'mr-2')} />{' '}
+              {includeLabel && <>{t('send_message.button_label', 'Message')}</>}
+            </button>
+          )}
+        </Tooltip>
+      )}
 
       {/* `min-h-0!` / `h-auto!` override the shared modal's fixed 60vh floor: this composer's content is
           short, and the forced height left roughly a third of the panel as empty canvas below the
@@ -560,13 +588,28 @@ export const SendMessageButton = (props: {
                   </Col>
                 </Row>
 
-                <h2
-                  className={
-                    'font-heading text-headline font-medium leading-[1.15] text-fg mt-0! mb-3'
-                  }
-                >
-                  {t('send_message.title', 'Start a meaningful conversation')}
-                </h2>
+                {/* A row, not the h2 alone: the mark's open tooltip is a div, which a heading cannot
+                  hold. The mark stands only where this message will be read by the model, which is
+                  the receiver's choice (docs/first-messages.md, "The receiver's switch"). */}
+                <Row className="mb-3 items-baseline justify-between gap-3">
+                  <h2
+                    className={
+                      'font-heading text-headline font-medium leading-[1.15] text-fg mt-0! mb-0!'
+                    }
+                  >
+                    {t('send_message.title', 'Start a meaningful conversation')}
+                  </h2>
+                  {aiCheck && (
+                    <AiMark
+                      placement="bottom-end"
+                      text={t(
+                        'ai_mark.first_message_composer',
+                        "{name} has AI features turned on, so once this message passes the fixed rules in our code, an AI model run by a third party (Google's Gemini) reads it to catch obvious abuse, and nothing else. Only the text is sent, with nothing about you or {name}. This is for the first message only: your later messages, and {name}'s, are never sent to an AI.",
+                        {name: firstName},
+                      )}
+                    />
+                  )}
+                </Row>
                 <p className={'text-fg-subtle text-body leading-[1.55] max-w-[92%]'}>
                   {/* The rules, not a mood. "Take a moment to write something genuine" was gentle
                     enough to ignore, and the reports showed it being ignored. Each clause here names

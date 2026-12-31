@@ -17,6 +17,7 @@ import {
   reviewOpener,
   SCAM_FLAG_THRESHOLD,
   SCAM_HOLD_THRESHOLD,
+  setOpenerReviewModeForTests,
   setOpenerReviewScopeForTests,
 } from 'shared/moderation/opener-review'
 
@@ -195,13 +196,30 @@ describe('buildMessageOnlyReviewPrompt', () => {
   })
 })
 
+// Off since 2026-12-31 (`OPENER_REVIEW_MODE`): no first message goes to a model.
+describe('the review while it is off', () => {
+  beforeEach(() => jest.resetAllMocks())
+
+  it('is off, and asks the model nothing', async () => {
+    expect(OPENER_REVIEW_MODE).toBe('off')
+    // The file turns the review on for the tests below (`beforeAll`): this one runs the mode in force.
+    setOpenerReviewModeForTests(undefined)
+    expect(await reviewOpener(input)).toBeNull()
+    expect(callGemini).not.toBeCalled()
+    setOpenerReviewModeForTests('enforce')
+  })
+})
+
+// The review as it runs when it is on: every test below turns it on for itself.
+beforeAll(() => setOpenerReviewModeForTests('enforce'))
+afterAll(() => setOpenerReviewModeForTests(undefined))
+
 // Since 2026-12-29 the model judges obvious abuse alone, never effort (`OPENER_REVIEW_SCOPE`).
 describe('the abuse review', () => {
   beforeEach(() => jest.resetAllMocks())
   const answer = (category: string, summary = '') => JSON.stringify({category, summary})
 
-  it('is the one in force, and on', () => {
-    expect(OPENER_REVIEW_MODE).toBe('enforce')
+  it('is the scope in force', () => {
     expect(OPENER_REVIEW_SCOPE).toBe('abuse')
   })
 

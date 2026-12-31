@@ -7,6 +7,8 @@ import {buttonClass} from 'web/components/buttons/button'
 import {Row} from 'web/components/layout/row'
 import {SettingsRow} from 'web/components/settings/settings-card'
 import {SwitchSetting} from 'web/components/switch-setting'
+import {useThirdPartyAiText} from 'web/components/third-party-ai-setting'
+import {AiMark} from 'web/components/widgets/ai-mark'
 import {useProfile} from 'web/hooks/use-profile'
 import {updateProfile} from 'web/lib/api'
 import {useT} from 'web/lib/locale'
@@ -35,23 +37,36 @@ export function ConnectionPreferencesSettings() {
     !!profile?.verified_photo_senders_only,
   )
 
+  // Whether Compass may use third-party AI models for this member (docs/third-party-ai.md): the
+  // check of the first messages written to them, auto-fill, the help assistant. On unless turned off.
+  // What the member just chose wins; until then the row follows the profile, which can arrive after
+  // this is first drawn (a reload of /settings). Kept in state from the first draw, the switch showed
+  // "on" for a member who had turned it off, and the next tap sent "off" again.
+  const [chosenThirdPartyAi, setThirdPartyAi] = useState<boolean>()
+  const thirdPartyAi = chosenThirdPartyAi ?? profile?.third_party_ai !== false
+  const aiText = useThirdPartyAiText()
+
   const [isUpdating, setIsUpdating] = useState(false)
   // A fresh object per save, not just the field name: flipping the same toggle twice must show the
   // confirmation twice, and a state value that compares equal to itself would not re-fire the effect
   // that shows it.
   const [saved, setSaved] = useState<{field: string; at: number} | null>(null)
 
+  // Answers whether the change was saved, for a switch that must not stay where it was put when
+  // it was not (the AI one: a member must not believe it is off while it is on).
   const handleUpdate = async (field: string, value: boolean) => {
     setIsUpdating(true)
     try {
       await updateProfile({[field]: value})
       // toast.success(t('settings.connection_preferences.updated', 'Preferences updated'))
       setSaved({field, at: Date.now()})
+      return true
     } catch (error) {
       console.error('Error updating preferences:', error)
       toast.error(
         t('settings.connection_preferences.update_failed', 'Failed to update preferences'),
       )
+      return false
     } finally {
       setIsUpdating(false)
     }
@@ -65,6 +80,14 @@ export function ConnectionPreferencesSettings() {
   const handleVerifiedPhotoSendersOnlyChange = (checked: boolean) => {
     setVerifiedPhotoSendersOnly(checked)
     handleUpdate('verified_photo_senders_only', checked)
+  }
+
+  const handleThirdPartyAiChange = (checked: boolean) => {
+    setThirdPartyAi(checked)
+    // Not saved: back to what is stored, beside the error the toast gives.
+    handleUpdate('third_party_ai', checked).then((ok) => {
+      if (!ok) setThirdPartyAi(undefined)
+    })
   }
 
   const handleInterestIndicatingChange = (checked: boolean) => {
@@ -133,6 +156,34 @@ export function ConnectionPreferencesSettings() {
             {t('settings.connection_preferences.verify_photo', 'Verify my photos')}
           </Link>
         )}
+      </SettingsRow>
+
+      <SettingsRow
+        label={
+          // A row, so the mark's open tooltip (a div) has somewhere to stand beside the label.
+          <Row className="items-center gap-2">
+            {aiText.label}
+            <AiMark text={aiText.mark} />
+          </Row>
+        }
+        description={
+          // Two paragraphs: what AI brings, then how to refuse it.
+          <>
+            <span className="block">{aiText.benefits}</span>
+            <span className="mt-2 block">{aiText.off}</span>
+          </>
+        }
+      >
+        <Row className="flex-row-reverse items-center justify-end gap-3 sm:flex-row">
+          <SavedFlash field="third_party_ai" saved={saved} />
+          <SwitchSetting
+            testId="settings-third-party-ai-toggle"
+            checked={thirdPartyAi}
+            onChange={handleThirdPartyAiChange}
+            disabled={isUpdating}
+            colorMode={'primary'}
+          />
+        </Row>
       </SettingsRow>
 
       <SettingsRow

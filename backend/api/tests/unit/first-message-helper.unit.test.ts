@@ -16,7 +16,12 @@ jest.mock('shared/moderation/opener-review', () => ({
   reviewOpener: jest.fn(),
 }))
 
-import {assertAcceptableOpener, isOpener, previousOpeners} from 'api/helpers/first-message'
+import {
+  assertAcceptableOpener,
+  isOpener,
+  openerGoesToModel,
+  previousOpeners,
+} from 'api/helpers/first-message'
 import {getProfileViewer} from 'api/helpers/profile-visibility'
 import {sendDiscordMessage} from 'common/discord/core'
 import {AUTO_BAN_UNDER_REVIEW_CODE} from 'common/moderation/ban'
@@ -31,7 +36,11 @@ import {
 } from 'common/moderation/first-message'
 import {sqlMatch} from 'common/test-utils'
 import {User} from 'common/user'
-import {openerReviewScope, reviewOpener} from 'shared/moderation/opener-review'
+import {
+  openerReviewScope,
+  reviewOpener,
+  setOpenerReviewModeForTests,
+} from 'shared/moderation/opener-review'
 import {getDecryptedMessage} from 'shared/supabase/messages'
 import {updatePrivateUser, updateUser} from 'shared/supabase/users'
 
@@ -70,10 +79,9 @@ describe('isOpener', () => {
   it('is true only when the channel has no messages yet', async () => {
     const pg = {one: jest.fn().mockResolvedValue({count: '0'})} as any
     expect(await isOpener(pg, 7)).toBe(true)
-    expect(pg.one).toBeCalledWith(
-      sqlMatch('select count(*) as count from private_user_messages'),
-      [7],
-    )
+    expect(pg.one).toBeCalledWith(sqlMatch('select count(*) as count from private_user_messages'), [
+      7,
+    ])
     ;(pg.one as jest.Mock).mockResolvedValue({count: '3'})
     expect(await isOpener(pg, 7)).toBe(false)
   })
@@ -108,8 +116,23 @@ describe('previousOpeners', () => {
   })
 })
 
+// The model review is off since 2026-12-31 (`OPENER_REVIEW_MODE`). The tests below are of the review
+// as it runs when it is on, so the file turns it on; the first test of the block is of the mode in force.
+beforeAll(() => setOpenerReviewModeForTests('enforce'))
+afterAll(() => setOpenerReviewModeForTests(undefined))
+
 describe('assertAcceptableOpener', () => {
   let pg: any
+
+  it('asks no model while the review is off, and delivers on the fixed rules', async () => {
+    setOpenerReviewModeForTests(undefined)
+    await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual({
+      reviewPassed: false,
+    })
+    expect(reviewOpener).not.toBeCalled()
+    setOpenerReviewModeForTests('enforce')
+  })
+
   beforeEach(() => {
     jest.resetAllMocks()
     // An ordinary member reads the profile, unless a test says otherwise.
@@ -351,6 +374,77 @@ describe('assertAcceptableOpener', () => {
       const post = (sendDiscordMessage as jest.Mock).mock.calls[0][0]
       expect(post).toContain('AI review, harassment: Calls the recipient names.')
       expect(post).toContain(goodOpener)
+    })
+  })
+
+  describe("the receiver's switch over third-party AI", () => {
+    beforeEach(() => {
+      ;(openerReviewScope as jest.Mock).mockReturnValue('abuse')
+    })
+
+    it('does not ask the model when the receiver turned AI features off, and delivers on the rules', async () => {
+      pg.oneOrNone.mockResolvedValue({...recipient, third_party_ai: false})
+      await expect(assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))).resolves.toEqual({
+        reviewPassed: false,
+      })
+      expect(reviewOpener).not.toBeCalled()
+      // The receiver's row alone was read: the sender's is only needed for the model.
+      expect(pg.oneOrNone).toBeCalledTimes(1)
+    })
+
+    it('still applies the fixed rules for a receiver who turned AI features off', async () => {
+      pg.oneOrNone.mockResolvedValue({...recipient, third_party_ai: false})
+      const error = await assertAcceptableOpener(
+        pg,
+        sender,
+        'julie',
+        doc(`${goodOpener} https://example.org/me`),
+      ).catch((e) => e)
+      expect(error.code).toBe(400)
+      expect(error.message).toContain(FIRST_MESSAGE_RULE_NOTE)
+      expect(reviewOpener).not.toBeCalled()
+    })
+
+    it('asks the model when the receiver left AI features on', async () => {
+      pg.oneOrNone.mockResolvedValue({...recipient, third_party_ai: true})
+      ;(reviewOpener as jest.Mock).mockResolvedValue(null)
+      await assertAcceptableOpener(pg, sender, 'julie', doc(goodOpener))
+      expect(reviewOpener).toBeCalledTimes(1)
+    })
+  })
+
+  describe('openerGoesToModel', () => {
+    const key = process.env.GEMINI_API_KEY
+    afterEach(() => {
+      if (key === undefined) delete process.env.GEMINI_API_KEY
+      else process.env.GEMINI_API_KEY = key
+    })
+
+    it('follows the receiver: on unless they turned AI features off', async () => {
+      process.env.GEMINI_API_KEY = 'test'
+      pg.oneOrNone.mockResolvedValue({third_party_ai: true})
+      expect(await openerGoesToModel(pg, 'julie')).toBe(true)
+      pg.oneOrNone.mockResolvedValue({third_party_ai: false})
+      expect(await openerGoesToModel(pg, 'julie')).toBe(false)
+      // No profile row: the default of the column.
+      pg.oneOrNone.mockResolvedValue(null)
+      expect(await openerGoesToModel(pg, 'julie')).toBe(true)
+    })
+
+    // Off since 2026-12-31 (`OPENER_REVIEW_MODE`): no window shows the "AI" mark.
+    it('is false while the review is off, whatever the receiver chose', async () => {
+      setOpenerReviewModeForTests(undefined)
+      process.env.GEMINI_API_KEY = 'test'
+      pg.oneOrNone.mockResolvedValue({third_party_ai: true})
+      expect(await openerGoesToModel(pg, 'julie')).toBe(false)
+      expect(pg.oneOrNone).not.toBeCalled()
+      setOpenerReviewModeForTests('enforce')
+    })
+
+    it('is false where the model has no key, whatever the receiver chose', async () => {
+      delete process.env.GEMINI_API_KEY
+      expect(await openerGoesToModel(pg, 'julie')).toBe(false)
+      expect(pg.oneOrNone).not.toBeCalled()
     })
   })
 

@@ -14,6 +14,7 @@ import {Button, buttonClass} from 'web/components/buttons/button'
 import {AiMark} from 'web/components/widgets/ai-mark'
 import {fieldLabel} from 'web/components/widgets/form-field'
 import {Input} from 'web/components/widgets/input'
+import {useProfile} from 'web/hooks/use-profile'
 import {api} from 'web/lib/api'
 import {useLocale, useT} from 'web/lib/locale'
 import {cn} from 'web/lib/util/cn'
@@ -53,6 +54,10 @@ export function AskBox(props: {
   const [asking, setAsking] = useState(false)
   const [outcome, setOutcome] = useState<Outcome | undefined>(undefined)
 
+  // Not drawn for a member who turned third-party AI off (docs/third-party-ai.md): a question
+  // typed here goes to a model. The contact form on the same pages reaches a person.
+  const profile = useProfile()
+
   const trimmed = question.trim()
 
   const ask = async (e: FormEvent) => {
@@ -71,6 +76,8 @@ export function AskBox(props: {
     }
   }
 
+  if (profile?.third_party_ai === false) return null
+
   return (
     <section data-assistant-skip className={cn('w-full max-w-2xl', className)}>
       <form onSubmit={ask}>
@@ -83,7 +90,7 @@ export function AskBox(props: {
           <AiMark
             text={t(
               'ai_mark.assistant',
-              "An AI model (Google's Gemini) answers from our public pages, and it can be wrong: the pages it links are the reference. Your question is sent to it with nothing about you.",
+              "An AI model (Google's Gemini) answers from our public pages. It may make mistakes but the pages it links are the reference. Your question is sent to it with nothing about you.",
             )}
           />
         </div>

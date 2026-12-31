@@ -80,6 +80,6 @@ protected.
 
 **Adopted on: August 11, 2025**
 
-**Last revised: December 26, 2026**
+**Last revised: December 31, 2026**
 
 **Founding Maintainer:** Martin Braquet

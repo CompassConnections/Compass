@@ -62,6 +62,6 @@ Nous, la communauté de Compass, nous engageons à construire et maintenir ce pr
 
 **Adopté le : 11 août 2025**
 
-**Dernière révision : 26 décembre 2026**
+**Dernière révision : 31 décembre 2026**
 
 **Mainteneur Fondateur :** Martin Braquet

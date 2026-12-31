@@ -66,6 +66,11 @@ Counts are for the 7 days before 2026-12-08, to give a sense of scale.
 `Failed to fetch`, `Load failed` and `NetworkError when attempting to fetch resource` are one failure
 in three browsers' wording (Chrome, Safari, Firefox). Treat them as one group.
 
+One cause of `Firebase has not said who is signed in`, on phones and in Safari on the website, was
+Google's sign-in script (`apis.google.com/js/api.js`) not answering: Firebase waited for it at start-up.
+It no longer does (2026-12-30, `web/lib/firebase/sign-in-window.ts`). The events from Chrome on Windows,
+Firefox and the Android app had another cause, not known.
+
 ### A new error that is not in the table
 
 Ask, in this order:

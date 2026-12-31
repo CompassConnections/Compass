@@ -56,7 +56,7 @@ export default function PrivacyPage({docs}: Props) {
         description={t('privacy.seo.description', 'Privacy Policy for Compass')}
         url="/privacy"
       />
-      <DocPage doc={doc} meta={t('privacy.effective_date', 'Last updated: December 20, 2026')} />
+      <DocPage doc={doc} meta={t('privacy.effective_date', 'Last updated: December 31, 2026')} />
     </PageBase>
   )
 }

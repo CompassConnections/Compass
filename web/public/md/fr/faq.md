@@ -7,16 +7,19 @@ vie et des amis proches.
 
 ### Pourquoi la plateforme s’appelle Compass ?
 
-Parce qu’une boussole donne une direction. La plateforme t’oriente vers les personnes qui partagent tes valeurs et
-ce que tu attends de la vie : d’abord un partenaire de vie, mais aussi d’autres relations durables, comme des amis
-proches ou des collaborateurs.
+Parce qu’une boussole donne une direction. Contrairement aux applications de swipe, la plateforme te donne des outils
+pour t’orienter vers les personnes qui partagent tes valeurs et ce que tu attends de la vie : d’abord un partenaire de
+vie, mais aussi d’autres relations durables, comme des amis proches ou des collaborateurs.
 
 ### Pour qui est Compass ?
 
 Pour les personnes qui veulent une relation durable et sont prêtes à s’y investir : qui écrivent ce qui compte pour
 elles et ce qu’elles attendent d’un partenaire, qui lisent un profil avant d’écrire à la personne, et qui préfèrent
-une vraie conversation à vingt premiers messages. Nous comptons beaucoup de véganes, de personnes covid-conscientes,
-de personnes qui travaillent dans le secteur associatif et d’altruistes efficaces.
+une vraie conversation à vingt premiers messages. La plupart des membres consacrent leur carrière à rendre le monde
+meilleur. Ils sont curieux intellectuellement, analytiques, introspectifs et transparents sur leurs émotions. Nous
+comptons beaucoup de véganes, de personnes covid-conscientes, de personnes qui travaillent dans le secteur associatif
+et d’altruistes efficaces. Parmi les domaines qui comptent le plus pour notre communauté : la santé mondiale, le
+bien-être animal, le développement international et l’alignement de l’IA sur les valeurs humaines.
 
 ### En quoi Compass est-il différent des autres applications de rencontre ?
 
@@ -61,7 +64,7 @@ repose sur deux types d’informations :
 Les lignes se combinent en une moyenne géométrique pondérée : une mauvaise ligne sur un sujet important fait baisser
 le score au lieu d’être noyée dans la moyenne. Chaque score est accompagné d’une fourchette probable, et sur tout
 profil tu peux ouvrir le **détail** pour voir chaque ligne. [Comment le score est calculé](/compatibility-score)
-explique chaque règle et chaque poids.
+explique chaque règle et chaque poids. Nous n’utilisons pas d’IA pour calculer le score.
 
 L’[implémentation complète](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts) est **open source** et ouverte à la révision, aux retours et aux améliorations de la communauté.
 
@@ -73,9 +76,12 @@ Reste sur Compass tant que tu ne fais pas confiance à la personne, passe un app
 
 ### Compass est-il vraiment gratuit ?
 
-Oui. Il n’y a ni publicité, ni abonnement, ni formule payante, et le code est open source. Compass est financé par des
-[dons](/donate) et par les personnes qui y consacrent du temps : code, design, retours, ou simplement
-bouche-à-oreille. Toutes les recettes et dépenses sont publiées sur la [page des finances](/financials).
+Oui. Pour que les incitations financières restent alignées sur notre mission, il n’y a ni publicité, ni abonnement,
+ni formule payante. Compass est financé par des [dons](/donate) et par les personnes qui y consacrent du temps : code,
+design, retours, ou simplement bouche-à-oreille. Idéalement, notre service ferait payer à chacun la valeur qu’il en
+retire, comme une relation durable, mais nous ne pouvons pas l’imposer légalement. Notre survie repose donc sur la
+bonne volonté des membres qui donnent, après coup, à la mesure de ce que les relations trouvées sur Compass ont
+apporté à leur vie. Toutes les recettes et dépenses sont publiées sur la [page des finances](/financials).
 
 ### Comment fonctionne la gouvernance ?
 
@@ -130,8 +136,7 @@ La [politique de confidentialité](/privacy) donne le détail.
 
 ### Compass gagne-t-il de l’argent avec mes données ?
 
-Non. Tes données ne sont ni vendues ni partagées pour la publicité de qui que ce soit, il n’y a aucune publicité,
-et aucun modèle n’est entraîné sur ce que tu écris.
+Non. Tes données ne sont ni vendues ni partagées pour la publicité de qui que ce soit, et il n’y a aucune publicité.
 
 Tes données servent à faire fonctionner la plateforme : montrer ton profil aux personnes à qui tu as choisi de
 le montrer, et nous indiquer quoi améliorer ensuite. Les entreprises qui hébergent le service reçoivent ce que
@@ -142,25 +147,27 @@ totaux qui n’identifient personne.
 Nous savons qu’un profil contient ici des choses très sensibles : convictions, opinions politiques, orientation,
 santé, ce que tu attends de ta vie. Nous faisons de notre mieux pour les protéger, et nous disons où sont les
 limites, sous [Mes données sont-elles sécurisées ?](/faq#mes-donnees-sont-elles-securisees) et dans la section
-[stockage et sécurité](/privacy#stockage-et-securite) de la politique de confidentialité. Et comme Compass est un
-annuaire ouvert, que des milliers de membres pourraient consulter à l’avenir, nous te conseillons de ne mettre sur ton
-profil que des informations générales, et de garder les plus sensibles pour tes échanges en privé.
+[stockage et sécurité](/privacy#stockage-et-securite) de la politique de confidentialité.
+
+Garde à l’esprit que chaque membre peut lire ton profil : écris ce dont quelqu’un a besoin pour savoir si vous
+pourriez vous convenir, critères éliminatoires compris, et garde ce qui est sensible pour une conversation privée en
+dehors de la plateforme.
 
 ### Où Compass utilise-t-il l’IA ?
 
-À deux endroits. Le code est écrit avec des assistants de programmation par IA : un ingénieur décide quoi construire,
-relit et teste chaque changement, et en répond, et le
-[code est public](https://github.com/CompassConnections/Compass).
+Utiliser Compass ne demande aucune IA. Rien de ce qui est à toi (ton profil, tes messages) n’est envoyé à une IA,
+sauf si tu choisis d’utiliser l’une des fonctions facultatives ci-dessous. Les premiers messages sont vérifiés par les
+seules règles fixes de notre code, et le score de compatibilité n’utilise aucune IA.
 
-Quelques fonctions utilisent aussi des modèles de Google et d’OpenAI : remplir ton profil à partir d’un texte, d’un
-lien ou de ta voix, la zone de question des pages d’aide, et repérer les doublons quand tu ajoutes un centre d’intérêt,
-une cause ou un métier. Tu déclenches chacune toi-même, et le réglage « Fonctions d’IA », dans les Paramètres, sous
-Confidentialité, les désactive pour toi. Aucun message n’est lu par une IA : les premiers messages sont vérifiés par
-les seules règles fixes de notre code. Nous prévoyons d’héberger les modèles nous-mêmes dès que nos moyens le
-permettront. Le score de compatibilité n’utilise aucune IA.
+Quelques fonctions facultatives, chacune clairement signalée comme de l’IA, utilisent des modèles de Google et
+d’OpenAI. Elles te donnent un moyen plus rapide de remplir ton profil, des réponses rapides sur Compass, et une recherche de doublons quand tu ajoutes un centre
+d’intérêt, une cause ou un métier. Chacune ne
+tourne que lorsque tu la déclenches, et tu peux toutes les masquer avec le réglage « Fonctions d’IA », dans les
+Paramètres, sous Confidentialité. Pour écarter entièrement les questions de confidentialité, nous prévoyons d’héberger
+les modèles nous-mêmes dès que nos moyens le permettront.
 
 La politique de confidentialité indique
-[ce qui est envoyé dans chaque cas](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons).
+[ce qui est envoyé dans chaque cas](/privacy#les-fonctions-d-ia-sont-toutes-facultatives).
 
 ### Sur quelles plateformes Compass fonctionne-t-il ?
 

@@ -7,14 +7,14 @@ close friends.
 
 ### Why is the platform called Compass?
 
-Because a compass gives direction. The platform points you toward people who share your values and what you want from
+Because a compass gives direction. Unlike swipe apps, the platform gives you tools to point toward people who share your values and what you want from
 life: first of all a life partner, and also other lasting connections such as close friends and collaborators.
 
 ### Who is Compass for?
 
 People who want a lasting relationship and are willing to work for it: who write down what they value and what they
 need from a partner, who read a profile before writing to the person behind it, and who would rather have one real
-conversation than twenty openers. Most members spend their career leaving the world a better place. They are intellectually curious, analytical, introspective, and emotionally transparent. We have many vegans, COVID-conscious people, non-profit workers and effective altruists. Some fields that our community cares about most include AI safety, animal welfare, and global development.
+conversation than twenty openers. Most members spend their career leaving the world a better place. They are intellectually curious, analytical, introspective, and emotionally transparent. We have many vegans, COVID-conscious people, non-profit workers and effective altruists. Some fields that our community cares about most include global health, animal welfare, global development, and keeping AI aligned with human values.
 
 ### Why is Compass different from other meeting apps?
 
@@ -51,7 +51,7 @@ your whole profile:
 
 The rows combine as a weighted geometric mean, so one bad row on something that matters pulls the number down rather
 than averaging out. Each score comes with a likely range, and on any profile you can open the breakdown to see
-each row. [How the score is computed](/compatibility-score) explains the rules and weights.
+each row. [How the score is computed](/compatibility-score) explains the rules and weights. We do not use AI to compute the score.
 
 The [full implementation](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts)
 is open source and open to review, feedback and improvement by the community.
@@ -67,9 +67,9 @@ that a profile is real and what to do if something has gone wrong. To report or 
 
 ### Is Compass really free?
 
-Yes. There are no ads, no subscriptions and no paid tier, and the code is open source. Compass is funded by
+Yes. To make sure financial incentives stay aligned with our mission, there are no ads, no subscriptions and no paid tier. Compass is funded by
 [donations](/donate) and by the people who give their time to it: code, design, feedback, or simply spreading the
-word. All income and spending is published on the [financials page](/financials).
+word. Ideally, our service would charge the user for the value they get from it, such as lasting relationships, but we cannot legally enforce that. So our survival relies on the goodwill of our users who donate, after the facts, in proportion to how much the relationships they found on Compass improved their lives. All income and spending is published on the [financials page](/financials).
 
 ### How does governance work?
 
@@ -120,8 +120,7 @@ The [privacy policy](/privacy) has the details.
 
 ### Does Compass make money from my data?
 
-No. Your data is not sold and not shared for anyone's advertising, there are no ads, and no model is trained on
-what you write.
+No. Your data is not sold, not shared for anyone's advertising, and there are no ads.
 
 Your data is used to run the platform: to show your profile to the people you chose to show it to, and to tell us
 what to improve next. The companies that host the service receive what that job needs, and the privacy policy
@@ -131,20 +130,23 @@ identify nobody.
 We know that a profile here holds very sensitive information: beliefs, politics, orientation, health, what you want
 from your life. We do the best we can to keep them safe, and we say where the limits are, under
 [Is my data safe?](/faq#is-my-data-safe) and in the privacy policy's section on
-[storage and security](/privacy#storage-and-security). Also, since our platform is an open directory (visible potentially thousands of member in the future), we recommend you only share general information about you on your profile and keep sensitive information for later when you interact with someone in private.
+[storage and security](/privacy#storage-and-security).
+
+Keep in mind that every member can read your profile, so write what someone needs to know to tell whether you could fit, dealbreakers included, and keep what is sensitive for a private conversation outside the platform.
 
 ### Where does Compass use AI?
 
-In two places. The code is written with AI coding assistants: an engineer decides what to build, reads and tests
-each change, and answers for it, and the [code is public](https://github.com/CompassConnections/Compass).
+Using Compass does not require AI. Nothing of yours (your profile, your messages) is sent to an AI unless you
+choose to use one of the optional features below. First messages are checked by fixed rules in our code alone, and
+the compatibility score uses no AI.
 
-A few features also use models run by Google and OpenAI: filling in your profile from a text, a link or your voice,
-the question box on the help pages, and spotting duplicates when you add a new interest, cause or line of work. You
-start each of them yourself, and the "AI features" switch, in Settings under Privacy, turns them off for you. No
-message is read by an AI: first messages are checked by fixed rules in our code alone. We plan to host the models
-ourselves as soon as funding allows. The compatibility score uses no AI.
+A few optional features, each clearly marked as AI, use models run by Google and OpenAI. They give you a faster way
+to fill in your profile, quick answers about Compass, and a check for duplicates when you add a new interest, cause
+or line of work. Each one runs only when you start it, and you can hide them
+all with the "AI features" switch, in Settings under Privacy. To fully rule out privacy concerns, we plan to host the models ourselves as soon as funding
+allows.
 
-The privacy policy says [what is sent in each case](/privacy#ai-features-and-what-we-send-them).
+The privacy policy says [what is sent in each case](/privacy#ai-features-are-all-optional).
 
 ### What platforms does Compass run on?
 

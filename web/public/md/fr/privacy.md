@@ -31,7 +31,7 @@ données. Cette page nomme chaque cookie et chaque prestataire concerné. Si que
   qu'à te répondre.
 - **Questions à l'assistant d'aide** : ce que tu demandes dans le champ des pages d'aide, de FAQ et de
   contact, la réponse donnée, ton compte si tu étais connecté, et l'adresse IP d'où venait la question.
-  Voir [Poser une question à l'assistant d'aide](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons).
+  Voir [Poser une question à l'assistant d'aide](/privacy#les-fonctions-d-ia-sont-toutes-facultatives).
 
 ## Qui voit ton profil
 
@@ -103,10 +103,10 @@ Tes données servent à faire fonctionner la plateforme, à te montrer aux perso
 comme toi, et à décider quoi améliorer ensuite.
 
 - Nous ne vendons pas tes informations personnelles et nous n'affichons pas de publicité.
-- Nous ne partageons pas ta position précise avec d'autres membres sans ton consentement explicite.
+- Nous n'avons pas accès à ta position précise.
 - Nous n'entraînons aucun modèle sur tes contenus, et nous ne les vendons ni ne les partageons pour la
   publicité de qui que ce soit. Certains contenus partent en revanche chez des prestataires d'IA, comme
-  l'indique la section [Fonctions d'IA](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons).
+  l'indique la section [Fonctions d'IA](/privacy#les-fonctions-d-ia-sont-toutes-facultatives).
 - Les chiffres agrégés et non identifiants (nombre de membres, croissance, activité) sont publiés sur
   [/stats](/stats).
 
@@ -140,7 +140,7 @@ e-mail ou au pseudonyme qu'elle a rendu public, pour le lui proposer. Si tu as r
 
 - **De quoi il est fait** : le texte et les photos de ta page, ton prénom, l'adresse e-mail ou le
   pseudonyme auquel nous avons écrit, et l'adresse de la page. L'API Gemini de Google transforme le texte en champs de profil, comme l'indique la
-  section [Fonctions d'IA](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons), y compris les champs
+  section [Fonctions d'IA](/privacy#les-fonctions-d-ia-sont-toutes-facultatives), y compris les champs
   sensibles que ta page mentionne.
 - **Qui peut le voir** : uniquement une personne disposant du lien privé de l'e-mail, et les administrateurs de
   Compass. Il n'est pas sur Compass : aucun membre ne peut le trouver, et il n'est compté ni listé nulle part.
@@ -331,31 +331,37 @@ Google :
   quand, pas ce qu'elle dit.
 - **Les fonctions d'IA.** Ce que tu donnes à l'assistant de profil ou demandes à l'assistant d'aide va à
   l'API Gemini de Google. Aucun message n'y va.
-  La [section suivante](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons) donne le détail.
+  La [section suivante](/privacy#les-fonctions-d-ia-sont-toutes-facultatives) donne le détail.
 - **Les polices et Google Sign-In**, comme indiqué plus haut.
 
 L'application Android contient les bibliothèques de Google pour les notifications et pour Google Sign-In, et
 aucune bibliothèque de mesure d'audience ou de publicité.
 
-## Fonctions d'IA, et ce que nous leur envoyons
+## Les fonctions d'IA sont toutes facultatives
 
-Trois choses envoient ton contenu à un prestataire d'IA externe, et tu déclenches chacune toi-même :
-l'assistant de profil, l'assistant d'aide, et l'ajout d'un centre d'intérêt, d'une cause ou d'un métier. Aucun
-message que tu écris ou reçois n'est envoyé à un tel prestataire : depuis le 31 décembre 2026, le premier
-message d'une conversation est vérifié par les seules règles fixes de notre code, comme décrit
-[plus bas](/privacy#verifier-le-premier-message-d-une-conversation). En dehors de ces cas, le texte d'une page publique part chez Gemini lorsque nous
+Utiliser Compass ne demande aucune IA. Rien de ce qui est à toi (ton profil, tes messages privés) n'est envoyé
+à une IA, sauf si tu choisis d'utiliser l'une des fonctions facultatives ci-dessous. Les premiers messages
+sont vérifiés par les seules règles fixes de notre code, et le score de compatibilité n'utilise aucune IA.
+
+Quelques fonctions facultatives, chacune clairement signalée comme de l'IA, utilisent des modèles de Google et
+d'OpenAI. Elles te donnent un moyen plus rapide de remplir ton profil et des réponses rapides sur Compass.
+Chacune ne tourne que lorsque tu la déclenches, et tu peux toutes les masquer avec le réglage « Fonctions
+d'IA », dans les Paramètres, sous Confidentialité.
+
+Ce sont l'assistant de profil, l'assistant d'aide, et la recherche de doublons quand tu ajoutes un centre
+d'intérêt, une cause ou un métier : le nom que tu saisis est envoyé à l'API Gemini de Google avec les noms
+existants les plus proches, pour savoir s'il existe déjà sous un autre nom. En dehors de ces cas, le texte
+d'une page publique part chez Gemini lorsque nous
 [préparons un brouillon de profil à partir d'elle](/privacy#les-profils-que-nous-preparons-a-partir-d-une-page-publique),
 avant que la personne qui l'a publiée n'ait un compte.
 
 ### Désactiver les fonctions d'IA
 
-Un seul réglage, « Fonctions d'IA », couvre les trois. Il est demandé à l'inscription, est activé tant que tu
-ne le désactives pas, et se change à tout moment dans les Paramètres, sous Confidentialité. Désactivé :
-
-- l'assistant de profil (remplissage automatique par texte, lien ou voix) et l'assistant d'aide ne te sont pas
-  affichés ;
-- le nom d'un centre d'intérêt, d'une cause ou d'un métier que tu ajoutes est comparé aux noms existants sans
-  modèle.
+Un seul réglage, « Fonctions d'IA », les couvre toutes. Il est demandé à l'inscription, est activé tant que tu
+ne le désactives pas, et se change à tout moment dans les Paramètres, sous Confidentialité. Désactivé,
+l'assistant de profil (remplissage automatique par texte, lien ou voix) et l'assistant d'aide ne te sont pas
+affichés, et le nom d'un centre d'intérêt, d'une cause ou d'un métier que tu ajoutes est comparé aux noms
+existants sans modèle.
 
 Rien de ce que tu écris ou donnes à ton profil ne part alors vers un prestataire d'IA. Le réglage est
 enregistré avec ton profil, et toi seul le vois. Si une vérification des premiers messages par un modèle
@@ -410,13 +416,8 @@ modèle, quelle que soit la personne qui l'écrit et celle qui le reçoit.
   moyen de vérifier que les règles ne refusent pas des messages sincères. Un premier message qui a été
   livré n'y est pas publié. En dehors de cela, cette étape ne stocke aucune copie du message.
 - **Jusqu'au 31 décembre 2026**, un message qui passait les règles était aussi envoyé à l'API Gemini de
-  Google, seul, où il était demandé à un modèle s'il était manifestement abusif (sexuellement explicite,
-  haineux, harcelant, menaçant, ou une arnaque évidente). Jusqu'au 29 décembre 2026, il lui était demandé
-  davantage : si un message était générique ou portait sur le physique, avec les deux profils jusqu'au
-  28 décembre 2026. Rien de cela n'a plus lieu.
-- **Si une vérification par un modèle revient**, elle tournera sur un modèle que nous hébergeons nous-mêmes
-  là où nous le pouvons, chaque membre choisira si les premiers messages qui lui sont écrits lui sont
-  envoyés, et cette page la décrira avant qu'elle ne commence.
+  Google, où il était demandé à un modèle s'il était manifestement abusif (sexuellement explicite,
+  haineux, harcelant, menaçant, ou une arnaque évidente). Rien de cela n'a plus lieu.
 
 Les règles et leur
 [code sont publics](https://github.com/CompassConnections/Compass/blob/main/common/src/moderation/first-message.ts).
@@ -443,9 +444,13 @@ ou non. Il est facultatif : les pages qu'il lit sont publiques, et le formulaire
 - **Limites** : quelques questions par heure, comptées par compte ou par adresse IP. Au-delà, et quand le
   modèle est indisponible, le champ te renvoie au formulaire de contact.
 
-### Ce qui n'est pas envoyé à un modèle
+### Ce qui n'est jamais envoyé à un modèle
 
-Ta biographie, tes réponses de compatibilité, ton
+Si tu n'utilises aucune des fonctions facultatives ci-dessus, rien de ton contenu n'est envoyé.
+
+Si tu en utilises, seul ce que tu leur donnes est envoyé : ce que tu colles, lies ou dictes pour le
+remplissage automatique, une question que tu saisis pour l'assistant d'aide, et le nom d'un centre d'intérêt,
+d'une cause ou d'un métier que tu ajoutes. Ton profil enregistré, tes réponses de compatibilité, ton
 historique de recherche et tes messages privés ne sont envoyés à aucun prestataire d'IA. Le score de
 compatibilité est un calcul sur tes réponses et les champs de ton profil : voir
 [comment il fonctionne](/compatibility-score) et

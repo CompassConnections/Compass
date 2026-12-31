@@ -39,8 +39,10 @@ turned that on in settings, and turning it off removes it.
 
 ## AI features, and what leaves the platform
 
-Compass sends material to third-party AI services in two cases, both started by you. The
-[Privacy Policy](/privacy#ai-features-and-what-we-send-them) lists what is sent, what is kept and what
+Using Compass does not require AI. Nothing of yours (your profile, your private messages) is sent to an AI unless you
+choose to use one of the optional features below. First messages are checked by fixed rules in our code alone, and
+the compatibility score uses no AI. The
+[Privacy Policy](/privacy#ai-features-are-all-optional) lists what is sent, what is kept and what
 happens to it.
 
 - **The profile assistant, which is optional.** If you paste text, give a link or dictate while building your
@@ -49,10 +51,13 @@ happens to it.
   you are happy for us to read. If your material mentions sensitive subjects (religion, political views,
   sexual orientation, ethnicity, neurotype, health, substance use), you are sending them to a third-party
   provider. Every field can be filled in by hand instead.
+- **Adding a new interest, cause or line of work.** The name you type goes to Google's Gemini API with the
+  closest existing names, to tell whether it is already there under another name. With the "AI features"
+  switch off, the comparison is made without a model.
 - **The check on first messages, which uses no AI.** The first message of a conversation is checked by fixed
   rules in our own code before it is delivered, and since 31 December 2026 it is not sent to any AI provider.
   Later messages in the conversation are not checked and are not sent to one either.
-- **The help assistant, which is optional.**The help assistant, which is optional.\*\* A question you type in the box on the help, FAQ and contact
+- **The help assistant, which is optional.** A question you type in the box on the help, FAQ and contact
   pages goes to Google's Gemini API with the text of our public pages, and a language model answers from
   them. Its answer can be wrong and is not a commitment of ours: where it differs from these terms or the
   Privacy Policy, they prevail. The question and the answer are kept for 12 months, with your account if

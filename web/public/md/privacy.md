@@ -27,7 +27,7 @@ a bug: [tell us](/contact) and we will fix the page or the code.
   subject you choose to add. All three are optional, and the address is used only to reply to you.
 - **Questions to the help assistant**: what you ask in the box on the help, FAQ and contact pages, the
   answer it gave, your account if you were signed in, and the IP address the question came from. See
-  [Asking the help assistant](/privacy#ai-features-and-what-we-send-them).
+  [Asking the help assistant](/privacy#ai-features-are-all-optional).
 
 ## Who sees your profile
 
@@ -92,10 +92,10 @@ Your data is used to run the platform, to show you to people looking for someone
 to improve next.
 
 - We do not sell your personal information, and we do not run ads.
-- We do not share your precise location with other members without your explicit consent.
+- We do not have access to your precise location.
 - We do not train any model on your content, and we do not sell or share it for anyone else's advertising.
   Some material does go to AI providers, as set out under
-  [AI features](/privacy#ai-features-and-what-we-send-them).
+  [AI features](/privacy#ai-features-are-all-optional).
 - Aggregate, non-identifying numbers (member counts, growth, activity) are published on [/stats](/stats).
 
 ## Emails we send, and sign-ups that stop halfway
@@ -125,7 +125,7 @@ message, this is what we hold:
 
 - **What it is made of**: the text and photos of your page, your first name, the email address or handle
   we wrote to, and the address of the page. Google's Gemini API turns the text into profile fields, as described under
-  [AI features](/privacy#ai-features-and-what-we-send-them), including sensitive ones your page mentions.
+  [AI features](/privacy#ai-features-are-all-optional), including sensitive ones your page mentions.
 - **Who can see it**: only someone with the private link in the email, and Compass administrators. It is not
   on Compass: no member can find it, and it is not counted or listed anywhere.
 - **What it is used for**: showing you what your profile would look like, and finding the few members named
@@ -293,30 +293,34 @@ them. This is every way your data reaches Google's servers:
   browser (Google for Chrome, Mozilla for Firefox, Apple for Safari), encrypted so that only your browser can
   read them. That company sees that a notification arrived and when, not what it says.
 - **The AI features.** What you give the profile assistant or ask the help assistant goes to Google's Gemini
-  API. No message does. The [next section](/privacy#ai-features-and-what-we-send-them) has the details.
+  API. No message does. The [next section](/privacy#ai-features-are-all-optional) has the details.
 - **Fonts and Google Sign-In**, as listed above.
 
 The Android app contains Google's libraries for notifications and for Google Sign-In, and no analytics or
 advertising library.
 
-## AI features, and what we send them
+## AI features are all optional
 
-Three things send your material to an external AI provider, and you start each of them yourself: the profile
-assistant, the help assistant, and adding a new interest, cause or line of work. No message you write or
-receive is sent to one: since 31 December 2026 the first message of a conversation is checked by fixed rules
-in our code alone, as described
-[further down](/privacy#checking-the-first-message-of-a-conversation). Apart from these, the
-text of a public page goes to Gemini when we
-[prepare a draft profile from it](/privacy#profiles-we-prepare-from-a-public-doc), before its author has an
-account.
+Using Compass does not require AI. Nothing of yours (your profile, your private messages) is sent to an AI unless you
+choose to use one of the optional features below. First messages are checked by fixed rules in our code alone, and
+the compatibility score uses no AI.
+
+A few optional features, each clearly marked as AI, use models run by Google and OpenAI. They give you a faster way
+to fill in your profile and quick answers about Compass. Each one runs only when you start it, and you can hide them
+all with the "AI features" switch, in Settings under Privacy.
+
+They are the profile assistant, the help assistant, and the check for duplicates when you add a new interest,
+cause or line of work: the name you type is sent to Google's Gemini API with the closest existing names, to
+tell whether it is already there under another name. Apart from these, the text of a public page goes to
+Gemini when we [prepare a draft profile from it](/privacy#profiles-we-prepare-from-a-public-doc), before its
+author has an account.
 
 ### Turning the AI features off
 
-One switch, "AI features", covers all three. It is asked during signup, is on unless you turn it off, and can
-be changed at any time in Settings, under Privacy. With it off:
-
-- the profile assistant (auto-fill by text, link or voice) and the help assistant are not shown to you;
-- the name of a new interest, cause or line of work you add is compared with the existing ones without a model.
+One switch, "AI features", covers all of them. It is asked during signup, is on unless you turn it off, and can
+be changed at any time in Settings, under Privacy. With it off, the profile assistant (auto-fill by text, link
+or voice) and the help assistant are not shown to you, and the name of a new interest, cause or line of work
+you add is compared with the existing ones without a model.
 
 Nothing you write or give your profile is then sent to an AI provider. The switch is stored with your profile,
 and only you see it. If a check of first messages by a model comes back, this switch will also decide whether
@@ -367,13 +371,9 @@ whoever receives it.
   Discord with the two usernames: the person reviewing a hold has to read it to decide, and reading the
   messages sent back is how we check that the rules do not refuse sincere ones. A first message that was
   delivered is not posted there. Apart from that, this step stores no copy of the message.
-- **Until 31 December 2026** a message that passed the rules was also sent to Google's Gemini API, alone,
+- **Until 31 December 2026** a message that passed the rules was also sent to Google's Gemini API,
   where a model was asked whether it was obviously abusive (sexually explicit, hateful, harassing,
-  threatening, or an obvious scam). Until 29 December 2026 it was asked more: whether a message was generic
-  or about looks, with both profiles until 28 December 2026. None of this happens any more.
-- **If a check by a model comes back**, it will run on a model we host ourselves where we can, each member
-  will choose whether the first messages written to them are sent to it, and this page will describe it
-  before it starts.
+  threatening, or an obvious scam). None of this happens any more.
 
 The rules and their
 [code are public](https://github.com/CompassConnections/Compass/blob/main/common/src/moderation/first-message.ts).
@@ -398,9 +398,14 @@ is optional: the pages it reads are public, and the contact form reaches a perso
 - **Limits**: a few questions per hour, counted per account or per IP address. Past the limit, and when the
   model is down, the box sends you to the contact form.
 
-### What is not sent to a model
+### What is never sent to a model
 
-Your bio, compatibility answers, search history and private messages are not sent to any AI provider. The compatibility score is arithmetic on your answers and profile fields: see
+If you don't use any of the optional features above, none of your content is sent.
+
+If you use some, only what you give them is sent: what you paste, link or dictate for auto-fill, a question
+you type to the help assistant, and the name of a new interest, cause or line of work. Your saved profile,
+compatibility answers, search history and private messages are not sent to any AI provider. The compatibility
+score is arithmetic on your answers and profile fields: see
 [how it works](/compatibility-score) and
 [its code](https://github.com/CompassConnections/Compass/blob/main/common/src/profiles/compatibility-factors.ts).
 

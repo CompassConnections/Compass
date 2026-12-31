@@ -121,7 +121,7 @@ export function AskBox(props: {
         {/*  <MarkdownBody className={cn(fieldHelp, 'mt-2 text-small/5!')}>*/}
         {/*    {t(*/}
         {/*      'assistant.notice',*/}
-        {/*      'An AI model answers from our public pages. [What we do with them](/privacy#ai-features-and-what-we-send-them).',*/}
+        {/*      'An AI model answers from our public pages. [What we do with them](/privacy#ai-features-are-all-optional).',*/}
         {/*      {months: ASSISTANT_RETENTION_MONTHS},*/}
         {/*    )}*/}
         {/*  </MarkdownBody>*/}

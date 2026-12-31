@@ -40,8 +40,10 @@ Deux choses à savoir avant de publier :
 
 ## Fonctions d'IA, et ce qui quitte la plateforme
 
-Compass envoie du contenu à des services d'IA tiers dans deux cas, que tu déclenches toi-même. La
-[Politique de confidentialité](/privacy#fonctions-d-ia-et-ce-que-nous-leur-envoyons) indique ce qui est
+Utiliser Compass ne demande aucune IA. Rien de ce qui est à toi (ton profil, tes messages privés) n'est envoyé
+à une IA, sauf si tu choisis d'utiliser l'une des fonctions facultatives ci-dessous. Les premiers messages
+sont vérifiés par les seules règles fixes de notre code, et le score de compatibilité n'utilise aucune IA. La
+[Politique de confidentialité](/privacy#les-fonctions-d-ia-sont-toutes-facultatives) indique ce qui est
 envoyé, ce qui est conservé et ce qu'il en advient.
 
 - **L'assistant de profil, qui est facultatif.** Si tu colles du texte, donnes un lien ou dictes pendant la
@@ -51,11 +53,14 @@ envoyé, ce qui est conservé et ce qu'il en advient.
   lisions. Si ton contenu évoque des sujets sensibles (religion, opinions politiques, orientation sexuelle,
   origine, neurotype, santé, consommation de substances), tu les envoies à un prestataire tiers. Chaque
   champ peut aussi être rempli à la main.
+- **L'ajout d'un centre d'intérêt, d'une cause ou d'un métier.** Le nom que tu saisis part vers l'API Gemini
+  de Google avec les noms existants les plus proches, pour savoir s'il existe déjà sous un autre nom. Avec le
+  réglage « Fonctions d'IA » désactivé, la comparaison se fait sans modèle.
 - **La vérification des premiers messages, qui n'utilise aucune IA.** Le premier message d'une conversation
   est vérifié par des règles fixes de notre propre code avant d'être remis, et depuis le 31 décembre 2026 il
   n'est envoyé à aucun prestataire d'IA. Les messages suivants de la conversation ne sont pas vérifiés et n'y
   sont pas envoyés non plus.
-- **L'assistant d'aide, qui est facultatif.**L'assistant d'aide, qui est facultatif.\*\* Une question que tu saisis dans le champ des pages d'aide,
+- **L'assistant d'aide, qui est facultatif.** Une question que tu saisis dans le champ des pages d'aide,
   de FAQ et de contact part à l'API Gemini de Google avec le texte de nos pages publiques, et un modèle de
   langage y répond à partir d'elles. Sa réponse peut être fausse et ne nous engage pas : là où elle diffère
   des présentes conditions ou de la Politique de confidentialité, ce sont elles qui prévalent. La question

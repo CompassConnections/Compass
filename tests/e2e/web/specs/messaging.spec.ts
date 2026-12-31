@@ -25,7 +25,7 @@ test.describe('a verified account should', () => {
     const message = opener(receiver)
     await app.home.clickMessagesLink()
     await app.messages.createNewMessage([receiver.display_name])
-    await app.messages.sendMessage(message)
+    await app.messages.sendFirstMessage(message)
 
     await receiverApp.home.clickMessagesLink()
     await receiverApp.messages.findMessageConversation(sender.display_name)

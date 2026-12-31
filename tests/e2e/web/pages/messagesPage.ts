@@ -26,7 +26,7 @@ export class MessagesPage {
     this.newMessageButton = page.getByRole('button', {name: 'New message'})
     this.newMessageSearchUsers = page.getByRole('textbox', {name: 'Search users...'})
     this.newMessageSearchResults = page.getByTestId('search-results')
-    this.newMessageSearchCreateButton = page.getByRole('button', {name: 'Create'})
+    this.newMessageSearchCreateButton = page.getByTestId('new-message-create')
     this.newMessageStart = page.getByText('No messages yet.', {exact: true})
     this.messageInput = page.locator('.tiptap')
     this.messageSubmit = page.getByTestId('conversation-message-submit')
@@ -55,6 +55,14 @@ export class MessagesPage {
 
     await expect(this.newMessageSearchCreateButton).toBeVisible()
     await this.newMessageSearchCreateButton.click()
+  }
+
+  // One member picked from "New message", never written to: the picker hands over to the
+  // first-message window of a profile, whose send control is `send-message-submit`.
+  async sendFirstMessage(message: string) {
+    await expect(this.messageInput).toBeVisible()
+    await this.messageInput.fill(message)
+    await this.page.getByTestId('send-message-submit').click()
   }
 
   async sendMessage(message: string) {

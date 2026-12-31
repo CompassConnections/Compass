@@ -141,8 +141,7 @@ choose to use one of the optional features below. First messages are checked by 
 the compatibility score uses no AI.
 
 A few optional features, each clearly marked as AI, use models run by Google and OpenAI. They give you a faster way
-to fill in your profile, quick answers about Compass, and a check for duplicates when you add a new interest, cause
-or line of work. Each one runs only when you start it, and you can hide them
+to fill in your profile and quick answers about Compass. Each one runs only when you start it, and you can hide them
 all with the "AI features" switch, in Settings under Privacy. To fully rule out privacy concerns, we plan to host the models ourselves as soon as funding
 allows.
 

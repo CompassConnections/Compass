@@ -57,7 +57,7 @@ export function HowItWorksSteps() {
           <AboutText>
             {t(
               'about.how.profile_p1',
-              'A profile is a bio in your own words, answers to prompts, the causes you care about, your work, your politics, religion, diet, and what you are looking for. A first version takes about twenty minutes. You leave out anything that is too private for you.',
+              'A profile is a bio in your own words, answers to prompts, the causes you care about, your work, your politics, religion, diet, and what you are looking for. A first version takes about twenty minutes. Every member can read your profile, so write what someone needs to know to tell whether you could fit, dealbreakers included, and keep what is sensitive for a private conversation.',
             )}
           </AboutText>
           {/* What members put in a profile, and how long it is: the average read live, and the
@@ -220,7 +220,7 @@ export function HowItWorksSteps() {
           <AboutText>
             {t(
               'how_it_works.after.p1',
-              'Once a first message is delivered, the conversation is between you two. At this point, you can add that person to your circle, which lets them read the information in your profile you keep for your circle (such as the company you work for or how much you smoke).',
+              'Once a first message is delivered, the conversation is between you two. At this point, you can add that person to your circle, which lets them read the information in your profile you keep for your circle (such as the company you work for or how much you smoke). We recommend a video call early, to check that the person is who they say they are. Once you trust them, you can move to the messaging app you prefer.',
             )}
           </AboutText>
         </AboutBlock>

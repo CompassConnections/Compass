@@ -54,7 +54,7 @@ export function HowItWorksControl() {
         <AboutText>
           {t(
             'about.control.intro',
-            'We take your privacy and safety very seriously, so we give you full control. Here are the questions to ask before you publish your profile.',
+            'We take your safety seriously, so we give you full control over your privacy. Here are the questions to ask before you publish your profile.',
           )}
         </AboutText>
       </AboutBlock>

@@ -112,7 +112,7 @@ Nobody fits yet? Get notified
 Compass is still small and its members live in many countries, so you may find few people near you. Save a search and we email you the day someone who matches it joins. You don't have to come back and look.
 
 Spaces
-A space is a part of Compass for people who share one way of living. There are three today: a Vegan space, an Impact space for people who made helping others central to their life, and a Covid-conscious space. Members of a space can choose to be found only by each other.
+A space is a part of Compass for people who share one way of living. There are three today: a Vegan space, an Impact space, and a Covid-conscious space. Members of a space can choose to be found only by each other.
 
 You decide who reads you
 Your profile is for members only unless you open it to the web. Each field can have an audience of its own: the web, members, the people you approved one by one, or only you. You can hide a profile, block or report someone, pause your profile, export it, or delete it with your account. The messages you sent then stay in the other person’s conversation, no longer linked to your profile. Messages are stored encrypted.

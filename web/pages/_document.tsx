@@ -71,6 +71,9 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
+        {/* The PNG is for Google Search, which shows a site's icon beside its results and reads no SVG
+            (BMP, GIF, ICO, PNG, JPEG, PPM and TIFF only). Browsers take the SVG, which comes last. */}
+        <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png" />
         <link rel="icon" type="image/svg+xml" href={ENV_CONFIG.faviconPath} />
         <link
           // href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&display=swap"

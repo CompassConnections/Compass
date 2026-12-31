@@ -22,19 +22,22 @@ export function ConnectionPreferencesSettings() {
   const t = useT()
   const profile = useProfile()
 
-  const [allowDirectMessaging, setAllowDirectMessaging] = useState(
-    profile?.allow_direct_messaging !== false,
-  )
-  const [allowInterestIndicating, setAllowInterestIndicating] = useState(
-    profile?.allow_interest_indicating !== false,
-  )
+  // Each switch shows what the member just chose, and until then what the profile says. The profile
+  // can arrive after this is first drawn (a reload of /settings), or be the copy kept in the browser
+  // from before the last change: kept in state from the first draw, a switch turned off came back
+  // "on" after a reload, although the change was saved.
+  const [chosenDirectMessaging, setAllowDirectMessaging] = useState<boolean>()
+  const allowDirectMessaging = chosenDirectMessaging ?? profile?.allow_direct_messaging !== false
+  const [chosenInterestIndicating, setAllowInterestIndicating] = useState<boolean>()
+  const allowInterestIndicating =
+    chosenInterestIndicating ?? profile?.allow_interest_indicating !== false
 
   // "Only members with a verified main photo can write to me first" (docs/photo-verification.md
   // §5.2). Offered to a member whose own main photo is verified; the others get the way to verify.
   const photoVerified = hasVerifiedMainPhoto(profile)
-  const [verifiedPhotoSendersOnly, setVerifiedPhotoSendersOnly] = useState(
-    !!profile?.verified_photo_senders_only,
-  )
+  const [chosenVerifiedPhotoSendersOnly, setVerifiedPhotoSendersOnly] = useState<boolean>()
+  const verifiedPhotoSendersOnly =
+    chosenVerifiedPhotoSendersOnly ?? !!profile?.verified_photo_senders_only
 
   // Whether Compass may use third-party AI models for this member (docs/third-party-ai.md): the
   // check of the first messages written to them, auto-fill, the help assistant. On unless turned off.
@@ -45,7 +48,12 @@ export function ConnectionPreferencesSettings() {
   const thirdPartyAi = chosenThirdPartyAi ?? profile?.third_party_ai !== false
   const aiText = useThirdPartyAiText()
 
-  const [isUpdating, setIsUpdating] = useState(false)
+  // The fields being saved. Only the switch that was tapped is held while its change is saved: the
+  // others stay free. Two saves at once are safe, since each sends its own field alone and the API
+  // writes only the fields it is sent; and the same switch cannot be tapped twice before its first
+  // save answers, so two values of one field never race.
+  const [updatingFields, setUpdatingFields] = useState<string[]>([])
+  const isUpdating = (field: string) => updatingFields.includes(field)
   // A fresh object per save, not just the field name: flipping the same toggle twice must show the
   // confirmation twice, and a state value that compares equal to itself would not re-fire the effect
   // that shows it.
@@ -54,7 +62,7 @@ export function ConnectionPreferencesSettings() {
   // Answers whether the change was saved, for a switch that must not stay where it was put when
   // it was not (the AI one: a member must not believe it is off while it is on).
   const handleUpdate = async (field: string, value: boolean) => {
-    setIsUpdating(true)
+    setUpdatingFields((fields) => [...fields, field])
     try {
       await updateProfile({[field]: value})
       // toast.success(t('settings.connection_preferences.updated', 'Preferences updated'))
@@ -67,7 +75,7 @@ export function ConnectionPreferencesSettings() {
       )
       return false
     } finally {
-      setIsUpdating(false)
+      setUpdatingFields((fields) => fields.filter((f) => f !== field))
     }
   }
 
@@ -112,7 +120,7 @@ export function ConnectionPreferencesSettings() {
             testId="settings-direct-message-toggle"
             checked={allowDirectMessaging}
             onChange={handleDirectMessagingChange}
-            disabled={isUpdating}
+            disabled={isUpdating('allow_direct_messaging')}
             colorMode={'primary'}
           />
         </Row>
@@ -142,7 +150,7 @@ export function ConnectionPreferencesSettings() {
               testId="settings-verified-photo-senders-toggle"
               checked={verifiedPhotoSendersOnly}
               onChange={handleVerifiedPhotoSendersOnlyChange}
-              disabled={isUpdating}
+              disabled={isUpdating('verified_photo_senders_only')}
               colorMode={'primary'}
             />
           </Row>
@@ -174,7 +182,7 @@ export function ConnectionPreferencesSettings() {
             testId="settings-third-party-ai-toggle"
             checked={thirdPartyAi}
             onChange={handleThirdPartyAiChange}
-            disabled={isUpdating}
+            disabled={isUpdating('third_party_ai')}
             colorMode={'primary'}
           />
         </Row>
@@ -196,7 +204,7 @@ export function ConnectionPreferencesSettings() {
             testId="settings-private-interest-signal-toggle"
             checked={allowInterestIndicating}
             onChange={handleInterestIndicatingChange}
-            disabled={isUpdating}
+            disabled={isUpdating('allow_interest_indicating')}
             colorMode={'primary'}
           />
         </Row>
